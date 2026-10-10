@@ -135,3 +135,30 @@ the middle of a moment is not yet established. It is the next outcome's question
 shift card: does the familiar interpretation, re-located on the presented passage, make the shifted form
 accessible to the retained field, and at what cost against a fresh field? (Codex's bridge audit is tracing
 the owners read-only.)
+
+## 8. The frozen key carried through its cokernel (design; acceptance fixed before code)
+
+[definition; agent-inferred] This turns §5's card (b) with the frozen key, before any re-keying, which is the
+bridge of §7 and waits for the owners' audit. The retained arm no longer stops at `W3`. It continues through
+`W3 … W6` under `W1`'s chart and key:
+- **Cells inside the support** pass through the field as before: refine, release, compare, deposit, ingest.
+- **Cokernel cells** (advances outside `W1`'s dictionary) do not enter the field. As in the bank record §28a,
+  the field's clock does not advance across them. They are sent as a residual: `γ(|D| + 1)`, then each one's
+  `γ(gap)` and its advance in 3 bits (the near-return's defect code). The decoder interleaves them by position.
+- **The ring** (samples, indices, landings) runs through every tick exactly, as before.
+
+From `W4` on, the frozen chart presents the familiar cycle at a rotated phase.
+
+**Acceptance.**
+- **F1, exact:** every sample of `W3 … W6` decodes in the retained arm, and every stream is exhausted.
+- **F2, the falsifying card.** The hypothesis (the retained field carries the cycle's position through its
+  clocked receivers) predicts that the retained class bits on `W4` exceed the retained field's stationary class
+  bits on `W2` (5 bits per 120 cells), and then fall again through the field's own deposits.
+  - "The shift costs the retained field" is claimed only if `W4`'s class bits exceed 5.
+  - "It recovers" is claimed only if a later window's class bits return to at most 5.
+  - If `W4`'s class bits do not exceed 5, the hypothesis is falsified for this passage. That is reported as
+    the result, with the competing reading: the field's gain does not depend on the cycle's phase relation to
+    its clock.
+- **F3, context:** the fresh arm (§6) and `S` per window, beside each window's series.
+- **Time:** a monitor on every per-window line. The projection takes the second shift read's measured
+  upper rate. The deadline is fixed before the run, and the run stops on the first window past its bound.
