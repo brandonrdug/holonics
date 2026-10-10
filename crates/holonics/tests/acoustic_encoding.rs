@@ -2606,3 +2606,170 @@ fn the_frozen_key_carried_through_its_cokernel() {
         );
     }
 }
+
+/// An exact rational as text: the value itself when it is short, otherwise the exact enclosure
+/// `[⌊r⌋, ⌊r⌋ + 1)` with the size of the remainder's denominator.
+fn exact_reading(r: &holonics::ratio::Rat) -> String {
+    let text = r.to_string();
+    if text.len() <= 64 {
+        return text;
+    }
+    let floor = r.floor().to_integer();
+    format!("[{}, {}) (denominator {} bits)", floor, &floor + 1, r.denom().bits())
+}
+
+/// **C1a: the port's booked power through the shift** (the departure record §5a, A1 and A6; developer
+/// evidence). The shifted tone (3 samples at tick 360) is received whole by one continuing `WavePort`.
+/// Every tick closes (A1 at the port), and the port's own `SectionReader` reproduces the lock reader's
+/// advances. Each tick is read as attached (its advance in `W1`'s dictionary) or a departure. The booked
+/// boundary work is printed exactly: per window over attached and departure ticks, the stored energy at
+/// each window's end, and per tick at each departure and its two neighbours. Nothing about work is
+/// asserted: A6 is a reading of the foil hypothesis, not its premise.
+#[test]
+fn the_port_books_its_power_through_the_shift() {
+    use holonics::hnn::dynamic_section::SectionReader;
+    use holonics::hnn::wave::{MatchedWave, WavePort};
+    let clock = std::time::Instant::now();
+    let (settle, length, prefix, windows, shift, by) = (120usize, 120usize, 28usize, 6usize, 360usize, 3usize);
+    let end = settle + windows * length;
+    let tone = shifted_tone(end, shift, by);
+    let operands = section_ring(1);
+    let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), tone.iter().map(|&x| integer(x)).collect()).unwrap();
+    let mut port = WavePort::at_rest(operands, 0).unwrap();
+    let mut points = vec![port.phase_point()];
+    let mut ticks = Vec::with_capacity(end);
+    for received in port.receive(&wave).unwrap() {
+        let tick = received.unwrap();
+        assert!(tick.closes(), "A1: the port's tick {} closes", tick.tick);
+        points.push([tick.step.state[1][0].clone(), tick.step.state[0][0].clone()]);
+        ticks.push(tick);
+    }
+    let (word, _) = tone_window_of(&tone, settle, windows * length);
+    let advances: Vec<i8> = word.symbols().iter().map(|s| s.advance).collect();
+    let mut reader = SectionReader::at(points[settle].clone()).unwrap();
+    for (k, advance) in advances.iter().enumerate() {
+        let symbol = reader.advance(points[settle + k + 1].clone()).unwrap();
+        assert_eq!(symbol.advance, *advance, "the port's own section reads tick {}", settle + k);
+    }
+    let mut dictionary: Vec<i8> = Vec::new();
+    for advance in &advances[..prefix] {
+        if !dictionary.contains(advance) {
+            dictionary.push(*advance);
+        }
+    }
+    println!("§port W1 dictionary {dictionary:?}; {} ticks, each closes; elapsed {} ns", ticks.len(), clock.elapsed().as_nanos());
+    let zero = holonics::ratio::Rat::from_integer(0.into());
+    for w in 0..windows {
+        let (mut attached, mut departed) = (zero.clone(), zero.clone());
+        let mut departures = Vec::new();
+        for k in w * length..(w + 1) * length {
+            let work = &ticks[settle + k].boundary_work;
+            if dictionary.contains(&advances[k]) {
+                attached += work;
+            } else {
+                departed += work;
+                departures.push(settle + k);
+            }
+        }
+        println!(
+            "§port W{} (ticks {}..{}): attached {} ticks, work {}; departures {} at {:?}, work {}; stored energy at the end {}; elapsed {} ns",
+            w + 1,
+            settle + w * length,
+            settle + (w + 1) * length,
+            length - departures.len(),
+            exact_reading(&attached),
+            departures.len(),
+            departures,
+            exact_reading(&departed),
+            exact_reading(&ticks[settle + (w + 1) * length - 1].step.after),
+            clock.elapsed().as_nanos()
+        );
+        for &t in &departures {
+            for n in [t - 1, t, t + 1] {
+                let tick = &ticks[n];
+                println!(
+                    "§port   tick {n} advance {}{}: incident {} reflected {} work {}",
+                    advances[n - settle],
+                    if n == t { " (departure)" } else { "" },
+                    exact_reading(&tick.incident_energy),
+                    exact_reading(&tick.reflected_energy),
+                    exact_reading(&tick.boundary_work)
+                );
+            }
+        }
+    }
+}
+
+/// **C1b: the location continued over the departures** (the departure record §5a; navigation's existing
+/// owner, `TransportLocation`). The shifted passage from the settle over `C1B_WINDOWS` windows (default 6),
+/// its advances read as classes in first-occurrence order (each departure's advance its own class), is
+/// located on every two-ring frame of the declared bound with enough receiving cells. Per frame: its
+/// fibre, the survivor counts at the end of `W1`'s prefix, just before the shift, after each class's first
+/// occurrence and at the end, and, where one gauge class survives, each class's located advance in `ℤ/D`.
+/// Elapsed nanoseconds per frame. Nothing is asserted.
+#[test]
+fn the_location_continued_over_the_departures() {
+    use holonics::compression::keys::transport::{TransportFibre, TransportLocation};
+    let clock = std::time::Instant::now();
+    let windows: usize = std::env::var("C1B_WINDOWS").ok().and_then(|v| v.parse().ok()).unwrap_or(6);
+    let (settle, length, prefix, shift, by) = (120usize, 120usize, 28usize, 360usize, 3usize);
+    let tone = shifted_tone(settle + 6 * length, shift, by);
+    let (word, _) = tone_window_of(&tone, settle, windows * length);
+    let mut alphabet: Vec<i8> = Vec::new();
+    let passage: Vec<usize> = word
+        .symbols()
+        .iter()
+        .map(|s| match alphabet.iter().position(|a| *a == s.advance) {
+            Some(ordinal) => ordinal,
+            None => {
+                alphabet.push(s.advance);
+                alphabet.len() - 1
+            }
+        })
+        .collect();
+    let firsts: Vec<usize> = (0..alphabet.len()).map(|c| passage.iter().position(|&o| o == c).unwrap()).collect();
+    println!(
+        "§c1b passage {} emissions from tick {settle}; classes (advances) {alphabet:?} first at ticks {:?}; elapsed {} ns",
+        passage.len(),
+        firsts.iter().map(|f| settle + f).collect::<Vec<_>>(),
+        clock.elapsed().as_nanos()
+    );
+    let mut marks: Vec<(String, usize)> = vec![("prefix end".into(), prefix)];
+    if shift - settle <= passage.len() {
+        marks.push(("before the shift".into(), shift - settle));
+    }
+    for (c, &f) in firsts.iter().enumerate().skip(1) {
+        marks.push((format!("after class {c}'s first"), f + 1));
+    }
+    marks.push(("end".into(), passage.len()));
+    let family = FrameFamily::pairs(9).unwrap();
+    for helix in family.frames() {
+        if alphabet.len() as u64 > helix.cells() {
+            continue;
+        }
+        let started = clock.elapsed().as_nanos();
+        let location = TransportLocation::locate(helix.clone(), alphabet.len(), &[passage.clone()]).unwrap();
+        let curve = location.curve();
+        let read: Vec<String> = marks
+            .iter()
+            .map(|(name, k)| {
+                let count = &curve[(*k).min(curve.len() - 1)];
+                format!("{name} {}/{}", count.survivors, count.lifts)
+            })
+            .collect();
+        let fibre = match location.fibre() {
+            TransportFibre::Empty => "empty".to_string(),
+            TransportFibre::Plural { classes } => format!("plural ({classes} gauge classes)"),
+            TransportFibre::One(transport) => format!("one: advances {:?}", transport.advances()),
+        };
+        println!(
+            "§c1b frame {:?} (D = {}, cells {}): {fibre}; survivors/lifts: {}; curve {} points; {} ns",
+            helix.periods(),
+            helix.period(),
+            helix.cells(),
+            read.join(", "),
+            curve.len(),
+            clock.elapsed().as_nanos() - started
+        );
+    }
+}

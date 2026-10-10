@@ -276,3 +276,76 @@ On the shift passage of the shift record (tick 360, 3 samples), with the same `W
   not claimed as recovery or superiority (shift record §5).
 - **Thinking in the programming language.** The join is stated as a chart's complement, a fibre and a
   reached covector, not as an array or a filter.
+
+## 8. Measured: C1a, the port's power through the shift, and C1b's development read (developer evidence)
+
+[measured] ([receipt](receipts/2026-10-10-departure-port/C1A_C1B_DEV.v1.json); isolated worktree target, one
+thread; not yet queue-validated.)
+
+**C1a** (`the_port_books_its_power_through_the_shift`). One continuing `WavePort` receives the shifted tone's
+840 ticks.
+- **A1 at the port holds.** Every tick closes (`ReceivedTick::closes`), and the port's own `SectionReader`
+  reproduces the lock reader's advances at every tick.
+- **The dictionary and the departures.** `W1`'s dictionary is `[1, −2]`. The departures are at ticks 367,
+  373, 374, 380 and 381, all in `W3`.
+- **Booked boundary work** (exact enclosures `[⌊w⌋, ⌊w⌋ + 1)`; the exact values are rationals with denominators
+  of 3447 to 12063 bits):
+
+| Window | Attached ticks, work | Departure ticks, work | Stored energy at the end |
+|---|---|---|---|
+| `W1` | 120, `[35, 36)` | 0 | `[63, 64)` |
+| `W2` | 120, `[−7, −6)` | 0 | `[57, 58)` |
+| `W3` | 115, `[−44, −43)` | 5, `[9, 10)` | `[22, 23)` |
+| `W4` | 120, `[5, 6)` | 0 | `[27, 28)` |
+| `W5` | 120, `[35, 36)` | 0 | `[63, 64)` |
+| `W6` | 120, `[−7, −6)` | 0 | `[57, 58)` |
+
+- **Per departure tick:** 367 `[32, 33)`, 373 `[−28, −27)`, 374 `[5, 6)`, 380 `[−17, −16)`, 381 `[15, 16)`. Their
+  attached neighbours book `[−57, −56)`, `[−22, −21)`, `[6, 7)`, `[−1, 0)`, `[1, 2)` and `[8, 9)`.
+- **A6, read.**
+  - The port-power version of the foil hypothesis is refuted. Attached ticks book work of both signs in every
+    window, and the port's power does not single out departures.
+  - The shift's mark at the port is `W3`'s energy drain: the stored energy falls from `[57, 58)` to `[22, 23)`.
+    It returns to `W1`'s and `W2`'s enclosures by `W5` and `W6`.
+  - The port pairs the source's power with the ring's. The foil is the held chart and `B`, whose relative
+    motion is the field's pair slip `E − B`. Reading the foil's work there needs the field to meet the
+    departure, which is C1c.
+- **Time.** 56558723757 ns against a projection of 120000000000 ns.
+
+**C1b, development read** (`C1B_WINDOWS = 2`: the clean passage `W1`–`W2`, 240 emissions, classes `[1, −2]`).
+- **Coverage.** Of 38 frames with enough cells, 18 carry the passage with one gauge class and 20 are empty.
+- **The covering square, on the clean passage.** The located advances are:
+  - `[7, 2]`: `[1, 8]` in `ℤ/14`;
+  - `[7, 4]`: `[1, 22]` in `ℤ/28`;
+  - `[7, 6]`: `[1, 36]` in `ℤ/42`;
+  - `[7, 8]`: `[1, 50]` in `ℤ/56`.
+  Each is `≡ [1, 8] (mod 14)`. The located transport of every frame that covers `[7, 2]` projects onto
+  `[7, 2]`'s.
+- **Time.** The passage's port read took 4086896984 ns, and the 38 frames' locations took 7836588 ns together.
+
+## 9. C1c's design: the covering extension (agent-decided; the source follows its own acceptance)
+
+- **Why a covering.** The receiving ring of period 2 is replaced by one of period `2m`, and the hidden ring of
+  period 7 is kept. With `m = 3` or `4`, the frames are `[7, 6]` and `[7, 8]`, inside the family's bound and
+  coprime with 7, with 6 and 8 receiving cells, enough for the five classes the shift's passage shows.
+  - The covering `ℤ/14m → ℤ/14`, `ℓ ↦ ℓ mod 14`, is a homomorphism of the joint clocks, and it sends a
+    receiving cell `c′` to `c′ mod 2`.
+  - Pulling back along it intertwines the rotations: with `(Pf)(x) = f(x mod 2)`, the old ring's rotation
+    lifts to the new ring's, so `G′P = PG` holds for the receiving ring. The period-2 ring's characters are
+    the period-`2m` ring's characters of order dividing 2.
+  - A period change that is not a multiple, `2 → 5` for example, has no such intertwiner beyond the invariant
+    subspace, so it is not a continuation.
+- **The address square** `A′(u) mod 14 = A(u)` for every old class holds on the clean passage (§8).
+  - The old address lifts to `m` new addresses, the covering's fibre.
+  - The passage's own loop closures locate which one (the one gauge class on the covering frame). It is
+    not chosen.
+- **Still to be checked, each with its consuming equation** (§5b):
+  - the full read with the departures (C1b at `C1B_WINDOWS = 6`). Their classes' advances must be located,
+    and an empty or plural fibre is reported as such;
+  - the old classes' located transport projecting onto `[7, 2]`'s under the departures too;
+  - the receiving ring's material pulled back with the power pairing preserved;
+  - the moments, the current, the clocks and the receiving chart;
+  - the founding reference transported as `PB`, never re-founded;
+  - the source injection `E′π = PE` and `D′E′ = ρ` on the old classes;
+  - the target phases consumed through the new chart.
+  A square that fails is reported as the obstruction.
