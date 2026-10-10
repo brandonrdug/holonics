@@ -125,6 +125,24 @@ developer reads, the first rung at the queue).
   two rings read jointly), and the join to `Encoding::found`'s squares through the recovered
   `ExactPhaseCurrentSection` placement carry and the exact PCM butterfly.
 
+**October 10: the tone's retained field, the prior's certificate, and a frozen key** (#73, #386, #148;
+the [online-learning record](research/records/2026-10-10_ONLINE_LEARNING_OF_A_RINGS_SECTION_WORD_ON_ITS_LOCATED_FIELD.md),
+the [prior certificate record](research/records/2026-10-10_THE_RECEIVING_PRIORS_MOVE_IS_A_CANDIDATE_CERTIFIED_BY_THE_RECEIVING_COMPARISON.md),
+the [tone record](research/records/2026-10-10_THE_TONES_COMPLETE_CODE_MATCHED_AND_ITS_NEXT_WINDOW_FROM_THE_RETAINED_FIELD.md)).
+- **Queue-validated, conditional:**
+  - exact tone reconstruction from a released face, a delimited stream and a supplied context (`e0d0c499`);
+  - the receiving prior's move admitted only by the receiving comparison, with its deposit bound to its own
+    compared window (`393e6096`, host `Reference` only);
+  - the retained field coding the next window of the same periodic tone below a fresh field, with exact cold
+    parity (`22042885`, and with both at `5a2b02a4`).
+  - These are admitted-route results on a prefix-located chart. They are not the machine forming an
+    interpretation bridge.
+- **Open read:** a phase-shifted source stops the frozen key at one window's cokernel. Carrying the live field
+  through it, and then the existing rekey `ExecutionPort::locate_keys`, are the next reads (developer
+  evidence on `claude/tone-complete-20261010`).
+- **Held:** `reached_contact_storage_reacts_together_and_reenters_on_actual_support` fails on these sources, as on
+  `e0d0c499`. Its assertion is diagnosed as stronger than the law and is owed a restatement.
+
 **October 10: learning across two observations lands at both waves** (#73; the
 [held-carry record](research/records/2026-10-09_THE_ASKED_ENCOUNTER_TEACHES_THE_MATERIAL_THROUGH_ITS_HELD_CARRY.md)
 §7–§7l; developer reads, not yet the queue's).

@@ -1164,8 +1164,19 @@ Intelligence does not enumerate keys:
   `V_(n+1) = V_n + Σ_a T_a* V_n`. The closure stops within `d − dim V₀` strict steps, its stable rung
   is the least invariant space containing the opening, and a basis `φ_i` of it gives
   `E T_a = U_a E` with `E x = (φ_i(x))_i`: the chart of the family born from the reserve. It
-  constructs an observable transport representation. It infers no unknown transport: a residual
-  excludes families and does not specify the replacement.
+  constructs an observable transport representation once the admitted transports are known. The
+  closure itself infers no unknown transport: a residual excludes families and does not specify the
+  replacement. Locating an unknown key or transport is a different operation, and has its own owners:
+  - the turn menu (`compression::keys::TurnMenu`);
+  - the pair and transport locations (`hnn::keys::PairLocation`,
+    `compression::keys::transport::TransportLocation`);
+  - the located pair deposit (`hnn::executed::pair_deposit`);
+  - the live resident's rekey (`ExecutionPort::locate_keys`, implemented by `Reference`, below).
+
+  Historically, the laboratory's inverse and generative transport laws inferred unknown
+  conductances and enriched a declared family (laboratory `5cca1c5d`,
+  `inverse_transport.rs`, `generative_transport.rs`). They are recovered deliberately, one law at a
+  time.
 - **It forgets no failure.** Every contradiction is a death with a receipt, and the seeds of the
   eliminated families stay in the declaration. Across aeons the population's prior over families
   learns from its own deaths and selections. This is the evolved ability: a family that keeps
@@ -1175,6 +1186,33 @@ Intelligence does not enumerate keys:
 - **It encodes by the same law.** Communication between intelligences is a shared generator whose
   faces only a receiver of the right standing decodes: keys that move with their holders, not
   static ones.
+
+[project-postulate] **Interpretation routes** (Brandon, October 10: generality develops through
+learned bridges, not from one family's score). Three things stay distinct:
+1. **retaining a pattern:** the continuing field, its constitution read together with its current,
+   moments, address register and charts;
+2. **locating it through the presented circumstances:** a key or route;
+3. **the medium-specific action that realizes it:** a ring's step and inverse tick, or a motor's screw
+   word.
+
+A retained pattern can be dormant relative to an unfamiliar presentation. A familiar interpretation,
+re-located on that presentation and coupled back, can make it accessible: common rhythm relates
+drumming, piano, strings and dance while each keeps its own mechanics.
+- **What the owners do now.** Located transport founds each passage at its own located key
+  (`PassageChart::located`). That is a chart opening for the codec, not a rekey of a live resident.
+  A live resident's key is re-located only by the admitted atomic rekey `ExecutionPort::locate_keys`,
+  at an aeon boundary on a closing crib already seen. It synchronizes the open moments and the
+  address register and keeps the winding.
+- **A cross-medium relation** carries `E_next T = U E` and `D E = ρ`, or its complete residual, with its
+  source and receiver frames and clocks. It does not equate the media's material laws.
+- **What a route keeps.** A fixed or prefix-located chart demonstrates an admitted route, not the
+  continuing machine forming or reusing an interpretation bridge. A revised route keeps its producer
+  maps, its contemporary clock and receiver, its transported residual and its actual consumer.
+- **What is not a verdict.** A chart frozen from a prefix is a revisable starting code, and is not the
+  definition of learning. A reset or a cold remount is a declared narrower state, not a
+  context-free judgment of what was retained.
+- **Measured instance.** The [shift record](../research/records/2026-10-10_THE_RETAINED_FIELD_MEETS_A_SHIFT_IN_ITS_SOURCE.md)
+  reads a frozen key meeting a phase-shifted source.
 
 ## The helical code: how Holons encode
 

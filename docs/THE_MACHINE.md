@@ -185,6 +185,29 @@ an exact period are separate claims. The
 connects these owners to rotor constraint inference, knot/game navigation and the
 [robotics interface](https://github.com/brandonrdug/holonics/blob/13f8c734/docs/HARDWARE_AND_MODALITY_BOUNDARIES.md#robotics-and-simulation-boundary).
 
+[definition; October 10] **Physical dynamics executing encoded dynamics is the native composition.**
+It is not fixed laws with changing weights. In the acoustic step, a source's pressure drives a ring's
+port, the ring's own step makes the section word, the located chart executes it in the field
+(`E T = U E`, `D E = ρ`, checked at every consuming step), and the decoder's continuing state
+re-executes it with the within-cell index as the complete residual
+([record](../research/records/2026-10-10_DYNAMICS_EXECUTING_ENCODED_DYNAMICS_IS_THE_NATIVE_COMPOSITION_OF_THE_ACOUSTIC_STEP.md)).
+- **Key location belongs to that composition**
+  ([interpretation routes](ELEMENTARY_OBJECTS.md#keys-locks-and-navigation)).
+- **Kinds of map:** a declared map, a located map and a live rekey are different things.
+- **Kinds of evidence:** a whole participating encounter is not a single-chart developer read. A
+  scoped failure reports its obstructed relation, never a universal inability or a global speed or
+  compression dominance.
+- **Propagation is not carry.** Physical propagation and interference have their own exact owners:
+  `physics::wave::WaveChain` and `interfere`; Lean `Physics/Wave/{Telegrapher,Interference,Radiation}`;
+  atlas `wave.lattice-cone`, `wave.radiation-is-the-change`, `wave.intensity-first-loses-cross`. A
+  carried arithmetic remainder is a representation relation, never a substitute for that phase or
+  its superposition (Brandon, October 7).
+- **Tolerance keeps its conclusion.** It is relative to a declared receiving conclusion and keeps its
+  unresolved fibre (`receiver::release`, Lean `Foundation/ReceiverRelease`).
+- **Reception names its specializations.** Mutual reception is the general contract
+  ([receipt](ELEMENTARY_OBJECTS.md#10-receipt)). `HolonLaw::receive`'s passive zero-storage case and
+  the acoustic fixture's non-participating source are named specializations of it.
+
 [definition] These are compatible parts and declared specializations of one construction. The
 [model formula](HNN_FORMULA.md) supplies the full hypotheses, source maps and variations.
 
