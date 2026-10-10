@@ -63,10 +63,11 @@ and whether its own deposits bring it back.
 
 ## 5. The evaluation's framing (Brandon, 17:30 UTC, relayed: "don't be naive and assert that there is 'general compression superiority'. Wason selection task.")
 
-[project-postulate, as read here] Code lengths are contextual measurements of one passage, never a claim of
-codec dominance. A shorter code on a stationary tone is a confirming card: it fits many hypotheses about what
-the retained field holds. The evidence that counts is the observation that could falsify the hypothesis
-actually under test.
+[project-postulate, as read here] Code lengths are contextual measurements of one passage. A contextual
+ordering is valid, but the jump to universal codec dominance or a privileged informant is not. In this context,
+the retained field's shorter code on the stationary tone did not discriminate between hypotheses about what it
+holds. The observations to choose are those that discriminate the hypothesis actually under test, in its
+context. The Wason lesson concerns interpretation and relevant evidence in context.
 
 **The hypothesis.** The retained continuing field carries the cycle's position through its clocked receivers
 (O3's register addressed by the located navigator's clock), and that is what lowers its next-window class code.
@@ -167,3 +168,37 @@ From `W4` on, the frozen chart presents the familiar cycle at a rotated phase.
 - **F3, context:** the fresh arm (§6) and `S` per window, beside each window's series.
 - **Time:** a monitor on every per-window line. The projection takes the second shift read's measured
   upper rate. The deadline is fixed before the run, and the run stops on the first window past its bound.
+
+## 9. Measured: the frozen key pays at the shift and is falling back
+
+[measured] ([receipt](receipts/2026-10-10-tone-complete/FROZEN_KEY.v1.json); developer read at `d03db7dd`, in this
+worktree's isolated target, not yet queue-validated.) The test `the_frozen_key_carried_through_its_cokernel`
+carried the retained field through every window under `W1`'s chart and key: in-support cells through the field,
+cokernel cells as residual. Every sample decodes exactly, every stream is exhausted, and nothing is held (F1 met).
+
+| Window | Retained `D` | Residual (departures) | Framing | Class (cells) | Fresh `D` (§6) | `S` |
+|---|---:|---:|---:|---:|---:|---:|
+| `W2` | 680 | 1 (0) | 5 | 5 (120) | — | 697 |
+| `W3`, the shift | 778 | 39 (5) | 11 | 61 (115) | refused (no `[7, 2]` frame) | 840 |
+| `W4` | 700 | 1 (0) | 9 | 22 (120) | 733 | 696 |
+| `W5` | 696 | 1 (0) | 9 | 17 (120) | 735 | 697 |
+| `W6` | 689 | 1 (0) | 7 | 12 (120) | 733 | 697 |
+
+- **F2, "the shift costs the retained field": claimed.** On `W4`, the clean cycle at its rotated phase, the
+  class code is 22 bits against the stationary `W2`'s 5. The card that could have falsified the hypothesis
+  (the retained field carries the cycle's position through its clocked receivers) is turned, and does not
+  falsify it on this passage.
+- **F2, "it recovers": not claimed.** No window after the shift returns to at most 5 class bits by `W6`. The
+  class code falls `22 → 17 → 12` through the field's own deposits, reported as measured.
+- **Context (F3):**
+  - after the shift, the frozen retained field still codes each clean window below a fresh field, by 33, 39 and
+    44 bits;
+  - from `W5` on it is at or below the per-window block code (696 against 697, then 689 against 697);
+  - these are contextual readings of this passage.
+- **What this does not establish.** The field's falling cost after the shift is deposition under a frozen key.
+  It is not a located route: no rekey ran. Whether `ExecutionPort::locate_keys` at the aeon boundary after the
+  shift returns the class code to the stationary 5 faster than deposition alone is the bridge read (§7), and
+  it is now justified by this measured phase cost.
+- **Time.** The test took 228051021254 ns against a projection of 631676746944 ns. The watcher checked every
+  window increment against 105279457824 ns and did not fire.
+

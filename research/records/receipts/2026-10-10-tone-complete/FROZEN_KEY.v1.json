@@ -1,0 +1,27 @@
+{
+  "scope": "Local developer read by opus under the common lease, not claim-bearing: the shift record section 9, at source d03db7dd. Isolated target directory for the tone worktree (the build log shows this crate compiling). Projection 12 passes at 52639728912 ns = 631676746944 ns, deadline 900 s; an early-stop watcher checked every window increment against 105279457824 ns and did not fire.",
+  "runs": [
+    {
+      "scope": "test build",
+      "log_sha256": "ef0394759c88954b4142766c4075c1b86e9b57ac05e6f13a6813f9cf3c3a4e5c",
+      "lines": [
+        "BOUNDED start 10:50:07 end 10:50:08 exit 0 wall_ns 1251098685 lease_wait_ns 21040 child_peak_rss_kib 783784  deadline_s 900  cmd: cargo test -p holonics --test acoustic_encoding --no-run"
+      ]
+    },
+    {
+      "scope": "the frozen-key test with --nocapture",
+      "log_sha256": "e4c627b5fd3976562b6b3b1aecd66ea8c560a66df7d98ebdbfb97962f9237f44",
+      "lines": [
+        "running 1 test",
+        "§frozen W1 fresh: D 735; elapsed 17126950136 ns",
+        "§frozen W2 (ticks 240..360): D 680 = residual 1 (0 departures) + framing 5 + class 5 (120 cells) + indices 669, holds 0; elapsed 64327846114 ns",
+        "§frozen W3 (ticks 360..480, after the shift): D 778 = residual 39 (5 departures) + framing 11 + class 61 (115 cells) + indices 667, holds 0; elapsed 91898395434 ns",
+        "§frozen W4 (ticks 480..600, after the shift): D 700 = residual 1 (0 departures) + framing 9 + class 22 (120 cells) + indices 668, holds 0; elapsed 127692095035 ns",
+        "§frozen W5 (ticks 600..720, after the shift): D 696 = residual 1 (0 departures) + framing 9 + class 17 (120 cells) + indices 669, holds 0; elapsed 172583714291 ns",
+        "§frozen W6 (ticks 720..840, after the shift): D 689 = residual 1 (0 departures) + framing 7 + class 12 (120 cells) + indices 669, holds 0; elapsed 227982787418 ns",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 227.98s",
+        "BOUNDED start 10:50:08 end 10:53:56 exit 0 wall_ns 228051021254 lease_wait_ns 18134 child_peak_rss_kib 28856  deadline_s 900  cmd: cargo test -p holonics --test acoustic_encoding the_frozen_key_carried -- --nocapture"
+      ]
+    }
+  ]
+}
