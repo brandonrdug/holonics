@@ -16,17 +16,19 @@
   {
    "read": 1,
    "exit": 0,
-   "wall_ns": 194543005615,
    "peak_rss_kib": 805268,
-   "measured_over_projected": "194543005615/293000000000"
+   "measured_over_projected": "194543005615/293000000000",
+   "wall_ns_log": 194542986660,
+   "wall_ns_stdout": 194543005615
   },
   {
    "read": 2,
    "exit": 0,
-   "wall_ns": 195202483898,
    "peak_rss_kib": 806700,
    "measured_over_projected": "195202483898/293000000000",
-   "dump": "the surviving lineage's carrier, reading and field joint phase per tick, 600 lines; read 2 wrote them to a local file, and the committed test prints them as §k4dump lines when K4_DUMP is set (guard 7: no file system in the crate)"
+   "dump": "the surviving lineage's carrier, reading and field joint phase per tick, 600 lines; read 2 wrote them to a local file, and the committed test prints them as §k4dump lines when K4_DUMP is set (guard 7: no file system in the crate)",
+   "wall_ns_log": 195202466565,
+   "wall_ns_stdout": 195202483898
   }
  ],
  "ticks_met": 600,
@@ -80,5 +82,7 @@
   "(c) residue relation fitted on post-shift 400..619: on post-shift 620..839: below the zero relation at 220, equal at 0, above at 0, unseen class at 0",
   "(c) residue relation in-sample on post-shift 400..619: below the zero relation at 220, equal at 0, above at 0, unseen class at 0"
  ],
- "thread_budget": 1
+ "thread_budget": 1,
+ "timing_endpoints": "two endpoints of one wrapper run (k4run.py): wall_ns_log is the line written into the log after the child exits, and wall_ns_stdout is the wrapper's final line after the log is closed; measured_over_projected uses wall_ns_stdout",
+ "early_stop": "enforced by the exterior wrapper k4run.py (committed beside this receipt), not by the test source; both reads report early_stop None"
 }

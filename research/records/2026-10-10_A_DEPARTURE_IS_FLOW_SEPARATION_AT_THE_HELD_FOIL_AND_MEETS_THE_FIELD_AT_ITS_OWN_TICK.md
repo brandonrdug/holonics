@@ -1305,7 +1305,9 @@ adopted).
   (a `Resident` clone, with its moment and admitted phases) and its own `W_phys`.
   - At each `StationStep`, every surviving child clones its parent's `Resident` and `W_phys`, and eliminated parents
     are dropped within the same tick.
-  - A clone drops its kept reads, so no pending ratio crosses a branch. Each hypothesis's `W_phys` is stepped only
+  - A clone drops its kept word reads. The pending slot and its local handle do cross a departure's branch transiently,
+    and every child discards it before B0 and before the next physical update. (Corrected on review, from "no pending
+    ratio crosses a branch".) Each hypothesis's `W_phys` is stepped only
     with its own `Resident`, so resident-local handles never cross (regression (5)'s collision cannot arise in this
     consumer).
   - The measured width is at most four hypotheses: plural `4, 3, 2` at 367–369, one `[12]` at 370–372, plural `2` at
@@ -1362,6 +1364,26 @@ the gate passed; the test is `the_physical_relation_read_per_hypothesis_across_t
   - Before 367 the join has one survivor and supplies nothing the consumer reads. The key enters only through the
     departures' digits and branching, from 367 on.
   - The read is conditional on that calibration.
+  - Codex's source review confirms that no calibration-dependent number reaches the physical update or the native
+    state before 367. The native context and encoding come from `W1`, the in-dictionary inputs from `W1`'s dictionary,
+    and the join runs as parallel bookkeeping until the departures. The joint residue carrier uses the native slot's
+    own lift.
+  - It is still a calibration-conditioned experiment, not one calibrated causally by 239. A broader claim holds the
+    calibration fixed before the scored span, or checks prefix noninterference explicitly.
+- **The chronology.** The physical observation occurs once per tick. Each live parent's refine and `W_phys` step come
+  before the join's push and the native input. Children inherit the stepped parent. At each publication the actual
+  surviving object is kept, never reconstructed. The surviving lineage's earlier series is retrospective conditional
+  reporting, not a prediction that was available while the join was plural.
+- **The clocks' scope.** The asserted invariant is one observed joint offset across the hypotheses before and after each
+  departure, measured at `2 (mod 14)`. It is not equality of per-ring increments, nor global equality at every
+  ordinary tick. The fixture has the ordered periods `[7, 2]`, aperture 1 and epoch 0. The carry, grain and current
+  identities for other period families, simultaneous phases or several epochs are owed.
+- **Checks owed** (Codex):
+  - the native prefix is unchanged under a different later calibration;
+  - every retained clock and phase, before and after ordinary and departure input;
+  - the field's and the transport's ring order, and their common tick origin;
+  - each child's lineage owns its `W_phys`, and no eliminated branch's relation is reused;
+  - no target or current advance is consulted before `Φ` is read.
 - **K4, the discriminating reading.** The question is whether, on the tick it has not yet stepped on, the learned relation
   compares below the zero relation (`W = 0`, whose `Φ` is the port's stored energy).
   - On the surviving lineage it does not: below at 23, equal at 1 and above at 103 ticks before the first departure;
@@ -1442,6 +1464,8 @@ developer evidence; the gate passed; native validation requested).
   - `BoundCarrier` carries each ring's phase with its period, and `joint_phase` returns `(φ, Π_g P_g)`.
   - The joint residue chart is refused unless the relation's width is `Π_g P_g`. The W_phys test checks that refusal
     leaves the relation unchanged.
+  - It is also refused unless the pending ratio has one epoch: the slot's one current gives one phase. This fixture's
+    pending ratios have one epoch, so that refusal is unexercised. A multi-epoch clock chart is owed.
 - **The run.**
   - Ticks 240–839: 600 ticks and 620 hypothesis-ticks; the largest per hypothesis-tick was 294 ms.
   - Wall `175333628012/293000000000` of the projection, peak resident set 29216 KiB, no early stop.
@@ -1465,6 +1489,16 @@ developer evidence; the gate passed; native validation requested).
     clock is exact; its comparisons on later ticks are the measured fixture result.
   - Its 451 of 452 is empirical support on this fixture. It is not a causal identification of every lost mode, and
     not an exact simulator of future acoustic motion.
+  - **What `Φ` measures** (Codex's review).
+    - `Φ` is the discrete model state's residual energy in the declared units (`G = diag(I₂, (65/16) I₂)`), against
+      the full reading `(w, u)` after the port's exact tick.
+    - The shifted tone is integer samples, with no declared sample rate, continuous source, or sampling and
+      reconstruction relation. So the fixture shows neither that the samples are an audible waveform nor that `Φ`
+      ranks listening quality.
+    - K4's point target is not the section codec's unresolved drive fibre. A different drive with the same coarse
+      landing can be equivalent at that section receiver and still be a different full-state trajectory.
+    - The receiver contract allows preservation within a tolerance of the admitted future's faces. It does not license
+      dropping residuals that those receivers distinguish.
   - One fixture is not the architecture's definition of learning. The read is conditional on the join's calibration.
   - The relation moves no field material. The anchor seed into the field (the second join, through the Word's
     transpose) stays owed.

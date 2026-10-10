@@ -25,13 +25,14 @@
  },
  "run": {
   "exit": 0,
-  "wall_ns": 175333628012,
-  "measured_over_projected": "175333628012/293000000000",
+  "measured_over_projected": "175333642069/293000000000",
   "peak_rss_kib": 29216,
   "threads": 1,
   "ticks": 600,
   "hypothesis_ticks": 620,
-  "max_ms_per_hypothesis_tick": 294
+  "max_ms_per_hypothesis_tick": 294,
+  "wall_ns_log": 175333628012,
+  "wall_ns_stdout": 175333642069
  },
  "w_phys_test": {
   "selector": "the_learned_physical_relation_takes_a_certified_step_at_the_first_departure",
@@ -79,5 +80,20 @@
   "k4 acceptance: below the zero relation at 451 of the 452 ticks after the last publication (through tick 387)",
   "k4 joint gauge, the join's phase minus the field's: Some(2) (mod 14)",
   "k4 read through tick 839: 1 hypotheses at the end, published Some([12, 10, 9]); elapsed 175329 ms"
- ]
+ ],
+ "timing_endpoints": "two endpoints of one wrapper run (k4run.py): wall_ns_log is the line written into the log after the child exits, and wall_ns_stdout is the wrapper's final line after the log is closed; measured_over_projected uses wall_ns_stdout",
+ "early_stop": "enforced by the exterior wrapper k4run.py, not by the test source; early_stop None",
+ "scope": "one epoch: the joint residue chart reads the slot's one phase; a pending ratio with more than one epoch is refused until a multi-epoch clock chart is established",
+ "rerun_after_epoch_guard": {
+  "source": "the one-epoch guard on PhysicalCarrier::JointResidue (after 4921f071)",
+  "gate": "exit 0",
+  "w_phys_test": "exit 0",
+  "exit": 0,
+  "acceptance": "451 of 452",
+  "joint_gauge": "2 (mod 14)",
+  "wall_ns_log": 176103267037,
+  "wall_ns_stdout": 176103285271,
+  "peak_rss_kib": 2749668
+ },
+ "rss_note": "the wrapper's peak (resource.getrusage(RUSAGE_CHILDREN).ru_maxrss of its timeout child) differs across equal reads: 29216 KiB, 2749668 KiB, and 807036 KiB at a 262-tick development read. It is recorded as measured. The workload does not explain the spread; the sole validator's own resident-set measurement governs."
 }

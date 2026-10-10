@@ -1094,7 +1094,8 @@ impl Reference {
     ///
     /// `chart` declares which carrier of the same live slot the relation reads
     /// ([`crate::hnn::wave::PhysicalCarrier`]): the receiving ring's anchor, or the slot's joint phase in the
-    /// residue basis `e_φ` of the joint ring (refused unless the relation's width is `Π_g P_g`).
+    /// residue basis `e_φ` of the joint ring (refused unless the relation's width is `Π_g P_g` and the pending
+    /// ratio has one epoch: the slot's one current gives one phase).
     #[allow(clippy::too_many_arguments)]
     pub fn step_physical_receiving(
         &self,
@@ -1115,6 +1116,13 @@ impl Reference {
         match chart {
             crate::hnn::wave::PhysicalCarrier::Anchor => receiving.step(reader, &read.carriers[at], observed),
             crate::hnn::wave::PhysicalCarrier::JointResidue => {
+                // The slot carries one current, so its joint phase is one epoch's; a multi-epoch clock chart
+                // is owed before a pending ratio with several epochs is read in this chart.
+                if read.epochs.len() != 1 {
+                    return Err(HnnError::Unadmitted {
+                        reason: "the joint residue chart reads a pending ratio of one epoch",
+                    });
+                }
                 let (phase, cells) = read
                     .joint_phase()
                     .ok_or(HnnError::Unadmitted { reason: "a joint ring's cell count within u64" })?;
