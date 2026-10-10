@@ -210,8 +210,10 @@ declared before the run), the field retained throughout. It reports, per window 
 **Claims:**
 - "the retained field's cumulative code falls below the per-window block code from window `m` on",
   only where measured;
-- the whole-stream near-return is expected to stay below both on a clean cycle, and that is reported as
-  measured.
+- the whole-stream near-return is reported beside them as measured on this passage. Over `W1` and `W2` it was
+  below this implementation of `D`: `1366 = 2·683` against `1414 = 2·7·101`. That is a reading of this
+  passage and this `D`, not a bound on every learned code of every clean periodic passage (the source
+  review of `85ff84e7`).
 
 **The broader family,** where the field's chart has the classes that recur, is next after it: the
 recording's ring 20, against §29's measured block codec. Each step's acceptance is fixed in its own dated
