@@ -2460,3 +2460,149 @@ fn the_retained_field_meets_a_shift_in_its_source() {
         }
     }
 }
+
+/// The departures of a window, `(position, advance)`, written as the near-return's defect code
+/// (`section_lock::NearReturn::code`): `γ(|D| + 1)`, then each one's `γ(gap)` (from the previous one, the
+/// first from `−1`) and its advance in 3 bits (`Δℓ + 2`).
+fn write_departures(bits: &mut Vec<bool>, departures: &[(usize, i8)]) {
+    gamma_push(bits, departures.len() + 1);
+    let mut last: Option<usize> = None;
+    for &(k, advance) in departures {
+        gamma_push(bits, last.map_or(k + 1, |previous| k - previous));
+        let value = (advance + 2) as u8;
+        bits.extend((0..3).rev().map(|b| (value >> b) & 1 == 1));
+        last = Some(k);
+    }
+}
+
+/// The reader of [`write_departures`].
+fn read_departures(bits: &mut impl Iterator<Item = bool>) -> Vec<(usize, i8)> {
+    let count = gamma_pull(bits) - 1;
+    let mut last: Option<usize> = None;
+    (0..count)
+        .map(|_| {
+            let gap = gamma_pull(bits);
+            let k = last.map_or(gap - 1, |previous| previous + gap);
+            let value = (0..3).fold(0u8, |v, _| (v << 1) | u8::from(bits.next().unwrap()));
+            last = Some(k);
+            (k, value as i8 - 2)
+        })
+        .collect()
+}
+
+/// **Decode a window whose cokernel cells travel as a residual** (the shift record §8): the departures,
+/// then the framed class code of the window's in-support cells replayed through the field, the section
+/// symbols interleaved by position from the opening's class, then each tick's index and sample.
+fn decode_with_residual(
+    context: &ToneContext,
+    run: &mut ToneRun,
+    bits: &mut impl Iterator<Item = bool>,
+    opening: &[Vec<holonics::ratio::Rat>; 2],
+    start: usize,
+    length: usize,
+) -> (Vec<num_bigint::BigInt>, [Vec<holonics::ratio::Rat>; 2]) {
+    use holonics::hnn::dynamic_section::{land, quadrant};
+    use holonics::hnn::ring::ResonatorRemainders;
+    use num_bigint::BigInt;
+    let departures = read_departures(bits);
+    let code_length = gamma_pull(bits) - 1;
+    let class_bits: Vec<bool> = (0..code_length).map(|_| bits.next().unwrap()).collect();
+    let point = class_bits.iter().fold((rat(0, 1), rat(1, 2)), |(value, unit), &bit| {
+        (if bit { value + &unit } else { value }, unit / integer(2))
+    }).0;
+    let mut decoding = IntervalCode::new();
+    let (decoded, _) = context.pass_on(run, length - departures.len(), &mut |_, masses| decoding.decode(masses, &point));
+    let ordinal_of = context.classes();
+    let mut cells = decoded.into_iter();
+    let advances: Vec<i8> = (0..length)
+        .map(|k| match departures.iter().find(|(d, _)| *d == k) {
+            Some((_, advance)) => *advance,
+            None => context.dictionary[ordinal_of[cells.next().unwrap()].unwrap()],
+        })
+        .collect();
+    let mut class = quadrant(&[opening[1][0].clone(), opening[0][0].clone()]).unwrap();
+    let mut landings = Vec::with_capacity(length);
+    for advance in advances {
+        let (_, landed) = land(class, advance).unwrap();
+        landings.push(landed);
+        class = landed;
+    }
+    let zero = ResonatorRemainders::default();
+    let mut state = opening.clone();
+    let mut samples = Vec::with_capacity(length);
+    for k in 0..length {
+        let n = start + k;
+        let (lo, hi) = context
+            .operands
+            .drive_interval(n, 0, [&state[0], &state[1]], Some(landings[k]), None, &context.grain, context.range.clone())
+            .unwrap();
+        let width = (&hi - &lo).bits() as usize;
+        let index = (0..width).fold(BigInt::from(0), |value, _| (value << 1) + BigInt::from(u8::from(bits.next().unwrap())));
+        let sample = &lo + index;
+        let step = context
+            .operands
+            .step(n, &[holonics::ratio::Rat::from_integer(sample.clone()), rat(0, 1)], [&state[0], &state[1]], &zero, None)
+            .unwrap();
+        assert_eq!(quadrant(&[step.state[1][0].clone(), step.state[0][0].clone()]), Some(landings[k]), "the landing at tick {n}");
+        samples.push(sample);
+        state = [step.state[0].clone(), step.state[1].clone()];
+    }
+    (samples, state)
+}
+
+/// **The frozen key carried through its cokernel** (the shift record §8). The clean tone shifts phase by 3
+/// samples at tick 360. The retained arm (W1 fresh, then the encoder's and decoder's continuing runs) codes
+/// every window `W2 … W6` under `W1`'s chart and key: cells inside the support pass through the field;
+/// cokernel cells travel as a residual (the near-return's defect code) and do not enter the field. Every
+/// sample decodes exactly (F1); each window prints its series, its departures and its class bits with the
+/// elapsed nanoseconds since the test's start (F2 is read from them, not asserted).
+#[test]
+fn the_frozen_key_carried_through_its_cokernel() {
+    use num_bigint::BigInt;
+    let clock = std::time::Instant::now();
+    let (settle, length, prefix, windows, shift, by) = (120usize, 120usize, 28usize, 6usize, 360usize, 3usize);
+    let end = settle + windows * length;
+    let tone = shifted_tone(end, shift, by);
+    let samples_of = |a: usize, b: usize| -> Vec<BigInt> { tone[a..b].iter().map(|&x| BigInt::from(x)).collect() };
+    let mut w1 = encode_fresh_of(&tone, settle, length, prefix);
+    let (samples, mut decoder_run, decoder_context, mut decoder_state) = decode_fresh(&w1.stream, tone_state_of(&tone, settle), settle, length, prefix);
+    assert_eq!(samples, samples_of(settle, settle + length), "F1: W1 exactly");
+    println!("§frozen W1 fresh: D {}; elapsed {} ns", w1.stream.len(), clock.elapsed().as_nanos());
+    let (word, _) = tone_window_of(&tone, settle, windows * length);
+    for k in 1..windows {
+        let start = settle + k * length;
+        let opening = tone_state_of(&tone, start);
+        assert_eq!(decoder_state, opening, "the decoder holds W{}'s opening", k + 1);
+        let advances: Vec<i8> = word.symbols()[k * length..(k + 1) * length].iter().map(|s| s.advance).collect();
+        let departures: Vec<(usize, i8)> = advances.iter().enumerate().filter(|(_, a)| !w1.context.dictionary.contains(a)).map(|(i, a)| (i, *a)).collect();
+        let ordinals: Vec<usize> = advances
+            .iter()
+            .filter(|a| w1.context.dictionary.contains(a))
+            .map(|a| w1.context.dictionary.iter().position(|d| d == a).unwrap())
+            .collect();
+        let mut stream = Vec::new();
+        write_departures(&mut stream, &departures);
+        let residual_bits = stream.len();
+        let (framed, class_bits, holds) = encode_cells(&w1.context, &mut w1.run, &ordinals);
+        stream.extend(&framed);
+        let (indices, _) = tone_indices_of(&tone, &opening, start, length);
+        stream.extend(&indices);
+        let mut bits = stream.iter().copied();
+        let (samples, state) = decode_with_residual(&decoder_context, &mut decoder_run, &mut bits, &decoder_state, start, length);
+        assert!(bits.next().is_none(), "W{}'s stream ends with the window", k + 1);
+        assert_eq!(samples, samples_of(start, start + length), "F1: W{} exactly", k + 1);
+        decoder_state = state;
+        println!(
+            "§frozen W{} (ticks {start}..{}{}): D {} = residual {residual_bits} ({} departures) + framing {} + class {class_bits} ({} cells) + indices {}, holds {holds}; elapsed {} ns",
+            k + 1,
+            start + length,
+            if start >= shift { ", after the shift" } else { "" },
+            stream.len(),
+            departures.len(),
+            framed.len() - class_bits,
+            ordinals.len(),
+            indices.len(),
+            clock.elapsed().as_nanos()
+        );
+    }
+}
