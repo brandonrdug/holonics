@@ -3161,9 +3161,9 @@ fn the_departures_located_by_the_station_join() {
     // The enumeration's compute ceiling, 2^20 tuples: each tuple walks the passage once.
     let join = transport.station_join(key, &passage, &station, 4, 1 << 20).unwrap();
     println!(
-        "§join passage {} emissions; classes (advances) {alphabet:?}, known {known}; key {key}; {} tuples over ℤ/{}; port read and join {} ns",
+        "§join passage {} emissions; classes (advances) {alphabet:?}, known {known}; key {key}; {} branches over ℤ/{}; port read and join {} ns",
         passage.len(),
-        join.candidates,
+        join.branched,
         transport.helix().period(),
         clock.elapsed().as_nanos()
     );
@@ -3192,10 +3192,18 @@ fn the_departures_located_by_the_station_join() {
     // Causally: the fibre on every reached prefix from the first departure. A whole-passage read uses the
     // clean span after the transient (its future) and is a retrospective check; the consumer publishes only
     // at the first reached boundary where the fibre is one.
+    // The consumer's carrier: one incremental state, fed each emission as it arrives; nothing of an
+    // emission is kept after it is consumed. P2 compares its readings with the independent whole-tuple
+    // enumeration's receipt (`STATION_JOIN.v1`).
     let first_departure = passage.iter().position(|&c| c >= known).unwrap();
     let mut published = None;
+    let mut state = transport.open_station_join(key, 4, 1 << 20).unwrap();
+    for k in 0..first_departure {
+        state.push(passage[k], station[k]).unwrap();
+    }
     for end in first_departure + 1..=passage.len().min(first_departure + 40) {
-        let reached = transport.station_join(key, &passage[..end], &station[..end], 4, 1 << 20).unwrap();
+        state.push(passage[end - 1], station[end - 1]).unwrap();
+        let reached = state.reading();
         let reading = match &reached.fibre {
             StationFibre::One(tuple) => {
                 if published.is_none() {
@@ -3206,7 +3214,7 @@ fn the_departures_located_by_the_station_join() {
             StationFibre::Plural { solutions } => format!("plural ({solutions})"),
             StationFibre::Empty => "empty".to_string(),
         };
-        println!("§join reached through tick {} ({} new classes so far): {reading}", settle + end - 1, passage[..end].iter().filter(|&&c| c >= known).collect::<std::collections::BTreeSet<_>>().len());
+        println!("§join reached through tick {} (domain {:?}): {reading}", settle + end - 1, reached.domain);
     }
     println!("§join first publication from a reached prefix: {published:?}; elapsed {} ns", clock.elapsed().as_nanos());
 }

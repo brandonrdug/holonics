@@ -775,3 +775,15 @@ anticipate later ones:
   representative is chosen.
 - **P4.** The physical port advances every tick.
 - **P5, a reading, not asserted.** The class code of `W4` to `W6` against the frozen arm's series.
+
+**Measured: the incremental owner** ([receipt](receipts/2026-10-10-departure-port/STATION_JOIN.v2.json); the gate
+passed at this source).
+- **The carrier.** `StationJoinState` (`open_station_join`, `push`, `reading`) carries the survivors and
+  consumes each emission as it arrives.
+- **P2 holds.** Its reading at every reached tick equals the independent whole-tuple enumeration
+  (`STATION_JOIN.v1`): plural 4, 3, 2; one `[12]` from 370 to 372 (domain `{2}`); plural 2 from 373 to 386; and
+  one `[12, 10, 9]` from 387 (domain `{2, 0, −1}`). The profile and the 18 obstructions are the same.
+- `station_join` over a whole passage is now a fold of the same state. A read that includes a boundary's
+  future remains a retrospective check.
+- **The field side** (one continuing field per surviving hypothesis over the shared physical port) is the
+  open interface. It is read at the reference port before any field-side source.
