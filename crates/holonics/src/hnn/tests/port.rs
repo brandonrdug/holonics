@@ -1352,9 +1352,10 @@ fn refine_refuses_beyond_the_pending_capacity() {
 }
 
 /// Design (c)'s handles under refusal (review S11, S12, S14): a compare refused for its target (the
-/// wrong aperture, a cell that is not one-hot) leaves its pending ratio open, and a deposit refused
-/// as stale leaves the published constitution, the first law's ledger and its staged deposit as
-/// they were; a pending handle's bits count its ratio and the logits it emitted.
+/// wrong aperture, a cell that is not one-hot) leaves its pending ratio open; a deposit whose compared
+/// window a later compare replaced is refused typed (the prior certificate record §4a), before and
+/// after the later deposit publishes, leaving the published constitution, the first law's ledger and
+/// its staged deposit as they were; a pending handle's bits count its ratio and the logits it emitted.
 #[test]
 fn a_refused_compare_or_deposit_leaves_its_handle_and_the_resident() {
     let field = chain();
@@ -1404,19 +1405,23 @@ fn a_refused_compare_or_deposit_leaves_its_handle_and_the_resident() {
     let (second, _) = reference
         .compare(&mut resident, again, &encoded(&field, &[2, 3]))
         .unwrap();
-    reference.deposit(&mut resident, first).unwrap();
     let (published, ledger) = (resident.constitution().clone(), resident.ledger().clone());
     assert_eq!(
-        reference.deposit(&mut resident, second).unwrap_err(),
-        HnnError::StaleDeposit {
-            staged: 0,
-            published: 1
-        }
+        reference.deposit(&mut resident, first).unwrap_err(),
+        HnnError::ReplacedComparison { staged: first.0 }
+    );
+    assert_eq!(resident.constitution(), &published);
+    assert_eq!(resident.ledger(), &ledger);
+    reference.deposit(&mut resident, second).unwrap();
+    let (published, ledger) = (resident.constitution().clone(), resident.ledger().clone());
+    assert_eq!(
+        reference.deposit(&mut resident, first).unwrap_err(),
+        HnnError::ReplacedComparison { staged: first.0 }
     );
     assert_eq!(resident.constitution(), &published);
     assert_eq!(resident.ledger(), &ledger);
     reference
-        .discard(&mut resident, Handle::Staged(second))
+        .discard(&mut resident, Handle::Staged(first))
         .unwrap();
 }
 

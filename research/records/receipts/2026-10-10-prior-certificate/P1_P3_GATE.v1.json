@@ -1,0 +1,52 @@
+{
+  "scope": "Local developer reads by opus under the common lease, not claim-bearing: the prior certificate record section 5, P1 (restated test), P3 and gate 1, on the source of this commit series. The before-reads of P3 are the D2 receipt run of the online-learning record (same learner source).",
+  "runs": [
+    {
+      "scope": "warm build",
+      "log_sha256": "e4b336aa7f49714063fd8365f4b375e687293d1672300956a61d85f65dd8c469",
+      "lines": [
+        "BOUNDED start 08:33:37 end 08:33:51 exit 0 wall_ns 13471441000 lease_wait_ns 22783 child_peak_rss_kib 2750656  deadline_s 600  cmd: cargo test -p holonics --lib --tests --no-run"
+      ]
+    },
+    {
+      "scope": "lib hnn::tests::constitution 41 of 41 with the restated ledger test",
+      "log_sha256": "6aec848729ecf93ef56cc5966e27949efaad89416790a525815aff5d98a35149",
+      "lines": [
+        "test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 1167 filtered out; finished in 1.77s",
+        "BOUNDED start 08:33:51 end 08:33:53 exit 0 wall_ns 1867378326 lease_wait_ns 23353 child_peak_rss_kib 49528  deadline_s 300  cmd: cargo test -p holonics --lib hnn::tests::constitution"
+      ]
+    },
+    {
+      "scope": "test acoustic_encoding 11 of 11 (P3)",
+      "log_sha256": "859914a29166b112bd98aadc083cb6832c19416581ec0b680c4463e373f0cd29",
+      "lines": [
+        "§10 settle 120 frame [7, 2] clocked false: τ 7 from the 28-cell prefix; cells 60..120 population, learner [2862939102324089325693319552367/79228162514264337593543950336, 2862939102324089326111890502431/79228162514264337593543950336] against twin [60, 60]; continued 12 of 14; the -2 cells [(110, Ratio { numer: 52022594671032802875802384065, denom: 19807040628566084398385987584 }), (117, Ratio { numer: 205640088516998667922036373377, denom: 79228162514264337593543950336 })]; letters charge 0 bits; frozen chart 18 bits (13981 ms)",
+        "§10 settle 120 frame [7, 2] clocked true: τ 7 from the 28-cell prefix; cells 60..120 population, learner [210394656260105140787749656985/39614081257132168796771975168, 420789312520210286597877265063/79228162514264337593543950336] against twin [60, 60]; continued 14 of 14; the -2 cells [(110, Ratio { numer: 1742918875882706778865368199, denom: 19807040628566084398385987584 }), (117, Ratio { numer: 6481540664280329703032684497, denom: 79228162514264337593543950336 })]; letters charge 17 bits; frozen chart 18 bits (23932 ms)",
+        "§10 settle 120 frame [7, 2]: C3'' the clocked learner's upper 420789312520210286597877265063/79228162514264337593543950336 against the cell-only learner's lower 2862939102324089325693319552367/79228162514264337593543950336",
+        "§9 frame [7, 2]: D2 stream 703 bits = framing 9 + class code 25 (cells 28..120) + indices 669 (120 ticks); the prefix's 28 cells are context (one bit each if sent); holds 0; the near-return codes the word in (27, 360)",
+        "§10 settle 120 frame [9, 2] clocked false: τ 7 from the 28-cell prefix; cells 60..120 population, learner [1430636136730653272579252038363/39614081257132168796771975168, 2861272273461306546978986375817/79228162514264337593543950336] against twin [60, 60]; continued 12 of 14; the -2 cells [(110, Ratio { numer: 208096614519319956441552897151, denom: 79228162514264337593543950336 }), (117, Ratio { numer: 102799805385586346079863718705, denom: 39614081257132168796771975168 })]; letters charge 0 bits; frozen chart 21 bits (33731 ms)",
+        "§10 settle 120 frame [9, 2] clocked true: τ 7 from the 28-cell prefix; cells 60..120 population, learner [417072790487132804216370410281/79228162514264337593543950336, 417072790487132809291134732311/79228162514264337593543950336] against twin [60, 60]; continued 14 of 14; the -2 cells [(110, Ratio { numer: 7009057866060127711674322967, denom: 79228162514264337593543950336 }), (117, Ratio { numer: 102787273054622747018374035, denom: 1237940039285380274899124224 })]; letters charge 17 bits; frozen chart 21 bits (43392 ms)",
+        "§10 settle 120 frame [9, 2]: C3'' the clocked learner's upper 417072790487132809291134732311/79228162514264337593543950336 against the cell-only learner's lower 1430636136730653272579252038363/39614081257132168796771975168",
+        "§10 settle 123 frame [7, 2] clocked false: τ 7 from the 28-cell prefix; cells 60..120 population, learner [2674657443601829302428856038567/79228162514264337593543950336, 2674657443601829302619623187305/79228162514264337593543950336] against twin [60, 60]; continued 12 of 14; the -2 cells [(107, Ratio { numer: 101891134971492863946971687953, denom: 39614081257132168796771975168 }), (114, Ratio { numer: 12607982479233925733642781959, denom: 4951760157141521099596496896 })]; letters charge 0 bits; frozen chart 18 bits (56162 ms)",
+        "§10 settle 123 frame [7, 2] clocked true: τ 7 from the 28-cell prefix; cells 60..120 population, learner [416887420596395688760419073151/79228162514264337593543950336, 104221855149098922600476873715/19807040628566084398385987584] against twin [60, 60]; continued 14 of 14; the -2 cells [(107, Ratio { numer: 713040197525724883225812043, denom: 9903520314283042199192993792 }), (114, Ratio { numer: 5089189015353188373287473645, denom: 79228162514264337593543950336 })]; letters charge 17 bits; frozen chart 18 bits (65776 ms)",
+        "§10 settle 123 frame [7, 2]: C3'' the clocked learner's upper 104221855149098922600476873715/19807040628566084398385987584 against the cell-only learner's lower 2674657443601829302428856038567/79228162514264337593543950336",
+        "§10 settle 123 frame [9, 2] clocked false: τ 7 from the 28-cell prefix; cells 60..120 population, learner [669655123430389733689801431317/19807040628566084398385987584, 2678620493721558949605009808109/79228162514264337593543950336] against twin [60, 60]; continued 12 of 14; the -2 cells [(107, Ratio { numer: 204877213141450674355797604055, denom: 79228162514264337593543950336 }), (114, Ratio { numer: 25289690325486905660830435761, denom: 9903520314283042199192993792 })]; letters charge 0 bits; frozen chart 21 bits (75884 ms)",
+        "§10 settle 123 frame [9, 2] clocked true: τ 7 from the 28-cell prefix; cells 60..120 population, learner [318979942629657929505930091807/79228162514264337593543950336, 318979942629657971733438444537/79228162514264337593543950336] against twin [60, 60]; continued 14 of 14; the -2 cells [(107, Ratio { numer: 13721045615762535226232323905, denom: 79228162514264337593543950336 }), (114, Ratio { numer: 12870278871460676893301968093, denom: 79228162514264337593543950336 })]; letters charge 17 bits; frozen chart 21 bits (85773 ms)",
+        "§10 settle 123 frame [9, 2]: C3'' the clocked learner's upper 318979942629657971733438444537/79228162514264337593543950336 against the cell-only learner's lower 669655123430389733689801431317/19807040628566084398385987584",
+        "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 85.77s",
+        "BOUNDED start 08:33:53 end 08:35:18 exit 0 wall_ns 85832943937 lease_wait_ns 22152 child_peak_rss_kib 49264  deadline_s 300  cmd: cargo test -p holonics --test acoustic_encoding -- --nocapture"
+      ]
+    },
+    {
+      "scope": "gate 1",
+      "log_sha256": "117bdea614388e343ec5f015a86b5d8b5c6e061f2a10da81ff0f9b5b6c470e6e",
+      "lines": [
+        "gate check: ok (13087 ms)",
+        "gate guard-lints: ok (19650 ms)",
+        "test result: ok. 63 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s",
+        "gate guard-doctests: ok (27703 ms)",
+        "BOUNDED start 08:35:18 end 08:36:19 exit 0 wall_ns 60448681718 lease_wait_ns 22943 child_peak_rss_kib 1883080  deadline_s 300  cmd: bash tools/gate.sh"
+      ]
+    }
+  ]
+}

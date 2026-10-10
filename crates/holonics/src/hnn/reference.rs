@@ -160,7 +160,8 @@ use crate::hnn::HnnError;
 use crate::hnn::chart::{ChartReading, ChartStart, Charts, Remainders};
 use crate::hnn::constitution::{
     CAMPAIGN_ONE_BUDGET, Carrier, CarrierBits, Constitution, DepositReading, FactorGradient,
-    FactorStep, Family, LandmarkStep, LinearLocus, LinearStep, Locus, Reach, Sample,
+    FactorStep, Family, LandmarkStep, LinearLocus, LinearStep, Locus, PriorCertificate, Reach,
+    Sample,
 };
 use crate::hnn::contact::{SiteReading, site_readings};
 use crate::hnn::field::{ConstitutionRead, Current, Field};
@@ -174,7 +175,9 @@ use crate::hnn::port::{
     port_receipt, release_width, resonance_reading, source_order, wrote_all,
 };
 use crate::hnn::propagation::{Operands, contact_exponent, path_attenuation};
-use crate::hnn::ratio::{Faces, HolonRatio, PhaseRatio, RatioCovector, target_phases};
+use crate::hnn::ratio::{
+    Faces, HolonRatio, PhaseRatio, RatioCovector, TargetPhases, target_phases,
+};
 use crate::hnn::realization::{apply_rows, indexed, outer_rows};
 use crate::hnn::receiving::{
     ActiveAddress, ReceivingPhases, ReceivingStep, Scored, grain_logits, tree_code_length,
@@ -415,21 +418,38 @@ struct StagedSlot {
 struct Arrived {
     ratio: PendingRatio,
     targets: Vec<usize>,
+    /// The targets' phases in the cut's frame, from the compare that set this operand (the prior
+    /// certificate record §2): a re-read's phase excess is read against them.
+    anchors: TargetPhases,
     /// The opening the compared word opened on, so the successor's re-read opens on it too.
     opening: WordOpening,
+    /// [definition; agent-inferred, October 10; the prior certificate record §2] The staged handle the
+    /// compare that set this operand produced: a deposit re-reads (and certifies on) only its own
+    /// compared window, and a staged deposit from an earlier compare is refused
+    /// ([`HnnError::ReplacedComparison`]). `None` after a restore, which admits no open staged handle.
+    staged: Option<StagedId>,
+}
+
+/// [definition; agent-inferred, October 10; the prior certificate record §2] **One re-read of the
+/// arrived targets at a constitution**: the code under the receiver's population (ruling A), the
+/// Holon ratio of the re-read faces against the arrived target phases (its exact phase excess and
+/// the faces the reading-identity witness compares), and the charts' readings.
+struct Reread {
+    code: ExactInterval,
+    ratio: HolonRatio,
+    readings: Vec<ChartReading>,
 }
 
 impl Arrived {
-    /// The arrived targets' code length at a constitution under its receiver's population (ruling
-    /// A), read from the executed faces (the resident's charts warm-started and refined), the
-    /// constitution's tree at the targets' addresses and its population's likelihoods, with the
-    /// charts' readings.
-    fn code_length(
+    /// The arrived targets re-read at a constitution: the executed faces (the resident's charts
+    /// warm-started and refined), the constitution's tree at the targets' addresses and its
+    /// population's likelihoods ([`Reread`]).
+    fn reread(
         &self,
         field: &Field,
         constitution: &Constitution,
         charts: &mut Charts,
-    ) -> Result<(ExactInterval, Vec<ChartReading>), HnnError> {
+    ) -> Result<Reread, HnnError> {
         let (word, against) = self.ratio.read_against_on(
             field,
             constitution,
@@ -438,10 +458,28 @@ impl Arrived {
             &self.opening,
         )?;
         let scored = self.ratio.scored(constitution, &against, &self.targets)?;
-        Ok((window_code_length(&scored.model)?, word.operands().charts()))
+        let ratio = HolonRatio::compare(against.faces, &self.targets, &self.anchors)?;
+        Ok(Reread {
+            code: window_code_length(&scored.model)?,
+            ratio,
+            readings: word.operands().charts(),
+        })
+    }
+
+    /// The arrived targets' code length at a constitution under its receiver's population (ruling
+    /// A), with the charts' readings ([`Arrived::reread`]).
+    fn code_length(
+        &self,
+        field: &Field,
+        constitution: &Constitution,
+        charts: &mut Charts,
+    ) -> Result<(ExactInterval, Vec<ChartReading>), HnnError> {
+        let read = self.reread(field, constitution, charts)?;
+        Ok((read.code, read.readings))
     }
 
     fn bits(&self) -> u64 {
+        let rat = |x: &Rat| x.numer().bits() + x.denom().bits() + 1;
         self.ratio.bits()
             + opening_bits(&self.opening)
             + self
@@ -449,6 +487,24 @@ impl Arrived {
                 .iter()
                 .map(|target| BigInt::from(*target).bits() + 1)
                 .sum::<u64>()
+            + self.anchors.branch.bits()
+            + 1
+            + self.anchors.phases.iter().map(rat).sum::<u64>()
+    }
+}
+
+/// The target phases a compared ratio read, every phase a station ([`HolonRatio::compare`]).
+fn compared_anchors(holon: &HolonRatio) -> TargetPhases {
+    TargetPhases {
+        branch: holon
+            .phases()
+            .first()
+            .map_or_else(BigInt::zero, |phase| phase.branch.clone()),
+        phases: holon
+            .phases()
+            .iter()
+            .map(|phase| phase.target_phase.clone())
+            .collect(),
     }
 }
 
@@ -1677,6 +1733,7 @@ impl ExecutionPort for Reference {
             holon,
             covector,
         } = compare_phase(&field, &resident.constitution, ratio, against, target)?;
+        let anchors = compared_anchors(&holon);
         let map = resident
             .constitution
             .receiving_map(phases.ring())
@@ -1741,7 +1798,9 @@ impl ExecutionPort for Reference {
         resident.arrived = Some(Arrived {
             ratio,
             targets,
+            anchors,
             opening,
+            staged: Some(id),
         });
         Ok((
             id,
@@ -1783,9 +1842,15 @@ impl ExecutionPort for Reference {
             expected: 1,
             found: 0,
         })?;
+        // The deposit's own compared window, bound by identity before any candidate is formed.
+        if arrived.staged != Some(staged) {
+            return Err(HnnError::ReplacedComparison { staged: staged.0 });
+        }
         let start = Instant::now();
         let retention = resident.retention();
-        let (next, reading) = match resident
+        // The moving pass: the certified descent with each located receiving prior moved to its
+        // member, the candidate the receiving comparison certifies below.
+        let (moved, moved_reading) = match resident
             .constitution
             .deposited_within(&slot.deposit, &retention)
         {
@@ -1797,15 +1862,70 @@ impl ExecutionPort for Reference {
             }
             Err(refusal) => return Err(refusal),
         };
+        // The held successor (the prior certificate record §2): the same deposit with every prior
+        // held, formed only where a prior moved.
+        let held = if moved_reading.prior_moved() {
+            match resident
+                .constitution
+                .deposited_within_holding_priors(&slot.deposit, &retention)
+            {
+                Ok(published) => Some(published),
+                Err(refusal @ HnnError::ConstitutionBudget { .. }) => {
+                    resident.staged.remove(&staged);
+                    resident.stop = BudgetStop::of(&refusal);
+                    return Err(refusal);
+                }
+                Err(refusal) => return Err(refusal),
+            }
+        } else {
+            None
+        };
         // Every fallible step is taken on the successor before anything is published, so a refusal
         // leaves the predecessor, the ledger and the staged deposit as they were (review S12).
         let deposited = start.elapsed();
         let start = Instant::now();
         // The successor re-read can refuse late (for example, a newly certified loaded resonator
         // chart). Keep its chart and tally writes private until the receipt and first-law ledger
-        // also accept the same reread.
-        let mut next_charts = resident.charts.clone();
-        let (reread, readings) = arrived.code_length(&field, &next, &mut next_charts)?;
+        // also accept the same reread. Where a prior moved, both successors are re-read, each with
+        // its own charts, and the move commits only when the admission admits it with the held
+        // successor the producing side; otherwise the held successor commits whole.
+        let mut moved_charts = resident.charts.clone();
+        let moved_read = arrived.reread(&field, &moved, &mut moved_charts)?;
+        let (next, reading, read, next_charts) = match held {
+            None => (moved, moved_reading, moved_read, moved_charts),
+            Some((held, held_reading)) => {
+                let mut held_charts = resident.charts.clone();
+                let held_read = arrived.reread(&field, &held, &mut held_charts)?;
+                let certificate = PriorCertificate {
+                    held: (held_read.code.clone(), held_read.ratio.excess()),
+                    moved: (moved_read.code.clone(), moved_read.ratio.excess()),
+                    decision: crate::hnn::word::continuation::decide(
+                        &held_read.code,
+                        &held_read.ratio.excess(),
+                        &moved_read.code,
+                        &moved_read.ratio.excess(),
+                        crate::hnn::word::continuation::reading_identity(
+                            &held_read.ratio,
+                            &moved_read.ratio,
+                        ),
+                    ),
+                };
+                if certificate.decision.is_ok() {
+                    let mut reading = moved_reading;
+                    reading.prior_certificate = Some(certificate);
+                    (moved, reading, moved_read, moved_charts)
+                } else {
+                    let mut reading = held_reading;
+                    reading.prior_certificate = Some(certificate);
+                    (held, reading, held_read, held_charts)
+                }
+            }
+        };
+        let Reread {
+            code: reread,
+            readings,
+            ..
+        } = read;
         let mut next_tally = resident.tally.clone();
         next_tally.read(&readings);
         let reread_time = start.elapsed();

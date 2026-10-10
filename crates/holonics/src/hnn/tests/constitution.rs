@@ -779,6 +779,58 @@ fn chain_run() -> &'static [Deposited] {
     })
 }
 
+/// **A staged deposit certifies only on its own compared window, where its prior would move** (the
+/// prior certificate record §4a; Codex's review of `42a2ec92`): on the chain, whose receiving prior is
+/// located, the loop compares and deposits until a staged deposit's moving pass moves the prior. There
+/// a second compare stages another deposit and replaces the arrived window: the first handle's deposit
+/// is refused typed before any candidate is formed, the constitution and the ledger unchanged; the
+/// second, compared on the arrived window, deposits.
+#[test]
+fn a_staged_deposit_is_refused_once_a_later_compare_replaced_its_window() {
+    let field = super::learning::chain_two();
+    let reference = Reference::new(8, OPEN_BUDGET);
+    let mut resident = reference.mount(&field, &Current::at_rest(&field)).unwrap();
+    let (moment_id, _) = reference
+        .ingest(&mut resident, None, &encoded(&field, &[1, 0, 1, 0, 0]))
+        .unwrap();
+    let phases = resident.admitted()[0].clone();
+    let targets = [[0usize, 1], [0, 1], [1, 1], [1, 0], [0, 0], [0, 0], [1, 1]];
+    let mut met = false;
+    for k in 0..targets.len() {
+        let (first, _) = reference.refine(&mut resident, &moment_id, &phases).unwrap();
+        let (a, compared) = reference
+            .compare(&mut resident, first, &encoded(&field, &targets[k]))
+            .unwrap();
+        let deposit = compared.deposit.into_present().unwrap();
+        let moves = resident
+            .constitution()
+            .deposited_within(&deposit, &resident.retention())
+            .unwrap()
+            .1
+            .prior_moved();
+        if !moves {
+            reference.deposit(&mut resident, a).unwrap();
+            continue;
+        }
+        let (second, _) = reference.refine(&mut resident, &moment_id, &phases).unwrap();
+        let (b, _) = reference
+            .compare(&mut resident, second, &encoded(&field, &targets[(k + 1) % targets.len()]))
+            .unwrap();
+        let (before, ledger) = (resident.constitution().clone(), resident.ledger().clone());
+        assert_eq!(
+            reference.deposit(&mut resident, a).unwrap_err(),
+            HnnError::ReplacedComparison { staged: a.0 }
+        );
+        assert_eq!(resident.constitution(), &before, "a refused deposit moves nothing");
+        assert_eq!(resident.ledger(), &ledger);
+        reference.deposit(&mut resident, b).unwrap();
+        assert_ne!(resident.constitution().commit(), before.commit());
+        met = true;
+        break;
+    }
+    assert!(met, "the chain's located prior moves at some staged deposit");
+}
+
 /// One carried array of a locus, flat in the carry's entry order.
 fn entries(theta: &Constitution, locus: Locus, carrier: Carrier) -> Vec<Rat> {
     let ring = |g: usize| match locus {
@@ -1103,14 +1155,17 @@ fn the_budgeted_carry_accounts_for_every_update() {
                 .sum::<u64>()
     }));
     assert!(run.iter().any(|(.., reading)| reading.stepped > 0));
-    // The chain's receiving prior is located (from `2^0`) and moves on this run, so the ledger
-    // reads a move's updates as well as the steps'.
-    assert!(run.iter().any(|(.., reading)| {
-        reading
-            .charts
-            .iter()
-            .any(|(_, chart)| chart.prior.as_ref().is_some_and(|prior| prior.to != prior.from))
-    }));
+    // The chain's receiving prior is located (from `2^0`) and its member differs from the prior in
+    // force on this run, so the port reads the move's certificate (the prior certificate record §2)
+    // and the ledger reads the committed successor's updates: a move's where the receiving
+    // comparison admits it, the descent's alone where the prior holds.
+    let certified: Vec<_> = run
+        .iter()
+        .filter_map(|(.., reading)| reading.prior_certificate.as_ref())
+        .map(|certificate| certificate.decision)
+        .collect();
+    println!("the chain's prior certificates: {certified:?}");
+    assert!(!certified.is_empty());
 }
 
 /// Lean `HNN/LatticeDeposit.{gamma_kraft_lt_one, release_bounded_since_founding,

@@ -1,8 +1,10 @@
-//! [definition; agent-inferred, October 4] The whole resident passage, format version 2.
+//! [definition; agent-inferred, October 4] The whole resident passage, format version 3.
 //!
 //! Retain exactly the operands admitted future actions may read: the lift, optional one open
 //! moment, aeon, first-law balance, charts, address including held contact-site kinds,
-//! admitted declaring phases, handle counter and the one arrived comparison/opening.
+//! admitted declaring phases, handle counter and the one arrived comparison/opening with its
+//! target phases (version 3, October 10: the prior certificate reads its phase excess against
+//! them; a version 2 passage is refused, not upgraded).
 //! Arrived is a bounded contemporary operand, not a history or a frozen material cut.
 //! Immediate close, or ingest then close without another compare, may read it.
 //!
@@ -36,7 +38,7 @@ impl Resident {
             return refused("an exhausted resident handle counter");
         }
         let mut s = String::new();
-        line(&mut s, "resident-passage", [2]);
+        line(&mut s, "resident-passage", [3]);
         line(&mut s, "opens", [match self.opens {
             Opens::AtRest => "rest",
             Opens::OnMotion => "motion",
@@ -68,6 +70,8 @@ impl Resident {
                 line(&mut s, "arrived", ["some"]);
                 arrived.ratio.write_saved(&mut s);
                 line(&mut s, "targets", &arrived.targets);
+                line(&mut s, "target-branch", [&arrived.anchors.branch]);
+                line(&mut s, "target-phases", &arrived.anchors.phases);
                 write_opening(&mut s, &arrived.opening);
             }
         }
@@ -144,7 +148,20 @@ impl Resident {
                 {
                     return refused("the arrived targets against their aperture and alphabet");
                 }
-                Some(Arrived { ratio, targets, opening: read_word_opening(&field, &mut next)? })
+                let branch: BigInt = value(
+                    keyed(next("the arrived targets' branch")?, "target-branch", "the arrived targets' branch")?
+                        .first(),
+                    "the arrived targets' branch",
+                )?;
+                let phases: Vec<Rat> = values(
+                    &keyed(next("the arrived target phases")?, "target-phases", "the arrived target phases")?,
+                    "the arrived target phases",
+                )?;
+                if phases.len() != targets.len() {
+                    return refused("the arrived target phases against their targets");
+                }
+                let anchors = TargetPhases { branch, phases };
+                Some(Arrived { ratio, targets, anchors, opening: read_word_opening(&field, &mut next)?, staged: None })
             }
             _ => return refused("the arrived operand"),
         };
@@ -177,8 +194,8 @@ fn read_opening<'a>(
 ) -> Result<(Current, Vec<ReceivingPhases>, Opens), HnnError> {
     let version: Vec<u64> = counted(next("the resident passage version")?,
         "resident-passage", 1, "the resident passage version")?;
-    if version[0] != 2 {
-        return refused("the resident passage version (expected 2)");
+    if version[0] != 3 {
+        return refused("the resident passage version (expected 3)");
     }
     let opens = match keyed(next("the declared opening")?, "opens", "the declared opening")?.as_slice() {
         ["rest"] => Opens::AtRest,
