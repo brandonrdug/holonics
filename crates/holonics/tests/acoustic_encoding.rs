@@ -2775,7 +2775,7 @@ fn the_location_continued_over_the_departures() {
     }
 }
 
-/// **C1b′: the key change located at the shift** (the departure record §9a; the existing owners
+/// **C1b′: the endpoints' key relation across the shift** (it relates the endpoints and does not locate the change time) (the departure record §9a; the existing owners
 /// `TransportLocation` and `LocatedTransport::{keys, lifts, regenerate}`). On every frame that carries the
 /// clean passage `W1`–`W2` with one gauge class, its located transport is kept fixed:
 /// - the pre-shift key fibre is the keys regenerating the clean passage from the settle;

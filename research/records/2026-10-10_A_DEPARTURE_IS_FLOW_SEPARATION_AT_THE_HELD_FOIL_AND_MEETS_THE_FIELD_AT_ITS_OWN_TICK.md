@@ -379,7 +379,7 @@ thread; not yet queue-validated.)
 - **What the departure is evidence of.** The source's phase moved at the shift: its key changed. C1c must
   account for that reached change (of forcing, key or material), or for a revised receiving relation,
   together with the covering and its timed squares. It never grants a new initial key at a window boundary.
-- **C1b′, the key change located at the shift** (`the_key_change_located_at_the_shift`; existing owners
+- **C1b′, the endpoints' key relation across the shift** (`the_key_change_located_at_the_shift`; existing owners
   only).
   - On each frame carrying the clean passage with one gauge class, the located transport is held fixed.
   - The key fibre of the clean post-transient passage (from the tick after the last departure) is located
