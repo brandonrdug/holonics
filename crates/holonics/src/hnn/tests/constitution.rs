@@ -1103,14 +1103,17 @@ fn the_budgeted_carry_accounts_for_every_update() {
                 .sum::<u64>()
     }));
     assert!(run.iter().any(|(.., reading)| reading.stepped > 0));
-    // The chain's receiving prior is located (from `2^0`) and moves on this run, so the ledger
-    // reads a move's updates as well as the steps'.
-    assert!(run.iter().any(|(.., reading)| {
-        reading
-            .charts
-            .iter()
-            .any(|(_, chart)| chart.prior.as_ref().is_some_and(|prior| prior.to != prior.from))
-    }));
+    // The chain's receiving prior is located (from `2^0`) and its member differs from the prior in
+    // force on this run, so the port reads the move's certificate (the prior certificate record §2)
+    // and the ledger reads the committed successor's updates: a move's where the receiving
+    // comparison admits it, the descent's alone where the prior holds.
+    let certified: Vec<_> = run
+        .iter()
+        .filter_map(|(.., reading)| reading.prior_certificate.as_ref())
+        .map(|certificate| certificate.decision)
+        .collect();
+    println!("the chain's prior certificates: {certified:?}");
+    assert!(!certified.is_empty());
 }
 
 /// Lean `HNN/LatticeDeposit.{gamma_kraft_lt_one, release_bounded_since_founding,

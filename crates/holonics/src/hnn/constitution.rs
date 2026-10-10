@@ -558,6 +558,7 @@ use crate::ratio::linear::vector::{
     Chart, IntegralMatrix, integer_dot, integral, lcm, matrix_form,
 };
 use crate::ratio::linear::{ExactLinearError, ExactRatMatrix};
+use crate::ratio::algebraic::ExactInterval;
 use crate::ratio::{Rat, rat};
 use crate::receiver::population::PortPopulation;
 use crate::receiver::population::port::PortReading;
@@ -2757,7 +2758,9 @@ impl LocatedPrior {
 /// [definition; agent-inferred, October 4; the prior carry's design §3] **Why a located prior's
 /// `k` did not move to its member**: a sign inside `ln 2`'s enclosure, a member below `2^0`
 /// (moved to `0`), a moved chart that did not certify, a scale the chart's lattice cannot carry,
-/// no curvature, or a window whose readings are not a face's `q − p̃` (its terms are not read).
+/// no curvature, a window whose readings are not a face's `q − p̃` (its terms are not read), or
+/// (`Comparison`, October 10) a moved candidate the receiving comparison did not admit
+/// ([`PriorCertificate`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PriorHeld {
     Undecided,
@@ -2766,6 +2769,32 @@ pub enum PriorHeld {
     Carrier,
     NoCurvature,
     Unread,
+    Comparison,
+}
+
+/// [definition; agent-inferred, October 10; the
+/// [prior certificate record](../../../../research/records/2026-10-10_THE_RECEIVING_PRIORS_MOVE_IS_A_CANDIDATE_CERTIFIED_BY_THE_RECEIVING_COMPARISON.md)
+/// §2] **The receiving comparison's certificate of a prior move**: the arrived targets re-read at
+/// the held successor (the certified descent, every prior unmoved) and at the moved candidate, each
+/// as its population code `L` (ruling A) and its exact phase excess `X` against the arrived target
+/// phases, and the admission's decision with the held successor as the producing side
+/// ([`crate::hnn::word::continuation::decide`]). The move commits only when it is admitted.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PriorCertificate {
+    pub held: (ExactInterval, Rat),
+    pub moved: (ExactInterval, Rat),
+    pub decision: Result<
+        crate::hnn::word::continuation::Admitted,
+        crate::hnn::word::continuation::AdmissionRefusal,
+    >,
+}
+
+/// Whether a deposit moves its located receiving priors (the candidate former) or holds them
+/// (the certified descent alone), [`PriorCertificate`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum PriorStep {
+    Move,
+    Hold,
 }
 
 /// [definition; agent-inferred, October 4; the prior carry's design §3] **One deposit's read of a
@@ -3803,9 +3832,19 @@ pub struct DepositReading {
     /// this positive wave-coordinate metric, not signed physical storage or a local
     /// undriven Floquet state map. None for the older generic deposition route.
     pub loaded: Option<crate::hnn::word::finite_gain::LoadedSpanReading>,
+    /// The receiving comparison's certificate where a located prior moved and the port read it
+    /// ([`PriorCertificate`]); `None` from the constitution alone.
+    pub prior_certificate: Option<PriorCertificate>,
 }
 
 impl DepositReading {
+    /// Whether any located receiving prior moved at this deposit.
+    pub fn prior_moved(&self) -> bool {
+        self.charts
+            .iter()
+            .any(|(_, chart)| chart.prior.as_ref().is_some_and(|prior| prior.to != prior.from))
+    }
+
     /// **A normal law's certified step** at its locus (zero where its alignment certified none).
     pub fn linear_step(&self, locus: Locus) -> Rat {
         self.family_step(locus, Family::Map)
@@ -6569,7 +6608,21 @@ impl Constitution {
         deposit: &Deposit,
         retained: &BTreeSet<Locus>,
     ) -> Result<(Self, DepositReading), HnnError> {
-        self.deposited_in(deposit, retained, None, DepositMode::Certified)?
+        self.deposited_in(deposit, retained, None, DepositMode::Certified, PriorStep::Move)?
+            .published()
+    }
+
+    /// [definition; agent-inferred, October 10; the prior certificate record §2] **The held
+    /// successor**: [`Constitution::deposited_within`] with every located receiving prior held. Each
+    /// pair reads its window's terms and locates its member, and nothing moves: where the member
+    /// differs from the prior in force, the reading names [`PriorHeld::Comparison`]. Every other law
+    /// is the moving pass's, so the two successors differ only by the moves.
+    pub(crate) fn deposited_within_holding_priors(
+        &self,
+        deposit: &Deposit,
+        retained: &BTreeSet<Locus>,
+    ) -> Result<(Self, DepositReading), HnnError> {
+        self.deposited_in(deposit, retained, None, DepositMode::Certified, PriorStep::Hold)?
             .published()
     }
 
@@ -6581,7 +6634,7 @@ impl Constitution {
         -> Result<(Self,DepositReading),HnnError>
     {
         Self::contact_only(deposit)?;
-        self.deposited_in(deposit, &self.held(), Some(loaded), DepositMode::Certified)?
+        self.deposited_in(deposit, &self.held(), Some(loaded), DepositMode::Certified, PriorStep::Move)?
             .published()
     }
 
@@ -6612,7 +6665,7 @@ impl Constitution {
         loaded: &crate::hnn::word::finite_gain::FiniteContactSpans,
     ) -> Result<Result<DeclaredExponents, DeclaredStepRefusal>, HnnError> {
         Self::contact_only(deposit)?;
-        match self.deposited_in(deposit, &self.held(), Some(loaded), DepositMode::FirstReach)? {
+        match self.deposited_in(deposit, &self.held(), Some(loaded), DepositMode::FirstReach, PriorStep::Move)? {
             DepositOutcome::Reached(declared) => Ok(Ok(declared)),
             DepositOutcome::Refused(refusal) => Ok(Err(refusal)),
             DepositOutcome::Published(..) => Err(HnnError::Realization {
@@ -6643,6 +6696,7 @@ impl Constitution {
             &self.held(),
             Some(loaded),
             DepositMode::Declared(declared),
+            PriorStep::Move,
         )? {
             DepositOutcome::Published(next, reading, Some(committed)) => {
                 Ok(Ok((next, reading, committed)))
@@ -6658,7 +6712,7 @@ impl Constitution {
 
     fn deposited_in(&self, deposit:&Deposit, retained:&BTreeSet<Locus>,
         loaded:Option<&crate::hnn::word::finite_gain::FiniteContactSpans>,
-        mode: DepositMode<'_>)
+        mode: DepositMode<'_>, prior: PriorStep)
         -> Result<DepositOutcome,HnnError>
     {
         if deposit.commit() != self.commit {
@@ -6920,6 +6974,7 @@ impl Constitution {
                     &mut carries,
                     region,
                     &certified,
+                    prior,
                 )
                 .map(|at| (locus, carries, at))
             })
@@ -7109,6 +7164,7 @@ impl Constitution {
             lock,
             pumped,
             loaded,
+            prior_certificate: None,
         };
         Ok(DepositOutcome::Published(next, reading, committed))
     }
@@ -7544,6 +7600,7 @@ impl Constitution {
         carries: &mut Carries,
         prepared: Prepared,
         certified: &BTreeMap<(Locus, Family), StepReading>,
+        prior: PriorStep,
     ) -> Result<(BudgetedCarry, Vec<ChartReading>), (usize, HnnError)> {
         let Prepared {
             mut stroke,
@@ -7594,16 +7651,35 @@ impl Constitution {
                             absorb_phase(phase, law.map(), &step.samples).map_err(refused)?;
                         }
                         // A located prior reads its window's terms and moves (the prior carry's
-                        // design §3), one atomic successor of the stepped law.
+                        // design §3), one atomic successor of the stepped law; the holding pass
+                        // locates the member and moves nothing (the prior certificate record §2).
                         match (&mut next.located, &terms) {
                             (Some(pair), Some(Some(window))) => {
                                 pair.read(window);
-                                let rule = self.chart_rule(locus).map_err(refused)?;
-                                if let Some((moved, read)) =
-                                    next.moved_prior(&rule, at).map_err(refused)?
-                                {
-                                    next = moved;
-                                    reading.prior = Some(read);
+                                match prior {
+                                    PriorStep::Move => {
+                                        let rule = self.chart_rule(locus).map_err(refused)?;
+                                        if let Some((moved, read)) =
+                                            next.moved_prior(&rule, at).map_err(refused)?
+                                        {
+                                            next = moved;
+                                            reading.prior = Some(read);
+                                        }
+                                    }
+                                    PriorStep::Hold => {
+                                        let k = next.chart.scale;
+                                        let (j, held) = pair.member(k).map_err(refused)?;
+                                        reading.prior = Some(PriorMove {
+                                            from: k,
+                                            to: k,
+                                            held: if j == 0 {
+                                                held
+                                            } else {
+                                                Some(PriorHeld::Comparison)
+                                            },
+                                            certificate: None,
+                                        });
+                                    }
                                 }
                             }
                             (Some(_), _) => {
