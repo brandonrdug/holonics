@@ -1105,3 +1105,29 @@ the owner `LandingComparison` with its exact unit test; the gate passed).
   face (`Σ p = 1`). A free mass vector does not carry a smooth-logit covector.
 - **Atlas.** `hnn.forward-only-residual` (definition) and `hnn.landing-comparison` (proved-derived) are added with
   their scoped consumer laws.
+
+**§16, the continuous carrier: the ring's motion in its own metric** (Codex's source audit at `78f715c2`, adopted;
+nothing implemented).
+- **No class probabilities needed.**
+  - The continuous carrier is the ring's actual motion. `WavePort` exposes the full `[u, w]`, and
+    `ReceivedTick::emission = b − a = −(2/Y) ω` (`hnn/wave.rs`).
+  - `ReceiverFace::read` (`receiver/reception.rs`) implements a declared affine physical relation, and
+    `PassiveCoholon::read` (`receiver/face.rs`) implements `Cx`.
+  - The comparison is a calibrated physical receiving relation applied both to the independently produced motion
+    and to the observed motion. It is not a raw-pressure logit, and not a map authored to name departure classes.
+- **Calibration.**
+  - On the tone's `section_ring` (`t = 1`), `C = I` and `K = 4(a² + t²) I` with `a = 1/8`, so `K = 65/16`.
+  - The stored energy is `E = (w² + (65/16) u²)/2`, and the raw quadrance `w² + u²` is not twice it. The metric is
+    kept exact, or a unit-changing scaling is declared; the two coordinates are never normalized as one circle.
+  - A Cartesian residual in that metric consumes the fine direction and the amplitude exactly, with no `atan` or `log`.
+  - The whole winding still comes from the section's own lift.
+- **The transpose pattern.** `SourceObserverView`, `source_covector` and `source_seeds` (`hnn/receiving.rs`) feed
+  `SourceObserverPrediction::observe`, which feeds `Word::pull_back_joined` (`hnn/port.rs`).
+  - Its identity, `χ O = [I | 0]`, is proved only for the stationary three-ring identity-contact chain.
+  - Its targets are still categorical.
+  - It is a template for the source-bound transpose, not an acoustic calibration.
+- **Curvature.** A physical comparison carries its own curvature. `Constitution::deposited` fixes `s = ½` from the
+  categorical and phase station score, while `holon::deposition::CertifiedStep::certify` accepts the actual
+  curvature. A quadratic physical gradient is certified only through the latter.
+- **Next.** The exact common relation (both motions in one declared chart, with units and clock), its derivative,
+  its branch and its source-bound transpose are being traced at the owners before any source.
