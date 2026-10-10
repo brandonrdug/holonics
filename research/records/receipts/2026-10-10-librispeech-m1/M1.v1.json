@@ -1,0 +1,130 @@
+{
+ "version": 1,
+ "subject": "M1: the scalar ring's lattice tick in fixed-denominator integers (hnn::ring::ScalarLatticeKernel) against ResonatorOperands::step on 2^(-32), the bank record's 24 declared rings",
+ "input": {
+  "utterance": "LibriSpeech dev-clean 1272-128104-0000 (held-out split; also the sens6 cultivation WAV, byte-identical)",
+  "flac_streaminfo_md5": "84d12c1bc032493365be02d098cf09c4",
+  "flac_test": "MD5 verified (flac 1.5.0)",
+  "native": "16000 Hz, mono, 16-bit, 93680 samples",
+  "decoded_pcm_sha256": "156e1e1821700d4c4ad31a63e6d901a5088d5ee155fafd02a9d0d2de37f771e6",
+  "sens6_wav_data_identical": true
+ },
+ "unit_tests": {
+  "selector": "hnn::tests::lattice_kernel",
+  "passed": 6,
+  "lines": [
+   "test hnn::tests::lattice_kernel::a_mounted_kernel_state_continues_across_a_chunk ... ok",
+   "test hnn::tests::lattice_kernel::kernel_refusals_leave_the_state_unchanged ... ok",
+   "test hnn::tests::lattice_kernel::the_integer_kernel_is_the_rational_lattice_port_bit_for_bit ... ok",
+   "test hnn::tests::lattice_kernel::the_integer_kernel_refuses_a_non_scalar_ring ... ok",
+   "test hnn::tests::lattice_kernel::the_kernel_rounds_both_tie_signs_upward_like_the_reference ... §kernel the bank's rings of odd P (no tie reachable): 1 of 24",
+   "test hnn::tests::lattice_kernel::the_kernel_step_is_the_reference_step_field_for_field ... ok",
+   "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1212 filtered out; finished in 9.21s"
+  ]
+ },
+ "gate": [
+  "gate check: ok (13508 ms)",
+  "gate guard-lints: ok (17851 ms)",
+  "gate guard-doctests: ok (20035 ms)",
+  "gate exit 0"
+ ],
+ "identity_read": {
+  "mode": "identity, the rational WavePort::on_lattice and ScalarLatticeKernel::step compared whole-step at every tick, the port's balance closing, one clock",
+  "rings": 24,
+  "ticks_per_ring": 93680,
+  "threads": 12,
+  "wall_ns": 51434071793,
+  "peak_rss_kib": 13828,
+  "ring_span_ns": {
+   "max": 29634481718,
+   "min": 14370098008
+  },
+  "projection": "identity read 2 measured 52868926039 ns; deadline 180 s"
+ },
+ "receive_read": {
+  "mode": "receive, ScalarLatticeKernel::step at every native sample with every balance and the port balance closed, then the bare kernel over the same samples reaching the same state",
+  "rings": 24,
+  "ticks_per_ring": 93680,
+  "threads": 12,
+  "wall_ns": 27791024664,
+  "peak_rss_kib": 13744,
+  "receipt_ns_per_tick_ceiling": {
+   "max": 171465,
+   "min": 72524
+  },
+  "bare_ns_per_tick_ceiling": {
+   "max": 742,
+   "min": 328
+  },
+  "final_state_bits": {
+   "U_max": 32,
+   "W_max": 26
+  },
+  "projection": "receive read 2 measured 28241742656 ns; deadline 120 s"
+ },
+ "lines": [
+  "§identity 93680 ticks at 16000 per second, 24 rings on 12 threads",
+  "§identity ring 0: 93680 ticks, every step equal field for field; ring span 14370098008 ns",
+  "§identity ring 1: 93680 ticks, every step equal field for field; ring span 14727021189 ns",
+  "§identity ring 2: 93680 ticks, every step equal field for field; ring span 15198594977 ns",
+  "§identity ring 4: 93680 ticks, every step equal field for field; ring span 15589444606 ns",
+  "§identity ring 3: 93680 ticks, every step equal field for field; ring span 15806634726 ns",
+  "§identity ring 6: 93680 ticks, every step equal field for field; ring span 16870542364 ns",
+  "§identity ring 5: 93680 ticks, every step equal field for field; ring span 16880904124 ns",
+  "§identity ring 7: 93680 ticks, every step equal field for field; ring span 18280576391 ns",
+  "§identity ring 8: 93680 ticks, every step equal field for field; ring span 19065409922 ns",
+  "§identity ring 9: 93680 ticks, every step equal field for field; ring span 20024023380 ns",
+  "§identity ring 10: 93680 ticks, every step equal field for field; ring span 20214609126 ns",
+  "§identity ring 11: 93680 ticks, every step equal field for field; ring span 21795429913 ns",
+  "§identity ring 12: 93680 ticks, every step equal field for field; ring span 24772006061 ns",
+  "§identity ring 14: 93680 ticks, every step equal field for field; ring span 24119992394 ns",
+  "§identity ring 13: 93680 ticks, every step equal field for field; ring span 24682198781 ns",
+  "§identity ring 15: 93680 ticks, every step equal field for field; ring span 25013668835 ns",
+  "§identity ring 16: 93680 ticks, every step equal field for field; ring span 26413934557 ns",
+  "§identity ring 17: 93680 ticks, every step equal field for field; ring span 26208891408 ns",
+  "§identity ring 18: 93680 ticks, every step equal field for field; ring span 26707259651 ns",
+  "§identity ring 19: 93680 ticks, every step equal field for field; ring span 28074401440 ns",
+  "§identity ring 20: 93680 ticks, every step equal field for field; ring span 28462576162 ns",
+  "§identity ring 21: 93680 ticks, every step equal field for field; ring span 28815902057 ns",
+  "§identity ring 22: 93680 ticks, every step equal field for field; ring span 29487556577 ns",
+  "§identity ring 23: 93680 ticks, every step equal field for field; ring span 29634481718 ns",
+  "§done 51431847337 ns since launch",
+  "§receive 93680 ticks at the manifest's 16000 per second, 24 rings on 12 threads",
+  "§receive ring 0: 93680 ticks, every balance closed; receipt 6793983911 ns (72524 ns per tick, ceiling); bare kernel 30646226 ns (328 ns per tick, ceiling); emission peak -24640746647/214748364800; final |U| 32 bits, |W| 22 bits on 2^(−32)",
+  "§receive ring 1: 93680 ticks, every balance closed; receipt 7026214047 ns (75003 ns per tick, ceiling); bare kernel 33804411 ns (361 ns per tick, ceiling); emission peak -333849794631/2147483648000; final |U| 32 bits, |W| 26 bits on 2^(−32)",
+  "§receive ring 3: 93680 ticks, every balance closed; receipt 7831311657 ns (83597 ns per tick, ceiling); bare kernel 34602136 ns (370 ns per tick, ceiling); emission peak 1042967163123/6710886400000; final |U| 28 bits, |W| 25 bits on 2^(−32)",
+  "§receive ring 2: 93680 ticks, every balance closed; receipt 7912408304 ns (84463 ns per tick, ceiling); bare kernel 38792575 ns (415 ns per tick, ceiling); emission peak -1047113806671/5368709120000; final |U| 30 bits, |W| 26 bits on 2^(−32)",
+  "§receive ring 4: 93680 ticks, every balance closed; receipt 8177477172 ns (87292 ns per tick, ceiling); bare kernel 36587304 ns (391 ns per tick, ceiling); emission peak -118168163253/1048576000000; final |U| 29 bits, |W| 23 bits on 2^(−32)",
+  "§receive ring 5: 93680 ticks, every balance closed; receipt 8765279523 ns (93567 ns per tick, ceiling); bare kernel 38706263 ns (414 ns per tick, ceiling); emission peak -11106982145079/83886080000000; final |U| 29 bits, |W| 26 bits on 2^(−32)",
+  "§receive ring 6: 93680 ticks, every balance closed; receipt 8933186601 ns (95359 ns per tick, ceiling); bare kernel 57605795 ns (615 ns per tick, ceiling); emission peak 72554965029/409600000000; final |U| 29 bits, |W| 25 bits on 2^(−32)",
+  "§receive ring 7: 93680 ticks, every balance closed; receipt 9992144394 ns (106663 ns per tick, ceiling); bare kernel 57614391 ns (616 ns per tick, ceiling); emission peak -89690667471243/524288000000000; final |U| 25 bits, |W| 23 bits on 2^(−32)",
+  "§receive ring 8: 93680 ticks, every balance closed; receipt 10278487391 ns (109720 ns per tick, ceiling); bare kernel 56111446 ns (599 ns per tick, ceiling); emission peak -176711252425029/655360000000000; final |U| 27 bits, |W| 26 bits on 2^(−32)",
+  "§receive ring 9: 93680 ticks, every balance closed; receipt 10328748289 ns (110256 ns per tick, ceiling); bare kernel 56590062 ns (605 ns per tick, ceiling); emission peak -938470615768233/3276800000000000; final |U| 27 bits, |W| 26 bits on 2^(−32)",
+  "§receive ring 10: 93680 ticks, every balance closed; receipt 10868502257 ns (116018 ns per tick, ceiling); bare kernel 60557985 ns (647 ns per tick, ceiling); emission peak -353162686291047/1638400000000000; final |U| 27 bits, |W| 26 bits on 2^(−32)",
+  "§receive ring 11: 93680 ticks, every balance closed; receipt 11597951236 ns (123804 ns per tick, ceiling); bare kernel 64893816 ns (693 ns per tick, ceiling); emission peak 3491249240028609/20480000000000000; final |U| 26 bits, |W| 22 bits on 2^(−32)",
+  "§receive ring 12: 93680 ticks, every balance closed; receipt 11376941754 ns (121445 ns per tick, ceiling); bare kernel 59836674 ns (639 ns per tick, ceiling); emission peak -7937971653981069/51200000000000000; final |U| 26 bits, |W| 24 bits on 2^(−32)",
+  "§receive ring 13: 93680 ticks, every balance closed; receipt 12038720578 ns (128509 ns per tick, ceiling); bare kernel 62512927 ns (668 ns per tick, ceiling); emission peak -4714271619616719/32000000000000000; final |U| 24 bits, |W| 21 bits on 2^(−32)",
+  "§receive ring 14: 93680 ticks, every balance closed; receipt 12419032760 ns (132569 ns per tick, ceiling); bare kernel 59328854 ns (634 ns per tick, ceiling); emission peak 45007655444193951/320000000000000000; final |U| 27 bits, |W| 23 bits on 2^(−32)",
+  "§receive ring 16: 93680 ticks, every balance closed; receipt 13861764533 ns (147970 ns per tick, ceiling); bare kernel 61146879 ns (653 ns per tick, ceiling); emission peak -135271079453548863/2000000000000000000; final |U| 26 bits, |W| 21 bits on 2^(−32)",
+  "§receive ring 15: 93680 ticks, every balance closed; receipt 14224967442 ns (151847 ns per tick, ceiling); bare kernel 69509192 ns (742 ns per tick, ceiling); emission peak 87419490945658317/800000000000000000; final |U| 24 bits, |W| 25 bits on 2^(−32)",
+  "§receive ring 17: 93680 ticks, every balance closed; receipt 13767875766 ns (146968 ns per tick, ceiling); bare kernel 59783796 ns (639 ns per tick, ceiling); emission peak -142986713201899137/2500000000000000000; final |U| 24 bits, |W| 23 bits on 2^(−32)",
+  "§receive ring 18: 93680 ticks, every balance closed; receipt 14363179692 ns (153322 ns per tick, ceiling); bare kernel 57781805 ns (617 ns per tick, ceiling); emission peak -597068552640367233/12500000000000000000; final |U| 23 bits, |W| 25 bits on 2^(−32)",
+  "§receive ring 19: 93680 ticks, every balance closed; receipt 14970164032 ns (159802 ns per tick, ceiling); bare kernel 57678903 ns (616 ns per tick, ceiling); emission peak -1345516707411691623/31250000000000000000; final |U| 21 bits, |W| 20 bits on 2^(−32)",
+  "§receive ring 20: 93680 ticks, every balance closed; receipt 15137994559 ns (161593 ns per tick, ceiling); bare kernel 55146950 ns (589 ns per tick, ceiling); emission peak 4913655898747538349/78125000000000000000; final |U| 22 bits, |W| 21 bits on 2^(−32)",
+  "§receive ring 21: 93680 ticks, every balance closed; receipt 15472224770 ns (165161 ns per tick, ceiling); bare kernel 53564996 ns (572 ns per tick, ceiling); emission peak -50391261237550608981/195312500000000000000; final |U| 20 bits, |W| 21 bits on 2^(−32)",
+  "§receive ring 22: 93680 ticks, every balance closed; receipt 15739382314 ns (168013 ns per tick, ceiling); bare kernel 53720217 ns (574 ns per tick, ceiling); emission peak -15197199118376714541/97656250000000000000; final |U| 22 bits, |W| 20 bits on 2^(−32)",
+  "§receive ring 23: 93680 ticks, every balance closed; receipt 16062826784 ns (171465 ns per tick, ceiling); bare kernel 52556376 ns (562 ns per tick, ceiling); emission peak 6820659090396147123/30517578125000000000; final |U| 21 bits, |W| 21 bits on 2^(−32)",
+  "§done 27789387468 ns since launch"
+ ],
+ "train_clean_100_projection": {
+  "native_samples": 5794034668,
+  "source": "the asset worker's admitted manifest: 28539 utterances, 251 speakers, all 16000 Hz mono 16-bit",
+  "bare_kernel_thread_ns": "5794034668 x 24 rings x 742 ns = 103180169367744",
+  "on_12_threads_ns": "8598347447312",
+  "note": "the whole-step receipt (up to 171465 ns per tick) is a validation instrument and is not projected over the corpus"
+ },
+ "measured_over_projected": {
+  "identity": "51434071793/52868926039",
+  "receive": "27791024664/28241742656"
+ }
+}

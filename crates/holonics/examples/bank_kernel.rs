@@ -1,0 +1,201 @@
+//! Run with
+//! `cargo run --release -p holonics --example bank_kernel -- identity <in.wav> [threads]` or
+//! `cargo run --release -p holonics --example bank_kernel -- receive <in.s16le> <rate> <extent> [threads]`.
+//!
+//! **The bank on the integer lattice kernel** (the
+//! [LibriSpeech programme record](../../../research/records/2026-10-10_LIBRISPEECH_IS_THE_PAIRED_ACOUSTIC_PROGRAMME_AND_ITS_INGESTION_CONTRACT.md)
+//! §3, M1). The bank record's 24 declared rings (`t_b = (1/50)(6/5)^b`, `a = t/32`, `C = I`, `D = 0`,
+//! `K = 4(a² + t²)`, `Y = 1/(4a)`, `h = 1`) on the lattice `2^(−32)`, driven at every native sample by
+//! the amplitude `s·2^(−15)`.
+//! - `identity`: each ring runs the rational lattice port (`WavePort::on_lattice`) and the integer kernel
+//!   (`ScalarLatticeKernel::step`) side by side; the two whole steps are equal field for field at every
+//!   tick, on one clock, and the port's every balance closes.
+//! - `receive`: the kernel's whole step at every native sample of raw signed 16-bit little-endian mono PCM
+//!   (the exterior decode's output, checked against the manifest's extent), every balance closing; then the
+//!   bare kernel over the same samples for its cost per tick.
+//!
+//! Both print one line per ring with its own span. Nothing is learned here.
+
+use std::time::Instant;
+
+use holonics::hnn::constitution::Lattice;
+use holonics::hnn::ring::{ResonatorMaterial, ResonatorOperands, ScalarLatticeKernel};
+use holonics::hnn::wave::{MatchedWave, WavePort};
+use holonics::ratio::linear::ExactRatMatrix;
+use holonics::ratio::{Rat, integer, rat};
+use num_bigint::BigInt;
+
+const RINGS: u32 = 24;
+const QUALITY: i64 = 32;
+const STATE_LATTICE: u32 = 32;
+const PCM: u32 = 15;
+const CHUNK: usize = 8000;
+
+fn declared_ring(t: &Rat) -> ResonatorOperands {
+    let a = t / integer(QUALITY);
+    let stiffness = integer(4) * (&a * &a + t * t);
+    let identity = ExactRatMatrix::identity(2).unwrap();
+    let material = ResonatorMaterial::new(identity.clone(), identity.scaled(&stiffness), ExactRatMatrix::zero(2, 2).unwrap(), None).unwrap();
+    ResonatorOperands::at_cut(0, &material, &(integer(1) / (integer(4) * &a)), &integer(1), None).unwrap()
+}
+
+fn ladder(b: u32) -> Rat {
+    rat(1, 50) * Rat::new(BigInt::from(6).pow(b), BigInt::from(5).pow(b))
+}
+
+/// The exterior codec: a RIFF/WAVE file of 16-bit mono PCM, its rate and its samples.
+#[allow(clippy::disallowed_methods, reason = "the exterior boundary reads the recording here (crates/holonics/clippy.toml, guard 7)")]
+fn read_wav(path: &str) -> (u32, Vec<i16>) {
+    let bytes = std::fs::read(path).expect("the recording reads");
+    assert!(&bytes[0..4] == b"RIFF" && &bytes[8..12] == b"WAVE", "a RIFF/WAVE file");
+    let (mut rate, mut samples) = (None, None);
+    let mut at = 12;
+    while at + 8 <= bytes.len() {
+        let id = &bytes[at..at + 4];
+        let size = u32::from_le_bytes(bytes[at + 4..at + 8].try_into().unwrap()) as usize;
+        let body = &bytes[at + 8..(at + 8 + size).min(bytes.len())];
+        if id == b"fmt " {
+            assert_eq!(u16::from_le_bytes([body[0], body[1]]), 1, "PCM");
+            assert_eq!(u16::from_le_bytes([body[2], body[3]]), 1, "mono");
+            assert_eq!(u16::from_le_bytes([body[14], body[15]]), 16, "16-bit");
+            rate = Some(u32::from_le_bytes(body[4..8].try_into().unwrap()));
+        } else if id == b"data" {
+            samples = Some(body.chunks_exact(2).map(|c| i16::from_le_bytes([c[0], c[1]])).collect());
+        }
+        at += 8 + size + (size & 1);
+    }
+    (rate.expect("a fmt chunk"), samples.expect("a data chunk"))
+}
+
+/// The exterior codec: raw signed 16-bit little-endian mono PCM.
+#[allow(clippy::disallowed_methods, reason = "the exterior boundary reads the decoded utterance here (crates/holonics/clippy.toml, guard 7)")]
+fn read_raw(path: &str) -> Vec<i16> {
+    let bytes = std::fs::read(path).expect("the decoded PCM reads");
+    assert!(bytes.len() % 2 == 0, "whole 16-bit samples");
+    bytes.chunks_exact(2).map(|c| i16::from_le_bytes([c[0], c[1]])).collect()
+}
+
+/// The identity pass of ring `b`: the rational lattice port and the kernel's whole step at every tick,
+/// equal field for field, with the port's own balance closing. Returns the ring's line with its own span.
+fn identity_pass(b: u32, samples: &[i16]) -> String {
+    let started = Instant::now();
+    let lattice = Lattice::new(STATE_LATTICE);
+    let pcm = Rat::new(BigInt::from(1), BigInt::from(1) << PCM as usize);
+    let operands = declared_ring(&ladder(b));
+    let kernel = ScalarLatticeKernel::of(&operands, lattice).unwrap();
+    let mut state = kernel.at_rest();
+    let mut port = WavePort::on_lattice(operands.clone(), 0, lattice).unwrap();
+    let shift = STATE_LATTICE - PCM;
+    let mut at = 0;
+    while at < samples.len() {
+        let end = (at + CHUNK).min(samples.len());
+        let wave = MatchedWave::new(
+            operands.admittance().clone(),
+            operands.hop().clone(),
+            samples[at..end].iter().map(|&s| Rat::from_integer(BigInt::from(s)) * &pcm).collect(),
+        )
+        .unwrap();
+        for received in port.receive(&wave).unwrap() {
+            let tick = received.expect("every tick admitted");
+            assert!(tick.closes(), "ring {b}: the port's balance closes at tick {}", tick.tick);
+            assert_eq!(state.tick(), tick.tick, "ring {b}: one clock");
+            let step = kernel.step(&mut state, &[i128::from(samples[tick.tick]) << shift, 0]).unwrap();
+            assert_eq!(step, tick.step, "ring {b}: the kernel's whole step is the port's at tick {}", tick.tick);
+        }
+        at = end;
+    }
+    format!("§identity ring {b}: {} ticks, every step equal field for field; ring span {} ns", samples.len(), started.elapsed().as_nanos())
+}
+
+/// The receive pass of ring `b` over the whole utterance: the kernel's whole step at every native sample,
+/// its balance closing, with the port's terms (output, emission, boundary work) from the same integers; then
+/// the bare kernel over the same samples for its cost. Returns the ring's line.
+fn receive_pass(b: u32, samples: &[i16]) -> String {
+    let lattice = Lattice::new(STATE_LATTICE);
+    let operands = declared_ring(&ladder(b));
+    let kernel = ScalarLatticeKernel::of(&operands, lattice).unwrap();
+    let shift = STATE_LATTICE - PCM;
+    let quarter = operands.hop() * operands.admittance() / integer(4);
+    let receipt_started = Instant::now();
+    let mut state = kernel.at_rest();
+    let mut emission_peak = Rat::from(BigInt::from(0));
+    for &s in samples {
+        let step = kernel.step(&mut state, &[i128::from(s) << shift, 0]).unwrap();
+        let incident_energy = &quarter * (&step.drive[0] * &step.drive[0]);
+        let reflected_energy = &quarter * step.output.iter().map(|x| x * x).fold(Rat::from(BigInt::from(0)), |a, x| a + x);
+        let boundary = &incident_energy - &reflected_energy;
+        assert!(
+            step.closes() && step.pump == Rat::from(BigInt::from(0)) && step.integration == Rat::from(BigInt::from(0)),
+            "ring {b}: the balance closes at tick {}",
+            state.tick() - 1
+        );
+        assert_eq!(&step.after - &step.before, &boundary - &step.dissipation + &step.chart + &step.split, "ring {b}: the port's balance");
+        let emission = &step.output[0] - &step.drive[0];
+        if emission.clone() * emission.clone() > emission_peak.clone() * emission_peak.clone() {
+            emission_peak = emission;
+        }
+    }
+    let receipt_ns = receipt_started.elapsed().as_nanos();
+    let bare_started = Instant::now();
+    let mut bare = kernel.at_rest();
+    for &s in samples {
+        kernel.tick(&mut bare, &[i128::from(s) << shift, 0]).unwrap();
+    }
+    let bare_ns = bare_started.elapsed().as_nanos();
+    assert_eq!(bare, state, "ring {b}: the bare kernel reaches the receipt's state");
+    let ticks = samples.len() as u128;
+    let ceiling = |ns: u128| ns.div_ceil(ticks);
+    let widest = |v: &[i128]| 128 - v.iter().map(|x| x.unsigned_abs()).max().unwrap_or(0).leading_zeros();
+    format!(
+        "§receive ring {b}: {ticks} ticks, every balance closed; receipt {receipt_ns} ns ({} ns per tick, ceiling); bare kernel {bare_ns} ns ({} ns per tick, ceiling); emission peak {}; final |U| {} bits, |W| {} bits on 2^(−{STATE_LATTICE})",
+        ceiling(receipt_ns),
+        ceiling(bare_ns),
+        emission_peak,
+        widest(state.displacement()),
+        widest(state.velocity())
+    )
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let started = Instant::now();
+    match args.get(1).map(String::as_str) {
+        Some("identity") => {
+            let (rate, samples) = read_wav(&args[2]);
+            let threads: u32 = args.get(3).map_or(12, |x| x.parse().unwrap());
+            assert!(!samples.is_empty() && threads > 0, "a nonempty recording and at least one thread");
+            println!("§identity {} ticks at {rate} per second, {RINGS} rings on {threads} threads", samples.len());
+            run(threads, |b| identity_pass(b, &samples));
+        }
+        Some("receive") => {
+            let samples = read_raw(&args[2]);
+            let rate: u32 = args[3].parse().unwrap();
+            let extent: usize = args[4].parse().unwrap();
+            let threads: u32 = args.get(5).map_or(12, |x| x.parse().unwrap());
+            assert!(threads > 0, "at least one thread");
+            assert!(!samples.is_empty() && samples.len() == extent, "the decoded PCM has the manifest's native extent");
+            println!("§receive {} ticks at the manifest's {rate} per second, {RINGS} rings on {threads} threads", samples.len());
+            run(threads, |b| receive_pass(b, &samples));
+        }
+        _ => panic!("usage: bank_kernel identity <in.wav> [threads] | receive <in.s16le> <rate> <extent> [threads]"),
+    }
+    println!("§done {} ns since launch", started.elapsed().as_nanos());
+}
+
+/// The rings are disjoint: `threads` workers take them in turn, each printing its ring's line.
+fn run(threads: u32, pass: impl Fn(u32) -> String + Sync) {
+    let next = std::sync::atomic::AtomicU32::new(0);
+    std::thread::scope(|scope| {
+        for _ in 0..threads {
+            scope.spawn(|| {
+                loop {
+                    let b = next.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                    if b >= RINGS {
+                        break;
+                    }
+                    println!("{}", pass(b));
+                }
+            });
+        }
+    });
+}

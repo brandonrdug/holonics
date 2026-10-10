@@ -11,8 +11,8 @@ synthetic tone stays a diagnostic. He approved the downloads.
 **The choice: LibriSpeech** ([OpenSLR SLR12](https://www.openslr.org/12/), CC BY 4.0), reached independently by Claude and
 by Epime's coordinator.
 - **The pairing.** Every utterance has its transcript. Mila's Montreal Forced Aligner word and phone alignments for all 980
-  hours are added ([Zenodo 2619474](https://zenodo.org/records/2619474), CC BY 4.0, `librispeech_alignments.zip`, md5
-  `2bab567d0ace651a4ba254e813629f46`).
+  hours are added ([Zenodo 2619474](https://zenodo.org/records/2619474), `librispeech_alignments.zip`, md5
+  `2bab567d0ace651a4ba254e813629f46`; its rights are pinned before use, §3).
 - **The text line.** Speech paired with text joins the acoustic line to Athena's text line: two boundary charts of one
   field.
 - **Brandon's own order.** The May 25 audio-diet roadmap (laboratory `src/docs/audio-diet-roadmap.md`) puts read speech to
@@ -58,8 +58,8 @@ by Epime's coordinator.
    - Word and phone times from forced alignment are external estimated annotation, not exact tick-level truth: they are kept
      raw, with the aligner and source revision and their declared rounding.
    - A time on the 10 ms grain is the sample index `160 · k` exactly, but that exactness is of the index, not of the event.
-   - An utterance without an alignment gets no invented per-word times. It is excluded from the paired readings and still
-     received.
+   - An utterance without an alignment gets no invented per-word times. It stays eligible for utterance-transcript
+     pairing, and only the time-local readings that need the annotation exclude it.
    - Annotations enter only as declared comparison targets at the receiver's face, and as lineage.
 7. **Training-only constitution change.**
    - Deposition runs only on `train-clean-100`.
@@ -114,3 +114,70 @@ Ownership: Claude is the sole source writer. Epime owns acquisition, source revi
   - It is rendered for Brandon only as learned output, once its acceptance passes.
 
 Each of M2–M4 fixes its acceptance before its source, from M1's measured rate.
+
+**Joins owed before M2–M4's sources** (Codex's source review, October 10).
+- **Paired learning is a learning relation, not a later score.**
+  - M2 and M3 need the concrete comparison on training material only, and the reached covector that joins the
+    transcript to deposition.
+  - Annotating or scoring an audio-only relation with transcripts afterwards is not paired learning. This
+    acceptance and its interface are fixed before M2 or M3 is built.
+- **The encoding join is missing.**
+  - The native encoding consumer is `Encoding::squares` (`D E = ρ`, `E T = U E`, `E B = J`), and `Encoded::through`
+    requires a field-located chart.
+  - Feeding the bank's quadrant labels through an identity chart does not join learned acoustic symbolization to
+    Holonic Encoding. "Phase-carried moments" names the law; it does not implement this join.
+  - `pass_residual` advances the clock and the address, with no injection, comparison or deposit.
+- **M4's quadratic is the unsplit image's.** The carried tick has `⌊(2X + P)/(2P)⌋` and a carried `ρ`, so the state
+  as a function of an admitted sample is piecewise affine through its carries. Before M4's source, the choice is
+  declared: either the nearest admitted sample to the affine minimizer, as a proposal with its executed residual
+  reported, or a certified minimization of the actual carried objective.
+- **Parallelism.** Independent bank passes run together. A continuing field with corpus-order deposition across
+  utterances needs its commutation or reduction law before it is parallelized.
+- **Prior evidence for M2.** The July 21 exact-replay result (laboratory `audio_inscription/exact_pcm.rs`) reconstructed
+  every sample. A different same-speaker recording of the same word did not make contact, and that result refused a
+  larger corpus or a looser threshold as its repair. Relative acoustic transports are what M2 must learn. The exact
+  transform's parity and extent laws are reusable; its retired event and factor machinery is not.
+- **The alignment artifact's rights.** The Zenodo record's retrieved rights section did not establish CC BY 4.0. The
+  rights are pinned if the artifact is used, and utterance-level transcript pairing does not wait for it. An utterance
+  without an alignment stays eligible for utterance-transcript paired learning; only the time-local phone and word
+  readings that need the missing annotation exclude it.
+
+## 4. Measured: M1, the integer kernel receives real speech exactly
+
+[measured, developer evidence] ([receipt](receipts/2026-10-10-librispeech-m1/M1.v1.json); the gate passed; native
+validation requested.)
+- **The owner.**
+  - `hnn::ring::ScalarLatticeKernel` and its opaque `KernelState`, bound to the kernel's law `(c, k, d, Y, h, L)` and
+    not to `P` alone. Codex showed two laws sharing `P = 4`.
+  - `tick` is the bare kernel. `step` rebuilds the whole `ResonatorStep` from the integers. `integers` and `rational`
+    convert between the integer and rational states.
+  - Every refusal is atomic: the next state is staged and checked before it is published.
+- **The tests** (`hnn::tests::lattice_kernel`, 6 passed):
+  - bit identity with the rational lattice port, and whole-step identity field for field, on three bank rings;
+  - ties upward on both signs, on a ring of even `P`. Of the bank's 24 rings, one has odd `P`, where no tie is
+    reachable;
+  - a mounted state continues across a chunk;
+  - refusals leave the whole state unchanged: a forged remainder, a state of another law with the same `P`, the clock
+    at its carrier's end, and a drive of the wrong width;
+  - a non-scalar ring is refused.
+- **The utterance.** `dev-clean` `1272-128104-0000`: 93680 native samples, FLAC STREAMINFO MD5 verified by `flac -t`.
+  - It is byte-identical to the sens6 cultivation WAV of the August world-tube campaign. That file came from this
+    held-out utterance through the `librispeech_asr_dummy` validation row.
+  - It is development evidence, never unseen material for a later learning read.
+- **The identity read.** All 24 rings, every tick's whole step equal to the rational port's field for field, on one
+  clock, with the port's balance closing. Wall `51434071793` ns (`51434071793/52868926039` of its projection), peak
+  resident set 13828 KiB.
+- **The receive read.**
+  - All 24 rings at every native sample, every balance and port balance closed. The bare kernel reaches the same
+    state.
+  - The whole-step receipt costs 72524 to 171465 ns per tick; the bare kernel 328 to 742 ns (ceilings).
+  - Wall `27791024664` ns (`27791024664/28241742656`), peak resident set 13744 KiB.
+  - Against the rational lattice port's about 0.95 ms per ring-tick, the bare kernel is three orders of magnitude
+    faster. That rate was measured with the census and codec work beside it.
+- **The corpus projection.** `train-clean-100` holds 5794034668 native samples (the admitted manifest: 28539
+  utterances, 251 speakers). At the largest measured bare cost, the bank is
+  `5794034668 × 24 × 742 = 103180169367744` thread-ns, `8598347447312` ns on 12 threads.
+  - The whole-step receipt is a validation instrument and is not projected over the corpus.
+  - On the corpus, the bare kernel's per-tick remainder check carries the balance, which closes identically.
+- **Scope.** Nothing is learned in M1. It is the exact receiving path that M2–M4 consume, with the joins they owe
+  stated in §3.

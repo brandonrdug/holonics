@@ -4151,6 +4151,352 @@ fn joint_of(members: &[Growth]) -> Growth {
 }
 
 // -------------------------------------------------------------------------------------------
+// the scalar ring's lattice tick in fixed-denominator integers
+
+/// [definition; agent-inferred, October 10; the
+/// [LibriSpeech programme record](../../../../research/records/2026-10-10_LIBRISPEECH_IS_THE_PAIRED_ACOUSTIC_PROGRAMME_AND_ITS_INGESTION_CONTRACT.md)
+/// §3, M1] **A scalar ring's lattice tick, in fixed-denominator integers.** It realizes
+/// [`ResonatorOperands::step`] on a lattice `2^(−L)`, exactly, for a ring whose capacity, stiffness and
+/// dissipation are scalar multiples `cI`, `kI`, `dI`. That ring has one pump phase with no pump,
+/// schedule, saturation or loaded law, an exact solve, and an integer hop `h`. Its operator
+/// `M = 2C + (h/Y)I + hD + (h²/2)K = mI` is scalar, so the coordinates decouple.
+///
+/// **The tick.** With the state `u = Uδ`, `w = Wδ`, the drive `a = Aδ` (`δ = 2^(−L)`, all integers),
+/// `c = c_n/c_d`, `k = k_n/k_d`, `m = m_n/m_d` and `P = c_d k_d m_n`, the solve's image is
+/// `(2cw + ha − hku)/m = δ (αW + βA − γU)/P` with `α = 2c_n k_d m_d`, `β = h c_d k_d m_d`,
+/// `γ = h k_n c_d m_d`. The carried remainder is `r = δρ/P`, with `ρ` an integer. Per coordinate:
+///
+/// ```text
+/// X  = αW + βA − γU + ρ
+/// q  = ⌊(2X + P) / (2P)⌋                  the rate qδ, ties upward (Lattice::div_rem)
+/// ρ′ = X − qP                             the remainder ρ′δ/P, in [−δ/2, δ/2)
+/// U′ = U + hq,  W′ = 2q − W               on the lattice, with no remainder of their own
+/// ```
+///
+/// **The balance closes identically.** With `port = h(a·ω − ω²/Y)`, `dissipation = hdω²` and
+/// `chart = ω(mω − right)`, the identity `E′ − E = port − dissipation + chart` holds for every rate
+/// `ω = qδ`: it is the algebra of `U′`, `W′` and `m`. The chart is `δ² m q (ρ − ρ′)/P`. Its bound
+/// `|ω| · ‖M‖ · δ` (the exact solve's certificate is zero) holds because `|ρ − ρ′| < P`, which is the
+/// remainders' interval. The tick checks that interval. The bit identity with
+/// [`ResonatorOperands::step`] is the consumer equation of the tests.
+#[derive(Clone, Debug)]
+pub struct ScalarLatticeKernel {
+    operands: ResonatorOperands,
+    lattice: Lattice,
+    binding: std::sync::Arc<KernelBinding>,
+    hop: i128,
+    alpha: BigInt,
+    beta: BigInt,
+    gamma: BigInt,
+    denominator: BigInt,
+}
+
+/// What identifies a scalar lattice kernel's law: its capacity, stiffness and dissipation scalars, its
+/// admittance, hop and lattice. Two kernels with equal bindings have the same tick and the same receipt; a
+/// shared remainder denominator `P` alone does not (it is a representation, not provenance).
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct KernelBinding {
+    capacity: Rat,
+    stiffness: Rat,
+    dissipation: Rat,
+    admittance: Rat,
+    hop: Rat,
+    exponent: u32,
+}
+
+/// [definition] **A scalar lattice kernel's carried state**: each coordinate's displacement `U` and
+/// velocity `W` on the lattice, the remainder numerator `ρ` over `P·2^L` of the carried midpoint rate,
+/// and the tick count. It is opaque and bound to its kernel's law (`KernelBinding`): a tick refuses a
+/// state opened by a kernel of another law.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct KernelState {
+    pub(crate) tick: usize,
+    pub(crate) displacement: Vec<i128>,
+    pub(crate) velocity: Vec<i128>,
+    pub(crate) remainder: Vec<BigInt>,
+    binding: std::sync::Arc<KernelBinding>,
+}
+
+impl KernelState {
+    /// The ticks taken.
+    pub fn tick(&self) -> usize {
+        self.tick
+    }
+
+    /// Each coordinate's displacement `U` on the lattice.
+    pub fn displacement(&self) -> &[i128] {
+        &self.displacement
+    }
+
+    /// Each coordinate's velocity `W` on the lattice.
+    pub fn velocity(&self) -> &[i128] {
+        &self.velocity
+    }
+}
+
+impl ScalarLatticeKernel {
+    /// The kernel of `operands` on `lattice`, refused unless the ring is the admitted class (above).
+    pub fn of(operands: &ResonatorOperands, lattice: Lattice) -> Result<Self, HnnError> {
+        let refuse = |what| HnnError::Resonator { ring: operands.ring, what };
+        if operands.phases.len() != 1
+            || operands.schedule.is_some()
+            || operands.material.pump().is_some()
+            || operands.material.saturation().is_some()
+            || operands.phases[0].loaded_law.is_some()
+            || !matches!(operands.phases[0].solve, PhaseSolve::Exact(_))
+        {
+            return Err(refuse("the integer lattice kernel admits one unpumped, unscheduled, linear phase with an exact solve"));
+        }
+        let (capacity, _, dissipation) = operands.material.forms();
+        let stiffness = &operands.phases[0].stiffness;
+        let scalar = |matrix: &ExactRatMatrix| -> Option<Rat> {
+            let n = matrix.rows();
+            let diagonal = matrix.get(0, 0).ok()?.clone();
+            for i in 0..n {
+                for j in 0..n {
+                    let entry = matrix.get(i, j).ok()?;
+                    if (i == j && *entry != diagonal) || (i != j && !entry.is_zero()) {
+                        return None;
+                    }
+                }
+            }
+            Some(diagonal)
+        };
+        let (c, k, d) = match (scalar(capacity), scalar(stiffness), scalar(dissipation)) {
+            (Some(c), Some(k), Some(d)) => (c, k, d),
+            _ => return Err(refuse("the integer lattice kernel admits scalar capacity, stiffness and dissipation")),
+        };
+        let h = &operands.step;
+        if !h.is_integer() || !h.is_positive() {
+            return Err(refuse("the integer lattice kernel admits a positive integer hop"));
+        }
+        let hop = h.to_integer().to_i128().ok_or(refuse("the hop fits the kernel's integers"))?;
+        let m = integer(2) * &c + h / &operands.admittance + h * &d + h * h * &k / integer(2);
+        if !m.is_positive() {
+            return Err(refuse("the operator's scalar is positive"));
+        }
+        let (cn, cd) = (c.numer().clone(), c.denom().clone());
+        let (kn, kd) = (k.numer().clone(), k.denom().clone());
+        let (mn, md) = (m.numer().clone(), m.denom().clone());
+        let hb = BigInt::from(hop);
+        let binding = std::sync::Arc::new(KernelBinding {
+            capacity: c.clone(),
+            stiffness: k.clone(),
+            dissipation: d.clone(),
+            admittance: operands.admittance.clone(),
+            hop: h.clone(),
+            exponent: lattice.exponent(),
+        });
+        Ok(Self {
+            operands: operands.clone(),
+            lattice,
+            binding,
+            hop,
+            alpha: BigInt::from(2) * &cn * &kd * &md,
+            beta: &hb * &cd * &kd * &md,
+            gamma: &hb * &kn * &cd * &md,
+            denominator: &cd * &kd * &mn,
+        })
+    }
+
+    /// The lattice it carries.
+    pub fn lattice(&self) -> Lattice {
+        self.lattice
+    }
+
+    /// The remainder denominator `P` (the remainder is `ρδ/P`).
+    pub fn denominator(&self) -> &BigInt {
+        &self.denominator
+    }
+
+    /// The drive coefficient `β` of `X = αW + βA − γU + ρ`.
+    pub fn drive_coefficient(&self) -> &BigInt {
+        &self.beta
+    }
+
+    /// The ring's coordinates.
+    pub fn width(&self) -> usize {
+        self.operands.width()
+    }
+
+    /// The state at rest.
+    pub fn at_rest(&self) -> KernelState {
+        let n = self.width();
+        KernelState {
+            tick: 0,
+            displacement: vec![0; n],
+            velocity: vec![0; n],
+            remainder: vec![BigInt::zero(); n],
+            binding: self.binding.clone(),
+        }
+    }
+
+    /// A value on the lattice as its integer, or `None` off the lattice or past `i128`.
+    pub fn on_lattice(&self, value: &Rat) -> Option<i128> {
+        let scaled = value * Rat::from_integer(BigInt::one() << self.lattice.exponent() as usize);
+        if !scaled.is_integer() {
+            return None;
+        }
+        scaled.to_integer().to_i128()
+    }
+
+    /// Whether `ρ` lies in `[−P/2, P/2)`: the remainder's interval, `2ρ ∈ [−P, P)`.
+    fn admits(&self, rho: &BigInt) -> bool {
+        let twice: BigInt = rho << 1usize;
+        twice >= -&self.denominator && twice < self.denominator
+    }
+
+    /// The tick's staged result: the carried rates `q` and the next state, or a typed refusal.
+    fn staged(&self, state: &KernelState, drive: &[i128]) -> Result<(Vec<i128>, KernelState), HnnError> {
+        let n = self.width();
+        let ring = self.operands.ring;
+        if drive.len() != n || state.displacement.len() != n || state.velocity.len() != n || state.remainder.len() != n {
+            return Err(HnnError::Shape { what: "a kernel tick's drive and state (the ring's width)", expected: n, found: drive.len() });
+        }
+        if !std::sync::Arc::ptr_eq(&state.binding, &self.binding) && *state.binding != *self.binding {
+            return Err(HnnError::Resonator { ring, what: "a kernel state is ticked only by a kernel of its own law" });
+        }
+        if !state.remainder.iter().all(|rho| self.admits(rho)) {
+            return Err(HnnError::Resonator { ring, what: "the kernel's carried remainder lies in [−P/2, P/2)" });
+        }
+        let overflow = || HnnError::Resonator { ring, what: "the kernel's lattice integers and clock fit their carriers" };
+        let tick = state.tick.checked_add(1).ok_or_else(overflow)?;
+        let two_p: BigInt = &self.denominator << 1usize;
+        let mut rates = Vec::with_capacity(n);
+        let mut next = KernelState {
+            tick,
+            displacement: Vec::with_capacity(n),
+            velocity: Vec::with_capacity(n),
+            remainder: Vec::with_capacity(n),
+            binding: self.binding.clone(),
+        };
+        for i in 0..n {
+            let (u, w, a) = (state.displacement[i], state.velocity[i], drive[i]);
+            let x: BigInt = &self.alpha * w + &self.beta * a - &self.gamma * u + &state.remainder[i];
+            let top: BigInt = (&x << 1usize) + &self.denominator;
+            let mut q = &top / &two_p;
+            if (&top % &two_p).is_negative() {
+                q -= 1;
+            }
+            let rho = &x - &q * &self.denominator;
+            if !self.admits(&rho) {
+                return Err(HnnError::Resonator { ring, what: "the kernel's remainder lies in [−P/2, P/2)" });
+            }
+            let q = q.to_i128().ok_or_else(overflow)?;
+            next.displacement.push(self.hop.checked_mul(q).and_then(|hq| u.checked_add(hq)).ok_or_else(overflow)?);
+            next.velocity.push(q.checked_mul(2).and_then(|two_q| two_q.checked_sub(w)).ok_or_else(overflow)?);
+            next.remainder.push(rho);
+            rates.push(q);
+        }
+        Ok((rates, next))
+    }
+
+    /// **One tick** with the drive `A` (lattice integers, one per coordinate). Returns each coordinate's
+    /// carried rate `q`. Atomic: refused, with the state unchanged, at a drive or state of the wrong
+    /// width, a state of another kernel, a carried remainder outside `[−P/2, P/2)`, or a value past its
+    /// carrier.
+    pub fn tick(&self, state: &mut KernelState, drive: &[i128]) -> Result<Vec<i128>, HnnError> {
+        let (rates, next) = self.staged(state, drive)?;
+        *state = next;
+        Ok(rates)
+    }
+
+    /// **One tick read as the reference step**: the whole [`ResonatorStep`] that
+    /// [`ResonatorOperands::step`] returns on the lattice, from the kernel's integers. Every balance term is
+    /// rebuilt from its law, so the tick's identity with the reference covers each field. Atomic, as
+    /// [`ScalarLatticeKernel::tick`].
+    pub fn step(&self, state: &mut KernelState, drive: &[i128]) -> Result<ResonatorStep, HnnError> {
+        let (rates, next) = self.staged(state, drive)?;
+        let unit = self.lattice.unit();
+        let on = |v: &[i128]| v.iter().map(|&x| Rat::from_integer(BigInt::from(x)) * &unit).collect::<Vec<_>>();
+        let (u, w, a) = (on(&state.displacement), on(&state.velocity), on(drive));
+        let (u_next, w_next, rate) = (on(&next.displacement), on(&next.velocity), on(&rates));
+        let operands = &self.operands;
+        let h = &operands.step;
+        let (capacity, _, dissipation) = operands.material.forms();
+        let phase = &operands.phases[0];
+        let right = sub(&add(&scale(&integer(2), &capacity.apply(&w)?), &scale(h, &a)), &scale(h, &phase.stiffness.apply(&u)?));
+        let output = sub(&a, &scale(&(integer(2) / &operands.admittance), &rate));
+        let before = operands.energy_at(0, &u, &w)?;
+        let after = operands.energy_at(0, &u_next, &w_next)?;
+        let port = h * &operands.admittance / integer(4) * (dot(&a, &a) - dot(&output, &output));
+        let dissipation_work = h * dot(&rate, &dissipation.apply(&rate)?);
+        let chart = dot(&rate, &sub(&phase.operator.apply(&rate)?, &right));
+        let chart_bound = l1(&rate) * (operands.certificate(0) * sup(&right) + &phase.operator_norm * &unit);
+        let stored = capacity.apply(&add(&w_next, &w_next))?;
+        let stiffened = phase.stiffness.apply(&add(&u_next, &u_next))?;
+        let split_bound = &unit * (l1(&stored) + l1(&stiffened)) / integer(2);
+        let (_, remainders) = self.rational(&next);
+        let step = ResonatorStep {
+            drive: a,
+            input: [u, w],
+            right,
+            output,
+            phase: 0,
+            before,
+            after,
+            pump: Rat::zero(),
+            port,
+            dissipation: dissipation_work,
+            integration: Rat::zero(),
+            chart,
+            split: Rat::zero(),
+            state: [u_next, w_next],
+            rate,
+            bound: &chart_bound + &split_bound,
+            chart_bound,
+            split_bound,
+            remainders,
+        };
+        *state = next;
+        Ok(step)
+    }
+
+    /// The rational state `[u, w]` and remainders of [`ResonatorOperands::step`] as the kernel's integers:
+    /// `None` when a state entry is off the lattice or past `i128`, a remainder family has the wrong width,
+    /// a rate remainder is not a multiple of `δ/P` in `[−δ/2, δ/2)`, or a state remainder is nonzero.
+    pub fn integers(&self, state: [&[Rat]; 2], remainders: &ResonatorRemainders, tick: usize) -> Option<KernelState> {
+        let n = self.width();
+        if state[0].len() != n || state[1].len() != n {
+            return None;
+        }
+        let zero = |v: &[Rat]| (v.is_empty() || v.len() == n) && v.iter().all(Zero::is_zero);
+        if !zero(&remainders.state[0]) || !zero(&remainders.state[1]) {
+            return None;
+        }
+        let displacement = state[0].iter().map(|x| self.on_lattice(x)).collect::<Option<Vec<_>>>()?;
+        let velocity = state[1].iter().map(|x| self.on_lattice(x)).collect::<Option<Vec<_>>>()?;
+        let scale = Rat::from_integer(&self.denominator << self.lattice.exponent() as usize);
+        let remainder = match remainders.rate.len() {
+            0 => vec![BigInt::zero(); n],
+            len if len == n => remainders
+                .rate
+                .iter()
+                .map(|r| {
+                    let scaled = r * &scale;
+                    (scaled.is_integer() && self.admits(&scaled.to_integer())).then(|| scaled.to_integer())
+                })
+                .collect::<Option<Vec<_>>>()?,
+            _ => return None,
+        };
+        Some(KernelState { tick, displacement, velocity, remainder, binding: self.binding.clone() })
+    }
+
+    /// The carried state as the rational state `[u, w]` and remainders of [`ResonatorOperands::step`].
+    pub fn rational(&self, state: &KernelState) -> ([Vec<Rat>; 2], ResonatorRemainders) {
+        let unit = self.lattice.unit();
+        let on = |v: &[i128]| v.iter().map(|&x| Rat::from_integer(BigInt::from(x)) * &unit).collect::<Vec<_>>();
+        let over = Rat::new(BigInt::one(), &self.denominator << self.lattice.exponent() as usize);
+        let rate = state.remainder.iter().map(|r| Rat::from_integer(r.clone()) * &over).collect();
+        let n = self.width();
+        (
+            [on(&state.displacement), on(&state.velocity)],
+            ResonatorRemainders { rate, state: [vec![Rat::zero(); n], vec![Rat::zero(); n]] },
+        )
+    }
+}
+
+// -------------------------------------------------------------------------------------------
 // the reference change at a junction port
 
 /// [definition] **A junction port's reference change** (Lean `two_port_reference_balance`): the

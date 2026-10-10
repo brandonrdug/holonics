@@ -11,6 +11,7 @@ mod finite_decrease;
 mod floquet;
 mod guards;
 mod keys;
+mod lattice_kernel;
 pub(crate) mod learning;
 mod loaded_scalar;
 mod material_tangent;
