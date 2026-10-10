@@ -1665,9 +1665,14 @@ fn settled_near_bits(settle: usize, length: usize) -> (u64, u64) {
 /// The ring's reading of the clean tone over ticks `start … start + length`, from rest: the window's
 /// settled section word and its near-return.
 fn tone_window(start: usize, length: usize) -> (holonics::hnn::section_lock::SectionWord, Option<holonics::hnn::section_lock::NearReturn>) {
+    tone_window_of(&clean_tone(start, length), start, length)
+}
+
+/// [`tone_window`] over a given source `tone` (its samples from tick 0, at least `start + length`).
+fn tone_window_of(tone: &[i64], start: usize, length: usize) -> (holonics::hnn::section_lock::SectionWord, Option<holonics::hnn::section_lock::NearReturn>) {
     use holonics::hnn::section_lock::{LockReader, LockWindow, Settled};
     use holonics::hnn::wave::{MatchedWave, WavePort};
-    let tone = clean_tone(start, length);
+    let tone = &tone[..start + length];
     let window = LockWindow::new(start, length).unwrap();
     let operands = section_ring(1);
     let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), tone.iter().map(|&x| integer(x)).collect()).unwrap();
@@ -1687,12 +1692,17 @@ fn tone_window(start: usize, length: usize) -> (holonics::hnn::section_lock::Sec
 /// The section ring's state after the clean tone's first `ticks` samples (the common ladder's
 /// window opening).
 fn tone_state(ticks: usize) -> [Vec<holonics::ratio::Rat>; 2] {
+    tone_state_of(&clean_tone(ticks, 0), ticks)
+}
+
+/// [`tone_state`] over a given source `tone`.
+fn tone_state_of(tone: &[i64], ticks: usize) -> [Vec<holonics::ratio::Rat>; 2] {
     let operands = section_ring(1);
     let mut port = holonics::hnn::wave::WavePort::at_rest(operands.clone(), 0).unwrap();
     let wave = holonics::hnn::wave::MatchedWave::new(
         operands.admittance().clone(),
         operands.hop().clone(),
-        clean_tone(ticks, 0).iter().map(|&x| integer(x)).collect(),
+        tone[..ticks].iter().map(|&x| integer(x)).collect(),
     )
     .unwrap();
     for tick in port.receive(&wave).unwrap() {
@@ -1704,10 +1714,14 @@ fn tone_state(ticks: usize) -> [Vec<holonics::ratio::Rat>; 2] {
 /// Each tick's index in its landing cell's drive interval over `start … start + length`, from
 /// `state` (the within-cell fibre; identical in every codec of the comparison), and the end state.
 fn tone_indices(state: &[Vec<holonics::ratio::Rat>; 2], start: usize, length: usize) -> (Vec<bool>, [Vec<holonics::ratio::Rat>; 2]) {
+    tone_indices_of(&clean_tone(start, length), state, start, length)
+}
+
+/// [`tone_indices`] over a given source `tone`.
+fn tone_indices_of(tone: &[i64], state: &[Vec<holonics::ratio::Rat>; 2], start: usize, length: usize) -> (Vec<bool>, [Vec<holonics::ratio::Rat>; 2]) {
     use holonics::hnn::dynamic_section::quadrant;
     use holonics::hnn::ring::ResonatorRemainders;
     use num_bigint::BigInt;
-    let tone = clean_tone(start, length);
     let operands = section_ring(1);
     let zero = ResonatorRemainders::default();
     let (grain, range) = (rat(1, 1), (BigInt::from(-32), BigInt::from(31)));
@@ -1943,11 +1957,16 @@ struct FreshWindow {
 }
 
 fn encode_fresh(start: usize, length: usize, prefix: usize) -> FreshWindow {
-    let opening = tone_state(start);
-    let (prefix_word, near) = tone_window(start, prefix);
+    encode_fresh_of(&clean_tone(start, length), start, length, prefix)
+}
+
+/// [`encode_fresh`] over a given source `tone`.
+fn encode_fresh_of(tone: &[i64], start: usize, length: usize, prefix: usize) -> FreshWindow {
+    let opening = tone_state_of(tone, start);
+    let (prefix_word, near) = tone_window_of(tone, start, prefix);
     let near = near.expect("the prefix's near-return is admitted");
     let (context, carrying, chosen) = derive_tone_context(&prefix_word, near.period(), None, opening.clone(), start, length);
-    let (word, _) = tone_window(start, length);
+    let (word, _) = tone_window_of(tone, start, length);
     assert_eq!(&word.symbols()[..prefix], prefix_word.symbols(), "the prefix window's word is the window's first cells");
     let ordinals: Vec<usize> = word
         .symbols()
@@ -1962,7 +1981,7 @@ fn encode_fresh(start: usize, length: usize, prefix: usize) -> FreshWindow {
     let (framed, class_bits, holds) = encode_cells(&context, &mut run, &ordinals[prefix..]);
     let framing_bits = framed.len() - class_bits;
     stream.extend(framed);
-    let (indices, _) = tone_indices(&opening, start, length);
+    let (indices, _) = tone_indices_of(tone, &opening, start, length);
     let index_bits = indices.len();
     stream.extend(indices);
     FreshWindow { stream, prefix_bits, frame_bits, framing_bits, class_bits, index_bits, holds, run, context }
@@ -2312,4 +2331,104 @@ fn the_retained_constitution_alone_against_the_whole_retained_field() {
         fresh.holds,
         clock.elapsed().as_nanos()
     );
+}
+
+/// The clean F1 tone through tick `shift`, then shifted by `by` samples: sample `n ≥ shift` is
+/// `f1[(n + by) mod 7]`.
+fn shifted_tone(total: usize, shift: usize, by: usize) -> Vec<i64> {
+    let f1 = [-9i64, -9, -2, -2, 5, 5, 12];
+    (0..total).map(|n| if n < shift { f1[n % 7] } else { f1[(n + by) % 7] }).collect()
+}
+
+/// **The retained field meets a shift in its source** (the dated record of October 10, §2–§3). The clean
+/// tone shifts phase by 3 samples at tick 360. `W1` (fresh) and `W2` (retained) precede the shift;
+/// `W3 … W6` follow it. The retained arm continues the encoder's and decoder's runs, coding each window
+/// under `W1`'s chart and dictionary, and stops typed at the first window carrying an advance outside the
+/// dictionary (H3). A fresh field codes each `W3 … W6` alone with its prefix and frame charged; the block
+/// code `S` is read per window. Every coded window decodes exactly (H1); the series are printed with
+/// elapsed nanoseconds per arm and window (H2); the claims are read from them, not asserted.
+#[test]
+fn the_retained_field_meets_a_shift_in_its_source() {
+    use num_bigint::BigInt;
+    let clock = std::time::Instant::now();
+    let (settle, length, prefix, windows, shift, by) = (120usize, 120usize, 28usize, 6usize, 360usize, 3usize);
+    let end = settle + windows * length;
+    let tone = shifted_tone(end, shift, by);
+    let samples_of = |a: usize, b: usize| -> Vec<BigInt> { tone[a..b].iter().map(|&x| BigInt::from(x)).collect() };
+    let block = |start: usize, indices: usize| -> usize {
+        match tone_window_of(&tone, start, length).1 {
+            Some(near) => 1 + near.bits().0 as usize + indices,
+            None => 1 + 3 * length + indices,
+        }
+    };
+    let mut w1 = encode_fresh_of(&tone, settle, length, prefix);
+    let (samples, mut decoder_run, decoder_context, mut decoder_state) = decode_fresh(&w1.stream, tone_state_of(&tone, settle), settle, length, prefix);
+    assert_eq!(samples, samples_of(settle, settle + length), "H1: W1 exactly");
+    println!("§shift W1 fresh: D {}; S {}; elapsed {} ns", w1.stream.len(), block(settle, w1.index_bits), clock.elapsed().as_nanos());
+    let (word, _) = tone_window_of(&tone, settle, windows * length);
+    let mut retained_alive = true;
+    for k in 1..windows {
+        let start = settle + k * length;
+        let opening = tone_state_of(&tone, start);
+        let (indices, _) = tone_indices_of(&tone, &opening, start, length);
+        let s_k = block(start, indices.len());
+        if retained_alive {
+            let advances: Vec<i8> = word.symbols()[k * length..(k + 1) * length].iter().map(|s| s.advance).collect();
+            let outside: Vec<(usize, i8)> = advances
+                .iter()
+                .enumerate()
+                .filter(|(_, a)| !w1.context.dictionary.contains(a))
+                .map(|(i, a)| (start + i, *a))
+                .collect();
+            if outside.is_empty() {
+                let ordinals: Vec<usize> = advances.iter().map(|a| w1.context.dictionary.iter().position(|d| d == a).unwrap()).collect();
+                assert_eq!(decoder_state, opening, "the decoder holds W{}'s opening", k + 1);
+                let (framed, class_bits, holds) = encode_cells(&w1.context, &mut w1.run, &ordinals);
+                let mut stream = framed.clone();
+                stream.extend(&indices);
+                let mut bits = stream.iter().copied();
+                let (samples, state, _) = decode_cells(&decoder_context, &mut decoder_run, &mut bits, &[], length, &decoder_state, start, length);
+                assert!(bits.next().is_none(), "W{}'s retained stream ends with the window", k + 1);
+                assert_eq!(samples, samples_of(start, start + length), "H1: W{} exactly from the retained field", k + 1);
+                decoder_state = state;
+                println!(
+                    "§shift W{} (ticks {start}..{}{}) retained: D {} = framing {} + class {class_bits} + indices {}, holds {holds}; S {s_k}; elapsed {} ns",
+                    k + 1,
+                    start + length,
+                    if start >= shift { ", after the shift" } else { "" },
+                    stream.len(),
+                    framed.len() - class_bits,
+                    indices.len(),
+                    clock.elapsed().as_nanos()
+                );
+            } else {
+                retained_alive = false;
+                println!(
+                    "§shift W{} (ticks {start}..{}) retained: REFUSED, typed: {} advance(s) outside W1's dictionary {:?}, first {:?}; the retained arm stops (H3)",
+                    k + 1,
+                    start + length,
+                    outside.len(),
+                    w1.context.dictionary,
+                    &outside[..outside.len().min(4)]
+                );
+            }
+        }
+        if start >= shift {
+            let fresh = encode_fresh_of(&tone, start, length, prefix);
+            let (samples, _, _, _) = decode_fresh(&fresh.stream, opening.clone(), start, length, prefix);
+            assert_eq!(samples, samples_of(start, start + length), "H1: W{} exactly from its fresh stream", k + 1);
+            println!(
+                "§shift W{} fresh: D {} = prefix L_tau {} + frame {} + framing {} + class {} + indices {}, holds {}; S {s_k}; elapsed {} ns",
+                k + 1,
+                fresh.stream.len(),
+                fresh.prefix_bits,
+                fresh.frame_bits,
+                fresh.framing_bits,
+                fresh.class_bits,
+                fresh.index_bits,
+                fresh.holds,
+                clock.elapsed().as_nanos()
+            );
+        }
+    }
 }
