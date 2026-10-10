@@ -1190,3 +1190,25 @@ receiving relation `ŷ_j = W_phys f_j` in those declared units.
   - **K3.** At every tick, departures included, the comparison is finite, with no class.
   - **K4, a reading.** `W_phys`'s residual series over the passage, at the departures and after.
 - **Not claimed.** Body or material credit, whole-turn resolution from the Cartesian residual, or any release.
+
+**§17, the producer route as it stands** (source survey at the departure-port head; nothing built).
+- **The host `Reference` builds no source-bound Word.** `refine` opens through `PendingRatio::read_on` and then
+  `Word::open_received`, with `native_source = None`. It keeps `word.keep()`, and `compare` uses `resume` and
+  `pull_back`.
+  - `return_observed_receiving` is crate-private. Its only callers are the physical-action consumer's
+    `execute_prepared` and `round_from`, and both require a participating World or a bound World model.
+  - `AppliedPortPreparation` comes only from `ProspectiveControl::prepare` and `ProspectiveFeature::prepare_control`,
+    which need a source-bound Word with exact unsplit operands (`ActionProducer::of`).
+- **The tone field violates the physical-action path in three explicit places.**
+  - Its receiver's aperture is 1, and `action_opening_on` needs `source.len() + 1`.
+  - Its chart is located, and `DamagedSection::admit` refuses a located chart.
+  - Its ring 0 has a fitting lock ahead of the source ring, which is refused.
+- **So the existing route is obstructed for this family.** Reshaping the tone fixture into the physical-action
+  consumer's admitted shape would drop the located chart, which is the encoding the whole acoustic line rests on.
+- **The minimal join**, the next build's first item: a host `Reference` read of the actual producing Word's carrier
+  `f_j = P^τ v_j` at the compared stations.
+  - It is bound to the same pending comparison that produced the face, with the same Word, phases and current, so
+    the provenance is the producer's own.
+  - It feeds `W_phys`'s gradient `(G r / E₀) f_jᵀ`, which needs no field transpose.
+  - The anchor seed into the field (`P^(−τ) W_physᵀ G r / E₀` through the Word's transpose) needs that Word to be
+    source-bound. That is the second item, with its own acceptance.
