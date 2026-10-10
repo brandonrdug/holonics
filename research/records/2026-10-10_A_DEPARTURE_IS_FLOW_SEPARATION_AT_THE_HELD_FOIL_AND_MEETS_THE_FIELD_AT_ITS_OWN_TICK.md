@@ -1184,7 +1184,9 @@ receiving relation `ŷ_j = W_phys f_j` in those declared units.
   - its certified step at the actual curvature (`CertifiedStep::certify`);
   - the anchor seed returned through the actual Word's transpose.
 - **Acceptance (fixed before source).**
-  - **K1.** The reader reproduces `E = (w² + (65/16)u²)/2` as `yᵀGy·E₀` exactly.
+  - **K1.** The reader reproduces `E = (w² + (65/16)u²)/2` as `E₀ yᵀ G y / 2` exactly. At the tone's identity units,
+    the quadratic `w² + (65/16)u²` is twice the stored energy, and `Φ`, its gradient and its curvature use the same
+    `G` (corrected on review).
   - **K2.** The gradient and curvature are exact, and a certified step decreases `Φ` on its own sample, or is
     refused typed.
   - **K3.** At every tick, departures included, the comparison is finite, with no class.
@@ -1212,3 +1214,13 @@ receiving relation `ŷ_j = W_phys f_j` in those declared units.
   - It feeds `W_phys`'s gradient `(G r / E₀) f_jᵀ`, which needs no field transpose.
   - The anchor seed into the field (`P^(−τ) W_physᵀ G r / E₀` through the Word's transpose) needs that Word to be
     source-bound. That is the second item, with its own acceptance.
+
+**The minimal first join, confirmed** (Codex). For `W_phys`-only deposition, the reached covector depends on the actual
+forward carrier and needs no source transpose. The owner is `Resident::receiving_inputs` (`hnn/reference.rs`), which
+already reads `kept.word.anchor(epoch, ring)` rotated by the slot's current lift: exactly `f_j = P^τ v_j`. It is
+extended into a bound physical-receiver read:
+- the phases come from the same pending slot;
+- the kept commit is contemporary, or the read is refused typed (or re-read from that slot's opening);
+- the compared physical tick is declared.
+The source-bound anchor return into the field stays the separately accepted second join.
+
