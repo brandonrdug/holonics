@@ -201,8 +201,15 @@ claim-bearing.)
 - `lib receiving` and `lib prior_carry` passed. Gate 1 passed.
 - `lib hnn::reference`: 7 passed and 1 failed. The failure is
   `continuation::reached_contact_storage_reacts_together_and_reenters_on_actual_support`, which asserts
-  a nonzero `Factor(0)` movement at `continuation.rs:462`. It fails identically at the unchanged tested
-  source `e0d0c499` (the baseline run in the receipt). So it predates this series and does not pass
-  through `Reference::deposit`. It is outside the scoped validation that `e0d0c499` passed, and it is
-  reported here as found, not repaired.
+  a nonzero `Factor(0)` movement at `continuation.rs:462`. It does not pass through `Reference::deposit`.
+- **Retracted the same day** (Codex's provenance question). The receipt's "e0 baseline" did not run the
+  `e0d0c499` source. It compiled nothing (`Finished` in 0.03 s), and it executed the same unit binary
+  as the repaired source, `holonics-4ca36bb3d7db439e`, with 1209 tests. A target directory shared by
+  several worktrees treated the other worktree's crate as fresh. So "it fails identically at the
+  unchanged tested source" is unproven and withdrawn: the failure is measured only on this series'
+  source.
+  - This was a scratch-isolation error. Every read from here on uses one target directory per worktree,
+    with the crate's own `Compiling` line and binary checked in each log.
+  - The units after the fresh `Compiling holonics` of this series in the same chain (port, constitution,
+    receiving, prior carry, gate) ran this series' binary. They are read again in isolation.
 

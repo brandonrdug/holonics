@@ -73,5 +73,6 @@
         "BOUNDED start 09:30:05 end 09:30:50 exit 0 wall_ns 44891226027 lease_wait_ns 18785 child_peak_rss_kib 2055512  deadline_s 300  cmd: bash tools/gate.sh"
       ]
     }
-  ]
+  ],
+  "correction": "Retracted October 10: the run scoped \"e0 baseline\" did not execute the e0d0c499 source. It compiled nothing and ran the repaired source's unit binary holonics-4ca36bb3d7db439e (1209 tests) through a target directory shared across worktrees. Its line is kept as measured; its scope label is wrong. The failure is measured only on this series' source."
 }
