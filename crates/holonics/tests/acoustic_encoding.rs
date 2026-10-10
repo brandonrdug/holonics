@@ -1827,6 +1827,26 @@ impl ToneContext {
     }
 }
 
+/// **A run saved and restored cold** (K4): the resident's continuing state, written as text, read back and
+/// mounted on a fresh founding constitution with the same moment and admitted phases. Every refusal is
+/// returned typed, never unwrapped.
+fn restore_run(context: &ToneContext, run: &ToneRun) -> Result<ToneRun, holonics::hnn::HnnError> {
+    use holonics::hnn::constitution::{Constitution, ContinuingState};
+    use holonics::hnn::{Current, Reference};
+    let source = context.field.sources()[0];
+    let state = run.resident.continuing_state(source)?;
+    let state = ContinuingState::from_text(&state.to_text())?;
+    let reference = Reference::new(64, u64::MAX);
+    let resident = reference.mount_continued(
+        &context.field,
+        &Current::at_rest(&context.field),
+        Constitution::initial(&context.field, u64::MAX)?,
+        &state,
+    )?;
+    let phases = resident.admitted()[0].clone();
+    Ok(ToneRun { reference, resident, moment: run.moment, phases })
+}
+
 /// The chart's class of each ordinal (the inverse of `ToneContext::classes`).
 fn class_of_ordinal(context: &ToneContext, ordinal: usize) -> usize {
     context.classes().iter().position(|o| *o == Some(ordinal)).expect("an ordinal of the prefix's dictionary")
@@ -1978,13 +1998,12 @@ fn decode_fresh(stream: &[bool], opening: [Vec<holonics::ratio::Rat>; 2], start:
 ///   `D(W2 | Θ_W1)` (the retained field, no prefix or frame sent) and `D(W2 | rest)`.
 /// - K2: `R`, `C`, `S` and `D` on `W1`, each as its series.
 /// - K3: `D(W2 | Θ_W1)` against `D(W2 | rest)`, as series.
-/// - K4: the encoder's resident saved and restored cold encodes `W2` exactly as the warm one, or the
-///   restore's refusal is typed.
+/// - K4: the encoder's and the decoder's residents, each saved and restored cold, encode and decode `W2`
+///   exactly as the warm ones (class bits, every sample, the end state, the stream's end), or the save
+///   or restore refusal is typed and the reading is warm only.
 /// The inequalities are reported, not asserted: the record claims them only where they are strict.
 #[test]
 fn the_tones_complete_code_matched_and_its_next_window_from_the_retained_field() {
-    use holonics::hnn::constitution::{Constitution, ContinuingState};
-    use holonics::hnn::Current;
     use num_bigint::BigInt;
     let (settle, length, prefix) = (120usize, 120usize, 28usize);
     let next = settle + length;
@@ -2027,33 +2046,33 @@ fn the_tones_complete_code_matched_and_its_next_window_from_the_retained_field()
         .collect();
     let w2_opening = tone_state(next);
     assert_eq!(decoder_state, w2_opening, "the decoder holds W2's opening from W1");
-    // K4 first: the encoder's resident saved and restored, before the warm run moves on.
-    let source = w1.context.field.sources()[0];
-    let cold = w1.run.resident.continuing_state(source).map(|state| {
-        let state = ContinuingState::from_text(&state.to_text()).unwrap();
-        let restored = w1
-            .run
-            .reference
-            .mount_continued(&w1.context.field, &Current::at_rest(&w1.context.field), Constitution::initial(&w1.context.field, u64::MAX).unwrap(), &state)
-            .unwrap();
-        let phases = restored.admitted()[0].clone();
-        ToneRun { reference: holonics::hnn::Reference::new(64, u64::MAX), resident: restored, moment: w1.run.moment, phases }
-    });
+    // K4: both residents saved and restored cold before the warm runs move on; refusals typed.
+    let cold_encoder = restore_run(&w1.context, &w1.run);
+    let cold_decoder = restore_run(&decoder_context, &decoder_run);
     let (retained, retained_class, retained_holds) = encode_cells(&w1.context, &mut w1.run, &w2_ordinals);
     let (w2_indices, _) = tone_indices(&w2_opening, next, length);
     let mut retained_stream = retained.clone();
     retained_stream.extend(&w2_indices);
     let mut bits = retained_stream.iter().copied();
-    let (samples, _, _) = decode_cells(&decoder_context, &mut decoder_run, &mut bits, &[], length, &w2_opening, next, length);
+    let (samples, warm_end, _) = decode_cells(&decoder_context, &mut decoder_run, &mut bits, &[], length, &decoder_state, next, length);
     assert!(bits.next().is_none(), "the retained stream ends with the window");
     assert_eq!(samples, tone[next..next + length].to_vec(), "K1: W2 exactly from the retained field");
-    match cold {
-        Ok(mut cold_run) => {
-            let (cold_stream, _, _) = encode_cells(&w1.context, &mut cold_run, &w2_ordinals);
+    match (cold_encoder, cold_decoder) {
+        (Ok(mut encoder), Ok(mut decoder)) => {
+            let (cold_stream, _, _) = encode_cells(&w1.context, &mut encoder, &w2_ordinals);
             assert_eq!(cold_stream, retained, "K4: the cold encoder's class code equals the warm one's");
-            println!("K4: the encoder's resident restored cold encodes W2's classes exactly as the warm one ({} bits framed)", cold_stream.len());
+            let mut bits = retained_stream.iter().copied();
+            let (cold_samples, cold_end, _) = decode_cells(&decoder_context, &mut decoder, &mut bits, &[], length, &decoder_state, next, length);
+            assert!(bits.next().is_none(), "K4: the cold decoder ends with the window");
+            assert_eq!(cold_samples, samples, "K4: the cold decoder's samples equal the warm decoder's");
+            assert_eq!(cold_end, warm_end, "K4: the cold decoder's end state equals the warm decoder's");
+            println!("K4: the encoder and the decoder, each saved and restored cold, encode and decode W2 exactly as the warm ones ({} class bits framed; every sample and the end state equal)", cold_stream.len());
         }
-        Err(refusal) => println!("K4: the restore refused, typed: {refusal}"),
+        (encoder, decoder) => println!(
+            "K4: warm only; the restore refused, typed: encoder {:?}, decoder {:?}",
+            encoder.err(),
+            decoder.err()
+        ),
     }
 
     // W2 fresh: the control mounted at rest with W2's own prefix and frame charged.

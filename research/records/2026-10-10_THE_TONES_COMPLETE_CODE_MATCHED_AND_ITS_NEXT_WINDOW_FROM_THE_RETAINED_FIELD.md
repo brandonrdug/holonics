@@ -145,6 +145,16 @@ here is claimed.
   The retained field codes the next window `54 = 2·3³` bits below its fresh control, and its class code
   covers 120 cells in 5 bits. If the isolated read confirms it, this is the claim "the retained field lowers
   the next window's code". It is retention on the same periodic family, not generalization.
-- **K4:** the encoder's resident, saved and restored cold, encodes `W2`'s classes exactly as the warm one
+- **K4:** the encoder's resident, saved and restored cold, encoded `W2`'s classes exactly as the warm one
   (10 framed bits).
+  - The source review of `32a3ef1d` found this short of K4's written acceptance: no cold decoder ran, and a
+    parse or mount refusal would have panicked instead of being typed.
+  - The repair restores both residents through the existing `continuing_state`, `from_text` and
+    `mount_continued`, propagating every refusal. When both are admitted, the cold decoder decodes the warm
+    `W2` stream, and every sample, the end state and the stream's end are checked.
+  - The decoder's own end state is now `W2`'s opening, by interface.
+- **K3's scope** (the same review). The retained arm carries the whole retained field: constitution,
+  moment, current, register and charts, against a fresh run. It does not isolate a constitution-only effect.
+  The K2 and K3 inequalities are printed, not asserted: the test certifies the exact decodes, and the cost
+  claims are read from the series of the isolated run.
 - No hold in any arm.
