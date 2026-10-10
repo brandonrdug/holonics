@@ -1,0 +1,72 @@
+{
+ "version": 1,
+ "subject": "the departures on the covering frames, and the carrier read with step transitions and per-ring ticks",
+ "binary": "acoustic_encoding-192004a100a889a0, isolated worktree target, rebuilt after the source",
+ "unit": "the_station_join_refuses_without_corrupting_its_carrier: ok",
+ "gate": {
+  "check": "ok 9778 ms",
+  "guard_lints": "ok 15749 ms",
+  "guard_doctests": "ok 20501 ms",
+  "exit": 0
+ },
+ "carrier_read": {
+  "deadline_s": 120,
+  "exit": 0,
+  "lines": [
+   "§join reached through tick 367 (domain [2]): plural (4); step: 4 survivors from parents [0, 0, 0, 0], eliminated []",
+   "§join reached through tick 368 (domain [2]): plural (3); step: 3 survivors from parents [0, 1, 3], eliminated [2]",
+   "§join reached through tick 369 (domain [2]): plural (2); step: 2 survivors from parents [0, 2], eliminated [1]",
+   "§join reached through tick 370 (domain [2]): one [12]; per-ring ticks from the settle [255, 71], digits [5, 1]; step: 1 survivors from parents [1], eliminated [0]",
+   "§join reached through tick 371 (domain [2]): one [12]; per-ring ticks from the settle [256, 71], digits [6, 1]; step: 1 survivors from parents [0], eliminated []",
+   "§join reached through tick 372 (domain [2]): one [12]; per-ring ticks from the settle [257, 72], digits [0, 0]; step: 1 survivors from parents [0], eliminated []",
+   "§join reached through tick 373 (domain [2, 3]): plural (2); step: 2 survivors from parents [0, 0], eliminated []",
+   "§join reached through tick 374 (domain [2, 3, 4]): plural (2); step: 2 survivors from parents [0, 1], eliminated []",
+   "§join reached through tick 375 (domain [2, 3, 4]): plural (2); step: 2 survivors from parents [0, 1], eliminated []",
+   "§join reached through tick 376 (domain [2, 3, 4]): plural (2); step: 2 survivors from parents [0, 1], eliminated []",
+   "§join reached through tick 377 (domain [2, 3, 4]): plural (2); step: 2 survivors from parents [0, 1], eliminated []",
+   "§join reached through tick 378 (domain [2, 3, 4]): plural (2); step: 2 survivors from parents [0, 1], eliminated []",
+   "§join reached through tick 379 (domain [2, 3, 4]): plural (2); step: 2 survivors from parents [0, 1], eliminated []",
+   "§join reached through tick 380 (domain [2, 3, 4]): plural (2); step: 2 survivors from parents [0, 1], eliminated []",
+   "§join reached through tick 381 (domain [2, 3, 4]): plural (2); step: 2 survivors from parents [0, 1], eliminated []",
+   "§join reached through tick 382 (domain [2, 3, 4]): plural (2); step: 2 survivors from parents [0, 1], eliminated []",
+   "§join reached through tick 383 (domain [2, 3, 4]): plural (2); step: 2 survivors from parents [0, 1], eliminated []",
+   "§join reached through tick 384 (domain [2, 3, 4]): plural (2); step: 2 survivors from parents [0, 1], eliminated []",
+   "§join reached through tick 385 (domain [2, 3, 4]): plural (2); step: 2 survivors from parents [0, 1], eliminated []",
+   "§join reached through tick 386 (domain [2, 3, 4]): plural (2); step: 2 survivors from parents [0, 1], eliminated []",
+   "§join reached through tick 387 (domain [2, 3, 4]): one [12, 10, 9]; per-ring ticks from the settle [278, 79], digits [0, 1]; step: 1 survivors from parents [1], eliminated [0]",
+   "§join reached through tick 388 (domain [2, 3, 4]): one [12, 10, 9]; per-ring ticks from the settle [279, 80], digits [1, 0]; step: 1 survivors from parents [0], eliminated []",
+   "§join reached through tick 389 (domain [2, 3, 4]): one [12, 10, 9]; per-ring ticks from the settle [280, 80], digits [2, 0]; step: 1 survivors from parents [0], eliminated []",
+   "§join reached through tick 390 (domain [2, 3, 4]): one [12, 10, 9]; per-ring ticks from the settle [281, 80], digits [3, 0]; step: 1 survivors from parents [0], eliminated []",
+   "§join reached through tick 391 (domain [2, 3, 4]): one [12, 10, 9]; per-ring ticks from the settle [282, 80], digits [4, 0]; step: 1 survivors from parents [0], eliminated []",
+   "§join reached through tick 392 (domain [2, 3, 4]): one [12, 10, 9]; per-ring ticks from the settle [283, 80], digits [5, 0]; step: 1 survivors from parents [0], eliminated []",
+   "§join reached through tick 393 (domain [2, 3, 4]): one [12, 10, 9]; per-ring ticks from the settle [284, 80], digits [6, 0]; step: 1 survivors from parents [0], eliminated []",
+   "§join reached through tick 394 (domain [2, 3, 4]): one [12, 10, 9]; per-ring ticks from the settle [285, 81], digits [0, 1]; step: 1 survivors from parents [0], eliminated []",
+   "§join reached through tick 395 (domain [2, 3, 4]): one [12, 10, 9]; per-ring ticks from the settle [286, 82], digits [1, 0]; step: 1 survivors from parents [0], eliminated []",
+   "§join reached through tick 396 (domain [2, 3, 4]): one [12, 10, 9]; per-ring ticks from the settle [287, 82], digits [2, 0]; step: 1 survivors from parents [0], eliminated []",
+   "§join reached through tick 397 (domain [2, 3, 4]): one [12, 10, 9]; per-ring ticks from the settle [288, 82], digits [3, 0]; step: 1 survivors from parents [0], eliminated []",
+   "§join reached through tick 398 (domain [2, 3, 4]): one [12, 10, 9]; per-ring ticks from the settle [289, 82], digits [4, 0]; step: 1 survivors from parents [0], eliminated []",
+   "§join reached through tick 399 (domain [2, 3, 4]): one [12, 10, 9]; per-ring ticks from the settle [290, 82], digits [5, 0]; step: 1 survivors from parents [0], eliminated []",
+   "§join reached through tick 400 (domain [2, 3, 4]): one [12, 10, 9]; per-ring ticks from the settle [291, 82], digits [6, 0]; step: 1 survivors from parents [0], eliminated []",
+   "§join reached through tick 401 (domain [2, 3, 4]): one [12, 10, 9]; per-ring ticks from the settle [292, 83], digits [0, 1]; step: 1 survivors from parents [0], eliminated []",
+   "§join reached through tick 402 (domain [2, 3, 4]): one [12, 10, 9]; per-ring ticks from the settle [293, 84], digits [1, 0]; step: 1 survivors from parents [0], eliminated []",
+   "§join reached through tick 403 (domain [2, 3, 4]): one [12, 10, 9]; per-ring ticks from the settle [294, 84], digits [2, 0]; step: 1 survivors from parents [0], eliminated []",
+   "§join reached through tick 404 (domain [2, 3, 4]): one [12, 10, 9]; per-ring ticks from the settle [295, 84], digits [3, 0]; step: 1 survivors from parents [0], eliminated []",
+   "§join reached through tick 405 (domain [2, 3, 4]): one [12, 10, 9]; per-ring ticks from the settle [296, 84], digits [4, 0]; step: 1 survivors from parents [0], eliminated []",
+   "§join reached through tick 406 (domain [2, 3, 4]): one [12, 10, 9]; per-ring ticks from the settle [297, 84], digits [5, 0]; step: 1 survivors from parents [0], eliminated []",
+   "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 25.98s",
+   "join exit 0"
+  ]
+ },
+ "cover_read": {
+  "deadline_s": 120,
+  "exit": 124,
+  "status": "INCOMPLETE: [7, 8] passed the fixed deadline; not relaunched",
+  "lines": [
+   "§cover frame [7, 2] (D = 14, cells 2): old advances [1, 8], square mod 14 [true, true]; published at boundary 388: [12, 10, 9], mod 14 [12, 10, 9]; cells per class and span [(1, {\"after\": {0}, \"clean\": {0}, \"transient\": {0, 1}}), (-2, {\"clean\": {1}}), (2, {\"transient\": {1}}), (0, {\"transient\": {0, 1}}), (-1, {\"transient\": {0, 1}})]; one cell per class [false, true, true, false, false]; disjoint false; capacity 5 classes on 2 cells; 1461593 ns",
+   "§cover frame [7, 6] (D = 42): old advances [1, 36], square mod 14 [true, true]; no publication over the whole domain; 11572333705 ns",
+   "cover exit 124"
+  ]
+ },
+ "lane_note": "this batch took the common lease while the validator had the d27 repair prepared; released on exit and reported",
+ "note": "peak resident set not measured"
+}

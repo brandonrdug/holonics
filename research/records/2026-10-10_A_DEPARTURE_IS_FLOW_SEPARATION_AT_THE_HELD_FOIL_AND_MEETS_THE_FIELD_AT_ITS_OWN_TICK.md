@@ -824,3 +824,58 @@ passed at this source).
     transport. Earlier bins are not rephased, and no finer earlier moment is reconstructed from a quotient that
     lost it (the provisional-founding record of October 9, §7, owes that square).
   - Equal station phases do not justify merging native carries.
+
+## 15. The encoding extension is obstructed on this passage; the bridge is a forward-only residual
+
+[measured, developer evidence] ([receipt](receipts/2026-10-10-departure-port/COVER.v1.json); the gate passed;
+the refusal unit test passed.)
+
+**The carrier read at `86685066`.**
+- Each step's transitions and each survivor's per-ring ticks print as specified.
+- At 370 (domain `{2}`), one survivor `[12]`: ring ticks from the settle `[255, 71]`, digits `[5, 1]`.
+- At 387 (domain `{2, 0, −1}`), one survivor `[12, 10, 9]`: ticks `[278, 79]`, digits `[0, 1]`.
+
+**The covering read** (`the_departures_on_the_covering_frames`).
+- **`[7, 2]`: obstructed by the label law.**
+  - The covering square holds, `A = [1, 8]`, and the publication at 388 is `[12, 10, 9]`.
+  - The cells through publication break the law: advance `1` occupies cells `{0, 1}` (cell 1 only in the
+    transient), `−2` occupies `{1}`, and the departures `2`, `0`, `−1` occupy `{1}`, `{0, 1}` and `{0, 1}`.
+  - So one cell per class fails for `1`, `0` and `−1`, the classes' cells are not disjoint, and five classes
+    exceed two cells.
+- **`[7, 6]`: no publication over the whole domain.**
+  - The covering square holds: `A′ = [1, 36] ≡ [1, 8] (mod 14)`.
+  - The station join reaches no full-domain publication through the end of the passage (11.57 s). The fibre's
+    kind and size were not printed.
+  - Derivation, unmeasured: covering lifts of the departures that differ by `14·(a, b, c)` change the
+    post-transient lift by `14(a + 2b + 2c)`, because classes `0` and `−1` arrive twice. When
+    `a + 2b + 2c ≡ 0 (mod 3)` the lifts agree from there on, and transient phases visited once do not separate
+    them. The predicted fibre is `9` of `27`.
+- **`[7, 8]`: incomplete.** It passed the fixed 120 s deadline. It is not relaunched, and its projection error is
+  noted.
+- **The decision.** On this passage, the departures cannot be founded as labelled classes of a located chart on
+  `[7, 2]` (its label law and capacity fail), nor determined per class on the covering `[7, 6]` (no publication).
+  The encoding extension is the obstruction here, stated with its failing classes and cells.
+
+**The bridge commitment: a declared forward-only residual on `[7, 2]`** (contract fixed before source).
+- **B0, the missing operation.** A port step that advances the resident's current and every open moment's clock
+  by declared per-ring ticks as one external cell.
+  - Bounded by `check_clock_synchronization`: at most one period per ring per cell.
+  - Atomic, refused typed.
+  - No `Encoded` passage, no source injection, no comparison and no deposit.
+  - It is the clock accounting that `synchronize_clock` already performs for an external prefix, exposed as
+    one admitted step.
+- **B1, one continuing field per survivor**, mirrored through `StationStep`.
+  - Each child copies its parent's whole continuing object (`Resident` clone, as `continuing_state` and
+    `mount_continued` retain it), and eliminated parents are dropped.
+  - In-dictionary cells are compared, deposited and ingested under the survivor's own address.
+  - A departure is passed by B0 with the survivor's per-ring tick increments (from `survivors()`), declared
+    forward-only.
+  - The physical `WavePort` tick is booked once.
+- **B2, publication.** At each publication (domain `{2}` at 371; domain `{2, 0, −1}` at 388) the one remaining
+  field is the field. Nothing is chosen, and the per-class publications stay distinct from any native class
+  admission.
+- **B3.** Every sample decodes exactly, and the decoder carries the same survivors from the same reached arrivals.
+- **B4, a reading, not asserted.** Class code over `W4`–`W6` against the frozen arm's series.
+- **Declared limits.** A departure is not compared and not deposited: it has no receiving cell. Its learning
+  consequence on this family is navigational and clock-level only. A future extension that founds it as a class
+  remains the open join.

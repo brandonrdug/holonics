@@ -3227,3 +3227,109 @@ fn the_departures_located_by_the_station_join() {
     }
     println!("§join first publication from a reached prefix: {published:?}; elapsed {} ns", clock.elapsed().as_nanos());
 }
+
+/// **C1c: the departures on the covering frames** (the departure record §9, §14; the owners
+/// `TransportLocation`, `LocatedTransport::open_station_join`, `CarryHelix::cell`). On `[7, 2]` and its
+/// coverings `[7, 6]`, `[7, 8]`: the clean passage's transport (and `A′ ≡ A mod 14` against `[7, 2]`); the
+/// station join carried tick by tick to its causal publication over the whole domain; the published advances
+/// modulo 14 against `[7, 2]`'s; then, with each class's advance (the old classes' located, the new classes'
+/// published), the receiving cell of every emission through the publication, per class and per span (clean,
+/// transient, after). A new class's label is the cell of its first emission, as the location reads it. Printed:
+/// each class's cells, whether each class keeps one cell, whether the classes' cells are disjoint, and the
+/// capacity (classes against the receiving ring's cells). An extension is admissible on a frame only where all
+/// hold; otherwise the failing class and cells are its obstruction. Nothing is asserted.
+#[test]
+fn the_departures_on_the_covering_frames() {
+    use holonics::compression::keys::transport::{StationFibre, TransportFibre, TransportLocation};
+    use std::collections::{BTreeMap, BTreeSet};
+    let clock = std::time::Instant::now();
+    let (settle, length, windows, shift, by) = (120usize, 120usize, 6usize, 360usize, 3usize);
+    let tone = shifted_tone(settle + windows * length, shift, by);
+    let (word, _) = tone_window_of(&tone, settle, windows * length);
+    let advances: Vec<i8> = word.symbols().iter().map(|s| s.advance).collect();
+    let clean_end = shift - settle;
+    let mut alphabet: Vec<i8> = Vec::new();
+    for a in &advances[..clean_end] {
+        if !alphabet.contains(a) {
+            alphabet.push(*a);
+        }
+    }
+    let known = alphabet.len();
+    let passage: Vec<usize> = advances
+        .iter()
+        .map(|a| match alphabet.iter().position(|d| d == a) {
+            Some(c) => c,
+            None => {
+                alphabet.push(*a);
+                alphabet.len() - 1
+            }
+        })
+        .collect();
+    let station: Vec<i64> = advances.iter().map(|&a| a as i64).collect();
+    let clean: Vec<usize> = passage[..clean_end].to_vec();
+    let last_departure = passage.iter().rposition(|&c| c >= known).unwrap();
+    let base: Option<Vec<u64>> = None;
+    let mut base_advances = base;
+    for periods in [[7u64, 2], [7, 6], [7, 8]] {
+        let started = clock.elapsed().as_nanos();
+        let helix = FrameFamily::pairs(9).unwrap().frames().iter().find(|h| h.periods() == periods).unwrap().clone();
+        let period = helix.period();
+        let location = TransportLocation::locate(helix.clone(), known, &[clean.clone()]).unwrap();
+        let TransportFibre::One(transport) = location.fibre() else {
+            println!("§cover frame {periods:?}: the clean passage is not carried");
+            continue;
+        };
+        let old: Vec<u64> = transport.advances().to_vec();
+        if base_advances.is_none() {
+            base_advances = Some(old.clone());
+        }
+        let square: Vec<bool> = old.iter().zip(base_advances.as_ref().unwrap()).map(|(a, b)| a % 14 == *b).collect();
+        let key = transport.keys(&clean)[0];
+        let mut state = transport.open_station_join(key, 4, 1 << 20).unwrap();
+        let mut published: Option<(usize, Vec<u64>)> = None;
+        for (k, (&code, &s)) in passage.iter().zip(&station).enumerate() {
+            state.push(code, s).unwrap();
+            if k >= last_departure {
+                if let StationFibre::One(tuple) = state.reading().fibre {
+                    published = Some((settle + k + 1, tuple));
+                    break;
+                }
+            }
+        }
+        let Some((boundary, tuple)) = published else {
+            println!("§cover frame {periods:?} (D = {period}): old advances {old:?}, square mod 14 {square:?}; no publication over the whole domain; {} ns", clock.elapsed().as_nanos() - started);
+            continue;
+        };
+        let advance_of = |c: usize| if c < known { old[c] } else { tuple[c - known] };
+        // The receiving cell of every emission through the publication, per class and span.
+        let mut cells: BTreeMap<usize, BTreeMap<&str, BTreeSet<u64>>> = BTreeMap::new();
+        let mut lift = key;
+        for (k, &code) in passage.iter().enumerate().take(boundary - settle) {
+            let span = if k < clean_end { "clean" } else if k <= last_departure { "transient" } else { "after" };
+            cells.entry(code).or_default().entry(span).or_default().insert(helix.cell(lift));
+            lift = (lift + advance_of(code)) % period;
+        }
+        let per_class: Vec<(i8, BTreeSet<u64>)> = cells
+            .iter()
+            .map(|(&c, spans)| (alphabet[c], spans.values().flatten().copied().collect()))
+            .collect();
+        let one_cell: Vec<bool> = per_class.iter().map(|(_, cs)| cs.len() == 1).collect();
+        let mut disjoint = true;
+        for i in 0..per_class.len() {
+            for j in i + 1..per_class.len() {
+                if !per_class[i].1.is_disjoint(&per_class[j].1) {
+                    disjoint = false;
+                }
+            }
+        }
+        println!(
+            "§cover frame {periods:?} (D = {period}, cells {}): old advances {old:?}, square mod 14 {square:?}; published at boundary {boundary}: {tuple:?}, mod 14 {:?}; cells per class and span {:?}; one cell per class {one_cell:?}; disjoint {disjoint}; capacity {} classes on {} cells; {} ns",
+            helix.cells(),
+            tuple.iter().map(|a| a % 14).collect::<Vec<_>>(),
+            cells.iter().map(|(&c, spans)| (alphabet[c], spans.clone())).collect::<Vec<_>>(),
+            alphabet.len(),
+            helix.cells(),
+            clock.elapsed().as_nanos() - started
+        );
+    }
+}
