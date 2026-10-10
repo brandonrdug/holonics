@@ -521,9 +521,9 @@ impl Iterator for Receiving<'_> {
 // the port's learned physical receiving relation (the departure record §17)
 
 /// [definition; agent-inferred, October 10; the departure record §17, Codex's source-bound derivation]
-/// **The port's modal reader in declared units**: the identity modes of the ring (every coordinate a
-/// mode, admitted for the full-state comparison of one ring), a declared time `T₀`, displacement `U₀`
-/// and energy `E₀ > 0`. It reads the actual state as the dimensionless `y = (T₀ w / U₀, u / U₀)` and
+/// **The port's full-state identity reader in declared units**: the ring's full state in its own
+/// coordinates (a modal reader only where `KV = λCV` is declared), a declared time `T₀`, displacement
+/// `U₀` and energy `E₀ > 0`. It reads the actual state as the dimensionless `y = (T₀ w / U₀, u / U₀)` and
 /// carries the ring's storage metric `M = blockdiag((U₀/T₀)² C, U₀² K)` as `G = M / E₀`, so that
 /// `E = E₀ yᵀ G y / 2` is the stored energy `½(wᵀ C w + uᵀ K u)` exactly (K1). Every value is exact.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -536,13 +536,15 @@ pub struct ModalReader {
 }
 
 impl ModalReader {
-    /// **The identity-mode reader** of a ring's operands (its unpumped `C` and `K`). Refused unless
-    /// `T₀`, `U₀` and `E₀` are positive.
-    pub fn identity(operands: &ResonatorOperands, time: Rat, displacement: Rat, energy: Rat) -> Result<Self, HnnError> {
+    /// **The full-state identity reader of a port's ring.** It reads only a [`WavePort`]'s ring, whose
+    /// admission refuses a pump, a schedule, a saturation, charts and a stiffness that is not positive
+    /// semidefinite, so its quadratic form `½(wᵀCw + uᵀKu)` is the ring's stored energy. Refused unless `T₀`,
+    /// `U₀` and `E₀` are positive.
+    pub fn identity(port: &WavePort, time: Rat, displacement: Rat, energy: Rat) -> Result<Self, HnnError> {
         if !time.is_positive() || !displacement.is_positive() || !energy.is_positive() {
             return Err(HnnError::Unadmitted { reason: "a reader's declared time, displacement and energy are positive" });
         }
-        let (capacity, stiffness, _) = operands.material().forms();
+        let (capacity, stiffness, _) = port.operands().material().forms();
         Ok(Self { capacity: capacity.clone(), stiffness: stiffness.clone(), time, displacement, energy })
     }
 

@@ -1154,13 +1154,14 @@ receiving relation `ŷ_j = W_phys f_j` in those declared units.
   producer.**
 
 **The comparison and its gradients**, exact rationals for a rational declared reader:
-- `r = ŷ − y`, `Φ = rᵀ G r / (2E₀)`, `∂Φ/∂ŷ = G r / E₀`;
-- the anchor seed is `P^(−τ) W_physᵀ G r / E₀`, and `W_phys`'s gradient is `(G r / E₀) f_jᵀ`;
+- `r = ŷ − y`, `Φ = rᵀ G r / 2`, `∂Φ/∂ŷ = G r` (with `G = M / E₀`, the storage metric `M` already divided once by
+  `E₀`; corrected on review, where an older draft divided by `E₀` twice);
+- the anchor seed is `P^(−τ) W_physᵀ G r`, and `W_phys`'s gradient is `(G r) f_jᵀ`;
 - the transpose runs through `Word::pull_back_joined` (`hnn/port.rs`), the matched-adjoint pattern of the
   `SourceObserver` consumer, with the raw actual anchor so that no retained interior context is removed.
 
 **The deposit.**
-- Along `ΔW`, with the reader, the features and `G` held, the exact curvature is `Σ_j (ΔW f_j)ᵀ G (ΔW f_j) / E₀`.
+- Along `ΔW`, with the reader, the features and `G` held, the exact curvature is `Σ_j (ΔW f_j)ᵀ G (ΔW f_j)`.
 - `holon::deposition::CertifiedStep::certify` accepts it. `Constitution::deposited` fixes the station curvature at
   `s = ½` and its consumers read categorical masses, so physical samples do not join its certified publication.
 - `W_phys` is therefore its own learned locus, with its own certified step.
@@ -1276,3 +1277,24 @@ passed).
   - an internal fixture for the commit guard;
   - at publication, a refusal when native or `W_phys` material changes between comparison and publication. The
     single-call binding closes that window by construction.
+
+**`W_phys` reviewed** (the mathematical review of `959fd593`: the comparison, the half factor, the gradient, the
+exact directional curvature and the same-observation certificate are correct; source GO for K1 and K2; three repairs
+adopted).
+- **One normalization.** The notation is `G = M / E₀` throughout: `Φ = rᵀ G r / 2`, gradient `G r`, map gradient
+  `(G r) fᵀ`, curvature `Σ (ΔW f)ᵀ G (ΔW f)`. The older draft's second division by `E₀` is removed.
+- **The name.** It is a full-state identity reader, and a modal reader only where `KV = λCV` is declared.
+- **Its admission.** `ModalReader::identity` reads only a `WavePort`'s ring, whose admission refuses a pump, a
+  schedule, a saturation, charts and a stiffness that is not positive semidefinite. Its energy equality is scoped to
+  that class.
+- **The receipt's cells.** They force `η = 1/8` by themselves (`η C < 628 < a` and `(1/4) C > a`), and the certified
+  decrease is at least `355/8`. The recorded `Φ_after ∈ [5, 6)` is the exact realized value, stronger than the cells'
+  marginal bound `[687/128, 13/2)`.
+- **Regressions added**, each with the relation unchanged after the refusal:
+  - an observed width and a carrier width that do not match;
+  - an unknown pending ratio;
+  - a cloned resident whose slots dropped their kept reads;
+  - a pending ratio consumed by its comparison and deposit.
+- **Owed:** several epochs with a nontrivial lift, checked against the producing forward read; a commit-guard fixture;
+  colliding handles on two residents; and the future consumer's binding of tick, reader, units and participant.
+

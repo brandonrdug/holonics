@@ -3578,9 +3578,9 @@ fn the_learned_physical_relation_takes_a_certified_step_at_the_first_departure()
     // K1 on the port, tick by tick through the first departure.
     let operands = section_ring(1);
     let one = Rat::from_integer(1.into());
-    let reader = ModalReader::identity(&operands, one.clone(), one.clone(), one.clone()).unwrap();
     let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), tone[..=departure_tick].iter().map(|&x| integer(x)).collect()).unwrap();
     let mut port = WavePort::at_rest(operands, 0).unwrap();
+    let reader = ModalReader::identity(&port, one.clone(), one.clone(), one.clone()).unwrap();
     let mut checked = 0usize;
     {
         let mut receiving = port.receive(&wave).unwrap();
@@ -3613,9 +3613,30 @@ fn the_learned_physical_relation_takes_a_certified_step_at_the_first_departure()
     let before = learned.clone();
     assert!(run.reference.step_physical_receiving(&run.resident, &pending, carrier.epochs[0] + 1_000, &mut learned, &reader, &observed).is_err());
     assert_eq!(learned, before);
+    // (4) Width refusals through the public step leave the relation unchanged.
+    assert!(run.reference.step_physical_receiving(&run.resident, &pending, carrier.epochs[0], &mut learned, &reader, &observed[1..]).is_err());
+    assert_eq!(learned, before);
+    let mut narrow = PhysicalReceiving::at_rest(reader.width(), f.len() + 1);
+    let narrow_before = narrow.clone();
+    assert!(run.reference.step_physical_receiving(&run.resident, &pending, carrier.epochs[0], &mut narrow, &reader, &observed).is_err());
+    assert_eq!(narrow, narrow_before);
+    // (2) An unknown pending ratio, and a cloned resident whose slots dropped their kept reads, are refused.
+    assert!(run.reference.step_physical_receiving(&run.resident, &holonics::hnn::PendingId(u64::MAX), carrier.epochs[0], &mut learned, &reader, &observed).is_err());
+    let cloned = run.resident.clone();
+    assert!(run.reference.step_physical_receiving(&cloned, &pending, carrier.epochs[0], &mut learned, &reader, &observed).is_err());
+    assert_eq!(learned, before);
     let certified = step.step.clone().expect("a nonzero residual descends");
     assert!(step.phi_after <= &step.before.phi - &certified.step * &certified.alignment / integer(2), "K2: the certified decrease");
     assert!(step.phi_after < step.before.phi, "K2: Φ decreases on its sample");
+    // (2) A pending ratio consumed by its comparison and deposit is refused afterwards.
+    {
+        let target = w1.context.cell(0);
+        let (staged, _) = run.reference.compare(&mut run.resident, pending, &target).unwrap();
+        run.reference.deposit(&mut run.resident, staged).unwrap();
+        let after_deposit = learned.clone();
+        assert!(run.reference.step_physical_receiving(&run.resident, &pending, carrier.epochs[0], &mut learned, &reader, &observed).is_err());
+        assert_eq!(learned, after_deposit);
+    }
     println!(
         "§wphys K1 held at {checked} ticks; departure tick {departure_tick}: carrier width {}, Φ = {}, a = {}, C = {}, η = 2^{} , Φ_after = {}",
         f.len(),
