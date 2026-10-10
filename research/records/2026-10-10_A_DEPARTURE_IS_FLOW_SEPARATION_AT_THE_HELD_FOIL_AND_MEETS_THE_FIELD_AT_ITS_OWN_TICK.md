@@ -1072,3 +1072,19 @@ already reaches, without the transpose law. The observation's provenance is not 
     obstruction where `r_j = 0`.
   - Then its return through the verified producing Word.
   - Then the admitted physical form for the continuous part.
+
+**Measured: the departures in the landing chart** ([receipt](receipts/2026-10-10-departure-port/LANDING.v1.json);
+the owner `LandingComparison` with its exact unit test; the gate passed).
+- **The prediction.** The retained `W1` field continues over the passage to the first departure, with 363's
+  substitution met as an ordinary cell. It releases its face before tick 367, from section class 2:
+  - class advance `1` has produced mass `1408/1411` and lands at cell 3;
+  - class advance `−2` has `3/1411` and lands at cell 0.
+- **The observation.** The departure `+2` lands at 0, one whole winding (`+4` quarter-turns) from `−2`; that winding
+  is kept in the receipt.
+- **The comparison is finite.** `r = 3/1411`. The covector is exactly `[1408/1411, −1408/1411]`: the near-certain
+  attached flow pays, and descent raises the class whose landing the separation shares. The surprise is
+  `−log₂(3/1411)` bits, an exact logarithm, not evaluated.
+- **The other departures are support obstructions.** At ticks 373 and 380 (advance `0`, landing 1) and at 374 and
+  381 (advance `−1`, landing 0, from class 1), no class lands at the observed cell. Each is typed, with no covector.
+- **Not yet done.** This comparison is not yet returned through a verified producing Word, and not deposited. That
+  is the next join.

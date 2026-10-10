@@ -382,3 +382,32 @@ fn the_initial_faces_are_uniform_at_the_log_of_the_alphabet() {
         }
     }
 }
+
+/// **The landing comparison** (the departure record §16): a lone class at the observed cell gives
+/// `p_c − 1`; classes sharing the cell give `p_c − p_c / r_j`; the covector sums to zero; an observed
+/// cell no class lands at is the support obstruction, with no covector.
+#[test]
+fn the_landing_comparison_is_finite_only_on_its_support() {
+    use crate::hnn::ratio::LandingComparison;
+    use crate::ratio::rat;
+    let masses = [rat(1, 2), rat(1, 3), rat(1, 6)];
+    // Classes 0 and 1 land at cell 2; class 2 lands at cell 0.
+    let landing = [2usize, 2, 0];
+    match LandingComparison::compare(&masses, &landing, 2).unwrap() {
+        LandingComparison::Finite { mass, covector } => {
+            assert_eq!(mass, rat(5, 6));
+            assert_eq!(covector, vec![rat(1, 2) - rat(3, 5), rat(1, 3) - rat(2, 5), rat(1, 6)]);
+            assert_eq!(covector.iter().cloned().sum::<crate::ratio::Rat>(), rat(0, 1));
+        }
+        other => panic!("a supported landing is finite: {other:?}"),
+    }
+    match LandingComparison::compare(&masses, &landing, 0).unwrap() {
+        LandingComparison::Finite { covector, .. } => assert_eq!(covector[2], rat(1, 6) - rat(1, 1)),
+        other => panic!("a lone class's landing is finite: {other:?}"),
+    }
+    assert_eq!(
+        LandingComparison::compare(&masses, &landing, 3).unwrap(),
+        LandingComparison::SupportObstruction { cell: 3 }
+    );
+    assert!(LandingComparison::compare(&masses, &landing[..2], 2).is_err());
+}

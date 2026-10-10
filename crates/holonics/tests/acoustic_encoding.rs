@@ -3407,3 +3407,66 @@ fn a_forward_only_residual_passes_the_clock_without_a_class() {
         step.ticks, step.carry_out, classes
     );
 }
+
+/// **The departures read in the landing chart** (the departure record §16). The retained field of `W1`
+/// continues over the shifted passage's cells up to the first departure (the in-dictionary substitution at
+/// 363 met as an ordinary cell). At the first departure it releases its face before the tick (the prediction),
+/// and the boundary decoder lands each class from the section's current class (`dynamic_section::land`). The
+/// landing comparison against the actual landing is then read: finite with its covector, or the support
+/// obstruction. For every departure, the support is printed structurally (which classes land at the observed
+/// cell), independent of the masses. Nothing is asserted.
+#[test]
+fn the_departures_read_in_the_landing_chart() {
+    use holonics::hnn::dynamic_section::land;
+    use holonics::hnn::ratio::LandingComparison;
+    use holonics::hnn::ExecutionPort;
+    use holonics::receiver::release::{BeyondTolerance, DecisionRule, WithinTolerance};
+    let (settle, length, prefix, shift, by) = (120usize, 120usize, 28usize, 360usize, 3usize);
+    let tone = shifted_tone(settle + 6 * length, shift, by);
+    let mut w1 = encode_fresh_of(&tone, settle, length, prefix);
+    let (word, _) = tone_window_of(&tone, settle, 6 * length);
+    let symbols = word.symbols().to_vec();
+    let dictionary = w1.context.dictionary.clone();
+    let ordinal_of = w1.context.classes();
+    let first_departure = symbols.iter().position(|s| !dictionary.contains(&s.advance)).unwrap();
+    for k in length..first_departure {
+        let ordinal = dictionary.iter().position(|d| *d == symbols[k].advance).unwrap();
+        let class = class_of_ordinal(&w1.context, ordinal);
+        w1.context.pass_on(&mut w1.run, 1, &mut |_, _| class);
+    }
+    let releasing = DecisionRule::new("release at the grain", WithinTolerance::Release, BeyondTolerance::Hold);
+    let (pending, _) = w1.run.reference.refine(&mut w1.run.resident, &w1.run.moment, &w1.run.phases).unwrap();
+    let released = w1.run.reference.release(&mut w1.run.resident, &pending, &releasing).unwrap();
+    let masses = released.forward.into_present().map(|faces| faces.faces[0].odometer_masses().unwrap());
+    let symbol = &symbols[first_departure];
+    let landings: Vec<usize> = ordinal_of
+        .iter()
+        .map(|o| land(symbol.class, dictionary[o.expect("a chart class of the prefix")]).unwrap().1 as usize)
+        .collect();
+    let observed = land(symbol.class, symbol.advance).unwrap().1 as usize;
+    let advances_by_class: Vec<i8> = ordinal_of.iter().map(|o| dictionary[o.unwrap()]).collect();
+    match &masses {
+        Some(masses) => {
+            let comparison = LandingComparison::compare(masses, &landings, observed).unwrap();
+            println!(
+                "§landing first departure at tick {} (advance {}, from class {}): produced masses {:?} over classes with advances {advances_by_class:?}; their landings {landings:?}; observed landing {observed}; comparison {comparison:?}",
+                settle + first_departure,
+                symbol.advance,
+                symbol.class,
+                masses.iter().map(|m| m.to_string()).collect::<Vec<_>>()
+            );
+        }
+        None => println!("§landing first departure at tick {}: the release held (no face)", settle + first_departure),
+    }
+    for (k, s) in symbols.iter().enumerate().filter(|(_, s)| !dictionary.contains(&s.advance)) {
+        let landed_by: Vec<i8> = dictionary.iter().filter(|&&d| land(s.class, d).unwrap().1 == land(s.class, s.advance).unwrap().1).copied().collect();
+        println!(
+            "§landing departure at tick {} (advance {}, from class {}): observed landing {}; classes landing there {landed_by:?}; {}",
+            settle + k,
+            s.advance,
+            s.class,
+            land(s.class, s.advance).unwrap().1,
+            if landed_by.is_empty() { "support obstruction".to_string() } else { format!("finite, lifted difference {:?} quarter-turns", landed_by.iter().map(|d| s.advance - d).collect::<Vec<_>>()) }
+        );
+    }
+}

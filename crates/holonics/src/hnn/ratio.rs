@@ -485,6 +485,56 @@ impl HolonRatio {
     }
 }
 
+/// [definition; agent-inferred, October 10; the departure record §16] **A comparison in a declared
+/// landing quotient**: the produced class masses `p_c`, the boundary decoder's landing of each class
+/// (`D_jc = 1` when class `c` lands at cell `j`), and the observed landing `j`. With
+/// `r_j = Σ_c D_jc p_c`, the comparison is `−log r_j`.
+///
+/// [proved-derived] For `r_j > 0` its smooth-logit gradient is `p_c − D_jc p_c / r_j` (with `Σ_c p_c = 1`
+/// it sums to zero); a lone class at `j` gives `p_c − 1`. For `r_j = 0` no class lands at the observed
+/// cell: `−log r_j` is not finite and has no gradient, so the comparison is the support obstruction and
+/// returns no covector. A landing quotient is a partial receiver reading: the observation's winding,
+/// amplitude and unresolved finer phase stay in its consumer's receipt.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum LandingComparison {
+    /// `r_j > 0`: the observed cell's produced mass and the smooth-logit covector per class.
+    Finite { mass: Rat, covector: Vec<Rat> },
+    /// `r_j = 0`: no class lands at the observed cell.
+    SupportObstruction { cell: usize },
+}
+
+impl LandingComparison {
+    /// **Compare** the produced masses with the observed landing through the declared landing map.
+    /// Refused unless one landing per class and every mass nonnegative.
+    pub fn compare(masses: &[Rat], landing: &[usize], observed: usize) -> Result<Self, HnnError> {
+        if masses.len() != landing.len() || masses.is_empty() {
+            return Err(HnnError::Shape {
+                what: "one declared landing per produced class",
+                expected: masses.len(),
+                found: landing.len(),
+            });
+        }
+        if masses.iter().any(|m| m < &Rat::zero()) {
+            return Err(HnnError::Unadmitted { reason: "a produced mass is nonnegative" });
+        }
+        let mass: Rat = masses
+            .iter()
+            .zip(landing)
+            .filter(|(_, j)| **j == observed)
+            .map(|(m, _)| m.clone())
+            .sum();
+        if mass.is_zero() {
+            return Ok(Self::SupportObstruction { cell: observed });
+        }
+        let covector = masses
+            .iter()
+            .zip(landing)
+            .map(|(m, &j)| if j == observed { m - m / &mass } else { m.clone() })
+            .collect();
+        Ok(Self::Finite { mass, covector })
+    }
+}
+
 /// A comparison with an actually received complex face, in the same receiving chart.
 ///
 /// [agent-inferred] A participating Holon's observation need not be a single class. At the
