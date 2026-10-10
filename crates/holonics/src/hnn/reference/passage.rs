@@ -1,10 +1,12 @@
-//! [definition; agent-inferred, October 4] The whole resident passage, format version 3.
+//! [definition; agent-inferred, October 4] The whole resident passage, format version 4.
 //!
 //! Retain exactly the operands admitted future actions may read: the lift, optional one open
 //! moment, aeon, first-law balance, charts, address including held contact-site kinds,
 //! admitted declaring phases, handle counter and the one arrived comparison/opening with its
 //! target phases (version 3, October 10: the prior certificate reads its phase excess against
-//! them; a version 2 passage is refused, not upgraded).
+//! them; a version 2 passage is refused, not upgraded). Version 4 (October 10): the aeon carries
+//! its contiguous encoded suffix since its last forward-only residual (the departure record §15, B0);
+//! a version 3 passage is refused, not upgraded.
 //! Arrived is a bounded contemporary operand, not a history or a frozen material cut.
 //! Immediate close, or ingest then close without another compare, may read it.
 //!
@@ -38,7 +40,7 @@ impl Resident {
             return refused("an exhausted resident handle counter");
         }
         let mut s = String::new();
-        line(&mut s, "resident-passage", [3]);
+        line(&mut s, "resident-passage", [4]);
         line(&mut s, "opens", [match self.opens {
             Opens::AtRest => "rest",
             Opens::OnMotion => "motion",
@@ -57,9 +59,9 @@ impl Resident {
                 moment.write(&mut s);
             }
         }
-        s += &format!("aeon {} {} {} {}\n",
+        s += &format!("aeon {} {} {} {} {}\n",
             u8::from(self.aeon.awaiting), u8::from(self.aeon.keys_admitted),
-            self.aeon.cells, self.aeon.closed);
+            self.aeon.cells, self.aeon.closed, self.aeon.contiguous);
         line(&mut s, "aeon-opening", &self.aeon.opening);
         write_balance(&mut s, self.ledger.balance());
         self.charts.write(&mut s);
@@ -119,7 +121,7 @@ impl Resident {
             }
             _ => return refused("the open moment slot"),
         };
-        let aeon: Vec<u64> = counted(next("the aeon")?, "aeon", 4, "the aeon")?;
+        let aeon: Vec<u64> = counted(next("the aeon")?, "aeon", 5, "the aeon")?;
         if aeon[0] > 1 || aeon[1] > 1 {
             return refused("the aeon");
         }
@@ -177,7 +179,7 @@ impl Resident {
         self.released_bits = released[0];
         self.aeon = AeonState {
             awaiting: aeon[0] == 1, keys_admitted: aeon[1] == 1,
-            opening, cells: aeon[2], closed: aeon[3],
+            opening, cells: aeon[2], closed: aeon[3], contiguous: aeon[4],
         };
         self.ledger = EnclosedLedger::resumed(balance);
         self.charts = charts;
@@ -194,8 +196,8 @@ fn read_opening<'a>(
 ) -> Result<(Current, Vec<ReceivingPhases>, Opens), HnnError> {
     let version: Vec<u64> = counted(next("the resident passage version")?,
         "resident-passage", 1, "the resident passage version")?;
-    if version[0] != 3 {
-        return refused("the resident passage version (expected 3)");
+    if version[0] != 4 {
+        return refused("the resident passage version (expected 4)");
     }
     let opens = match keyed(next("the declared opening")?, "opens", "the declared opening")?.as_slice() {
         ["rest"] => Opens::AtRest,

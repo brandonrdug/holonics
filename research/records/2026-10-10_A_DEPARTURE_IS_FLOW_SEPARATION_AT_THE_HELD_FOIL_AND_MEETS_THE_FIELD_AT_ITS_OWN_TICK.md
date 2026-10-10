@@ -1088,3 +1088,20 @@ the owner `LandingComparison` with its exact unit test; the gate passed).
   381 (advance `−1`, landing 0, from class 1), no class lands at the observed cell. Each is typed, with no covector.
 - **Not yet done.** This comparison is not yet returned through a verified producing Word, and not deposited. That
   is the next join.
+
+**B0 and the landing comparison, repaired on review** (Codex; the gate passed; 60 library tests, `native_action_return`
+4, `ranged_capacity` 12 and `resident_cold_restore` 4 passed; B0's test unchanged).
+- **The aeon guard.** `pass_residual` now refuses `AeonAwaitingClose` before any step, as ingest does.
+- **The closing crib never spans a residual.**
+  - The aeon carries `contiguous`, the encoded cells since its last residual. It is a count, not an arrival list.
+  - Ingest adds to it, a residual resets it, and `close_aeon` bounds the closing crib by it.
+  - So `locate_keys` reads only a contiguous encoded suffix. The key locator steps only encoded occurrences, so a
+    crib across a gap would reconstruct the wrong clock. A clocked crib across a gap is a separate owed relation.
+  - The resident passage's format is now version 4. A version 3 passage is refused, not upgraded.
+- **The scope, stated.** The address register keeps the residual's actual adjacency (`Unread`). The moment's offset
+  pairs read the encodable subsequence's adjacency. The stale first-draft sentence about an empty window slot is
+  corrected.
+- **The landing comparison's admission.** `LandingComparison::compare` refuses masses that are not one normalized
+  face (`Σ p = 1`). A free mass vector does not carry a smooth-logit covector.
+- **Atlas.** `hnn.forward-only-residual` (definition) and `hnn.landing-comparison` (proved-derived) are added with
+  their scoped consumer laws.

@@ -1402,7 +1402,7 @@ fn cold_restore_refuses_unversioned_or_unknown_passages() {
     let reference = Reference::new(64, u64::MAX);
     let current = crate::hnn::Current::at_rest(&field);
     let source = field.sources()[0];
-    for payload in ["lift 0 0 0\n", "resident-passage 2\n", "resident-passage 4\n"] {
+    for payload in ["lift 0 0 0\n", "resident-passage 2\n", "resident-passage 3\n", "resident-passage 5\n"] {
         let opening = crate::hnn::Constitution::initial(&field, u64::MAX).unwrap();
         let state = opening
             .continuing_state(source)

@@ -524,8 +524,14 @@ struct AeonState {
     keys_admitted: bool,
     opening: Vec<BigInt>,
     cells: u64,
-    /// The cells the last closed aeon ingested: the most a closing crib may read.
+    /// The cells the last closed aeon ingested since its last forward-only residual: the most a
+    /// closing crib may read, so that a crib is always a contiguous encoded suffix.
     closed: u64,
+    /// [definition; agent-inferred, October 10; the departure record §15, B0] **The encoded cells
+    /// since the aeon's last forward-only residual** (or its opening). A residual elapses with no
+    /// class, so a key located across it would step only the encoded occurrences and reconstruct the
+    /// wrong clock (`keys::crib_opening`, `keys::ring_steps`). A count, never an arrival list.
+    contiguous: u64,
 }
 
 /// [definition] **The resident of the host reference**: the field, the lift point, the receiving
@@ -1006,14 +1012,17 @@ impl Reference {
     /// residual** (host `Reference` only): an occurrence of `moment`'s source that elapsed at the
     /// receiver's section with no class read, passed by its declared per-ring digits (a located
     /// advance's digits, published by its consumer). The lift point and the moment step by the digits
-    /// and their carries ([`SourceMoment::pass_residual`]: no phase bin, offset pair or counted cell,
-    /// an empty slot in its window); every other open moment pays the same ticks as one external cell
+    /// and their carries ([`SourceMoment::pass_residual`]: one external cell of its clock, its counts and
+    /// offset pairs declared over the encodable subsequence); every other open moment pays the same
+    /// ticks as one external cell
     /// ([`SourceMoment::check_clock_synchronization`], then `synchronize_clock`); the address register
     /// takes [`Letter::Unread`] at the tick (`ActiveAddress::receive_unread`), so its next letters keep
     /// their actual distance. No `Encoded` passage, no source injection, no comparison and no deposit:
     /// it is clock accounting, and the tick's physical observation stays eligible for another receiving
-    /// relation. The aeon admits no key after it, and is awaiting when the last ring carries out.
-    /// Atomic: every part is staged and checked before any is committed.
+    /// relation. Refused while the aeon awaits its close, as ingest is. The aeon admits no key after it,
+    /// its contiguous encoded suffix restarts (a closing crib never spans it), and it is awaiting when the
+    /// last ring carries out. The address register keeps the tick's adjacency; the moment's offset pairs
+    /// do not. Atomic: every part is staged and checked before any is committed.
     pub fn pass_residual(
         &self,
         resident: &mut Resident,
@@ -1021,6 +1030,9 @@ impl Reference {
         digits: &[u64],
     ) -> Result<crate::hnn::field::SelectiveStep, HnnError> {
         resident.admit_exact_current()?;
+        if resident.aeon.awaiting {
+            return Err(HnnError::AeonAwaitingClose);
+        }
         let field = resident.field.clone();
         let mut own = resident
             .moments
@@ -1053,6 +1065,7 @@ impl Reference {
         resident.current = current;
         resident.address = address;
         resident.aeon.keys_admitted = false;
+        resident.aeon.contiguous = 0;
         if step.carry_out {
             resident.aeon.awaiting = true;
         }
@@ -1170,6 +1183,7 @@ impl Reference {
                 opening: current.lift().to_vec(),
                 cells: 0,
                 closed: 0,
+                contiguous: 0,
             },
             ledger: EnclosedLedger::new(),
             arrived: None,
@@ -1452,6 +1466,7 @@ impl ExecutionPort for Reference {
             resident.aeon.keys_admitted = false;
         }
         resident.aeon.cells += ingested.cells as u64;
+        resident.aeon.contiguous += ingested.cells as u64;
         if ingested.carry_out {
             resident.aeon.awaiting = true;
         }
@@ -2233,12 +2248,15 @@ impl ExecutionPort for Reference {
         resident.charts = charts;
         resident.arrived = arrived;
         let cells = resident.aeon.cells;
+        // A closing crib reads at most the contiguous encoded suffix since the aeon's last residual.
+        let closed = resident.aeon.contiguous;
         resident.aeon = AeonState {
             awaiting: false,
             keys_admitted: true,
             opening: carry_out.clone(),
             cells: 0,
-            closed: cells,
+            closed,
+            contiguous: 0,
         };
         resident.admitted = admitted.to_vec();
         let after = resident.state_bits();

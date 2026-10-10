@@ -505,7 +505,7 @@ pub enum LandingComparison {
 
 impl LandingComparison {
     /// **Compare** the produced masses with the observed landing through the declared landing map.
-    /// Refused unless one landing per class and every mass nonnegative.
+    /// Refused unless one landing per class, every mass nonnegative and the masses summing to one.
     pub fn compare(masses: &[Rat], landing: &[usize], observed: usize) -> Result<Self, HnnError> {
         if masses.len() != landing.len() || masses.is_empty() {
             return Err(HnnError::Shape {
@@ -516,6 +516,11 @@ impl LandingComparison {
         }
         if masses.iter().any(|m| m < &Rat::zero()) {
             return Err(HnnError::Unadmitted { reason: "a produced mass is nonnegative" });
+        }
+        // The smooth-logit gradient is the derivative of a normalized face: a free mass vector does not
+        // carry one (with `Σ p ≠ 1` even the uniform logit shift would pair nonzero).
+        if masses.iter().cloned().sum::<Rat>() != Rat::one() {
+            return Err(HnnError::Unadmitted { reason: "the produced masses are one normalized face" });
         }
         let mass: Rat = masses
             .iter()
