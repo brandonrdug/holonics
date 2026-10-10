@@ -134,7 +134,15 @@ the [tone record](research/records/2026-10-10_THE_TONES_COMPLETE_CODE_MATCHED_AN
   - the receiving prior's move admitted only by the receiving comparison, with its deposit bound to its own
     compared window (`393e6096`, host `Reference` only);
   - the retained field coding the next window of the same periodic tone below a fresh field, with exact cold
-    parity (`22042885`, and with both at `5a2b02a4`).
+    parity. Each reading belongs to its own source:
+    - at `22042885`: retained 679 against fresh 733, so `54 = 2·3³` bits lower;
+    - at the combined `5a2b02a4` (with the prior's certificate): retained `5 + 3 + 669 = 677` against fresh
+      `27 + 5 + 9 + 25 + 669 = 735`, so `58 = 2·29` bits lower. The cold encoder and decoder equal the warm
+      ones (VALIDATION SHA-256 `d8cfdcc6c85378011f377e537e7d414e36c657bee12f63e8cb6da217c6da9499`,
+      FILE_HASHES `a9d60cf0f226d31db8b76c0ce9c811d5e285c01969ef69c6e68ff7c939159d32`).
+    - At both, the first window's complete code stays above the section word's (735 against 697).
+    - Not claimed: an all-suite pass; strict all-target Clippy, CUDA parity and the measured late re-read
+      refusal remain owed.
   - These are admitted-route results on a prefix-located chart. They are not the machine forming an
     interpretation bridge.
 - **Open read:** a phase-shifted source stops the frozen key at one window's cokernel. Carrying the live field
