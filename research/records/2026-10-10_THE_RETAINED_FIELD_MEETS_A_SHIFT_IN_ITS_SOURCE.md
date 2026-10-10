@@ -60,3 +60,78 @@ and whether its own deposits bring it back.
   dictionary is not widened.
 - **An authored routine standing in for learning.** The field re-adapts only through its own refine,
   release, compare, deposit and ingest.
+
+## 5. The evaluation's framing (Brandon, 17:30 UTC, relayed: "don't be naive and assert that there is 'general compression superiority'. Wason selection task.")
+
+[project-postulate, as read here] Code lengths are contextual measurements of one passage, never a claim of
+codec dominance. A shorter code on a stationary tone is a confirming card: it fits many hypotheses about what
+the retained field holds. The evidence that counts is the observation that could falsify the hypothesis
+actually under test.
+
+**The hypothesis.** The retained continuing field carries the cycle's position through its clocked receivers
+(O3's register addressed by the located navigator's clock), and that is what lowers its next-window class code.
+
+| Card | What it would show | Status |
+|---|---|---|
+| "The constitution alone carries it" (tone record §11, arm B) | B no better than fresh | Turned over. B coded worse than fresh, so that alternative fails. It does not falsify the hypothesis, since B also restarts the clocks the hypothesis names. |
+| A change in the source's phase with the dictionary kept | The hypothesis predicts a cost right after the change, then recovery through deposits. No cost would falsify it. | This reading. A 3-sample phase jump produced departures outside the dictionary (H3), so the card is not yet turned. |
+| The founding constitution against the learned one, at one reached continuing cut, with the current, the source moment, the address, the admitted phases, the opening and a clone of the same charts held fixed (Codex's proposal, from the existing `PendingRatio::produce`, `read_on` and `against`) | If the learned material carries the position, the learned face puts more of its odometer mass on the actual next class than the founding face, at the same grain. Equal faces would falsify "the material carries it, given the clocks". | Next: a diagnostic paired read, not a decoded-code claim, on `W2`'s cuts. The actual next class is read only after both faces are formed. |
+| The register's clock offset by one step, everything else retained | The hypothesis predicts the class code rises. No rise would falsify it. | Not available: the owners have no operation that offsets the register alone, and none is built to force the test. |
+| A clean source of the same period whose cycle sends different advances | Position knowledge keyed to the old advances should mispredict. | Refused at the chart (new advances are the chart's cokernel), as the shift showed. |
+
+The next design chooses the change that keeps the passage inside the chart. Its prediction is stated before the
+run as the falsifying observation, not as a bit total.
+
+## 6. Measured: the shift is confined to W3, and the retained field's frozen key stops there
+
+[measured] ([receipt](receipts/2026-10-10-tone-complete/SHIFT_READS.v1.json); developer reads in this worktree's
+isolated target directory, not claim-bearing.)
+- **First read** at `cc83226a`. `W1` (fresh, 735) and `W2` (retained, 679) read as before. At `W3` the retained
+  arm stopped, typed (H3). The fresh arm's frame `expect` then panicked, because the test had not typed that
+  arm's refusal. That was a defect in the test, repaired at `68749f57`.
+- **Second read** at `68749f57`:
+
+| Window | Departures from `W1`'s dictionary `[1, −2]` | Prefix dictionary | Retained arm | Fresh arm (`D`, class bits) | `S` |
+|---|---:|---|---|---|---:|
+| `W3` (360–480, the shift) | 5: `(367, 2)`, `(373, 0)`, `(374, −1)`, `(380, 0)` and one more | `[1, 2, 0, −1]` | stopped, typed | refused, typed: no `[7, 2]` frame carries the prefix | 840 |
+| `W4` | 0 | `[1, −2]` | — | 733 (24) | 696 |
+| `W5` | 0 | `[1, −2]` | — | 735 (25) | 697 |
+| `W6` | 0 | `[1, −2]` | — | 733 (23) | 697 |
+
+Every coded window decodes exactly, and nothing is held.
+- **H1** is met wherever an arm coded.
+- **H2** is not read: the retained arm stopped at `W3`, so the transfer and recovery claims stay unread, and
+  the card of §5 is not turned.
+- **H3** fired at `W3`. The shift's disturbance is confined to `W3`; from `W4` on, the source is the same cycle
+  at a rotated phase, inside the retained dictionary.
+- **Time, a process failure:** the second read took 526397289122 ns over 10 field passes, against 20 passes
+  projected at 513784883140 ns. After `W2`, the per-pass rate exceeded the projection's bound, and the declared
+  early stop checked only the `W2` line.
+
+## 7. What the obstruction is: a frozen key, not a missing bridge (Brandon's clarification, 17:37 UTC, relayed)
+
+[definition, read against the owners] Brandon: a retained pattern can be dormant relative to an unfamiliar
+presentation. A familiar interpretation can supply a route, and coupling that route back makes the unfamiliar
+form accessible. Generality is built by learned bridges. Three things are kept apart:
+1. **Retaining the pattern.** The continuing field retains `W1`'s cycle (tone record §7, §9, §11).
+2. **Locating it through the presented circumstances.** The owners do this per passage: located transport
+   founds each passage at its own located key with the fewest patches (`PassageChart::located`;
+   `compression::keys::transport`). Its consumer, the bank record §28a, admits a departed window as its runs
+   inside the cycle's support, each at its own key, with the departures as residual. But it ingests them into
+   a fresh resident.
+3. **The medium-specific action that realizes it.** Here, the ring's step and its inverse tick (exact
+   throughout).
+
+**This consumer freezes (2).** It founds one chart and key from `W1`'s prefix and stops at the first cokernel
+cell. So the shifted presentation, which from `W4` on is the familiar cycle at a new phase, stays dormant to
+the retained field. The fresh refusal at `W3` refuses to found a new chart from a disturbed prefix (a widened
+dictionary). It is not an absent bridge: `W3`'s in-support runs, and all of `W4` to `W6`, are passages of the
+retained chart at their own keys.
+
+**The unjoined relation.** The retained continuing resident admitting runs re-keyed by located transport (its
+register stepping on each run's located digits), with the cokernel cells as residual. That is §28a's route on
+the retained field instead of a fresh one. Whether the resident admits a passage opened at a different key in
+the middle of a moment is not yet established. It is the next outcome's question, and turning it turns §5's
+shift card: does the familiar interpretation, re-located on the presented passage, make the shifted form
+accessible to the retained field, and at what cost against a fresh field? (Codex's bridge audit is tracing
+the owners read-only.)
