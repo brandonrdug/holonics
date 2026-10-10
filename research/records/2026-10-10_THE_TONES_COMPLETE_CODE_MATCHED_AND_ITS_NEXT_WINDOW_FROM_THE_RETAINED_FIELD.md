@@ -218,3 +218,41 @@ declared before the run), the field retained throughout. It reports, per window 
 **The broader family,** where the field's chart has the classes that recur, is next after it: the
 recording's ring 20, against §29's measured block codec. Each step's acceptance is fixed in its own dated
 record before code.
+
+## 9. Measured: six consecutive windows
+
+[measured] ([receipt](receipts/2026-10-10-tone-complete/N6_CONSECUTIVE_WINDOWS.v1.json); developer read in this
+worktree's isolated target directory, not yet queue-validated.) The test
+`the_retained_field_over_consecutive_windows_against_the_per_window_block_code` ran with `n = 6`, ticks
+120–840. Every sample of every window decodes exactly, every stream is exhausted, and nothing is held.
+
+| Window | `D` | Framing | Class | Indices | `S(W_k)` (`L_τ`) | Cumulative `D` | Cumulative `S` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `W1` (fresh, prefix 27 + frame 5) | 735 | 9 | 25 | 669 | 697 (27) | 735 | 697 |
+| `W2` | 679 | 5 | 5 | 669 | 697 (27) | 1414 | 1394 |
+| `W3` | 674 | 3 | 2 | 669 | 697 (27) | 2088 | 2091 |
+| `W4` | 673 | 3 | 2 | 668 | 696 (27) | 2761 | 2787 |
+| `W5` | 673 | 3 | 1 | 669 | 697 (27) | 3434 | 3484 |
+| `W6` | 672 | 3 | 1 | 668 | 696 (27) | 4106 | 4180 |
+
+Over the six windows: `D` 4106, the per-window `S` 4180, the whole-stream near-return
+`1 + 27 + 4012 = 4040`, and raw `4320`.
+
+- **Claimed, conditionally:** "the retained field's cumulative code falls below the per-window block code from
+  window 3 on". At `W3` it is `2091 − 2088 = 3` bits below, and at `W6` it is `4180 − 4106 = 74 = 2·37` bits below.
+  - Per window, the retained code is below the window's own block code from `W2` on, by 18, 23, 23, 24 and 24
+    bits.
+  - The field's class code over 120 cells falls `25 → 5 → 2 → 2 → 1 → 1` bits as the retained field
+    continues.
+  - The conditions are §7's: the same clean periodic family, the whole retained field, the jointly decoded
+    state and the supplied ladder.
+- **Not claimed:** below the whole-stream near-return. That code needs the whole stream at once, and on this
+  passage it is `4106 − 4040 = 66 = 2·3·11` bits below this `D`. This is a reading of this passage and this `D`,
+  not a bound.
+- **Time, a projection error.** I projected 12 field passes at the K read's measured upper
+  10554352625 ns per pass, 126652231500 ns in total. The run measured 308270929877 ns, inside the fixed 600 s
+  deadline, so the passes grew with the retained resident.
+  - The early stop I declared could not fire: the test prints only at each window's end, and cargo captures
+    it until the test ends.
+  - The next long read prints one line per pass with its elapsed time, as the waiting standard requires.
+

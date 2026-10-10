@@ -2097,3 +2097,90 @@ fn the_tones_complete_code_matched_and_its_next_window_from_the_retained_field()
         w2_fresh.holds,
     );
 }
+
+/// **The retained field over consecutive windows against the per-window block code** (the tone record
+/// §8, `n = 6` fixed before the run). On the clean F1 tone, section ring 1, with the tone record's common
+/// ladder: `W1` is coded fresh (`D(W1)`, its prefix and frame charged), then each `W_k`, `k = 2 … 6`, is
+/// coded by the encoder's and decoded by the decoder's retained runs (`D(W_k | Θ_(k−1))`), the decoder
+/// opening each window on its own end state. Every sample of every window is asserted exact and every
+/// stream exhausted. Reported per window and cumulatively, as exact series: `D`, the per-window block code
+/// `S(W_k) = 1 + L_τ(W_k) + indices` (each `L_τ` computed from its own window), raw, and the whole-stream
+/// near-return `1 + L_τ(W1 … W6) + indices`. The inequalities are reported, not asserted.
+#[test]
+fn the_retained_field_over_consecutive_windows_against_the_per_window_block_code() {
+    use num_bigint::BigInt;
+    let (settle, length, prefix, windows) = (120usize, 120usize, 28usize, 6usize);
+    let end = settle + windows * length;
+    let tone: Vec<BigInt> = clean_tone(end, 0).into_iter().map(BigInt::from).collect();
+    let block = |start: usize, indices: usize| -> (usize, Option<(u64, u64)>) {
+        let (_, near) = tone_window(start, length);
+        match &near {
+            Some(near) => (1 + near.bits().0 as usize + indices, Some(near.bits())),
+            None => (1 + 3 * length + indices, None),
+        }
+    };
+    // W1, fresh.
+    let mut w1 = encode_fresh(settle, length, prefix);
+    let (samples, mut decoder_run, decoder_context, mut decoder_state) =
+        decode_fresh(&w1.stream, tone_state(settle), settle, length, prefix);
+    assert_eq!(samples, tone[settle..settle + length].to_vec(), "W1 exactly");
+    let (s1, near1) = block(settle, w1.index_bits);
+    let (mut total_d, mut total_s, mut total_indices) = (w1.stream.len(), s1, w1.index_bits);
+    println!(
+        "§8 W1 (ticks {settle}..{}): D {} = prefix L_tau {} + frame {} + framing {} + class {} + indices {}, holds {}; S {s1} (L_tau {:?}); R {}; cumulative D {total_d}, S {total_s}",
+        settle + length,
+        w1.stream.len(),
+        w1.prefix_bits,
+        w1.frame_bits,
+        w1.framing_bits,
+        w1.class_bits,
+        w1.index_bits,
+        w1.holds,
+        near1,
+        6 * length,
+    );
+    // W2 … W6 from the retained runs.
+    let (word, _) = tone_window(settle, windows * length);
+    for k in 1..windows {
+        let start = settle + k * length;
+        let ordinals: Vec<usize> = word.symbols()[k * length..(k + 1) * length]
+            .iter()
+            .map(|s| w1.context.dictionary.iter().position(|&a| a == s.advance).expect("the window's advances are W1's dictionary's"))
+            .collect();
+        let opening = tone_state(start);
+        assert_eq!(decoder_state, opening, "the decoder holds W{}'s opening", k + 1);
+        let (framed, class_bits, holds) = encode_cells(&w1.context, &mut w1.run, &ordinals);
+        let (indices, _) = tone_indices(&opening, start, length);
+        let mut stream = framed.clone();
+        stream.extend(&indices);
+        let mut bits = stream.iter().copied();
+        let (samples, state, _) = decode_cells(&decoder_context, &mut decoder_run, &mut bits, &[], length, &decoder_state, start, length);
+        assert!(bits.next().is_none(), "W{}'s stream ends with the window", k + 1);
+        assert_eq!(samples, tone[start..start + length].to_vec(), "W{} exactly from the retained field", k + 1);
+        decoder_state = state;
+        let (s_k, near_k) = block(start, indices.len());
+        total_d += stream.len();
+        total_s += s_k;
+        total_indices += indices.len();
+        println!(
+            "§8 W{} (ticks {start}..{}): D {} = framing {} + class {} + indices {}, holds {holds}; S {s_k} (L_tau {:?}); R {}; cumulative D {total_d}, S {total_s}",
+            k + 1,
+            start + length,
+            stream.len(),
+            framed.len() - class_bits,
+            class_bits,
+            indices.len(),
+            near_k,
+            6 * length,
+        );
+    }
+    let (_, whole) = tone_window(settle, windows * length);
+    let whole_bits = whole.as_ref().map(|near| 1 + near.bits().0 as usize + total_indices);
+    println!(
+        "§8 over {windows} windows ({} ticks): cumulative D {total_d}; per-window S {total_s}; whole-stream near-return {:?} (L_tau {:?}); R {}",
+        windows * length,
+        whole_bits,
+        whole.as_ref().map(|near| near.bits()),
+        6 * windows * length,
+    );
+}
