@@ -31,13 +31,22 @@ Both corrections hold.
   - resetting `B` to the learned `E` would erase the learned contact readings.
   A held foil is not a frozen response. The constitution moves under reached covectors relative to the
   foil.
-- **Attached flow.** An arrival inside the located chart follows the foil's surface. Relative to the foil
-  it is in free fall: the shear `u` of a move's coordinates
+- **Attached flow (hypothesis).** An arrival inside the located chart follows the foil's surface. Relative
+  to the foil it is in free fall: the shear `u` of a move's coordinates
   ([the notation record](2026-10-09_A_SONG_IS_HOLONS_PER_EPOCH_JOINED_INTO_A_HOLARCHY_OF_ITS_AEONS.md)
-  §5, D4), which is inertia alone and does no work against the foil.
-- **Separation.** A departure is where the flow leaves the surface and exerts force on the foil. The
-  comparison reached there is the pivot the learning turns on. It is a grip with power, a turn or a
-  boost. Holding the foil is what makes the departure a measured force rather than noise.
+  §5, D4), inertia alone, doing no work against the foil.
+- **Separation (hypothesis).** A departure is where the flow leaves the surface and exerts force on the
+  foil. The comparison reached there is the pivot the learning turns on: a grip with power, a turn or a
+  boost.
+- **What substantiates both.** Membership of an alphabet does not decide work. The actual port power does.
+  `WavePort` already books the reflected vector power at every tick, so the reading is "no work at
+  attached ticks, power at departures" against that booking (A6). Holding the foil is what makes the
+  departure a measured force rather than noise.
+- **The singular pair.** In the fluid owner the same statement is exact. The log-ratio clock of a pair of
+  sites advances at `ż/W − ż₁/(z − z₁) + ż₂/(z − z₂)` (`Physics/Fluid/Singularity.logRatio_moving_sites`).
+  Held sites leave `ż/W`, which is the free-fall clock of `logRatio_is_clock`. A moving foil changes the
+  clock only through its sites' velocities. Brandon (October 10, relayed): "the singularities in general
+  bend everything else around them".
 
 ## 3. What the encounter supplies
 
@@ -55,19 +64,31 @@ Both corrections hold.
 
 ## 4. The consequence the existing comparison law already fixes
 
-- **The covector.** At `q = 0` on every located class, `ReceivingFaceRatio::covector` (`hnn/ratio.rs`)
-  gives a magnitude of `p̃_c` and a phase of `0` on each class.
+- **The covector, algebraically.** At `q = 0` on every located class, the formula of
+  `ReceivingFaceRatio::covector` (`hnn/ratio.rs`) gives a magnitude of `p̃_c` and a phase of `0` on each
+  class.
   - This is exactly the cross-entropy gradient, with respect to the located logits, of an arrival on a
     cell outside the extent whose produced mass tends to zero.
-  - Its descent lowers each class in proportion to its released mass: the most confident prediction
-    pays most.
+  - Its descent lowers each class in proportion to its released mass: the most confident prediction pays
+    most.
+- **The target is not constructible as an observed face.** `Face::of_read` and `odometer_masses` encode
+  strictly positive exponential and odometer weights, so an observed `Face` cannot carry
+  `q_located = 0, q_reserve = 1`. No finite logits are manufactured whose soft face would be one-hot.
+  - The existing carrier of a categorical target is `HolonRatio` (its covector at a one-hot target).
+  - The observed receiving carrier of a departure is therefore a categorical target on the reserve class of
+    an enlarged declared extent. Its exact section reading travels in the fibre, and its phase comparison
+    travels in the receipt.
 - **Two blocks.** Together these are the missing join:
-  - (a) the comparison's extent check refuses the pairing (`Unadmitted`: "complete class extent");
-  - (b) the code length `−log p(outside)` is unbounded, because the HNN's released face reserves no mass
-    outside the located chart (`hnn/receiving.rs`: "nothing is reserved").
-- **The existing owner of uncovered mass** is the receiver population's reserve
+  - (a) the produced face's extent has no reserve cell, so the comparison has no class to target;
+  - (b) the code length `−log p(outside)` is unbounded, because the class-support head's released face
+    carries no mass outside the located chart. The line "nothing is reserved" in `hnn/receiving.rs`
+    describes the tree and combined family prior (two descriptions of one bit), a different partition from
+    the class-support head. The two stay distinct.
+- **The existing owner of uncovered mass** is the receiver population's Kraft reserve
   (`receiver/population/evolution.rs`: `Σ_f m_f = M`, with `1 − M` reserved; birth from reserved mass
-  `2^(−ℓ_g)`, `receiver/population/birth.rs`).
+  `2^(−ℓ_g)`, `receiver/population/birth.rs`). It is reused only with declared descriptions, a total `M`,
+  a positive `1 − M` and the consuming chart equation. It does not select an uncharged reserve for every
+  located alphabet by itself.
 
 ## 5. The join (design; agent-inferred)
 
@@ -82,8 +103,8 @@ With the reserve cell, a departure:
 - **ticks the moment at its own station.** Adjacency and the source's phase and age are those of the
   actual passage. The departure is an arrival with a cell, not an erasure, so the erasure law
   (`SourceMoment::station_section`, `DamagedSection`) is not needed here;
-- **compares** at a finite code length `−log₂` of the reserve share, with `ReceivingFaceRatio`'s arithmetic
-  and the acoustic boundary as its producing owner (below);
+- **compares** at a finite code length `−log₂` of the reserve share. The target is categorical, the
+  reserve class through `HolonRatio`, and the acoustic boundary is the producing owner (below);
 - **deposits** through the ordinary certified path, with `B = E₀` held;
 - **keeps its exact reading in the fibre.** The `γ(gap) + 3` residual becomes the fibre's index rather than
   a side channel.
@@ -144,11 +165,16 @@ On the shift passage of the shift record (tick 360, 3 samples), with the same `W
 - **A1, exactness.** Every sample of `W1 … W6` decodes exactly.
 - **A2, the clock.** The moment ingests one tick per section crossing (120 per window), and a departure's
   neighbours meet it at its station.
-- **A3, the comparison.** At each departure the comparison is admitted. Its magnitude covector on the
-  located classes equals the released `p̃` exactly, and its reserve component is `p̃_reserve − 1`. Both are
-  read from the staged comparison.
+- **A3, the comparison** (conditional on the actual-face transport and the categorical reserve target).
+  At each departure the comparison is admitted. In the enlarged declared extent, its magnitude covector
+  equals the produced masses `p̃` on the located classes and `p̃_reserve − 1` on the reserve. Both are read
+  from the staged comparison. The located phase component is zero, because `q = 0` there; the reserve's
+  phase comparison is in the receipt.
 - **A4, the deposit.** Each departure's deposit is either certified or refused with a typed error, and
   both are counted. Nothing is unwrapped.
+- **A6, the foil's power, a reading.** `WavePort`'s booked reflected vector power at the attached ticks and
+  at the departures, reported as exact series. It substantiates or refutes §2's hypotheses; nothing is
+  asserted.
 - **A5, the reading, not asserted.** Each window's class code (now including the reserve cell) and its
   fibre bits, reported as a series against the skip arm's §9 series: `W3` 61 + 39, `W4` 22, `W5` 17,
   `W6` 12. No recovery is claimed from A5.
