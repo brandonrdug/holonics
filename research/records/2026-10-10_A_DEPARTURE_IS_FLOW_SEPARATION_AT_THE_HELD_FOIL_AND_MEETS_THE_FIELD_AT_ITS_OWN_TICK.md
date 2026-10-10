@@ -433,3 +433,71 @@ from §8, and the corrected mark counts are in the receipt. 4.16 s.
   patches met as their own ticks.
 - The covering (§9) and the timed squares remain the transport for any new class.
 - A2–A4 stay blocked until the field meets those ticks through that join.
+
+## 11. C1c, the rekey route (design; acceptance fixed before code)
+
+[agent-decided] The departures' first consequence is a key change (§10). The existing owner that turns
+a located key change into the field's continuation is `ExecutionPort::locate_keys` (`hnn/reference.rs`,
+`hnn/keys.rs`).
+- Ingest sets the aeon `awaiting` when the joint clock carries out.
+- `close_aeon` then admits keys (`keys_admitted`), and `locate_keys` locates every ring's key from a crib of
+  at most the closed aeon's cells: seen cells only (review D1).
+- `KeyLocation::rekey` then sets each published ring's phase class and keeps its winding. The open moments
+  are synchronized (`check_clock_synchronization`, `synchronize_clock`), and so are the address register
+  and the aeon's opening.
+
+**The route on the shift passage.**
+1. The continuing `W1` field ingests, compares and deposits every encodable cell, as it does now. The
+   transient's three in-dictionary substitutions (363, 370, 377) are ordinary cells: compared and
+   deposited, so the field pays for and learns from their surprise.
+2. The five departures are not encodable (`EncodingError::Unencoded`, kept). They are elapsed source time
+   that the native clock did not step.
+3. After the transient (from tick 382), the field ingests the clean post-shift cells under the old key, as
+   the frozen arm does, until the joint clock carries out.
+4. At that first legal boundary (`awaiting`), the field closes the aeon and locates keys from a crib of the
+   last closed cells. The crib holds only post-transient cells, all already compared. It then rekeys.
+5. The continuation proceeds on the rekeyed field.
+
+**The consumer equations.**
+- **R-key.** The published key on the hidden and receiving rings, carried to the boundary, equals the
+  post-transient key of C1b′ carried to the same tick: `δ = 10 (mod 14)` relative to the unshifted carry.
+  The machine's own location must reproduce the located key change. A fallback, an empty fibre or a plural
+  fibre is reported, not substituted.
+- **R-clock: the winding across the departures is the open obstruction.**
+  - The rekey keeps the winding and sets the phase class. The joint windings that elapsed across the five
+    departures are not stepped by any class.
+  - The candidate transport is the physical section's own clock. On the clean passage, one source cycle is
+    one physical turn (six advances of 1 and one of −2: four quarter-turns) and one joint winding
+    (`Σ A = 14 = D`).
+  - The physical lift across the transient is exact: the `SectionReader` lift at 360 and at 382.
+  - Whether the native clock may take its windings across the departures from that physical lift is a
+    station-to-clock transport. It needs its own equation: equal whole windings on every clean cycle, and
+    the transient's physical turns.
+  - The equation is checked on the clean passage before any use. Where it does not hold, the windings stay
+    a typed unresolved fibre in the clock receipt, and the rekey is refused rather than given a winding.
+- **R-moment.** `check_clock_synchronization` takes the departures as external cells, with their ring ticks
+  from R-clock. Its bound (at most one period per ring per external cell) is a checked consequence, not a
+  premise.
+
+**Acceptance.**
+- **R1.** Every sample of `W1 … W6` decodes exactly, with the decoder replaying the same rekey from the same
+  seen crib.
+- **R2.** R-key holds exactly.
+- **R3.** R-clock's equation holds on the clean passage, and the departures' windings come from it, or the
+  run stops typed at the rekey.
+- **R4.** Every encodable transient cell is compared and deposited, or refused typed; both are counted.
+- **R5, a reading, not asserted.** Class bits per window after the rekey, against the frozen arm's §9 series
+  of the shift record (`W4` 22, `W5` 17, `W6` 12) and the stationary `W2` 5. Recovery is claimed only if the
+  series shows it.
+
+**Recorded failures checked.**
+- **A window-boundary grant.** Refused: the rekey is the machine's own location at an aeon boundary that its
+  clock reaches, from seen cells.
+- **Deleted elapsed time.** Refused: the departures are external cells in the clock, with their windings
+  either transported or typed.
+- **An uncertified deposition step.** Each transient cell is deposited through the certified path or
+  refused.
+- **Bits read as progress.** R5 is a reading.
+
+The covering of §9 stays the transport for a new class, if the field later founds one for a recurring
+departure. This route is the shift's own: a key change, not a new symbol.
