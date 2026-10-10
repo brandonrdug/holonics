@@ -1,4 +1,4 @@
-# Dynamics executing encoded dynamics: the owners, and the missing transport
+# Dynamics executing encoded dynamics is the native composition of the acoustic step
 
 Refs #146 #63 #62. October 10. A read-only audit of current source and history at main `67ddf98b`; no build.
 
