@@ -120,12 +120,16 @@ measured series is the result, the claim is withheld, and the excess term is nam
 - **Runs:** developer reads under the common lease, projected from D2's measured 78939416050 ns for the
   suite, with one outer timeout and no raised limit.
 
-## 7. First reads (PROVISIONAL)
+## 7. Measured (first read provisional, confirmed in isolation)
 
-[measured; provisional] These reads came from a target directory shared with another worktree, so the library
-source they linked is not separately proven. The tone crate did compile in the run, and the new test ran and
-printed. An isolated rerun, with one target directory per worktree, decides these readings. Until then nothing
-here is claimed.
+[measured] ([receipt](receipts/2026-10-10-tone-complete/K_ISOLATED.v1.json); developer read, not yet
+queue-validated.)
+- **The first read was provisional.** It came from a target directory shared with another worktree, so the
+  library source it linked was not separately proven.
+- **The isolated rerun at `22042885` confirms it.** It ran in this worktree's own target directory, with every
+  `holonics` fingerprint removed, compiled this crate, and ran the test from that directory.
+  - Every number below reads identically, and K4 now holds in full.
+  - Build wall 35800302107 ns, peak 2764672 KiB; test wall 84434821005 ns, against a 600 s deadline.
 - **K1:** every sample exact in all three arms (`D(W1)`, `D(W2 | Θ_W1)` and `D(W2 | rest)`), each from its
   stream and the common ladder alone.
 - **K2**, on `W1` (ticks 120–240):
@@ -150,11 +154,19 @@ here is claimed.
   | `D(W2 \| Θ_W1)` | 679 | framing 5 + class 5 (120 cells) + indices 669 |
   | `D(W2 \| rest)` | 733 | prefix `L_τ` 27 + frame 5 + framing 9 + class 23 + indices 669 |
 
-  The retained field codes the next window `54 = 2·3³` bits below its fresh control, and its class code
-  covers 120 cells in 5 bits. If the isolated read confirms it, this is the claim "the retained field lowers
-  the next window's code". It is retention on the same periodic family, not generalization.
-- **K4:** the encoder's resident, saved and restored cold, encoded `W2`'s classes exactly as the warm one
-  (10 framed bits).
+  **Claimed, conditionally:** "the retained field lowers the next window's code". It does so by
+  `733 − 679 = 54 = 2·3³` bits, and its class code covers 120 cells in 5 bits. The conditions:
+  - retention on the same clean periodic family, not generalization;
+  - the whole retained field (constitution, moment, current, register and charts) against a fresh run;
+  - the decoder's jointly decoded `W1` state, not a transmitted checkpoint;
+  - the common ladder supplied.
+- **K2, claim withheld as fixed:** `D` does not compress `W1`. On this family, the field's code also stays
+  above the near-return across both windows: `735 + 679 = 1414 = 2·7·101` against `1 + 27 + 1338 = 1366`
+  for one near-return over the 240 ticks. That gap is the next loop's subject, below.
+- **K4, met in the isolated read:** the encoder and the decoder, each saved and restored cold before either
+  moved on, encode and decode `W2` exactly as the warm ones. The class stream (10 framed bits), every sample,
+  the end state and the stream's end are all equal. (In the provisional first read, only the cold encoder
+  was checked.)
   - The source review of `32a3ef1d` found this short of K4's written acceptance: no cold decoder ran, and a
     parse or mount refusal would have panicked instead of being typed.
   - The repair restores both residents through the existing `continuing_state`, `from_text` and
@@ -172,3 +184,15 @@ here is claimed.
   The K2 and K3 inequalities are printed, not asserted: the test certifies the exact decodes, and the cost
   claims are read from the series of the isolated run.
 - No hold in any arm.
+
+## 8. The next loop, decided from the measurement
+
+[agent-inferred] On a clean periodic window the near-return is the ideal code: 27 bits describe any length of
+the cycle. The field's prequential code can only approach it, at the price of learning. So the comparison
+that can show learning paying for itself is one where the fixed cycle code pays per departure: the departed
+word (bank record §28a). There the near-return charges `γ(gap) + 3` bits for each defect, and the retained
+field may predict the departures' structure.
+
+The next loop runs the same matched codecs and the same retained-window reading on the departed word. Its
+acceptance is fixed in its own dated record before code, with this record's ladder and conditions.
+
