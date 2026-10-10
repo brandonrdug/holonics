@@ -3408,7 +3408,8 @@ fn a_forward_only_residual_passes_the_clock_without_a_class() {
     );
 }
 
-/// **The departures read in the landing chart** (the departure record §16). The retained field of `W1`
+/// **The departures read in the landing chart and as the lifted-turn first moment** (the departure record §16).
+/// The retained field of `W1`
 /// continues over the shifted passage's cells up to the first departure (the in-dictionary substitution at
 /// 363 met as an ordinary cell). At the first departure it releases its face before the tick (the prediction),
 /// and the boundary decoder lands each class from the section's current class (`dynamic_section::land`). The
@@ -3448,6 +3449,18 @@ fn the_departures_read_in_the_landing_chart() {
     match &masses {
         Some(masses) => {
             let comparison = LandingComparison::compare(masses, &landings, observed).unwrap();
+            // The lifted-turn first moment: the produced mean signed advance against the section's own advance.
+            let signed: Vec<i64> = advances_by_class.iter().map(|&a| a as i64).collect();
+            let moment = holonics::hnn::ratio::LiftedMomentComparison::compare(masses, &signed, symbol.advance as i64).unwrap();
+            println!(
+                "§landing lifted moment at tick {}: produced m = {} turns, observed o = {} turns, Φ = {}, natural-logit covector {:?}, support gap {}",
+                settle + first_departure,
+                moment.produced,
+                moment.observed,
+                moment.phi,
+                moment.covector.iter().map(|c| c.to_string()).collect::<Vec<_>>(),
+                moment.support_gap
+            );
             println!(
                 "§landing first departure at tick {} (advance {}, from class {}): produced masses {:?} over classes with advances {advances_by_class:?}; their landings {landings:?}; observed landing {observed}; comparison {comparison:?}",
                 settle + first_departure,

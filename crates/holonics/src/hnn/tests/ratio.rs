@@ -413,3 +413,27 @@ fn the_landing_comparison_is_finite_only_on_its_support() {
     // A free mass vector is not one normalized face.
     assert!(LandingComparison::compare(&[rat(1, 1), rat(1, 1)], &[0, 1], 0).is_err());
 }
+
+/// **The lifted-turn first moment** (the departure record §16): `m = Σ p_c a_c/4` against `o = Δℓ/4`, with
+/// `Φ = (m − o)²/2`, its mass derivative `(m − o) a_c/4`, and its natural-logit covector
+/// `(m − o) p_c (a_c/4 − m)` summing to zero; an observed advance outside the classes' advances is finite and
+/// reported as the support gap.
+#[test]
+fn the_lifted_moment_is_finite_at_every_observed_advance() {
+    use crate::hnn::ratio::LiftedMomentComparison;
+    use crate::ratio::rat;
+    let masses = [rat(3, 4), rat(1, 4)];
+    let advances = [1i64, -2];
+    // m = 3/4 · 1/4 + 1/4 · (−1/2) = 3/16 − 2/16 = 1/16.
+    let reading = LiftedMomentComparison::compare(&masses, &advances, 0).unwrap();
+    assert_eq!(reading.produced, rat(1, 16));
+    assert_eq!(reading.observed, rat(0, 1));
+    assert_eq!(reading.phi, rat(1, 512));
+    assert_eq!(reading.mass_derivative, vec![rat(1, 64), rat(-1, 32)]);
+    assert_eq!(reading.covector, vec![rat(1, 16) * rat(3, 4) * rat(3, 16), rat(1, 16) * rat(1, 4) * rat(-9, 16)]);
+    assert_eq!(reading.covector.iter().cloned().sum::<crate::ratio::Rat>(), rat(0, 1));
+    assert!(reading.support_gap, "advance 0 is outside the classes' advances");
+    let supported = LiftedMomentComparison::compare(&masses, &advances, 1).unwrap();
+    assert!(!supported.support_gap);
+    assert!(LiftedMomentComparison::compare(&[rat(1, 1), rat(1, 1)], &advances, 0).is_err());
+}

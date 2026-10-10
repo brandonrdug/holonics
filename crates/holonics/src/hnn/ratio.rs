@@ -540,6 +540,59 @@ impl LandingComparison {
     }
 }
 
+/// [definition; agent-inferred, October 10; the departure record §16, Codex's derivation] **The lifted-turn
+/// first moment**: the produced face's mean signed advance in turns, `m = Σ_c p_c (a_c / 4)`, through the
+/// boundary decoder's signed class advances `a_c` (quarter-turns), against the section's independently observed
+/// advance `o = Δℓ / 4`.
+///
+/// [proved-derived] The comparison `Φ = (m − o)² / 2` has the mass derivative `∂Φ/∂p_c = (m − o) a_c / 4` and,
+/// through a normalized face's natural logits, `∂Φ/∂z_c = (m − o) p_c (a_c / 4 − m)` (it sums to zero over the
+/// classes); in the face's bit logits each carries the declared factor `ln 2`, never evaluated. It is finite at
+/// every observed advance, including one outside the produced classes' lifted support, which is reported as the
+/// support gap. It is a first-moment receiver only: it consumes the signed advance that a landing quotient
+/// discards, and it reads neither the lifted distribution nor the physical amplitude or fine phase.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LiftedMomentComparison {
+    /// `m`, the produced mean advance in turns.
+    pub produced: Rat,
+    /// `o`, the observed advance in turns.
+    pub observed: Rat,
+    /// `Φ = (m − o)² / 2`.
+    pub phi: Rat,
+    /// `∂Φ/∂p_c`, per class.
+    pub mass_derivative: Vec<Rat>,
+    /// `∂Φ/∂z_c` in the natural-logit chart, per class.
+    pub covector: Vec<Rat>,
+    /// Whether the observed advance is outside the produced classes' advances.
+    pub support_gap: bool,
+}
+
+impl LiftedMomentComparison {
+    /// **Compare** a normalized produced face with the observed advance through the classes' signed advances.
+    /// Refused unless one advance per class, every mass nonnegative and the masses summing to one.
+    pub fn compare(masses: &[Rat], advances: &[i64], observed_advance: i64) -> Result<Self, HnnError> {
+        if masses.len() != advances.len() || masses.is_empty() {
+            return Err(HnnError::Shape {
+                what: "one signed advance per produced class",
+                expected: masses.len(),
+                found: advances.len(),
+            });
+        }
+        if masses.iter().any(|m| m < &Rat::zero()) || masses.iter().cloned().sum::<Rat>() != Rat::one() {
+            return Err(HnnError::Unadmitted { reason: "the produced masses are one normalized face" });
+        }
+        let quarter = |a: i64| Rat::new(BigInt::from(a), BigInt::from(4));
+        let produced: Rat = masses.iter().zip(advances).map(|(p, &a)| p * quarter(a)).sum();
+        let observed = quarter(observed_advance);
+        let gap = &produced - &observed;
+        let phi = &gap * &gap / integer(2);
+        let mass_derivative = advances.iter().map(|&a| &gap * quarter(a)).collect();
+        let covector = masses.iter().zip(advances).map(|(p, &a)| &gap * p * (quarter(a) - &produced)).collect();
+        let support_gap = !advances.contains(&observed_advance);
+        Ok(Self { produced, observed, phi, mass_derivative, covector, support_gap })
+    }
+}
+
 /// A comparison with an actually received complex face, in the same receiving chart.
 ///
 /// [agent-inferred] A participating Holon's observation need not be a single class. At the
