@@ -1022,3 +1022,30 @@ already reaches, without the transpose law. The observation's provenance is not 
     fibre.
   - O3 returns the real comparison and its deposit at the receiving map's locus through the certified path, with
     the phase held and reported.
+
+**§16, the common chart: decided in the physical chart** (agent-decided; for review before source).
+- **The crux.** The native observed face lives in the class chart: two logits per class of the located chart. The
+  port's observation is one ring's amplitude and quarter-cell phase. The World joins them by its own declared
+  receiver relation `ρ = C_S x_S + C_R x_R + o`, part of its physical declaration. The recording has no such relation.
+  Authoring a map from a ring state to class masses would hand the machine a classifier (no catered machinery).
+- **The decision.** The comparison runs in the physical chart, where both the prediction and the observation live
+  without authoring.
+  - **The prediction.** The field's produced face is read through the boundary's own declared decoder: each class's
+    advance, landed from the section's current class (`dynamic_section::land`). This gives a predicted distribution
+    over landing cells, each class's produced mass placed at its landing.
+  - **The observation** is the actual landing of the port's state at the tick (`SectionReader`), a quarter cell with
+    its unresolved finer phase. Its amplitude cell (`k/L` with its quadrance fibre) is carried beside it.
+  - **The comparison** is the landing quotient's cross-entropy at the observed cell, with its phase gap held in
+    quarter cells. Its covector is pulled back to the class logits through the decoder's exact Jacobian: a class
+    whose landing is the observed cell receives `p̃ − 1` on its mass, and the others `p̃`. A departure, whose
+    landing no class produces, gives every class `p̃`. This is the categorical limit of §4, now derived at a declared
+    physical cell instead of an absent class.
+  - **The return** is through the verified producing Word (the producer chain of `return_observed_receiving`),
+    with the deposit at the receiving map's locus through the certified path.
+- **Why it is lawful.**
+  - The decoder is the boundary's declared map, already exercised by every decode (§9 of the tone record).
+  - The observation is the actual physical landing.
+  - Nothing names a class for the departure: the landing cell is a physical coordinate.
+  - The gradient credit is the decoder's Jacobian at the receiving map's locus only. Credit through the port or the
+    material stays withheld.
+- **Owed with it.** The quarter cell's finer phase, and a finer physical chart when an exact phase reader exists.
