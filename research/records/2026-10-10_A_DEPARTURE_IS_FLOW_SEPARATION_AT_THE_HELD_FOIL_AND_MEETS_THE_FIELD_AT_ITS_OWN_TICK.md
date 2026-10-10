@@ -585,3 +585,48 @@ FFT feature is implied.
   together. After the C1 rekey and clock repair, the acoustic receiving and release are assessed against these
   operators. A claim that all three run together needs one composed receiver and its receipt, keeping phase
   and carry, indirect paths and future-relevant unresolved modes.
+
+## 13. Measured: the station-to-joint map is decided, and it fixes the departures' total winding
+
+[measured] ([receipt](receipts/2026-10-10-departure-port/RCLOCK.v1.json); the parent's admitted bounded read,
+one thread, isolated target rebuilt after the source, 25814902796 ns against a deadline of 120 s; not
+queue-validated.)
+
+`the_station_and_joint_clocks_across_the_shift` reads the station lift `P` (quarter-turns, `SectionReader`) and
+the `[7, 2]` joint lift `ℓ` (advances `A = [1, 8]` for classes `[1, −2]`) from the settle. The open-phase
+correction is `φ = ℓ/14 − P/4`.
+
+- **The cochain.** `A/14 − a/4` is `−5/28` on advance `1` and `15/14` on advance `−2`. It cancels on each clean
+  cycle and not per tick.
+- **The clean map is single-valued.** On the clean passage, `φ` is a function `Φ` of the joint phase class on
+  the clean orbit `{1, …, 7}`:
+
+  `Φ = {1: 9/28, 2: 1/7, 3: −1/28, 4: −3/14, 5: −11/28, 6: −4/7, 7: −3/4}`.
+
+  The station-to-joint map on the clean orbit is `ℓ/14 = P/4 + Φ(ℓ mod 14)`. The correction is recorded at
+  every clean tick, and `P` at every tick of the passage.
+- **The transient leaves the orbit.**
+  - From 360 to 363, `φ − Φ = 0` exactly.
+  - At 363 the arrival is the in-dictionary advance `1` where the clean orbit steps `−2`. The native lift moves
+    from `483 ≡ 7` to `484 ≡ 8 (mod 14)`, off the clean orbit, and stays off until the first departure at 367.
+  - From 367 on, `ℓ` depends on the unlocated departure edges: `ℓ = known + X_n`, with `X_n ∈ [0, 14n)` over `n`
+    edges, printed at every tick. Over the transient the station turns `17` quarter-turns.
+- **The endpoint.** At 382 the post key fixes `ℓ ≡ 1 (mod 14)`, and `Φ(1) = 9/28`. The five departures'
+  total `X` has five admissible candidates `8, 22, 36, 50, 64`. Their drifts `c = φ − Φ(1)` are `−3, −2, −1, 0, 1`.
+  - Every drift is an integer. The endpoint's phase relation is exactly consistent with the clean map, with
+    no non-integral slip.
+  - Exactly one candidate keeps the clocks joined by the same map: `X = 50`, so `ℓ(382) = 547`, which is
+    `39` whole windings plus `1/14`.
+- **The decision.**
+  - The lawful phase and clock map consumed by the continuing passage is the clean map
+    `ℓ/14 = P/4 + Φ(ℓ mod 14)`, continued across the transient by the join law (`ClockJoin.join_iff_silent`:
+    the clocks stay joined on re-entry to the orbit).
+  - It determines the departures' total joint advance `X = 50`, and hence the whole windings across the
+    transient. This is a consequence of the map at the station's actual lift, not an assignment.
+  - The split of `X` among the five departure edges is not determined. It stays a typed fibre: five advances
+    in `[0, 14)` summing to `50`.
+  - The off-orbit excursion from 364 to 366 is a genuine transient, not on the clean map.
+- **What it supplies to C1c.** R-clock's obstruction is resolved for this passage. The rekey's clock carries
+  the departures as five external cells with total joint advance `50` (within the bound `5 · 14`). Its phase
+  class comes only from the field's own location, read through the per-ring adapter, and its windings from the
+  map. The per-edge split is never filled.
