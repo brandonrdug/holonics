@@ -3656,3 +3656,267 @@ fn the_learned_physical_relation_takes_a_certified_step_at_the_first_departure()
         step.phi_after
     );
 }
+
+/// **B1 and K4: one continuing field and one learned physical relation per surviving hypothesis** (the
+/// departure record, the B1/K4 consumer, fixed before source). The station join on `[7, 2]` is fed every
+/// emission as it arrives. Each of its survivors is a hypothetical continuing field: a whole `Resident`, cloned
+/// at a branch with its parent's `W_phys`, and dropped when the join eliminates it. One recording-driven
+/// `WavePort` advances once per tick, and its reading `y_t` is lent to every hypothesis (K1 at every tick).
+/// Within tick `t`, each hypothesis refines and steps its own `W_phys` on its own producing carrier against `y_t`.
+/// Then the cell is met:
+/// - an in-dictionary cell is released, compared, deposited and ingested;
+/// - a departure's pending ratio is discarded, and the cell is passed by B0 with the digits of the hypothesis's
+///   own located advance. The field's ticks are checked against the join's per-ring increments.
+///
+/// Printed per tick and hypothesis: `Φ` before and after, as exact enclosures, with the elapsed milliseconds.
+/// Also printed: each publication, and the surviving lineage's readings at the departures. `K4_THROUGH` declares
+/// the read's end as a passage index (the development read declares a short one). K2 is asserted wherever a
+/// step is taken; the series itself is a reading.
+#[test]
+fn the_physical_relation_read_per_hypothesis_across_the_departures() {
+    use holonics::compression::keys::transport::{StationFibre, TransportFibre, TransportLocation};
+    use holonics::hnn::wave::{MatchedWave, ModalReader, PhysicalReceiving, WavePort};
+    use holonics::hnn::{ExecutionPort, Handle};
+    use holonics::ratio::Rat;
+    use holonics::receiver::release::{BeyondTolerance, DecisionRule, WithinTolerance};
+    #[derive(Clone)]
+    struct Hypothesis {
+        resident: holonics::hnn::Resident,
+        relation: Option<PhysicalReceiving>,
+        series: Vec<(usize, Rat, Rat, Rat)>,
+        // The read's own receipt for its exterior analysis (the carrier, the reading and the field's joint phase per
+        // tick), printed as `§k4dump` lines only when `K4_DUMP` is set. It is never consumed by the field.
+        dump: Vec<String>,
+    }
+    let clock = std::time::Instant::now();
+    let (settle, length, prefix, windows, shift, by) = (120usize, 120usize, 28usize, 6usize, 360usize, 3usize);
+    let through: usize = std::env::var("K4_THROUGH").ok().map(|v| v.parse().unwrap()).unwrap_or(windows * length);
+    let tone = shifted_tone(settle + windows * length, shift, by);
+    let (word, _) = tone_window_of(&tone, settle, windows * length);
+    let advances: Vec<i8> = word.symbols().iter().map(|s| s.advance).collect();
+    let through = through.min(advances.len());
+    let clean_end = shift - settle;
+    let mut alphabet: Vec<i8> = Vec::new();
+    for a in &advances[..clean_end] {
+        if !alphabet.contains(a) {
+            alphabet.push(*a);
+        }
+    }
+    let known = alphabet.len();
+    let passage: Vec<usize> = advances
+        .iter()
+        .map(|a| match alphabet.iter().position(|d| d == a) {
+            Some(c) => c,
+            None => {
+                alphabet.push(*a);
+                alphabet.len() - 1
+            }
+        })
+        .collect();
+    let station: Vec<i64> = advances.iter().map(|&a| a as i64).collect();
+    let helix = FrameFamily::pairs(9).unwrap().frames().iter().find(|h| h.periods() == [7, 2]).unwrap().clone();
+    let location = TransportLocation::locate(helix, known, &[passage[..clean_end].to_vec()]).unwrap();
+    let TransportFibre::One(transport) = location.fibre() else { panic!("[7, 2] carries the clean passage") };
+    let mut join = transport.open_station_join(transport.keys(&passage[..clean_end])[0], 4, 1 << 20).unwrap();
+    // W1's cells were encoded fresh; the join meets them as emissions.
+    let FreshWindow { context, run, .. } = encode_fresh_of(&tone, settle, length, prefix);
+    let ToneRun { reference, resident, moment, phases } = run;
+    for k in 0..length {
+        join.push(passage[k], station[k]).unwrap();
+    }
+    let dictionary = context.dictionary.clone();
+    for (k, &code) in passage.iter().enumerate() {
+        assert_eq!(code >= known, !dictionary.contains(&advances[k]), "a departure is a class outside W1's dictionary");
+    }
+    // The one port, its one reader in declared units, and the recording that drives it.
+    let operands = section_ring(1);
+    let one = Rat::from_integer(1.into());
+    let wave = MatchedWave::new(
+        operands.admittance().clone(),
+        operands.hop().clone(),
+        tone[..settle + through].iter().map(|&x| integer(x)).collect(),
+    )
+    .unwrap();
+    let mut port = WavePort::at_rest(operands, 0).unwrap();
+    let reader = ModalReader::identity(&port, one.clone(), one.clone(), one).unwrap();
+    let mut receiving = port.receive(&wave).unwrap();
+    let mut read_tick = |t: usize| {
+        let tick = receiving.next().expect("the port's tick").unwrap();
+        assert_eq!(tick.tick, t, "the port's tick is the sample's index");
+        let y = reader.read([tick.step.state[0].as_slice(), tick.step.state[1].as_slice()]).unwrap();
+        assert_eq!(reader.energy_of(&y).unwrap(), tick.step.after, "K1 at tick {t}");
+        y
+    };
+    for t in 0..settle + length {
+        read_tick(t);
+    }
+    let releasing = DecisionRule::new("release at the grain", WithinTolerance::Release, BeyondTolerance::Hold);
+    let mut hypotheses = vec![Hypothesis { resident, relation: None, series: Vec::new(), dump: Vec::new() }];
+    let dumping = std::env::var("K4_DUMP").ok();
+    let joint = |lift: &[num_bigint::BigInt]| -> u64 {
+        // The joint phase on [7, 2]: ring 0's phase plus 7 times ring 1's.
+        let periods = transport.helix().periods();
+        let mut phase = 0u64;
+        let mut scale = 1u64;
+        for (l, &p) in lift.iter().zip(periods) {
+            let r = l % num_bigint::BigInt::from(p);
+            let r: u64 = r.to_string().parse::<i64>().unwrap().rem_euclid(p as i64) as u64;
+            phase += scale * r;
+            scale *= p;
+        }
+        phase
+    };
+    let mut gauge: Option<u64> = None;
+    let mut published: Option<Vec<u64>> = None;
+    println!("§k4 setup through tick {}: {} ms", settle + length - 1, clock.elapsed().as_millis());
+    for k in length..through {
+        let t = settle + k;
+        let started = clock.elapsed().as_millis();
+        let y = read_tick(t);
+        // The zero relation's comparison: with `W = 0`, `Φ` is the port's stored energy in units of `E₀`.
+        let rest = reader.energy_of(&y).unwrap();
+        // Each hypothesis steps its own relation on its own producing carrier against the one reading.
+        let mut pendings = Vec::with_capacity(hypotheses.len());
+        let before = join.survivors();
+        assert_eq!(before.len(), hypotheses.len(), "one hypothesis per survivor at tick {t}");
+        for (i, h) in hypotheses.iter_mut().enumerate() {
+            let (pending, _) = reference.refine(&mut h.resident, &moment, &phases).unwrap();
+            let carrier = reference.receiving_carrier(&h.resident, &pending).unwrap();
+            let relation = h.relation.get_or_insert_with(|| PhysicalReceiving::at_rest(reader.width(), carrier.carriers[0].len()));
+            let step = reference.step_physical_receiving(&h.resident, &pending, carrier.epochs[0], relation, &reader, &y).unwrap();
+            if let Some(certified) = &step.step {
+                assert!(step.phi_after <= &step.before.phi - &certified.step * &certified.alignment / integer(2), "K2 at tick {t}");
+            }
+            println!(
+                "§k4 tick {t} cell {k} {} hypothesis {i} {:?}: Φ {} against the zero relation's {}, step {}, Φ_after {}; {} ms",
+                if passage[k] >= known { "departure" } else { "in-dictionary" },
+                before[i].tuple,
+                exact_reading(&step.before.phi),
+                exact_reading(&rest),
+                step.step.as_ref().map_or("none".to_string(), |c| format!("2^{}", c.exponent)),
+                exact_reading(&step.phi_after),
+                clock.elapsed().as_millis() - started
+            );
+            h.series.push((t, step.before.phi.clone(), step.phi_after.clone(), rest.clone()));
+            if dumping.is_some() {
+                let field_phase = joint(h.resident.current().lift());
+                let carrier_text: Vec<String> = carrier.carriers[0].iter().map(|x| x.to_string()).collect();
+                let reading_text: Vec<String> = y.iter().map(|x| x.to_string()).collect();
+                h.dump.push(format!("{t} {field_phase} {} | {} | {}", passage[k], carrier_text.join(" "), reading_text.join(" ")));
+            }
+            pendings.push(pending);
+        }
+        // The emission meets the join; survivors branch at a first arrival and are dropped when eliminated.
+        let code = passage[k];
+        let joined = join.push(code, station[k]).unwrap();
+        let after = join.survivors();
+        let departure = code >= known;
+        let mut children = vec![0usize; hypotheses.len()];
+        for &p in &joined.parents {
+            children[p] += 1;
+        }
+        assert!(departure || children.iter().all(|&c| c <= 1), "branching happens only at a departure");
+        let mut parents: Vec<Option<Hypothesis>> = hypotheses.into_iter().map(Some).collect();
+        let mut next = Vec::with_capacity(joined.parents.len());
+        for (i, &p) in joined.parents.iter().enumerate() {
+            children[p] -= 1;
+            let mut child = if children[p] == 0 { parents[p].take().unwrap() } else { parents[p].clone().unwrap() };
+            let pending = pendings[p];
+            if departure {
+                reference.discard(&mut child.resident, Handle::Pending(pending)).unwrap();
+                let advance = after[i].tuple[code - known];
+                let digits = transport.helix().digits(advance);
+                let phases_before: Vec<String> = child
+                    .resident
+                    .current()
+                    .lift()
+                    .iter()
+                    .zip(transport.helix().periods())
+                    .map(|(l, &p)| (l % num_bigint::BigInt::from(p)).to_string())
+                    .collect();
+                // The two clocks' full phase transport: the join's joint phase minus the field's, before the step.
+                let join_phase = before[p].digits[0] + 7 * before[p].digits[1];
+                let offset = (join_phase + 14 - joint(child.resident.current().lift())) % 14;
+                assert_eq!(*gauge.get_or_insert(offset), offset, "one joint gauge between the join's clock and the field's at tick {t}");
+                let passed = reference.pass_residual(&mut child.resident, &moment, &digits).unwrap();
+                let increments: Vec<u128> = after[i].ticks.iter().zip(&before[p].ticks).map(|(a, b)| a - b).collect();
+                // Both clocks take the full located advance; each ring's carry follows from that clock's own phase,
+                // so the per-ring ticks agree only where the two phases carry alike.
+                let after_offset = (after[i].digits[0] + 7 * after[i].digits[1] + 14 - joint(child.resident.current().lift())) % 14;
+                assert_eq!(after_offset, offset, "the joint gauge is kept through the departure at tick {t}");
+                println!(
+                    "§k4 departure tick {t} hypothesis {i} A {advance} digits {digits:?}: field ticks {:?} from ring phases {phases_before:?}; join increments {increments:?} from digits {:?}",
+                    passed.ticks, before[p].digits
+                );
+                if passed.carry_out {
+                    let admitted = child.resident.admitted().to_vec();
+                    reference.close_aeon(&mut child.resident, &admitted).unwrap();
+                }
+            } else {
+                let ordinal = dictionary.iter().position(|d| *d == advances[k]).unwrap();
+                let target = context.cell(ordinal);
+                reference.release(&mut child.resident, &pending, &releasing).unwrap();
+                let (staged, _) = reference.compare(&mut child.resident, pending, &target).unwrap();
+                reference.deposit(&mut child.resident, staged).unwrap();
+                ingest_whole(&reference, &mut child.resident, Some(moment), &target);
+            }
+            next.push(child);
+        }
+        if !joined.eliminated.is_empty() || joined.parents.len() != children.len() {
+            println!("§k4 tick {t}: {} hypotheses from parents {:?}, eliminated {:?}", next.len(), joined.parents, joined.eliminated);
+        }
+        hypotheses = next;
+        assert!(!hypotheses.is_empty(), "the join keeps a survivor at tick {t}");
+        println!("§k4 tick {t} met by {} hypotheses; {} ms", hypotheses.len(), clock.elapsed().as_millis() - started);
+        if let StationFibre::One(tuple) = join.reading().fibre {
+            if !tuple.is_empty() && published.as_ref() != Some(&tuple) {
+                println!("§k4 publication through tick {t}: {tuple:?}; its lineage's series is the field's");
+                published = Some(tuple);
+            }
+        }
+    }
+    let field = &hypotheses[0];
+    let departures: Vec<usize> = (length..through).filter(|&k| passage[k] >= known).map(|k| settle + k).collect();
+    for (t, phi, after, rest) in field.series.iter().filter(|(t, ..)| departures.contains(t) || *t + 1 == settle + through) {
+        println!("§k4 lineage at tick {t}: Φ {} against the zero relation's {}, Φ_after {}", exact_reading(phi), exact_reading(rest), exact_reading(after));
+    }
+    // The discriminating reading: on the tick it has not yet stepped on, does the learned relation compare below
+    // the zero relation? Counted per span (before the first departure, the departures, after the last).
+    let first = departures.first().copied().unwrap_or(usize::MAX);
+    let last = departures.last().copied().unwrap_or(0);
+    for (span, keep) in [
+        ("before the first departure", Box::new(move |t: usize| t < first) as Box<dyn Fn(usize) -> bool>),
+        ("at the departures", Box::new({
+            let d = departures.clone();
+            move |t: usize| d.contains(&t)
+        })),
+        ("between the departures, in-dictionary", Box::new({
+            let d = departures.clone();
+            move |t: usize| t > first && t < last && !d.contains(&t)
+        })),
+        ("after the last departure", Box::new(move |t: usize| t > last)),
+    ] {
+        let (mut below, mut equal, mut above) = (0usize, 0usize, 0usize);
+        for (t, phi, _, rest) in field.series.iter().filter(|(t, ..)| keep(*t)) {
+            let _ = t;
+            match phi.cmp(rest) {
+                std::cmp::Ordering::Less => below += 1,
+                std::cmp::Ordering::Equal => equal += 1,
+                std::cmp::Ordering::Greater => above += 1,
+            }
+        }
+        println!("§k4 lineage {span}: Φ below the zero relation's at {below} ticks, equal at {equal}, above at {above}");
+    }
+    if dumping.is_some() {
+        for line in &field.dump {
+            println!("§k4dump {line}");
+        }
+    }
+    println!("§k4 joint gauge, the join's phase minus the field's: {gauge:?} (mod 14)");
+    println!(
+        "§k4 read through tick {}: {} hypotheses at the end, published {published:?}; elapsed {} ms",
+        settle + through - 1,
+        hypotheses.len(),
+        clock.elapsed().as_millis()
+    );
+}

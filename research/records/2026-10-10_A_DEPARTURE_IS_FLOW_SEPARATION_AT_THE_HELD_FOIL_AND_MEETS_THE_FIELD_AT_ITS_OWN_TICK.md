@@ -1324,7 +1324,11 @@ adopted).
   3. The field.
      - An in-dictionary cell is compared, deposited and ingested under the hypothesis's own address.
      - At a departure, the pending ratio is discarded (`ExecutionPort::discard`). B0 (`pass_residual`) then passes
-       the cell with the hypothesis's per-ring increments: its `survivors()` ticks minus its parent's.
+       the cell with the digits of the hypothesis's own located advance `A`. The field carries in its own phase.
+       (Corrected on its first read. The contract first named the join's per-ring increments, but those carry in the
+       join's own phase. At 367 the field's ring phases are `(2, 1)` against the join's digits `(4, 1)`, so `A = 3`
+       gives `[3, 0]` in the field and `[3, 1]` in the join. Ring 0 agrees at every departure; a later ring differs
+       by exactly the carry.)
 - **K4, the reading.** Each hypothesis's `Φ_t` and `Φ_after` are recorded per tick as exact enclosures with their bit
   lengths.
   - At a publication, the surviving lineage's series (its ancestors' prefix and its own) is the field's series.
@@ -1339,3 +1343,51 @@ adopted).
 - **Limits.** The join's ceiling and the pending capacity (64) are unchanged. The projection comes from a measured
   development read of the prefix: time per hypothesis-tick times the declared count. A progress line per tick carries
   its elapsed milliseconds, the deadline is fixed once, and the run stops early on evidence.
+
+**Measured: B1 and K4 over the passage** ([receipt](receipts/2026-10-10-departure-port/K4.v1.json); developer evidence;
+the gate passed; the test is `the_physical_relation_read_per_hypothesis_across_the_departures`).
+- **The run.**
+  - Ticks 240–839: 600 ticks and 620 hypothesis-ticks; the largest per hypothesis-tick was 387 ms, against the 400 ms bound.
+  - Projected 293 s, deadline 300 s. Two reads measured `194543005615/293000000000` and `195202483898/293000000000` of
+    the projection, with peak resident sets of 805268 and 806700 KiB. No early stop.
+- **B1 holds.**
+  - The hypotheses branch at 367 into four (`A ∈ {1, 2, 3, 12}`), fall to one `[12]` through 370, branch at 373 into
+    two, and fall to one `[12, 10, 9]` through 387.
+  - These are the join's own causal publications.
+  - K2 held at every step, and K3 (a finite comparison with no class) held at every tick, departures included.
+- **The two clocks' full phase transport.** The join's joint phase minus the field's is `2 (mod 14)` at every departure
+  and hypothesis (asserted). Both clocks take the full located advance, and each ring's carry follows from its own phase.
+- **The calibration's scope.**
+  - The join's transport and key are located on cells 0–239 (through tick 359). K4 starts at 240.
+  - Before 367 the join has one survivor and supplies nothing the consumer reads. The key enters only through the
+    departures' digits and branching, from 367 on.
+  - The read is conditional on that calibration.
+- **K4, the discriminating reading.** The question is whether, on the tick it has not yet stepped on, the learned relation
+  compares below the zero relation (`W = 0`, whose `Φ` is the port's stored energy).
+  - On the surviving lineage it does not: below at 23, equal at 1 and above at 103 ticks before the first departure;
+    1, 0 and 4 at the departures; 3, 0 and 7 between them; 105, 0 and 353 after the last.
+  - Each certified step decreases `Φ` on its own sample, and none of it carries to the next tick.
+- **The located cause** (the exterior exact analysis of the surviving lineage, `k4_analysis.py`; Fractions only).
+  - **(a)** After 400 the port's energy cell is single-valued on the field's joint phase class: 7 classes, one cell
+    each. The one exception is a single class whose decaying matched-port transient crosses `26`.
+  - **(b)** The best static linear map on the actual carrier (exact least squares on the receiving ring's anchor, width
+    4) fails. Fitted before the shift (240–359), it is above the zero relation at 437 of the 452 ticks after the last
+    publication. In sample it is below at only 66 of 120.
+  - **(c)** The residue relation on the field's joint phase (each class's mean reading), fitted before the shift, is
+    below the zero relation at all 452 ticks after the last publication. Fitted on 400–619, it is below at all 220
+    ticks of 620–839.
+  - So the field's phase, carried through the departures by B0 with the located advances, keeps the pre-shift
+    relation to the port exactly. The blocker is the carrier that `receiving_carrier` reads.
+  - That carrier is the receiving ring's anchor (the period-2 source ring), rotated by that ring's own lift. It does not
+    express the joint phase.
+- **The decision** (agent-inferred, from the measurement and the compression law that the navigator's resonating
+  modes are what couple with terrain). The physical relation's producing carrier is the pending slot's joint phase in
+  the residue basis of the joint ring: `e_φ`, with `φ = Σ_g φ_g Π_(h<g) P_h`.
+  - A linear map on it is a sum over the joint ring's characters `χ_m(φ)` (spectral placement). The residue basis is
+    their exact rational form, since the roots of unity of order `14` are not rational.
+  - It is read from the same live slot as the anchor (its own `current` and commit check), so the provenance is
+    unchanged.
+  - The anchor carrier stays the route of the second join (the Word's transpose).
+  - **Acceptance (fixed before source).** With K1–K3 held, the online `W_phys` on this carrier compares below the zero
+    relation at no fewer than `407` of the `452` ticks after the last publication (nine tenths). The exterior residue
+    relation's `452` is the bound.
