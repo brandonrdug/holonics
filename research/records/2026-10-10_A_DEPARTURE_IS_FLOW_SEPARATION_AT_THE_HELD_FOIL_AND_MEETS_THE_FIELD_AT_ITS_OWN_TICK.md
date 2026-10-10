@@ -937,3 +937,64 @@ tests passed).
 - **What B0 is.** It is clock accounting, not the learning response to the failure. That response is the
   continuous observed-form bridge (§16).
 
+
+## 16. The learning response: the acoustic observed form through the native receiving return (contract before source)
+
+[agent-decided; the owners read at `965c43c8`; the parent's disposition of October 10, 20:29] The learning
+response to a departure is a reached comparison of the field's produced face with an observation of the actual
+physical ring at that tick, through the native receiving-return law. A categorical class is not required. B0 keeps
+the clock; this section is the comparison.
+
+**The owners, as they stand.**
+- **The return.** `Word::return_observed_receiving(receiver, applied, observed: Vec<Option<Face>>, world)`
+  (`hnn/word/action_return.rs`).
+  - It verifies the producer (`AppliedPortPreparation::verify_producer`: same field, operands, opening, native
+    source theta and current, the source moment by identity, `word.ticks() = junction_steps`).
+  - It requires the observed slots to match the compared stations, and computes the branch from the field's
+    clock (never from the observation).
+  - It returns `ReceivingFaceRatio` and its covector: `p̃ − q̃` on the real slot, `−q̃(φ_q − φ_p)/2` on the
+    imaginary one, and zero on unobserved stations.
+  - It builds, but does not apply, a deposit at the receiving map's locus. `world` may be `None`.
+- **The produced face.** `f = R · P^τ · v`: the receiving map `R`, the ring's rotation to the current lift `τ`, and
+  the Word's anchor `v` (`ReceivingPhases::read_carrier`).
+- **The observed face, as the World builds it.** `Face::of_read(ReceivingRead::of_logits(ρ, grain), grain)` with
+  `ρ = C_S x_S + C_R x_R + o` from the actual after-state, at the compared epochs only. The chart is the logit
+  chart: index `2c` is the base-2 exponent of the unnormalized mass in bits, and index `2c + 1` is `2φ` in turns.
+- **The acoustic port.** `WavePort` exposes the actual state `(u, w)`, its tick and its booked power. It is not
+  joined to a resident (owed, `hnn/wave.rs`).
+
+**The concrete missing terms** (named before any source).
+1. **The acoustic receiver face, a declared boundary chart.** From the port's actual state at a compared section
+   arrival into the logit chart:
+   - **Log-amplitude:** the exact grain exponent of the ring's quadrance (`receiver/face.rs::grain_exponent`:
+     `2^k ≤ (a/b)^L < 2^(k+1)`), so `Re` is read at the declared grain with its fibre.
+   - **Lifted phase:** the section's own lift `ℓ/4` turns (`SectionReader::reading`) is exact at the quarter-turn
+     grain. No owner reads an exact open phase finer than a quarter turn (no exact `arg`), so the phase is admitted
+     at the section's quarter-turn grain with the finer part its unresolved fibre. A finer exact phase reading is
+     owed: a navigator's face at a declared grain, decided by algebraic comparison, never a float.
+   - **Units, gain and origin** are declared: the pressure calibration is the boundary's, and the clock origin is
+     the port's tick transported to the native tick. No raw pressure, sample or native prediction is renamed a
+     target.
+2. **The recording producer.** An `AppliedPortPreparation` for the tone field's source-bound Word with
+   `world = None`, where the observation comes from the recording's port (a non-participating source, not a
+   `BoundJointWorld`). Whether the existing physical action preparation admits the tone field (its operands, native
+   source and junction steps) is the first item checked at the owner. If it does not, the minimal recording-specific
+   preparation is built beside it with the same `verify_producer` checks.
+3. **Per survivor (B1).** Each surviving hypothesis carries its own Word, preparation and resident. At a compared
+   station it reads the same physical observation, read once from the one port, against its own produced face. Its
+   comparison is returned through its own Word. The deposit is applied to that survivor's constitution through the
+   ordinary certified path. Eliminated survivors' carriers are dropped.
+
+**Withheld.** Gradient credit through the port or the material, beyond the receiving map's locus that the return
+already reaches, without the transpose law. The observation's provenance is not certified by `ReceivingFaceRatio`
+(it checks only dimensions and grain). It is certified at the producer.
+
+**Acceptance (fixed before source).**
+- **O1.** The acoustic receiver face reads the actual port state exactly: an integer exponent with its fibre, and a
+  quarter-turn phase with its fibre. A refusal is typed.
+- **O2.** `return_observed_receiving` admits the recording producer's observation only through the verified
+  producing Word. A mismatched producer, phase or slot is refused.
+- **O3.** At a departure tick, before the departure's class is known, the comparison is returned with its real and
+  phase covector, and its deposit is applied through the certified path, or refused typed.
+- **O4.** Per survivor, the same physical tick is read once.
+- **O5, a reading, not asserted.** The receiving map's change at the departures, against the frozen arm's.
