@@ -1241,3 +1241,23 @@ cold restore 4, ranged capacity 12, native action return 4, and B0's acoustic te
   than predicted). The landing comparison's descent raised the advance-`−2` class (the departure landed where `−2`
   lands). Each is a partial reading of one physical event, so neither alone is the learning response. That is the
   reason for the complete continuous receiver of §17.
+
+**Measured: `W_phys`, K1–K3 at the first departure** ([receipt](receipts/2026-10-10-departure-port/WPHYS.v1.json); the gate
+passed).
+- **The owners** (`hnn/wave.rs`).
+  - `ModalReader`: identity modes; `T₀ = U₀ = E₀ = 1` declared; `G = blockdiag((U₀/T₀)² C, U₀² K)/E₀`.
+  - `PhysicalReceiving`: `ŷ = W f`, its comparison, and its certified step with
+    `Δ = (G r) fᵀ`, `a = |G r|² |f|²`, `C = |f|⁴ (G r)ᵀ G (G r)` through `CertifiedStep::certify`.
+- **K1.** At every one of 368 ticks through the first departure, `E₀ yᵀ G y / 2` equals the port's stored energy
+  exactly.
+- **K2 and K3 at tick 367.** The field's producing carrier is width 4, and the observed reading is the port's state after
+  the departure. From `W = 0`:
+  - `Φ` lies in `[55, 56)` (the departure state's energy in units of `E₀`);
+  - `a` lies in `[710, 711)` and `C` in `[5023, 5024)`, so the certified step is `η = 2⁻³`;
+  - `Φ_after` lies in `[5, 6)`, with `Φ_after ≤ Φ − η a / 2`.
+  - No class is needed, and the comparison is finite at the departure.
+- **Not yet.**
+  - K4, the residual series over the passage, needs the field's carrier at every tick, including through the plural
+    span (B1).
+  - The anchor seed into the field (the source-bound Word) is the second join.
+  - One sample's step is a certified decrease on that sample only, not a generalization.

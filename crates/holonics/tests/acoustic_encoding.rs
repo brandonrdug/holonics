@@ -3553,3 +3553,68 @@ fn the_producing_carrier_is_read_at_its_pending_ratio_and_refused_when_stale() {
     println!("§carrier after a deposit: {stale:?}");
     assert!(stale.is_err(), "a carrier read from an earlier constitution is refused");
 }
+
+/// **K1–K3: the learned physical receiving relation at the first departure** (the departure record §17).
+/// K1: on the shifted tone's port at every tick through the first departure, the identity-mode reader's
+/// `E₀ yᵀ G y / 2` equals the port's stored energy exactly (`T₀ = U₀ = E₀ = 1`). K2–K3: the retained `W1`
+/// field continues over the passage's cells to the first departure (363's substitution met as an ordinary
+/// cell); it refines before tick 367 and its producing carrier `f` is read at that pending ratio; the port's
+/// state after the departure is the observed reading `y`. From `W = 0` a certified step at the actual
+/// curvature is taken: `Φ_after ≤ Φ − η a / 2` and `Φ_after < Φ`. The comparison needs no class. Printed:
+/// `Φ`, `a`, `C`, `η` and `Φ_after`, exactly.
+#[test]
+fn the_learned_physical_relation_takes_a_certified_step_at_the_first_departure() {
+    use holonics::hnn::ExecutionPort;
+    use holonics::hnn::wave::{MatchedWave, ModalReader, PhysicalReceiving, WavePort};
+    use holonics::ratio::Rat;
+    let (settle, length, prefix, shift, by) = (120usize, 120usize, 28usize, 360usize, 3usize);
+    let tone = shifted_tone(settle + 6 * length, shift, by);
+    let (word, _) = tone_window_of(&tone, settle, 6 * length);
+    let symbols = word.symbols().to_vec();
+    let mut w1 = encode_fresh_of(&tone, settle, length, prefix);
+    let dictionary = w1.context.dictionary.clone();
+    let first_departure = symbols.iter().position(|s| !dictionary.contains(&s.advance)).unwrap();
+    let departure_tick = settle + first_departure;
+    // K1 on the port, tick by tick through the first departure.
+    let operands = section_ring(1);
+    let one = Rat::from_integer(1.into());
+    let reader = ModalReader::identity(&operands, one.clone(), one.clone(), one.clone()).unwrap();
+    let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), tone[..=departure_tick].iter().map(|&x| integer(x)).collect()).unwrap();
+    let mut port = WavePort::at_rest(operands, 0).unwrap();
+    let mut checked = 0usize;
+    {
+        let mut receiving = port.receive(&wave).unwrap();
+        for received in receiving.by_ref() {
+            let tick = received.unwrap();
+            let state = [tick.step.state[0].as_slice(), tick.step.state[1].as_slice()];
+            let y = reader.read(state).unwrap();
+            assert_eq!(reader.energy_of(&y).unwrap(), tick.step.after, "K1 at tick {}", tick.tick);
+            checked += 1;
+        }
+    }
+    let observed = reader.read(port.state()).unwrap();
+    // The field to the first departure, then its producing carrier at the pending ratio before the tick.
+    for k in length..first_departure {
+        let ordinal = dictionary.iter().position(|d| *d == symbols[k].advance).unwrap();
+        let class = class_of_ordinal(&w1.context, ordinal);
+        w1.context.pass_on(&mut w1.run, 1, &mut |_, _| class);
+    }
+    let run = &mut w1.run;
+    let (pending, _) = run.reference.refine(&mut run.resident, &run.moment, &run.phases).unwrap();
+    let carrier = run.reference.receiving_carrier(&run.resident, &pending).unwrap();
+    let f = carrier.carriers[0].clone();
+    let mut learned = PhysicalReceiving::at_rest(reader.width(), f.len());
+    let step = learned.step(&reader, &f, &observed).unwrap();
+    let certified = step.step.clone().expect("a nonzero residual descends");
+    assert!(step.phi_after <= &step.before.phi - &certified.step * &certified.alignment / integer(2), "K2: the certified decrease");
+    assert!(step.phi_after < step.before.phi, "K2: Φ decreases on its sample");
+    println!(
+        "§wphys K1 held at {checked} ticks; departure tick {departure_tick}: carrier width {}, Φ = {}, a = {}, C = {}, η = 2^{} , Φ_after = {}",
+        f.len(),
+        step.before.phi,
+        certified.alignment,
+        certified.curvature,
+        certified.exponent,
+        step.phi_after
+    );
+}

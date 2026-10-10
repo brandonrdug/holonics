@@ -516,3 +516,154 @@ impl Iterator for Receiving<'_> {
         Some(received)
     }
 }
+
+// -------------------------------------------------------------------------------------------
+// the port's learned physical receiving relation (the departure record §17)
+
+/// [definition; agent-inferred, October 10; the departure record §17, Codex's source-bound derivation]
+/// **The port's modal reader in declared units**: the identity modes of the ring (every coordinate a
+/// mode, admitted for the full-state comparison of one ring), a declared time `T₀`, displacement `U₀`
+/// and energy `E₀ > 0`. It reads the actual state as the dimensionless `y = (T₀ w / U₀, u / U₀)` and
+/// carries the ring's storage metric `M = blockdiag((U₀/T₀)² C, U₀² K)` as `G = M / E₀`, so that
+/// `E = E₀ yᵀ G y / 2` is the stored energy `½(wᵀ C w + uᵀ K u)` exactly (K1). Every value is exact.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ModalReader {
+    capacity: crate::ratio::linear::ExactRatMatrix,
+    stiffness: crate::ratio::linear::ExactRatMatrix,
+    time: Rat,
+    displacement: Rat,
+    energy: Rat,
+}
+
+impl ModalReader {
+    /// **The identity-mode reader** of a ring's operands (its unpumped `C` and `K`). Refused unless
+    /// `T₀`, `U₀` and `E₀` are positive.
+    pub fn identity(operands: &ResonatorOperands, time: Rat, displacement: Rat, energy: Rat) -> Result<Self, HnnError> {
+        if !time.is_positive() || !displacement.is_positive() || !energy.is_positive() {
+            return Err(HnnError::Unadmitted { reason: "a reader's declared time, displacement and energy are positive" });
+        }
+        let (capacity, stiffness, _) = operands.material().forms();
+        Ok(Self { capacity: capacity.clone(), stiffness: stiffness.clone(), time, displacement, energy })
+    }
+
+    /// The width of a reading: `2n` for a ring of `n` coordinates.
+    pub fn width(&self) -> usize {
+        2 * self.capacity.rows()
+    }
+
+    /// **Read the actual state** `[u, w]` as `y = (T₀ w / U₀, u / U₀)`.
+    pub fn read(&self, state: [&[Rat]; 2]) -> Result<Vec<Rat>, HnnError> {
+        let n = self.capacity.rows();
+        if state[0].len() != n || state[1].len() != n {
+            return Err(HnnError::Shape { what: "a ring state read by its modes", expected: n, found: state[0].len() });
+        }
+        let rate = &self.time / &self.displacement;
+        let mut y: Vec<Rat> = state[1].iter().map(|w| w * &rate).collect();
+        y.extend(state[0].iter().map(|u| u / &self.displacement));
+        Ok(y)
+    }
+
+    /// **`G v`**, the metric applied to a reading-shaped vector.
+    pub fn metric(&self, v: &[Rat]) -> Result<Vec<Rat>, HnnError> {
+        let n = self.capacity.rows();
+        if v.len() != 2 * n {
+            return Err(HnnError::Shape { what: "a reading-shaped vector", expected: 2 * n, found: v.len() });
+        }
+        let ratio = &self.displacement / &self.time;
+        let shape = |_| HnnError::Shape { what: "the ring's storage forms", expected: n, found: 0 };
+        let mut out: Vec<Rat> = self.capacity.apply(&v[..n]).map_err(shape)?.into_iter().map(|x| x * &ratio * &ratio / &self.energy).collect();
+        let u0 = &self.displacement;
+        out.extend(self.stiffness.apply(&v[n..]).map_err(shape)?.into_iter().map(|x| x * u0 * u0 / &self.energy));
+        Ok(out)
+    }
+
+    /// **The stored energy of a reading**, `E₀ yᵀ G y / 2`.
+    pub fn energy_of(&self, y: &[Rat]) -> Result<Rat, HnnError> {
+        Ok(&self.energy * dot(y, &self.metric(y)?) / integer(2))
+    }
+}
+
+/// [definition; agent-inferred, October 10; the departure record §17] **The comparison of a produced
+/// reading with the observed one** in the reader's metric: the residual `r = ŷ − y`, `Φ = rᵀ G r / 2`
+/// (the residual's energy in units of `E₀`) and `∂Φ/∂ŷ = G r`. Finite at every observation: it needs no
+/// class.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PhysicalComparison {
+    pub residual: Vec<Rat>,
+    pub phi: Rat,
+    pub gradient: Vec<Rat>,
+}
+
+/// [definition; agent-inferred, October 10] **One certified step of the learned relation**: the
+/// comparison before, the certified step (`a`, `C`, `η`) and `Φ` after, with `Φ_after ≤ Φ − η a / 2`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PhysicalStep {
+    pub before: PhysicalComparison,
+    pub step: Option<crate::holon::deposition::CertifiedStep>,
+    pub phi_after: Rat,
+}
+
+/// [definition; agent-inferred, October 10; the departure record §17] **The port's learned physical
+/// receiving relation** `W_phys`: the produced reading `ŷ = W f` of the actual producing Word's carrier
+/// `f` (`Reference::receiving_carrier`), in the reader's declared units. It is learned only by its own
+/// certified step at its actual curvature: with `Δ = (G r) fᵀ`, the alignment is `a = |G r|² |f|²` and
+/// the curvature along the unit step `C = |f|⁴ (G r)ᵀ G (G r)`, so `Φ(W − ηΔ) = Φ − η a + η² C / 2`
+/// exactly, and `η C ≤ a` (`CertifiedStep::certify`) decreases `Φ` on its sample. It moves no field
+/// material: the anchor seed into the field is a separate join.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PhysicalReceiving {
+    map: Vec<Vec<Rat>>,
+}
+
+impl PhysicalReceiving {
+    /// The relation at rest: `W = 0`, a reading of `rows` from a carrier of `columns`.
+    pub fn at_rest(rows: usize, columns: usize) -> Self {
+        Self { map: vec![vec![Rat::zero(); columns]; rows] }
+    }
+
+    /// The learned map's rows.
+    pub fn map(&self) -> &[Vec<Rat>] {
+        &self.map
+    }
+
+    /// **The produced reading** `ŷ = W f`.
+    pub fn predict(&self, carrier: &[Rat]) -> Result<Vec<Rat>, HnnError> {
+        if self.map.first().is_some_and(|row| row.len() != carrier.len()) {
+            return Err(HnnError::Shape { what: "a carrier read by the learned relation", expected: self.map[0].len(), found: carrier.len() });
+        }
+        Ok(self.map.iter().map(|row| dot(row, carrier)).collect())
+    }
+
+    /// **Compare** the produced reading of `carrier` with the observed reading `observed`.
+    pub fn compare(&self, reader: &ModalReader, carrier: &[Rat], observed: &[Rat]) -> Result<PhysicalComparison, HnnError> {
+        let produced = self.predict(carrier)?;
+        if produced.len() != observed.len() || observed.len() != reader.width() {
+            return Err(HnnError::Shape { what: "a produced and an observed reading of one reader", expected: reader.width(), found: observed.len() });
+        }
+        let residual: Vec<Rat> = produced.iter().zip(observed).map(|(p, o)| p - o).collect();
+        let gradient = reader.metric(&residual)?;
+        let phi = dot(&residual, &gradient) / integer(2);
+        Ok(PhysicalComparison { residual, phi, gradient })
+    }
+
+    /// **One certified step on one sample**: atomic; `None` in the step when nothing descends (`a = 0`).
+    pub fn step(&mut self, reader: &ModalReader, carrier: &[Rat], observed: &[Rat]) -> Result<PhysicalStep, HnnError> {
+        let before = self.compare(reader, carrier, observed)?;
+        let f2 = dot(carrier, carrier);
+        let g2 = dot(&before.gradient, &before.gradient);
+        let alignment = &g2 * &f2;
+        let curvature = &f2 * &f2 * dot(&before.gradient, &reader.metric(&before.gradient)?);
+        let step = crate::holon::deposition::CertifiedStep::certify(&alignment, &curvature, &Rat::zero())?;
+        let mut staged = self.clone();
+        if let Some(certified) = &step {
+            for (row, g) in staged.map.iter_mut().zip(&before.gradient) {
+                for (entry, f) in row.iter_mut().zip(carrier) {
+                    *entry -= &certified.step * g * f;
+                }
+            }
+        }
+        let phi_after = staged.compare(reader, carrier, observed)?.phi;
+        *self = staged;
+        Ok(PhysicalStep { before, step, phi_after })
+    }
+}
