@@ -1299,3 +1299,43 @@ adopted).
 - **Owed:** several epochs with a nontrivial lift, checked against the producing forward read; a commit-guard fixture;
   colliding handles on two residents; and the future consumer's binding of tick, reader, units and participant.
 
+
+**The B1/K4 consumer** (fixed before source; agent-inferred, October 10, from the deposition and retention laws).
+- **A hypothesis.** Each survivor of the station join is a hypothetical continuing field: its whole continuing object
+  (a `Resident` clone, with its moment and admitted phases) and its own `W_phys`.
+  - At each `StationStep`, every surviving child clones its parent's `Resident` and `W_phys`, and eliminated parents
+    are dropped within the same tick.
+  - A clone drops its kept reads, so no pending ratio crosses a branch. Each hypothesis's `W_phys` is stepped only
+    with its own `Resident`, so resident-local handles never cross (regression (5)'s collision cannot arise in this
+    consumer).
+  - The measured width is at most four hypotheses: plural `4, 3, 2` at 367–369, one `[12]` at 370–372, plural `2` at
+    373–386, and one `[12, 10, 9]` from 387 (`STATION_JOIN.v2`).
+- **Why `W_phys` is per hypothesis.** Deposition changes a constitution only from covectors that actually reached
+  that locus. A step taken on an eliminated hypothesis's carrier credits a carrier that never ran. A shared `W_phys`
+  would also merge relations that a later probe separates, which the retention contract forbids.
+- **One observation per physical tick.** One `WavePort`, driven by the recording (a non-participating source),
+  advances once per tick. Its reading `y_t = reader.read(port.state())` is taken once and lent to every hypothesis.
+  The reader, its units (`T₀ = U₀ = E₀ = 1`) and the port are single and bound for the passage. The native tick is
+  the tone sample's index, by the declared identity transport with origin 0. K1 is checked at every tick.
+- **The order within tick `t`, per hypothesis.**
+  1. Refine. The pending ratio predicts the cell at `t`.
+  2. Step: `step_physical_receiving` on its own `Resident`, pending and `W_phys`, against `y_t`. It returns
+     `Φ_t` before and `Φ_after`.
+  3. The field.
+     - An in-dictionary cell is compared, deposited and ingested under the hypothesis's own address.
+     - At a departure, the pending ratio is discarded (`ExecutionPort::discard`). B0 (`pass_residual`) then passes
+       the cell with the hypothesis's per-ring increments: its `survivors()` ticks minus its parent's.
+- **K4, the reading.** Each hypothesis's `Φ_t` and `Φ_after` are recorded per tick as exact enclosures with their bit
+  lengths.
+  - At a publication, the surviving lineage's series (its ancestors' prefix and its own) is the field's series.
+  - An eliminated lineage's series is reported as hypothetical, never as the field's.
+- **What runs before the plural span is joined.**
+  - K1 runs at every tick on the port alone.
+  - K4's prefix runs from the first compared tick after `W1` through 366, with one field and one `W_phys`.
+  - In the spans 367–369 and 373–386, the per-hypothesis conditional series run. Nothing in a span is the field's
+    reading until its publication.
+  - Not before a join, and not in this consumer: the anchor seed into the field (the second join), field-material
+    credit, release and B4.
+- **Limits.** The join's ceiling and the pending capacity (64) are unchanged. The projection comes from a measured
+  development read of the prefix: time per hypothesis-tick times the declared count. A progress line per tick carries
+  its elapsed milliseconds, the deadline is fixed once, and the run stops early on evidence.
