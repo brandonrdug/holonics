@@ -647,7 +647,9 @@ impl PhysicalReceiving {
     }
 
     /// **One certified step on one sample**: atomic; `None` in the step when nothing descends (`a = 0`).
-    pub fn step(&mut self, reader: &ModalReader, carrier: &[Rat], observed: &[Rat]) -> Result<PhysicalStep, HnnError> {
+    /// Crate-private: the carrier must be the producing read held by its pending ratio, so a step is taken
+    /// only through `Reference::step_physical_receiving`, never on a free vector.
+    pub(crate) fn step(&mut self, reader: &ModalReader, carrier: &[Rat], observed: &[Rat]) -> Result<PhysicalStep, HnnError> {
         let before = self.compare(reader, carrier, observed)?;
         let f2 = dot(carrier, carrier);
         let g2 = dot(&before.gradient, &before.gradient);

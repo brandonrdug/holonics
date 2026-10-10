@@ -3604,7 +3604,15 @@ fn the_learned_physical_relation_takes_a_certified_step_at_the_first_departure()
     let carrier = run.reference.receiving_carrier(&run.resident, &pending).unwrap();
     let f = carrier.carriers[0].clone();
     let mut learned = PhysicalReceiving::at_rest(reader.width(), f.len());
-    let step = learned.step(&reader, &f, &observed).unwrap();
+    // The step is taken bound to the held producing read, within one call.
+    let step = run
+        .reference
+        .step_physical_receiving(&run.resident, &pending, carrier.epochs[0], &mut learned, &reader, &observed)
+        .unwrap();
+    // An epoch outside the pending ratio's phases is refused, and the relation is unchanged.
+    let before = learned.clone();
+    assert!(run.reference.step_physical_receiving(&run.resident, &pending, carrier.epochs[0] + 1_000, &mut learned, &reader, &observed).is_err());
+    assert_eq!(learned, before);
     let certified = step.step.clone().expect("a nonzero residual descends");
     assert!(step.phi_after <= &step.before.phi - &certified.step * &certified.alignment / integer(2), "K2: the certified decrease");
     assert!(step.phi_after < step.before.phi, "K2: Φ decreases on its sample");

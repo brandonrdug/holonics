@@ -1010,8 +1010,12 @@ impl Reception {
 /// [definition; agent-inferred, October 10; the departure record §17] **The producing carrier bound to its
 /// pending ratio**: the actual Word's carrier `f_j = P^τ v_j` on the receiving ring at each of the slot's own
 /// phases' epochs (the kept word's anchor rotated by the ratio's lift, as `R` reads it), with the commit of
-/// the constitution the refine read at. A consumer that learns a physical receiving relation from it binds
-/// its physical tick to these epochs itself.
+/// the constitution the refine read at.
+///
+/// [definition] **A diagnostic copy, never deposit authority.** It is an owned value, so nothing revalidates
+/// it after the producing read changes, and its pending and commit numbers are resident-local. A learned
+/// relation is stepped only through [`Reference::step_physical_receiving`], which reads the carrier from the
+/// held slot within the same call.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BoundCarrier {
     pub pending: PendingId,
@@ -1053,6 +1057,30 @@ impl Reference {
             })
             .collect::<Result<Vec<_>, _>>()?;
         Ok(BoundCarrier { pending: *pending, commit: kept.commit, epochs, carriers })
+    }
+
+    /// [definition; agent-inferred, October 10; the departure record §17] **One certified step of the port's
+    /// learned physical receiving relation, bound to its producing read** (host `Reference` only). The carrier
+    /// `f_j` at `epoch` is read from the pending slot's kept word under its own phases and lift, with the
+    /// refusals of [`Reference::receiving_carrier`], and the relation is compared and stepped within the same
+    /// call, so no copied or altered carrier can train it. `observed` is the reader's reading of the actual
+    /// physical motion at the declared tick the consumer binds to `epoch`. It moves no field material.
+    pub fn step_physical_receiving(
+        &self,
+        resident: &Resident,
+        pending: &PendingId,
+        epoch: usize,
+        receiving: &mut crate::hnn::wave::PhysicalReceiving,
+        reader: &crate::hnn::wave::ModalReader,
+        observed: &[Rat],
+    ) -> Result<crate::hnn::wave::PhysicalStep, HnnError> {
+        let read = self.receiving_carrier(resident, pending)?;
+        let at = read
+            .epochs
+            .iter()
+            .position(|&e| e == epoch)
+            .ok_or(HnnError::Unadmitted { reason: "an epoch of the pending ratio's own phases" })?;
+        receiving.step(reader, &read.carriers[at], observed)
     }
 
     /// [definition; agent-inferred, October 10; the departure record §15, B0] **A forward-only

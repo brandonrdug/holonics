@@ -1261,3 +1261,18 @@ passed).
     span (B1).
   - The anchor seed into the field (the source-bound Word) is the second join.
   - One sample's step is a certified decrease on that sample only, not a generalization.
+
+**`W_phys`'s step bound to its producing read** (Codex's provenance boundary, adopted; the gate passed; K1–K2 rerun
+passed).
+- **A copy is not authority.** `BoundCarrier` is an owned, copyable value with resident-local numbers, so it is
+  documented as a diagnostic copy, never as deposit authority.
+- **The step is bound.** `PhysicalReceiving::step` is crate-private. The relation is stepped only through
+  `Reference::step_physical_receiving(resident, pending, epoch, …)`, which reads `f_j` from the held slot's kept word
+  under its own phases and lift, compares, and steps within the same call.
+- **Refusals are tested.** An epoch outside the slot's phases is refused, with the relation unchanged.
+- **Owed tests:**
+  - a nontrivial lift with several distinct epochs, checking `R f` against the producing Word's forward read;
+  - a consumed or unknown pending ratio, and a cloned slot's dropped read;
+  - an internal fixture for the commit guard;
+  - at publication, a refusal when native or `W_phys` material changes between comparison and publication. The
+    single-call binding closes that window by construction.
