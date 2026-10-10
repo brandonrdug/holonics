@@ -391,7 +391,7 @@ thread; not yet queue-validated.)
   - A source phase shift of 3 samples on a seven-sample cycle predicts that the post key lies on the same
     closed cycle, a whole number of cycle steps ahead. The read tests that prediction; it does not assume it.
 
-## 10. Measured: the departures end the stationary location, and the shift is located as a key change
+## 10. Measured: the departures end the stationary location, and the endpoints differ by a key change
 
 [measured] ([receipt](receipts/2026-10-10-departure-port/C1B_FULL_KEY.v1.json); developer reads under the
 common exclusive lease after the host restart, one thread, isolated target rebuilt after the source; not
@@ -414,9 +414,14 @@ queue-validated.)
 - **Three steps along the same cycle.** On every frame, the post-transient key lies on the carried key's own
   closed cycle, exactly 3 cycle steps ahead. The change `δ` is the sum of three consecutive advances: `10` in
   `ℤ/14` on `[7, 2]`, `38` in `ℤ/42` on `[7, 6]` and `52` in `ℤ/56` on `[7, 8]`.
-- **The location is the source's shift.** The 3-sample phase shift of the 7-sample source is located as a
-  move of its navigator's key by 3 steps along its own cycle. The following passage's loop closures locate
-  it, at the shift, with no window-boundary grant.
+- **What this establishes: the endpoints, not the time** (narrowed on review). Under the fixed transport,
+  the pre-shift key carried to tick 382 and the key located on the separate passage 382–840 differ by 3
+  steps of the same cycle. That is a retrospective relative configuration of the two endpoints, consistent
+  with the source's 3-sample phase shift of its 7-sample cycle.
+  - It does not locate the time of the change, a trajectory or control, or a live publication at tick 367.
+  - The first mismatch under the old transport is at 363, before the first novel class at 367.
+  - Using the later post passage to publish a key at 367 would break the seen-closing-crib contract
+    (`hnn/keys.rs`).
 - **The transient** between the shift and the post key is 8 patches: `(363, 1)`, `(367, 2)`, `(370, 1)`,
   `(373, 0)`, `(374, −1)`, `(377, 1)`, `(380, 0)`, `(381, −1)`. These are the five departures and three
   in-dictionary substitutions.
@@ -426,8 +431,8 @@ queue-validated.)
 from §8, and the corrected mark counts are in the receipt. 4.16 s.
 
 **What this changes for C1c.**
-- The departure's first learning consequence is navigational, and it is now located exactly: the key moved
-  3 steps along its cycle, with an 8-tick transient.
+- The departure's first learning consequence is navigational. Its endpoints are related exactly (3 steps
+  along the cycle, with an 8-patch transient), while its time and trajectory remain unlocated.
 - The receiving relation C1c must carry is therefore not a larger stationary chart. It is the continuing field
   rekeyed by the located `δ` at the shift (the owners `locate_keys`, `KeyLocation::rekey`), with the transient's
   patches met as their own ticks.
@@ -459,10 +464,21 @@ a located key change into the field's continuation is `ExecutionPort::locate_key
 5. The continuation proceeds on the rekeyed field.
 
 **The consumer equations.**
-- **R-key.** The published key on the hidden and receiving rings, carried to the boundary, equals the
-  post-transient key of C1b′ carried to the same tick: `δ = 10 (mod 14)` relative to the unshifted carry.
-  The machine's own location must reproduce the located key change. A fallback, an empty fibre or a plural
-  fibre is reported, not substituted.
+- **R-key, with its adapter** (restated on review). `Reference::locate_keys` runs the field's per-ring
+  location (`locate_closing`: menus per ring in carry order, rotor gauge, publication convention).
+  `TransportLocation` locates one joint lift with per-class advances. These are different owners on
+  different clocks, and a key of one is not a key of the other by name.
+  - **The adapter equation.** The field's per-ring configurations at the boundary are read in the joint
+    chart through the mixed-radix bijection of the same helix (`CarryHelix::digits`, ring 0 least
+    significant): `ℓ = τ₀ + 7τ₁`. This holds only when the field's rings are that helix's (`field_on` of the
+    located periods) and its lift is opened at the located chart's key.
+  - Both conditions are checked before any comparison. Where they fail, the comparison is refused as an
+    adapter obstruction.
+  - **R-key** is then: the published configurations, read through the adapter, lie on the post-transient
+    key fibre carried to the boundary. A fallback, an empty fibre or a plural fibre is reported, not
+    substituted.
+  - `KeyLocation::rekey` consumes carried per-ring phases. Its carried keys come only from `locate_closing`'s
+    own publication, never from a difference known in advance.
 - **R-clock: the winding across the departures is the open obstruction.**
   - The rekey keeps the winding and sets the phase class. The joint windings that elapsed across the five
     departures are not stepped by any class.
