@@ -779,6 +779,58 @@ fn chain_run() -> &'static [Deposited] {
     })
 }
 
+/// **A staged deposit certifies only on its own compared window, where its prior would move** (the
+/// prior certificate record §4a; Codex's review of `42a2ec92`): on the chain, whose receiving prior is
+/// located, the loop compares and deposits until a staged deposit's moving pass moves the prior. There
+/// a second compare stages another deposit and replaces the arrived window: the first handle's deposit
+/// is refused typed before any candidate is formed, the constitution and the ledger unchanged; the
+/// second, compared on the arrived window, deposits.
+#[test]
+fn a_staged_deposit_is_refused_once_a_later_compare_replaced_its_window() {
+    let field = super::learning::chain_two();
+    let reference = Reference::new(8, OPEN_BUDGET);
+    let mut resident = reference.mount(&field, &Current::at_rest(&field)).unwrap();
+    let (moment_id, _) = reference
+        .ingest(&mut resident, None, &encoded(&field, &[1, 0, 1, 0, 0]))
+        .unwrap();
+    let phases = resident.admitted()[0].clone();
+    let targets = [[0usize, 1], [0, 1], [1, 1], [1, 0], [0, 0], [0, 0], [1, 1]];
+    let mut met = false;
+    for k in 0..targets.len() {
+        let (first, _) = reference.refine(&mut resident, &moment_id, &phases).unwrap();
+        let (a, compared) = reference
+            .compare(&mut resident, first, &encoded(&field, &targets[k]))
+            .unwrap();
+        let deposit = compared.deposit.into_present().unwrap();
+        let moves = resident
+            .constitution()
+            .deposited_within(&deposit, &resident.retention())
+            .unwrap()
+            .1
+            .prior_moved();
+        if !moves {
+            reference.deposit(&mut resident, a).unwrap();
+            continue;
+        }
+        let (second, _) = reference.refine(&mut resident, &moment_id, &phases).unwrap();
+        let (b, _) = reference
+            .compare(&mut resident, second, &encoded(&field, &targets[(k + 1) % targets.len()]))
+            .unwrap();
+        let (before, ledger) = (resident.constitution().clone(), resident.ledger().clone());
+        assert_eq!(
+            reference.deposit(&mut resident, a).unwrap_err(),
+            HnnError::ReplacedComparison { staged: a.0 }
+        );
+        assert_eq!(resident.constitution(), &before, "a refused deposit moves nothing");
+        assert_eq!(resident.ledger(), &ledger);
+        reference.deposit(&mut resident, b).unwrap();
+        assert_ne!(resident.constitution().commit(), before.commit());
+        met = true;
+        break;
+    }
+    assert!(met, "the chain's located prior moves at some staged deposit");
+}
+
 /// One carried array of a locus, flat in the carry's entry order.
 fn entries(theta: &Constitution, locus: Locus, carrier: Carrier) -> Vec<Rat> {
     let ring = |g: usize| match locus {

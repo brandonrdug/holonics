@@ -446,6 +446,10 @@ pub enum HnnError {
         "the deposit was staged at commit {staged}; the published constitution is at {published}"
     )]
     StaleDeposit { staged: u64, published: u64 },
+    #[error(
+        "the staged deposit {staged} was not compared on the arrived window, which a later compare replaced"
+    )]
+    ReplacedComparison { staged: u64 },
     #[error("the locus {locus:?} is released; no deposit reaches it")]
     ReleasedLocus { locus: Locus },
     #[error("the continuing state refused: {what}")]

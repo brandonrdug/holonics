@@ -1,0 +1,77 @@
+{
+  "scope": "Local developer reads by opus under the common lease, not claim-bearing: the prior certificate record section 4a, the comparison-binding repair (Codex review of 42a2ec92), on the source of this commit. The e0 baseline run is the unchanged tested source e0d0c499 (record-only successor 099b1d22), read to separate a pre-existing failure.",
+  "runs": [
+    {
+      "scope": "e0 baseline: hnn::reference::continuation::reached_contact_storage_reacts_together_and_reenters_on_actual_support at the unchanged e0 source",
+      "log_sha256": "e8edec84aaa7547f19a14e96164f42a9bf5ad557dd58f5965d4eae093d4d54bf",
+      "lines": [
+        "test hnn::reference::continuation::reached_contact_storage_reacts_together_and_reenters_on_actual_support ... FAILED",
+        "thread 'hnn::reference::continuation::reached_contact_storage_reacts_together_and_reenters_on_actual_support' (2106700) panicked at crates/holonics/src/hnn/reference/continuation.rs:462:5:",
+        "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1208 filtered out; finished in 0.15s",
+        "BOUNDED start 09:29:35 end 09:29:35 exit 101 wall_ns 217583214 lease_wait_ns 17272 child_peak_rss_kib 34748  deadline_s 600  cmd: cargo test -p holonics --lib hnn::reference::continuation::reached_contact_storage_reacts_together_and_reenters_on_actual_support"
+      ]
+    },
+    {
+      "scope": "warm build",
+      "log_sha256": "6cdf967d70871b34d73e2c6712f310d2d9f98a6647601f08b3235c0a8bdc034e",
+      "lines": [
+        "BOUNDED start 09:29:35 end 09:29:41 exit 0 wall_ns 6400858196 lease_wait_ns 16290 child_peak_rss_kib 1622188  deadline_s 600  cmd: cargo test -p holonics --lib --tests --no-run"
+      ]
+    },
+    {
+      "scope": "lib hnn::tests::port, with the adapted handle test",
+      "log_sha256": "6633399361de9ef9c99b983025b0dc6fe3722c65baee70a88ac4519a83206ee0",
+      "lines": [
+        "test hnn::tests::port::a_refused_compare_or_deposit_leaves_its_handle_and_the_resident ... ok",
+        "test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 1192 filtered out; finished in 4.25s",
+        "BOUNDED start 09:29:41 end 09:29:46 exit 0 wall_ns 4296400833 lease_wait_ns 18905 child_peak_rss_kib 51628  deadline_s 300  cmd: cargo test -p holonics --lib hnn::tests::port"
+      ]
+    },
+    {
+      "scope": "lib hnn::tests::constitution, with the prior-moving two-compare regression",
+      "log_sha256": "7713687e325252cffc516c9b97015dd0279ca86caa690bf84585de52d89df17e",
+      "lines": [
+        "test hnn::tests::constitution::a_staged_deposit_is_refused_once_a_later_compare_replaced_its_window ... ok",
+        "test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 1167 filtered out; finished in 1.62s",
+        "BOUNDED start 09:29:46 end 09:29:47 exit 0 wall_ns 1667859237 lease_wait_ns 17302 child_peak_rss_kib 50764  deadline_s 300  cmd: cargo test -p holonics --lib hnn::tests::constitution"
+      ]
+    },
+    {
+      "scope": "lib hnn::reference: 7 pass; the one failure also fails at the unchanged e0 source (above)",
+      "log_sha256": "145b5a02c9ba17ded38219ef83f5877bc3f06c203541d01a37cc3d2aa68b3614",
+      "lines": [
+        "test hnn::reference::continuation::reached_contact_storage_reacts_together_and_reenters_on_actual_support ... FAILED",
+        "thread 'hnn::reference::continuation::reached_contact_storage_reacts_together_and_reenters_on_actual_support' (2107319) panicked at crates/holonics/src/hnn/reference/continuation.rs:462:5:",
+        "test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 1201 filtered out; finished in 0.41s",
+        "BOUNDED start 09:29:47 end 09:29:48 exit 101 wall_ns 451752891 lease_wait_ns 20328 child_peak_rss_kib 39376  deadline_s 300  cmd: cargo test -p holonics --lib hnn::reference"
+      ]
+    },
+    {
+      "scope": "lib receiving",
+      "log_sha256": "624404550d3a9099ee0b9dc2c7649c1fd63fa77e5f9f60ff0e74824668fc0eb7",
+      "lines": [
+        "test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 1171 filtered out; finished in 12.25s",
+        "BOUNDED start 09:29:48 end 09:30:00 exit 0 wall_ns 12301090481 lease_wait_ns 16300 child_peak_rss_kib 60080  deadline_s 300  cmd: cargo test -p holonics --lib receiving"
+      ]
+    },
+    {
+      "scope": "lib prior_carry",
+      "log_sha256": "0d923466ad5082d4829e55dcf34eebae1b413525445f596f81f841d1baf36f89",
+      "lines": [
+        "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 1200 filtered out; finished in 5.18s",
+        "BOUNDED start 09:30:00 end 09:30:05 exit 0 wall_ns 5230611556 lease_wait_ns 22613 child_peak_rss_kib 40196  deadline_s 300  cmd: cargo test -p holonics --lib prior_carry"
+      ]
+    },
+    {
+      "scope": "gate 1",
+      "log_sha256": "031978d4b4373367f4991add69b4f944987b66a375cb3674b817e1ce4618e635",
+      "lines": [
+        "gate check: ok (7839 ms)",
+        "gate guard-lints: ok (13466 ms)",
+        "test result: ok. 63 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s",
+        "gate guard-doctests: ok (23577 ms)",
+        "BOUNDED start 09:30:05 end 09:30:50 exit 0 wall_ns 44891226027 lease_wait_ns 18785 child_peak_rss_kib 2055512  deadline_s 300  cmd: bash tools/gate.sh"
+      ]
+    }
+  ]
+}

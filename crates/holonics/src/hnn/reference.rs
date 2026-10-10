@@ -423,6 +423,11 @@ struct Arrived {
     anchors: TargetPhases,
     /// The opening the compared word opened on, so the successor's re-read opens on it too.
     opening: WordOpening,
+    /// [definition; agent-inferred, October 10; the prior certificate record §2] The staged handle the
+    /// compare that set this operand produced: a deposit re-reads (and certifies on) only its own
+    /// compared window, and a staged deposit from an earlier compare is refused
+    /// ([`HnnError::ReplacedComparison`]). `None` after a restore, which admits no open staged handle.
+    staged: Option<StagedId>,
 }
 
 /// [definition; agent-inferred, October 10; the prior certificate record §2] **One re-read of the
@@ -1795,6 +1800,7 @@ impl ExecutionPort for Reference {
             targets,
             anchors,
             opening,
+            staged: Some(id),
         });
         Ok((
             id,
@@ -1836,6 +1842,10 @@ impl ExecutionPort for Reference {
             expected: 1,
             found: 0,
         })?;
+        // The deposit's own compared window, bound by identity before any candidate is formed.
+        if arrived.staged != Some(staged) {
+            return Err(HnnError::ReplacedComparison { staged: staged.0 });
+        }
         let start = Instant::now();
         let retention = resident.retention();
         // The moving pass: the certified descent with each located receiving prior moved to its

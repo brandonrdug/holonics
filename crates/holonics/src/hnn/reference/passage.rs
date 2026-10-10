@@ -161,7 +161,7 @@ impl Resident {
                     return refused("the arrived target phases against their targets");
                 }
                 let anchors = TargetPhases { branch, phases };
-                Some(Arrived { ratio, targets, anchors, opening: read_word_opening(&field, &mut next)? })
+                Some(Arrived { ratio, targets, anchors, opening: read_word_opening(&field, &mut next)?, staged: None })
             }
             _ => return refused("the arrived operand"),
         };

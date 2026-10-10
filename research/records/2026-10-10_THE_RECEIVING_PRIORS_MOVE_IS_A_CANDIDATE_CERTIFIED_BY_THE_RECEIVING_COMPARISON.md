@@ -95,9 +95,25 @@ A source or contrast law, which carries no pair, is untouched.
 - `PriorHeld::Comparison`, `PriorCertificate`, and `DepositReading::{prior_certificate, prior_moved}`.
 - `Reference::deposit`: both passes and both re-reads, each with private charts, and the decision.
   Each successor's reads, charts and tails are kept whole, and the unchosen one is dropped.
+- **The deposit's own window, bound by identity** (Codex's review of `42a2ec92`). The arrived operand
+  keeps the staged handle its compare produced (`Arrived::staged`). A deposit whose handle a later
+  compare has replaced is refused typed (`HnnError::ReplacedComparison`) before any candidate is formed,
+  so "compare A, compare B, deposit A" can no longer certify A on B's window. The arrived operand is
+  still the one bounded operand, kept after the deposit for the collapse; no history is added. After a
+  restore the handle is `None`, since a restore admits no open staged handle.
 - The arrived operand keeps its target phases (`Arrived::anchors`), read from the compare's ratio.
   The resident passage moves to format version 3, and a version 2 passage is refused, not upgraded.
 - Atlas: `hnn.receiving-prior-certificate` (new); `hnn.resident-passage` (version 3).
+- **Scope: the host reference port only** (Codex's review of `42a2ec92`). The CUDA port
+  (`holonics-cuda`) and every direct consumer of `Constitution::deposited_within` (tests, the
+  contact-only cut) still form the move unconditionally: the constitution's moving pass is unchanged.
+  The certificate is therefore a property of `Reference::deposit`, not of every HNN realization. The
+  device port's parity with it is owed (#76), and a direct constitution consumer that admits a located
+  prior must certify at its own comparison or say it does not.
+- **P4's re-read refusal is source-reviewed, not measured.** The two re-reads run before anything is
+  published, with private charts, and a refusal returns before the ledger, tally, charts, staged handle
+  or constitution change. This series has no test that makes a late re-read refuse, so the atomicity
+  under such a refusal is a reading of the source (Codex's review), not a measurement.
 
 ## 4. Order and scope
 
@@ -171,4 +187,22 @@ Here that reading is P3, and it is unchanged: the cell-only receiver continues 1
 receiver 14 of 14, with each population code within one bit of its earlier value (§5). The certificate removes
 an uncertified amplitude change from the deposit law. It does not make the receiving map carry the cycle's
 position.
+
+## 8. The binding repair, read
+
+[measured] ([receipt](receipts/2026-10-10-prior-certificate/P5_BINDING_REPAIR.v1.json); developer reads, not
+claim-bearing.)
+- `lib hnn::tests::port` passed, with the adapted handle test. Compare A, compare B, deposit A is
+  refused typed (`ReplacedComparison`), both before and after B publishes, with the constitution and
+  the ledger unchanged.
+- `lib hnn::tests::constitution` passed, with the prior-moving regression. On the chain, at the first
+  staged deposit whose moving pass moves the located prior, a second compare makes that deposit
+  refuse typed, with nothing moved, and the second deposits.
+- `lib receiving` and `lib prior_carry` passed. Gate 1 passed.
+- `lib hnn::reference`: 7 passed and 1 failed. The failure is
+  `continuation::reached_contact_storage_reacts_together_and_reenters_on_actual_support`, which asserts
+  a nonzero `Factor(0)` movement at `continuation.rs:462`. It fails identically at the unchanged tested
+  source `e0d0c499` (the baseline run in the receipt). So it predates this series and does not pass
+  through `Reference::deposit`. It is outside the scoped validation that `e0d0c499` passed, and it is
+  reported here as found, not repaired.
 
