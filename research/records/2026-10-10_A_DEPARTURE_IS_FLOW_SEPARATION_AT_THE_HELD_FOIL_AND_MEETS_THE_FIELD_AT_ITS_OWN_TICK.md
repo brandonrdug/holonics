@@ -617,12 +617,12 @@ correction is `φ = ℓ/14 − P/4`.
     no non-integral slip.
   - Exactly one candidate keeps the clocks joined by the same map: `X = 50`, so `ℓ(382) = 547`, which is
     `39` whole windings plus `1/14`.
-- **The decision.**
-  - The lawful phase and clock map consumed by the continuing passage is the clean map
-    `ℓ/14 = P/4 + Φ(ℓ mod 14)`, continued across the transient by the join law (`ClockJoin.join_iff_silent`:
-    the clocks stay joined on re-entry to the orbit).
-  - It determines the departures' total joint advance `X = 50`, and hence the whole windings across the
-    transient. This is a consequence of the map at the station's actual lift, not an assignment.
+- **The reading, scoped on review.**
+  - `X = 50` is the unique candidate whose endpoint drift vanishes. `ClockJoin.join_iff_silent` needs silence on
+    every cycle of the declared connected graph, not `c = 0` at one endpoint, and `Φ` was undefined off the
+    clean orbit in this read.
+  - So `X = 50` from endpoint restoration alone is a conditional candidate, not an inferred transport. §13b
+    replaces it with the edge-level inference.
   - The split of `X` among the five departure edges is not determined. It stays a typed fibre: five advances
     in `[0, 14)` summing to `50`.
   - The off-orbit excursion from 364 to 366 is a genuine transient, not on the clean map.
@@ -663,3 +663,32 @@ candidates are `S₀ ∈ {15, 22, 29}`. The same read, extended per ring:
 - **Time.** 25.73 s against a deadline of 120 s. An earlier per-ring run printed digit consistency as false
   because the check omitted each ring's starting digit. It was repaired before this run, and the drifts were
   unchanged.
+
+### 13b. The departures' advances located by the station join (Codex's derivation on the same receipt, adopted)
+
+**The hypotheses**, explicit:
+- each actual class has one advance, so the repeated departures `0` and `−1` share theirs;
+- the potential `28φ = 2ℓ − 7P` (`φ = ℓ/14 − P/4`) is single-valued on every visited phase of the actual edge
+  graph, including the phases off the clean orbit;
+- the clean profile is as reached, and the endpoint phase is the post key `1`.
+
+**The solve.** Over the `14³ = 2³·7³` advance triples for the departure classes `(2, 0, −1)`, exactly one
+satisfies every edge: `A(2) = 12`, `A(0) = 10`, `A(−1) = 9`.
+- Its total is `12 + 2·10 + 2·9 = 50`, giving `ℓ(382) = 547` and `P(382) = 155`.
+- Its digits `(5, 1)`, `(3, 1)` and `(2, 1)` give `S₀ = 15` and `S₁ = 5`, agreeing with §13a.
+- The extended profile is affine in the residue: `28Φ(r) = 14 − 5r` for `r = 1 … 13`, and `−56` at `r = 0`
+  (with its winding).
+- Every actual transient edge and every repeated phase agree, not only the endpoint.
+
+**What this is and is not.**
+- It is a location: loop closure across two clocks, the navigator's joint lift and the physical station, with
+  the station as the held reference against which the departures' advances become locatable. It is not an
+  endpoint winding chosen by assumption.
+- It is not yet the native field's location. The constraints are carried into the transport owner as a
+  generic inference: for any passage, any station and any helix, never these numbers. Its consumer checks every
+  edge equation.
+- Edges the admitted future may take outside this graph are certified, or keep their defect. For example, the
+  unit edge `0 → 1` has a nonzero defect under this profile.
+- **Owed (#62):** the Lean statement of the station-joined location: under single-valuedness and per-class
+  advances, the solution set is the advance tuples whose potential is single-valued on the visited phase graph.
+
