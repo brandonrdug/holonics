@@ -1205,8 +1205,10 @@ drumming, piano, strings and dance while each keeps its own mechanics.
   address register and keeps the winding.
 - **A cross-medium relation** carries `E_next T = U E` and `D E = ρ`, or its complete residual, with its
   source and receiver frames and clocks. It does not equate the media's material laws.
-- **What a route keeps.** A fixed or prefix-located chart demonstrates an admitted route, not the
-  continuing machine forming or reusing an interpretation bridge. A revised route keeps its producer
+- **What a route keeps.** By itself, a fixture on a fixed or prefix-located chart does not establish
+  formation or reuse of an interpretation route across unfamiliar presentations or media. The owners'
+  within-family location and founding stay recognized, and a chart fixed for one consumer may have been
+  learned elsewhere, since fixedness is not its provenance. A revised route keeps its producer
   maps, its contemporary clock and receiver, its transported residual and its actual consumer.
 - **What is not a verdict.** A chart frozen from a prefix is a revisable starting code, and is not the
   definition of learning. A constitution-only remount at rest (a reset) is a declared narrower state

@@ -143,8 +143,9 @@ the [tone record](research/records/2026-10-10_THE_TONES_COMPLETE_CODE_MATCHED_AN
     - At both, the first window's complete code stays above the section word's (735 against 697).
     - Not claimed: an all-suite pass; strict all-target Clippy, CUDA parity and the measured late re-read
       refusal remain owed.
-  - These are admitted-route results on a prefix-located chart. They are not the machine forming an
-    interpretation bridge.
+  - These are results on a prefix-located chart. By themselves they do not establish formation or reuse of an
+    interpretation route across unfamiliar presentations or media; within-family location and founding stay
+    recognized.
 - **Open read:** a phase-shifted source stops the frozen key at one window's cokernel. Carrying the live field
   through it, and then the existing rekey `ExecutionPort::locate_keys`, are the next reads (developer
   evidence on `claude/tone-complete-20261010`).

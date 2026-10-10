@@ -108,8 +108,10 @@ inferring configuration and gauge of relevant navigators from loop-closure const
 compression (pruning) and navigation (the route). Resonating drives an existing mode at its
 eigenfrequency (RIDE); emanating founds or drives off-resonance (FOUND). The inference is
 general; no cryptanalytic application is pursued. Retaining a pattern, locating it through the
-presented circumstances (a route), and the medium action that realizes it stay distinct; a
-prefix-located chart is an admitted route, not the machine forming one
+presented circumstances (a route), and the medium action that realizes it stay distinct. A fixed
+chart's fixedness is not its provenance: by itself, a fixed-chart fixture does not establish formation
+or reuse of an interpretation route across unfamiliar presentations or media, while within-family
+location and founding remain recognized
 ([interpretation routes](docs/ELEMENTARY_OBJECTS.md#keys-locks-and-navigation);
 [the joined account](docs/THE_MACHINE.md#the-operative-equations)). Before saying a chart, physics
 or wave relation is absent, recover its existing owners.
