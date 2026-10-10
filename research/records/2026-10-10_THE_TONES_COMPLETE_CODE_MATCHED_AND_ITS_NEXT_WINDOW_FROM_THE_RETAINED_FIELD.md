@@ -311,6 +311,11 @@ held. The encoder's and the decoder's `W1` constitutions are equal (asserted).
 - **E2, second claim met:** "the retained moment, current, register and charts carry more than the
   constitution". A's total is `734 − 679 = 55 = 5·11` bits below B's.
   - A sends no prefix (27 bits) and codes 120 cells in 5 class bits, where B needs 29 bits for 92.
+- **What B does not establish** (the source review of `5c2b8437`). B is the declared narrower remount: the
+  constitution-only state, with no carry and no passage, mounted at rest. Its failure to improve does not show
+  that the learned constitution is unnecessary, or that it is ineffective under a matching continuing clock.
+  At this point the gain is attributed to the whole continuing field. The class code is still produced by the
+  active passage (refine, release, compare, deposit, ingest per cell), not by a lookup of frozen predictions.
 - **Reading, inferred and not separately measured.** The learned constitution is read through the
   continuing state's clocks and phases.
   - The receiver letters' register (O3, the online-learning record §7) addresses the cycle's position by
