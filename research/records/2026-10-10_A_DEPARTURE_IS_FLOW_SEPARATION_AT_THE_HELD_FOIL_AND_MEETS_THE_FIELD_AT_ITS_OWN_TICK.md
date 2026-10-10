@@ -400,15 +400,17 @@ queue-validated.)
 **C1b, the full passage** (`C1B_WINDOWS = 6`: 720 emissions, classes `[1, −2, 2, 0, −1]` first at ticks 120,
 125, 367, 373 and 374).
 - **Every frame is empty.** All 25 frames with at least five receiving cells return an empty fibre.
-- **The survivors end at the first departure.** On every frame that carries the clean passage, two survivors
-  (one gauge class) hold through the prefix, through the shift and through class 1's first occurrence. They
-  fall to zero at class 2's first occurrence, tick 367, the first departure.
-- §9a's obstruction is measured, not only derived: a stationary transport cannot receive the first departure
-  on any frame of the family.
+- **The survivors are extinct by the first departure.** On every frame that carries the clean passage, two
+  survivors (one gauge class) are measured alive just before the shift (`curve[239]`) and zero after class 2's
+  first occurrence at tick 367 (`curve[247]`). The first zero index was not printed, so the read bounds the
+  extinction between 360 and 367. It does not place it exactly at 367.
+  - C1b′ independently finds the first mismatch under the old transport at 363.
+- §9a's obstruction is measured, not only derived: no stationary transport on any frame of the family
+  survives through the first departure.
 - **Time.** 25.23 s against a deadline of 180 s. The port read took 25219693922 ns, under its projection of
   56558723757 ns.
 
-**C1b′, the key change at the shift** (`the_key_change_located_at_the_shift`).
+**C1b′, the endpoints' key relation** (`the_key_change_located_at_the_shift`).
 - **One key each side.** On all 18 frames that carry the clean passage with one gauge class, the pre-shift
   fibre and the post-transient fibre (from tick 382) each hold one key.
 - **Three steps along the same cycle.** On every frame, the post-transient key lies on the carried key's own
@@ -462,6 +464,29 @@ a located key change into the field's continuation is `ExecutionPort::locate_key
 4. At that first legal boundary (`awaiting`), the field closes the aeon and locates keys from a crib of the
    last closed cells. The crib holds only post-transient cells, all already compared. It then rekeys.
 5. The continuation proceeds on the rekeyed field.
+
+**Corrections from review, binding on this design.**
+- **The relation is the cycle map, not a number.** The old transport's advances are unequal (`1` and `8` on
+  `[7, 2]`). Three cycle steps are the map `T³`, whose additive jump `T³(ℓ) − ℓ` depends on `ℓ`. `δ = 10` holds
+  at tick 382 only, and is not reused at another boundary without an actual clock and path equation.
+- **The physical transient is evidence and stays.** `WavePort::receive` carries `(u, w)`, its tick and its
+  remainders through the changed forcing from tick 360, and every step checks its exact energy, work and loss
+  balance.
+  - A symbol-level rekey does not erase it.
+  - `WavePort::seat` replaces the physical configuration and infers no key, so it cannot implement a learned
+    jump.
+- **The transient is the whole span, not just its patches.** All physical ticks from 360 to 382 are kept,
+  together with all eight patches, including the in-dictionary news at 363, 370 and 377. Eight patches are
+  not an eight-tick transient.
+- **The integration obligation.**
+  - Locate only from comparisons already reached, and publish at the actual eligible contemporary boundary.
+  - Carry a typed relation from the acoustic transport and lift to the per-ring native configurations,
+    together with the complete timed injection and decoder residual.
+  - Preserve the physical current and its remainders, the contemporaneous material, the retained moments,
+    the winding and the target phase.
+  - The clean pieces located separately establish eventual fixed-transport compatibility and a relative key.
+    They establish no causal publication time, transition control or work, covector, or live learned
+    navigation.
 
 **The consumer equations.**
 - **R-key, with its adapter** (restated on review). `Reference::locate_keys` runs the field's per-ring
