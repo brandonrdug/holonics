@@ -252,3 +252,31 @@ and history at `13f8c734` found that no owner couples an acoustic-driven field w
     reported, with no claim of dominance.
 - **Then M2 and M3 proper:** one field with the acoustic and the transcript sources, where the transcript's comparison
   covector reaches deposition (missing join 2), fixed before its source.
+
+**The route corrected, before any source** (October 10, from THE_MACHINE guard 9 and Codex's reviews).
+- **E1 is withdrawn.** Guard 9 refuses "the moment chart over exterior codes" at `through`. Exterior data waits until
+  the field's own keys and deposition found its encoding, and a declared identity is never the bypass. Admitting the
+  moment chart would make exterior codes the classes.
+- **A structural point for the pairing stage.**
+  - A field's clock is one odometer: `Field::step_class` advances every ring by its lock fit, with carries.
+  - Two media with their own clocks are therefore two fields, each with its own navigator, encoding and moment, joined
+    as a Holarchy by a coupling contact whose material is the learned paired relation. No consumer joins two HNN fields
+    today; that join is owed.
+- **Adopted for the later paired gate** (Codex):
+  - the causal order of a prefix: release, compare with the absent next character, then ingest it;
+  - the joint carrier is not a product period: per-ring marginals lose co-occurrence, and the dense product chart
+    (`4096 × 28` states) cannot be built naively on this host;
+  - controls: matched against mismatched real audio on the same transcript prefix, independently chosen and naturally
+    matched in duration, with every no-deposit probe branched from the same complete state. Present against silent
+    alone does not separate a learned relation from a length or occupancy cue.
+- **The first problem is the native encoding of real speech.**
+  - The tone was carried by a located chart because it is periodic. Real speech is plausibly a succession of locally
+    carried spans with departures between them (the bank census: 6730 of 52349 windows locked).
+  - The departure-port line (the station join, B0, per-hypothesis fields) was built for exactly a passage that departs
+    from its located chart.
+  - **N1, proposed.** On `train-clean-100` speech received by the M1 bank, how much of each ring's exact section word do
+    the field's own keys locate?
+    - Read: the carried spans with their local keys, the departures, the station join's publications, and then, with
+      the key families fixed from training, the held-speaker coverage on `dev-clean`.
+    - Its acceptance is fixed before source. Text's own keys are a separate, later read, and pairing waits until both
+      sides have founded encodings.
