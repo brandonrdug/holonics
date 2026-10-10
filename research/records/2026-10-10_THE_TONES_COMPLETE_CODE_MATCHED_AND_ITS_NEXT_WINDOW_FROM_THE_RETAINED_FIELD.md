@@ -287,3 +287,39 @@ from its stream, the common ladder and what that arm's decoder holds:
   passes (`W1`'s encode and decode, then each arm's encode and decode) project to 205513953256 ns, and the
   deadline is 600 s. (A first count of five, written before the test, omitted the arms' decodes and was
   corrected before any run.)
+
+## 11. Measured: the retained gain is in the continuing state, not the constitution alone
+
+[measured] ([receipt](receipts/2026-10-10-tone-complete/ATTRIBUTION.v1.json); developer read in this worktree's
+isolated target directory at `5c2b8437`, not yet queue-validated.) The test
+`the_retained_constitution_alone_against_the_whole_retained_field` ran its three arms on `W2` (ticks 240–360),
+after `W1`'s fresh code (735 bits). Every arm decodes `W2` exactly, every stream is exhausted, and nothing is
+held. The encoder's and the decoder's `W1` constitutions are equal (asserted).
+
+| Arm | Bits | Series |
+|---|---:|---|
+| A, the whole retained field | 679 | framing 5 + class 5 (120 cells) + indices 669 |
+| B, the retained constitution only | 734 | prefix `L_τ` 27 + framing 9 + class 29 (92 cells) + indices 669 |
+| C, fresh | 733 | prefix `L_τ` 27 + frame 5 + framing 9 + class 23 (92 cells) + indices 669 |
+
+- **E1 met** in all three arms. B's constitution-only remount was admitted.
+- **E2, first claim NOT met:** "the retained constitution alone lowers the continuation's class code". B
+  codes the same 92 cells in 29 bits, against C's 23, so it is 6 bits worse.
+  - B's total is 1 bit above C's: it saves the frame's 5 bits and loses 6 on the class code.
+  - Mounted at rest, with a fresh moment, current, register and charts, `W1`'s constitution codes the next
+    window no better than a fresh field.
+- **E2, second claim met:** "the retained moment, current, register and charts carry more than the
+  constitution". A's total is `734 − 679 = 55 = 5·11` bits below B's.
+  - A sends no prefix (27 bits) and codes 120 cells in 5 class bits, where B needs 29 bits for 92.
+- **Reading, inferred and not separately measured.** The learned constitution is read through the
+  continuing state's clocks and phases.
+  - The receiver letters' register (O3, the online-learning record §7) addresses the cycle's position by
+    the located navigator's clock.
+  - A constitution remounted at rest meets `W2` with that clock restarted, so its learned maps are read out
+    of phase.
+  - The retained gain belongs to the continuing system, the constitution together with its current and
+    clocks, as the relayed alignment of October 10 states. Isolating which part of the continuing state
+    carries it (the register, the moment, the current or the charts) is a further reading, not made here.
+- **Time.** The test took 81669775526 ns against a projection of 205513953256 ns (ratio
+  81669775526/205513953256). Its per-arm lines printed live: `W1` at 16785983178 ns, B at 41766396563 ns,
+  A at 56838643196 ns and C at 81597479086 ns.
