@@ -242,8 +242,9 @@ Over the six windows: `D` 4106, the per-window `S` 4180, the whole-stream near-r
   window 3 on". At `W3` it is `2091 − 2088 = 3` bits below, and at `W6` it is `4180 − 4106 = 74 = 2·37` bits below.
   - Per window, the retained code is below the window's own block code from `W2` on, by 18, 23, 23, 24 and 24
     bits.
-  - The field's class code over 120 cells falls `25 → 5 → 2 → 2 → 1 → 1` bits as the retained field
-    continues.
+  - The field's class code falls `25 → 5 → 2 → 2 → 1 → 1` bits as the retained field continues. `W1`'s 25
+    bits cover its 92 continuation cells, after the transmitted 28-cell prefix; `W2` to `W6` each cover 120
+    cells.
   - The conditions are §7's: the same clean periodic family, the whole retained field, the jointly decoded
     state and the supplied ladder.
 - **Not claimed:** below the whole-stream near-return. That code needs the whole stream at once, and on this
@@ -252,8 +253,9 @@ Over the six windows: `D` 4106, the per-window `S` 4180, the whole-stream near-r
 - **Time, a projection error.** I projected 12 field passes at the K read's measured upper
   10554352625 ns per pass, 126652231500 ns in total. The run measured 308270929877 ns, inside the fixed 600 s
   deadline, so the passes grew with the retained resident.
-  - The early stop I declared could not fire: the test prints only at each window's end, and cargo captures
-    it until the test ends.
+  - The early stop I declared could not fire, because the run had no per-pass elapsed line and no monitor on
+    one. (The invocation passed `--nocapture`, so output capture is not established as the cause; any
+    buffering by the wrapper would need its own evidence.)
   - The next long read prints one line per pass with its elapsed time, as the waiting standard requires.
   - This was a process failure: holding the deadline does not make the projection compliant.
   - These are corroborated developer results, not independent validation. The receipt has no contemporaneous
