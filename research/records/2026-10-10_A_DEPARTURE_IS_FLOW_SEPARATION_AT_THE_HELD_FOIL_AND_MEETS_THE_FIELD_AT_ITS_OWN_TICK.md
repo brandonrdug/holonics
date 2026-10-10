@@ -1536,3 +1536,12 @@ its boundary, and the boundary here is the acoustic port.
   - One fixture, conditional on the join's calibration.
   - The emission's agreement measures continuation by the field's own release through the learned port relation.
     It is not a complete-system claim.
+
+**Retargeted by Brandon's direction** (October 10, relayed). The work moves to real audio with rich datasets, or to
+deliberately programmed and rendered piano music. The seven-value synthetic tone is a diagnostic and is not presented
+as a product for human perception.
+- The emission contract above changes in workload, not in law. Its steps, its observation point and its no-deposit and
+  no-self-step rules carry over to the musical workload.
+- It is not built or presented on the synthetic tone.
+- Its acceptance is fixed again on the musical workload before source.
+- The synthetic tone's K-series stays this record's developer evidence, in its scope.
