@@ -364,3 +364,29 @@ thread; not yet queue-validated.)
   - the source injection `E′π = PE` and `D′E′ = ρ` on the old classes;
   - the target phases consumed through the new chart.
   A square that fails is reported as the obstruction.
+
+### 9a. The first departure under a stationary transport (Codex's source derivation, adopted)
+
+- **The obstruction.** On the covering frames, the clean seven-emission cycle has six advances `A(1) = 1` and
+  one `A(−2) = 36` on `[7, 6]` (or `50` on `[7, 8]`). It sums to `42` (or `56`), exactly the new joint period,
+  so the clean orbit closes after seven emissions on the two labelled cells.
+  - In `TransportLocation`'s successors, a novel class is placed at the address that the previous class's
+    fixed advance reaches, and it can occupy only an unlabelled cell.
+  - On the closed orbit that address is a labelled cell. The first departure therefore cannot be received
+    by a covering that only adds unused cells while keeping the old transport, key and labels.
+  - An empty fibre from the full C1b read would be evidence of this failure of the stationary model. It is
+    not a call for more cells.
+- **What the departure is evidence of.** The source's phase moved at the shift: its key changed. C1c must
+  account for that reached change (of forcing, key or material), or for a revised receiving relation,
+  together with the covering and its timed squares. It never grants a new initial key at a window boundary.
+- **C1b′, the key change located at the shift** (`the_key_change_located_at_the_shift`; existing owners
+  only).
+  - On each frame carrying the clean passage with one gauge class, the located transport is held fixed.
+  - The key fibre of the clean post-transient passage (from the tick after the last departure) is located
+    by that passage's own loop closures (`LocatedTransport::keys`).
+  - The pre-shift key is carried forward unshifted, and the key change is `δ = key_post − carried (mod D)`.
+  - Also read: whether the post key lies on the carried key's closed cycle, and at how many cycle steps.
+  - The transient ticks are patches: positions where the arrived advance is not the old transport's
+    regenerated class.
+  - A source phase shift of 3 samples on a seven-sample cycle predicts that the post key lies on the same
+    closed cycle, a whole number of cycle steps ahead. The read tests that prediction; it does not assume it.

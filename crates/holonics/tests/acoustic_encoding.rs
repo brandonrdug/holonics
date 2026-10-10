@@ -2774,3 +2774,90 @@ fn the_location_continued_over_the_departures() {
         );
     }
 }
+
+/// **C1b′: the key change located at the shift** (the departure record §9a; the existing owners
+/// `TransportLocation` and `LocatedTransport::{keys, lifts, regenerate}`). On every frame that carries the
+/// clean passage `W1`–`W2` with one gauge class, its located transport is kept fixed:
+/// - the pre-shift key fibre is the keys regenerating the clean passage from the settle;
+/// - the post-transient key fibre is the keys regenerating the passage from the first tick after the last
+///   departure to the end, under the same transport (the passage's own loop closures locate it);
+/// - the carried lift is the pre-shift key stepped, unshifted, to that tick.
+/// The key change is `δ = key_post − carried (mod D)` for each pair, printed with the fibres' sizes, whether
+/// the post key lies on the carried key's closed cycle, and how many cycle steps separate them. The transient
+/// is read as patches: the ticks between the shift and the post key where the regenerated class differs
+/// from the arrived advance (or the advance is no class). Nothing is asserted.
+#[test]
+fn the_key_change_located_at_the_shift() {
+    use holonics::compression::keys::transport::{TransportFibre, TransportLocation};
+    let clock = std::time::Instant::now();
+    let (settle, length, windows, shift, by) = (120usize, 120usize, 6usize, 360usize, 3usize);
+    let tone = shifted_tone(settle + windows * length, shift, by);
+    let (word, _) = tone_window_of(&tone, settle, windows * length);
+    let advances: Vec<i8> = word.symbols().iter().map(|s| s.advance).collect();
+    let clean_end = shift - settle;
+    let mut dictionary: Vec<i8> = Vec::new();
+    for advance in &advances[..clean_end] {
+        if !dictionary.contains(advance) {
+            dictionary.push(*advance);
+        }
+    }
+    let class_of = |a: &i8| dictionary.iter().position(|d| d == a);
+    let clean: Vec<usize> = advances[..clean_end].iter().map(|a| class_of(a).unwrap()).collect();
+    let last_departure = advances.iter().rposition(|a| class_of(a).is_none()).expect("the shift departs");
+    let post_start = last_departure + 1;
+    let post: Vec<usize> = advances[post_start..].iter().map(|a| class_of(a).expect("the post-transient passage is in the dictionary")).collect();
+    println!(
+        "§key dictionary {dictionary:?}; clean passage ticks {settle}..{shift}; post-transient passage ticks {}..{}; elapsed {} ns",
+        settle + post_start,
+        settle + advances.len(),
+        clock.elapsed().as_nanos()
+    );
+    let family = FrameFamily::pairs(9).unwrap();
+    for helix in family.frames() {
+        if dictionary.len() as u64 > helix.cells() {
+            continue;
+        }
+        let started = clock.elapsed().as_nanos();
+        let location = TransportLocation::locate(helix.clone(), dictionary.len(), &[clean.clone()]).unwrap();
+        let TransportFibre::One(transport) = location.fibre() else { continue };
+        let period = helix.period();
+        let pre = transport.keys(&clean);
+        let post_keys = transport.keys(&post);
+        let mut readings = Vec::new();
+        for &key in &pre {
+            let Some(unshifted) = transport.regenerate(key, post_start + 1) else { continue };
+            let lifts = transport.lifts(key, &unshifted).unwrap();
+            let carried = lifts[post_start];
+            // The transient's patches: where the old transport's regenerated class differs from the arrival.
+            let patches: Vec<(usize, i8)> = (clean_end..post_start)
+                .filter(|&k| class_of(&advances[k]) != Some(unshifted[k]))
+                .map(|k| (settle + k, advances[k]))
+                .collect();
+            for &key_post in &post_keys {
+                let delta = (key_post + period - carried % period) % period;
+                let mut lift = carried % period;
+                let mut steps = None;
+                for step in 0..period {
+                    if lift == key_post {
+                        steps = Some(step);
+                        break;
+                    }
+                    let Some(class) = transport.emit(lift) else { break };
+                    lift = (lift + transport.advances()[class]) % period;
+                }
+                readings.push(format!(
+                    "pre key {key} carried to {carried} → post key {key_post}: δ = {delta} (mod {period}), on the carried cycle after {steps:?} steps; transient patches {patches:?}"
+                ));
+            }
+        }
+        println!(
+            "§key frame {:?} (D = {period}): advances {:?}; pre fibre {} keys, post fibre {} keys; {}; {} ns",
+            helix.periods(),
+            transport.advances(),
+            pre.len(),
+            post_keys.len(),
+            readings.join(" | "),
+            clock.elapsed().as_nanos() - started
+        );
+    }
+}
