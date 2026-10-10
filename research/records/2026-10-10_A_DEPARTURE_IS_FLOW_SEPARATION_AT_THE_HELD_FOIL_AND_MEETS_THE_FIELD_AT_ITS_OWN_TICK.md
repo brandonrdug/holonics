@@ -390,3 +390,46 @@ thread; not yet queue-validated.)
     regenerated class.
   - A source phase shift of 3 samples on a seven-sample cycle predicts that the post key lies on the same
     closed cycle, a whole number of cycle steps ahead. The read tests that prediction; it does not assume it.
+
+## 10. Measured: the departures end the stationary location, and the shift is located as a key change
+
+[measured] ([receipt](receipts/2026-10-10-departure-port/C1B_FULL_KEY.v1.json); developer reads under the
+common exclusive lease after the host restart, one thread, isolated target rebuilt after the source; not
+queue-validated.)
+
+**C1b, the full passage** (`C1B_WINDOWS = 6`: 720 emissions, classes `[1, −2, 2, 0, −1]` first at ticks 120,
+125, 367, 373 and 374).
+- **Every frame is empty.** All 25 frames with at least five receiving cells return an empty fibre.
+- **The survivors end at the first departure.** On every frame that carries the clean passage, two survivors
+  (one gauge class) hold through the prefix, through the shift and through class 1's first occurrence. They
+  fall to zero at class 2's first occurrence, tick 367, the first departure.
+- §9a's obstruction is measured, not only derived: a stationary transport cannot receive the first departure
+  on any frame of the family.
+- **Time.** 25.23 s against a deadline of 180 s. The port read took 25219693922 ns, under its projection of
+  56558723757 ns.
+
+**C1b′, the key change at the shift** (`the_key_change_located_at_the_shift`).
+- **One key each side.** On all 18 frames that carry the clean passage with one gauge class, the pre-shift
+  fibre and the post-transient fibre (from tick 382) each hold one key.
+- **Three steps along the same cycle.** On every frame, the post-transient key lies on the carried key's own
+  closed cycle, exactly 3 cycle steps ahead. The change `δ` is the sum of three consecutive advances: `10` in
+  `ℤ/14` on `[7, 2]`, `38` in `ℤ/42` on `[7, 6]` and `52` in `ℤ/56` on `[7, 8]`.
+- **The location is the source's shift.** The 3-sample phase shift of the 7-sample source is located as a
+  move of its navigator's key by 3 steps along its own cycle. The following passage's loop closures locate
+  it, at the shift, with no window-boundary grant.
+- **The transient** between the shift and the post key is 8 patches: `(363, 1)`, `(367, 2)`, `(370, 1)`,
+  `(373, 0)`, `(374, −1)`, `(377, 1)`, `(380, 0)`, `(381, −1)`. These are the five departures and three
+  in-dictionary substitutions.
+- **Time.** 25.28 s against a deadline of 120 s.
+
+**C1b re-read at `C1B_WINDOWS = 2` with the corrected marks.** The final fibres and advances are unchanged
+from §8, and the corrected mark counts are in the receipt. 4.16 s.
+
+**What this changes for C1c.**
+- The departure's first learning consequence is navigational, and it is now located exactly: the key moved
+  3 steps along its cycle, with an 8-tick transient.
+- The receiving relation C1c must carry is therefore not a larger stationary chart. It is the continuing field
+  rekeyed by the located `δ` at the shift (the owners `locate_keys`, `KeyLocation::rekey`), with the transient's
+  patches met as their own ticks.
+- The covering (§9) and the timed squares remain the transport for any new class.
+- A2–A4 stay blocked until the field meets those ticks through that join.
