@@ -111,3 +111,40 @@ measured series is the result, the claim is withheld, and the excess term is nam
   until reviewed.
 - **Runs:** developer reads under the common lease, projected from D2's measured 78939416050 ns for the
   suite, with one outer timeout and no raised limit.
+
+## 7. First reads (PROVISIONAL)
+
+[measured; provisional] These reads came from a target directory shared with another worktree, so the library
+source they linked is not separately proven. The tone crate did compile in the run, and the new test ran and
+printed. An isolated rerun, with one target directory per worktree, decides these readings. Until then nothing
+here is claimed.
+- **K1:** every sample exact in all three arms (`D(W1)`, `D(W2 | Θ_W1)` and `D(W2 | rest)`), each from its
+  stream and the common ladder alone.
+- **K2**, on `W1` (ticks 120–240):
+
+  | Codec | Bits | Series |
+  |---|---:|---|
+  | `S` | 697 | flag 1 + `L_τ` 27 + indices 669 |
+  | `R` | 720 | 120 × 6 |
+  | `D` | 735 | prefix `L_τ` 27 + frame 5 + framing 9 + class 25 + indices 669 |
+  | `C` | 1029 | cells 360 + indices 669 |
+
+  `D` does not compress `W1` (`735 > 697`), and the claim is withheld. The exceeding terms, against `S`:
+  - on a clean periodic window, the near-return prices the whole window at the prefix's 27 bits;
+  - the field's continuation then adds class 25, framing 9 and the frame's index 5, less `S`'s flag 1,
+    so `735 − 697 = 38 = 2·19`.
+
+  The class code over cells the cycle already determines is the next loop's subject.
+- **K3**, on `W2` (ticks 240–360):
+
+  | Arm | Bits | Series |
+  |---|---:|---|
+  | `D(W2 \| Θ_W1)` | 679 | framing 5 + class 5 (120 cells) + indices 669 |
+  | `D(W2 \| rest)` | 733 | prefix `L_τ` 27 + frame 5 + framing 9 + class 23 + indices 669 |
+
+  The retained field codes the next window `54 = 2·3³` bits below its fresh control, and its class code
+  covers 120 cells in 5 bits. If the isolated read confirms it, this is the claim "the retained field lowers
+  the next window's code". It is retention on the same periodic family, not generalization.
+- **K4:** the encoder's resident, saved and restored cold, encodes `W2`'s classes exactly as the warm one
+  (10 framed bits).
+- No hold in any arm.
