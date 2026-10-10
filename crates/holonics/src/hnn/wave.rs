@@ -613,8 +613,10 @@ pub enum PhysicalCarrier {
     /// The receiving ring's anchor at the epoch, rotated by that ring's own lift: the actual Word's carrier
     /// `f_j = P^τ v_j`, and the second join's route through the Word's transpose.
     Anchor,
-    /// The slot's joint phase `φ = Σ_g φ_g Π_(h<g) P_h` in the residue basis of the joint ring, `e_φ`: a linear
-    /// map on it is a sum over the joint ring's characters `χ_m(φ)`, in their exact rational form.
+    /// The slot's joint phase `φ = Σ_g φ_g Π_(h<g) P_h` as `e_φ`, the rational delta basis of the joint ring's
+    /// group ring `ℚ[C_(Π P_g)]` (the regular cyclic representation): an exact rational carrier of the joint phase,
+    /// equivalent to the complete character family after extending scalars to a cyclotomic splitting field (the
+    /// individual characters are not rational).
     JointResidue,
 }
 

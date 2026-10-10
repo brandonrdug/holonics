@@ -1367,24 +1367,43 @@ the gate passed; the test is `the_physical_relation_read_per_hypothesis_across_t
   - On the surviving lineage it does not: below at 23, equal at 1 and above at 103 ticks before the first departure;
     1, 0 and 4 at the departures; 3, 0 and 7 between them; 105, 0 and 353 after the last.
   - Each certified step decreases `Φ` on its own sample, and none of it carries to the next tick.
-- **The located cause** (the exterior exact analysis of the surviving lineage, `k4_analysis.py`; Fractions only).
+- **The failure, located** (the exterior exact analysis of the surviving lineage, `k4_analysis.py`; Fractions only).
   - **(a)** After 400 the port's energy cell is single-valued on the field's joint phase class: 7 classes, one cell
-    each. The one exception is a single class whose decaying matched-port transient crosses `26`.
+    each. The one exception is a single class whose decaying matched-port transient crosses `26`. Energy-cell
+    constancy is not exact equality of the full readings `(w, u)`, so it does not prove an exact factorization of the
+    state through the phase.
   - **(b)** The best static linear map on the actual carrier (exact least squares on the receiving ring's anchor, width
     4) fails. Fitted before the shift (240–359), it is above the zero relation at 437 of the 452 ticks after the last
     publication. In sample it is below at only 66 of 120.
+    - With a constant positive metric, ordinary least squares also minimizes the summed physical quadratic.
+    - Its nonzero training residual proves that these readings are not all a static linear image of these carriers.
+    - It does not prove that the anchors collide, that the anchor carries only period-2 information (it depends on
+      the source and the constitution as well as the ring's residue), or that no nonlinear or adaptive observer
+      could use it.
   - **(c)** The residue relation on the field's joint phase (each class's mean reading), fitted before the shift, is
     below the zero relation at all 452 ticks after the last publication. Fitted on 400–619, it is below at all 220
     ticks of 620–839.
+    - It is a retrospectively computed per-residue mean on disjoint fit and test intervals.
+    - Its features use the eventually surviving lineage and the conditional calibration.
+    - No fitted value enters the machine.
   - So the field's phase, carried through the departures by B0 with the located advances, keeps the pre-shift
-    relation to the port exactly. The blocker is the carrier that `receiving_carrier` reads.
-  - That carrier is the receiving ring's anchor (the period-2 source ring), rotated by that ring's own lift. It does not
-    express the joint phase.
+    relation to the port on this fixture. Scoped on review (Codex), what failed is the current static linear receiving
+    relation on the anchor carrier, with measured recovery under the joint residue replacement. It is not a proved
+    aliasing theorem.
+  - The exact distinction the replacement supplies:
+    - `φ = φ₀ + 7φ₁` is a bijection on the phase tuples of `[7, 2]`, and `e_φ` distinguishes all 14.
+    - Selecting the source ring's phase alone discards `φ₀`, which is a loss for any receiver that depends on `φ₀`.
+      Whether the full anchor `f = P^τ v` has the same kernel is not established.
+    - The field retains both phases, and B0's full located advance keeps the calibrated joint gauge. Consuming that
+      retained tuple is the missing term.
 - **The decision** (agent-inferred, from the measurement and the compression law that the navigator's resonating
   modes are what couple with terrain). The physical relation's producing carrier is the pending slot's joint phase in
   the residue basis of the joint ring: `e_φ`, with `φ = Σ_g φ_g Π_(h<g) P_h`.
-  - A linear map on it is a sum over the joint ring's characters `χ_m(φ)` (spectral placement). The residue basis is
-    their exact rational form, since the roots of unity of order `14` are not rational.
+  - `e_φ` is the rational delta basis of `ℚ[C₁₄]`, the regular cyclic representation. It is an exact rational carrier
+    of the joint phase. After extending scalars to a cyclotomic splitting field, it is equivalent to the complete
+    character family.
+  - The individual characters `χ_m(φ) = ζ₁₄^(mφ)` are not rational. (Corrected on review, from "their exact rational
+    form".)
   - It is read from the same live slot as the anchor (its own `current` and commit check), so the provenance is
     unchanged.
   - The anchor carrier stays the route of the second join (the Word's transpose).
@@ -1418,6 +1437,10 @@ developer evidence; the gate passed; native validation requested).
   - The relation between the field's navigator phase and the port's motion is learned online by certified steps
     alone, and it holds across the shift: the field's phase, carried through the departures by B0 with the located
     advances, keeps addressing the port's motion.
+  - The online relation learns its columns from the covectors that actually arrive and consumes none of the exterior
+    means.
+  - Its 451 of 452 is empirical support on this fixture. It is not a causal identification of every lost mode, and
+    not an exact simulator of future acoustic motion.
   - One fixture is not the architecture's definition of learning. The read is conditional on the join's calibration.
   - The relation moves no field material. The anchor seed into the field (the second join, through the Word's
     transpose) stays owed.
