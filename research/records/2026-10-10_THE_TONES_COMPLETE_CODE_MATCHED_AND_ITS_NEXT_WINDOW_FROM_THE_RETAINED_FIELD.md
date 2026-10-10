@@ -283,5 +283,7 @@ from its stream, the common ladder and what that arm's decoder holds:
     B's.
 - The conditions are §7's. A and B share `W1`'s context, which the decoder holds from `W1`; it is not sent.
 - **Time:** the test prints one line per arm, with its elapsed time from the test's start. It is projected
-  from the six-window read's measured 308270929877 ns over 12 passes, at most 25689244157 ns per pass. Five
-  passes (W1's encode and decode, B's encode and decode, C's prefix) give a deadline of 600 s.
+  from the six-window read's measured 308270929877 ns over 12 passes, at most 25689244157 ns per pass. Eight
+  passes (`W1`'s encode and decode, then each arm's encode and decode) project to 205513953256 ns, and the
+  deadline is 600 s. (A first count of five, written before the test, omitted the arms' decodes and was
+  corrected before any run.)

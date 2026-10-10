@@ -2184,3 +2184,132 @@ fn the_retained_field_over_consecutive_windows_against_the_per_window_block_code
         6 * windows * length,
     );
 }
+
+/// **A run on a retained constitution alone** (the tone record §10, arm B): the constitution-only
+/// continuing state, written as text, read back and mounted at rest (the declared narrower remount), its
+/// moment opened by ingesting `prefix` through the held chart. Every save or mount refusal is returned
+/// typed.
+fn mount_constitution_only(
+    context: &ToneContext,
+    theta: &holonics::hnn::Constitution,
+    prefix: &[usize],
+) -> Result<ToneRun, holonics::hnn::HnnError> {
+    use holonics::hnn::constitution::{Constitution, ContinuingState};
+    use holonics::hnn::{Current, Reference};
+    let source = context.field.sources()[0];
+    let state = ContinuingState::from_text(&theta.continuing_state(source)?.to_text())?;
+    let reference = Reference::new(64, u64::MAX);
+    let mut resident = reference.mount_continued(
+        &context.field,
+        &Current::at_rest(&context.field),
+        Constitution::initial(&context.field, u64::MAX)?,
+        &state,
+    )?;
+    let passage = Encoded::through(&context.encoding, &context.located, &context.field, &[prefix.to_vec()]).unwrap().remove(0);
+    let (moment, _) = ingest_whole(&reference, &mut resident, None, &passage);
+    let phases = resident.admitted()[0].clone();
+    Ok(ToneRun { reference, resident, moment, phases })
+}
+
+/// **What the retained constitution alone enables** (the tone record §10). After `W1` is coded fresh and
+/// decoded, three arms code and decode `W2` (ticks 240–360), each exactly from its stream, the common
+/// ladder and what that arm's decoder holds:
+/// - A, the whole retained field: the encoder's and decoder's runs continue, no prefix or frame sent;
+/// - B, the retained constitution only: each side mounts `W1`'s constitution alone at rest, its moment
+///   opened by `W2`'s prefix (sent by its near-return code), then the class code of the 92 continuation
+///   cells; the chart is held, so no frame is sent;
+/// - C, fresh: `W2`'s own prefix and frame charged, from rest.
+/// Each arm's series and its elapsed nanoseconds since the test's start are printed as it ends; the
+/// inequalities are reported, not asserted.
+#[test]
+fn the_retained_constitution_alone_against_the_whole_retained_field() {
+    use holonics::hnn::dynamic_section::quadrant;
+    use holonics::hnn::section_lock::NearReturn;
+    use num_bigint::BigInt;
+    let clock = std::time::Instant::now();
+    let (settle, length, prefix) = (120usize, 120usize, 28usize);
+    let next = settle + length;
+    let tone: Vec<BigInt> = clean_tone(next, length).into_iter().map(BigInt::from).collect();
+    let mut w1 = encode_fresh(settle, length, prefix);
+    let (samples, mut decoder_run, decoder_context, decoder_state) = decode_fresh(&w1.stream, tone_state(settle), settle, length, prefix);
+    assert_eq!(samples, tone[settle..next].to_vec(), "W1 exactly");
+    let encoder_theta = w1.run.resident.constitution().clone();
+    let decoder_theta = decoder_run.resident.constitution().clone();
+    assert_eq!(encoder_theta, decoder_theta, "the decoder's constitution is the encoder's");
+    println!("§10 W1 coded and decoded: D {} bits; elapsed {} ns", w1.stream.len(), clock.elapsed().as_nanos());
+    let (word, _) = tone_window(settle, 2 * length);
+    let ordinals: Vec<usize> = word.symbols()[length..]
+        .iter()
+        .map(|s| w1.context.dictionary.iter().position(|&a| a == s.advance).expect("W2's advances are W1's dictionary's"))
+        .collect();
+    let opening = tone_state(next);
+    assert_eq!(decoder_state, opening);
+    let (indices, _) = tone_indices(&opening, next, length);
+    let expected = tone[next..next + length].to_vec();
+
+    // B first, from the constitutions as W1 left them.
+    let (_, prefix_near) = tone_window(next, prefix);
+    let prefix_near = prefix_near.expect("W2's prefix near-return is admitted");
+    match mount_constitution_only(&w1.context, &encoder_theta, &ordinals[..prefix]) {
+        Ok(mut encoder) => {
+            let (framed, class_bits, holds) = encode_cells(&w1.context, &mut encoder, &ordinals[prefix..]);
+            let mut stream = prefix_near.code();
+            let prefix_bits = stream.len();
+            stream.extend(&framed);
+            stream.extend(&indices);
+            let mut bits = stream.iter().copied();
+            let start_class = quadrant(&[decoder_state[1][0].clone(), decoder_state[0][0].clone()]).unwrap();
+            let prefix_word = NearReturn::read(&mut bits, start_class, prefix).unwrap();
+            let held: Vec<usize> = prefix_word
+                .symbols()
+                .iter()
+                .map(|s| decoder_context.dictionary.iter().position(|&a| a == s.advance).expect("the prefix's advances are the held dictionary's"))
+                .collect();
+            let mut decoder = mount_constitution_only(&decoder_context, &decoder_theta, &held).expect("the decoder's remount is the encoder's");
+            let before: Vec<usize> = held.iter().map(|&o| class_of_ordinal(&decoder_context, o)).collect();
+            let (samples, _, _) = decode_cells(&decoder_context, &mut decoder, &mut bits, &before, length - prefix, &decoder_state, next, length);
+            assert!(bits.next().is_none(), "B's stream ends with the window");
+            assert_eq!(samples, expected, "E1: B decodes W2 exactly");
+            println!(
+                "§10 B, the retained constitution only: {} = prefix L_tau {prefix_bits} + framing {} + class {class_bits} (92 cells) + indices {}, holds {holds}; elapsed {} ns",
+                stream.len(),
+                framed.len() - class_bits,
+                indices.len(),
+                clock.elapsed().as_nanos()
+            );
+        }
+        Err(refusal) => println!("§10 B not read: the constitution-only remount refused, typed: {refusal:?}"),
+    }
+
+    // A, the whole retained field.
+    let (framed, class_bits, holds) = encode_cells(&w1.context, &mut w1.run, &ordinals);
+    let mut stream = framed.clone();
+    stream.extend(&indices);
+    let mut bits = stream.iter().copied();
+    let (samples, _, _) = decode_cells(&decoder_context, &mut decoder_run, &mut bits, &[], length, &decoder_state, next, length);
+    assert!(bits.next().is_none(), "A's stream ends with the window");
+    assert_eq!(samples, expected, "E1: A decodes W2 exactly");
+    println!(
+        "§10 A, the whole retained field: {} = framing {} + class {class_bits} (120 cells) + indices {}, holds {holds}; elapsed {} ns",
+        stream.len(),
+        framed.len() - class_bits,
+        indices.len(),
+        clock.elapsed().as_nanos()
+    );
+
+    // C, fresh.
+    let fresh = encode_fresh(next, length, prefix);
+    let (samples, _, _, _) = decode_fresh(&fresh.stream, opening.clone(), next, length, prefix);
+    assert_eq!(samples, expected, "E1: C decodes W2 exactly");
+    println!(
+        "§10 C, fresh: {} = prefix L_tau {} + frame {} + framing {} + class {} (92 cells) + indices {}, holds {}; elapsed {} ns",
+        fresh.stream.len(),
+        fresh.prefix_bits,
+        fresh.frame_bits,
+        fresh.framing_bits,
+        fresh.class_bits,
+        fresh.index_bits,
+        fresh.holds,
+        clock.elapsed().as_nanos()
+    );
+}
