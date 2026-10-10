@@ -1,0 +1,38 @@
+{
+ "version": 1,
+ "subject": "the producing carrier read at its pending ratio; the lifted-turn first moment at the first departure",
+ "gate": {
+  "exit": 0,
+  "check": "ok 8790 ms",
+  "guard_lints": "ok 14060 ms",
+  "guard_doctests": "ok 18292 ms"
+ },
+ "units": {
+  "the_lifted_moment_is_finite_at_every_observed_advance": "ok"
+ },
+ "carrier": {
+  "exit": 0,
+  "lines": [
+   "§carrier pending PendingId(186) at commit 92: epochs [0], carrier widths [4]",
+   "§carrier after a deposit: Err(Unadmitted { reason: \"a pending ratio's kept read (a cloned slot reads again)\" })",
+   "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 14.93s",
+   "carrier exit 0"
+  ],
+  "scope": "the stale read is refused because the deposit dropped the slot's kept read; the commit-staleness guard is defensive and not exercised by this test"
+ },
+ "landing_and_moment": {
+  "exit": 0,
+  "lines": [
+   "§landing lifted moment at tick 367: produced m = 701/2822 turns, observed o = 1/2 turns, Φ = 126025/3981842, natural-logit covector [\"-1124640/2809189531\", \"1124640/2809189531\"], support gap true",
+   "§landing first departure at tick 367 (advance 2, from class 2): produced masses [\"1408/1411\", \"3/1411\"] over classes with advances [1, -2]; their landings [3, 0]; observed landing 0; comparison Finite { mass: Ratio { numer: 3, denom: 1411 }, covector: [Ratio { numer: 1408, denom: 1411 }, Ratio { numer: -1408, denom: 1411 }] }",
+   "§landing departure at tick 367 (advance 2, from class 2): observed landing 0; classes landing there [-2]; finite, lifted difference [4] quarter-turns",
+   "§landing departure at tick 373 (advance 0, from class 1): observed landing 1; classes landing there []; support obstruction",
+   "§landing departure at tick 374 (advance -1, from class 1): observed landing 0; classes landing there []; support obstruction",
+   "§landing departure at tick 380 (advance 0, from class 1): observed landing 1; classes landing there []; support obstruction",
+   "§landing departure at tick 381 (advance -1, from class 1): observed landing 0; classes landing there []; support obstruction",
+   "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 54.31s",
+   "landing exit 0"
+  ]
+ },
+ "note": "peak resident set not measured; native validation of 78f715c2 passed separately (the validator's receipt)"
+}

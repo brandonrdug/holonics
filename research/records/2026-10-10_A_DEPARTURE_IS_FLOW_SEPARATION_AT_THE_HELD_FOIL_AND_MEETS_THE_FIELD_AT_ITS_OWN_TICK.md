@@ -1224,3 +1224,20 @@ extended into a bound physical-receiver read:
 - the compared physical tick is declared.
 The source-bound anchor return into the field stays the separately accepted second join.
 
+
+**Measured: the minimal first join and the first moment** ([receipt](receipts/2026-10-10-departure-port/CARRIER_MOMENT.v1.json);
+the gate passed; B0's pin `78f715c2` passed native validation on the complete export: gate 63, ratio 10, receiving 27,
+cold restore 4, ranged capacity 12, native action return 4, and B0's acoustic test).
+- **The carrier read.** `Reference::receiving_carrier` reads, at a pending ratio refined after `W1`, at commit 92, the
+  epoch `[0]` with carrier width 4: the realified period-2 source ring, the actual `f_j = P^τ v_j` under the slot's
+  own phases.
+  - After a later comparison and deposit, the first ratio's read is refused. The reason is that the deposit dropped
+    the slot's kept read, so the commit check is a defensive second guard that this test does not exercise.
+- **The lifted-turn first moment at the first departure** (tick 367, the same released face as the landing read):
+  - produced `m = 701/2822` turns, observed `o = 1/2` turn, `Φ = 126025/3981842`;
+  - natural-logit covector `[−1124640/2809189531, 1124640/2809189531]`, with the support gap flagged (advance `+2` is
+    outside `{1, −2}`).
+- **The two partial receivers disagree.** The moment's descent raises the advance-`1` class (the ring advanced more
+  than predicted). The landing comparison's descent raised the advance-`−2` class (the departure landed where `−2`
+  lands). Each is a partial reading of one physical event, so neither alone is the learning response. That is the
+  reason for the complete continuous receiver of §17.
