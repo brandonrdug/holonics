@@ -729,57 +729,49 @@ departure:
 - The whole-passage read and this causal read agree on the tuple. Only the causal read gives the publication
   time.
 
-## 14. C1c's consumer contract: the field meets the departures through the station join's publication
+## 14. C1c's consumer contract: the field meets the departures through the station join's surviving hypotheses
 
-[agent-decided; contract fixed before the consumer source] What the continuing field consumes, tick by tick,
-on the shift passage.
+**Refused on review (Codex, October 10): the suspension span.** The first draft of this contract held each
+reached arrival's class and station advance across the plural span, then met that list in order at publication
+with an identical decoder replay. That is a producing cut kept for replay, a per-occurrence chain and a fold
+over an update list. The retention law excludes all three (CLAUDE.md, "Retention is a quotient …"; AGENTS.md).
+Bounding the span, disposing of it later, or naming the continuing field as the carrier does not make it a
+future-sufficient quotient. The mechanism is refused, and nothing of it is built.
 
-**Before the first departure.** Every encodable cell is compared, deposited and ingested as now. The substitution
-at 363 is an ordinary cell: the field pays for its surprise and learns from it. The native lift steps by the
-arrived class's advance and leaves the clean orbit (§13).
+**The publication's class domain** (corrected). Each publication declares the classes it covers and cannot
+anticipate later ones:
+- `{2} → [12]` at boundary 371;
+- reopened at 374 by class 0;
+- `{2, 0, −1} → [12, 10, 9]` at boundary 388 (§13c).
 
-**From the first departure until publication: typed suspended admission.**
-- At 367 the departure's class has no published advance. Its fibre is plural, so the native address after it
-  is plural, and every later cell's address depends on it.
-- Native admission is suspended, with a typed reason naming the unpublished classes and the fibre's size.
-- The exact physical `WavePort` keeps advancing, and its state, remainders and booked power remain the
-  physical record.
-- The field neither compares nor deposits a cell whose address is plural. Choosing one address would be a
-  representative.
-- **What the suspension holds.** It holds only what the station join reads: each reached emission's class
-  and station advance, a bounded span with an explicit limit, refused past it. It is not retention and not an
-  archive: it is discarded at publication or at refusal, and the retained carrier is the continuing field. Its
-  bound is declared from the join's enumeration ceiling.
+**The lawful carrier: the surviving hypotheses as a future-sufficient quotient.**
+- **The owner.** `TransportLocation`'s survivors are already this kind of object: a survivor keeps the lifts it
+  admits now, not the history that produced them. The station join is therefore incremental: an open state
+  takes one emission at a time (its class and station advance) and carries each survivor as its tuple over
+  the classes seen so far, its current phase `ℓ mod D`, its current potential `ψ`, and its potential on the
+  visited phases.
+  - A new class's first arrival branches the survivors over `ℤ/D`, bounded by a declared ceiling and refused
+    past it.
+  - Each emission steps every survivor and drops those whose `ψ` disagrees at a visited phase.
+  - The fibre over the classes seen is read at any boundary.
+  - No emission is kept after it is consumed.
+- **The field side.** Each surviving hypothesis's continuing field (current, phase-carried source moments,
+  comparisons and deposits against its own address) is the carrier on the field's side. It is updated per
+  arrival and dropped when its hypothesis is eliminated. At a publication, the one survivor's field is the
+  field: selected by elimination, not chosen.
+  - Whether the reference port can carry several continuing fields over one shared physical `WavePort`, with
+    their comparisons joined to the actual producing carriers, is the open interface.
+  - If it cannot, that is the chosen family's obstruction, stated at the port, not worked around by a replay.
+  - `SourceMoment` (`hnn/moment.rs`) holds phase and offset moments with no per-occurrence list. Its
+    broader-family obligation (a transport, a sufficient quotient and a capacity relation) is the missing
+    term.
 
-**At publication** (the first boundary where the station join's fibre over the classes seen is one: 388 on
-this passage).
-- **The address is determined.** It is the clean key carried by the in-dictionary advances and the published
-  advances of the departures.
-- **The suspended span is met in order.**
-  - In-dictionary cells are compared against the field's contemporary constitution, then deposited and
-    ingested.
-  - Departures are external cells of the clock (`check_clock_synchronization`, `synchronize_clock`). Their
-    per-ring ticks are the published advances' digits plus carries (§13a), so `(S₀, S₁) = (15, 5)` holds by
-    construction, never fed.
-  - A departure is not yet compared. It has no receiving cell in the `[7, 2]` chart, which is full. Its
-    comparison waits on the covering extension of §9, where its published advance is the transport the
-    covering's square must carry.
-- **The comparisons are contemporary.** Each comparison in the met span is read through the constitution
-  current at publication. The receipt states this, with the span's ticks, because the field compares those
-  cells late, not at their arrival.
-
-**Acceptance (fixed before the consumer source).**
-- **P1.** Every sample decodes exactly, and the decoder replays the same suspension and publication from the
-  same reached ticks.
-- **P2.** The native clock's per-ring ticks equal the station join's published advances' digits and carries.
-- **P3.** No cell is compared or deposited while its address is plural. Every such cell is met after
-  publication or refused, typed.
-- **P4.** The physical port advances every tick, including during suspension.
-- **P5, a reading, not asserted.** The class code of `W4` to `W6` against the frozen arm's §9 series (22, 17, 12).
-
-**Recorded failures checked.**
-- **A representative chosen from a plural fibre.** Refused: P3.
-- **Retention as a tape.** Refused: the suspension is bounded, discarded at publication, and holds only the
-  join's read.
-- **Future data used for a publication.** Refused: the publication is causal (§13c).
-- **Deleted elapsed time.** Refused: departures are external clock cells with located ticks.
+**Acceptance** (revised before any consumer source).
+- **P1.** Every sample decodes exactly, and the decoder carries the same surviving hypotheses from the same
+  reached arrivals.
+- **P2.** The incremental station join's fibre at each boundary equals the whole-prefix read's (§13c) on every
+  reached prefix.
+- **P3.** No cell is compared or deposited under an address that no surviving hypothesis carries, and no
+  representative is chosen.
+- **P4.** The physical port advances every tick.
+- **P5, a reading, not asserted.** The class code of `W4` to `W6` against the frozen arm's series.
