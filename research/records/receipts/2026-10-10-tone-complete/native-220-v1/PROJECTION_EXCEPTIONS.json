@@ -1,0 +1,1184 @@
+{
+ "exceptions": [
+  {
+   "file": "ACOUSTIC_IMMEDIATE_RESULT.txt",
+   "key": "(whole file)",
+   "reason": "text with private paths or identifiers; omitted"
+  },
+  {
+   "file": "BASELINE_COMPARISON_ADMISSION.json",
+   "key": "prior_independent_receipt",
+   "reason": "no allowlisted value (prose or a private string); dropped"
+  },
+  {
+   "file": "COORDINATION.md",
+   "key": "(whole file)",
+   "reason": "text with private paths or identifiers; omitted"
+  },
+  {
+   "file": "FULL_RELEASE_NOTICE.txt",
+   "key": "(whole file)",
+   "reason": "text with private paths or identifiers; omitted"
+  },
+  {
+   "file": "K2_PROGRESS.txt",
+   "key": "(whole file)",
+   "reason": "text with private paths or identifiers; omitted"
+  },
+  {
+   "file": "KNOWN_FAILURE_COMPARISON.json",
+   "key": "binary",
+   "reason": "kept as its allowlisted projection"
+  },
+  {
+   "file": "KNOWN_FAILURE_COMPARISON.json",
+   "key": "preserved_independent_exact_e0_baseline",
+   "reason": "kept as its allowlisted projection"
+  },
+  {
+   "file": "OPTIMALITY_SCOPE_NOTE.json",
+   "key": "id",
+   "reason": "no allowlisted value (prose or a private string); dropped"
+  },
+  {
+   "file": "OTHER_OWNER_RELEASE.json",
+   "key": "id",
+   "reason": "no allowlisted value (prose or a private string); dropped"
+  },
+  {
+   "file": "PREPARATION.json",
+   "key": "fresh_empty_target",
+   "reason": "no allowlisted value (prose or a private string); dropped"
+  },
+  {
+   "file": "PREPARATION_GENERATION_PATCH.txt",
+   "key": "(whole file)",
+   "reason": "text with private paths or identifiers; omitted"
+  },
+  {
+   "file": "SOURCE_PIN.json",
+   "key": "worktree",
+   "reason": "no allowlisted value (prose or a private string); dropped"
+  },
+  {
+   "file": "SOURCE_PIN.json",
+   "key": "archive_members",
+   "reason": "refused by the projection check; dropped"
+  },
+  {
+   "file": "SOURCE_PIN.json",
+   "key": "archive_path",
+   "reason": "key names a path, process, mail, thread or reviewer field; dropped"
+  },
+  {
+   "file": "SOURCE_REVIEW.json",
+   "key": "id",
+   "reason": "no allowlisted value (prose or a private string); dropped"
+  },
+  {
+   "file": "SOURCE_REVIEW.json",
+   "key": "references",
+   "reason": "no allowlisted value (prose or a private string); dropped"
+  },
+  {
+   "file": "VALIDATION.json",
+   "key": "source_pin",
+   "reason": "kept as its allowlisted projection"
+  },
+  {
+   "file": "VALIDATION.json",
+   "key": "positive_host_checks",
+   "reason": "key names a path, process, mail, thread or reviewer field; dropped"
+  },
+  {
+   "file": "VALIDATION.json",
+   "key": "stages",
+   "reason": "kept as its allowlisted projection"
+  },
+  {
+   "file": "VALIDATION.json",
+   "key": "binaries",
+   "reason": "kept as its allowlisted projection"
+  },
+  {
+   "file": "VALIDATION.json",
+   "key": "measured_headroom_at_admission",
+   "reason": "kept as its allowlisted projection"
+  },
+  {
+   "file": "VALIDATION.json",
+   "key": "known_failure_comparison",
+   "reason": "kept as its allowlisted projection"
+  },
+  {
+   "file": "VALIDATION.json",
+   "key": "worker_full_raw_logs",
+   "reason": "kept as its allowlisted projection"
+  },
+  {
+   "file": "WORKER_RAW_CUSTODY.json",
+   "key": "(top-level list)",
+   "reason": "kept as its allowlisted projection"
+  },
+  {
+   "file": "monitor_offsets.json",
+   "key": "(a key naming a private path or identifier)",
+   "reason": "dropped"
+  },
+  {
+   "file": "monitor_offsets.json",
+   "key": "(a key naming a private path or identifier)",
+   "reason": "dropped"
+  },
+  {
+   "file": "monitor_offsets.json",
+   "key": "(a key naming a private path or identifier)",
+   "reason": "dropped"
+  },
+  {
+   "file": "monitor_offsets.json",
+   "key": "(a key naming a private path or identifier)",
+   "reason": "dropped"
+  },
+  {
+   "file": "monitor_offsets.json",
+   "key": "(a key naming a private path or identifier)",
+   "reason": "dropped"
+  },
+  {
+   "file": "monitor_offsets.json",
+   "key": "(a key naming a private path or identifier)",
+   "reason": "dropped"
+  },
+  {
+   "file": "monitor_offsets.json",
+   "key": "(a key naming a private path or identifier)",
+   "reason": "dropped"
+  },
+  {
+   "file": "monitor_offsets.json",
+   "key": "(a key naming a private path or identifier)",
+   "reason": "dropped"
+  },
+  {
+   "file": "monitor_offsets.json",
+   "key": "(a key naming a private path or identifier)",
+   "reason": "dropped"
+  },
+  {
+   "file": "monitor_offsets.json",
+   "key": "(a key naming a private path or identifier)",
+   "reason": "dropped"
+  },
+  {
+   "file": "monitor_offsets.json",
+   "key": "(a key naming a private path or identifier)",
+   "reason": "dropped"
+  },
+  {
+   "file": "monitor_offsets.json",
+   "key": "(a key naming a private path or identifier)",
+   "reason": "dropped"
+  },
+  {
+   "file": "monitor_offsets.json",
+   "key": "(a key naming a private path or identifier)",
+   "reason": "dropped"
+  },
+  {
+   "file": "monitor_offsets.json",
+   "key": "(a key naming a private path or identifier)",
+   "reason": "dropped"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "binaries/acoustic_encoding-<cargo-hash>",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "binaries/holonics-<cargo-hash>",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-example-hnn_prediction",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/example-hnn_prediction",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/example-hnn_prediction.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-example-acoustic_release",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/example-acoustic_release",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/example-acoustic_release.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/output-example-acoustic_release",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-example-acoustic_release",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/example-acoustic_release",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/example-acoustic_release.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-lib-holonics",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/output-test-lib-holonics",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-lib-holonics",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-lib-holonics.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-integration-test-material_tangent_world",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-material_tangent_world",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-material_tangent_world.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-example-helical_duplex",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/example-helical_duplex",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/example-helical_duplex.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-integration-test-acoustic_encoding",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-acoustic_encoding",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-acoustic_encoding.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-integration-test-native_action_return",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-native_action_return",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-native_action_return.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-integration-test-acoustic_wave_port",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/output-test-integration-test-acoustic_wave_port",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-acoustic_wave_port",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-acoustic_wave_port.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-integration-test-material_tangent_world",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/output-test-integration-test-material_tangent_world",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-material_tangent_world",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-material_tangent_world.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-integration-test-native_action_return",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/output-test-integration-test-native_action_return",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-native_action_return",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-native_action_return.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-integration-test-acoustic_encoding",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-acoustic_encoding",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-acoustic_encoding.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-integration-test-physical_action",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-physical_action",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-physical_action.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-lib-holonics",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/lib-holonics",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/lib-holonics.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/output-lib-holonics",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-example-hnn_chase",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/example-hnn_chase",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/example-hnn_chase.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-lib-holonics",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/output-test-lib-holonics",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-lib-holonics",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-lib-holonics.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-lib-holonics",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/output-test-lib-holonics",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-lib-holonics",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-lib-holonics.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-lib-holonics",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/lib-holonics",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/lib-holonics.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/output-lib-holonics",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-integration-test-acoustic_wave_port",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-acoustic_wave_port",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-acoustic_wave_port.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-example-hnn_prediction",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/example-hnn_prediction",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/example-hnn_prediction.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/output-example-hnn_prediction",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-integration-test-resident_cold_restore",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-resident_cold_restore",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-resident_cold_restore.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-integration-test-physical_ask",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/output-test-integration-test-physical_ask",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-physical_ask",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-physical_ask.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-integration-test-world_model",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-world_model",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-world_model.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-integration-test-source_entrance",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/output-test-integration-test-source_entrance",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-source_entrance",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-source_entrance.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-lib-holonics",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/lib-holonics",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/lib-holonics.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/output-lib-holonics",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-example-hnn_chase",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/example-hnn_chase",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/example-hnn_chase.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-example-helical_duplex",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/example-helical_duplex",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/example-helical_duplex.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-integration-test-physical_ask",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-physical_ask",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-physical_ask.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-example-hnn_exposure",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/example-hnn_exposure",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/example-hnn_exposure.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/output-example-hnn_exposure",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-integration-test-physical_action",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-physical_action",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-physical_action.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/bin-mount-smoke",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/bin-mount-smoke.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/dep-bin-mount-smoke",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/run-build-script-build-script-build",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/run-build-script-build-script-build.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/dep-test-integration-test-located_ingest",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/test-integration-test-located_ingest",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/test-integration-test-located_ingest.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/build-script-build-script-build",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/build-script-build-script-build.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/dep-build-script-build-script-build",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/dep-example-hnn_exposure",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/example-hnn_exposure",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/example-hnn_exposure.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/dep-test-lib-holonics_cuda",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/test-lib-holonics_cuda",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/test-lib-holonics_cuda.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/dep-lib-holonics_cuda",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/lib-holonics_cuda",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/lib-holonics_cuda.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/dep-test-bin-mount-smoke",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/test-bin-mount-smoke",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-cuda-<cargo-hash>/test-bin-mount-smoke.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-example-hnn_exposure",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/example-hnn_exposure",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/example-hnn_exposure.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-integration-test-world_model",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-world_model",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-world_model.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-integration-test-source_entrance",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-source_entrance",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-source_entrance.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-integration-test-resident_cold_restore",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-resident_cold_restore",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-resident_cold_restore.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-integration-test-ranged_capacity",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-ranged_capacity",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-ranged_capacity.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-integration-test-acoustic_encoding",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/output-test-integration-test-acoustic_encoding",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-acoustic_encoding",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-acoustic_encoding.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/dep-test-integration-test-ranged_capacity",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/invoked.timestamp",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-ranged_capacity",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "FILE_HASHES.json",
+   "key": "build_provenance/holonics-<cargo-hash>/test-integration-test-ranged_capacity.json",
+   "reason": "a cargo metadata-hash suffix in the file name written as <cargo-hash>; SHA-256 and size unchanged"
+  },
+  {
+   "file": "OPTIMALITY_SCOPE_NOTE.json",
+   "key": "(whole file)",
+   "reason": "an agent communication (mailbox message); omitted from publication, its size and SHA-256 in FILE_HASHES.json"
+  },
+  {
+   "file": "OTHER_OWNER_RELEASE.json",
+   "key": "(whole file)",
+   "reason": "an agent communication (mailbox message); omitted from publication, its size and SHA-256 in FILE_HASHES.json"
+  },
+  {
+   "file": "SOURCE_REVIEW.json",
+   "key": "(whole file)",
+   "reason": "an agent communication (mailbox message); omitted from publication, its size and SHA-256 in FILE_HASHES.json"
+  }
+ ]
+}

@@ -1,0 +1,2559 @@
+{
+ "status": "SCOPED_RECONSTRUCTION_AND_RETENTION_WITH_PRESERVED_EXCESS_AND_FAILURE",
+ "UTC": "2026-10-10T17:16:44.228335+00:00",
+ "candidate_commit": "220428856ce0a89930fd6e5946180fdfb80ee303",
+ "candidate_tree": "f740081283f6cc8ddf406ca1ac6e8b3a70439bc0",
+ "source_pin": {
+  "identity": {
+   "sha256": "295218e291bc344fa36d4c5436608b4ddd0e2db737bf8939a50e99d1a08edde5",
+   "bytes": 2389919
+  },
+  "archive": {
+   "sha256": "fb968e3c3b20e2046ece3b8e938372dcf1fc604f204d128cf42702ffb65aeab9",
+   "bytes": 576952320
+  },
+  "full_files": {
+   "integer": 10350,
+   "factorization": [
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     23,
+     1
+    ]
+   ]
+  },
+  "native_inputs": {
+   "integer": 341,
+   "factorization": [
+    [
+     11,
+     1
+    ],
+    [
+     31,
+     1
+    ]
+   ]
+  }
+ },
+ "exact_snapshot_clean_unchanged": true,
+ "fresh_isolated_target_no_shared_binary": true,
+ "source_edits_Git_writes_publication": false,
+ "positive_test_count": {
+  "integer": 82,
+  "factorization": [
+   [
+    2,
+    1
+   ],
+   [
+    41,
+    1
+   ]
+  ]
+ },
+ "preserved_native_failure_count": {
+  "integer": 1,
+  "factorization": []
+ },
+ "no_all_checks_or_all_suite_PASS_claim": true,
+ "stages": {
+  "gate": {
+   "source_commit": "220428856ce0a89930fd6e5946180fdfb80ee303",
+   "source_tree": "f740081283f6cc8ddf406ca1ac6e8b3a70439bc0",
+   "source_clean_unchanged_after": true,
+   "command_result": {
+    "exit": 0,
+    "command_wall_ns": 107251276938,
+    "kernel_command_passed": true,
+    "expected_command_exit": true,
+    "whole_stdout_SHA256": "f38999ed1e38eef641dc45368a3c215cbc60eac71b47ff48c1386dc266a8d7e1",
+    "whole_stderr_SHA256": "9618ba1ab16be9e20b068c32c9da6db139242491d62a4ba4b73814c5b65c9a8d",
+    "source_not_edited": true
+   },
+   "controller_exit": 0,
+   "acceptance": {
+    "passed": true,
+    "final_CPU_receipt": {
+     "sha256": "93b2cb6563dd617a00cc63c7c68ca9aa0ab56ed952154d9ba1d44bfda45d6e15",
+     "bytes": 5552
+    },
+    "cleanup_receipt": {
+     "sha256": "09398e7da27a7160ea85b3becb160c1a5c9dfac25f676ed0f139f442ad2aed0b",
+     "bytes": 699
+    },
+    "lease_still_held": true,
+    "scientific_job": false,
+    "requires_matching_release_receipt": true
+   },
+   "release": {
+    "released_after_final_publication_and_owned_unit_cleanup": true,
+    "joint_global_lease_remains_held_by_batch": true,
+    "quiescence_confirmed": true,
+    "monotonic_ns": 324550911825588
+   },
+   "resource_integrity": true,
+   "conformance": true,
+   "passed": true,
+   "native_tests_passed": true,
+   "expected_known_failure": false,
+   "whole_group_CPU_ns": 208506877000,
+   "peak_child_RSS_KiB": 1831348,
+   "charged_group_peak_bytes": "2110414848",
+   "window_ns": 268174139258,
+   "time_window_is_observation_only": true,
+   "stdout": {
+    "sha256": "f38999ed1e38eef641dc45368a3c215cbc60eac71b47ff48c1386dc266a8d7e1",
+    "bytes": 6463
+   },
+   "stderr": {
+    "sha256": "9618ba1ab16be9e20b068c32c9da6db139242491d62a4ba4b73814c5b65c9a8d",
+    "bytes": 386909
+   },
+   "test_counts": [
+    [
+     "63",
+     "0"
+    ]
+   ],
+   "actual_passed_tests": 63
+  },
+  "acoustic": {
+   "source_commit": "220428856ce0a89930fd6e5946180fdfb80ee303",
+   "source_tree": "f740081283f6cc8ddf406ca1ac6e8b3a70439bc0",
+   "source_clean_unchanged_after": true,
+   "command_result": {
+    "exit": 0,
+    "command_wall_ns": 170282358081,
+    "kernel_command_passed": true,
+    "expected_command_exit": true,
+    "whole_stdout_SHA256": "4c6f498802f5d914ed39e4ae07f78b9f053fa494d0892a4cc763d0c2a744df1c",
+    "whole_stderr_SHA256": "93e5e3acb26611f77dc009f0ce68b6f96ffcc6cb031d5964057c7e30af17341f",
+    "source_not_edited": true
+   },
+   "controller_exit": 0,
+   "acceptance": {
+    "passed": true,
+    "final_CPU_receipt": {
+     "sha256": "8acd9f9b86f71f8b686826cd79c84a11893ca2bc78065b5e28a1b178aba5fc06",
+     "bytes": 5683
+    },
+    "cleanup_receipt": {
+     "sha256": "d47696a2269053ebc650243298aef78c4de84cd6e73a7dbb5ae1585dde72336b",
+     "bytes": 707
+    },
+    "lease_still_held": true,
+    "scientific_job": false,
+    "requires_matching_release_receipt": true
+   },
+   "release": {
+    "released_after_final_publication_and_owned_unit_cleanup": true,
+    "joint_global_lease_remains_held_by_batch": true,
+    "quiescence_confirmed": true,
+    "monotonic_ns": 324724304899426
+   },
+   "resource_integrity": true,
+   "conformance": true,
+   "passed": true,
+   "native_tests_passed": true,
+   "expected_known_failure": false,
+   "whole_group_CPU_ns": 405053249000,
+   "peak_child_RSS_KiB": 1789016,
+   "charged_group_peak_bytes": "2121875456",
+   "window_ns": 279396475258,
+   "time_window_is_observation_only": true,
+   "stdout": {
+    "sha256": "4c6f498802f5d914ed39e4ae07f78b9f053fa494d0892a4cc763d0c2a744df1c",
+    "bytes": 24812
+   },
+   "stderr": {
+    "sha256": "93e5e3acb26611f77dc009f0ce68b6f96ffcc6cb031d5964057c7e30af17341f",
+    "bytes": 1557
+   },
+   "test_counts": [
+    [
+     "12",
+     "0"
+    ]
+   ],
+   "actual_passed_tests": 12
+  },
+  "advance": {
+   "source_commit": "220428856ce0a89930fd6e5946180fdfb80ee303",
+   "source_tree": "f740081283f6cc8ddf406ca1ac6e8b3a70439bc0",
+   "source_clean_unchanged_after": true,
+   "command_result": {
+    "exit": 0,
+    "command_wall_ns": 49826981892,
+    "kernel_command_passed": true,
+    "expected_command_exit": true,
+    "whole_stdout_SHA256": "fc8be3ae0947c601135fd31c2430381a212bc0b349f6e66c70a6f8048e91f9d6",
+    "whole_stderr_SHA256": "76f24d77cf99633d4d8d7dc8fc7fab9f8004d140076ddd5a0966e599f325a34f",
+    "source_not_edited": true
+   },
+   "controller_exit": 0,
+   "acceptance": {
+    "passed": true,
+    "final_CPU_receipt": {
+     "sha256": "d47597e7f5ee4a4eab780d9826b0773949970884b66e7b64bab3a4ea7caf8b29",
+     "bytes": 5646
+    },
+    "cleanup_receipt": {
+     "sha256": "c13039b263fd32b2962876f3618b729f5fa12cf83d0e8ad27a2a9c42cb61c805",
+     "bytes": 705
+    },
+    "lease_still_held": true,
+    "scientific_job": false,
+    "requires_matching_release_receipt": true
+   },
+   "release": {
+    "released_after_final_publication_and_owned_unit_cleanup": true,
+    "joint_global_lease_remains_held_by_batch": true,
+    "quiescence_confirmed": true,
+    "monotonic_ns": 324777112850574
+   },
+   "resource_integrity": true,
+   "conformance": true,
+   "passed": true,
+   "native_tests_passed": true,
+   "expected_known_failure": false,
+   "whole_group_CPU_ns": 97323298000,
+   "peak_child_RSS_KiB": 2759392,
+   "charged_group_peak_bytes": "3053686784",
+   "window_ns": 140266475475,
+   "time_window_is_observation_only": true,
+   "stdout": {
+    "sha256": "fc8be3ae0947c601135fd31c2430381a212bc0b349f6e66c70a6f8048e91f9d6",
+    "bytes": 207
+   },
+   "stderr": {
+    "sha256": "76f24d77cf99633d4d8d7dc8fc7fab9f8004d140076ddd5a0966e599f325a34f",
+    "bytes": 835
+   },
+   "test_counts": [
+    [
+     "1",
+     "0"
+    ]
+   ],
+   "actual_passed_tests": 1
+  },
+  "cold-restore": {
+   "source_commit": "220428856ce0a89930fd6e5946180fdfb80ee303",
+   "source_tree": "f740081283f6cc8ddf406ca1ac6e8b3a70439bc0",
+   "source_clean_unchanged_after": true,
+   "command_result": {
+    "exit": 0,
+    "command_wall_ns": 323595069,
+    "kernel_command_passed": true,
+    "expected_command_exit": true,
+    "whole_stdout_SHA256": "ef17cf3f27cbc88ace07cfd1b977b2cf4f70ef8775885136e446c6883e8b6531",
+    "whole_stderr_SHA256": "5ac432b9f91655c8b43370a049e5712ad8d6e62ecf25fae6bb24be2909e669b7",
+    "source_not_edited": true
+   },
+   "controller_exit": 0,
+   "acceptance": {
+    "passed": true,
+    "final_CPU_receipt": {
+     "sha256": "ff56aabe0f424d603a03481732432aac8b19c686333a54d7da7ff70869f95e38",
+     "bytes": 5792
+    },
+    "cleanup_receipt": {
+     "sha256": "fd1d2ee98a8d85a24fede0003739e78309eb2e7f75fe0f865c0642929724deea",
+     "bytes": 715
+    },
+    "lease_still_held": true,
+    "scientific_job": false,
+    "requires_matching_release_receipt": true
+   },
+   "release": {
+    "released_after_final_publication_and_owned_unit_cleanup": true,
+    "joint_global_lease_remains_held_by_batch": true,
+    "quiescence_confirmed": true,
+    "monotonic_ns": 324780419742513
+   },
+   "resource_integrity": true,
+   "conformance": true,
+   "passed": true,
+   "native_tests_passed": true,
+   "expected_known_failure": false,
+   "whole_group_CPU_ns": 1173335000,
+   "peak_child_RSS_KiB": 34460,
+   "charged_group_peak_bytes": "44122112",
+   "window_ns": 140266475475,
+   "time_window_is_observation_only": true,
+   "stdout": {
+    "sha256": "ef17cf3f27cbc88ace07cfd1b977b2cf4f70ef8775885136e446c6883e8b6531",
+    "bytes": 600
+   },
+   "stderr": {
+    "sha256": "5ac432b9f91655c8b43370a049e5712ad8d6e62ecf25fae6bb24be2909e669b7",
+    "bytes": 707
+   },
+   "test_counts": [
+    [
+     "5",
+     "0"
+    ]
+   ],
+   "actual_passed_tests": 5
+  },
+  "prior-restore": {
+   "source_commit": "220428856ce0a89930fd6e5946180fdfb80ee303",
+   "source_tree": "f740081283f6cc8ddf406ca1ac6e8b3a70439bc0",
+   "source_clean_unchanged_after": true,
+   "command_result": {
+    "exit": 0,
+    "command_wall_ns": 137179270,
+    "kernel_command_passed": true,
+    "expected_command_exit": true,
+    "whole_stdout_SHA256": "12bc7bac4027db29e12ccda3c7265106832f953cd32cbe5165a409b812d0f5bb",
+    "whole_stderr_SHA256": "2e2718a6386753ee5ed448018a367290f3c0a223b9b947c02ef4e238fd6d5a24",
+    "source_not_edited": true
+   },
+   "controller_exit": 0,
+   "acceptance": {
+    "passed": true,
+    "final_CPU_receipt": {
+     "sha256": "82206ec786043ace4e15714cf38f03bda872274deee0e4fa74f4249600979980",
+     "bytes": 5821
+    },
+    "cleanup_receipt": {
+     "sha256": "a4c1a2af26b875fdd921dee6d9209bd2319c5962b6f5a5b1d7da8840b3205b34",
+     "bytes": 717
+    },
+    "lease_still_held": true,
+    "scientific_job": false,
+    "requires_matching_release_receipt": true
+   },
+   "release": {
+    "released_after_final_publication_and_owned_unit_cleanup": true,
+    "joint_global_lease_remains_held_by_batch": true,
+    "quiescence_confirmed": true,
+    "monotonic_ns": 324782832782855
+   },
+   "resource_integrity": true,
+   "conformance": true,
+   "passed": true,
+   "native_tests_passed": true,
+   "expected_known_failure": false,
+   "whole_group_CPU_ns": 824677000,
+   "peak_child_RSS_KiB": 33084,
+   "charged_group_peak_bytes": "40030208",
+   "window_ns": 121252849759,
+   "time_window_is_observation_only": true,
+   "stdout": {
+    "sha256": "12bc7bac4027db29e12ccda3c7265106832f953cd32cbe5165a409b812d0f5bb",
+    "bytes": 189
+   },
+   "stderr": {
+    "sha256": "2e2718a6386753ee5ed448018a367290f3c0a223b9b947c02ef4e238fd6d5a24",
+    "bytes": 707
+   },
+   "test_counts": [
+    [
+     "1",
+     "0"
+    ]
+   ],
+   "actual_passed_tests": 1
+  },
+  "continuation": {
+   "source_commit": "220428856ce0a89930fd6e5946180fdfb80ee303",
+   "source_tree": "f740081283f6cc8ddf406ca1ac6e8b3a70439bc0",
+   "source_clean_unchanged_after": true,
+   "command_result": {
+    "exit": 101,
+    "command_wall_ns": 240610988,
+    "kernel_command_passed": false,
+    "expected_command_exit": true,
+    "whole_stdout_SHA256": "a5937a712a8c6655001a0b47130b81e8135b207de9bd94634c4a9bbd3c51059f",
+    "whole_stderr_SHA256": "ab40dc2ea0138032c5bb7837bc3ed5a017939247c9d0d9c52b09e781a7339718",
+    "source_not_edited": true
+   },
+   "controller_exit": 0,
+   "acceptance": {
+    "passed": true,
+    "final_CPU_receipt": {
+     "sha256": "4b117bfbcaab42f59c8caec75c6cc896798527b085d66c54e113c4f1601656da",
+     "bytes": 5792
+    },
+    "cleanup_receipt": {
+     "sha256": "68178ea853a3bd1019d45c3ceb0ed4dfbd08c4430613e3ade60103fea44fba20",
+     "bytes": 715
+    },
+    "lease_still_held": true,
+    "scientific_job": false,
+    "requires_matching_release_receipt": true
+   },
+   "release": {
+    "released_after_final_publication_and_owned_unit_cleanup": true,
+    "joint_global_lease_remains_held_by_batch": true,
+    "quiescence_confirmed": true,
+    "monotonic_ns": 324785499363063
+   },
+   "resource_integrity": true,
+   "conformance": true,
+   "passed": true,
+   "native_tests_passed": false,
+   "expected_known_failure": true,
+   "whole_group_CPU_ns": 1337537000,
+   "peak_child_RSS_KiB": 35708,
+   "charged_group_peak_bytes": "39469056",
+   "window_ns": 116473991094,
+   "time_window_is_observation_only": true,
+   "stdout": {
+    "sha256": "a5937a712a8c6655001a0b47130b81e8135b207de9bd94634c4a9bbd3c51059f",
+    "bytes": 363
+   },
+   "stderr": {
+    "sha256": "ab40dc2ea0138032c5bb7837bc3ed5a017939247c9d0d9c52b09e781a7339718",
+    "bytes": 6658
+   },
+   "failure_counts": [
+    [
+     "0",
+     "1",
+     "1207"
+    ]
+   ],
+   "library_inventory": {
+    "tests": 1208,
+    "binary": {
+     "sha256": "0e464abb2fba80f62e7e59f4640aa6e3937579f5db2a1872d6c5dc105e5bce62",
+     "bytes": 299617704
+    },
+    "source_commit": "220428856ce0a89930fd6e5946180fdfb80ee303",
+    "exit": 0
+   },
+   "actual_passed_tests": 0,
+   "actual_failed_tests": 1,
+   "expected_failure_provenance_established": true,
+   "failure_is_preserved_not_waived": true
+  }
+ },
+ "resources": {
+  "gate": {
+   "actual_start_UTC": "2026-10-10T17:10:27.422153+00:00",
+   "PID": 2180136,
+   "actual_argv_SHA256": "a82e7107e06e6fc22f7b5b4c257d2f992b7bd472b2e78dbb475f253a7615e37d",
+   "native_command_wall_ns": {
+    "integer": 107251276938,
+    "factorization": [
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      13,
+      1
+     ],
+     [
+      1375016371,
+      1
+     ]
+    ]
+   },
+   "whole_owned_group_wall_ns": {
+    "integer": 107663848799,
+    "factorization": [
+     [
+      13,
+      1
+     ],
+     [
+      113,
+      1
+     ],
+     [
+      311,
+      1
+     ],
+     [
+      235661,
+      1
+     ]
+    ]
+   },
+   "projection_ns": {
+    "integer": 268174139258,
+    "factorization": [
+     [
+      2,
+      1
+     ],
+     [
+      19,
+      1
+     ],
+     [
+      73,
+      1
+     ],
+     [
+      83,
+      1
+     ],
+     [
+      1164749,
+      1
+     ]
+    ]
+   },
+   "native_command_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 107251276938,
+      "factorization": [
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        13,
+        1
+       ],
+       [
+        1375016371,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 268174139258,
+      "factorization": [
+       [
+        2,
+        1
+       ],
+       [
+        19,
+        1
+       ],
+       [
+        73,
+        1
+       ],
+       [
+        83,
+        1
+       ],
+       [
+        1164749,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "53625638469/134087069629",
+    "whole": 0,
+    "remainder": 107251276938,
+    "denominator": 268174139258
+   },
+   "whole_group_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 107663848799,
+      "factorization": [
+       [
+        13,
+        1
+       ],
+       [
+        113,
+        1
+       ],
+       [
+        311,
+        1
+       ],
+       [
+        235661,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 268174139258,
+      "factorization": [
+       [
+        2,
+        1
+       ],
+       [
+        19,
+        1
+       ],
+       [
+        73,
+        1
+       ],
+       [
+        83,
+        1
+       ],
+       [
+        1164749,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "107663848799/268174139258",
+    "whole": 0,
+    "remainder": 107663848799,
+    "denominator": 268174139258
+   },
+   "projection_error_ns": {
+    "integer": 0,
+    "factorization": []
+   },
+   "whole_owned_group_CPU_ns": {
+    "integer": 208506877000,
+    "factorization": [
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      37,
+      1
+     ],
+     [
+      5635321,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_user_us": {
+    "integer": 95331965,
+    "factorization": [
+     [
+      5,
+      1
+     ],
+     [
+      19066393,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_system_us": {
+    "integer": 9980366,
+    "factorization": [
+     [
+      2,
+      1
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      131,
+      1
+     ],
+     [
+      3463,
+      1
+     ]
+    ]
+   },
+   "peak_child_RSS_KiB": {
+    "integer": 1831348,
+    "factorization": [
+     [
+      2,
+      2
+     ],
+     [
+      457837,
+      1
+     ]
+    ]
+   },
+   "charged_group_peak_bytes": {
+    "integer": 2110414848,
+    "factorization": [
+     [
+      2,
+      13
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      79,
+      1
+     ],
+     [
+      1087,
+      1
+     ]
+    ]
+   },
+   "reservation_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "ceiling_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "time_window_observational": true,
+   "no_cap_or_concurrency_or_pressure_stop": true,
+   "final_false_is_provisional_until_cleanup_acceptance": true
+  },
+  "acoustic": {
+   "actual_start_UTC": "2026-10-10T17:12:17.685675+00:00",
+   "PID": 2183109,
+   "actual_argv_SHA256": "dddb41a592ff070d988c9195868aaed9c2685757be3e5c45bf9335525db972aa",
+   "native_command_wall_ns": {
+    "integer": 170282358081,
+    "factorization": [
+     [
+      3,
+      3
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      573341273,
+      1
+     ]
+    ]
+   },
+   "whole_owned_group_wall_ns": {
+    "integer": 170813596689,
+    "factorization": [
+     [
+      3,
+      3
+     ],
+     [
+      67,
+      1
+     ],
+     [
+      94424321,
+      1
+     ]
+    ]
+   },
+   "projection_ns": {
+    "integer": 279396475258,
+    "factorization": [
+     [
+      2,
+      1
+     ],
+     [
+      139698237629,
+      1
+     ]
+    ]
+   },
+   "native_command_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 170282358081,
+      "factorization": [
+       [
+        3,
+        3
+       ],
+       [
+        11,
+        1
+       ],
+       [
+        573341273,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 279396475258,
+      "factorization": [
+       [
+        2,
+        1
+       ],
+       [
+        139698237629,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "170282358081/279396475258",
+    "whole": 0,
+    "remainder": 170282358081,
+    "denominator": 279396475258
+   },
+   "whole_group_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 170813596689,
+      "factorization": [
+       [
+        3,
+        3
+       ],
+       [
+        67,
+        1
+       ],
+       [
+        94424321,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 279396475258,
+      "factorization": [
+       [
+        2,
+        1
+       ],
+       [
+        139698237629,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "170813596689/279396475258",
+    "whole": 0,
+    "remainder": 170813596689,
+    "denominator": 279396475258
+   },
+   "projection_error_ns": {
+    "integer": 0,
+    "factorization": []
+   },
+   "whole_owned_group_CPU_ns": {
+    "integer": 405053249000,
+    "factorization": [
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      43,
+      1
+     ],
+     [
+      157,
+      1
+     ],
+     [
+      59999,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_user_us": {
+    "integer": 236220962,
+    "factorization": [
+     [
+      2,
+      1
+     ],
+     [
+      67,
+      1
+     ],
+     [
+      1762843,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_system_us": {
+    "integer": 5152872,
+    "factorization": [
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      53,
+      1
+     ],
+     [
+      4051,
+      1
+     ]
+    ]
+   },
+   "peak_child_RSS_KiB": {
+    "integer": 1789016,
+    "factorization": [
+     [
+      2,
+      3
+     ],
+     [
+      113,
+      1
+     ],
+     [
+      1979,
+      1
+     ]
+    ]
+   },
+   "charged_group_peak_bytes": {
+    "integer": 2121875456,
+    "factorization": [
+     [
+      2,
+      14
+     ],
+     [
+      129509,
+      1
+     ]
+    ]
+   },
+   "reservation_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "ceiling_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "time_window_observational": true,
+   "no_cap_or_concurrency_or_pressure_stop": true,
+   "final_false_is_provisional_until_cleanup_acceptance": true
+  },
+  "advance": {
+   "actual_start_UTC": "2026-10-10T17:15:10.935367+00:00",
+   "PID": 2186232,
+   "actual_argv_SHA256": "0ea2e67453ea38d7e83f2d60dc463c50fc1c55a10260bd6e2b05d00e0033d0ad",
+   "native_command_wall_ns": {
+    "integer": 49826981892,
+    "factorization": [
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4152248491,
+      1
+     ]
+    ]
+   },
+   "whole_owned_group_wall_ns": {
+    "integer": 50342729838,
+    "factorization": [
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      491,
+      1
+     ],
+     [
+      2957,
+      1
+     ],
+     [
+      5779,
+      1
+     ]
+    ]
+   },
+   "projection_ns": {
+    "integer": 140266475475,
+    "factorization": [
+     [
+      3,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      2143,
+      1
+     ],
+     [
+      124673,
+      1
+     ]
+    ]
+   },
+   "native_command_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 49826981892,
+      "factorization": [
+       [
+        2,
+        2
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        4152248491,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 140266475475,
+      "factorization": [
+       [
+        3,
+        1
+       ],
+       [
+        5,
+        2
+       ],
+       [
+        7,
+        1
+       ],
+       [
+        2143,
+        1
+       ],
+       [
+        124673,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "16608993964/46755491825",
+    "whole": 0,
+    "remainder": 49826981892,
+    "denominator": 140266475475
+   },
+   "whole_group_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 50342729838,
+      "factorization": [
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        491,
+        1
+       ],
+       [
+        2957,
+        1
+       ],
+       [
+        5779,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 140266475475,
+      "factorization": [
+       [
+        3,
+        1
+       ],
+       [
+        5,
+        2
+       ],
+       [
+        7,
+        1
+       ],
+       [
+        2143,
+        1
+       ],
+       [
+        124673,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "16780909946/46755491825",
+    "whole": 0,
+    "remainder": 50342729838,
+    "denominator": 140266475475
+   },
+   "projection_error_ns": {
+    "integer": 0,
+    "factorization": []
+   },
+   "whole_owned_group_CPU_ns": {
+    "integer": 97323298000,
+    "factorization": [
+     [
+      2,
+      4
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      307,
+      1
+     ],
+     [
+      158507,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_user_us": {
+    "integer": 45740607,
+    "factorization": [
+     [
+      3,
+      1
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      1386079,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_system_us": {
+    "integer": 3253099,
+    "factorization": [
+     [
+      73,
+      1
+     ],
+     [
+      44563,
+      1
+     ]
+    ]
+   },
+   "peak_child_RSS_KiB": {
+    "integer": 2759392,
+    "factorization": [
+     [
+      2,
+      5
+     ],
+     [
+      53,
+      1
+     ],
+     [
+      1627,
+      1
+     ]
+    ]
+   },
+   "charged_group_peak_bytes": {
+    "integer": 3053686784,
+    "factorization": [
+     [
+      2,
+      12
+     ],
+     [
+      745529,
+      1
+     ]
+    ]
+   },
+   "reservation_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "ceiling_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "time_window_observational": true,
+   "no_cap_or_concurrency_or_pressure_stop": true,
+   "final_false_is_provisional_until_cleanup_acceptance": true
+  },
+  "cold-restore": {
+   "actual_start_UTC": "2026-10-10T17:16:03.845501+00:00",
+   "PID": 2186804,
+   "actual_argv_SHA256": "9b0903f87868abe2507190c94d847d0ad805223097c825bcbd1a97ea13e7af0b",
+   "native_command_wall_ns": {
+    "integer": 323595069,
+    "factorization": [
+     [
+      3,
+      1
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      2201327,
+      1
+     ]
+    ]
+   },
+   "whole_owned_group_wall_ns": {
+    "integer": 755855995,
+    "factorization": [
+     [
+      5,
+      1
+     ],
+     [
+      151171199,
+      1
+     ]
+    ]
+   },
+   "projection_ns": {
+    "integer": 140266475475,
+    "factorization": [
+     [
+      3,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      2143,
+      1
+     ],
+     [
+      124673,
+      1
+     ]
+    ]
+   },
+   "native_command_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 323595069,
+      "factorization": [
+       [
+        3,
+        1
+       ],
+       [
+        7,
+        2
+       ],
+       [
+        2201327,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 140266475475,
+      "factorization": [
+       [
+        3,
+        1
+       ],
+       [
+        5,
+        2
+       ],
+       [
+        7,
+        1
+       ],
+       [
+        2143,
+        1
+       ],
+       [
+        124673,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "15409289/6679355975",
+    "whole": 0,
+    "remainder": 323595069,
+    "denominator": 140266475475
+   },
+   "whole_group_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 755855995,
+      "factorization": [
+       [
+        5,
+        1
+       ],
+       [
+        151171199,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 140266475475,
+      "factorization": [
+       [
+        3,
+        1
+       ],
+       [
+        5,
+        2
+       ],
+       [
+        7,
+        1
+       ],
+       [
+        2143,
+        1
+       ],
+       [
+        124673,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "151171199/28053295095",
+    "whole": 0,
+    "remainder": 755855995,
+    "denominator": 140266475475
+   },
+   "projection_error_ns": {
+    "integer": 0,
+    "factorization": []
+   },
+   "whole_owned_group_CPU_ns": {
+    "integer": 1173335000,
+    "factorization": [
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      61,
+      1
+     ],
+     [
+      3847,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_user_us": {
+    "integer": 423791,
+    "factorization": [
+     [
+      423791,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_system_us": {
+    "integer": 58799,
+    "factorization": [
+     [
+      13,
+      1
+     ],
+     [
+      4523,
+      1
+     ]
+    ]
+   },
+   "peak_child_RSS_KiB": {
+    "integer": 34460,
+    "factorization": [
+     [
+      2,
+      2
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      1723,
+      1
+     ]
+    ]
+   },
+   "charged_group_peak_bytes": {
+    "integer": 44122112,
+    "factorization": [
+     [
+      2,
+      14
+     ],
+     [
+      2693,
+      1
+     ]
+    ]
+   },
+   "reservation_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "ceiling_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "time_window_observational": true,
+   "no_cap_or_concurrency_or_pressure_stop": true,
+   "final_false_is_provisional_until_cleanup_acceptance": true
+  },
+  "prior-restore": {
+   "actual_start_UTC": "2026-10-10T17:16:06.425784+00:00",
+   "PID": 2186834,
+   "actual_argv_SHA256": "2d3db2617ffebdef1a49cea767feaf0a94ae317ffa38471da68ea76a8a5db52c",
+   "native_command_wall_ns": {
+    "integer": 137179270,
+    "factorization": [
+     [
+      2,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      131,
+      1
+     ],
+     [
+      104717,
+      1
+     ]
+    ]
+   },
+   "whole_owned_group_wall_ns": {
+    "integer": 576448257,
+    "factorization": [
+     [
+      3,
+      1
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      17,
+      1
+     ],
+     [
+      181,
+      1
+     ],
+     [
+      811,
+      1
+     ]
+    ]
+   },
+   "projection_ns": {
+    "integer": 121252849759,
+    "factorization": [
+     [
+      23,
+      1
+     ],
+     [
+      2843,
+      1
+     ],
+     [
+      1854331,
+      1
+     ]
+    ]
+   },
+   "native_command_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 137179270,
+      "factorization": [
+       [
+        2,
+        1
+       ],
+       [
+        5,
+        1
+       ],
+       [
+        131,
+        1
+       ],
+       [
+        104717,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 121252849759,
+      "factorization": [
+       [
+        23,
+        1
+       ],
+       [
+        2843,
+        1
+       ],
+       [
+        1854331,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "137179270/121252849759",
+    "whole": 0,
+    "remainder": 137179270,
+    "denominator": 121252849759
+   },
+   "whole_group_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 576448257,
+      "factorization": [
+       [
+        3,
+        1
+       ],
+       [
+        7,
+        1
+       ],
+       [
+        11,
+        1
+       ],
+       [
+        17,
+        1
+       ],
+       [
+        181,
+        1
+       ],
+       [
+        811,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 121252849759,
+      "factorization": [
+       [
+        23,
+        1
+       ],
+       [
+        2843,
+        1
+       ],
+       [
+        1854331,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "576448257/121252849759",
+    "whole": 0,
+    "remainder": 576448257,
+    "denominator": 121252849759
+   },
+   "projection_error_ns": {
+    "integer": 0,
+    "factorization": []
+   },
+   "whole_owned_group_CPU_ns": {
+    "integer": 824677000,
+    "factorization": [
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      117811,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_user_us": {
+    "integer": 240976,
+    "factorization": [
+     [
+      2,
+      4
+     ],
+     [
+      15061,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_system_us": {
+    "integer": 57489,
+    "factorization": [
+     [
+      3,
+      1
+     ],
+     [
+      19163,
+      1
+     ]
+    ]
+   },
+   "peak_child_RSS_KiB": {
+    "integer": 33084,
+    "factorization": [
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      919,
+      1
+     ]
+    ]
+   },
+   "charged_group_peak_bytes": {
+    "integer": 40030208,
+    "factorization": [
+     [
+      2,
+      12
+     ],
+     [
+      29,
+      1
+     ],
+     [
+      337,
+      1
+     ]
+    ]
+   },
+   "reservation_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "ceiling_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "time_window_observational": true,
+   "no_cap_or_concurrency_or_pressure_stop": true,
+   "final_false_is_provisional_until_cleanup_acceptance": true
+  },
+  "continuation": {
+   "actual_start_UTC": "2026-10-10T17:16:08.824624+00:00",
+   "PID": 2186900,
+   "actual_argv_SHA256": "d35657d60db9b4285c2e6fd760ebad6df8ec11fd9951d95382415fc0cd40f082",
+   "native_command_wall_ns": {
+    "integer": 240610988,
+    "factorization": [
+     [
+      2,
+      2
+     ],
+     [
+      1453,
+      1
+     ],
+     [
+      41399,
+      1
+     ]
+    ]
+   },
+   "whole_owned_group_wall_ns": {
+    "integer": 852477145,
+    "factorization": [
+     [
+      5,
+      1
+     ],
+     [
+      13,
+      1
+     ],
+     [
+      739,
+      1
+     ],
+     [
+      17747,
+      1
+     ]
+    ]
+   },
+   "projection_ns": {
+    "integer": 116473991094,
+    "factorization": [
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3331,
+      1
+     ],
+     [
+      647531,
+      1
+     ]
+    ]
+   },
+   "native_command_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 240610988,
+      "factorization": [
+       [
+        2,
+        2
+       ],
+       [
+        1453,
+        1
+       ],
+       [
+        41399,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 116473991094,
+      "factorization": [
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        3
+       ],
+       [
+        3331,
+        1
+       ],
+       [
+        647531,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "120305494/58236995547",
+    "whole": 0,
+    "remainder": 240610988,
+    "denominator": 116473991094
+   },
+   "whole_group_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 852477145,
+      "factorization": [
+       [
+        5,
+        1
+       ],
+       [
+        13,
+        1
+       ],
+       [
+        739,
+        1
+       ],
+       [
+        17747,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 116473991094,
+      "factorization": [
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        3
+       ],
+       [
+        3331,
+        1
+       ],
+       [
+        647531,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "852477145/116473991094",
+    "whole": 0,
+    "remainder": 852477145,
+    "denominator": 116473991094
+   },
+   "projection_error_ns": {
+    "integer": 0,
+    "factorization": []
+   },
+   "whole_owned_group_CPU_ns": {
+    "integer": 1337537000,
+    "factorization": [
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      433,
+      1
+     ],
+     [
+      3089,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_user_us": {
+    "integer": 466806,
+    "factorization": [
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      77801,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_system_us": {
+    "integer": 83840,
+    "factorization": [
+     [
+      2,
+      7
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      131,
+      1
+     ]
+    ]
+   },
+   "peak_child_RSS_KiB": {
+    "integer": 35708,
+    "factorization": [
+     [
+      2,
+      2
+     ],
+     [
+      79,
+      1
+     ],
+     [
+      113,
+      1
+     ]
+    ]
+   },
+   "charged_group_peak_bytes": {
+    "integer": 39469056,
+    "factorization": [
+     [
+      2,
+      14
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      73,
+      1
+     ]
+    ]
+   },
+   "reservation_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "ceiling_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "time_window_observational": true,
+   "no_cap_or_concurrency_or_pressure_stop": true,
+   "final_false_is_provisional_until_cleanup_acceptance": true
+  }
+ },
+ "binaries": {
+  "acoustic": {
+   "identity": {
+    "sha256": "2df1482ab1c4afef71a7f4fdaf217fc3db175492918f0583a7cd08fee025d9f5",
+    "bytes": 195045568
+   },
+   "source_commit": "220428856ce0a89930fd6e5946180fdfb80ee303",
+   "source_tree": "f740081283f6cc8ddf406ca1ac6e8b3a70439bc0",
+   "fresh_candidate_compilation": true
+  },
+  "advance": {
+   "identity": {
+    "sha256": "0e464abb2fba80f62e7e59f4640aa6e3937579f5db2a1872d6c5dc105e5bce62",
+    "bytes": 299617704
+   },
+   "source_commit": "220428856ce0a89930fd6e5946180fdfb80ee303",
+   "source_tree": "f740081283f6cc8ddf406ca1ac6e8b3a70439bc0",
+   "fresh_candidate_compilation": true
+  },
+  "cold-restore": {
+   "identity": {
+    "sha256": "0e464abb2fba80f62e7e59f4640aa6e3937579f5db2a1872d6c5dc105e5bce62",
+    "bytes": 299617704
+   },
+   "source_commit": "220428856ce0a89930fd6e5946180fdfb80ee303",
+   "source_tree": "f740081283f6cc8ddf406ca1ac6e8b3a70439bc0",
+   "fresh_candidate_compilation": true
+  },
+  "prior-restore": {
+   "identity": {
+    "sha256": "0e464abb2fba80f62e7e59f4640aa6e3937579f5db2a1872d6c5dc105e5bce62",
+    "bytes": 299617704
+   },
+   "source_commit": "220428856ce0a89930fd6e5946180fdfb80ee303",
+   "source_tree": "f740081283f6cc8ddf406ca1ac6e8b3a70439bc0",
+   "fresh_candidate_compilation": true
+  },
+  "continuation": {
+   "identity": {
+    "sha256": "0e464abb2fba80f62e7e59f4640aa6e3937579f5db2a1872d6c5dc105e5bce62",
+    "bytes": 299617704
+   },
+   "source_commit": "220428856ce0a89930fd6e5946180fdfb80ee303",
+   "source_tree": "f740081283f6cc8ddf406ca1ac6e8b3a70439bc0",
+   "fresh_candidate_compilation": true
+  }
+ },
+ "allocation": {
+  "reservation_bytes": 5368709120,
+  "combined_cap_bytes": 8589934592,
+  "job_reservation_bytes": 4294967296,
+  "job_ceiling_bytes": 4294967296,
+  "metadata_ceiling_bytes": 1073741824,
+  "observation_windows_ns": {
+   "gate": 268174139258,
+   "acoustic": 279396475258,
+   "advance": 140266475475,
+   "cold-restore": 140266475475,
+   "prior-restore": 121252849759,
+   "continuation": 116473991094
+  },
+  "compiler_upper_ns": 116022238203,
+  "actual_prior_compiler_charged_peak_bytes": 3008802816,
+  "actual_latest_isolated_developer_compiler_RSS_KiB": 2764672,
+  "Cargo_jobs": 1,
+  "guard_affinity": [
+   23
+  ],
+  "default_native_affinity": [
+   21
+  ],
+  "acoustic_native_affinity": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "acoustic_test_threads": 11,
+  "time_windows_observation_only": true,
+  "no_process_killing_no_bound_raise": true,
+  "allocation_reason": "One4GiB native compiler/test reservation and separate1GiB metadata under shared8GiB. Two compiler reservations plus metadata exceed the shared cap, so Cargo commands are serial. Acoustic fixtures have immutable inputs and private independently mounted residents and outputs;11 physical cores execute together, guardCPU23 is a distinct core. One Cargo compilation job. No reused target or cached candidate artifact.",
+  "projection_reason": "Largest measured compiler116022238203ns plus prior suite78939416050ns and new isolated K84434821005ns. Other checks use prior affected-group upper bounds. Fixed windows observe projection errors; direct queue instructions authorize healthy longer work without arbitrary time/CPU kills."
+ },
+ "measured_headroom_at_admission": {
+  "MemAvailable_bytes": 11182239744,
+  "plan": {
+   "reservation_bytes": 5368709120,
+   "combined_cap_bytes": 8589934592,
+   "job_reservation_bytes": 4294967296,
+   "job_ceiling_bytes": 4294967296,
+   "metadata_ceiling_bytes": 1073741824,
+   "observation_windows_ns": {
+    "gate": 268174139258,
+    "acoustic": 279396475258,
+    "advance": 140266475475,
+    "cold-restore": 140266475475,
+    "prior-restore": 121252849759,
+    "continuation": 116473991094
+   },
+   "compiler_upper_ns": 116022238203,
+   "actual_prior_compiler_charged_peak_bytes": 3008802816,
+   "actual_latest_isolated_developer_compiler_RSS_KiB": 2764672,
+   "Cargo_jobs": 1,
+   "guard_affinity": [
+    23
+   ],
+   "default_native_affinity": [
+    21
+   ],
+   "acoustic_native_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "time_windows_observation_only": true,
+   "no_process_killing_no_bound_raise": true
+  },
+  "lease": {
+   "device": 55,
+   "inode": 55954599,
+   "fd": 3,
+   "start_ticks": "32443732",
+   "joint_batch": true
+  }
+ },
+ "consumer_assertions": {
+  "scope": "Exact retained-next-window acoustic consumer; complete-stream reconstruction and cold/warm resident parity, matched bit series and retained-vs-fresh comparison. Common ladder supplied uncharged; whole retained field, same periodic family. K2 compression withheld if its series exceeds matched S. R/C/S analytical. Known continuation failure and strict all-target Clippy preserved, no all-suite claim.",
+  "source_bound_assertions": [
+   "W1 complete D decoder derives its own prefix/context/frame and consumes every bit; all samples equal truth.",
+   "Actual W1 encoder and independently decoded W1 decoder resident each retain W2; release precedes target comparison and deposition.",
+   "Both actual W1 residents save/restore before warm W2 moves. Typed restoration refusal is warm-only.",
+   "If admitted, cold class stream equals warm; cold decoder consumes complete retained W2 stream with identical samples/endstate and exhaustion.",
+   "Fresh W2 control starts at rest with its own prefix/frame and the same index fibre."
+  ],
+  "expected_failure_test": "hnn::reference::continuation::reached_contact_storage_reacts_together_and_reenters_on_actual_support",
+  "library_inventory": 1208,
+  "scope_exclusions": [
+   "constitution-only attribution",
+   "unseen-family generalization",
+   "standalone checkpoint or file compression",
+   "universal optimality",
+   "n6 consecutive-windows fixture",
+   "393 atomic prior binding"
+  ]
+ },
+ "actual_K1_K2_K3_K4": {
+  "actual_consumer_conformance": true,
+  "K1": {
+   "source_bound_complete_three_arm_reconstruction_assertions_passed": true,
+   "samples_per_window": 120,
+   "warm_retained_stream_exhausted": true
+  },
+  "K2": {
+   "window": [
+    120,
+    240
+   ],
+   "raw_series": [
+    120,
+    6
+   ],
+   "R": 720,
+   "C_series": [
+    360,
+    669
+   ],
+   "C": 1029,
+   "S_series": [
+    1,
+    27,
+    669
+   ],
+   "S": 697,
+   "D_series": [
+    27,
+    5,
+    9,
+    25,
+    669
+   ],
+   "D": 735,
+   "holds": 0,
+   "D_minus_S_series": [
+    0,
+    5,
+    9,
+    25,
+    0,
+    -1
+   ],
+   "D_minus_S": 38,
+   "complete_compression_claim_passes": false
+  },
+  "K3": {
+   "window": [
+    240,
+    360
+   ],
+   "retained_series": [
+    5,
+    5,
+    669
+   ],
+   "retained": 679,
+   "fresh_series": [
+    27,
+    5,
+    9,
+    23,
+    669
+   ],
+   "fresh": 733,
+   "fresh_minus_retained_series": [
+    27,
+    5,
+    4,
+    18,
+    0
+   ],
+   "fresh_minus_retained": 54,
+   "strict_retention_reduction": true,
+   "retained_holds": 0,
+   "fresh_holds": 0,
+   "whole_retained_field_same_periodic_family": true
+  },
+  "K4": {
+   "actual_row": "the encoder and the decoder, each saved and restored cold, encode and decode W2 exactly as the warm ones (10 class bits framed; every sample and the end state equal)",
+   "cold_admitted": true,
+   "cold_encoder_class_bits_equal_warm": true,
+   "cold_decoder_complete_stream_samples_endstate_exhaustion_equal_warm": true,
+   "warm_only_typed_refusal": false
+  },
+  "common_ladder_uncharged": true,
+  "R_C_S_analytical_costs_only": true,
+  "no_universal_optimality_or_standalone_checkpoint_claim": true
+ },
+ "series_factored": {
+  "W1_D": {
+   "integer": 735,
+   "factorization": [
+    [
+     3,
+     1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     7,
+     2
+    ]
+   ]
+  },
+  "W1_S": {
+   "integer": 697,
+   "factorization": [
+    [
+     17,
+     1
+    ],
+    [
+     41,
+     1
+    ]
+   ]
+  },
+  "W1_D_minus_S": {
+   "integer": 38,
+   "factorization": [
+    [
+     2,
+     1
+    ],
+    [
+     19,
+     1
+    ]
+   ]
+  },
+  "W2_retained": {
+   "integer": 679,
+   "factorization": [
+    [
+     7,
+     1
+    ],
+    [
+     97,
+     1
+    ]
+   ]
+  },
+  "W2_fresh": {
+   "integer": 733,
+   "factorization": [
+    [
+     733,
+     1
+    ]
+   ]
+  },
+  "W2_reduction": {
+   "integer": 54,
+   "factorization": [
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     3
+    ]
+   ]
+  }
+ },
+ "known_failure_comparison": {
+  "actual_native_exit": 101,
+  "inventory": {
+   "integer": 1208,
+   "factorization": [
+    [
+     2,
+     3
+    ],
+    [
+     151,
+     1
+    ]
+   ]
+  },
+  "filtered": {
+   "integer": 1207,
+   "factorization": [
+    [
+     17,
+     1
+    ],
+    [
+     71,
+     1
+    ]
+   ]
+  },
+  "binary": {
+   "identity": {
+    "sha256": "0e464abb2fba80f62e7e59f4640aa6e3937579f5db2a1872d6c5dc105e5bce62",
+    "bytes": 299617704
+   },
+   "source_commit": "220428856ce0a89930fd6e5946180fdfb80ee303",
+   "source_tree": "f740081283f6cc8ddf406ca1ac6e8b3a70439bc0",
+   "fresh_candidate_compilation": true
+  },
+  "preserved_independent_exact_e0_baseline": {
+   "native_exit": 101,
+   "library_test_inventory": {
+    "integer": 1208,
+    "factorization": [
+     [
+      2,
+      3
+     ],
+     [
+      151,
+      1
+     ]
+    ]
+   },
+   "filtered_count": 1207,
+   "binary": {
+    "identity": {
+     "sha256": "0943b3fbc3398df3bc88b52e7018eeac554fb987a671ca95a09e92bce3d1741e",
+     "bytes": 299617712
+    },
+    "source_commit": "e0d0c499e41ebdbbe9b62ae9d0904c4e1daefe8f",
+    "source_tree": "be83839ba96f4b9f47f3cd29b43aa8beb83d73c9",
+    "fresh_candidate_compilation": true
+   },
+   "raw_stdout": {
+    "sha256": "96bad0483881814cff5b565cc9cb9aa624b63d71916ce70c5b92dbc209582e74",
+    "bytes": 363
+   },
+   "raw_stderr": {
+    "sha256": "6415d5fa32278577e8e2f34d86e43d5eeeb82f07f40d092e28528ca17525add7",
+    "bytes": 7334
+   },
+   "inventory": {
+    "sha256": "a2fe5f47c53ace8bbb8ecf44a248a5360a83b8a3c0fd2b6c6a8c4e8a6f9a880f",
+    "bytes": 107415
+   },
+   "failure_preserved_not_waived": true
+  },
+  "baseline_source_unchanged_at_failure_owner": true,
+  "same_assertion_and_exact_operands_as_independent_baseline": true,
+  "failure_preserved_not_waived_or_repaired": true,
+  "fresh_current_binary_and_target": true
+ },
+ "worker_full_raw_logs": [
+  {
+   "sha256": "c3f761515a0e9f53901080e25a0b797c6d0ba3582d2f5772adb887f308ba7ee9",
+   "bytes": 2524
+  },
+  {
+   "sha256": "94e640bd268fc509288c9451464690e60d8ae35c5daf66e1ad820ccfaff3ed60",
+   "bytes": 2332
+  }
+ ],
+ "remaining_blockers_and_limits": [
+  "K2 is measured as its exact series; complete-compression is withheld where this D exceeds matched S. R/C/S are analytical comparisons, not newly executed physical bit decoders.",
+  "Common opening/context ladder, grain, range, clocks and prefix-extent policy are supplied uncharged; no standalone checkpoint/file compression or universal optimality result.",
+  "Retained comparison concerns the whole field on the same periodic family; no constitution-only attribution or unseen-family generalization.",
+  "The known exact continuation fixture still fails with no nonzero Factor(0) material movement, as on the independently isolated exact e0 baseline. Broader library is not all-pass.",
+  "Strict all-target Clippy remains unresolved and is not claimed by the required narrower gate.",
+  "Library identity is the unchanged099/e0 source, not393 atomic-prior repair; its distinct receipt remains separate."
+ ],
+ "all_validator_leases_released": {
+  "native_and_common": {
+   "released": true,
+   "quiescence_confirmed": true,
+   "device": 55,
+   "inode": 55954599,
+   "UTC": "2026-10-10T17:16:10.391031+00:00"
+  },
+  "metadata": {
+   "UTC": "2026-10-10T17:16:23.456559+00:00",
+   "unit": "holonics-retained-window-220-controller-20261010-v1.service",
+   "before": {
+    "LoadState": "loaded",
+    "ActiveState": "active",
+    "SubState": "exited",
+    "MainPID": "0",
+    "Result": "success",
+    "ExecMainStatus": "0",
+    "ControlGroup": "",
+    "MemoryCurrent": "[not set]",
+    "MemoryPeak": "668905472",
+    "CPUUsageNSec": "16445578000",
+    "TasksCurrent": "[not set]"
+   },
+   "after": {
+    "LoadState": "not-found",
+    "ActiveState": "inactive",
+    "SubState": "dead",
+    "MainPID": "0",
+    "Result": "success",
+    "ExecMainStatus": "0",
+    "ControlGroup": "",
+    "MemoryCurrent": "[not set]",
+    "MemoryPeak": "[not set]",
+    "CPUUsageNSec": "[not set]",
+    "TasksCurrent": "[not set]"
+   },
+   "stop_exit": 0,
+   "no_active_process_stopped": true,
+   "no_unrelated_unit_touched": true,
+   "all_validator_leases_released": true
+  }
+ },
+ "no_validation_run_restarted_no_bound_raised": true,
+ "privacy": "Private receipt custody under .local only; no publication."
+}

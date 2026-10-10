@@ -218,3 +218,16 @@ declared before the run), the field retained throughout. It reports, per window 
 **The broader family,** where the field's chart has the classes that recur, is next after it: the
 recording's ring 20, against §29's measured block codec. Each step's acceptance is fixed in its own dated
 record before code.
+
+## 12. Native acceptance at `22042885`
+
+[measured] The sole validation queue ran the source from a whole-tree immutable archive with a new isolated
+target ([publication note](receipts/2026-10-10-tone-complete/native-220-v1/PUBLICATION.md)).
+- **Passed:** gate (63 doctests), `acoustic_encoding` 12, the warm/cold advance, cold restore 5, prior
+  restore 1.
+- K1–K4 read exactly as in §7: K2's compression is withheld; K3's 54-bit retained reduction is strict and
+  conditional; K4's cold encoder and decoder match the warm ones.
+- **The known continuation failure** is preserved on this source, whose library equals `099b1d22`.
+- **Not part of this acceptance:** the consecutive-window and attribution follow-ups (§9–§11 on their own
+  branch). They are developer evidence.
+

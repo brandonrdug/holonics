@@ -1,0 +1,84 @@
+{
+  "actual_topology": [
+    {
+      "CPU": 0,
+      "physical_package_id": 0,
+      "core_id": 0,
+      "thread_siblings_list": "0,12"
+    },
+    {
+      "CPU": 1,
+      "physical_package_id": 0,
+      "core_id": 1,
+      "thread_siblings_list": "1,13"
+    },
+    {
+      "CPU": 2,
+      "physical_package_id": 0,
+      "core_id": 2,
+      "thread_siblings_list": "2,14"
+    },
+    {
+      "CPU": 3,
+      "physical_package_id": 0,
+      "core_id": 3,
+      "thread_siblings_list": "3,15"
+    },
+    {
+      "CPU": 4,
+      "physical_package_id": 0,
+      "core_id": 4,
+      "thread_siblings_list": "4,16"
+    },
+    {
+      "CPU": 5,
+      "physical_package_id": 0,
+      "core_id": 5,
+      "thread_siblings_list": "5,17"
+    },
+    {
+      "CPU": 6,
+      "physical_package_id": 0,
+      "core_id": 8,
+      "thread_siblings_list": "6,18"
+    },
+    {
+      "CPU": 7,
+      "physical_package_id": 0,
+      "core_id": 9,
+      "thread_siblings_list": "7,19"
+    },
+    {
+      "CPU": 8,
+      "physical_package_id": 0,
+      "core_id": 10,
+      "thread_siblings_list": "8,20"
+    },
+    {
+      "CPU": 9,
+      "physical_package_id": 0,
+      "core_id": 11,
+      "thread_siblings_list": "9,21"
+    },
+    {
+      "CPU": 10,
+      "physical_package_id": 0,
+      "core_id": 12,
+      "thread_siblings_list": "10,22"
+    },
+    {
+      "CPU": 21,
+      "physical_package_id": 0,
+      "core_id": 11,
+      "thread_siblings_list": "9,21"
+    },
+    {
+      "CPU": 23,
+      "physical_package_id": 0,
+      "core_id": 13,
+      "thread_siblings_list": "11,23"
+    }
+  ],
+  "acoustic_disjoint_physical_cores": true,
+  "guard_separate_core": true
+}

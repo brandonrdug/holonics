@@ -1,0 +1,6 @@
+{
+ "sha256": "79276f48ebda4ea9997933d85e56d9d0ef0e7aa36752f2bf6440bcaf016ee0ad",
+ "bytes": 14994,
+ "recovery_only_no_rerun": true,
+ "scope": "Known exact continuation failure; source library unchanged099/e0. Current candidate fixture will run independently with its new empty target."
+}

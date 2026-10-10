@@ -1,0 +1,6 @@
+{
+  "scope": "Validation helper preparation only, before any native launch",
+  "correction": "Selected existing port helper with EXECUTED_BINARY and --list inventory custody for non-gate checks; original gate helper lacked that branch. All helpers statically parsed and input hashes regenerated before native start. No source edits or failed/restarted native job.",
+  "gate_unchanged": true,
+  "no_authority_or_native_scope_change": true
+}

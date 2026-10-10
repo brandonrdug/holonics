@@ -1,0 +1,57 @@
+{
+ "candidate_commit": "220428856ce0a89930fd6e5946180fdfb80ee303",
+ "candidate_tree": "f740081283f6cc8ddf406ca1ac6e8b3a70439bc0",
+ "full_export_files": 10350,
+ "jobs": [
+  "gate",
+  "acoustic",
+  "advance",
+  "cold-restore",
+  "prior-restore",
+  "continuation"
+ ],
+ "all_helpers_separate_from_source": true,
+ "plan": {
+  "reservation_bytes": 5368709120,
+  "combined_cap_bytes": 8589934592,
+  "job_reservation_bytes": 4294967296,
+  "job_ceiling_bytes": 4294967296,
+  "metadata_ceiling_bytes": 1073741824,
+  "observation_windows_ns": {
+   "gate": 268174139258,
+   "acoustic": 279396475258,
+   "advance": 140266475475,
+   "cold-restore": 140266475475,
+   "prior-restore": 121252849759,
+   "continuation": 116473991094
+  },
+  "compiler_upper_ns": 116022238203,
+  "actual_prior_compiler_charged_peak_bytes": 3008802816,
+  "actual_latest_isolated_developer_compiler_RSS_KiB": 2764672,
+  "Cargo_jobs": 1,
+  "guard_affinity": [
+   23
+  ],
+  "default_native_affinity": [
+   21
+  ],
+  "acoustic_native_affinity": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "acoustic_test_threads": 11,
+  "time_windows_observation_only": true,
+  "no_process_killing_no_bound_raise": true,
+  "allocation_reason": "One4GiB native compiler/test reservation and separate1GiB metadata under shared8GiB. Two compiler reservations plus metadata exceed the shared cap, so Cargo commands are serial. Acoustic fixtures have immutable inputs and private independently mounted residents and outputs;11 physical cores execute together, guardCPU23 is a distinct core. One Cargo compilation job. No reused target or cached candidate artifact.",
+  "projection_reason": "Largest measured compiler116022238203ns plus prior suite78939416050ns and new isolated K84434821005ns. Other checks use prior affected-group upper bounds. Fixed windows observe projection errors; direct queue instructions authorize healthy longer work without arbitrary time/CPU kills."
+ }
+}

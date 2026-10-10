@@ -213,3 +213,17 @@ claim-bearing.)
   - The units after the fresh `Compiling holonics` of this series in the same chain (port, constitution,
     receiving, prior carry, gate) ran this series' binary. They are read again in isolation.
 
+## 9. Native acceptance at `393e6096`
+
+[measured] The sole validation queue ran the repaired source from a whole-tree immutable archive with a
+disjoint target ([publication note](receipts/2026-10-10-prior-certificate/native-393-v1/PUBLICATION.md)).
+- **Passed:** gate (63 doctests), port 17, constitution 42, receiving 38, prior carry 9.
+- The binding refusals and the certificate's readout (108 candidate moves: 100 held, 8 admitted) are
+  confirmed.
+- **The continuation failure** fails on this source and, in an isolated baseline, on the unchanged
+  `e0d0c499`. It is preserved, not waived, and the retraction of §8 stands for the shared-target run alone.
+- **Not claimed:**
+  - the certificate as a measure of learning capacity (§6);
+  - CUDA parity or a measured late re-read refusal;
+  - strict all-target Clippy.
+

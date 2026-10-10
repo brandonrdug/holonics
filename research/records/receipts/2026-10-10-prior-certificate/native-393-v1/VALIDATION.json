@@ -1,0 +1,5324 @@
+{
+ "status": "SCOPED_HOST_PASS_WITH_PRESERVED_BASELINE_FAILURE",
+ "UTC": "2026-10-10T16:53:43.722598+00:00",
+ "candidate_commit": "393e609660a262075aeb0de6c92dbbe1cbb201cc",
+ "candidate_tree": "b57a73d151c5cb4e028072e37e742cb374da707f",
+ "baseline_commit": "e0d0c499e41ebdbbe9b62ae9d0904c4e1daefe8f",
+ "baseline_tree": "be83839ba96f4b9f47f3cd29b43aa8beb83d73c9",
+ "source_pins": {
+  "repaired": {
+   "identity": {
+    "sha256": "5ab2c474a97f41fce83729294ed90710a0078375f8652092fa5eae116e68fa21",
+    "bytes": 2390746
+   },
+   "archive": {
+    "sha256": "9073f30f4cf3bfab4ce03d7d1b554f34a237a3971f103f6336abf3e6f29443c3",
+    "bytes": 577013760
+   },
+   "full_files": 10354,
+   "native_inputs": 341
+  },
+  "baseline": {
+   "identity": {
+    "sha256": "7928c9f621120a68e6710122fb94fdd13b76535c27943ebb984cbba6f4f1fba0",
+    "bytes": 2389694
+   },
+   "archive": {
+    "sha256": "b45663cf276fafb183edc2f4a1d4efac62667418c6d89af76948f6a88ab46014",
+    "bytes": 576911360
+   },
+   "full_files": 10349,
+   "native_inputs": 341
+  }
+ },
+ "both_exact_snapshots_clean_unchanged": true,
+ "fresh_isolated_targets_no_shared_binary": true,
+ "source_edits_Git_writes_publication": false,
+ "preserved_native_failures": {
+  "baseline-continuation": 1208,
+  "repaired-continuation": 1209
+ },
+ "no_all_checks_or_all_suite_PASS_claim": true,
+ "stages": {
+  "baseline-continuation": {
+   "source_commit": "e0d0c499e41ebdbbe9b62ae9d0904c4e1daefe8f",
+   "source_tree": "be83839ba96f4b9f47f3cd29b43aa8beb83d73c9",
+   "source_clean_unchanged_after": true,
+   "command_result": {
+    "exit": 101,
+    "command_wall_ns": 57391318917,
+    "kernel_command_passed": false,
+    "expected_command_exit": true,
+    "whole_stdout_SHA256": "96bad0483881814cff5b565cc9cb9aa624b63d71916ce70c5b92dbc209582e74",
+    "whole_stderr_SHA256": "6415d5fa32278577e8e2f34d86e43d5eeeb82f07f40d092e28528ca17525add7",
+    "source_not_edited": true
+   },
+   "controller_exit": 0,
+   "acceptance": {
+    "passed": true,
+    "final_CPU_receipt": {
+     "sha256": "2ef014bfa99847e22bd2341155720b610e6b552173ff44c1dd434ef677bfb5f2",
+     "bytes": 6032
+    },
+    "cleanup_receipt": {
+     "sha256": "08ff3543a9b9ab497df401db03e564f2c221dd81d03430fe4b4365f53fa1aed8",
+     "bytes": 729
+    },
+    "lease_still_held": true,
+    "scientific_job": false,
+    "requires_matching_release_receipt": true
+   },
+   "release": {
+    "released_after_final_publication_and_owned_unit_cleanup": true,
+    "joint_global_lease_remains_held_by_batch": true,
+    "quiescence_confirmed": true,
+    "monotonic_ns": 323133360627729
+   },
+   "resource_integrity": true,
+   "conformance": true,
+   "passed": true,
+   "native_tests_passed": false,
+   "expected_known_failure": true,
+   "whole_group_CPU_ns": 112212388000,
+   "peak_child_RSS_KiB": 2706548,
+   "charged_group_peak_bytes": "2926784512",
+   "window_ns": 116473991094,
+   "time_window_is_observation_only": true,
+   "stdout": {
+    "sha256": "96bad0483881814cff5b565cc9cb9aa624b63d71916ce70c5b92dbc209582e74",
+    "bytes": 363
+   },
+   "stderr": {
+    "sha256": "6415d5fa32278577e8e2f34d86e43d5eeeb82f07f40d092e28528ca17525add7",
+    "bytes": 7334
+   },
+   "failure_counts": [
+    [
+     "0",
+     "1",
+     "1207"
+    ]
+   ],
+   "library_inventory": {
+    "tests": 1208,
+    "binary": {
+     "sha256": "0943b3fbc3398df3bc88b52e7018eeac554fb987a671ca95a09e92bce3d1741e",
+     "bytes": 299617712
+    },
+    "source_commit": "e0d0c499e41ebdbbe9b62ae9d0904c4e1daefe8f",
+    "exit": 0
+   },
+   "actual_passed_tests": 0,
+   "actual_failed_tests": 1,
+   "expected_failure_provenance_established": true,
+   "failure_is_preserved_not_waived": true
+  },
+  "gate": {
+   "source_commit": "393e609660a262075aeb0de6c92dbbe1cbb201cc",
+   "source_tree": "b57a73d151c5cb4e028072e37e742cb374da707f",
+   "source_clean_unchanged_after": true,
+   "command_result": {
+    "exit": 0,
+    "command_wall_ns": 107220087826,
+    "kernel_command_passed": true,
+    "expected_command_exit": true,
+    "whole_stdout_SHA256": "dbdcb9fbb481b0072c6d730633fb11fb86abcaa408e471e8dc63378c301e8824",
+    "whole_stderr_SHA256": "9c108c50bfd299d6607b47af051fcf3feaf1996ceefe46f7f8ee92fa165cb327",
+    "source_not_edited": true
+   },
+   "controller_exit": 0,
+   "acceptance": {
+    "passed": true,
+    "final_CPU_receipt": {
+     "sha256": "a51ba6264d0819f42583644b15d796a2d5cfde1b6c897c1cd7d603e38c9a1243",
+     "bytes": 5488
+    },
+    "cleanup_receipt": {
+     "sha256": "379c5806b05c788dcd26e725812ecbc9cd1c3ad3f327e2e98f0e5eb5142ec590",
+     "bytes": 695
+    },
+    "lease_still_held": true,
+    "scientific_job": false,
+    "requires_matching_release_receipt": true
+   },
+   "release": {
+    "released_after_final_publication_and_owned_unit_cleanup": true,
+    "joint_global_lease_remains_held_by_batch": true,
+    "quiescence_confirmed": true,
+    "monotonic_ns": 323244291995310
+   },
+   "resource_integrity": true,
+   "conformance": true,
+   "passed": true,
+   "native_tests_passed": true,
+   "expected_known_failure": false,
+   "whole_group_CPU_ns": 208507574000,
+   "peak_child_RSS_KiB": 1784832,
+   "charged_group_peak_bytes": "2119999488",
+   "window_ns": 268174139258,
+   "time_window_is_observation_only": true,
+   "stdout": {
+    "sha256": "dbdcb9fbb481b0072c6d730633fb11fb86abcaa408e471e8dc63378c301e8824",
+    "bytes": 6463
+   },
+   "stderr": {
+    "sha256": "9c108c50bfd299d6607b47af051fcf3feaf1996ceefe46f7f8ee92fa165cb327",
+    "bytes": 385233
+   },
+   "test_counts": [
+    [
+     "63",
+     "0"
+    ]
+   ],
+   "actual_passed_tests": 63
+  },
+  "port": {
+   "source_commit": "393e609660a262075aeb0de6c92dbbe1cbb201cc",
+   "source_tree": "b57a73d151c5cb4e028072e37e742cb374da707f",
+   "source_clean_unchanged_after": true,
+   "command_result": {
+    "exit": 0,
+    "command_wall_ns": 67902843791,
+    "kernel_command_passed": true,
+    "expected_command_exit": true,
+    "whole_stdout_SHA256": "fefb15a58acee0a7bef85b18ccc72be80165f22efd5430e2d9b868d63712ab46",
+    "whole_stderr_SHA256": "5445691af5ffdb214130b15533059631f9498dad46d4a99b7a88493e8d1db758",
+    "source_not_edited": true
+   },
+   "controller_exit": 0,
+   "acceptance": {
+    "passed": true,
+    "final_CPU_receipt": {
+     "sha256": "c9fbfc1fde8b4f699d1838cd3496e7c9f234c3f14da72e9bdae66c646dd60055",
+     "bytes": 5488
+    },
+    "cleanup_receipt": {
+     "sha256": "4e521f3d269981563fbf69aef6414269a8b4643a486d9e1560328926ee7a13e6",
+     "bytes": 695
+    },
+    "lease_still_held": true,
+    "scientific_job": false,
+    "requires_matching_release_receipt": true
+   },
+   "release": {
+    "released_after_final_publication_and_owned_unit_cleanup": true,
+    "joint_global_lease_remains_held_by_batch": true,
+    "quiescence_confirmed": true,
+    "monotonic_ns": 323315362708517
+   },
+   "resource_integrity": true,
+   "conformance": true,
+   "passed": true,
+   "native_tests_passed": true,
+   "expected_known_failure": false,
+   "whole_group_CPU_ns": 132446033000,
+   "peak_child_RSS_KiB": 2691992,
+   "charged_group_peak_bytes": "2832130048",
+   "window_ns": 120318639036,
+   "time_window_is_observation_only": true,
+   "stdout": {
+    "sha256": "fefb15a58acee0a7bef85b18ccc72be80165f22efd5430e2d9b868d63712ab46",
+    "bytes": 1588
+   },
+   "stderr": {
+    "sha256": "5445691af5ffdb214130b15533059631f9498dad46d4a99b7a88493e8d1db758",
+    "bytes": 994
+   },
+   "test_counts": [
+    [
+     "17",
+     "0"
+    ]
+   ],
+   "actual_passed_tests": 17
+  },
+  "constitution": {
+   "source_commit": "393e609660a262075aeb0de6c92dbbe1cbb201cc",
+   "source_tree": "b57a73d151c5cb4e028072e37e742cb374da707f",
+   "source_clean_unchanged_after": true,
+   "command_result": {
+    "exit": 0,
+    "command_wall_ns": 5886790681,
+    "kernel_command_passed": true,
+    "expected_command_exit": true,
+    "whole_stdout_SHA256": "a0bfe811826cca215757ab4d55cd69c5afd3aaec81447444d8b6b4bc9575154a",
+    "whole_stderr_SHA256": "a1eb7af50632214b8931bcb3f062446686c78b3af042415517b07fd7f029e0be",
+    "source_not_edited": true
+   },
+   "controller_exit": 0,
+   "acceptance": {
+    "passed": true,
+    "final_CPU_receipt": {
+     "sha256": "fd4e88845a392e2ec02c484ad8178b65735436123d41770d4493fcd6c87f96ef",
+     "bytes": 5735
+    },
+    "cleanup_receipt": {
+     "sha256": "ca69cdad8b1517a24e56a1c5f9df5a4ff9bb89ceed0dab62c627df7a73368349",
+     "bytes": 711
+    },
+    "lease_still_held": true,
+    "scientific_job": false,
+    "requires_matching_release_receipt": true
+   },
+   "release": {
+    "released_after_final_publication_and_owned_unit_cleanup": true,
+    "joint_global_lease_remains_held_by_batch": true,
+    "quiescence_confirmed": true,
+    "monotonic_ns": 323324311048621
+   },
+   "resource_integrity": true,
+   "conformance": true,
+   "passed": true,
+   "native_tests_passed": true,
+   "expected_known_failure": false,
+   "whole_group_CPU_ns": 12058595000,
+   "peak_child_RSS_KiB": 40116,
+   "charged_group_peak_bytes": "44834816",
+   "window_ns": 117690097440,
+   "time_window_is_observation_only": true,
+   "stdout": {
+    "sha256": "a0bfe811826cca215757ab4d55cd69c5afd3aaec81447444d8b6b4bc9575154a",
+    "bytes": 4141
+   },
+   "stderr": {
+    "sha256": "a1eb7af50632214b8931bcb3f062446686c78b3af042415517b07fd7f029e0be",
+    "bytes": 707
+   },
+   "test_counts": [
+    [
+     "42",
+     "0"
+    ]
+   ],
+   "actual_passed_tests": 42
+  },
+  "receiving": {
+   "source_commit": "393e609660a262075aeb0de6c92dbbe1cbb201cc",
+   "source_tree": "b57a73d151c5cb4e028072e37e742cb374da707f",
+   "source_clean_unchanged_after": true,
+   "command_result": {
+    "exit": 0,
+    "command_wall_ns": 27080382945,
+    "kernel_command_passed": true,
+    "expected_command_exit": true,
+    "whole_stdout_SHA256": "1490618e5d91324313d188041f3fc7f7b66e27c34259dd6d615d09ed69f2c53f",
+    "whole_stderr_SHA256": "b9998a785c96e413d7a8c4bc3813b18b1b9585168d3a7a443672abe283ca5df5",
+    "source_not_edited": true
+   },
+   "controller_exit": 0,
+   "acceptance": {
+    "passed": true,
+    "final_CPU_receipt": {
+     "sha256": "b25bef2b246861928674b5b394ef5f6c01d62553dad51666c1f0ca5d80eb7c15",
+     "bytes": 5641
+    },
+    "cleanup_receipt": {
+     "sha256": "55d9ad673db4027fc2bc67e1880aa49304a7bc3ba596d55c7b437caa59270a75",
+     "bytes": 705
+    },
+    "lease_still_held": true,
+    "scientific_job": false,
+    "requires_matching_release_receipt": true
+   },
+   "release": {
+    "released_after_final_publication_and_owned_unit_cleanup": true,
+    "joint_global_lease_remains_held_by_batch": true,
+    "quiescence_confirmed": true,
+    "monotonic_ns": 323353578739785
+   },
+   "resource_integrity": true,
+   "conformance": true,
+   "passed": true,
+   "native_tests_passed": true,
+   "expected_known_failure": false,
+   "whole_group_CPU_ns": 53505172000,
+   "peak_child_RSS_KiB": 40552,
+   "charged_group_peak_bytes": "39948288",
+   "window_ns": 140266475475,
+   "time_window_is_observation_only": true,
+   "stdout": {
+    "sha256": "1490618e5d91324313d188041f3fc7f7b66e27c34259dd6d615d09ed69f2c53f",
+    "bytes": 73396
+   },
+   "stderr": {
+    "sha256": "b9998a785c96e413d7a8c4bc3813b18b1b9585168d3a7a443672abe283ca5df5",
+    "bytes": 1265
+   },
+   "test_counts": [
+    [
+     "38",
+     "0"
+    ]
+   ],
+   "actual_passed_tests": 38
+  },
+  "prior-carry": {
+   "source_commit": "393e609660a262075aeb0de6c92dbbe1cbb201cc",
+   "source_tree": "b57a73d151c5cb4e028072e37e742cb374da707f",
+   "source_clean_unchanged_after": true,
+   "command_result": {
+    "exit": 0,
+    "command_wall_ns": 15925855294,
+    "kernel_command_passed": true,
+    "expected_command_exit": true,
+    "whole_stdout_SHA256": "1dae9f138ec192b00536f357edae9ad64d62a3ad0dadefe9bf84c8d79880e6d5",
+    "whole_stderr_SHA256": "d76c818a344a8c57df3c0edb074ac2a1c099242849af1cd5a6eb660097bbee52",
+    "source_not_edited": true
+   },
+   "controller_exit": 0,
+   "acceptance": {
+    "passed": true,
+    "final_CPU_receipt": {
+     "sha256": "46183fb0717d058598aaf119ca518fad27214dce2cb98a28dafcbaab33e4172a",
+     "bytes": 5705
+    },
+    "cleanup_receipt": {
+     "sha256": "ad4c0164b0112702c98f2fcc2b2c5bab39e298df046711edaffcfcd6c91cc296",
+     "bytes": 709
+    },
+    "lease_still_held": true,
+    "scientific_job": false,
+    "requires_matching_release_receipt": true
+   },
+   "release": {
+    "released_after_final_publication_and_owned_unit_cleanup": true,
+    "joint_global_lease_remains_held_by_batch": true,
+    "quiescence_confirmed": true,
+    "monotonic_ns": 323371717340376
+   },
+   "resource_integrity": true,
+   "conformance": true,
+   "passed": true,
+   "native_tests_passed": true,
+   "expected_known_failure": false,
+   "whole_group_CPU_ns": 31690220000,
+   "peak_child_RSS_KiB": 37368,
+   "charged_group_peak_bytes": "39739392",
+   "window_ns": 121252849759,
+   "time_window_is_observation_only": true,
+   "stdout": {
+    "sha256": "1dae9f138ec192b00536f357edae9ad64d62a3ad0dadefe9bf84c8d79880e6d5",
+    "bytes": 1133
+   },
+   "stderr": {
+    "sha256": "d76c818a344a8c57df3c0edb074ac2a1c099242849af1cd5a6eb660097bbee52",
+    "bytes": 707
+   },
+   "test_counts": [
+    [
+     "9",
+     "0"
+    ]
+   ],
+   "actual_passed_tests": 9
+  },
+  "repaired-continuation": {
+   "source_commit": "393e609660a262075aeb0de6c92dbbe1cbb201cc",
+   "source_tree": "b57a73d151c5cb4e028072e37e742cb374da707f",
+   "source_clean_unchanged_after": true,
+   "command_result": {
+    "exit": 101,
+    "command_wall_ns": 233427854,
+    "kernel_command_passed": false,
+    "expected_command_exit": true,
+    "whole_stdout_SHA256": "18b356f5391f0c44873bf0c902e3009d80f956140abfb4dd46990507c623cbd8",
+    "whole_stderr_SHA256": "b7e2eb644a17466591e1c79186111d942ad9a7845927910581107ca5278f0dec",
+    "source_not_edited": true
+   },
+   "controller_exit": 0,
+   "acceptance": {
+    "passed": true,
+    "final_CPU_receipt": {
+     "sha256": "d447f7ecfc7c87f8cf2a07361f08d593613b6d0af1e3e2db821621be5357566b",
+     "bytes": 6016
+    },
+    "cleanup_receipt": {
+     "sha256": "39e4e5e5f009236f31f928fcd23f45d584861c9a6156a803d7e5f6ee7fb4cf26",
+     "bytes": 729
+    },
+    "lease_still_held": true,
+    "scientific_job": false,
+    "requires_matching_release_receipt": true
+   },
+   "release": {
+    "released_after_final_publication_and_owned_unit_cleanup": true,
+    "joint_global_lease_remains_held_by_batch": true,
+    "quiescence_confirmed": true,
+    "monotonic_ns": 323374305452588
+   },
+   "resource_integrity": true,
+   "conformance": true,
+   "passed": true,
+   "native_tests_passed": false,
+   "expected_known_failure": true,
+   "whole_group_CPU_ns": 1288245000,
+   "peak_child_RSS_KiB": 35708,
+   "charged_group_peak_bytes": "39469056",
+   "window_ns": 116473991094,
+   "time_window_is_observation_only": true,
+   "stdout": {
+    "sha256": "18b356f5391f0c44873bf0c902e3009d80f956140abfb4dd46990507c623cbd8",
+    "bytes": 363
+   },
+   "stderr": {
+    "sha256": "b7e2eb644a17466591e1c79186111d942ad9a7845927910581107ca5278f0dec",
+    "bytes": 6658
+   },
+   "failure_counts": [
+    [
+     "0",
+     "1",
+     "1208"
+    ]
+   ],
+   "library_inventory": {
+    "tests": 1209,
+    "binary": {
+     "sha256": "072fd96d1a9dfe663950a7fcfb2d06caf950d91c3641c092ab8b136da685d457",
+     "bytes": 299859952
+    },
+    "source_commit": "393e609660a262075aeb0de6c92dbbe1cbb201cc",
+    "exit": 0
+   },
+   "actual_passed_tests": 0,
+   "actual_failed_tests": 1,
+   "expected_failure_provenance_established": true,
+   "failure_is_preserved_not_waived": true
+  }
+ },
+ "resources": {
+  "baseline-continuation": {
+   "actual_start_UTC": "2026-10-10T16:47:39.444068+00:00",
+   "PID": 2140130,
+   "actual_argv_SHA256": "2984673e5ac6bfa2c215aef4a3abd8a59821828f0150bbd96a46943cca142f67",
+   "native_command_wall_ns": {
+    "integer": 57391318917,
+    "factorization": [
+     [
+      3,
+      2
+     ],
+     [
+      1109,
+      1
+     ],
+     [
+      5750057,
+      1
+     ]
+    ]
+   },
+   "whole_owned_group_wall_ns": {
+    "integer": 58083552533,
+    "factorization": [
+     [
+      41,
+      1
+     ],
+     [
+      5381,
+      1
+     ],
+     [
+      263273,
+      1
+     ]
+    ]
+   },
+   "projection_ns": {
+    "integer": 116473991094,
+    "factorization": [
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3331,
+      1
+     ],
+     [
+      647531,
+      1
+     ]
+    ]
+   },
+   "native_command_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 57391318917,
+      "factorization": [
+       [
+        3,
+        2
+       ],
+       [
+        1109,
+        1
+       ],
+       [
+        5750057,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 116473991094,
+      "factorization": [
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        3
+       ],
+       [
+        3331,
+        1
+       ],
+       [
+        647531,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "6376813213/12941554566",
+    "whole": 0,
+    "remainder": 57391318917,
+    "denominator": 116473991094
+   },
+   "whole_group_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 58083552533,
+      "factorization": [
+       [
+        41,
+        1
+       ],
+       [
+        5381,
+        1
+       ],
+       [
+        263273,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 116473991094,
+      "factorization": [
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        3
+       ],
+       [
+        3331,
+        1
+       ],
+       [
+        647531,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "58083552533/116473991094",
+    "whole": 0,
+    "remainder": 58083552533,
+    "denominator": 116473991094
+   },
+   "projection_error_ns": 0,
+   "whole_owned_group_CPU_ns": {
+    "integer": 112212388000,
+    "factorization": [
+     [
+      2,
+      5
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      73,
+      1
+     ],
+     [
+      384289,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_user_us": {
+    "integer": 52131948,
+    "factorization": [
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      463,
+      1
+     ],
+     [
+      853,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_system_us": {
+    "integer": 4319696,
+    "factorization": [
+     [
+      2,
+      4
+     ],
+     [
+      269981,
+      1
+     ]
+    ]
+   },
+   "peak_child_RSS_KiB": {
+    "integer": 2706548,
+    "factorization": [
+     [
+      2,
+      2
+     ],
+     [
+      13,
+      1
+     ],
+     [
+      23,
+      1
+     ],
+     [
+      31,
+      1
+     ],
+     [
+      73,
+      1
+     ]
+    ]
+   },
+   "charged_group_peak_bytes": {
+    "integer": 2926784512,
+    "factorization": [
+     [
+      2,
+      12
+     ],
+     [
+      83,
+      1
+     ],
+     [
+      8609,
+      1
+     ]
+    ]
+   },
+   "reservation_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "ceiling_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "time_window_observational": true,
+   "no_cap_or_concurrency_or_pressure_stop": true,
+   "final_false_is_provisional_until_cleanup_acceptance": true
+  },
+  "gate": {
+   "actual_start_UTC": "2026-10-10T16:48:40.840105+00:00",
+   "PID": 2141138,
+   "actual_argv_SHA256": "d550611f30d55dbb22f662fede567e4c4653fff90daec1402b19e1c8ba9572fb",
+   "native_command_wall_ns": {
+    "integer": 107220087826,
+    "factorization": [
+     [
+      2,
+      1
+     ],
+     [
+      337,
+      1
+     ],
+     [
+      159080249,
+      1
+     ]
+    ]
+   },
+   "whole_owned_group_wall_ns": {
+    "integer": 107625534250,
+    "factorization": [
+     [
+      2,
+      1
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      13,
+      1
+     ],
+     [
+      33115549,
+      1
+     ]
+    ]
+   },
+   "projection_ns": {
+    "integer": 268174139258,
+    "factorization": [
+     [
+      2,
+      1
+     ],
+     [
+      19,
+      1
+     ],
+     [
+      73,
+      1
+     ],
+     [
+      83,
+      1
+     ],
+     [
+      1164749,
+      1
+     ]
+    ]
+   },
+   "native_command_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 107220087826,
+      "factorization": [
+       [
+        2,
+        1
+       ],
+       [
+        337,
+        1
+       ],
+       [
+        159080249,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 268174139258,
+      "factorization": [
+       [
+        2,
+        1
+       ],
+       [
+        19,
+        1
+       ],
+       [
+        73,
+        1
+       ],
+       [
+        83,
+        1
+       ],
+       [
+        1164749,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "53610043913/134087069629",
+    "whole": 0,
+    "remainder": 107220087826,
+    "denominator": 268174139258
+   },
+   "whole_group_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 107625534250,
+      "factorization": [
+       [
+        2,
+        1
+       ],
+       [
+        5,
+        3
+       ],
+       [
+        13,
+        1
+       ],
+       [
+        33115549,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 268174139258,
+      "factorization": [
+       [
+        2,
+        1
+       ],
+       [
+        19,
+        1
+       ],
+       [
+        73,
+        1
+       ],
+       [
+        83,
+        1
+       ],
+       [
+        1164749,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "53812767125/134087069629",
+    "whole": 0,
+    "remainder": 107625534250,
+    "denominator": 268174139258
+   },
+   "projection_error_ns": 0,
+   "whole_owned_group_CPU_ns": {
+    "integer": 208507574000,
+    "factorization": [
+     [
+      2,
+      4
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      2663,
+      1
+     ],
+     [
+      3559,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_user_us": {
+    "integer": 95596105,
+    "factorization": [
+     [
+      5,
+      1
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      317,
+      1
+     ],
+     [
+      5483,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_system_us": {
+    "integer": 9539764,
+    "factorization": [
+     [
+      2,
+      2
+     ],
+     [
+      13,
+      1
+     ],
+     [
+      383,
+      1
+     ],
+     [
+      479,
+      1
+     ]
+    ]
+   },
+   "peak_child_RSS_KiB": {
+    "integer": 1784832,
+    "factorization": [
+     [
+      2,
+      10
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      83,
+      1
+     ]
+    ]
+   },
+   "charged_group_peak_bytes": {
+    "integer": 2119999488,
+    "factorization": [
+     [
+      2,
+      13
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      86263,
+      1
+     ]
+    ]
+   },
+   "reservation_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "ceiling_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "time_window_observational": true,
+   "no_cap_or_concurrency_or_pressure_stop": true,
+   "final_false_is_provisional_until_cleanup_acceptance": true
+  },
+  "port": {
+   "actual_start_UTC": "2026-10-10T16:50:31.091924+00:00",
+   "PID": 2143360,
+   "actual_argv_SHA256": "8969f0458cd25ed01c505e138d7f6fa6735345f878f8e9476fa2edecd3cb0476",
+   "native_command_wall_ns": {
+    "integer": 67902843791,
+    "factorization": [
+     [
+      9277,
+      1
+     ],
+     [
+      7319483,
+      1
+     ]
+    ]
+   },
+   "whole_owned_group_wall_ns": {
+    "integer": 68457836047,
+    "factorization": [
+     [
+      68457836047,
+      1
+     ]
+    ]
+   },
+   "projection_ns": {
+    "integer": 120318639036,
+    "factorization": [
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      10026553253,
+      1
+     ]
+    ]
+   },
+   "native_command_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 67902843791,
+      "factorization": [
+       [
+        9277,
+        1
+       ],
+       [
+        7319483,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 120318639036,
+      "factorization": [
+       [
+        2,
+        2
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        10026553253,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "67902843791/120318639036",
+    "whole": 0,
+    "remainder": 67902843791,
+    "denominator": 120318639036
+   },
+   "whole_group_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 68457836047,
+      "factorization": [
+       [
+        68457836047,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 120318639036,
+      "factorization": [
+       [
+        2,
+        2
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        10026553253,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "68457836047/120318639036",
+    "whole": 0,
+    "remainder": 68457836047,
+    "denominator": 120318639036
+   },
+   "projection_error_ns": 0,
+   "whole_owned_group_CPU_ns": {
+    "integer": 132446033000,
+    "factorization": [
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      132446033,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_user_us": {
+    "integer": 63256458,
+    "factorization": [
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      37,
+      1
+     ],
+     [
+      83,
+      1
+     ],
+     [
+      3433,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_system_us": {
+    "integer": 3652282,
+    "factorization": [
+     [
+      2,
+      1
+     ],
+     [
+      1826141,
+      1
+     ]
+    ]
+   },
+   "peak_child_RSS_KiB": {
+    "integer": 2691992,
+    "factorization": [
+     [
+      2,
+      3
+     ],
+     [
+      336499,
+      1
+     ]
+    ]
+   },
+   "charged_group_peak_bytes": {
+    "integer": 2832130048,
+    "factorization": [
+     [
+      2,
+      13
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      53,
+      1
+     ],
+     [
+      593,
+      1
+     ]
+    ]
+   },
+   "reservation_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "ceiling_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "time_window_observational": true,
+   "no_cap_or_concurrency_or_pressure_stop": true,
+   "final_false_is_provisional_until_cleanup_acceptance": true
+  },
+  "constitution": {
+   "actual_start_UTC": "2026-10-10T16:51:42.167854+00:00",
+   "PID": 2144265,
+   "actual_argv_SHA256": "efdf0bcd53a57ed19c7e34b589d1e5f64fa2b8ccc06ec6b0a21b4f12a71bd99c",
+   "native_command_wall_ns": {
+    "integer": 5886790681,
+    "factorization": [
+     [
+      5886790681,
+      1
+     ]
+    ]
+   },
+   "whole_owned_group_wall_ns": {
+    "integer": 6315718285,
+    "factorization": [
+     [
+      5,
+      1
+     ],
+     [
+      157,
+      1
+     ],
+     [
+      787,
+      1
+     ],
+     [
+      10223,
+      1
+     ]
+    ]
+   },
+   "projection_ns": {
+    "integer": 117690097440,
+    "factorization": [
+     [
+      2,
+      5
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      245187703,
+      1
+     ]
+    ]
+   },
+   "native_command_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 5886790681,
+      "factorization": [
+       [
+        5886790681,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 117690097440,
+      "factorization": [
+       [
+        2,
+        5
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        5,
+        1
+       ],
+       [
+        245187703,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "5886790681/117690097440",
+    "whole": 0,
+    "remainder": 5886790681,
+    "denominator": 117690097440
+   },
+   "whole_group_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 6315718285,
+      "factorization": [
+       [
+        5,
+        1
+       ],
+       [
+        157,
+        1
+       ],
+       [
+        787,
+        1
+       ],
+       [
+        10223,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 117690097440,
+      "factorization": [
+       [
+        2,
+        5
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        5,
+        1
+       ],
+       [
+        245187703,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "1263143657/23538019488",
+    "whole": 0,
+    "remainder": 6315718285,
+    "denominator": 117690097440
+   },
+   "projection_error_ns": 0,
+   "whole_owned_group_CPU_ns": {
+    "integer": 12058595000,
+    "factorization": [
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      1289,
+      1
+     ],
+     [
+      1871,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_user_us": {
+    "integer": 5869145,
+    "factorization": [
+     [
+      5,
+      1
+     ],
+     [
+      1173829,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_system_us": {
+    "integer": 155527,
+    "factorization": [
+     [
+      29,
+      1
+     ],
+     [
+      31,
+      1
+     ],
+     [
+      173,
+      1
+     ]
+    ]
+   },
+   "peak_child_RSS_KiB": {
+    "integer": 40116,
+    "factorization": [
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3343,
+      1
+     ]
+    ]
+   },
+   "charged_group_peak_bytes": {
+    "integer": 44834816,
+    "factorization": [
+     [
+      2,
+      13
+     ],
+     [
+      13,
+      1
+     ],
+     [
+      421,
+      1
+     ]
+    ]
+   },
+   "reservation_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "ceiling_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "time_window_observational": true,
+   "no_cap_or_concurrency_or_pressure_stop": true,
+   "final_false_is_provisional_until_cleanup_acceptance": true
+  },
+  "receiving": {
+   "actual_start_UTC": "2026-10-10T16:51:50.246395+00:00",
+   "PID": 2144398,
+   "actual_argv_SHA256": "a33617a5ad9464e64d6d6119bddd6d6acf3b0d95e8544a6a1373c43abf522808",
+   "native_command_wall_ns": {
+    "integer": 27080382945,
+    "factorization": [
+     [
+      3,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      41,
+      1
+     ],
+     [
+      193,
+      1
+     ],
+     [
+      2963,
+      1
+     ]
+    ]
+   },
+   "whole_owned_group_wall_ns": {
+    "integer": 27498790102,
+    "factorization": [
+     [
+      2,
+      1
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      109,
+      1
+     ],
+     [
+      2574311,
+      1
+     ]
+    ]
+   },
+   "projection_ns": {
+    "integer": 140266475475,
+    "factorization": [
+     [
+      3,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      2143,
+      1
+     ],
+     [
+      124673,
+      1
+     ]
+    ]
+   },
+   "native_command_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 27080382945,
+      "factorization": [
+       [
+        3,
+        1
+       ],
+       [
+        5,
+        1
+       ],
+       [
+        7,
+        1
+       ],
+       [
+        11,
+        1
+       ],
+       [
+        41,
+        1
+       ],
+       [
+        193,
+        1
+       ],
+       [
+        2963,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 140266475475,
+      "factorization": [
+       [
+        3,
+        1
+       ],
+       [
+        5,
+        2
+       ],
+       [
+        7,
+        1
+       ],
+       [
+        2143,
+        1
+       ],
+       [
+        124673,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "257908409/1335871195",
+    "whole": 0,
+    "remainder": 27080382945,
+    "denominator": 140266475475
+   },
+   "whole_group_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 27498790102,
+      "factorization": [
+       [
+        2,
+        1
+       ],
+       [
+        7,
+        2
+       ],
+       [
+        109,
+        1
+       ],
+       [
+        2574311,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 140266475475,
+      "factorization": [
+       [
+        3,
+        1
+       ],
+       [
+        5,
+        2
+       ],
+       [
+        7,
+        1
+       ],
+       [
+        2143,
+        1
+       ],
+       [
+        124673,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "3928398586/20038067925",
+    "whole": 0,
+    "remainder": 27498790102,
+    "denominator": 140266475475
+   },
+   "projection_error_ns": 0,
+   "whole_owned_group_CPU_ns": {
+    "integer": 53505172000,
+    "factorization": [
+     [
+      2,
+      5
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      1910899,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_user_us": {
+    "integer": 26823405,
+    "factorization": [
+     [
+      3,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      23,
+      1
+     ],
+     [
+      29,
+      1
+     ],
+     [
+      383,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_system_us": {
+    "integer": 330209,
+    "factorization": [
+     [
+      11,
+      2
+     ],
+     [
+      2729,
+      1
+     ]
+    ]
+   },
+   "peak_child_RSS_KiB": {
+    "integer": 40552,
+    "factorization": [
+     [
+      2,
+      3
+     ],
+     [
+      37,
+      1
+     ],
+     [
+      137,
+      1
+     ]
+    ]
+   },
+   "charged_group_peak_bytes": {
+    "integer": 39948288,
+    "factorization": [
+     [
+      2,
+      12
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3251,
+      1
+     ]
+    ]
+   },
+   "reservation_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "ceiling_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "time_window_observational": true,
+   "no_cap_or_concurrency_or_pressure_stop": true,
+   "final_false_is_provisional_until_cleanup_acceptance": true
+  },
+  "prior-carry": {
+   "actual_start_UTC": "2026-10-10T16:52:19.534299+00:00",
+   "PID": 2144611,
+   "actual_argv_SHA256": "0850bb38f3db63106b28dd08ca1a1431fe2b6abf1e35898ef388af01eb819a2e",
+   "native_command_wall_ns": {
+    "integer": 15925855294,
+    "factorization": [
+     [
+      2,
+      1
+     ],
+     [
+      22817,
+      1
+     ],
+     [
+      348991,
+      1
+     ]
+    ]
+   },
+   "whole_owned_group_wall_ns": {
+    "integer": 16344226954,
+    "factorization": [
+     [
+      2,
+      1
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      742919407,
+      1
+     ]
+    ]
+   },
+   "projection_ns": {
+    "integer": 121252849759,
+    "factorization": [
+     [
+      23,
+      1
+     ],
+     [
+      2843,
+      1
+     ],
+     [
+      1854331,
+      1
+     ]
+    ]
+   },
+   "native_command_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 15925855294,
+      "factorization": [
+       [
+        2,
+        1
+       ],
+       [
+        22817,
+        1
+       ],
+       [
+        348991,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 121252849759,
+      "factorization": [
+       [
+        23,
+        1
+       ],
+       [
+        2843,
+        1
+       ],
+       [
+        1854331,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "15925855294/121252849759",
+    "whole": 0,
+    "remainder": 15925855294,
+    "denominator": 121252849759
+   },
+   "whole_group_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 16344226954,
+      "factorization": [
+       [
+        2,
+        1
+       ],
+       [
+        11,
+        1
+       ],
+       [
+        742919407,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 121252849759,
+      "factorization": [
+       [
+        23,
+        1
+       ],
+       [
+        2843,
+        1
+       ],
+       [
+        1854331,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "16344226954/121252849759",
+    "whole": 0,
+    "remainder": 16344226954,
+    "denominator": 121252849759
+   },
+   "projection_error_ns": 0,
+   "whole_owned_group_CPU_ns": {
+    "integer": 31690220000,
+    "factorization": [
+     [
+      2,
+      5
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      47,
+      1
+     ],
+     [
+      33713,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_user_us": {
+    "integer": 15860270,
+    "factorization": [
+     [
+      2,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      1586027,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_system_us": {
+    "integer": 177485,
+    "factorization": [
+     [
+      5,
+      1
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      461,
+      1
+     ]
+    ]
+   },
+   "peak_child_RSS_KiB": {
+    "integer": 37368,
+    "factorization": [
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      173,
+      1
+     ]
+    ]
+   },
+   "charged_group_peak_bytes": {
+    "integer": 39739392,
+    "factorization": [
+     [
+      2,
+      13
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      11,
+      1
+     ]
+    ]
+   },
+   "reservation_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "ceiling_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "time_window_observational": true,
+   "no_cap_or_concurrency_or_pressure_stop": true,
+   "final_false_is_provisional_until_cleanup_acceptance": true
+  },
+  "repaired-continuation": {
+   "actual_start_UTC": "2026-10-10T16:52:37.659301+00:00",
+   "PID": 2144685,
+   "actual_argv_SHA256": "6648ac58bde6f9f68d96bc3b762648047ae7700ff9f23684100d59578aed7f67",
+   "native_command_wall_ns": {
+    "integer": 233427854,
+    "factorization": [
+     [
+      2,
+      1
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      10610357,
+      1
+     ]
+    ]
+   },
+   "whole_owned_group_wall_ns": {
+    "integer": 812984834,
+    "factorization": [
+     [
+      2,
+      1
+     ],
+     [
+      67,
+      2
+     ],
+     [
+      83,
+      1
+     ],
+     [
+      1091,
+      1
+     ]
+    ]
+   },
+   "projection_ns": {
+    "integer": 116473991094,
+    "factorization": [
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3331,
+      1
+     ],
+     [
+      647531,
+      1
+     ]
+    ]
+   },
+   "native_command_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 233427854,
+      "factorization": [
+       [
+        2,
+        1
+       ],
+       [
+        11,
+        1
+       ],
+       [
+        10610357,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 116473991094,
+      "factorization": [
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        3
+       ],
+       [
+        3331,
+        1
+       ],
+       [
+        647531,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "116713927/58236995547",
+    "whole": 0,
+    "remainder": 233427854,
+    "denominator": 116473991094
+   },
+   "whole_group_measured_to_projected": {
+    "undivided_pair": [
+     {
+      "integer": 812984834,
+      "factorization": [
+       [
+        2,
+        1
+       ],
+       [
+        67,
+        2
+       ],
+       [
+        83,
+        1
+       ],
+       [
+        1091,
+        1
+       ]
+      ]
+     },
+     {
+      "integer": 116473991094,
+      "factorization": [
+       [
+        2,
+        1
+       ],
+       [
+        3,
+        3
+       ],
+       [
+        3331,
+        1
+       ],
+       [
+        647531,
+        1
+       ]
+      ]
+     }
+    ],
+    "reduced_ratio": "406492417/58236995547",
+    "whole": 0,
+    "remainder": 812984834,
+    "denominator": 116473991094
+   },
+   "projection_error_ns": 0,
+   "whole_owned_group_CPU_ns": {
+    "integer": 1288245000,
+    "factorization": [
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      12269,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_user_us": {
+    "integer": 457663,
+    "factorization": [
+     [
+      59,
+      1
+     ],
+     [
+      7757,
+      1
+     ]
+    ]
+   },
+   "command_wrapper_wait4_CPU_system_us": {
+    "integer": 76884,
+    "factorization": [
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      43,
+      1
+     ],
+     [
+      149,
+      1
+     ]
+    ]
+   },
+   "peak_child_RSS_KiB": {
+    "integer": 35708,
+    "factorization": [
+     [
+      2,
+      2
+     ],
+     [
+      79,
+      1
+     ],
+     [
+      113,
+      1
+     ]
+    ]
+   },
+   "charged_group_peak_bytes": {
+    "integer": 39469056,
+    "factorization": [
+     [
+      2,
+      14
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      73,
+      1
+     ]
+    ]
+   },
+   "reservation_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "ceiling_bytes": {
+    "integer": 4294967296,
+    "factorization": [
+     [
+      2,
+      32
+     ]
+    ]
+   },
+   "time_window_observational": true,
+   "no_cap_or_concurrency_or_pressure_stop": true,
+   "final_false_is_provisional_until_cleanup_acceptance": true
+  }
+ },
+ "binaries": {
+  "baseline-continuation": {
+   "identity": {
+    "sha256": "0943b3fbc3398df3bc88b52e7018eeac554fb987a671ca95a09e92bce3d1741e",
+    "bytes": 299617712
+   },
+   "source_commit": "e0d0c499e41ebdbbe9b62ae9d0904c4e1daefe8f",
+   "source_tree": "be83839ba96f4b9f47f3cd29b43aa8beb83d73c9",
+   "fresh_candidate_compilation": true
+  },
+  "port": {
+   "identity": {
+    "sha256": "072fd96d1a9dfe663950a7fcfb2d06caf950d91c3641c092ab8b136da685d457",
+    "bytes": 299859952
+   },
+   "source_commit": "393e609660a262075aeb0de6c92dbbe1cbb201cc",
+   "source_tree": "b57a73d151c5cb4e028072e37e742cb374da707f",
+   "fresh_candidate_compilation": true
+  },
+  "constitution": {
+   "identity": {
+    "sha256": "072fd96d1a9dfe663950a7fcfb2d06caf950d91c3641c092ab8b136da685d457",
+    "bytes": 299859952
+   },
+   "source_commit": "393e609660a262075aeb0de6c92dbbe1cbb201cc",
+   "source_tree": "b57a73d151c5cb4e028072e37e742cb374da707f",
+   "fresh_candidate_compilation": true
+  },
+  "receiving": {
+   "identity": {
+    "sha256": "072fd96d1a9dfe663950a7fcfb2d06caf950d91c3641c092ab8b136da685d457",
+    "bytes": 299859952
+   },
+   "source_commit": "393e609660a262075aeb0de6c92dbbe1cbb201cc",
+   "source_tree": "b57a73d151c5cb4e028072e37e742cb374da707f",
+   "fresh_candidate_compilation": true
+  },
+  "prior-carry": {
+   "identity": {
+    "sha256": "072fd96d1a9dfe663950a7fcfb2d06caf950d91c3641c092ab8b136da685d457",
+    "bytes": 299859952
+   },
+   "source_commit": "393e609660a262075aeb0de6c92dbbe1cbb201cc",
+   "source_tree": "b57a73d151c5cb4e028072e37e742cb374da707f",
+   "fresh_candidate_compilation": true
+  },
+  "repaired-continuation": {
+   "identity": {
+    "sha256": "072fd96d1a9dfe663950a7fcfb2d06caf950d91c3641c092ab8b136da685d457",
+    "bytes": 299859952
+   },
+   "source_commit": "393e609660a262075aeb0de6c92dbbe1cbb201cc",
+   "source_tree": "b57a73d151c5cb4e028072e37e742cb374da707f",
+   "fresh_candidate_compilation": true
+  }
+ },
+ "allocation": {
+  "reservation_bytes": 5368709120,
+  "combined_cap_bytes": 8589934592,
+  "job_reservation_bytes": 4294967296,
+  "job_ceiling_bytes": 4294967296,
+  "metadata_ceiling_bytes": 1073741824,
+  "observation_windows_ns": {
+   "baseline-continuation": 116473991094,
+   "gate": 268174139258,
+   "port": 120318639036,
+   "constitution": 117690097440,
+   "receiving": 140266475475,
+   "prior-carry": 121252849759,
+   "repaired-continuation": 116473991094
+  },
+  "compiler_upper_ns": 116022238203,
+  "actual_prior_compiler_charged_peak_bytes": 3008802816,
+  "actual_own_e0_receiving_peak_RSS_KiB": 2716920,
+  "actual_prior_developer_receiving_upper_RSS_KiB": 2904944,
+  "guard_affinity": [
+   23
+  ],
+  "native_affinity": [
+   21
+  ],
+  "native_thread_budget": 1,
+  "Cargo_jobs": 1,
+  "time_windows_observation_only": true,
+  "no_process_killing_no_bound_raise": true,
+  "allocation_reason": "One native Cargo compile/test command at a time, fresh isolated targets. Two measured4GiB compiler reservations plus1GiB metadata exceed shared8GiB, so independent compile/test units are serial. Each unit is on CPU21, guardCPU23; no competing owner. Native reservation and ceiling are distinct concepts and both explicitly4GiB here, based on measured compiler peaks below4GiB. No cached candidate package or developer binary is reused.",
+  "projection_reason": "Largest prior measured compiler wall116022238203ns plus largest measured affected suite time; gate largest own152151901055ns plus compiler upper for new cold dependency materialization. Windows fixed before launch, observational under direct request to continue healthy justified work."
+ },
+ "measured_headroom_at_admission": {
+  "MemAvailable_bytes": 9424560128,
+  "plan": {
+   "reservation_bytes": 5368709120,
+   "combined_cap_bytes": 8589934592,
+   "job_reservation_bytes": 4294967296,
+   "job_ceiling_bytes": 4294967296,
+   "metadata_ceiling_bytes": 1073741824,
+   "observation_windows_ns": {
+    "baseline-continuation": 116473991094,
+    "gate": 268174139258,
+    "port": 120318639036,
+    "constitution": 117690097440,
+    "receiving": 140266475475,
+    "prior-carry": 121252849759,
+    "repaired-continuation": 116473991094
+   },
+   "compiler_upper_ns": 116022238203,
+   "actual_prior_compiler_charged_peak_bytes": 3008802816,
+   "actual_own_e0_receiving_peak_RSS_KiB": 2716920,
+   "actual_prior_developer_receiving_upper_RSS_KiB": 2904944,
+   "guard_affinity": [
+    23
+   ],
+   "native_affinity": [
+    21
+   ],
+   "Cargo_jobs": 1,
+   "time_windows_observation_only": true,
+   "no_process_killing_no_bound_raise": true
+  },
+  "lease": {
+   "device": 55,
+   "inode": 55954599,
+   "fd": 3,
+   "start_ticks": "32306889",
+   "joint_batch": true
+  }
+ },
+ "consumer_assertions": {
+  "expected_suite_inventory": {
+   "baseline": 1208,
+   "repaired": 1209
+  },
+  "no_baseline_provenance_assumption_from_P5": true
+ },
+ "receiving_actual_certificate_series": {
+  "actual_consumer_conformance": true,
+  "certificate_series": [
+   {
+    "cell": 12,
+    "commit": 6,
+    "prior_pair": [
+     0,
+     1
+    ],
+    "decision": "Ok(Classical)",
+    "held_population_enclosure": [
+     "93190285672350968105278326069/39614081257132168796771975168",
+     "46595142836175484057564743025/19807040628566084398385987584"
+    ],
+    "held_phase_excess": "1/8",
+    "moved_population_enclosure": [
+     "180511878588940786305431845727/79228162514264337593543950336",
+     "180511878588940786326948227925/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "1/8",
+    "W_nonzero_series": [
+     8,
+     8,
+     8
+    ]
+   },
+   {
+    "cell": 13,
+    "commit": 7,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "24578952311333309994668017735/79228162514264337593543950336",
+     "12289476155666655013042261619/39614081257132168796771975168"
+    ],
+    "held_phase_excess": "16307034601/34359738368",
+    "moved_population_enclosure": [
+     "12733723555181851584084258301/39614081257132168796771975168",
+     "12733723555181851599693115105/39614081257132168796771975168"
+    ],
+    "moved_phase_excess": "67235971401/137438953472",
+    "W_nonzero_series": [
+     8,
+     12,
+     12
+    ]
+   },
+   {
+    "cell": 14,
+    "commit": 8,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "20045460767071545977641063331/79228162514264337593543950336",
+     "1252841297941971625868419287/4951760157141521099596496896"
+    ],
+    "held_phase_excess": "21743569/137438953472",
+    "moved_population_enclosure": [
+     "651686311293611683116818131/2475880078570760549798248448",
+     "20853961961395573895795404631/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "15129/536870912",
+    "W_nonzero_series": [
+     12,
+     12,
+     12
+    ]
+   },
+   {
+    "cell": 15,
+    "commit": 9,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "18311783937040956847549076109/79228162514264337593543950336",
+     "18311783937040956889077451921/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "113569/536870912",
+    "moved_population_enclosure": [
+     "19039086155932939055780909077/79228162514264337593543950336",
+     "19039086155932939097340586211/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "323761/8589934592",
+    "W_nonzero_series": [
+     12,
+     12,
+     12
+    ]
+   },
+   {
+    "cell": 16,
+    "commit": 10,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "14867075922929950315988763967/79228162514264337593543950336",
+     "3716768980732487592148451951/19807040628566084398385987584"
+    ],
+    "held_phase_excess": "954529/2147483648",
+    "moved_population_enclosure": [
+     "16199207265881081447967076475/79228162514264337593543950336",
+     "4049801816470270374217022357/19807040628566084398385987584"
+    ],
+    "moved_phase_excess": "954529/8589934592",
+    "W_nonzero_series": [
+     12,
+     12,
+     12
+    ]
+   },
+   {
+    "cell": 17,
+    "commit": 11,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "13108259402448558256210020445/79228162514264337593543950336",
+     "1638532425306069789782438895/9903520314283042199192993792"
+    ],
+    "held_phase_excess": "16966161/34359738368",
+    "moved_population_enclosure": [
+     "14309645427719351533582678867/79228162514264337593543950336",
+     "14309645427719351595645968035/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "16966161/137438953472",
+    "W_nonzero_series": [
+     12,
+     12,
+     12
+    ]
+   },
+   {
+    "cell": 18,
+    "commit": 12,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "11223375789004877861726760957/79228162514264337593543950336",
+     "1402921973625609741671901891/9903520314283042199192993792"
+    ],
+    "held_phase_excess": "25532809/34359738368",
+    "moved_population_enclosure": [
+     "12580096391150626387622020719/79228162514264337593543950336",
+     "12580096391150626459408624591/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "25532809/137438953472",
+    "W_nonzero_series": [
+     12,
+     12,
+     12
+    ]
+   },
+   {
+    "cell": 19,
+    "commit": 13,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "99786171406044796332695807585/39614081257132168796771975168",
+     "99786171406044796345418537955/39614081257132168796771975168"
+    ],
+    "held_phase_excess": "4096896049/34359738368",
+    "moved_population_enclosure": [
+     "196189564009165622263535380297/79228162514264337593543950336",
+     "196189564009165622292421434603/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "1/8",
+    "W_nonzero_series": [
+     12,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 20,
+    "commit": 14,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "4779537137174523783672678423/19807040628566084398385987584",
+     "19118148548698095176567970925/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "61315169161/137438953472",
+    "moved_population_enclosure": [
+     "4953897557648068710669350609/19807040628566084398385987584",
+     "2476948778824034360404337853/9903520314283042199192993792"
+    ],
+    "moved_phase_excess": "4017404689/8589934592",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 21,
+    "commit": 15,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "18252848004256051072612942885/79228162514264337593543950336",
+     "18252848004256051116675353717/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "366025/536870912",
+    "moved_population_enclosure": [
+     "18858944885208498580507427813/79228162514264337593543950336",
+     "9429472442604249311601340809/39614081257132168796771975168"
+    ],
+    "moved_phase_excess": "2059225/8589934592",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 22,
+    "commit": 16,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "18086776356009564311730914429/79228162514264337593543950336",
+     "18086776356009564358405023685/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "6579225/8589934592",
+    "moved_population_enclosure": [
+     "18684932592909352504773922657/79228162514264337593543950336",
+     "9342466296454676275039807293/39614081257132168796771975168"
+    ],
+    "moved_phase_excess": "2313441/8589934592",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 23,
+    "commit": 17,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "3992875231131361244869264561/19807040628566084398385987584",
+     "15971500924525445034094802007/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "74736025/34359738368",
+    "moved_population_enclosure": [
+     "8451479815062537098946124667/39614081257132168796771975168",
+     "16902959630125074252117816283/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "4347225/8589934592",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 24,
+    "commit": 18,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "1838661532818621843972706227/9903520314283042199192993792",
+     "7354646131274487407347757057/39614081257132168796771975168"
+    ],
+    "held_phase_excess": "20349121/8589934592",
+    "moved_population_enclosure": [
+     "15601351421087045592065691577/79228162514264337593543950336",
+     "15601351421087045654616063559/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "13490929/34359738368",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 25,
+    "commit": 19,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "13263342514923649878952046465/79228162514264337593543950336",
+     "13263342514923649950890954017/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "379197729/137438953472",
+    "moved_population_enclosure": [
+     "14248167216100271996129707841/79228162514264337593543950336",
+     "7124083608050136033909935243/39614081257132168796771975168"
+    ],
+    "moved_phase_excess": "79477225/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 26,
+    "commit": 20,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "6361682923874982885303371397/2475880078570760549798248448",
+     "203573853563999452346085264659/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "16153647409/137438953472",
+    "moved_population_enclosure": [
+     "25226850000179357951761395077/9903520314283042199192993792",
+     "50453700000358715908167152645/19807040628566084398385987584"
+    ],
+    "moved_phase_excess": "4141823449/34359738368",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 27,
+    "commit": 21,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "8718385689669385026274931577/39614081257132168796771975168",
+     "4359192844834692520268727641/19807040628566084398385987584"
+    ],
+    "held_phase_excess": "14316361801/34359738368",
+    "moved_population_enclosure": [
+     "17781039008851637372575571783/79228162514264337593543950336",
+     "17781039008851637400817667093/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "15760542681/34359738368",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 28,
+    "commit": 22,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "17793334979709818765603931559/79228162514264337593543950336",
+     "17793334979709818797931372243/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "848241/536870912",
+    "moved_population_enclosure": [
+     "18157474642846734720873023485/79228162514264337593543950336",
+     "9078737321423367376124624233/39614081257132168796771975168"
+    ],
+    "moved_phase_excess": "12737761/34359738368",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 29,
+    "commit": 23,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "18599950394256373617478549657/79228162514264337593543950336",
+     "9299975197128186827245176301/39614081257132168796771975168"
+    ],
+    "held_phase_excess": "56169/33554432",
+    "moved_population_enclosure": [
+     "19008264482097136411022067839/79228162514264337593543950336",
+     "2376033060262142055878125857/9903520314283042199192993792"
+    ],
+    "moved_phase_excess": "3374569/8589934592",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 30,
+    "commit": 24,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "17144660662537722338558963403/79228162514264337593543950336",
+     "17144660662537722381645040301/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "511619161/137438953472",
+    "moved_population_enclosure": [
+     "4423119038630119386605474739/19807040628566084398385987584",
+     "17692476154520477588959753813/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "36348841/34359738368",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 31,
+    "commit": 25,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "16153250375705176396758124691/79228162514264337593543950336",
+     "16153250375705176446144011343/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "535876201/137438953472",
+    "moved_population_enclosure": [
+     "16687773665645410702343275325/79228162514264337593543950336",
+     "16687773665645410751200688285/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "38081241/34359738368",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 32,
+    "commit": 26,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "15126808347357335117515324963/79228162514264337593543950336",
+     "3781702086839333793512731701/19807040628566084398385987584"
+    ],
+    "held_phase_excess": "768786529/137438953472",
+    "moved_population_enclosure": [
+     "3938326126728480834736020481/19807040628566084398385987584",
+     "7876652253456961697463350949/39614081257132168796771975168"
+    ],
+    "moved_phase_excess": "54626881/34359738368",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 33,
+    "commit": 27,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "204126928763628948704369198013/79228162514264337593543950336",
+     "25515866095453618589393183813/9903520314283042199192993792"
+    ],
+    "held_phase_excess": "239475625/2147483648",
+    "moved_population_enclosure": [
+     "203087827868709291452676811511/79228162514264337593543950336",
+     "25385978483588661433170720409/9903520314283042199192993792"
+    ],
+    "moved_phase_excess": "16472439025/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 34,
+    "commit": 28,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "16515000771077666919084350599/79228162514264337593543950336",
+     "16515000771077666937120119777/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "54606809761/137438953472",
+    "moved_population_enclosure": [
+     "16679471502081743849428309159/79228162514264337593543950336",
+     "16679471502081743866761739701/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "61843234489/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 35,
+    "commit": 29,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "17608750578011091997356063041/79228162514264337593543950336",
+     "8804375289005546008752539023/39614081257132168796771975168"
+    ],
+    "held_phase_excess": "336465649/137438953472",
+    "moved_population_enclosure": [
+     "17735623347586622886777134117/79228162514264337593543950336",
+     "1108476459224163931654168051/4951760157141521099596496896"
+    ],
+    "moved_phase_excess": "75186241/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 36,
+    "commit": 30,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "19139139926872125342909459809/79228162514264337593543950336",
+     "19139139926872125365560829799/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "347412321/137438953472",
+    "moved_population_enclosure": [
+     "9643194435264331403097307677/39614081257132168796771975168",
+     "9643194435264331414166965399/39614081257132168796771975168"
+    ],
+    "moved_phase_excess": "1212201/2147483648",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 37,
+    "commit": 31,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "18139183357751792143896455929/79228162514264337593543950336",
+     "141712369982435876328268629/618970019642690137449562112"
+    ],
+    "held_phase_excess": "192682161/34359738368",
+    "moved_population_enclosure": [
+     "4595576145080094060197850237/19807040628566084398385987584",
+     "9191152290160188133255009249/39614081257132168796771975168"
+    ],
+    "moved_phase_excess": "51194025/34359738368",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 38,
+    "commit": 32,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "8694239150238788722628339859/39614081257132168796771975168",
+     "17388478300477577474950416629/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "793379889/137438953472",
+    "moved_population_enclosure": [
+     "17593811236078334893422473407/79228162514264337593543950336",
+     "17593811236078334922770852953/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "210685225/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 39,
+    "commit": 33,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "8281766841145535257280567303/39614081257132168796771975168",
+     "16563533682291070548642192165/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "286591041/34359738368",
+    "moved_population_enclosure": [
+     "8427395946573087092116016587/39614081257132168796771975168",
+     "8427395946573087108918811577/39614081257132168796771975168"
+    ],
+    "moved_phase_excess": "76055841/34359738368",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 40,
+    "commit": 34,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "204460874307933819631626904927/79228162514264337593543950336",
+     "25557609288491727454884265263/9903520314283042199192993792"
+    ],
+    "held_phase_excess": "3783603121/34359738368",
+    "moved_population_enclosure": [
+     "204099533176719973054521283703/79228162514264337593543950336",
+     "51024883294179993265692531235/19807040628566084398385987584"
+    ],
+    "moved_phase_excess": "4099712841/34359738368",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 41,
+    "commit": 35,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "15583581308358426679085555743/79228162514264337593543950336",
+     "1947947663544803336343366907/9903520314283042199192993792"
+    ],
+    "held_phase_excess": "13310929129/34359738368",
+    "moved_population_enclosure": [
+     "3911486151332852969104072331/19807040628566084398385987584",
+     "7822972302665705943858956023/39614081257132168796771975168"
+    ],
+    "moved_phase_excess": "61158773809/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 42,
+    "commit": 36,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "8612255513140182713110989145/39614081257132168796771975168",
+     "17224511026280365439012630875/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "100060009/34359738368",
+    "moved_population_enclosure": [
+     "17288917712676341036869192437/79228162514264337593543950336",
+     "17288917712676341049384499233/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "5583769/8589934592",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 43,
+    "commit": 37,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "608197955357932147560349719/2475880078570760549798248448",
+     "19462334571453828735547526349/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "104509729/34359738368",
+    "moved_population_enclosure": [
+     "9756008737823471559964894875/39614081257132168796771975168",
+     "2439002184455867891663203887/9903520314283042199192993792"
+    ],
+    "moved_phase_excess": "93257649/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 44,
+    "commit": 38,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "9338485250109861782300182327/39614081257132168796771975168",
+     "18676970500219723580218974317/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "1113356689/137438953472",
+    "moved_population_enclosure": [
+     "18804787138970600509281357147/79228162514264337593543950336",
+     "2350598392371325065540351887/9903520314283042199192993792"
+    ],
+    "moved_phase_excess": "62047129/34359738368",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 45,
+    "commit": 39,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "9018987516694111421418821001/39614081257132168796771975168",
+     "4509493758347055715124081031/19807040628566084398385987584"
+    ],
+    "held_phase_excess": "287879089/34359738368",
+    "moved_population_enclosure": [
+     "1134130032682316052605466071/4951760157141521099596496896",
+     "18146080522917056859099240599/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "64144081/34359738368",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 46,
+    "commit": 40,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "17396682597966307406330913181/79228162514264337593543950336",
+     "2174585324745788428308755205/9903520314283042199192993792"
+    ],
+    "held_phase_excess": "25613721/2147483648",
+    "moved_population_enclosure": [
+     "17541104873769674244135971371/79228162514264337593543950336",
+     "8770552436884837131971939249/39614081257132168796771975168"
+    ],
+    "moved_phase_excess": "91259809/34359738368",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 47,
+    "commit": 41,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "204628965083881564218246392909/79228162514264337593543950336",
+     "51157241270970391055847089819/19807040628566084398385987584"
+    ],
+    "held_phase_excess": "3731865921/34359738368",
+    "moved_population_enclosure": [
+     "51090332976475266615837116405/19807040628566084398385987584",
+     "204361331905901066469306606111/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "16320318001/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 48,
+    "commit": 42,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "7334841644004479759062939745/39614081257132168796771975168",
+     "14669683288008959526013130663/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "51780367809/137438953472",
+    "moved_population_enclosure": [
+     "3676157434075798510876795053/19807040628566084398385987584",
+     "14704629736303194051173938407/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "60421081249/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 49,
+    "commit": 43,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "16719141227428040363590370805/79228162514264337593543950336",
+     "4179785306857010092955736095/19807040628566084398385987584"
+    ],
+    "held_phase_excess": "29997529/8589934592",
+    "moved_population_enclosure": [
+     "4188718193048729080071995241/19807040628566084398385987584",
+     "2094359096524364541043984859/9903520314283042199192993792"
+    ],
+    "moved_phase_excess": "26759929/34359738368",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 50,
+    "commit": 44,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "1232176698038678723848223613/4951760157141521099596496896",
+     "19714827168618859590378515321/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "493506225/137438953472",
+    "moved_population_enclosure": [
+     "19757955116112344080952128095/79228162514264337593543950336",
+     "9878977558056172044783985537/39614081257132168796771975168"
+    ],
+    "moved_phase_excess": "27510025/34359738368",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 51,
+    "commit": 45,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "595673853378231171606754713/2475880078570760549798248448",
+     "148918463344557792979913407/618970019642690137449562112"
+    ],
+    "held_phase_excess": "20295025/2147483648",
+    "moved_population_enclosure": [
+     "2390373969663776631390187539/9903520314283042199192993792",
+     "19122991757310213060806014495/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "289510225/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 52,
+    "commit": 46,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "4624754484161192382737891831/19807040628566084398385987584",
+     "2312377242080596192774624813/9903520314283042199192993792"
+    ],
+    "held_phase_excess": "332515225/34359738368",
+    "moved_population_enclosure": [
+     "18566037828108643049836462009/79228162514264337593543950336",
+     "18566037828108643060718316613/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "296356225/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 53,
+    "commit": 47,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "17944243861687238595854979499/79228162514264337593543950336",
+     "17944243861687238608614491281/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "468939025/34359738368",
+    "moved_population_enclosure": [
+     "18020822497062500743875073283/79228162514264337593543950336",
+     "18020822497062500756419753709/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "6528025/2147483648",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 54,
+    "commit": 48,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "204179421730790661720804429491/79228162514264337593543950336",
+     "3190303464543604089454910415/1237940039285380274899124224"
+    ],
+    "held_phase_excess": "14767353441/137438953472",
+    "moved_population_enclosure": [
+     "51023593302218741543205697661/19807040628566084398385987584",
+     "25511796651109370772178319661/9903520314283042199192993792"
+    ],
+    "moved_phase_excess": "15647257921/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 55,
+    "commit": 49,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "6885034784115830985230028003/39614081257132168796771975168",
+     "13770069568231661975981928155/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "49285332009/137438953472",
+    "moved_population_enclosure": [
+     "3445393082393504596657059593/19807040628566084398385987584",
+     "13781572329574018392073384115/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "59851176025/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 56,
+    "commit": 50,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "2018374955551293446788785559/9903520314283042199192993792",
+     "1009187477775646723749113065/4951760157141521099596496896"
+    ],
+    "held_phase_excess": "642267649/137438953472",
+    "moved_population_enclosure": [
+     "8077472876917660877292200995/39614081257132168796771975168",
+     "16154945753835321760233133671/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "122080401/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 57,
+    "commit": 51,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "10012507968675065446759748907/39614081257132168796771975168",
+     "5006253984337532724874922807/19807040628566084398385987584"
+    ],
+    "held_phase_excess": "650607049/137438953472",
+    "moved_population_enclosure": [
+     "5008743163577192737570276825/19807040628566084398385987584",
+     "20034972654308770956226752755/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "123676641/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 58,
+    "commit": 52,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "19453947729636494038396436137/79228162514264337593543950336",
+     "19453947729636494044803620439/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "359519521/34359738368",
+    "moved_population_enclosure": [
+     "19472318333693991364252885053/79228162514264337593543950336",
+     "19472318333693991370646837455/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "80227849/34359738368",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 59,
+    "commit": 53,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "18927901398713658903268297973/79228162514264337593543950336",
+     "18927901398713658910148098269/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "1458858025/137438953472",
+    "moved_population_enclosure": [
+     "1184685198819735023799690749/4951760157141521099596496896",
+     "9477481590557880193768305581/39614081257132168796771975168"
+    ],
+    "moved_phase_excess": "325622025/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 60,
+    "commit": 54,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "18436612420633073473963972631/79228162514264337593543950336",
+     "18436612420633073481544245439/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "2044938841/137438953472",
+    "moved_population_enclosure": [
+     "18463601713848852555065076195/79228162514264337593543950336",
+     "4615900428462213140624359269/19807040628566084398385987584"
+    ],
+    "moved_phase_excess": "456548689/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 61,
+    "commit": 55,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "203532212073540518137822742461/79228162514264337593543950336",
+     "101766106036770259070934177555/39614081257132168796771975168"
+    ],
+    "held_phase_excess": "3444398721/34359738368",
+    "moved_population_enclosure": [
+     "203459736493012053307075597505/79228162514264337593543950336",
+     "50864934123253013327851180751/19807040628566084398385987584"
+    ],
+    "moved_phase_excess": "3897130329/34359738368",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 62,
+    "commit": 56,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "1605160879081445379310465315/9903520314283042199192993792",
+     "1605160879081445379904518507/9903520314283042199192993792"
+    ],
+    "held_phase_excess": "12134564649/34359738368",
+    "moved_population_enclosure": [
+     "3212679196710498536929868273/19807040628566084398385987584",
+     "12850716786841994152470320521/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "14871558601/34359738368",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 63,
+    "commit": 57,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "15456234819301943409176126073/79228162514264337593543950336",
+     "3864058704825485853535121625/19807040628566084398385987584"
+    ],
+    "held_phase_excess": "697857889/137438953472",
+    "moved_population_enclosure": [
+     "15462317827282118546372702517/79228162514264337593543950336",
+     "15462317827282118551314430477/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "132687361/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 64,
+    "commit": 58,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "20331501704818791642087031637/79228162514264337593543950336",
+     "20331501704818791647316000041/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "708251769/137438953472",
+    "moved_population_enclosure": [
+     "20339721997528746789335011005/79228162514264337593543950336",
+     "5084930499382186698633106935/19807040628566084398385987584"
+    ],
+    "moved_phase_excess": "134629609/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 65,
+    "commit": 59,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "19797184590689272583630713411/79228162514264337593543950336",
+     "9898592295344636294605023083/39614081257132168796771975168"
+    ],
+    "held_phase_excess": "1845132025/137438953472",
+    "moved_population_enclosure": [
+     "19812183826094247834009722771/79228162514264337593543950336",
+     "9906091913047123919767694509/39614081257132168796771975168"
+    ],
+    "moved_phase_excess": "350625625/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 66,
+    "commit": 60,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "19308635518880878331415620039/79228162514264337593543950336",
+     "19308635518880878337323343419/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "1876189225/137438953472",
+    "moved_population_enclosure": [
+     "9661919580656742325393720063/39614081257132168796771975168",
+     "19323839161313484656677824381/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "356492161/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 67,
+    "commit": 61,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "18840829203950846993458928331/79228162514264337593543950336",
+     "4710207300987711750000323607/19807040628566084398385987584"
+    ],
+    "held_phase_excess": "2435126409/137438953472",
+    "moved_population_enclosure": [
+     "9431707742394007119776199993/39614081257132168796771975168",
+     "18863415484788014245967623259/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "500103769/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 68,
+    "commit": 62,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "202515322401024506995647113509/79228162514264337593543950336",
+     "202515322401024506999397033061/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "213014025/2147483648",
+    "moved_population_enclosure": [
+     "202454119427381894608006589485/79228162514264337593543950336",
+     "25306764928422736826502716025/9903520314283042199192993792"
+    ],
+    "moved_phase_excess": "14558111649/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 69,
+    "commit": 63,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "11891062940293660739900900995/79228162514264337593543950336",
+     "5945531470146830372132210235/39614081257132168796771975168"
+    ],
+    "held_phase_excess": "47732199529/137438953472",
+    "moved_population_enclosure": [
+     "185855329235863732105085991/1237940039285380274899124224",
+     "5947370535547639429537039751/39614081257132168796771975168"
+    ],
+    "moved_phase_excess": "59101013449/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 70,
+    "commit": 64,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "14680166921989523862704469895/79228162514264337593543950336",
+     "14680166921989523867176599811/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "755095441/137438953472",
+    "moved_population_enclosure": [
+     "14685038614061199856089975859/79228162514264337593543950336",
+     "917814913378824991283852307/4951760157141521099596496896"
+    ],
+    "moved_phase_excess": "143544361/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 71,
+    "commit": 65,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "20689277875250687869669909397/79228162514264337593543950336",
+     "20689277875250687874293457355/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "2982529/536870912",
+    "moved_population_enclosure": [
+     "10348114179184000147768957065/39614081257132168796771975168",
+     "10348114179184000150065670633/39614081257132168796771975168"
+    ],
+    "moved_phase_excess": "567009/536870912",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 72,
+    "commit": 66,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "20180441271556695660055808009/79228162514264337593543950336",
+     "20180441271556695665006267077/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "498048489/34359738368",
+    "moved_population_enclosure": [
+     "1262075686529920686986527713/4951760157141521099596496896",
+     "10096605492239365498339567327/39614081257132168796771975168"
+    ],
+    "moved_phase_excess": "94692361/34359738368",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 73,
+    "commit": 67,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "9856133999304207480646002437/39614081257132168796771975168",
+     "9856133999304207483267180211/39614081257132168796771975168"
+    ],
+    "held_phase_excess": "2009639241/137438953472",
+    "moved_population_enclosure": [
+     "19725133896185312332254239585/79228162514264337593543950336",
+     "19725133896185312337439667843/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "382085209/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 74,
+    "commit": 68,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "9633158808425655964422947799/39614081257132168796771975168",
+     "1204144851053206995897712335/4951760157141521099596496896"
+    ],
+    "held_phase_excess": "2592948241/137438953472",
+    "moved_population_enclosure": [
+     "4819750302143585051015890559/19807040628566084398385987584",
+     "19279001208574340209560368333/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "533379025/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 75,
+    "commit": 69,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "201175554879620214750077854705/79228162514264337593543950336",
+     "25146944359952526844206535715/9903520314283042199192993792"
+    ],
+    "held_phase_excess": "3378748129/34359738368",
+    "moved_population_enclosure": [
+     "100574296980319897289766536177/39614081257132168796771975168",
+     "201148593960639794583232685115/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "14471849401/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 76,
+    "commit": 70,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "5459246550099666669559841235/39614081257132168796771975168",
+     "2729623275049833335780630281/19807040628566084398385987584"
+    ],
+    "held_phase_excess": "47073811225/137438953472",
+    "moved_population_enclosure": [
+     "682587502860981517652581985/4951760157141521099596496896",
+     "10921400045775704286431516765/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "57099492025/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 77,
+    "commit": 71,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "6905535742181122015232262707/39614081257132168796771975168",
+     "863191967772640252161020499/4951760157141521099596496896"
+    ],
+    "held_phase_excess": "802758889/137438953472",
+    "moved_population_enclosure": [
+     "6907475365363059581872263031/39614081257132168796771975168",
+     "13814950730726119167838912671/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "180552969/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 78,
+    "commit": 72,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "21081001861033956574083591783/79228162514264337593543950336",
+     "10540500930516978289174298877/39614081257132168796771975168"
+    ],
+    "held_phase_excess": "202692169/34359738368",
+    "moved_population_enclosure": [
+     "5271752913668981588005197255/19807040628566084398385987584",
+     "21087011654675926356257884255/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "38502025/34359738368",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 79,
+    "commit": 73,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "20599467730730347210137940525/79228162514264337593543950336",
+     "20599467730730347214627794505/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "1979271121/137438953472",
+    "moved_population_enclosure": [
+     "20605296081072095751587453587/79228162514264337593543950336",
+     "20605296081072095756049940307/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "24750625/8589934592",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 80,
+    "commit": 74,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "20146149673210112406596066169/79228162514264337593543950336",
+     "20146149673210112411288210967/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "497513025/34359738368",
+    "moved_population_enclosure": [
+     "20151949068277186793398029567/79228162514264337593543950336",
+     "2518993633534648349757828531/9903520314283042199192993792"
+    ],
+    "moved_phase_excess": "398122209/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 81,
+    "commit": 75,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "19710439484962331243460538379/79228162514264337593543950336",
+     "19710439484962331248450784565/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "2608859929/137438953472",
+    "moved_population_enclosure": [
+     "9857960574603067691608451191/39614081257132168796771975168",
+     "19715921149206135388180865577/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "162843121/34359738368",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 82,
+    "commit": 76,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "199600953390501203544861212521/79228162514264337593543950336",
+     "199600953390501203548421889019/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "3198241809/34359738368",
+    "moved_population_enclosure": [
+     "199576075205966800479365779909/79228162514264337593543950336",
+     "199576075205966800483053364795/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "14408401225/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 83,
+    "commit": 77,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "9940583419595932931826660499/79228162514264337593543950336",
+     "4970291709797966467839194511/39614081257132168796771975168"
+    ],
+    "held_phase_excess": "11667672289/34359738368",
+    "moved_population_enclosure": [
+     "621444976574445689028806001/4951760157141521099596496896",
+     "310722488287222844634389665/2475880078570760549798248448"
+    ],
+    "moved_phase_excess": "14648018841/34359738368",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 84,
+    "commit": 78,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "12867202717898295763794448625/79228162514264337593543950336",
+     "3216800679474573941939452487/19807040628566084398385987584"
+    ],
+    "held_phase_excess": "832841881/137438953472",
+    "moved_population_enclosure": [
+     "3217618909551175681754796575/19807040628566084398385987584",
+     "12870475638204702730966389015/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "158180929/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 85,
+    "commit": 79,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "10754013775603745773182812769/39614081257132168796771975168",
+     "21508027551207491550488303779/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "837465721/137438953472",
+    "moved_population_enclosure": [
+     "5378379659033232255935997689/19807040628566084398385987584",
+     "336148728689577016059978113/1237940039285380274899124224"
+    ],
+    "moved_phase_excess": "159188689/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 86,
+    "commit": 80,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "21038658820712133933842890389/79228162514264337593543950336",
+     "2629832352589016742272795995/9903520314283042199192993792"
+    ],
+    "held_phase_excess": "2155094929/137438953472",
+    "moved_population_enclosure": [
+     "2631162221696849757416128721/9903520314283042199192993792",
+     "10524648886787399031806799443/39614081257132168796771975168"
+    ],
+    "moved_phase_excess": "410022001/137438953472",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 87,
+    "commit": 81,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "20599677871125604384264973027/79228162514264337593543950336",
+     "40233745842042196071872619/154742504910672534362390528"
+    ],
+    "held_phase_excess": "135047641/8589934592",
+    "moved_population_enclosure": [
+     "10302496573164034474063355889/39614081257132168796771975168",
+     "10302496573164034476316391779/39614081257132168796771975168"
+    ],
+    "moved_phase_excess": "25715041/8589934592",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 88,
+    "commit": 82,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "20179347879220195097542037669/79228162514264337593543950336",
+     "20179347879220195102274856653/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "691006369/34359738368",
+    "moved_population_enclosure": [
+     "20184638284539032836885381865/79228162514264337593543950336",
+     "20184638284539032841590307253/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "158936449/34359738368",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 89,
+    "commit": 83,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "98929555809007240984213672347/39614081257132168796771975168",
+     "197859111618014481972317896129/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "3110181361/34359738368",
+    "moved_population_enclosure": [
+     "98929555809007240984213672347/39614081257132168796771975168",
+     "197859111618014481972317896129/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "899100225/8589934592",
+    "W_nonzero_series": [
+     16,
+     16,
+     16
+    ]
+   },
+   {
+    "cell": 90,
+    "commit": 84,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "2242170786576991302789645217/19807040628566084398385987584",
+     "8968683146307965215156483335/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "47352806449/137438953472",
+    "moved_population_enclosure": [
+     "4485413438771129349817508211/39614081257132168796771975168",
+     "1121353359692782337952717117/9903520314283042199192993792"
+    ],
+    "moved_phase_excess": "56673991969/137438953472",
+    "W_nonzero_series": [
+     16,
+     14,
+     14
+    ]
+   },
+   {
+    "cell": 91,
+    "commit": 85,
+    "prior_pair": [
+     1,
+     2
+    ],
+    "decision": "Ok(Phase)",
+    "held_population_enclosure": [
+     "1483543934248990694849931689/9903520314283042199192993792",
+     "11868351473991925562858199569/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "202749121/34359738368",
+    "moved_population_enclosure": [
+     "1483543934248990694849931689/9903520314283042199192993792",
+     "11868351473991925562858199569/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "224910009/137438953472",
+    "W_nonzero_series": [
+     14,
+     14,
+     14
+    ]
+   },
+   {
+    "cell": 92,
+    "commit": 86,
+    "prior_pair": [
+     2,
+     3
+    ],
+    "decision": "Ok(Phase)",
+    "held_population_enclosure": [
+     "5489193854697711355838005253/19807040628566084398385987584",
+     "21956775418790845427494417743/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "14070001/8589934592",
+    "moved_population_enclosure": [
+     "5489193854697711355838005253/19807040628566084398385987584",
+     "21956775418790845427494417743/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "67980025/137438953472",
+    "W_nonzero_series": [
+     14,
+     14,
+     10
+    ]
+   },
+   {
+    "cell": 93,
+    "commit": 87,
+    "prior_pair": [
+     3,
+     4
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "21508999934450344725468729913/79228162514264337593543950336",
+     "2688624991806293091211114467/9903520314283042199192993792"
+    ],
+    "held_phase_excess": "174689089/137438953472",
+    "moved_population_enclosure": [
+     "10755841491535293538209284897/39614081257132168796771975168",
+     "10755841491535293540311521497/39614081257132168796771975168"
+    ],
+    "moved_phase_excess": "203401/2147483648",
+    "W_nonzero_series": [
+     10,
+     10,
+     10
+    ]
+   },
+   {
+    "cell": 94,
+    "commit": 88,
+    "prior_pair": [
+     3,
+     4
+    ],
+    "decision": "Ok(Phase)",
+    "held_population_enclosure": [
+     "10539399641861995503133566489/39614081257132168796771975168",
+     "21078799283723991010565018773/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "175324081/137438953472",
+    "moved_population_enclosure": [
+     "10539399641861995503133566489/39614081257132168796771975168",
+     "21078799283723991010565018773/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "13039321/137438953472",
+    "W_nonzero_series": [
+     10,
+     12,
+     4
+    ]
+   },
+   {
+    "cell": 95,
+    "commit": 89,
+    "prior_pair": [
+     4,
+     5
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "20670170735386615375041074511/79228162514264337593543950336",
+     "5167542683846653844854247041/19807040628566084398385987584"
+    ],
+    "held_phase_excess": "18122049/137438953472",
+    "moved_population_enclosure": [
+     "20672792132557686251045311759/79228162514264337593543950336",
+     "5168198033139421563851378383/19807040628566084398385987584"
+    ],
+    "moved_phase_excess": "18122049/137438953472",
+    "W_nonzero_series": [
+     4,
+     6,
+     6
+    ]
+   },
+   {
+    "cell": 96,
+    "commit": 90,
+    "prior_pair": [
+     4,
+     5
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "98025878681197766638492527365/39614081257132168796771975168",
+     "196051757362395533281388320103/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "16086609889/137438953472",
+    "moved_population_enclosure": [
+     "196064688188556082079695854385/79228162514264337593543950336",
+     "196064688188556082084020537885/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "1/8",
+    "W_nonzero_series": [
+     6,
+     6,
+     6
+    ]
+   },
+   {
+    "cell": 97,
+    "commit": 91,
+    "prior_pair": [
+     4,
+     5
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "2007916254057409415069683371/19807040628566084398385987584",
+     "8031665016229637664637399739/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "16237130625/34359738368",
+    "moved_population_enclosure": [
+     "2007916254057409415069683371/19807040628566084398385987584",
+     "8031665016229637664637399739/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "66820699009/137438953472",
+    "W_nonzero_series": [
+     6,
+     4,
+     4
+    ]
+   },
+   {
+    "cell": 98,
+    "commit": 92,
+    "prior_pair": [
+     4,
+     5
+    ],
+    "decision": "Ok(Phase)",
+    "held_population_enclosure": [
+     "10839884245760717091850081117/79228162514264337593543950336",
+     "10839884245760717096237698329/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "5184729/34359738368",
+    "moved_population_enclosure": [
+     "10839884245760717091850081117/79228162514264337593543950336",
+     "10839884245760717096237698329/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "5184729/137438953472",
+    "W_nonzero_series": [
+     4,
+     4,
+     2
+    ]
+   },
+   {
+    "cell": 99,
+    "commit": 93,
+    "prior_pair": [
+     5,
+     6
+    ],
+    "decision": "Ok(Phase)",
+    "held_population_enclosure": [
+     "22410071253934267734033991385/79228162514264337593543950336",
+     "1400629453370891733654763775/4951760157141521099596496896"
+    ],
+    "held_phase_excess": "1292769/34359738368",
+    "moved_population_enclosure": [
+     "22410071253934267734033991385/79228162514264337593543950336",
+     "1400629453370891733654763775/4951760157141521099596496896"
+    ],
+    "moved_phase_excess": "0",
+    "W_nonzero_series": [
+     2,
+     2,
+     0
+    ]
+   },
+   {
+    "cell": 100,
+    "commit": 94,
+    "prior_pair": [
+     6,
+     7
+    ],
+    "decision": "Err(Unchanged)",
+    "held_population_enclosure": [
+     "1373380359781205185706816613/4951760157141521099596496896",
+     "21974085756499282975797982187/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "0",
+    "moved_population_enclosure": [
+     "1373380359781205185706816613/4951760157141521099596496896",
+     "21974085756499282975797982187/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "0",
+    "W_nonzero_series": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "cell": 101,
+    "commit": 95,
+    "prior_pair": [
+     6,
+     7
+    ],
+    "decision": "Err(Unchanged)",
+    "held_population_enclosure": [
+     "2694813122030606519507574135/9903520314283042199192993792",
+     "21558504976244852160596636477/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "0",
+    "moved_population_enclosure": [
+     "2694813122030606519507574135/9903520314283042199192993792",
+     "21558504976244852160596636477/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "0",
+    "W_nonzero_series": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "cell": 102,
+    "commit": 96,
+    "prior_pair": [
+     6,
+     7
+    ],
+    "decision": "Err(CodeWorse)",
+    "held_population_enclosure": [
+     "10577250410067209437871899307/39614081257132168796771975168",
+     "21154500820134418880344212713/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "0",
+    "moved_population_enclosure": [
+     "2644632152909585888391513841/9903520314283042199192993792",
+     "21157057223276687111715985057/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "0",
+    "W_nonzero_series": [
+     0,
+     2,
+     2
+    ]
+   },
+   {
+    "cell": 103,
+    "commit": 97,
+    "prior_pair": [
+     6,
+     7
+    ],
+    "decision": "Err(Unchanged)",
+    "held_population_enclosure": [
+     "194284976880865148222263159409/79228162514264337593543950336",
+     "194284976880865148226666342039/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "1/8",
+    "moved_population_enclosure": [
+     "194284976880865148222263159409/79228162514264337593543950336",
+     "194284976880865148226666342039/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "1/8",
+    "W_nonzero_series": [
+     2,
+     0,
+     0
+    ]
+   },
+   {
+    "cell": 104,
+    "commit": 98,
+    "prior_pair": [
+     6,
+     7
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "111657981505823307688980265/1237940039285380274899124224",
+     "7146110816372691696561114791/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "4176649129/8589934592",
+    "moved_population_enclosure": [
+     "111657981505823307688980265/1237940039285380274899124224",
+     "7146110816372691696561114791/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "1/2",
+    "W_nonzero_series": [
+     0,
+     2,
+     2
+    ]
+   },
+   {
+    "cell": 105,
+    "commit": 99,
+    "prior_pair": [
+     6,
+     7
+    ],
+    "decision": "Ok(Phase)",
+    "held_population_enclosure": [
+     "9812191380729598065319418729/79228162514264337593543950336",
+     "9812191380729598069818002651/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "5157441/137438953472",
+    "moved_population_enclosure": [
+     "9812191380729598065319418729/79228162514264337593543950336",
+     "9812191380729598069818002651/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "0",
+    "W_nonzero_series": [
+     2,
+     2,
+     0
+    ]
+   },
+   {
+    "cell": 106,
+    "commit": 100,
+    "prior_pair": [
+     7,
+     8
+    ],
+    "decision": "Err(Unchanged)",
+    "held_population_enclosure": [
+     "22847422592662790837089865047/79228162514264337593543950336",
+     "11423711296331395420830948505/39614081257132168796771975168"
+    ],
+    "held_phase_excess": "0",
+    "moved_population_enclosure": [
+     "22847422592662790837089865047/79228162514264337593543950336",
+     "11423711296331395420830948505/39614081257132168796771975168"
+    ],
+    "moved_phase_excess": "0",
+    "W_nonzero_series": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "cell": 107,
+    "commit": 101,
+    "prior_pair": [
+     7,
+     8
+    ],
+    "decision": "Err(Unchanged)",
+    "held_population_enclosure": [
+     "11215117433191738794899878265/39614081257132168796771975168",
+     "22430234866383477594416455627/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "0",
+    "moved_population_enclosure": [
+     "11215117433191738794899878265/39614081257132168796771975168",
+     "22430234866383477594416455627/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "0",
+    "W_nonzero_series": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "cell": 108,
+    "commit": 102,
+    "prior_pair": [
+     7,
+     8
+    ],
+    "decision": "Err(Unchanged)",
+    "held_population_enclosure": [
+     "22025700769965713067629712429/79228162514264337593543950336",
+     "22025700769965713072292321007/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "0",
+    "moved_population_enclosure": [
+     "22025700769965713067629712429/79228162514264337593543950336",
+     "22025700769965713072292321007/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "0",
+    "W_nonzero_series": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "cell": 109,
+    "commit": 103,
+    "prior_pair": [
+     7,
+     8
+    ],
+    "decision": "Err(Unchanged)",
+    "held_population_enclosure": [
+     "21638399222574249685261521629/79228162514264337593543950336",
+     "21638399222574249689971754535/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "0",
+    "moved_population_enclosure": [
+     "21638399222574249685261521629/79228162514264337593543950336",
+     "21638399222574249689971754535/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "0",
+    "W_nonzero_series": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "cell": 110,
+    "commit": 104,
+    "prior_pair": [
+     7,
+     8
+    ],
+    "decision": "Err(Unchanged)",
+    "held_population_enclosure": [
+     "48141616977058981164534717857/19807040628566084398385987584",
+     "48141616977058981165737957335/19807040628566084398385987584"
+    ],
+    "held_phase_excess": "1/8",
+    "moved_population_enclosure": [
+     "48141616977058981164534717857/19807040628566084398385987584",
+     "48141616977058981165737957335/19807040628566084398385987584"
+    ],
+    "moved_phase_excess": "1/8",
+    "W_nonzero_series": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "cell": 111,
+    "commit": 105,
+    "prior_pair": [
+     7,
+     8
+    ],
+    "decision": "Err(Unchanged)",
+    "held_population_enclosure": [
+     "1582905148279668968721789739/19807040628566084398385987584",
+     "3165810296559337939859884095/39614081257132168796771975168"
+    ],
+    "held_phase_excess": "1/2",
+    "moved_population_enclosure": [
+     "1582905148279668968721789739/19807040628566084398385987584",
+     "3165810296559337939859884095/39614081257132168796771975168"
+    ],
+    "moved_phase_excess": "1/2",
+    "W_nonzero_series": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "cell": 112,
+    "commit": 106,
+    "prior_pair": [
+     7,
+     8
+    ],
+    "decision": "Err(Unchanged)",
+    "held_population_enclosure": [
+     "8818258053298062806834116047/79228162514264337593543950336",
+     "8818258053298062811726766205/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "0",
+    "moved_population_enclosure": [
+     "8818258053298062806834116047/79228162514264337593543950336",
+     "8818258053298062811726766205/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "0",
+    "W_nonzero_series": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "cell": 113,
+    "commit": 107,
+    "prior_pair": [
+     7,
+     8
+    ],
+    "decision": "Err(Unchanged)",
+    "held_population_enclosure": [
+     "5815116411774179423737726867/19807040628566084398385987584",
+     "23260465647096717699903295397/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "0",
+    "moved_population_enclosure": [
+     "5815116411774179423737726867/19807040628566084398385987584",
+     "23260465647096717699903295397/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "0",
+    "W_nonzero_series": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "cell": 114,
+    "commit": 108,
+    "prior_pair": [
+     7,
+     8
+    ],
+    "decision": "Err(Unchanged)",
+    "held_population_enclosure": [
+     "1428818918487922110736424041/4951760157141521099596496896",
+     "22861102695806753776798737385/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "0",
+    "moved_population_enclosure": [
+     "1428818918487922110736424041/4951760157141521099596496896",
+     "22861102695806753776798737385/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "0",
+    "W_nonzero_series": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "cell": 115,
+    "commit": 109,
+    "prior_pair": [
+     7,
+     8
+    ],
+    "decision": "Err(Unchanged)",
+    "held_population_enclosure": [
+     "11237399890657166475871342129/39614081257132168796771975168",
+     "5618699945328583239201288573/19807040628566084398385987584"
+    ],
+    "held_phase_excess": "0",
+    "moved_population_enclosure": [
+     "11237399890657166475871342129/39614081257132168796771975168",
+     "5618699945328583239201288573/19807040628566084398385987584"
+    ],
+    "moved_phase_excess": "0",
+    "W_nonzero_series": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "cell": 116,
+    "commit": 110,
+    "prior_pair": [
+     7,
+     8
+    ],
+    "decision": "Err(Unchanged)",
+    "held_population_enclosure": [
+     "172643879741496540844794663/618970019642690137449562112",
+     "5524604151727889308311350369/19807040628566084398385987584"
+    ],
+    "held_phase_excess": "0",
+    "moved_population_enclosure": [
+     "172643879741496540844794663/618970019642690137449562112",
+     "5524604151727889308311350369/19807040628566084398385987584"
+    ],
+    "moved_phase_excess": "0",
+    "W_nonzero_series": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "cell": 117,
+    "commit": 111,
+    "prior_pair": [
+     7,
+     8
+    ],
+    "decision": "Err(Unchanged)",
+    "held_population_enclosure": [
+     "47747144380106481632593479843/19807040628566084398385987584",
+     "746049130939163775529098213/309485009821345068724781056"
+    ],
+    "held_phase_excess": "1/8",
+    "moved_population_enclosure": [
+     "47747144380106481632593479843/19807040628566084398385987584",
+     "746049130939163775529098213/309485009821345068724781056"
+    ],
+    "moved_phase_excess": "1/8",
+    "W_nonzero_series": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "cell": 118,
+    "commit": 112,
+    "prior_pair": [
+     7,
+     8
+    ],
+    "decision": "Err(PhaseWorse)",
+    "held_population_enclosure": [
+     "2800855689885653016951738821/39614081257132168796771975168",
+     "5601711379771306039034572689/79228162514264337593543950336"
+    ],
+    "held_phase_excess": "4176649129/8589934592",
+    "moved_population_enclosure": [
+     "2800855689885653016951738821/39614081257132168796771975168",
+     "5601711379771306039034572689/79228162514264337593543950336"
+    ],
+    "moved_phase_excess": "1/2",
+    "W_nonzero_series": [
+     0,
+     2,
+     2
+    ]
+   },
+   {
+    "cell": 119,
+    "commit": 113,
+    "prior_pair": [
+     7,
+     8
+    ],
+    "decision": "Ok(Phase)",
+    "held_population_enclosure": [
+     "3942025208864626019644930433/39614081257132168796771975168",
+     "1971012604432313011116257015/19807040628566084398385987584"
+    ],
+    "held_phase_excess": "5157441/137438953472",
+    "moved_population_enclosure": [
+     "3942025208864626019644930433/39614081257132168796771975168",
+     "1971012604432313011116257015/19807040628566084398385987584"
+    ],
+    "moved_phase_excess": "0",
+    "W_nonzero_series": [
+     2,
+     2,
+     0
+    ]
+   }
+  ],
+  "decision_partition": {
+   "Ok(Classical)": 1,
+   "Err(PhaseWorse)": 27,
+   "Err(CodeWorse)": 58,
+   "Ok(Phase)": 7,
+   "Err(Unchanged)": 15
+  },
+  "committed_moves": 8,
+  "held_moves": 100,
+  "source_bound_complete_map_carry_and_released_tail_assertions_passed": true,
+  "phase_witness_bound_to_source_not_inferred_from_population_codes": true,
+  "no_future_learning_capacity_or_late_reread_refusal_measurement_claim": true
+ },
+ "baseline_failure_comparison": {
+  "pre_existing_on_isolated_exact_e0": true,
+  "same_failing_assertion": true,
+  "same_exact_blind_operands": true,
+  "unchanged_continuation_source": {
+   "sha256": "cc8f40d28b4267f2354ddef171094ea2cbb3d6bafee6f43d1dd5abf9fafd7afa",
+   "bytes": 31299
+  },
+  "fresh_disjoint_targets_and_distinct_binary_hashes": true,
+  "failures": {
+   "baseline-continuation": {
+    "native_exit": 101,
+    "library_test_inventory": {
+     "integer": 1208,
+     "factorization": [
+      [
+       2,
+       3
+      ],
+      [
+       151,
+       1
+      ]
+     ]
+    },
+    "filtered_count": 1207,
+    "binary": {
+     "identity": {
+      "sha256": "0943b3fbc3398df3bc88b52e7018eeac554fb987a671ca95a09e92bce3d1741e",
+      "bytes": 299617712
+     },
+     "source_commit": "e0d0c499e41ebdbbe9b62ae9d0904c4e1daefe8f",
+     "source_tree": "be83839ba96f4b9f47f3cd29b43aa8beb83d73c9",
+     "fresh_candidate_compilation": true
+    },
+    "raw_stdout": {
+     "sha256": "96bad0483881814cff5b565cc9cb9aa624b63d71916ce70c5b92dbc209582e74",
+     "bytes": 363
+    },
+    "raw_stderr": {
+     "sha256": "6415d5fa32278577e8e2f34d86e43d5eeeb82f07f40d092e28528ca17525add7",
+     "bytes": 7334
+    },
+    "inventory": {
+     "sha256": "a2fe5f47c53ace8bbb8ecf44a248a5360a83b8a3c0fd2b6c6a8c4e8a6f9a880f",
+     "bytes": 107415
+    },
+    "failure_preserved_not_waived": true
+   },
+   "repaired-continuation": {
+    "native_exit": 101,
+    "library_test_inventory": {
+     "integer": 1209,
+     "factorization": [
+      [
+       3,
+       1
+      ],
+      [
+       13,
+       1
+      ],
+      [
+       31,
+       1
+      ]
+     ]
+    },
+    "filtered_count": 1208,
+    "binary": {
+     "identity": {
+      "sha256": "072fd96d1a9dfe663950a7fcfb2d06caf950d91c3641c092ab8b136da685d457",
+      "bytes": 299859952
+     },
+     "source_commit": "393e609660a262075aeb0de6c92dbbe1cbb201cc",
+     "source_tree": "b57a73d151c5cb4e028072e37e742cb374da707f",
+     "fresh_candidate_compilation": true
+    },
+    "raw_stdout": {
+     "sha256": "18b356f5391f0c44873bf0c902e3009d80f956140abfb4dd46990507c623cbd8",
+     "bytes": 363
+    },
+    "raw_stderr": {
+     "sha256": "b7e2eb644a17466591e1c79186111d942ad9a7845927910581107ca5278f0dec",
+     "bytes": 6658
+    },
+    "inventory": {
+     "sha256": "23e57d0447b2819f456b1c6f33b0eeca137a178e3f0246e1941c81aa5dda9037",
+     "bytes": 107517
+    },
+    "failure_preserved_not_waived": true
+   }
+  },
+  "P5_old_baseline_provenance_not_used_to_waive_failure": true,
+  "broader_library_failure_unrepaired": true
+ },
+ "worker_full_raw_logs": {
+  "found": {
+   "e8edec84aaa7547f19a14e96164f42a9bf5ad557dd58f5965d4eae093d4d54bf": {
+    "bytes": 7387
+   },
+   "6cdf967d70871b34d73e2c6712f310d2d9f98a6647601f08b3235c0a8bdc034e": {
+    "bytes": 3584
+   },
+   "6633399361de9ef9c99b983025b0dc6fe3722c65baee70a88ac4519a83206ee0": {
+    "bytes": 2455
+   },
+   "7713687e325252cffc516c9b97015dd0279ca86caa690bf84585de52d89df17e": {
+    "bytes": 4933
+   },
+   "145b5a02c9ba17ded38219ef83f5877bc3f06c203541d01a37cc3d2aa68b3614": {
+    "bytes": 8040
+   },
+   "624404550d3a9099ee0b9dc2c7649c1fd63fa77e5f9f60ff0e74824668fc0eb7": {
+    "bytes": 4687
+   },
+   "0d923466ad5082d4829e55dcf34eebae1b413525445f596f81f841d1baf36f89": {
+    "bytes": 1862
+   },
+   "031978d4b4373367f4991add69b4f944987b66a375cb3674b817e1ce4618e635": {
+    "bytes": 390789
+   }
+  }
+ },
+ "remaining_blockers_and_limits": [
+  "The exact continuation fixture fails on both repaired393 and unchanged isolatede0: no nonzero Factor(0) movement is found at continuation.rs:462. Its failure is preserved; the broader library is not all-pass and the cause is not repaired here.",
+  "CUDA parity with Reference::deposit is outside this host scope and remains owed (#76).",
+  "Late re-read refusal atomicity remains source-reviewed only; this batch does not induce that refusal.",
+  "Certificate acceptance for one compared window does not establish future learning capacity, new acoustic product acceptance, or unrestricted production.",
+  "Strict all-target Clippy remains unresolved and is not claimed by the gate; the required gate runs its three declared law lints."
+ ],
+ "all_validator_leases_released": {
+  "native_and_common": {
+   "released": true,
+   "quiescence_confirmed": true,
+   "device": 55,
+   "inode": 55954599,
+   "UTC": "2026-10-10T16:52:39.185246+00:00"
+  },
+  "metadata": {
+   "UTC": "2026-10-10T16:53:36.763168+00:00",
+   "unit": "holonics-prior-binding-393-controller-20261010-v1.service",
+   "before": {
+    "LoadState": "loaded",
+    "ActiveState": "active",
+    "SubState": "exited",
+    "MainPID": "0",
+    "Result": "success",
+    "ExecMainStatus": "0",
+    "ControlGroup": "",
+    "MemoryCurrent": "[not set]",
+    "MemoryPeak": "1073741824",
+    "CPUUsageNSec": "18816887000",
+    "TasksCurrent": "[not set]"
+   },
+   "after": {
+    "LoadState": "not-found",
+    "ActiveState": "inactive",
+    "SubState": "dead",
+    "MainPID": "0",
+    "Result": "success",
+    "ExecMainStatus": "0",
+    "ControlGroup": "",
+    "MemoryCurrent": "[not set]",
+    "MemoryPeak": "[not set]",
+    "CPUUsageNSec": "[not set]",
+    "TasksCurrent": "[not set]"
+   },
+   "stop_exit": 0,
+   "no_active_process_stopped": true,
+   "no_unrelated_unit_touched": true,
+   "all_validator_leases_released": true
+  }
+ },
+ "no_validation_run_restarted_no_bound_raised": true,
+ "privacy": "Private logs and receipt custody remain in .local; no raw private product data or source paths published."
+}
