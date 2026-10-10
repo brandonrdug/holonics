@@ -3117,3 +3117,77 @@ fn the_station_and_joint_clocks_across_the_shift() {
     }
     println!("§rclock elapsed {} ns", clock.elapsed().as_nanos());
 }
+
+/// **C1c: the departures located by the station join** (the departure record §13b; the owner
+/// `LocatedTransport::station_join`). The clean passage locates the `[7, 2]` transport of `W1`'s classes. The
+/// whole shifted passage from the settle is then read with the departures as new classes (first-occurrence
+/// order) and each emission's station advance as the section's own quarter-turn advance. The join enumerates
+/// the new classes' advances and keeps those under which the joint lift and the station stay joined on every
+/// visited phase. Printed: the fibre, the potential on every visited phase, the new classes' advances with
+/// their digits, and the defects of the untaken edges between visited phases (zero certified, nonzero an
+/// obstruction). Nothing is fed and nothing is asserted.
+#[test]
+fn the_departures_located_by_the_station_join() {
+    use holonics::compression::keys::transport::{StationFibre, TransportFibre, TransportLocation};
+    let clock = std::time::Instant::now();
+    let (settle, length, windows, shift, by) = (120usize, 120usize, 6usize, 360usize, 3usize);
+    let tone = shifted_tone(settle + windows * length, shift, by);
+    let (word, _) = tone_window_of(&tone, settle, windows * length);
+    let advances: Vec<i8> = word.symbols().iter().map(|s| s.advance).collect();
+    let clean_end = shift - settle;
+    let mut alphabet: Vec<i8> = Vec::new();
+    for advance in &advances[..clean_end] {
+        if !alphabet.contains(advance) {
+            alphabet.push(*advance);
+        }
+    }
+    let known = alphabet.len();
+    let passage: Vec<usize> = advances
+        .iter()
+        .map(|a| match alphabet.iter().position(|d| d == a) {
+            Some(code) => code,
+            None => {
+                alphabet.push(*a);
+                alphabet.len() - 1
+            }
+        })
+        .collect();
+    let helix = FrameFamily::pairs(9).unwrap().frames().iter().find(|h| h.periods() == [7, 2]).unwrap().clone();
+    let clean: Vec<usize> = passage[..clean_end].to_vec();
+    let location = TransportLocation::locate(helix, known, &[clean.clone()]).unwrap();
+    let TransportFibre::One(transport) = location.fibre() else { panic!("[7, 2] carries the clean passage") };
+    let key = transport.keys(&clean)[0];
+    let station: Vec<i64> = advances.iter().map(|&a| a as i64).collect();
+    // The enumeration's compute ceiling, 2^20 tuples: each tuple walks the passage once.
+    let join = transport.station_join(key, &passage, &station, 4, 1 << 20).unwrap();
+    println!(
+        "§join passage {} emissions; classes (advances) {alphabet:?}, known {known}; key {key}; {} tuples over ℤ/{}; port read and join {} ns",
+        passage.len(),
+        join.candidates,
+        transport.helix().period(),
+        clock.elapsed().as_nanos()
+    );
+    match &join.fibre {
+        StationFibre::One(tuple) => {
+            for (i, a) in tuple.iter().enumerate() {
+                println!(
+                    "§join new class {} (advance {}): located A = {a}, digits {:?}",
+                    known + i,
+                    alphabet[known + i],
+                    transport.helix().digits(*a)
+                );
+            }
+            println!("§join potential ψ on every visited phase: {:?}", join.profile);
+            let certified = join.defects.iter().filter(|d| d.2 == 0).count();
+            let obstructions: Vec<_> = join.defects.iter().filter(|d| d.2 != 0).collect();
+            println!(
+                "§join untaken edges between visited phases: {} read, {certified} certified (defect 0), {} obstructions {:?}",
+                join.defects.len(),
+                obstructions.len(),
+                obstructions
+            );
+        }
+        other => println!("§join fibre {other:?}"),
+    }
+    println!("§join elapsed {} ns", clock.elapsed().as_nanos());
+}

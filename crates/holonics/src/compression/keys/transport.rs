@@ -687,6 +687,144 @@ pub struct SurvivorCount {
     pub complete: bool,
 }
 
+/// [definition; agent-inferred, October 10] **The station join's fibre**: the advance tuples of a
+/// passage's new classes under which the joint lift and a physical station stay joined
+/// ([`LocatedTransport::station_join`]).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum StationFibre {
+    /// No tuple keeps the potential single-valued: the two clocks cannot be joined on this passage.
+    Empty,
+    /// One tuple: each new class's advance in `ℤ/D`, in the order of the new classes' codes.
+    One(Vec<u64>),
+    /// Several tuples (their count): the passage's closures do not separate them.
+    Plural { solutions: usize },
+}
+
+/// [definition; agent-inferred, October 10] **The station join's reading** ([`LocatedTransport::station_join`]):
+/// the fibre; for one tuple, the potential `ψ` on every visited phase and the defect of every
+/// edge `r → r + A(u)` whose two ends were visited but which the passage did not take (zero where the
+/// edge is certified, nonzero where it is an obstruction).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StationJoin {
+    pub fibre: StationFibre,
+    pub candidates: u64,
+    pub profile: std::collections::BTreeMap<u64, i128>,
+    pub defects: Vec<(u64, usize, i128)>,
+}
+
+impl LocatedTransport {
+    /// **Locate new classes' advances by joining the joint lift to a physical station** (the departure
+    /// record §13b; Codex's derivation, adopted). A passage over an alphabet extending this transport's
+    /// (codes at or past [`LocatedTransport::classes`] are new) is read from `key` with each emission's
+    /// station advance (`station`, in units of which `station_period` make one turn). With
+    /// `L = lcm(D, q)`, the potential is the integer `ψ = (L/D) ℓ − (L/q) P` of the absolute joint lift `ℓ`
+    /// and station lift `P`.
+    ///
+    /// [definition; agent-inferred] **The hypotheses**, explicit: every class has one advance (the known
+    /// classes this transport's; each new class one unknown in `ℤ/D`), and every class has one station
+    /// advance (refused otherwise). A tuple survives when `ψ` is single-valued on every visited phase
+    /// `ℓ mod D`, the end state included: the two clocks are joined on the passage's phase graph
+    /// (`Physics/Information/ClockJoin.join_iff_silent` on its cycles). The tuples are enumerated over
+    /// `D^n`, refused past the declared `bound`. It infers no forcing, change point or field state; its
+    /// consumer reads the fibre and checks every edge.
+    pub fn station_join(
+        &self,
+        key: u64,
+        passage: &[usize],
+        station: &[i64],
+        station_period: u64,
+        bound: u64,
+    ) -> Result<StationJoin, CompressionError> {
+        if passage.len() != station.len() || station_period == 0 {
+            return Err(helix_refusal("a station join reads one station advance per emission and a turning station"));
+        }
+        let known = self.advances.len();
+        let mut new_codes: Vec<usize> = passage.iter().copied().filter(|&c| c >= known).collect();
+        new_codes.sort_unstable();
+        new_codes.dedup();
+        let mut station_of: std::collections::BTreeMap<usize, i64> = std::collections::BTreeMap::new();
+        for (&code, &s) in passage.iter().zip(station) {
+            if *station_of.entry(code).or_insert(s) != s {
+                return Err(helix_refusal("each class has one station advance"));
+            }
+        }
+        let period = self.helix.period();
+        let candidates = (0..new_codes.len()).try_fold(1u64, |n, _| n.checked_mul(period));
+        let candidates = match candidates {
+            Some(n) if n <= bound => n,
+            _ => return Err(helix_refusal("the station join's tuples exceed the declared bound")),
+        };
+        let gcd = |mut a: u64, mut b: u64| {
+            while b != 0 {
+                (a, b) = (b, a % b);
+            }
+            a
+        };
+        let lcm = period / gcd(period, station_period) * station_period;
+        let (wj, ws) = ((lcm / period) as i128, (lcm / station_period) as i128);
+        let advance_of = |tuple: &[u64], code: usize| -> u64 {
+            if code < known {
+                self.advances[code]
+            } else {
+                tuple[new_codes.iter().position(|&c| c == code).expect("a new code")]
+            }
+        };
+        let walk = |tuple: &[u64]| -> Option<std::collections::BTreeMap<u64, i128>> {
+            let mut profile = std::collections::BTreeMap::new();
+            let (mut lift, mut p) = (key as i128, 0i128);
+            for (k, &code) in passage.iter().enumerate().chain(std::iter::once((passage.len(), &usize::MAX))) {
+                let phase = (lift.rem_euclid(period as i128)) as u64;
+                let psi = wj * lift - ws * p;
+                if *profile.entry(phase).or_insert(psi) != psi {
+                    return None;
+                }
+                if k == passage.len() {
+                    break;
+                }
+                lift += advance_of(tuple, code) as i128;
+                p += station[k] as i128;
+            }
+            Some(profile)
+        };
+        let mut found: Vec<(Vec<u64>, std::collections::BTreeMap<u64, i128>)> = Vec::new();
+        let mut tuple = vec![0u64; new_codes.len()];
+        for index in 0..candidates {
+            let mut rest = index;
+            for slot in tuple.iter_mut() {
+                *slot = rest % period;
+                rest /= period;
+            }
+            if let Some(profile) = walk(&tuple) {
+                found.push((tuple.clone(), profile));
+            }
+        }
+        let (fibre, profile) = match found.len() {
+            0 => (StationFibre::Empty, Default::default()),
+            1 => {
+                let (tuple, profile) = found.pop().expect("one tuple");
+                (StationFibre::One(tuple), profile)
+            }
+            n => (StationFibre::Plural { solutions: n }, Default::default()),
+        };
+        let mut defects = Vec::new();
+        if let StationFibre::One(tuple) = &fibre {
+            for (&r, &psi) in &profile {
+                for (&code, &s) in &station_of {
+                    let a = advance_of(tuple, code);
+                    let target = (r + a) % period;
+                    if let Some(&psi_target) = profile.get(&target) {
+                        // A survivor's ψ is a function of the phase alone, so an edge's defect is
+                        // ψ(r + A) − ψ(r) against its own increment (L/D)A − (L/q)s.
+                        let defect = psi_target - psi - (wj * a as i128 - ws * s as i128);
+                        defects.push((r, code, defect));
+                    }
+                }
+            }
+        }
+        Ok(StationJoin { fibre, candidates, profile, defects })
+    }
+}
+
 /// [definition] **The fibre's outcome** at the read set's end: no survivor, one gauge class with
 /// every class's advance and label read, or more (a plural fibre, or one class with an advance or
 /// label never read, whose fibre is plural in that coordinate).
