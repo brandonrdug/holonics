@@ -256,3 +256,32 @@ Over the six windows: `D` 4106, the per-window `S` 4180, the whole-stream near-r
     it until the test ends.
   - The next long read prints one line per pass with its elapsed time, as the waiting standard requires.
 
+
+## 10. What the retained constitution alone enables (design; acceptance fixed before code)
+
+[definition; agent-inferred] K3 compared the whole retained field (constitution, moment, current, register and
+charts) against a fresh run, so it could not attribute its gain (the review of `32a3ef1d`). This reading
+separates the constitution from the rest of the resident state on `W2`, with three arms, each decoded exactly
+from its stream, the common ladder and what that arm's decoder holds:
+- **A, the whole retained field.** As in §7: `D(W2 | Θ_W1)`, no prefix and no frame sent.
+- **B, the retained constitution only.** The decoder holds `W1`'s context (dictionary, chart, letters), as in
+  A. It mounts a resident at rest on `W1`'s constitution alone: the constitution-only continuing state
+  (`Constitution::continuing_state`, then `Reference::mount_continued`, the declared narrower remount). Its
+  moment, current, register and charts start fresh.
+  - Its stream: `W2`'s prefix by its near-return code (the moment needs a source passage), then the framed
+    class code of `W2`'s 92 continuation cells, then the indices.
+  - No frame is sent, since the chart is held.
+- **C, fresh.** As in §7: `D(W2 | rest)`, with the prefix and the frame charged.
+
+**Acceptance.**
+- **E1:** every arm decodes `W2` exactly, its stream exhausted. Where B's constitution-only remount is
+  refused, the refusal is reported typed, and B is not read.
+- **E2:** report each arm's series. The two claims, each only if strict:
+  - "the retained constitution alone lowers the continuation's class code": B's class bits below C's over the
+    same 92 cells;
+  - "the retained moment, current, register and charts carry more than the constitution": A's total below
+    B's.
+- The conditions are §7's. A and B share `W1`'s context, which the decoder holds from `W1`; it is not sent.
+- **Time:** the test prints one line per arm, with its elapsed time from the test's start. It is projected
+  from the six-window read's measured 308270929877 ns over 12 passes, at most 25689244157 ns per pass. Five
+  passes (W1's encode and decode, B's encode and decode, C's prefix) give a deadline of 600 s.
