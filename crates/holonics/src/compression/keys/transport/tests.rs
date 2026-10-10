@@ -593,7 +593,7 @@ fn the_station_join_refuses_without_corrupting_its_carrier() {
     let mut wide = transport.open_station_join(key, u64::MAX, 1 << 20).unwrap();
     for (k, &code) in passage.iter().enumerate() {
         match wide.push(code, if code == 0 { 1 } else { -2 }) {
-            Ok(()) => {}
+            Ok(_) => {}
             Err(_) => {
                 // A refusal is typed and leaves a readable carrier.
                 let _ = wide.reading();

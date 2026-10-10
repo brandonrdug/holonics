@@ -3178,10 +3178,11 @@ fn the_departures_located_by_the_station_join() {
                 );
             }
             println!("§join potential ψ on every visited phase: {:?}", join.profile);
-            let certified = join.defects.iter().filter(|d| d.2 == 0).count();
-            let obstructions: Vec<_> = join.defects.iter().filter(|d| d.2 != 0).collect();
+            let certified = join.defects.iter().filter(|d| d.2 == Some(0)).count();
+            let obstructions: Vec<_> = join.defects.iter().filter(|d| d.2.is_some_and(|x| x != 0)).collect();
+            let unresolved = join.defects.iter().filter(|d| d.2.is_none()).count();
             println!(
-                "§join untaken edges between visited phases: {} read, {certified} certified (defect 0), {} obstructions {:?}",
+                "§join untaken edges between visited phases: {} read, {certified} certified (defect 0), {unresolved} unresolved, {} obstructions {:?}",
                 join.defects.len(),
                 obstructions.len(),
                 obstructions
@@ -3202,19 +3203,27 @@ fn the_departures_located_by_the_station_join() {
         state.push(passage[k], station[k]).unwrap();
     }
     for end in first_departure + 1..=passage.len().min(first_departure + 40) {
-        state.push(passage[end - 1], station[end - 1]).unwrap();
+        let step = state.push(passage[end - 1], station[end - 1]).unwrap();
         let reached = state.reading();
         let reading = match &reached.fibre {
             StationFibre::One(tuple) => {
                 if published.is_none() {
                     published = Some((settle + end, tuple.clone()));
                 }
-                format!("one {tuple:?}")
+                let view = &state.survivors()[0];
+                format!("one {tuple:?}; per-ring ticks from the settle {:?}, digits {:?}", view.ticks, view.digits)
             }
             StationFibre::Plural { solutions } => format!("plural ({solutions})"),
             StationFibre::Empty => "empty".to_string(),
         };
-        println!("§join reached through tick {} (domain {:?}): {reading}", settle + end - 1, reached.domain);
+        println!(
+            "§join reached through tick {} (domain {:?}): {reading}; step: {} survivors from parents {:?}, eliminated {:?}",
+            settle + end - 1,
+            reached.domain,
+            step.parents.len(),
+            step.parents,
+            step.eliminated
+        );
     }
     println!("§join first publication from a reached prefix: {published:?}; elapsed {} ns", clock.elapsed().as_nanos());
 }

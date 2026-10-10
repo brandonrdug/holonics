@@ -787,3 +787,40 @@ passed at this source).
   future remains a retrospective check.
 - **The field side** (one continuing field per surviving hypothesis over the shared physical port) is the
   open interface. It is read at the reference port before any field-side source.
+
+**The field side, read at its owners** (Codex, adopted; source, no run).
+- **The carrier pattern exists.** `WorldModel`'s fixed-key filter (`hnn/physical/action/model.rs`) carries, per
+  key, only its current affine state fibre `c + Nk` and its reached tick. An observation restricts the fibre, and
+  an exact obstruction eliminates a key. No observation is kept for replay. The actual World stays separate from
+  the hypothetical model currents, and every model state is charged. Here that is the pattern, not the route: a
+  `MatchedWave` recording is not a `BoundJointWorld` (`hnn/wave.rs`).
+- **The survivors' interface for a field consumer** (built in the owner).
+  - `StationJoinState::push` returns a `StationStep`: each surviving child's parent and the eliminated parents.
+  - `survivors()` returns each survivor's tuple, phase, `ψ`, and each ring's digit and absolute elapsed ticks,
+    carried step by step (`a_g` plus the carry in) and never recovered from the phase.
+  - A consumer carrying one continuing field per survivor copies the parent's current field for each child,
+    advances it by this one arrival under the child's own advance, and drops the eliminated parents' fields,
+    within the same tick. The physical `WavePort` tick is booked once, not once per hypothetical field.
+  - Each hypothetical field carries the whole continuing object, as `Resident` clone and
+    `continuing_state`/`mount_continued` retain it: material, current, moments, pending ratios, address, and
+    reception carry and held variation where admitted. Copying only the constitution or some moments narrows the
+    admitted future.
+- **The blocker before any hypothetical field can ingest a departure: the chosen family's partition.**
+  - `Encoding::holding_sources` refuses five classes on the period-2 source ring.
+  - `Encoded::check_step` refuses an unlabelled class.
+  - `SourceMoment::ingest` accepts only a same-field `Encoded` passage.
+  - So `A(2) = 12`, once located, still cannot enter the `[7, 2]` field as an occurrence. A live encoding and
+    partition extension, with its injection and transport square and its capacity law (the covering of §9, onto
+    a receiving ring with enough cells), or a precisely declared forward-only residual carrier, is the
+    prerequisite.
+  - `synchronize_clock` accounts the clock and decay only, not a departure's source injection or its target
+    comparison.
+- **The moment's law under the extension.**
+  - In the endpoint frame the propagated moment is `z_next = U_a z + J e_u` with `J = E B`
+    (`Encoding::reduced_moment`; Lean `HNN/Encoding.injection_square`).
+  - The absolute phase-carried sum is `m = Σ G(τ_k)⁻¹ E(u_k)`, read at reception through `G(τ_current)`
+    (`SourceMoment::open_parts`).
+  - A branch at a new class copies the existing aggregate and changes only this and later arrivals'
+    transport. Earlier bins are not rephased, and no finer earlier moment is reconstructed from a quotient that
+    lost it (the provisional-founding record of October 9, §7, owes that square).
+  - Equal station phases do not justify merging native carries.

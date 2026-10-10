@@ -702,15 +702,15 @@ pub enum StationFibre {
 
 /// [definition; agent-inferred, October 10] **The station join's reading** at a boundary: the classes it
 /// covers (the new classes in first-arrival order), the fibre, and, for one survivor, the potential `ψ`
-/// on every visited phase and the defect of every edge `r → r + A(u)` between visited phases (zero where
-/// certified, nonzero where an obstruction).
+/// on every visited phase and the defect of every edge `r → r + A(u)` between visited phases (`Some(0)`
+/// certified, `Some(d ≠ 0)` an obstruction, `None` unresolved: its exact defect exceeds the carrier).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StationJoin {
     pub domain: Vec<usize>,
     pub fibre: StationFibre,
     pub branched: u64,
     pub profile: std::collections::BTreeMap<u64, i128>,
-    pub defects: Vec<(u64, usize, i128)>,
+    pub defects: Vec<(u64, usize, Option<i128>)>,
 }
 
 /// One surviving hypothesis: its new classes' advances, its current phase and potential, and its
@@ -721,6 +721,32 @@ struct StationSurvivor {
     phase: u64,
     psi: i128,
     profile: std::collections::BTreeMap<u64, i128>,
+    digits: Vec<u64>,
+    ticks: Vec<u128>,
+}
+
+/// [definition; agent-inferred, October 10] **A survivor as its consumer reads it**: its new classes'
+/// advances, its current joint phase and potential, and each ring's current digit and absolute elapsed
+/// ticks (`a_g` plus the carry in, from the opening), carried step by step and never recovered from the
+/// phase at publication.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StationSurvivorView {
+    pub tuple: Vec<u64>,
+    pub phase: u64,
+    pub psi: i128,
+    pub digits: Vec<u64>,
+    pub ticks: Vec<u128>,
+}
+
+/// [definition; agent-inferred, October 10] **One step's transitions**, transactional with the state:
+/// for each survivor after the step, the index of its parent before it (a new class's first arrival
+/// branches a parent into `D` children); the parents with no surviving child were eliminated. A consumer
+/// carrying one continuing field per survivor copies the parent's current field for each child, advances it
+/// by this one arrival under the child's own advance, and drops the eliminated parents' fields.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StationStep {
+    pub parents: Vec<usize>,
+    pub eliminated: Vec<usize>,
 }
 
 /// [definition; agent-inferred, October 10] **The station join, carried incrementally** (the departure
@@ -737,6 +763,7 @@ struct StationSurvivor {
 /// forcing, change point or field state; a publication covers only the classes seen.
 #[derive(Clone, Debug)]
 pub struct StationJoinState {
+    helix: CarryHelix,
     advances: Vec<u64>,
     period: u64,
     weights: (i128, i128),
@@ -751,7 +778,7 @@ impl StationJoinState {
     /// **One emission**: its class code (at or past the transport's classes is new) and its station advance.
     /// Atomic: the next state is staged and committed only when the whole step is admitted, so a refusal
     /// leaves the carrier as it was. Every sum and product is checked; an overflow is a typed refusal.
-    pub fn push(&mut self, code: usize, station_advance: i64) -> Result<(), CompressionError> {
+    pub fn push(&mut self, code: usize, station_advance: i64) -> Result<StationStep, CompressionError> {
         if self.station_of.get(&code).is_some_and(|&s| s != station_advance) {
             return Err(helix_refusal("each class has one station advance"));
         }
@@ -763,29 +790,41 @@ impl StationJoinState {
         } else {
             0
         };
-        let mut staged: Vec<StationSurvivor> = if first_arrival {
+        let mut staged: Vec<(usize, StationSurvivor)> = if first_arrival {
             if branches > self.bound {
                 return Err(helix_refusal("the station join's survivors exceed the declared bound"));
             }
             self.survivors
                 .iter()
-                .flat_map(|survivor| {
+                .enumerate()
+                .flat_map(|(parent, survivor)| {
                     (0..self.period).map(move |a| {
                         let mut branch = survivor.clone();
                         branch.tuple.push(a);
-                        branch
+                        (parent, branch)
                     })
                 })
                 .collect()
         } else {
-            self.survivors.clone()
+            self.survivors.iter().cloned().enumerate().collect()
         };
         let slot = if first_arrival { Some(self.new_codes.len()) } else { self.new_codes.iter().position(|&c| c == code) };
         let (wj, ws) = self.weights;
         let s = i128::from(station_advance);
         let mut kept = Vec::with_capacity(staged.len());
-        for mut survivor in staged.drain(..) {
+        let mut parents = Vec::with_capacity(staged.len());
+        for (parent, mut survivor) in staged.drain(..) {
             let a = if code < known { self.advances[code] } else { survivor.tuple[slot.expect("a new code")] };
+            // Each ring ticks its digit of `A` plus the carry in from the ring below.
+            let (stepped, carries) = self.helix.step_digits(&survivor.digits, &self.helix.digits(a));
+            let digits_a = self.helix.digits(a);
+            for g in 0..survivor.ticks.len() {
+                let carry_in = if g == 0 { 0 } else { carries[g - 1] };
+                survivor.ticks[g] = survivor.ticks[g]
+                    .checked_add(u128::from(digits_a[g]) + u128::from(carry_in))
+                    .ok_or_else(overflow)?;
+            }
+            survivor.digits = stepped;
             // a < D and phase < D: the modular sum without leaving u64.
             survivor.phase = if survivor.phase >= self.period - a { survivor.phase - (self.period - a) } else { survivor.phase + a };
             let step = wj
@@ -802,6 +841,7 @@ impl StationJoinState {
             };
             if joined {
                 kept.push(survivor);
+                parents.push(parent);
             }
         }
         let branched = self.branched.checked_add(branches).ok_or_else(overflow)?;
@@ -810,9 +850,24 @@ impl StationJoinState {
         if first_arrival {
             self.new_codes.push(code);
         }
+        let eliminated = (0..self.survivors.len()).filter(|p| !parents.contains(p)).collect();
         self.survivors = kept;
         self.branched = branched;
-        Ok(())
+        Ok(StationStep { parents, eliminated })
+    }
+
+    /// **The survivors as their consumer reads them**, in the order a [`StationStep`]'s indices name.
+    pub fn survivors(&self) -> Vec<StationSurvivorView> {
+        self.survivors
+            .iter()
+            .map(|s| StationSurvivorView {
+                tuple: s.tuple.clone(),
+                phase: s.phase,
+                psi: s.psi,
+                digits: s.digits.clone(),
+                ticks: s.ticks.clone(),
+            })
+            .collect()
     }
 
     /// **The reading at this boundary** over the classes seen so far.
@@ -839,14 +894,12 @@ impl StationJoinState {
                     if let Some(&target) = profile.get(&next) {
                         // ψ is a function of the phase alone on a survivor: the edge's defect is
                         // ψ(r + A) − ψ(r) against its own increment (L/D)A − (L/q)s; an edge whose
-                        // exact defect exceeds the carrier is not reported as certified.
+                        // exact defect exceeds the carrier is reported unresolved (`None`).
                         let defect = wj
                             .checked_mul(i128::from(a))
                             .and_then(|x| ws.checked_mul(i128::from(s)).and_then(|y| x.checked_sub(y)))
                             .and_then(|increment| target.checked_sub(psi).and_then(|d| d.checked_sub(increment)));
-                        if let Some(defect) = defect {
-                            defects.push((r, code, defect));
-                        }
+                        defects.push((r, code, defect));
                     }
                 }
             }
@@ -881,6 +934,7 @@ impl LocatedTransport {
             .checked_mul(i128::from(key))
             .ok_or_else(|| helix_refusal("the station join's exact arithmetic exceeds its carriers"))?;
         Ok(StationJoinState {
+            helix: self.helix.clone(),
             advances: self.advances.clone(),
             period,
             weights,
@@ -892,6 +946,8 @@ impl LocatedTransport {
                 phase,
                 psi,
                 profile: std::collections::BTreeMap::from([(phase, psi)]),
+                digits: self.helix.digits(key),
+                ticks: vec![0; self.helix.periods().len()],
             }],
             branched: 0,
         })
