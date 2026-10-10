@@ -998,3 +998,27 @@ already reaches, without the transpose law. The observation's provenance is not 
   phase covector, and its deposit is applied through the certified path, or refused typed.
 - **O4.** Per survivor, the same physical tick is read once.
 - **O5, a reading, not asserted.** The receiving map's change at the departures, against the frozen arm's.
+
+**§16 amended on review** (Codex; the consumer's own laws).
+- **The current return cannot take a quarter-turn phase.** A quarter-turn phase partition is admissible as the first
+  observation grain, but the return does not implement that phase quotient. `ReceivingRead::of_logits` halves the
+  imaginary part exactly, `Face::of_read` keeps those phases unchanged, and `ReceivingFaceRatio::phase_gap` and its
+  covector consume the exact phase difference: the grain applies to the real exponent cells, not to the phase.
+  Feeding `ℓ/4` as the phase would treat a representative as the whole observed phase and lose its fibre.
+- **The first bridge returns the real comparison, with its phase held.**
+  - It returns the admitted real (log-amplitude) comparison.
+  - The observed phase is carried as its known quarter cell with its unresolved lifted fibre: an explicit held
+    residual, earning no phase credit.
+  - Phase credit waits for a certified comparison through the phase quotient (on the produced side too), or for
+    a declared representative comparison with its scope. It is never claimed as a known fine phase.
+  - The comparison owner gains the held-phase form: an observed station whose phase is a quotient cell contributes
+    `p̃ − q̃` on its real slot, and its imaginary slot is held, reported as unresolved, not zeroed by assumption.
+- **Amplitude units.** `grain_exponent(a, b, L)` gives `k` with `k ≤ L log₂(a/b) < k + 1`, so the native exponent
+  cell is `k/L` bits, not `k`. The actual quadrance ratio is retained as the cell's fibre constraint, and no zero
+  remainder is fabricated as an exact log-amplitude. The native mass face is constant on its certified exponent
+  cells, so the grained real comparison proceeds once those cells and the complete common carrier are certified.
+- **O1 and O3, restated.**
+  - O1 reads `Re = k/L` with the quadrance ratio as its fibre, and the phase as its quarter cell with an unresolved
+    fibre.
+  - O3 returns the real comparison and its deposit at the receiving map's locus through the certified path, with
+    the phase held and reported.
