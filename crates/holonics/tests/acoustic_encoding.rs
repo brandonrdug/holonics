@@ -3189,5 +3189,24 @@ fn the_departures_located_by_the_station_join() {
         }
         other => println!("§join fibre {other:?}"),
     }
-    println!("§join elapsed {} ns", clock.elapsed().as_nanos());
+    // Causally: the fibre on every reached prefix from the first departure. A whole-passage read uses the
+    // clean span after the transient (its future) and is a retrospective check; the consumer publishes only
+    // at the first reached boundary where the fibre is one.
+    let first_departure = passage.iter().position(|&c| c >= known).unwrap();
+    let mut published = None;
+    for end in first_departure + 1..=passage.len().min(first_departure + 40) {
+        let reached = transport.station_join(key, &passage[..end], &station[..end], 4, 1 << 20).unwrap();
+        let reading = match &reached.fibre {
+            StationFibre::One(tuple) => {
+                if published.is_none() {
+                    published = Some((settle + end, tuple.clone()));
+                }
+                format!("one {tuple:?}")
+            }
+            StationFibre::Plural { solutions } => format!("plural ({solutions})"),
+            StationFibre::Empty => "empty".to_string(),
+        };
+        println!("§join reached through tick {} ({} new classes so far): {reading}", settle + end - 1, passage[..end].iter().filter(|&&c| c >= known).collect::<std::collections::BTreeSet<_>>().len());
+    }
+    println!("§join first publication from a reached prefix: {published:?}; elapsed {} ns", clock.elapsed().as_nanos());
 }

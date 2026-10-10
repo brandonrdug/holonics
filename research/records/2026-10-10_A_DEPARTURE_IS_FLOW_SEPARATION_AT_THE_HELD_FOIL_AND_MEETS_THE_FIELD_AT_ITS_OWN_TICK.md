@@ -714,3 +714,17 @@ the transient, so it is a retrospective check only.
 - **The consumer's rule.** It keeps the plural fibre until its actual reached comparisons eliminate it, then
   publishes at that contemporary boundary, 388 on this passage. The consumer read prints the fibre on every
   reached prefix from the first departure, so that the publication tick is read, not assumed.
+
+**The causal read, measured** ([receipt](receipts/2026-10-10-departure-port/STATION_JOIN.v1.json); the gate passed
+at this source: check, guard lints, 63 doctests). The station join on every reached prefix from the first
+departure:
+- **Class 2 first.** After the first departure the fibre is plural (4, then 3, then 2). It is one,
+  `A(2) = 12`, through ticks 370 to 372.
+- **Re-opened.** Classes 0 and −1 first arrive at 373 and 374. The fibre over the classes seen so far is
+  plural (2) from 373 through 386.
+- **Published at 388.** Through tick 387 the fibre is one, `[12, 10, 9]`, so the whole tuple is published at
+  boundary 388, as Codex's causal check derived.
+- **Per-class publication.** A class's advance is published as soon as its own fibre is one: class 2's at 370,
+  before the others arrive. A later class re-opens the tuple, and its publication waits for its own closures.
+- The whole-passage read and this causal read agree on the tuple. Only the causal read gives the publication
+  time.
