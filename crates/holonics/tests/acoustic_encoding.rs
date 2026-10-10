@@ -2735,7 +2735,7 @@ fn the_location_continued_over_the_departures() {
         clock.elapsed().as_nanos()
     );
     let mut marks: Vec<(String, usize)> = vec![("prefix end".into(), prefix)];
-    if shift - settle <= passage.len() {
+    if shift - settle <= passage.len() && shift > settle {
         marks.push(("before the shift".into(), shift - settle));
     }
     for (c, &f) in firsts.iter().enumerate().skip(1) {
@@ -2753,7 +2753,8 @@ fn the_location_continued_over_the_departures() {
         let read: Vec<String> = marks
             .iter()
             .map(|(name, k)| {
-                let count = &curve[(*k).min(curve.len() - 1)];
+                // A mark is a count of completed emissions; `curve[k - 1]` is the count after `k`.
+                let count = &curve[k - 1];
                 format!("{name} {}/{}", count.survivors, count.lifts)
             })
             .collect();

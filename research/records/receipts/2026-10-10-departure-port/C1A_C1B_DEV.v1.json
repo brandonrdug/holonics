@@ -34,7 +34,8 @@
    "§port W6 (ticks 720..840): attached 120 ticks, work [-7, -6) (denominator 12063 bits); departures 0 at [], work 0; stored energy at the end [57, 58) (denominator 12063 bits); elapsed 56558723757 ns",
    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 56.56s",
    "c1a exit 0"
-  ]
+  ],
+  "scope": "port balance and section evidence; no decoder is called, so decoded sample equality (A1) is not tested here"
  },
  "c1b_dev": {
   "windows": 2,
@@ -85,7 +86,11 @@
    "c1b exit 0"
   ],
   "passage_read_ns": 4086896984,
-  "frames_sum_ns": 7836588
+  "frames_sum_ns": 7836588,
+  "defect": "interior marks indexed curve[k] for k completed emissions (one late); repaired after this read; final fibres and advances unaffected"
  },
- "note": "peak resident set not measured for these developer reads"
+ "note": "peak resident set not measured for these developer reads",
+ "source_commit": "178ae885ff42d2a8ab04887a762f527b55661452",
+ "test_blob": "f2cc2248391a66e41bd4815de2604413df2dc049",
+ "production": "unchanged against the combined accepted 5a2b02a4 (reviewed)"
 }

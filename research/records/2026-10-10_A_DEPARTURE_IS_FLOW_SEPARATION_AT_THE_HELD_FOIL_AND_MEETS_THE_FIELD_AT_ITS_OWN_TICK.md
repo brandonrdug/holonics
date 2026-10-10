@@ -284,8 +284,9 @@ thread; not yet queue-validated.)
 
 **C1a** (`the_port_books_its_power_through_the_shift`). One continuing `WavePort` receives the shifted tone's
 840 ticks.
-- **A1 at the port holds.** Every tick closes (`ReceivedTick::closes`), and the port's own `SectionReader`
-  reproduces the lock reader's advances at every tick.
+- **The port's balance and section hold.** Every tick closes (`ReceivedTick::closes`), and the port's own
+  `SectionReader` reproduces the lock reader's 720 post-settle advances. This is balance and section evidence:
+  the test calls no decoder, so it does not test A1's decoded sample equality.
 - **The dictionary and the departures.** `W1`'s dictionary is `[1, −2]`. The departures are at ticks 367,
   373, 374, 380 and 381, all in `W3`.
 - **Booked boundary work** (exact enclosures `[⌊w⌋, ⌊w⌋ + 1)`; the exact values are rationals with denominators
@@ -303,8 +304,9 @@ thread; not yet queue-validated.)
 - **Per departure tick:** 367 `[32, 33)`, 373 `[−28, −27)`, 374 `[5, 6)`, 380 `[−17, −16)`, 381 `[15, 16)`. Their
   attached neighbours book `[−57, −56)`, `[−22, −21)`, `[6, 7)`, `[−1, 0)`, `[1, 2)` and `[8, 9)`.
 - **A6, read.**
-  - The port-power version of the foil hypothesis is refuted. Attached ticks book work of both signs in every
-    window, and the port's power does not single out departures.
+  - The port-power version of the foil hypothesis is refuted: the attached ticks' work is nonzero in every
+    window. Per-tick evidence is kept only at `W3`'s departures and their neighbours, where both departures and
+    attached ticks book work of either sign.
   - The shift's mark at the port is `W3`'s energy drain: the stored energy falls from `[57, 58)` to `[22, 23)`.
     It returns to `W1`'s and `W2`'s enclosures by `W5` and `W6`.
   - The port pairs the source's power with the ring's. The foil is the held chart and `B`, whose relative
@@ -314,6 +316,9 @@ thread; not yet queue-validated.)
 
 **C1b, development read** (`C1B_WINDOWS = 2`: the clean passage `W1`–`W2`, 240 emissions, classes `[1, −2]`).
 - **Coverage.** Of 38 frames with enough cells, 18 carry the passage with one gauge class and 20 are empty.
+- **Defect, repaired after this read.** The marks indexed `curve[k]` for `k` completed emissions, one emission
+  late. The interior mark counts of this read are therefore not reported. The final fibres and advances are
+  unaffected. This read lies wholly before the shift and supplies no departure or extension result.
 - **The covering square, on the clean passage.** The located advances are:
   - `[7, 2]`: `[1, 8]` in `ℤ/14`;
   - `[7, 4]`: `[1, 22]` in `ℤ/28`;
@@ -343,7 +348,17 @@ thread; not yet queue-validated.)
   - the full read with the departures (C1b at `C1B_WINDOWS = 6`). Their classes' advances must be located,
     and an empty or plural fibre is reported as such;
   - the old classes' located transport projecting onto `[7, 2]`'s under the departures too;
-  - the receiving ring's material pulled back with the power pairing preserved;
+  - **the power pairing.** The unweighted pullback repeats each old node `m` times, so `PᵀP = m I`. The
+    material, efforts, forms and contact maps are transported with `PᵀG′P = G`, never by keeping the old metric
+    per copy. `PB` preserves only the reference's inherited part, and the new complement needs a declared
+    founding of its fibre;
+  - **the winding cocycle.** `A′ mod 14 = A` preserves residues, not whole winding or target phase. Old class
+    `−2` has `36 = 8 + 2·14` on `[7, 6]` and `50 = 8 + 3·14` on `[7, 8]`, so each occurrence carries extra
+    old-period carry under a plain projection. The cocycle `(A′ − A)/14` is kept with the clock transport and
+    the initial lift's fibre;
+  - **the moment's square per class.** `G′_u P = P G_u` for each old class's actual transport, not only the
+    unit rotation. `ratio::target_phases` reads the receiving clock in turns, so the target and its branch
+    need their own transport;
   - the moments, the current, the clocks and the receiving chart;
   - the founding reference transported as `PB`, never re-founded;
   - the source injection `E′π = PE` and `D′E′ = ρ` on the old classes;
