@@ -852,9 +852,16 @@ the refusal unit test passed.)
     them. The predicted fibre is `9` of `27`.
 - **`[7, 8]`: incomplete.** It passed the fixed 120 s deadline. It is not relaunched, and its projection error is
   noted.
-- **The decision.** On this passage, the departures cannot be founded as labelled classes of a located chart on
-  `[7, 2]` (its label law and capacity fail), nor determined per class on the covering `[7, 6]` (no publication).
-  The encoding extension is the obstruction here, stated with its failing classes and cells.
+- **The decision, scoped on review.**
+  - The stationary emission condition (one cell per arriving class, the classes' cells disjoint) is stronger
+    than native input admission. `Encoded::through` translates arrived codes by held labels, and
+    `Encoded::check_step` checks `D E = ρ` and `E T_a = U_a E`; neither needs `emit(before)` to equal the
+    arrived class. So its failure at the substitutions does not disqualify an already labelled class.
+  - The actual `[7, 2]` blocker for five classes is capacity and absent labels.
+  - On `[7, 6]` only the absence of a full-domain publication was measured, not the fibre's kind or size.
+    Neither an empty fibre nor an encoding impossibility follows.
+  - `[7, 8]` is INCOMPLETE (exit 124 at its fixed 120 s).
+  - The encoding extension is therefore unbuilt and undetermined on this passage, not proved impossible.
 
 **The bridge commitment: a declared forward-only residual on `[7, 2]`** (contract fixed before source).
 - **B0, the missing operation.** A port step that advances the resident's current and every open moment's clock
@@ -906,3 +913,27 @@ the refusal unit test passed.)
   - (iii) the register's suffix keeps one slot per tick, with the unread letter at the residual's slot;
   - (iv) its consumers never read the unread slot as a class;
   - (v) the gate and the touched tests pass.
+
+**B0, measured** ([receipt](receipts/2026-10-10-departure-port/B0.v1.json); the gate passed; 38 receiving
+tests passed).
+- **What was built.**
+  - `Reference::pass_residual` (host only), staged and committed atomically.
+  - `Field::step_residual` and `Current::step_residual`: the declared digits with the carries.
+  - `SourceMoment::pass_residual`: the own source's elapsed occurrence as one external cell of its clock.
+  - `LetterReader::tick_unread` and `ActiveAddress::receive_unread`.
+  - `Letter::Unread`, whose scope its doc states.
+- **The declared quotient** (found at the owner). The proved ingest carrier counts every occurrence it holds,
+  so a hole in its window leaves the proof: the first draft's empty window slot was refused at the next ingest
+  ("outside its proved ingest-only source carrier"). The moment's counts and offsets are therefore declared over
+  the encodable subsequence, and the tick's actual adjacency is kept by the register's `Unread` letter. A carrier
+  whose offsets keep the hole is owed (#62).
+- **The test** (`a_forward_only_residual_passes_the_clock_without_a_class`). After `W1`'s fresh run, the first
+  departure's digits are read from the station join's publication: `(5, 1)`, from `A(2) = 12`.
+  - (i) Two refused residuals (a short digit list, and a digit at its ring's period) leave the continuing state's
+    text unchanged.
+  - (ii) The admitted residual moves the lift by exactly its ticks, `[5, 1]` (no carry out).
+  - (iii) The register reads `u f0.1`: the unread slot is the newest letter.
+  - (iv) The next cell is refined, released, compared, deposited and ingested.
+- **What B0 is.** It is clock accounting, not the learning response to the failure. That response is the
+  continuous observed-form bridge (§16).
+

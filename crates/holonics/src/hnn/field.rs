@@ -1693,6 +1693,38 @@ impl Field {
         })
     }
 
+    /// [definition; agent-inferred, October 10; the departure record §15, B0] **A forward-only
+    /// residual's step**: an elapsed occurrence with no class, stepping each ring by its declared digit
+    /// plus the carry in, by the same carry law as a located occurrence ([`Field::step_class`]).
+    /// Refused unless one digit per ring, each below its ring's period; the lift is stepped on a staged
+    /// copy and committed only when every ring's step is admitted.
+    pub(crate) fn step_residual(&self, lift: &mut [BigInt], digits: &[u64]) -> Result<SelectiveStep, HnnError> {
+        if lift.len() != self.rings.len()
+            || digits.len() != self.rings.len()
+            || self.rings.iter().zip(digits).any(|(ring, &digit)| digit >= ring.period)
+        {
+            return Err(HnnError::Shape {
+                what: "a residual's digit on every ring, each below its ring's period",
+                expected: self.rings.len(),
+                found: digits.len(),
+            });
+        }
+        let mut staged = lift.to_vec();
+        let mut ticks = Vec::with_capacity(self.rings.len());
+        let mut carry = 0u64;
+        for (g, (ring, tau)) in self.rings.iter().zip(staged.iter_mut()).enumerate() {
+            let advance = digits[g] + carry;
+            let jumps = ring.clock_at(tau)?.advance(&BigUint::from(advance));
+            *tau += advance;
+            carry = jumps.to_u64().expect(
+                "a ring advanced by at most its period from a phase below it jumps at most once",
+            );
+            ticks.push(advance);
+        }
+        lift.clone_from_slice(&staged);
+        Ok(SelectiveStep { ticks, carry_out: carry == 1 })
+    }
+
     /// [definition] **The field's block connection incidence `d_A`** (design (a), "The one object";
     /// addition 2, review F4), built once at the declaration: ring `g` is a vertex carrying its
     /// realified nodes `ℚ^(2d_g)`, and contact `a = (g→h)` an edge whose transport is the partial
@@ -2686,6 +2718,12 @@ impl Current {
         at: usize,
     ) -> Result<SelectiveStep, HnnError> {
         field.selective_step(&mut self.lift, encoded, at)
+    }
+
+    /// **A forward-only residual's step of the lift point** ([`Field::step_residual`]): an elapsed
+    /// occurrence with no class, by its declared digits and the carries.
+    pub fn step_residual(&mut self, field: &Field, digits: &[u64]) -> Result<SelectiveStep, HnnError> {
+        field.step_residual(&mut self.lift, digits)
     }
 
     /// **Re-key one ring**: set its phase class, keeping its winding (design (d), R3 K1; Lean

@@ -1002,6 +1002,63 @@ impl Reception {
 }
 
 impl Reference {
+    /// [definition; agent-inferred, October 10; the departure record §15, B0] **A forward-only
+    /// residual** (host `Reference` only): an occurrence of `moment`'s source that elapsed at the
+    /// receiver's section with no class read, passed by its declared per-ring digits (a located
+    /// advance's digits, published by its consumer). The lift point and the moment step by the digits
+    /// and their carries ([`SourceMoment::pass_residual`]: no phase bin, offset pair or counted cell,
+    /// an empty slot in its window); every other open moment pays the same ticks as one external cell
+    /// ([`SourceMoment::check_clock_synchronization`], then `synchronize_clock`); the address register
+    /// takes [`Letter::Unread`] at the tick (`ActiveAddress::receive_unread`), so its next letters keep
+    /// their actual distance. No `Encoded` passage, no source injection, no comparison and no deposit:
+    /// it is clock accounting, and the tick's physical observation stays eligible for another receiving
+    /// relation. The aeon admits no key after it, and is awaiting when the last ring carries out.
+    /// Atomic: every part is staged and checked before any is committed.
+    pub fn pass_residual(
+        &self,
+        resident: &mut Resident,
+        moment: &MomentId,
+        digits: &[u64],
+    ) -> Result<crate::hnn::field::SelectiveStep, HnnError> {
+        resident.admit_exact_current()?;
+        let field = resident.field.clone();
+        let mut own = resident
+            .moments
+            .get(moment)
+            .ok_or(HnnError::UnknownHandle { handle: Handle::Moment(*moment) })?
+            .clone();
+        let mut current = resident.current.clone();
+        let step = own.pass_residual(&field, &mut current, digits)?;
+        for (id, other) in &resident.moments {
+            if id != moment {
+                other.check_clock_synchronization(&field, &current, 1, &step.ticks)?;
+            }
+        }
+        let mut address = resident.address.clone();
+        address.receive_unread(digits)?;
+        let opening = if step.carry_out { current.lift() } else { &resident.aeon.opening };
+        if !address.reader().agrees(&field, &current, opening) {
+            return Err(HnnError::Shape {
+                what: "the address register's clock against the lift point",
+                expected: field.rings().len(),
+                found: 0,
+            });
+        }
+        for (id, other) in &mut resident.moments {
+            if id != moment {
+                other.synchronize_clock(&field, &current, 1, &step.ticks)?;
+            }
+        }
+        resident.moments.insert(*moment, own);
+        resident.current = current;
+        resident.address = address;
+        resident.aeon.keys_admitted = false;
+        if step.carry_out {
+            resident.aeon.awaiting = true;
+        }
+        Ok(step)
+    }
+
     /// Campaign 1's declarations: `B_Θ = 2^33` and a pending capacity of 64 (every locus's step
     /// certified at every deposit).
     pub fn campaign_one() -> Self {

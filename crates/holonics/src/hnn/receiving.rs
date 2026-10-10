@@ -741,6 +741,39 @@ impl LetterReader {
         }))
     }
 
+    /// [definition; agent-inferred, October 10; the departure record §15, B0] **An unread elapsed
+    /// tick**: the kept rings' clocks step by the residual's declared digits and the carries, by the
+    /// same law as a located occurrence, and no class is read and none enters the advance table. Its
+    /// letter is [`Letter::Unread`]. Refused before anything moves unless one digit per kept ring, each
+    /// below its period; the carry out reopens the clocks as at a read tick.
+    pub fn tick_unread(&mut self, digits: &[u64]) -> Result<Letter, HnnError> {
+        if !self.rings.is_empty()
+            && (digits.len() < self.rings.len()
+                || self.rings.iter().zip(digits).any(|(ring, &digit)| digit >= ring.period))
+        {
+            return Err(HnnError::Shape {
+                what: "an unread tick's digits on the kept rings, each below its ring's period",
+                expected: self.rings.len(),
+                found: digits.len(),
+            });
+        }
+        let mut carry = 0u64;
+        for (g, clock) in self.clocks.iter_mut().enumerate() {
+            carry = clock
+                .advance(&BigUint::from(digits[g] + carry))
+                .to_u64()
+                .expect("a ring of period at least 2 advanced at most two ticks jumps at most once");
+        }
+        if carry == 1 && self.family.reads_contacts() {
+            for (ring, clock) in self.rings.iter().zip(self.clocks.iter_mut()) {
+                let phase = BigUint::from(ring_digit(clock));
+                *clock = ring.rest.clone();
+                clock.advance(&phase);
+            }
+        }
+        Ok(Letter::Unread)
+    }
+
     /// Its exact bits: each kept ring's phase, `⌈log₂ d_g⌉`, and, where contacts are read, each
     /// kept ring's windings since the opening (fewer than `∏_(j>g) d_j`, `⌈log₂ ∏_(j>g) d_j⌉`) and
     /// each contact's site kind (`⌈log₂ 5⌉`).
@@ -859,6 +892,18 @@ impl ActiveAddress {
         Ok(())
     }
 
+    /// [definition; agent-inferred, October 10; the departure record §15, B0] **Receive an unread
+    /// elapsed tick**: the reader's clocks step by the residual's digits ([`LetterReader::tick_unread`])
+    /// and [`Letter::Unread`] becomes the newest letter, so the next letters keep their actual distance.
+    pub fn receive_unread(&mut self, digits: &[u64]) -> Result<(), HnnError> {
+        let letter = self.reader.tick_unread(digits)?;
+        if !self.letters.is_empty() {
+            self.letters.pop();
+            self.letters.insert(0, letter);
+        }
+        Ok(())
+    }
+
     /// **Take the clock from a lift point** after a re-keying (the letters already read keep their
     /// ticks' values: Lean `bundle_causal`).
     pub fn synchronize(&mut self, field: &Field, current: &Current) -> Result<(), HnnError> {
@@ -867,7 +912,7 @@ impl ActiveAddress {
 
     /// [definition; agent-inferred, October 4; the reception carry §10] **The register's text**, a
     /// part of a continuing state: `address` with its letters newest first (`b` the boundary, `c` a
-    /// cell's code, `f` a bundle's cell and features), and `clocks` with each read ring's ticks
+    /// cell's code, `f` a bundle's cell and features, `u` an unread elapsed tick), and `clocks` with each read ring's ticks
     /// since the aeon's opening. The reader's family, rings and ends are the field's, and its site
     /// kinds are the held reading at the last refresh, written explicitly after the clocks;
     /// a later deposit need not leave them equal to the contemporary constitution.
@@ -880,6 +925,7 @@ impl ActiveAddress {
                 Letter::Boundary => "b".to_string(),
                 Letter::Cell(code) => format!("c{code}"),
                 Letter::Bundle(bundle) => format!("f{}.{}", bundle.cell, bundle.features),
+                Letter::Unread => "u".to_string(),
             }),
         );
         line(s, "clocks", self.reader.clocks.iter().map(Clock::ticks));
@@ -927,6 +973,7 @@ impl ActiveAddress {
             .map(|word| {
                 Ok(match (word.get(..1), word.get(1..)) {
                     (Some("b"), Some("")) => Letter::Boundary,
+                    (Some("u"), Some("")) => Letter::Unread,
                     (Some("c"), Some(code)) => Letter::Cell(value(Some(&code), what)?),
                     (Some("f"), Some(rest)) => {
                         let (cell, features) = rest

@@ -243,7 +243,7 @@ use num_traits::{One, Signed, ToPrimitive, Zero};
 
 use crate::hnn::HnnError;
 use crate::hnn::encoding::Encoded;
-use crate::hnn::field::{Current, Field, FieldMaterial};
+use crate::hnn::field::{Current, Field, FieldMaterial, SelectiveStep};
 use crate::ratio::Rat;
 use crate::ratio::linear::ExactRatMatrix;
 use crate::ratio::linear::vector::integral;
@@ -1463,6 +1463,35 @@ impl SourceMoment {
             cells: cells.len(),
             carry_out: false,
         })
+    }
+
+    /// [definition; agent-inferred, October 10; the departure record §15, B0] **A forward-only
+    /// residual of this moment's own source**: an occurrence that elapsed with no class (an arrival
+    /// outside the chart), passed by its declared digits. The lift point steps by them
+    /// ([`Current::step_residual`]), and the moment pays the elapsed occurrence as one external cell of
+    /// its clock, by the same law as a sibling's prefix ([`SourceMoment::synchronize_clock`]: Leaky decay
+    /// by the ring's ticks, the shared population counted, the moment reframed).
+    ///
+    /// [definition; agent-inferred] **The declared quotient.** The proved ingest carrier counts every
+    /// occurrence it holds (`clock_cells = cells` unless reframed; the held window's occupancy, cursor
+    /// and offset sums follow `cells`), so a hole in it would leave the proof. The moment's counts are
+    /// therefore declared over the encodable subsequence: no phase bin, offset pair or counted cell, and
+    /// its offset pairs read the encodable subsequence's adjacency. The tick's actual adjacency is kept
+    /// by the address register's unread letter. A carrier whose offsets keep the hole is owed (#62).
+    /// Atomic: checked on a staged lift before anything moves.
+    pub fn pass_residual(
+        &mut self,
+        field: &Field,
+        current: &mut Current,
+        digits: &[u64],
+    ) -> Result<SelectiveStep, HnnError> {
+        self.admit_partition(field)?;
+        let mut staged = current.clone();
+        let step = staged.step_residual(field, digits)?;
+        self.check_clock_synchronization(field, &staged, 1, &step.ticks)?;
+        *current = staged;
+        self.synchronize_clock(field, current, 1, &step.ticks)?;
+        Ok(step)
     }
 
     /// Reframe an ingest source at the contemporary shared clock after a true phase rekey

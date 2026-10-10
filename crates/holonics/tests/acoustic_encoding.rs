@@ -3333,3 +3333,77 @@ fn the_departures_on_the_covering_frames() {
         );
     }
 }
+
+/// **B0: a forward-only residual passes the clock without a class** (the departure record §15, B0). After
+/// `W1`'s fresh run on the shifted tone, a departure is passed with the digits of its located advance
+/// (`A(2) = 12` on `[7, 2]`, digits `(5, 1)`, the station join's publication at 371, not fed by this test's
+/// claim: it reads them from the owner). Checked: (i) a refused residual leaves the continuing state's text
+/// unchanged; (ii) an admitted residual moves the lift by exactly the step's ticks; (iii) the register keeps
+/// the residual's slot as an unread letter (`u` in its text); (iv) the next ordinary cell is refined,
+/// released, compared, deposited and ingested on the field after it.
+#[test]
+fn a_forward_only_residual_passes_the_clock_without_a_class() {
+    use holonics::compression::keys::transport::{StationFibre, TransportFibre, TransportLocation};
+    let (settle, length, prefix, shift, by) = (120usize, 120usize, 28usize, 360usize, 3usize);
+    let tone = shifted_tone(settle + 6 * length, shift, by);
+    let mut w1 = encode_fresh_of(&tone, settle, length, prefix);
+    // The departure's advance, read from the station join's causal publication over the clean passage
+    // and the first departure's closures (§13c), never written in.
+    let (word, _) = tone_window_of(&tone, settle, 6 * length);
+    let advances: Vec<i8> = word.symbols().iter().map(|s| s.advance).collect();
+    let clean_end = shift - settle;
+    let mut alphabet: Vec<i8> = Vec::new();
+    for a in &advances[..clean_end] {
+        if !alphabet.contains(a) {
+            alphabet.push(*a);
+        }
+    }
+    let known = alphabet.len();
+    let passage: Vec<usize> = advances
+        .iter()
+        .map(|a| match alphabet.iter().position(|d| d == a) {
+            Some(c) => c,
+            None => {
+                alphabet.push(*a);
+                alphabet.len() - 1
+            }
+        })
+        .collect();
+    let helix = FrameFamily::pairs(9).unwrap().frames().iter().find(|h| h.periods() == [7, 2]).unwrap().clone();
+    let location = TransportLocation::locate(helix, known, &[passage[..clean_end].to_vec()]).unwrap();
+    let TransportFibre::One(transport) = location.fibre() else { panic!("[7, 2] carries the clean passage") };
+    let mut state = transport.open_station_join(transport.keys(&passage[..clean_end])[0], 4, 1 << 20).unwrap();
+    let mut digits = None;
+    for (&code, &a) in passage.iter().zip(&advances) {
+        state.push(code, a as i64).unwrap();
+        if let StationFibre::One(tuple) = state.reading().fibre {
+            if !tuple.is_empty() {
+                digits = Some(transport.helix().digits(tuple[0]));
+                break;
+            }
+        }
+    }
+    let digits = digits.expect("the first departure's class is published");
+    let source = w1.context.field.sources()[0];
+    let text = |run: &ToneRun| run.resident.continuing_state(source).unwrap().to_text();
+    // (i) A refused residual leaves the resident as it was.
+    let before = text(&w1.run);
+    assert!(w1.run.reference.pass_residual(&mut w1.run.resident, &w1.run.moment, &digits[..1]).is_err());
+    assert!(w1.run.reference.pass_residual(&mut w1.run.resident, &w1.run.moment, &[7, 0]).is_err());
+    assert_eq!(text(&w1.run), before, "(i) a refused residual leaves the continuing state unchanged");
+    // (ii) The lift moves by exactly the step's ticks.
+    let lift_before = w1.run.resident.current().lift().to_vec();
+    let step = w1.run.reference.pass_residual(&mut w1.run.resident, &w1.run.moment, &digits).unwrap();
+    let moved: Vec<_> = w1.run.resident.current().lift().iter().zip(&lift_before).map(|(a, b)| a - b).collect();
+    assert_eq!(moved, step.ticks.iter().map(|&t| num_bigint::BigInt::from(t)).collect::<Vec<_>>(), "(ii) the lift moves by the step's ticks");
+    // (iii) The register keeps the residual's slot as an unread letter.
+    let after = text(&w1.run);
+    let address_line = after.lines().find(|l| l.starts_with("address")).unwrap_or("").to_string();
+    assert!(address_line.split_whitespace().any(|w| w == "u"), "(iii) the register holds the unread letter: {address_line}");
+    // (iv) The next ordinary cell is met on the field after it.
+    let (classes, held) = w1.context.pass_on(&mut w1.run, 1, &mut |_, _| 0);
+    println!(
+        "§b0 digits {digits:?}; step ticks {:?}, carry out {}; register {address_line}; next cell met: class {:?}, held {held}",
+        step.ticks, step.carry_out, classes
+    );
+}
