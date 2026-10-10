@@ -187,12 +187,32 @@ queue-validated.)
 
 ## 8. The next loop, decided from the measurement
 
-[agent-inferred] On a clean periodic window the near-return is the ideal code: 27 bits describe any length of
-the cycle. The field's prequential code can only approach it, at the price of learning. So the comparison
-that can show learning paying for itself is one where the fixed cycle code pays per departure: the departed
-word (bank record §28a). There the near-return charges `γ(gap) + 3` bits for each defect, and the retained
-field may predict the departures' structure.
+[agent-inferred; corrected before any code] A first draft of this section chose the departed word (bank record
+§28a). §28 measured that each of its departures lies outside the cycle's support. So it is the chart's
+cokernel: no field class can carry it, and the field and the near-return would pay the same per-departure
+residual. That comparison cannot show learning paying for itself, and it is withdrawn.
 
-The next loop runs the same matched codecs and the same retained-window reading on the departed word. Its
-acceptance is fixed in its own dated record before code, with this record's ladder and conditions.
+**What the measurement does point to.** §29's codec is a per-block near-return: each block re-sends its
+cycle. The retained field carries its cycle across windows instead.
+- From K3's series, the retained window costs `679` bits.
+- A per-window near-return on `W2`, under the same ladder, would cost `1 + L_τ(W2) + 669`, which is `697` if
+  `L_τ(W2) = 27` as on `W1`.
 
+So the field's retention may undercut the block codec once its first window's learning is paid.
+
+**The next loop:** the same tone, ladder and decoder for `n` consecutive windows `W1 … Wn` (with `n`
+declared before the run), the field retained throughout. It reports, per window and cumulatively:
+- `D(W_k | Θ_(k−1))`;
+- the per-window `S(W_k) = 1 + L_τ(W_k) + indices`, each `L_τ` computed, not assumed;
+- the whole-stream near-return `1 + L_τ(W1…Wn) + indices`;
+- raw.
+
+**Claims:**
+- "the retained field's cumulative code falls below the per-window block code from window `m` on",
+  only where measured;
+- the whole-stream near-return is expected to stay below both on a clean cycle, and that is reported as
+  measured.
+
+**The broader family,** where the field's chart has the classes that recur, is next after it: the
+recording's ring 20, against §29's measured block codec. Each step's acceptance is fixed in its own dated
+record before code.
