@@ -542,3 +542,31 @@ a located key change into the field's continuation is `ExecutionPort::locate_key
 
 The covering of §9 stays the transport for a new class, if the field later founds one for a recurring
 departure. This route is the shift's own: a key change, not a new symbol.
+
+## 12. The standing acoustic composition C1 serves (Brandon's standing question; Codex's owner audit, adopted)
+
+Frequency, spatial audio and foveation are already part of the intended acoustic composition. They are
+integration requirements with existing owners, not new features. No Fourier transform, authored listener or
+FFT feature is implied.
+- **Frequency.** The parametron's monodromy reads relative phase and power at its declared resonance
+  (`hnn/ring.rs` `ReceivingBank::read_turn`, `read_turn_covector`; `hnn/tests/floquet.rs`). The executed law's
+  second-order identification is still owed. The causal Cayley bank is proved in
+  `HolonicsResearch/Foundation/AcousticReceiver`, and its Rust mirror was retired for lack of callers.
+  `physics/fluid/complex.rs::FourierChart` is an exact DFT of orders 1, 2 and 4, not a general acoustic
+  consumer.
+- **Spatial.** Oriented incidence and delays, multi-mode complex scattering and phase-basis transport exist
+  (laboratory `ExactDimensionalWaveLaw`). So do phase-and-carry-preserving propagation (`phase_current`) and a
+  measured-room wave law with a speech consumer. The August 28 two-channel room transport and its physical
+  return are retired historical consumers (`3811629d`), not the current `WavePort` composition.
+- **Foveation, the changing receiver.**
+  - The joints: `docs/RECEIVER_HOLARCHY.md`, the September 14 hearing record and the joint grain refinement.
+    Coarsening is admitted only when every merged occurrence keeps its admitted consequences.
+  - `Holarchy::refine` returns an exact factor descent or a separating witness.
+  - `Standing.aperture_chain_has_zero_changing_receiver_defect` needs nested restrictions, with finer later
+    content kept in unresolved fibres.
+  - A moving receiver keeps `q̇·x` and the hidden feedback (`FluidReceiverClosure.moving_galerkin_receiver_equation`).
+- **How C1 relates.** The tone fixture drives one coordinate of a general `WavePort` and reads four declared
+  rays. It does not exercise the modal bank, receiver motion, room geometry or consequence-driven aperture
+  together. After the C1 rekey and clock repair, the acoustic receiving and release are assessed against these
+  operators. A claim that all three run together needs one composed receiver and its receipt, keeping phase
+  and carry, indirect paths and future-relevant unresolved modes.
