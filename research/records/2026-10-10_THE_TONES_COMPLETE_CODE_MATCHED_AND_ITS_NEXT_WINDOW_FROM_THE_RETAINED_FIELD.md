@@ -219,6 +219,128 @@ declared before the run), the field retained throughout. It reports, per window 
 recording's ring 20, against §29's measured block codec. Each step's acceptance is fixed in its own dated
 record before code.
 
+## 9. Measured: six consecutive windows
+
+[measured] ([receipt](receipts/2026-10-10-tone-complete/N6_CONSECUTIVE_WINDOWS.v1.json); developer read in this
+worktree's isolated target directory, not yet queue-validated.) The test
+`the_retained_field_over_consecutive_windows_against_the_per_window_block_code` ran with `n = 6`, ticks
+120–840. Every sample of every window decodes exactly, every stream is exhausted, and nothing is held.
+
+| Window | `D` | Framing | Class | Indices | `S(W_k)` (`L_τ`) | Cumulative `D` | Cumulative `S` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `W1` (fresh, prefix 27 + frame 5) | 735 | 9 | 25 | 669 | 697 (27) | 735 | 697 |
+| `W2` | 679 | 5 | 5 | 669 | 697 (27) | 1414 | 1394 |
+| `W3` | 674 | 3 | 2 | 669 | 697 (27) | 2088 | 2091 |
+| `W4` | 673 | 3 | 2 | 668 | 696 (27) | 2761 | 2787 |
+| `W5` | 673 | 3 | 1 | 669 | 697 (27) | 3434 | 3484 |
+| `W6` | 672 | 3 | 1 | 668 | 696 (27) | 4106 | 4180 |
+
+Over the six windows: `D` 4106, the per-window `S` 4180, the whole-stream near-return
+`1 + 27 + 4012 = 4040`, and raw `4320`.
+
+- **Claimed, conditionally:** "the retained field's cumulative code falls below the per-window block code from
+  window 3 on". At `W3` it is `2091 − 2088 = 3` bits below, and at `W6` it is `4180 − 4106 = 74 = 2·37` bits below.
+  - Per window, the retained code is below the window's own block code from `W2` on, by 18, 23, 23, 24 and 24
+    bits.
+  - The field's class code falls `25 → 5 → 2 → 2 → 1 → 1` bits as the retained field continues. `W1`'s 25
+    bits cover its 92 continuation cells, after the transmitted 28-cell prefix; `W2` to `W6` each cover 120
+    cells.
+  - The conditions are §7's: the same clean periodic family, the whole retained field, the jointly decoded
+    state and the supplied ladder.
+- **Not claimed:** below the whole-stream near-return. That code needs the whole stream at once, and on this
+  passage it is `4106 − 4040 = 66 = 2·3·11` bits below this `D`. This is a reading of this passage and this `D`,
+  not a bound.
+- **Time, a projection error.** I projected 12 field passes at the K read's measured upper
+  10554352625 ns per pass, 126652231500 ns in total. The run measured 308270929877 ns, inside the fixed 600 s
+  deadline, so the passes grew with the retained resident.
+  - The early stop I declared could not fire, because the run had no per-pass elapsed line and no monitor on
+    one. (The invocation passed `--nocapture`, so output capture is not established as the cause; any
+    buffering by the wrapper would need its own evidence.)
+  - The next long read prints one line per pass with its elapsed time, as the waiting standard requires.
+  - This was a process failure: holding the deadline does not make the projection compliant.
+  - These are corroborated developer results, not independent validation. The receipt has no contemporaneous
+    seal of the whole tree and binary, and the run selected one test.
+
+
+## 10. What the retained constitution alone enables (design; acceptance fixed before code)
+
+[definition; agent-inferred] K3 compared the whole retained field (constitution, moment, current, register and
+charts) against a fresh run, so it could not attribute its gain (the review of `32a3ef1d`). This reading
+separates the constitution from the rest of the resident state on `W2`, with three arms, each decoded exactly
+from its stream, the common ladder and what that arm's decoder holds:
+- **A, the whole retained field.** As in §7: `D(W2 | Θ_W1)`, no prefix and no frame sent.
+- **B, the retained constitution only.** The decoder holds `W1`'s context (dictionary, chart, letters), as in
+  A. It mounts a resident at rest on `W1`'s constitution alone: the constitution-only continuing state
+  (`Constitution::continuing_state`, then `Reference::mount_continued`, the declared narrower remount). Its
+  moment, current, register and charts start fresh.
+  - Its stream: `W2`'s prefix by its near-return code (the moment needs a source passage), then the framed
+    class code of `W2`'s 92 continuation cells, then the indices.
+  - No frame is sent, since the chart is held.
+- **C, fresh.** As in §7: `D(W2 | rest)`, with the prefix and the frame charged.
+
+**Acceptance.**
+- **E1:** every arm decodes `W2` exactly, its stream exhausted. Where B's constitution-only remount is
+  refused, the refusal is reported typed, and B is not read.
+- **E2:** report each arm's series. The two claims, each only if strict:
+  - "the retained constitution alone lowers the continuation's class code": B's class bits below C's over the
+    same 92 cells;
+  - "the retained moment, current, register and charts carry more than the constitution": A's total below
+    B's.
+- The conditions are §7's. A and B share `W1`'s context, which the decoder holds from `W1`; it is not sent.
+- **Time:** the test prints one line per arm, with its elapsed time from the test's start. It is projected
+  from the six-window read's measured 308270929877 ns over 12 passes, at most 25689244157 ns per pass. Eight
+  passes (`W1`'s encode and decode, then each arm's encode and decode) project to 205513953256 ns, and the
+  deadline is 600 s. (A first count of five, written before the test, omitted the arms' decodes and was
+  corrected before any run.)
+
+## 11. Measured: the whole continuation against a rest remount of the retained material
+
+[measured] ([receipt](receipts/2026-10-10-tone-complete/ATTRIBUTION.v1.json); developer read in this worktree's
+isolated target directory at `5c2b8437`, not yet queue-validated.) The test
+`the_retained_constitution_alone_against_the_whole_retained_field` ran its three arms on `W2` (ticks 240–360),
+after `W1`'s fresh code (735 bits). Every arm decodes `W2` exactly, every stream is exhausted, and nothing is
+held. The encoder's and the decoder's `W1` constitutions are equal (asserted).
+
+| Arm | Bits | Series |
+|---|---:|---|
+| A, the whole retained field | 679 | framing 5 + class 5 (120 cells) + indices 669 |
+| B, the retained constitution only | 734 | prefix `L_τ` 27 + framing 9 + class 29 (92 cells) + indices 669 |
+| C, fresh | 733 | prefix `L_τ` 27 + frame 5 + framing 9 + class 23 (92 cells) + indices 669 |
+
+- **E1 met** in all three arms. B's constitution-only remount was admitted. Only the encoder side of B's
+  remount returns its refusal typed; the decoder side's remount uses `expect`. The fixture passed on an
+  admitted remount, so this is not a general test that every refusal is typed.
+- **E2, first claim NOT met:** "the retained constitution alone lowers the continuation's class code". B
+  codes the same 92 cells in 29 bits, against C's 23, so it is 6 bits worse.
+  - B's total is 1 bit above C's: it saves the frame's 5 bits and loses 6 on the class code.
+  - Mounted at rest, with a fresh moment, current, register and charts, `W1`'s constitution codes the next
+    window no better than a fresh field.
+- **E2, second claim met, stated as measured:** the whole continuation is cheaper than this rest remount of
+  the retained material. A's total is `734 − 679 = 55 = 5·11` bits below B's.
+  - A and B also differ in the prefix charge and in the number of cells coded (A sends no prefix and codes
+    120 cells in 5 class bits; B sends a 27-bit prefix and needs 29 class bits for 92 cells).
+  - The difference does not isolate the moment, register, current or charts as causes, and B's failure to
+    improve does not show that no learning was retained.
+- **What B does not establish** (the source review of `5c2b8437`). B is the declared narrower remount: the
+  constitution-only state, with no carry and no passage, mounted at rest. Its failure to improve does not show
+  that the learned constitution is unnecessary, or that it is ineffective under a matching continuing clock.
+  At this point the gain is attributed to the whole continuing field. The class code is still produced by the
+  active passage (refine, release, compare, deposit, ingest per cell), not by a lookup of frozen predictions.
+- **Reading, inferred and not separately measured.** The learned constitution is read through the
+  continuing state's clocks and phases.
+  - The receiver letters' register (O3, the online-learning record §7) addresses the cycle's position by
+    the located navigator's clock.
+  - **Hypothesis, not measured.** A constitution remounted at rest meets `W2` with its passage, navigator
+    and receiver clocks restarted (a new moment, receiving address and clock, aeon and solver charts). Its
+    deposition clocks, lattices and remainders are kept. On this hypothesis its learned maps are read out of
+    phase; no paired reading of the current, the address or the phase was printed to test it.
+  - The retained gain is attributed to the whole continuing field, as the relayed alignment of October 10
+    states. Isolating which part of the continuing state
+    carries it (the register, the moment, the current or the charts) is a further reading, not made here.
+- **Time.** The test took 81669775526 ns against a projection of 205513953256 ns (ratio
+  81669775526/205513953256). Its per-arm lines printed live: `W1` at 16785983178 ns, B at 41766396563 ns,
+  A at 56838643196 ns and C at 81597479086 ns.
+
 ## 12. Native acceptance at `22042885`
 
 [measured] The sole validation queue ran the source from a whole-tree immutable archive with a new isolated
@@ -228,6 +350,4 @@ target ([publication note](receipts/2026-10-10-tone-complete/native-220-v1/PUBLI
 - K1–K4 read exactly as in §7: K2's compression is withheld; K3's 54-bit retained reduction is strict and
   conditional; K4's cold encoder and decoder match the warm ones.
 - **The known continuation failure** is preserved on this source, whose library equals `099b1d22`.
-- **Not part of this acceptance:** the consecutive-window and attribution follow-ups (§9–§11 on their own
-  branch). They are developer evidence.
-
+- **Not part of this acceptance:** the consecutive-window and attribution follow-ups (§9–§11 above). They are developer evidence.

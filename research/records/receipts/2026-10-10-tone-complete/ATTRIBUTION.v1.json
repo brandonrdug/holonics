@@ -1,0 +1,25 @@
+{
+  "scope": "Local developer read by opus under the common lease, not claim-bearing until queue validation: the tone record section 11, on source 5c2b8437. Isolated target directory for this worktree alone; the build log shows the tone crate compiling. Projection 8 passes at 25689244157 ns = 205513953256 ns; measured test wall in the BOUNDED line; per-arm elapsed lines printed live.",
+  "runs": [
+    {
+      "scope": "test build",
+      "log_sha256": "9cc334cfd9b6895c4e753cdac1ca290208ae3073f887ee2ae78142c84d90a095",
+      "lines": [
+        "BOUNDED start 10:16:27 end 10:16:28 exit 0 wall_ns 992174174 lease_wait_ns 22783 child_peak_rss_kib 781860  deadline_s 900  cmd: cargo test -p holonics --test acoustic_encoding --no-run"
+      ]
+    },
+    {
+      "scope": "the attribution test with --nocapture",
+      "log_sha256": "b1ed233fe99768024c3ef343496d1c84ecb258ece694b0731d71d504756605c5",
+      "lines": [
+        "running 1 test",
+        "§10 W1 coded and decoded: D 735 bits; elapsed 16785983178 ns",
+        "§10 B, the retained constitution only: 734 = prefix L_tau 27 + framing 9 + class 29 (92 cells) + indices 669, holds 0; elapsed 41766396563 ns",
+        "§10 A, the whole retained field: 679 = framing 5 + class 5 (120 cells) + indices 669, holds 0; elapsed 56838643196 ns",
+        "§10 C, fresh: 733 = prefix L_tau 27 + frame 5 + framing 9 + class 23 (92 cells) + indices 669, holds 0; elapsed 81597479086 ns",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 81.60s",
+        "BOUNDED start 10:16:28 end 10:17:50 exit 0 wall_ns 81669775526 lease_wait_ns 17052 child_peak_rss_kib 28396  deadline_s 600  cmd: cargo test -p holonics --test acoustic_encoding the_retained_constitution_alone -- --nocapture"
+      ]
+    }
+  ]
+}
