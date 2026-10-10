@@ -280,3 +280,24 @@ and history at `13f8c734` found that no owner couples an acoustic-driven field w
       the key families fixed from training, the held-speaker coverage on `dev-clean`.
     - Its acceptance is fixed before source. Text's own keys are a separate, later read, and pairing waits until both
       sides have founded encodings.
+- **N1 withdrawn before source; N1′ proposed** (recovered from the
+  [bank record](2026-10-10_A_BANK_OF_RINGS_SOUNDS_ITS_EMISSION_ON_A_BOUNDED_LATTICE.md)).
+  - A census of located keys over each ring's section word repeats a recorded failure on this very utterance. The
+    record's locks, located rates, near-returns and W3 keys all "locate the declared bank's own resonances, not a
+    structure of the recording" (§10, §14, §15, §27b), and §15 says "No further ring-bank variant". The recording's
+    information was found in the within-cell index.
+  - Never measured: each ring's state relative to its own free rotation.
+  - **N1′.** Per ring and per receiving region of `R` ticks (160, the final partial region at its own `R`), the region's
+    drive moment is `m_k = x_end − A^R x_start = Σ_j A^(R−1−j) B a_j`.
+    - It is the helical code's face of the region on the ring's own navigator: the free rotation divided out.
+    - Its relative transport between consecutive regions is a planar similarity in the ring's energy metric: a turn and
+      a boost, by the Swing law. It is invariant to a common gain on the exact law, and the lattice's rounding residual
+      is reported.
+  - **N1′'s decision, fixed before source.**
+    - The turn and boost class series per ring on training speech is read against two counterfactual drives: the same
+      samples time-reversed, and the free ring.
+    - A series distributed as the free ring's, or invariant under reversal, reads the bank again. N1′ is then refused
+      as an encoding route.
+    - Otherwise the next loop locates the field's own keys on the relative transports (guard 9) and measures
+      held-speaker coverage.
+    - Empty and plural results are reported as such, and no limit is raised.
