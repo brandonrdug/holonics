@@ -1405,9 +1405,18 @@ the gate passed; the test is `the_physical_relation_read_per_hypothesis_across_t
       same pending current, and that tuple bijection needs no coprimality.
     - The existing owners join it. The letter family (`hnn::receiving::Feature::{Phase, Contact}`, `FeatureFamily`,
       `LetterReader`) already reads multi-ring phase bundles as letters.
+      - On this fixture, `field_on([7, 2])` makes the period-2 ring both source and receiver.
+      - `derive_tone_context` already declares `Feature::Phase { ring: 0, grain: 7 }` in the letter family.
+      - So the period-7 phase was present in the field and its receiving address before `W_phys` read only the
+        period-2 anchor. The change joins a retained distinction to the physical receiver.
     - Lean `HNN/Prediction.joint_class_not_additive` proves that a sum of per-ring marginal readers cannot express a
-      joint-class indicator, which is why the linear receiver reads the joint `e_φ` and not a sum of per-ring phase
-      carriers (atlas `hnn.joint-residue-placement`).
+      joint-class indicator, so the joint `e_φ` is the complete chart for a joint-class relation (atlas
+      `hnn.joint-residue-placement`).
+    - Completeness is reported separately from necessity. After 400 the visited joint classes `{0, 1, 2, 3, 4, 5, 13}`
+      have distinct residues mod 7, so on that steady portion a period-7 residue reader expresses every fitted class
+      mean too. The fixture supports consuming the period-7 and joint-clock distinctions. It does not establish that
+      the cross-factor modes, or all 14 cells, are necessary. Keeping the full joint tuple is lawful for the admitted
+      family.
     - `joint_residue_determines_position` is the separate coprime CRT result. It is not a proof that this encoding
       recovers all physical state.
 - **The decision** (agent-inferred, from the measurement and the compression law that the navigator's resonating
