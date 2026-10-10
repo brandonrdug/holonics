@@ -108,9 +108,22 @@ interaction owner.
   (`hnn/physical/action/world.rs`) requires a cell-free identity decoder, no located chart, no Preimage
   Fibre, equal clock steps and a fixed receiving-map rate. `Word::admit_source_boundary` requires a
   nonloaded native source storage port.
-- The producing owner here is therefore the acoustic boundary: the tone's own section ring with its state
-  chart and clock, joined through the same producer, clock and publication checks that
-  `Word::return_observed_receiving` applies. That boundary is built, not cast from a label or a quadrature.
+- The acoustic reception owner already exists: `MatchedWave` and `WavePort` (`hnn/wave.rs`).
+  - `MatchedWave` carries the exact calibrated pressure, `Y` and `h`.
+  - `WavePort` keeps the loaded ring's `(u, w)`, its remainder and its clock, and books the actual reflected
+    wave power at every tick.
+  - The recording is a nonparticipating matched source, not a World changed by its return. The module header
+    places the port outside any Word and says it is not yet joined to a resident (owed).
+  - `BoundJointWorld` does not replace it, and `SectionReader` reads the actual ring's signed chord, lift and
+    crossing. No predicted symbol answers are authored.
+- **The missing join is concrete.** The persistent loaded ring and current, the actual acoustic face and the
+  producing native Word on a common clock are joined to the native receiving-return law
+  (`Word::return_observed_receiving`, `ReceivingFaceRatio`), with the same producer, clock and publication
+  checks. Obstructed chart evidence is kept as a typed fibre: never discarded, and never labelled as an old
+  class.
+- **An out-of-dictionary arrival is not by itself a new observable dimension.** The comparison is returned
+  first. The founding law runs only when its reached form separates the old quotient, and its closure assumes
+  known admitted transports: it does not locate an unknown physical transport.
 - `word/variation/rebase.rs` transports a full contact first variation through material publication. It
   is a parameter and material rechart of fixed coordinate shape, not the support extension of the
   representation follow-on. `Resident::admit_receiving_chart` keeps the same complete producing chart.
@@ -119,8 +132,8 @@ interaction owner.
 - `hnn/ratio.rs`: the extent of `Face` and `Faces` with the reserve cell.
 - `hnn/encoding.rs`: the located chart's complement as a founded plural cell. `through` then refuses only
   an arrival outside the section chart.
-- The acoustic boundary transport: the section ring's state and wave chart and its clock, as the producing
-  interaction owner of the comparison.
+- `hnn/wave.rs`: `WavePort` joined to the resident and the producing Word on a common clock, as the
+  producing interaction owner of the comparison (the owed join of its header).
 - The reserve law, beside `receiver/population/evolution.rs`.
 
 The owners are agreed with Codex before any source change.
