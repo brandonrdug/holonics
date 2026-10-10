@@ -1291,10 +1291,11 @@ adopted).
   decrease is at least `355/8`. The recorded `Φ_after ∈ [5, 6)` is the exact realized value, stronger than the cells'
   marginal bound `[687/128, 13/2)`.
 - **Regressions added**, each with the relation unchanged after the refusal:
-  - an observed width and a carrier width that do not match;
+  - an observed width, a carrier width and a reader width that do not match;
   - an unknown pending ratio;
   - a cloned resident whose slots dropped their kept reads;
-  - a pending ratio consumed by its comparison and deposit.
+  - a pending ratio consumed by its comparison, before any deposit moves the commit;
+  - a second pending ratio whose kept read the actual deposit superseded.
 - **Owed:** several epochs with a nontrivial lift, checked against the producing forward read; a commit-guard fixture;
   colliding handles on two residents; and the future consumer's binding of tick, reader, units and participant.
 

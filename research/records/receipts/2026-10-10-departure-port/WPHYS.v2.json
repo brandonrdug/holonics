@@ -5,17 +5,27 @@
  "departure_tick": 367,
  "carrier_width": 4,
  "readings_unchanged_from": "WPHYS.v1.json",
- "phi": {"enclosure": "[55, 56)"},
- "alignment": {"enclosure": "[710, 711)"},
- "curvature": {"enclosure": "[5023, 5024)"},
+ "phi": {
+  "enclosure": "[55, 56)"
+ },
+ "alignment": {
+  "enclosure": "[710, 711)"
+ },
+ "curvature": {
+  "enclosure": "[5023, 5024)"
+ },
  "step_exponent": "-3",
- "phi_after": {"enclosure": "[5, 6)"},
+ "phi_after": {
+  "enclosure": "[5, 6)"
+ },
  "regressions_with_relation_unchanged": [
   "observed width short by one",
   "relation of carrier width one more than the bound carrier",
+  "relation of one more row than the reader's width",
   "unknown pending ratio PendingId(u64::MAX)",
   "cloned resident whose slots dropped their kept reads",
-  "pending ratio consumed by its comparison and deposit"
+  "pending ratio consumed by its comparison, before any deposit moves the commit",
+  "a second pending ratio whose kept read the actual deposit superseded"
  ],
  "owed": [
   "several epochs with a nontrivial lift checked against the producing forward read",
@@ -23,8 +33,23 @@
   "colliding handles on two residents",
   "the future consumer's binding of tick, reader, units and participant"
  ],
- "build": {"deadline_s": 600, "jobs": 8, "exit": 0, "wall": "18 s (cargo Finished line)"},
- "run": {"deadline_s": 240, "threads": 1, "exit": 0, "wall": "59 s (libtest finished line)"},
- "gate": {"check": "ok", "guard_lints": "ok", "guard_doctests": "ok", "exit": 0},
+ "build": {
+  "deadline_s": 600,
+  "jobs": 8,
+  "exit": 0,
+  "wall": "18 s (cargo Finished line)"
+ },
+ "run": {
+  "deadline_s": 240,
+  "threads": 1,
+  "exit": 0,
+  "wall": "59 s (libtest finished line; 58 s at the second read with the added regressions)"
+ },
+ "gate": {
+  "check": "ok",
+  "guard_lints": "ok",
+  "guard_doctests": "ok",
+  "exit": 0
+ },
  "note": "peak resident set not measured"
 }
