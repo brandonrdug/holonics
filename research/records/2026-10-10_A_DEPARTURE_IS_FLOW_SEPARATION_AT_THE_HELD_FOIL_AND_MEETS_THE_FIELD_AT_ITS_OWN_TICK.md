@@ -132,7 +132,7 @@ With the reserve cell, a departure:
   previously the follow-on, is the prerequisite for any departure comparison in the field.
 - **The revised loop** (agent-decided; A1–A6 kept and re-attached):
   - **C1a, the port.** The shift fixture drives a continuing `WavePort`, and `SectionReader` reads every
-    crossing from the port's own state. A6, the booked reflected power at attached ticks and at departures,
+    received tick from the port's own state, including ticks whose crossing is zero. A6, the booked reflected power at attached ticks and at departures,
     and A1, exact reconstruction, are read on the actual ring. The field is unchanged.
   - **C1b, the location continued over the departures** (navigation learning from failure, in its
     existing owner).
@@ -147,6 +147,23 @@ With the reserve cell, a departure:
     lets the field itself learn from the failure, and it is built after C1a and C1b supply its read set.
 
 **§5b. Integration conditions for C1c** (the acoustic reviewer, October 10, adopted).
+- **The consumer receipt covers the whole retained object.** Not only an enlarged location chart, but the
+  old material, the moment, lift and winding, the active address, the clocks, the receiving chart, the
+  constitutive remainders and the admitted future.
+  - `E′π = PE` and `G′P = PG` cover the moment's square.
+  - Also kept and checked: the source injection, `D′E′ = ρ`, the actual per-occurrence advance and carry,
+    the learned receiving and contact maps, and the founding reference on the transported old subspace.
+  - A fresh `founding_prior` of the new field is not `PB`: rebuilding `E₀` would erase or reinterpret the
+    foil's `E − B` reading.
+  - Where the square cannot hold for a candidate extension, the obstruction is reported, never a rebuilt
+    resident presented as continuation. Finer state that the old quotient lacks cannot be reconstructed by
+    rereading earlier samples.
+- **A plural or empty fibre is a measurement, not a class.** `PassageChart::located` rejects a plural
+  fibre. No representative is chosen and no incomplete survivor is discarded. Native admission is
+  suspended, typed, until a certified common quotient exists, while the exact `WavePort` keeps advancing.
+- **A3's target phases are consumed, not just receipted.** They come from the admitted class, its fibre and
+  the common-clock chart. `ratio::target_phases` advances only an `Encoded` passage's native transport, so
+  that equation is part of C1c.
 - **An unlabelled cell is not a reserve.** An `Option::None` label is unencoded: `Encoded::through` excludes
   it, and `check_step` refuses its missing transport.
 - **The reserve needs its own transport.** A reserve class needs a lawful occurrence transport (an advance)
@@ -173,10 +190,9 @@ With the reserve cell, a departure:
   a direction: `λ_r = q_(y′)(ρ_reserve − ρ_located)`.
 - It is triggered by the population's own section rule: the code paid since the previous section passes
   `ℓ_g`.
-- The live continuation transport stays its own join and is not part of this step:
-  `E′π = PE`, `G′P = PG`, clock compatibility, `D′E′ = ρ`.
+- It presupposes C1c's live continuation transport (§5a, which governs this record's order).
 
-**Navigation (after join 1).**
+**Navigation (after C1c).**
 - A crib containing a departure becomes encodable, so `locate_closing` at the aeon boundary after the
   shift reads the key over the ticks that actually arrived.
 - The bridge read of the shift record §7 is meaningful only after join 1.
