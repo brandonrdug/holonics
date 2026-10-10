@@ -114,7 +114,39 @@ With the reserve cell, a departure:
 - **keeps its exact reading in the fibre.** The `γ(gap) + 3` residual becomes the fibre's index rather than
   a side channel.
 
-**Representation (follow-on, not join 1).**
+**§5a. The owner's cell count overturns join 1's order (read at the source, October 10).**
+- **The frame is full.**
+  - `W1`'s dictionary is `[1, −2]`: two classes.
+  - The `[7, 2]` helix's receiving ring has `CarryHelix::cells = 2` cells, the last period.
+  - `TransportLocation::locate` refuses more classes than cells ("the classes are injective labels of the
+    receiving cells").
+  - So both cells are labelled, and the produced face's extent is exactly the two located classes. No
+    cell is left for a reserve class.
+- **A departure has no located advance.** The located transport steps the address by `A(u) ∈ ℤ/D`
+  (`D = 14` here) per class. A departure class's first step would branch its advance over `ℤ/14`
+  (`compression/keys/transport.rs`, "a class's first step branches its advance"). The moment's address
+  after a departure is then a plural fibre of lifts until later loop closures prune it. A2's clock cannot
+  step without that fibre.
+- **The order is therefore reversed.** Join 1 (the reserve as a cell) is not separable from the chart
+  extension. The live continuation transport (`E′π = PE`, `G′P = PG`, clock compatibility, `D′E′ = ρ`),
+  previously the follow-on, is the prerequisite for any departure comparison in the field.
+- **The revised loop** (agent-decided; A1–A6 kept and re-attached):
+  - **C1a, the port.** The shift fixture drives a continuing `WavePort`, and `SectionReader` reads every
+    crossing from the port's own state. A6, the booked reflected power at attached ticks and at departures,
+    and A1, exact reconstruction, are read on the actual ring. The field is unchanged.
+  - **C1b, the location continued over the departures** (navigation learning from failure, in its
+    existing owner).
+    - `TransportLocation` runs over the prefix and the following windows with the departures as their own
+      classes, on helices with enough receiving cells.
+    - It reads the survivors at every emission (exact counts, the existing `curve`), whether later loop
+      closures locate each departure's advance, and whether the post-shift key re-locates.
+    - A run's time is projected before launch from a measured development read.
+  - **C1c, the constitution.** The live continuation transport carries the retained field from `[7, 2]`
+    into the extended chart's founded classes, with its consumer equations checked. Departures are then
+    cells, and the ordinary categorical compare and certified deposit (A2–A4) apply. C1c is the join that
+    lets the field itself learn from the failure, and it is built after C1a and C1b supply its read set.
+
+**Representation (after C1c).**
 - The reserve cell supplies a binary alphabet, located against reserve, on which `SectionFounding` decides
   a direction: `λ_r = q_(y′)(ρ_reserve − ρ_located)`.
 - It is triggered by the population's own section rule: the code paid since the previous section passes
