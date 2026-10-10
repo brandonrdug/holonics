@@ -3523,3 +3523,33 @@ fn a_residual_respects_the_aeon_and_never_enters_a_closing_crib() {
     );
     println!("§guards a carrying residual left the aeon awaiting; the next residual and a spanning crib were refused");
 }
+
+/// **The producing carrier read at its pending ratio** (the departure record §17, the minimal first join).
+/// After `W1`'s fresh run, the field refines a pending ratio; `Reference::receiving_carrier` reads the actual
+/// Word's carrier `f_j = P^τ v_j` at each of its phases' epochs, with the commit it was read at. A second
+/// pending ratio is refined, compared and deposited, so the constitution's commit moves, and the first
+/// ratio's carrier read is then refused as no longer contemporary. Printed: the epochs, each carrier's width,
+/// and the commits.
+#[test]
+fn the_producing_carrier_is_read_at_its_pending_ratio_and_refused_when_stale() {
+    use holonics::hnn::ExecutionPort;
+    let (settle, length, prefix, shift, by) = (120usize, 120usize, 28usize, 360usize, 3usize);
+    let tone = shifted_tone(settle + 6 * length, shift, by);
+    let mut w1 = encode_fresh_of(&tone, settle, length, prefix);
+    let run = &mut w1.run;
+    let (first, _) = run.reference.refine(&mut run.resident, &run.moment, &run.phases).unwrap();
+    let carrier = run.reference.receiving_carrier(&run.resident, &first).unwrap();
+    assert_eq!(carrier.epochs.len(), carrier.carriers.len());
+    println!(
+        "§carrier pending {:?} at commit {}: epochs {:?}, carrier widths {:?}",
+        carrier.pending,
+        carrier.commit,
+        carrier.epochs,
+        carrier.carriers.iter().map(Vec::len).collect::<Vec<_>>()
+    );
+    // A later comparison and deposit move the constitution's commit.
+    w1.context.pass_on(run, 1, &mut |_, _| 0);
+    let stale = run.reference.receiving_carrier(&run.resident, &first);
+    println!("§carrier after a deposit: {stale:?}");
+    assert!(stale.is_err(), "a carrier read from an earlier constitution is refused");
+}

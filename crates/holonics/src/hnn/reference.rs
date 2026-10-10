@@ -1007,7 +1007,54 @@ impl Reception {
     }
 }
 
+/// [definition; agent-inferred, October 10; the departure record §17] **The producing carrier bound to its
+/// pending ratio**: the actual Word's carrier `f_j = P^τ v_j` on the receiving ring at each of the slot's own
+/// phases' epochs (the kept word's anchor rotated by the ratio's lift, as `R` reads it), with the commit of
+/// the constitution the refine read at. A consumer that learns a physical receiving relation from it binds
+/// its physical tick to these epochs itself.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BoundCarrier {
+    pub pending: PendingId,
+    pub commit: u64,
+    pub epochs: Vec<usize>,
+    pub carriers: Vec<Vec<Rat>>,
+}
+
 impl Reference {
+    /// [definition; agent-inferred, October 10; the departure record §17] **Read the producing carrier at a
+    /// pending ratio** (host `Reference` only, read-only): the slot's own phases, its kept word and its lift,
+    /// so the provenance is the producer's own. Refused at an unknown pending ratio, at a slot whose kept read
+    /// was dropped (a clone reads again), at a kept read whose commit is not the resident's contemporary
+    /// constitution, and at an epoch with no anchor. It returns no comparison and changes nothing.
+    pub fn receiving_carrier(&self, resident: &Resident, pending: &PendingId) -> Result<BoundCarrier, HnnError> {
+        let slot = resident
+            .pending
+            .get(pending)
+            .ok_or(HnnError::UnknownHandle { handle: Handle::Pending(*pending) })?;
+        let kept = slot.kept.as_ref().ok_or(HnnError::Unadmitted {
+            reason: "a pending ratio's kept read (a cloned slot reads again)",
+        })?;
+        if kept.commit != resident.constitution.commit() {
+            return Err(HnnError::Unadmitted {
+                reason: "the kept read is the contemporary constitution's",
+            });
+        }
+        let phases = slot.ratio.phases();
+        let current = slot.ratio.current(&resident.field)?;
+        let ring = resident.field.ring(phases.ring());
+        let epochs: Vec<usize> = phases.epochs().collect();
+        let carriers = epochs
+            .iter()
+            .map(|&epoch| {
+                kept.word
+                    .anchor(epoch, phases.ring())
+                    .map(|anchor| ring.rotate(anchor, &current.lift()[phases.ring()]))
+                    .ok_or(HnnError::WordEnded { ticks: epoch })
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(BoundCarrier { pending: *pending, commit: kept.commit, epochs, carriers })
+    }
+
     /// [definition; agent-inferred, October 10; the departure record §15, B0] **A forward-only
     /// residual** (host `Reference` only): an occurrence of `moment`'s source that elapsed at the
     /// receiver's section with no class read, passed by its declared per-ring digits (a located
