@@ -1049,3 +1049,26 @@ already reaches, without the transpose law. The observation's provenance is not 
   - The gradient credit is the decoder's Jacobian at the receiving map's locus only. Credit through the port or the
     material stays withheld.
 - **Owed with it.** The quarter cell's finer phase, and a finer physical chart when an exact phase reader exists.
+
+**§16, the pullback corrected and the support obstruction** (Codex, adopted).
+- **The comparison in the landing chart.** With the landing map `D_jc ∈ {0, 1}` (class `c` lands at cell `j`),
+  `r_j = Σ_c D_jc p_c`, and the observed landing `j`, the comparison is `−log r_j`. For `r_j > 0` its smooth-logit
+  gradient is `p_c − D_jc p_c / r_j`, not `p_c − 1` across the landing group. One class alone at `j` is the special
+  case. At the grain, its odometer descent needs its declared representative and certificate.
+- **`r_j = 0` is a support obstruction, not a covector.** When no class lands at the observed cell, `−log r_j` is not
+  finite and has no gradient. The all-`p̃` limit of §4 is not its derivative and certifies no update.
+- **On this passage** (landing quotient mod 4; the classes `1` and `−2` land at their advances):
+  - departure `+2` lands where class `−2` lands (`2 ≡ −2 mod 4`), so `r_j = p₋₂ > 0` and the comparison is finite. The
+    lifted difference, a whole winding (`+2` against `−2` is 4 quarter-turns), is kept in the receipt;
+  - departures `0` and `−1` land at cells `0` and `3`, where no class lands: support obstructions, typed, with no
+    covector.
+- **What the landing chart does not consume.** It is a partial receiver reading. The actual winding, the quadrance and
+  the unresolved fine phase remain in its receipt, unconsumed. So the continuous bridge is not yet discharged by it.
+- **A declared receiver relation is not by itself a classifier.** The World's `ReceiverFace` is the example: its
+  lawful scope comes from the common carrier, the units and the actual independent producer. The admitted physical
+  form for the continuous part is such a relation, declared with those three.
+- **The order.**
+  - First, the landing comparison's owner: finite with its exact covector where `r_j > 0`; the typed support
+    obstruction where `r_j = 0`.
+  - Then its return through the verified producing Word.
+  - Then the admitted physical form for the continuous part.
