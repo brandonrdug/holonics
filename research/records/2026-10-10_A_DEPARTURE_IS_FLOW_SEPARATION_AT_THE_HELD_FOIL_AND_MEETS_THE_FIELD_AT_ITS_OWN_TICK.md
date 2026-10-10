@@ -728,3 +728,58 @@ departure:
   before the others arrive. A later class re-opens the tuple, and its publication waits for its own closures.
 - The whole-passage read and this causal read agree on the tuple. Only the causal read gives the publication
   time.
+
+## 14. C1c's consumer contract: the field meets the departures through the station join's publication
+
+[agent-decided; contract fixed before the consumer source] What the continuing field consumes, tick by tick,
+on the shift passage.
+
+**Before the first departure.** Every encodable cell is compared, deposited and ingested as now. The substitution
+at 363 is an ordinary cell: the field pays for its surprise and learns from it. The native lift steps by the
+arrived class's advance and leaves the clean orbit (§13).
+
+**From the first departure until publication: typed suspended admission.**
+- At 367 the departure's class has no published advance. Its fibre is plural, so the native address after it
+  is plural, and every later cell's address depends on it.
+- Native admission is suspended, with a typed reason naming the unpublished classes and the fibre's size.
+- The exact physical `WavePort` keeps advancing, and its state, remainders and booked power remain the
+  physical record.
+- The field neither compares nor deposits a cell whose address is plural. Choosing one address would be a
+  representative.
+- **What the suspension holds.** It holds only what the station join reads: each reached emission's class
+  and station advance, a bounded span with an explicit limit, refused past it. It is not retention and not an
+  archive: it is discarded at publication or at refusal, and the retained carrier is the continuing field. Its
+  bound is declared from the join's enumeration ceiling.
+
+**At publication** (the first boundary where the station join's fibre over the classes seen is one: 388 on
+this passage).
+- **The address is determined.** It is the clean key carried by the in-dictionary advances and the published
+  advances of the departures.
+- **The suspended span is met in order.**
+  - In-dictionary cells are compared against the field's contemporary constitution, then deposited and
+    ingested.
+  - Departures are external cells of the clock (`check_clock_synchronization`, `synchronize_clock`). Their
+    per-ring ticks are the published advances' digits plus carries (§13a), so `(S₀, S₁) = (15, 5)` holds by
+    construction, never fed.
+  - A departure is not yet compared. It has no receiving cell in the `[7, 2]` chart, which is full. Its
+    comparison waits on the covering extension of §9, where its published advance is the transport the
+    covering's square must carry.
+- **The comparisons are contemporary.** Each comparison in the met span is read through the constitution
+  current at publication. The receipt states this, with the span's ticks, because the field compares those
+  cells late, not at their arrival.
+
+**Acceptance (fixed before the consumer source).**
+- **P1.** Every sample decodes exactly, and the decoder replays the same suspension and publication from the
+  same reached ticks.
+- **P2.** The native clock's per-ring ticks equal the station join's published advances' digits and carries.
+- **P3.** No cell is compared or deposited while its address is plural. Every such cell is met after
+  publication or refused, typed.
+- **P4.** The physical port advances every tick, including during suspension.
+- **P5, a reading, not asserted.** The class code of `W4` to `W6` against the frozen arm's §9 series (22, 17, 12).
+
+**Recorded failures checked.**
+- **A representative chosen from a plural fibre.** Refused: P3.
+- **Retention as a tape.** Refused: the suspension is bounded, discarded at publication, and holds only the
+  join's read.
+- **Future data used for a publication.** Refused: the publication is causal (§13c).
+- **Deleted elapsed time.** Refused: departures are external clock cells with located ticks.
