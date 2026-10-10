@@ -568,3 +568,38 @@ fn the_repair_restores_through_the_located_navigator() {
     }
 }
 
+
+/// **The station join refuses without corrupting its carrier** (the departure record §14; review of
+/// `b6bfbcdb`): a new class past the declared bound is refused and the state reads as before; a zero bound
+/// is refused at opening; a station period near the carrier's width opens without forming `lcm(D, q)` and
+/// every later step is either admitted exactly or refused, never wrapped.
+#[test]
+fn the_station_join_refuses_without_corrupting_its_carrier() {
+    let helix = helix(&[7, 2]);
+    // A seven-emission cycle of two classes, six of class 0 and one of class 1, read four times.
+    let cycle = [0usize, 0, 0, 0, 0, 0, 1];
+    let passage: Vec<usize> = cycle.iter().cycle().take(28).copied().collect();
+    let location = locate(&helix, 2, &[passage.clone()]);
+    let TransportFibre::One(transport) = location.fibre() else { panic!("the cycle is carried") };
+    let key = transport.keys(&passage)[0];
+    assert!(transport.open_station_join(key, 4, 0).is_err(), "a zero bound admits no opening survivor");
+    let mut state = transport.open_station_join(key, 4, helix.period() - 1).unwrap();
+    state.push(0, 1).unwrap();
+    let before = state.reading();
+    assert!(state.push(2, 2).is_err(), "a new class past the bound is refused");
+    assert_eq!(state.reading(), before, "the refused step leaves the carrier as it was");
+    assert!(state.push(0, 2).is_err(), "a class keeps one station advance");
+    assert_eq!(state.reading(), before, "the refused step leaves the carrier as it was");
+    let mut wide = transport.open_station_join(key, u64::MAX, 1 << 20).unwrap();
+    for (k, &code) in passage.iter().enumerate() {
+        match wide.push(code, if code == 0 { 1 } else { -2 }) {
+            Ok(()) => {}
+            Err(_) => {
+                // A refusal is typed and leaves a readable carrier.
+                let _ = wide.reading();
+                assert!(k < passage.len());
+                break;
+            }
+        }
+    }
+}

@@ -749,47 +749,69 @@ pub struct StationJoinState {
 
 impl StationJoinState {
     /// **One emission**: its class code (at or past the transport's classes is new) and its station advance.
+    /// Atomic: the next state is staged and committed only when the whole step is admitted, so a refusal
+    /// leaves the carrier as it was. Every sum and product is checked; an overflow is a typed refusal.
     pub fn push(&mut self, code: usize, station_advance: i64) -> Result<(), CompressionError> {
-        if *self.station_of.entry(code).or_insert(station_advance) != station_advance {
+        if self.station_of.get(&code).is_some_and(|&s| s != station_advance) {
             return Err(helix_refusal("each class has one station advance"));
         }
         let known = self.advances.len();
-        if code >= known && !self.new_codes.contains(&code) {
-            let branches = (self.survivors.len() as u64).checked_mul(self.period);
-            match branches {
-                Some(n) if n <= self.bound => {}
-                _ => return Err(helix_refusal("the station join's survivors exceed the declared bound")),
+        let first_arrival = code >= known && !self.new_codes.contains(&code);
+        let overflow = || helix_refusal("the station join's exact arithmetic exceeds its carriers");
+        let branches = if first_arrival {
+            (self.survivors.len() as u64).checked_mul(self.period).ok_or_else(overflow)?
+        } else {
+            0
+        };
+        let mut staged: Vec<StationSurvivor> = if first_arrival {
+            if branches > self.bound {
+                return Err(helix_refusal("the station join's survivors exceed the declared bound"));
             }
-            self.new_codes.push(code);
-            let period = self.period;
-            self.survivors = self
-                .survivors
-                .drain(..)
+            self.survivors
+                .iter()
                 .flat_map(|survivor| {
-                    (0..period).map(move |a| {
+                    (0..self.period).map(move |a| {
                         let mut branch = survivor.clone();
                         branch.tuple.push(a);
                         branch
                     })
                 })
-                .collect();
-            self.branched += branches.unwrap_or(0);
-        }
+                .collect()
+        } else {
+            self.survivors.clone()
+        };
+        let slot = if first_arrival { Some(self.new_codes.len()) } else { self.new_codes.iter().position(|&c| c == code) };
         let (wj, ws) = self.weights;
-        let slot = self.new_codes.iter().position(|&c| c == code);
-        let (advances, period) = (&self.advances, self.period);
-        self.survivors.retain_mut(|survivor| {
-            let a = if code < known { advances[code] } else { survivor.tuple[slot.expect("a new code")] };
-            survivor.phase = (survivor.phase + a) % period;
-            survivor.psi += wj * a as i128 - ws * station_advance as i128;
-            match survivor.profile.get(&survivor.phase) {
+        let s = i128::from(station_advance);
+        let mut kept = Vec::with_capacity(staged.len());
+        for mut survivor in staged.drain(..) {
+            let a = if code < known { self.advances[code] } else { survivor.tuple[slot.expect("a new code")] };
+            // a < D and phase < D: the modular sum without leaving u64.
+            survivor.phase = if survivor.phase >= self.period - a { survivor.phase - (self.period - a) } else { survivor.phase + a };
+            let step = wj
+                .checked_mul(i128::from(a))
+                .and_then(|x| ws.checked_mul(s).and_then(|y| x.checked_sub(y)))
+                .ok_or_else(overflow)?;
+            survivor.psi = survivor.psi.checked_add(step).ok_or_else(overflow)?;
+            let joined = match survivor.profile.get(&survivor.phase) {
                 Some(&seen) => seen == survivor.psi,
                 None => {
                     survivor.profile.insert(survivor.phase, survivor.psi);
                     true
                 }
+            };
+            if joined {
+                kept.push(survivor);
             }
-        });
+        }
+        let branched = self.branched.checked_add(branches).ok_or_else(overflow)?;
+        // Commit the whole step.
+        self.station_of.entry(code).or_insert(station_advance);
+        if first_arrival {
+            self.new_codes.push(code);
+        }
+        self.survivors = kept;
+        self.branched = branched;
         Ok(())
     }
 
@@ -813,10 +835,18 @@ impl StationJoinState {
                     } else {
                         survivor.tuple[self.new_codes.iter().position(|&c| c == code).expect("a seen code")]
                     };
-                    if let Some(&target) = profile.get(&((r + a) % self.period)) {
+                    let next = if r >= self.period - a { r - (self.period - a) } else { r + a };
+                    if let Some(&target) = profile.get(&next) {
                         // ψ is a function of the phase alone on a survivor: the edge's defect is
-                        // ψ(r + A) − ψ(r) against its own increment (L/D)A − (L/q)s.
-                        defects.push((r, code, target - psi - (wj * a as i128 - ws * s as i128)));
+                        // ψ(r + A) − ψ(r) against its own increment (L/D)A − (L/q)s; an edge whose
+                        // exact defect exceeds the carrier is not reported as certified.
+                        let defect = wj
+                            .checked_mul(i128::from(a))
+                            .and_then(|x| ws.checked_mul(i128::from(s)).and_then(|y| x.checked_sub(y)))
+                            .and_then(|increment| target.checked_sub(psi).and_then(|d| d.checked_sub(increment)));
+                        if let Some(defect) = defect {
+                            defects.push((r, code, defect));
+                        }
                     }
                 }
             }
@@ -832,6 +862,9 @@ impl LocatedTransport {
         if station_period == 0 {
             return Err(helix_refusal("a station join reads a turning station"));
         }
+        if bound == 0 {
+            return Err(helix_refusal("a station join's bound admits its one opening survivor"));
+        }
         let period = self.helix.period();
         let gcd = |mut a: u64, mut b: u64| {
             while b != 0 {
@@ -839,10 +872,14 @@ impl LocatedTransport {
             }
             a
         };
-        let lcm = period / gcd(period, station_period) * station_period;
-        let weights = ((lcm / period) as i128, (lcm / station_period) as i128);
+        // L/D = q/g and L/q = D/g with g = gcd(D, q): the weights without forming L.
+        let g = gcd(period, station_period);
+        let weights = (i128::from(station_period / g), i128::from(period / g));
         let phase = key % period;
-        let psi = weights.0 * key as i128;
+        let psi = weights
+            .0
+            .checked_mul(i128::from(key))
+            .ok_or_else(|| helix_refusal("the station join's exact arithmetic exceeds its carriers"))?;
         Ok(StationJoinState {
             advances: self.advances.clone(),
             period,
