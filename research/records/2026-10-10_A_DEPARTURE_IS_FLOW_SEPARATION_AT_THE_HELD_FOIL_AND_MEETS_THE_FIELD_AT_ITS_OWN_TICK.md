@@ -146,6 +146,28 @@ With the reserve cell, a departure:
     cells, and the ordinary categorical compare and certified deposit (A2–A4) apply. C1c is the join that
     lets the field itself learn from the failure, and it is built after C1a and C1b supply its read set.
 
+**§5b. Integration conditions for C1c** (the acoustic reviewer, October 10, adopted).
+- **An unlabelled cell is not a reserve.** An `Option::None` label is unencoded: `Encoded::through` excludes
+  it, and `check_step` refuses its missing transport.
+- **The reserve needs its own transport.** A reserve class needs a lawful occurrence transport (an advance)
+  from its actual fibre, with `D E = ρ` and `E T = U E` checked.
+  - Departures grouped in one class need not share an advance.
+  - A fibre kept only for the decoder fixes neither the moment's phases nor the pair placement.
+  - No arbitrary common digit is given, and nothing falls back to the selective step while claiming the old
+    square.
+  - Physical station adjacency is kept, and the actual consumer from class and fibre to step is traced.
+- **The reserve-bearing chart is founded at `W1`.** The class-count, injection and capacity guards for the
+  enlarged extent are checked before mount. Retained material is not silently resized at `W3`.
+- **The reserve's mass is a trainable part of the head.**
+  - The population's unused Kraft mass is not an emitted unseen-class probability: `Population::face`
+    normalizes over the active charged families.
+  - A fixed-share wrapper `P(i) = M p_A(i)`, `P(res) = 1 − M` gives `−log P(res)` a zero gradient in the
+    old logits, contrary to A3.
+  - A3's `p̃ − e_res` is therefore lawful only for a trainable full head whose reserve takes part in that
+    head's normalization, with the reserve's prior charged at founding. **This is the declared choice.**
+  - The same law serves the class code and the native comparison. Family reserve and class-support reserve
+    are never both charged, and the decoder's fallback shares equal the encoder's.
+
 **Representation (after C1c).**
 - The reserve cell supplies a binary alphabet, located against reserve, on which `SectionFounding` decides
   a direction: `λ_r = q_(y′)(ρ_reserve − ρ_located)`.
@@ -207,8 +229,13 @@ The owners are agreed with Codex before any source change.
 
 On the shift passage of the shift record (tick 360, 3 samples), with the same `W1` chart and key:
 - **A1, exactness.** Every sample of `W1 … W6` decodes exactly.
-- **A2, the clock.** The moment ingests one tick per section crossing (120 per window), and a departure's
-  neighbours meet it at its station.
+- **A2, the clock.** The moment ingests one occurrence per received port tick (120 per window), including
+  ticks whose section crossing is zero, and a departure's neighbours meet it at its station.
+  - `dynamic_section::advance` emits one symbol for every admitted tick. `SectionSymbol.crossing` is the
+    signed whole-winding change and can be zero.
+  - `Field::step_occurrence` applies the located digits and carry, so one ingested occurrence is not one
+    unit of every navigator clock. The transport from the physical station to each native clock stays
+    explicit.
 - **A3, the comparison** (conditional on the actual-face transport and the categorical reserve target).
   At each departure the comparison is admitted. In the enlarged declared extent, its magnitude covector
   equals the produced masses `p̃` on the located classes and `p̃_reserve − 1` on the reserve. Both are read
