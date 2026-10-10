@@ -879,3 +879,30 @@ the refusal unit test passed.)
 - **Declared limits.** A departure is not compared and not deposited: it has no receiving cell. Its learning
   consequence on this family is navigational and clock-level only. A future extension that founds it as a class
   remains the open join.
+
+**B0's obligations at its owners** (source read; nothing built).
+- **The lift.** `Current` steps only through `Field::selective_step` on an `Encoded` occurrence, and `rekey` sets a
+  phase while keeping the winding. B0 adds the declared per-ring ticks to the lift, each at most one period
+  (`Current::at` admits the staged point), atomically.
+- **The moments.** Every open moment runs `check_clock_synchronization(field, staged, 1, ticks)` before any of them
+  runs `synchronize_clock` (one external cell, Leaky decay by the ring's ticks). This mirrors the ingest path's
+  sibling validation, with every check before any publication.
+- **The address register keeps adjacency: the concrete missing term.**
+  - `ActiveAddress::receive_at` takes a cell and its digits. Its suffix holds one letter per tick, newest first,
+    and `Letter` has `Boundary`, `Cell` and `Bundle`.
+  - A residual tick with no letter would make the departure's neighbours adjacent in the register, the same
+    confound as the deleted tick (§1).
+  - B0 therefore needs a typed unread letter, `Letter::Unread`, that occupies the departure's slot. Its
+    consumers (the readers that turn the suffix into the active address and its contact letters) must treat it
+    as masked: no class, no feature, and no comparison against it. Its reader clock advances by the same ticks.
+  - `Boundary` is not reused, because it marks a passage's opening, not an elapsed tick.
+- **The aeon.** A residual cell counts as an elapsed cell, so keys are no longer admitted. If the last ring carries
+  out under the declared ticks, the aeon becomes `awaiting` exactly as on ingest.
+- **Scope.** The host `Reference` only, as an inherent operation like the receiving prior certificate. The
+  `ExecutionPort` trait and the device realizations are unchanged until a device consumer exists.
+- **B0's acceptance**, before source:
+  - (i) a refused residual leaves the resident equal to before;
+  - (ii) an admitted residual moves the lift by exactly the declared ticks, and every open moment's clock agrees;
+  - (iii) the register's suffix keeps one slot per tick, with the unread letter at the residual's slot;
+  - (iv) its consumers never read the unread slot as a class;
+  - (v) the gate and the touched tests pass.
