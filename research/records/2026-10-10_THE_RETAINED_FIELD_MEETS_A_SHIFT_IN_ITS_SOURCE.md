@@ -128,10 +128,15 @@ the retained field. The fresh refusal at `W3` refuses to found a new chart from 
 dictionary). It is not an absent bridge: `W3`'s in-support runs, and all of `W4` to `W6`, are passages of the
 retained chart at their own keys.
 
-**The unjoined relation.** The retained continuing resident admitting runs re-keyed by located transport (its
-register stepping on each run's located digits), with the cokernel cells as residual. That is §28a's route on
-the retained field instead of a fresh one. Whether the resident admits a passage opened at a different key in
-the middle of a moment is not yet established. It is the next outcome's question, and turning it turns §5's
+**The unjoined relation, and its correction** (Codex's source read). In §28a, "each run at its own key" is an
+opening of `PassageChart::located`, codec regeneration for the passage, not a rekey of a live resident. The live
+lift advances only by ingested cells, which `Field::step_occurrence` checks before and after. Two reads follow:
+- **The retained resident at its live lift** (§8): its in-support cells through `W1`'s chart, the cokernel as
+  residual. Whether `Encoded::through`, `check_step` and capacity admit them is the first, narrower question.
+- **The bridge, if phase alignment is needed.** The existing admitted operation is `Reference::locate_keys`.
+  At an aeon boundary, on a closing crib already seen, it atomically re-keys the shared `Current` and
+  synchronizes the open moments and the `ActiveAddress`, keeping the winding. It is never an externally
+  assigned least key. It is the next outcome's question, and turning it turns §5's
 shift card: does the familiar interpretation, re-located on the presented passage, make the shifted form
 accessible to the retained field, and at what cost against a fresh field? (Codex's bridge audit is tracing
 the owners read-only.)
