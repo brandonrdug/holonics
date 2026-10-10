@@ -410,4 +410,6 @@ fn the_landing_comparison_is_finite_only_on_its_support() {
         LandingComparison::SupportObstruction { cell: 3 }
     );
     assert!(LandingComparison::compare(&masses, &landing[..2], 2).is_err());
+    // A free mass vector is not one normalized face.
+    assert!(LandingComparison::compare(&[rat(1, 1), rat(1, 1)], &[0, 1], 0).is_err());
 }

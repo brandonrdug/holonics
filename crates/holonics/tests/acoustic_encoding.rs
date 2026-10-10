@@ -3470,3 +3470,43 @@ fn the_departures_read_in_the_landing_chart() {
         );
     }
 }
+
+/// **B0's guards** (the departure record §15, review of `78f715c2`): a residual whose step carries the last
+/// ring out leaves the aeon awaiting its close, and the next residual is refused (`AeonAwaitingClose`), as an
+/// ingest is; after the close, a closing crib longer than the contiguous encoded suffix since the last
+/// residual (here none) is refused by `locate_keys`.
+#[test]
+fn a_residual_respects_the_aeon_and_never_enters_a_closing_crib() {
+    use holonics::hnn::{ExecutionPort, HnnError};
+    let (settle, length, prefix, shift, by) = (120usize, 120usize, 28usize, 360usize, 3usize);
+    let tone = shifted_tone(settle + 6 * length, shift, by);
+    let mut w1 = encode_fresh_of(&tone, settle, length, prefix);
+    // The largest digits on [7, 2] carry ring 0 into ring 1 on every step; within two steps ring 1 carries out.
+    let mut carried = false;
+    for _ in 0..4 {
+        let step = w1.run.reference.pass_residual(&mut w1.run.resident, &w1.run.moment, &[6, 1]).unwrap();
+        if step.carry_out {
+            carried = true;
+            break;
+        }
+    }
+    assert!(carried, "a residual carries the joint clock out");
+    assert!(
+        matches!(
+            w1.run.reference.pass_residual(&mut w1.run.resident, &w1.run.moment, &[6, 1]),
+            Err(HnnError::AeonAwaitingClose)
+        ),
+        "the next residual waits for the aeon's close"
+    );
+    let admitted = w1.run.resident.admitted().to_vec();
+    w1.run.reference.close_aeon(&mut w1.run.resident, &admitted).unwrap();
+    let crib = w1.context.cell(0);
+    assert!(
+        matches!(
+            w1.run.reference.locate_keys(&mut w1.run.resident, &crib, 1),
+            Err(HnnError::Shape { what: "a closing crib's cells against the closed aeon's", expected: 0, found: 1 })
+        ),
+        "a closing crib never spans the residual: the contiguous encoded suffix is empty"
+    );
+    println!("§guards a carrying residual left the aeon awaiting; the next residual and a spanning crib were refused");
+}
