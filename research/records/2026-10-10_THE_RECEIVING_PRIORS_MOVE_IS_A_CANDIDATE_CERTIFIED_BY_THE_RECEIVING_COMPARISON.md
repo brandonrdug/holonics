@@ -151,3 +151,23 @@ after `099b1d22`; the common lease per unit.)
 - **Gate 1** passed: check, guard lints, guard doctests.
 - **Runs:** warm build 1 of 1, then every unit within its bound. Wall times and peak resident sets
   are in the receipts' BOUNDED lines. No unit was relaunched, and no bound was raised.
+
+## 6. What the certificate does not establish
+
+[project-postulate, from the alignment Codex relayed on October 10: learning belongs to the continuing system]
+The certificate is a deposition law for one deposit:
+- the move commits only where the re-read of that deposit's own compared window is no worse;
+- it is not a measurement of learning capacity;
+- a held move, an admitted move or a lower code on the window says nothing by itself about later adaptation.
+
+Later adaptation is read only through the retained constitution's actual effect, under the same declared
+comparison and exact accounting, on:
+- later perception;
+- navigation;
+- release;
+- subsequent deposition.
+
+Here that reading is P3, and it is unchanged: the cell-only receiver continues 12 of 14 and the clocked
+receiver 14 of 14, with each population code within one bit of its earlier value (§5). The certificate removes
+an uncertified amplitude change from the deposit law. It does not make the receiving map carry the cycle's
+position.
