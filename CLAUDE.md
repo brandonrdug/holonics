@@ -146,9 +146,11 @@ a per-occurrence state chain, its adjoint tape, frozen cuts, or a fold over an u
 source passage enters as phase-carried moments `m_g=Σ_k Ĝ_g(τ_g(k))⁻¹E_g(u_k)`, whose adjoint needs
 no tape. A comparison observed after an update is read through the contemporary constitution and
 returns its residual. The [retention audit](research/records/2026-09-22_RETENTION_IS_A_QUOTIENT_NOT_A_TAPE_AND_THE_SOURCE_ENTERS_AS_PHASE_CARRIED_MOMENTS.md)
-names the objects this replaces. The retained state is the whole continuing field: the
-constitution together with its current, moments, address register and charts. A reset or a cold
-remount keeps its changed context, and is not a verdict on what was retained.
+names the objects this replaces. In the current HNN continuation reading, the retained carrier is
+the whole continuing field: the constitution together with its current, moments, address register and
+charts. This does not redefine the future-sufficient quotient. A constitution-only remount at rest keeps
+its changed context, and is not a verdict on what was retained. A complete admitted cold restore keeps
+the whole state.
 
 [definition] **Learning uses the covector of a declared comparison.** With prediction `p` and
 target `q`, `p−q` is the cross-entropy logit gradient and `q−p` its descent covector. The paired
@@ -209,8 +211,9 @@ phase or its superposition, which have their own owners
 relation: the known source family, the admitted controls, the participating receiver, and the
 requested consequence. It refines a joint field and releases its boundary, not a sequence of
 tokens. Text, image, acoustic and motor releases are applications of that relation. Robotics is an
-intended HNN capability, and its motor chart is serial screw words. Learning and generation run on
-the same continuing field: the passage that deposits is the passage that releases.
+intended HNN capability, and its motor chart is serial screw words. Learning and generation share the
+continuing machinery: a deposit changes the conditions under which later refinement and release
+occur.
 
 [definition] **Languages are applications.** Lean, and every programming or natural language, is
 data to the HNN. No Lean parser, kernel call, theorem emitter, template or verdict enters the HNN.
@@ -300,14 +303,15 @@ Athena text milestone claimed before a test of use was retracted or retired.
 - A failed gate is the next loop's subject. Work on the failure, not past it, and name the blocker
   by its measurement ("the predictor codes above flat on unseen families"), not as a missing part.
 
-[project-postulate] **Evaluation discriminates; it does not rank** (Brandon, October 7: "it wouldn't
+[project-postulate] **Evaluation discriminates in context** (Brandon, October 7: "it wouldn't
 objectively become compression faster for everything always"; October 10: "don't be naive and
 assert that there is 'general compression superiority'. Wason selection task.").
-- **Context, not dominance.** A code length or score is a contextual reading of one passage. It is
-  never codec dominance or a privileged informant.
-- **Turn the falsifying card.** State the hypothesis under test and the observation that could
-  falsify it before the run, and read that observation; a shorter code on a stationary source is a
-  confirming card.
+- **Context, not dominance.** A code length or score is a reading of one passage in its context. A
+  contextual ordering of readings is valid. The prohibited jump is to universal dominance or a
+  privileged informant.
+- **Choose the discriminating observation.** Before the run, state the causal or representational
+  hypothesis in its context. Then choose the observations or counterfactuals that discriminate it
+  (the Wason lesson concerns interpretation and relevant evidence in context).
 - **Two jobs, not interchangeable.** Exact decoder equality establishes representation and
   continuation correctness. The capability observation answers its own declared hypothesis.
   Neither substitutes for the other.
@@ -350,8 +354,9 @@ foreground shell time went to wait loops.
 - **Isolate scratch.** A worker's run artifacts live in its own worktree's `.local/` or a
   per-agent directory, never under a shared scratch name. Each worktree builds in its own
   `CARGO_TARGET_DIR`. On October 10 a target shared across worktrees ran another worktree's binary as
-  fresh, so each read's log must show its own `Compiling` line and binary path. A read with several
-  units prints one line per unit with its elapsed time, and a watcher enforces its early stop. Any artifact a record cites (timing reads, listings,
+  fresh. A read is therefore bound to its isolated target and to its source and binary identity (the
+  build log or fingerprint); an unchanged checked build is reused. A long read with declared per-unit
+  projections prints one line per unit with its elapsed time, and a watcher enforces its early stop. Any artifact a record cites (timing reads, listings,
   states) is copied into that record's receipts directory and committed before the worktree is
   removed: `.local/` is not tracked, and removing a worktree deletes it. Before a worktree is
   removed, its untracked and ignored files are listed and each is committed, copied or retired by

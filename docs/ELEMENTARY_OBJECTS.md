@@ -1209,10 +1209,11 @@ drumming, piano, strings and dance while each keeps its own mechanics.
   continuing machine forming or reusing an interpretation bridge. A revised route keeps its producer
   maps, its contemporary clock and receiver, its transported residual and its actual consumer.
 - **What is not a verdict.** A chart frozen from a prefix is a revisable starting code, and is not the
-  definition of learning. A reset or a cold remount is a declared narrower state, not a
-  context-free judgment of what was retained.
-- **Measured instance.** The [shift record](../research/records/2026-10-10_THE_RETAINED_FIELD_MEETS_A_SHIFT_IN_ITS_SOURCE.md)
-  reads a frozen key meeting a phase-shifted source.
+  definition of learning. A constitution-only remount at rest (a reset) is a declared narrower state
+  with a changed context. A complete admitted cold restore keeps the whole continuing state, with
+  measured parity (`22042885`). Neither is a context-free judgment of what was retained.
+- **Measured instance (developer evidence, outside this tree).** The shift record on branch
+  `claude/tone-complete-20261010` (at `3f0c67a0`) reads a frozen key meeting a phase-shifted source.
 
 ## The helical code: how Holons encode
 

@@ -186,7 +186,8 @@ connects these owners to rotor constraint inference, knot/game navigation and th
 [robotics interface](https://github.com/brandonrdug/holonics/blob/13f8c734/docs/HARDWARE_AND_MODALITY_BOUNDARIES.md#robotics-and-simulation-boundary).
 
 [definition; October 10] **Physical dynamics executing encoded dynamics is the native composition.**
-It is not fixed laws with changing weights. In the acoustic step, a source's pressure drives a ring's
+Fixed laws acting on an evolving constitution and state can carry out a changing effective
+procedure, and the composition is what does it. In the acoustic step, a source's pressure drives a ring's
 port, the ring's own step makes the section word, the located chart executes it in the field
 (`E T = U E`, `D E = ρ`, checked at every consuming step), and the decoder's continuing state
 re-executes it with the within-cell index as the complete residual
