@@ -60,7 +60,7 @@ fn the_integer_kernel_is_the_rational_lattice_port_bit_for_bit() {
             let tick = received.unwrap();
             let a = kernel.on_lattice(&tick.incident).expect("a 16-bit sample lies on 2^(−32)");
             let rates = kernel.tick(&mut state, &[a, 0]).unwrap();
-            let (carried, remainders) = kernel.rational(&state);
+            let (carried, remainders) = kernel.rational(&state).unwrap();
             assert_eq!(carried, tick.step.state, "ring {b}: the state at tick {n}");
             assert_eq!(&remainders, tick.step.remainders(), "ring {b}: the remainders at tick {n}");
             let unit = lattice.unit();
@@ -93,7 +93,7 @@ fn the_kernel_step_is_the_reference_step_field_for_field() {
         let operands = declared_ring(&ladder(b));
         let kernel = ScalarLatticeKernel::of(&operands, lattice).unwrap();
         let mut state = kernel.at_rest();
-        let (mut carried, mut remainders) = kernel.rational(&state);
+        let (mut carried, mut remainders) = kernel.rational(&state).unwrap();
         for (n, &s) in samples.iter().enumerate() {
             let a = i128::from(s) << 17;
             let unit = lattice.unit();
@@ -163,7 +163,7 @@ fn a_mounted_kernel_state_continues_across_a_chunk() {
         kernel.tick(&mut whole, &[i128::from(s) << 17, 0]).unwrap();
         kernel.tick(&mut chunked, &[i128::from(s) << 17, 0]).unwrap();
     }
-    let (carried, remainders) = kernel.rational(&chunked);
+    let (carried, remainders) = kernel.rational(&chunked).unwrap();
     let mut mounted = kernel.integers([&carried[0], &carried[1]], &remainders, chunked.tick()).unwrap();
     assert_eq!(mounted, chunked);
     for &s in &samples[700..] {
@@ -214,7 +214,24 @@ fn kernel_refusals_leave_the_state_unchanged() {
     let before = state.clone();
     assert!(kernel.tick(&mut state, &[0]).is_err());
     assert_eq!(state, before);
-    let (carried, mut remainders) = kernel.rational(&state);
+    let (carried, mut remainders) = kernel.rational(&state).unwrap();
     remainders.rate[0] = Rat::new(BigInt::from(1), BigInt::from(1) << 33usize) + Rat::new(BigInt::from(1), BigInt::from(1) << 32usize);
     assert!(kernel.integers([&carried[0], &carried[1]], &remainders, state.tick()).is_none());
+}
+
+/// **A state is read only by a kernel of its own law.** A state carried on `2^(−32)` read by an otherwise equal
+/// kernel on `2^(−16)`, or by a kernel of another material, is refused by `rational`, not rescaled.
+#[test]
+fn a_kernel_state_is_read_only_under_its_own_law() {
+    let operands = declared_ring(&ladder(7));
+    let fine = ScalarLatticeKernel::of(&operands, Lattice::new(32)).unwrap();
+    let coarse = ScalarLatticeKernel::of(&operands, Lattice::new(16)).unwrap();
+    let other = ScalarLatticeKernel::of(&declared_ring(&ladder(8)), Lattice::new(32)).unwrap();
+    let mut state = fine.at_rest();
+    for &s in &drive(40) {
+        fine.tick(&mut state, &[i128::from(s) << 17, 0]).unwrap();
+    }
+    assert!(fine.rational(&state).is_ok());
+    assert!(coarse.rational(&state).is_err(), "another lattice refuses the state");
+    assert!(other.rational(&state).is_err(), "another material refuses the state");
 }

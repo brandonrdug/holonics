@@ -152,14 +152,18 @@ validation requested.)
   - `tick` is the bare kernel. `step` rebuilds the whole `ResonatorStep` from the integers. `integers` and `rational`
     convert between the integer and rational states.
   - Every refusal is atomic: the next state is staged and checked before it is published.
-- **The tests** (`hnn::tests::lattice_kernel`, 6 passed):
+  - Every read of a state (a tick, a step, its rational form) admits it first, by width and law. A state carried on
+    `2^(−32)` and read through a kernel on `2^(−16)` is refused, not rescaled. (Corrected on Codex's final review:
+    `rational` had read a state through any kernel.)
+- **The tests** (`hnn::tests::lattice_kernel`, 7 passed):
   - bit identity with the rational lattice port, and whole-step identity field for field, on three bank rings;
   - ties upward on both signs, on a ring of even `P`. Of the bank's 24 rings, one has odd `P`, where no tie is
     reachable;
   - a mounted state continues across a chunk;
   - refusals leave the whole state unchanged: a forged remainder, a state of another law with the same `P`, the clock
     at its carrier's end, and a drive of the wrong width;
-  - a non-scalar ring is refused.
+  - a non-scalar ring is refused;
+  - a state is read only under its own lattice and material.
 - **The utterance.** `dev-clean` `1272-128104-0000`: 93680 native samples, FLAC STREAMINFO MD5 verified by `flac -t`.
   - It is byte-identical to the sens6 cultivation WAV of the August world-tube campaign. That file came from this
     held-out utterance through the `librispeech_asr_dummy` validation row.

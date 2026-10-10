@@ -4346,15 +4346,26 @@ impl ScalarLatticeKernel {
         twice >= -&self.denominator && twice < self.denominator
     }
 
+    /// Whether `state` is this kernel's: of its width and opened under its law. Every read of a state
+    /// (a tick, a step, its rational form) admits it here first.
+    fn admit(&self, state: &KernelState) -> Result<(), HnnError> {
+        let n = self.width();
+        if state.displacement.len() != n || state.velocity.len() != n || state.remainder.len() != n {
+            return Err(HnnError::Shape { what: "a kernel state (the ring's width)", expected: n, found: state.displacement.len() });
+        }
+        if !std::sync::Arc::ptr_eq(&state.binding, &self.binding) && *state.binding != *self.binding {
+            return Err(HnnError::Resonator { ring: self.operands.ring, what: "a kernel state is read only by a kernel of its own law" });
+        }
+        Ok(())
+    }
+
     /// The tick's staged result: the carried rates `q` and the next state, or a typed refusal.
     fn staged(&self, state: &KernelState, drive: &[i128]) -> Result<(Vec<i128>, KernelState), HnnError> {
         let n = self.width();
         let ring = self.operands.ring;
-        if drive.len() != n || state.displacement.len() != n || state.velocity.len() != n || state.remainder.len() != n {
-            return Err(HnnError::Shape { what: "a kernel tick's drive and state (the ring's width)", expected: n, found: drive.len() });
-        }
-        if !std::sync::Arc::ptr_eq(&state.binding, &self.binding) && *state.binding != *self.binding {
-            return Err(HnnError::Resonator { ring, what: "a kernel state is ticked only by a kernel of its own law" });
+        self.admit(state)?;
+        if drive.len() != n {
+            return Err(HnnError::Shape { what: "a kernel tick's drive (the ring's width)", expected: n, found: drive.len() });
         }
         if !state.remainder.iter().all(|rho| self.admits(rho)) {
             return Err(HnnError::Resonator { ring, what: "the kernel's carried remainder lies in [−P/2, P/2)" });
@@ -4426,7 +4437,7 @@ impl ScalarLatticeKernel {
         let stored = capacity.apply(&add(&w_next, &w_next))?;
         let stiffened = phase.stiffness.apply(&add(&u_next, &u_next))?;
         let split_bound = &unit * (l1(&stored) + l1(&stiffened)) / integer(2);
-        let (_, remainders) = self.rational(&next);
+        let (_, remainders) = self.rational(&next)?;
         let step = ResonatorStep {
             drive: a,
             input: [u, w],
@@ -4483,16 +4494,19 @@ impl ScalarLatticeKernel {
     }
 
     /// The carried state as the rational state `[u, w]` and remainders of [`ResonatorOperands::step`].
-    pub fn rational(&self, state: &KernelState) -> ([Vec<Rat>; 2], ResonatorRemainders) {
+    /// Refused, typed, for a state of another width or law: its integers are read only on the lattice and
+    /// denominator they were carried on.
+    pub fn rational(&self, state: &KernelState) -> Result<([Vec<Rat>; 2], ResonatorRemainders), HnnError> {
+        self.admit(state)?;
         let unit = self.lattice.unit();
         let on = |v: &[i128]| v.iter().map(|&x| Rat::from_integer(BigInt::from(x)) * &unit).collect::<Vec<_>>();
         let over = Rat::new(BigInt::one(), &self.denominator << self.lattice.exponent() as usize);
         let rate = state.remainder.iter().map(|r| Rat::from_integer(r.clone()) * &over).collect();
         let n = self.width();
-        (
+        Ok((
             [on(&state.displacement), on(&state.velocity)],
             ResonatorRemainders { rate, state: [vec![Rat::zero(); n], vec![Rat::zero(); n]] },
-        )
+        ))
     }
 }
 

@@ -126,5 +126,11 @@
  "measured_over_projected": {
   "identity": "51434071793/52868926039",
   "receive": "27791024664/28241742656"
+ },
+ "conversion_repair": {
+  "source": "ScalarLatticeKernel::rational admits the state by width and law (refused, typed, otherwise)",
+  "unit_tests": "hnn::tests::lattice_kernel 7 passed (debug, 9.03 s), including a_kernel_state_is_read_only_under_its_own_law",
+  "gate": "check, guard-lints, guard-doctests ok",
+  "bank_reads": "unchanged source of tick and step; the identity and receive reads at 3356281c are not rerun for this read-path repair"
  }
 }
