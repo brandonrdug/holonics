@@ -1657,3 +1657,443 @@ fn settled_near_bits(settle: usize, length: usize) -> (u64, u64) {
     }
     reader.finish().unwrap().near_return(&window).unwrap().bits()
 }
+
+// -------------------------------------------------------------------------------------------
+// the tone's complete code, matched, and its next window from the retained field (the dated
+// record of October 10, 16:30 UTC)
+
+/// The ring's reading of the clean tone over ticks `start … start + length`, from rest: the window's
+/// settled section word and its near-return.
+fn tone_window(start: usize, length: usize) -> (holonics::hnn::section_lock::SectionWord, Option<holonics::hnn::section_lock::NearReturn>) {
+    use holonics::hnn::section_lock::{LockReader, LockWindow, Settled};
+    use holonics::hnn::wave::{MatchedWave, WavePort};
+    let tone = clean_tone(start, length);
+    let window = LockWindow::new(start, length).unwrap();
+    let operands = section_ring(1);
+    let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), tone.iter().map(|&x| integer(x)).collect()).unwrap();
+    let mut port = WavePort::at_rest(operands, 0).unwrap();
+    let mut reader = LockReader::new(window);
+    reader.observe(port.phase_point()).unwrap();
+    for tick in port.receive(&wave).unwrap() {
+        let tick = tick.unwrap();
+        reader.observe([tick.step.state[1][0].clone(), tick.step.state[0][0].clone()]).unwrap();
+    }
+    let settled = reader.finish().unwrap();
+    let near = settled.near_return(&window).ok();
+    let Settled::Word(word) = settled else { panic!("the ring left rest") };
+    (word, near)
+}
+
+/// The section ring's state after the clean tone's first `ticks` samples (the common ladder's
+/// window opening).
+fn tone_state(ticks: usize) -> [Vec<holonics::ratio::Rat>; 2] {
+    let operands = section_ring(1);
+    let mut port = holonics::hnn::wave::WavePort::at_rest(operands.clone(), 0).unwrap();
+    let wave = holonics::hnn::wave::MatchedWave::new(
+        operands.admittance().clone(),
+        operands.hop().clone(),
+        clean_tone(ticks, 0).iter().map(|&x| integer(x)).collect(),
+    )
+    .unwrap();
+    for tick in port.receive(&wave).unwrap() {
+        tick.unwrap();
+    }
+    port.state().map(<[holonics::ratio::Rat]>::to_vec)
+}
+
+/// Each tick's index in its landing cell's drive interval over `start … start + length`, from
+/// `state` (the within-cell fibre; identical in every codec of the comparison), and the end state.
+fn tone_indices(state: &[Vec<holonics::ratio::Rat>; 2], start: usize, length: usize) -> (Vec<bool>, [Vec<holonics::ratio::Rat>; 2]) {
+    use holonics::hnn::dynamic_section::quadrant;
+    use holonics::hnn::ring::ResonatorRemainders;
+    use num_bigint::BigInt;
+    let tone = clean_tone(start, length);
+    let operands = section_ring(1);
+    let zero = ResonatorRemainders::default();
+    let (grain, range) = (rat(1, 1), (BigInt::from(-32), BigInt::from(31)));
+    let mut state = state.clone();
+    let mut bits = Vec::new();
+    for n in start..start + length {
+        let step = operands.step(n, &[integer(tone[n]), rat(0, 1)], [&state[0], &state[1]], &zero, None).unwrap();
+        let landing = quadrant(&[step.state[1][0].clone(), step.state[0][0].clone()]);
+        let (lo, hi) = operands.drive_interval(n, 0, [&state[0], &state[1]], landing, None, &grain, range.clone()).unwrap();
+        let index = BigInt::from(tone[n]) - &lo;
+        let width = (&hi - &lo).bits() as usize;
+        bits.extend((0..width).rev().map(|bit| (&index >> bit) % 2 == BigInt::from(1)));
+        state = [step.state[0].clone(), step.state[1].clone()];
+    }
+    (bits, state)
+}
+
+/// The fixed width of an index among `count` declared choices, `⌈log₂ count⌉`.
+fn choice_width(count: usize) -> usize {
+    if count <= 1 { 0 } else { (usize::BITS - (count - 1).leading_zeros()) as usize }
+}
+
+/// The decoder's own derivation of a window's context from its prefix's section word: the dictionary
+/// (first appearance), the ordinals, the frame family's carrying frames over the prefix's cycle of
+/// period `tau`, the frame chosen by `index`, its located chart and encoding, the letters by the
+/// declared rule, and the field. Returns the context and the number of carrying frames.
+fn derive_tone_context(
+    prefix_word: &holonics::hnn::section_lock::SectionWord,
+    tau: usize,
+    index: Option<usize>,
+    opening: [Vec<holonics::ratio::Rat>; 2],
+    settle: usize,
+    length: usize,
+) -> (ToneContext, usize, usize) {
+    use holonics::hnn::receiving::{Feature, FeatureFamily};
+    use num_bigint::BigInt;
+    let mut dictionary: Vec<i8> = Vec::new();
+    for symbol in prefix_word.symbols() {
+        if !dictionary.contains(&symbol.advance) {
+            dictionary.push(symbol.advance);
+        }
+    }
+    let ordinals: Vec<usize> = prefix_word.symbols().iter().map(|s| dictionary.iter().position(|&a| a == s.advance).unwrap()).collect();
+    let prefix = ordinals.len();
+    let periodic: Vec<usize> = (0..prefix).map(|k| ordinals[k % tau]).collect();
+    let location = FrameFamily::pairs(9).unwrap().locate(dictionary.len(), &[periodic]).unwrap();
+    let carrying: Vec<_> = location.carrying().collect();
+    let chosen = index.unwrap_or_else(|| carrying.iter().position(|(helix, _)| helix.periods() == [7, 2]).expect("the frame [7, 2] carries the prefix's cycle"));
+    let (helix, cycle) = carrying[chosen];
+    let located = PassageChart::located(cycle.location(), &[ordinals.clone()]).unwrap();
+    let encoding = Encoding::found(&located).unwrap();
+    let letter = Feature::Phase { ring: 0, grain: helix.periods()[0] };
+    let field = field_on(helix.periods()).with_letter_family(FeatureFamily::new(vec![letter]).unwrap()).unwrap();
+    let context = ToneContext {
+        field,
+        encoding,
+        located,
+        prefix_ordinals: ordinals,
+        dictionary,
+        operands: section_ring(1),
+        opening,
+        settle,
+        length,
+        grain: rat(1, 1),
+        range: (BigInt::from(-32), BigInt::from(31)),
+    };
+    (context, carrying.len(), chosen)
+}
+
+/// A continuing field run: the reference, its resident, the open moment and the admitted phases.
+struct ToneRun {
+    reference: holonics::hnn::Reference,
+    resident: holonics::hnn::Resident,
+    moment: holonics::hnn::MomentId,
+    phases: holonics::hnn::ReceivingPhases,
+}
+
+impl ToneContext {
+    /// A run mounted at rest, the prefix ingested.
+    fn mount_run(&self) -> ToneRun {
+        use holonics::hnn::{Current, ExecutionPort, Reference};
+        let reference = Reference::new(64, u64::MAX);
+        let mut resident = reference.mount(&self.field, &Current::at_rest(&self.field)).unwrap();
+        let prefix = Encoded::through(&self.encoding, &self.located, &self.field, &[self.prefix_ordinals.clone()]).unwrap().remove(0);
+        let (moment, _) = ingest_whole(&reference, &mut resident, None, &prefix);
+        let phases = resident.admitted()[0].clone();
+        ToneRun { reference, resident, moment, phases }
+    }
+
+    /// `count` cells of the run (§9's step per cell): the released face's masses or a typed hold's
+    /// uniform masses, the class `choose` returns, then compare, deposit and ingest of that class.
+    fn pass_on(&self, run: &mut ToneRun, count: usize, choose: &mut dyn FnMut(usize, &[holonics::ratio::Rat]) -> usize) -> (Vec<usize>, usize) {
+        use holonics::hnn::ExecutionPort;
+        use holonics::receiver::release::{BeyondTolerance, DecisionRule, WithinTolerance};
+        let releasing = DecisionRule::new("release at the grain", WithinTolerance::Release, BeyondTolerance::Hold);
+        let ordinal_of = self.classes();
+        let alphabet = ordinal_of.len();
+        let (mut classes, mut held) = (Vec::with_capacity(count), 0);
+        for k in 0..count {
+            let (pending, _) = run.reference.refine(&mut run.resident, &run.moment, &run.phases).unwrap();
+            let released = run.reference.release(&mut run.resident, &pending, &releasing).unwrap();
+            let masses = match released.forward.into_present() {
+                Some(faces) => faces.faces[0].odometer_masses().unwrap(),
+                None => {
+                    held += 1;
+                    vec![rat(1, alphabet as i64); alphabet]
+                }
+            };
+            let class = choose(k, &masses);
+            let target = self.cell(ordinal_of[class].expect("a class of the prefix's chart"));
+            let (staged, _) = run.reference.compare(&mut run.resident, pending, &target).unwrap();
+            run.reference.deposit(&mut run.resident, staged).unwrap();
+            ingest_whole(&run.reference, &mut run.resident, Some(run.moment), &target);
+            classes.push(class);
+        }
+        (classes, held)
+    }
+}
+
+/// **A run saved and restored cold** (K4): the resident's continuing state, written as text, read back and
+/// mounted on a fresh founding constitution with the same moment and admitted phases. Every refusal is
+/// returned typed, never unwrapped.
+fn restore_run(context: &ToneContext, run: &ToneRun) -> Result<ToneRun, holonics::hnn::HnnError> {
+    use holonics::hnn::constitution::{Constitution, ContinuingState};
+    use holonics::hnn::{Current, Reference};
+    let source = context.field.sources()[0];
+    let state = run.resident.continuing_state(source)?;
+    let state = ContinuingState::from_text(&state.to_text())?;
+    let reference = Reference::new(64, u64::MAX);
+    let resident = reference.mount_continued(
+        &context.field,
+        &Current::at_rest(&context.field),
+        Constitution::initial(&context.field, u64::MAX)?,
+        &state,
+    )?;
+    let phases = resident.admitted()[0].clone();
+    Ok(ToneRun { reference, resident, moment: run.moment, phases })
+}
+
+/// The chart's class of each ordinal (the inverse of `ToneContext::classes`).
+fn class_of_ordinal(context: &ToneContext, ordinal: usize) -> usize {
+    context.classes().iter().position(|o| *o == Some(ordinal)).expect("an ordinal of the prefix's dictionary")
+}
+
+/// **Encode `count` cells** of `ordinals` on the run: the class code under the released faces, framed
+/// as `γ(|code| + 1)` then the code. Returns the framed bits, the code's length and the holds.
+fn encode_cells(context: &ToneContext, run: &mut ToneRun, ordinals: &[usize]) -> (Vec<bool>, usize, usize) {
+    let classes: Vec<usize> = ordinals.iter().map(|&o| class_of_ordinal(context, o)).collect();
+    let mut code = IntervalCode::new();
+    let (_, held) = context.pass_on(run, classes.len(), &mut |k, masses| {
+        code.narrow(masses, classes[k]);
+        classes[k]
+    });
+    let class_bits = code.finish();
+    let mut framed = Vec::new();
+    gamma_push(&mut framed, class_bits.len() + 1);
+    let length = class_bits.len();
+    framed.extend(class_bits);
+    (framed, length, held)
+}
+
+/// **Decode `count` cells and the window's samples** on the run: the framed class code, the classes
+/// by replaying the field, the section symbols from the opening's class through `before` (cells the
+/// decoder already holds) and the decoded cells, then each tick's index and sample. Returns the
+/// samples, the end state and the decoded classes.
+fn decode_cells(
+    context: &ToneContext,
+    run: &mut ToneRun,
+    bits: &mut impl Iterator<Item = bool>,
+    before: &[usize],
+    count: usize,
+    opening: &[Vec<holonics::ratio::Rat>; 2],
+    start: usize,
+    length: usize,
+) -> (Vec<num_bigint::BigInt>, [Vec<holonics::ratio::Rat>; 2], Vec<usize>) {
+    use holonics::hnn::dynamic_section::{land, quadrant};
+    use holonics::hnn::ring::ResonatorRemainders;
+    use num_bigint::BigInt;
+    let code_length = gamma_pull(bits) - 1;
+    let class_bits: Vec<bool> = (0..code_length).map(|_| bits.next().unwrap()).collect();
+    let point = class_bits.iter().fold((rat(0, 1), rat(1, 2)), |(value, unit), &bit| {
+        (if bit { value + &unit } else { value }, unit / integer(2))
+    }).0;
+    let mut decoding = IntervalCode::new();
+    let (decoded, _) = context.pass_on(run, count, &mut |_, masses| decoding.decode(masses, &point));
+    let ordinal_of = context.classes();
+    let mut class = quadrant(&[opening[1][0].clone(), opening[0][0].clone()]).unwrap();
+    let mut symbols = Vec::with_capacity(length);
+    for &cell in before.iter().chain(&decoded) {
+        let advance = context.dictionary[ordinal_of[cell].unwrap()];
+        let (crossing, landed) = land(class, advance).unwrap();
+        symbols.push(holonics::hnn::dynamic_section::SectionSymbol { class, advance, crossing });
+        class = landed;
+    }
+    let word = holonics::hnn::section_lock::SectionWord::new(symbols).expect("the decoded symbols are a section word");
+    let landings: Vec<u8> = word.symbols().iter().map(|s| land(s.class, s.advance).unwrap().1).collect();
+    let zero = ResonatorRemainders::default();
+    let mut state = opening.clone();
+    let mut samples = Vec::with_capacity(length);
+    for k in 0..length {
+        let n = start + k;
+        let (lo, hi) = context
+            .operands
+            .drive_interval(n, 0, [&state[0], &state[1]], Some(landings[k]), None, &context.grain, context.range.clone())
+            .unwrap();
+        let width = (&hi - &lo).bits() as usize;
+        let index = (0..width).fold(BigInt::from(0), |value, _| (value << 1) + BigInt::from(u8::from(bits.next().unwrap())));
+        let sample = &lo + index;
+        let step = context
+            .operands
+            .step(n, &[holonics::ratio::Rat::from_integer(sample.clone()), rat(0, 1)], [&state[0], &state[1]], &zero, None)
+            .unwrap();
+        assert_eq!(quadrant(&[step.state[1][0].clone(), step.state[0][0].clone()]), Some(landings[k]), "the landing at tick {n}");
+        samples.push(sample);
+        state = [step.state[0].clone(), step.state[1].clone()];
+    }
+    (samples, state, decoded)
+}
+
+/// One fresh window's complete stream `D` (the record's §2): the prefix's cells by their
+/// near-return code, the frame's index among the carrying frames, the framed class code of the
+/// continuation, and the indices. Returns the stream, its series and the encoder's run at its end.
+struct FreshWindow {
+    stream: Vec<bool>,
+    prefix_bits: usize,
+    frame_bits: usize,
+    framing_bits: usize,
+    class_bits: usize,
+    index_bits: usize,
+    holds: usize,
+    run: ToneRun,
+    context: ToneContext,
+}
+
+fn encode_fresh(start: usize, length: usize, prefix: usize) -> FreshWindow {
+    let opening = tone_state(start);
+    let (prefix_word, near) = tone_window(start, prefix);
+    let near = near.expect("the prefix's near-return is admitted");
+    let (context, carrying, chosen) = derive_tone_context(&prefix_word, near.period(), None, opening.clone(), start, length);
+    let (word, _) = tone_window(start, length);
+    assert_eq!(&word.symbols()[..prefix], prefix_word.symbols(), "the prefix window's word is the window's first cells");
+    let ordinals: Vec<usize> = word
+        .symbols()
+        .iter()
+        .map(|s| context.dictionary.iter().position(|&a| a == s.advance).expect("an advance of the prefix's dictionary"))
+        .collect();
+    let mut stream = near.code();
+    let prefix_bits = stream.len();
+    let frame_bits = choice_width(carrying);
+    stream.extend((0..frame_bits).rev().map(|bit| (chosen >> bit) & 1 == 1));
+    let mut run = context.mount_run();
+    let (framed, class_bits, holds) = encode_cells(&context, &mut run, &ordinals[prefix..]);
+    let framing_bits = framed.len() - class_bits;
+    stream.extend(framed);
+    let (indices, _) = tone_indices(&opening, start, length);
+    let index_bits = indices.len();
+    stream.extend(indices);
+    FreshWindow { stream, prefix_bits, frame_bits, framing_bits, class_bits, index_bits, holds, run, context }
+}
+
+/// The decoder of a fresh window: from the common ladder (the opening state, the window's clocks and
+/// prefix length) and the stream alone it reads the prefix's word, derives the context and the frame,
+/// replays the field and returns the samples, its run and the context it derived.
+fn decode_fresh(stream: &[bool], opening: [Vec<holonics::ratio::Rat>; 2], start: usize, length: usize, prefix: usize) -> (Vec<num_bigint::BigInt>, ToneRun, ToneContext, [Vec<holonics::ratio::Rat>; 2]) {
+    use holonics::hnn::dynamic_section::quadrant;
+    use holonics::hnn::section_lock::NearReturn;
+    let mut bits = stream.iter().copied();
+    let tau = gamma_pull(&mut bits.clone());
+    let start_class = quadrant(&[opening[1][0].clone(), opening[0][0].clone()]).unwrap();
+    let prefix_word = NearReturn::read(&mut bits, start_class, prefix).unwrap();
+    let (probe, carrying, _) = derive_tone_context(&prefix_word, tau, Some(0), opening.clone(), start, length);
+    drop(probe);
+    let width = choice_width(carrying);
+    let chosen = (0..width).fold(0usize, |value, _| (value << 1) | usize::from(bits.next().unwrap()));
+    let (context, _, _) = derive_tone_context(&prefix_word, tau, Some(chosen), opening.clone(), start, length);
+    let mut run = context.mount_run();
+    let before: Vec<usize> = context.prefix_ordinals.clone().into_iter().map(|o| class_of_ordinal(&context, o)).collect();
+    let (samples, state, _) = decode_cells(&context, &mut run, &mut bits, &before, length - prefix, &opening, start, length);
+    assert!(bits.next().is_none(), "the stream ends with the window");
+    (samples, run, context, state)
+}
+
+/// **The tone's complete code, matched, and its next window from the retained field** (the dated
+/// record of October 10, §2–§4). On the clean F1 tone, section ring 1, quarter grain, range
+/// `[−32, 31]`, window `W1 = 120 … 240` and `W2 = 240 … 360`, with the common ladder (ring, grain,
+/// range, clocks, each window's opening state) charged to no codec:
+/// - K1: the complete stream `D(W1)` decodes every sample exactly with nothing else in memory; so do
+///   `D(W2 | Θ_W1)` (the retained field, no prefix or frame sent) and `D(W2 | rest)`.
+/// - K2: `R`, `C`, `S` and `D` on `W1`, each as its series.
+/// - K3: `D(W2 | Θ_W1)` against `D(W2 | rest)`, as series.
+/// - K4: the encoder's and the decoder's residents, each saved and restored cold, encode and decode `W2`
+///   exactly as the warm ones (class bits, every sample, the end state, the stream's end), or the save
+///   or restore refusal is typed and the reading is warm only.
+/// The inequalities are reported, not asserted: the record claims them only where they are strict.
+#[test]
+fn the_tones_complete_code_matched_and_its_next_window_from_the_retained_field() {
+    use num_bigint::BigInt;
+    let (settle, length, prefix) = (120usize, 120usize, 28usize);
+    let next = settle + length;
+    let tone: Vec<BigInt> = clean_tone(next, length).into_iter().map(BigInt::from).collect();
+
+    // W1: the fresh complete stream and its matched codecs.
+    let mut w1 = encode_fresh(settle, length, prefix);
+    let opening = tone_state(settle);
+    let (samples, mut decoder_run, decoder_context, decoder_state) = decode_fresh(&w1.stream, opening.clone(), settle, length, prefix);
+    assert_eq!(samples, tone[settle..next].to_vec(), "K1: W1 exactly from D's complete stream");
+    assert_eq!(decoder_context.dictionary, w1.context.dictionary);
+    assert_eq!(decoder_context.prefix_ordinals, w1.context.prefix_ordinals);
+    let (_, window_near) = tone_window(settle, length);
+    let section = match &window_near {
+        Some(near) => 1 + near.bits().0 as usize + w1.index_bits,
+        None => 1 + 3 * length + w1.index_bits,
+    };
+    println!(
+        "K2 W1 (ticks {settle}..{next}): R {} = {length} x 6; C {} = cells {} + indices {}; S {section} = flag 1 + L_tau {:?} + indices {}; D {} = prefix L_tau {} + frame {} + framing {} + class {} + indices {}; holds {}",
+        6 * length,
+        3 * length + w1.index_bits,
+        3 * length,
+        w1.index_bits,
+        window_near.as_ref().map(|near| near.bits()),
+        w1.index_bits,
+        w1.stream.len(),
+        w1.prefix_bits,
+        w1.frame_bits,
+        w1.framing_bits,
+        w1.class_bits,
+        w1.index_bits,
+        w1.holds,
+    );
+
+    // W2 from the retained field: the encoder's and the decoder's runs continue.
+    let (w2_word, _) = tone_window(settle, 2 * length);
+    let w2_ordinals: Vec<usize> = w2_word.symbols()[length..]
+        .iter()
+        .map(|s| w1.context.dictionary.iter().position(|&a| a == s.advance).expect("W2's advances are W1's dictionary's"))
+        .collect();
+    let w2_opening = tone_state(next);
+    assert_eq!(decoder_state, w2_opening, "the decoder holds W2's opening from W1");
+    // K4: both residents saved and restored cold before the warm runs move on; refusals typed.
+    let cold_encoder = restore_run(&w1.context, &w1.run);
+    let cold_decoder = restore_run(&decoder_context, &decoder_run);
+    let (retained, retained_class, retained_holds) = encode_cells(&w1.context, &mut w1.run, &w2_ordinals);
+    let (w2_indices, _) = tone_indices(&w2_opening, next, length);
+    let mut retained_stream = retained.clone();
+    retained_stream.extend(&w2_indices);
+    let mut bits = retained_stream.iter().copied();
+    let (samples, warm_end, _) = decode_cells(&decoder_context, &mut decoder_run, &mut bits, &[], length, &decoder_state, next, length);
+    assert!(bits.next().is_none(), "the retained stream ends with the window");
+    assert_eq!(samples, tone[next..next + length].to_vec(), "K1: W2 exactly from the retained field");
+    match (cold_encoder, cold_decoder) {
+        (Ok(mut encoder), Ok(mut decoder)) => {
+            let (cold_stream, _, _) = encode_cells(&w1.context, &mut encoder, &w2_ordinals);
+            assert_eq!(cold_stream, retained, "K4: the cold encoder's class code equals the warm one's");
+            let mut bits = retained_stream.iter().copied();
+            let (cold_samples, cold_end, _) = decode_cells(&decoder_context, &mut decoder, &mut bits, &[], length, &decoder_state, next, length);
+            assert!(bits.next().is_none(), "K4: the cold decoder ends with the window");
+            assert_eq!(cold_samples, samples, "K4: the cold decoder's samples equal the warm decoder's");
+            assert_eq!(cold_end, warm_end, "K4: the cold decoder's end state equals the warm decoder's");
+            println!("K4: the encoder and the decoder, each saved and restored cold, encode and decode W2 exactly as the warm ones ({} class bits framed; every sample and the end state equal)", cold_stream.len());
+        }
+        (encoder, decoder) => println!(
+            "K4: warm only; the restore refused, typed: encoder {:?}, decoder {:?}",
+            encoder.err(),
+            decoder.err()
+        ),
+    }
+
+    // W2 fresh: the control mounted at rest with W2's own prefix and frame charged.
+    let w2_fresh = encode_fresh(next, length, prefix);
+    let (samples, _, _, _) = decode_fresh(&w2_fresh.stream, w2_opening.clone(), next, length, prefix);
+    assert_eq!(samples, tone[next..next + length].to_vec(), "K1: W2 exactly from its fresh stream");
+    assert_eq!(w2_fresh.index_bits, w2_indices.len(), "the same fibre in both arms");
+    println!(
+        "K3 W2 (ticks {next}..{}): retained D(W2 | Theta_W1) {} = framing {} + class {} ({} cells) + indices {}, holds {retained_holds}; fresh D(W2 | rest) {} = prefix L_tau {} + frame {} + framing {} + class {} + indices {}, holds {}",
+        next + length,
+        retained_stream.len(),
+        retained.len() - retained_class,
+        retained_class,
+        length,
+        w2_indices.len(),
+        w2_fresh.stream.len(),
+        w2_fresh.prefix_bits,
+        w2_fresh.frame_bits,
+        w2_fresh.framing_bits,
+        w2_fresh.class_bits,
+        w2_fresh.index_bits,
+        w2_fresh.holds,
+    );
+}
