@@ -1502,3 +1502,37 @@ developer evidence; the gate passed; native validation requested).
   - One fixture is not the architecture's definition of learning. The read is conditional on the join's calibration.
   - The relation moves no field material. The anchor seed into the field (the second join, through the Word's
     transpose) stays owed.
+
+**The next consequence: emission through the learned relation** (agent-inferred, October 10; fixed before source).
+Codex asked for the choice to come from the laws and the measured work. Generation refines the joint field and releases
+its boundary, and the boundary here is the acoustic port.
+- **The emission.** After the passage, from tick 840, the surviving field continues alone for a declared span of 70
+  ticks: 10 tone periods and 5 cycles of the joint clock. Within each tick:
+  1. **Refine and release.** The field refines and releases its face under the receiver's rule at its grain. The
+     released class is the face's class of greatest mass. A held face, or a tie, holds the tick: it is reported and
+     never filled.
+  2. **The field continues on its own release.** The released cell is ingested, and the pending ratio is discarded
+     uncompared. No deposit is taken, since no observation arrives.
+  3. **The boundary chart picks the sample.** At the port's current state, the released advance lands the section
+     (`dynamic_section::land`), and `drive_interval` gives the fibre `[lo, hi)` of integer drive samples with that
+     landing. The learned relation predicts `ŷ = W e_φ` at the field's joint phase. Because the port's step is affine
+     in the sample, `‖A x + B s − ŷ‖²_G` is a convex quadratic in `s`. The emitted sample is its exact minimizer over
+     the integers of the fibre (the floor or ceiling of `Bᵀ G (ŷ − A x) / (Bᵀ G B)`, clamped to the fibre).
+  4. **The port is driven by the emission**, once.
+  - `W_phys` is not stepped during the emission. Stepping it against its own output would confirm itself.
+- **The observation point.**
+  - The emitted samples, shown whole, compared exactly with the tone's actual continuation `f₁[(n + 3) mod 7]` for
+    `n = 840..909`. The test generates that continuation only as the comparison, never as input.
+  - Also reported: the released classes against the actual classes, the held ticks, and the port's readings.
+- **Acceptance (fixed before source).** The emitted samples equal the actual continuation at no fewer than 63 of the 70
+  ticks. A held tick never counts as agreement.
+- **Source-field return.**
+  - None is claimed from this relation. `e_φ` is constant on each phase class, so `W_phys` on the joint residue chart
+    has no derivative with respect to field material.
+  - Its credit to the field is navigational (which phase), and the station join already carries that.
+  - The Word's-transpose route stays the owed second join for an anchor-chart relation.
+- **Scope.**
+  - Integer drive samples, with no sample rate, continuous source or reconstruction filter, and no listening claim.
+  - One fixture, conditional on the join's calibration.
+  - The emission's agreement measures continuation by the field's own release through the learned port relation.
+    It is not a complete-system claim.
