@@ -39,6 +39,11 @@ classes:
      within-cell index as the complete residual, and returns every sample exactly (D1).
 
    Dynamics executing encoded dynamics, with a clock map and a residual, is this composition.
+
+   **Its scope** (Codex's source confirmation). `E` is founded on the located helix's transport of the
+   section word. It is not a demonstrated homogeneous linear encoding of the whole pressure-driven ring
+   state. Exact source recovery uses the ring's own continuing state plus the within-cell fibre, which
+   D1 requires and which needs no further operation.
 2. **Proved, and not exercised end to end:**
    - the injection square with a nonempty `B`, `E(T x + B e_u) = U E x + J e_u`: the `B`-bearing charts
      satisfy it, but `Encoded::through` admits only located charts;
