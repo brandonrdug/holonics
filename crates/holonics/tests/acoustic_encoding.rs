@@ -2868,22 +2868,28 @@ fn winding_and_phase(turns: &holonics::ratio::Rat) -> String {
     format!("{} + {}", whole.to_integer(), turns - &whole)
 }
 
-/// **R-clock: the station and joint clocks across the shift** (the departure record §11, R-clock; the owners
-/// `Aeon/Clock/Reading.exactForm`, `Physics/Information/ClockJoin.join_iff_silent`). The physical station
-/// reads each tick's advance `a` as `a/4` turns (`SectionReader`); the `[7, 2]` located joint clock reads its
-/// class's located advance `A` as `A/14` turns. Printed exactly, as whole winding plus open phase:
-/// - per tick of each class, the difference `A/14 − a/4` (the difference cochain);
-/// - per clean cycle of `W1`–`W2` (seven ticks from the settle), the physical and joint changes and their
-///   difference, and the phase potential at each cycle boundary (the running difference);
-/// - across the transient 360–382: the physical change over every tick (all kept); the held reference, the
-///   old joint change of the unshifted passage; the joint change over the in-dictionary ticks only; the
-///   located endpoint correction (post key − carried, `mod 14`); and the departures, whose joint increments are
-///   unlocated, as a typed obstruction with their positions and physical advances.
-/// Nothing fills the departures' windings, and nothing is asserted.
+/// **R-clock: the station and joint clocks across the shift, and the map between them** (the departure
+/// record §11, R-clock; the owners `Aeon/Clock/Reading.exactForm`, `Physics/Information/ClockJoin.join_iff_silent`).
+/// The physical station reads each tick's advance `a` as `a/4` turns (`SectionReader`); the `[7, 2]` located
+/// joint clock steps its lift `ℓ` by the arrived class's located advance `A` and reads `ℓ/14` turns. Both start
+/// at the settle: `P = 0` quarter-turns, `ℓ` = the clean passage's key. The open-phase correction at a tick is
+/// `φ = ℓ/14 − P/4`. Printed exactly:
+/// - the cochain `A/14 − a/4` per class;
+/// - on the clean passage, `φ` as a function `Φ` of the phase class `ℓ mod 14` (checked single-valued), the
+///   candidate station-to-joint map `ℓ/14 = P/4 + Φ(ℓ mod 14)`;
+/// - through the transient, `φ` at every tick while `ℓ` is determined (up to the first departure), with
+///   `φ − Φ(ℓ mod 14)` where `ℓ mod 14` is on the clean orbit;
+/// - at the post-transient tick, `ℓ ≡ post key (mod 14)` and each departure advances `ℓ` by less than one
+///   period, so the departures' total is one of finitely many candidates. For each, the drift
+///   `c = φ − Φ(post key)` is printed. A candidate with `c = 0` keeps the clocks joined by the same map, and
+///   the departures' windings then follow from it. No candidate with `c = 0` is the obstruction, and its
+///   non-integral jump is printed.
+/// Nothing is asserted, and no winding is assigned.
 #[test]
 fn the_station_and_joint_clocks_across_the_shift() {
     use holonics::compression::keys::transport::{TransportFibre, TransportLocation};
     use holonics::ratio::Rat;
+    use std::collections::BTreeMap;
     let clock = std::time::Instant::now();
     let (settle, length, windows, shift, by) = (120usize, 120usize, 6usize, 360usize, 3usize);
     let tone = shifted_tone(settle + windows * length, shift, by);
@@ -2899,76 +2905,128 @@ fn the_station_and_joint_clocks_across_the_shift() {
     let class_of = |a: &i8| dictionary.iter().position(|d| d == a);
     let clean: Vec<usize> = advances[..clean_end].iter().map(|a| class_of(a).unwrap()).collect();
     let helix = FrameFamily::pairs(9).unwrap().frames().iter().find(|h| h.periods() == [7, 2]).unwrap().clone();
-    let period = helix.period();
+    let period = helix.period() as i64;
     let location = TransportLocation::locate(helix, dictionary.len(), &[clean.clone()]).unwrap();
     let TransportFibre::One(transport) = location.fibre() else { panic!("[7, 2] carries the clean passage") };
-    let located = transport.advances().to_vec();
-    let quarter = |a: i64| Rat::new(a.into(), 4.into());
-    let joint = |a: u64| Rat::new((a as i64).into(), (period as i64).into());
-    println!(
-        "§rclock dictionary {dictionary:?}, located advances {located:?} in ℤ/{period}; port read {} ns",
-        clock.elapsed().as_nanos()
-    );
+    let located: Vec<i64> = transport.advances().iter().map(|&a| a as i64).collect();
+    let turns = |numerator: i64, denominator: i64| Rat::new(numerator.into(), denominator.into());
+    println!("§rclock dictionary {dictionary:?}, located advances {located:?} in ℤ/{period}; port read {} ns", clock.elapsed().as_nanos());
     for (class, advance) in dictionary.iter().enumerate() {
         println!(
-            "§rclock cochain: class {class} (advance {advance}): joint {} − physical {} = {}",
-            joint(located[class]),
-            quarter(*advance as i64),
-            joint(located[class]) - quarter(*advance as i64)
+            "§rclock cochain: class {class} (advance {advance}): {} − {} = {}",
+            turns(located[class], period),
+            turns(*advance as i64, 4),
+            turns(located[class], period) - turns(*advance as i64, 4)
         );
     }
-    let cycle = 7usize;
-    let mut potential = Rat::from_integer(0.into());
-    for c in 0..clean_end / cycle {
-        let (mut physical, mut joint_change) = (Rat::from_integer(0.into()), Rat::from_integer(0.into()));
-        for k in c * cycle..(c + 1) * cycle {
-            let class = clean[k];
-            physical += quarter(advances[k] as i64);
-            joint_change += joint(located[class]);
-            potential += joint(located[class]) - quarter(advances[k] as i64);
-        }
-        if c < 3 || c + 1 == clean_end / cycle {
-            println!(
-                "§rclock clean cycle {c} (ticks {}..{}): physical {} turns, joint {} turns, difference {}; potential at its end {}",
-                settle + c * cycle,
-                settle + (c + 1) * cycle,
-                winding_and_phase(&physical),
-                winding_and_phase(&joint_change),
-                &joint_change - &physical,
-                potential
-            );
-        }
+    // The physical boundary at every tick: the station's lift in quarter-turns from the settle.
+    let mut running = 0i64;
+    let mut station = vec![0i64];
+    for a in &advances {
+        running += *a as i64;
+        station.push(running);
     }
+    println!("§rclock station lift P at every tick from {settle} (quarter-turns, {} values): {station:?}", station.len());
+    // The clean passage: the potential as a function of the phase class.
+    let pre_key = transport.keys(&clean)[0] as i64;
+    let mut clean_phi = Vec::with_capacity(clean_end);
+    let (mut lift, mut physical) = (pre_key, 0i64);
+    let mut profile: BTreeMap<i64, Rat> = BTreeMap::new();
+    let mut single_valued = true;
+    for k in 0..clean_end {
+        let phi = turns(lift, period) - turns(physical, 4);
+        clean_phi.push(phi.to_string());
+        match profile.get(&lift.rem_euclid(period)) {
+            Some(seen) if *seen != phi => single_valued = false,
+            Some(_) => {}
+            None => {
+                profile.insert(lift.rem_euclid(period), phi);
+            }
+        }
+        lift += located[clean[k]];
+        physical += advances[k] as i64;
+    }
+    println!("§rclock clean passage: φ at every tick {settle}..{shift}: [{}]", clean_phi.join(", "));
+    println!(
+        "§rclock clean passage: Φ(ℓ mod {period}) on the orbit {:?}; single-valued: {single_valued}; at the shift ℓ = {lift}, P = {physical} quarter-turns",
+        profile.iter().map(|(c, v)| format!("{c}: {v}")).collect::<Vec<_>>()
+    );
+    // The transient, tick by tick while the lift is determined.
+    let first_departure = advances.iter().position(|a| class_of(a).is_none()).unwrap();
     let last_departure = advances.iter().rposition(|a| class_of(a).is_none()).unwrap();
     let post_start = last_departure + 1;
-    let pre_key = transport.keys(&clean)[0];
-    let unshifted = transport.regenerate(pre_key, post_start + 1).unwrap();
-    let post: Vec<usize> = advances[post_start..].iter().map(|a| class_of(a).unwrap()).collect();
-    let post_key = transport.keys(&post)[0];
-    let lifts = transport.lifts(pre_key, &unshifted).unwrap();
-    let carried = lifts[post_start] % period;
-    let (mut physical, mut reference, mut in_dictionary) =
-        (Rat::from_integer(0.into()), Rat::from_integer(0.into()), Rat::from_integer(0.into()));
+    let mut in_dictionary_after = 0i64;
     let mut departures = Vec::new();
+    let mut physical_transient = 0i64;
     for k in clean_end..post_start {
-        physical += quarter(advances[k] as i64);
-        reference += joint(located[unshifted[k]]);
+        let determined = k < first_departure;
+        if determined {
+            let phi = turns(lift, period) - turns(physical, 4);
+            let drift = profile.get(&lift.rem_euclid(period)).map(|f| format!("{}", &phi - f)).unwrap_or_else(|| "off the clean orbit".into());
+            println!(
+                "§rclock tick {} advance {}: ℓ = {lift} ({}), P = {physical} ({}), φ = {phi}, φ − Φ = {drift}",
+                settle + k,
+                advances[k],
+                winding_and_phase(&turns(lift, period)),
+                winding_and_phase(&turns(physical, 4))
+            );
+        } else {
+            // The residual dependence: ℓ = (lift at the first departure) + located increments since + the
+            // unlocated departures so far, each in [0, period).
+            let known = lift + in_dictionary_after;
+            let unlocated = departures.len();
+            println!(
+                "§rclock tick {} advance {}{}: ℓ = {known} + X_{unlocated} with X_{unlocated} ∈ [0, {}) unlocated ({} departure edges), P = {physical} ({}), φ = {} + X_{unlocated}/{period}",
+                settle + k,
+                advances[k],
+                if class_of(&advances[k]).is_none() { " (departure)" } else { "" },
+                unlocated as i64 * period,
+                unlocated,
+                winding_and_phase(&turns(physical, 4)),
+                turns(known, period) - turns(physical, 4)
+            );
+        }
         match class_of(&advances[k]) {
-            Some(class) => in_dictionary += joint(located[class]),
+            Some(class) if determined => lift += located[class],
+            Some(class) => in_dictionary_after += located[class],
             None => departures.push((settle + k, advances[k])),
         }
+        physical += advances[k] as i64;
+        physical_transient += advances[k] as i64;
+    }
+    // At the post-transient tick: ℓ = lift + in_dictionary_after + X, X the departures' unlocated total.
+    let post: Vec<usize> = advances[post_start..].iter().map(|a| class_of(a).unwrap()).collect();
+    let post_key = transport.keys(&post)[0] as i64;
+    let base = lift + in_dictionary_after;
+    let x0 = (post_key - base).rem_euclid(period);
+    let target = profile.get(&post_key).cloned();
+    println!(
+        "§rclock departures {} at {:?} (first at {}): joint increments unlocated; each in [0, {period}); physical over the transient {} quarter-turns; at tick {}: P = {physical}, post key {post_key}, Φ(post key) = {}",
+        departures.len(),
+        departures,
+        settle + first_departure,
+        physical_transient,
+        settle + post_start,
+        target.as_ref().map(|t| t.to_string()).unwrap_or_else(|| "off the clean orbit".into())
+    );
+    let mut joined = Vec::new();
+    let mut x = x0;
+    while x < departures.len() as i64 * period {
+        let lift_post = base + x;
+        let phi = turns(lift_post, period) - turns(physical, 4);
+        let drift = target.as_ref().map(|t| &phi - t);
+        println!(
+            "§rclock candidate: departures' total X = {x}, ℓ = {lift_post} ({}), φ = {phi}, drift c = {}",
+            winding_and_phase(&turns(lift_post, period)),
+            drift.as_ref().map(|d| d.to_string()).unwrap_or_else(|| "undefined".into())
+        );
+        if drift.as_ref().is_some_and(|d| d == &Rat::from_integer(0.into())) {
+            joined.push(x);
+        }
+        x += period;
     }
     println!(
-        "§rclock transient ticks {}..{} ({} ticks, all kept): physical {} turns; held reference (old joint, unshifted) {} turns; joint over the in-dictionary ticks {} turns; located endpoint correction (post key {post_key} − carried {carried}) = {} mod {period}; departures {} at {:?}: joint increments unlocated (typed obstruction)",
-        shift,
-        settle + post_start,
-        post_start - clean_end,
-        winding_and_phase(&physical),
-        winding_and_phase(&reference),
-        winding_and_phase(&in_dictionary),
-        (post_key + period - carried) % period,
-        departures.len(),
-        departures
+        "§rclock verdict: candidates with c = 0: {joined:?} (a single one keeps the clocks joined by the clean map; none is the obstruction); elapsed {} ns",
+        clock.elapsed().as_nanos()
     );
-    println!("§rclock elapsed {} ns", clock.elapsed().as_nanos());
 }
