@@ -22,7 +22,32 @@ emulate other dynamics] What exists, read at the owners:
 - **External, source-inspected only:** the forced-NS universal computation (catalogue family 376) at
   `github.com/openai/math` `fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb`.
 
-**The missing term.** A source-qualified transport `E Φ_source = Φ_native E`, with its clock map, `D E = ρ`
-and the remaining fibre (the complete residual), consumed by the acoustic path. The inspected acoustic code
-imports no fluid operator. This is a join between existing owners, not an absence of the mathematics.
-THE_REBUILD §4 holds it, with equation extraction (#146).
+**Corrected the same day** (Brandon's challenge, relayed by Codex at 16:30). The paragraph above first named "a
+missing term" from the absence of a fluid import. That overstated absence: the composition this architecture
+needs for its current step is already native, and an external Navier–Stokes source is optional. Read in four
+classes:
+
+1. **Implemented, and consumed end to end in the acoustic step.**
+   - The source's pressure drives a ring's port. `WavePort` holds the ring's continuing mode state, the
+     quotient sufficient for its response, and the recording is a non-participating source by design.
+   - The ring's own exact step (`ResonatorOperands::step`) makes the section word: the receiving forms
+     `D E = ρ` read its crossings, on the ring's clock, with the helix's lift as the address.
+   - The located chart executes that word's transport in the field's ring dynamics, `E T = U E`, checked
+     exactly at every consuming step (`Encoding::squares`, `Encoded::check_step`).
+   - The learner's compare, deposit and ingest close the feedback.
+   - The decoder's continuing ring state re-executes the source's dynamics from decoded classes, with the
+     within-cell index as the complete residual, and returns every sample exactly (D1).
+
+   Dynamics executing encoded dynamics, with a clock map and a residual, is this composition.
+2. **Proved, and not exercised end to end:**
+   - the injection square with a nonempty `B`, `E(T x + B e_u) = U E x + J e_u`: the `B`-bearing charts
+     satisfy it, but `Encoded::through` admits only located charts;
+   - the moving form `Ė + E A = U E` (`Physics/ReflectedBoundaryMemory`);
+   - the finite-Galerkin receiver law (`Physics/FluidReceiverClosure`);
+   - the fluid-to-Möbius navigator relation (`Physics/Fluid/Singularity`).
+3. **A demonstrated missing state or operation for the current product step: none found.**
+   - `WavePort`'s join to a resident is documented as owed, but the current acceptances do not need it:
+     the decoder carries the same continuing state through the ring's step.
+   - The complete-cost and retained-window loop composes existing owners at the test boundary.
+4. **Optional:** an external programmed-fluid source (catalogue family 376) as a further `Φ_source`. It is
+   not required, and no layer from it to audio is designed.
