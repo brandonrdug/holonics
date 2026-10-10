@@ -31,7 +31,15 @@ nothing from it that another must pay for:
 - the ring's declaration;
 - the grain and the range;
 - the window's clocks (settle, length);
-- the window's opening state, the ring state after the settle, as D1 and §29's blocks both hold it.
+- the window's opening state, the ring state after the settle, as D1 and §29's blocks both hold it;
+- **the decoder's agreed rules and parameters** (the review of `32a3ef1d`):
+  - the prefix's extent, 28 cells (`NearReturn::code` does not carry the window length);
+  - the frame family `FrameFamily::pairs(9)` and its order;
+  - the field's construction and the letter rule `Phase { ring: 0, grain: periods[0] }`;
+  - the reference and release policies.
+
+  These are declared, not sent. From the transmitted prefix the decoder derives the dictionary, `τ`, the
+  set of carrying frames, the chart and the labels. The chosen frame's index is sent.
 
 **What each codec charges.** Everything a decoder derives by a declared rule from transmitted bits costs
 nothing. Everything chosen, or read from the source, is sent and charged.
@@ -153,6 +161,12 @@ here is claimed.
     `mount_continued`, propagating every refusal. When both are admitted, the cold decoder decodes the warm
     `W2` stream, and every sample, the end state and the stream's end are checked.
   - The decoder's own end state is now `W2`'s opening, by interface.
+- **K2's scope** (the review of `32a3ef1d`). `R`, `C` and `S` are matched cost readings computed beside the
+  test, not codecs emitted and read back in it. The streams implemented and decoded are `D(W1)`, the retained
+  `D(W2)` and the fresh `D(W2)`, each with its end of stream and its sample equality asserted.
+- **The retained total is conditional** on `W1`'s jointly decoded continuing state, which the decoder holds
+  from decoding `W1`, not on a transmitted checkpoint. A standalone cold checkpoint, a decoder that starts at
+  `W2` from a saved state it was sent, would need that state's own charge.
 - **K3's scope** (the same review). The retained arm carries the whole retained field: constitution,
   moment, current, register and charts, against a fresh run. It does not isolate a constitution-only effect.
   The K2 and K3 inequalities are printed, not asserted: the test certifies the exact decodes, and the cost
