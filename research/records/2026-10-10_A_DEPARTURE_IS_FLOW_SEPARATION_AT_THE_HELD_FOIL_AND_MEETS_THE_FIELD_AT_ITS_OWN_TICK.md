@@ -692,3 +692,25 @@ satisfies every edge: `A(2) = 12`, `A(0) = 10`, `A(−1) = 9`.
 - **Owed (#62):** the Lean statement of the station-joined location: under single-valuedness and per-class
   advances, the solution set is the advance tuples whose potential is single-valued on the visited phase graph.
 
+
+### 13c. The station join located by the transport owner, and its causal publication
+
+[measured, developer evidence] `LocatedTransport::station_join` (`compression/keys/transport.rs`) carries §13b
+as a generic inference. Read on the whole shifted passage (`the_departures_located_by_the_station_join`;
+2744 tuples over `ℤ/14`; 25.97 s), it returns one tuple: `A(2) = 12`, `A(0) = 10`, `A(−1) = 9`.
+- **The potential** on every visited phase: `ψ = {0: −56, 1: 9, 2: 4, …, 13: −51}`, the profile of §13b.
+- **Untaken edges.** Of the 70 untaken edges between visited phases, 52 are certified (defect 0) and 18 carry
+  a defect of `±70` (`5/2` turns). Every one of the 18 touches the potential's jump at residue 0. They are
+  obstructions if the admitted future takes them.
+- **Nothing is fed.** The tuple is the owner's own solve over the passage.
+
+**Causality** (Codex's check, adopted). The whole-passage read uses the clean span after 382, the future of
+the transient, so it is a retrospective check only.
+- **At 382 the fibre is plural.** On the prefix reached by 382, two tuples survive:
+  - `A(0) = 0`, giving `ℓ = 527` at phase 9;
+  - `A(0) = 10`, giving `ℓ = 547` at phase 1.
+- **At 388 it becomes one.** The first is eliminated when six more actual unit arrivals reach the already fixed
+  phase 1: `φ = −61/28` against `Φ(1) = 9/28`, a defect of `−5/2`.
+- **The consumer's rule.** It keeps the plural fibre until its actual reached comparisons eliminate it, then
+  publishes at that contemporary boundary, 388 on this passage. The consumer read prints the fibre on every
+  reached prefix from the first departure, so that the publication tick is read, not assumed.
