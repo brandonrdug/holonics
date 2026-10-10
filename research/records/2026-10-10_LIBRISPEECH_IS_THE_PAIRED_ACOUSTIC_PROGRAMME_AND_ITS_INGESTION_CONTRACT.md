@@ -144,8 +144,10 @@ Each of M2–M4 fixes its acceptance before its source, from M1's measured rate.
 
 ## 4. Measured: M1, the integer kernel receives real speech exactly
 
-[measured, developer evidence] ([receipt](receipts/2026-10-10-librispeech-m1/M1.v1.json); the gate passed; native
-validation requested.)
+[measured, developer evidence; natively validated] ([receipt](receipts/2026-10-10-librispeech-m1/M1.v1.json).)
+- **The sole validator's native run at `09958bc7` passed every stage:** the gate (63 tests), the 7 `lattice_kernel` tests,
+  the release build, the 24-ring identity read (`55547632183` ns, peak resident set 20408 KiB) and the 24-ring receive
+  read on `dev-clean` `1272-128104-0000` (`28569999208` ns, 20384 KiB).
 - **The owner.**
   - `hnn::ring::ScalarLatticeKernel` and its opaque `KernelState`, bound to the kernel's law `(c, k, d, Y, h, L)` and
     not to `P` alone. Codex showed two laws sharing `P = 4`.

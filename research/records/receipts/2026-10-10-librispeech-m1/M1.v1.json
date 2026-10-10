@@ -132,5 +132,22 @@
   "unit_tests": "hnn::tests::lattice_kernel 7 passed (debug, 9.03 s), including a_kernel_state_is_read_only_under_its_own_law",
   "gate": "check, guard-lints, guard-doctests ok",
   "bank_reads": "unchanged source of tick and step; the identity and receive reads at 3356281c are not rerun for this read-path repair"
+ },
+ "native_validation": {
+  "source": "09958bc756f5248b1dc704509a704561119465b4",
+  "gate": "PASS, 63 tests",
+  "tests": "PASS, 7",
+  "build": "PASS",
+  "identity": {
+   "exit": 0,
+   "wall_ns": 55547632183,
+   "peak_rss_kib": 20408
+  },
+  "receive": {
+   "exit": 0,
+   "wall_ns": 28569999208,
+   "peak_rss_kib": 20384
+  },
+  "validator": "the sole native-validation queue (Codex)"
  }
 }
