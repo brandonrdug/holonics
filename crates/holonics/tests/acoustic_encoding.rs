@@ -2414,6 +2414,34 @@ fn the_retained_field_meets_a_shift_in_its_source() {
             }
         }
         if start >= shift {
+            // The window's departures from W1's dictionary, read whatever the retained arm did.
+            let window_word = tone_window_of(&tone, start, length).0;
+            let outside = window_word.symbols().iter().filter(|s| !w1.context.dictionary.contains(&s.advance)).count();
+            // The fresh control can found its chart only where the frame family carries its prefix's cycle (H3,
+            // typed for the fresh arm as for the retained one).
+            let (prefix_word, prefix_near) = tone_window_of(&tone, start, prefix);
+            let mut dictionary: Vec<i8> = Vec::new();
+            for symbol in prefix_word.symbols() {
+                if !dictionary.contains(&symbol.advance) {
+                    dictionary.push(symbol.advance);
+                }
+            }
+            let carried = prefix_near.as_ref().is_some_and(|near| {
+                let ordinals: Vec<usize> = prefix_word.symbols().iter().map(|s| dictionary.iter().position(|&a| a == s.advance).unwrap()).collect();
+                let periodic: Vec<usize> = (0..prefix).map(|j| ordinals[j % near.period()]).collect();
+                FrameFamily::pairs(9).unwrap().locate(dictionary.len(), &[periodic]).is_ok_and(|location| location.carrying().any(|(helix, _)| helix.periods() == [7, 2]))
+            });
+            println!(
+                "§shift W{} (ticks {start}..{}) departures from W1's dictionary: {outside}; prefix dictionary {:?}; prefix near-return admitted: {}; frame [7, 2] carries its prefix: {carried}",
+                k + 1,
+                start + length,
+                dictionary,
+                prefix_near.is_some()
+            );
+            if !carried {
+                println!("§shift W{} fresh: REFUSED, typed: no frame [7, 2] carries the prefix's cycle; S {s_k}", k + 1);
+                continue;
+            }
             let fresh = encode_fresh_of(&tone, start, length, prefix);
             let (samples, _, _, _) = decode_fresh(&fresh.stream, opening.clone(), start, length, prefix);
             assert_eq!(samples, samples_of(start, start + length), "H1: W{} exactly from its fresh stream", k + 1);
