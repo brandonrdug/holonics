@@ -3025,8 +3025,95 @@ fn the_station_and_joint_clocks_across_the_shift() {
         }
         x += period;
     }
-    println!(
-        "§rclock verdict: candidates with c = 0: {joined:?} (a single one keeps the clocks joined by the clean map; none is the obstruction); elapsed {} ns",
-        clock.elapsed().as_nanos()
-    );
+    println!("§rclock verdict: candidates with c = 0: {joined:?} (a single one keeps the clocks joined by the clean map; none is the obstruction)");
+    // Per ring: the rekey's clock synchronization reads each ring's ticks, not only the joint lift. Ring g
+    // ticks a_g(c) plus the carry in from ring g − 1 (`CarryHelix::step_digits`); its clock reads T_g/d_g turns.
+    let periods: Vec<u64> = transport.helix().periods().to_vec();
+    let digits_of: Vec<Vec<u64>> = (0..dictionary.len()).map(|c| transport.digits(c)).collect();
+    let step = |tau: &[u64], t: &mut [i64], class_digits: &[u64]| -> Vec<u64> {
+        let (stepped, carries) = transport.helix().step_digits(tau, class_digits);
+        for g in 0..periods.len() {
+            let carry_in = if g == 0 { 0 } else { carries[g - 1] };
+            t[g] += (class_digits[g] + carry_in) as i64;
+        }
+        stepped
+    };
+    let mut tau = transport.helix().digits(pre_key as u64);
+    let mut ticks = vec![0i64; periods.len()];
+    let mut ring_profiles: Vec<BTreeMap<i64, Rat>> = vec![BTreeMap::new(); periods.len()];
+    let mut ring_single = vec![true; periods.len()];
+    let mut p_quarters = 0i64;
+    for k in 0..clean_end {
+        let class_key = transport.helix().of_digits(&tau) as i64;
+        for g in 0..periods.len() {
+            let phi = turns(ticks[g], periods[g] as i64) - turns(p_quarters, 4);
+            match ring_profiles[g].get(&class_key) {
+                Some(seen) if *seen != phi => ring_single[g] = false,
+                Some(_) => {}
+                None => {
+                    ring_profiles[g].insert(class_key, phi);
+                }
+            }
+        }
+        tau = step(&tau, &mut ticks, &digits_of[clean[k]]);
+        p_quarters += advances[k] as i64;
+    }
+    for g in 0..periods.len() {
+        println!(
+            "§rclock ring {g} (period {}): Φ_{g} on the clean orbit {:?}; single-valued: {}; at the shift T_{g} = {}",
+            periods[g],
+            ring_profiles[g].iter().map(|(c, v)| format!("{c}: {v}")).collect::<Vec<_>>(),
+            ring_single[g],
+            ticks[g]
+        );
+    }
+    // Through the transient up to the first departure, then the departures' per-ring totals as candidates.
+    let (tau_shift, ticks_shift) = (tau.clone(), ticks.clone());
+    let mut tau_t = tau_shift.clone();
+    let mut ticks_t = ticks_shift.clone();
+    for k in clean_end..first_departure {
+        tau_t = step(&tau_t, &mut ticks_t, &digits_of[class_of(&advances[k]).unwrap()]);
+    }
+    let after: Vec<usize> = (first_departure..post_start).filter_map(|k| class_of(&advances[k])).collect();
+    let post_digits = transport.helix().digits(post_key as u64);
+    for &x in &joined {
+        let mut ring_joined = Vec::new();
+        for s1 in 0..=(departures.len() as i64) {
+            let s0 = x - (periods[0] as i64) * s1;
+            if s0 < 0 || s0 > departures.len() as i64 * (periods[0] as i64 - 1) {
+                continue;
+            }
+            // Totals across the transient: ring 0 ticks its digits; ring 1 ticks its digits and ring 0's wraps.
+            let a0_in: i64 = (clean_end..post_start).filter_map(|k| class_of(&advances[k])).map(|c| digits_of[c][0] as i64).sum();
+            let a1_in: i64 = (clean_end..post_start).filter_map(|k| class_of(&advances[k])).map(|c| digits_of[c][1] as i64).sum();
+            let t0 = ticks_shift[0] + a0_in + s0;
+            let wraps = (tau_shift[0] as i64 + a0_in + s0) / periods[0] as i64;
+            let t1 = ticks_shift[1] + a1_in + s1 + wraps;
+            // A ring's phase is its starting digit plus its absolute ticks, modulo its period.
+            let start = transport.helix().digits(pre_key as u64);
+            let consistent = (
+                (start[0] as i64 + t0).rem_euclid(periods[0] as i64) as u64,
+                (start[1] as i64 + t1).rem_euclid(periods[1] as i64) as u64,
+            ) == (post_digits[0], post_digits[1]);
+            let drifts: Vec<String> = [t0, t1]
+                .iter()
+                .enumerate()
+                .map(|(g, &t)| {
+                    ring_profiles[g]
+                        .get(&post_key)
+                        .map(|f| (turns(t, periods[g] as i64) - turns(physical, 4) - f).to_string())
+                        .unwrap_or_else(|| "off the clean orbit".into())
+                })
+                .collect();
+            println!(
+                "§rclock per-ring candidate for X = {x}: departures' ring-0 total S0 = {s0}, ring-1 total S1 = {s1}; T_0 = {t0}, T_1 = {t1} (ring-0 wraps over the transient {wraps}); digits match the post key: {consistent}; drifts c_0 = {}, c_1 = {}",
+                drifts[0], drifts[1]
+            );
+            if consistent && drifts.iter().all(|d| d == "0") {
+                ring_joined.push((s0, s1));
+            }
+        }
+        println!("§rclock per-ring verdict for X = {x}: joined splits (S0, S1) = {ring_joined:?}; in-dictionary transient classes after the first departure {:?}", after.len());
+    }
+    println!("§rclock elapsed {} ns", clock.elapsed().as_nanos());
 }

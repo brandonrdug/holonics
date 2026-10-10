@@ -52,5 +52,22 @@
   ]
  },
  "admission": "parent decision 83f08d0f (bounded R-clock read); source review e9027e48 gap closed at this commit",
- "note": "peak resident set not measured"
+ "note": "peak resident set not measured",
+ "per_ring": {
+  "run_lines": [
+   "§rclock verdict: candidates with c = 0: [50] (a single one keeps the clocks joined by the clean map; none is the obstruction)",
+   "§rclock ring 0 (period 7): Φ_0 on the clean orbit [\"1: 3/28\", \"2: 0\", \"3: -3/28\", \"4: -3/14\", \"5: -9/28\", \"6: -3/7\", \"7: -15/28\"]; single-valued: true; at the shift T_0 = 240",
+   "§rclock ring 1 (period 2): Φ_1 on the clean orbit [\"1: 1/4\", \"2: 0\", \"3: -1/4\", \"4: -1/2\", \"5: -3/4\", \"6: -1\", \"7: -3/4\"]; single-valued: true; at the shift T_1 = 68",
+   "§rclock per-ring candidate for X = 50: departures' ring-0 total S0 = 29, ring-1 total S1 = 3; T_0 = 286, T_1 = 78 (ring-0 wraps over the transient 7); digits match the post key: true; drifts c_0 = 2, c_1 = 0",
+   "§rclock per-ring candidate for X = 50: departures' ring-0 total S0 = 22, ring-1 total S1 = 4; T_0 = 279, T_1 = 78 (ring-0 wraps over the transient 6); digits match the post key: true; drifts c_0 = 1, c_1 = 0",
+   "§rclock per-ring candidate for X = 50: departures' ring-0 total S0 = 15, ring-1 total S1 = 5; T_0 = 272, T_1 = 78 (ring-0 wraps over the transient 5); digits match the post key: true; drifts c_0 = 0, c_1 = 0",
+   "§rclock per-ring verdict for X = 50: joined splits (S0, S1) = [(15, 5)]; in-dictionary transient classes after the first departure 10",
+   "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 25.73s",
+   "rclock exit 0"
+  ],
+  "deadline_s": 120,
+  "threads": 1,
+  "exit": 0,
+  "note": "a first per-ring run printed digit consistency false from a check that omitted each ring's starting digit; repaired before this run; the drifts were unchanged"
+ }
 }

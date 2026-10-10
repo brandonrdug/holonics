@@ -630,3 +630,36 @@ correction is `φ = ℓ/14 − P/4`.
   the departures as five external cells with total joint advance `50` (within the bound `5 · 14`). Its phase
   class comes only from the field's own location, read through the per-ring adapter, and its windings from the
   map. The per-edge split is never filled.
+
+### 13a. Per ring: the split is decided too
+
+The rekey's clock synchronization (`check_clock_synchronization`) reads each ring's ticks, and the joint
+total `X = 50` does not fix their split. Ring `g` ticks its digit `a_g` plus the carry in from ring `g − 1`
+(`CarryHelix::step_digits`), so `50 = S₀ + 7S₁`, with `S₁ ≤ 5` because each ring-1 digit is `0` or `1`. The
+candidates are `S₀ ∈ {15, 22, 29}`. The same read, extended per ring:
+- **Both per-ring corrections are single-valued** on the clean orbit:
+  - `Φ₀ = {1: 3/28, 2: 0, 3: −3/28, 4: −3/14, 5: −9/28, 6: −3/7, 7: −15/28}` (ring 0, period 7);
+  - `Φ₁ = {1: 1/4, 2: 0, 3: −1/4, 4: −1/2, 5: −3/4, 6: −1, 7: −3/4}` (ring 1, period 2).
+  At the shift, `T₀ = 240` and `T₁ = 68`.
+- **The candidates at 382.** Each ring's phase is its starting digit plus its ticks. All three candidates
+  match the post key's digits, and their drifts are:
+
+| `(S₀, S₁)` | `T₀` | `T₁` | `c₀` | `c₁` |
+|---|---:|---:|---:|---:|
+| `(29, 3)` | 286 | 78 | 2 | 0 |
+| `(22, 4)` | 279 | 78 | 1 | 0 |
+| `(15, 5)` | 272 | 78 | 0 | 0 |
+
+- **The decision.** Exactly one split keeps both rings joined: `(S₀, S₁) = (15, 5)`, so at 382 `T₀ = 272` and
+  `T₁ = 78`.
+  - `S₁ = 5` over five departures, each ring-1 digit in `{0, 1}`, puts every departure's ring-1 digit at
+    exactly `1`.
+  - The split of `S₀ = 15` among the five ring-0 digits, each in `[0, 7)`, stays a typed fibre.
+- **For C1c.**
+  - The rekey's external cells are the five departures.
+  - Their per-ring external ticks are `S₀ = 15` on ring 0 and `S₁ = 5` plus the ring-0 wraps they cause on
+    ring 1. All are within the bound of one period per ring per cell.
+  - The phase class comes from the field's own location through the per-ring adapter.
+- **Time.** 25.73 s against a deadline of 120 s. An earlier per-ring run printed digit consistency as false
+  because the check omitted each ring's starting digit. It was repaired before this run, and the drifts were
+  unchanged.
