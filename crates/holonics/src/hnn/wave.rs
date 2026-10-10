@@ -605,6 +605,19 @@ pub struct PhysicalStep {
     pub phi_after: Rat,
 }
 
+/// [definition; agent-inferred, October 10; the departure record, K4's located cause] **The carrier chart a
+/// physical receiving relation reads at its pending slot.** Both are read from the same live slot, under its
+/// own phases, current and commit check.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PhysicalCarrier {
+    /// The receiving ring's anchor at the epoch, rotated by that ring's own lift: the actual Word's carrier
+    /// `f_j = P^τ v_j`, and the second join's route through the Word's transpose.
+    Anchor,
+    /// The slot's joint phase `φ = Σ_g φ_g Π_(h<g) P_h` in the residue basis of the joint ring, `e_φ`: a linear
+    /// map on it is a sum over the joint ring's characters `χ_m(φ)`, in their exact rational form.
+    JointResidue,
+}
+
 /// [definition; agent-inferred, October 10; the departure record §17] **The port's learned physical
 /// receiving relation** `W_phys`: the produced reading `ŷ = W f` of the actual producing Word's carrier
 /// `f` (`Reference::receiving_carrier`), in the reader's declared units. It is learned only by its own

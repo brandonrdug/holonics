@@ -1022,6 +1022,20 @@ pub struct BoundCarrier {
     pub commit: u64,
     pub epochs: Vec<usize>,
     pub carriers: Vec<Vec<Rat>>,
+    /// Each ring's phase `φ_g = ℓ_g mod P_g` at the slot's own current, ring 0 first, with its period.
+    pub phase: Vec<(u64, u64)>,
+}
+
+impl BoundCarrier {
+    /// The joint phase `φ = Σ_g φ_g Π_(h<g) P_h` and the joint ring's cell count `Π_g P_g`; `None` past `u64`.
+    pub fn joint_phase(&self) -> Option<(u64, u64)> {
+        let (mut phase, mut cells) = (0u64, 1u64);
+        for &(p, period) in &self.phase {
+            phase = phase.checked_add(cells.checked_mul(p)?)?;
+            cells = cells.checked_mul(period)?;
+        }
+        Some((phase, cells))
+    }
 }
 
 impl Reference {
@@ -1046,6 +1060,18 @@ impl Reference {
         let phases = slot.ratio.phases();
         let current = slot.ratio.current(&resident.field)?;
         let ring = resident.field.ring(phases.ring());
+        let phase = resident
+            .field
+            .rings()
+            .iter()
+            .zip(current.lift())
+            .map(|(r, lift)| {
+                let period = BigInt::from(r.period());
+                let p = ((lift % &period) + &period) % &period;
+                num_traits::ToPrimitive::to_u64(&p).map(|p| (p, r.period()))
+            })
+            .collect::<Option<Vec<_>>>()
+            .ok_or(HnnError::Unadmitted { reason: "a ring's phase below its period" })?;
         let epochs: Vec<usize> = phases.epochs().collect();
         let carriers = epochs
             .iter()
@@ -1056,7 +1082,7 @@ impl Reference {
                     .ok_or(HnnError::WordEnded { ticks: epoch })
             })
             .collect::<Result<Vec<_>, _>>()?;
-        Ok(BoundCarrier { pending: *pending, commit: kept.commit, epochs, carriers })
+        Ok(BoundCarrier { pending: *pending, commit: kept.commit, epochs, carriers, phase })
     }
 
     /// [definition; agent-inferred, October 10; the departure record §17] **One certified step of the port's
@@ -1065,11 +1091,17 @@ impl Reference {
     /// refusals of [`Reference::receiving_carrier`], and the relation is compared and stepped within the same
     /// call, so no copied or altered carrier can train it. `observed` is the reader's reading of the actual
     /// physical motion at the declared tick the consumer binds to `epoch`. It moves no field material.
+    ///
+    /// `chart` declares which carrier of the same live slot the relation reads
+    /// ([`crate::hnn::wave::PhysicalCarrier`]): the receiving ring's anchor, or the slot's joint phase in the
+    /// residue basis `e_φ` of the joint ring (refused unless the relation's width is `Π_g P_g`).
+    #[allow(clippy::too_many_arguments)]
     pub fn step_physical_receiving(
         &self,
         resident: &Resident,
         pending: &PendingId,
         epoch: usize,
+        chart: crate::hnn::wave::PhysicalCarrier,
         receiving: &mut crate::hnn::wave::PhysicalReceiving,
         reader: &crate::hnn::wave::ModalReader,
         observed: &[Rat],
@@ -1080,7 +1112,25 @@ impl Reference {
             .iter()
             .position(|&e| e == epoch)
             .ok_or(HnnError::Unadmitted { reason: "an epoch of the pending ratio's own phases" })?;
-        receiving.step(reader, &read.carriers[at], observed)
+        match chart {
+            crate::hnn::wave::PhysicalCarrier::Anchor => receiving.step(reader, &read.carriers[at], observed),
+            crate::hnn::wave::PhysicalCarrier::JointResidue => {
+                let (phase, cells) = read
+                    .joint_phase()
+                    .ok_or(HnnError::Unadmitted { reason: "a joint ring's cell count within u64" })?;
+                let width = receiving.map().first().map_or(0, Vec::len);
+                if u64::try_from(width).ok() != Some(cells) {
+                    return Err(HnnError::Shape {
+                        what: "a joint residue carrier against the relation's width",
+                        expected: width,
+                        found: usize::try_from(cells).unwrap_or(usize::MAX),
+                    });
+                }
+                let mut residue = vec![Rat::zero(); width];
+                residue[phase as usize] = Rat::one();
+                receiving.step(reader, &residue, observed)
+            }
+        }
     }
 
     /// [definition; agent-inferred, October 10; the departure record §15, B0] **A forward-only

@@ -3565,7 +3565,7 @@ fn the_producing_carrier_is_read_at_its_pending_ratio_and_refused_when_stale() {
 #[test]
 fn the_learned_physical_relation_takes_a_certified_step_at_the_first_departure() {
     use holonics::hnn::ExecutionPort;
-    use holonics::hnn::wave::{MatchedWave, ModalReader, PhysicalReceiving, WavePort};
+    use holonics::hnn::wave::{MatchedWave, ModalReader, PhysicalCarrier, PhysicalReceiving, WavePort};
     use holonics::ratio::Rat;
     let (settle, length, prefix, shift, by) = (120usize, 120usize, 28usize, 360usize, 3usize);
     let tone = shifted_tone(settle + 6 * length, shift, by);
@@ -3607,27 +3607,33 @@ fn the_learned_physical_relation_takes_a_certified_step_at_the_first_departure()
     // The step is taken bound to the held producing read, within one call.
     let step = run
         .reference
-        .step_physical_receiving(&run.resident, &pending, carrier.epochs[0], &mut learned, &reader, &observed)
+        .step_physical_receiving(&run.resident, &pending, carrier.epochs[0], PhysicalCarrier::Anchor, &mut learned, &reader, &observed)
         .unwrap();
     // An epoch outside the pending ratio's phases is refused, and the relation is unchanged.
     let before = learned.clone();
-    assert!(run.reference.step_physical_receiving(&run.resident, &pending, carrier.epochs[0] + 1_000, &mut learned, &reader, &observed).is_err());
+    assert!(run.reference.step_physical_receiving(&run.resident, &pending, carrier.epochs[0] + 1_000, PhysicalCarrier::Anchor, &mut learned, &reader, &observed).is_err());
     assert_eq!(learned, before);
     // (4) Width refusals through the public step leave the relation unchanged.
-    assert!(run.reference.step_physical_receiving(&run.resident, &pending, carrier.epochs[0], &mut learned, &reader, &observed[1..]).is_err());
+    assert!(run.reference.step_physical_receiving(&run.resident, &pending, carrier.epochs[0], PhysicalCarrier::Anchor, &mut learned, &reader, &observed[1..]).is_err());
     assert_eq!(learned, before);
     let mut narrow = PhysicalReceiving::at_rest(reader.width(), f.len() + 1);
     let narrow_before = narrow.clone();
-    assert!(run.reference.step_physical_receiving(&run.resident, &pending, carrier.epochs[0], &mut narrow, &reader, &observed).is_err());
+    assert!(run.reference.step_physical_receiving(&run.resident, &pending, carrier.epochs[0], PhysicalCarrier::Anchor, &mut narrow, &reader, &observed).is_err());
     assert_eq!(narrow, narrow_before);
     let mut tall = PhysicalReceiving::at_rest(reader.width() + 1, f.len());
     let tall_before = tall.clone();
-    assert!(run.reference.step_physical_receiving(&run.resident, &pending, carrier.epochs[0], &mut tall, &reader, &observed).is_err());
+    assert!(run.reference.step_physical_receiving(&run.resident, &pending, carrier.epochs[0], PhysicalCarrier::Anchor, &mut tall, &reader, &observed).is_err());
     assert_eq!(tall, tall_before);
+    // The joint residue chart refuses a relation whose width is not the joint ring's cell count.
+    let (_, cells) = carrier.joint_phase().unwrap();
+    let mut short = PhysicalReceiving::at_rest(reader.width(), cells as usize - 1);
+    let short_before = short.clone();
+    assert!(run.reference.step_physical_receiving(&run.resident, &pending, carrier.epochs[0], PhysicalCarrier::JointResidue, &mut short, &reader, &observed).is_err());
+    assert_eq!(short, short_before);
     // (2) An unknown pending ratio, and a cloned resident whose slots dropped their kept reads, are refused.
-    assert!(run.reference.step_physical_receiving(&run.resident, &holonics::hnn::PendingId(u64::MAX), carrier.epochs[0], &mut learned, &reader, &observed).is_err());
+    assert!(run.reference.step_physical_receiving(&run.resident, &holonics::hnn::PendingId(u64::MAX), carrier.epochs[0], PhysicalCarrier::Anchor, &mut learned, &reader, &observed).is_err());
     let cloned = run.resident.clone();
-    assert!(run.reference.step_physical_receiving(&cloned, &pending, carrier.epochs[0], &mut learned, &reader, &observed).is_err());
+    assert!(run.reference.step_physical_receiving(&cloned, &pending, carrier.epochs[0], PhysicalCarrier::Anchor, &mut learned, &reader, &observed).is_err());
     assert_eq!(learned, before);
     let certified = step.step.clone().expect("a nonzero residual descends");
     assert!(step.phi_after <= &step.before.phi - &certified.step * &certified.alignment / integer(2), "K2: the certified decrease");
@@ -3640,10 +3646,10 @@ fn the_learned_physical_relation_takes_a_certified_step_at_the_first_departure()
         let target = w1.context.cell(0);
         let (staged, _) = run.reference.compare(&mut run.resident, pending, &target).unwrap();
         let after_step = learned.clone();
-        assert!(run.reference.step_physical_receiving(&run.resident, &pending, carrier.epochs[0], &mut learned, &reader, &observed).is_err());
+        assert!(run.reference.step_physical_receiving(&run.resident, &pending, carrier.epochs[0], PhysicalCarrier::Anchor, &mut learned, &reader, &observed).is_err());
         assert_eq!(learned, after_step);
         run.reference.deposit(&mut run.resident, staged).unwrap();
-        assert!(run.reference.step_physical_receiving(&run.resident, &other, other_epoch, &mut learned, &reader, &observed).is_err());
+        assert!(run.reference.step_physical_receiving(&run.resident, &other, other_epoch, PhysicalCarrier::Anchor, &mut learned, &reader, &observed).is_err());
         assert_eq!(learned, after_step);
     }
     println!(
@@ -3662,20 +3668,21 @@ fn the_learned_physical_relation_takes_a_certified_step_at_the_first_departure()
 /// emission as it arrives. Each of its survivors is a hypothetical continuing field: a whole `Resident`, cloned
 /// at a branch with its parent's `W_phys`, and dropped when the join eliminates it. One recording-driven
 /// `WavePort` advances once per tick, and its reading `y_t` is lent to every hypothesis (K1 at every tick).
-/// Within tick `t`, each hypothesis refines and steps its own `W_phys` on its own producing carrier against `y_t`.
-/// Then the cell is met:
+/// Within tick `t`, each hypothesis refines and steps its own `W_phys` on its slot's joint phase in the residue
+/// basis (`PhysicalCarrier::JointResidue`, K4's located cause) against `y_t`. Then the cell is met:
 /// - an in-dictionary cell is released, compared, deposited and ingested;
 /// - a departure's pending ratio is discarded, and the cell is passed by B0 with the digits of the hypothesis's
-///   own located advance. The field's ticks are checked against the join's per-ring increments.
+///   own located advance. The join's joint phase minus the field's is checked to be one gauge throughout.
 ///
 /// Printed per tick and hypothesis: `Φ` before and after, as exact enclosures, with the elapsed milliseconds.
 /// Also printed: each publication, and the surviving lineage's readings at the departures. `K4_THROUGH` declares
 /// the read's end as a passage index (the development read declares a short one). K2 is asserted wherever a
-/// step is taken; the series itself is a reading.
+/// step is taken. K4's acceptance, fixed before source, is asserted over the whole passage: below the zero relation
+/// at no fewer than nine tenths of the ticks after the last publication.
 #[test]
 fn the_physical_relation_read_per_hypothesis_across_the_departures() {
     use holonics::compression::keys::transport::{StationFibre, TransportFibre, TransportLocation};
-    use holonics::hnn::wave::{MatchedWave, ModalReader, PhysicalReceiving, WavePort};
+    use holonics::hnn::wave::{MatchedWave, ModalReader, PhysicalCarrier, PhysicalReceiving, WavePort};
     use holonics::hnn::{ExecutionPort, Handle};
     use holonics::ratio::Rat;
     use holonics::receiver::release::{BeyondTolerance, DecisionRule, WithinTolerance};
@@ -3768,6 +3775,7 @@ fn the_physical_relation_read_per_hypothesis_across_the_departures() {
     };
     let mut gauge: Option<u64> = None;
     let mut published: Option<Vec<u64>> = None;
+    let mut last_publication = 0usize;
     println!("§k4 setup through tick {}: {} ms", settle + length - 1, clock.elapsed().as_millis());
     for k in length..through {
         let t = settle + k;
@@ -3782,8 +3790,11 @@ fn the_physical_relation_read_per_hypothesis_across_the_departures() {
         for (i, h) in hypotheses.iter_mut().enumerate() {
             let (pending, _) = reference.refine(&mut h.resident, &moment, &phases).unwrap();
             let carrier = reference.receiving_carrier(&h.resident, &pending).unwrap();
-            let relation = h.relation.get_or_insert_with(|| PhysicalReceiving::at_rest(reader.width(), carrier.carriers[0].len()));
-            let step = reference.step_physical_receiving(&h.resident, &pending, carrier.epochs[0], relation, &reader, &y).unwrap();
+            let cells = carrier.joint_phase().expect("the joint ring's cells within u64").1 as usize;
+            let relation = h.relation.get_or_insert_with(|| PhysicalReceiving::at_rest(reader.width(), cells));
+            let step = reference
+                .step_physical_receiving(&h.resident, &pending, carrier.epochs[0], PhysicalCarrier::JointResidue, relation, &reader, &y)
+                .unwrap();
             if let Some(certified) = &step.step {
                 assert!(step.phi_after <= &step.before.phi - &certified.step * &certified.alignment / integer(2), "K2 at tick {t}");
             }
@@ -3872,6 +3883,7 @@ fn the_physical_relation_read_per_hypothesis_across_the_departures() {
             if !tuple.is_empty() && published.as_ref() != Some(&tuple) {
                 println!("§k4 publication through tick {t}: {tuple:?}; its lineage's series is the field's");
                 published = Some(tuple);
+                last_publication = t;
             }
         }
     }
@@ -3906,6 +3918,17 @@ fn the_physical_relation_read_per_hypothesis_across_the_departures() {
             }
         }
         println!("§k4 lineage {span}: Φ below the zero relation's at {below} ticks, equal at {equal}, above at {above}");
+    }
+    // The acceptance, fixed before source: below the zero relation at no fewer than nine tenths of the ticks after
+    // the last publication (407 of 452 over the whole passage).
+    let after_publication: Vec<_> = field.series.iter().filter(|(t, ..)| *t > last_publication).collect();
+    let below = after_publication.iter().filter(|(_, phi, _, rest)| phi < rest).count();
+    println!(
+        "§k4 acceptance: below the zero relation at {below} of the {} ticks after the last publication (through tick {last_publication})",
+        after_publication.len()
+    );
+    if through == windows * length {
+        assert!(10 * below >= 9 * after_publication.len(), "K4: the relation on the joint residue carrier compares below the zero relation");
     }
     if dumping.is_some() {
         for line in &field.dump {

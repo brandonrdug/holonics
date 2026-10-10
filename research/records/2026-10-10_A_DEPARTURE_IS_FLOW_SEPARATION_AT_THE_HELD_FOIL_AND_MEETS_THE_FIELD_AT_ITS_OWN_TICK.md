@@ -1391,3 +1391,33 @@ the gate passed; the test is `the_physical_relation_read_per_hypothesis_across_t
   - **Acceptance (fixed before source).** With K1–K3 held, the online `W_phys` on this carrier compares below the zero
     relation at no fewer than `407` of the `452` ticks after the last publication (nine tenths). The exterior residue
     relation's `452` is the bound.
+
+**Measured: K4 on the joint residue carrier; the acceptance passes** ([receipt](receipts/2026-10-10-departure-port/K4.v2.json);
+developer evidence; the gate passed; native validation requested).
+- **The owner.**
+  - `PhysicalCarrier::{Anchor, JointResidue}` (`hnn/wave.rs`) is the chart `Reference::step_physical_receiving` reads
+    at the same live slot.
+  - `BoundCarrier` carries each ring's phase with its period, and `joint_phase` returns `(φ, Π_g P_g)`.
+  - The joint residue chart is refused unless the relation's width is `Π_g P_g`. The W_phys test checks that refusal
+    leaves the relation unchanged.
+- **The run.**
+  - Ticks 240–839: 600 ticks and 620 hypothesis-ticks; the largest per hypothesis-tick was 294 ms.
+  - Wall `175333628012/293000000000` of the projection, peak resident set 29216 KiB, no early stop.
+  - B1's branches and publications are as before, and the joint gauge stays `2 (mod 14)`.
+- **The acceptance, fixed before source, passes.** The online `W_phys` compares below the zero relation at **451 of the 452**
+  ticks after the last publication. The bound was 407. At 839, `Φ` lies in `[0, 1)` against the zero relation's `[57, 58)`.
+- **The series by span** (below, equal and above the zero relation).
+  - Before the first departure: 117, 10 and 0. The ten equal ticks are first visits to a class, whose column is still
+    at rest.
+  - At the departures: 1, 2 and 2.
+  - Between the departures, in-dictionary: 6, 2 and 2.
+  - After the last departure: 456, 0 and 2.
+  - At the departures the field's phase meets classes that are new or visited only in the transient (`Φ` at 374 lies
+    in `[87, 88)` and at 381 in `[111, 112)`). The relation recovers within the span.
+- **What it shows, and its scope.**
+  - The relation between the field's navigator phase and the port's motion is learned online by certified steps
+    alone, and it holds across the shift: the field's phase, carried through the departures by B0 with the located
+    advances, keeps addressing the port's motion.
+  - One fixture is not the architecture's definition of learning. The read is conditional on the join's calibration.
+  - The relation moves no field material. The anchor seed into the field (the second join, through the Word's
+    transpose) stays owed.
