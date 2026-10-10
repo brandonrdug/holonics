@@ -1131,3 +1131,62 @@ nothing implemented).
   curvature. A quadratic physical gradient is certified only through the latter.
 - **Next.** The exact common relation (both motions in one declared chart, with units and clock), its derivative,
   its branch and its source-bound transpose are being traced at the owners before any source.
+
+## 17. The continuous receiver's integration boundary: a learned physical receiving relation (Codex's source-bound derivation at `78f715c2`, adopted; the next build's contract)
+
+**The observed reading.**
+- Declared mode columns `V` with `KV = λCV`, `C` nonsingular and `VᵀCV` invertible. `B = (VᵀCV)⁻¹VᵀC` is the
+  coefficient solve of `compression::resonance_split`.
+- The reading is `y = (T₀ B w / U₀, B u / U₀)`, with a declared time `T₀` and displacement `U₀`, both
+  dimensionless.
+- Its storage metric is `diag((U₀/T₀)² VᵀCV, U₀² VᵀKV)`, divided by a declared energy `E₀ > 0`.
+- Unresolved modes stay a fibre. An identity `V` is admitted for the full-state comparison of the one-coordinate
+  tone, at `C = 1`, `K = 65/16`.
+
+**The produced reading.** The same reader applied to independently predicted motion, or a learned physical
+receiving relation `ŷ_j = W_phys f_j` in those declared units.
+- `f_j = P^τ v_j` is the actual Word's carrier at station `j` (`ReceivingPhases::read_carrier`).
+- `LinearReading`, `PassiveCoholon` and `ReceiverFace` already implement the linear and affine receiving law.
+- The class normal law is not `W_phys`. Its real rows are bits of normalized class mass, and its imaginary rows are
+  doubled class-phase turns. Relabelling them is invalid.
+- No fixed native-to-port calibration (`A E_native = E_physical`, `A T_native = T_physical A` at declared clocks)
+  exists. The class-to-advance decoder determines only a physical fibre. **`W_phys`, learned, is the missing
+  producer.**
+
+**The comparison and its gradients**, exact rationals for a rational declared reader:
+- `r = ŷ − y`, `Φ = rᵀ G r / (2E₀)`, `∂Φ/∂ŷ = G r / E₀`;
+- the anchor seed is `P^(−τ) W_physᵀ G r / E₀`, and `W_phys`'s gradient is `(G r / E₀) f_jᵀ`;
+- the transpose runs through `Word::pull_back_joined` (`hnn/port.rs`), the matched-adjoint pattern of the
+  `SourceObserver` consumer, with the raw actual anchor so that no retained interior context is removed.
+
+**The deposit.**
+- Along `ΔW`, with the reader, the features and `G` held, the exact curvature is `Σ_j (ΔW f_j)ᵀ G (ΔW f_j) / E₀`.
+- `holon::deposition::CertifiedStep::certify` accepts it. `Constitution::deposited` fixes the station curvature at
+  `s = ½` and its consumers read categorical masses, so physical samples do not join its certified publication.
+- `W_phys` is therefore its own learned locus, with its own certified step.
+- Body and material credit additionally needs the derivatives of the modal and calibration coefficients, and stays
+  withheld.
+
+**The phase.**
+- The observed fine direction is exact as a Gaussian coordinate constraint after the unit calibration, never an
+  evaluated `atan`. `LogRatio` keeps the undivided pair and its branch; `modulus_log2` is the quadrance's log, so the
+  amplitude's log is half of it.
+- The section branch (the positive `w` axis) differs from the principal `Arg`, so it is rebased explicitly from both
+  physical lifts. Produced and observed paths are lifted separately.
+- A Cartesian residual reads amplitude and fine direction, and is blind to whole turns. The signed-advance first
+  moment (`LiftedMomentComparison`) is the separate lift receiver.
+
+**The next build (contract).**
+- **Owners.** `W_phys`, a learned physical receiving relation owned by the acoustic receiver joined at the port
+  (receivers are Holons joined at ports), with:
+  - its reader (`V`, `T₀`, `U₀`, `E₀` declared; the tone's identity `V`, `C = 1`, `K = 65/16`);
+  - its comparison at the compared stations (`r`, `Φ`, `G r / E₀`);
+  - its certified step at the actual curvature (`CertifiedStep::certify`);
+  - the anchor seed returned through the actual Word's transpose.
+- **Acceptance (fixed before source).**
+  - **K1.** The reader reproduces `E = (w² + (65/16)u²)/2` as `yᵀGy·E₀` exactly.
+  - **K2.** The gradient and curvature are exact, and a certified step decreases `Φ` on its own sample, or is
+    refused typed.
+  - **K3.** At every tick, departures included, the comparison is finite, with no class.
+  - **K4, a reading.** `W_phys`'s residual series over the passage, at the departures and after.
+- **Not claimed.** Body or material credit, whole-turn resolution from the Cartesian residual, or any release.
