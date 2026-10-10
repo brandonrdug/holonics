@@ -171,3 +171,4 @@ Here that reading is P3, and it is unchanged: the cell-only receiver continues 1
 receiver 14 of 14, with each population code within one bit of its earlier value (§5). The certificate removes
 an uncertified amplitude change from the deposit law. It does not make the receiving map carry the cycle's
 position.
+

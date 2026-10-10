@@ -99,9 +99,14 @@ response to stress.**
   motion. Complex Navier–Stokes splits the motion into its turn (phase, vorticity) and its boost
   (magnitude).
 
-[proved-standard; reading] **Fluid computation is a word executed by a flow.** The public OpenAI
-catalogue's family 376 builds universal computation in forced incompressible Navier–Stokes flows.
-Its pieces are the Swing's moves and the repository's objects:
+[interpretation; the external construction source-inspected, not compiled or checked here] **Fluid
+computation is a word executed by a flow.** The public OpenAI catalogue's family 376 builds universal
+computation in forced incompressible Navier–Stokes flows. Its source, with its balanced-box and
+three-stack Lean owners, was inspected read-only on October 10 at `github.com/openai/math`
+`fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb`; it was not compiled here. Graded October 10: this section
+formerly read `proved-standard`, against the [physics-framework record](2026-10-09_THE_PHYSICS_FRAMEWORK_FOUR_CONNECTIONS_ONE_KINETIC_LEVEL_AND_CURVATURE_AT_EVERY_GRAIN.md)'s
+"[open; external claims]" for the same item. Read as the Swing's moves and the repository's objects,
+its pieces are:
 - determinant-one diagonal affine maps on boxes (boosts);
 - localized curls (turns);
 - obstacle detours (shears);
