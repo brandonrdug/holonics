@@ -185,3 +185,63 @@ validation requested.)
   - On the corpus, the bare kernel's per-tick remainder check carries the balance, which closes identically.
 - **Scope.** Nothing is learned in M1. It is the exact receiving path that M2–M4 consume, with the joins they owe
   stated in §3.
+
+## 5. The paired join, recovered: the entry is the blocker
+
+[measured by source recovery; agent-inferred where marked] A read-only recovery of the owners, the atlas, the records
+and history at `13f8c734` found that no owner couples an acoustic-driven field with a text target.
+
+- **Text has no running route into the HNN.**
+  - `Encoded::through` admits only a **located** chart (`encoding.rs`, `through`: `chart.located … ok_or(Unencoded)`).
+  - A located chart needs the passage to be carried by a rigid helix transport within the joint period ceiling 4096,
+    with its classes no more than the receiving cells.
+  - Text is not carried. On October 5, key location on the byte chart failed at every distance within 32
+    observations, and local keys came out empty or plural
+    ([the same path on text](2026-10-05_THE_SAME_PATH_ON_TEXT_KEY_LOCATION_AND_THE_RELEASE_ON_THE_BYTE_CHART.md);
+    [local keys](2026-10-05_TEXT_REPAIR_BY_LOCAL_KEYS_GLUED_ON_OVERLAPS.md)).
+- **Speech on a bank has no entry either.**
+  - The tone entered as one ring's located section word. A speech bank is 24 independent rings, and real speech is
+    rarely locked: the census found 6730 locked windows of 52349, with near-returns of period 1.
+  - "Located rates locate the bank, not the recording" (CONSTRUCTION_STATE).
+- **The field's own moment chart exists and is refused.**
+  - `PassageChart::moment(field, ring)` is the native source-moment chart `m′ = Pᵗ m + B e_x`, a class entering at node
+    `0`. It is the phase-carried moment law of the retention contract, and `Encoding::squares` checks its injection
+    square (Lean `HNN/Encoding.injection_square`).
+  - `through` refuses it as `Unencoded`, as it refuses the authored copy and identity charts.
+- **Missing joins, named.**
+  1. An admission law for non-located passages.
+  2. A comparison between two encodings: `compare` reads a target only in the producing chart, and a field has one
+     alphabet.
+  3. A map from an annotation or transcript to the field's stations.
+  4. The physical port joined to the resident.
+  5. Coupling across the bank's rings.
+- **The recorded failures a paired design could repeat:**
+  - scoring audio with transcripts afterwards (the speech-bind lookup);
+  - an identity or digest chart standing in for contact (July 23);
+  - a larger corpus as the repair (July 21);
+  - seen graded as unseen (this record's held utterance is the August sens6 file; the speech-bind clip split);
+  - text run on its codec's grain;
+  - a concept attached as a feature.
+
+**The route, agent-inferred, to be agreed before source.**
+- **The moment chart is the general entry.** The located chart is its compressed special case, carried by a navigator
+  the passage already fits.
+  - The moment chart carries no authored structure. The class enters as itself, `e_x` at node 0, through the field's
+    own rotor, and every relation between classes must then be learned in the constitution by deposition.
+  - That is the "no catered machinery" law. The copy and identity charts stay refused because they place an exterior
+    code as the field's state.
+- **Step E1, the entry law.**
+  - `Encoded::through` admits a moment chart founded on the admitting field: its squares hold and its rotor is the
+    field's own source ring. Guard 9 is amended with this reason.
+  - A text passage enters with the transcript alphabet (28 classes: 26 letters, the apostrophe and the space, read from
+    the corpus, not declared) as its exterior boundary chart. A bank ring's section classes enter the same way.
+  - **Acceptance:** the admission refuses the copy, identity and byte charts as before, and admits the moment chart
+    only on its own field.
+- **Step E2, the discriminating read on text alone.** Paired learning presupposes that each side is learnable in the
+  field.
+  - **Hypothesis:** the field, fed `train-clean-100` transcripts through the moment chart and learning by its own
+    deposition, codes held-speaker `dev-clean` transcript characters at its receiver's face below the flat code.
+  - **Observation:** the series of code lengths by passage against flat, on unseen text. The book-overlap split is
+    reported, with no claim of dominance.
+- **Then M2 and M3 proper:** one field with the acoustic and the transcript sources, where the transcript's comparison
+  covector reaches deposition (missing join 2), fixed before its source.
