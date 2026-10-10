@@ -1370,13 +1370,19 @@ the gate passed; the test is `the_physical_relation_read_per_hypothesis_across_t
 - **The failure, located** (the exterior exact analysis of the surviving lineage, `k4_analysis.py`; Fractions only).
   - **(a)** After 400 the port's energy cell is single-valued on the field's joint phase class: 7 classes, one cell
     each. The one exception is a single class whose decaying matched-port transient crosses `26`. Energy-cell
-    constancy is not exact equality of the full readings `(w, u)`, so it does not prove an exact factorization of the
-    state through the phase.
+    constancy is not exact equality of the full readings `(w, u)`.
+    - The listing gives an exact counterexample to a fixed, complete phase-to-state map. Joint phase 2 carries the
+      cells `[25, 26)` and `[26, 27)`, so the same `e_φ` meets different full physical readings.
+    - The residue relation is therefore a good approximate periodic receiver, not an exact full-state decoder. This is
+      consistent with the decaying matched transient.
   - **(b)** The best static linear map on the actual carrier (exact least squares on the receiving ring's anchor, width
     4) fails. Fitted before the shift (240–359), it is above the zero relation at 437 of the 452 ticks after the last
     publication. In sample it is below at only 66 of 120.
     - With a constant positive metric, ordinary least squares also minimizes the summed physical quadratic.
-    - Its nonzero training residual proves that these readings are not all a static linear image of these carriers.
+    - "Best" means that minimizer on the fit interval. It does not maximize the count of ticks below the zero
+      relation, so its 437 of 452 does not prove that every static anchor map fails the acceptance.
+    - Its nonzero training residual proves that no fixed linear map reproduces the whole measured training trace
+      exactly. That is the representational obstruction measured here.
     - It does not prove that the anchors collide, that the anchor carries only period-2 information (it depends on
       the source and the constitution as well as the ring's residue), or that no nonlinear or adaptive observer
       could use it.
@@ -1395,7 +1401,15 @@ the gate passed; the test is `the_physical_relation_read_per_hypothesis_across_t
     - Selecting the source ring's phase alone discards `φ₀`, which is a loss for any receiver that depends on `φ₀`.
       Whether the full anchor `f = P^τ v` has the same kernel is not established.
     - The field retains both phases, and B0's full located advance keeps the calibrated joint gauge. Consuming that
-      retained tuple is the missing term.
+      retained tuple is the missing term. `BoundCarrier::joint_phase` reads the complete mixed-radix tuple from the
+      same pending current, and that tuple bijection needs no coprimality.
+    - The existing owners join it. The letter family (`hnn::receiving::Feature::{Phase, Contact}`, `FeatureFamily`,
+      `LetterReader`) already reads multi-ring phase bundles as letters.
+    - Lean `HNN/Prediction.joint_class_not_additive` proves that a sum of per-ring marginal readers cannot express a
+      joint-class indicator, which is why the linear receiver reads the joint `e_φ` and not a sum of per-ring phase
+      carriers (atlas `hnn.joint-residue-placement`).
+    - `joint_residue_determines_position` is the separate coprime CRT result. It is not a proof that this encoding
+      recovers all physical state.
 - **The decision** (agent-inferred, from the measurement and the compression law that the navigator's resonating
   modes are what couple with terrain). The physical relation's producing carrier is the pending slot's joint phase in
   the residue basis of the joint ring: `e_φ`, with `φ = Σ_g φ_g Π_(h<g) P_h`.
@@ -1437,8 +1451,9 @@ developer evidence; the gate passed; native validation requested).
   - The relation between the field's navigator phase and the port's motion is learned online by certified steps
     alone, and it holds across the shift: the field's phase, carried through the departures by B0 with the located
     advances, keeps addressing the port's motion.
-  - The online relation learns its columns from the covectors that actually arrive and consumes none of the exterior
-    means.
+  - The online relation learns only the column it reaches at each update: `fᵀf = 1` and `Δ = (G r) e_φᵀ`. It consumes
+    none of the exterior means, and no authored acoustic class mean enters it. Its connection to the retained joint
+    clock is exact; its comparisons on later ticks are the measured fixture result.
   - Its 451 of 452 is empirical support on this fixture. It is not a causal identification of every lost mode, and
     not an exact simulator of future acoustic motion.
   - One fixture is not the architecture's definition of learning. The read is conditional on the join's calibration.
