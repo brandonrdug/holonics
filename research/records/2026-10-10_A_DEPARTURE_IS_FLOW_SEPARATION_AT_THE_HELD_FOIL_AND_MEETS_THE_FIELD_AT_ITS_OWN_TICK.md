@@ -516,6 +516,21 @@ a located key change into the field's continuation is `ExecutionPort::locate_key
     the transient's physical turns.
   - The equation is checked on the clean passage before any use. Where it does not hold, the windings stay
     a typed unresolved fibre in the clock receipt, and the rekey is refused rather than given a winding.
+- **R-clock's cochain, forced by the declared owners before any measurement** (Codex, adopted).
+  `SectionReader` reads `a/4` turns per tick and the `[7, 2]` joint clock reads `A/14`, with `A = [1, 8]`. The
+  per-tick difference is `1/14 − 1/4 = −5/28` on advance `1` and `8/14 + 1/2 = 15/14` on advance `−2`.
+  - Six of the first and one of the second sum to zero on the clean cycle, but the difference is not zero per
+    tick.
+  - On a connected clean orbit, the difference cochain is a phase potential's coboundary
+    (`Aeon/Clock/Reading.exactForm`, `wordReading_exactForm`; `Physics/Information/ClockJoin.join_iff_silent`).
+    An open passage keeps its endpoint correction.
+  - Agreement on the cycle gives no transport through the transient's new edges.
+  - The receipt keeps three things apart: the actual physical lift, the located phase correction, and the
+    unresolved transient winding as a typed fibre. The unshifted old joint lift is the held reference, not the
+    native lift actually traversed across unencoded arrivals.
+  - The source read is `the_station_and_joint_clocks_across_the_shift`, which reports whole winding and open
+    phase separately and fills no departure winding. It runs only after the parent's source review and lane
+    admission.
 - **R-moment.** `check_clock_synchronization` takes the departures as external cells, with their ring ticks
   from R-clock. Its bound (at most one period per ring per external cell) is a checked consequence, not a
   premise.

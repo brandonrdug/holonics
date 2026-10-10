@@ -2861,3 +2861,114 @@ fn the_key_change_located_at_the_shift() {
         );
     }
 }
+
+/// One exact reading in turns: its whole winding `⌊t⌋` and its open phase `t − ⌊t⌋`, both exact.
+fn winding_and_phase(turns: &holonics::ratio::Rat) -> String {
+    let whole = turns.floor();
+    format!("{} + {}", whole.to_integer(), turns - &whole)
+}
+
+/// **R-clock: the station and joint clocks across the shift** (the departure record §11, R-clock; the owners
+/// `Aeon/Clock/Reading.exactForm`, `Physics/Information/ClockJoin.join_iff_silent`). The physical station
+/// reads each tick's advance `a` as `a/4` turns (`SectionReader`); the `[7, 2]` located joint clock reads its
+/// class's located advance `A` as `A/14` turns. Printed exactly, as whole winding plus open phase:
+/// - per tick of each class, the difference `A/14 − a/4` (the difference cochain);
+/// - per clean cycle of `W1`–`W2` (seven ticks from the settle), the physical and joint changes and their
+///   difference, and the phase potential at each cycle boundary (the running difference);
+/// - across the transient 360–382: the physical change over every tick (all kept); the held reference, the
+///   old joint change of the unshifted passage; the joint change over the in-dictionary ticks only; the
+///   located endpoint correction (post key − carried, `mod 14`); and the departures, whose joint increments are
+///   unlocated, as a typed obstruction with their positions and physical advances.
+/// Nothing fills the departures' windings, and nothing is asserted.
+#[test]
+fn the_station_and_joint_clocks_across_the_shift() {
+    use holonics::compression::keys::transport::{TransportFibre, TransportLocation};
+    use holonics::ratio::Rat;
+    let clock = std::time::Instant::now();
+    let (settle, length, windows, shift, by) = (120usize, 120usize, 6usize, 360usize, 3usize);
+    let tone = shifted_tone(settle + windows * length, shift, by);
+    let (word, _) = tone_window_of(&tone, settle, windows * length);
+    let advances: Vec<i8> = word.symbols().iter().map(|s| s.advance).collect();
+    let clean_end = shift - settle;
+    let mut dictionary: Vec<i8> = Vec::new();
+    for advance in &advances[..clean_end] {
+        if !dictionary.contains(advance) {
+            dictionary.push(*advance);
+        }
+    }
+    let class_of = |a: &i8| dictionary.iter().position(|d| d == a);
+    let clean: Vec<usize> = advances[..clean_end].iter().map(|a| class_of(a).unwrap()).collect();
+    let helix = FrameFamily::pairs(9).unwrap().frames().iter().find(|h| h.periods() == [7, 2]).unwrap().clone();
+    let period = helix.period();
+    let location = TransportLocation::locate(helix, dictionary.len(), &[clean.clone()]).unwrap();
+    let TransportFibre::One(transport) = location.fibre() else { panic!("[7, 2] carries the clean passage") };
+    let located = transport.advances().to_vec();
+    let quarter = |a: i64| Rat::new(a.into(), 4.into());
+    let joint = |a: u64| Rat::new((a as i64).into(), (period as i64).into());
+    println!(
+        "§rclock dictionary {dictionary:?}, located advances {located:?} in ℤ/{period}; port read {} ns",
+        clock.elapsed().as_nanos()
+    );
+    for (class, advance) in dictionary.iter().enumerate() {
+        println!(
+            "§rclock cochain: class {class} (advance {advance}): joint {} − physical {} = {}",
+            joint(located[class]),
+            quarter(*advance as i64),
+            joint(located[class]) - quarter(*advance as i64)
+        );
+    }
+    let cycle = 7usize;
+    let mut potential = Rat::from_integer(0.into());
+    for c in 0..clean_end / cycle {
+        let (mut physical, mut joint_change) = (Rat::from_integer(0.into()), Rat::from_integer(0.into()));
+        for k in c * cycle..(c + 1) * cycle {
+            let class = clean[k];
+            physical += quarter(advances[k] as i64);
+            joint_change += joint(located[class]);
+            potential += joint(located[class]) - quarter(advances[k] as i64);
+        }
+        if c < 3 || c + 1 == clean_end / cycle {
+            println!(
+                "§rclock clean cycle {c} (ticks {}..{}): physical {} turns, joint {} turns, difference {}; potential at its end {}",
+                settle + c * cycle,
+                settle + (c + 1) * cycle,
+                winding_and_phase(&physical),
+                winding_and_phase(&joint_change),
+                &joint_change - &physical,
+                potential
+            );
+        }
+    }
+    let last_departure = advances.iter().rposition(|a| class_of(a).is_none()).unwrap();
+    let post_start = last_departure + 1;
+    let pre_key = transport.keys(&clean)[0];
+    let unshifted = transport.regenerate(pre_key, post_start + 1).unwrap();
+    let post: Vec<usize> = advances[post_start..].iter().map(|a| class_of(a).unwrap()).collect();
+    let post_key = transport.keys(&post)[0];
+    let lifts = transport.lifts(pre_key, &unshifted).unwrap();
+    let carried = lifts[post_start] % period;
+    let (mut physical, mut reference, mut in_dictionary) =
+        (Rat::from_integer(0.into()), Rat::from_integer(0.into()), Rat::from_integer(0.into()));
+    let mut departures = Vec::new();
+    for k in clean_end..post_start {
+        physical += quarter(advances[k] as i64);
+        reference += joint(located[unshifted[k]]);
+        match class_of(&advances[k]) {
+            Some(class) => in_dictionary += joint(located[class]),
+            None => departures.push((settle + k, advances[k])),
+        }
+    }
+    println!(
+        "§rclock transient ticks {}..{} ({} ticks, all kept): physical {} turns; held reference (old joint, unshifted) {} turns; joint over the in-dictionary ticks {} turns; located endpoint correction (post key {post_key} − carried {carried}) = {} mod {period}; departures {} at {:?}: joint increments unlocated (typed obstruction)",
+        shift,
+        settle + post_start,
+        post_start - clean_end,
+        winding_and_phase(&physical),
+        winding_and_phase(&reference),
+        winding_and_phase(&in_dictionary),
+        (post_key + period - carried) % period,
+        departures.len(),
+        departures
+    );
+    println!("§rclock elapsed {} ns", clock.elapsed().as_nanos());
+}
