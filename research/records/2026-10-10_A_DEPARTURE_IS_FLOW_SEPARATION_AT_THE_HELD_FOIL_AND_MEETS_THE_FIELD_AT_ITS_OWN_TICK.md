@@ -42,10 +42,15 @@ Both corrections hold.
   `WavePort` already books the reflected vector power at every tick, so the reading is "no work at
   attached ticks, power at departures" against that booking (A6). Holding the foil is what makes the
   departure a measured force rather than noise.
-- **The singular pair.** In the fluid owner the same statement is exact. The log-ratio clock of a pair of
-  sites advances at `ż/W − ż₁/(z − z₁) + ż₂/(z − z₂)` (`Physics/Fluid/Singularity.logRatio_moving_sites`).
-  Held sites leave `ż/W`, which is the free-fall clock of `logRatio_is_clock`. A moving foil changes the
-  clock only through its sites' velocities. Brandon (October 10, relayed): "the singularities in general
+- **The singular pair states the relative frame exactly.** The log-ratio clock of a pair of sites advances
+  at `ż/W − ż₁/(z − z₁) + ż₂/(z − z₂)` (`Physics/Fluid/Singularity.logRatio_moving_sites`, on the
+  notation-lens branch).
+  - Held sites leave `ż/W`, the held-site navigator clock. Along an orbit of the pair's navigator it reads
+    `λ` (`logRatio_is_clock`).
+  - Held sites can still boost, turn or spiral (`pair_kind_boost`, `pair_kind_rotation`,
+    `pair_kind_loxodromic`). Vanishing site velocities make the passage neither a shear nor powerless.
+  - A moving foil changes the clock only through its sites' velocities.
+  - Whether an attached tick does no work is A6's reading, not a consequence of this theorem. Brandon (October 10, relayed): "the singularities in general
   bend everything else around them".
 
 ## 3. What the encounter supplies
@@ -122,9 +127,16 @@ With the reserve cell, a departure:
   shift reads the key over the ticks that actually arrived.
 - The bridge read of the shift record §7 is meaningful only after join 1.
 
-**Scope of the reused comparison.** `ReceivingFaceRatio` is reused as the arithmetic owner of the
-comparison. Its doc comment assigns the chart, source, clock and encounter provenance to the producing
-interaction owner.
+**Scope of the reused comparisons: two target forms, one producing receipt.** The source contract keeps
+both target forms explicit.
+- **Categorical, `HolonRatio`.** This form serves every tick of this step: a located class at an attached
+  arrival, and the reserve class at a departure (§4: an observed face cannot carry a one-hot target).
+- **Soft, `ReceivingFaceRatio`.** This form compares an actually received face where one is admitted. It
+  needs the acoustic receipt transported into native log-amplitude and lifted-phase coordinates with their
+  units; the raw ring quadrature is not such a chart. That transport is owed, and this step uses no soft
+  target.
+- **The producing acoustic receipt** (below) supplies the chart, source, clock and encounter provenance of
+  both forms. Both arithmetic owners assign that provenance to the producing interaction owner.
 - Its implemented consumer does not admit the tone's chart. `BoundJointWorld::new`
   (`hnn/physical/action/world.rs`) requires a cell-free identity decoder, no located chart, no Preimage
   Fibre, equal clock steps and a fixed receiving-map rate. `Word::admit_source_boundary` requires a
@@ -139,8 +151,8 @@ interaction owner.
     crossing. No predicted symbol answers are authored.
 - **The missing join is concrete.** The persistent loaded ring and current, the actual acoustic face and the
   producing native Word on a common clock are joined to the native receiving-return law
-  (`Word::return_observed_receiving`, `ReceivingFaceRatio`), with the same producer, clock and publication
-  checks. Obstructed chart evidence is kept as a typed fibre: never discarded, and never labelled as an old
+  (`Word::return_observed_receiving`), with the same producer, clock and publication checks, and with the
+  categorical and soft target forms named above. Obstructed chart evidence is kept as a typed fibre: never discarded, and never labelled as an old
   class.
 - **An out-of-dictionary arrival is not by itself a new observable dimension.** The comparison is returned
   first. The founding law runs only when its reached form separates the old quotient, and its closure assumes
