@@ -148,6 +148,13 @@
    "wall_ns": 28569999208,
    "peak_rss_kib": 20384
   },
-  "validator": "the sole native-validation queue (Codex)"
+  "validator": "the sole native-validation queue (Codex)",
+  "operational": {
+   "bare_per_ring_average_ceiling_ns": "[379, 1073]",
+   "receipt_per_ring_average_ceiling_ns": "[80816, 181249]",
+   "identity_peak_rss": "2551/128 MiB",
+   "receive_peak_rss": "637/32 MiB",
+   "kernel_only_corpus_sizing_ns": "5794034668 x 24 x 1073 / 12 = 12433998397528, in [3, 4) hours, a one-utterance linear sizing"
+  }
  }
 }

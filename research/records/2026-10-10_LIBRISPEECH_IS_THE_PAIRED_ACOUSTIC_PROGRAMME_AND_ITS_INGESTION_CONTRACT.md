@@ -181,8 +181,11 @@ Each of M2–M4 fixes its acceptance before its source, from M1's measured rate.
   - Against the rational lattice port's about 0.95 ms per ring-tick, the bare kernel is three orders of magnitude
     faster. That rate was measured with the census and codec work beside it.
 - **The corpus projection.** `train-clean-100` holds 5794034668 native samples (the admitted manifest: 28539
-  utterances, 251 speakers). At the largest measured bare cost, the bank is
-  `5794034668 × 24 × 742 = 103180169367744` thread-ns, `8598347447312` ns on 12 threads.
+  utterances, 251 speakers).
+  - The developer read's largest bare cost was 742 ns. The native run's per-ring average ceilings reached 1073 ns
+    (the validator's operational readout), and the projection takes the larger.
+  - The bank is `5794034668 × 24 × 1073 / 12 = 12433998397528` ns on 12 threads, in `[3, 4)` hours.
+  - This is a one-utterance linear sizing. Corpus decode, load, traversal and sustained memory are unmeasured.
   - The whole-step receipt is a validation instrument and is not projected over the corpus.
   - On the corpus, the bare kernel's per-tick remainder check carries the balance, which closes identically.
 - **Scope.** Nothing is learned in M1. It is the exact receiving path that M2–M4 consume, with the joins they owe
