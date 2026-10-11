@@ -2312,7 +2312,8 @@ fn swap_pass(
     let initial = initial.expect("the contact's initial state");
     let frozen = transcript.constitution().commit();
     let recorded: Vec<RecordedUtterance> = held.iter().map(|(id, _, samples, _)| record_utterance(b, id, samples)).collect();
-    // Each held audio is staged on the frozen base before any fork, under W and under W₀.
+    // Each held audio is staged on the frozen base before any fork, under W and under W₀: its own hard unit.
+    let staging = Instant::now();
     let mut stages = Vec::new();
     let mut zero_stages = Vec::new();
     for ((id, ..), r) in held.iter().zip(&recorded) {
@@ -2320,6 +2321,7 @@ fn swap_pass(
         stages.push(r.reference.stage_endpoint(&r.resident, &r.pending, chart.1, &transcript, &declared_t, id, &contact, &metric).unwrap());
         zero_stages.push(r.reference.stage_endpoint(&r.resident, &r.pending, chart.1, &transcript, &declared_t, id, &initial, &metric).unwrap());
     }
+    println!("§swap hard unit held staging passage: both audios under W and W₀, {} ns", staging.elapsed().as_nanos());
     let mut phi: [[Rat; 2]; 2] = std::array::from_fn(|_| std::array::from_fn(|_| Rat::zero()));
     let mut phi_zero: [[Rat; 2]; 2] = std::array::from_fn(|_| std::array::from_fn(|_| Rat::zero()));
     let mut y: [Option<Vec<Rat>>; 2] = [None, None];
@@ -2358,9 +2360,16 @@ fn swap_pass(
     let contributions: Vec<Rat> = p1.iter().zip(p2).zip(y1.iter().zip(y2)).map(|((a, b), (c, d))| (a - b) * (c - d)).collect();
     let sum: Rat = contributions.iter().cloned().sum();
     assert_eq!(sum, delta, "Δ = (p_1 − p_2)ᵀ G (y_1 − y_2) with G = I");
+    // The fixed baseline guard: at the contact's initial state the interaction is exactly zero.
+    assert!(delta_zero.is_zero(), "W₀ reads Δ = 0");
+    let (f1, f2) = (stages[0].carrier(), stages[1].carrier());
     let columns = [phi[0][0] < phi[1][0], phi[1][1] < phi[0][1]];
     let rows = [phi[0][0] < phi[0][1], phi[1][1] < phi[1][0]];
-    let blockers: Vec<&str> = [(p1 == p2, "p_1 = p_2: the two audio predictions coincide"), (y1 == y2, "y_1 = y_2: the two transcript reads coincide")]
+    let blockers: Vec<&str> = [
+        (f1 == f2, "f_1 = f_2: the two acoustic terminal carriers coincide"),
+        (p1 == p2, "p_1 = p_2: the two audio predictions coincide under W"),
+        (y1 == y2, "y_1 = y_2: the two transcript reads coincide"),
+    ]
         .into_iter()
         .filter_map(|(hit, why)| hit.then_some(why))
         .collect();
