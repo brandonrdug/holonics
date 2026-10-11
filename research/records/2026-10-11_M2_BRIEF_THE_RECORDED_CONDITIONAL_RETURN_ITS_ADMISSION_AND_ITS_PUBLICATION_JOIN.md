@@ -51,6 +51,11 @@ Paths are under `crates/holonics/src/hnn/`, at HEAD `4b76ce2c0`, whose source is
 
 ## The law (the reviewer's equations, at their consumers)
 
+**Precision** (Codex c90efeee). The column from the absorbed `e` into the recorded state and its reflection is zero.
+The reflected `b` row is zero only after the recorded point, material and pressure variations are restricted to zero; in
+a full boundary transpose it depends on the recorded state and on `a`. A blanket zero adjoint for the source ring is
+invalid, because the recorded source's junction outgoing waves still reach endogenous contacts.
+
 **Provenance.** At reception, the recorded pressure is exterior data: `δa = 0`. The recorded resonator's material and
 its actual recorded opening and remainders are fixed, and the recorded ring's storage is excluded from deposition
 (`Π_int′`). Hence `δb = 0` for every admitted material variation.
@@ -155,6 +160,39 @@ its actual recorded opening and remainders are fixed, and the recorded ring's st
 
 Until both exist, the fixture's cold check is the second publication's own constitution-plus-carry remount
 (`acceptance_cold`), stated as narrower. The whole-passage remount is asserted to be refused with its named reasons.
+
+## M2′, the charted recorded landing (real speech; recovered owners and the remaining issue)
+
+**Reused laws** (Codex c90efeee):
+- Lean `HNN/LatticeWord`: `feedback_tick`, `feedback_accounting`, `carried_word_accounting`; `executed_adjoint_pairing`
+  and `executed_adjoint_unique` on the actual chart `X̂`; `exact_adjoint_pairing_defect`;
+  `inverse_chart_adjoint_deviation`. None of them asserts a derivative of the nearest quantizer.
+- `Operands::unsplit` (`propagation.rs:1109`) re-represents the same executed `X̂`, junction weights and certificates
+  without transient splitting.
+  - `prediction/charted.rs::source_return_error` uses it to pair the unsplit response with the actual bounded return,
+    reporting the split rounding, operator and covector errors.
+  - The pattern is reusable. It is source- and `R`-only and unrecorded today, and is not claimed to certify recorded
+    `C`, `K` or `D`.
+- `ratio.rs:30-42`: the odometer covector descends the smooth grain representative, with no quantized
+  strict-decrease claim.
+- `FiniteDecrease::decide`, `admit` and `reading_identity` certify the actual carried face-code enclosures and the exact
+  phase excess, and their theorem needs no exact-unsplit Word.
+  - So the smallest honest charted landing keeps that decision **unchanged** and claims only the actual
+    executed-chart and carry comparison's decrease, never an ideal continuum decrease.
+  - It needs a properly bound recorded producer, re-read and continuation, and the carried conditional pairing. No new
+    loss law is needed.
+
+**The remaining issue is producing the proposal.**
+- `first_reach`, `deposited_with_contact_spans_at` and `prepare_admitted` call the exact-only `FiniteContactSpans::of`,
+  independently of `land`'s guard.
+- The charted fallback `deposited(deposit)` has only its historical conditional certificate.
+- Before those APIs can issue or recompute a candidate, M2′ needs one of two things:
+  - a recorded, charted conditional gain witness, with its forcing and split residuals;
+  - a separately defined single-candidate a-posteriori proposal.
+- Physical storage, `η c ≤ 1`, the exact factor carry and budget, and the held-work gates stay mandatory. No fake exact
+  span is fed.
+- The finite decision can then validate a reached proposal without claiming that its carried odometer gradient is the
+  derivative of quantized dynamics.
 
 ## Unsupported scopes and failures (refused or receipted, never silently admitted)
 
