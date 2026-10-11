@@ -969,6 +969,19 @@ Lean `TargetFace`, checked exactly per arrival, not formal-checked] (`hnn::wave:
   - Timing still encloses the old step, the face's step and the diagnostic together; the inverse is not timed
     alone.
 
+[measured, validated natively at `e61c7986` (Codex, 627ca3c9)] **The target face's independent validation.**
+- Passed: `target_face` 6, `map_carry` 5, `recording` 7, gate 1 (63), the release build, the 40+20 pilot, and the
+  full 16000 + 15440 read (wall `321234751054` ns; peak 39528 KiB).
+- In the pilot, with no refusal, the exact consumer join between the internal and exterior statistics was checked.
+- The full read reproduces the developer readings:
+  - 15974 publications, 1 statistics-only receipt and 24 atomic refusals; 15975 of 15999 training pairs
+    absorbed;
+  - the training comparison at `[7614/10000, 7615/10000)` of zero's;
+  - the frozen later comparison at `[1015/1000, 1016/1000)`, below zero at 8148 of 15440;
+  - all 31440 prior five-reading notes numerically unchanged.
+- The scope stays local: the fixed reader and chart, with no portable identity, unseen transfer, cause, acquisition
+  or hardware claim.
+
 ## 13. The prequential test: does continuing the target law lower the later total?
 
 [definition; the source reviewer's acceptance 059a1da8 and Codex's fixed claim f3a5727b, adopted]
