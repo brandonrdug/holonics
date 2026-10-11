@@ -130,7 +130,11 @@ The qualifications remain binding:
   - The recorded ring ticks once per sample, on the recording's continuing point (`Resident::recording`).
   - The transcript ring advances once per driven arrival.
   - The joined current carries both lifts, and a region is 160 recorded ticks, an epoch at the receiver's section.
-- **Training correspondence** (declared, exterior lineage; missing interface M4):
+- **Revised (Codex edb577fa): alignment is optional.** Unaligned utterances enter paired learning immediately, with
+  their correspondence unresolved and kept (M8, extended to teaching). An alignment, where present, narrows the fibre,
+  and its rights block only that annotation consumer. The joined field's acceptance holds at its fixed-recording scope
+  only (M2 brief, "Reconciled").
+- **Training correspondence, where an alignment exists** (declared, exterior lineage; M4):
   - Word alignment fixes each word's region interval. Word times plus the character order inside each word do not fix
     the characters' arrival times (Codex 114c0a1e).
   - So the correspondence inside a word stays **plural**: the word's characters arrive, in order, within its declared

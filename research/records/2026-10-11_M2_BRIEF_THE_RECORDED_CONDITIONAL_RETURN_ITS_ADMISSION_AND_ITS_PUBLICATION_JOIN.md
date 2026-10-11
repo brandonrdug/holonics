@@ -211,6 +211,58 @@ its actual recorded opening and remainders are fixed, and the recorded ring's st
 - **The certified fallback** (`deposited_with_contact_spans`, `continuation.rs:12-16`, `649-652`) can publish with no
   lattice move. The fixture records which branch landed and does not count a fallback as a move.
 
+## Reconciled with the independent R6 review (Codex edb577fa)
+
+The joined field is accepted only at its declared fixed-recording scope, not as a completed restoration.
+
+1. **The actual driven consumer.**
+   - `communicate_contact` builds `DamagedSection::of_runs` (`physical/contact.rs:143`), whose `admit` requires an
+     identity decoder and one source tick per station. The driven entrance uses the moment decoder, so this consumer
+     does not admit the transcript path.
+   - M2's fixture keeps a located or identity native source, inside that consumer's valid restriction.
+   - The transcript path needs **J2**, a driven-entrance contact consumer that certifies four things: the driven
+     decoder square (`D E = ρ` on the moment chart), role-specific source injection, synchronization of the source and
+     receiver clocks, and the power accounting.
+   - The current restriction stays until J2 is proved. Generalizing `field.sources` does not discharge it.
+2. **Plasticity and publication.**
+   - `δb = 0` holds because the recorded resonator's material is excluded from deposition, so acoustic resonator
+     plasticity is **not** restored in this scope. The recorded resonator is a fixed boundary instrument; the field's
+     other rings and its contacts learn.
+   - **The publication choice** (agent-inferred): M2 publishes the contacts' `C`, `K` and `D` only, through the
+     existing certified owner.
+   - Any other owner's publication (`R`, `E` or pair outputs, through `PhysicalLearning`) follows only after a
+     contemporary re-read on the published constitution, with a fresh comparison and the actual operand and state
+     transport.
+   - Each comparison gives one certified publication. No combined certificate is claimed, and no stale covector is
+     spliced in.
+   - A fixed recording is not action-responsive because its power books close.
+3. **The prior.**
+   - `with_scaled_prior` takes only `k ≥ 0` (`H₀ = 2^k I`, `constitution.rs:2172`). Founding a smaller prior from a
+     small measured amplitude needs `k < 0`, which is unsupported: missing law **M5′**, a negative-exponent founding
+     with its positivity and its chart `X̂ = 2^{−k} I`.
+   - A coordinate change with a correctly transported prior preserves the prior's dominance. It is not a repair of the
+     relative prior weight.
+   - M2's contact `C`, `K` and `D` carry no `NormalLaw` prior. The question arises when `R` learns.
+4. **Alignment is optional annotation.**
+   - Unaligned utterances enter paired learning immediately, with their correspondence unresolved and retained.
+   - Where an alignment exists, it narrows that fibre. Its rights issue blocks only the annotation consumer, never the
+     paired path.
+   - Word times leave the within-word correspondence plural.
+   - The paired path therefore needs **M8**, extended to teaching: a comparison over the monotone correspondence family
+     that keeps its fibre. Its law is owed. R6's training correspondence is revised to match.
+5. **Action, failure and remount.**
+   - M3 commits `ĉ` through `β⁻¹` on the image of the declared injective incidence `β`. A class outside that image is
+     refused; no identity is assumed.
+   - A Hold retains reception and teaching.
+   - Failure receipts must retain enough for recovery, with a future-sufficient consumer. Printed receipts are not
+     that consumer, so **M6** extends to failure-recovery retention.
+   - The whole remount (M7) carries material, the `NormalLaw` sufficient statistics, phase and carry, both source
+     roles, the clocks, the incidence and the unresolved fibres.
+   - No generated output is its own target truth.
+   - A fixed recording cannot supply an action-responsive returned consequence. R6's paired loop has teaching returns,
+     which are exterior arrivals independent of the action. An action-responsive return needs a participating world
+     (`physical/action.rs`, at its scope), and for speech that is outside this scope and named.
+
 ## Cold-state dependencies (M7, named; the fixture's cold check is narrower until they exist)
 
 - **M7a, a `RecordingCarry` serializer:** ring, coordinate, operands, lattice, state, remainders and clock, with
