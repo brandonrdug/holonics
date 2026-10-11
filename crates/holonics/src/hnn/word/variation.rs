@@ -784,7 +784,7 @@ impl Word<'_> {
                 .max()
                 .unwrap_or(0);
             let reached = steps.iter().map(|s| s.gradient.locus()).collect();
-            let deposit = Deposit::new(theta.commit(), vec![], steps, reached).with_reach(Reach {
+            let deposit = Deposit::new(&theta, vec![], steps, reached).with_reach(Reach {
                 receiver: phases.ring(),
                 stations: ratio
                     .stations()

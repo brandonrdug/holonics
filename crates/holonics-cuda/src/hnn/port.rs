@@ -51,15 +51,16 @@ use holonics::compression::landmark::context::{
     LandmarkDeclaration, Landmarks, Letter, code_length,
 };
 use holonics::hnn::constitution::{
-    CAMPAIGN_ONE_BUDGET, Carrier, DepositReading, LandmarkStep, LinearLocus, gamma_length,
+    CAMPAIGN_ONE_BUDGET, Carrier, LandmarkStep, LinearLocus, gamma_length,
 };
 use holonics::hnn::keys::{self, KeyLocation};
 use holonics::hnn::encoding::Encoded;
 use holonics::hnn::moment::{Ingested, SourceCapacity};
 use holonics::hnn::pending::Against;
 use holonics::hnn::port::{
-    Census, Deposit, ExecutionPort, Handle, MomentId, PendingId, PortReceipt, Pullback,
-    ReceiptDetail, StagedId, Transpose, port_receipt, release_width, resonance_reading,
+    Census, CompareReturn, Deposit, DepositReturn, Emission, ExecutionPort, Handle, IngestReturn,
+    Issuer, MomentId, PendingId, PortReceipt, Pullback, ReceiptDetail, ReleaseReturnOf, StagedId,
+    Transpose, port_receipt, release_width, resonance_reading,
     source_order, stepped, wrote_all,
 };
 use holonics::hnn::propagation::path_attenuation;
@@ -69,7 +70,9 @@ use holonics::hnn::reference::{
     ChartTally, ComparePhase, Cut, Declared, ExposedResident, Exposure, Reception,
     WallTimes, carry_bits, compare_phase, compose, expose, expose_from, window_code_length,
 };
-use holonics::hnn::retention::{Diamond, aeon_readings, collapse, contained, retained, separator};
+use holonics::hnn::retention::{
+    Diamond, aeon_readings, collapse_carrying, contained, retained, separator,
+};
 use holonics::hnn::{
     Absorption, ActiveAddress, AeonBoundary, ChartKey, ChartReading, Constitution,
     ConstitutionRead, Current, Faces, Field, HnnError, Locus, PendingRatio, ReceivingPhases,
@@ -275,7 +278,9 @@ pub struct Mounted<'c> {
     moments: BTreeMap<MomentId, MomentSlot<'c>>,
     pending: BTreeMap<PendingId, PendingSlot<'c>>,
     staged: BTreeMap<StagedId, Deposit>,
-    next: u64,
+    /// The issuance the host reference shares (`holonics::hnn::port::Issuer`): the card's handles
+    /// carry this occurrence and are admitted on no other resident (G14).
+    issuer: Issuer,
     admitted: Vec<ReceivingPhases>,
     parametric: ClockLift,
     aeon: AeonState,
@@ -323,9 +328,8 @@ impl<'c> Mounted<'c> {
         self.traffic.set(traffic);
     }
 
-    fn fresh(&mut self) -> u64 {
-        self.next += 1;
-        self.next
+    fn fresh<H: holonics::hnn::port::Issued>(&mut self) -> Result<H, HnnError> {
+        self.issuer.issue()
     }
 
     /// Share the tree's wall time by part with the port (exterior).
@@ -635,8 +639,10 @@ impl<'c> Resident<'c> {
         field: &Field,
         current: &Current,
         constitution: Constitution,
-        carry: ReceptionCarry,
+        carry: holonics::hnn::DeclaredCarry,
     ) -> Result<Mounted<'c>, HnnError> {
+        // A declared carried end (G14): this mount binds nothing between current, material and carry.
+        let carry = carry.carry().clone();
         if !matches!(self.reception, Reception::Carry(_)) || !carry.fits(field) {
             return Err(HnnError::ContinuingState {
                 what: "a carried end mounted at rest or of another field's shape",
@@ -749,7 +755,7 @@ impl<'c> Resident<'c> {
             moments: BTreeMap::new(),
             pending: BTreeMap::new(),
             staged: BTreeMap::new(),
-            next: 0,
+            issuer: Issuer::mounted()?,
             admitted,
             parametric,
             aeon: AeonState {
@@ -894,6 +900,7 @@ impl<'c> Resident<'c> {
             scored,
             holon,
             covector,
+            comparison,
         } = compare_phase(field, &resident.constitution, ratio, against, target)?;
         resident.constitution.receiving_map(phases.ring()).ok_or(
             HnnError::MissingReceivingMap {
@@ -939,9 +946,10 @@ impl<'c> Resident<'c> {
             ratio,
             &slot.opening.host(),
             &back,
-            targets,
-            &scored.steps,
+            &comparison,
         )?;
+        // Staged under the card resident's own occurrence (G14 §3): no other resident publishes it.
+        let deposit = resident.issuer.stage(deposit)?;
         wall.compose = start.elapsed();
         let code_length = window_code_length(&scored.model)?;
         let order = source_order(field, ratio.anchor(), ratio.moment().cells());
@@ -1028,13 +1036,10 @@ impl<'c> ExecutionPort for Resident<'c> {
         resident: &mut Mounted<'c>,
         moment: Option<&MomentId>,
         cells: &Encoded,
-    ) -> Result<
-        (
-            MomentId,
-            InteractionReturn<Ingested, (), (), Vec<ReceivingPhases>, PortReceipt>,
-        ),
-        HnnError,
-    > {
+    ) -> Result<(MomentId, IngestReturn), HnnError> {
+        if let Some(moment) = moment {
+            resident.issuer.admit(moment)?;
+        }
         if resident.aeon.awaiting {
             return Err(HnnError::AeonAwaitingClose);
         }
@@ -1065,7 +1070,7 @@ impl<'c> ExecutionPort for Resident<'c> {
                 });
             }
             None => {
-                let id = MomentId(resident.fresh());
+                let id: MomentId = resident.fresh()?;
                 let card =
                     ResidentMoment::open(self.card, &field, &resident.current).map_err(device)?;
                 resident.moments.insert(
@@ -1217,12 +1222,9 @@ impl<'c> ExecutionPort for Resident<'c> {
         let order = source_order(&field, resident.current.lift(), n);
         Ok((
             id,
-            InteractionReturn {
-                forward: Component::Present(ingested),
-                pullback: Component::Absent("ingestion produces no covector"),
-                deposit: Component::Absent("ingestion deposits nothing"),
-                order: Component::Present(order),
-                phases: Component::Absent("nothing is read at ingest"),
+            IngestReturn {
+                forward: ingested,
+                order,
                 receipt: port_receipt(&ticks, &Rat::one(), work, detail)?,
             },
         ))
@@ -1321,6 +1323,7 @@ impl<'c> ExecutionPort for Resident<'c> {
         ),
         HnnError,
     > {
+        resident.issuer.admit(moment)?;
         if resident.pending.len() >= self.pending_capacity {
             return Err(HnnError::PendingCapacity {
                 capacity: self.pending_capacity,
@@ -1435,7 +1438,7 @@ impl<'c> ExecutionPort for Resident<'c> {
         };
         resident.wall.refine_read += read;
         resident.wall.release += start.elapsed();
-        let id = PendingId(resident.fresh());
+        let id: PendingId = resident.fresh()?;
         resident.pending.insert(
             id,
             PendingSlot {
@@ -1470,13 +1473,8 @@ impl<'c> ExecutionPort for Resident<'c> {
         resident: &mut Mounted<'c>,
         pending: PendingId,
         target: &Encoded,
-    ) -> Result<
-        (
-            StagedId,
-            InteractionReturn<HolonRatio, Pullback, Deposit, Vec<ReceivingPhases>, PortReceipt>,
-        ),
-        HnnError,
-    > {
+    ) -> Result<(StagedId, CompareReturn), HnnError> {
+        resident.issuer.admit(&pending)?;
         let field = resident.field.clone();
         let slot = resident
             .pending
@@ -1512,7 +1510,7 @@ impl<'c> ExecutionPort for Resident<'c> {
                 } = slot;
                 resident.ledger.arrive(code_length, targets.len() as u64);
                 resident.wall = add(resident.wall, wall);
-                let id = StagedId(resident.fresh());
+                let id: StagedId = resident.fresh()?;
                 resident.staged.insert(id, deposit.clone());
                 resident.arrived = Some(Arrived {
                     ratio,
@@ -1522,12 +1520,12 @@ impl<'c> ExecutionPort for Resident<'c> {
                 });
                 Ok((
                     id,
-                    InteractionReturn {
-                        forward: Component::Present(holon),
-                        pullback: Component::Present(pullback),
-                        deposit: Component::Present(deposit),
-                        order: Component::Present(order),
-                        phases: Component::Present(vec![phases]),
+                    CompareReturn {
+                        forward: holon,
+                        pullback,
+                        deposit,
+                        order,
+                        phases: vec![phases],
                         receipt,
                     },
                 ))
@@ -1543,10 +1541,8 @@ impl<'c> ExecutionPort for Resident<'c> {
         &self,
         resident: &mut Mounted<'c>,
         staged: StagedId,
-    ) -> Result<
-        InteractionReturn<(), (), DepositReading, Vec<ReceivingPhases>, PortReceipt>,
-        HnnError,
-    > {
+    ) -> Result<DepositReturn, HnnError> {
+        resident.issuer.admit(&staged)?;
         let slot = resident
             .staged
             .get(&staged)
@@ -1564,7 +1560,7 @@ impl<'c> ExecutionPort for Resident<'c> {
         let start = Instant::now();
         // The budget reads the resident's retention, as the host's (record B §8).
         let retention = retained(&field, &resident.admitted, self.reception.opens());
-        let (next, reading) = match resident.constitution.deposited_within(slot, &retention) {
+        let (next, reading) = match resident.constitution.published(slot, &retention, &resident.issuer) {
             Ok(published) => published,
             Err(refusal @ HnnError::ConstitutionBudget { .. }) => {
                 resident.staged.remove(&staged);
@@ -1769,12 +1765,8 @@ impl<'c> ExecutionPort for Resident<'c> {
         resident.wall.tree_deposit += tree_deposit;
         resident.wall.reread += reread_time;
         resident.publish_tree_times();
-        Ok(InteractionReturn {
-            forward: Component::Present(()),
-            pullback: Component::Absent("a deposit consumes covectors"),
-            deposit: Component::Present(reading),
-            order: Component::Absent("a deposit leaves the source order unchanged"),
-            phases: Component::Absent("nothing is read by a deposit"),
+        Ok(DepositReturn {
+            deposit: reading,
             receipt,
         })
     }
@@ -1784,7 +1776,8 @@ impl<'c> ExecutionPort for Resident<'c> {
         resident: &mut Mounted<'c>,
         pending: &PendingId,
         decision: &DecisionRule,
-    ) -> Result<InteractionReturn<Faces, (), (), Vec<ReceivingPhases>, PortReceipt>, HnnError> {
+    ) -> Result<ReleaseReturnOf, HnnError> {
+        resident.issuer.admit(pending)?;
         let slot = resident
             .pending
             .remove(pending)
@@ -1847,23 +1840,27 @@ impl<'c> ExecutionPort for Resident<'c> {
             field.step(),
             ExactWork::nothing(),
             ReceiptDetail::Release {
-                width,
+                width: width.clone(),
                 tolerance,
-                decision: decided,
+                decision: decided.clone(),
                 split,
             },
         )?;
         receipt.unresolved = faces.faces.iter().map(|face| face.fibres()).collect();
-        Ok(InteractionReturn {
-            forward: if released {
-                Component::Present(faces)
-            } else {
-                Component::Absent("the declared rule did not release at this receiver")
-            },
-            pullback: Component::Absent("release is forward only"),
-            deposit: Component::Absent("FOUND is campaign 3's; the RIDE/FOUND split is a reading"),
-            order: Component::Present(order),
-            phases: Component::Present(vec![phases]),
+        // A hold is a typed non-emission with its actual decision, width and fibres (G14 §7).
+        let forward = if released {
+            Emission::Released(faces)
+        } else {
+            Emission::Held {
+                decision: decided,
+                width,
+                unresolved: receipt.unresolved.clone(),
+            }
+        };
+        Ok(ReleaseReturnOf {
+            forward,
+            order,
+            phases: vec![phases],
             receipt,
         })
     }
@@ -1892,7 +1889,20 @@ impl<'c> ExecutionPort for Resident<'c> {
         // handles' separators and the first law's re-read are formed before the resident's state
         // moves, so a refusal leaves the aeon awaiting its boundary as it stood.
         let mut constitution = resident.constitution.clone();
-        let collapsed = collapse(&field, &mut constitution, admitted, self.reception.opens())?;
+        // The staged deposits the collapse carries, re-bound to the collapsed material (G14 §3).
+        let staged: Vec<(StagedId, &Deposit)> = resident.staged.iter().map(|(id, d)| (*id, d)).collect();
+        let (collapsed, carried) = collapse_carrying(
+            &field,
+            &mut constitution,
+            admitted,
+            self.reception.opens(),
+            &staged.iter().map(|(_, d)| *d).collect::<Vec<_>>(),
+        )?;
+        let carried_staged: Vec<(StagedId, Deposit)> = staged
+            .iter()
+            .zip(carried)
+            .filter_map(|((id, _), carried)| carried.map(|d| (*id, d)))
+            .collect();
         // The descended constitution published on the card at the same commit.
         let descended = Rc::new(Publication::publish(
             self.card,
@@ -2026,6 +2036,9 @@ impl<'c> ExecutionPort for Resident<'c> {
                 slot.opening = opening;
             }
         }
+        for (id, deposit) in carried_staged {
+            resident.staged.insert(id, deposit);
+        }
         for (id, _) in &refused_staged {
             resident.staged.remove(id);
         }
@@ -2091,6 +2104,11 @@ impl<'c> ExecutionPort for Resident<'c> {
         resident: &mut Mounted<'c>,
         handle: Handle,
     ) -> Result<InteractionReturn<(), (), (), Vec<ReceivingPhases>, PortReceipt>, HnnError> {
+        match handle {
+            Handle::Moment(id) => resident.issuer.admit(&id)?,
+            Handle::Pending(id) => resident.issuer.admit(&id)?,
+            Handle::Staged(id) => resident.issuer.admit(&id)?,
+        }
         let bits = match handle {
             Handle::Moment(id) => resident.moments.remove(&id).map(|m| m.host.dense_bits()),
             // The discarded refinement's word ran, and its refine already carried its end.

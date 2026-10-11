@@ -363,7 +363,7 @@ fn the_first_reach_commits_its_proposed_reach_or_refuses_typed() {
         .deposited_with_contact_spans(&issued.deposit, &spans)
         .unwrap();
     // A deposit at the same commit and reach with no stepping family: nothing can reach.
-    let unreached = Deposit::new(theta.commit(), vec![], vec![], vec![])
+    let unreached = Deposit::new(&theta, vec![], vec![], vec![])
         .with_reach(issued.deposit.reach().unwrap().clone());
     assert_eq!(
         theta.first_reach(&unreached, &spans).unwrap(),

@@ -3991,6 +3991,16 @@ pub struct SourceStep {
     pub bits: u64,
 }
 
+/// [definition; agent-inferred, October 11; the enforcement record §5] **A declared new founding's
+/// reading** ([`Constitution::refounded_ports`]): the loci founded anew, and each one's exact bits
+/// before and after, in the same order. The learned material it released is the difference.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Refounding {
+    pub loci: Vec<Locus>,
+    pub before: Vec<u64>,
+    pub after: Vec<u64>,
+}
+
 /// [definition] **What a deposit's publication reads** (module header, "The committed energy bound,
 /// enforced at the commit"): the certified storage growth `ε_k` of the storage forms the deposit
 /// changes (`Q_(k+1) ⪯ (1 + ε_k) Q_k`; a deposit with none certified is refused) and the product
@@ -5271,8 +5281,207 @@ impl Constitution {
         Ok(Some((next, reading)))
     }
 
-    /// **Replace one ring's standing, source port or receiving map** (a test and control chart).
+    /// [definition; agent-inferred, October 11; the enforcement record §5] **Whether a locus is at
+    /// its founding**: no deposit has reached it (its clock is zero), it carries no remainder, and
+    /// its laws are their founding members (a source port's unit prior; a receiving map's declared
+    /// prior on its carrier, with its landmark tree empty). A declaration ([`Constitution::with_ports`],
+    /// [`Constitution::with_pair`], [`Constitution::with_transport`], [`Constitution::with_tree`]) is
+    /// admitted only there. Learned material changes only through a publication (a deposit, a
+    /// forgetting, a re-base), a continuation owner, or a declared new founding
+    /// ([`Constitution::refounded_ports`]).
+    pub fn at_founding(&self, locus: Locus) -> bool {
+        if self.clock(locus) != 0 || self.carries.keys().any(|(at, _)| *at == locus) {
+            return false;
+        }
+        match locus {
+            Locus::SourcePort(ring) => self
+                .rings
+                .get(ring)
+                .and_then(|material| material.source.as_ref())
+                .is_none_or(NormalLaw::is_founding),
+            Locus::ReceivingMap(ring) => self.rings.get(ring).is_some_and(|material| {
+                let law = material.receiving.as_ref().is_none_or(|law| {
+                    let mut founding = NormalLaw::with_receiving_prior(
+                        law.map.clone(),
+                        law.receiving_prior().unwrap_or(0),
+                    );
+                    founding.carrier = law.carrier;
+                    *law == founding
+                });
+                let tree = material
+                    .tree
+                    .as_ref()
+                    .is_none_or(|tree| *tree == tree.founding());
+                let population = material
+                    .population
+                    .as_ref()
+                    .is_none_or(|population| *population == population.founding());
+                law && tree && population
+            }),
+            _ => true,
+        }
+    }
+
+    /// Refused with [`HnnError::LearnedMaterial`] unless `locus` is at its founding.
+    fn declared_at_founding(&self, locus: Locus) -> Result<(), HnnError> {
+        if self.at_founding(locus) {
+            Ok(())
+        } else {
+            Err(HnnError::LearnedMaterial { locus })
+        }
+    }
+
+    /// **Declare one ring's standing, source port or receiving map** (a founding and control
+    /// declaration). [definition; agent-inferred, October 11; the enforcement record §5] Refused
+    /// with [`HnnError::LearnedMaterial`] at a locus that is not at its founding
+    /// ([`Constitution::at_founding`]): replacing learned material here would reset its Gram,
+    /// chart, prior and carries with no commit, no material work and no held crossing. A live
+    /// replacement goes through the publication or continuation owners; a partial remount on new
+    /// ports is a declared new founding ([`Constitution::refounded_ports`]).
     pub fn with_ports(
+        self,
+        ring: usize,
+        standing: Option<Vec<Rat>>,
+        source: Option<ExactRatMatrix>,
+        receiving: Option<ExactRatMatrix>,
+    ) -> Result<Self, HnnError> {
+        if ring >= self.rings.len() {
+            return Err(HnnError::Shape {
+                what: "a declared ring of the constitution",
+                expected: self.rings.len(),
+                found: ring,
+            });
+        }
+        if standing.is_some() {
+            self.declared_at_founding(Locus::Standing(ring))?;
+        }
+        if source.is_some() {
+            self.declared_at_founding(Locus::SourcePort(ring))?;
+        }
+        if receiving.is_some() {
+            self.declared_at_founding(Locus::ReceivingMap(ring))?;
+        }
+        self.replaced_ports(ring, standing, source, receiving)
+    }
+
+    /// [definition; agent-inferred, October 11; the enforcement record §5] **A declared new founding
+    /// on new ports** (a partial remount with its narrower scope, named as such): the ports
+    /// [`Constitution::with_ports`] declares, on material at any stage, each named locus founded
+    /// anew whole and the commit advanced, so a deposit staged on the predecessor is refused
+    /// ([`HnnError::StaleDeposit`]). Founded anew means every learned part of the locus at its
+    /// canonical founding, its deposit clock and carried remainders retired with it:
+    /// - a standing: the declared standing, its statistic zero;
+    /// - a source port: the declared map at the unit prior, the unit transport, its pair ports and
+    ///   their statistic blank (a declared pair port is declared again by
+    ///   [`Constitution::with_pair`], admitted on the founded locus);
+    /// - a receiving map: the declared map at its founding member, the landmark tree and the
+    ///   receiver's population at their founding.
+    ///
+    /// The consumer equation is checked before the founding is returned: each named locus is
+    /// [`Constitution::at_founding`]. The reading names the loci and their exact bits before and
+    /// after. It is a new founding, never a continuation: the predecessor's learned material at
+    /// those loci is released whole, and a resident built on it is a new occurrence (the endgame
+    /// record §3h).
+    pub fn refounded_ports(
+        self,
+        ring: usize,
+        standing: Option<Vec<Rat>>,
+        source: Option<ExactRatMatrix>,
+        receiving: Option<ExactRatMatrix>,
+    ) -> Result<(Self, Refounding), HnnError> {
+        let loci: Vec<Locus> = [
+            standing.is_some().then_some(Locus::Standing(ring)),
+            source.is_some().then_some(Locus::SourcePort(ring)),
+            receiving.is_some().then_some(Locus::ReceivingMap(ring)),
+        ]
+        .into_iter()
+        .flatten()
+        .collect();
+        let bits = |theta: &Self| -> Vec<u64> {
+            let by_locus = theta.bits_by_locus();
+            loci.iter()
+                .map(|locus| {
+                    by_locus
+                        .iter()
+                        .find(|(at, _)| at == locus)
+                        .map_or(0, |(_, bits)| *bits)
+                })
+                .collect()
+        };
+        if ring >= self.rings.len() {
+            return Err(HnnError::Shape {
+                what: "a declared ring of the constitution",
+                expected: self.rings.len(),
+                found: ring,
+            });
+        }
+        let before = bits(&self);
+        let commit = self.commit;
+        let mut next = self.replaced_ports(ring, standing, source, receiving)?;
+        for locus in &loci {
+            next.clocks.remove(locus);
+            next.carries.retain(|(at, _), _| at != locus);
+            let material = &mut next.rings[ring];
+            match locus {
+                Locus::Standing(_) => material.standing_scale = Rat::zero(),
+                Locus::SourcePort(_) => {
+                    material.transport = Rat::one();
+                    for (_, pair) in &mut material.pairs {
+                        *pair = PairPort::new(
+                            zero_family(pair.outputs()),
+                            zero_family(pair.current_reads()),
+                            zero_family(pair.earlier_reads()),
+                        )?;
+                    }
+                    material.pair_scale = Rat::zero();
+                }
+                Locus::ReceivingMap(_) => {
+                    material.tree = material.tree.as_ref().map(Landmarks::founding);
+                    material.population =
+                        material.population.as_ref().map(PortPopulation::founding);
+                }
+                _ => {}
+            }
+        }
+        if let Some(locus) = loci.iter().find(|locus| !next.at_founding(**locus)) {
+            return Err(HnnError::LearnedMaterial { locus: *locus });
+        }
+        next.commit = commit
+            .checked_add(1)
+            .ok_or(HnnError::HandleCounterExhausted)?;
+        let after = bits(&next);
+        Ok((
+            next,
+            Refounding {
+                loci,
+                before,
+                after,
+            },
+        ))
+    }
+
+    /// **A counterfactual replacement for refusal tests**: [`Constitution::with_ports`]'s replacement
+    /// on learned material with no commit, exactly the forged material the declarations refuse to
+    /// mint (G14). Built only so the tests show that its consumers refuse it.
+    #[cfg(test)]
+    pub(crate) fn counterfactual_ports(
+        self,
+        ring: usize,
+        standing: Option<Vec<Rat>>,
+        source: Option<ExactRatMatrix>,
+        receiving: Option<ExactRatMatrix>,
+    ) -> Result<Self, HnnError> {
+        self.replaced_ports(ring, standing, source, receiving)
+    }
+
+    /// **A counterfactual transport for refusal tests**, as [`Constitution::counterfactual_ports`].
+    #[cfg(test)]
+    pub(crate) fn counterfactual_transport(self, ring: usize, modulus: Rat) -> Result<Self, HnnError> {
+        self.transported(ring, modulus)
+    }
+
+    /// The ports' replacement both declarations share.
+    fn replaced_ports(
         mut self,
         ring: usize,
         standing: Option<Vec<Rat>>,
@@ -5379,7 +5588,17 @@ impl Constitution {
     /// passive: its energy a tick `ρ² ≤ 1`, its dissipation `1 − ρ² ≥ 0`), on the source port's
     /// lattice. Refused off a source ring, outside `(0, 1]`, or off the lattice. The executed
     /// comparison's move adopts it only when every condition of adoption holds (`hnn::executed`).
-    pub fn with_transport(mut self, ring: usize, modulus: Rat) -> Result<Self, HnnError> {
+    ///
+    /// [agent-inferred, October 11; the enforcement record §5] A declaration: refused with
+    /// [`HnnError::LearnedMaterial`] unless the source port is at its founding. A remount restores
+    /// its saved modulus by its own law ([`Constitution::continued`]).
+    pub fn with_transport(self, ring: usize, modulus: Rat) -> Result<Self, HnnError> {
+        self.declared_at_founding(Locus::SourcePort(ring))?;
+        self.transported(ring, modulus)
+    }
+
+    /// The transport modulus set, the declaration's and the remount's shared law.
+    fn transported(mut self, ring: usize, modulus: Rat) -> Result<Self, HnnError> {
         let material = self
             .rings
             .get_mut(ring)
@@ -5403,9 +5622,13 @@ impl Constitution {
         Ok(self)
     }
 
-    /// **Replace a receiving ring's landmark tree** (a test and control chart): refused off a
-    /// receiving ring, or for a tree of another declaration than the ring's.
+    /// **Declare a receiving ring's landmark tree** (a founding and control declaration): refused off
+    /// a receiving ring, for a tree of another declaration than the ring's, and (the enforcement
+    /// record §5) with [`HnnError::LearnedMaterial`] unless the receiving map is at its founding.
     pub fn with_tree(mut self, ring: usize, tree: Landmarks) -> Result<Self, HnnError> {
+        if self.rings.get(ring).is_some_and(|material| material.tree.is_some()) {
+            self.declared_at_founding(Locus::ReceivingMap(ring))?;
+        }
         let slot = self
             .rings
             .get_mut(ring)
@@ -5422,13 +5645,19 @@ impl Constitution {
         Ok(self)
     }
 
-    /// **Replace one source ring's pair port at a declared offset** (a test and control chart).
+    /// **Declare one source ring's pair port at a declared offset** (a founding and control
+    /// declaration): refused (the enforcement record §5) with [`HnnError::LearnedMaterial`] unless the
+    /// source port is at its founding, since the replacement retires the pair's carries with no
+    /// commit.
     pub fn with_pair(
         mut self,
         ring: usize,
         offset: usize,
         pair: PairPort,
     ) -> Result<Self, HnnError> {
+        if ring < self.rings.len() {
+            self.declared_at_founding(Locus::SourcePort(ring))?;
+        }
         let slot = self.rings[ring]
             .pairs
             .iter_mut()
@@ -6865,8 +7094,52 @@ impl Constitution {
     /// midpoint of the admissible side and is named in the reading ([`GainBacktrack`]): deposition
     /// never releases a family. The budget reads every unreleased locus: with no admitted family
     /// declared, the resident holds them all ([`Constitution::deposited_within`]).
-    pub fn deposited(&self, deposit: &Deposit) -> Result<(Self, DepositReading), HnnError> {
+    ///
+    /// [definition; agent-inferred, October 11; the enforcement record §3] Crate-private: the
+    /// candidate arithmetic of the roles that compare and deposit on their own material (the
+    /// predictor, the physical action, the contact cut). The public publication is
+    /// [`Constitution::published`].
+    pub(crate) fn deposited(&self, deposit: &Deposit) -> Result<(Self, DepositReading), HnnError> {
         self.deposited_within(deposit, &self.held())
+    }
+
+    /// [definition; agent-inferred, October 11; the enforcement record §3] **The checked
+    /// publication transaction** a backend's resident publishes a staged deposit through: refused
+    /// unless `issuer`'s occurrence staged it ([`crate::hnn::port::Issuer::stage`]) and it was
+    /// computed on this material at this commit; then [`Constitution::deposited_within`]'s law.
+    /// The resident's `issuer` is private to it, so a deposit one resident compared is published
+    /// by no other.
+    pub fn published(
+        &self,
+        deposit: &Deposit,
+        retained: &BTreeSet<Locus>,
+        issuer: &crate::hnn::port::Issuer,
+    ) -> Result<(Self, DepositReading), HnnError> {
+        if deposit.cut() != Some(issuer.occurrence()) {
+            return Err(HnnError::ForeignDeposit {
+                commit: deposit.commit(),
+            });
+        }
+        self.deposited_within(deposit, retained)
+    }
+
+    /// [definition; agent-inferred, October 11; the enforcement record §3] **The deposit's
+    /// producer**: refused at another commit ([`HnnError::StaleDeposit`]) and on other material
+    /// ([`HnnError::ForeignDeposit`]). Every successor law's entry reads it; the budget's retries on
+    /// a forgetting predecessor are the law's own and do not re-enter here.
+    fn admit_producer(&self, deposit: &Deposit) -> Result<(), HnnError> {
+        if deposit.commit() != self.commit {
+            return Err(HnnError::StaleDeposit {
+                staged: deposit.commit(),
+                published: self.commit,
+            });
+        }
+        if !deposit.produced_on(self) {
+            return Err(HnnError::ForeignDeposit {
+                commit: deposit.commit(),
+            });
+        }
+        Ok(())
     }
 
     /// [definition; agent-inferred, October 4; record B §8] **Every unreleased locus**, the
@@ -6894,11 +7167,12 @@ impl Constitution {
     /// changed in the deposit's own update ([`DepositReading::answer_change`]). Only a successor that
     /// every admitted forgetting leaves past `B_Θ` is refused with [`HnnError::ConstitutionBudget`],
     /// the predecessor published as it was.
-    pub fn deposited_within(
+    pub(crate) fn deposited_within(
         &self,
         deposit: &Deposit,
         retained: &BTreeSet<Locus>,
     ) -> Result<(Self, DepositReading), HnnError> {
+        self.admit_producer(deposit)?;
         self.within_budget(deposit, retained, None, PriorStep::Move)
     }
 
@@ -6912,6 +7186,7 @@ impl Constitution {
         deposit: &Deposit,
         retained: &BTreeSet<Locus>,
     ) -> Result<(Self, DepositReading), HnnError> {
+        self.admit_producer(deposit)?;
         self.within_budget(deposit, retained, None, PriorStep::Hold)
     }
 
@@ -6923,6 +7198,7 @@ impl Constitution {
         -> Result<(Self,DepositReading),HnnError>
     {
         Self::contact_only(deposit)?;
+        self.admit_producer(deposit)?;
         self.within_budget(deposit, &self.held(), Some(loaded), PriorStep::Move)
     }
 
@@ -7312,6 +7588,7 @@ impl Constitution {
         loaded: &crate::hnn::word::finite_gain::FiniteContactSpans,
     ) -> Result<Result<DeclaredExponents, DeclaredStepRefusal>, HnnError> {
         Self::contact_only(deposit)?;
+        self.admit_producer(deposit)?;
         match self.deposited_in(deposit, &self.held(), Some(loaded), DepositMode::FirstReach, PriorStep::Move)? {
             DepositOutcome::Reached(declared) => Ok(Ok(declared)),
             DepositOutcome::Refused(refusal) => Ok(Err(refusal)),
@@ -7338,6 +7615,7 @@ impl Constitution {
         declared: &DeclaredExponents,
     ) -> Result<Result<(Self, DepositReading, CommittedReach), DeclaredStepRefusal>, HnnError> {
         Self::contact_only(deposit)?;
+        self.admit_producer(deposit)?;
         match self.deposited_in(
             deposit,
             &self.held(),
@@ -10205,7 +10483,7 @@ impl Constitution {
         self.lattices = state.lattices.clone();
         for (g, saved) in state.rings.iter().enumerate() {
             if self.rings[g].source.is_some() {
-                self = self.with_transport(g, saved.transport.clone())?;
+                self = self.transported(g, saved.transport.clone())?;
             } else if !saved.transport.is_one() {
                 return Err(refuse("a transport modulus off a source ring"));
             }

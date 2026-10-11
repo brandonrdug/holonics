@@ -360,7 +360,7 @@ impl<'c> Word<'c> {
                 reached.push(locus);
             }
         }
-        let deposit = Deposit::new(theta.commit(), vec![], steps, reached)
+        let deposit = Deposit::new(&theta, vec![], steps, reached)
             .with_reach(Reach {
                 receiver: phases.ring(), stations: ratio.stations().iter()
                     .map(|&j| (phases.first_epoch() + j) as u64).collect(),

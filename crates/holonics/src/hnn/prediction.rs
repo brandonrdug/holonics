@@ -3382,8 +3382,7 @@ impl SourceObserverPrediction<'_, '_> {
                 phases: samples.len() as u64,
                 loci: [locus].into_iter().collect(),
             };
-            let deposit = Deposit::new(
-                theta.commit(),
+            let deposit = Deposit::new(&theta,
                 vec![LinearStep {
                     locus: LinearLocus::Receiving(phases.ring()),
                     samples: samples.clone(),
@@ -3936,7 +3935,7 @@ impl PhysicalPrediction<'_, '_> {
                 },
             };
             let deposit =
-                Deposit::new(material.commit(), linear, factors, reached).with_reach(reach);
+                Deposit::new(&material, linear, factors, reached).with_reach(reach);
             let feature_energy = deposit.linear().iter().map(|step| {
                 (step.locus.locus(), step.samples.iter().map(|sample| {
                     &sample.weight * sample.feature.iter().map(|value| value*value).sum::<Rat>()

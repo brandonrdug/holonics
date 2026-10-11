@@ -1410,7 +1410,7 @@ impl<'f> PhysicalReceiver<'f> {
         let mut loci: Vec<Locus> = steps.iter().map(|s| s.gradient.locus()).collect();
         loci.sort();
         loci.dedup();
-        let deposit = Deposit::new(theta.commit(), vec![], steps, loci).with_reach(reach.clone());
+        let deposit = Deposit::new(&theta, vec![], steps, loci).with_reach(reach.clone());
         let operands = Operands::exact_at_cut(self.field, &theta, self.current())?;
         let spans = FiniteContactSpans::of(&operands, opened_at, &reach)?;
         let declared = match theta.first_reach(&deposit, &spans)? {

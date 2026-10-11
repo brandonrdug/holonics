@@ -385,6 +385,55 @@ impl FieldBalance {
     }
 }
 
+/// [definition; agent-inferred, October 11; the enforcement record §6] **A declared opening change**
+/// (G14): an initial state, a counterfactual or a diagnostic the caller declares, opened by
+/// [`Word::open_declared`]. Its type names its scope: it binds no producer, no material and no clock,
+/// so it is never a reached continuation, and no owner of a reached continuation accepts it. A
+/// reached continuation is opened by its owner, which binds them: a refine's reception carry
+/// (`hnn::reference`), `ContactCut::continue_deposited` / `continue_admitted`, a recorded refine's
+/// `RecordingCarry`, a saved state's `Reference::mount_continued`. The change's own values are plain
+/// readings and stay public.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DeclaredChange(EndChange);
+
+impl DeclaredChange {
+    /// A change declared as an opening, named as such.
+    pub fn declared(change: EndChange) -> Self {
+        Self(change)
+    }
+
+    /// The declared change.
+    pub fn change(&self) -> &EndChange {
+        &self.0
+    }
+}
+
+/// [definition; agent-inferred, October 11; the enforcement record §6] **A declared carried end**
+/// (G14): a reception's carried end the caller declares for a mount ([`crate::hnn::Reference::mount_carried`]),
+/// beside a constitution and a current it does not bind. It is a declared initial state, never the
+/// continuation of the occurrence that carried it (the endgame record §3h). The reached route is a
+/// saved state, whose constitution, carry and passage the owner wrote together
+/// (`Resident::continuing_state`, `Reference::mount_continued`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DeclaredCarry(ReceptionCarry);
+
+impl DeclaredCarry {
+    /// A carried end declared for a mount, named as such.
+    pub fn declared(carry: ReceptionCarry) -> Self {
+        Self(carry)
+    }
+
+    /// The declared carried end.
+    pub fn carry(&self) -> &ReceptionCarry {
+        &self.0
+    }
+
+    /// The carried end, consumed by the mount that declares it.
+    pub(crate) fn into_carry(self) -> ReceptionCarry {
+        self.0
+    }
+}
+
 /// [definition] **A word's end change** (`x`, the change the word releases and its commit reads):
 /// the storage waves per ring, the arriving waves per contact (`[at from, at to]`) and the contact
 /// states `[u, w]`, as the last junction step left them. A reception's carried change is the same
@@ -2063,7 +2112,11 @@ impl<'c> Word<'c> {
     /// remainder opens at zero: the previous word released its own at its end, and the opening
     /// storage is split once at the transients' lattice, as at rest. Refused on a change or an
     /// injection not of the field's shape, or on resonator states where none is declared.
-    pub fn continuing(
+    ///
+    /// [agent-inferred, October 11; the enforcement record §6] Crate-private (G14): it takes the
+    /// change, the operands and the clock index independently, so only the owners that bind them
+    /// call it. A declared opening is [`Word::open_declared`].
+    pub(crate) fn continuing(
         field: &'c Field,
         operands: Operands,
         change: &EndChange,
@@ -2097,6 +2150,21 @@ impl<'c> Word<'c> {
             },
             opened_at,
         )
+    }
+
+    /// [definition; agent-inferred, October 11; the enforcement record §6] **Open on a declared
+    /// change** ([`DeclaredChange`]): an initial state, a counterfactual or a diagnostic at the
+    /// declared tick `opened_at`, with `injection` added at the storage ports, by the law of
+    /// [`Word::continuing`]. Every check is the continuing word's; nothing binds the change to a
+    /// producer, so the word is a declared opening, never a reached continuation.
+    pub fn open_declared(
+        field: &'c Field,
+        operands: Operands,
+        declared: &DeclaredChange,
+        injection: &[Vec<Rat>],
+        opened_at: usize,
+    ) -> Result<Self, HnnError> {
+        Self::continuing(field, operands, declared.change(), injection, opened_at)
     }
 
     /// Open on a change at the refinement clock's tick `opened_at`: every shape checked, the
@@ -3115,6 +3183,12 @@ impl<'c> Word<'c> {
     /// **Release the change** at the word's end: its power leaves as the word's emitted exchange,
     /// every carried remainder is released with it, and the word, its waves and its per-tick record
     /// are dropped.
+    ///
+    /// [definition; October 11; the enforcement record §8] Scope: this is a completed word's emitted
+    /// exchange (the word's [`Released`]), not the receiver's decision path
+    /// (`receiver::release::DecisionRule`, `ExecutionPort::release`). Its `Released` never
+    /// authorizes a receiver's emission; the receiver's release reads its own width from its
+    /// receiving phases' fibres.
     pub fn release(self) -> Result<Released, HnnError> {
         self.released()
     }

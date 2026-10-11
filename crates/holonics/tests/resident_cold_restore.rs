@@ -75,7 +75,7 @@ fn cold_equivalence(ingest_after_restore: bool, discard_moment: bool, remount_af
     let mut original = reference.mount(&field, &Current::at_rest(&field)).unwrap();
     let count = if ingest_after_restore { 1 } else { usize::try_from(field.population()).unwrap() };
     let (moment, ingested) = reference.ingest(&mut original, None, &zeros(&field, count)).unwrap();
-    assert_eq!(ingested.forward.present().unwrap().carry_out, !ingest_after_restore,
+    assert_eq!(ingested.forward.carry_out, !ingest_after_restore,
         "the fixture must save at its declared side of carry-out");
     compare_twice(&reference, &mut original, moment);
     if discard_moment {
@@ -95,7 +95,16 @@ fn cold_equivalence(ingest_after_restore: bool, discard_moment: bool, remount_af
     let (_, original_current, original_handles) = reference.read(&original).unwrap();
     let (_, restored_current, restored_handles) = reference.read(&restored).unwrap();
     assert_eq!(restored_current, original_current);
-    assert_eq!(restored_handles, original_handles);
+    // The cold mount is a new occurrence (G14; the endgame record §3h): its open handles are its own
+    // re-issue, at the saved numbers and bits.
+    let numbered = |handles: &[(Handle, u64)]| -> Vec<(u64, u64, bool)> {
+        handles
+            .iter()
+            .map(|(handle, bits)| (handle.number(), *bits, matches!(handle, Handle::Moment(_))))
+            .collect()
+    };
+    assert_eq!(numbered(&restored_handles), numbered(&original_handles));
+    assert!(restored_handles.iter().all(|(handle, _)| handle.resident() == restored.occurrence()));
     assert_eq!(restored.constitution(), original.constitution());
     assert_eq!(restored.carried(), original.carried());
     assert_eq!(restored.address(), original.address());
@@ -104,10 +113,15 @@ fn cold_equivalence(ingest_after_restore: bool, discard_moment: bool, remount_af
     if ingest_after_restore {
         let cells = zeros(&field, usize::try_from(field.population()).unwrap());
         let (_, uninterrupted) = reference.ingest(&mut original, Some(&moment), &cells).unwrap();
-        let (_, resumed) = reference.ingest(&mut restored, Some(&moment), &cells).unwrap();
-        assert!(uninterrupted.forward.present().unwrap().carry_out);
-        assert!(resumed.forward.present().unwrap().carry_out);
-        assert_eq!(uninterrupted.forward.present().unwrap().cells, resumed.forward.present().unwrap().cells);
+        assert!(matches!(
+            reference.ingest(&mut restored, Some(&moment), &cells),
+            Err(holonics::hnn::HnnError::ForeignHandle { .. })
+        ));
+        let restored_moment = restored.moments().next().expect("the restored moment");
+        let (_, resumed) = reference.ingest(&mut restored, Some(&restored_moment), &cells).unwrap();
+        assert!(uninterrupted.forward.carry_out);
+        assert!(resumed.forward.carry_out);
+        assert_eq!(uninterrupted.forward.cells, resumed.forward.cells);
         // No compare occurs between restoration and close: the saved Arrived is still required.
     }
     let exchanges = original.ledger().balance().exchanges;

@@ -414,7 +414,7 @@ impl Reference {
         match opening {
             WordOpening::Rest => reference.mount_with(field, current, material),
             WordOpening::Received { carry, absorption: Absorption::Nothing } =>
-                reference.mount_carried(field, current, material, carry),
+                reference.mount_carried(field, current, material, crate::hnn::word::DeclaredCarry::declared(carry)),
             WordOpening::Received { .. } => Err(HnnError::Unadmitted {
                 reason: "this receiving view admits the continuing opening without absorption",
             }),

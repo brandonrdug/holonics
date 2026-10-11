@@ -48,9 +48,11 @@ fn a_delayed_compare_with_no_deposit_equals_the_immediate_one() {
     let (reference, mut resident, moment) = cut(false);
     let phases = resident.admitted()[0].clone();
     let (first, _) = reference.refine(&mut resident, &moment, &phases).unwrap();
-    let mut at_once = resident.clone();
+    // A fork (G14: a new occurrence) compares the re-issued pending ratio at once.
+    let mut at_once = resident.fork().unwrap();
+    let copied = at_once.reissued(first).unwrap();
     let (_, immediate) = reference
-        .compare(&mut at_once, first, &encoded(&chain(), &[3, 1]))
+        .compare(&mut at_once, copied, &encoded(&chain(), &[3, 1]))
         .unwrap();
     reference.refine(&mut resident, &moment, &phases).unwrap();
     reference.refine(&mut resident, &moment, &phases).unwrap();
@@ -83,16 +85,17 @@ fn a_compare_across_an_ingest_equals_one_taken_before_it() {
     reference.close_aeon(&mut resident, &admitted).unwrap();
     let phases = resident.admitted()[0].clone();
     let (pending, _) = reference.refine(&mut resident, &moment, &phases).unwrap();
-    let mut before = resident.clone();
+    let mut before = resident.fork().unwrap();
+    let copied = before.reissued(pending).unwrap();
     let (_, immediate) = reference
-        .compare(&mut before, pending, &encoded(&chain(), &[3, 1]))
+        .compare(&mut before, copied, &encoded(&chain(), &[3, 1]))
         .unwrap();
     let lift = resident.current().lift().to_vec();
     let cells = resident.moment(&moment).unwrap().cells();
     let (_, ingested) = reference
         .ingest(&mut resident, Some(&moment), &encoded(&chain(), &[1, 2, 1, 1, 2]))
         .unwrap();
-    let ingested = ingested.forward.into_present().unwrap();
+    let ingested = ingested.forward;
     assert_eq!((ingested.cells, ingested.carry_out), (5, false));
     assert_eq!(resident.moment(&moment).unwrap().cells(), cells + 5);
     assert_ne!(resident.current().lift(), lift.as_slice());
@@ -145,7 +148,7 @@ fn after_a_deposit_the_compare_returns_the_residual_against_the_emitted_face() {
     let (_, delayed) = reference
         .compare(&mut resident, first, &encoded(&chain(), &[2, 0]))
         .unwrap();
-    let ratio = delayed.forward.present().unwrap();
+    let ratio = delayed.forward;
     let address = resident.address().truncated(phases.depth()).unwrap();
     let trees = phases
         .tree_faces(resident.constitution(), &address, &[2, 0])

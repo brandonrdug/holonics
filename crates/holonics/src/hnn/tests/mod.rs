@@ -5,6 +5,7 @@ mod chart;
 mod constitution;
 mod contact_residual;
 mod encoding;
+mod enforcement;
 mod executed;
 mod field;
 mod finite_decrease;

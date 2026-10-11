@@ -32,7 +32,7 @@ impl Resident {
         if self.moments.len() > 1 {
             return refused("a resident with more than one open moment");
         }
-        if self.next == u64::MAX {
+        if self.issuer.count() == u64::MAX {
             return refused("an exhausted resident handle counter");
         }
         let mut s = String::new();
@@ -46,12 +46,12 @@ impl Resident {
             phases.write_saved(&mut s);
         }
         line(&mut s, "lift", self.current.lift());
-        line(&mut s, "handle-counter", [self.next]);
+        line(&mut s, "handle-counter", [self.issuer.count()]);
         line(&mut s, "released-bits", [self.released_bits]);
         match self.moments.iter().next() {
             None => line(&mut s, "moment-slot", ["-".to_string()]),
             Some((id, moment)) => {
-                line(&mut s, "moment-slot", [id.0.to_string()]);
+                line(&mut s, "moment-slot", [id.number().to_string()]);
                 moment.write(&mut s);
             }
         }
@@ -106,6 +106,12 @@ impl Resident {
         let released: Vec<u64> = counted(next("the released-bit reading")?,
             "released-bits", 1, "the released-bit reading")?;
         let slot = keyed(next("the open moment slot")?, "moment-slot", "the open moment slot")?;
+        // [definition; agent-inferred, October 11; the enforcement record §2] The remount is a new
+        // occurrence (the endgame record §3h): the saved count continues as a count, never as
+        // identity, so no handle issued before the save is admitted here. The remount's own law
+        // re-issues the moment slot it restores ([`Issuer::restored`]); the caller reads it from
+        // [`Resident::moments`] or `ExecutionPort::read`.
+        let issuer = Issuer::remounted(counter[0])?;
         let moment = match slot.as_slice() {
             ["-"] => None,
             [id] => {
@@ -113,7 +119,8 @@ impl Resident {
                 if id == 0 || id > counter[0] {
                     return refused("the open moment handle against the counter");
                 }
-                Some((MomentId(id), SourceMoment::read(&field, next("the moment")?, &mut next)?))
+                let id: MomentId = issuer.restored(id)?;
+                Some((id, SourceMoment::read(&field, next("the moment")?, &mut next)?))
             }
             _ => return refused("the open moment slot"),
         };
@@ -171,7 +178,7 @@ impl Resident {
         if let Some((id, moment)) = moment {
             self.moments.insert(id, moment);
         }
-        self.next = counter[0];
+        self.issuer = issuer;
         self.released_bits = released[0];
         self.aeon = AeonState {
             awaiting: aeon[0] == 1, keys_admitted: aeon[1] == 1,
