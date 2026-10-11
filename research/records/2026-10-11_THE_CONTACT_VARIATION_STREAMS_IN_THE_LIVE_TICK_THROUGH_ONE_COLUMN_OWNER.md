@@ -120,7 +120,8 @@ columns advanced from the recorded ticks, exactly, at every tick and at the end.
   existing fixtures make: the gain fixture's two Words (12 parameters, 3 ticks; nonzero entries at the
   end 432 and 432, summed over the entering columns 432 and 1224) and eight Words of the physical
   communication tests (seven with 12 parameters, one with 108; nonzero at the end 144, 144, 192, 144, 144,
-  192, 192 and 4320, entering 216, 414, 486, 216, 414, 552, 552 and 6696). Receipt `cross1.log`.
+  192, 192 and 4320, entering 216, 414, 486, 216, 414, 552, 552 and 6696). Receipt `live_equals_recorded_before_deletion_def966c7e.log` in
+  [the receipts](receipts/2026-10-11-streaming-variation/RECEIPT.md).
 - **After**, the recorded loop is gone from the runtime. The control survives as a test: the gain
   test `the_live_columns_equal_the_columns_advanced_from_the_recorded_ticks` advances the same opening
   through the Word's recorded ticks by the same law (`Word::executed_at`, `cfg(test)`) and requires
@@ -164,3 +165,14 @@ not tape-free.
   jet of the executed tick along parameters, not as arrays and offsets.
 - Lesson 19 (a sum replaced its series): the equality readings are kept as counts per Word, not one
   number.
+
+## 8. What remains open, by its measurement
+
+- The Word's reverse sweep of the comparison return still reads `word.passage[t]` in reverse (§5): the HNN is not
+  tape-free, and the span-local tape's owner is `hnn::port`.
+- The live columns exist for the exact, unsplit Words `HeldContactVariation::admit` admits. A lattice, charted or
+  saturating Word owes its own differential and is refused, so the columns do not yet follow a Word on its lattices.
+- Nine long `material_tangent_world` tests (the 40-encounter passages and the per-encounter, prospect, schedule and
+  world loops, 165 to 377 s each in the validation queue's earlier units) were not run here; the receipt names them.
+  Of that binary's 35 tests, 26 ran at the final source pin, and the one run that tried the whole binary under the
+  300 s deadline is graded incomplete.
