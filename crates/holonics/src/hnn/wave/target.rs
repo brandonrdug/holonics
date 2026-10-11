@@ -48,6 +48,19 @@
 //! - Lean `TargetFace` owns the exact exogenous identity. The damped, carried residual and the physical-metric
 //!   certificate here are agent-derived extensions, checked exactly per arrival, not formal-checked.
 //!
+//! [definition; Codex's source review 5640496b] **The executed realization is the full step.** With the exact
+//! chart `X̂ = H′⁻¹`, `C = a` and no covector bound, `CertifiedStep` gives `η = 1`, so each moving arrival's ideal
+//! candidate is `W_i = B′H′⁻¹`, the cumulative regularized normal solution of the reached comparisons, whatever
+//! the old `W`; the published map is its carried candidate. It is still a causal online law (each arrival reads
+//! only the current statistics and the new comparison), not the diagnostic's exterior solve. The damped case
+//! `η < 1` is the law's general form and is not executed here. Its behaviour is the prior's at `H₀ = I` when the
+//! reached Gram is small against it, which a read reports.
+//!
+//! [definition; Codex's source review 5640496b] **The declaration is bound.** The face keeps the reader it was
+//! founded with (units, metric) and the carrier chart's declaration (the receiving ring and epoch it reads);
+//! a receipt, a prediction or an objective under another reader, and an arrival from another ring or epoch, are
+//! refused, so `B` never mixes incompatible coordinates.
+//!
 //! [definition] **Why it is the machine's own iterate.** Each arrival uses only the current state and the newly
 //! reached comparison, the exact chart, `η` and the bounded carry; there is no end-of-training pass and no batch
 //! solver. In the exact, uncarried, `η = 1` limit `W` equals the cumulative regularized normal solution `B H⁻¹`:
@@ -65,6 +78,8 @@ use crate::ratio::{Rat, integer};
 /// [definition] **The physical target face** (module header).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TargetReceiving {
+    reader: ModalReader,
+    chart: (usize, usize),
     map: Vec<Vec<Rat>>,
     carrier: MapCarrier,
     gram: Vec<Vec<Rat>>,
@@ -122,11 +137,14 @@ fn minus(a: &[Vec<Rat>], b: &[Vec<Rat>]) -> Vec<Vec<Rat>> {
 }
 
 impl TargetReceiving {
-    /// **The face at its prior** (module header): `W₀ = 0` on the bounded carry declared by output grain `L_R`
-    /// and operand bound `X` (as [`super::PhysicalReceiving::carried`]), `H₀ = 2^k I`, `B₀ = 0`, and the
-    /// admitted lattices of the carriers `f` and the readings `y`. Refused as the bounded carrier is.
+    /// **The face at its prior** (module header): bound to `reader` (its rows are the reader's width) and to the
+    /// carrier chart's declaration `chart = (receiving ring, epoch)`; `W₀ = 0` on the bounded carry declared by
+    /// output grain `L_R` and operand bound `X` (as [`super::PhysicalReceiving::carried`]), `H₀ = 2^k I`, `B₀ = 0`,
+    /// and the admitted lattices of the carriers `f` and the readings `y`. Refused as the bounded carrier is.
+    #[allow(clippy::too_many_arguments)]
     pub fn founded(
-        rows: usize,
+        reader: &ModalReader,
+        chart: (usize, usize),
         columns: usize,
         prior: u32,
         grain: u64,
@@ -134,6 +152,7 @@ impl TargetReceiving {
         features: Lattice,
         targets: Lattice,
     ) -> Result<Self, HnnError> {
+        let rows = reader.width();
         let carried = super::PhysicalReceiving::carried(rows, columns, grain, bound)?;
         let carrier = carried.carrier().expect("a carried map has its carrier").clone();
         let scale = Rat::from_integer(num_bigint::BigInt::one() << prior as usize);
@@ -141,6 +160,8 @@ impl TargetReceiving {
             .map(|i| (0..columns).map(|j| if i == j { scale.clone() } else { Rat::zero() }).collect())
             .collect();
         Ok(Self {
+            reader: reader.clone(),
+            chart,
             map: vec![vec![Rat::zero(); columns]; rows],
             carrier,
             gram,
@@ -172,9 +193,27 @@ impl TargetReceiving {
         (self.prior, self.absorbed)
     }
 
-    /// **The produced reading** `ŷ = W f`.
-    pub fn predict(&self, carrier: &[Rat]) -> Vec<Rat> {
-        self.map.iter().map(|row| dot(row, carrier)).collect()
+    /// The carrier chart's declaration: the receiving ring and the epoch the face reads.
+    pub fn chart(&self) -> (usize, usize) {
+        self.chart
+    }
+
+    /// Refused unless `reader` is the one the face was founded with.
+    fn admit_reader(&self, reader: &ModalReader) -> Result<(), HnnError> {
+        if *reader != self.reader {
+            return Err(HnnError::Unadmitted { reason: "a target face reads under the reader (units, metric) it was founded with" });
+        }
+        Ok(())
+    }
+
+    /// **The produced reading** `ŷ = W f` under the founding reader; refused for another reader or a carrier of
+    /// another width.
+    pub fn predict(&self, reader: &ModalReader, carrier: &[Rat]) -> Result<Vec<Rat>, HnnError> {
+        self.admit_reader(reader)?;
+        if carrier.len() != self.gram.len() {
+            return Err(HnnError::Shape { what: "a carrier read by the target face", expected: self.gram.len(), found: carrier.len() });
+        }
+        Ok(self.map.iter().map(|row| dot(row, carrier)).collect())
     }
 
     /// `G` applied to each column of an `m × n` matrix, returned row-major.
@@ -216,6 +255,7 @@ impl TargetReceiving {
     /// **The cumulative comparison of the published map** at the retained statistics, with its prior, and on
     /// the reached data alone (`H₀` and `B₀` subtracted). Zero's is `0` on both (the constant omitted).
     pub fn objectives(&self, reader: &ModalReader) -> Result<(Rat, Rat), HnnError> {
+        self.admit_reader(reader)?;
         let total = Self::objective(reader, &self.map, &self.gram, &self.cross)?;
         let scale = Rat::from_integer(num_bigint::BigInt::one() << self.prior as usize);
         let prior = Self::pairing(reader, &self.map, &self.map)? * scale / integer(2);
@@ -226,6 +266,7 @@ impl TargetReceiving {
     /// of the comparison that reached it. Refused before any change on a shape mismatch, a carrier or reading off
     /// its admitted lattice, a failed exact check, or a candidate that would raise `J`.
     pub(crate) fn receive(&mut self, reader: &ModalReader, carrier: &[Rat], observed: &[Rat]) -> Result<TargetStep, HnnError> {
+        self.admit_reader(reader)?;
         let (rows, columns) = (self.map.len(), self.gram.len());
         if carrier.len() != columns || observed.len() != rows || reader.width() != rows {
             return Err(HnnError::Shape { what: "a target face's carrier and reading", expected: columns + rows, found: carrier.len() + observed.len() });

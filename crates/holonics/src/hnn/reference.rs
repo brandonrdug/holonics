@@ -1398,6 +1398,14 @@ impl Reference {
         observed: &[Rat],
     ) -> Result<crate::hnn::wave::TargetStep, HnnError> {
         let read = self.receiving_carrier(resident, pending)?;
+        let ring = resident
+            .pending
+            .get(pending)
+            .map(|slot| slot.ratio.phases().ring())
+            .ok_or(HnnError::UnknownHandle { handle: Handle::Pending(*pending) })?;
+        if receiving.chart() != (ring, epoch) {
+            return Err(HnnError::Unadmitted { reason: "a target face receives only from the receiving ring and epoch it was founded on" });
+        }
         let at = read
             .epochs
             .iter()

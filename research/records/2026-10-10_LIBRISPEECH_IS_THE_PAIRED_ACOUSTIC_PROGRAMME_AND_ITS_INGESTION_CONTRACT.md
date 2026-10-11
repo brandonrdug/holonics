@@ -932,3 +932,14 @@ Lean `TargetFace`, checked exactly per arrival, not formal-checked] (`hnn::wave:
   - So the remaining failure on these ticks belongs to the delayed receiving representation and the relation's
     drift across the passage, not to the update law alone. No impossibility is claimed, and no unseen speaker was
     read.
+
+[definition; Codex's source review 5640496b, adopted] **The executed realization, and the bound declaration.**
+- **The full step.** With the exact chart `X̂ = H′⁻¹`, `C = a` and no covector bound, `CertifiedStep` gives
+  `η = 1`. Each moving arrival's ideal candidate is therefore `B′H′⁻¹`, the cumulative regularized normal solution
+  of the reached comparisons, and the published map is its carried candidate. It remains causal and online, not the
+  diagnostic's exterior solve. The damped case `η < 1` is the law's general form and is not executed here.
+- **The bound declaration.** The face is founded with its reader (units and metric) and its carrier chart's
+  declaration (the receiving ring and epoch). Another reader is refused at a receipt, a prediction and the
+  objectives; an arrival from another ring or epoch is refused in `Reference::step_target_receiving`; and a carrier
+  of another width is refused at the prediction (test `a_target_face_refuses_another_reader_and_a_wrong_width`).
+- The full read above ran at `dcae7c2a`, with the same reader and chart throughout. Its measurement is unaffected.

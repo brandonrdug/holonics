@@ -768,7 +768,7 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
             assert_eq!(epoch, last, "ring {b}: the slot's last epoch is the phases' last");
             let training = from <= train;
             let w = relation.get_or_insert_with(|| PhysicalReceiving::carried(rows, f.len(), grain, bound).unwrap());
-            let target = face.get_or_insert_with(|| TargetReceiving::founded(rows, f.len(), 0, grain, bound, features, lattice).unwrap());
+            let target = face.get_or_insert_with(|| TargetReceiving::founded(&reader, (phases.ring(), last), f.len(), 0, grain, bound, features, lattice).unwrap());
             if z.is_empty() {
                 z = vec![vec![Rat::zero(); f.len()]; f.len()];
                 h = vec![vec![Rat::zero(); f.len()]; rows];
@@ -816,7 +816,7 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
             let free_step = port_operands.step(carry.ticks(), &zero_drive, carry.state(), carry.remainders(), Some(&lattice)).unwrap();
             let free = reader.read([&free_step.state[0], &free_step.state[1]]).unwrap();
             let star = hindsight.as_ref().map(|star| -> Vec<Rat> { star.iter().map(|row| dot(row, &f)).collect() });
-            let predictions: [Option<Vec<Rat>>; 6] = [Some(online), Some(vec![Rat::zero(); rows]), star, Some(persistence), Some(free.clone()), Some(target.predict(&f))];
+            let predictions: [Option<Vec<Rat>>; 6] = [Some(online), Some(vec![Rat::zero(); rows]), star, Some(persistence), Some(free.clone()), Some(target.predict(&reader, &f).unwrap())];
             // [C] Φ(p, y) = ½ eᵀGe + ½ vᵀGv − eᵀGv, e = p − y_free, v = y − y_free, exactly.
             let v: Vec<Rat> = y.iter().zip(&free).map(|(a, c)| a - c).collect();
             let vv = half_quadratic(&reader, &v);

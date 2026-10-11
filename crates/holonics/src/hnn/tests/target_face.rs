@@ -56,7 +56,7 @@ fn the_cumulative_law_does_not_chase_the_last_sample() {
     assert_eq!(zero, rat(3, 2));
     assert_eq!(population(own.map(), &samples), integer(4));
 
-    let mut face = TargetReceiving::founded(4, 1, 0, 1 << 10, 1, Lattice::new(0), Lattice::new(0)).unwrap();
+    let mut face = TargetReceiving::founded(&reader, (0, 1), 1, 0, 1 << 10, 1, Lattice::new(0), Lattice::new(0)).unwrap();
     for (f, y) in &samples {
         let step = face.receive(&reader, &[f.clone()], &reading(y.clone())).unwrap();
         assert!(step.moved);
@@ -75,7 +75,7 @@ fn the_cumulative_law_does_not_chase_the_last_sample() {
 #[test]
 fn an_arrival_with_nothing_to_descend_is_absorbed_with_the_map_held() {
     let reader = identity_reader();
-    let mut face = TargetReceiving::founded(4, 2, 0, 1 << 10, 2, Lattice::new(4), Lattice::new(4)).unwrap();
+    let mut face = TargetReceiving::founded(&reader, (0, 1), 2, 0, 1 << 10, 2, Lattice::new(4), Lattice::new(4)).unwrap();
     let f = [rat(1, 2), rat(-1, 4)];
     let step = face.receive(&reader, &f, &reading(Rat::zero())).unwrap();
     assert!(!step.moved && step.step.is_none());
@@ -94,7 +94,7 @@ fn an_arrival_with_nothing_to_descend_is_absorbed_with_the_map_held() {
 #[test]
 fn a_candidate_raising_the_cumulative_comparison_is_refused_whole() {
     let reader = identity_reader();
-    let mut face = TargetReceiving::founded(4, 1, 0, 1, 1, Lattice::new(0), Lattice::new(2)).unwrap();
+    let mut face = TargetReceiving::founded(&reader, (0, 1), 1, 0, 1, 1, Lattice::new(0), Lattice::new(2)).unwrap();
     assert_eq!(face.carrier().lattice(), Lattice::new(1));
     let before = face.clone();
     let refused = face.receive(&reader, &[Rat::one()], &reading(rat(1, 4)));
@@ -107,8 +107,29 @@ fn a_candidate_raising_the_cumulative_comparison_is_refused_whole() {
 #[test]
 fn an_arrival_off_its_declared_lattices_is_refused() {
     let reader = identity_reader();
-    let mut face = TargetReceiving::founded(4, 1, 0, 1 << 10, 1, Lattice::new(2), Lattice::new(2)).unwrap();
+    let mut face = TargetReceiving::founded(&reader, (0, 1), 1, 0, 1 << 10, 1, Lattice::new(2), Lattice::new(2)).unwrap();
     assert!(matches!(face.receive(&reader, &[rat(1, 8)], &reading(Rat::zero())), Err(HnnError::Unadmitted { .. })));
     assert!(matches!(face.receive(&reader, &[rat(1, 4)], &reading(rat(1, 3))), Err(HnnError::Unadmitted { .. })));
     assert_eq!(face.prior_and_absorbed(), (0, 0));
+}
+
+/// **The declaration is bound** (Codex's source review, 5640496b): another reader (another metric) is refused at
+/// a receipt, a prediction and the objectives, and a carrier of another width at the prediction.
+#[test]
+fn a_target_face_refuses_another_reader_and_a_wrong_width() {
+    let reader = identity_reader();
+    let face = TargetReceiving::founded(&reader, (0, 1), 1, 0, 1 << 10, 1, Lattice::new(0), Lattice::new(0)).unwrap();
+    let doubled = {
+        let identity = ExactRatMatrix::identity(2).unwrap();
+        let material = ResonatorMaterial::new(identity.clone(), identity.scaled(&integer(2)), ExactRatMatrix::zero(2, 2).unwrap(), None).unwrap();
+        let operands = ResonatorOperands::at_cut(0, &material, &integer(2), &integer(1), None).unwrap();
+        ModalReader::identity(&WavePort::at_rest(operands, 0).unwrap(), integer(1), integer(1), integer(1)).unwrap()
+    };
+    let mut moved = face.clone();
+    assert!(matches!(moved.receive(&doubled, &[Rat::one()], &reading(Rat::one())), Err(HnnError::Unadmitted { .. })));
+    assert_eq!(moved, face);
+    assert!(face.predict(&doubled, &[Rat::one()]).is_err());
+    assert!(face.objectives(&doubled).is_err());
+    assert!(matches!(face.predict(&reader, &[Rat::one(), Rat::one()]), Err(HnnError::Shape { .. })));
+    assert_eq!(face.predict(&reader, &[Rat::one()]).unwrap().len(), 4);
 }
