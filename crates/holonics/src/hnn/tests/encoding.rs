@@ -514,7 +514,7 @@ fn autonomously_emitted(passage: &[usize], states: usize) -> bool {
 fn the_driven_entrance_admits_what_no_autonomous_source_emits_and_merges_nothing() {
     let field = crib_field();
     let beta = vec![3usize, 0, 4, 1, 2];
-    let entrance = DrivenEntrance::found(&field, BoundaryIncidence::declared(beta.clone()).unwrap()).unwrap();
+    let entrance = DrivenEntrance::found(&field, field.sources()[0], BoundaryIncidence::declared(beta.clone()).unwrap()).unwrap();
     let mut draw = Draw::new(2_026_101_140);
     let passage: Vec<usize> = (0..200).map(|_| draw.below(5)).collect();
     assert!(!autonomously_emitted(&passage, 35), "no autonomous source of the field's states emits the passage");
@@ -565,7 +565,7 @@ fn the_driven_entrance_admits_what_no_autonomous_source_emits_and_merges_nothing
         for label in 0..5 {
             carried[pi[label]] = beta[label];
         }
-        let moved_entrance = DrivenEntrance::found(&field, BoundaryIncidence::declared(carried).unwrap()).unwrap();
+        let moved_entrance = DrivenEntrance::found(&field, field.sources()[0], BoundaryIncidence::declared(carried).unwrap()).unwrap();
         let moved_encoded = moved_entrance.admit(&field, &[moved]).unwrap().remove(0);
         assert_eq!(moved_encoded.cells(), encoded.cells(), "{pi:?}");
         assert_eq!(ingest(&moved_encoded, &[]), whole, "{pi:?}");
@@ -577,7 +577,7 @@ fn the_driven_entrance_admits_what_no_autonomous_source_emits_and_merges_nothing
     assert_ne!(ingest(&pair[0], &[]).0, ingest(&pair[1], &[]).0, "equal counts, different orders");
     assert_eq!(entrance.admit(&field, &[vec![0, 5]]), Err(EncodingError::Unencoded));
     assert!(BoundaryIncidence::declared(vec![0, 1, 1]).is_err());
-    assert!(DrivenEntrance::found(&field, BoundaryIncidence::declared(vec![0, 7]).unwrap()).is_err());
+    assert!(DrivenEntrance::found(&field, field.sources()[0], BoundaryIncidence::declared(vec![0, 7]).unwrap()).is_err());
     let other = super::support::small_field(&[5], Vec::new(), 0);
     assert!(entrance.admit(&other, std::slice::from_ref(&passage)).is_err());
     // A field with the same alphabet and source ring but another lock is another field.

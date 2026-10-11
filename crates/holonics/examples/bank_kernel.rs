@@ -2049,7 +2049,7 @@ fn entrance_cost_pass(sizes: &[u64]) -> String {
     for &a in sizes {
         let field = transcript_field(a);
         let started = Instant::now();
-        let entrance = DrivenEntrance::found(&field, BoundaryIncidence::declared((0..a as usize).collect()).unwrap());
+        let entrance = DrivenEntrance::found(&field, field.sources()[0], BoundaryIncidence::declared((0..a as usize).collect()).unwrap());
         let ns = started.elapsed().as_nanos();
         let line = format!("§entrance-cost a {a}: chart {} dimensions, founded {}, {ns} ns", a * a, entrance.is_ok());
         println!("{line}");
@@ -2103,7 +2103,7 @@ fn transcript_base(acquisition: &[usize]) -> TranscriptBase {
     let field_t = transcript_field(28);
     println!("§pairs unit field: the transcript field declared, {} ns", unit.elapsed().as_nanos());
     let unit = Instant::now();
-    let entrance = DrivenEntrance::found(&field_t, BoundaryIncidence::declared((0..28).collect()).unwrap()).unwrap();
+    let entrance = DrivenEntrance::found(&field_t, field_t.sources()[0], BoundaryIncidence::declared((0..28).collect()).unwrap()).unwrap();
     println!("§pairs unit founding: the moment chart materialized and certified on {} coordinates, {} ns", 28 * 28, unit.elapsed().as_nanos());
     let unit = Instant::now();
     let reference_t = Reference::new(64, u64::MAX);

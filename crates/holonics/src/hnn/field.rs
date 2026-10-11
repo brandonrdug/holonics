@@ -1518,9 +1518,10 @@ impl Field {
     }
 
     /// **Whether an encoded passage enters this field** (THE_MACHINE guard 9): its classes are at
-    /// most `|A|`, it was checked against exactly this field's source rings and periods, and a
-    /// located route's helix is this field's rings in carry order. Refused with
-    /// [`HnnError::Unadmitted`].
+    /// most `|A|`; its source incidence is a nonempty set of this field's source rings, in field order,
+    /// each at its declared period (a driven strand carries its one ring, every other route all of
+    /// them); and a located route's helix is this field's rings in carry order, entering every source
+    /// ring. Refused with [`HnnError::Unadmitted`].
     pub fn admit(&self, encoded: &Encoded) -> Result<(), HnnError> {
         // A driven passage carries its producing field (`hnn::encoding::DrivenEntrance`): only that field, or an equal
         // copy, steps it, so a field with another lock, contact or receiver is refused before anything moves.
@@ -1542,9 +1543,21 @@ impl Field {
             .iter()
             .map(|&ring| (ring, self.rings[ring].period))
             .collect();
-        if encoded.sources() != sources.as_slice() {
+        // [definition; agent-inferred, October 11; the library endgame record §6, L2] The incidence is a
+        // strictly increasing subsequence of the field's source rings at their periods: one strand's
+        // rings, never a ring outside the field's sources or at another period.
+        let incidence = encoded.sources();
+        let mut declared = sources.iter();
+        let within = !incidence.is_empty()
+            && incidence.iter().all(|entry| declared.by_ref().any(|source| source == entry));
+        if !within {
             return Err(HnnError::Unadmitted {
                 reason: "it was encoded against another field's source rings",
+            });
+        }
+        if encoded.located().is_some() && incidence != sources.as_slice() {
+            return Err(HnnError::Unadmitted {
+                reason: "a located passage enters every source ring of its helix",
             });
         }
         if let Some(located) = encoded.located()

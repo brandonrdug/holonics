@@ -36,5 +36,6 @@ mod reference;
 mod target_face;
 mod resonator_deposit;
 mod retention;
+mod strands;
 pub(crate) mod support;
 mod word;

@@ -823,7 +823,7 @@ fn a_driven_transcript_pairs_at_the_endpoint_with_its_producer_frozen() {
         acoustic = next;
     }
     let field_t = text_field();
-    let entrance = DrivenEntrance::found(&field_t, BoundaryIncidence::declared(vec![1, 0]).unwrap()).unwrap();
+    let entrance = DrivenEntrance::found(&field_t, field_t.sources()[0], BoundaryIncidence::declared(vec![1, 0]).unwrap()).unwrap();
     let mut draw = super::support::Draw::new(2_026_101_141);
     let labels: Vec<usize> = (0..90).map(|_| draw.below(2)).collect();
     let states = 14;
@@ -902,7 +902,7 @@ fn a_driven_transcript_endpoint_reads_its_news_against_the_executed_free_read() 
         acoustic = next;
     }
     let field_t = text_field();
-    let entrance = DrivenEntrance::found(&field_t, BoundaryIncidence::declared(vec![1, 0]).unwrap()).unwrap();
+    let entrance = DrivenEntrance::found(&field_t, field_t.sources()[0], BoundaryIncidence::declared(vec![1, 0]).unwrap()).unwrap();
     let mut draw = super::support::Draw::new(2_026_101_142);
     let labels: Vec<usize> = (0..90).map(|_| draw.below(2)).collect();
     let encoded = entrance.admit(&field_t, std::slice::from_ref(&labels)).unwrap().remove(0);

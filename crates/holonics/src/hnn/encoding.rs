@@ -69,7 +69,7 @@
 //! Encoded::through(E, chart, field, x)  chart = PassageChart::located(location, read set):
 //!                                       the field's own key location, one gauge class;
 //!                                       squares D E = ρ, E T_c = U_c E checked; u ↦ c = λ⁻¹(u)
-//! DrivenEntrance::found(field, β)       the field's own moment chart on its one source ring, founded
+//! DrivenEntrance::found(field, g, β)    the field's own moment chart on its source ring g (one strand), founded
 //!   .admit(field, x)                    as an isomorphism (ker E = 0); label ℓ ↦ class β(ℓ), β the
 //!                                       source's declared boundary incidence; the declared selective step
 //! ```
@@ -1224,8 +1224,16 @@ impl BoundaryIncidence {
 }
 
 /// [definition; agent-inferred, October 11; the LibriSpeech record §17, R3.2, adopted as the reviewer revised it]
-/// **The driven entrance** (THE_MACHINE guard 9, "The driven entrance"): exterior passages enter a field's one
-/// source ring as arrivals into its own moment chart, through a declared boundary incidence, with no located advance.
+/// **The driven entrance** (THE_MACHINE guard 9, "The driven entrance"): exterior passages enter one declared source
+/// ring of a field as arrivals into its own moment chart, through a declared boundary incidence, with no located
+/// advance.
+///
+/// [definition; agent-inferred, October 11; the library endgame record §6, L2] **A strand.** Each entrance is one
+/// strand: its passages carry the source incidence `{g}`, the one ring they inject into ([`Encoded::sources`]). A field
+/// with several source rings admits one strand per ring, and each strand's moment counts only its own ring
+/// (`SourceMoment::open_with_on`), so two strands stay addressed instead of broadcasting into each other's ports. The
+/// strands share the field's one Current. A sibling strand pays each ingest's actual ticks
+/// (`SourceMoment::synchronize_clock`). Their joint read sums their moments (`SourceMoment::joined`).
 ///
 /// [proved-derived; implemented-exact by `hnn::tests::encoding`; Lean owed (#62)] **Founded once per declared field,
 /// structurally.** The chart is the field's own [`PassageChart::moment`] on its source ring `g`: the rotor's advances
@@ -1246,8 +1254,8 @@ impl BoundaryIncidence {
 /// by its declared selective law and `SourceMoment` keeps its complete first and ordered-pair streams (the stream
 /// law `S(x ++ u) = I_u(S(x))`). Nothing at the entrance is learned: the labels are primitive boundary coordinates,
 /// the classes gain distinct consequences only through deposition, and no smaller quotient of the stream is
-/// claimed. A label outside the incidence, a fold (`|β| > d_g`), a class past the field's alphabet, a field with
-/// other than one source ring and a foreign field are refused before anything is published.
+/// claimed. A label outside the incidence, a fold (`|β| > d_g`), a class past the field's alphabet, a ring that is
+/// not a source ring of the field and a foreign field are refused before anything is published.
 #[derive(Debug, PartialEq)]
 pub struct DrivenEntrance {
     chart: Arc<EncodedChart>,
@@ -1255,16 +1263,16 @@ pub struct DrivenEntrance {
 }
 
 impl DrivenEntrance {
-    /// **Found the entrance** on a field's one source ring under a declared incidence.
-    pub fn found(field: &Field, incidence: BoundaryIncidence) -> Result<Self, EncodingError> {
-        let &[ring] = field.sources() else {
-            return Err(chart_refusal("a driven entrance reads one source ring"));
-        };
+    /// **Found the entrance** on the field's source ring `ring` under a declared incidence: one strand.
+    pub fn found(field: &Field, ring: usize, incidence: BoundaryIncidence) -> Result<Self, EncodingError> {
+        if !field.is_source(ring) {
+            return Err(chart_refusal("a driven entrance reads one of the field's source rings"));
+        }
         let classes = incidence.span();
         if classes > field.alphabet() {
             return Err(chart_refusal("a boundary incidence enters classes of the field's alphabet"));
         }
-        let sources = holding_sources(field, classes)?;
+        let sources = holding_on(field, &[ring], classes)?;
         let chart = PassageChart::moment(field, ring)?;
         moment_structure(&chart, field.ring(ring).period() as usize, field.alphabet())?;
         let mut labels = vec![None; classes];
@@ -1357,8 +1365,13 @@ fn moment_structure(chart: &PassageChart, d: usize, a: usize) -> Result<(), Enco
 
 /// The source rings of a field with their periods; refused unless `classes ≤ d_g` on each (no fold).
 fn holding_sources(field: &Field, classes: usize) -> Result<Vec<(usize, u64)>, EncodingError> {
-    field
-        .sources()
+    holding_on(field, field.sources(), classes)
+}
+
+/// The source incidence `rings` (source rings of `field`, in field order) with their periods, refused with
+/// [`EncodingError::Fold`] unless `classes` inject into each one's ports.
+fn holding_on(field: &Field, rings: &[usize], classes: usize) -> Result<Vec<(usize, u64)>, EncodingError> {
+    rings
         .iter()
         .map(|&ring| {
             let period = field.ring(ring).period();
@@ -1635,6 +1648,9 @@ impl Encoded {
     }
 
     /// The source rings the classes were checked to inject into, `(ring, d_g)`.
+    /// **The passage's source incidence**: the source rings its classes inject into, with their periods, in field
+    /// order. Every route but the driven entrance carries all of the field's source rings; a driven strand carries
+    /// its one ring ([`DrivenEntrance`]).
     pub fn sources(&self) -> &[(usize, u64)] {
         &self.chart.sources
     }

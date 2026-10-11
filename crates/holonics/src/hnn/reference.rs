@@ -983,6 +983,14 @@ impl Resident {
 // -------------------------------------------------------------------------------------------
 // the reference
 
+/// What a refine reads its source state from: one strand's moment, the joint moment of sibling strands, or an
+/// empty moment at the current (a recorded refine reads pressure only).
+enum ReadSource<'m> {
+    Moment(&'m MomentId),
+    Joint(&'m [MomentId]),
+    Empty,
+}
+
 /// [definition] **The exact host reference** of the execution port, with its declared pending
 /// capacity and constitution budget, and an exposure's deadline if one is set. No step is declared:
 /// every locus's step is certified at its deposit (`hnn::constitution`).
@@ -1672,12 +1680,33 @@ impl Reference {
         Ok(BoundCarrier { pending: *pending, commit: kept.commit, epochs, carriers, phase })
     }
 
-    /// The read shared by [`ExecutionPort::refine`] and [`Reference::refine_recorded`], after each
-    /// one's admission.
+    /// [definition; agent-inferred, October 11; the library endgame record §6, L2] **Refine on the joint moment
+    /// of sibling strands** ([`SourceMoment::joined`]): the field's source state at the cut when several strands
+    /// share its Current, each entering only its own source rings. The pending ratio holds the joint counts, so
+    /// the later compare's return reaches each strand's source port through the counts that strand placed, and
+    /// no other. Every other disposition is [`ExecutionPort::refine`]'s.
+    pub fn refine_joint(
+        &self,
+        resident: &mut Resident,
+        moments: &[MomentId],
+        phases: &ReceivingPhases,
+    ) -> Result<
+        (
+            PendingId,
+            InteractionReturn<Faces, (), (), Vec<ReceivingPhases>, PortReceipt>,
+        ),
+        HnnError,
+    > {
+        resident.admit_exact_current()?;
+        self.refine_read(resident, ReadSource::Joint(moments), phases, None)
+    }
+
+    /// The read shared by [`ExecutionPort::refine`], [`Reference::refine_joint`] and
+    /// [`Reference::refine_recorded`], after each one's admission.
     fn refine_read(
         &self,
         resident: &mut Resident,
-        moment: Option<&MomentId>,
+        moment: ReadSource<'_>,
         phases: &ReceivingPhases,
         recorded: Option<RecordedRead<'_>>,
     ) -> Result<
@@ -1708,13 +1737,25 @@ impl Reference {
         // `Encoded` passage behind it.
         let opened;
         let source = match moment {
-            Some(moment) => resident
+            ReadSource::Moment(moment) => resident
                 .moments
                 .get(moment)
                 .ok_or(HnnError::UnknownHandle {
                     handle: Handle::Moment(*moment),
                 })?,
-            None => {
+            ReadSource::Joint(moments) => {
+                let strands = moments
+                    .iter()
+                    .map(|moment| {
+                        resident.moments.get(moment).ok_or(HnnError::UnknownHandle {
+                            handle: Handle::Moment(*moment),
+                        })
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+                opened = SourceMoment::joined(&resident.field, &strands)?;
+                &opened
+            }
+            ReadSource::Empty => {
                 opened = SourceMoment::open(&resident.field, &resident.current);
                 &opened
             }
@@ -1848,7 +1889,11 @@ impl Reference {
                 kept: Some(kept),
                 opening,
                 reception: self.reception,
-                moment: moment.copied(),
+                // One strand's read names its moment; a joint or recorded read names none.
+                moment: match moment {
+                    ReadSource::Moment(moment) => Some(*moment),
+                    ReadSource::Joint(_) | ReadSource::Empty => None,
+                },
             },
         );
         // The word ran: its end is the motion the next refine opens on, and the motion every
@@ -1908,7 +1953,7 @@ impl Reference {
             });
         }
         resident.admit_recorded_current()?;
-        self.refine_read(resident, None, phases, Some(RecordedRead { wave, from, bind, expected: None }))
+        self.refine_read(resident, ReadSource::Empty, phases, Some(RecordedRead { wave, from, bind, expected: None }))
     }
 
     /// The staged recorded refine with a declared expected tick (crate-private): the transaction
@@ -1924,7 +1969,7 @@ impl Reference {
             return Err(HnnError::Unadmitted { reason: "a recorded refine carries the motion, absorbing nothing" });
         }
         resident.admit_recorded_current()?;
-        Ok(self.refine_read(resident, None, phases, Some(RecordedRead { wave, from: 0, bind: None, expected: Some(expected) }))?.0)
+        Ok(self.refine_read(resident, ReadSource::Empty, phases, Some(RecordedRead { wave, from: 0, bind: None, expected: Some(expected) }))?.0)
     }
 
     /// [definition; agent-inferred, October 11; the LibriSpeech record §16 (R2); Codex's R2 contract 427645916 and the
@@ -2888,8 +2933,10 @@ impl ExecutionPort for Reference {
             }
             None => {
                 let id = MomentId(resident.next_handle()?);
+                // A moment opens on the passage's source incidence: one strand (the library endgame record §6, L2).
+                let incidence: Vec<usize> = cells.sources().iter().map(|&(ring, _)| ring).collect();
                 let opened =
-                    SourceMoment::open_with(&field, &resident.current, &resident.constitution)?;
+                    SourceMoment::open_with_on(&field, &resident.current, &resident.constitution, &incidence)?;
                 resident.next = id.0;
                 resident.moments.insert(id, opened);
                 id
@@ -3118,7 +3165,7 @@ impl ExecutionPort for Reference {
         HnnError,
     > {
         resident.admit_exact_current()?;
-        self.refine_read(resident, Some(moment), phases, None)
+        self.refine_read(resident, ReadSource::Moment(moment), phases, None)
     }
 
     fn compare(
