@@ -424,7 +424,7 @@ fn section_release(
         ),
         None => (Rat::zero(), WidthWitness::Point),
     };
-    let width = ReceiverWidth::declared(
+    let width = ReceiverWidth::issued(
         format!("the section on receiving ring {}", declared.ring),
         "every station's top class at the grain, over the grain fibre of its logits",
         DiameterNorm::Supremum,
@@ -4129,7 +4129,7 @@ fn decide_station(
             admitted.len().max(2),
         )
     };
-    let width = ReceiverWidth::declared(
+    let width = ReceiverWidth::issued(
         format!("the physically repaired station {station}"),
         "the station's class over the projection of its word's domain through the decoder",
         DiameterNorm::Supremum,

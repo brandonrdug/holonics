@@ -2393,7 +2393,7 @@ fn decide_probe(station: usize, offered: Option<ObservationProbe>) -> Result<Rel
     } else {
         (Rat::zero(), WidthWitness::Point, 1)
     };
-    let width = ReceiverWidth::declared(
+    let width = ReceiverWidth::issued(
         format!("the native station {station}'s phase outcome block"),
         "the compared station's native phase readout over the declared family's image at the admitted source waves, read as its outcome block in the discrete metric on blocks (two distinct blocks at distance one)",
         DiameterNorm::Supremum,
