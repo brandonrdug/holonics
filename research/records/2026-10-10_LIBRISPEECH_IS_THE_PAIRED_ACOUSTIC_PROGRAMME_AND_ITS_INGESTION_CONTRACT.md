@@ -899,3 +899,36 @@ Lean `TargetFace`, checked exactly per arrival, not formal-checked] (`hnn::wave:
   without the prior, and its training-population objective against zero's through the diagnostic's exterior sums.
   `H₀ = I` is declared and held, not located from the speech. A prior-dominated result is measured as such, not
   credited as acquisition.
+
+[measured, developer evidence; `target_face` 4/4, `map_carry` 5/5, `recording` 7/7 and gate 1 at `dcae7c2a`]
+**The target face on the same recording** ([receipt](receipts/2026-10-10-librispeech-n4/N4_TARGET_FACE.v1.json)).
+- **The units.**
+  - The pilot, 40 + 20: wall `629505220` ns.
+  - The range unit, 2000 + 500: wall `33254966173` ns against `55372249551`, no events.
+  - The full read, 16000 + 15440:
+    - Projected by phase from the largest measured units: training `19170742` ns (the face's inverse and deposition),
+      later `3909786` ns (frozen), plus the solve, setup and the untimed term rounded up. Total `369837591088` ns,
+      deadline 370 s.
+    - Wall `315693493365` ns, peak 13584 KiB.
+    - 193 per-unit events above the phase bounds were reported and not stopped. The largest training unit was
+      `20932793` ns and the largest later unit `7199280` ns.
+    - The exact inverse's cost is inside the step timing, not isolated. The face's statistics bits grew slowly
+      (1209, 1268, 1444) and its chart bits from 2592 to 2956.
+- **Training.**
+  - 15974 published steps, each nonincreasing the cumulative `J`. 24 raising candidates were refused whole, and 1
+    arrival was held. The statistics absorbed 15975 of the 15999 arrived pairs.
+  - On the training population, exactly ordered: `W*` < the target face < zero < the final online map. The face's
+    objective is in `[7614/10000, 7615/10000)` of zero's.
+- **The later ticks, 16001 to 31440.** The face's sum is in `[1015/1000, 1016/1000)` of zero's, slightly above it. It
+  is below zero at 8148 of 15440 ticks, with four segments below zero's sum and four above. Beside it on the same
+  ticks: the online map `[159/100, 160/100)`, the hindsight `W*` `[102/100, 103/100)`, and the richer references
+  persistence `[12/100, 13/100)` and zero-pressure continuation `[0, 1/100)`.
+- **What this measures** (conditional, as §11).
+  - The target law repairs what §11 located. The face keeps the reached comparisons, fits its own training
+    population better than zero, and on the later ticks of this recording stands near the hindsight fit rather
+    than far above zero like the own-sample online map.
+  - It does not predict those later ticks better than zero in sum. Its segment order varies as `W*`'s does. With
+    `H₀ = I` the prior's weight is large against this small carrier.
+  - So the remaining failure on these ticks belongs to the delayed receiving representation and the relation's
+    drift across the passage, not to the update law alone. No impossibility is claimed, and no unseen speaker was
+    read.
