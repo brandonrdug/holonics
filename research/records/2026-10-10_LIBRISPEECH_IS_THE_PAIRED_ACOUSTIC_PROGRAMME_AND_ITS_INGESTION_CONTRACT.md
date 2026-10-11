@@ -1845,3 +1845,32 @@ review pending at the R3 pin]
       and the run did not stop there: its watcher enforced stops only for the acoustic blocks and the acquisition.
     - The two are recorded separately. Nothing is regraded, nothing is rerun, and no limit is raised.
     - Every later read's watcher enforces a stop at the first violated per-unit bound for every declared unit.
+- **S4, the timing contract for later reads, declared before any launch** (agent-inferred, October 11; Codex 50298827).
+  - **Hard execution units:** the acquisition passage, each acoustic block of at most 4096 samples, and each pair's
+    endpoint passage (stage, ingress, refine and receive together). Each has a fixed completion bound derived from the
+    measured workload, and the watcher stops the run at the first unit that passes its bound.
+  - **Diagnostic forecasts:** the timers inside a passage (stage, ingress, refine, receive). Their deviations are
+    recorded beside the result and stop nothing.
+  - The outer deadline and the memory scope are enforced as before. No earlier bound is renamed after the fact, and no
+    tolerance factor is added.
+  - This contract governs only reads launched after it. S3's execution-protocol failure stands as recorded.
+- **S5, the first discriminating read, proposed** (agent-inferred, October 11; the hypothesis is fixed before any data;
+  for review before implementation).
+  - **The hypothesis.** After the endpoint contact `W` has learned from `N` training pairs, a held utterance's acoustic
+    terminal carrier predicts its own transcript's terminal read better than a duration-matched mismatched
+    transcript's. The comparison is `Φ_matched < Φ_mismatched`, at the same frozen `W`, from the same complete state.
+  - **What it discriminates.** `W` carrying pair-specific information, against `W` carrying only marginal transcript
+    statistics. Under the second, matched and mismatched transcripts read alike.
+  - **The arms** (Codex 50298827). For each held pair, the transcript resident is forked before the target's ingress,
+    once per arm, from the same complete state: producer, current, moment, pending and contact. The acoustic Word is the
+    held utterance's own; it is shared immutably across the arms, or each arm's is produced from rest. There is no Word
+    clone and no frozen-forward replay. Every arm has `deposit = false`.
+  - **The population,** fixed from the manifests before any read:
+    - training: `N` utterances from distinct train-clean-100 speakers;
+    - held: `M` utterances from distinct dev-clean speakers;
+    - each held utterance's mismatch: another held utterance's transcript, nearest in label count.
+    - The values of `N` and `M` come from the measured cost per utterance (about 55 s of acoustic recording for an
+      utterance of about 32000 samples, from S3). The run is stated with its cost before it is authorized.
+  - **The report:** per held pair, `Φ_matched` and `Φ_mismatched` exactly, with their exact difference; then the count
+    of held pairs whose matched `Φ` is lower, and the summed difference. A count is a reading of this population only,
+    with no claim of general dominance.
