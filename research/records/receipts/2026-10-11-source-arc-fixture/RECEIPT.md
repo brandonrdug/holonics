@@ -23,8 +23,9 @@ isolate the commit, opening or current guards of `Rides::binds`.
   - another opening (equal tick);
   - **new:** another current, with ring 0 one whole winding on (period 4, the same phase). It is refused at
     `crossed_at_held_momentum` and at `step`.
-- Each case has a twin of equal context on the same source, and the twin carries the tangent. Each refusal is
-  therefore its varied context's alone.
+- The positive controls share the same source. For the commit and opening cases, a separately opened twin of equal
+  context carries the tangent. For the current case, the positive control is the original Word `c`, which carries
+  it at the crossing and at `step`. Each refusal is therefore its varied context's alone.
 
 ## Run
 
