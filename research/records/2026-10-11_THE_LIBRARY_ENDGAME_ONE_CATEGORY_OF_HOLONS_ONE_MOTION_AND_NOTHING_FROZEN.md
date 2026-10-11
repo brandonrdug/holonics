@@ -530,6 +530,20 @@ owners. Each criterion is an equation or an executable comparison, never a score
        `Objects/Parametron.dormant_mode_reopens`).
      - Each chart change carries its transport square, and every admitted reading moves by at most the
        declared tolerance, reported exactly.
+   - **Built** (`35783db02`, merged at `2a5983db2`; its [record](2026-10-11_A_BUDGET_NEVER_STOPS_DEPOSITION_IT_FORGETS_PRECISION_AND_CONFIDENCE_AT_RETAINED_ADDRESSES.md)).
+     - The stop is retired. `BudgetStop`, `DepositsStopped` and the remount refusal are deleted.
+     - The budget forgets precision (`Carry::released_below`) and then confidence at retained addresses
+       (`NormalLaw::confidence_forgotten`: a principal block of the Gram beside the prior, certified by exact
+       inertia), retries the same deposit, and refuses it only after every forgetting. The next deposit is
+       taken on its own.
+     - Present readings are exactly unchanged, and warm and cold remounts are identical.
+   - **The failed gate, the next loop's subject.** On the reproduced stop (`3535` bits against
+     `B_Θ = 2749`), one more deposit lands (commit 3, `2712` bits), then 11 of the remaining windows are
+     refused, at `2960` to `4614` bits.
+     - The cause is measured: the receiving locus's content. Its phase statistics go from `5` to `291` bits
+       and its tree from `331` to `357`, and the forgotten commit-4 constitution still holds `2950` bits.
+     - No forgetting law reaches content. Brandon's re-representation (content folded into dormant modes,
+       rebuilt on the fly) is that missing law.
    - **Brandon's requirement is not met by the confidence release.** The first pass builds a small
      confidence-release step at a retained address. That does not complete dormant-mode reconstruction and
      navigation, which stays open and is connected to its owners:

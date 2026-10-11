@@ -30,8 +30,11 @@ Since October 8 Claude leads the construction and Epime coordinates and reviews 
     storage square hold, with the removed rank `6` of `12`.
   - **L5a, every executing medium implements the Holon law against its declared scheme** (merged `35ad12c83`;
     [receipts](research/records/receipts/2026-10-11-library-l5a/README.md)).
-- **In progress:** L1 (adaptive confidence forgetting; dormant-mode reconstruction is open), L6 (the fluid
-  medium), L7 (the globe receiver).
+  - **L1, a budget never stops deposition** (merged `2a5983db2`). Precision and confidence are forgotten at
+    retained addresses, and every present reading stays exact. **Its gate (a) failed:** past the old stop
+    one deposit lands, then 11 are refused, because the receiving locus's content (phase statistics, tree,
+    population) outgrows `B_Θ`. Folding content into dormant modes is the next loop.
+- **In progress:** L6 (the fluid medium), L7 (the globe receiver), L5b (the wave-digital equality).
 - **Open:**
   - L3's resident re-chart, pair-port square and split;
   - L4;
