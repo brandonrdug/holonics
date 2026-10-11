@@ -515,6 +515,36 @@ time, none of the fires will be the same fire."
   Each produces a new occurrence, with its provenance kept apart from equality of value.
 - No stochastic noise is implied: the difference between occurrences is physical construction, not randomness.
 
+## 3i. The circuit is thermodynamic: Boltzmann counting, faces as macrostates, erasure as heat (Brandon, October 11, 17:52)
+
+[project-postulate] Brandon: "make sure ur tying in general thermodynamics with my morphodynamic circuit and
+propagating light points, there's a lot of Boltzmann and combinatorial configuration entropy shit that is extremely
+relevant".
+
+[proved-standard where a standard law is named; proved-derived where an owner is named; agent-inferred for the
+identifications] The library already owns the thermodynamics. It is not yet joined to the moving parts.
+
+| Thermodynamics | The circuit's object | Owner |
+|---|---|---|
+| **light points as quanta in modes; Bose–Einstein counting** | the source moment counts `n` arrivals in `d_g·\|A\|` phase × class cells. Its capacity factor `C(n + d_g\|A\| − 1, d_g\|A\| − 1)` is exactly the Bose–Einstein number of ways `n` indistinguishable quanta occupy `d_g\|A\|` modes, so `log₂ N(n)` is the Boltzmann entropy of the source's macrostate | atlas `hnn.moment-capacity` (`N(n)`); `heat.bose-mellin` |
+| **a face is a macrostate, its fibre the microcanonical set** | the passages sharing one moment form its Preimage Fibre, of multinomial size `n!/∏ n_c!`, and `log` of it is their configuration entropy. By the method of types `\|T(P)\|` lies between `(n+1)^(−k) 2^(nH(P))` and `2^(nH(P))`, so Shannon's code length and Boltzmann's count are one reading. A perceived colour's metamer class is a macrostate, and its entropy is the log of its interior count | the Preimage Fibre (`Encoded::fibre`); atlas `wave.metamer-unison`; the method of types (proved-standard) |
+| **first law** | conservation of faces: energy is one class function conserved along the winding, and the tick's power balance closes with dissipation booked | `ELEMENTARY_OBJECTS.md` §3; atlas `hnn.tick-power-balance`; `aeon::EnclosedLedger` |
+| **second law, entropy production** | along a passage `σ = D(P_γ ‖ P_(Rγ)) ≥ 0`. At a junction (the valve) `σ = Σ (J₊ − J₋) log(J₊/J₋) ≥ 0`, positive exactly where the currents are imbalanced. Dissipation `D ⪰ 0` is heat to the thermal port | atlas `aeon.parametric-time-cross-entropy`, `heat.schnakenberg-neck`; `physics::thermal` |
+| **free energy** | `F = ⟨H⟩ − TS`, and `F_T(p) − F_T(q) = T·D(p ‖ q)`: the circuit's stored power is `⟨H⟩`, and its configuration entropy is `S` | atlas `heat.gibbs-free-energy`, `xent.free-energy-kl` |
+| **Landauer: erasure costs heat** | a merge of `m` constitutions into one erases `⌈log₂ m⌉` bits, and every erased bit costs at least `k_B T ln 2` of heat. L1's forgetting and L3's fold are erasures | atlas `standing.erasure-is-merge`, `floor.landauer-erasure` |
+| **the 20 W ideal's floor** | operations per unit time are bounded by `2E/(πℏ)` (Margolus–Levitin), and erasure by `k_B T ln 2` per bit (Landauer). A never-frozen learner that forgets at rate `b` bits per tick pays at least `b·k_B T ln 2` per tick | atlas `floor.margolus-levitin`, `floor.landauer-erasure` |
+
+[agent-inferred] **What it changes.**
+- **L1 and L3 owe their heat.** Each forgetting (L1) and each fold (L3) reports its erased bits, and books the
+  Landauer floor `k_B T ln 2` per bit into the ledger's release term. `T` is the receiver's declared
+  temperature, and `ln 2` is carried exactly as a symbolic logarithm (`ratio::surprisal::SymbolicSurprisal`).
+  L1 reports its released parts today but books no heat; that is the join owed.
+- **C9, thermodynamic closure.** Every commit's ledger closes the first law (the energy balance, with its residual
+  reported) and the second (entropy production `≥ 0`, erasure heat included), both exactly.
+- **Perception is coarse graining.** A face is a macrostate, and the growth of its fibre under diffusion is the
+  second law read by a receiver. The spectral gap a receiver perceives (§3b, §3c) is the face, and its entropy
+  is the log of the interiors that share it.
+
 ## 4. Where the source contradicts the ontology
 
 [definition; source-inspected at `62f38ff73`] Each item is a concrete line, not an inference about absent
@@ -616,6 +646,8 @@ owners. Each criterion is an equation or an executable comparison, never a score
   is booked: viscous heat to the thermal port, stress to the spacetime source.
 - **C7 Receiver relativity.** Every reading is per receiver, clock and grain. Codas are plural, and no
   global scalar is the objective.
+- **C9 Thermodynamic closure (§3i).** Every commit's ledger closes the first law (energy, with its residual)
+  and the second (entropy production `≥ 0`, with erasure heat `≥ k_B T ln 2` per erased bit), exactly.
 - **C8 Faces, not lengths (§3g).** Every geometric quantity a law consumes is a face: a pairing or a class
   function read at a receiver's grain. Two declarations related by a face-preserving re-charting produce
   identical receipts.
