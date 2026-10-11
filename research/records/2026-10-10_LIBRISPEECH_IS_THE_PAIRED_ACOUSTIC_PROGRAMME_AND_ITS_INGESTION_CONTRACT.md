@@ -2055,11 +2055,14 @@ review pending at the R3 pin]
       `resident.carried` exactly as the arrival's refine will), the same current, commit and phases.
     - Its kept read gives `y° = receiving_carrier` at the declared epoch, and the stage asserts the consumer equation
       `R_T y°` = the free pending's returned logits.
-    - Only `y°` and the opening's identity are bound: the free read's `WordOpening`, the aeon opening, and the
-      reception policy of the participant's own reference.
-    - The receive admits the arrival only under that policy. Its pending's actual opening must equal the free read's
-      opening: exactly within one aeon, and released by the retained collapse when its own feed closed an aeon
-      (`WordOpening::released`, the set fixed by the stage's admitted future and opening law). Otherwise it refuses.
+    - Only `y°`, its logits and the opening's identity are bound: the free read's `WordOpening` (its carried change and
+      absorption) and the aeon opening.
+    - The free read is bound only with its stage, on the same transcript borrow (`Reference::stage_endpoint_news`, run by
+      the transcript's own reference). No standalone free read is interchangeable (Codex 1ed286cb).
+    - The arrival pending's own opening is the provenance, including the absorption of the policy that actually produced
+      it. It must equal the free read's opening: exactly within one aeon, and released by the retained collapse when its
+      own feed closed an aeon (`WordOpening::released`, the set fixed by the stage's admitted future and opening law).
+      Otherwise the receive refuses.
     - The no-arrival branch stays at `λ_s`: it is not a free trajectory at `λ_a`, nor a duration match. This is `RecordedProspect`'s executed pattern, here for a driven participant: its cofuture is
       the next refine with nothing arriving. A driven entrance has no blank label and its clock advances only with
       arrivals, so no free clock span is invented.
