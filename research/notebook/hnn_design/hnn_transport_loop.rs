@@ -104,9 +104,10 @@ fn residue_code(helix: &CarryHelix, passages: &[Vec<usize>]) -> usize {
                         .expect("a key")
                 })
                 .collect();
-            let code = residual_code(helix, &advances, &labels, &keys, passages).expect("a code");
+            let translations = vec![1; advances.len()];
+            let code = residual_code(helix, &translations, &advances, &labels, &keys, passages).expect("a code");
             let lengths: Vec<usize> = passages.iter().map(Vec::len).collect();
-            let read = read_residual(helix, &advances, &mut code.iter().copied(), &lengths)
+            let read = read_residual(helix, &translations, &advances, &mut code.iter().copied(), &lengths)
                 .expect("the residue code reads back");
             assert_eq!(read, passages, "the residue chart's code reopens its passages");
             code.len()

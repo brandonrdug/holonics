@@ -64,11 +64,11 @@ fn residue_code_length(
                 .iter()
                 .map(|passage| {
                     (0..helix.period())
-                        .min_by_key(|&key| driven_patches(helix, &advances, &labels, passage, key).len())
+                        .min_by_key(|&key| driven_patches(helix, &vec![1; advances.len()], &advances, &labels, passage, key).len())
                         .unwrap()
                 })
                 .collect();
-            residual_code(helix, &advances, &labels, &keys, passages).unwrap().len()
+            residual_code(helix, &vec![1; advances.len()], &advances, &labels, &keys, passages).unwrap().len()
         })
         .min()
         .unwrap()
@@ -379,9 +379,9 @@ fn the_located_code_reopens_its_read_set() {
     let advances = residue_advances(&helix, 5);
     let labels: Vec<Option<usize>> = (0..5).map(Some).collect();
     let keys = vec![0; 16];
-    let residual = residual_code(&helix, &advances, &labels, &keys, &passages).unwrap();
+    let residual = residual_code(&helix, &vec![1; advances.len()], &advances, &labels, &keys, &passages).unwrap();
     assert_eq!(
-        read_residual(&helix, &advances, &mut residual.iter().copied(), &lengths).unwrap(),
+        read_residual(&helix, &vec![1; advances.len()], &advances, &mut residual.iter().copied(), &lengths).unwrap(),
         passages
     );
     assert!(residual.len() > code.len());
