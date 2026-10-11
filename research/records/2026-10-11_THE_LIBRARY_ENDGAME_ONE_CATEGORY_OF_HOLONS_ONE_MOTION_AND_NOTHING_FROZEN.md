@@ -266,6 +266,24 @@ labelled mechanisms. They name what the machine already does ontologically.
 - **Owners keep the sparsity.** No owner may introduce a dense all-to-all binding: every new coupling is a
   contact with its phase-opened conductance, inside a cone.
 
+[project-postulate] Brandon, 17:25: "I'm describing the 'free energy principle'". [interpretation; agent-inferred]
+Its terms are owned objects here:
+- **The Markov blanket** is the globe's boundary: a relatively complete region whose interior is coupled to its
+  exterior but not determined by it (Lean `Objects/RelativeCompleteness`).
+- **The prediction** is the participant's own free continuation. There is no separate generative model: the
+  field's dynamics are the model.
+- **The prediction error and surprise** are the news `κ = S ⊖ E`, `−log₂ p̂` at the receiver's section.
+- **The variational free energy** is the physical reading `F(p) − F(q) = k_B T · D(p‖q)` (CLAUDE.md,
+  "Cross-entropy is physical").
+- **Perception** is deposition from the news.
+- **Active inference** is situated navigator inference and the committed action with its returned arrival
+  (R6).
+
+Brandon's ontology departs from the usual statement in three ways, and the library follows his:
+- the comparison is a ratio of two participating Holons, and both change;
+- free energy is a receiver-relative reading, never one global objective;
+- the model is never frozen.
+
 ## 4. Where the source contradicts the ontology
 
 [definition; source-inspected at `62f38ff73`] Each item is a concrete line, not an inference about absent
