@@ -403,9 +403,14 @@ The design is Codex's reviewed one (e6c7e872).
 **What was read.**
 - **On 18 of 24 rings every frame reads empty** on the training passage: the fibre empties at observation 4 to 13 of
   196.
-  - No single rigid transport of the family carries more than about a dozen consecutive transitions.
-  - Adding training passages can only remove survivors, so these rings stay empty on the full training set.
+  - This proves the opening prefix, and so the whole passage, incompatible with every frame's rigid transport. It
+    does not prove that no later sub-span is carried. (Corrected on review, from "no single rigid transport carries
+    more than about a dozen consecutive transitions".)
+  - Adding training passages can only remove survivors, so these rings stay empty on the full training read set.
   - This is the October 5 text pattern again, at an alphabet of 8.
+- **The closure test** in `keys_pass` now requires `span.len() > n` and checks the returning observation, the span's own
+  class at `n` equal to its opening class with the lift returned. It had counted a length-`n` span. The empty cases did
+  not exercise it.
 - **Rings 5, 8, 19, 20, 21 and 22 are unresolved.** Location ran past two fixed 180 s deadlines: unit 2, 12 rings on 12
   threads, and unit 3, these six alone. It branches over every unread advance and label with no visited-work bound.
 - **A projection miss.** Ring 23's span under 12-thread contention was `73256622115` ns, against `64537963483` ns
@@ -414,3 +419,40 @@ The design is Codex's reviewed one (e6c7e872).
 
 **The next read.** Location with a declared work ceiling that returns a typed unresolved result, rather than a time
 limit. It changes the owner `compression::keys::transport`, so it is reviewed before source.
+
+**The obstruction is structural** (derived, October 11; owed to #62 as a formal statement).
+- **The law.**
+  - A located transport on a frame of modulus `D` is the map `f(ℓ) = ℓ + A(λ(cell(ℓ))) mod D` of the `D` states of
+    `ℤ/D`. From any key the lift orbit is eventually periodic, with preperiod `s` and period `p` satisfying
+    `s + p ≤ D` (pigeonhole).
+  - The emitted classes inherit it: `c_(i+p) = c_i` for every `i ≥ s`.
+- **The certificate.**
+  - A span is carried on the frame only if `span[i] = span[i + p]` for `s ≤ i < L − p`, for some `s + p ≤ D`. A shared
+    read set only adds constraints.
+  - So a span longer than the family's largest modulus (72, the frames `[8, 9]` and `[9, 8]`) with no such witness
+    reads empty on every frame, whatever location's search would explore.
+  - The check is exact and costs `O(D² L)` comparisons, with no search.
+- **The consequence, scoped on review (Codex).**
+  - The certificate bounds **exact orbit compatibility**: whether one rigid transport regenerates the whole passage, a
+    stationary emission. Under the frame family that property holds only for eventually periodic passages within 72,
+    which is 0.72 s at the 10 ms grain.
+  - It is **not the native admission law.** `Encoded::through` translates arrived codes through a held located chart,
+    and `check_step` checks `D E = ρ` and `E T = U E` on the lift actually stepped. Neither requires the orbit's emission
+    to equal the arrived class (the departure record §15).
+  - So nonstationary speech can fail exact orbit compatibility and still be admissible, through located material plus
+    reached residuals.
+  - N2 therefore measured a diagnostic absence of exact stationary reconstruction. It does not decide admission, nor
+    held predictive usefulness, and neither a larger `D` nor a longer search, alphabet or window repairs it.
+- **The owners for nonstationary passages, to reuse as laws** (none is a completed real-speech admission today):
+  - `compression::keys::local`: keys as sections over a cover, glued through unique, plural or obstructed overlap
+    fibres, with residuals and release certificates;
+  - the located transport's `residual_code` and `read_residual`;
+  - `StationJoinState`'s reached-prefix hypothesis currents;
+  - `SourceMoment`'s tape-free aggregate;
+  - `PhysicalReceiving`'s actual-carrier comparison with certified deposition.
+  - Station and B0 still need an actual physical station chart and known admitting labels; octant identifiers cannot
+    manufacture them.
+- **The certificate read** (`examples/bank_kernel`, `periodicity`) can close N2's diagnostic accounting on the six
+  unresolved rings at a fixed small cost. It is not a prerequisite for the next consequence: the located chart's
+  injection, transport, receiving and decoder squares with reached residuals.
+

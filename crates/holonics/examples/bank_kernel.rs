@@ -312,13 +312,14 @@ fn keys_pass(b: u32, training: &[(String, Vec<i16>)], held: &[(String, Vec<i16>)
             TransportFibre::Empty => format!("empty (survivors until observation {carried} of {observations})"),
             TransportFibre::Plural { classes } => format!("plural ({classes} gauge classes)"),
             TransportFibre::One(transport) => {
-                // Closure observed in an actual training span: the lift returns at the cycle's length.
+                // Closure observed in an actual training span: a cycle of n moves needs n + 1 observed cells, and the
+                // returning observation is the span's own class at n, equal to its opening class, with the lift returned.
                 let mut observed = 0usize;
                 for span in &train_spans {
                     for key in transport.keys(span) {
                         if let (Some(cycle), Ok(lifts)) = (transport.cycle(key), transport.lifts(key, span)) {
                             let n = cycle.length as usize;
-                            if lifts.len() > n && lifts[n] == lifts[0] {
+                            if span.len() > n && span[n] == span[0] && lifts[n] == lifts[0] {
                                 observed += 1;
                             }
                         }
@@ -378,6 +379,53 @@ fn keys_pass(b: u32, training: &[(String, Vec<i16>)], held: &[(String, Vec<i16>)
     )
 }
 
+/// **The eventual-periodicity witness of a passage** within modulus `d`: the least `p` and, for it, the least
+/// preperiod `s` with `s + p ≤ d` and `span[i] = span[i + p]` for every `s ≤ i < len − p`; `None` when no such pair
+/// exists. A located transport on a frame of modulus `D` is a map of `Z/D`, so every passage it carries from a key
+/// has such a witness within `D` (pigeonhole): its absence certifies the frame reads empty (the N2 obstruction).
+fn periodicity_witness(span: &[usize], d: usize) -> Option<(usize, usize)> {
+    for p in 1..=d.min(span.len()) {
+        // The last disagreement at period p fixes the least preperiod.
+        let last = (0..span.len().saturating_sub(p)).rev().find(|&i| span[i] != span[i + p]);
+        let s = last.map_or(0, |i| i + 1);
+        if s + p <= d {
+            return Some((s, p));
+        }
+    }
+    None
+}
+
+/// The periodicity pass of ring `b` (N2's structural certificate, no location): every span of every passage, its
+/// witness within the family's largest modulus, and whether the certificate decides it empty on every frame.
+fn periodicity_pass(b: u32, training: &[(String, Vec<i16>)], held: &[(String, Vec<i16>)]) -> String {
+    use holonics::compression::keys::frames::FrameFamily;
+    let started = Instant::now();
+    let largest = FrameFamily::pairs(KEY_FRAME_BOUND)
+        .unwrap()
+        .frames()
+        .iter()
+        .filter(|h| h.cells() >= OCTANTS as u64)
+        .map(|h| h.period() as usize)
+        .max()
+        .unwrap();
+    let mut lines = Vec::new();
+    for (role, set) in [("training", training), ("held", held)] {
+        for (id, samples) in set {
+            let (passage, _) = octant_passage(b, samples);
+            for (origin, span) in spans(&passage) {
+                let witness = periodicity_witness(&span, largest);
+                let decided = span.len() > largest && witness.is_none();
+                lines.push(format!(
+                    "{role} {id} span at sample {origin}, {} transitions: witness {witness:?}{}",
+                    span.len(),
+                    if decided { " — empty on every frame (certified)" } else { "" }
+                ));
+            }
+        }
+    }
+    format!("§periodicity ring {b} (largest modulus {largest}): {}; ring span {} ns", lines.join("; "), started.elapsed().as_nanos())
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let started = Instant::now();
@@ -433,6 +481,26 @@ fn main() {
                 held.iter().map(|(id, s)| (id.clone(), s.len())).collect::<Vec<_>>()
             );
             run_rings(threads, &rings, |b| keys_pass(b, &training, &held));
+        }
+        Some("periodicity") => {
+            // periodicity <train path:extent,...> <held path:extent,...> [threads] [rings]
+            let list = |arg: &str| -> Vec<(String, Vec<i16>)> {
+                arg.split(',')
+                    .map(|item| {
+                        let (path, extent) = item.rsplit_once(':').expect("path:extent");
+                        let samples = read_raw(path);
+                        assert!(!samples.is_empty() && samples.len() == extent.parse::<usize>().unwrap(), "the manifest's native extent of {path}");
+                        (path.rsplit('/').next().unwrap().trim_end_matches(".s16le").to_string(), samples)
+                    })
+                    .collect()
+            };
+            let training = list(&args[2]);
+            let held = list(&args[3]);
+            let threads: u32 = args.get(4).map_or(12, |x| x.parse().unwrap());
+            let rings: Vec<u32> = args.get(5).map_or((0..RINGS).collect(), |x| x.split(',').map(|r| r.parse().unwrap()).collect());
+            assert!(threads > 0, "at least one thread");
+            println!("§periodicity: regions of {REGION}, octants, frames up to {KEY_FRAME_BOUND}; rings {rings:?} on {threads} threads");
+            run_rings(threads, &rings, |b| periodicity_pass(b, &training, &held));
         }
         _ => panic!("usage: bank_kernel identity <in.wav> [threads] | receive <in.s16le> <rate> <extent> [threads] | regions <in.s16le> <rate> <extent> [threads] [rings] | keys <train path:extent,...> <held path:extent,...> [threads] [rings]"),
     }
