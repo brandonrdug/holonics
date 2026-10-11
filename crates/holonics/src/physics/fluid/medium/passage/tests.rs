@@ -96,13 +96,13 @@ fn bank(order: &[usize]) -> Bank {
 
 /// The two-mode arrival: `a_t = Re z₁ᵗ + Re z₂ᵗ` for `t < 12`, `z₁ = (15 + 8i)/17`,
 /// `z₂ = (55 + 48i)/73` (the Cayley images at `h = 1/2` of `i` and `3i/2`), then silence, over 24 ticks.
-fn two_mode(vertex: usize) -> Arrival {
+fn two_mode(vertex: usize) -> Arc<Arrival> {
     two_mode_over(vertex, 24, 12)
 }
 
 /// The same two-mode arrival over `span` ticks with a burst of `burst`: the remount and relabelling
 /// tests read continuity and invariance, not the readings, so they run the shorter span.
-fn two_mode_over(vertex: usize, span: u32, burst: u32) -> Arrival {
+fn two_mode_over(vertex: usize, span: u32, burst: u32) -> Arc<Arrival> {
     let (z1, z2) = (
         GaussianRat::new(rat(15, 17), rat(8, 17)),
         GaussianRat::new(rat(55, 73), rat(48, 73)),
@@ -110,12 +110,12 @@ fn two_mode_over(vertex: usize, span: u32, burst: u32) -> Arrival {
     let waveform = (0..span)
         .map(|t| if t < burst { z1.pow(t).re + z2.pow(t).re } else { Rat::zero() })
         .collect();
-    Arrival::new(vertex, waveform)
+    Arc::new(Arrival::new(vertex, waveform))
 }
 
 struct Fixture {
     passage: CrossMediumPassage,
-    arrival: Arrival,
+    arrival: Arc<Arrival>,
 }
 
 /// The passage at rest, translated by `(dx, dy)` with the rings in `order`: boundary `(5, 0)` and
@@ -431,7 +431,7 @@ fn a_fluid_torus_drives_a_globe_that_learns_through_their_joint_return() {
 fn an_arrival_off_the_mirror_axis_excites_the_contact() {
     let Fixture { mut passage, .. } = fixture([0, 0], &[0, 1, 2]);
     let torus = passage.medium().torus().clone();
-    let skew = Arrival::new(torus.vertex(&[2, 3]), two_mode(0).waveform().to_vec());
+    let skew = Arc::new(Arrival::new(torus.vertex(&[2, 3]), two_mode(0).waveform().to_vec()));
     let perception = passage.receive(&skew).unwrap();
     println!(
         "(b) off-axis arrival: excited {:?}, silent {:?}",
@@ -548,7 +548,7 @@ fn one_node_bank(rows: [i64; 2], stiffness: [i64; 2]) -> Bank {
 
 /// The one-node passage on `rows` with stiffness weights `[1, 1]`, and a short arrival beside the
 /// port. The rows `[1; 2]` and `[2; 1]` give the same `C = K = 5` (Codex's counterexample).
-fn one_node(rows: [i64; 2]) -> (CrossMediumPassage, Arrival) {
+fn one_node(rows: [i64; 2]) -> (CrossMediumPassage, Arc<Arrival>) {
     let medium = medium();
     let torus = medium.torus().clone();
     let passage = CrossMediumPassage::found(
@@ -558,10 +558,10 @@ fn one_node(rows: [i64; 2]) -> (CrossMediumPassage, Arrival) {
         Reservoir::new(integer(3)).unwrap(),
     )
     .unwrap();
-    let arrival = Arrival::new(
+    let arrival = Arc::new(Arrival::new(
         torus.vertex(&[1, 1]),
         vec![integer(1), rat(-1, 2), rat(1, 4), Rat::zero(), Rat::zero(), Rat::zero()],
-    );
+    ));
     (passage, arrival)
 }
 
@@ -624,10 +624,10 @@ fn a_perception_produced_elsewhere_under_an_equal_declaration_is_re_issued_by_th
 fn another_source_is_refused_where_the_comparison_is_read_again() {
     let (mut a, arrival) = one_node([1, 2]);
     let (other, _) = one_node([1, 2]);
-    let doubled = Arrival::new(
+    let doubled = Arc::new(Arrival::new(
         arrival.vertex(),
         arrival.waveform().iter().map(|x| x * integer(2)).collect(),
-    );
+    ));
     let pa = a.receive(&arrival).unwrap();
     assert!(a.deposit(&pa, &doubled).is_err());
     assert!(other.recompared(&pa, &doubled).is_err());
@@ -841,4 +841,168 @@ fn development_read_of_the_passage_unit_costs() {
     let start = std::time::Instant::now();
     passage.receive(&arrival).unwrap();
     println!("(dev) one reception {} ms", start.elapsed().as_millis());
+}
+
+// -------------------------------------------------------------------------------------------
+// the borrowed source is an identity (Codex's source-identity findings, 6441f272 and de575737)
+
+/// Codex's one-node passage: torus `[4, 4]`, real fibre, `h = bulk = C = P = 1`, density `20`,
+/// viscosity `0`, one bank node of incidence `[1]` with capacity `1` and stiffness `w`, no
+/// dissipation, one boundary vertex `(1, 0)`.
+fn one_branch(weight: i64) -> CrossMediumPassage {
+    let medium = FluidMedium::acoustic(
+        CubicalTorus::new(vec![4, 4]).unwrap(),
+        FluidMaterial::new(Rat::one(), integer(20), Rat::zero()).unwrap(),
+        Fibre::Real,
+        Rat::one(),
+    )
+    .unwrap();
+    let torus = medium.torus().clone();
+    let bank = Bank::found(
+        Parametron::new(
+            ExactRatMatrix::identity(1).unwrap(),
+            vec![Rat::one()],
+            vec![integer(weight)],
+        )
+        .unwrap(),
+        ExactRatMatrix::zero(1, 1).unwrap(),
+        ExactRatMatrix::new(vec![vec![Rat::one()]]).unwrap(),
+    )
+    .unwrap();
+    CrossMediumPassage::found(
+        medium,
+        vec![torus.vertex(&[1, 0])],
+        bank,
+        Reservoir::new(integer(3)).unwrap(),
+    )
+    .unwrap()
+}
+
+/// The two arrivals of the counterexample at the boundary vertex, over two ticks.
+fn jets(passage: &CrossMediumPassage) -> (Arc<Arrival>, Arc<Arrival>) {
+    let vertex = passage.port().vertices()[0];
+    (
+        Arc::new(Arrival::new(vertex, vec![integer(1), rat(-1, 2)])),
+        Arc::new(Arrival::new(vertex, vec![integer(2), integer(-4)])),
+    )
+}
+
+/// **First-jet equivalence is not the source** (Codex's counterexample to the numerical guard). At
+/// stiffness `w = 1` the arrivals `A = [1, −1/2]` and `B = [2, −4]` give the same `φ = 5/72` and
+/// the same `g = −13/270`, so a source that merely reproduces the issued `φ` and `g` would have
+/// passed as `A`; at `w = 2` and `w = 3` their `φ` differ. The comparison binds its source's
+/// identity (a weak pointer, keeping no waveform), so `B` is refused for `A`'s comparison before
+/// any probe, by every operation that reads the source again, and nothing is changed. A source
+/// reconstructed with equal values is another declared object and is refused; an `Arc` clone
+/// shares the object and passes; a dropped source is named unavailable.
+#[test]
+fn a_source_with_equal_first_jet_is_refused_by_identity() {
+    let mut passage = one_branch(1);
+    let (a, b) = jets(&passage);
+    let pa = passage.receive(&a).unwrap();
+    let mut twin = one_branch(1);
+    let pb = twin.receive(&b).unwrap();
+    // The first jet is equal: the numerical guard alone cannot tell them apart.
+    assert_eq!(*pa.score(), rat(5, 72));
+    assert_eq!(pa.gradient(), [rat(-13, 270)]);
+    assert_eq!(pb.score(), pa.score());
+    assert_eq!(pb.gradient(), pa.gradient());
+    // Away from w = 1 the passages differ (Codex's readings, exactly).
+    for (w, phi_a, phi_b) in [(2, rat(17669, 480200), rat(19856, 480200)), (3, rat(4409, 204800), rat(6596, 204800))] {
+        let (mut at_a, mut at_b) = (one_branch(w), one_branch(w));
+        let (a_w, b_w) = jets(&at_a);
+        assert_eq!(*at_a.receive(&a_w).unwrap().score(), phi_a);
+        assert_eq!(*at_b.receive(&b_w).unwrap().score(), phi_b);
+        assert!(phi_a < phi_b);
+    }
+    println!(
+        "source identity: at w = 1 both give φ = {} and g = {}; at w = 2: {} against {}; at w = 3: {} against {}",
+        exact(pa.score()),
+        exact(&pa.gradient()[0]),
+        exact(&rat(17669, 480200)),
+        exact(&rat(19856, 480200)),
+        exact(&rat(4409, 204800)),
+        exact(&rat(6596, 204800)),
+    );
+
+    // B is refused for A's comparison by every reader of the source, by identity, and nothing moves.
+    let before = passage.continuation();
+    let identity = |error: FluidError| match error {
+        FluidError::Holon(HolonError::ConformanceFailed { what }) => what.starts_with("the borrowed source is the object"),
+        _ => false,
+    };
+    assert!(identity(passage.deposit(&pa, &b).unwrap_err()));
+    assert!(identity(twin.recompared(&pa, &b).unwrap_err() ));
+    let second = passage.receive(&a).unwrap();
+    let returned = passage.returned(&pa).unwrap();
+    assert!(identity(passage.finite_return(&pa, &returned, &second, &b).unwrap_err()));
+    let after_receive = passage.continuation();
+    assert_ne!(after_receive, before, "a second reception moved the continuing state");
+    assert!(identity(passage.deposit(&pa, &b).unwrap_err()));
+    assert_eq!(passage.continuation(), after_receive, "a refused deposit changes nothing");
+    assert_eq!(passage.bank().weights(), [integer(1)], "no deposit landed");
+
+    // A source reconstructed with equal values is another declared object.
+    let rebuilt = Arc::new(Arrival::new(a.vertex(), a.waveform().to_vec()));
+    assert_eq!(*rebuilt, *a);
+    assert!(identity(passage.deposit(&pa, &rebuilt).unwrap_err()));
+    assert!(identity(passage.recompared(&pa, &rebuilt).unwrap_err()));
+    // An explicit Arc clone shares the one exterior object and passes every reader.
+    let shared = Arc::clone(&a);
+    let reissued = passage.recompared(&pa, &shared).unwrap();
+    assert_eq!(reissued.score(), pa.score());
+    assert_eq!(reissued.gradient(), pa.gradient());
+    assert_eq!(passage.finite_return(&pa, &returned, &second, &shared).unwrap().closes, true);
+    // The shared source is not refused as another source (the step itself may land or not).
+    assert!(!matches!(
+        passage.deposit(&pa, &shared),
+        Err(FluidError::Holon(HolonError::ConformanceFailed { what }))
+            if what.starts_with("the borrowed source is the object") || what.contains("no longer available")
+    ));
+}
+
+/// **A dropped source refuses honestly.** The comparison holds the source's identity without
+/// keeping it alive: once the last strong reference is gone, a comparison cannot be read against any
+/// source, and the refusal names the source as no longer available (not as another source).
+#[test]
+fn a_dropped_source_is_named_unavailable_and_nothing_is_kept_alive() {
+    let mut passage = one_branch(1);
+    let (a, _) = jets(&passage);
+    let weak = Arc::downgrade(&a);
+    let perception = passage.receive(&a).unwrap();
+    assert_eq!(Arc::strong_count(&a), 1, "the comparison keeps no strong reference to the waveform");
+    let rebuilt = Arc::new(Arrival::new(a.vertex(), a.waveform().to_vec()));
+    drop(a);
+    assert!(weak.upgrade().is_none(), "the comparison did not keep the source alive");
+    let before = passage.continuation();
+    match passage.deposit(&perception, &rebuilt) {
+        Err(FluidError::Holon(HolonError::ConformanceFailed { what })) => {
+            assert_eq!(what, "the comparison's source is no longer available")
+        }
+        other => panic!("expected the unavailable source, found {other:?}"),
+    }
+    assert!(passage.recompared(&perception, &rebuilt).is_err());
+    assert_eq!(passage.continuation(), before);
+}
+
+/// **An arrival off the torus is refused with a typed error, not a panic**, by every operation that
+/// reaches it, at the one admission seam and before anything is indexed, probed or changed.
+#[test]
+fn an_out_of_range_arrival_is_refused_with_a_typed_error() {
+    let mut passage = one_branch(1);
+    let (a, _) = jets(&passage);
+    let vertices = passage.medium().torus().vertices();
+    let off = Arc::new(Arrival::new(vertices, vec![integer(1), rat(-1, 2)]));
+    let perception = passage.receive(&a).unwrap();
+    let returned = passage.returned(&perception).unwrap();
+    let second = passage.receive(&a).unwrap();
+    let before = passage.continuation();
+    let typed = |error: FluidError| {
+        matches!(error, FluidError::Shape { what: "an arrival's vertex", expected, found } if expected == vertices && found == vertices)
+    };
+    assert!(typed(passage.receive(&off).unwrap_err()));
+    assert!(typed(passage.recompared(&perception, &off).unwrap_err()));
+    assert!(typed(passage.deposit(&perception, &off).unwrap_err()));
+    assert!(typed(passage.finite_return(&perception, &returned, &second, &off).unwrap_err()));
+    assert_eq!(passage.continuation(), before, "a refused operation changes nothing");
 }

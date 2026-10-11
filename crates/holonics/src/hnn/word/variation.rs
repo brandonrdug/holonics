@@ -151,7 +151,7 @@ fn factors(theta: &Constitution, a: usize) -> [&ExactRatMatrix; 3] {
     ]
 }
 
-fn admit(ops: &Operands) -> Result<(), HnnError> {
+pub(super) fn admit(ops: &Operands) -> Result<(), HnnError> {
     if ops.lattice().is_some()
         || ops.rings().iter().any(|r| r.chart().is_some())
         || ops.contacts().iter().any(|a| a.chart().is_some())

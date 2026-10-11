@@ -362,3 +362,99 @@ fn the_material_tangent_crosses_into_the_next_opening() {
         .collect();
     second_order(&residuals);
 }
+
+/// A storage direction on contact 0 of the declared fixture.
+fn storage_direction(declared: &Declared) -> MaterialDirection {
+    MaterialDirection {
+        contact: 0,
+        storage: Some(declared.direction.clone()),
+        stiffness: None,
+        dissipation: None,
+    }
+}
+
+/// **A tangent rides the Word it was opened on** (the word-binding defect). Word `A` and Word `B`
+/// are of the same shape and the same opening, and differ only in contact 0's storage material
+/// (`ε = 0` against `ε = 1/4`): `B`'s operands are not `A`'s, and `A`'s tangent is refused `B` at
+/// every method that is handed a Word, with the tangent and its count unchanged. A Word of equal
+/// values with a separately opened source (another declared object) is refused as well; the Word the
+/// tangent was opened on continues.
+#[test]
+fn a_tangent_refuses_a_same_shape_word_of_changed_material_or_source() {
+    let field = field();
+    let current = Current::at_rest(&field);
+    let declared = declared(&field, &current);
+    let (theta_a, theta_b) = (declared.at(&Rat::zero()), declared.at(&rat(1, 4)));
+    let (mut a, _) = unrun(&field, &theta_a, &current, &WordOpening::Rest);
+    let (mut b, _) = unrun(&field, &theta_b, &current, &WordOpening::Rest);
+    let (mut same_values, _) = unrun(&field, &theta_a, &current, &WordOpening::Rest);
+    assert_ne!(a.operands(), b.operands(), "B's contact material is not A's");
+    assert_eq!(a.operands(), same_values.operands());
+
+    let mut tangent =
+        MaterialTangent::held_opening(&a, theta_a.commit(), storage_direction(&declared)).unwrap();
+    a.tick().unwrap();
+    b.tick().unwrap();
+    same_values.tick().unwrap();
+    let before = tangent.clone();
+    assert!(tangent.step(&b).is_err());
+    assert!(tangent.anchor(&b, 0).is_err());
+    assert!(tangent.clone().crossed_at_held_momentum(&b).is_err());
+    assert!(tangent.step(&same_values).is_err());
+    assert_eq!(tangent, before, "a refused tick changes nothing");
+    assert_eq!(tangent.ticks(), 0);
+
+    tangent.step(&a).unwrap();
+    assert_eq!(tangent.ticks(), 1);
+    assert!(flat(tangent.tangent()).iter().any(|x| !x.is_zero()), "A's tick moved the tangent");
+
+    // A commit the Word was not opened at is refused at the opening.
+    let (c, _) = unrun(&field, &theta_a, &current, &WordOpening::Rest);
+    assert!(
+        MaterialTangent::held_opening(&c, theta_a.commit() + 1, storage_direction(&declared)).is_err()
+    );
+}
+
+/// **A port step is all or none** (the atomic-port defect). A tangent that declares no port, and a
+/// port exchange whose matrices do not fit the World's extent, are refused after the Word's tick
+/// without moving the tangent, the World's tangent or the tick count; with a fitting exchange the
+/// step publishes the tick, the reflected storage and the World's successor together.
+#[test]
+fn a_port_step_publishes_the_tick_and_the_exchange_together_or_not_at_all() {
+    let field = field();
+    let current = Current::at_rest(&field);
+    let declared = declared(&field, &current);
+    let theta = declared.at(&Rat::zero());
+    let (mut word, _) = unrun(&field, &theta, &current, &WordOpening::Rest);
+    let extent = 2;
+    let ring = 0;
+    let identity = ExactRatMatrix::identity(extent).unwrap();
+    let to_world = ExactRatMatrix::zero(extent, field.ring(ring).width()).unwrap();
+    let from_world = ExactRatMatrix::zero(field.ring(ring).width(), extent).unwrap();
+    let through = ExactRatMatrix::zero(field.ring(ring).width(), field.ring(ring).width()).unwrap();
+    let mut none = MaterialTangent::held_opening(&word, theta.commit(), storage_direction(&declared)).unwrap();
+    let mut ported = MaterialTangent::held_opening(&word, theta.commit(), storage_direction(&declared))
+        .unwrap()
+        .with_port(ring, extent);
+    word.tick().unwrap();
+
+    // No port declared.
+    let before = none.clone();
+    assert!(none.step_through_port(&word, &identity, &to_world, &from_world, &through).is_err());
+    assert_eq!(none, before);
+    assert_eq!(none.ticks(), 0);
+
+    // A port whose matrices do not fit the extent: the World's exchange is refused after the tick
+    // was staged, and nothing is published.
+    let before = ported.clone();
+    let misfit = ExactRatMatrix::identity(extent + 1).unwrap();
+    assert!(ported.step_through_port(&word, &misfit, &to_world, &from_world, &through).is_err());
+    assert_eq!(ported, before);
+    assert_eq!((ported.ticks(), ported.world().unwrap().to_vec()), (0, vec![Rat::zero(); extent]));
+
+    // A fitting exchange publishes the tick, the reflected storage and the World's successor.
+    ported.step_through_port(&word, &identity, &to_world, &from_world, &through).unwrap();
+    assert_eq!(ported.ticks(), 1);
+    assert_eq!(ported.world().unwrap(), vec![Rat::zero(); extent]);
+    assert!(ported.tangent().storage[ring].iter().all(Zero::is_zero), "the reflected storage replaced the emitted one");
+}

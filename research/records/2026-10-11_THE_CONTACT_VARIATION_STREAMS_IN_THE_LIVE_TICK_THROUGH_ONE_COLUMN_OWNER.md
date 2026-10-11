@@ -63,8 +63,42 @@ passage record.
   by its owners beside the Word, after each tick, and so reads the record of the tick just executed
   (`Word::last_executed`); it refuses any tick but the last. It is not inside the hook and is named
   here as the one reader of the record by a variation consumer.
+- **Three public-seam defects of `MaterialTangent`, repaired** (Codex's review of `34e807d3d`):
+  - *Word binding.* `held_opening` and `rebind` bind the tangent to the Word it rides: its field and fixed
+    operands by value (so the contact material `C, K, D` is the Word's) and the weak identity of its source
+    moment. `step`, `anchor` (and so `observe_station`), `crossed_at_held_momentum` and
+    `step_through_port` refuse any other Word. A re-run of the same unrun Word (the coupled prospective
+    passage's) has equal operands and shares the source moment, so it is the same Word; a Word of the same
+    shape with changed material or a separately opened source is another one
+    (`a_tangent_refuses_a_same_shape_word_of_changed_material_or_source`). The caller's `commit` must be the
+    commit of the Word's own producing material.
+  - *Supported laws.* `held_opening` and `rebind` consume the held variation's support guard
+    (`variation::admit`): a lattice, charted, split or saturating law owes its own differential and is
+    refused, as it is for the held columns. The tick law is a homogeneous linear transport only there.
+  - *Atomic port step.* `step_through_port` stages the tick, the reflected storage and the World's successor and
+    publishes them together or not at all; a tangent with no port, or an exchange whose matrices do not fit,
+    leaves the tangent, the World's tangent and the tick count as they were
+    (`a_port_step_publishes_the_tick_and_the_exchange_together_or_not_at_all`).
 
-## 3. Live equals recorded
+## 3. The acoustic consumer
+
+[definition; agent-inferred] `physics::fluid::medium::passage::Stream` holds its columns in the same
+`TickColumns` (`Stream::columns`, directions in the stiffness weights) and advances them through
+`PassageColumns`, the passage's adapter law: `transport` is `ReturnChart::forward` on the column with no
+arrival and `ReturnChart::directed` as the extra right side, `S J⁺ = R J + (h/2) G′_d (W + W⁺)`, with `S`
+and never `R⁻¹`. The face of each column is read beside its advance (`advance_read`), so the
+stream's arithmetic is the one it had; the passage tests print the readings of the pin `2a427d819`
+(`join3_tests.log`) line for line, apart from times and the new tests' lines. Against `passage_final.log`
+(the earlier pin of the cross-medium join) the only reading that differs is the continuation text's
+length, 19917 bytes against 19644: the join-2 founding lines, which `join3_tests.log` already prints.
+
+[definition] The rest of the acoustic stage is recorded where its law lives, in the
+[cross-medium record](2026-10-11_THE_CROSS_MEDIUM_PASSAGE_A_FLUID_TORUS_DRIVES_A_GLOBE_THAT_LEARNS_THROUGH_THEIR_JOINT_RETURN.md):
+the comparison binds its source's weak identity (not its waveform), the source is admitted by identity and
+placement before any probe, `finite_return` checks both perceptions' full `g`, and `receive` is one
+streaming pass in constant space.
+
+## 4. Live equals recorded
 
 [source-checked; measured] The consumer equation is that the columns advanced in the live tick equal the
 columns advanced from the recorded ticks, exactly, at every tick and at the end.
@@ -82,7 +116,7 @@ columns advanced from the recorded ticks, exactly, at every tick and at the end.
 - [counterexample, scope] The equation is for the exact, unsplit Words `HeldContactVariation` admits
   (`admit`): a lattice Word, a charted contact or a saturating resonator is refused, as before.
 
-## 4. What stays recorded, and why
+## 5. What stays recorded, and why
 
 [source-checked] The Word still records its passage (`Word::passage`, `Word::fields`) and the HNN is
 not tape-free.
@@ -94,7 +128,7 @@ not tape-free.
 - `MaterialTangent::step` reads the last tick's record (§2).
 - The reception carry crosses between Words as the field's present motion, not a record.
 
-## 5. Lean obligations for #62
+## 6. Lean obligations for #62
 
 - The shared column law `J_(t+1) = T_t J_t + b_t(d)` as one statement over a clocked Holon law: the
   columns are the first jet of the executed passage along the directions, and `S J⁺ = R J + f` is the
@@ -105,7 +139,7 @@ not tape-free.
   recorded ticks (a statement about one tick map applied to the same state, equal by construction in
   exact arithmetic; the work is to state the hook's data as the tick's own).
 
-## 6. Recorded failures checked
+## 7. Recorded failures checked
 
 - Lesson 1/5 (an authored routine standing in for learning): the owner states no operator, only the
   recursion; both adapters are the media's own executed tick maps.

@@ -771,40 +771,88 @@ impl GaussianChart {
     }
 
     /// **The mode's magnitude and phase series with its carry** ([`PhaseSeries`]) over a series of
-    /// states.
+    /// states: the states pushed one at a time through [`PhaseReader`].
     pub fn series(&self, states: &[Vec<Rat>]) -> Result<PhaseSeries, GlobeError> {
-        use crate::ratio::LogRatio;
-        let points = states.iter().map(|state| self.read(state)).collect::<Result<Vec<_>, _>>()?;
-        let quadrance = points.iter().map(GaussianRat::norm_sq).collect();
-        let mut winding = Vec::with_capacity(points.len());
-        let mut restarts = Vec::new();
-        let mut lift: Option<LogRatio> = None;
-        for (tick, point) in points.iter().enumerate() {
-            if point.is_zero() {
-                if lift.is_some() {
-                    restarts.push(tick);
-                }
-                lift = None;
-                winding.push(None);
-                continue;
-            }
-            let next = match &lift {
-                Some(current) => current.continued(std::slice::from_ref(point)).ok(),
-                None => None,
-            };
-            let next = match next {
-                Some(next) => next,
-                None => {
-                    if lift.is_some() {
-                        restarts.push(tick);
-                    }
-                    LogRatio::new(point.clone(), GaussianRat::one(), 0)?
-                }
-            };
-            winding.push(Some(next.winding));
-            lift = Some(next);
+        let mut reader = self.reader();
+        for state in states {
+            reader.push(self, state)?;
         }
-        Ok(PhaseSeries { mode: self.mode, points, quadrance, winding, restarts })
+        Ok(reader.finish())
+    }
+
+    /// **A reader of this mode's series, state by state** ([`PhaseReader`]): the series a passage
+    /// streams as it executes, holding the output series and the lift's current segment only.
+    pub fn reader(&self) -> PhaseReader {
+        PhaseReader {
+            mode: self.mode,
+            points: Vec::new(),
+            quadrance: Vec::new(),
+            winding: Vec::new(),
+            restarts: Vec::new(),
+            lift: None,
+        }
+    }
+}
+
+/// [definition; agent-inferred, October 11] **A mode's series being read one state at a time**: the
+/// receipt's output series ([`PhaseSeries`]) and the logarithm's lift at the last nonzero point,
+/// which the next point continues; no state is kept. [`GaussianChart::series`] is its fold over a
+/// series of states.
+#[derive(Clone, Debug)]
+pub struct PhaseReader {
+    mode: usize,
+    points: Vec<GaussianRat>,
+    quadrance: Vec<Rat>,
+    winding: Vec<Option<i64>>,
+    restarts: Vec<usize>,
+    lift: Option<crate::ratio::LogRatio>,
+}
+
+impl PhaseReader {
+    /// **Read the next state** on `chart`: its point, quadrance and the whole turns of the lift,
+    /// continued from the last nonzero point or anchored anew after a zero.
+    pub fn push(&mut self, chart: &GaussianChart, state: &[Rat]) -> Result<(), GlobeError> {
+        use crate::ratio::LogRatio;
+        let point = chart.read(state)?;
+        let tick = self.points.len();
+        self.quadrance.push(point.norm_sq());
+        if point.is_zero() {
+            if self.lift.is_some() {
+                self.restarts.push(tick);
+            }
+            self.lift = None;
+            self.winding.push(None);
+            self.points.push(point);
+            return Ok(());
+        }
+        let next = match &self.lift {
+            Some(current) => current.continued(std::slice::from_ref(&point)).ok(),
+            None => None,
+        };
+        let next = match next {
+            Some(next) => next,
+            None => {
+                if self.lift.is_some() {
+                    self.restarts.push(tick);
+                }
+                LogRatio::new(point.clone(), GaussianRat::one(), 0)?
+            }
+        };
+        self.winding.push(Some(next.winding));
+        self.lift = Some(next);
+        self.points.push(point);
+        Ok(())
+    }
+
+    /// The series read so far.
+    pub fn finish(self) -> PhaseSeries {
+        PhaseSeries {
+            mode: self.mode,
+            points: self.points,
+            quadrance: self.quadrance,
+            winding: self.winding,
+            restarts: self.restarts,
+        }
     }
 }
 
