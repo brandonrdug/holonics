@@ -2030,35 +2030,46 @@ review pending at the R3 pin]
   - **Decoded faces:** in all 16 arms the leaders are a 12- to 16-class tie, the release held, and nothing was emitted.
   - **Not established:** fit to the deposited reads, held discrimination, generalization, matched columns, or decoded
     text. S5's failure stands. No reselection, extra training, threshold or raised limit.
-- **R4, the endpoint news face, proposed** (agent-inferred, October 11; fixed before any source or outcome; for review;
+- **R4, the endpoint news face, proposed and revised** (agent-inferred, October 11; fixed before any source or outcome;
   the native lane is the independent validator's meanwhile).
   - **The located evidence** (exact, S7's log alone): the endpoint target depends on the transcript participant's base.
-    - "EASY GOING" reads `‖y₁(dep)‖² = 11930355/2²⁸` at deposit 1 (the zero contact, so `Φ = ½‖y‖²`). The same transcript
-      on the same frozen producer reads `‖y₁′‖² = 19476569/2²⁸` fresh on the post-training base. `Field::rotate` is a
-      permutation of node pairs, an isometry under `G = I`, so the difference is base content.
-    - `refine` reads the participant's whole accumulated moment at the base's declared phases, so
-      `y_T = read(m_base + m_T)` at the arrival lift. The two transcripts of a 2×2 share `m_base`: a common mode, the
-      candidate carrier of S7's `M`, which moved between deposit and fresh reading (`p_iᵀ y_j < 0` in every S7 cell).
-    - A candidate cause; D1 and D2 below discriminate it.
-  - **The law,** joining `hnn.endpoint-pair-contact` to `hnn.recorded-news-receiving`'s form.
-    - The stage also binds the participant's free read `y°` and its lift `λ_s`: a refine of its current moment at its
-      declared phases, read at the declared epoch on a transient copy that is dropped. Only `y°` and `λ_s` are kept.
-    - Without arrivals the phase-carried moment is unchanged and its live frame turns by the participant's own
-      navigator, so the free read at the arrival is `z = P^{Δλ} y°`, with `Δλ = λ_a − λ_s` from the arrival's own lift.
-    - The news is `v = y_T − z`. The prediction is `p = z + W f_A`, the residual `r = W f_A − v` and `Φ = ½ rᵀG r`, with
-      the deposit `(f_A, v)` under the unchanged cumulative law.
-    - Consumers:
-      - The decoder: `face = of_logits(R_T p, grain)`, with `R_T y_T` = the returned logits and `y_T = z + v` exactly.
-      - The reached covectors: `g_W = G r f_Aᵀ`, `g_A = WᵀG r` and `g_T = −G r`. The baseline's covector is reported
-        only.
-      - The complete residual: `Φ_raw = Φ_news − (Wf − v)ᵀG z + ½ zᵀG z`.
-    - Hypotheses, certified natively and never assumed:
-      - H1: the refine superposes in the moment.
-      - H2: the free read transports by `P^{Δλ}`.
-      Under both, `v` is base-independent; otherwise `v` carries the defect, reported.
-    - All modalities: the law needs only a participant's current, declared refine and navigator lift. The recording
-      ring's free law is its zero-drive hop, and `hnn.recorded-news-receiving` is the one-hop instance. The release
-      clock is the receiver's own, never a target's length. No centring table, exterior mean or held-target quantity
+    "EASY GOING" reads `‖y₁(dep)‖² = 11930355/2²⁸` at deposit 1 (the zero contact, so `Φ = ½‖y‖²`). The same transcript
+    on the same frozen producer reads `‖y₁′‖² = 19476569/2²⁸` fresh on the post-training base.
+    - This is base-dependence of the whole carried read: the normalized moment, the carried interior, the
+      current-dependent operands and both ring lifts. It is not a separable "base content".
+    - The two transcripts of a 2×2 read from one common base, so whatever the base contributes is shared by the column
+      pair. That is the candidate carrier of S7's `M`, and it is to be measured, not assumed (D2).
+  - **Retired on review** (Codex e3171a35, 85374641): the first form transported a stage read by the navigator power
+    (`z = P^{Δλ} y°`) and promised a base-independent news. Neither holds on the recovered owners.
+    - `SourceMoment` is population-normalized: on the lossless, offset-free branch,
+      `m(base ++ T) − m(base) = ν_(n+u) B + (ν_(n+u) − ν_n) A` in a common frame, and the second term is real news.
+    - The contact solve reads the entire lift: `contact_exponent` reads each pair quadrance from it, and
+      `Operands::build` sets `Y_a = admittance_a · 2^⌊−β_a Q_a/2⌋`.
+    - So a changed lift changes the constitutive contact solve, not only a carrier's rotation. `Ring::rotate`'s
+      isometry does not isolate base content.
+    - Retaining a single vector suffices for a transported cofuture only if the receiving projection intertwines the
+      full native continuation, `R U_δ = T_δ R`. That consumer is not built, so no transport is used.
+  - **The law: `z` is the executed matched free read.**
+    - At the stage, on a transient copy that is then dropped, the participant runs its own refine at its declared phases
+      with no arrival: the same moment (no ingest), the same carried interior (`Reception::Carry` opens on
+      `resident.carried` exactly as the arrival's refine will), the same current, commit and phases.
+    - Its kept read gives `y° = receiving_carrier` at the declared epoch, and the stage asserts the consumer equation
+      `R_T y°` = the free pending's returned logits.
+    - Only `y°` and the opening's identity (moment id, carried, current) are bound; the receive re-reads them against the
+      arrival's opening. This is `RecordedProspect`'s executed pattern, here for a driven participant: its cofuture is
+      the next refine with nothing arriving. A driven entrance has no blank label and its clock advances only with
+      arrivals, so no free clock span is invented.
+  - **The news is `v = y_T − y°`:** everything `T`'s arrival changed between two executed reads from one opening.
+    - It covers the normalized reweighting, leaky carry and rounding, both rings' lift advance and frame, the carried
+      interior through current-dependent operands, and any aeon closed during `T`'s feed (reported).
+    - No base-independence is promised, and no part of `v` is attributed to a sub-cause.
+  - **The relation:**
+    - `p = y° + W f_A`, `r = W f_A − v` and `Φ = ½ rᵀG r`; the deposit `(f_A, v)` is under the unchanged cumulative law.
+    - The decoder: `face = of_logits(R_T p, grain)`. Both consumer equations are asserted, and `y_T = y° + v` exactly.
+    - The covectors: `g_W = G r f_Aᵀ`, `g_A = WᵀG r` and `g_T = −G r`; `y°`'s covector is reported only.
+    - The complete residual: `Φ_raw = Φ_news − (Wf − v)ᵀG y° + ½ y°ᵀG y°`.
+    - All modalities: any participant with a declared refine has its no-arrival refine. The recording ring's is its
+      zero-drive hop, so `hnn.recorded-news-receiving` is the one-hop instance. No text length, count or exterior mean
       enters.
   - **S8, fixed now:** S7's population and continuation, with four contacts received from each read (C/S raw, C/S news).
     - A0: the raw contacts reproduce S7's lines exactly.
@@ -2066,9 +2077,10 @@ review pending at the R3 pin]
     - A2: `C_news`'s seen-input columns are both true.
     - Held: comparative only.
     - Diagnostics:
-      - D1: `v_k(dep) = v_k′(fresh)` exactly, predicted under H1 and H2.
-      - D2: `M_raw = M_free + M_news` on the raw contacts.
-      - D3: every decoded face of `R_T(z + W f)`.
+      - D1, a reading with no predicted value: `v_k(dep) − v_k′(fresh)`, its exact norm and series.
+      - D2: `M_raw = M_news + M_free`, with `M_free = −(p₁ − p₂)ᵀ y°`, exact because `y°` is common to the four cells.
+      - D3: every decoded face of `R_T(y° + W f)`, and `R_T y°`'s own face.
+      - Aeon closes and each ring's lift advance, per arrival.
     - Nothing is assumed to succeed, and a failed A2 is the next loop's subject.
-  - **Not chosen now:** deploying `g_A, g_T` into the producers. The measured term lies in the target's common free part,
+  - **Not chosen now:** deploying `g_A, g_T` into the producers. The measured term lies in the target's common part,
     which producer adaptation would chase rather than remove.
