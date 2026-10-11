@@ -1157,8 +1157,8 @@ review pending]
 [definition; agent-inferred, October 11; the §3 M4 choice made at one ring; the proposal 77987d6d; source review
 pending]
 - **The law** (atlas `hnn.recorded-pressure-projection`, `RecordedProspect::project_pressure`). Before the refine, a
-  face's correction `n = W f` is projected onto the
-  admitted index `ŝ` of a caller-declared finite scalar control family (a lattice and an interval; the acoustic caller
+  face's correction `n = W f` is projected onto the port's admitted drive image, at the admitted index `ŝ`
+  (pressure `â = ŝ·u_control`) of a caller-declared finite scalar control family (a lattice and an interval; the acoustic caller
   declares the PCM grain `2^(−15)` and `[−2^15, 2^15 − 1]`, and the native law names no modality) that minimizes the
   ACTUAL carried objective
   `Φ_c(s) = ½(v_c(s) − n)ᵀG(v_c(s) − n)`, where `v_c(s)` is the executed carried step's news from the held carry.
@@ -1180,10 +1180,16 @@ pending]
   - The chosen step, read backwards by the ring's exact inverse tick (`ResonatorOperands::inverse_step`), returns
     exactly its drive.
   - Projecting nothing reaches zero, with silence in its fibre. Projecting an arrival's actual news also reaches
-    zero, but the actual pressure is recovered only where the carried drive map is injective on the declared
-    family. A control grain fine enough to stay inside the port's rounding cell aliases, and the tie rule then
-    chooses silence (the reviewer, 983f574d; guarded). It is a certified projection, not the port's unique inverse.
-    On the fixture's tested cells the zero-cost fibre is the actual index alone.
+    zero. The actual pressure is recovered exactly when the zero-cost fibre
+    `{a ∈ A : (v_c(a) − v)ᵀG(v_c(a) − v) = 0}` is a singleton, i.e. the admitted drive map is injective after the
+    quotient by `ker G` at this receiver.
+    - Raw state injectivity is not enough when `G` is semidefinite. The reviewer's limiting case: `C = 0`, `K = I`,
+      `h = 1/4`, control `δ/4` on a `δ` port. The nonzero controls carry rate `±δ` and velocity `±2δ`, while
+      displacement rounds to zero, and the metric sees only displacement.
+    - A control grain inside the port's rounding cell aliases, and the tie rule chooses silence (983f574d,
+      b597c450; guarded).
+    - It is a certified projection, not the port's unique inverse. On the fixture's tested cells the zero-cost
+      fibre is the actual index alone, the bounded claim its guard makes.
 - **What it is.** Teacher-forced: the field still receives the real recording, so the released stream is the
   machine's causal one-step prediction of each next sample from its retained state. It is not a continuation from a
   prefix (closed loop) and not an emission. Listening quality is not a gate.

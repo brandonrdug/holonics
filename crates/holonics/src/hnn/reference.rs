@@ -1107,8 +1107,8 @@ impl RecordedProspect {
     /// the index `s` within `admitted` (inclusive) on the declared `control` lattice, pressure `a = s·u_control`, that
     /// minimizes the ACTUAL carried objective `Φ_c(a) = ½(v_c(a) − n)ᵀG(v_c(a) − n)`, where `n = W f` is the face's
     /// correction and `v_c(a) = R(F_L(s_k, r_k; a)) − y_free` the executed carried step's news. The
-    /// law is the recorded port's own inverse over the declared family; any modality's codec (its sample format,
-    /// endpoints and grain) lives at the exterior caller.
+    /// law projects onto the port's admitted drive image; `inverse_step` certifies the selected executed tick. Any
+    /// modality's codec (its sample format, endpoints and grain) lives at the exterior caller.
     /// Certified: with `b` the exact unsplit drive column per unit pressure, `ε` an exact bound of `‖v_c(a) − a·b‖_G`
     /// over the declared family, the difference of two executed carried steps from the same prior carry (the driven
     /// and the free step, both splits) against the unsplit column, carried through the fixed reader and metric
@@ -1119,9 +1119,11 @@ impl RecordedProspect {
     /// is kept whole, and the tie rule (the smaller `|s|`, then the smaller `s`) only chooses within it. The chosen
     /// step read backwards by the ring's exact inverse tick returns exactly its drive (the consumer equation).
     /// With `n = 0` the minimum is zero and silence lies in its fibre. With `n` an arrival's actual news the minimum
-    /// is zero, but the actual pressure is recovered only where the carried drive map is injective on the family: a
-    /// control grain fine enough to stay inside the port's rounding cell aliases, and the tie rule then chooses
-    /// silence. It is a certified projection, not the port's unique inverse (the reviewer, 983f574d). Refused, never
+    /// is zero, and the actual pressure is recovered exactly when the zero-cost fibre
+    /// `{a ∈ A : (v_c(a) − v)ᵀG(v_c(a) − v) = 0}` is a singleton, i.e. the admitted drive map is injective after the
+    /// quotient by `ker G` at this receiver (raw state injectivity is not enough when `G` is semidefinite). A control
+    /// grain inside the port's rounding cell aliases, and the tie rule then chooses silence. It is a certified
+    /// projection, not the port's unique inverse (the reviewer, 983f574d, b597c450). Refused, never
     /// truncated: a ceiling below one, a complete interval of more than `ceiling` unique candidate indices, and a
     /// null drive image (`bᵀGb = 0`).
     pub fn project_pressure(
