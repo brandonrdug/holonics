@@ -129,7 +129,10 @@ every required part absent.
 (`compile_fail,E0063` guard on an omitted deposit). A release emits `Emission::Released(faces)` or the typed
 non-emission `Emission::Held { decision, width, unresolved }`, never a successful empty forward. Each has
 `interaction()`, its six-component reading for #73. The other owners' `InteractionReturn`s are validated
-against their operation's `Requirement` (`receiver::reception`; the passive joint step passes).
+against their operation's `Requirement` (`receiver::reception`, the holon worker's `cecb32b84`) before they
+return: the port's `REFINE_RETURN`, `LOCATE_KEYS_RETURN`, `CLOSE_AEON_RETURN` and `DISCARD_RETURN` on the
+host and the card, the contact cut's `CONTACT_COMPARISON` and `CONTACT_RETURN`, and the joint step's own
+(the passive joint step, its pullback and deposit declared absent, passes).
 
 ## 8. The Holon law, the release width and the port roles (the holon worker's commits)
 

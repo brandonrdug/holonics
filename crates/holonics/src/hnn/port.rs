@@ -112,7 +112,7 @@ use crate::receiver::receipt::{Receipt, RegionChart};
 use crate::receiver::reception::{InteractionReturn, SourceOrder};
 use crate::receiver::release::{DecisionRule, ReleaseReturn};
 
-use crate::receiver::reception::Component;
+use crate::receiver::reception::{Component, Requirement, ReturnPart};
 
 // -------------------------------------------------------------------------------------------
 // handles
@@ -1145,6 +1145,28 @@ impl ReleaseReturnOf {
         }
     }
 }
+
+/// [definition; agent-inferred, October 11; the enforcement record §7] **What the port's other
+/// operations owe in their `InteractionReturn`** (`receiver::reception::Requirement`): every backend
+/// validates its return against it before returning. A refine owes its faces, source order and
+/// receiving phases.
+pub const REFINE_RETURN: Requirement = Requirement::forward_only()
+    .and(ReturnPart::Order)
+    .and(ReturnPart::Phases);
+
+/// `locate_keys` owes the key location, the published ring clocks and the source order.
+pub const LOCATE_KEYS_RETURN: Requirement = Requirement::forward_only()
+    .and(ReturnPart::Deposit)
+    .and(ReturnPart::Order);
+
+/// `close_aeon` owes the boundary, the transposes, the aeon readings and the admitted family.
+pub const CLOSE_AEON_RETURN: Requirement = Requirement::forward_only()
+    .and(ReturnPart::Pullback)
+    .and(ReturnPart::Order)
+    .and(ReturnPart::Phases);
+
+/// `discard` owes its forward.
+pub const DISCARD_RETURN: Requirement = Requirement::forward_only();
 
 // -------------------------------------------------------------------------------------------
 // the port

@@ -60,7 +60,7 @@ use holonics::hnn::pending::Against;
 use holonics::hnn::port::{
     Census, CompareReturn, Deposit, DepositReturn, Emission, ExecutionPort, Handle, IngestReturn,
     Issuer, MomentId, PendingId, PortReceipt, Pullback, ReceiptDetail, ReleaseReturnOf, StagedId,
-    Transpose, port_receipt, release_width, resonance_reading,
+    Transpose, CLOSE_AEON_RETURN, DISCARD_RETURN, LOCATE_KEYS_RETURN, REFINE_RETURN, port_receipt, release_width, resonance_reading,
     source_order, stepped, wrote_all,
 };
 use holonics::hnn::propagation::path_attenuation;
@@ -1308,7 +1308,9 @@ impl<'c> ExecutionPort for Resident<'c> {
             order: Component::Present(order),
             phases: Component::Absent("nothing is read when keys are located"),
             receipt: port_receipt(&zero_ticks(&field), &Rat::one(), work, detail)?,
-        })
+        }
+        .validated(&LOCATE_KEYS_RETURN)
+        .map_err(holonics::holon::HolonError::from)?)
     }
 
     fn refine(
@@ -1464,7 +1466,9 @@ impl<'c> ExecutionPort for Resident<'c> {
                 order: Component::Present(order),
                 phases: Component::Present(vec![phases.clone()]),
                 receipt,
-            },
+            }
+            .validated(&REFINE_RETURN)
+            .map_err(holonics::holon::HolonError::from)?,
         ))
     }
 
@@ -2096,7 +2100,9 @@ impl<'c> ExecutionPort for Resident<'c> {
                 ExactWork::nothing(),
                 ReceiptDetail::Boundary,
             )?,
-        })
+        }
+        .validated(&CLOSE_AEON_RETURN)
+        .map_err(holonics::holon::HolonError::from)?)
     }
 
     fn discard(
@@ -2128,7 +2134,9 @@ impl<'c> ExecutionPort for Resident<'c> {
                 ExactWork::nothing(),
                 ReceiptDetail::Discard { bits },
             )?,
-        })
+        }
+        .validated(&DISCARD_RETURN)
+        .map_err(holonics::holon::HolonError::from)?)
     }
 }
 

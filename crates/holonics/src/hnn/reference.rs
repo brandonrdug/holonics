@@ -163,7 +163,7 @@ use crate::geometry::RatVec3;
 use crate::hnn::HnnError;
 use crate::hnn::chart::{ChartReading, ChartStart, Charts, Remainders};
 use crate::hnn::constitution::{
-    CAMPAIGN_ONE_BUDGET, Carrier, CarrierBits, Constitution, DepositReading, FactorGradient,
+    CAMPAIGN_ONE_BUDGET, Carrier, CarrierBits, Constitution, FactorGradient,
     FactorStep, Family, LandmarkStep, LinearLocus, LinearStep, Locus, PriorCertificate, Reach,
     Sample,
 };
@@ -171,12 +171,13 @@ use crate::hnn::contact::{SiteReading, site_readings};
 use crate::hnn::field::{ConstitutionRead, Current, Field};
 use crate::hnn::encoding::Encoded;
 use crate::hnn::keys::{self, KeyLocation};
-use crate::hnn::moment::{Ingested, PopulationChart, SourceCapacity, SourceMoment};
+use crate::hnn::moment::{PopulationChart, SourceCapacity, SourceMoment};
 use crate::hnn::pending::{Against, PendingRatio};
 use crate::hnn::port::{
     Census, CompareReturn, ContactPullback, Deposit, DepositReturn, Emission, ExecutionPort,
     Handle, IngestReturn, Issued, Issuer, MomentId, Occurrence, PendingId, PortReceipt, Pullback,
-    ReceiptDetail, ReleaseReturnOf, ResonatorPullback, RingPullback, StagedId, Transpose, WordReturn,
+    ReceiptDetail, ReleaseReturnOf, CLOSE_AEON_RETURN, DISCARD_RETURN, LOCATE_KEYS_RETURN,
+    REFINE_RETURN, ResonatorPullback, RingPullback, StagedId, Transpose, WordReturn,
     port_receipt, release_width, resonance_reading, source_order, wrote_all,
 };
 use crate::hnn::propagation::{Operands, contact_exponent, path_attenuation};
@@ -2108,7 +2109,9 @@ impl Reference {
                 order: Component::Present(order),
                 phases: Component::Present(vec![phases.clone()]),
                 receipt,
-            },
+            }
+            .validated(&REFINE_RETURN)
+            .map_err(crate::holon::HolonError::from)?,
         ))
     }
 
@@ -3353,7 +3356,9 @@ impl ExecutionPort for Reference {
             order: Component::Present(order),
             phases: Component::Absent("nothing is read when keys are located"),
             receipt: receipt(&field, &zero_ticks, &Rat::one(), work, detail)?,
-        })
+        }
+        .validated(&LOCATE_KEYS_RETURN)
+        .map_err(crate::holon::HolonError::from)?)
     }
 
     fn refine(
@@ -3957,7 +3962,9 @@ impl ExecutionPort for Reference {
                 ExactWork::nothing(),
                 ReceiptDetail::Boundary,
             )?,
-        })
+        }
+        .validated(&CLOSE_AEON_RETURN)
+        .map_err(crate::holon::HolonError::from)?)
     }
 
     fn discard(
@@ -3991,7 +3998,9 @@ impl ExecutionPort for Reference {
                 ExactWork::nothing(),
                 ReceiptDetail::Discard { bits },
             )?,
-        })
+        }
+        .validated(&DISCARD_RETURN)
+        .map_err(crate::holon::HolonError::from)?)
     }
 }
 
