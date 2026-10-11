@@ -312,14 +312,21 @@ fn keys_pass(b: u32, training: &[(String, Vec<i16>)], held: &[(String, Vec<i16>)
             TransportFibre::Empty => format!("empty (survivors until observation {carried} of {observations})"),
             TransportFibre::Plural { classes } => format!("plural ({classes} gauge classes)"),
             TransportFibre::One(transport) => {
-                // Closure observed in an actual training span: a cycle of n moves needs n + 1 observed cells, and the
-                // returning observation is the span's own class at n, equal to its opening class, with the lift returned.
+                // Closure observed in an actual training span: a cycle of n moves needs n + 1 observed cells; the returning
+                // observation is the span's own class at n, equal to its opening class; the absolute lift returns to the
+                // same phase modulo D with its whole carry equal to the located cycle's winding (the located model's clock,
+                // not an acoustic winding).
+                let modulus = transport.helix().period();
                 let mut observed = 0usize;
                 for span in &train_spans {
                     for key in transport.keys(span) {
                         if let (Some(cycle), Ok(lifts)) = (transport.cycle(key), transport.lifts(key, span)) {
                             let n = cycle.length as usize;
-                            if span.len() > n && span[n] == span[0] && lifts[n] == lifts[0] {
+                            if span.len() > n
+                                && span[n] == span[0]
+                                && lifts[n] % modulus == lifts[0] % modulus
+                                && lifts[n].checked_sub(lifts[0]).map(|carry| carry / modulus) == Some(cycle.winding)
+                            {
                                 observed += 1;
                             }
                         }

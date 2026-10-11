@@ -408,9 +408,13 @@ The design is Codex's reviewed one (e6c7e872).
     more than about a dozen consecutive transitions".)
   - Adding training passages can only remove survivors, so these rings stay empty on the full training read set.
   - This is the October 5 text pattern again, at an alphabet of 8.
-- **The closure test** in `keys_pass` now requires `span.len() > n` and checks the returning observation, the span's own
-  class at `n` equal to its opening class with the lift returned. It had counted a length-`n` span. The empty cases did
-  not exercise it.
+- **The closure test** in `keys_pass` now requires four things. It had counted a length-`n` span, and its absolute-lift
+  equality would have rejected a genuine cycle with nonzero winding. The empty cases did not exercise it.
+  - `span.len() > n`;
+  - the returning observation `span[n] = span[0]`;
+  - the absolute lift returning to the same phase modulo `D`;
+  - its whole carry equal to the located cycle's winding. That winding is the located model's clock, not an acoustic
+    winding: N1′'s endpoints fix the physical turn only modulo a whole turn.
 - **Rings 5, 8, 19, 20, 21 and 22 are unresolved.** Location ran past two fixed 180 s deadlines: unit 2, 12 rings on 12
   threads, and unit 3, these six alone. It branches over every unread advance and label with no visited-work bound.
 - **A projection miss.** Ring 23's span under 12-thread contention was `73256622115` ns, against `64537963483` ns
