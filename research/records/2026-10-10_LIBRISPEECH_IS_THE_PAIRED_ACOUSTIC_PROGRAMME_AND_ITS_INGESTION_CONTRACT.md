@@ -1180,9 +1180,10 @@ pending]
   - The chosen step, read backwards by the ring's exact inverse tick (`ResonatorOperands::inverse_step`), returns
     exactly its drive.
   - Projecting nothing reaches zero, with silence in its fibre. Projecting an arrival's actual news also reaches
-    zero. The actual pressure is recovered exactly when the zero-cost fibre
-    `{a ∈ A : (v_c(a) − v)ᵀG(v_c(a) − v) = 0}` is a singleton, i.e. the admitted drive map is injective after the
-    quotient by `ker G` at this receiver.
+    zero. Unique pressure recovery is certified exactly when the zero-cost fibre at the actual reading,
+    `{a ∈ A : (v_c(a) − v)ᵀG(v_c(a) − v) = 0}`, is a singleton. Otherwise the canonical choice may equal the
+    actual pressure, but no identification is certified. Injectivity of `a ↦ [v_c(a)]` modulo `ker G` over all of
+    the family is a sufficient family-wide guarantee of singleton fibres (e5012048).
     - Raw state injectivity is not enough when `G` is semidefinite. The reviewer's limiting case: `C = 0`, `K = I`,
       `h = 1/4`, control `δ/4` on a `δ` port. The nonzero controls carry rate `±δ` and velocity `±2δ`, while
       displacement rounds to zero, and the metric sees only displacement.

@@ -1119,11 +1119,12 @@ impl RecordedProspect {
     /// is kept whole, and the tie rule (the smaller `|s|`, then the smaller `s`) only chooses within it. The chosen
     /// step read backwards by the ring's exact inverse tick returns exactly its drive (the consumer equation).
     /// With `n = 0` the minimum is zero and silence lies in its fibre. With `n` an arrival's actual news the minimum
-    /// is zero, and the actual pressure is recovered exactly when the zero-cost fibre
-    /// `{a ∈ A : (v_c(a) − v)ᵀG(v_c(a) − v) = 0}` is a singleton, i.e. the admitted drive map is injective after the
-    /// quotient by `ker G` at this receiver (raw state injectivity is not enough when `G` is semidefinite). A control
-    /// grain inside the port's rounding cell aliases, and the tie rule then chooses silence. It is a certified
-    /// projection, not the port's unique inverse (the reviewer, 983f574d, b597c450). Refused, never
+    /// is zero, and unique pressure recovery is certified exactly when the zero-cost fibre at the actual reading,
+    /// `{a ∈ A : (v_c(a) − v)ᵀG(v_c(a) − v) = 0}`, is a singleton; otherwise the canonical choice may equal the actual
+    /// pressure, but no identification is certified. Injectivity of `a ↦ [v_c(a)]` modulo `ker G` over all of `A` is a
+    /// sufficient family-wide guarantee of singleton fibres; raw state injectivity is not, when `G` is semidefinite.
+    /// A control grain inside the port's rounding cell aliases, and the tie rule then chooses silence. It is a
+    /// certified projection, not the port's unique inverse (the reviewer, 983f574d, b597c450, e5012048). Refused, never
     /// truncated: a ceiling below one, a complete interval of more than `ceiling` unique candidate indices, and a
     /// null drive image (`bᵀGb = 0`).
     pub fn project_pressure(
