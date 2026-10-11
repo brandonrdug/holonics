@@ -301,6 +301,28 @@ Brandon's ontology departs from the usual statement in three ways, and the libra
 - free energy is a receiver-relative reading, never one global objective;
 - the model is never frozen.
 
+## 3e. Blankets, strokes and lengths (Brandon, October 11, 17:30)
+
+[project-postulate] Brandon: a Markov blanket is "a markov chain that defines surface area", like intertwining
+knots and fabric; "there are many blankets and there are unicursal needles/strokes being woven together between
+them, they are all potential fields, the unicursal strokes are like lightning strikes by lightning leaders". This
+is what he has meant by "manifold", by integrating gyroparallelograms, and by curvy or coarse surface areas. It
+bears on light cones, on coarse graining in spacetime, and on "what 'lengths' are in general".
+
+[interpretation; agent-inferred; each owner named] Read on owned objects:
+
+| His words | Object | Owner |
+|---|---|---|
+| a blanket: a Markov chain that defines a surface | a codimension-one surface of the field's complex, a receiver's section: a cut whose crossings are the epochs, counted as flux through it. Its Markov property is exact screening. For a Gaussian field, two sides are conditionally independent given the blanket exactly when the precision's cross block vanishes, and eliminating one side gives the blanket's own law: the Schur complement, the boundary row after interior elimination (`Λ_DN`). A blanket of coupling rank `r` passes at most rank `r` | `aeon::Epochs` (`signed_count_is_flux`, `ring_count_is_flux`); atlas `coupling.reflection-schur`, `tube.neck-rank-bound`; Lean `Objects/RelativeCompleteness` |
+| many blankets, all potential fields | a family of sections: each the support of a cochain (a potential), nested across grains as a tower | `aeon::EpochTower`; `holon::restriction::tower`; Lean `Aeon/Clock/Epoch.coarsen_tower` |
+| unicursal strokes woven between them, like lightning leaders | strands: 1-chains drawn in one stroke on navigator helices, crossing the blankets. Each crossing is a section crossing, and the weave is their linking. A leader is a path founded by drift and breakdown, so a stroke is founded where the medium's threshold is passed | atlas `em.streamer-drift`, `heat.leader-breakdown`; the helical code; Lean `Transport/HelicalCode.duplex_passage_linking` |
+| integrating gyroparallelograms; curvy or coarse surface areas | a surface's area is its 2-chain paired with an area form, summed face by face. A face's holonomy is the gyroparallelogram's defect, and the area is read at a declared grain | atlas `frame.gyroparallelogram`, `holonomy.cell-face`; Stokes `⟨dȞ, H⟩ = ⟨Ȟ, ∂H⟩` (Lean `Objects/Pairing.coordinate_stokes`) |
+| what lengths are; coarse graining in spacetime | a length is a pairing of a path with a 1-form at a grain: elapsed time is `⟨ω_R \| γ⟩` with the receiver's clock. A fractal string's length depends on the grain through its Minkowski content | `aeon::reading`; atlas `fractal.minkowski-spectral-asymptotic` |
+
+[agent-inferred] **What it changes.** It names the globe's boundary and the receiver's section as one object:
+the blanket. L7's globe receiver reads its arrival through its blanket, so the neck rank, the metamer kernel and
+the Schur elimination are three readings of that one blanket. No new owner is implied.
+
 ## 4. Where the source contradicts the ontology
 
 [definition; source-inspected at `62f38ff73`] Each item is a concrete line, not an inference about absent
