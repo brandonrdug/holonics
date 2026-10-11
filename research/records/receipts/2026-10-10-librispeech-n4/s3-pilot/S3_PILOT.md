@@ -48,3 +48,25 @@ The complete per-unit log is `pilot.log` beside this file (sha256
   held and nothing was emitted.
 - *The transcript continues across the pairs,* so the held `y_T` carries the acquisition's and the training pair's
   state. One held pair separates nothing: there is no comparison of utterances and no capability claim.
+
+## Execution-protocol failure, recorded separately (Codex e0c6c7d1; added after the run, nothing above regraded)
+
+The waiting standard (CLAUDE.md and AGENTS.md, "Stop early on evidence") requires a run whose units are slower than the
+projection's per-unit upper bound to stop, and to be reported incomplete with the measured rate.
+
+- The training pair's endpoint receipt took 365647023 ns, against its pre-launch upper bound of 359793819 ns, an excess
+  of 5853204 ns.
+- The run's watcher enforced the stop only for the acoustic blocks and the acquisition. Calling the receipt "not an
+  early-stop unit" was my error, not an exception the standard allows.
+- So, as an execution, **the pilot violated its stop protocol at that unit.** It should have stopped there and been
+  reported incomplete.
+
+The two readings stay distinct:
+
+- *Functional conformance:* the chain completed for both pairs, and the acceptance's assertions held. That is what the
+  run's outputs show, and those outputs are kept exactly as produced.
+- *Execution protocol:* failed at the training receipt.
+
+That the total stayed below the projection does not erase the first-unit violation. No rerun and no larger limit
+follow. Any later declared read uses 365647023 ns, or any larger measured value, as the receipt's bound, and its watcher
+enforces a stop at the first violated per-unit bound for every declared unit.

@@ -1839,3 +1839,9 @@ review pending at the R3 pin]
       is measured; nothing is assumed from the 7 GiB scope.
     - The pilot's deadline is then the sum, over the units, of the declared count times the measured upper time per
       unit. Its memory is set from the measured peak. No limit is raised.
+  - **S3's outcome** (receipt `s3-pilot/S3_PILOT.md`, October 11).
+    - *Functional conformance:* the fixed acceptance's chain completed on both whole utterances.
+    - *Execution protocol:* failed. The training receipt took 365647023 ns, above its per-unit bound of 359793819 ns,
+      and the run did not stop there: its watcher enforced stops only for the acoustic blocks and the acquisition.
+    - The two are recorded separately. Nothing is regraded, nothing is rerun, and no limit is raised.
+    - Every later read's watcher enforces a stop at the first violated per-unit bound for every declared unit.
