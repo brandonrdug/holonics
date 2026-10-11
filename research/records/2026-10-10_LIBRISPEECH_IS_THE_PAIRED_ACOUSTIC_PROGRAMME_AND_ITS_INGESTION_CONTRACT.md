@@ -738,11 +738,23 @@ ring 12 of `19-198-0000`, with 1 recorded tick per slot (`e_max − 1 = 1`) and 
 
 [measured] **What this measures.** Every certified step of the map decreases its own sample's residual. The same
 map, fixed at the end of training and read on the following ticks of the same recording, predicts the ring's next
-reading worse than predicting nothing, in sum and in every segment. Own-sample descent of this relation does not
-carry to the recording's later ticks.
+reading worse than predicting nothing, in sum and in every segment. Only this particular predictor has failed so
+far, on this recording's later ticks; nothing here says the relation cannot be learned.
 
-The carrier `f` is the field's anchor, which the recorded ring's reflected wave drives. Its `‖f‖₁` is small
-(`1/256` to `7/2048` in the pilot). This is a measurement of the current relation and its law, not a claim about
-learning in general. A causal or representational explanation is owed before the next design: the largest
-certified step chasing each sample, the carrier lacking what the next reading depends on, or both. The next
-loop's subject is that discriminating observation, fixed before its read.
+[definition; Brandon's clarification, relayed by Codex 23b9fe91] **Delay is ordinary causal propagation.** The
+receiving contact responds to what has reached it, as an eye responds to light that left its source earlier. In
+this fixture the receiver's anchor `f_k` holds pressures only through `a_(k−1)`: `Word::tick` computes the
+junctions first, and the transit reads the pre-step outgoing waves (Codex, 93228b3b). The target `y_(k+1)` holds
+`a_k` and `a_(k+1)`. That delay is a modelled physical condition of the joined field. It is neither a defect by
+itself, nor an excuse, nor an impossibility.
+
+The test asks a predictor, using what has reached the receiving contact, to predict a later reading at the
+source. Its outcome depends on four things, which the diagnostic (§11) separates:
+- the history available at the contact;
+- how far ahead the target lies;
+- the receiving representation (the anchor at epoch 1);
+- the update rule.
+
+Persistence and the zero-drive continuation read more recent source information, the source's own state, and are
+named as such when compared. The online and hindsight maps use the identical delayed pairs, so their comparison
+isolates the update history within this representation.
