@@ -129,7 +129,9 @@ The qualifications remain binding:
 - **Native clocks.**
   - The recorded ring ticks once per sample, on the recording's continuing point (`Resident::recording`).
   - The transcript ring advances once per driven arrival.
-  - The joined current carries both lifts, and a region is 160 recorded ticks, an epoch at the receiver's section.
+  - Three clocks are bound separately (Codex c20a0b6e): the recording's `n`, the Word's ticks and the driven lift `τ`.
+    A declared, possibly plural correspondence `α : k → n` joins them, and no sparse identity is assumed. That the
+    navigator's lift advances once per recorded sample is not yet proved (M2 brief, J2).
 - **Revised (Codex edb577fa): alignment is optional.** Unaligned utterances enter paired learning immediately, with
   their correspondence unresolved and kept (M8, extended to teaching). An alignment, where present, narrows the fibre,
   and its rights block only that annotation consumer. The joined field's acceptance holds at its fixed-recording scope

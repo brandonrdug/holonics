@@ -224,6 +224,29 @@ The joined field is accepted only at its declared fixed-recording scope, not as 
      decoder square (`D E = ρ` on the moment chart), role-specific source injection, synchronization of the source and
      receiver clocks, and the power accounting.
    - The current restriction stays until J2 is proved. Generalizing `field.sources` does not discharge it.
+   - **J2's required square, in detail** (Codex c20a0b6e).
+     - `DamagedSection::admit` (`prediction.rs:1666`) requires the decoder `D = I_A`, `label(c) = c`, no fibre, every
+       source fitting its class and no earlier-ring advance, certifying `τ_g + 1 + j`.
+     - The driven entrance is the `d·A` moment chart, with `E = I` and `D = ρ : A × dA` (`encoding.rs:1274`).
+     - At an encoded-role entrance: `E T_a = U_a E`, `J = E B` and `D E = ρ`. For an injected label `u`,
+       `D J e_β(u) = ρ B e_β(u)`, where `ρ B = I_A` at node 0 for the moment chart.
+     - This entry decoder stays distinct from the learned native receiver `R`, a complex class face. No dimensionally
+       invalid composition `D R` is formed.
+   - **Role imposition.** The pressure source's `SourceMoment` storage is zero, and encoded injections are restricted to
+     the designated encoded sources. Today `Field::admit` and `holding_sources` scan every source and have no roles, so
+     role labels alone do not prove the square.
+   - **The clock relation binds three clocks separately:**
+     - the recording's `n = RecordingCarry.ticks`;
+     - the Word's actual ticks, `opened_at + t`;
+     - the driven `Current.lift` `τ`.
+
+     A declared, possibly plural correspondence `α : k → n` joins target occurrences to actual recording sections.
+     The sparse identity `t = k` never replaces it.
+     - The current recorded refine does not by itself prove that the navigator's `Current.lift` advances once per
+       sample.
+     - The native target phase is read at its actual lift and section.
+     - The conditional pairing runs over the actual seeds at `α(k)`, and the fibre is retained while `α` is
+       unresolved.
 2. **Plasticity and publication.**
    - `δb = 0` holds because the recorded resonator's material is excluded from deposition, so acoustic resonator
      plasticity is **not** restored in this scope. The recorded resonator is a fixed boundary instrument; the field's
@@ -235,6 +258,13 @@ The joined field is accepted only at its declared fixed-recording scope, not as 
      transport.
    - Each comparison gives one certified publication. No combined certificate is claimed, and no stale covector is
      spliced in.
+   - **The ordered contemporary re-read** (the reviewer is deriving its equations). Each block's actual blind end
+     survives.
+     - After `θ_i → θ_{i+1}`, the same comparison is re-read under `θ_{i+1}`, from its correctly crossed source and
+       recorded opening.
+     - The remaining covectors are regenerated on the contemporary operands and charts.
+     - Each step admits the actual code and phase, and the full power and carry gates.
+     - The source, pair and `R` blocks need their own transported scope.
    - A fixed recording is not action-responsive because its power books close.
 3. **The prior.**
    - `with_scaled_prior` takes only `k ≥ 0` (`H₀ = 2^k I`, `constitution.rs:2172`). Founding a smaller prior from a
