@@ -360,6 +360,43 @@ bears on light cones, on coarse graining in spacetime, and on "what 'lengths' ar
 the blanket. L7's globe receiver reads its arrival through its blanket, so the neck rank, the metamer kernel and
 the Schur elimination are three readings of that one blanket. No new owner is implied.
 
+## 3f. Charts that breathe; tubes, globes and blankets as roles (Brandon, October 11, 17:35)
+
+[project-postulate] Brandon asks whether chart transitions "are meant to breathe": cycles of charts as domains and
+ranges, "when is this folded or unfolded". Folded and compressed is cheaper to transport; unfolded is more expensive,
+"if you can transport it in that form at all without it disrupting the network or being denatured itself". Media
+fold and unfold too. "When are things tubes and when are they globes, when are they fabrics/blankets/manifolds in
+which we are arcing lightning between". Smith charts and the centre of the tube. The relativity of the small.
+
+[interpretation; agent-inferred; each owner named] Read on owned objects:
+- **Charts breathe: a cycle in the base.** A fold is a merge: the moment carries through `π` with
+  `m′(π∘u) = P m(u)`, quotienting what no admitted future distinguishes (L3). An unfold is a split: a forward
+  founding from later arrivals, with the fibre `P⁻¹(m)` held meanwhile. A fold quotients a whole rotation orbit:
+  L3's folded chart kept rank `6` of `12`, so it carries fewer coordinates and is cheaper. The cycle runs at aeon
+  boundaries, folding where the kernel admits it and unfolding where a receiver needs the distinction. It is a
+  cycle of the base (§2), beside the material's motion in its fibre.
+- **"Denatured" is the neck's rank bound.** An unfolded representation of rank above a neck's inner width `r`
+  cannot cross it without loss: `rank(C X B) ≤ r` (`tube.neck-rank-bound`). What does not fit goes into the
+  residual. So folding is what lets a representation pass a neck intact, and the loss of an unfolded crossing
+  is exactly the residual the restriction keeps (`LinearRestriction`'s `r = x − σπx`).
+- **Tube, globe and blanket are roles of one Holon, set by its declared ports and sections.** It is a tube when
+  read longitudinally, as transfer between cross-sections. It is a globe when its boundary bounds an interior
+  that is coupled but not determined (relative completeness). It is a blanket when read as the separating
+  section whose crossings are epochs (§3e). One medium can be each, to different receivers.
+- **The Smith chart and the tube's centre.** The two-port reflection coefficient `(y₁ − y₂)/(y₁ + y₂)` is Smith's
+  `Γ`, a Möbius image of the impedance plane in the unit disk, and the element's Cayley step is the same kind of
+  map (`wave.two-port-involution`; `ratio::disk`, `ratio::Disk`). The centre of the chart is the matched port,
+  `y₁ = y₂`, where nothing reflects and everything transmits at the line's own speed `1/√(L′C′)`
+  (`em.light-speed-constitution`).
+- **The relativity of the small.** Inside a medium, the constitution is the metric: the ladder speed varies with
+  `L′` and `C′`, rays bend where it varies, and a lattice has a spectral dimension read from its heat trace
+  (`heat.spectral-dimension`). An observer of the small reads gravity as the medium's varying constitution. It is
+  recorded as his ontology; no gravitational identification is claimed.
+
+[agent-inferred] **What it changes.** L3 gains a consumer for the fold: a passage that cannot cross a neck of
+width `r` unfolded crosses folded, with the residual of the unfolded crossing reported. That joins L3's merge to
+L7's neck.
+
 ## 4. Where the source contradicts the ontology
 
 [definition; source-inspected at `62f38ff73`] Each item is a concrete line, not an inference about absent
