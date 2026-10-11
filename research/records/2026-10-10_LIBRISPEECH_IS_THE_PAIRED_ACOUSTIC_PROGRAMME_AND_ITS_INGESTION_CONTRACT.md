@@ -2030,3 +2030,45 @@ review pending at the R3 pin]
   - **Decoded faces:** in all 16 arms the leaders are a 12- to 16-class tie, the release held, and nothing was emitted.
   - **Not established:** fit to the deposited reads, held discrimination, generalization, matched columns, or decoded
     text. S5's failure stands. No reselection, extra training, threshold or raised limit.
+- **R4, the endpoint news face, proposed** (agent-inferred, October 11; fixed before any source or outcome; for review;
+  the native lane is the independent validator's meanwhile).
+  - **The located evidence** (exact, S7's log alone): the endpoint target depends on the transcript participant's base.
+    - "EASY GOING" reads `‖y₁(dep)‖² = 11930355/2²⁸` at deposit 1 (the zero contact, so `Φ = ½‖y‖²`). The same transcript
+      on the same frozen producer reads `‖y₁′‖² = 19476569/2²⁸` fresh on the post-training base. `Field::rotate` is a
+      permutation of node pairs, an isometry under `G = I`, so the difference is base content.
+    - `refine` reads the participant's whole accumulated moment at the base's declared phases, so
+      `y_T = read(m_base + m_T)` at the arrival lift. The two transcripts of a 2×2 share `m_base`: a common mode, the
+      candidate carrier of S7's `M`, which moved between deposit and fresh reading (`p_iᵀ y_j < 0` in every S7 cell).
+    - A candidate cause; D1 and D2 below discriminate it.
+  - **The law,** joining `hnn.endpoint-pair-contact` to `hnn.recorded-news-receiving`'s form.
+    - The stage also binds the participant's free read `y°` and its lift `λ_s`: a refine of its current moment at its
+      declared phases, read at the declared epoch on a transient copy that is dropped. Only `y°` and `λ_s` are kept.
+    - Without arrivals the phase-carried moment is unchanged and its live frame turns by the participant's own
+      navigator, so the free read at the arrival is `z = P^{Δλ} y°`, with `Δλ = λ_a − λ_s` from the arrival's own lift.
+    - The news is `v = y_T − z`. The prediction is `p = z + W f_A`, the residual `r = W f_A − v` and `Φ = ½ rᵀG r`, with
+      the deposit `(f_A, v)` under the unchanged cumulative law.
+    - Consumers:
+      - The decoder: `face = of_logits(R_T p, grain)`, with `R_T y_T` = the returned logits and `y_T = z + v` exactly.
+      - The reached covectors: `g_W = G r f_Aᵀ`, `g_A = WᵀG r` and `g_T = −G r`. The baseline's covector is reported
+        only.
+      - The complete residual: `Φ_raw = Φ_news − (Wf − v)ᵀG z + ½ zᵀG z`.
+    - Hypotheses, certified natively and never assumed:
+      - H1: the refine superposes in the moment.
+      - H2: the free read transports by `P^{Δλ}`.
+      Under both, `v` is base-independent; otherwise `v` carries the defect, reported.
+    - All modalities: the law needs only a participant's current, declared refine and navigator lift. The recording
+      ring's free law is its zero-drive hop, and `hnn.recorded-news-receiving` is the one-hop instance. The release
+      clock is the receiver's own, never a target's length. No centring table, exterior mean or held-target quantity
+      enters.
+  - **S8, fixed now:** S7's population and continuation, with four contacts received from each read (C/S raw, C/S news).
+    - A0: the raw contacts reproduce S7's lines exactly.
+    - A1: `Δ_news(W_C) > 0 > Δ_news(W_S)` on the fresh reception of the seen inputs.
+    - A2: `C_news`'s seen-input columns are both true.
+    - Held: comparative only.
+    - Diagnostics:
+      - D1: `v_k(dep) = v_k′(fresh)` exactly, predicted under H1 and H2.
+      - D2: `M_raw = M_free + M_news` on the raw contacts.
+      - D3: every decoded face of `R_T(z + W f)`.
+    - Nothing is assumed to succeed, and a failed A2 is the next loop's subject.
+  - **Not chosen now:** deploying `g_A, g_T` into the producers. The measured term lies in the target's common free part,
+    which producer adaptation would chase rather than remove.
