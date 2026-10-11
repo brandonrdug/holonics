@@ -1337,6 +1337,22 @@ accepted at `7661591b` (4e06f401)]
   - each refusal leaves the resident's complete state unchanged: the spent authority one hop on, a forged release
     (refused by `release`), and an authority whose producer differs (another resident's recording on another
     lattice).
+- **The closed-loop read** [measured, independent native read at `7661591b`; mechanism, conformance and resources
+  PASS; the continuation gate FAILS] ([receipt](receipts/2026-10-10-librispeech-n4/N4_R2_CLOSED_NATIVE.v1.json)).
+  - All 15440 held-future ticks were committed and released, every one nonzero, with the face frozen. Both loops
+    closed at clock 31440. The full read ran `333211233581` ns against `1270000000000` ns.
+  - The emitted stream's squared PCM error is `31325498798` against silence's `31200821601`, an excess of
+    `124677197`, i.e. `[10039/10000, 10040/10000)`. **R2-CONTINUATION fails.** The 40/20 pilot and the 2000/500 range
+    emitted only zeros and read `=`.
+  - The trace, post hoc, with no acceptance (Codex 62882b7f): the first 1197 ticks, through the last non-95, beat
+    silence by `12355458`. From clock 17197 every tick emits 95, the last 14243 ticks, and that suffix costs
+    `137032655`.
+  - The hypothesis, from the source; not measured, since the trace prints no carrier: a constant pressure drives the
+    damped source ring and the field to a steady forced state, so the receiving carrier `f`, and with it `n = W f`,
+    becomes constant. The certified projection of a constant `n` onto the fixed drive column then keeps selecting the
+    same index: a fixed point of the closed loop at the declared grain. The selected objective still varies in the
+    suffix, consistent with the split residuals of a state still settling. A read printing `f` and `n` along the
+    suffix would discriminate it.
 - **R3, the first paired contact** (the reviewer, 4b2c7b59; Codex 6f32ed4c). No word alignment is needed for the
   first contact.
   - The manifests pair two whole passages under one utterance identity. A contact between their two terminal
