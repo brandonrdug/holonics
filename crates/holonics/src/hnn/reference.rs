@@ -427,52 +427,39 @@ struct StagedSlot {
 /// is consumed or discarded.
 #[derive(Clone, Debug)]
 struct Arrived {
-    ratio: PendingRatio,
-    targets: Vec<usize>,
-    /// The targets' phases in the cut's frame, from the compare that set this operand (the prior
-    /// certificate record §2): a re-read's phase excess is read against them.
-    anchors: TargetPhases,
+    /// The compared window, its target phases and its staged handle ([`ArrivedComparison`], the
+    /// owner every realization of the port shares).
+    comparison: ArrivedComparison,
     /// The opening the compared word opened on, so the successor's re-read opens on it too.
     opening: WordOpening,
-    /// [definition; agent-inferred, October 10; the prior certificate record §2] The staged handle the
-    /// compare that set this operand produced: a deposit re-reads (and certifies on) only its own
-    /// compared window, and a staged deposit from an earlier compare is refused
-    /// ([`HnnError::ReplacedComparison`]). `None` after a restore, which admits no open staged handle.
-    staged: Option<StagedId>,
 }
 
-/// [definition; agent-inferred, October 10; the prior certificate record §2] **One re-read of the
-/// arrived targets at a constitution**: the code under the receiver's population (ruling A), the
-/// Holon ratio of the re-read faces against the arrived target phases (its exact phase excess and
-/// the faces the reading-identity witness compares), and the charts' readings.
+/// One re-read of the arrived targets on the host: its reading ([`ArrivedReading`]) and the charts'
+/// readings.
 struct Reread {
-    code: ExactInterval,
-    ratio: HolonRatio,
+    reading: ArrivedReading,
     readings: Vec<ChartReading>,
 }
 
 impl Arrived {
     /// The arrived targets re-read at a constitution: the executed faces (the resident's charts
     /// warm-started and refined), the constitution's tree at the targets' addresses and its
-    /// population's likelihoods ([`Reread`]).
+    /// population's likelihoods ([`ArrivedComparison::read`]).
     fn reread(
         &self,
         field: &Field,
         constitution: &Constitution,
         charts: &mut Charts,
     ) -> Result<Reread, HnnError> {
-        let (word, against) = self.ratio.read_against_on(
+        let (word, against) = self.comparison.ratio().read_against_on(
             field,
             constitution,
             charts,
-            &self.targets,
+            self.comparison.targets(),
             &self.opening,
         )?;
-        let scored = self.ratio.scored(constitution, &against, &self.targets)?;
-        let ratio = HolonRatio::compare(against.faces, &self.targets, &self.anchors)?;
         Ok(Reread {
-            code: window_code_length(&scored.model)?,
-            ratio,
+            reading: self.comparison.read(constitution, against)?,
             readings: word.operands().charts(),
         })
     }
@@ -486,36 +473,11 @@ impl Arrived {
         charts: &mut Charts,
     ) -> Result<(ExactInterval, Vec<ChartReading>), HnnError> {
         let read = self.reread(field, constitution, charts)?;
-        Ok((read.code, read.readings))
+        Ok((read.reading.code, read.readings))
     }
 
     fn bits(&self) -> u64 {
-        let rat = |x: &Rat| x.numer().bits() + x.denom().bits() + 1;
-        self.ratio.bits()
-            + opening_bits(&self.opening)
-            + self
-                .targets
-                .iter()
-                .map(|target| BigInt::from(*target).bits() + 1)
-                .sum::<u64>()
-            + self.anchors.branch.bits()
-            + 1
-            + self.anchors.phases.iter().map(rat).sum::<u64>()
-    }
-}
-
-/// The target phases a compared ratio read, every phase a station ([`HolonRatio::compare`]).
-fn compared_anchors(holon: &HolonRatio) -> TargetPhases {
-    TargetPhases {
-        branch: holon
-            .phases()
-            .first()
-            .map_or_else(BigInt::zero, |phase| phase.branch.clone()),
-        phases: holon
-            .phases()
-            .iter()
-            .map(|phase| phase.target_phase.clone())
-            .collect(),
+        self.comparison.bits() + opening_bits(&self.opening)
     }
 }
 
@@ -1066,7 +1028,7 @@ impl Resident {
         let mut fork = self.forked()?;
         fork.staged.clear();
         if let Some(arrived) = fork.arrived.as_mut() {
-            arrived.staged = None;
+            arrived.comparison.unstage();
         }
         Ok(fork)
     }
@@ -1096,7 +1058,7 @@ impl Resident {
             .collect::<Result<_, HnnError>>()?;
         let mut arrived = self.arrived.clone();
         if let Some(arrived) = arrived.as_mut() {
-            arrived.staged = arrived.staged.map(|id| issuer.reissued(id)).transpose()?;
+            arrived.comparison.reissue(&issuer)?;
         }
         Ok(Self {
             field: self.field.clone(),
@@ -3492,7 +3454,6 @@ impl ExecutionPort for Reference {
             covector,
             comparison,
         } = capability.prepare(&field, &resident.constitution, ratio, &slot.opening, against, target)?;
-        let anchors = compared_anchors(&holon);
         let map = resident
             .constitution
             .receiving_map(phases.ring())
@@ -3560,11 +3521,8 @@ impl ExecutionPort for Reference {
             },
         );
         resident.arrived = Some(Arrived {
-            ratio,
-            targets,
-            anchors,
+            comparison: ArrivedComparison::compared(ratio, targets, &holon, id),
             opening,
-            staged: Some(id),
         });
         Ok((
             id,
@@ -3600,44 +3558,24 @@ impl ExecutionPort for Reference {
             found: 0,
         })?;
         // The deposit's own compared window, bound by identity before any candidate is formed.
-        if arrived.staged != Some(staged) {
-            return Err(HnnError::ReplacedComparison { staged: staged.number() });
-        }
+        arrived.comparison.binds(staged)?;
         let start = Instant::now();
         let retention = resident.retention();
-        // The moving pass: the certified descent with each located receiving prior moved to its
-        // member, the candidate the receiving comparison certifies below. A successor past `B_Θ` is
-        // answered by forgetting inside the constitution's deposit; one no forgetting fits
-        // is refused and its staged deposit discarded, and the resident deposits its next window on
-        // its own (the forgetting record §6): nothing stops.
-        let (moved, moved_reading) = match resident
-            .constitution
-            .published(&slot.deposit, &retention, &resident.issuer)
-        {
-            Ok(published) => published,
-            Err(refusal @ HnnError::ConstitutionBudget { .. }) => {
-                resident.staged.remove(&staged);
-                return Err(refusal);
-            }
-            Err(refusal) => return Err(refusal),
-        };
-        // The held successor (the prior certificate record §2): the same deposit with every prior
-        // held, formed only where a prior moved.
-        let held = if moved_reading.prior_moved() {
-            match resident
-                .constitution
-                .deposited_within_holding_priors(&slot.deposit, &retention)
-            {
-                Ok(published) => Some(published),
+        // The checked publication's successors ([`Successors::of`]): the moving pass, the
+        // certified descent with each located receiving prior moved to its member (the candidate
+        // the receiving comparison certifies below), and the held successor where a prior moved. A
+        // successor past `B_Θ` is answered by forgetting inside the constitution's deposit; one no
+        // forgetting fits is refused and its staged deposit discarded, and the resident deposits its
+        // next window on its own (the forgetting record §6): nothing stops.
+        let successors =
+            match Successors::of(&resident.constitution, &slot.deposit, &retention, &resident.issuer) {
+                Ok(successors) => successors,
                 Err(refusal @ HnnError::ConstitutionBudget { .. }) => {
                     resident.staged.remove(&staged);
                     return Err(refusal);
                 }
                 Err(refusal) => return Err(refusal),
-            }
-        } else {
-            None
-        };
+            };
         // Every fallible step is taken on the successor before anything is published, so a refusal
         // leaves the predecessor, the ledger and the staged deposit as they were (review S12).
         let deposited = start.elapsed();
@@ -3646,44 +3584,19 @@ impl ExecutionPort for Reference {
         // chart). Keep its chart and tally writes private until the receipt and first-law ledger
         // also accept the same reread. Where a prior moved, both successors are re-read, each with
         // its own charts, and the move commits only when the admission admits it with the held
-        // successor the producing side; otherwise the held successor commits whole.
-        let mut moved_charts = resident.charts.clone();
-        let moved_read = arrived.reread(&field, &moved, &mut moved_charts)?;
-        let (next, reading, read, next_charts) = match held {
-            None => (moved, moved_reading, moved_read, moved_charts),
-            Some((held, held_reading)) => {
-                let mut held_charts = resident.charts.clone();
-                let held_read = arrived.reread(&field, &held, &mut held_charts)?;
-                let certificate = PriorCertificate {
-                    held: (held_read.code.clone(), held_read.ratio.excess()),
-                    moved: (moved_read.code.clone(), moved_read.ratio.excess()),
-                    decision: crate::hnn::word::continuation::decide(
-                        &held_read.code,
-                        &held_read.ratio.excess(),
-                        &moved_read.code,
-                        &moved_read.ratio.excess(),
-                        crate::hnn::word::continuation::reading_identity(
-                            &held_read.ratio,
-                            &moved_read.ratio,
-                        ),
-                    ),
-                };
-                if certificate.decision.is_ok() {
-                    let mut reading = moved_reading;
-                    reading.prior_certificate = Some(certificate);
-                    (moved, reading, moved_read, moved_charts)
-                } else {
-                    let mut reading = held_reading;
-                    reading.prior_certificate = Some(certificate);
-                    (held, reading, held_read, held_charts)
-                }
-            }
-        };
-        let Reread {
-            code: reread,
-            readings,
-            ..
-        } = read;
+        // successor the producing side; otherwise the held successor commits whole
+        // ([`Successors::admitted`]).
+        let charts = &resident.charts;
+        let Successor {
+            constitution: next,
+            reading,
+            reread,
+            read: (readings, next_charts),
+        } = successors.admitted(|successor| {
+            let mut charts = charts.clone();
+            let Reread { reading, readings } = arrived.reread(&field, successor, &mut charts)?;
+            Ok((reading, (readings, charts)))
+        })?;
         let mut next_tally = resident.tally.clone();
         next_tally.read(&readings);
         let reread_time = start.elapsed();
@@ -3903,7 +3816,11 @@ impl ExecutionPort for Reference {
             // The ledger holds the reading on the opening before its release, so the diamond that
             // decides whether the collapse moves it is seeded on that opening's support: the motion
             // the release removes may be all that put a ring in it.
-            let reads = Diamond::opened(&field, held.ratio.phases(), &held.opening.support(&field))
+            let reads = Diamond::opened(
+                &field,
+                held.comparison.ratio().phases(),
+                &held.opening.support(&field),
+            )
                 .retained(&field);
             if collapsed.released.iter().any(|locus| reads.contains(locus)) {
                 let (reread, readings) = arrived.code_length(&field, &constitution, &mut charts)?;
@@ -6969,3 +6886,6 @@ pub fn prequential(
 mod continuation;
 mod passage;
 mod interaction;
+mod arrived;
+
+pub use arrived::{ArrivedComparison, ArrivedReading, Successor, Successors};

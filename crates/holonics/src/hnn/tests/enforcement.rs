@@ -151,6 +151,7 @@ fn compared_once(
 #[test]
 fn a_deposit_is_published_only_on_its_material_by_its_resident() {
     use crate::hnn::Constitution;
+    use crate::hnn::reference::Successors;
     let reference = Reference::campaign_one();
     let field = chain();
     let (mut a, staged, compared) = compared_once(&reference);
@@ -160,7 +161,7 @@ fn a_deposit_is_published_only_on_its_material_by_its_resident() {
     assert_eq!(a.constitution(), b.constitution());
     assert!(deposit.produced_on(b.constitution()));
     assert!(matches!(
-        b.constitution().published(&deposit, &b.retention(), b.issuer()),
+        Successors::of(b.constitution(), &deposit, &b.retention(), b.issuer()),
         Err(HnnError::ForeignDeposit { commit: 0 })
     ));
     let other: Constitution = super::learning::generic(&field, 31);
@@ -174,11 +175,9 @@ fn a_deposit_is_published_only_on_its_material_by_its_resident() {
         b.issuer_mut().stage(deposit.clone()),
         Err(HnnError::ForeignDeposit { .. })
     ));
-    let (successor, _) = a
-        .constitution()
-        .published(&deposit, &a.retention(), a.issuer())
-        .unwrap();
-    assert_eq!(successor.commit(), a.constitution().commit() + 1);
+    let successors =
+        Successors::of(a.constitution(), &deposit, &a.retention(), a.issuer()).unwrap();
+    assert_eq!(successors.moved().commit(), a.constitution().commit() + 1);
     reference.deposit(&mut a, staged).unwrap();
 }
 

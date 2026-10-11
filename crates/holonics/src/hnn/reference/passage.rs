@@ -66,10 +66,11 @@ impl Resident {
             None => line(&mut s, "arrived", ["none"]),
             Some(arrived) => {
                 line(&mut s, "arrived", ["some"]);
-                arrived.ratio.write_saved(&mut s);
-                line(&mut s, "targets", &arrived.targets);
-                line(&mut s, "target-branch", [&arrived.anchors.branch]);
-                line(&mut s, "target-phases", &arrived.anchors.phases);
+                let comparison = &arrived.comparison;
+                comparison.ratio().write_saved(&mut s);
+                line(&mut s, "targets", comparison.targets());
+                line(&mut s, "target-branch", [&comparison.anchors().branch]);
+                line(&mut s, "target-phases", &comparison.anchors().phases);
                 write_opening(&mut s, &arrived.opening);
             }
         }
@@ -166,7 +167,10 @@ impl Resident {
                     return refused("the arrived target phases against their targets");
                 }
                 let anchors = TargetPhases { branch, phases };
-                Some(Arrived { ratio, targets, anchors, opening: read_word_opening(&field, &mut next)?, staged: None })
+                Some(Arrived {
+                    comparison: ArrivedComparison::restored(ratio, targets, anchors),
+                    opening: read_word_opening(&field, &mut next)?,
+                })
             }
             _ => return refused("the arrived operand"),
         };
