@@ -1874,3 +1874,37 @@ review pending at the R3 pin]
   - **The report:** per held pair, `Φ_matched` and `Φ_mismatched` exactly, with their exact difference; then the count
     of held pairs whose matched `Φ` is lower, and the summed difference. A count is a reading of this population only,
     with no claim of general dominance.
+  - **S5, revised to a balanced 2×2 before any implementation** (Codex 7b3d6cd4, 2e7576ac; this supersedes the
+    matched-against-one-mismatch comparison above, which norm, length and marginal bias could reward).
+    - **The interaction.** For two held utterances, let `p_i = W f_i` be audio `i`'s staged prediction, and `y_j` the
+      native terminal read of transcript `j` ingested on the same forked transcript base. Then
+      `Φ_ij = ½(p_i − y_j)ᵀ G (p_i − y_j)`, and the swap interaction
+      `Δ = Φ_12 + Φ_21 − Φ_11 − Φ_22 = (p_1 − p_2)ᵀ G (y_1 − y_2)` cancels every prediction-norm and target-norm term.
+      At `W = 0` it is exactly 0.
+    - **The fixed acceptance**, declared before launch:
+      - the interaction is positive, `Δ > 0`;
+      - both columns favour the matched audio: each transcript's read is better predicted by its own audio,
+        `Φ_11 < Φ_21` and `Φ_22 < Φ_12`. A positive sum does not mask one failure.
+      - The rows (`Φ_11` against `Φ_12`, `Φ_22` against `Φ_21`) are reported, not required: they compare targets of
+        different norms.
+      - Reported: all four `Φ` exactly, both row and column differences, and `Δ`'s per-coordinate contributions with
+        their sum.
+      - `Δ > 0` reads as paired alignment only, never as decoded text. If `f_1 = f_2` or `y_1 = y_2` (or `R_T` reads
+        them alike at the declared grain), that is reported as the blocker, and the selection is never changed after
+        the fact.
+    - **The arms.** The transcript base is the frozen state after acquisition and both training pairs. For each held
+      pair `(i, j)` the transcript resident is forked from that base before the target's ingress. Audio `i` is staged on
+      the base before the fork, and its acoustic resident and kept Word are produced once from rest and shared
+      immutably. Transcript `j` is ingested and refined on the fork, and `receive_endpoint` runs with
+      `deposit = false`. No Word is cloned, and there is no frozen-forward replay.
+    - **The population,** fixed from manifest metadata alone, before any read. Speakers 19 and 84 (S3's pairs) and
+      1272 (seen in an earlier read) are excluded. Selection is the first in ascending (sample count, id) order:
+      - training: `1183-124566-0005` (speaker 1183, 22560 samples, "TWENTY NINE") and `3374-298026-0040` (speaker 3374,
+        24400 samples, "I REPLIED");
+      - held: `3081-166546-0018` (speaker 3081, 28400 samples, "WHAT DOES HE WANT") and `8297-275155-0021` (speaker
+        8297, 28400 samples, "HONESTLY"). They are the first exact-duration pair of distinct speakers and different
+        transcripts, so duration is matched exactly.
+      - Alignment is at the utterance level only, the interior unresolved. No trimming, padding, normalization or
+        resampling.
+    - **The scope.** A first balanced test of paired alignment on two held utterances. There is no generalization or
+      decoded-sentence claim. Its workload and deadline come from measured units under the S4 contract before launch.
