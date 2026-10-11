@@ -1,0 +1,501 @@
+{
+  "candidate_commit": "ed75a4fb35f32651031b1b11e52b2690bf9a3e61",
+  "accepted_subset_archive_receipt": {
+    "archive_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-accepted-subset-native-20261011.tar.gz",
+    "archive_pin": {
+      "sha256": "286f14d31e7dd73143fcdd4d7e238766d1feabdfd1ecd797f8d2350196996d91",
+      "bytes": 42356062
+    },
+    "manifest_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/export-f9-native-20261011/EXPORT_MANIFEST.json",
+    "manifest_pin": {
+      "sha256": "2613877d112672632861b87b44dba5191ea53fee96c368a18afe51b90b0f6c5c",
+      "bytes": 163507
+    },
+    "wall_ns": 939562259,
+    "projection_ns": 60000000000,
+    "peak_RSS_KiB": 24992,
+    "native_compiler_launched": false,
+    "private_envelopes_excluded": true,
+    "exported_file_count": 302
+  },
+  "Tree_grade": "102 exact selectors; standard axioms; maintained BornFace consumer",
+  "stages": {
+    "f9-tree-owner-20261011-reforecast-v1": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 67542544695,
+      "projection_ns": 70350156017,
+      "aggregate_CPU_ns": 66740014000,
+      "group_peak_bytes": 5462953984,
+      "measured_to_projected": {
+        "numerator": 67542544695,
+        "denominator": 70350156017
+      }
+    },
+    "f9-hnn-unit-020-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 28791982001,
+      "projection_ns": 41631488242,
+      "aggregate_CPU_ns": 16592042000,
+      "group_peak_bytes": 8054779904,
+      "measured_to_projected": {
+        "numerator": 28791982001,
+        "denominator": 41631488242
+      }
+    },
+    "f9-hnn-unit-021-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 21484660306,
+      "projection_ns": 64131177861,
+      "aggregate_CPU_ns": 19251745000,
+      "group_peak_bytes": 1337126912,
+      "measured_to_projected": {
+        "numerator": 21484660306,
+        "denominator": 64131177861
+      }
+    },
+    "f9-hnn-unit-022-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 6578872632,
+      "projection_ns": 24801131812,
+      "aggregate_CPU_ns": 6447612000,
+      "group_peak_bytes": 642039808,
+      "measured_to_projected": {
+        "numerator": 6578872632,
+        "denominator": 24801131812
+      }
+    },
+    "f9-hnn-unit-023-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 8252998543,
+      "projection_ns": 31434268146,
+      "aggregate_CPU_ns": 8125236000,
+      "group_peak_bytes": 719712256,
+      "measured_to_projected": {
+        "numerator": 8252998543,
+        "denominator": 31434268146
+      }
+    },
+    "f9-hnn-unit-024-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 10148391564,
+      "projection_ns": 31597350323,
+      "aggregate_CPU_ns": 9986274000,
+      "group_peak_bytes": 684490752,
+      "measured_to_projected": {
+        "numerator": 10148391564,
+        "denominator": 31597350323
+      }
+    },
+    "f9-hnn-unit-025-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 13078438754,
+      "projection_ns": 62131177861,
+      "aggregate_CPU_ns": 12937454000,
+      "group_peak_bytes": 756580352,
+      "measured_to_projected": {
+        "numerator": 13078438754,
+        "denominator": 62131177861
+      }
+    },
+    "f9-hnn-unit-026-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 5242133865,
+      "projection_ns": 24716034581,
+      "aggregate_CPU_ns": 5156902000,
+      "group_peak_bytes": 613928960,
+      "measured_to_projected": {
+        "numerator": 5242133865,
+        "denominator": 24716034581
+      }
+    },
+    "f9-hnn-unit-027-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 5464791444,
+      "projection_ns": 47131177861,
+      "aggregate_CPU_ns": 5351063000,
+      "group_peak_bytes": 610668544,
+      "measured_to_projected": {
+        "numerator": 5464791444,
+        "denominator": 47131177861
+      }
+    },
+    "f9-hnn-unit-028-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 13857531124,
+      "projection_ns": 74131177861,
+      "aggregate_CPU_ns": 13702586000,
+      "group_peak_bytes": 795979776,
+      "measured_to_projected": {
+        "numerator": 13857531124,
+        "denominator": 74131177861
+      }
+    },
+    "f9-hnn-unit-029-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 4618777101,
+      "projection_ns": 57131177861,
+      "aggregate_CPU_ns": 4534913000,
+      "group_peak_bytes": 618885120,
+      "measured_to_projected": {
+        "numerator": 4618777101,
+        "denominator": 57131177861
+      }
+    },
+    "f9-hnn-unit-030-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 15636252222,
+      "projection_ns": 55131177861,
+      "aggregate_CPU_ns": 15427128000,
+      "group_peak_bytes": 777371648,
+      "measured_to_projected": {
+        "numerator": 15636252222,
+        "denominator": 55131177861
+      }
+    },
+    "f9-hnn-unit-031-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 5987123148,
+      "projection_ns": 29333571327,
+      "aggregate_CPU_ns": 5822682000,
+      "group_peak_bytes": 632201216,
+      "measured_to_projected": {
+        "numerator": 5987123148,
+        "denominator": 29333571327
+      }
+    },
+    "f9-hnn-unit-032-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 8860924138,
+      "projection_ns": 27931240898,
+      "aggregate_CPU_ns": 8746057000,
+      "group_peak_bytes": 689893376,
+      "measured_to_projected": {
+        "numerator": 8860924138,
+        "denominator": 27931240898
+      }
+    },
+    "f9-hnn-unit-033-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 5934770466,
+      "projection_ns": 25307169346,
+      "aggregate_CPU_ns": 5787133000,
+      "group_peak_bytes": 626737152,
+      "measured_to_projected": {
+        "numerator": 5934770466,
+        "denominator": 25307169346
+      }
+    },
+    "f9-hnn-unit-034-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 5196958963,
+      "projection_ns": 24946428983,
+      "aggregate_CPU_ns": 5088971000,
+      "group_peak_bytes": 605253632,
+      "measured_to_projected": {
+        "numerator": 5196958963,
+        "denominator": 24946428983
+      }
+    },
+    "f9-hnn-unit-035-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 6489279140,
+      "projection_ns": 29562328021,
+      "aggregate_CPU_ns": 6378381000,
+      "group_peak_bytes": 633716736,
+      "measured_to_projected": {
+        "numerator": 6489279140,
+        "denominator": 29562328021
+      }
+    },
+    "f9-hnn-unit-036-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 11838613945,
+      "projection_ns": 64131177861,
+      "aggregate_CPU_ns": 11682919000,
+      "group_peak_bytes": 721866752,
+      "measured_to_projected": {
+        "numerator": 11838613945,
+        "denominator": 64131177861
+      }
+    },
+    "f9-hnn-unit-037-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 5694271760,
+      "projection_ns": 50131177861,
+      "aggregate_CPU_ns": 5591264000,
+      "group_peak_bytes": 629284864,
+      "measured_to_projected": {
+        "numerator": 5694271760,
+        "denominator": 50131177861
+      }
+    },
+    "f9-hnn-unit-038-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 10624586952,
+      "projection_ns": 37131177861,
+      "aggregate_CPU_ns": 10508213000,
+      "group_peak_bytes": 724332544,
+      "measured_to_projected": {
+        "numerator": 10624586952,
+        "denominator": 37131177861
+      }
+    },
+    "f9-hnn-unit-039-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 8371151810,
+      "projection_ns": 29744375234,
+      "aggregate_CPU_ns": 8203413000,
+      "group_peak_bytes": 669913088,
+      "measured_to_projected": {
+        "numerator": 8371151810,
+        "denominator": 29744375234
+      }
+    },
+    "f9-hnn-unit-040-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 5127704483,
+      "projection_ns": 35320836796,
+      "aggregate_CPU_ns": 5004037000,
+      "group_peak_bytes": 622190592,
+      "measured_to_projected": {
+        "numerator": 5127704483,
+        "denominator": 35320836796
+      }
+    },
+    "f9-hnn-unit-041-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 5911213919,
+      "projection_ns": 30494770391,
+      "aggregate_CPU_ns": 5822331000,
+      "group_peak_bytes": 615727104,
+      "measured_to_projected": {
+        "numerator": 5911213919,
+        "denominator": 30494770391
+      }
+    },
+    "f9-hnn-unit-042-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 7600252154,
+      "projection_ns": 31926529946,
+      "aggregate_CPU_ns": 7487857000,
+      "group_peak_bytes": 663117824,
+      "measured_to_projected": {
+        "numerator": 7600252154,
+        "denominator": 31926529946
+      }
+    },
+    "f9-hnn-unit-043-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 6114175810,
+      "projection_ns": 31950032309,
+      "aggregate_CPU_ns": 6006205000,
+      "group_peak_bytes": 628424704,
+      "measured_to_projected": {
+        "numerator": 6114175810,
+        "denominator": 31950032309
+      }
+    },
+    "f9-hnn-unit-044-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 5891594494,
+      "projection_ns": 51131177861,
+      "aggregate_CPU_ns": 5708388000,
+      "group_peak_bytes": 636661760,
+      "measured_to_projected": {
+        "numerator": 5891594494,
+        "denominator": 51131177861
+      }
+    },
+    "f9-hnn-unit-045-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 3048034486,
+      "projection_ns": 22270986678,
+      "aggregate_CPU_ns": 2931476000,
+      "group_peak_bytes": 385024000,
+      "measured_to_projected": {
+        "numerator": 3048034486,
+        "denominator": 22270986678
+      }
+    },
+    "f9-hnn-unit-046-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 4535966241,
+      "projection_ns": 30401172239,
+      "aggregate_CPU_ns": 4445592000,
+      "group_peak_bytes": 606912512,
+      "measured_to_projected": {
+        "numerator": 4535966241,
+        "denominator": 30401172239
+      }
+    },
+    "f9-hnn-unit-047-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 4292227822,
+      "projection_ns": 23413512432,
+      "aggregate_CPU_ns": 4179297000,
+      "group_peak_bytes": 451035136,
+      "measured_to_projected": {
+        "numerator": 4292227822,
+        "denominator": 23413512432
+      }
+    },
+    "f9-hnn-unit-048-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 4914867459,
+      "projection_ns": 25378631789,
+      "aggregate_CPU_ns": 4824941000,
+      "group_peak_bytes": 621158400,
+      "measured_to_projected": {
+        "numerator": 4914867459,
+        "denominator": 25378631789
+      }
+    },
+    "f9-hnn-unit-049-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 5133040560,
+      "projection_ns": 28469376731,
+      "aggregate_CPU_ns": 5053756000,
+      "group_peak_bytes": 632938496,
+      "measured_to_projected": {
+        "numerator": 5133040560,
+        "denominator": 28469376731
+      }
+    },
+    "f9-hnn-producers-20261011-reforecast-v1": {
+      "accepted": false,
+      "released": true,
+      "wall_ns": 217772591399,
+      "projection_ns": 1877754429443,
+      "aggregate_CPU_ns": 179018845000,
+      "group_peak_bytes": 8589934592,
+      "measured_to_projected": {
+        "numerator": 217772591399,
+        "denominator": 1877754429443
+      }
+    },
+    "f9-hnn-unit-020-20261011-repartition-v2": {
+      "accepted": false,
+      "released": true,
+      "wall_ns": 22313526436,
+      "projection_ns": 41631488242,
+      "aggregate_CPU_ns": 10928464000,
+      "group_peak_bytes": 8589934592,
+      "measured_to_projected": {
+        "numerator": 22313526436,
+        "denominator": 41631488242
+      }
+    },
+    "f9-hnn-imports-20261011-repartition-v3": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 16208646887,
+      "projection_ns": 60000000000,
+      "aggregate_CPU_ns": 15247359000,
+      "group_peak_bytes": 624283648,
+      "measured_to_projected": {
+        "numerator": 16208646887,
+        "denominator": 60000000000
+      }
+    },
+    "f9-hnn-consumer-20261011-repartition-v3": {
+      "accepted": false,
+      "released": true,
+      "wall_ns": 13186847576,
+      "projection_ns": 54474281896,
+      "aggregate_CPU_ns": 12037269000,
+      "group_peak_bytes": 1566121984,
+      "measured_to_projected": {
+        "numerator": 13186847576,
+        "denominator": 54474281896
+      }
+    },
+    "f9-hnn-namespace-return-20261011-v1": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 9620972130,
+      "projection_ns": 60000000000,
+      "aggregate_CPU_ns": 9252938000,
+      "group_peak_bytes": 456527872,
+      "measured_to_projected": {
+        "numerator": 9620972130,
+        "denominator": 60000000000
+      }
+    },
+    "f9-hnn-actual-audit-imports-20261011-v1": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 13506326767,
+      "projection_ns": 60000000000,
+      "aggregate_CPU_ns": 12228069000,
+      "group_peak_bytes": 728047616,
+      "measured_to_projected": {
+        "numerator": 13506326767,
+        "denominator": 60000000000
+      }
+    },
+    "f9-hnn-actual-import-audit-20261011-v1": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 21293915284,
+      "projection_ns": 54474281896,
+      "aggregate_CPU_ns": 10702159000,
+      "group_peak_bytes": 8589934592,
+      "measured_to_projected": {
+        "numerator": 21293915284,
+        "denominator": 54474281896
+      }
+    },
+    "f9-complete-postseal-20261011-namespace-return-v1": {
+      "accepted": true,
+      "released": true,
+      "wall_ns": 13766697417,
+      "projection_ns": 60000000000,
+      "aggregate_CPU_ns": 12555184000,
+      "group_peak_bytes": 658354176,
+      "measured_to_projected": {
+        "numerator": 13766697417,
+        "denominator": 60000000000
+      }
+    }
+  },
+  "terminal_HNN_and_postseal_accepted": true,
+  "failed_grades_never_relabelled": true,
+  "source_laws_not_changed": true,
+  "original_HNN_compiler_exit_zero_metadata_grade_remains_failed": true,
+  "current_HNN_acceptance_requires_fresh_native_import_audit_after_namespace_read_correction": true,
+  "private_envelopes_and_release_bodies_exported": false,
+  "private_process_inventory_originals_retained_locally": true,
+  "native_cache_current_parts_are_evidence_not_a_second_maintained_library": true,
+  "created_at_UTC": "2026-10-11T21:54:57.678339+00:00"
+}

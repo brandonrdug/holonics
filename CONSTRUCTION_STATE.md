@@ -22,11 +22,16 @@ The held-state committed-energy theorem, its unchanged uniform-order corollary a
 silent-mode witness pass at the exact Deposition owner; the actual HolonObject
 consumer passes all 180 queries. Rebase passes all twelve queries, including the
 nonzero landing above the finer half-unit; LatticeDeposit’s 28 provider queries
-are retained. Complete accepted-subset postseal passes. The full HNN aggregate is
-incomplete after the Tree compiler exceeded its per-module execution forecast;
-its failure is preserved. Rust held-state publication and full dormant-mode
-reconstruction remain open. This is a formal scope, not a completion of the
-coupled material/perception passage.
+are retained. Complete accepted-subset postseal passes. A separate current-source
+validation now accepts Tree's 102 queries, thirty further producer reads with
+nineteen current frontier objects reused, and the actual HNN imported artifact's
+four scoped owner-law selectors. Complete composite postseal binds 10719 modules
+and 64962 paths; every native group is released and the package configuration
+restored. Original forecast, memory and directory-stamp incomplete grades remain
+preserved. All 1663 frozen project source pins match canonical exactly. Rust
+publication/composition and full dormant-mode reconstruction retain their separate
+acceptance; this formal evidence does not complete the coupled material/perception
+passage.
 
 **October 8–9 helical code** ([record](research/records/2026-10-08_THE_HELICAL_CODE_IS_HOW_HOLONS_HOLARCHIES_EPOCHS_AND_AEONS_ENCODE.md); #386).
 The helical code, the encoding every Holon carries, is defined in

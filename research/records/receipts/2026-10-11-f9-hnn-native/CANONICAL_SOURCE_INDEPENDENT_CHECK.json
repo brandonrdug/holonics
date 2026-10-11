@@ -1,0 +1,21 @@
+{
+  "observed_UTC": "2026-10-11T22:05:21.226030+00:00",
+  "canonical_source_pin": "91c82c287c7846a0aea2bfaf96d375365a4778ff",
+  "source_snapshot_SHA256": "d855cd53cb4920e7a0573ec7e00647f3dea1ed30ecdd4da9db7afa1efe37f2aa",
+  "matched": 1663,
+  "different": [],
+  "exact_owned_sources": {
+    "lean/Holonics/Holon/Deposition.lean": {
+      "sha256": "6108e03623301973cd194c99b50bc3672a6f02dbff850ac32a3c7d8a246fb481",
+      "bytes": 66221
+    },
+    "lean/Holonics/Framework/HolonObject.lean": {
+      "sha256": "16db68c92c40c7ceede106b33a21d935151af52dd96350a157c82fb2e263088d",
+      "bytes": 7547
+    },
+    "lean/Holonics/HNN/LatticeDeposit/Rebase.lean": {
+      "sha256": "0e2e73fd0f521fb32f00502bef7d5a526670c0d886cd9067c9c9c85dd46e04a9",
+      "bytes": 14747
+    }
+  }
+}

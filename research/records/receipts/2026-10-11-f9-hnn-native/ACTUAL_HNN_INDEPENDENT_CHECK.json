@@ -1,0 +1,36 @@
+{
+  "observed_UTC": "2026-10-11T21:56:46.887558+00:00",
+  "candidate_commit": "ed75a4fb35f32651031b1b11e52b2690bf9a3e61",
+  "grade": "actual HNN imported artifact,4 scoped standard owner-law selectors,andcompletepostseal accepted; no whole-library axiom claim",
+  "source_and_object_matches": true,
+  "postseal_bytes": 122832954,
+  "postseal_SHA256": "0b0b4b5f669f4bc1773a9cf7a018ee3abfa60003c688440ee5d5100f8d1bac98",
+  "postseal_modules": 10719,
+  "postseal_bound_paths": 64962,
+  "lifecycle_checks": [
+    {
+      "label": "f9-hnn-actual-import-audit-20261011-v1",
+      "accepted": true,
+      "released_quiescent": true
+    },
+    {
+      "label": "f9-complete-postseal-20261011-namespace-return-v1",
+      "accepted": true,
+      "released_quiescent": true
+    }
+  ],
+  "producer_reads": {
+    "accepted_new": 30,
+    "reused_current": 19,
+    "Tree_queries": 102
+  },
+  "actual_HNN_whole_ns": 21293915284,
+  "postseal_whole_ns": 13766697417,
+  "bounded_HNN_peak_bytes": 8589934592,
+  "HNN_memory_max_events": 343,
+  "HNN_OOM": 0,
+  "HNN_OOMkill": 0,
+  "old_failed_grades_immutable": true,
+  "export": "pendingownerarchive",
+  "Rust_scope": "doesnotcertifyfullDormantreconstructionor finalcomposedRuntime"
+}

@@ -362,7 +362,7 @@ hypotheses and consumers. Musical names are examples, not computational unit nam
 
 ## Normalization, learning and the paired return
 
-- [Held commit and grain rebase: accepted native scope](2026-10-11_HELD_COMMIT_AND_GRAIN_REBASE_NATIVE_SCOPE_ACCEPTED.md): the three-query held-state owner, actual 180-query HolonObject consumer and twelve-query Rebase owner pass; complete accepted-subset postseal is preserved, full HNN remains incomplete after the Tree execution projection failure, and Rust held-state publication/full dormant reconstruction stay open.
+- [Held commit and grain rebase: accepted native scope](2026-10-11_HELD_COMMIT_AND_GRAIN_REBASE_NATIVE_SCOPE_ACCEPTED.md): the held-state owner, actual 180-query HolonObject consumer and twelve-query Rebase owner pass; later Tree102, thirty producers and actual HNN four-selector import pass with complete composite postseal. Original incomplete grades remain preserved; Rust publication/composition and full dormant reconstruction retain separate acceptance.
 
 Read [HNN_FORMULA](../../docs/HNN_FORMULA.md), the elementary objects' "Ratio" (loss as the
 logarithm of a Holon ratio), and in history the prototype's

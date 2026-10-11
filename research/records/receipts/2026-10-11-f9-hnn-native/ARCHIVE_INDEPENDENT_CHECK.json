@@ -1,0 +1,17 @@
+{
+  "observed_UTC": "2026-10-11T22:04:02.189352+00:00",
+  "files": 1558,
+  "tar_regular_files": 1560,
+  "archived_bytes": 312274259,
+  "decoded_bytes": 992037504,
+  "archive_bytes": 102494452,
+  "archive_SHA256": "39d7383976819a00c63c6916383cba2f53cb2de829f13accc7b3290dfaba8f61",
+  "manifest_SHA256": "7f0f0b8f42e5b5588118e3318b432987753c8706499a3309de6057222ce37ad2",
+  "all_archived_and_decoded_pins_match": true,
+  "public_derived_inventory_count": 177,
+  "known_private_wrapper_scan": "no hits; narrow check plus explicit export exclusions, not a blanket privacy proof",
+  "projection_ns": 12007723353,
+  "deadline_ns": 60000000000,
+  "whole_wall_ns": 2048666454,
+  "peak_RSS_KiB": 65556
+}
