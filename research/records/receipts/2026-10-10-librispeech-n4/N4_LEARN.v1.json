@@ -169,5 +169,10 @@
   "own_sample": "every published carried step strictly decreased its own sample's Φ",
   "later_ticks_of_this_recording": "the learned relation's held Φ sum exceeds the zero relation's; below it at 3209 of 15440 ticks",
   "unseen_speakers": "not read"
+ },
+ "input": {
+  "utterance": "train-clean-100 19-198-0000",
+  "decoded": "s16le, 31440 samples, 62880 bytes",
+  "sha256": "b37b12ba3b89e5e82f77d4766465fe5a471321c14e8f402fc508e5cbab30ca4d"
  }
 }

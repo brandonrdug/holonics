@@ -713,7 +713,7 @@ ring 12 of `19-198-0000`, with 1 recorded tick per slot (`e_max − 1 = 1`) and 
 
 [measured, developer evidence; gate 1 passed at `097cef11`] **The reads**
 ([receipt](receipts/2026-10-10-librispeech-n4/N4_LEARN.v1.json)). The fixture is the joined field, ring 12 of
-`19-198-0000`; the map's lattice is `2^(−18)` at `L_R = 2^15`, `X = 4`, with 1 recorded tick per slot.
+`train-clean-100` `19-198-0000` (decoded s16le, 62880 bytes, sha256 `b37b12ba…cbab30ca4d`); the map's lattice is `2^(−18)` at `L_R = 2^15`, `X = 4`, with 1 recorded tick per slot.
 - **The pilot, 40 + 20.** Wall `133038455` ns, peak 13208 KiB. Map bits are at most 340 and remainder bits at most
   268, against 18976 for the exact map at the same step.
 - **The range unit, 2000 + 500.** Wall `5486540499` ns against a projection of 7.25 s. It had no per-unit guard,

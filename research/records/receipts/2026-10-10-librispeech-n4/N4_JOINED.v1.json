@@ -82,5 +82,10 @@
    "exit": 101
   }
  ],
- "not_claimed": "no learning (W_phys and the pending producer are layer 2), no usefulness, no generation; the pressures are the recording's samples read as pressure"
+ "not_claimed": "no learning (W_phys and the pending producer are layer 2), no usefulness, no generation; the pressures are the recording's samples read as pressure",
+ "input": {
+  "utterance": "train-clean-100 19-198-0000",
+  "decoded": "s16le, 31440 samples, 62880 bytes",
+  "sha256": "b37b12ba3b89e5e82f77d4766465fe5a471321c14e8f402fc508e5cbab30ca4d"
+ }
 }
