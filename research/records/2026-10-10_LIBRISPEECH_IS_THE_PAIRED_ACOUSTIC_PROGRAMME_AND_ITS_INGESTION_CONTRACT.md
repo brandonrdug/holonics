@@ -660,4 +660,25 @@ bits are unchanged.
   (`reached_contact_storage_reacts_together_and_reenters_on_actual_support`, recorded in
   `receipts/2026-10-10-tone-complete/native-220-v1/KNOWN_FAILURE_COMPARISON.json`), with no recording on its path.
 
-Not measured yet: (d) and (e) on real speech (`bank_kernel learn`).
+[definition; Codex's review, 5b5148ae] **Every carry export is guarded.** `Word::change` and `Word::reception_end`
+also call `admit_completed_recording`, so no carry the Word publishes can claim an uncompleted hop. A recorded
+refine that fails leaves the resident's recording, carried change and earlier slot unchanged (test
+`a_failed_recorded_refine_leaves_the_recording_carry_and_slots_unchanged`; authored for Codex's single compile).
+
+[measured, developer evidence] **(d) and (e) on real speech, first reads** (`bank_kernel learn`; receipts
+[`LEARN_DEV_INCOMPLETE.v1.txt`](receipts/2026-10-10-librispeech-n4/LEARN_DEV_INCOMPLETE.v1.txt),
+[`LEARN_SLOTS.v1.txt`](receipts/2026-10-10-librispeech-n4/LEARN_SLOTS.v1.txt)). The fixture is the joined field on
+ring 12 of `19-198-0000`, with 1 recorded tick per slot (`e_max − 1 = 1`) and the carrier at epoch 1.
+- **The first development unit is incomplete.** It declared 1000 training and 500 held ticks. It hit its 180 s
+  timeout (exit 124) before its first progress line at 1000 slots. No limit was raised.
+- **The timing unit**: 40 training and 20 held ticks, wall `202344940` ns, peak 13816 KiB. Per slot, the refine
+  takes `1708090` to `2007701` ns. The `W_phys` step and read take `2805707` to `3716363` ns, rising with the learned
+  map's exact bits, which grow by about 500 bits per step (18976 bits after 39 steps). **The blocker, by its
+  measurement:** the learned map is carried exactly, with no lattice, so each step's cost grows with its bits, and
+  a stream of thousands of slots does not fit.
+- **What the 40 training steps did.** 38 were certified, and every one strictly decreased its own sample's `Φ`;
+  1 had nothing to descend. The own-sample `Φ` moved from dyadic exponents `−20 … −13` before to `−23 … −14` after.
+- **The 20 held ticks.** The learned relation's `Φ` is below the zero relation's at **2 of 20**. The learned `Φ`
+  lies in exponents `−16 … −11`; the zero relation's (the reading's own energy) in `−17 … −14`. Forty steps of the
+  map, each certified on its own sample, predict the next tick's reading worse than predicting nothing. A
+  descent on its own sample is not a prediction of the next.

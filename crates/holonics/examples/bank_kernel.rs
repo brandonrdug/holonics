@@ -700,7 +700,10 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
     let mut held_series: Vec<(i64, i64)> = Vec::new();
     let mut held_below = 0usize;
     while from + per_slot <= train + held {
+        let slot_started = Instant::now();
         let (id, _) = reference.refine_recorded(&mut resident, &phases, &wave, from, (from == 0).then_some(bind)).unwrap();
+        let refine_ns = slot_started.elapsed().as_nanos();
+        let step_started = Instant::now();
         from += per_slot;
         slots += 1;
         let y = reader.read(resident.recording().unwrap().state()).unwrap();
@@ -730,8 +733,13 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
         }
         previous = Some((id, reference.receiving_carrier(&resident, &id).unwrap()));
         assert_eq!(resident.constitution().commit(), commit, "ring {b}: no field or ring material moves");
-        if slots % 1000 == 0 {
-            println!("§learn ring {b}: slot {slots}, tick {from}, {} ms", started.elapsed().as_millis());
+        let map_bits: u64 = relation.as_ref().map_or(0, |w| w.map().iter().flatten().map(|x| x.numer().bits() + x.denom().bits()).sum());
+        if slots <= 40 || slots % 100 == 0 {
+            println!(
+                "§learn ring {b}: slot {slots}, tick {from}: refine {refine_ns} ns, step and read {} ns, map bits {map_bits}, {} ms",
+                step_started.elapsed().as_nanos(),
+                started.elapsed().as_millis()
+            );
         }
     }
     let histogram = |series: &[(i64, i64)], pick: fn(&(i64, i64)) -> i64| {

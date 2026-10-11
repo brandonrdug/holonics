@@ -380,6 +380,39 @@ fn a_recorded_tick_that_fails_partway_publishes_no_carry_receipt_or_release() {
     let failed = (0..wave.len()).find(|&n| word.receive_recorded(&wave, n).is_err());
     assert!(failed.is_some(), "a pressure beyond the chart carrier is refused at some recorded tick");
     assert!(word.recording_carry().is_err());
+    assert!(word.change().is_err());
+    assert!(word.reception_end().is_err());
     assert!(word.released().is_err());
     assert!(word.receive_recorded(&wave, wave.len() - 1).is_err());
+}
+
+/// **A recorded refine that fails commits nothing** (Codex's review, 5b5148ae): a pressure beyond the
+/// field's chart carrier makes a recorded refine refuse; the resident's recording, carried change and
+/// earlier pending slot are as the last successful refine left them.
+#[test]
+fn a_failed_recorded_refine_leaves_the_recording_carry_and_slots_unchanged() {
+    let (reference, mut resident, phases, ring, wave) = recorded_resident(4);
+    let per_slot = phases.junction_steps() - 1;
+    let bind = RecordingDeclaration { ring, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    let mut samples = wave.samples()[..per_slot].to_vec();
+    let huge = Rat::from_integer(num_bigint::BigInt::from(1) << 200usize);
+    samples.extend(std::iter::repeat_n(huge, 8 * per_slot));
+    let wave = MatchedWave::new(wave.admittance().clone(), wave.hop().clone(), samples).unwrap();
+    let (first, _) = reference.refine_recorded(&mut resident, &phases, &wave, 0, Some(bind)).unwrap();
+    let mut from = per_slot;
+    let mut last = first;
+    let failed = loop {
+        let (recording, carried) = (resident.recording().cloned(), resident.carried().cloned());
+        assert!(from + per_slot <= wave.len(), "a pressure beyond the chart carrier is refused at some slot");
+        match reference.refine_recorded(&mut resident, &phases, &wave, from, None) {
+            Ok((id, _)) => {
+                last = id;
+                from += per_slot;
+            }
+            Err(_) => break (recording, carried),
+        }
+    };
+    assert_eq!(resident.recording().cloned(), failed.0);
+    assert_eq!(resident.carried().cloned(), failed.1);
+    assert!(reference.receiving_carrier(&resident, &last).is_ok());
 }

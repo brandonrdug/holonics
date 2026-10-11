@@ -2352,6 +2352,7 @@ impl<'c> Word<'c> {
     /// tick left them, with the pump phase of each resonator's form, which a continuing word opens
     /// on. Refused once the word has ended at a last junction, whose arriving waves are outgoing.
     pub fn change(&self) -> Result<EndChange, HnnError> {
+        self.admit_completed_recording()?;
         if self.ended {
             return Err(HnnError::WordEnded {
                 ticks: self.passage.len(),
@@ -2411,6 +2412,7 @@ impl<'c> Word<'c> {
     /// medium the reception leaves, and its first hop is `T`, at pump phase `T`. A word not ended at
     /// a junction carries its full-tick change at `opened_at + ticks`, the within-refinement cut.
     pub fn reception_end(&self) -> Result<ReceptionCarry, HnnError> {
+        self.admit_completed_recording()?;
         let mut change = self.end_change();
         let mut ticks = self.opened_at + self.passage.len();
         if self.ended {

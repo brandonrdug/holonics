@@ -243,7 +243,9 @@ impl<'c> Word<'c> {
         balance
     }
 
-    /// [definition; Codex's review, c2742a32] **Every recorded tick completed**: refused on a recording
+    /// [definition; Codex's review, c2742a32, 5b5148ae] **Every recorded tick completed** (guarding every
+    /// carry the Word publishes: [`Word::change`], [`Word::reception_end`], [`Word::recording_carry`] and
+    /// the release): refused on a recording
     /// whose tick failed after the Word began to change, and unless the circulation receipts, the full
     /// ticks' balances and the crossings agree (one receipt per full tick, one crossing per full tick
     /// and one for an ended Word's last junction). Nothing otherwise.
