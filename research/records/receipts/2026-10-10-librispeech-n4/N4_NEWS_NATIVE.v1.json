@@ -1,0 +1,169 @@
+{
+ "receipt": "N4_NEWS_NATIVE.v1",
+ "grade": "independent native validation (Codex's sole validation queue) of the scoped same-Resident news experiment; source accepted 5f2133ac",
+ "source_pin": "37d9af37749a5a36bc41cf7f022480237a7d7a70",
+ "tree": "e8b6472f14b108b5f3c43edb82bd64e4c6d7ab71",
+ "target_receiving_blob": "5bac78ee672f87e43a524e857101e508dd75b582 (unchanged)",
+ "release_binary_sha256": "a8c77c1833707ab8c6ba6a1983ca91eb358025fcfdbd36da78676116cc42f646",
+ "units": {
+  "tests": {
+   "news_face": 5,
+   "target_face": 6,
+   "map_carry": 5,
+   "recording": 7,
+   "passed": true
+  },
+  "gate": {
+   "tests": 63,
+   "passed": true,
+   "wall_ns": 95981995486
+  },
+  "release_build": {
+   "passed": true,
+   "wall_ns": 75329366592
+  },
+  "pilot_40_20": {
+   "exit": 0,
+   "wall_ns": 831195165,
+   "conformance": true
+  },
+  "range_2000_500": {
+   "exit": 0,
+   "wall_ns": 36786556058,
+   "peak_rss_kib": 22812,
+   "conformance": true
+  },
+  "full_16000_15440": {
+   "start_utc": "2026-10-11T07:21:15Z",
+   "exit": 0,
+   "wall_ns": 503615635199,
+   "cpu_ns": 594677926000,
+   "peak_rss_kib": 23016,
+   "projection_ns": 2151883418063,
+   "deadline_ns": 2152000000000,
+   "expected_from_fresh_reads_ns": 462627728986,
+   "measured_over_projected": "503615635199/2151883418063",
+   "projection_basis": "composite slot components from the fresh pilot/range maxima with the unchanged inverse's prior maximum 65175189 ns; fresh untimed ratio 48538333/60; not a runtime law",
+   "stdout_sha256": "49460945fba80e040eb4c6c48c4dc8b4dc0a8497df39285f70e6e68bb2b4c760",
+   "stdout_bytes": 34706649
+  }
+ },
+ "conformance": {
+  "scored_all_arrived_by_phase": [
+   15999,
+   15440
+  ],
+  "quiet_arrivals_included": [
+   48,
+   22
+  ],
+  "phase_outcomes_published_statistics_only_refused": {
+   "training": [
+    14275,
+    1,
+    1723
+   ],
+   "later": [
+    11502,
+    0,
+    3938
+   ]
+  },
+  "exact_signed_residual_series_checked": 46879,
+  "pre_arrival_staged_map_clock_enclosure_checks": 31439,
+  "first_later_equal": "Some(true)",
+  "frozen_face_and_field_commit": "unchanged",
+  "carriers_over_X": 0,
+  "news_off_target_lattice": 0
+ },
+ "later_over_free": {
+  "continuing": "[95969/100000, 95970/100000)",
+  "frozen": "[106843/100000, 106844/100000)",
+  "continuing_over_frozen": "[89822/100000, 89823/100000)",
+  "continuing_half_nGn": "[39489/100000, 39490/100000)",
+  "continuing_nGv": "[43520/100000, 43521/100000)",
+  "frozen_half_nGn": "[60557/100000, 60558/100000)",
+  "frozen_nGv": "[53714/100000, 53715/100000)",
+  "post_passage_in_sample_fit": "[82619/100000, 82620/100000) (finite linear fit on the later pairs; not a predictor)"
+ },
+ "BENEFIT": "holds: Σ_later continuing < Σ_later free",
+ "CONTINUATION": "holds: Σ_later continuing < Σ_later frozen",
+ "below_free_per_point": {
+  "continuing": 8100,
+  "frozen": 7677,
+  "of": 15440
+ },
+ "segments": [
+  {
+   "from": 16001,
+   "continuing_vs_free": ">",
+   "continuing_vs_frozen": "<",
+   "refused": 13,
+   "refused_news_energy_share": "[17/10000, 18/10000)"
+  },
+  {
+   "from": 18001,
+   "continuing_vs_free": ">",
+   "continuing_vs_frozen": "<",
+   "refused": 40,
+   "refused_news_energy_share": "[22/10000, 23/10000)"
+  },
+  {
+   "from": 20001,
+   "continuing_vs_free": "<",
+   "continuing_vs_frozen": "<",
+   "refused": 342,
+   "refused_news_energy_share": "[18/10000, 19/10000)"
+  },
+  {
+   "from": 22001,
+   "continuing_vs_free": "<",
+   "continuing_vs_frozen": "<",
+   "refused": 81,
+   "refused_news_energy_share": "[45/10000, 46/10000)"
+  },
+  {
+   "from": 24001,
+   "continuing_vs_free": "<",
+   "continuing_vs_frozen": ">",
+   "refused": 289,
+   "refused_news_energy_share": "[89/10000, 90/10000)"
+  },
+  {
+   "from": 26001,
+   "continuing_vs_free": "<",
+   "continuing_vs_frozen": ">",
+   "refused": 454,
+   "refused_news_energy_share": "[365/10000, 366/10000)"
+  },
+  {
+   "from": 28001,
+   "continuing_vs_free": ">",
+   "continuing_vs_frozen": "<",
+   "refused": 1473,
+   "refused_news_energy_share": "[4619/10000, 4620/10000)"
+  },
+  {
+   "from": 30001,
+   "continuing_vs_free": ">",
+   "continuing_vs_frozen": "<",
+   "refused": 1246,
+   "of": 1440,
+   "refused_news_energy_share": "[7310/10000, 7311/10000)"
+  }
+ ],
+ "refusal_diagnostic_declared_before_the_read": {
+  "training": {
+   "refused": 1723,
+   "sum_executed_candidate_rises": "3192643200808259825170362741/429496729600000000000000000000000000",
+   "refused_news_energy_share": "[8/10000, 9/10000)"
+  },
+  "later": {
+   "refused": 3938,
+   "sum_executed_candidate_rises": "277506321521138429174909767439/858993459200000000000000000000000000",
+   "refused_news_energy_share": "[41/10000, 42/10000)"
+  },
+  "reading": "each rise refuses that executed carried candidate at that arrival only; the refused share measures exclusion from H and B on this passage; neither bounds achievable benefit nor assigns grain as cause"
+ },
+ "scope": "a benefit of the richer family {s, r} ∪ {f} over its matched free baseline on this sequentially taught passage of one recording; no cause of the old raw face's result, no unseen speaker, no decoded release, no floor or hardware claim; the binding is local to one Resident"
+}

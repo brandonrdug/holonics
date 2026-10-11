@@ -1120,3 +1120,34 @@ review pending]
     another chart or reader, the news off the face's target lattice);
   - the translated comparison and the deposit are the face's law on the news;
   - the continuing and frozen faces keep their complete states.
+
+[measured, independent native validation at `37d9af37`; source accepted (5f2133ac)]
+**The news read** ([receipt](receipts/2026-10-10-librispeech-n4/N4_NEWS_NATIVE.v1.json)).
+- **The run.** Codex's validator passed the 23 scoped tests, gate 1 (63), the release build, a fresh 40+20 pilot and
+  a 2000+500 range. The full 16000+15440 read exited 0 in `503615635199` ns against its fresh projection
+  `2151883418063` ns, peak 23016 KiB.
+- **Acceptance.** Every arrival was scored in both phases (15999, 15440). First later equality held, and the frozen
+  face and field commit are unchanged. Outcomes: training [14275 published, 1 statistics-only, 1723 refused];
+  later [11502, 0, 3938].
+- **Both gates hold.** Over the later passage, each sum over free's:
+  - continuing `[95969/100000, 95970/100000)`: **BENEFIT**, `Σ continuing < Σ free`;
+  - frozen `[106843/100000, 106844/100000)`;
+  - continuing over frozen `[89822/100000, 89823/100000)`: **CONTINUATION**;
+  - the signed series: continuing `Σ½nᵀGn` `[39489/100000, 39490/100000)` against `ΣnᵀGv`
+    `[43520/100000, 43521/100000)`, frozen `[60557/100000, 60558/100000)` against `[53714/100000, 53715/100000)`.
+- **By segment.** The continuing face is below free's sum in four of the eight segments and below frozen's in six.
+  It is below free per point at 8100 of 15440 (frozen 7677).
+- **The post-passage in-sample fit** of `v` from `f` reaches `[82619/100000, 82620/100000)` of free's sum: a finite
+  linear-fit comparison, not a predictor.
+- **The refusal diagnostic, declared before the read.**
+  - Later: 3938 refusals, their news energy `[41/10000, 42/10000)` of the passage's.
+  - The refusals concentrate in the last two segments: 1473 of 2000 and 1246 of 1440, with shares
+    `[4619/10000, 4620/10000)` and `[7310/10000, 7311/10000)` of those segments' news energy.
+  - Each refuses that executed candidate only. The refused share measures exclusion from `H` and `B`; it bounds
+    nothing and assigns no cause.
+- **What this establishes.** The face that learns only the news improves on the recording ring's own free
+  continuation on this sequentially taught passage, and continuing it improves on freezing it. Both are in the
+  declared richer family `{s, r} ∪ {f}`. It says nothing about the cause of the raw face's result, unseen speakers,
+  a decoded release or a floor.
+- **Descriptive.** The frozen face, trained on the first 16000, is above free on the later passage. The in-sample fit
+  lies well below what the online face attains.
