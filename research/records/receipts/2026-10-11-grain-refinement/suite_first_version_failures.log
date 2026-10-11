@@ -1,0 +1,29 @@
+test hnn::tests::constitution::a_contacts_channel_rebases_with_its_carried_remainders ... FAILED
+test hnn::tests::constitution::every_family_steps_by_its_certificate ... FAILED
+test hnn::tests::constitution::the_budgeted_carry_accounts_for_every_update ... FAILED
+test hnn::tests::constitution::unresolved_contact_material_is_released_only_by_a_reported_forgetting_at_the_budget ... FAILED
+test hnn::tests::finite_decrease::the_certified_exponents_declared_reproduce_the_native_deposit ... FAILED
+test hnn::tests::reference::a_cold_restore_continues_the_carry_chain_where_the_kept_charts_have_moved ... FAILED
+test hnn::tests::reference::a_saved_passage_continues_at_its_epoch_as_the_whole_run ... FAILED
+test hnn::tests::reference::the_carry_passes_each_receptions_end_to_the_next ... FAILED
+test hnn::tests::reference::the_chained_balance_closes_and_the_chain_is_dissipative ... FAILED
+test hnn::tests::reference::the_exposure_returns_its_retained_constitution_and_carried_end ... FAILED
+test hnn::tests::reference::the_exposures_retained_state_saves_and_restores_whole ... FAILED
+test hnn::tests::retention::a_releasing_collapse_releases_the_carried_motion_its_material_held ... FAILED
+test hnn::tests::reference::the_chained_balance_closes_on_a_pumped_field ... FAILED
+thread 'hnn::tests::constitution::a_contacts_channel_rebases_with_its_carried_remainders' (2074956) panicked at crates/holonics/src/hnn/tests/constitution.rs:2449:13:
+thread 'hnn::tests::constitution::every_family_steps_by_its_certificate' (2074974) panicked at crates/holonics/src/hnn/tests/constitution.rs:1557:14:
+thread 'hnn::tests::constitution::the_budgeted_carry_accounts_for_every_update' (2074977) panicked at crates/holonics/src/hnn/tests/constitution.rs:1140:13:
+thread 'hnn::tests::constitution::unresolved_contact_material_is_released_only_by_a_reported_forgetting_at_the_budget' (2074995) panicked at crates/holonics/src/hnn/tests/constitution.rs:1387:50:
+thread 'hnn::tests::finite_decrease::the_certified_exponents_declared_reproduce_the_native_deposit' (2075530) panicked at crates/holonics/src/hnn/tests/finite_decrease.rs:343:5:
+thread 'hnn::tests::reference::a_cold_restore_continues_the_carry_chain_where_the_kept_charts_have_moved' (2082784) panicked at crates/holonics/src/hnn/tests/reference.rs:1110:18:
+thread 'hnn::tests::reference::a_saved_passage_continues_at_its_epoch_as_the_whole_run' (2082944) panicked at crates/holonics/src/hnn/tests/reference.rs:1304:48:
+thread 'hnn::tests::reference::the_carry_passes_each_receptions_end_to_the_next' (2082959) panicked at crates/holonics/src/hnn/tests/reference.rs:955:88:
+thread 'hnn::tests::reference::the_chained_balance_closes_and_the_chain_is_dissipative' (2082988) panicked at crates/holonics/src/hnn/tests/reference.rs:834:51:
+thread 'hnn::tests::reference::the_exposure_returns_its_retained_constitution_and_carried_end' (2083041) panicked at crates/holonics/src/hnn/tests/reference.rs:756:5:
+thread 'hnn::tests::reference::the_exposures_retained_state_saves_and_restores_whole' (2083043) panicked at crates/holonics/src/hnn/tests/reference.rs:803:5:
+thread 'hnn::tests::retention::a_releasing_collapse_releases_the_carried_motion_its_material_held' (2083775) panicked at crates/holonics/src/hnn/tests/retention.rs:756:50:
+thread 'hnn::tests::reference::the_chained_balance_closes_on_a_pumped_field' (2082989) panicked at crates/holonics/src/hnn/tests/reference.rs:865:63:
+test result: FAILED. 1306 passed; 13 failed; 0 ignored; 0 measured; 0 filtered out; finished in 338.89s
+measured exit=101 wall_ms=345373 peak_kib=1809664
+exit 101 wall_ms 345402

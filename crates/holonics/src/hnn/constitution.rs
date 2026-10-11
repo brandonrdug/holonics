@@ -794,9 +794,9 @@ impl BudgetedCarry {
     /// accumulation (`history_within_founding_unit`). The bound is in the founding unit `u₀`, not
     /// the current `u`.
     ///
-    /// [definition; agent-inferred] The declared schedule keeps one lattice per locus and never
-    /// calls this; a refining grain (`HNN/Ratio/Resolution.grainRead_of_refined`, dyadic
-    /// `2^⌈log₂ L(N)⌉`) re-bases by the levels its exponent grew. Refused once the deposit has
+    /// [definition; agent-inferred] The lattice rule founds one lattice per locus; a refining grain (`HNN/Ratio/Resolution.grainRead_of_refined`, dyadic
+    /// `2^⌈log₂ L(N)⌉`) re-bases by the levels its exponent grew, and so does a deposit's channel
+    /// frozen at its unit ([`GrainRefinement`]). Refused once the deposit has
     /// staged an entry (its applied coordinates are in the coarser unit), past a `u32` exponent,
     /// and for a remainder whose entry the array does not have.
     pub(crate) fn rebase(
@@ -4029,7 +4029,8 @@ pub struct DepositReading {
     /// [definition; agent-inferred, October 2; the
     /// [contact loop record](../../../../research/records/2026-10-02_THE_CONTACT_LOOP_THE_RETURN_REACHES_EVERY_CONTACT_AND_ITS_CHANGE_IS_RELEASED_BEFORE_THE_LATER_CUT.md)]
     /// **The rounding refusals**: every family certified at a step `η > 0` none of whose entries
-    /// took a nonzero lattice coordinate, so its constitution did not change at this deposit. Its
+    /// took a nonzero lattice coordinate, neither at the deposit's grain nor at its channel's refined
+    /// grain ([`DepositReading::refined`]), so its constitution did not change at this deposit. Its
     /// physical factor move is retained as an exact remainder below the coarse lattice; other
     /// carriers may also release below their separately declared fine lattice
     /// ([`Constitution::carried_remainders`] says which); it is not necessarily lost. Only a
@@ -4037,6 +4038,14 @@ pub struct DepositReading {
     /// family with no admitted step is outside this list. The aggregate `stepped` count includes
     /// applied normal statistics and does not witness a physical factor or storage move.
     pub vanished: Vec<(Locus, Family)>,
+    /// [definition; agent-inferred, October 11; the library endgame record §6, L1] **The grain the
+    /// vanished moves refined** ([`GrainRefinement`]): every contact channel on which a certified
+    /// family at a step `η > 0` took no coordinate at the deposit's grain, re-based within this commit
+    /// by the least levels at which its largest carried move takes a coordinate, when every certified
+    /// family on the channel vanished at the deposit's grain and the deposit carries the exact word's
+    /// loaded witness (`Constitution::deposited_with_contact_spans`); a charted word keeps its grain. A family that landed there leaves `vanished`. A
+    /// declared step reproduces the native deposit's refinement; a first-reach scan publishes nothing.
+    pub refined: Vec<GrainRefinement>,
     pub charts: Vec<(Locus, ChartReading)>,
     pub landmarks: u64,
     /// Every loaded resonator gain step the deposit backtracked instead of carrying a gain to
@@ -4073,6 +4082,38 @@ pub struct DepositReading {
     /// terms, entry by entry. Empty when nothing was forgotten. Its read through a declared receiver
     /// is not formed here (the forgetting record §7).
     pub answer_change: Vec<(Locus, usize, Rat)>,
+}
+
+/// [definition; agent-inferred, October 11; the library endgame record §6, L1] **One channel's grain,
+/// refined by the moves that vanished below it** ([`Constitution::rebased`]'s move, within the
+/// deposit's commit): the channel, the families that took no coordinate at the deposit's grain (they
+/// set it; those that land at it leave [`DepositReading::vanished`]), the levels `j` and the finer
+/// lattice `2^(−L−j)ℤ`, the largest carried move `|r|` of those families (the least `j` with
+/// `u′/2 < |r|`, so that move takes a coordinate), and every carried remainder that landed, exactly:
+/// `(carrier, entry, q′u′)`, the part of `r` the entry took. `entry + r` is unchanged at every entry.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GrainRefinement {
+    pub locus: Locus,
+    pub families: Vec<Family>,
+    pub levels: u32,
+    pub lattice: Lattice,
+    pub largest: Rat,
+    pub landed: Vec<(Carrier, usize, Rat)>,
+    /// Why the refined successor was not published (`None` when it was): the channel kept its grain,
+    /// `lattice` is the finer one it was refused, and `landed` is empty.
+    pub withheld: Option<RefinementWithheld>,
+}
+
+/// [definition; agent-inferred, October 11] **Why a channel's refinement was withheld**
+/// ([`GrainRefinement`]): the refined storage forms are not certified `Q_(k+1) ⪯ (1 + ε) Q_k` against
+/// the predecessor (a landed move grows a form on the predecessor's null direction, reopening a
+/// silent mode), the refined channel's boost solve is singular, or the refined successor's bits
+/// exceed `B_Θ`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RefinementWithheld {
+    UncertifiedStorage,
+    SingularBoost,
+    Budget,
 }
 
 /// [definition; agent-inferred, October 11; the
@@ -5786,8 +5827,10 @@ impl Constitution {
     /// the law): the storage, stiffness and dissipation factors and their three scales move with
     /// their carried remainders, the locus's lattice becomes the finer one and its clock is kept.
     /// Every entry plus its remainder is unchanged and nothing is released; the releases since the
-    /// founding stay below half the founding unit over any history (`history_release_lt`). The
-    /// declared schedule never calls it; a refining grain re-bases by the levels its exponent grew.
+    /// founding stay below half the founding unit over any history (`history_release_lt`). A
+    /// refining grain re-bases by the levels its exponent grew,
+    /// and a deposit that leaves a channel frozen at its grain re-bases that channel by
+    /// the same move within its own commit ([`DepositReading::refined`]).
     ///
     /// A channel's lattice is read only by its deposits, so its re-base is this move alone. The ring
     /// loci also read their lattice outside the deposit (the solved charts' rule, the founding
@@ -5824,6 +5867,167 @@ impl Constitution {
             return Ok(self.clone());
         }
         let mut next = self.clone();
+        next.rebase_channel(contact, levels)?;
+        if let Some(boost) = &next.contacts[contact].boost {
+            boost.certify(contact, &next.contacts[contact])?;
+        }
+        let storage_growth =
+            certify_storage_growth(&self.storage_forms()?, &next.storage_forms()?)?
+                .ok_or(HnnError::UncertifiedStorage)?;
+        next.storage_product = &self.storage_product * (Rat::one() + &storage_growth);
+        let mut counted = retained.clone();
+        counted.insert(locus);
+        let bits = next.bits_within(&counted);
+        if bits > self.budget {
+            return Err(HnnError::ConstitutionBudget {
+                bits,
+                budget: self.budget,
+                commit: self.commit,
+                loci: vec![locus],
+            });
+        }
+        next.commit += 1;
+        Ok(next)
+    }
+
+    /// [definition; agent-inferred, October 11; the library endgame record §6, L1] **A move below its
+    /// grain refines the grain.** A certified family whose step is positive and moved no coordinate
+    /// (`vanished`) still carries its exact move as remainders below the channel's unit `u`. A carried
+    /// remainder is inert: the word reads the channel's values, never its carry, so until it lands the
+    /// move changes no motion, and at a fixed grain it lands only after many like deposits (the 462
+    /// fixture: of the order of `10^5`). A channel every certified family of which vanished is frozen
+    /// at its grain (`vanished` here names only such channels' families; a channel on which any
+    /// certified family moved learns at its grain and carries the rest). Each frozen channel is
+    /// re-based by the
+    /// least
+    /// `j ≥ 1` with `u·2^(−j)/2 < |r|`, `|r|` the largest carried remainder of its vanished families:
+    /// the division with remainder at `u′ = u·2^(−j)`, `r = q′u′ + r′` with `r′ ∈ [−u′/2, u′/2)`, gives
+    /// that entry `q′ ≠ 0` (`|r| > u′/2` lies outside the interval), and the re-base is lossless (Lean
+    /// `rebase_value_add_rem`). The grain follows the actual response, as `resolved` in
+    /// `hnn/reference/continuation.rs` chose it by hand; no step, covector, target or certificate
+    /// changes. A channel whose vanished families carry nothing is left. The caller certifies the boost,
+    /// the storage growth and answers the budget within the same commit.
+    ///
+    /// [definition; agent-inferred, October 11] **A refinement the committed energy bound refuses is
+    /// withheld, and named.** Each channel's refined successor is certified as the deposit's is: its
+    /// storage forms against the predecessor's (`Q_(k+1) ⪯ (1 + ε) Q_k`, `predecessor`) and its
+    /// boost's solve. A channel that fails keeps its grain, its moves stay carried and vanished, and
+    /// the reading names it ([`RefinementWithheld`]). Measured on the 462 fixture: contact 1's
+    /// stiffness Gram is rank one (`[[9/4, 3/4], [3/4, 1/4]] = c cᵀ`, `c = (3/2, 1/2)`), the landed
+    /// move turns its range, and no finite `ε` certifies a form that grows on the predecessor's null
+    /// direction; contact 0's stiffness Gram `diag(13/4, 0)` is rank one too, but its landed move
+    /// stays in its range and certifies. A deposit
+    /// therefore cannot reopen a silent storage or stiffness mode under the uniform bound: the
+    /// library endgame record names this frozen point and its repair (a certificate read on the
+    /// state actually held at the commit).
+    ///
+    /// [definition; agent-inferred, October 11; the forgetting record §5] **A refinement adds
+    /// precision, so it is admitted only within `B_Θ`.** The budget's answer forgets carried precision
+    /// first, so a refined successor past `B_Θ` (its bits over `retained` and the refined channel) is
+    /// withheld ([`RefinementWithheld::Budget`]) rather than refined and then forgotten.
+    fn refined_below_grain(
+        &mut self,
+        vanished: &[(Locus, Family)],
+        predecessor: &[ExactRatMatrix],
+        retained: &BTreeSet<Locus>,
+        budget: u64,
+    ) -> Result<Vec<GrainRefinement>, HnnError> {
+        let mut channels: BTreeMap<usize, Vec<Family>> = BTreeMap::new();
+        for &(locus, family) in vanished {
+            if let Locus::Channel(contact) = locus
+                && !self.released.contains(&locus)
+            {
+                channels.entry(contact).or_default().push(family);
+            }
+        }
+        let mut refined = Vec::new();
+        for (contact, families) in channels {
+            let locus = Locus::Channel(contact);
+            let largest = self
+                .carries
+                .iter()
+                .filter(|((at, carrier), _)| {
+                    *at == locus && families.iter().any(|family| family.carries(carrier))
+                })
+                .flat_map(|(_, carry)| carry.remainders().map(|(_, r)| r.abs()))
+                .fold(Rat::zero(), |a, b| if b > a { b } else { a });
+            if largest.is_zero() {
+                continue;
+            }
+            let mut levels = 0u32;
+            let mut half = self.lattice(locus)?.unit() * rat(1, 2);
+            while half >= largest {
+                half = half * rat(1, 2);
+                levels = levels.checked_add(1).ok_or(HnnError::Lattice { locus })?;
+            }
+            let before: Vec<(Carrier, Carry)> = self
+                .carries
+                .iter()
+                .filter(|((at, _), _)| *at == locus)
+                .map(|((_, carrier), carry)| (*carrier, carry.clone()))
+                .collect();
+            let mut candidate = self.clone();
+            candidate.rebase_channel(contact, levels)?;
+            let mut counted = retained.clone();
+            counted.insert(locus);
+            let over_budget = candidate.bits_within(&counted) > budget;
+            let withheld = if certify_storage_growth(predecessor, &candidate.storage_forms()?)?
+                .is_none()
+            {
+                Some(RefinementWithheld::UncertifiedStorage)
+            } else if let Some(boost) = &candidate.contacts[contact].boost
+                && boost.certify(contact, &candidate.contacts[contact]).is_err()
+            {
+                Some(RefinementWithheld::SingularBoost)
+            } else if over_budget {
+                Some(RefinementWithheld::Budget)
+            } else {
+                None
+            };
+            if let Some(withheld) = withheld {
+                refined.push(GrainRefinement {
+                    locus,
+                    families,
+                    levels,
+                    lattice: candidate.lattice(locus)?,
+                    largest,
+                    landed: Vec::new(),
+                    withheld: Some(withheld),
+                });
+                continue;
+            }
+            *self = candidate;
+            let mut landed = Vec::new();
+            for (carrier, carry) in &before {
+                let after = self.carries.get(&(locus, *carrier));
+                for (entry, r) in carry.remainders() {
+                    let rest = after.map_or_else(Rat::zero, |carry| carry.remainder(entry));
+                    let took = r - &rest;
+                    if !took.is_zero() {
+                        landed.push((*carrier, entry, took));
+                    }
+                }
+            }
+            refined.push(GrainRefinement {
+                locus,
+                families,
+                levels,
+                lattice: self.lattice(locus)?,
+                largest,
+                landed,
+                withheld: None,
+            });
+        }
+        Ok(refined)
+    }
+
+    /// **The re-base's move alone** ([`Constitution::rebased`]): contact `contact`'s six carried
+    /// arrays divided at the finer unit `2^(−L−levels)` ([`BudgetedCarry::rebase`]), each entry
+    /// taking `q′u′` and carrying `r′`, and the channel's lattice made the finer one, its clock kept.
+    /// Its caller certifies the boost, the storage growth and the budget, and publishes.
+    fn rebase_channel(&mut self, contact: usize, levels: u32) -> Result<(), HnnError> {
+        let locus = Locus::Channel(contact);
+        let next = self;
         let mut at = BudgetedCarry::new(next.lattice(locus)?, next.clock(locus) + 1);
         let material = next
             .contacts
@@ -5878,26 +6082,7 @@ impl Constitution {
             }
         }
         next.lattices.insert(locus, at.lattice());
-        if let Some(boost) = &next.contacts[contact].boost {
-            boost.certify(contact, &next.contacts[contact])?;
-        }
-        let storage_growth =
-            certify_storage_growth(&self.storage_forms()?, &next.storage_forms()?)?
-                .ok_or(HnnError::UncertifiedStorage)?;
-        next.storage_product = &self.storage_product * (Rat::one() + &storage_growth);
-        let mut counted = retained.clone();
-        counted.insert(locus);
-        let bits = next.bits_within(&counted);
-        if bits > self.budget {
-            return Err(HnnError::ConstitutionBudget {
-                bits,
-                budget: self.budget,
-                commit: self.commit,
-                loci: vec![locus],
-            });
-        }
-        next.commit += 1;
-        Ok(next)
+        Ok(())
     }
 
     /// **Whether every retained entry lies on its locus's lattice** (Lean `run_onLattice`): the
@@ -7647,6 +7832,48 @@ impl Constitution {
             charts.extend(read.into_iter().map(|reading| (locus, reading)));
         }
         next.carries.retain(|_, carry| !carry.0.is_empty());
+        let vanished: Vec<(Locus, Family)> = certified
+            .iter()
+            .filter(|(_, reading)| reading.step.step.is_positive())
+            .filter(|((locus, family), _)| {
+                strokes
+                    .get(locus)
+                    .is_none_or(|at| !at.family_moved(*family))
+            })
+            .map(|(key, _)| *key)
+            .collect();
+        let mut vanished = vanished;
+        // A channel every certified family of which vanished is frozen at its grain: its families
+        // refine it. A channel on which any certified family moved learns at its grain, and its
+        // vanished families carry as before.
+        let frozen: Vec<(Locus, Family)> = vanished
+            .iter()
+            .filter(|(locus, _)| {
+                certified.iter().all(|((at, family), reading)| {
+                    at != locus
+                        || !reading.step.step.is_positive()
+                        || vanished.contains(&(*at, *family))
+                })
+            })
+            .copied()
+            .collect();
+        // The grain refines where the realization carries it: the loaded witness (read here as its
+        // reading, `DepositReading::loaded`) is issued only on the exact word, whose operands are exact
+        // at any lattice. A charted (fixed-width) word keeps its declared grain; its frozen channels
+        // stay carried and named in `vanished`.
+        let refined = match (&mode, loaded.is_some()) {
+            (DepositMode::Certified | DepositMode::Declared(_), true) => {
+                next.refined_below_grain(&frozen, &self.storage_forms()?, retained, self.budget)?
+            }
+            _ => Vec::new(),
+        };
+        // A family whose carried move landed at its channel's refined grain moved.
+        vanished.retain(|(locus, family)| {
+            !refined.iter().any(|refinement| {
+                refinement.locus == *locus
+                    && refinement.landed.iter().any(|(carrier, ..)| family.carries(carrier))
+            })
+        });
         // A deposit that would make a boost's solve singular is refused, with its direction.
         for (contact, material) in next.contacts.iter().enumerate() {
             if let Some(boost) = &material.boost {
@@ -7681,16 +7908,6 @@ impl Constitution {
             );
         }
         let released_bits = released.iter().map(|(.., residual)| bits(residual)).sum();
-        let vanished: Vec<(Locus, Family)> = certified
-            .iter()
-            .filter(|(_, reading)| reading.step.step.is_positive())
-            .filter(|((locus, family), _)| {
-                strokes
-                    .get(locus)
-                    .is_none_or(|at| !at.family_moved(*family))
-            })
-            .map(|(key, _)| *key)
-            .collect();
         let backtracks: Vec<GainBacktrack> = strokes
             .values()
             .flat_map(|at| at.backtracks().iter().cloned())
@@ -7741,7 +7958,9 @@ impl Constitution {
                             &next.contacts[contact].dissipation,
                         ),
                     };
-                    let lattice = self.lattice(locus)?;
+                    // The successor's lattice: a refined channel's applied movement lies on its
+                    // finer lattice.
+                    let lattice = next.lattice(locus)?;
                     let mut moved = Vec::new();
                     for (entry, (old, new)) in
                         before.entries().iter().zip(after.entries()).enumerate()
@@ -7791,6 +8010,7 @@ impl Constitution {
             released_bits,
             stepped,
             vanished,
+            refined,
             charts,
             landmarks: deposit.landmarks().len() as u64,
             backtracks,

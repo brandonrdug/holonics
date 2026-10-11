@@ -454,43 +454,98 @@ fn reached_contact_storage_reacts_together_and_reenters_on_actual_support() {
     let cut = returned.forward.into_present().unwrap();
     let reached = cut.change().clone();
     let tick = cut.next_tick();
+    let mut predecessor = cut.continue_free(&field, &current, &source).unwrap();
     let (successor, returned) = cut.continue_deposited(
         &field, &current, &source, &deposit, &mut charts,
     ).unwrap();
     assert_eq!(returned.receipt.material.len(), 6);
     let reading = returned.deposit.present().unwrap();
     assert!(reading.stepped > 0);
-    // [definition; the library endgame record §6, L1's failure carried forward] Both contacts react
-    // together, below the contact lattice's unit. Every certified family's move is smaller than one
-    // lattice coordinate, so the deposit publishes none (`DepositReading::vanished`), and each family's
-    // exact move is carried as a remainder that a later deposit can carry into a coordinate. The motion
-    // is retained, not lost; the storage factor `c` of both contacts carries it. Measured (October 11):
-    // contact 0 carries 97132042929219927060527/200719543408750753126117539840000 against the unit
-    // 1/16384, contact 1 546336630934628431198391/11592121841198414735553331200000 against 1/64, so a
-    // coordinate would land only after the order of 10^5 identical deposits: frozen in practice at this
-    // grain. The re-base onto a finer lattice (`Constitution::rebased`) that the move needs is the open
-    // join (the library endgame record §6, L1).
+    // [definition; the library endgame record §6, L1] Both contacts react together, below the
+    // contact lattice's unit: every certified family's move is smaller than one lattice coordinate.
+    // Measured before the refinement (b47ce6ed9): contact 0 carried
+    // 97132042929219927060527/200719543408750753126117539840000 against its unit 1/16384, contact 1
+    // 546336630934628431198391/11592121841198414735553331200000 against 1/64, so at that grain a
+    // coordinate would land only after the order of 10^5 like deposits, and a carried remainder moves
+    // no motion meanwhile: frozen in practice. On this exact word the deposit re-bases each frozen
+    // channel within its commit by the least levels at which its largest carried move takes a
+    // coordinate (`Constitution::refined_below_grain`), losslessly, and certifies the refined
+    // successor as it certifies the deposit. Contact 0 refines and lands; contact 1's refinement is
+    // withheld by the committed energy bound, because its rank-one form would grow on the
+    // predecessor's null direction (the endgame record's frozen point F9).
     use crate::hnn::constitution::{Carrier, Family};
-    for contact in 0..2 {
-        for family in 0..3 {
-            assert!(reading.vanished.contains(&(Locus::Channel(contact), Family::Factor(family))),
-                "contact {contact} family {family} moves below the lattice's unit");
-        }
-        assert!(
-            successor.carried_remainders().iter().any(|(locus, carrier, _, r)|
-                *locus == Locus::Channel(contact) && *carrier == Carrier::Factor(0) && !r.is_zero()),
-            "contact {contact}'s storage factor carries its sub-grain move"
-        );
+    assert_eq!(reading.refined.iter().map(|r| r.locus).collect::<Vec<_>>(),
+        vec![Locus::Channel(0), Locus::Channel(1)], "both channels refine");
+    for refinement in &reading.refined {
+        eprintln!("L1-refine reading {:?}: families {:?}, levels {}, largest {}, withheld {:?}, landed {}",
+            refinement.locus, refinement.families, refinement.levels, refinement.largest,
+            refinement.withheld, refinement.landed.len());
     }
-    assert!(returned.receipt.material.iter().all(|movement| movement.form.entries().iter().all(Rat::is_zero)),
-        "no lattice coordinate moved, so no applied material form moved");
-    for contact in 0..2 {
-        let unit = successor.lattice(Locus::Channel(contact)).unwrap().unit();
-        let largest = successor.carried_remainders().iter()
-            .filter(|(locus, carrier, _, _)| *locus == Locus::Channel(contact) && *carrier == Carrier::Factor(0))
-            .map(|(_, _, _, r)| r.abs())
-            .fold(Rat::zero(), |a, b| if b > a { b } else { a });
-        eprintln!("L1-carry contact {contact}: largest storage remainder {largest} against the lattice unit {unit}");
+    for refinement in &reading.refined {
+        assert_eq!(refinement.families, (0..3).map(Family::Factor).collect::<Vec<_>>(),
+            "every factor family moves below the deposit's grain");
+        if refinement.withheld.is_some() {
+            let Locus::Channel(contact) = refinement.locus else { unreachable!() };
+            let gram = |factor: &ExactRatMatrix| factor.multiply(&factor.transpose().unwrap()).unwrap();
+            let (storage, stiffness) = (gram(theta.contact_storage(contact)), gram(theta.contact_stiffness(contact)));
+            eprintln!("L1-refine withheld contact {contact}: storage Gram {:?}; stiffness Gram {:?}",
+                storage.entries(), stiffness.entries());
+            // F9: the withheld channel's stiffness Gram is rank deficient, so a landed move that turns
+            // its range grows it on the predecessor's null direction.
+            assert_eq!(refinement.withheld, Some(crate::hnn::constitution::RefinementWithheld::UncertifiedStorage));
+            assert!(stiffness.rank().unwrap() < stiffness.rows(), "the withheld stiffness form is rank deficient");
+            assert_eq!(storage.rank().unwrap(), storage.rows(), "its storage form is full rank");
+            assert!(refinement.landed.is_empty());
+            assert_eq!(successor.lattice(refinement.locus).unwrap(), theta.lattice(refinement.locus).unwrap(),
+                "a withheld channel keeps its grain");
+            for family in &refinement.families {
+                assert!(reading.vanished.contains(&(refinement.locus, *family)));
+            }
+            continue;
+        }
+        for family in &refinement.families {
+            let landed = refinement.landed.iter().any(|(carrier, ..)| *carrier == Carrier::Factor(match family {
+                Family::Factor(k) => *k, _ => unreachable!() }));
+            assert_eq!(reading.vanished.contains(&(refinement.locus, *family)), !landed,
+                "a family vanishes exactly when nothing of it landed at the refined grain");
+        }
+        let Locus::Channel(contact) = refinement.locus else { unreachable!() };
+        let coarse = theta.lattice(refinement.locus).unwrap();
+        assert_eq!(refinement.lattice.exponent(), coarse.exponent() + refinement.levels);
+        let finer = refinement.lattice.unit();
+        assert!(&finer * rat(1, 2) < refinement.largest, "the largest carried move takes a coordinate");
+        assert!(finer < coarse.unit() && finer >= refinement.largest,
+            "the levels are the least that land it: one level fewer leaves it below the half-unit");
+        assert!(!refinement.landed.is_empty(), "contact {contact}'s largest carried move takes a coordinate");
+        // Each factor moves by exactly what it landed, and a factor that landed nothing is unchanged.
+        let factor = |theta: &Constitution, k: usize| -> ExactRatMatrix { match k {
+            0 => theta.contact_storage(contact).clone(),
+            1 => theta.contact_stiffness(contact).clone(),
+            _ => theta.contact_dissipation(contact).clone(),
+        } };
+        for k in 0..3 {
+            let (after, before) = (factor(&successor, k), factor(&theta, k));
+            for (entry, (a, b)) in after.entries().iter().zip(before.entries()).enumerate() {
+                let took = refinement.landed.iter()
+                    .find(|(carrier, e, _)| *carrier == Carrier::Factor(k) && *e == entry)
+                    .map(|(.., t)| t.clone()).unwrap_or_else(Rat::zero);
+                assert_eq!(a - b, took, "factor {k} entry {entry} moves by exactly what it landed");
+            }
+        }
+        for (locus, carrier, _, r) in successor.carried_remainders().iter() {
+            if *locus == refinement.locus && matches!(carrier, Carrier::Factor(_)) {
+                assert!(r.abs() <= &finer * rat(1, 2), "what stays carried lies below the finer half-unit");
+            }
+        }
+        eprintln!("L1-refine contact {contact}: levels {} from 2^-{} to 2^-{}; largest carried move {}; landed {:?}",
+            refinement.levels, coarse.exponent(), refinement.lattice.exponent(), refinement.largest,
+            refinement.landed);
+    }
+    assert!(returned.receipt.material.iter().any(|movement| movement.form.entries().iter().any(|x| !x.is_zero())),
+        "the reached material reacts");
+    for movement in &returned.receipt.material {
+        eprintln!("L1-refine applied: contact {} family {:?} form {:?}", movement.contact, movement.family,
+            movement.form.entries());
     }
     assert_eq!(&returned.receipt.committed - &returned.receipt.before,
         returned.receipt.deposition_work);
@@ -519,7 +574,22 @@ fn reached_contact_storage_reacts_together_and_reenters_on_actual_support() {
     let reentry = next.contact_faces(0).unwrap();
     eprintln!("native coupled blind={blind:?} applied={:?} work={} held_growth={:?} reentry={reentry:?} opened_at={tick}",
         returned.receipt.material, returned.receipt.deposition_work, returned.receipt.held_momentum_growth);
-    let (_, returned) = next.compare_contacts(0, &targets, &[true]).unwrap();
+    // [definition; agent-inferred, October 11] The later consequence on the same comparison family.
+    // The free continuation (`ContactCut::continue_free`) opens from the same reached change at the
+    // same tick on the producing constitution, runs the same junction steps and meets the same
+    // declared comparison (receiver 0, the same targets and mask, the same field and receiving grain):
+    // the published material is the only difference between the two readings.
+    predecessor.run(phases.junction_steps()).unwrap();
+    assert!(predecessor.field_balances().iter().all(|balance| balance.closes()));
+    let unmoved = predecessor.contact_faces(0).unwrap();
+    assert_ne!(next.change().unwrap().states, predecessor.change().unwrap().states,
+        "the landed storage changes the later contact motion");
+    let (before_ratio, _) = predecessor.compare_contacts(0, &targets, &[true]).unwrap();
+    eprintln!("L1-refine later faces: after {reentry:?}; predecessor {unmoved:?}; faces differ {}",
+        reentry != unmoved);
+    let (after_ratio, returned) = next.compare_contacts(0, &targets, &[true]).unwrap();
+    eprintln!("L1-refine later comparison: after {after_ratio:?}; predecessor {before_ratio:?}; differ {}",
+        after_ratio != before_ratio);
     let back = returned.pullback.present().unwrap();
     let cut = returned.forward.present().unwrap();
     assert_eq!(cut.opening_support(), support);
@@ -540,6 +610,8 @@ fn reached_contact_storage_reacts_together_and_reenters_on_actual_support() {
         matches!(step.gradient, FactorGradient::Storage { contact: 1, .. })).unwrap();
     assert_eq!(storage.energy, energy(&opened));
     assert!(energy(&opened) > energy(&rest));
+    assert_ne!(after_ratio, before_ratio,
+        "the same declared comparison reads the landed material at the receiver");
 }
 
 #[test]

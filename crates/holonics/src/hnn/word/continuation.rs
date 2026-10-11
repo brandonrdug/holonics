@@ -499,6 +499,38 @@ impl ContactCut {
         self.next_tick
     }
 
+    /// [definition; agent-inferred, October 11; the library endgame record §3d] **The free
+    /// continuation**: this cut continued on its own producing constitution with no deposit, the foil
+    /// a deposited continuation's later readings are read against. It opens on the same change at the
+    /// same tick, with the cut's operands, and keeps the same producing constitution, Current and
+    /// source bound, so a later comparison on it differs from the deposited continuation's only by
+    /// the published material. Refused, as the deposited continuation is, on another field, Current or
+    /// source.
+    pub fn continue_free<'c>(
+        &self,
+        field: &'c Field,
+        current: &Current,
+        source: &Arc<SourceMoment>,
+    ) -> Result<Word<'c>, HnnError> {
+        if field != &self.field || current != &self.current || !Arc::ptr_eq(source, &self.source) {
+            return Err(HnnError::Shape {
+                what: "the contact continuation keeps its field/current/source producer",
+                expected: 1,
+                found: 0,
+            });
+        }
+        let nothing: Vec<_> = self.change.storage.iter().map(|wave| zeros(wave.len())).collect();
+        let mut word =
+            Word::continuing(field, self.operands.clone(), &self.change, &nothing, self.next_tick)?;
+        word.native_source = Some((
+            self.producing.clone(),
+            current.clone(),
+            source.clone(),
+            self.change.support(field),
+        ));
+        Ok(word)
+    }
+
     /// Apply a native contact-factor deposit, read its work at the held momentum, and open the
     /// next Word on the held change (`C′ w′ = C w` per contact; `HnnError::HeldMomentum` where
     /// `C′` cannot hold it).

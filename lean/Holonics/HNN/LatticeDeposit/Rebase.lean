@@ -108,6 +108,28 @@ theorem rebase_onLattice (s : Carried L E) (j : ℕ) {i : E} (h : OnLattice L (s
 
 theorem rebase_clock (s : Carried L E) (j : ℕ) : (s.rebase j).clock = s.clock := rfl
 
+/-- [proved-derived] **A carried move above the finer half-unit lands** (the grain that follows the
+move, Rust `Constitution::refined_below_grain`). When `u′/2 < |r|` at `u′ = 2^(−L−j)`, the re-based
+entry takes a nonzero coordinate: its value moves. The least such `j` is the refinement's levels. -/
+theorem rebase_lands_of_half_lt (s : Carried L E) (j : ℕ) (i : E)
+    (h : unit (L + j) / 2 < |s.rem i|) : (s.rebase j).value i ≠ s.value i := by
+  intro heq
+  have hu := unit_pos (L + j)
+  have hq : quot (L + j) (s.rem i) = 0 := by
+    simp only [Carried.rebase] at heq
+    have h0 : (quot (L + j) (s.rem i) : ℚ) * unit (L + j) = 0 := by linarith
+    rcases mul_eq_zero.mp h0 with h1 | h1
+    · exact_mod_cast h1
+    · exact absurd h1 (ne_of_gt hu)
+  have hb := rem_bounds (L + j) (s.rem i)
+  have hr : LatticeDeposit.rem (L + j) (s.rem i) = s.rem i := by
+    unfold LatticeDeposit.rem
+    rw [hq]
+    simp
+  rw [hr] at hb
+  have habs : |s.rem i| ≤ unit (L + j) / 2 := abs_le.mpr ⟨hb.1, hb.2.le⟩
+  linarith
+
 end Rebase
 
 /-! ## 2. Any history of deposits and re-bases -/
@@ -256,6 +278,7 @@ section Audit
 #print axioms rebase_value_add_rem
 #print axioms rebase_shift
 #print axioms rebase_onLattice
+#print axioms rebase_lands_of_half_lt
 #print axioms unit_anti
 #print axioms invariant_deposit
 #print axioms invariant_rebase

@@ -213,26 +213,37 @@ fn factor(constitution: &Constitution, family: usize) -> &crate::ratio::linear::
 
 /// The carry identity at a declared step, entry by entry for every contact family:
 /// `2^k G_i / h′ + r_prior = ΔF_i + r_next` (factor carriers release nothing), `h′` the
-/// successor's statistic; a family with no declared exponent has no step.
+/// statistic the deposit divided by; a family with no declared exponent has no step. Where the
+/// channel's grain refined (`DepositReading::refined`), the re-base is lossless, so `ΔF_i + r_next`
+/// is unchanged by it, while the scale's landed part moved into the successor's statistic: `h′` is
+/// the successor's statistic less what its scale landed.
 fn carry_identity(
     before: &Constitution,
     after: &Constitution,
     deposit: &Deposit,
     declared: &DeclaredExponents,
+    publication: &crate::hnn::constitution::DepositReading,
 ) {
     for f in 0..3 {
         let family = Family::Factor(f);
         let step = declared
             .exponent(Locus::Channel(0), family)
             .map_or_else(Rat::zero, dyadic);
-        let statistic = &after.contact_scales(0)[f];
+        let landed = publication
+            .refined
+            .iter()
+            .filter(|refinement| refinement.locus == Locus::Channel(0))
+            .flat_map(|refinement| refinement.landed.iter())
+            .filter(|(carrier, entry, _)| *carrier == Carrier::FactorScale(f) && *entry == 0)
+            .fold(Rat::zero(), |sum, (.., took)| sum + took);
+        let statistic = &after.contact_scales(0)[f] - &landed;
         let entries = gradient(deposit, family)
             .entries()
             .iter()
             .zip(factor(before, f).entries())
             .zip(factor(after, f).entries());
         for (i, ((g, old), new)) in entries.enumerate() {
-            let proposed = &step * g / statistic;
+            let proposed = &step * g / &statistic;
             assert_eq!(
                 proposed + carried(before, Carrier::Factor(f), i),
                 (new - old) + carried(after, Carrier::Factor(f), i),
@@ -344,7 +355,7 @@ fn the_certified_exponents_declared_reproduce_the_native_deposit() {
     assert_eq!(successor.carried_remainders(), native.carried_remainders());
     assert_eq!(publication, reading, "the same publication");
     assert!(committed.families.is_empty(), "no reach is claimed at the certified exponents");
-    carry_identity(&theta, &successor, &issued.deposit, &declared);
+    carry_identity(&theta, &successor, &issued.deposit, &declared, &publication);
 }
 
 /// The first reach is read from the native pass's own state: the test re-reads it from the
@@ -423,7 +434,7 @@ fn the_first_reach_commits_its_proposed_reach_or_refuses_typed() {
     {
         Ok((candidate, publication, committed)) => {
             assert_eq!(candidate.commit(), theta.commit() + 1);
-            carry_identity(&theta, &candidate, &issued.deposit, &declared);
+            carry_identity(&theta, &candidate, &issued.deposit, &declared, &publication);
             for (key, step) in declared.families_with_steps() {
                 let reach = step.reach.as_ref().expect("claimed");
                 assert_eq!(

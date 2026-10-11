@@ -777,11 +777,112 @@ owners. Each criterion is an equation or an executable comparison, never a score
        at this grain.
      - The test now asserts the actual returned form: vanished families, nonzero carried storage remainders on
        both contacts, and no applied coordinate.
-     - **The repair owed, the grain breathing both ways.** L1 coarsens when the material outgrows `B_Θ`. The
-       converse is a re-base onto a finer lattice when a locus's certified moves persistently vanish below its
-       unit. `Constitution::rebased` exists for channels, and no schedule calls it. Its trigger would be the
-       vanished family with its carried remainder, and its cost the bits the budget then governs (owner:
-       `hnn::constitution`, `deposited_with_contact_spans_at`).
+     - **The repair, built: the grain follows the move** (`Constitution::refined_below_grain`, its reading
+       `DepositReading::refined` and `GrainRefinement`; atlas `hnn.grain-follows-move`; Lean
+       `HNN/LatticeDeposit/Rebase.rebase_lands_of_half_lt`, queued for its check).
+       - L1 coarsens when the material outgrows `B_Θ`. This is the converse. A certified deposit whose channel
+         family moved no coordinate re-bases that channel, within its own commit, by the least `j ≥ 1` with
+         `u·2^(−j)/2 < |r|`, where `|r|` is the largest carried remainder of the vanished families.
+       - That entry then takes a nonzero coordinate. The re-base is lossless, the clock is kept, and the
+         step, covector, target and certificate are unchanged.
+       - A family whose move landed leaves `vanished`. A declared schedule keeps its lattices.
+     - **Measured on the fixture** (October 11).
+       - Contact 0 re-bases 13 levels, from `2^-14` to `2^-27`. Its largest carried move was
+         `368171635246089712170059/62496268185077049818559283200000`, on its stiffness.
+       - Five entries land: stiffness entries 0 and 1 take `1/2^27` each, and the three factor scales take
+         `57/2^21`, `57/2^23` and `57/2^21`.
+       - The applied stiffness form moves by `−335544319/2^53` at its first entry. Its storage remainder
+         (`97132042929219927060527/200719543408750753126117539840000`) stays below the finer half-unit `2^-28`
+         and stays carried.
+       - Each factor moves by exactly what it landed, and what stays carried lies below the finer half-unit.
+     - **The later consequence, on the same comparison family.**
+       - The free continuation (`ContactCut::continue_free`, the foil) opens the same cut on its producing
+         constitution, with the same change, tick, operands, source and Current.
+       - It runs the same junction steps and meets the same declared comparison: receiver 0, the same targets
+         and mask, the same field and grain 16.
+       - The two comparisons differ exactly (`HolonRatio` unequal). The difference lies inside the receiver's
+         grain cells: both readings keep the cells (carry −1, phase 15) and (carry 0, phase 0).
+       - The cell fibres move by
+         `−114904042499793649025687667100618238570957209534752900633469908958838011/3561694656091403371268202864659166778720970500478833194986595054744003097497600000`
+         and `80265792503681408998051140063400498711005303982577963487649599754720049/1187231552030467790422734288219722259573656833492944398328865018248001032499200000`.
+         The phases move by `15736666876406322246058219136197907195257337801622623728684861288165267/1780847328045701685634101432329583389360485250239416597493297527372001548748800000`
+         and `−80265792503681408998051140063400498711005303982577963487649599754720049/2374463104060935580845468576439444519147313666985888796657730036496002064998400000`.
+       - The deposit is felt at the receiver, but not as a change of perceived class at grain 16. A class-level
+         consequence needs a larger landed move or the receiver's grain to follow. Codex's condition then
+         applies: both readings go through the same declared transport, with the residual and its cost.
+     - **The first version's thirteen failures, each traced to its cause** (full lib suite, 1306 passed and
+       13 failed, wall 345,402 ms, peak 1,809,664 KiB; the first version was never committed). That version
+       refined every channel on which any family vanished, on every deposit route.
+       - Charted-word carrier overflow (seven tests). The refined lattices outgrew the 64-bit word:
+         - "a product's ℓ1 certificate at 2^127" in `reference.rs`: `a_cold_restore_continues_the_carry_chain_where_the_kept_charts_have_moved` (1110),
+           `a_saved_passage_continues_at_its_epoch_as_the_whole_run` (1304),
+           `the_carry_passes_each_receptions_end_to_the_next` (955),
+           `the_chained_balance_closes_and_the_chain_is_dissipative` (834) and
+           `the_chained_balance_closes_on_a_pumped_field` (865);
+         - "an operand's coordinate beyond the 64-bit word": `constitution.rs` `every_family_steps_by_its_certificate` (1557)
+           and `retention.rs` `a_releasing_collapse_releases_the_carried_motion_its_material_held` (756).
+       - State-free deposits refined, changing exact readings that are not refinement's to change (three tests):
+         - `a_contacts_channel_rebases_with_its_carried_remainders` (2449): lattice `2^-27` against `2^-28`, because the
+           fixture's deposit had refined before the declared re-base;
+         - `the_budgeted_carry_accounts_for_every_update` (1140): channel 0's storage carry read
+           `768442043/767303680` against `1148297739/1146595840`;
+         - `unresolved_contact_material_is_released_only_by_a_reported_forgetting_at_the_budget` (1387): the refined
+           successor's `1972` bits passed `B_Θ = 1565` at commit 0, and the budget's forgetting cannot coarsen a landed
+           entry.
+       - Exposure (two tests): `the_exposure_returns_its_retained_constitution_and_carried_end` (756) and
+         `the_exposures_retained_state_saves_and_restores_whole` (803). A changed deposit chain no longer reached the
+         population that the expected `PopulationReached` refusal reads.
+       - Native against declared (one test): `the_certified_exponents_declared_reproduce_the_native_deposit` (343).
+         Only the native pass refined.
+     - **The revised law** (each failure's claim kept, the cause repaired at its owner).
+       - The grain refines only where the realization carries it: on the exact word's loaded path
+         (`deposited_with_contact_spans[_at]`, whose witness `ContactCut` issues only when its operands are exact).
+         A charted word keeps its declared grain, and its frozen channels stay carried and named in `vanished`. This
+         keeps the seven carrier tests, the three state-free tests and the two exposure tests on their original
+         claims, unchanged.
+       - A channel refines only when every certified family on it vanished. A channel on which a family moved
+         learns at its grain.
+       - The declared step applies the same law, so `the_certified_exponents_declared_reproduce_the_native_deposit`
+         holds again (successor, carries and publication equal). Its carry identity
+         `2^k G_i/h′ + r_prior = ΔF_i + r_next` is kept. Its `h′` is now read as the statistic the deposit divided
+         by: the successor's scale less what the scale landed at the refinement. The re-base leaves `ΔF_i + r_next`
+         unchanged.
+       - A refinement is withheld and named past `B_Θ` (`RefinementWithheld::Budget`), under the energy bound
+         (`UncertifiedStorage`) or with a singular boost (`SingularBoost`). It never answers a refusal by growing.
+       - Open, and named by its owner: a carrier-aware refinement on the charted word, admitted while the refined
+         operands stay within the 64-bit word and the 2^127 product certificate. It belongs with F9's state-bound
+         certificate in the producer-bound publication path, after G14.
+     - **A new frozen point, F9: the uniform energy bound keeps a silent mode silent.**
+       - Contact 1's refinement is withheld (`RefinementWithheld::UncertifiedStorage`). Its refused form is its
+         stiffness Gram, the rank-one `[[9/4, 3/4], [3/4, 1/4]] = c cᵀ` with `c = (3/2, 1/2)`; its storage Gram
+         `diag(1/2, 1/2)` is full rank. The test asserts both ranks. The landed move turns `c` to `(3/2 − 2^-22, 1/2)` and grows the form on the
+         predecessor's null direction.
+       - Contact 0's stiffness Gram is also rank one, `diag(13/4, 0)`. Its landed move stays in its range,
+         moving it by `−335544319/2^53`, and certifies.
+       - `Q_(k+1) ⪯ (1 + ε) Q_k` then holds for no finite `ε`. Under the uniform bound no deposit can reopen
+         a silent storage or stiffness mode: a rank-deficient constitution stays rank-deficient forever.
+       - That contradicts the dormancy law of the elementary objects (a silent mode reopens when the
+         constitution changes, and deposition is the only law that changes a constitution). The founding
+         draws (`learning::generic`, half-integer `2×2` factors) produce such forms by chance.
+       - [agent-inferred] The bound is sufficient, not necessary. The energy chain needs the jump at the
+         commit on the state actually held, `E′(x_k) ≤ (1 + ε) E(x_k)`. The uniform form also guards against a
+         large zero-energy drift turning into energy, and a reopened direction must keep that guard.
+       - The repair: certify a deposit's storage growth on the state held at the commit (the contact cut's
+         change, the resident's Current). Use the uniform bound on the predecessor's range, and the held
+         state's own component on the null directions (zero component: free; otherwise booked as deposition
+         work against the declared bound).
+       - Owner: the publication path that G14 binds to its producer (`Constitution::published`, `ContactCut`
+         preparation), with Lean `Holon/Deposition.committed_energy_bound` extended by its state-bound form.
+         It is the next loop's subject after G14 merges.
+     - **Codex's dependency map for the thermal join** (18:47 UTC, after G13's review), kept open at its owners:
+       - The HNN thermal join consumes actual word, deposition, pump and dissipative work through shared
+         thermal ports and the participating receiver clocks. A reservoir account is not yet the learned
+         circuit's thermal return.
+       - The carried phase comparison needs its declared physical consumer beside the modulus comparison.
+       - Moving support needs measure and whole-fibre transport, with its source and chart residual
+         (`NavigatorInference`, population and species owners).
+       - Coupled finite-bath evolution carries the bath temperature through relaxation and restoration.
+         G13's finite cell stays a diagnostic.
    - **Brandon's requirement is not met by the confidence release.** The first pass builds a small
      confidence-release step at a retained address. That does not complete dormant-mode reconstruction and
      navigation, which stays open and is connected to its owners:
