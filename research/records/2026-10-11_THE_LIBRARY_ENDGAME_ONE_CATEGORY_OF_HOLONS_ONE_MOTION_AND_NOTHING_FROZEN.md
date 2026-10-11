@@ -173,6 +173,21 @@ encoding, time and flow, not a decoration of the encoding.
 | the tube projects onto a globe with continuing planar potentials | the tube's end section meets a relatively complete region's boundary. The boundary data are its planar potentials, carried continuously, and the globe answers through its boundary row after interior elimination (`Λ_DN`, a Schur complement) | atlas `coupling.reflection-schur`, `tube.dn-elimination`; Lean `Objects/RelativeCompleteness` |
 | the globe reflects perturbing waves of particular spectral modes, which is what is perceived | perception is the spectral content of the globe's reflection. The reflected wave resonates at the interior's modes (its lines, as in atomic spectra), and a receiver reads which modes an arrival excited. This is "hearing the shape" (`fractal.minkowski-spectral-asymptotic`, `rh.inverse-spectral-fractal-string`) | `hnn::wave::ModalReader`; `hnn::ring::ReceivingBank`; atlas `rh.modular-scattering-residual` (the scattering phase as one instance) |
 
+[proved-standard: Fettweis's wave digital filters; agent-inferred: the identification, read from `hnn::propagation`]
+**The morphodynamic circuit is a wave digital filter.** The HNN tick is a wave digital circuit:
+- **Junction.** The ring junction `v_r = (Y_r s_r + Σ_a G_a a_(r←a))/(Y_r + Σ_a G_a)`, `o = 2v − a`, is Fettweis's
+  parallel adaptor: a lossless scattering junction whose port conductances are the storage's `Y_r` and each
+  contact's `G_a`. This is the valve that is not a tightening.
+- **Ring element.** `(I − ½K)s′ = (I + ½K)b + W_c c` is the reactive element's bilinear (trapezoidal, Cayley)
+  step.
+- **Contact.** Each contact carries a one-tick delay between a junction's output and the next arrival.
+
+The classical theorem states that such a recursion equals the trapezoidal discretization of its reference circuit
+with the delays as unit elements, and that it keeps the reference's passivity in its wave-power form. This gives
+L5's open term an exact statement: the tick is the midpoint advance of the field's Holarchy in which each
+contact's one-tick delay is declared as a unit element. That is C1 for the HNN, to be tested as an exact
+equality, not assumed.
+
 [agent-inferred] **What it changes.** It changes L7's law, and it gives G4 (the receiving tree is not a Holon at
 ports) its native form. A receiver is a globe, a Holon with an interior behind a boundary port, and its reading
 is the modal decomposition of what it reflects.
@@ -562,6 +577,11 @@ owners. Each criterion is an equation or an executable comparison, never a score
      by retaining their element relations blockwise; the Dirac join is linear and the nonlinearity stays in
      the elements.
    - **Acceptance:** C1 on a ring–contact–ring Holarchy with loaded rings.
+   - **L5a, built** (merged at `35ad12c83`): the ring element, the contact transit and the staggered wave chain
+     implement `HolonLaw` against their declared schemes.
+   - **L5b, open.** The junction is a wave digital parallel adaptor (§3b). The tick must equal, exactly, the
+     midpoint advance of the field's Holarchy with each contact's one-tick delay declared as a unit element.
+     Test that on a ring–contact–ring field, then extend it to loaded rings (G2).
 6. **L6, the fluid medium executing (G3, C6).**
    - **Owner:** `physics::fluid`, `holon::law`, the thermal port.
    - **Law:** the fluid on the cell complex as a Holon, with each atlas row used only under its hypotheses.
