@@ -2141,9 +2141,17 @@ review pending at the R3 pin]
     `Δ = −1258073/2⁴³`.
   - **D1:** the news is strongly base-dependent: `‖v(dep) − v′‖²` exceeds `‖v(dep)‖²` for both transcripts.
   - **D2:** on S7's correct raw contact, seen read, `M_raw = 110203/2⁴³` is carried by the free part
-    (`M_free = 194273/2⁴³`, `M_news = −42035/2⁴²`). The same `W` read on news would still fail a column, so `C_news`'s
-    success comes from its own news deposition.
-  - **D3:** every news arm releases class 27 (the space), which is also the free read's own face. The release does not
-    depend on the audio: no decoded text and no recognition.
-  - **Not established:** generalization, base-independence, a sole cause of S7's failure, or any listening output.
-    The acquisition passage ran over its unit bound by 1045517246 ns (telemetry under S6).
+    (`M_free = 194273/2⁴³`, `M_news = −42035/2⁴²`). Read on the news, that same `W` gives `b_news = −5508639399/2⁵⁹`
+    and columns `[true, false]`, so `C_news`'s success comes from its own news deposition (Codex 9c0f4de6).
+  - **D3:** every news arm releases class 27 (the space), the free read's own face. On these tested inputs the release
+    class is unchanged; this is no general audio-independence claim. Signed decoder margins are not traced. No decoded
+    text and no recognition.
+  - **Amplitude:** every news correction has `‖a‖² < ‖y°‖²/2³⁰` and `‖a‖² < min ‖v‖²/2³⁰`. The favourable ordering is
+    no faithful amplitude fit.
+  - **The located insufficiency, the next loop's subject:**
+    - One frozen `W f` meets two target continuations of the same transcript (D1), so
+      `‖a − v_dep‖² + ‖a − v_fresh‖² ≥ ½‖v_dep − v_fresh‖²`.
+    - A relation claiming faithful arrivals across bases must carry the target participant's current and opening in
+      its producing operands. This is a law and input issue, not a retune.
+  - **Not established:** generalization, base-independence, a sole cause of S7's failure, an amplitude fit, or any
+    listening output. The acquisition passage ran over its unit bound by 1045517246 ns (telemetry under S6).

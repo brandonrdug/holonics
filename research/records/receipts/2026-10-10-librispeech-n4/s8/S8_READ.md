@@ -63,12 +63,19 @@
 
 ## The news 2×2 reads (`Φ_ij = ½‖W f_i − v_j‖²`, `G = I`; every series in the log)
 
+**Label note** (Codex 9c0f4de6). In the news blocks of the log, the series printed as `|p_i|²`, `p_i·y_j` and `|y_j|²`
+denote the correction `a_i = W f_i` (the stage's prediction) and the news `v_j`, not the decoded read `p = y° + a` and
+the raw read. The raw blocks' labels keep their S7 meaning.
+
 | Read | `Φ_11` | `Φ_12` | `Φ_21` | `Φ_22` | `Δ` | `b` | columns |
 |---|---|---|---|---|---|---|---|
 | C news, seen | `6554435700750935/2⁵⁶` | `5215416989514327/2⁵⁶` | `52435511834084555/2⁵⁹` | `41723333465310411/2⁵⁹` | `437605/2⁴³` | `−11888636435/2⁵⁹` | `[true, true]` |
 | C news, held | `61342779164643653/2⁵⁹` | `37564624831435077/2⁵⁹` | `15335702632617905/2⁵⁷` | `9391142024189873/2⁵⁷` | `1344307/2⁴³` | `12684423809/2⁵⁹` | `[true, true]` |
 | S news, seen | `52435663641019437/2⁵⁹` | `41723439927624749/2⁵⁹` | `26217750106229497/2⁵⁸` | `20861663655447289/2⁵⁸` | `−775327/2⁴³` | `138022645307/2⁵⁹` | `[false, true]` |
 | S news, held | `61342852848285217/2⁵⁹` | `37564653890893345/2⁵⁹` | `61342609571416341/2⁵⁹` | `37564493063096597/2⁵⁹` | `−1258073/2⁴³` | `50513083203/2⁵⁷` | `[false, true]` |
+
+**Amplitude.** In all eight news corrections, `‖a_i‖² < ‖y°‖²/2³⁰` and `‖a_i‖² < min_j ‖v_j‖²/2³⁰` (the least ratio
+`⌊‖y°‖²/‖a_i‖²⌋` is 2986998984). The favourable ordering is therefore no faithful amplitude fit of the news.
 
 In `C_news`'s reads, `|b|` is below `Δ/2` (seen: `|b| = 11888636435/2⁵⁹`, `Δ/2 = 437605/2⁴⁴`), so both columns hold. The
 four free reads of the post-training base are one value, `‖y°‖² = 5265001/2²⁶` (asserted equal to the base's
@@ -93,13 +100,18 @@ diagnostic free read).
   | S held | `715605/2⁴⁴` | `6285831/2⁴⁴` | `−2785113/2⁴³` | `−1001253/2⁴³` |
 
   - On S7's correct raw contact, seen read, the free part carries the positive midpoint pull, and the news part is
-    negative. Subtracting `y°` from that same `W` would not by itself make its columns hold: `|M_news| > Δ/2`.
+    negative. Read on the news, that same `W` gives `b_news = −5508639399/2⁵⁹` and columns `[true, false]`: subtraction
+    alone fails.
   - `C_news`'s columns hold through its own deposition of the news, a different `W`, not through the algebra.
 - **D3, decoded faces:**
   - Every one of the 16 news arms reads leaders `[27]` (the space), Released, emitted 27.
-  - The free read `y°`'s own face is also `[27]`.
-  - So the released class is the free continuation's own class, the same in every arm, and does not depend on the
-    audio. It is no decoded transcript and no evidence of recognition.
+  - The free read `y°`'s own face is also `[27]` in all four news blocks.
+  - So on these tested inputs the released class is unchanged from the free continuation's own class. That is not a
+    general claim of audio-independence, nor `R_T W f = 0`.
+  - The traces carry no signed decoder-side margins (`(R_T y°)₂₇ − (R_T y°)_c` and `(R_T a)₂₇ − (R_T a)_c`). They
+    therefore do not locate whether the correction's decoder effect lies in `ker R_T`, below the grain, or under an
+    unchanged winning class.
+  - It is no decoded transcript and no evidence of recognition.
   - The raw arms' faces equal S7's (all Hold, nothing emitted).
 
 ## What this establishes, and what it does not
@@ -113,12 +125,24 @@ diagnostic free read).
 **Not established:**
 - generalization (the held pair is one comparative reading, though its `C_news` columns also hold);
 - base-independence of the news (D1 shows the opposite);
+- a faithful amplitude fit (`‖a‖²` is below `2⁻³⁰` of every target's);
 - the free part as the sole cause of S7's failure (D2 locates a positive free midpoint term on S7's contact, and the
   success comes from the news deposition);
 - recognition, decoded text or any listening output (D3: every release is the free read's own space class).
 
 No population was reselected, no training was added, no threshold was swept and no limit was raised. S5's failure and
 S7's results stand.
+
+## The located input insufficiency (D1; the next loop's subject)
+
+The same immutable acoustic carrier `f` met two target continuations: `v_dep ≠ v_fresh` for each transcript. Any one
+frozen map returns one `a = W f` for both, and its errors obey
+`‖a − v_dep‖² + ‖a − v_fresh‖² ≥ ½ ‖v_dep − v_fresh‖²` (Codex 9c0f4de6). Here the right side is `75814783/2²⁹` and
+`106924287/2²⁹`.
+
+A receiving relation that claims faithful arrivals across both bases must therefore carry the target participant's
+current and opening in its producing operands. That is a law and input issue, not a request to retune, add training
+or replay.
 
 ## Telemetry against the projection (S6; logged, nothing stopped)
 
