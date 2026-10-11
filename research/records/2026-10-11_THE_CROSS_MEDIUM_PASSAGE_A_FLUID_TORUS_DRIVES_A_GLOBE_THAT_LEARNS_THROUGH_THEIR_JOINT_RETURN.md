@@ -47,8 +47,9 @@ C1    advance(⊔N ⋈ bank)(inflow + a) = (q⁺, bank(p̄)),  K q⁺ = node upd
 C6    ΔE_s + ΔE_bank = P_arrival − (bank dissipation + viscous heat),  interface power = 0,  residual = 0
 news  executed − free = forced passage from rest, state by state and face by face
 G14   bank's bound step (JointProducer::interact) = the port's checked bank advance
-return  the chart's forward = the executed forced tick, every tick;  ⟨g, Δ⟩ = Σ_t ⟨n_t, δn_t⟩ on the tangent passage
-finite  φ(θ′) − φ(θ) = ⟨g, Δθ⟩ + Σ_t (h/2)⟨μ_t, ΔG(e_t + e_(t+1))⟩ + ½Σ_t |n′_t − n_t|²
+return  the chart's forward = the executed forced tick, every tick;  S J_k⁺ = R J_k + (h/2) G′_k (W + W⁺) + (the map's own terms);  g_k = Σ_t ⟨n_t, ∂n_t/∂w_k⟩
+finite  φ(θ′) − φ(θ) = ⟨g, Δθ⟩ + Σ_t ⟨n_t, e_t − J_tΔθ⟩ + ½Σ_t |e_t|²,  e_t = n′_t − n_t,  ⟨g, Δθ⟩ = Σ_t ⟨n_t, J_tΔθ⟩
+source  the borrowed source, streamed under the producing law, reproduces the comparison's φ and g, or the read is refused
 step  ηC₀ ≤ a, ηc ≤ 1, then admits(C_η) at the landed θ′: φ(θ′) ≤ φ(θ) − ½ηa exactly;  halve while (η/2)·w ≥ ½ (w the widest |Δ_k|/u_k)
 issue  a perception is an issued comparison: returned/deposit read it only on the producer that issued it, on its present law; deposit publishes under the return the producer issued for it
 later  the later arrival's score = the certifying probe's φ(θ′), exactly
@@ -63,6 +64,61 @@ participant's continuation did not carry. On a linear globe the news is the forc
 the globe's response on the lines the arrival excited: the later identical arrival is less surprising to this
 receiver. That is habituation, not prediction: a receiver whose own free continuation carries the arrival would
 predict it, and no such participant is built here (§4).
+
+[definition; agent-inferred] **The forward-mode stream** (join 3). The return is not a reverse sweep over stored
+states. `receive` runs the forced passage from rest once, and beside the primal it advances one tangent column per
+stiffness weight (three on the fixture) by the executed midpoint map with the material sensitivity as its source:
+`S J_k⁺ = R J_k + (h/2) G′_k (W + W⁺) + (the map's own medium, shear and source terms)`, `G′_k = −C⁻¹ b_kᵀ b_k` on
+`(v, x)`. It accumulates, tick by tick and with no history, `φ = ½ Σ_t |n_t|²` and `g_k = Σ_t ⟨n_t, ∂n_t/∂w_k⟩`. The
+primal and its columns are overwritten at each tick: no state array, no multiplier and no inverse of `R` is kept or
+taken.
+- **Retained across a comparison:** the continuation (point, material, declaration identity) and the perception's `φ`,
+  `g` and declaration identity. **Never** a state per tick, a news series or a multiplier. The bounded immediate
+  evaluation is the streaming forward passage during `receive` and the probe (a fresh forced passage from rest under
+  the candidate law, streaming its score). The receipt (`TickReading`, `ModeReading`, `PhaseSeries`: the executed
+  balances and each mode's points, quadrances and turns per tick) scales with the span; it is valid receiver output,
+  kept beside the comparison and excluded from the learning operands. Nothing here claims that only `φ` and `g` are
+  retained.
+- **The source is borrowed.** The retained `(φ, g, identity)` cannot supply a candidate-law rest probe or a later
+  re-comparison; those need the arrival. The arrival is an explicitly declared, immutable external terrain source. It
+  is not hidden in an identity or a shared pointer, and the comparison does not keep it: `deposit`, `recompared` and
+  `finite_return` borrow it, stream it under the producing law, and refuse a source that does not reproduce the
+  issued `φ` and `g` (`another_source_is_refused_where_the_comparison_is_read_again`). Delayed source re-reading is not
+  admitted in this passage.
+- **Statistics are not retention.** `φ` and `g` are fixed-law comparison statistics. A comparison after a material
+  update is re-read at the contemporary material with its residual, never by reusing an old `g`;
+  `returned`, `deposit` and `recompared` refuse the predecessor law's perception, and `recompared` admits only
+  equivalent openings under unchanged material (equal producing weights in the declaration, equal baseline and
+  equal covector).
+- **The finite return, streamed.** The two passages (before and after weights) run forward in lockstep from rest over
+  the borrowed source, the before-passage with its column along `Δθ`: `Δφ = Σ⟨n_t, e_t⟩ + ½Σ|e_t|²`,
+  `⟨g, Δθ⟩ = Σ⟨n_t, J_tΔθ⟩` and the cross term `Σ⟨n_t, e_t − J_tΔθ⟩`. The identity is algebra, so a wrong `J` paired
+  with a matching `g` would still cancel. The independent evidence is the equality, on the fixture and before the
+  reverse sweep was deleted, of the streamed gradient with the reverse sweep's covector, of the streamed curvature
+  `C₀` and pairing with the tangent passage's, and of the streamed cross term with the reverse sweep's
+  `Σ(h/2)⟨μ_t, ΔG(e_t + e_(t+1))⟩` (all exact; `join3_equality.log`). Those two paths then agreed term by term, and the
+  reverse path was deleted with its multipliers, its stored trajectory and the chart's transpose.
+- **Why not the exact inverse step.** Reversing the executed map was the first design and is refused. The map
+  `T = S⁻¹R` can be singular: with `h = 1`, bulk `1`, one boundary node and one bank node, `C = K = 1`, `D = 3`,
+  `P = 1`, `G = [[0, 0, −1], [0, 0, 1], [1, −1, −3]]` has eigenvalues `0, −1, −2`, `S = I − G/2` is invertible and
+  `R = I + G/2` is singular (its kernel contains `(1, −1, 2)`), with positive-definite storage and positive weights,
+  and the Courant condition does not prevent it. And keeping the terminal state, the arrival and the old law for later
+  replay re-encodes the archive; reversing an old endpoint under a new law reconstructs a changed opening, not the
+  contemporary comparison from rest. The stream uses `S`, never `R⁻¹`.
+- **Owners consumed, and what stays specific.** The column law `J_next = T J + b` is that of
+  `hnn::word::variation::HeldContactVariation` and `hnn::word::continuation::MaterialTangent`, which advance
+  differential columns without history; their factor-coordinate realization is the Word's, so it is not a drop-in
+  here. What stays specific to the passage is the acoustic chart's sensitivity rows (`ReturnChart::directed`) and the
+  medium's own map. With `z = (n, J_1, …, J_p)`, `φ` and `g_k` are selected contractions of the second moment
+  `Σ_t z_t z_tᵀ` (Lean `Holon/QuadraticMoment.contract_quadraticMoment_eq_enumerateQuadraticReceiver`). That is a reading
+  of them, not a certificate for variable-stiffness probes, a nonlinear `B(u, s)`, moving charts or delayed material
+  credit.
+- **The remaining term, named.** The closed moment form of the source: the resolvent of the executed map against the
+  geometric source family (the arrival is a sum of `Re zᵗ`), with the pair and quadratic moments for the all-tick
+  score, the material covector and the finite cross term (Lean `Transport/SourceMoment.position_adjoint_is_tape_free`,
+  `hnn::moment::SourceMoment::encoder_covector`). It would compute `φ` and `g` without ticking the span, and it must
+  not be read from terminal moments alone: arrivals `[1, −1]` and `[0, 0]` share the terminal moment `0` and differ in
+  `Σ|n|²`. It is the larger join, and this passage does not make it.
 
 [definition; agent-inferred] **The deposit's choices, each with its reason.**
 - Direction `Δ = −g` in the stiffness weights' own coordinates: the weights carry no Gram, so the identity metric is
@@ -153,8 +209,10 @@ remainder is carried, so its closed account is `0 + 0`, `Certified`. F9: the fou
 
 **(c) Learning changes the dynamics.**
 - **The return.** The covector is exactly `0` on the contact's weight. The loci it reached are `[0, 1]` (sparse
-  binding: the contact's displacement is zero on the forced passage, so `G′₂` meets nothing). The adjoint's check
-  `⟨g, Δ⟩ = Σ_t ⟨n_t, δn_t⟩` holds exactly on the tangent passage.
+  binding: the contact's displacement is zero on the forced passage, so `G′₂` meets nothing). The check
+  `⟨g, Δ⟩ = Σ_t ⟨n_t, δn_t⟩` holds exactly on the tangent column along the descent direction. The covector is
+  now streamed forward (§1, "The forward-mode stream"); it equals the earlier reverse sweep's covector exactly on
+  the fixture (receipt `join3_equality.log`).
 - **The certified step.** `a = |g|² ∈ [18, 19)`, `C₀ ∈ [50, 52)` (`a/C₀ ∈ [23/64, 3/8)`) and
   `c ∈ [15/4, 31/8)` (`1/c ∈ [1/4, 17/64)`). Both bounds give `η = 2⁻²`. The first probe was admitted: at the
   published material the score reads the curvature `[19, 20)`, so `ηC_η ≤ a`.
@@ -227,10 +285,8 @@ equal continuations. The second deposit's weights are `1/64`, `61/16` and `257/6
 
 Each remount opens the bank's state through a producer declared at the continuation's clock reading
 (`JointProducer::open` refuses another commit), and re-founds the port's Holarchy from the founding declaration
-with the carried material on its grains. The persisted continuation carries no producing-return data. Each
-return is read from its own perception, which holds the forced passage's trajectory (state per tick) for the span
-of that return: a span-local trajectory adjoint, not a tape-free moment form. The joins to the navigator's
-source-moment and clocked-ring owners, whose adjoints need no trajectory, are not made here.
+with the carried material on its grains. The persisted continuation carries no producing-return data, and
+neither does a perception: it keeps `φ`, `g` and its declaration (§1, "The forward-mode stream").
 
 **Consumer boundaries, repaired after Codex's source review** (October 11):
 - **Remount** checks the continuation whole. The medium point lies on the torus's vertices and edges. The bank
@@ -327,7 +383,10 @@ boundary and arrival, from rest, against the acoustic law, for 6 turns.
 - `Bank::found` refuses a singular capacity, a storage form that is not full rank (F9), and a weight off a dyadic grain.
   Every successor is checked again.
 - `returned` refuses a perception produced under another law: a return uses its producing operands.
-- The return's chart refuses to be used unless its forward reproduces every executed tick exactly.
+- The return's chart refuses to be used unless its forward reproduces every executed tick exactly; the stream refuses
+  a perception whose streamed `φ` is not the executed passage's.
+- `deposit`, `recompared` and `finite_return` refuse a source that does not reproduce the comparison's issued `φ` and
+  `g`.
 - `deposit` refuses a step that is not admitted at the material it publishes before its halved step lands nothing at the
   bank's grains. The halving ends by the grain law (below), with no literal bound.
 - `returned`, `deposit` and `finite_return` refuse a perception or a return another producer issued, or one issued
@@ -351,7 +410,7 @@ boundary and arrival, from rest, against the acoustic law, for 6 turns.
 - **The full medium's return.** The transport `B(u, s)` and its finite cross term are outside the acoustic law. Their
   return is open, and their size on this passage is measured, not modelled.
 - **Generic `HolonLaw` media.** The passage runs the acoustic medium and any linear parametron bank behind any boundary.
-  A third medium cannot join the return, because `HolonLaw` has no tangent or transpose facet: the return's chart is
+  A third medium cannot join the return, because `HolonLaw` has no tangent facet: the return's chart is
   the acoustic medium's and the bank's, checked against their executed ticks. That facet is the missing term.
 - **Prediction.** On a linear globe the news is the forced response, so learning from it is habituation (§1).
 - **Dormant-mode reconstruction, shape selection and speech.** None is claimed (Codex's condition 2).
@@ -367,7 +426,8 @@ Owed in #62, none written here:
 - the acoustic law is the full law's motion on exact-gradient flows, less `B(u, s)`;
 - the news is the forced passage for a linear tick (`executed − free = run(0, a)`);
 - the finite return identity with its cross term, for a midpoint block `S W⁺ = R W + hF·in` whose generator is affine in
-  the weights;
+  the weights, in its streamed form (`Δφ = ⟨g, Δθ⟩ + Σ⟨n, e − JΔθ⟩ + ½Σ|e|²`, `g_k = Σ⟨n, ∂n/∂w_k⟩`; the column law
+  `S J⁺ = R J + (h/2)G′(W + W⁺)`);
 - the Gaussian mode chart `φ(Av) = λφ(v)` on a simple quadratic line with `b − a²/4` a rational square;
 - Not owed: the step admitted at its exact secant is `Holon/Deposition.certified_step_descends` as it stands. Its
   hypothesis `hmodel` is the quadratic model at the point taken, which holds with equality at `C = C_η`, and
@@ -395,6 +455,11 @@ Each choice, with the recorded failure it could repeat:
   certified by the producer, and the finite identity closes exactly.
 - **A refusal answered with a larger limit.** No run was relaunched with a larger deadline, and the halving has no
   literal bound: it ends by the grain law (below).
+- **A retained tape** (CLAUDE.md: no per-occurrence state chain or adjoint tape). The first version of the passage kept
+  the forced passage's states per tick and swept them backward, with per-tick multipliers; it is replaced by the
+  forward-mode stream, which retains `φ`, `g` and the declaration, and borrows the source. Per-tick receipts are
+  receiver output, accounted apart. The test `the_executed_midpoint_map_can_be_singular` records why the exact
+  inverse step was not used.
 - **A located cause carried unrepaired into a new consumer** (the equal-trajectory counterexample). The comparison
   is bound to the declaration of the law that produced it, so equal primal readings do not stand in for the
   coordinate return.

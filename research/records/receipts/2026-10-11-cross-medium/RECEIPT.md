@@ -85,3 +85,16 @@ files of the join 1 tree). Every log has the worktree path replaced by `<worktre
 | `gate1` | `tools/gate.sh` (`join2_gate.log`) | ≤ 30 s | 300 s | 30,876 | 2,937,516,032 | check ok, guard-lints ok, guard-doctests 75 passed and the inherited G14 `ReturnCapability` failure |
 
 Files: `join2_tests.log`, `join2_gate.log`, `source_join2.sha256`.
+
+### Join 3: the forward-mode stream replaces the stored trajectory and the reverse sweep
+
+| Run | Command | Projection | Deadline | Wall (ms) | Largest child peak | Outcome |
+|---|---|---|---|---|---|---|
+| `equal1` | the test that equates the streamed sensitivities with the reverse sweep, with both paths in the tree (`join3_equality.log`) | ≤ 60 s (16-tick fixture, two receptions and a deposit) | 300 s | 35,374 | 4,132,757,504 | 1 passed: the streamed `g`, curvature `C₀`, pairing, first-order, cross and quadratic terms and both scores equal the reverse sweep's exactly |
+| `gate1` | `tools/gate.sh` (`join3_gate.log`) | ≤ 35 s | 300 s | 33,780 | 2,898,366,464 | check ok, guard-lints ok, guard-doctests 75 passed and the inherited G14 `ReturnCapability` failure |
+| `final1` | the passage, reception, deposition and HNN constitution and retention tests, after the reverse path was deleted (`join3_tests.log`) | ≤ 150 s | 300 s | 72,365 (test 57,330) | 3,786,080,256 | 99 passed, 1 ignored; every reading of (a)–(f) equals join 2's line for line |
+
+In the main test the first reception takes 8,550 ms (7,248 before: the stream adds a primal and three columns per tick) and the
+deposit 4,403 ms (6,592 before: no reverse sweep and no second tangent pass), the later reception 30,454 ms (27,335).
+
+Files: `join3_equality.log`, `join3_tests.log`, `join3_gate.log`, `source_join3.sha256`.
