@@ -357,6 +357,20 @@ impl ExactRatMatrix {
     /// This is the generic matrix operation. Domain-specific spectrum owners may wrap it in their
     /// own refusal type, but the exact matrix and polynomial arithmetic remain shared here.
     pub fn characteristic_polynomial(&self) -> Result<RationalPolynomial, ExactLinearError> {
+        Ok(self.characteristic_adjugate()?.0)
+    }
+
+    /// [proved-standard] **Both halves of `(sI − A)⁻¹ = adj(sI − A)/det(sI − A)` from one
+    /// Faddeev–LeVerrier recurrence** (`docs/RECEIVER_HOLARCHY.md`, "The causal chord"). With
+    /// `M_0 = 0`, `M_k = A M_(k−1) + c_(n−k+1) I` and `c_(n−k) = −tr(A M_k)/k`, it returns the monic
+    /// `det(sI − A) = Σ_k c_k s^k` and the adjugate's coefficients `[M_1, …, M_n]`, with
+    /// `adj(sI − A) = Σ_(k=1..n) M_k s^(n−k)` (so `M_1 = I`). The recurrence does not produce the
+    /// closing coefficient `A M_n + c_0 I = 0` (Cayley–Hamilton) by construction; a consumer that
+    /// reads the adjugate checks the matrix polynomial identity `(sI − A)·adj = det·I`
+    /// coefficientwise, as `receiver::globe::CausalChord::new` does.
+    pub fn characteristic_adjugate(
+        &self,
+    ) -> Result<(RationalPolynomial, Vec<Self>), ExactLinearError> {
         if !self.is_square() {
             return Err(ExactLinearError::NonsquareMatrix);
         }
@@ -364,6 +378,7 @@ impl ExactRatMatrix {
         let identity = Self::identity(extent)?;
         let mut coefficients = vec![Rat::one()];
         let mut standing = Self::zero(extent, extent)?;
+        let mut adjugate = Vec::with_capacity(extent);
         for step in 1..=extent {
             let last = coefficients
                 .last()
@@ -377,9 +392,10 @@ impl ExactRatMatrix {
                 .into_iter()
                 .sum();
             coefficients.push(-trace / Rat::from_integer(BigInt::from(step as i64)));
+            adjugate.push(standing.clone());
         }
         coefficients.reverse();
-        Ok(RationalPolynomial::new(coefficients))
+        Ok((RationalPolynomial::new(coefficients), adjugate))
     }
 
     /// The first monic polynomial relation among the powers of this square exact matrix.

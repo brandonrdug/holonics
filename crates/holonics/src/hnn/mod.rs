@@ -513,6 +513,10 @@ pub enum HnnError {
     },
     #[error(transparent)]
     Polynomial(Box<ExactPolynomialError>),
+    /// [definition; agent-inferred, October 11] A globe reading refused (`receiver::globe`, read by
+    /// `hnn::wave::WavePort::globe`).
+    #[error(transparent)]
+    Globe(Box<crate::receiver::globe::GlobeError>),
     #[error(
         "the chart {chart:?} did not refine below its certificate {certificate}: the target is {target}"
     )]
@@ -561,4 +565,5 @@ boxed_from!(
     Compression(CompressionError),
     Aeon(AeonError),
     Polynomial(ExactPolynomialError),
+    Globe(crate::receiver::globe::GlobeError),
 );

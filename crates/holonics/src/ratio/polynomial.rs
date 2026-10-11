@@ -87,7 +87,9 @@ use crate::ratio::algebraic::{
 };
 use crate::ratio::work::ExactWork;
 
+mod factor;
 mod root_separation;
+pub use factor::{IrreducibleFactorization, irreducible_factorization};
 pub(crate) use root_separation::{RootSeparation, RootSeparationBound};
 
 /// One exact polynomial over `Q` in a single variable.
@@ -361,6 +363,34 @@ impl RationalPolynomial {
             right = remainder;
         }
         Ok(left.made_monic())
+    }
+
+    /// [proved-standard] **Bézout over `ℚ`**: `(g, s, t)` with `s·self + t·other = g`, `g` the monic
+    /// gcd (zero when both are zero), checked exactly before it is returned. The partial fractions of
+    /// the causal chord (`receiver::globe`) read the inverse of a cofactor modulo a mode's power from
+    /// it.
+    pub fn bezout(&self, other: &Self) -> Result<(Self, Self, Self), ExactPolynomialError> {
+        let (mut r0, mut r1) = (self.clone(), other.clone());
+        let (mut s0, mut s1) = (Self::one(), Self::zero());
+        let (mut t0, mut t1) = (Self::zero(), Self::one());
+        while !r1.is_zero() {
+            let (quotient, remainder) = r0.divided_by(&r1)?;
+            let s = s0.minus(&quotient.times(&s1));
+            let t = t0.minus(&quotient.times(&t1));
+            r0 = std::mem::replace(&mut r1, remainder);
+            s0 = std::mem::replace(&mut s1, s);
+            t0 = std::mem::replace(&mut t1, t);
+        }
+        if let Some(leading) = r0.leading().cloned() {
+            let inverse = Rat::one() / leading;
+            r0 = r0.scaled(&inverse);
+            s0 = s0.scaled(&inverse);
+            t0 = t0.scaled(&inverse);
+        }
+        if s0.times(self).plus(&t0.times(other)) != r0 {
+            return Err(ExactPolynomialError::FactorizationCertificateFailure);
+        }
+        Ok((r0, s0, t0))
     }
 
     pub fn made_monic(&self) -> Self {
@@ -2256,6 +2286,16 @@ pub enum ExactPolynomialError {
     HalfPlaneRefinementExhausted { ceiling: u32 },
     #[error("the Cauchy index {index} has the wrong parity against degree {degree}")]
     HalfPlaneParityFailure { degree: usize, index: i64 },
+    #[error(
+        "the irreducible factorization failed its certificate: a Hensel congruence, a Bezout \
+         identity or the exact product c · ∏ p_k^(e_k) = p did not hold"
+    )]
+    FactorizationCertificateFailure,
+    #[error(
+        "{ceiling} primes were refused for a factorization chart, past the bits of c · disc(F), \
+         which bounds how many primes can divide it"
+    )]
+    FactorPrimesExhausted { ceiling: u64 },
     #[error(transparent)]
     Value(#[from] ExactValueError),
 }
