@@ -1934,3 +1934,48 @@ review pending at the R3 pin]
   - That is a result on this population of two held utterances, with no capability claim either way.
   - **Memory correction:** the observed process ran in the app scope, with `memory.max = max` up the cgroup tree. My
     earlier "scope" memory figures were not enforced; the receipt corrects them.
+- **S5, what the completed trace establishes** (exact, from the four `Φ_ij` and the `W₀` arms; Codex f4cbb868; no new
+  execution).
+  - **What the zero-contact arms read.** The `W₀` arms read `½‖y_j‖²`, so `‖y_1‖² = 9541119/2²⁸` and
+    `‖y_2‖² = 6939657/2²⁸`.
+  - **Row differences.** With `Φ_ij − ½‖y_j‖² = ½‖p_i‖² − p_iᵀ y_j`, they give `p_1ᵀ(y_1 − y_2) = −15773/2⁴¹` and
+    `p_2ᵀ(y_1 − y_2) = −2301/2³⁷`. Both predictions lean toward transcript 2, and audio 2's leans further, so
+    `Δ = 21043/2⁴¹ > 0`.
+  - **Column differences.** With `d_j = Φ_1j − Φ_2j`, `d_1 = −13319371549/2⁵⁹` and `d_2 = −7803075357/2⁵⁹`: audio 1 is
+    preferred in both columns. The common preference is `b = (d_1 + d_2)/2 = −10561223453/2⁵⁹`. The column acceptance
+    holds exactly when `Δ > 0` and `−Δ/2 < b < Δ/2`; here `|b|` exceeds `Δ/2`.
+    - In the `G = I` law, `b = ½(‖p_1‖² − ‖p_2‖²) − (p_1 − p_2)ᵀ(y_1 + y_2)/2`. The four cells and the `W₀` arms are 4
+      equations in 6 unknowns, so they do not separate the prediction-norm term from the target-midpoint term.
+    - No cause is located. This decomposition is not a new threshold, a centering or a rescue.
+  - **What it establishes.** After two accepted deposits, `W` maps the two held acoustic carriers to distinct
+    predictions whose difference aligns positively with the transcript reads' difference. A common preference for
+    audio 1, larger than that alignment, decides both columns. Nothing establishes pair learning on the admitted
+    training pairs themselves, nor transfer, nor a released sentence; the decoded face is a 17-class tie in every arm.
+- **S7, the next learning read, proposed** (agent-inferred; fixed before any outcome; for review; the native lane is
+  the validator's meanwhile).
+  - **The question first:** does the contact learn its own training pairs' assignment at all, before transfer is asked?
+  - **The law:** correct against swapped training assignment from one complete producer base.
+    - *Base:* the transcript participant acquired on 64 labels (as in S5); two training utterances, each recorded once
+      from rest, with their acoustic Words shared immutably.
+    - *Arm C (correct):* in transcript order `k = 1, 2`, stage audio `k` before transcript `k`'s ingress, then receive,
+      depositing `W_C`.
+    - *Arm S (swapped):* the same transcript order and the same transcript continuation, but stage audio `σ(k)`, with
+      `σ` the transposition, before transcript `k`'s ingress, then receive, depositing `W_S`.
+    - The transcript side is identical across the arms; only the acoustic-to-target assignment of the deposits differs.
+  - **The evaluation:** S5's balanced 2×2, from each arm's frozen complete base and under each learned contact.
+    - *In-sample:* on the two training utterances, giving `Δ_train(W_C)` and `Δ_train(W_S)`.
+    - *Transfer:* on one new held exact-duration pair, giving `Δ_held(W_C)` and `Δ_held(W_S)`.
+  - **The fixed acceptance:**
+    - in-sample assignment learning, `Δ_train(W_C) > 0 > Δ_train(W_S)`;
+    - transfer, reported as one held pair's reading, `Δ_held(W_C) > Δ_held(W_S)`.
+    - The columns and `b` are reported for every 2×2, beside the new diagnostics.
+  - **The new diagnostics, read-only operands of the same actual reads:** `‖p_i‖²`, every `p_iᵀ y_j`, `‖y_j‖²`, `b`
+    and `Δ`. Together they separate the prediction-norm and target-midpoint terms that S5 could not.
+  - **The population,** fixed now from manifest metadata alone. Seen speakers are excluded: 19, 84, 1272, 1183, 3374,
+    3081 and 8297. Selection is ascending (sample count, id).
+    - training: `1447-130550-0000` (26320 samples, "EASY GOING") and `1594-135914-0032` (27680 samples, "WHEN SHE HAD
+      DONE SPEAKING");
+    - held: `3752-4944-0046` ("I'VE GIVEN MY ORDERS SIR") and `6313-66129-0032` ("WHY DON'T YOU MOVE THE PONY"), both
+      29760 samples, distinct speakers.
+  - **The contract:** S6. The whole-command deadline comes from the measured S5 units scaled to this workload, and the
+    memory enclosure is established by evidence before launch.
