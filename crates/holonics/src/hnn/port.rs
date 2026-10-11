@@ -5,8 +5,8 @@
 //! lift point, the open moments, the open pending ratios and the staged deposits; the caller holds
 //! only handles ([`MomentId`], [`PendingId`], [`StagedId`], [`Handle`]). `refine` and `release`
 //! borrow a pending ratio; `compare` and `deposit` consume their handle when they succeed (a
-//! refusal leaves it open and the resident as it was, except the budget stop, which consumes the
-//! refused deposit), and `discard` consumes it; `close_aeon` carries every open handle or refuses
+//! refusal leaves it open and the resident as it was, except a budget refusal past every
+//! forgetting, which consumes the refused deposit), and `discard` consumes it; `close_aeon` carries every open handle or refuses
 //! it (a pending ratio with its separator, a staged deposit with the released loci it reaches).
 //!
 //! [definition] **Every method returns the owner's [`InteractionReturn`]** (design addition 6,
@@ -696,8 +696,11 @@ pub trait ExecutionPort {
 
     /// Consumes the staged deposit once its successor and the first law's re-read are computed,
     /// then publishes both; any other refusal leaves the deposit staged and the resident unchanged.
-    /// Refused with `HnnError::ConstitutionBudget` when the successor's exact bits exceed the
-    /// declared budget, which consumes the deposit and stops deposition; nothing is rounded.
+    /// A successor past the declared budget is answered by forgetting in the constitution
+    /// (`Constitution::deposited_within`; each forgetting named in the reading, nothing released
+    /// unreported). Refused with `HnnError::ConstitutionBudget` only past every forgetting, which
+    /// consumes the deposit; the next deposit is taken on its own, and
+    /// nothing stops deposition.
     fn deposit(
         &self,
         resident: &mut Self::Resident,

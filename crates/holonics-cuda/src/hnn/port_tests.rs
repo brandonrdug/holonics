@@ -451,15 +451,9 @@ fn lockstep_receiving(
                 "the carried ends after the compare"
             );
             // Prequential scoring: every compared window is deposited, the held-out tail
-            // included; only the budget stop discards.
-            if h.stopped().is_some() {
-                same(
-                    "discard",
-                    host.discard(&mut h, Handle::Staged(staged)),
-                    device.discard(&mut d, Handle::Staged(staged)),
-                );
-                compared.discards += 1;
-            } else {
+            // included; a deposit the budget refuses past every forgetting is discarded
+            // below, and nothing stops.
+            {
                 let resonators_before: Vec<_> = (0..field.rings().len())
                     .map(|ring| h.constitution().ring_resonator(ring).cloned())
                     .collect();
@@ -562,7 +556,7 @@ fn lockstep_receiving(
         .normal_mirror()
         .expect("the lockstep runs the mirror");
     println!(
-        "the normal-law mirror: {} carried; {} declined (empty {}, off the dyadics {}, past a word {}, the kernel {}, the read {}); {} skipped (a locus stepped again {}, no normal law {}, a moved prior {})",
+        "the normal-law mirror: {} carried; {} declined (empty {}, off the dyadics {}, past a word {}, the kernel {}, the read {}); {} skipped (a locus stepped again {}, no normal law {}, a moved prior {}, a deposit that forgot {})",
         compared.mirror.carried,
         compared.mirror.declined(),
         compared.mirror.empty,
@@ -574,6 +568,7 @@ fn lockstep_receiving(
         compared.mirror.repeated,
         compared.mirror.lawless,
         compared.mirror.moved,
+        compared.mirror.forgotten,
     );
     compared
 }
@@ -1542,7 +1537,6 @@ fn a_refused_deposit_restores_host_and_card_predecessors() {
         device_refusal,
         Err(HnnError::ConstitutionBudget { .. })
     ));
-    assert!(h.stopped().is_none() && d.stopped().is_none());
     assert_eq!(h.constitution(), &host_theta);
     assert_eq!(d.constitution(), &device_theta);
     assert_eq!(h.current(), &host_current);

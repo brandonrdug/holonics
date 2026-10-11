@@ -81,7 +81,11 @@
 //! deposit, as the online baselines are); then those cells are ingested; the aeon boundary is the joint clock's carry-out,
 //! and after it keys are located on the crib that closed the aeon: its last `W_crib` cells, past
 //! and already scored, truncated after the last held-out cell so no held-out cell is read (review
-//! D1). The budget stop admits no further deposit and the run continues, reported incomplete. A
+//! D1). A deposit whose successor exceeds `B_Θ` is answered by forgetting in the constitution
+//! (`Constitution::deposited_within`, the
+//! [forgetting record](../../../../research/records/2026-10-11_A_BUDGET_NEVER_STOPS_DEPOSITION_IT_FORGETS_PRECISION_AND_CONFIDENCE_AT_RETAINED_ADDRESSES.md));
+//! a deposit no forgetting fits is refused, its window counted in [`Exposure::refused`], and
+//! the next window deposits on its own: the budget never stops deposition. A
 //! deadline ([`Reference::with_deadline`]) ends the reading after its windows, reported incomplete
 //! at the cell it stopped at. Its readout ([`Exposure`]) is design (f)'s measurement, with `Kt`
 //! charging the published keys, and beside it, exterior, the host's wall time by phase
@@ -544,8 +548,7 @@ struct AeonState {
 /// parametron's active suffix address, the constitution, the open moments, pending ratios and
 /// staged deposits, the admitted family of the
 /// last boundary, the aeon's clock state on the certified Holarchy's parametric orientation, the
-/// first law's ledger with the targets it has reached, the bits the collapses released, and the
-/// budget stop once it comes.
+/// first law's ledger with the targets it has reached, and the bits the collapses released.
 #[derive(Clone, Debug)]
 pub struct Resident {
     field: Field,
@@ -562,7 +565,6 @@ pub struct Resident {
     ledger: EnclosedLedger,
     arrived: Option<Arrived>,
     released_bits: u64,
-    stop: Option<BudgetStop>,
     charts: Charts,
     tally: ChartTally,
     wall: WallTimes,
@@ -794,19 +796,22 @@ pub fn compare_phase(
     })
 }
 
-/// [definition] **The budget stop** (design (d), R3 §5): the refused successor's exact bits, the
-/// budget, the commit the predecessor stays published at, and the loci that grew most. No further
-/// deposit is admitted after it.
+/// [definition; agent-inferred, October 11; the forgetting record §6] **A deposit the budget
+/// refused** past every forgetting ([`HnnError::ConstitutionBudget`]): the cell of its window,
+/// the successor's exact bits after every forgetting, the budget, the commit the predecessor
+/// stays published at, and the loci that grew most. The resident is not stopped: its next window
+/// deposits on its own.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct BudgetStop {
+pub struct BudgetRefusal {
+    pub cell: u64,
     pub bits: u64,
     pub budget: u64,
     pub commit: u64,
     pub loci: Vec<Locus>,
 }
 
-impl BudgetStop {
-    fn of(refusal: &HnnError) -> Option<Self> {
+impl BudgetRefusal {
+    fn of(refusal: &HnnError, cell: u64) -> Option<Self> {
         match refusal {
             HnnError::ConstitutionBudget {
                 bits,
@@ -814,6 +819,7 @@ impl BudgetStop {
                 commit,
                 loci,
             } => Some(Self {
+                cell,
                 bits: *bits,
                 budget: *budget,
                 commit: *commit,
@@ -860,11 +866,6 @@ impl Resident {
     /// What the resident's admitted future's words open on (its reception's opening law).
     pub(crate) fn opens(&self) -> Opens {
         self.opens
-    }
-
-    /// The budget refusal that stopped deposition, once it came.
-    pub fn stopped(&self) -> Option<&BudgetStop> {
-        self.stop.as_ref()
     }
 
     /// An open moment.
@@ -2620,7 +2621,7 @@ impl Reference {
         }
     }
 
-    /// [definition; agent-inferred] **An exposure's deadline** (design (d), the budget and stop
+    /// [definition; agent-inferred] **An exposure's deadline** (design (d), the deadline
     /// rule: "a timeout is reported the same way: an unfinished run at its deadline"). With one set,
     /// [`Reference::expose`] reads at most `windows` receiving windows of its cut, then stops and
     /// reports the run incomplete at the cell it stopped at ([`Exposure::deadline`]). The cut is
@@ -2699,7 +2700,6 @@ impl Reference {
             ledger: EnclosedLedger::new(),
             arrived: None,
             released_bits: 0,
-            stop: None,
             charts: Charts::new(),
             tally: ChartTally::new(field),
             wall: WallTimes::default(),
@@ -3289,11 +3289,6 @@ impl ExecutionPort for Reference {
         HnnError,
     > {
         resident.admit_exact_current()?;
-        if resident.stop.is_some() {
-            return Err(HnnError::DepositsStopped {
-                commit: resident.constitution.commit(),
-            });
-        }
         let slot = resident
             .staged
             .get(&staged)
@@ -3314,7 +3309,10 @@ impl ExecutionPort for Reference {
         let start = Instant::now();
         let retention = resident.retention();
         // The moving pass: the certified descent with each located receiving prior moved to its
-        // member, the candidate the receiving comparison certifies below.
+        // member, the candidate the receiving comparison certifies below. A successor past `B_Θ` is
+        // answered by forgetting inside the constitution's deposit; one no forgetting fits
+        // is refused and its staged deposit discarded, and the resident deposits its next window on
+        // its own (the forgetting record §6): nothing stops.
         let (moved, moved_reading) = match resident
             .constitution
             .deposited_within(&slot.deposit, &retention)
@@ -3322,7 +3320,6 @@ impl ExecutionPort for Reference {
             Ok(published) => published,
             Err(refusal @ HnnError::ConstitutionBudget { .. }) => {
                 resident.staged.remove(&staged);
-                resident.stop = BudgetStop::of(&refusal);
                 return Err(refusal);
             }
             Err(refusal) => return Err(refusal),
@@ -3337,7 +3334,6 @@ impl ExecutionPort for Reference {
                 Ok(published) => Some(published),
                 Err(refusal @ HnnError::ConstitutionBudget { .. }) => {
                     resident.staged.remove(&staged);
-                    resident.stop = BudgetStop::of(&refusal);
                     return Err(refusal);
                 }
                 Err(refusal) => return Err(refusal),
@@ -4723,6 +4719,10 @@ pub struct CurvePoint {
     /// moved no lattice coordinate.
     pub vanished: Vec<(Locus, Family)>,
     pub storage_growth: Rat,
+    /// [definition; agent-inferred, October 11] The forgetting the budget took in this
+    /// commit ([`crate::hnn::constitution::Forgetting`]): empty where the deposit fit `B_Θ`
+    /// as it stood.
+    pub forgotten: Vec<crate::hnn::constitution::Forgetting>,
 }
 
 /// [definition] **The exposure's readout** (design (f)): bits on the training and held-out targets
@@ -4730,13 +4730,13 @@ pub struct CurvePoint {
 /// first law and the face against the literal), the constitution's bits per deposit by carrier with
 /// each deposit's released and stepped entries, the receiving windows whose source-to-receiver path
 /// was open at their cut against all windows read (the refine receipt's located cause, review C2),
-/// the peak bits of the change inside any word, the budget stop, the deadline, the description bits
+/// the peak bits of the change inside any word, the deposits the budget refused, the deadline, the description bits
 /// (`Field::describe` plus the constitution's self-delimiting campaign-2 material declaration; the
 /// field code includes its step rule, budget and pending capacity), the final resonator gains,
 /// the located keys' bits (`⌈log₂ d_g⌉` per published key: the model pays for what
 /// learning located) and `Kt = |describe| + key bits + L_target|model + ⌈log₂ work⌉` against the
 /// literal over the cells read, the work counted and the state against the source. The run is
-/// complete when it read the whole cut with no budget stop. Beside the readout, exterior, the host's
+/// complete when it read the whole cut and deposited every compared window. Beside the readout, exterior, the host's
 /// wall time by phase ([`WallTimes`]): it enters no law and no description, and it is the one field
 /// two runs of one cut do not share.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -4754,7 +4754,10 @@ pub struct Exposure {
     pub windows: u64,
     pub open_windows: u64,
     pub peak_word_bits: u64,
-    pub stop: Option<(BudgetStop, u64)>,
+    /// [definition; agent-inferred, October 11] The deposits the budget refused past every
+    /// forgetting ([`BudgetRefusal`]), in window order; each refused window's staged deposit is
+    /// discarded and the next window deposits on its own.
+    pub refused: Vec<BudgetRefusal>,
     /// The cell at which the run stopped at its deadline ([`Reference::with_deadline`]), if it did.
     pub deadline: Option<u64>,
     pub complete: bool,
@@ -5880,14 +5883,13 @@ pub fn contact_ablation(
 }
 
 /// [definition] **What an exposure reads of a port's resident** beside the port's own methods: the
-/// admitted family, the published constitution, the budget stop, an open moment, the lift point,
+/// admitted family, the published constitution, an open moment, the lift point,
 /// the state's bits with and without the collapse, the executed charts' tally and the wall time by
 /// phase. The host reference's [`Resident`] answers them, and so does a device's resident, so the
 /// exposure protocol is stated once ([`expose`]) for every realization of the port.
 pub trait ExposedResident {
     fn admitted(&self) -> &[ReceivingPhases];
     fn constitution(&self) -> &Constitution;
-    fn stopped(&self) -> Option<&BudgetStop>;
     fn moment(&self, id: &MomentId) -> Option<&SourceMoment>;
     fn current(&self) -> &Current;
     fn state_bits(&self) -> u64;
@@ -5937,9 +5939,6 @@ impl ExposedResident for Resident {
     }
     fn constitution(&self) -> &Constitution {
         Resident::constitution(self)
-    }
-    fn stopped(&self) -> Option<&BudgetStop> {
-        Resident::stopped(self)
     }
     fn moment(&self, id: &MomentId) -> Option<&SourceMoment> {
         Resident::moment(self, id)
@@ -6108,6 +6107,7 @@ where
         steps: Vec::new(),
         vanished: Vec::new(),
         storage_growth: Rat::zero(),
+        forgotten: Vec::new(),
     }];
     let mut words = WordBalances {
         closed: true,
@@ -6123,7 +6123,7 @@ where
     let (mut forward, mut adjoint) = (Remainders::default(), Remainders::default());
     let (mut balances, mut closed) = (0u64, true);
     let (mut largest_residual, mut residual_bound) = (Rat::zero(), Rat::zero());
-    let mut stop = None;
+    let mut refused = Vec::new();
     let mut work = ExactWork::nothing();
     let (mut compares, mut deposits) = (0u64, 0u64);
     let mut deadline = None;
@@ -6253,10 +6253,9 @@ where
                 leg.add(model, tree, &phase.code_length)?;
             }
             // Prequential scoring: every compared window is deposited, held-out windows
-            // included; only the budget stop discards.
-            if resident.stopped().is_some() {
-                port.discard(&mut resident, Handle::Staged(staged))?;
-            } else {
+            // included; a deposit past `B_Θ` is answered by forgetting, and one that no
+            // forgetting fits is refused and counted, never a stop.
+            {
                 // The power form at the word's cut before the deposit: the commit's `Θ`.
                 let started = Instant::now();
                 let before = PowerForm::read(field, resident.constitution(), resident.current())?;
@@ -6273,6 +6272,10 @@ where
                             .deposit
                             .present()
                             .map_or_else(Vec::new, |reading| reading.vanished.clone());
+                        let forgotten = returned
+                            .deposit
+                            .present()
+                            .map_or_else(Vec::new, |reading| reading.forgotten.clone());
                         let (steps, storage_growth) = returned.deposit.present().map_or_else(
                             || (Vec::new(), Rat::zero()),
                             |reading| {
@@ -6314,6 +6317,7 @@ where
                             steps,
                             vanished,
                             storage_growth,
+                            forgotten,
                         });
                         if declared.refining {
                             let readings = aperture as u64 * deposits;
@@ -6323,7 +6327,7 @@ where
                         }
                     }
                     Err(refusal @ HnnError::ConstitutionBudget { .. }) => {
-                        stop = BudgetStop::of(&refusal).map(|stop| (stop, position as u64));
+                        refused.extend(BudgetRefusal::of(&refusal, position as u64));
                     }
                     Err(other) => return Err(other),
                 }
@@ -6407,8 +6411,8 @@ where
         windows,
         open_windows,
         peak_word_bits,
-        complete: stop.is_none() && deadline.is_none(),
-        stop,
+        complete: refused.is_empty() && deadline.is_none(),
+        refused,
         deadline,
         description_bits,
         resonator_gains: resident.constitution().resonator_gains(),

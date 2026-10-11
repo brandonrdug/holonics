@@ -1082,9 +1082,11 @@ fn a_boost_refuses_only_the_steps_whose_word_reads_its_channel() {
 /// pass while the retained resident is past `B_Θ`. On the six-ring path, a word opened at rest
 /// reads rings 0–2. With `B_Θ` at the successor's bits on the rest retention (which holds the
 /// word's diamond), the deposit passes against the rest retention on the uncollapsed and the
-/// collapsed constitution alike and commutes with the collapse, while under the carry, whose
-/// collapse keeps all six rings, the same deposit is refused although the word's diamond count
-/// passes.
+/// collapsed constitution alike and commutes with the collapse, forgetting nothing, while under
+/// the carry, whose collapse keeps all six rings, the same deposit's successor passes `B_Θ` although
+/// the word's diamond count does not: the budget is answered there (October 11, the forgetting
+/// record) by forgetting at retained loci only, and the published successor holds within `B_Θ` over
+/// that retention.
 #[test]
 fn the_budget_reads_the_residents_retention() {
     let open = generic(&six_path(2), 51);
@@ -1106,13 +1108,28 @@ fn the_budget_reads_the_residents_retention() {
     let deposit = compose_deposit(&field, &theta, &pending);
     let (mut first, reading) = theta.deposited_within(&deposit, &rest).unwrap();
     assert_eq!(reading.bits, successor.exact_bits());
+    assert!(reading.forgotten.is_empty());
     let (second, _) = collapsed
         .deposited_within(&compose_deposit(&field, &collapsed, &pending), &rest)
         .unwrap();
     collapse(&field, &mut first, &admitted, Opens::AtRest).unwrap();
     assert_eq!(first, second);
-    for refused in [theta.deposited_within(&deposit, &carry), theta.deposited(&deposit)] {
-        assert!(matches!(refused, Err(HnnError::ConstitutionBudget { .. })));
+    let every = theta.held();
+    for (answered, reads) in [
+        (theta.deposited_within(&deposit, &carry), &carry),
+        (theta.deposited(&deposit), &every),
+    ] {
+        let (next, reading) = answered.unwrap();
+        eprintln!(
+            "answered over {} loci: {} bits, forgetting {:?}",
+            reads.len(),
+            next.bits_within(reads),
+            reading.forgotten.iter().map(|f| (f.locus, f.kind.clone(), f.bits)).collect::<Vec<_>>()
+        );
+        assert!(!reading.forgotten.is_empty());
+        assert!(reading.forgotten.iter().all(|taken| reads.contains(&taken.locus)));
+        assert!(next.bits_within(reads) <= theta.budget());
+        assert!(successor.bits_within(reads) > theta.budget());
     }
 }
 

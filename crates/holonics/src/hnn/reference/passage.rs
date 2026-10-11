@@ -20,8 +20,7 @@ use crate::hnn::constitution::ContinuingState;
 use crate::hnn::state_text::{Next, counted, keyed, refused, value, values};
 
 impl Resident {
-    /// Save between windows, refusing open pending/staged handles, stopped deposition and
-    /// multiple open moments. A passage is retained even when no moment is open.
+    /// Save between windows, refusing open pending/staged handles and multiple open moments. A passage is retained even when no moment is open.
     pub fn continuing_state(&self, ring: usize) -> Result<ContinuingState, HnnError> {
         self.admit_exact_current()?;
         if self.receiving_chart.is_some() {
@@ -29,9 +28,6 @@ impl Resident {
         }
         if !self.pending.is_empty() || !self.staged.is_empty() {
             return refused("a resident with an open pending ratio or staged deposit");
-        }
-        if self.stop.is_some() {
-            return refused("a resident whose deposits have stopped");
         }
         if self.moments.len() > 1 {
             return refused("a resident with more than one open moment");

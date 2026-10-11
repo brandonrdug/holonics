@@ -477,7 +477,6 @@ fn a_refused_deposit_keeps_the_staged_deposit_and_all_published_state() {
         constitution_before.deposited(&deposit),
         Err(HnnError::ActiveContact { contact: 0 })
     );
-    assert!(resident.stopped().is_none());
     assert_eq!(resident.constitution(), &constitution_before);
     assert_eq!(resident.current(), &current_before);
     assert_eq!(resident.charts(), &charts_before);

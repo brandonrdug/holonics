@@ -1363,10 +1363,14 @@ fn unresolved_contact_direction_and_normalization_accumulate_without_release() {
     }
 }
 
-/// An exact unresolved contact coordinate cannot evade the existing constitution budget.
+/// An exact unresolved contact coordinate cannot evade the existing constitution budget, and is
+/// lost only by a reported forgetting (October 11, the forgetting record §2). One bit above the
+/// founding, a tiny storage gradient leaves the contact's values and keeps its exact remainders, whose
+/// bits pass `B_Θ`; the budget is answered by releasing their precision below the fine lattice of
+/// the clock the forgetting advances to, each release exact in the reading, and no factor entry moves.
 /// This is a synthetic deposition-law control, not an observed physical teaching or a curriculum.
 #[test]
-fn unresolved_contact_material_is_refused_atomically_at_the_existing_budget() {
+fn unresolved_contact_material_is_released_only_by_a_reported_forgetting_at_the_budget() {
     let field=chain();
     let budget=Constitution::initial(&field,OPEN_BUDGET).unwrap().exact_bits()+1;
     let theta=Constitution::initial(&field,budget).unwrap();
@@ -1377,9 +1381,27 @@ fn unresolved_contact_material_is_refused_atomically_at_the_existing_budget() {
         gradient:FactorGradient::Storage { contact:0,gradient },
         energy:Rat::zero(),covector:Rat::one(),
     }],vec![]).with_reach(chain_reach());
-    assert!(matches!(theta.deposited(&deposit),Err(HnnError::ConstitutionBudget { .. })));
+    let open=Constitution::initial(&field,OPEN_BUDGET).unwrap();
+    let (unanswered,_)=open.deposited(&deposit).unwrap();
+    assert!(unanswered.exact_bits()>budget);
+    let (next,reading)=theta.deposited(&deposit).unwrap();
     assert_eq!(theta,before);
-    assert!(theta.carried_remainders().is_empty());
+    assert!(next.exact_bits()<=budget);
+    assert_eq!(next.contact_storage(0),theta.contact_storage(0));
+    eprintln!("forgetting {:?}", reading.forgotten);
+    assert!(!reading.forgotten.is_empty());
+    assert!(reading.forgotten.iter().all(|taken| taken.locus==Locus::Channel(0)
+        && taken.kind==crate::hnn::constitution::Forgotten::Precision));
+    let lattice=theta.lattice(Locus::Channel(0)).unwrap();
+    for taken in &reading.forgotten {
+        let fine=Lattice::new(lattice.exponent()+crate::hnn::constitution::gamma_length(taken.clock)).unit();
+        assert!(taken.released.iter().all(|(_,_,part)| part.abs()<=fine));
+    }
+    for (locus,_,_,r) in next.carried_remainders() {
+        if locus==Locus::Channel(0) {
+            assert!(-lattice.unit()/integer(2)<=r && r<lattice.unit()/integer(2));
+        }
+    }
 }
 
 /// Lean `HNN/LatticeDeposit.{carry_zero, carry_entry_zero}`: a deposit whose updates are all zero
@@ -1748,14 +1770,15 @@ fn reaction_deposits_have_zero_storage_growth() {
     assert_eq!(grown.storage_product, Rat::one() + &grown.storage_growth);
 }
 
-/// Design (d), the budget and stop rule: a deposit whose successor exceeds `B_Θ` is refused with
-/// `ConstitutionBudget`, naming the loci that grew most; the predecessor stays published, and no
-/// further deposit is admitted.
+/// Design (d)'s budget and its answer (the forgetting record §6): one bit above the declared
+/// initial constitution, no forgetting fits a deposit's successor (the receiving locus's content
+/// alone grows past that bit), so each deposit is refused with `ConstitutionBudget`, naming the loci
+/// that grew most, and the predecessor stays published. The resident is never stopped: every later
+/// window's deposit is taken on its own and answered the same way.
 #[test]
-fn the_budget_refuses_the_successor_and_keeps_the_predecessor() {
+fn a_deposit_no_forgetting_fits_is_refused_and_the_next_is_taken_on_its_own() {
     let field = chain();
     let (current, _) = moment(&field, 11, 0);
-    // One bit above the declared initial constitution: the first deposit that grows it is refused.
     let budget = Constitution::initial(&field, OPEN_BUDGET)
         .unwrap()
         .exact_bits()
@@ -1768,7 +1791,6 @@ fn the_budget_refuses_the_successor_and_keeps_the_predecessor() {
         .ingest(&mut resident, None, &encoded(&field, &[1, 2, 3, 0, 2, 1, 3]))
         .unwrap();
     let phases = resident.admitted()[0].clone();
-    let mut refused = None;
     for _ in 0..4 {
         let (pending, _) = reference
             .refine(&mut resident, &moment_id, &phases)
@@ -1776,39 +1798,20 @@ fn the_budget_refuses_the_successor_and_keeps_the_predecessor() {
         let (staged, _) = reference
             .compare(&mut resident, pending, &encoded(&field, &[2, 1]))
             .unwrap();
-        match reference.deposit(&mut resident, staged) {
-            Ok(_) => continue,
-            Err(error) => {
-                refused = Some(error);
-                break;
-            }
-        }
-    }
-    let Some(HnnError::ConstitutionBudget {
-        bits,
-        budget: declared,
-        loci,
-        ..
-    }) = refused
-    else {
-        panic!("the budget refuses: {refused:?}");
-    };
-    assert!(bits > declared && !loci.is_empty());
-    let stop = resident.stopped().unwrap().commit;
-    assert_eq!(resident.constitution().commit(), stop);
-    if stop == 0 {
+        let refused = reference.deposit(&mut resident, staged);
+        let Err(HnnError::ConstitutionBudget {
+            bits,
+            budget: declared,
+            commit,
+            loci,
+        }) = refused
+        else {
+            panic!("the budget refuses past every forgetting: {refused:?}");
+        };
+        assert!(bits > declared && !loci.is_empty());
+        assert_eq!(commit, 0);
         assert_eq!(resident.constitution(), &before);
     }
-    let (pending, _) = reference
-        .refine(&mut resident, &moment_id, &phases)
-        .unwrap();
-    let (staged, _) = reference
-        .compare(&mut resident, pending, &encoded(&field, &[0, 0]))
-        .unwrap();
-    assert!(matches!(
-        reference.deposit(&mut resident, staged),
-        Err(HnnError::DepositsStopped { .. })
-    ));
 }
 
 /// Lean `HNN/Normal.standing_deposit`, `sheetClass_locally_constant`, `sheet_fold_witness`: the

@@ -394,7 +394,7 @@ fn exposed(
     reception: crate::hnn::reference::Reception,
 ) -> (u64, Vec<crate::hnn::constitution::PriorMove>, NormalLaw) {
     use crate::hnn::field::Current;
-    use crate::hnn::port::{ExecutionPort, Handle};
+    use crate::hnn::port::ExecutionPort;
     use crate::hnn::reference::{Reference};
 
     let reference = Reference::campaign_one().with_reception(reception);
@@ -409,11 +409,7 @@ fn exposed(
             let (staged, _) = reference
                 .compare(&mut resident, pending, &encoded(&field, span))
                 .unwrap();
-            if resident.stopped().is_some() {
-                reference
-                    .discard(&mut resident, Handle::Staged(staged))
-                    .unwrap();
-            } else {
+            {
                 let returned = reference.deposit(&mut resident, staged).unwrap();
                 let reading = returned.deposit.into_present().expect("a published deposit");
                 deposits += 1;

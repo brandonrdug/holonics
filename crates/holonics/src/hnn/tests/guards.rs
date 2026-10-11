@@ -271,8 +271,9 @@ fn guard_five_the_collapse_runs_only_at_the_carry_out() {
     );
 }
 
-/// Guard 15: a successor over the budget is a typed refusal that names the loci that grew; the
-/// predecessor is untouched and nothing is rounded to fit.
+/// Guard 15: a successor that every admitted forgetting leaves over the budget (October 11, the
+/// forgetting record: here the contact's storage step itself passes `B_Θ`) is a typed refusal that
+/// names the loci that grew; the predecessor is untouched and nothing is rounded unreported to fit.
 #[test]
 fn guard_fifteen_the_budget_is_refused_never_rounded() {
     let field = chain();

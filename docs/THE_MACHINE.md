@@ -721,7 +721,8 @@ tests can comb through anything valuable").
 11. **Learning is locating keys and depositing covectors,** never "a current changes a later
     current's standing". Keys change only through `locate_keys`. The constitution, the standings
     `q` included, changes only through `deposit` of a `compare` return and through the collapse
-    (design (a), "The light is the change"). `refine` has no path to it.
+    (design (a), "The light is the change"); a budget's forgetting (guard 15) is part of the
+    deposit's one publication, never a port method of its own. `refine` has no path to it.
 12. **No floats.** `#![deny(clippy::float_arithmetic)]`, and `f32`/`f64` are disallowed types.
 13. **No compatibility.** There is one exact code, `Field::describe`; no legacy reader, alias or
     `Legacy` law arm.
@@ -732,8 +733,14 @@ tests can comb through anything valuable").
     takes a free tolerance: `release` reads its receiving phases' grain, and the collapse releases
     only exact complements (R2 §2), never a carried remainder. A deposit's released tail is fixed by
     the locus's deposit count, reported in its receipt, and bounded over every aeon since the locus's founding
-    (`HNN/LatticeDeposit`). A constitution over its bit budget is refused
-    (`ConstitutionBudget`); its declaration is not silently coarsened (R3 §5).
+    (`HNN/LatticeDeposit`). A deposit whose successor exceeds the bit budget is answered by a
+    reported forgetting (carried precision below the fine lattice, then confidence at the least
+    evidenced addresses of a normal law; each release exact in the reading,
+    `hnn::constitution::Forgetting`), never a stop; only a successor past every forgetting is
+    refused (`ConstitutionBudget`), and the next deposit is taken on its own. Nothing is silently
+    coarsened (R3 §5; the
+    [forgetting record](../research/records/2026-10-11_A_BUDGET_NEVER_STOPS_DEPOSITION_IT_FORGETS_PRECISION_AND_CONFIDENCE_AT_RETAINED_ADDRESSES.md),
+    October 11).
 16. **No change outlives its word (R2 C2c, C3), or its refinement.** `Current` has no wave or
     contact-state field. Waves and contact states are fields of `Word` only, created at zero by its
     open and dropped at its return (`compile_fail` on building a `Current` from a `Word`'s waves).

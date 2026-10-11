@@ -192,7 +192,8 @@ pub mod word;
 
 pub use chart::{ChartKey, ChartReading, ChartStart, ChartWords, Charts, Remainders, WordLattice};
 pub use constitution::{
-    Carrier, CarrierBits, Constitution, Family, Lattice, Locus, NormalLaw, Reach, StepReading,
+    Carrier, CarrierBits, Constitution, Family, Lattice, Locus, NormalLaw, Reach, Forgetting,
+    Forgotten, StepReading,
 };
 pub use contact::{
     BreakReceipt, ContactLock, ContactReading, KindCensus, LockDeclaration, SiteReading,
@@ -360,7 +361,7 @@ pub enum HnnError {
     #[error("the crib of {cells} cells has no pair at offset {offset}")]
     Crib { cells: usize, offset: usize },
     #[error(
-        "the successor constitution's {bits} exact bits exceed its budget of {budget} at commit {commit}; the loci that grew most: {loci:?}"
+        "the successor constitution's {bits} exact bits exceed its budget of {budget} at commit {commit}, after every admitted forgetting; the loci that grew most: {loci:?}"
     )]
     ConstitutionBudget {
         bits: u64,
@@ -440,8 +441,6 @@ pub enum HnnError {
         "the deposit's storage growth is not certified: no dyadic ε in the declared search makes Q_(k+1) ⪯ (1 + ε) Q_k on the contacts' and resonators' storage forms"
     )]
     UncertifiedStorage,
-    #[error("deposits stopped at commit {commit}, when the constitution reached its budget")]
-    DepositsStopped { commit: u64 },
     #[error(
         "the deposit was staged at commit {staged}; the published constitution is at {published}"
     )]

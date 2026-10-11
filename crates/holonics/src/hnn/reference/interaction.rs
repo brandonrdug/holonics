@@ -373,9 +373,6 @@ impl Resident {
             }
         }
         let moved = next != self.constitution;
-        if moved && self.stop.is_some() {
-            return Err(HnnError::DepositsStopped { commit: self.constitution.commit() });
-        }
         let mut next_charts = charts.unwrap_or_else(|| self.charts.clone());
         let mut next_tally = self.tally.clone();
         let mut next_ledger = self.ledger.clone();
