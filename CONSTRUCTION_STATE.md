@@ -34,7 +34,16 @@ Since October 8 Claude leads the construction and Epime coordinates and reviews 
     retained addresses, and every present reading stays exact. **Its gate (a) failed:** past the old stop
     one deposit lands, then 11 are refused, because the receiving locus's content (phase statistics, tree,
     population) outgrows `B_Θ`. Folding content into dormant modes is the next loop.
-- **In progress:** L6 (the fluid medium), L7 (the globe receiver), L5b (the wave-digital equality).
+  - **L6, the fluid medium executes as a Holon** (merged `02d8d43f5`;
+    [record](research/records/2026-10-11_THE_FLUID_MEDIUM_EXECUTES_AS_A_HOLON_ONE_COUPLING_PER_TICK_INSIDE_A_CONE_OF_ONE_HOP.md)).
+    - Each tick runs one coupling inside a one-hop cone: the wave chain's shears, one transport colour, or one
+      face colour.
+    - The balance closes every tick with residual `0`, and the heat reaches the thermal port exactly.
+    - Kelvin's circulation moves by exactly its Lamb flux.
+    - Helicity is read and is not conserved by this scheme.
+    - A linear ring joins through a pressure port.
+    - The whole-complex midpoint is a dense screened Poisson solve, so it is not the executed tick.
+- **In progress:** L7 (the globe receiver), L5b (the wave-digital equality).
 - **Open:**
   - L3's resident re-chart, pair-port square and split;
   - L4;
