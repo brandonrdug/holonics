@@ -1,0 +1,3 @@
+# related laws: cargo test -p holonics --lib -- hnn::tests::wave_digital hnn::tests::propagation holon::conformance holarchy --test-threads=4; guard 900 s
+test result: ok. 112 passed; 0 failed; 0 ignored; 0 measured; 1168 filtered out; finished in 11.84s
+MEASURE exit=0 wall_ms=21232 peak_rss_kib=2557328
