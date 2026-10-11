@@ -600,3 +600,98 @@ fn one_aeon_can_read_negative_entropy() {
     assert!(reading.entropy < Rat::one());
     assert!(reading.crosses());
 }
+
+/// `Physics/Thermal/Exchange.reservoir_entropy_limit` (owed in #62): the reservoir books `ΔU/T` exactly and its
+/// support returns the energy it gave, so its temperature and energy are unchanged; a
+/// nonpositive temperature is refused, and the reservoir of a cell keeps its temperature and
+/// drops its capacity.
+#[test]
+fn a_reservoir_books_the_clausius_entropy_and_its_support_returns_the_energy() {
+    let reservoir = Reservoir::new(integer(3)).unwrap();
+    let gave = reservoir.receive(&rat(-3, 4));
+    assert_eq!(gave.entropy, rat(-1, 4));
+    assert_eq!(gave.support_return, rat(3, 4));
+    assert_eq!(&gave.received + &gave.support_return, Rat::zero());
+    let took = reservoir.receive(&rat(3, 2));
+    assert_eq!((took.entropy, took.support_return), (rat(1, 2), rat(-3, 2)));
+    assert!(matches!(
+        Reservoir::new(Rat::zero()),
+        Err(ThermalError::Coefficient { .. })
+    ));
+    assert_eq!(Reservoir::of_cell(&cell(integer(2), integer(6))), reservoir);
+    assert_eq!(
+        reservoir.cell(&integer(2)).unwrap(),
+        cell(integer(2), integer(6))
+    );
+}
+
+/// `Physics/Thermal/Exchange.cell_entropy_lt_reservoir`, `reservoir_entropy_limit` (owed in #62): at the
+/// reservoir's temperature every finite cell's Clausius enclosure has the reservoir's `ΔU/T` as
+/// its upper end, whatever its capacity; the series enclosure of the logarithm lies strictly below
+/// that end for `ΔU ≠ 0`, and the gap shrinks as the capacity grows. Capacities 2, 20, 200 and
+/// 2000 at `T = 3`, `ΔU = −3/4` (the cell gives) and `+3/4` (the cell receives).
+#[test]
+fn a_finite_cell_never_books_more_entropy_than_the_reservoir_and_approaches_it() {
+    let reservoir = Reservoir::new(integer(3)).unwrap();
+    for received in [rat(-3, 4), rat(3, 4)] {
+        let booked = reservoir.receive(&received).entropy;
+        let mut last_gap = None;
+        for capacity in [2, 20, 200, 2000] {
+            let before = reservoir.cell(&integer(capacity)).unwrap();
+            let after = cell(integer(capacity), before.energy() + &received);
+            let clausius = EntropyEnclosure::of_cell(&before, &after);
+            assert_eq!(clausius.upper, booked);
+            let sharp = EntropyEnclosure::of_cell_sharp(&before, &after).unwrap();
+            assert!(sharp.upper < booked, "strict: C log(U'/U) < ΔU/T");
+            assert!(sharp.lower >= clausius.lower && sharp.upper <= clausius.upper);
+            let gap = &booked - &sharp.upper;
+            if let Some(previous) = last_gap {
+                assert!(gap < previous, "the gap shrinks with the capacity");
+            }
+            last_gap = Some(gap);
+        }
+    }
+}
+
+/// `Physics/Thermal/Exchange.finite_bath_destroys_entropy` (owed in #62): a change the Clausius readings only
+/// touch zero for is decided by the series enclosure. The ensemble gains `1/4` while a cell of
+/// capacity 2 and energy 6 gives `3/4`: the Clausius total is `[−1/28, 0]` (undecided, its upper
+/// end touches zero), and the sharp total is strictly negative, between `−1/58` and `−1/64`.
+#[test]
+fn the_sharp_enclosure_decides_the_sign_the_clausius_readings_only_touch() {
+    let (before, after) = (cell(integer(2), integer(6)), cell(integer(2), rat(21, 4)));
+    let ensemble = EntropyEnclosure::point(rat(1, 4));
+    let clausius = EntropyEnclosure::of_cell(&before, &after);
+    assert_eq!(
+        (clausius.lower.clone(), clausius.upper.clone()),
+        (rat(-2, 7), rat(-1, 4))
+    );
+    let touching = ensemble.plus(&clausius);
+    assert_eq!(
+        (touching.lower.clone(), touching.upper.clone()),
+        (rat(-1, 28), Rat::zero())
+    );
+    assert_eq!(touching.second_law(), SecondLaw::Undecided);
+    let sharp = ensemble.plus(&EntropyEnclosure::of_cell_sharp(&before, &after).unwrap());
+    assert_eq!(sharp.second_law(), SecondLaw::Violated);
+    assert!(sharp.lower > rat(-1, 58) && sharp.upper < rat(-1, 64));
+    assert!(!sharp.is_certified_nonnegative());
+    assert_eq!(
+        EntropyEnclosure::point(Rat::zero()).second_law(),
+        SecondLaw::Certified
+    );
+    assert_eq!(
+        EntropyEnclosure::point(rat(-1, 10)).second_law(),
+        SecondLaw::Violated
+    );
+}
+
+/// A cell whose capacity changed across the tick is not one cell: the sharp enclosure refuses it.
+#[test]
+fn the_sharp_enclosure_refuses_two_capacities() {
+    let refused = EntropyEnclosure::of_cell_sharp(
+        &cell(integer(2), integer(6)),
+        &cell(integer(3), integer(6)),
+    );
+    assert!(matches!(refused, Err(ThermalError::Coefficient { .. })));
+}

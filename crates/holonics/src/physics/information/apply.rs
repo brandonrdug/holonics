@@ -1,15 +1,16 @@
 //! The ratio covector at a thermal port: the port's constitution, the protocol's work, heat and
-//! production, and the heat's return to the bath.
+//! production, the heat's return to the bath and the closed second-law account.
 
 use num_traits::{One, Zero};
 
 use crate::aeon::PositiveLaw;
-use crate::physics::thermal::{EntropyEnclosure, ThermalCell};
+use crate::physics::thermal::{EntropyEnclosure, Reservoir, SecondLaw, ThermalCell};
 use crate::ratio::exponentiated::exponentiate;
 use crate::ratio::surprisal::SymbolicSurprisal;
 use crate::ratio::{LogRatio, Rat};
 
 use super::InformationError;
+use super::bath::{BathEntropy, BathReturn, ClosedEntropy};
 
 pub(super) fn same_extent(
     what: &'static str,
@@ -82,15 +83,6 @@ pub fn canonical_state(levels: &[SymbolicSurprisal]) -> Result<PositiveLaw, Info
     )?)
 }
 
-/// The value of a form whose only prime is `2` (`log₂ 2 = 1`): a rational number of bits.
-fn rational_bits(form: &SymbolicSurprisal) -> Option<Rat> {
-    match form.terms().iter().collect::<Vec<_>>().as_slice() {
-        [] => Some(Rat::zero()),
-        [(2, coefficient)] => Some((*coefficient).clone()),
-        _ => None,
-    }
-}
-
 /// [definition] **One level's ratio covector**: its modulus face `log₂|R|²`, the intensity ratio
 /// `log₂(q/p)` of the target to the produced population, and its phase face when it comes from the
 /// owner's lift of `log(ψ_T/ψ_H)`.
@@ -128,17 +120,32 @@ impl LevelCovector {
     }
 }
 
-/// [definition] **A thermal port**: a bath (a K3 [`ThermalCell`] at temperature `T`), the port's
+/// [definition] **A thermal port**: a bath (an ideal [`Reservoir`] at temperature `T`), the port's
 /// levels `E` in units of `k_B T ln 2`, and its reference `q`, canonical for the levels (Lean
 /// `PortWork.Canonical`): `Eᵢ + log₂ qᵢ = −log₂ Z` for every level.
 ///
+/// [definition; agent-inferred] **The bath is an ideal reservoir.** The protocol relaxes to the
+/// canonical state of the shifted levels, restores the levels quasi-statically and books every
+/// heat as `Q/T`, all at the one temperature `T`. That is a reservoir's: a finite cell's
+/// temperature moves by `ΔU/C` as the ensemble draws `ΔU`, and its entropy `C log(U'/U)` is then
+/// strictly below the reservoir's `ΔU/T` (Lean `cell_entropy_lt_reservoir`, owed in #62), so the
+/// same protocol booked against a finite cell destroys entropy (Lean
+/// `finite_bath_destroys_entropy`, owed in #62). Joining the cell's temperature motion into
+/// relaxation and restoration is a representation refusal of this carrier, not inexact
+/// mathematics: the joint equilibrium temperature `T_f` is an exact constraint identity (an
+/// implicit energy equation), but the canonical weights `2^(−Eᵢ T/T_f)` and the restoring leg's
+/// `∫ dQ/T(U)` are values the carrier of forms in `log₂ p` over ℚ does not hold, and the join
+/// stays open until the constraint-identity carrier supplies them. The reservoir's energy is
+/// returned by an external support ([`BathReturn::support_return`]);
+/// [`PortApply::closed_entropy_against`] reads what the idealization costs against a finite cell.
+///
 /// [definition; agent-inferred] **The unit map.** One port unit of energy, `k_B T ln 2`, is `T`
 /// units of the bath's energy when the bath's capacity is read in units of `k_B ln 2`; under that
-/// reading the K3 entropy chart `C log U` is in bits, the port's own entropy unit. Reason: the
-/// port's heat then enters the bath's rational first law without evaluating `ln 2`.
+/// reading the thermal entropy chart `C log U` is in bits, the port's own entropy unit. Reason: the
+/// port's heat then enters the bath's first law without evaluating `ln 2`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ThermalPort {
-    bath: ThermalCell,
+    bath: Reservoir,
     levels: Vec<SymbolicSurprisal>,
     reference: PositiveLaw,
 }
@@ -147,7 +154,7 @@ impl ThermalPort {
     /// [proved-derived; implemented-exact] A port, refused unless the reference is canonical for
     /// the levels, decided exactly on the forms (Lean `Canonical`).
     pub fn new(
-        bath: ThermalCell,
+        bath: Reservoir,
         levels: Vec<SymbolicSurprisal>,
         reference: PositiveLaw,
     ) -> Result<Self, InformationError> {
@@ -178,14 +185,14 @@ impl ThermalPort {
     /// [proved-derived; implemented-exact] The port whose reference is the canonical state computed
     /// from its levels ([`canonical_state`]).
     pub fn of_levels(
-        bath: ThermalCell,
+        bath: Reservoir,
         levels: Vec<SymbolicSurprisal>,
     ) -> Result<Self, InformationError> {
         let reference = canonical_state(&levels)?;
         Self::new(bath, levels, reference)
     }
 
-    pub fn bath(&self) -> &ThermalCell {
+    pub fn bath(&self) -> &Reservoir {
         &self.bath
     }
 
@@ -227,6 +234,8 @@ pub struct PortApply {
     pub reference: PositiveLaw,
     /// `ΔU = U(E, after) − U(E, p)`.
     pub internal_change: SymbolicSurprisal,
+    /// `ΔS = H₂(after) − H₂(p)`: the ensemble's entropy change, from the owner's cross-entropy.
+    pub entropy_change: SymbolicSurprisal,
     /// `σ = H₂(after) − H₂(p) − (Q_rel + Q_res)`, from the entropies and the heats (Lean
     /// `protocolProduction`).
     pub production: SymbolicSurprisal,
@@ -241,6 +250,9 @@ pub struct PortApply {
     /// `σ_free = H₂(q) − H₂(p) − (U(E, q) − U(E, p))`, free relaxation's production (Lean
     /// `freeProduction`).
     pub free_production: SymbolicSurprisal,
+    /// What the port's reservoir returned for the heat drawn: its energy, its entropy and its
+    /// external support's return.
+    pub bath: BathReturn,
 }
 
 impl PortApply {
@@ -283,40 +295,68 @@ impl PortApply {
             .minus(&self.free_production.minus(&self.production))
     }
 
+    /// `ΔU − (W_q + W_r + Q)`: the first law over both legs, with its residual reported (Lean
+    /// `protocol_first_law`). Each heat is computed from its own leg's energy balance, so the
+    /// residual is an independent check of the work and the heats.
+    pub fn first_law_residual(&self) -> SymbolicSurprisal {
+        self.internal_change.minus(&self.work().plus(&self.heat()))
+    }
+
+    /// [proved-derived; implemented-exact] **The closed entropy account against the port's ideal
+    /// reservoir** (Lean `protocol_production_nonneg`; the reservoir as the `C → ∞` limit, Lean
+    /// `reservoir_entropy_limit`, owed in #62): the ensemble's `ΔS` and the reservoir's exact
+    /// `−Q`. Their sum is the protocol's production `σ`, and its sign is decided, not inferred from
+    /// the identity `σ = D₂(p‖q′)`.
+    pub fn closed_entropy(&self) -> ClosedEntropy {
+        ClosedEntropy {
+            ensemble: self.entropy_change.clone(),
+            bath: BathEntropy::Exact(self.bath.entropy.clone()),
+        }
+    }
+
+    /// [proved-derived; implemented-exact] **The same heat drawn from a finite cell instead of the
+    /// port's reservoir**: the cell at the reservoir's temperature gives `T·Q` and its entropy
+    /// `C log(U'/U)` is enclosed by the series and the Clausius readings
+    /// ([`EntropyEnclosure::of_cell_sharp`]). The fixed-temperature protocol presupposes the
+    /// reservoir, whose entropy is the cell's upper Clausius reading; against the cell the matched
+    /// protocol's total is strictly negative (Lean `finite_bath_destroys_entropy`, owed in #62),
+    /// and this account decides it. Refused when the cell is not at the reservoir's temperature,
+    /// when the heat is irrational (the cell's rational energy cannot receive it exactly), or when
+    /// the cell would be emptied.
+    pub fn closed_entropy_against(
+        &self,
+        cell: &ThermalCell,
+    ) -> Result<ClosedEntropy, InformationError> {
+        if cell.temperature() != self.bath.temperature {
+            return Err(InformationError::BathTemperature {
+                reservoir: Box::new(self.bath.temperature.clone()),
+                cell: Box::new(cell.temperature()),
+            });
+        }
+        let given = self.bath.rational_energy_given()?;
+        let after = ThermalCell::new(cell.capacity().clone(), cell.energy() - given)?;
+        Ok(ClosedEntropy {
+            ensemble: self.entropy_change.clone(),
+            bath: BathEntropy::Enclosed(EntropyEnclosure::of_cell_sharp(cell, &after)?),
+        })
+    }
+
     /// Whether every law closes exactly: the restoration returns the reference, the restoring leg
-    /// produces nothing, the protocol produces `D₂(p‖q′)`, the Gibbs/KL identity, the extracted
-    /// work, free relaxation's production and work-or-production.
+    /// produces nothing, the protocol produces `D₂(p‖q′)`, the first law over both legs, the
+    /// Gibbs/KL identity, the extracted work, free relaxation's production and work-or-production,
+    /// **and the closed second law is certified** (`ΔS_ensemble + ΔS_bath ≥ 0`, decided). A
+    /// balance alone does not certify the second law: [`PortApply::closed_entropy_against`] on a
+    /// finite cell is the counterexample.
     pub fn balances(&self) -> bool {
         self.after == self.reference
             && self.restore_production.is_zero()
             && self.production_residual().is_zero()
+            && self.first_law_residual().is_zero()
             && self.gibbs_kl_residual().is_zero()
             && self.extracted_work_residual().is_zero()
             && self.free_production_residual().is_zero()
             && self.work_or_production_residual().is_zero()
-    }
-
-    /// [proved-derived; implemented-exact] **The heat returns to the bath**: the K3 cell after the
-    /// ensemble drew `Q`, `U_bath − T·Q` in the bath's units (the port's unit map). Refused when the
-    /// heat's form is irrational, which the bath's rational first law cannot receive exactly, or when
-    /// the bath would be emptied.
-    pub fn bath_after(&self, port: &ThermalPort) -> Result<ThermalCell, InformationError> {
-        let heat = self.heat();
-        let bits = rational_bits(&heat).ok_or(InformationError::IrrationalHeat { heat })?;
-        let bath = port.bath();
-        Ok(ThermalCell::new(
-            bath.capacity().clone(),
-            bath.energy() - bath.temperature() * bits,
-        )?)
-    }
-
-    /// The bath's entropy change over the protocol, enclosed (Lean
-    /// `Physics/Thermal/Exchange.cell_entropy_enclosure`).
-    pub fn bath_entropy(&self, port: &ThermalPort) -> Result<EntropyEnclosure, InformationError> {
-        Ok(EntropyEnclosure::of_cell(
-            port.bath(),
-            &self.bath_after(port)?,
-        ))
+            && matches!(self.closed_entropy().second_law(), Ok(SecondLaw::Certified))
     }
 }
 
@@ -362,7 +402,8 @@ pub fn apply(
     let heat = relax_heat.plus(&restore_heat);
     let entropy_before = entropy(population)?;
     let entropy_after = entropy(&after)?;
-    let production = entropy_after.minus(&entropy_before).minus(&heat);
+    let entropy_change = entropy_after.minus(&entropy_before);
+    let production = entropy_change.minus(&heat);
     let restore_production = entropy_after
         .minus(&entropy(&relaxed)?)
         .minus(&restore_heat);
@@ -392,6 +433,8 @@ pub fn apply(
         restore_heat,
         after,
         reference: reference.clone(),
+        bath: BathReturn::of_heat(port.bath(), &heat),
+        entropy_change,
         production,
         restore_production,
         free_energy_drop,

@@ -4,6 +4,7 @@ use num_traits::{One, Signed, Zero};
 
 use crate::holon::{Holon, HolonError, PortHolon};
 use crate::ratio::Rat;
+use crate::ratio::algebraic::{ExactInterval, ln_enclosure};
 use crate::ratio::linear::inertia::SymmetricForm;
 use crate::ratio::linear::vector::matrix;
 
@@ -109,15 +110,73 @@ pub struct EntropyEnclosure {
     pub upper: Rat,
 }
 
+/// [definition] **What an entropy enclosure decides about the second law** (`ΔS ≥ 0`). An
+/// enclosure that touches zero from below decides nothing: a balance that closes is not this
+/// certificate.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SecondLaw {
+    /// The whole enclosure is nonnegative: `ΔS ≥ 0` holds.
+    Certified,
+    /// The whole enclosure is strictly negative: entropy is destroyed.
+    Violated,
+    /// Zero lies inside the enclosure, or at its upper end: the sign is not decided.
+    Undecided,
+}
+
 impl EntropyEnclosure {
+    /// A change known exactly.
+    pub fn point(value: Rat) -> Self {
+        Self {
+            lower: value.clone(),
+            upper: value,
+        }
+    }
+
     /// [proved-derived; implemented-exact] **One cell's entropy over a tick**:
     /// `ΔU · C/U' ≤ C log(U'/U) ≤ ΔU · C/U` (Lean `Physics/Thermal/Exchange.cell_entropy_enclosure`).
-    /// The two cells share one capacity.
+    /// The two cells share one capacity. The upper end is the Clausius reading at the start,
+    /// `ΔU/T`: exactly what an ideal [`super::Reservoir`] at that temperature books for the same
+    /// energy (Lean `cell_entropy_lt_reservoir`, owed in #62).
     pub fn of_cell(before: &ThermalCell, after: &ThermalCell) -> Self {
         let change = after.energy() - before.energy();
         Self {
             lower: &change * after.inverse_temperature(),
             upper: change * before.inverse_temperature(),
+        }
+    }
+
+    /// [proved-derived; implemented-exact] **One cell's entropy over a tick, with the logarithm
+    /// enclosed**: `C · ln(U'/U)` from the series enclosure
+    /// [`crate::ratio::algebraic::ln_enclosure`] (held outward on its declared dyadic grid), met
+    /// with the Clausius readings of [`EntropyEnclosure::of_cell`]. Both enclose the same
+    /// `C log(U'/U)`, so their meet does. The Clausius readings are the tighter where `U'` is
+    /// within the grid of `U`, the series everywhere else: the series decides the sign of a change
+    /// that the Clausius readings only touch zero for (`ln(1 − x) < −x`, strictly). The two cells
+    /// share one capacity.
+    pub fn of_cell_sharp(before: &ThermalCell, after: &ThermalCell) -> Result<Self, ThermalError> {
+        if before.capacity() != after.capacity() {
+            return Err(ThermalError::Coefficient {
+                what: "a cell's heat capacity across a tick",
+                value: after.capacity().clone(),
+                requirement: "equal to its capacity before the tick",
+            });
+        }
+        let clausius = Self::of_cell(before, after);
+        let log = ln_enclosure(&(after.energy() / before.energy()))?;
+        let capacity = before.capacity();
+        let series = (capacity * &log.lower, capacity * &log.upper);
+        let met = ExactInterval::new(clausius.lower.max(series.0), clausius.upper.min(series.1))?;
+        Ok(Self {
+            lower: met.lower,
+            upper: met.upper,
+        })
+    }
+
+    /// The enclosure of an exactly enclosed change, in the same entropy unit.
+    pub fn of_interval(interval: ExactInterval) -> Self {
+        Self {
+            lower: interval.lower,
+            upper: interval.upper,
         }
     }
 
@@ -132,6 +191,18 @@ impl EntropyEnclosure {
     /// Whether the enclosure certifies `ΔS ≥ 0`.
     pub fn is_certified_nonnegative(&self) -> bool {
         !self.lower.is_negative()
+    }
+
+    /// [definition] **What the enclosure decides of `ΔS ≥ 0`**: certified when its lower end is
+    /// nonnegative, violated when its upper end is strictly negative, otherwise undecided.
+    pub fn second_law(&self) -> SecondLaw {
+        if self.is_certified_nonnegative() {
+            SecondLaw::Certified
+        } else if self.upper.is_negative() {
+            SecondLaw::Violated
+        } else {
+            SecondLaw::Undecided
+        }
     }
 }
 
