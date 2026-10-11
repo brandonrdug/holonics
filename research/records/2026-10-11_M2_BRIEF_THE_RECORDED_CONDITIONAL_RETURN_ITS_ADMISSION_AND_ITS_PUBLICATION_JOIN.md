@@ -135,7 +135,7 @@ own carrier, and under the fixed scope neither is a deposited material return. R
   - Under the fixed `a`, material and recorded-opening scope, these exterior returns contribute zero to the material
     pairing.
 - **The direction published** is the declared partial covector from `return_contact`, without the opening crossing's
-  material term (`J_open` owed).
+  material term. The contact route's direct return drops `J_open`; the held-variation route already carries it (below).
 - **The certificate** is `FiniteDecrease`'s `decide(L, X, L′, X′, witness)`, unchanged, evaluated on the candidate's
   actual carried recorded execution: a re-read from the Word's own opening under `θ′`, including that crossing. The
   differential pairing is the tangent limit and is never the certificate.
@@ -386,7 +386,8 @@ Until both exist, the fixture's cold check is the second publication's own const
   - teaching from generated-action provenance;
   - an objective on `e` or on boundary work;
   - deposition of recorded-ring material;
-  - the opening dual `J_open`, owed;
+  - the opening dual on the direct contact return (it exists on the held-variation route, whose recorded and charted
+    join is being traced);
   - a participating world beside a recording;
   - a held variation;
   - a nonzero carried enclosure.
@@ -452,6 +453,28 @@ derivations do not exist, because the consumer we selected lacks a connection. T
   `d950a6010`; and the charted-physical-learning, native-material-learning, contact-tangent and continued-credit work.
 - An item is called a new derivation only when that trace shows the existing solution does not reach the intended
   architecture, with the exact representation or consumer mismatch named.
+
+**Existing solutions recovered so far** (Codex 59f385ff; to be traced into the recording's representation):
+- **The resonator's own learning.**
+  - The record `2026-09-26_THE_RESONATOR_RETURNS_ITS_WAVE_AND_THE_COMPARISON_REACHES_ITS_MATERIAL`.
+  - Lean `Ring`'s `loaded_material_rate_tangent` and `loaded_tick_material_variation`.
+  - `port::pull_back`, `reference::compose` and `Constitution`'s gain deposition.
+  - `tests/resonator_deposit.rs`: an actual changed next solve and output, atomic gain families, carrier and backtrack,
+    and material work.
+  - **The mismatch:** contact-only raw Gram families against resonator scalar-gain families, plus the recording's
+    exterior-drive branch and its separate state lattice.
+- **The prefix return and the opening covector.** `HeldContactVariation` retains `EndChange` differential columns (no
+  old Words or source occurrences), with `g_total = g_word + J_open* μ_open` and a full held-momentum rebase, in exact
+  unsplit scope. The recorded and charted join must be derived and checked; no adjoint tape is invented.
+- **The parameter-to-receiving response.** `ContactStationResponse`, with Schur, Frobenius and spectral enclosures. It is
+  point-only, not a finite-ray witness.
+- **Further owners:**
+  - `holon.contracting-resolvent` and `holon.transit-difference-power`;
+  - `hnn.reach-gain`, `hnn.certified-factor-step` and `hnn.pumped-span-factor`;
+  - the charted physical radius and `ContactRadiusMaps`;
+  - held-contact material variation, with its rebase and gain;
+  - `PowerForm::held` and `ReceptionCarry::crossed`;
+  - `ResidentPassage` and the normal-law serialization.
 
 ### Integration items, owners being traced (previously mislabelled as unresolved mathematics)
 

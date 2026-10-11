@@ -121,7 +121,7 @@ The qualifications remain binding:
 - **The receiver `R`, the source ports and the pair outputs:** `physical.rs::PhysicalLearning`
   (`Receiving`, `SourcePorts`, `PairOutputs`; `physical.rs:38-41`, `:225-234`).
 - **The scoped evidence:** the second publication moved one lattice cell in each of `C`, `K` and `D` and changed the
-  later response in 8 realified coordinates (one fixture, two publications, one observation; `J_open` owed).
+  later response in 8 realified coordinates (one fixture, two publications, one observation). The direct contact return drops `J_open`; the held-variation route carries it (M2 brief, "Existing solutions recovered").
 - **`FiniteDecrease`'s bound and its scope** (`continuation.rs:1117-1133`).
   - The bound concerns the same declared source, opening and comparison, with full producing and candidate bindings.
     It does not prove a changed later perception or a continuation benefit.
