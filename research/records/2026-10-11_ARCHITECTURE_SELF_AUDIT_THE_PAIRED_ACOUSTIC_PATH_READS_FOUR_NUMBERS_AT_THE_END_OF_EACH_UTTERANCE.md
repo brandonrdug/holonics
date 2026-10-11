@@ -4,6 +4,16 @@
 auditor's conclusions, on Brandon's priority relayed by Codex c9a1f48b. It is source-only: no native run, no deletion
 and no reset.]
 
+## Authorship
+
+Brandon, 15:09 UTC (relayed by Codex ed0b873d): "your recommendation has been my clearly communicated intention the
+entire time".
+
+This audit's recommendations restore Brandon's existing design: a continuous, coupled, learning and acting machine,
+with phase-rich waves and time, revisable sensory interfaces, mutual comparison of participants, and continuation from
+the retained learned whole. They are not a new architecture vision. The S3–S8 narrowing was ours, and so are the
+technical repair decisions. The restoration map is in the R6 contract.
+
 ## Position
 
 The real-data struggles since October 10 are mainly architectural, not empirical bad luck.

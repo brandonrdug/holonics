@@ -5,6 +5,104 @@ before the independent audit's synthesis. It supersedes R5 as the architectural 
 association measurement
 ([record](2026-10-11_R5_CONTRACT_PAIRED_RECEPTION_READS_REGION_MOMENTS_ACROSS_THE_WHOLE_UTTERANCE.md)).]
 
+## Authorship and the restoration map (reconciled with the independent audit's synthesis, Codex b19a3e64 and ed0b873d)
+
+This contract restores Brandon's existing design. Brandon, 15:09 UTC: "your recommendation has been my clearly
+communicated intention the entire time". The S3–S8 narrowing was ours; the equations and owners below are our
+technical decisions (agent-inferred).
+
+| Brandon's intention | Our S3–S8 narrowing | The restoration |
+|---|---|---|
+| continuous coupled learning | the acoustic producer frozen, and the transcript producer frozen after acquisition; two `W`-only deposits; `g_A` and `g_T` reported, never consumed | the conditional producing return (M2); certified material publication; a changed later consequence |
+| phase-rich waves and time | every sample enters ordered native dynamics, but the learner gets only a last-epoch four-coordinate carrier | the actual regional, phase-rich receiving family, with its unresolved fibre retained. No claim that ingress was order-blind or phase-free, and no uncertified ring 0 forgetting claim |
+| revisable sensory interfaces | the autonomous-location capability gate used as an admission prerequisite; fixed source, chart and future scopes with no revision or recovery consumer (the driven entrance corrected one route) | immediate exact admission, a provisional declared chart, and lawful rebase or enlargement from reached failure evidence (`ELEMENTARY_OBJECTS.md:822`); the valid consistency and adjoint guards kept |
+| generation and action coupled to learning | the endpoint class receipt never enters continuation; R2's action exists, but its learner is frozen (`bank_kernel.rs:1822`) | a decoded consequence published before the target, a committed action or continuation, and its received comparison returned into material learning |
+| mutual comparison of participants | the target's opening, moment and phase affect `v` but are omitted from `W`'s input; returns stop at the contact | a participant-conditioned relation: both participants in one joined field, so source, receiver and decoder move together |
+| continuation from the retained learned whole | the contact lives outside `Resident` (`wave/target.rs:217`); no source-detached remount of the composition | constitutions, current, clocks, charts, decoder and fibre suffice for the admitted future, with no source replay |
+
+## The decision: one joined field (agent-inferred, on the restoration map)
+
+**The external endpoint contact is replaced by one joined field.**
+- The recorded audio ring (a participating world with zero response derivative: M2) and the transcript's
+  driven-entrance ring are coupled by declared contacts, with the transcript ring's receiver as the decoder.
+- The native comparison is the transcript's own next arrival, the existing receiving law. Its return runs through the
+  joined Word to the contacts' and receivers' material, and stops at the recording by the world's zero derivative.
+- Learning is the field's certified publication (`FiniteDecrease`), retained in the resident.
+- The joined field's release before each transcript arrival is the human-readable boundary consequence: a character
+  class, or Hold.
+
+## The fixed acceptance (the synthesis's five points), and how the joined field meets them
+
+1. **Admission.** Both inputs are admitted immediately with exact boundary consistency only: the recording through
+   the matched port, the transcript through the driven entrance on its ring. No autonomous reproduction precondition.
+2. **Publication before the target.** Before each transcript label arrives, the joined field publishes its release:
+   the decoder's leaders at the grain, Released or Hold, and the class's character.
+3. **Reception.** The actual next label is received as the declared comparison, with every failed or ambiguous
+   consequence receipted (the failure table below). A Hold does not bar deposition.
+4. **Material.** The comparison's return reaches the contacts' and receiving rings' `C`, `K` and `D` through the
+   joined Word's transpose with M2. A certified publication changes the later release at the declared frames and
+   clocks. Movement of `W` alone is insufficient, and there is no `W`.
+5. **Remount.** A source-detached cold remount of the joined learned whole reproduces the continuation's releases
+   without input replay, from its constitution, current, clocks, charts, decoder and fibre.
+
+Failure evidence is receivable and can found or revise the relation: a refused or ambiguous arrival's receipt feeds the
+chart's provisional revision (`ELEMENTARY_OBJECTS.md:822`), never the only ingress route's permanent exclusion.
+
+## The dependency sequence (bounded; each step lands with its law test, and the gate passes)
+
+1. **M2, the recording as a participating world with zero response derivative.**
+   - The conditional transpose in `reverse_core_joined` (`port.rs:1299`; the owed return at `word/recording.rs:33`).
+   - The recorded compare and deposit admission, with the recording's continuing point transported
+     (`interaction.rs:35-65` relaxed only by that transport).
+   - The recorded ring's storage excluded from deposition.
+   - *Law test:* the exact adjoint identity `⟨ψ, δx⟩ = δΦ` for material perturbations on a recorded fixture, with
+     every unsupported scope still refused.
+   - *Lean:* the transpose identity, owed in #62.
+2. **J1, the joined field.**
+   - One field holding a recorded ring and a driven-entrance ring, coupled by contacts. `DrivenEntrance` is founded on
+     the transcript ring of a field that also holds a recording ("one source ring" generalized to one *encoded* source
+     ring beside pressure rings).
+   - The entrance's validity binds the incidence, which material publication does not change (`encoding.rs:1291`).
+   - *Law test:* the driven ring's stream law and the per-tick energy balance with the recording present.
+3. **The native learning step.**
+   - On the joined resident: the transcript's own compare against its next arrival, its return through M2, and
+     `FiniteDecrease` on the contacts and receivers.
+   - *Fixture test:* the second publication's pattern. A publication moves material and changes a later release.
+4. **The release before arrival, and failure receipts.** Published per arrival, with the failure table's evidence.
+   - *Test:* Hold and refusal receipts; a Hold arrival still deposits.
+5. **Source-detached remount of the joined whole.**
+   - `continuing_state` (`reference/passage.rs:25`) admits a held recording only with its continuing point's
+     transport. The existing cold fixtures are extended to this composition.
+   - *Test:* the remounted whole's releases equal the live whole's.
+6. **The real-corpus passage.** One bounded continuing passage of paired LibriSpeech utterances, under the acceptance
+   above and the decisive comparison below, fixed before the run.
+
+Then, and only then, the disconnected endpoint consumer and the S-series modes are retired by explicit deletion. The
+laws, fixtures, failures and evidence stay.
+
+## The decisive comparison, revised for the joined field (fixed before any run)
+
+- The units are whole utterances. The readings are, per held utterance, the exact count of correct pre-arrival
+  releases and the summed news `Φ`, each with its series.
+- **Arms:**
+  - **J:** the joined field taught on training speech and transcripts.
+  - **T:** the same joined field with silence in place of audio, which is the transcript geometry alone.
+  - **X:** taught on audio with its 160-sample regions permuted by a declared seed, keeping spectrum and duration.
+  - **I:** initial material, with no publication.
+- **Predictions:**
+  - *H_content:* J beats T, X and I in every held utterance.
+  - *H_geometry:* J ≈ T.
+  - *H_artefact:* J ≈ X.
+  - *H_prior* or no learning: J = I, with `moved = false`.
+- No probability is claimed over correlated arrivals.
+- The listening and reading output, J's pre-arrival releases written as characters, is shown to Brandon whole when
+  H_content holds.
+
+## Earlier sections, superseded where they conflict
+
+The acoustic-only loop and its L/I/S/R comparison below are retained as the M2 sub-loop's test design. The joined
+field above governs.
+
 The qualifications remain binding:
 - the memory table holds in `Q` (`33/31` against `G`, plus the lattice residuals), and ring 0's memory is unproved;
 - the autonomy obstruction is family-scoped;

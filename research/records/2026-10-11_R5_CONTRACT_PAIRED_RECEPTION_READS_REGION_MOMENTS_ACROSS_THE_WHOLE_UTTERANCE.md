@@ -1,5 +1,8 @@
 # R5 contract, proposed: paired reception reads region moments across the whole utterance
 
+**R5 is optional** (Codex b19a3e64, ed0b873d). This frozen regional association is neither a prerequisite for nor a
+substitute for restoring Brandon's design (the R6 contract).
+
 **Scope, revised on the independent audit (Codex 2416e9c5).** R5 is a *regional association measurement* contract. It
 is not the architecture's replacement. It improves temporal coverage and measures whether acoustic content is
 retained, but it keeps:
