@@ -460,3 +460,30 @@ limit. It changes the owner `compression::keys::transport`, so it is reviewed be
   unresolved rings at a fixed small cost. It is not a prerequisite for the next consequence: the located chart's
   injection, transport, receiving and decoder squares with reached residuals.
 
+
+## 8. Measured: N3's calibration finds no chart to admit through
+
+[measured, developer evidence] ([receipt](receipts/2026-10-10-librispeech-n3/N3_CALIBRATION.v1.json); the gate passed.)
+- **Codex's located-arrival contract** (d3502a34) was adopted whole:
+  - found only what training locates, as a unique fibre with all 8 labels and advances;
+  - only the residual codec's supported shape, the receiving period-8 frames `[3, 8]`, `[5, 8]`, `[7, 8]` and `[9, 8]`;
+  - admit and step every class, departures included, with no orbit-equals-arrival rule;
+  - the residual at the actual clock;
+  - a non-vacuous categorical moment claim, with the physical decoder square named as debt;
+  - the typed acoustic fibre, and a fixed mechanical acceptance.
+- **Its first step is the calibration.**
+  - Per ring, every training octant span forms one read set, located on those frames in that order within a work
+    ceiling of `10^9` units per frame (`locate_bounded`), declared before the read.
+  - The 18 rings that N2 read empty on every frame from `19-198-0000` alone are decided empty for any read set
+    containing it. This unit read the other six (5, 8, 19, 20, 21, 22) on that utterance.
+- **No chart.**
+  - On rings 5, 8, 19 and 21 the frames `[3, 8]` and `[5, 8]` are complete and empty (first empty observation 7 to 12),
+    and `[7, 8]` and `[9, 8]` are unresolved at the ceiling.
+  - On rings 20 and 22 all four frames are unresolved.
+  - No unresolved search found a single complete witness, and their remaining frontiers are small (20 to 281).
+  - No complete location is one gauge class on any ring, so no frozen located chart exists for the arrival consumer.
+  - Wall `52422355482` ns, peak resident set 50116 KiB.
+- **Reported as the contract's obstruction.** The ceiling is not raised, and no section is chosen after seeing the data.
+- **What remains lawful** (Codex's review): local sections glued over a cover (`compression::keys::local`) where one chart
+  is genuinely insufficient, as a separately fixed experiment with its sections declared before any read. The
+  physical decoder obligations (§6, §7) stand regardless.

@@ -433,6 +433,54 @@ fn periodicity_pass(b: u32, training: &[(String, Vec<i16>)], held: &[(String, Ve
     format!("§periodicity ring {b} (largest modulus {largest}): {}; ring span {} ns", lines.join("; "), started.elapsed().as_nanos())
 }
 
+/// The calibration pass of ring `b` (N3's first step, Codex's contract): the training utterances' octant spans, as
+/// one read set, located within a declared work ceiling (`TransportLocation::locate_bounded`) on each frame whose
+/// receiving period is the 8 octants (the residual codec's supported shape), in the fixed order `[3, 8]`, `[5, 8]`,
+/// `[7, 8]`, `[9, 8]`. A frame founds a chart only on a complete location whose fibre is one gauge class with all 8
+/// labels and advances; every other outcome is reported as it is (empty, plural, open, or unresolved with its work).
+fn calibration_pass(b: u32, training: &[(String, Vec<i16>)], ceiling: u64) -> String {
+    use holonics::compression::keys::transport::{BoundedLocation, CarryHelix, TransportFibre, TransportLocation};
+    let started = Instant::now();
+    let spans: Vec<Vec<usize>> = training
+        .iter()
+        .flat_map(|(_, s)| spans(&octant_passage(b, s).0).into_iter().map(|(_, span)| span))
+        .collect();
+    let face_ns = started.elapsed().as_nanos();
+    let mut out = Vec::new();
+    for periods in [[3u64, 8], [5, 8], [7, 8], [9, 8]] {
+        let helix = CarryHelix::new(periods.to_vec()).unwrap();
+        let frame_started = Instant::now();
+        let reading = match TransportLocation::locate_bounded(helix, OCTANTS, &spans, ceiling).unwrap() {
+            BoundedLocation::Complete { location, work } => {
+                let kind = match location.fibre() {
+                    TransportFibre::Empty => {
+                        let carried = location.curve().iter().take_while(|c| c.survivors > 0).count();
+                        format!("complete empty (first empty observation {carried})")
+                    }
+                    TransportFibre::Plural { classes } => format!("complete plural ({classes} gauge classes)"),
+                    TransportFibre::One(transport) => {
+                        let labels = transport.labels().iter().filter(|l| l.is_some()).count();
+                        format!("complete ONE: advances {:?}, {labels} of {OCTANTS} labels", transport.advances())
+                    }
+                };
+                format!("{kind}; work charged {}, candidates {}, popped {}", work.charged, work.candidates, work.popped)
+            }
+            BoundedLocation::Unresolved { work, witnesses, .. } => format!(
+                "UNRESOLVED at ceiling {}: charged {}, candidates {}, popped {}, frontier {} (peak {}), witnesses {}",
+                work.ceiling, work.charged, work.candidates, work.popped, work.remaining_frontier, work.peak_frontier, witnesses.len()
+            ),
+        };
+        out.push(format!("{periods:?} {reading}; {} ns", frame_started.elapsed().as_nanos()));
+    }
+    format!(
+        "§calibration ring {b}: {} training spans ({} observations); face {face_ns} ns; {}; ring span {} ns",
+        spans.len(),
+        spans.iter().map(Vec::len).sum::<usize>(),
+        out.join(" | "),
+        started.elapsed().as_nanos()
+    )
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let started = Instant::now();
@@ -508,6 +556,27 @@ fn main() {
             assert!(threads > 0, "at least one thread");
             println!("§periodicity: regions of {REGION}, octants, frames up to {KEY_FRAME_BOUND}; rings {rings:?} on {threads} threads");
             run_rings(threads, &rings, |b| periodicity_pass(b, &training, &held));
+        }
+        Some("calibrate") => {
+            // calibrate <train path:extent,...> <ceiling> [threads] [rings]
+            let training: Vec<(String, Vec<i16>)> = args[2]
+                .split(',')
+                .map(|item| {
+                    let (path, extent) = item.rsplit_once(':').expect("path:extent");
+                    let samples = read_raw(path);
+                    assert!(!samples.is_empty() && samples.len() == extent.parse::<usize>().unwrap(), "the manifest's native extent of {path}");
+                    (path.rsplit('/').next().unwrap().trim_end_matches(".s16le").to_string(), samples)
+                })
+                .collect();
+            let ceiling: u64 = args[3].parse().unwrap();
+            let threads: u32 = args.get(4).map_or(12, |x| x.parse().unwrap());
+            let rings: Vec<u32> = args.get(5).map_or((0..RINGS).collect(), |x| x.split(',').map(|r| r.parse().unwrap()).collect());
+            assert!(threads > 0, "at least one thread");
+            println!(
+                "§calibration training {:?}; octants; frames [3, 8], [5, 8], [7, 8], [9, 8]; work ceiling {ceiling} per frame; rings {rings:?} on {threads} threads",
+                training.iter().map(|(id, s)| (id.clone(), s.len())).collect::<Vec<_>>()
+            );
+            run_rings(threads, &rings, |b| calibration_pass(b, &training, ceiling));
         }
         _ => panic!("usage: bank_kernel identity <in.wav> [threads] | receive <in.s16le> <rate> <extent> [threads] | regions <in.s16le> <rate> <extent> [threads] [rings] | keys <train path:extent,...> <held path:extent,...> [threads] [rings]"),
     }
