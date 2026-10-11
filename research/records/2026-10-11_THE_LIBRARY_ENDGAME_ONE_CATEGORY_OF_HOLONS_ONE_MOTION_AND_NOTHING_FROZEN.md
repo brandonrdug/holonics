@@ -535,11 +535,30 @@ identifications] The library already owns the thermodynamics. It is not yet join
 | **Landauer: erasure costs heat** | a merge of `m` constitutions into one erases `⌈log₂ m⌉` bits, and every erased bit costs at least `k_B T ln 2` of heat. L1's forgetting and L3's fold are erasures | atlas `standing.erasure-is-merge`, `floor.landauer-erasure` |
 | **the 20 W ideal's floor** | operations per unit time are bounded by `2E/(πℏ)` (Margolus–Levitin), and erasure by `k_B T ln 2` per bit (Landauer). A never-frozen learner that forgets at rate `b` bits per tick pays at least `b·k_B T ln 2` per tick | atlas `floor.margolus-levitin`, `floor.landauer-erasure` |
 
+[definition; Epime's source audit] **The scope of these identifications.**
+- **A count is not heat without a bath.** The ring bank has no thermal bath, and code length is not stored energy
+  (the October 2 code-length and storage record). A configuration count is an entropy of a declared measure. It
+  becomes thermodynamic heat only through an actual constitutive port with a declared bath:
+  `physics::thermal::port`, and `physics::information::apply` (canonical weights, partition, quench, relax,
+  work, heat and production), which today has no caller outside its module tests (G12).
+- **Configuration entropy needs the whole fibre's mass under an admitted measure.** Lean
+  `NavigatorInference` proves the coarse Gibbs mass is the full fibre's log-sum. Collapse and reopening preserve
+  sums and seeds (`receiver::population::{species, composition}`).
+- **No fixed descent survives a separating reconfiguration** (Lean
+  `DependentMachineLearningCarrier`).
+- **The finite pair-collision identity is not kinetics** (`HolonicFieldTheoryPassage`). It is a finite balance,
+  not a Boltzmann collision operator or an H-theorem. The kinetic composition (a phase-space distribution whose
+  moments the fluid reads) is owed.
+- **Thermodynamics alone supplies no P-versus-NP conclusion.** Constructive navigation is measured on its own,
+  charging family formation, constraint visits, arithmetic width, resources and receiver resolution
+  (`PVersusNPCausalLengthBridge`).
+
 [agent-inferred] **What it changes.**
-- **L1 and L3 owe their heat.** Each forgetting (L1) and each fold (L3) reports its erased bits, and books the
-  Landauer floor `k_B T ln 2` per bit into the ledger's release term. `T` is the receiver's declared
-  temperature, and `ln 2` is carried exactly as a symbolic logarithm (`ratio::surprisal::SymbolicSurprisal`).
-  L1 reports its released parts today but books no heat; that is the join owed.
+- **L1 and L3 owe their heat where a bath is declared.** Each forgetting (L1) and each fold (L3) reports its
+  erased bits. Where an actual thermal port with a declared bath is joined, it books the Landauer floor
+  `k_B T ln 2` per bit into the ledger's release term, with `T` the bath's temperature and `ln 2` carried as an
+  exact enclosure, never a float. Without a bath port the erased count is information only. L1 reports its
+  released parts today but books no heat; the bath port and that booking are the join owed.
 - **C9, thermodynamic closure.** Every commit's ledger closes the first law (the energy balance, with its residual
   reported) and the second (entropy production `≥ 0`, erasure heat included), both exactly.
 - **The controller law's candidate is thermodynamic (§3f's open join).** A reconfiguration (fold, unfold, route,
