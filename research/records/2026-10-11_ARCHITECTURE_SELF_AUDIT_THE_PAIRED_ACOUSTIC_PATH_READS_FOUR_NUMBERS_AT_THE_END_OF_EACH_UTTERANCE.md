@@ -18,8 +18,9 @@ The fixed gates S7 and S8 passed are dominated algebraically by transcript-side 
 weight. They are not evidence about speech content.
 
 Separately, the ingress rule that exterior data waits until the field's own key location founds its chart is a
-capability gate placed at admission. For exogenous sources it is circular: the R3.0 obstruction proves it can never
-admit natural text, and the driven entrance only excepted one ring from it. Brandon's word "insane" for that
+capability gate placed at admission. For an exogenous source it is circular by itself: reception is made to wait on a
+reproduction ability. R3.0's obstruction shows it excludes the declared carry-helix family on this corpus. The driven
+entrance removed it on the transcript path, and recorded pressure never needed it. Brandon's word "insane" for that
 prerequisite is, on the evidence, correct.
 
 I recommend replacing three things and reconnecting four existing owners, below. I retract the readings of S7 and S8
@@ -63,14 +64,19 @@ as progress toward recognition.
   - A complete located transport is autonomous: its orbit emits the passage (record §17, R3.1, "Autonomy").
   - So the gate requires the field to reproduce a source autonomously before it may receive it. That is a learned
     capability made a precondition of reception.
-  - For exogenous data it cannot be met: R3.0's two-successor obstruction and the pigeonhole (4771 distinct
-    five-character openings exceed the helix period ceiling `4096 = 2¹²`) exclude every frame, analytically.
+  - The precondition is circular for any exogenous source, without any stronger impossibility claim.
+  - R3.0's two-successor obstruction and the pigeonhole (4771 distinct five-character openings exceed the helix period
+    ceiling `4096 = 2¹²`) exclude the declared carry-helix family on this corpus read, analytically. They do not prove
+    that no navigator could ever admit natural text (Codex 58476623).
 - **The cost so far.**
   - N3's "finds no chart to admit through" (record §8) and R3.0's empty fibres were reported as obstructions to work
     around.
   - R3.1 then built a unit-affine move family that its own record states "is never the corpus's source relation".
-  - R3.2 added the driven entrance as a single-ring exception. The gate itself stands for every other ring and
-    modality.
+  - R3.2 added the driven entrance as a single-ring exception, and it removes the gate on the current transcript path.
+    Recorded pressure (`MatchedWave`, the recorded Word) enters without `Encoded` and was never gated.
+  - Still gated: an exterior *encoded* passage on any path other than the driven entrance's one source ring, that is,
+    `Encoded::through` on an exterior chart for a symbol source (text on other rings, image or motor codes). D-C lists
+    them exactly.
 
 ## 3. Wave, phase, time and correspondence
 
@@ -80,7 +86,14 @@ as progress toward recognition.
     `Y = 1/(4a)`, `t = ladder(12) = 1088391168/6103515625` and `a = t/32`:
     - `A = [[1 − K/M, 2/M], [−2K/M, 4/M − 1]]`;
     - `det A = ((1 − a)² + t²)/((1 + a)² + t²)`, a complex pair, so its spectral radius is `√det A`.
-  - A sample `n` ticks before the end weighs `det A^n` in energy. The least `n` with `det A^n ≤ 2^{-e}`:
+  - **Qualified on Codex 58476623** (checked exactly).
+    - `det A^n` is the exact squared-norm multiplier in the metric `Q = [[4(a² + t²), 2a], [2a, 1]]`: `AᵀQA =
+      det A · Q`, with `det Q = 4t² > 0`.
+    - Since `a²/(a² + t²) = 1/1025`, `(31/32)G ≤ Q ≤ (33/32)G` for the storage metric `G = diag(4(a² + t²), 1)`. So
+      the ideal physical-energy decay over `n` ticks is at most `(33/31) det A^n`.
+    - An actual recording also carries the lattice's residuals, and ring 0's coupled transport is unproved. No
+      universal input-memory bound follows yet.
+  - In `Q`, a sample `n` ticks before the end weighs `det A^n`. The least `n` with `det A^n ≤ 2^{-e}`:
 
     | `e` | `n` (ticks) |
     |---|---|
@@ -90,8 +103,9 @@ as progress toward recognition.
     | 40 | 1284 |
     | 60 | 1926 |
 
-  - The utterances hold 26320 to 29760 samples, so everything before their last 1926 samples (about 120 ms at 16000
-    per second) reaches this ring's terminal state below `2⁻⁶⁰` of the energy it entered with.
+  - The utterances hold 26320 to 29760 samples. So, ideally and in `Q`, everything before their last 1926 samples
+    (about 120 ms at 16000 per second) reaches this ring's terminal state below `2⁻⁶⁰` of the energy it entered
+    with: in `G`, below `(33/31)·2⁻⁶⁰`, before the lattice residuals.
   - The receiving ring 0, which the carrier actually reads, is driven only through that ring's contact. Its own
     memory is not derived here; D-A below decides it.
 - **The carrier is four numbers.** `f_A` is ring 0's anchor at the declared last epoch (`bank_kernel.rs:2542`,
@@ -155,10 +169,10 @@ None of these asks for a larger ceiling, population or limit. Each asks for a di
 ### REPLACE
 
 1. **The ingress capability gate** (`THE_MACHINE.md:676`; `Encoded::through`'s refusal of exterior charts until a
-   located chart founds).
-   - Every declared exogenous source enters by exact boundary admission: a declared injective incidence, the stream
-     law, and an isomorphic chart of the field's own (the driven entrance's conditions), on any ring and in any
-     modality.
+   located chart founds), on the exterior encoded paths it still governs (D-C).
+   - Every declared exogenous symbol source enters by exact boundary admission: a declared injective incidence, the
+     stream law, and an isomorphic chart of the field's own (the driven entrance's conditions), on any ring it is
+     declared for. Recorded pressure keeps its own wave entry.
    - Key location and compression become downstream learned consequences, never a precondition of reception.
    - *Decides it:* a source-only inventory of every `Unencoded`, `Plural` and `Unresolved` refusal on an exterior
      path, each classified as exact (consistency) or capability (a reproduction or location precondition). Each
@@ -169,21 +183,23 @@ None of these asks for a larger ceiling, population or limit. Each asks for a di
    - The two sides are related by a declared correspondence on clocks (epochs, sections).
    - *Decides it:* D-A and D-B below. If the terminal carrier is the trailing window, and a silence-swapped control
      passes S7 and S8's gates equally, the interface measures nothing about speech.
-3. **Two-utterance acceptances as the evidence path.**
-   - The next acceptance is fixed on a population large enough to discriminate, with a control that keeps the
-     transcript geometry and removes the speech: the same transcripts, with the audio's interior replaced while its
-     trailing window is kept.
+3. **The confounded acceptance.** It is replaced by an acceptance with a control that keeps the transcript geometry
+   and removes the speech: the same transcripts, with the audio's interior replaced while its trailing window is kept.
    - *Decides it:* the control's prediction is stated before any run.
+4. **The two-utterance population**, as a separate decision. A larger population does not substitute for removing the
+   confound. It is chosen after the acceptance, for discrimination, and fixed before data.
 
 ### RECONNECT (existing owners left unattached)
 
-1. **`hnn.region-moment-relative-transport`** (`RegionReceiver`, `RegionReading` and `relative_transport` in
-   `hnn/ring.rs`; N1′ measured on LibriSpeech, record §6).
-   - Each 160-sample region's drive moment relative to the free evolution, `m = Σ_j A^{R−1−j} B a_j`, is exactly an
+1. **The law of `hnn.region-moment-relative-transport`** (`RegionReceiver` and `relative_transport` in `hnn/ring.rs`;
+   N1′ measured on LibriSpeech, record §6).
+   - Each 160-sample region's drive moment relative to the free evolution, `m = Σ_j A^{R−1−j} B a_j`, is the right
      interior acoustic carrier per region.
-   - It is what the contact should read, as a sequence, in place of the terminal anchor.
-2. **The receiving phases' other epochs.** `receiving_carrier` already returns every epoch's carrier; the stage reads
-   only `last_epoch`.
+   - It needs a continuing, lawful native owner: `RegionReading` is explicitly a diagnostic receipt, not native
+     authority (`ring.rs:4613-4616`). No copied receipt is fed into production.
+2. **Retracted as stated** (Codex 58476623). `receiving_carrier`'s other epochs are anchors of the current pending's
+   kept Word, not retained anchors of earlier source ticks, and `record_utterance` discards the earlier pendings.
+   Reading them does not give a whole-utterance receiver; RECONNECT 1's native owner does.
 3. **The transcript's per-occurrence arrivals:** the driven moment's per-label phase-carried terms
    `Ĝ(τ(k))⁻¹E(u_k)`, as section targets with their own clock, in place of the whole-history endpoint.
 4. **The reached covector `g_A`** into a learnable acoustic receiving relation: the recorded Word's return is refused,
@@ -210,7 +226,9 @@ None of these asks for a larger ceiling, population or limit. Each asks for a di
 - **D-B, the gate confound.** S7's `assign` and S8's `assign-news`, unchanged, on two silence-only recordings of the
   training utterances' lengths, each given its utterance's last 2000 samples.
   - *Prediction:* the same gate outcomes as S7 and S8. If it holds, the gates are independent of speech.
-- **D-C, the admission inventory.** Source-only (REPLACE 1).
+- **D-C, the admission inventory.** Source-only (REPLACE 1): which exterior encoded paths remain gated.
+
+D-A and D-B are unlaunched hypotheses. Neither memory nor content-independence is measured.
 
 ## Retractions
 
