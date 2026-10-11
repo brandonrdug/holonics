@@ -793,3 +793,70 @@ fn an_endpoint_contact_binds_stages_decodes_and_deposits_once() {
     let late = bench.reference.stage_endpoint(&bench.resident, &acoustic, chart.1, &transcript, &declared_t, "pair 1", &contact, &metric).unwrap();
     assert!(reference_t.receive_endpoint(&bench.resident, &transcript, &pending, late, "pair 1", &mut contact, &metric, true).is_err());
 }
+
+/// [implemented-exact; the LibriSpeech record §17, R3.2, S2] **A driven transcript pairs with the acoustic participant
+/// at the endpoint, its producer frozen.** The transcript enters through the field's own driven entrance under a
+/// declared boundary incidence (`DrivenEntrance`; its labels are primitive boundary coordinates). Its `R_T` is
+/// acquired by the native receiving law on its training cells, and from then on its constitution, clocks and `R_T`
+/// stay frozen: only the endpoint contact deposits. For each pair the prediction is staged before the target's
+/// ingress, the target's next cells are ingested whole (`SourceMoment`, `Current`, address), its terminal read is
+/// refined, and `receive_endpoint` checks `R_T y_T` against the read's returned logits. A training pair deposits
+/// the contact's cumulative law once; a held pair (`deposit = false`) leaves the contact as it was. The passage is
+/// one no autonomous source of the transcript field's states emits. Representation only: no learned symbol,
+/// capability or benefit is claimed.
+#[test]
+fn a_driven_transcript_pairs_at_the_endpoint_with_its_producer_frozen() {
+    use crate::hnn::wave::DeclaredMetric;
+    use crate::hnn::{BoundaryIncidence, DrivenEntrance};
+    let (field_a, theta_a) = bank_field();
+    let mut bench = bench_on(&field_a, theta_a, 32);
+    let wave = wave_of(&bench, pressures(12, 1));
+    let mut acoustic = bench.refine(&wave, 0);
+    for from in 1..12 {
+        let next = bench.refine(&wave, from);
+        bench.reference.discard(&mut bench.resident, Handle::Pending(acoustic)).unwrap();
+        acoustic = next;
+    }
+    let (field_t, _) = text_field_and_passage();
+    let entrance = DrivenEntrance::found(&field_t, BoundaryIncidence::declared(vec![1, 0]).unwrap()).unwrap();
+    let mut draw = super::support::Draw::new(2_026_101_141);
+    let labels: Vec<usize> = (0..90).map(|_| draw.below(2)).collect();
+    let states = 14;
+    let emitted = (1..=states).any(|p| (0..=states - p).any(|s| (s + p..labels.len()).all(|k| labels[k] == labels[k - p])));
+    assert!(!emitted, "no autonomous source of the transcript field's states emits the passage");
+    let encoded = entrance.admit(&field_t, std::slice::from_ref(&labels)).unwrap().remove(0);
+    let reference_t = Reference::new(64, u64::MAX);
+    let (mut transcript, moment_t) = trained_transcript(&reference_t, &field_t, &encoded, 40);
+    assert!(transcript.constitution().receiving_map(1).unwrap().to_rows().iter().flatten().any(|x| !x.is_zero()), "an acquired, nonzero R_T");
+    let frozen = transcript.constitution().commit();
+    let width_t = field_t.ring(1).width();
+    let metric = DeclaredMetric::certified(ExactRatMatrix::identity(width_t).unwrap()).unwrap();
+    let carrier = bench.reference.receiving_carrier(&bench.resident, &acoustic).unwrap();
+    let chart = (bench.phases.ring(), bench.phases.last_epoch());
+    let features = field_a.word_lattice().map(|w| w.transient()).unwrap();
+    let targets = field_t.word_lattice().map(|w| w.transient()).unwrap();
+    let mut contact = crate::hnn::wave::TargetReceiving::founded(&metric, chart, carrier.carriers.last().unwrap().len(), 0, 1 << 15, 4, features, targets).unwrap();
+    let declared_t = transcript.admitted()[0].clone();
+    let segments = [(40usize, 55usize, true), (55, 70, true), (70, 90, false)];
+    for (index, &(from, to, deposit)) in segments.iter().enumerate() {
+        let pair = format!("pair {index}");
+        // Staged before the target's ingress.
+        let stage = bench.reference.stage_endpoint(&bench.resident, &acoustic, chart.1, &transcript, &declared_t, &pair, &contact, &metric).unwrap();
+        feed(&reference_t, &mut transcript, Some(moment_t), &encoded.part(from..to).unwrap());
+        let pending = reference_t.refine(&mut transcript, &moment_t, &declared_t).unwrap().0;
+        let before = contact.clone();
+        let receipt = reference_t.receive_endpoint(&bench.resident, &transcript, &pending, stage.clone(), &pair, &mut contact, &metric, deposit).unwrap();
+        let map = transcript.constitution().receiving_map(1).unwrap().clone();
+        assert_eq!(receipt.actual_logits, map.apply(&receipt.reading).unwrap(), "{pair}: R_T y_T is the returned logits");
+        assert_eq!(receipt.predicted_logits, map.apply(stage.prediction()).unwrap());
+        if deposit {
+            let mut law = before.clone();
+            assert_eq!(receipt.deposit, Some(law.receive(&metric, stage.carrier(), &receipt.reading)));
+            assert_eq!(contact, law, "{pair}: the contact's cumulative law, once");
+        } else {
+            assert_eq!(receipt.deposit, None);
+            assert_eq!(contact, before, "{pair}: a held pair leaves the contact as it was");
+        }
+        assert_eq!(transcript.constitution().commit(), frozen, "{pair}: the transcript's producer stays frozen");
+    }
+}

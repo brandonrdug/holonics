@@ -199,7 +199,7 @@ pub use contact::{
     contact_readings, site_kinds, site_readings,
 };
 
-pub use encoding::{Encoded, Encoding, EncodingError, PassageChart, PortCell};
+pub use encoding::{BoundaryIncidence, DrivenEntrance, Encoded, Encoding, EncodingError, PassageChart, PortCell};
 pub use field::{
     ConstitutionRead, Contact, FieldMaterial, ContactDeclaration, Current, Field, FieldDeclaration, Ring,
     RingDeclaration,

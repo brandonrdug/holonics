@@ -69,7 +69,16 @@
 //! Encoded::through(E, chart, field, x)  chart = PassageChart::located(location, read set):
 //!                                       the field's own key location, one gauge class;
 //!                                       squares D E = ρ, E T_c = U_c E checked; u ↦ c = λ⁻¹(u)
+//! DrivenEntrance::found(field, β)       the field's own moment chart on its one source ring, founded
+//!   .admit(field, x)                    as an isomorphism (ker E = 0); label ℓ ↦ class β(ℓ), β the
+//!                                       source's declared boundary incidence; the declared selective step
 //! ```
+//!
+//! [definition; agent-inferred, October 11; the LibriSpeech record §17, R3.2] The driven entrance
+//! ([`DrivenEntrance`]) admits passages that no located transport carries (a natural transcript is no
+//! orbit of any autonomous `D`-state navigator). Its labels are primitive boundary coordinates declared by
+//! the source ([`BoundaryIncidence`]), never placed at first arrival, and nothing at the entrance is
+//! learned; it is not a bypass of the located route, whose chart refusals stand.
 //!
 //! The located chart is read in the receiving cells (`LocatedTransport::chart`: `T_c e_ℓ =
 //! e_(ℓ + A(λ(c)))`, `ρ_c` the indicator of cell `c`), so for every permutation `π` of the exterior
@@ -1171,6 +1180,139 @@ struct Founded {
 pub struct Encoded {
     cells: Vec<PortCell>,
     chart: Arc<EncodedChart>,
+}
+
+/// [definition; agent-inferred, October 11; the LibriSpeech record §17, R3.2, adopted as the reviewer revised it]
+/// **A declared boundary incidence** `β`: the exterior labels a source declares as primitive boundary coordinates,
+/// label `ℓ` entering the native class `β(ℓ)`. It is fixed in the source declaration before any passage, and it
+/// reads no occurrence order: no class is placed at first arrival (THE_MACHINE guard 9). It is reported as boundary
+/// coordinates, never as learned symbols: the native material learns their consequences by deposition.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BoundaryIncidence {
+    classes: Vec<usize>,
+}
+
+impl BoundaryIncidence {
+    /// A declared incidence, label `ℓ` entering class `classes[ℓ]`; refused unless it is injective (two labels never
+    /// share a class: the incidence merges nothing).
+    pub fn declared(classes: Vec<usize>) -> Result<Self, EncodingError> {
+        let mut seen = std::collections::BTreeSet::new();
+        if classes.is_empty() || !classes.iter().all(|&class| class < usize::MAX && seen.insert(class)) {
+            return Err(chart_refusal("a boundary incidence enters each declared label at its own class"));
+        }
+        Ok(Self { classes })
+    }
+
+    /// The class a label enters, `β(ℓ)`; `None` for a label the source did not declare.
+    pub fn class(&self, label: usize) -> Option<usize> {
+        self.classes.get(label).copied()
+    }
+
+    /// The declared labels' count.
+    pub fn labels(&self) -> usize {
+        self.classes.len()
+    }
+
+    /// The classes the incidence spans, `max β + 1`.
+    fn span(&self) -> usize {
+        // Every class lies below `usize::MAX` (refused at the declaration), so the successor exists.
+        self.classes.iter().max().map_or(0, |&class| class + 1)
+    }
+}
+
+/// [definition; agent-inferred, October 11; the LibriSpeech record §17, R3.2, adopted as the reviewer revised it]
+/// **The driven entrance** (THE_MACHINE guard 9, "The driven entrance"): exterior passages enter a field's one
+/// source ring as arrivals into its own moment chart, through a declared boundary incidence, with no located advance.
+///
+/// [proved-derived; implemented-exact by `hnn::tests::encoding`] **Founded once per declared field.** The chart is
+/// the field's own [`PassageChart::moment`] on its source ring `g`: the rotor's advances `T_t = P^t` (`t ≤ 2`, the
+/// selective lock-and-carry clock), the injection `B e_u = e_0 ⊗ e_u` and the node-0 forms. `{T_1^j B e_u}` is a
+/// basis of `ℚ^(d_g·|A|)` and the transported forms its dual, so `Encoding::found` (the `Closure` owner) founds an
+/// isomorphism, `ker E = {0}`: the entry merges no class and no direction, and every native future form descends
+/// through `E⁻¹`. The founding is refused unless its squares hold and it is that isomorphism.
+///
+/// [definition] **What it claims and what it does not.** An admitted passage is a stream of arrivals; the field steps
+/// by its declared selective law and `SourceMoment` keeps its complete first and ordered-pair streams (the stream
+/// law `S(x ++ u) = I_u(S(x))`). Nothing at the entrance is learned: the labels are primitive boundary coordinates,
+/// the classes gain distinct consequences only through deposition, and no smaller quotient of the stream is
+/// claimed. A label outside the incidence, a fold (`|β| > d_g`), a class past the field's alphabet, a field with
+/// other than one source ring and a foreign field are refused before anything is published.
+#[derive(Debug, PartialEq)]
+pub struct DrivenEntrance {
+    chart: Arc<EncodedChart>,
+    incidence: BoundaryIncidence,
+    field: Field,
+}
+
+impl DrivenEntrance {
+    /// **Found the entrance** on a field's one source ring under a declared incidence.
+    pub fn found(field: &Field, incidence: BoundaryIncidence) -> Result<Self, EncodingError> {
+        let &[ring] = field.sources() else {
+            return Err(chart_refusal("a driven entrance reads one source ring"));
+        };
+        let classes = incidence.span();
+        if classes > field.alphabet() {
+            return Err(chart_refusal("a boundary incidence enters classes of the field's alphabet"));
+        }
+        let sources = holding_sources(field, classes)?;
+        let chart = PassageChart::moment(field, ring)?;
+        let encoding = Encoding::found(&chart)?;
+        encoding.squares(&chart)?;
+        if encoding.dimension() != chart.chart() {
+            return Err(chart_refusal("the moment chart's founded encoding is an isomorphism"));
+        }
+        let mut labels = vec![None; classes];
+        for (label, &class) in incidence.classes.iter().enumerate() {
+            labels[class] = Some(label);
+        }
+        let shared = Arc::new(EncodedChart {
+            classes,
+            sources,
+            decoder: encoding.readout().clone(),
+            fibre: encoding.fibre()?,
+            labels,
+            advances: None,
+            founded: None,
+        });
+        Ok(Self {
+            chart: shared,
+            incidence,
+            field: field.clone(),
+        })
+    }
+
+    /// **Admit exterior passages** of declared labels on the field the entrance was founded on (the whole declared
+    /// field, an equal copy admitted): each label enters its declared class. Refused with
+    /// [`EncodingError::Unencoded`] at an undeclared label, and on any other field, its locks, contacts or receivers
+    /// changed included.
+    pub fn admit(&self, field: &Field, passages: &[Vec<usize>]) -> Result<Vec<Encoded>, EncodingError> {
+        if *field != self.field {
+            return Err(chart_refusal("a driven entrance admits passages on the field it was founded on"));
+        }
+        passages
+            .iter()
+            .map(|passage| {
+                let cells = passage
+                    .iter()
+                    .map(|&label| {
+                        self.incidence
+                            .class(label)
+                            .map(|class| PortCell { class })
+                            .ok_or(EncodingError::Unencoded)
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+                Ok(Encoded {
+                    cells,
+                    chart: Arc::clone(&self.chart),
+                })
+            })
+            .collect()
+    }
+
+    /// The declared incidence.
+    pub fn incidence(&self) -> &BoundaryIncidence {
+        &self.incidence
+    }
 }
 
 /// The source rings of a field with their periods; refused unless `classes ≤ d_g` on each (no fold).

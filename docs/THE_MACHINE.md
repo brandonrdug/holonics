@@ -660,8 +660,21 @@ tests can comb through anything valuable").
      `codes`): a class is its own port on a source ring (the encoding refuses a fold,
      `EncodingError::Fold`), and on any other ring a class at or past `d_g` reads the port `d_g`,
      which no lock admits, and is no edge of that ring's key menu.
+   - **The driven entrance** (October 11; the LibriSpeech record §17, R3.2, adopted as the reviewer
+     revised it). A passage that no located transport carries (a natural transcript is no orbit of any
+     autonomous `D`-state navigator) may enter a field's one source ring through `DrivenEntrance`. That
+     entrance is built only from the field itself: its own moment chart (`PassageChart::moment`), founded
+     by `Encoding::found` as an isomorphism (`ker E = 0`, nothing merged), and the field's declared
+     selective step. The source declares a boundary incidence (`BoundaryIncidence`): each exterior label
+     with its native class, fixed before any passage, never placed at first arrival. The labels are
+     reported as primitive boundary coordinates, never as learned symbols; their consequences are learned
+     downstream by deposition, and no smaller quotient of the source stream is claimed. Its consumer
+     obligations are the stream law `S(x ++ u) = I_u(S(x))` and the actual receiver chain
+     (`SourceMoment`, the Word's open, `R_T`), kept whole. Every bar below stands: no caller-supplied
+     matrix, no byte, copy or identity chart, no first-arrival placement, no `KnownTruth` cast, and
+     `Encoded::through` still refuses the moment chart.
    - **Exterior data waits for its encoding.** Text, image, acoustic and motor passages enter only
-     through `Encoded::through`. Until the field's own keys and deposition found their encoding,
+     through `Encoded::through` or the driven entrance above. Until the field's own keys and deposition found their encoding,
      `Encoded::through` refuses the exterior chart (`EncodingError::Unencoded`), and a run reports
      that refusal as its result. `Encoding::found` founds any declared chart as mathematics (the
      terrains' moiré, copy, crib and moment charts, the byte chart itself); only a located chart
