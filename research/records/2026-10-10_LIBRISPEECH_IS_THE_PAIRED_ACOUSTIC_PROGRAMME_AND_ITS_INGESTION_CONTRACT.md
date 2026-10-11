@@ -502,8 +502,14 @@ limit. It changes the owner `compression::keys::transport`, so it is reviewed be
 - **N3's octants** are a mechanical entry chart. They are not a dynamic-symbol learning result: provisional founding
   owns the symbol-change squares `E′π = PE`, `G′P = PG`, `m′(πu) = P m(u)`.
 - **What the reads agree on** (agent-inferred, sent to Codex for review). The bank's census (its §10 to §13: the
-  voice's rings almost never lock, and their near-returns do not turn), N2 and N3 measure one obstruction: this
-  speech has no stationary located transport on the codec-supported frames. Guard 9's other entry is the wave as
-  pressure at a port, never a code. Its owed term is `WavePort` joined to the resident on a common clock (the
-  `hnn/wave.rs` header). The proposed consumer equation is the lattice moment law,
+  voice's rings almost never lock, and their near-returns do not turn), N2 and N3 measure one obstruction on their read
+  sets: whole training spans, read as one set, have no stationary located transport on the codec-supported frames.
+  This does not generalize to every speech chart. The contract's fixed finite-calibration alternative (a selector
+  fixed before a fresh read) is not exercised, and choosing a successful section after the read would be a different
+  experiment. Guard 9's other entry is the wave as
+  pressure at a port, never a code. The proposed join is a matched boundary on the producing `Word`'s hop. It is
+  under the reviewer's binding audit: `Word::continuing`, `reception_end` and `ReceptionCarry` already continue a
+  loaded ring's state on an absolute clock, and `W_phys` (`Reference::step_physical_receiving`) already trains on
+  the producing carrier. Only `Word::on_change`'s remainder reset is named as differing from `WavePort`'s
+  uninterrupted lattice state. The `hnn/wave.rs` header overstates the absence. The proposed consumer equation is the lattice moment law,
   `s_n = T^(n−m) s_m + Σ T^(n−1−j)(B x_j + ρ_j)`. No source starts before its acceptance is fixed with Codex.
