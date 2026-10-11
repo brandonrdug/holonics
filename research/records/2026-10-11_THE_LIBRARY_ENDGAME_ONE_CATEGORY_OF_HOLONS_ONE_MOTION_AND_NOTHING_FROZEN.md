@@ -176,9 +176,26 @@ encoding, time and flow, not a decoration of the encoding.
 [agent-inferred] **What it changes.** It changes L7's law, and it gives G4 (the receiving tree is not a Holon at
 ports) its native form. A receiver is a globe, a Holon with an interior behind a boundary port, and its reading
 is the modal decomposition of what it reflects.
-- **Exact form.** The response at a rational frequency is `Λ(ω) = B − C(A − ω M)⁻¹Cᵀ`. Its poles are the interior's
-  modes, the roots of an exact characteristic polynomial, read by exact enclosures. An arrival's perceived
-  content is its projection onto those modes at the receiver's grain.
+- **Exact form.** Spectral receiving is the source–mode–receiver response, not one spectrum or a total energy.
+  It is the causal chord `H(s) = C(sI − A)⁻¹B`, with its residues and its source and read supports. Its exact
+  poles live in `ratio::polynomial` and Lean `Foundation/CausalChord`. An arrival's perceived content is its
+  residues on the excited modes at the receiver's grain.
+- [counterexample; Epime's review] A gain is not a response. The passive skew laws `A₁ = [[0, −1], [1, 0]]`
+  and `A₂ = [[0, −2], [2, 0]]`, with `B = e₀`, `C = e₀ᵀ`, give `H₁ = s/(s² + 1)` and `H₂ = s/(s² + 4)`. Their
+  ratio is `2/5` at `s = 1` and `5/8` at `s = 2`, so no constant gain maps one response to the other.
+- **What the lens does not license** (Epime's review):
+  - The projection onto the globe is a restriction of fields and ports (`holon::restriction::PortMap`: flow
+    pushed by `P`, effort pulled by `Pᵀ`, power kept), never an effort multiplier.
+    - `LinearRestriction` keeps the residual `r = x − σ(πx)`.
+    - Moving geometry needs `ẏ = π̇x + πẋ` and the square `π̇ + πA = A′π`, or the field's full residual.
+  - The junction is already a full reflected-wave operator (`scattering_about`: `2v − a`, `2v − s`). Replacing
+    it by `output = g·input` would lose the returning paths and their interference.
+  - The ring gains `C = g_C²C₀`, `K = g_K²K₀`, `D = g_D²D₀`, `p = g_P²p₀` are constitutive coordinates that move
+    frequency, damping, phase and pump, not output attenuation. A PCM render gain is an exterior face only.
+  - The globe keeps a continuing boundary potential and interior. `physics::fluid::body`'s lifted planar
+    potentials prove only a necessary zero-net-emission condition, not relative completeness.
+  - A modulating interaction books its pump work `½⟨u, (K_t − K_prev)u⟩`, its reflection and its chart motion
+    (`ReceiverFace`, `FaceMotion`).
 - **Where it lives.** The ring bank is one such globe already: each ring a mode, and the bank's reading which
   rings an arrival excited. The landmark tree stays a family in the receiving population until its modal globe
   form is built.
@@ -411,8 +428,8 @@ owners. Each criterion is an equation or an executable comparison, never a score
      participant" does not make it plastic. A held, refused or failed reading is returned and deposited
      from.
    - **Globe receiver (§3b):** a receiver is a Holon with an interior behind a boundary port. Its reading
-     is the exact modal decomposition of its reflection, `Λ(ω) = B − C(A − ωM)⁻¹Cᵀ`, with the interior's
-     modes as poles, read through exact enclosures.
+     is its causal chord `H(s) = C(sI − A)⁻¹B`: the residues on the interior's modes, whose exact poles are
+     enclosed, read at the receiver's grain, with power and projection residuals.
    - **Acceptance:** two receivers of coprime periods on one passage report their own codas, and the joint
      clock's coda is one of them. A globe receiver's reflection of a two-mode arrival reports the two
      excited modes exactly, and nothing on an unexcited mode.
