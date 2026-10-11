@@ -52,7 +52,8 @@
 //! projection (a global inverse of `δd`, a receiver's reading with its own square and residual);
 //! the Bernoulli head's cubic storage and the bulk viscous part of the Newtonian heat; the medium's
 //! charted solves on a declared lattice (its exact carrier's digits grow with the operand-dependent
-//! ticks); any return of the tick beyond the frozen advector (the omitted `B(δu, ·)`); the
+//! ticks); any return of the full law's tick beyond the frozen advector (the omitted `B(δu, ·)`
+//! and its finite cross term; the acoustic law's exact return is `medium::passage`'s); the
 //! discretization defect of a non-affine control-volume field; and the continuum limit (#62). The
 //! heat port value is defined here; its consumer is the thermal instance's own module.
 
@@ -118,4 +119,8 @@ pub enum FluidError {
     Landmark(#[from] LandmarkError),
     #[error(transparent)]
     Gaussian(#[from] GaussianError),
+    #[error(transparent)]
+    Globe(#[from] crate::receiver::globe::GlobeError),
+    #[error(transparent)]
+    Information(#[from] crate::physics::information::InformationError),
 }

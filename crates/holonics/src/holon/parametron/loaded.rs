@@ -53,15 +53,24 @@ fn positive_form(m: &ExactRatMatrix) -> Result<(), HolonError> {
 }
 
 /// [definition] **The ring's port Holon** in the (displacement, rate) chart `(u, w)`, storage
-/// `½uᵀKu + ½wᵀCw`, resistance `D` on the rate, one force/velocity port per node. With `ω=−f_u`,
-/// `e_w=Cω`, `f_R=f_P=ω`, `e_u=Cf_w+e_R+e_P`, its power vanishes, and it needs **no C inverse**:
-/// a singular `C` is a constraint, not an infinite mass. The port takes a force (effort in) and
-/// returns the rate (flow out). The loaded element ([`LoadedParametron::holon`]) and the linear
-/// ring ([`super::Parametron::holon`]) stand on it; only the loaded one retains a quartic relation.
+/// `½uᵀKu + ½wᵀCw`, resistance `D` on the rate, one force/velocity port per boundary column. With
+/// `ω=−f_u`, `e_w=Cω`, `f_R=ω`, `e_u=Cf_w+e_R+Pe_P`, `f_P=Pᵀω`, its power vanishes, and it needs
+/// **no C inverse**: a singular `C` is a constraint, not an infinite mass. A port takes a force
+/// (effort in) and returns a rate (flow out). The loaded element ([`LoadedParametron::holon`]) and
+/// the linear ring ([`super::Parametron::holon`]) stand on it with the nodewise boundary `P = I`;
+/// only the loaded one retains a quartic relation.
+///
+/// [definition; agent-inferred, October 11; the cross-medium record] **The ring behind a boundary**
+/// (`P`, nodes × ports): port `j`'s force reaches node `i` as `P_ij e_P,j`, and the port returns the
+/// rate `(Pᵀω)_j`. It stays power neutral, `⟨e,f⟩ = f_wᵀCf_u − f_uᵀCf_w + ⟨e_P, f_P + Pᵀf_u⟩ = 0`, and
+/// Lagrangian (`f_u, f_w, e_R, e_P` free: `3n + m` dimensions on `3n + m` ports), so the kernel form
+/// certifies it Dirac. A bank whose rings meet a medium only through their boundary is this Holon:
+/// an interior behind a boundary port, read as a globe by `receiver::globe::CausalChord::second_order`.
 pub(crate) fn ring_port_holon(
     capacity: &ExactRatMatrix,
     stiffness: &ExactRatMatrix,
     dissipation: &ExactRatMatrix,
+    boundary: &ExactRatMatrix,
 ) -> Result<PortHolon, HolonError> {
     let n = capacity.rows();
     if [capacity, stiffness, dissipation]
@@ -70,14 +79,20 @@ pub(crate) fn ring_port_holon(
     {
         return Err(failed("ring material shape (nodes × nodes)"));
     }
-    let total = 4 * n;
+    if boundary.rows() != n {
+        return Err(failed("the boundary incidence's rows (the ring's nodes)"));
+    }
+    let m = boundary.columns();
+    let total = 3 * n + m;
     let flow = matrix(total, total, |i, j| {
         if i < n && j < n {
             at(capacity, i, j)
         } else if (n..2 * n).contains(&i) && (n..2 * n).contains(&j) {
             -at(capacity, i - n, j - n)
-        } else if i >= 2 * n && (j == i || j == (i % n)) {
+        } else if (i >= 2 * n && j == i) || ((2 * n..3 * n).contains(&i) && j == i - 2 * n) {
             Rat::one()
+        } else if i >= 3 * n && j < n {
+            at(boundary, j, i - 3 * n)
         } else {
             Rat::zero()
         }
@@ -85,8 +100,10 @@ pub(crate) fn ring_port_holon(
     let effort = matrix(total, total, |i, j| {
         if (i < n && j == n + i) || ((n..2 * n).contains(&i) && j == i - n) {
             Rat::one()
-        } else if (n..2 * n).contains(&i) && (j == n + i || j == 2 * n + i) {
+        } else if (n..2 * n).contains(&i) && j == n + i {
             -Rat::one()
+        } else if (n..2 * n).contains(&i) && j >= 3 * n {
+            -at(boundary, i - n, j - 3 * n)
         } else {
             Rat::zero()
         }
@@ -97,7 +114,7 @@ pub(crate) fn ring_port_holon(
         PortCounts {
             storage: 2 * n,
             resistive: n,
-            external: n,
+            external: m,
             active: 0,
         },
         storage,
@@ -239,6 +256,7 @@ impl LoadedParametron {
             &self.capacity,
             &self.stiffness,
             &self.dissipation,
+            &ExactRatMatrix::identity(self.capacity.rows())?,
         )?)?
         .with_loaded_parametron(self.clone())
     }

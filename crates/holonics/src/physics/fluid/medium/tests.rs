@@ -422,7 +422,7 @@ fn the_medium_drives_a_ring_through_its_pressure_port() {
     .unwrap()
     .holon()
     .unwrap();
-    match PressurePort::attach(&medium, port_vertex, loaded) {
+    match PressurePort::attach(&medium, vec![port_vertex], loaded) {
         Err(FluidError::Holon(HolonError::Unsupported { what, .. })) => {
             assert_eq!(what, "joining loaded quartic elements");
             println!("(d) the loaded ring is refused: {what}");
@@ -433,13 +433,14 @@ fn the_medium_drives_a_ring_through_its_pressure_port() {
         .unwrap()
         .holon(&ExactRatMatrix::new(vec![vec![rat(1, 4)]]).unwrap())
         .unwrap();
-    let port = PressurePort::attach(&medium, port_vertex, ring).unwrap();
+    let port = PressurePort::attach(&medium, vec![port_vertex], ring).unwrap();
+    let silent = vec![Rat::zero(); torus.vertices()];
     let source = torus.vertex(&[2, 0]);
     assert_eq!(torus.distance(source, port_vertex), 2);
     let mut state = pulse(&medium, source);
     let mut ring_state = HolonState::new(vec![Rat::zero(), Rat::zero()]);
     let storage = |x: &[Rat]| {
-        port.ring_law()
+        port.bank_law()
             .holon()
             .port_holon()
             .storage_energy(x)
@@ -450,19 +451,23 @@ fn the_medium_drives_a_ring_through_its_pressure_port() {
     };
     let start_volume = volume(&state, &ring_state);
     for t in 0..(medium.turn() + 3) {
-        let (tick, ring) = medium.tick_with_port(&state, &port, &ring_state).unwrap();
+        let ported = medium
+            .tick_with_port(&state, &port, &ring_state, &silent)
+            .unwrap();
+        let tick = ported.tick;
         check_receipt(&medium, &state, &tick);
-        if let Some(ring) = ring {
-            assert!(ring.balance.is_exact());
-            assert!((&tick.balance.port + &ring.balance.port).is_zero());
-            let joint = &tick.balance.stored_change + &ring.balance.stored_change;
+        assert!(ported.arrival.is_zero());
+        if let Some(ring) = ported.bank {
+            assert!(ring.balance().is_exact());
+            assert!((&tick.balance.port + &ring.balance().port).is_zero());
+            let joint = &tick.balance.stored_change + &ring.balance().stored_change;
             assert_eq!(
                 joint,
-                -(&tick.balance.dissipated + &ring.balance.dissipated)
+                -(&tick.balance.dissipated + &ring.balance().dissipated)
                     + &tick.divergence_work
                     + &tick.balance.discretization_defect
             );
-            ring_state = ring.state;
+            ring_state = ring.into_state();
         } else {
             assert!(tick.balance.port.is_zero());
         }

@@ -99,10 +99,13 @@
 //! - **the bulk viscous part** `(2μ + λ)|δα|²` of the Newtonian heat (`fluid.newtonian-power`):
 //!   `R = ν d*d` dissipates `μ|dα|²`, which equals the Newtonian heat on a periodic complex only
 //!   where `div u = 0`;
-//! - **the return at the frozen advector.** This owner exposes no adjoint. Any return of its tick is
-//!   a return at a frozen advector, and the omitted term `B(δu, ·)` with its finite cross term
-//!   `B(δu, δv)` is named, not computed (recovery material: `exact_linear/bilinear.rs` at
-//!   `551d6c5d`);
+//! - **the return at the frozen advector.** The full law exposes no adjoint. Any return of its
+//!   transport or face ticks at a frozen advector omits `B(δu, ·)` and its finite cross term
+//!   `B(δu, δv)`, which stay named, not computed (recovery material: `exact_linear/bilinear.rs` at
+//!   `13f8c734`, whose `BilinearOperator::differential` kept both input variations and named the
+//!   mixed product the finite remainder). The **acoustic law** ([`Couplings::Acoustic`]) is linear,
+//!   and its exact transpose, the boundary port's included, is the cross-medium passage's return
+//!   ([`passage`], with its finite cross term computed); the transport it omits is this item;
 //! - **the incompressible reading** through the Hodge projection (`fluid.pressure-elimination`)
 //!   needs the inverse of `δd` on the nonconstant vertex range, a global solve, so it is a
 //!   receiver's reading with its own square and residual, not built here and not inherited by the
@@ -115,20 +118,28 @@
 //! | `Physics/Fluid/ComplexFluid.complex_energy_exchange` | [`Fibre::Complex`] face blocks through [`super::complex::energy_exchange`] |
 //! | `Physics/Thermal/ViscousPort.ViscousWork.ofFluid` | [`FluidTick::heat`] |
 //! | owed (#62): the completed square, the staggering work, the one-hop cone on the torus, the cup product's Leibniz rule and gauge invariance | [`FluidMedium::tick`], [`CubicalTorus::helicity`] |
+//! | owed (#62): the acoustic law is the full law's motion on exact-gradient flows less the transport `B(u, s)` | [`FluidMedium::acoustic`], [`Couplings`] |
+//! | owed (#62): the boundary port's joint midpoint equals its parts' (the bank at the midpoint pressures, the node update at the bank's fluxes) | [`FluidMedium::tick_with_port`], [`PressurePort`] |
+//! | owed (#62): the passage's finite return identity and the news as the forced passage | [`passage::CrossMediumPassage`] |
 
+pub mod passage;
 pub mod port;
 pub mod torus;
 
 #[cfg(test)]
 mod tests;
 
+pub use passage::{
+    Arrival, Bank, Continuation, Covector, CrossMediumPassage, DepositReading, FiniteReturn,
+    ModeReading, Perception, Probe, ReceivingFamily, Release, TickReading,
+};
 pub use port::PressurePort;
 pub use torus::CubicalTorus;
 
 use num_traits::{One, Signed, Zero};
 
 use crate::holon::element::ActiveRelation;
-use crate::holon::law::{Advance, EnergyBalance, HolonLaw, ReferenceHolon, Scheme};
+use crate::holon::law::{EnergyBalance, HolonLaw, ReferenceHolon, Scheme};
 use crate::holon::{Holon, HolonError, HolonState, PortHolon};
 use crate::physics::wave::{Propagation, WaveBalance, WaveChain, WaveMaterial, WaveState};
 use crate::ratio::linear::inertia::SymmetricForm;
@@ -166,6 +177,22 @@ pub enum Phase {
     Shears,
     Transport(usize),
     Faces(usize),
+}
+
+/// [definition; agent-inferred, October 11; the cross-medium record] **The couplings a medium's
+/// clock turns through**: all of them (the shears, the transport colours and the face colours), or
+/// its **acoustic law** alone, the shears, every tick. The acoustic law is the medium's linear law
+/// at rest: `ṗ/K = ∂₁u`, `ρ₀u̇ = −dp`, the wave chain's staggered tick on the complex's 1-skeleton.
+/// It declares what it omits: the transport of the condensation by the velocity, `div(s u)`, which is
+/// bilinear (`B(u, s)`), and the face couplings (the Lamb turn `(dα)* × u`, bilinear, and the viscous
+/// resistance along `∂₂`). On a flow whose velocity is an exact gradient (a pressure arrival from rest
+/// with divergence sources only: the shears add exact gradients) the face couplings act on zero
+/// vorticity and move nothing, so on that subspace the omitted term is the transport alone; it is
+/// open and named, never approximated inside a return ([`FluidMedium::acoustic`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Couplings {
+    Full,
+    Acoustic,
 }
 
 /// [definition] **The fluid's declared constitution**: bulk modulus `K = ρ₀c² > 0`, rest density
@@ -318,6 +345,19 @@ pub struct FluidMedium {
     chain: WaveChain,
     face_colours: Vec<Vec<usize>>,
     edge_colours: Vec<Vec<usize>>,
+    couplings: Couplings,
+}
+
+/// [definition; agent-inferred, October 11; the cross-medium record] **One tick of the medium with
+/// its boundary port**: the medium's receipt (its `port` term the power of every source, the bank's
+/// fluxes and the arrival together), the bank's checked advance on a shear tick (G14: the word the
+/// bank continues from is the checker's issue), and the power the arrival delivered at its vertices,
+/// `h Σ_v a_v p̄_v`, so the bank's port power is the receipt's `port` less it.
+#[derive(Debug)]
+pub struct PortTick {
+    pub tick: FluidTick,
+    pub bank: Option<crate::holon::conformance::CheckedAdvance>,
+    pub arrival: Rat,
 }
 
 /// One block's exact midpoint motion: the reached block state, its balance and its midpoint.
@@ -361,7 +401,28 @@ impl FluidMedium {
             fibre,
             tick,
             chain,
+            couplings: Couplings::Full,
         })
+    }
+
+    /// [definition; agent-inferred, October 11; the cross-medium record] **The medium under its
+    /// acoustic law** ([`Couplings::Acoustic`]): every tick is the shears, so its turn is one tick
+    /// and its motion is linear in the state. The Courant condition is the same.
+    pub fn acoustic(
+        torus: CubicalTorus,
+        material: FluidMaterial,
+        fibre: Fibre,
+        tick: Rat,
+    ) -> Result<Self, FluidError> {
+        Ok(Self {
+            couplings: Couplings::Acoustic,
+            ..Self::new(torus, material, fibre, tick)?
+        })
+    }
+
+    /// The couplings the clock turns through.
+    pub fn couplings(&self) -> Couplings {
+        self.couplings
     }
 
     pub fn torus(&self) -> &CubicalTorus {
@@ -388,11 +449,17 @@ impl FluidMedium {
 
     /// The ticks of one turn, `S = 1 + C_T + C_F`.
     pub fn turn(&self) -> u64 {
-        (1 + self.edge_colours.len() + self.face_colours.len()) as u64
+        match self.couplings {
+            Couplings::Full => (1 + self.edge_colours.len() + self.face_colours.len()) as u64,
+            Couplings::Acoustic => 1,
+        }
     }
 
     /// [definition] **The coupling at a clock count**: the residue `t mod S`.
     pub fn phase(&self, clock: u64) -> Phase {
+        if self.couplings == Couplings::Acoustic {
+            return Phase::Shears;
+        }
         let residue = (clock % self.turn()) as usize;
         let transport = self.edge_colours.len();
         if residue == 0 {
@@ -482,29 +549,67 @@ impl FluidMedium {
         }
     }
 
-    /// [proved-derived; implemented-exact] **One tick with a ring joined at a vertex**
-    /// ([`PressurePort`]). On a shear tick the vertex's divergence shear is solved by the Holarchy
-    /// at the port and checked against its parts; the receipt's `port` term is the power the ring
-    /// delivers and the ring's advance (returned) carries its opposite. The other phases leave the
-    /// ring where it is: its motion spans the turn's duration `h`, as each coupling's does.
+    /// [proved-derived; implemented-exact] **One tick with a bank joined at its boundary**
+    /// ([`PressurePort`]), with an arrival injected as node sources (`arrival`, one per fibred
+    /// vertex). On a shear tick the boundary's divergence shear is solved by the Holarchy at the
+    /// port and checked against its parts; the receipt's `port` term is the power of every source,
+    /// the bank's checked advance (returned) carries the opposite of the bank's part, and
+    /// [`PortTick::arrival`] the arrival's part. The other phases leave the bank where it is (its
+    /// motion spans the turn's duration `h`, as each coupling's does) and refuse a nonzero arrival:
+    /// a source acts in the divergence shear.
     pub fn tick_with_port(
         &self,
         state: &FluidState,
         port: &PressurePort,
-        ring: &HolonState,
-    ) -> Result<(FluidTick, Option<Advance>), FluidError> {
+        bank: &HolonState,
+        arrival: &[Rat],
+    ) -> Result<PortTick, FluidError> {
         self.check_state(state)?;
+        if arrival.len() != self.torus.vertices() {
+            return Err(FluidError::Shape {
+                what: "an arrival's node sources",
+                expected: self.torus.vertices(),
+                found: arrival.len(),
+            });
+        }
         if self.phase(state.clock) != Phase::Shears {
-            return Ok((self.tick(state)?, None));
+            if arrival.iter().any(|a| !a.is_zero()) {
+                return Err(FluidError::Holon(HolonError::Unsupported {
+                    what: "an arrival off the shear tick",
+                    reason: "a source acts in the divergence shear",
+                }));
+            }
+            return Ok(PortTick {
+                tick: self.tick(state)?,
+                bank: None,
+                arrival: Rat::zero(),
+            });
         }
-        let motion = port.advance(self, &state.wave, ring)?;
-        let propagation = self.chain.propagate(&state.wave, &motion.source)?;
-        if propagation.next.voltage()[port.vertex()] != motion.pressure {
-            return Err(conformance(
-                "the wave chain's node update with the port's flux reaches the Holarchy's pressure",
-            ));
+        let motion = port.advance(self, &state.wave, bank, arrival)?;
+        let source = add(&motion.source, arrival);
+        let propagation = self.chain.propagate(&state.wave, &source)?;
+        for (vertex, pressure) in port.vertices().iter().zip(&motion.pressures) {
+            if &propagation.next.voltage()[*vertex] != pressure {
+                return Err(conformance(
+                    "the wave chain's node update with the bank's fluxes reaches the Holarchy's pressures",
+                ));
+            }
         }
-        Ok((self.shears(state, propagation)?, Some(motion.ring)))
+        let h = &self.tick;
+        let delivered: Rat = arrival
+            .iter()
+            .enumerate()
+            .filter(|(_, a)| !a.is_zero())
+            .map(|(vertex, a)| {
+                h * a * (&state.pressure()[vertex] + &propagation.next.voltage()[vertex])
+                    / integer(2)
+            })
+            .sum();
+        Ok(PortTick {
+            tick: self.shears(state, propagation)?,
+            bank: Some(motion.bank),
+            arrival: delivered,
+        })
     }
 
     /// The shears' receipt from the wave chain's propagation.
