@@ -1621,9 +1621,13 @@ fn news_pass(b: u32, samples: &[i16], train: usize, held: usize, heldout: Option
     )
 }
 
-/// **The held speaker, read without deposition** (the LibriSpeech record §15; Codex's correction 3d6ef44f: no deposit
-/// on dev-clean). A fresh resident of the same field and constitution receives the held utterance from rest (the
-/// source ring and the listener both at rest at the file junction; no carry crosses utterances). Two faces trained on
+/// **The held speaker, read without deposition** (the LibriSpeech record §15; Codex's corrections 3d6ef44f, dfe6d219:
+/// no deposit on dev-clean). An AT-REST TRANSFER PROBE: a fresh resident of the same field and constitution receives
+/// the held utterance from rest (the source ring and the listener both at rest; no current, moment or carry crosses
+/// utterances). It is not the programme's continuing listener (§2 item 5) and no retention quotient of a discarded
+/// current; agent-inferred reason: the local close/reopen/new-recording source join that would keep the listener is
+/// not built, and this is the lawful finite comparison available now. The complete frozen faces cross, admitted by
+/// their own chart and reader checks at every correction and release. Two faces trained on
 /// the development recording are read FROZEN on every arrival: the final face after all of its passage, and its clone
 /// at the end of training; the matched free continuation beside them. Each prospect is staged and both releases are
 /// chosen before the pressure is consumed; nothing is deposited, and both faces are checked unchanged at the close.

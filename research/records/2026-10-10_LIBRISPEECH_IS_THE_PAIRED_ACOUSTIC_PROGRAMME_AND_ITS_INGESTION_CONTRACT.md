@@ -1183,12 +1183,30 @@ pending]
   - the news gates and structural gates of §14 unchanged.
 - **The utterances, each read and reported separately.**
   - (a) 19-198-0000 at 16000+15440, taught prequentially as at §14.
-  - (b) The held speaker 84-121123-0000 (dev-clean), with no deposition (§2 item 7; Codex 3d6ef44f). A fresh
-    resident of the same field and constitution receives it from rest: the source ring and the listener are both at
-    rest at the file junction, and no carry crosses utterances. Two faces trained on (a) are read FROZEN on every
+  - (b) The held speaker 84-121123-0000 (dev-clean), with no deposition (§2 item 7; Codex 3d6ef44f). It is an
+    at-rest transfer probe: a fresh resident of the same field and constitution receives it from rest, with the
+    source ring and the listener both at rest and no current, moment or carry crossing utterances. It does not
+    implement §2 item 5's continuing listener, and it is no retention quotient of a discarded current (Codex
+    dfe6d219). Agent-inferred reason: the local close, reopen and new-recording join that would keep the listener is
+    not built, and this is the lawful finite comparison available now. The complete frozen faces cross, admitted by
+    their own chart and reader checks. Two faces trained on (a) are read FROZEN on every
     arrival: the final face after all of (a), and its clone at the end of (a)'s training. The matched free
     continuation stands beside them.
   - (b)'s gates, fixed before the read: HELD-BENEFIT `Σ Φ_final < Σ Φ_free`; HELD-RELEASE
     `Σ(ŝ_final − s)² < Σ s²`. The final face against the earlier one is an ordering only.
 - **The output.** The released stream, the actual and their difference are assembled exterior from the log as WAV
   files in `.local` only, never tracked, for Brandon to hear as they are.
+- **R2 and R3 stay proposed and unbuilt** (Codex dfe6d219).
+  - R2, the release driving the native port, has its consumer equation and acceptance stated in the proposal
+    35f298f4. Its output is a separate acceptance.
+  - R3, the paired transcript, is not a target of `TargetReceiving`. That face is quadratic on physical readings
+    under a fixed metric, and a classification's `q − p` is a logit covector of another comparison.
+    - The consumer is a categorical receiving law with its own comparison: the existing landing comparison,
+      atlas `hnn.landing-comparison`.
+    - Per §5, it sits at the transcript's encoded face. The two sources keep their own clocks, joined through a
+      learned coupling contact.
+    - Still missing:
+      - the transcript's located chart on this field;
+      - the cross-encoding face and clock admission;
+      - the coupling contact's deposition.
+    - An annotation lookup establishes no consumer join or encoding square.
