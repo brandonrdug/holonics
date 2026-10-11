@@ -69,7 +69,23 @@
    "overruns": 0,
    "solve_ns": 4342051,
    "gram_rank": "4 of 4",
-   "W_star_bits": 1861
+   "W_star_bits": 1861,
+   "component_misses": {
+    "solve": "4342051 ns against the prelaunch projection's 3347056 ns",
+    "diagnostic_stage": "2181259 ns against the prior measured 1755601 ns",
+    "whole_units": "every unit below the 10043280 ns bound (largest 7321988 ns)"
+   },
+   "setup": {
+    "projection_nominal_ms": 14,
+    "cumulative_guard_allowance_ms": 25,
+    "observed_first_slot_ms": 26
+   },
+   "stage_maxima_ns": {
+    "refine": 5997735,
+    "step_and_read": 1998888,
+    "diagnostic": 2181259
+   },
+   "timed_units_sum_ns": 92026776328
   }
  ],
  "full_training": {
@@ -304,7 +320,7 @@
  "claims_kept_apart": {
   "stable_arithmetic": "met",
   "own_sample_decrease": "met, 15998 of 15998",
-  "later_prediction_same_information": "not met: online Σ and hindsight Σ above zero's",
+  "later_prediction_same_information": "not met by the measured predictors: online Σ above zero's; this particular hindsight W* slightly above zero's in sum, its segment order varying; another fixed map not excluded",
   "richer_observation_references": "persistence and zero-drive continuation far below zero's (reference diagnostics, not matched-information learners)",
   "unseen_speakers": "not read"
  }

@@ -788,7 +788,12 @@ isolates the update history within this representation.
   - The range unit, 2000 + 500: wall `7221869220` ns against a projection of 23.02 s.
   - The full read, 16000 + 15440: per-unit bound `10043280` ns (the largest of each stage over all measurements),
     projection `315778070256` ns, deadline 316 s. Wall `93927901273` ns, peak 13452 KiB. The per-unit and
-    cumulative guards were both armed, and neither fired.
+    cumulative guards were both armed, and neither fired. Two component misses are kept as measured, while every
+    whole unit stayed below the bound (largest `7321988` ns):
+    - the solve took `4342051` ns against the projected `3347056`;
+    - the diagnostic stage reached `2181259` ns against the prior measured `1755601`.
+    The projection's setup term was 14 ms nominal, the cumulative guard's allowance 25 ms, and the observed first
+    slot 26 ms.
 - **The Gram** has rank 4 of 4, and `W* Z = H` is checked.
 - **The training population.** Ordered exactly: `W*` < zero < the final online map. The online map, after 15998
   certified own-sample decreases, fits its own training pairs worse than predicting nothing.
@@ -816,12 +821,15 @@ isolates the update history within this representation.
     its steps decreased its own sample.
   - The online update history within this chart is therefore poor (item E). The largest certified step, a near-full
     projection on each sample, leaves a map fit to the last samples.
-- **The delayed chart itself.** A fixed map fitted in hindsight on a passage, read on the next passage of the same
-  recording, does not hold the relation between this anchor and the ring's reading. The alternatives stay open:
-  - the relation's drift across the recording (the segments alternate);
+- **The measured hindsight map.** The particular `W*`, fitted in hindsight on the training passage and read on the
+  next passage of the same recording, loses slightly to zero in sum, and its segment order varies. Another fixed
+  map is not excluded (acceptance E). The alternatives for this `W*` stay open:
+  - the relation's drift across the recording;
   - the anchor's conditioning (it is small: `‖f‖₁` from `1/256` to `7/2048` in the pilot);
   - the latency of two pressures (ordinary causal propagation, §10).
-  No step law is excluded by this read, and neither is a stateful or nonlinear receiver.
+  No step law, other fixed map, or stateful or nonlinear receiver is excluded. The observation points to this
+  online update history and this receiving representation; it has not identified a unique cause, and it makes no
+  claim that anything is impossible.
 
 The record's next subject is set by these measurements:
 - the online update law's step within its certificate;
