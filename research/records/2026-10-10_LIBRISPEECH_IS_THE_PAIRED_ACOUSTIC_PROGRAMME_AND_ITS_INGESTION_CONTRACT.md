@@ -929,9 +929,10 @@ Lean `TargetFace`, checked exactly per arrival, not formal-checked] (`hnn::wave:
     than far above zero like the own-sample online map.
   - It does not predict those later ticks better than zero in sum. Its segment order varies as `W*`'s does. With
     `H₀ = I` the prior's weight is large against this small carrier.
-  - So the remaining failure on these ticks belongs to the delayed receiving representation and the relation's
-    drift across the passage, not to the update law alone. No impossibility is claimed, and no unseen speaker was
-    read.
+  - Improved training fit with a frozen later failure does not locate the cause. The delayed receiving
+    representation, the relation's drift across the passage, the unchanged prior, and the effect of continuing the
+    update are open hypotheses. The prequential test (§13) is the first to test continuation. No impossibility is
+    claimed, and no unseen speaker was read.
 
 [definition; Codex's source review 5640496b, adopted] **The executed realization, and the bound declaration.**
 - **The full step.** With the exact chart `X̂ = H′⁻¹`, `C = a` and no covector bound, `CertifiedStep` gives
@@ -943,6 +944,12 @@ Lean `TargetFace`, checked exactly per arrival, not formal-checked] (`hnn::wave:
   objectives; an arrival from another ring or epoch is refused in `Reference::step_target_receiving`; and a carrier
   of another width is refused at the prediction (test `a_target_face_refuses_another_reader_and_a_wrong_width`).
 - The full read above ran at `dcae7c2a`, with the same reader and chart throughout. Its measurement is unaffected.
+- **The binding's scope** (Codex's source review 7ad21500). The chart binding is local: the receiving ring and
+  epoch, plus the reader, lattices and width. It is not a portable field or frame identity, and the prediction
+  itself accepts any same-width vector. In this experiment one immutable field and the actual pending carriers
+  meet the remaining obligation. The admission is not generalized to another field's same-indexed chart.
+- A statistics-only receipt prints the absorbed count and the statistics bits only. The map and carry are
+  unchanged there, by source.
 
 [definition; Codex's source review 971fafca, adopted] **The face's populations and receipts.**
 - **Absorbed versus arrived.** The face's `J` covers the absorbed data: the arrivals its statistics absorbed plus
@@ -961,3 +968,33 @@ Lean `TargetFace`, checked exactly per arrival, not formal-checked] (`hnn::wave:
   - The face's own remainder bits and its carry's precision are printed beside its map, statistics and chart bits.
   - Timing still encloses the old step, the face's step and the diagnostic together; the inverse is not timed
     alone.
+
+## 13. The prequential test: does continuing the target law lower the later total?
+
+[definition; the source reviewer's acceptance 059a1da8 and Codex's fixed claim f3a5727b, adopted]
+(`bank_kernel prequential`).
+- **Observation.** At `e61c7986` the target face fits its training population at `[7614/10000, 7615/10000)` of
+  zero's, but frozen on the later ticks it stands at `[1015/1000, 1016/1000)`.
+- **The fixed claim.** Continuing the SAME `TargetReceiving` law through the later ticks lowers the exact later
+  total relative to freezing it: **H1**, `Σ_later Φ_continuing < Σ_later Φ_frozen`.
+  - The separate usefulness gate is `Σ_later Φ_continuing < Σ_later Φ_zero`.
+  - A result failing either is reported as measured.
+  - No prior, forgetting, data or threshold changes.
+  - It does not isolate the prior, prove an information limit or establish acoustic usefulness.
+- **The branch.** The complete face (map, carry, clock, `H`, `B`, absorbed count, declaration, lattices, prior)
+  is cloned at the last training arrival's close. The frozen branch holds that state, and is checked equal to its
+  boundary clone at the end. The continuing branch keeps receiving.
+- **The chronology,** literal, on every arrival:
+  1. every prediction is staged from the held previous carrier and the pre-arrival states before the pressure is
+     consumed: the continuing face, the frozen face, the online bounded map, zero, the training `W*`, persistence,
+     and the zero-pressure continuation (the last two richer references);
+  2. the refine consumes the pressure and the target is read;
+  3. every staged prediction is scored, with its three-term identity exact;
+  4. only then do the learners take the arrival.
+  - Every arrival is scored, including those refused or absorbed as statistics only.
+  - The two branches' first later predictions must coincide.
+  - The later passage is a continuing prequential passage: it is taught after each prediction, not an untouched
+    held-out evaluation.
+- **The later in-sample fixed linear optimum.** Solved only after the passage closes, from the later pairs'
+  exterior moments, with rank and singularity marked. It is a finite linear-fit comparison: not a predictor, not a
+  bound on the changing learner, and never in the field.
