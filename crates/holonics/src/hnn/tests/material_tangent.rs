@@ -19,6 +19,7 @@ use crate::hnn::field::{CribDeclaration, Current, Field, FieldDeclaration, Recei
 use crate::hnn::moment::SourceMoment;
 use crate::hnn::prediction::DamagedSection;
 use crate::hnn::receiving::ReceivingPhases;
+use crate::hnn::HnnError;
 use crate::hnn::word::continuation::{MaterialDirection, MaterialTangent};
 use crate::hnn::word::{Absorption, EndChange, Word, WordOpening};
 use crate::ratio::linear::ExactRatMatrix;
@@ -415,10 +416,12 @@ fn a_tangent_refuses_a_same_shape_word_of_changed_material_or_source() {
     );
 }
 
-/// **A port step is all or none** (the atomic-port defect). A tangent that declares no port, and a
-/// port exchange whose matrices do not fit the World's extent, are refused after the Word's tick
-/// without moving the tangent, the World's tangent or the tick count; with a fitting exchange the
-/// step publishes the tick, the reflected storage and the World's successor together.
+/// **A port step is all or none** (the atomic-port defect). A tangent that declares no port, an
+/// exchange whose matrices do not fit the World's extent, and one whose outputs would shrink the
+/// World's tangent or the reflected storage (each matrix fits its input, but `F` is `1 × 2` where
+/// the World has extent `2`: Codex's case) are refused without moving the tangent, the World's
+/// tangent or the tick count, with a typed shape error that names the matrix; a fitting exchange
+/// publishes the tick, the reflected storage and the World's successor together.
 #[test]
 fn a_port_step_publishes_the_tick_and_the_exchange_together_or_not_at_all() {
     let field = field();
@@ -444,13 +447,31 @@ fn a_port_step_publishes_the_tick_and_the_exchange_together_or_not_at_all() {
     assert_eq!(none, before);
     assert_eq!(none.ticks(), 0);
 
-    // A port whose matrices do not fit the extent: the World's exchange is refused after the tick
-    // was staged, and nothing is published.
+    // A port whose matrices do not fit the extent: refused before the tick is staged, nothing published.
     let before = ported.clone();
     let misfit = ExactRatMatrix::identity(extent + 1).unwrap();
     assert!(ported.step_through_port(&word, &misfit, &to_world, &from_world, &through).is_err());
     assert_eq!(ported, before);
     assert_eq!((ported.ticks(), ported.world().unwrap().to_vec()), (0, vec![Rat::zero(); extent]));
+
+    // Codex's shrinking case: every matrix fits its input, yet `F` has one output row where the World
+    // has two, so a sum by zip would silently shorten the World's tangent. Each matrix's rows and
+    // columns are checked, and the refusal is typed and changes nothing.
+    let width = field.ring(ring).width();
+    let shapes = [
+        (ExactRatMatrix::zero(1, extent).unwrap(), to_world.clone(), from_world.clone(), through.clone(), "F"),
+        (identity.clone(), ExactRatMatrix::zero(1, width).unwrap(), from_world.clone(), through.clone(), "G"),
+        (identity.clone(), to_world.clone(), ExactRatMatrix::zero(width + 1, extent).unwrap(), through.clone(), "P"),
+        (identity.clone(), to_world.clone(), from_world.clone(), ExactRatMatrix::zero(width, width + 1).unwrap(), "Q"),
+    ];
+    for (f, g, p, q, which) in shapes {
+        match ported.step_through_port(&word, &f, &g, &p, &q) {
+            Err(HnnError::Shape { what, .. }) => assert!(what.contains(which), "{what} names {which}"),
+            other => panic!("expected a shape refusal naming {which}, found {other:?}"),
+        }
+        assert_eq!(ported, before, "a refused exchange ({which}) changes nothing");
+        assert_eq!(ported.world().unwrap().len(), extent);
+    }
 
     // A fitting exchange publishes the tick, the reflected storage and the World's successor.
     ported.step_through_port(&word, &identity, &to_world, &from_world, &through).unwrap();

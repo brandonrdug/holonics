@@ -75,9 +75,13 @@ passage record.
   - *Supported laws.* `held_opening` and `rebind` consume the held variation's support guard
     (`variation::admit`): a lattice, charted, split or saturating law owes its own differential and is
     refused, as it is for the held columns. The tick law is a homogeneous linear transport only there.
-  - *Atomic port step.* `step_through_port` stages the tick, the reflected storage and the World's successor and
-    publishes them together or not at all; a tangent with no port, or an exchange whose matrices do not fit,
-    leaves the tangent, the World's tangent and the tick count as they were
+  - *Atomic port step.* `step_through_port` checks the exchange's full shapes before anything advances, then stages
+    the tick, the reflected storage and the World's successor and publishes them together or not at all. With `n`
+    the World's extent and `r` the port ring's width, `F` must be `n × n`, `G` `n × r`, `P` `r × n` and `Q` `r × r`,
+    rows and columns each; a sum of vectors truncates by zip, so a matrix that fits its input but has the wrong
+    number of output rows (Codex's case: `F` is `1 × 2` where the World has extent `2`) would silently shorten the
+    World's tangent. A tangent with no port, or a misshapen exchange, is refused (the shape refusal is typed and
+    names the matrix) and leaves the tangent, the World's tangent and the tick count as they were
     (`a_port_step_publishes_the_tick_and_the_exchange_together_or_not_at_all`).
 
 ## 3. The acoustic consumer
@@ -96,7 +100,8 @@ length, 19917 bytes against 19644: the join-2 founding lines, which `join3_tests
 [cross-medium record](2026-10-11_THE_CROSS_MEDIUM_PASSAGE_A_FLUID_TORUS_DRIVES_A_GLOBE_THAT_LEARNS_THROUGH_THEIR_JOINT_RETURN.md):
 the comparison binds its source's weak identity (not its waveform), the source is admitted by identity and
 placement before any probe, `finite_return` checks both perceptions' full `g`, and `receive` is one
-streaming pass in constant space.
+streaming pass: its current-state workspace is constant, and the receipt outputs (the executed ticks'
+balances and the modes' series) grow with the span and are kept apart from the learning operands.
 
 ## 4. Live equals recorded
 

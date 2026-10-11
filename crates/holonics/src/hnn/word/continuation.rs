@@ -2110,13 +2110,41 @@ impl MaterialTangent {
             reason: "a World-port tangent declares its port",
         })?;
         let ring = *ring;
-        let mut next = self.advanced(word)?;
-        let rings = next.storage.len();
-        let incident = next
+        // The exchange's full shapes, before anything advances: with `n` the World's extent and `r` the
+        // port ring's width, `F` is `n × n`, `G` is `n × r`, `P` is `r × n` and `Q` is `r × r`. A sum of
+        // vectors truncates by zip, so an output of the wrong length would silently shrink the World's
+        // tangent or the reflected storage.
+        let rings = self.tangent.storage.len();
+        let width = self
+            .tangent
             .storage
             .get(ring)
             .ok_or(HnnError::RingOutside { ring, rings })?
-            .clone();
+            .len();
+        let extent = world.len();
+        for (what, matrix, rows, columns) in [
+            ("the World exchange F (world × world)", f, extent, extent),
+            ("the World exchange G (world × port ring)", g, extent, width),
+            ("the World exchange P (port ring × world)", p, width, extent),
+            ("the World exchange Q (port ring × port ring)", q, width, width),
+        ] {
+            if matrix.rows() != rows {
+                return Err(HnnError::Shape {
+                    what,
+                    expected: rows,
+                    found: matrix.rows(),
+                });
+            }
+            if matrix.columns() != columns {
+                return Err(HnnError::Shape {
+                    what,
+                    expected: columns,
+                    found: matrix.columns(),
+                });
+            }
+        }
+        let mut next = self.advanced(word)?;
+        let incident = next.storage[ring].clone();
         let reflected = add(&p.apply(world)?, &q.apply(&incident)?);
         let next_world = add(&f.apply(world)?, &g.apply(&incident)?);
         next.storage[ring] = reflected;
