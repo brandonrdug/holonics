@@ -800,9 +800,23 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
                 };
                 let (face_total, face_data) = target.objectives(&reader).unwrap();
                 let face_population = objective(&reader, target.map(), &z, &h, &q);
+                // The consumer join (Codex 971fafca): with no refusal the face's statistics are the exterior sums
+                // over the same pairs and its absorbed-data J is the population objective's difference from zero's.
+                let join = if face_refused == 0 {
+                    let (gram, cross) = target.statistics();
+                    let gram_join = (0..f.len()).all(|i| (0..f.len()).all(|k| gram[i][k] == &z[i][k] + if i == k { Rat::from_integer(BigInt::from(1)) } else { Rat::zero() }));
+                    let cross_join = (0..rows).all(|i| (0..f.len()).all(|k| cross[i][k] == h[i][k]));
+                    let objective_join = &face_population - &objective_zero == face_data;
+                    assert!(gram_join && cross_join && objective_join, "ring {b}: the target face's statistics and objective join the exterior sums");
+                    "checked: H = I + Z, B = the exterior cross, population − zero's = absorbed-data J".to_string()
+                } else {
+                    format!("not asserted: {face_refused} refused arrivals are absent from the face's statistics")
+                };
                 boundary = format!(
-                    "{boundary}; target face: moved {face_moved}, held {face_held}, refused {face_refused}, absorbed {}, its J with prior {face_total}, on data {face_data} (zero's 0), its training-population objective {face_population} {} zero's",
+                    "{boundary}; target face: published {face_moved}, held {face_held}, refused {face_refused}, absorbed {} of {} arrived, absorbed-data J with prior {face_total}, on data {face_data}, the prior's contribution {} (zero's 0); its training-population objective over all arrived pairs {face_population} {} zero's; consumer join {join}",
                     target.prior_and_absorbed().1,
+                    face_moved + face_held + face_refused,
+                    &face_total - &face_data,
                     if face_population < objective_zero { "<" } else if face_population == objective_zero { "=" } else { ">" }
                 );
                 println!("§learn ring {b}: boundary at tick {from}: {boundary}");
@@ -901,7 +915,7 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
                 let face_outcome = match reference.step_target_receiving(&resident, &held_id, epoch, target, &reader, &y) {
                     Ok(step) if step.moved => {
                         face_moved += 1;
-                        format!("target face moved: J {} → ideal {} → {}, defect {}, clock {}, map bits {}, statistics bits {}, chart bits {}", step.before, step.ideal, step.after, step.defect, step.clock, step.map_bits, step.statistic_bits, step.chart_bits)
+                        format!("target face published: absorbed-data J {} → ideal {} → {}, defect {}, coordinates stepped {}, clock {} at k {:?}, map bits {}, its remainder bits {}, statistics bits {}, chart bits {}", step.before, step.ideal, step.after, step.defect, step.stepped, step.clock, step.precision, step.map_bits, step.remainder_bits, step.statistic_bits, step.chart_bits)
                     }
                     Ok(step) => {
                         face_held += 1;

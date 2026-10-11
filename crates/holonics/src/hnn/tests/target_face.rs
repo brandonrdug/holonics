@@ -133,3 +133,16 @@ fn a_target_face_refuses_another_reader_and_a_wrong_width() {
     assert!(matches!(face.predict(&reader, &[Rat::one(), Rat::one()]), Err(HnnError::Shape { .. })));
     assert_eq!(face.predict(&reader, &[Rat::one()]).unwrap().len(), 4);
 }
+
+/// **The declared operand bound is enforced** (Codex's source review, 971fafca): a carrier with `‖f‖₁ > X` is
+/// refused whole, the statistics untouched.
+#[test]
+fn a_carrier_beyond_the_declared_operand_bound_is_refused_whole() {
+    let reader = identity_reader();
+    let mut face = TargetReceiving::founded(&reader, (0, 1), 2, 0, 1 << 10, 1, Lattice::new(2), Lattice::new(2)).unwrap();
+    let before = face.clone();
+    assert!(matches!(face.receive(&reader, &[rat(3, 4), rat(1, 2)], &reading(Rat::one())), Err(HnnError::Unadmitted { .. })));
+    assert_eq!(face, before);
+    let step = face.receive(&reader, &[rat(1, 2), rat(1, 4)], &reading(Rat::one())).unwrap();
+    assert!(step.moved && step.precision.is_some());
+}

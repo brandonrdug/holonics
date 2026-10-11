@@ -90,12 +90,20 @@ pub struct TargetReceiving {
     absorbed: u64,
 }
 
-/// [definition] **One arrival's reading** (module header): whether the map moved, the certified step (absent
-/// where nothing descends), the cumulative comparison before, at the ideal and at the published candidate, the
-/// carried defect, the map's clock and precision, and the bits of the map, its remainders and the statistics.
+/// [definition] **One arrival's reading** (module header; Codex's source review 971fafca): whether a
+/// positive-alignment update was published (`moved`: the carry may then move only remainders, so `stepped` counts
+/// the map coordinates whose lattice point actually changed), the certified step (absent where nothing descends),
+/// the absorbed-data comparison `J` before, at the ideal and at the published candidate (over the arrivals the
+/// statistics absorbed plus this one, with the declared prior, up to the target-energy constant), the carried
+/// defect, the map's clock and the carry's precision, and the bits of the map, its remainders, the statistics and
+/// the chart.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TargetStep {
     pub moved: bool,
+    /// Map coordinates whose lattice point changed (`BudgetedCarry::stepped`); zero where nothing was published.
+    pub stepped: u64,
+    /// The carry's precision `k_m` at a published step.
+    pub precision: Option<u32>,
     pub step: Option<crate::holon::deposition::CertifiedStep>,
     pub before: Rat,
     pub ideal: Rat,
@@ -252,8 +260,10 @@ impl TargetReceiving {
         Ok(Self::form(reader, w, h, w)? / integer(2) - Self::pairing(reader, w, b)?)
     }
 
-    /// **The cumulative comparison of the published map** at the retained statistics, with its prior, and on
-    /// the reached data alone (`H₀` and `B₀` subtracted). Zero's is `0` on both (the constant omitted).
+    /// **The absorbed-data comparison of the published map** at the retained statistics, with its prior, and on
+    /// the absorbed data alone (`H₀` and `B₀` subtracted); their difference is the prior's contribution
+    /// `2^k tr(G W Wᵀ)/2`. Zero's is `0` on both (the target-energy constant omitted). It is over the arrivals the
+    /// statistics absorbed: a refused arrival is not in it (Codex's source review 971fafca).
     pub fn objectives(&self, reader: &ModalReader) -> Result<(Rat, Rat), HnnError> {
         self.admit_reader(reader)?;
         let total = Self::objective(reader, &self.map, &self.gram, &self.cross)?;
@@ -271,6 +281,13 @@ impl TargetReceiving {
         if carrier.len() != columns || observed.len() != rows || reader.width() != rows {
             return Err(HnnError::Shape { what: "a target face's carrier and reading", expected: columns + rows, found: carrier.len() + observed.len() });
         }
+        // The declared operand bound ‖f‖₁ ≤ X is enforced here, whole (Codex's source review 971fafca).
+        let norm: Rat = carrier.iter().map(num_traits::Signed::abs).sum();
+        if norm > Rat::from_integer(self.carrier.bound.into()) {
+            return Err(HnnError::Unadmitted { reason: "a target face's carrier within its declared operand bound ‖f‖₁ ≤ X" });
+        }
+        // The absorbed count, checked before anything is published.
+        let absorbed = self.absorbed.checked_add(1).ok_or(HnnError::Unadmitted { reason: "a target face's absorbed count within u64" })?;
         if !carrier.iter().all(|x| self.features.contains(x)) || !observed.iter().all(|x| self.targets.contains(x)) {
             return Err(HnnError::Unadmitted { reason: "a target face's arrival lies on its admitted carrier and reading lattices" });
         }
@@ -298,9 +315,11 @@ impl TargetReceiving {
             // Nothing descends: the statistics absorb the arrival and the map is held.
             self.gram = gram;
             self.cross = cross;
-            self.absorbed += 1;
+            self.absorbed = absorbed;
             return Ok(TargetStep {
                 moved: false,
+                stepped: 0,
+                precision: None,
                 step,
                 ideal: before.clone(),
                 after: before.clone(),
@@ -382,9 +401,11 @@ impl TargetReceiving {
         }
         self.gram = gram;
         self.cross = cross;
-        self.absorbed += 1;
+        self.absorbed = absorbed;
         Ok(TargetStep {
             moved: true,
+            stepped: at.stepped(),
+            precision: Some(at.precision()),
             step,
             before,
             ideal: j_ideal,

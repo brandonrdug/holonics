@@ -943,3 +943,21 @@ Lean `TargetFace`, checked exactly per arrival, not formal-checked] (`hnn::wave:
   objectives; an arrival from another ring or epoch is refused in `Reference::step_target_receiving`; and a carrier
   of another width is refused at the prediction (test `a_target_face_refuses_another_reader_and_a_wrong_width`).
 - The full read above ran at `dcae7c2a`, with the same reader and chart throughout. Its measurement is unaffected.
+
+[definition; Codex's source review 971fafca, adopted] **The face's populations and receipts.**
+- **Absorbed versus arrived.** The face's `J` covers the absorbed data: the arrivals its statistics absorbed plus
+  the one in hand, with the declared prior, up to the target-energy constant. A refused arrival is not in it.
+  - The exterior training-population objective covers all arrived pairs, refusals included.
+  - With no refusal, the consumer join is checked exactly: `H = I + Z`, `B` equals the exterior cross, and the
+    population objective minus zero's equals the absorbed-data `J`. With refusals it is not asserted.
+  - The prior's contribution, `J` with the prior minus `J` on data, is reported as its own reading.
+- **Edge cases.**
+  - The absorbed count is checked before any publication, so exhaustion is a whole refusal.
+  - The declared operand bound `‖f‖₁ ≤ X` is enforced at the face's receipt, refused whole (test
+    `a_carrier_beyond_the_declared_operand_bound_is_refused_whole`).
+- **What a receipt reports.**
+  - `moved` means a positive-alignment update was published. `stepped` counts the map coordinates whose lattice
+    point changed, since the carry may move only remainders.
+  - The face's own remainder bits and its carry's precision are printed beside its map, statistics and chart bits.
+  - Timing still encloses the old step, the face's step and the diagnostic together; the inverse is not timed
+    alone.
