@@ -1489,3 +1489,81 @@ review pending at the R3 pin]
   - **The concrete missing interface.** A founded native transcript source relation capable of the actual successor
     incidence: a class followed by many classes. It is not an absence of text in general, and not word alignment. An
     authored parser or an identity chart would not repair it (no catered machinery).
+- **R3.1: the contextual transport repair, decided** (agent-inferred, October 11, before any run; Codex 8d88f5b8,
+  063537fd, e2b6a449).
+  - **Why the shear family fails.** The located transport `ℓ ↦ ℓ + A(u)` uses only the shear factor of the swing law
+    (free fall, multiplier 1). Its reflection gauge is the half-turn, multiplier `−1`. Both are isometries of the
+    lift torus: they move a class's `h` lifts onto `h` consecutive lifts, so at most two receiving cells follow it.
+    The carried lift reaches the reading only through one carry bit.
+  - **The decision.** Admit the boost factor. Each class's move is unit-affine (the Borel moves of the lift torus):
+    `F_u(ℓ) = a_u ℓ + b_u mod D`, with `a_u ∈ (ℤ/D)^×` and `b_u ∈ ℤ/D`.
+    - The shear is `a_u = 1`, so the current owner is the subfamily, not a second owner. The half-turn is `a_u = −1`.
+    - The advance becomes state-dependent: `δ_u(ℓ) = (a_u − 1)ℓ + b_u mod D`. The transport reads the actual retained
+      phase, and no occurrence identity, recent-text window or authored successor table enters it.
+    - The multiplier family is the whole unit group, declared before data. No multiplier is chosen by hand (a hand-set
+      doubling would be a catered shift register). Every `a_u` and `b_u` is located by the same loop closure.
+    - Codex's exact terrain separator (063537fd; checked independently by the validator): `CarryHelix(5,7)` with
+      `F_u(ℓ) = 6ℓ + 5`, which reads the identity modulo 5 and a reflection modulo 7, and translations for the other
+      classes. One orbit, lifts `0,5,1,11,2,17,3,23,4,29,0`, gives `u` five distinct successors.
+  - **The owner change** (`compression::keys::transport`).
+    - A survivor's partial advance becomes a partial move `(a_u, b_u)`. A class's first step branches over
+      `φ(D)·D` moves.
+    - The admitted lifts step by `F_u`. The recurrence and labelling closure, the dihedral gauge (`F` is conjugated
+      by the receiving rotation and the reflection), the relabelling law, `Plural` and `Unresolved` are unchanged.
+    - The navigator's code prices a move in `⌈log₂ φ(D)⌉ + ⌈log₂ D⌉` bits.
+    - `PassageChart::located` reads `T_c e_ℓ = e_(F_(λ(c))(ℓ))`, still a permutation, so `Encoding::found` (the
+      `Closure` owner) and its squares apply unchanged.
+  - **The consumer equation** (`hnn::encoding::Encoded`, `hnn::field::Field::step_occurrence`). `Encoded` carries each
+    class's move, not fixed digits. The step reads the actual before-lift `ℓ`, forms `δ_u(ℓ)` and steps its digits
+    with carry. Then, atomically and before the ingest counts the occurrence, it checks:
+    - `ℓ′ ≡ a_u ℓ + b_u (mod D)`;
+    - `D E e_ℓ = ρ e_ℓ`;
+    - `E e_(F_u(ℓ)) = U_u E e_ℓ`.
+  - **The winding branch.** The advance is the least nonnegative residue `δ_u(ℓ) ∈ [0, D)` (agent-inferred). So each
+    ring's carry stays in `{0, 1}` and is still its clock's jumps, the joint carry-out is `⌊(ℓ + δ)/D⌋ ∈ {0, 1}`, and
+    `HNN/Moment.SelectiveDecl` holds as stated. The integer lift `a_u ℓ + b_u` would carry up to `a_u` jumps; that is
+    another section flux, not claimed.
+    - The card's resident table mounts one digit per ring and class (`holonics-cuda` `moment.rs`), so a state-dependent
+      advance invalidates its scan. The scope is the host, and card acceptance is owed (#76).
+  - **What the family cannot do** (exact; verified on the prepared corpus, read-only).
+    - *Cell capacity.* Any class-indexed deterministic lift map gives a class at most `h` successor classes, where `h`
+      is the number of lifts in a receiving cell. The corpus's largest successor count is 28, so a complete location
+      needs `h ≥ 28`. On the declared R3.0 frames (`h ≤ 9`), the first transcript is excluded from position 86 on, for
+      every move family. The shear family is excluded from position 18 on.
+    - *Autonomy.* A complete located transport is autonomous: from its key, the orbit emits the passage. Two passages
+      with the same key coincide, and an orbit is eventually periodic with period at most `D`. The corpus has 4771
+      distinct five-character openings, which exceeds `4096 = 2¹²`, the helix period ceiling. So no complete located
+      transport of any move family within the ceiling carries the corpus's openings.
+    - So this family is a representation repair for producers that are navigators of this kind (terrains, pumped
+      rings). It is never the corpus's source relation, and the corpus is not attempted with it.
+  - **The fixed acceptance** (all ceilings fixed; no widening; Empty, Plural and Unresolved are kept as returned).
+    - *A, the consumer.* On located moves, `Encoded::through` and the field's step reproduce the passage exactly, with
+      the three checks above on every occurrence. On the shear subfamily, the current owner's tests return unchanged.
+    - *B, the terrain separator.* On Codex's witness passage (`u v u w u x u y u z u` on `CarryHelix(5,7)`), the shear
+      family is Complete and Empty. The unit-affine family, at a work ceiling of `2²⁰`, is Complete with the witness's
+      gauge class in its fibre (One or Plural). Location sees only the passage, and the fibre is carried under twelve
+      relabellings.
+    - *C, the real separator.* On the first transcript's first 85 characters, over the 11 declared frames, at `2²⁰`
+      per frame:
+      - the shear family is Empty, analytically and natively;
+      - the unit-affine family's result is reported per frame;
+      - the separation claim is accepted only on a Complete One or Plural.
+      An Empty reads as "no unit-affine model on these frames", and an Unresolved as incomplete. Neither is a property
+      of text.
+    - None of A, B or C is a prediction or generation claim. Each reads a seen passage as representation.
+  - **The corpus relation stays the next subject, with its barrier named.** A driven source steps the lift by
+    `F_(u_k)` while the field's own receivers read a plural face, learned by deposition. `PlacedSource::admit` refuses
+    every located chart (it needs a certified sparse station-clock chart, `D = I_A`, `λ = c`). That guard stays: the
+    corpus endpoint needs the actual producing-`D` and contextual-clock join, not its removal.
+    - The failure this could repeat is an index of contexts: a cell-to-successor table filled from seen text. It is
+      refused before design.
+  - **The failures each choice could repeat, refused.**
+    - A refusal answered with a larger limit: the ceiling and the frames stay fixed.
+    - An authored routine standing in for learning: no chosen multiplier; the moves are located.
+    - An index of contexts: only `|A|` moves, no per-occurrence parameter.
+    - Seen material graded as unseen: B and C are representation readings only.
+    - A located cause carried unrepaired: the capacity and autonomy bounds travel with every result.
+    - Modality-specific design: the moves act on any class passage (image cells, acoustic grain classes, motor screw
+      words), and the codec stays exterior.
+    - An uncertified step: the step is checked atomically.
+    - The Lean statements of the Borel gauge and the state-dependent selective step are owed (#62).
