@@ -1,0 +1,198 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling thiserror v2.0.19
+   Compiling quote v1.0.47
+   Compiling syn v3.0.3
+   Compiling thiserror-impl v2.0.19
+   Compiling holonics v0.1.0 (<worktree>/crates/holonics)
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4186:5
+     |
+4186 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4198:1
+     |
+4198 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `advanced` is never used
+   --> crates/holonics/src/hnn/word/variation.rs:473:19
+    |
+236 | impl HeldContactVariation {
+    | ------------------------- method in this implementation
+...
+473 |     pub(crate) fn advanced(&self, word: &Word<'_>, opened: &[EndChange]) -> Result<Self, HnnError> {
+    |                   ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `holonics` (lib test) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.99s
+     Running unittests src/lib.rs (.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 159 tests
+test hnn::tests::physics::a_boost_is_admitted_only_with_a_certified_solve ... ok
+test hnn::tests::physics::a_generalized_mode_is_a_plane_of_the_scalar_transfer ... ok
+test hnn::tests::physics::every_junction_port_balances_its_reference_change ... ok
+test hnn::tests::physics::every_refusal_is_typed ... ok
+test hnn::tests::physics::a_certified_boost_runs_in_the_word_and_reads_as_a_boost ... ok
+test hnn::tests::physics::the_census_from_the_factors_is_the_exact_site_reading ... ok
+test hnn::tests::physics::the_break_receipt_and_the_parted_face ... ok
+test hnn::tests::physics::the_contact_readings_are_read_from_retained_state ... ok
+test hnn::tests::physics::the_harmonic_mode_is_where_the_closed_denominator_is_singular ... ok
+test hnn::tests::physics::the_executed_ring_tick_closes_with_every_term ... ok
+test hnn::tests::physics::the_pump_is_blind_to_the_sheets_and_the_locked_sheet_is_an_ising_face ... ok
+test hnn::tests::physics::a_perturbed_resonator_solve_fails_the_word_balance ... ok
+test hnn::tests::physics::the_pump_period_is_a_cycle_of_its_clock ... ok
+test hnn::tests::physics::the_ring_tick_conserves_its_mode_energy_exactly ... ok
+test hnn::tests::physics::the_ring_ticks_are_its_section_epochs_and_its_carries_their_flux ... ok
+test hnn::tests::physics::the_site_kind_is_the_sign_of_the_stiffness ... ok
+test hnn::tests::physics::lock_addresses_mediants_and_whole_windings ... ok
+test hnn::tests::physics::the_loaded_resonator_returns_to_storage_and_closes_at_every_tick ... ok
+test physics::fluid::body::tests::a_closed_loop_around_a_rankine_pair_is_balanced ... ok
+test physics::fluid::body::tests::a_half_body_refuses_a_nonpositive_stream_or_source ... ok
+test physics::fluid::body::tests::a_net_emission_has_no_closed_dividing_streamline ... ok
+test physics::fluid::body::tests::a_net_emission_opens_the_body_into_a_tube ... ok
+test physics::fluid::body::tests::a_streamline_membrane_encloses_zero_net_divergence ... ok
+test physics::fluid::body::tests::a_tube_encloses_emission_leaving_through_its_ends ... ok
+test physics::fluid::body::tests::the_loop_jump_is_the_enclosed_emission ... ok
+test physics::fluid::cells::tests::a_reflected_cube_joins_only_with_its_hand ... ok
+test physics::fluid::cells::tests::a_reflected_square_joins_and_its_shared_edge_cancels_once ... ok
+test physics::fluid::cells::tests::the_boundary_of_a_boundary_is_zero ... ok
+test physics::fluid::cells::tests::the_half_turn_about_a_face_centre_reflects_the_cube_to_its_neighbour ... ok
+test physics::fluid::cells::tests::the_swing_is_a_chain_map_with_its_hand ... ok
+test physics::fluid::complex::tests::a_chart_without_gaussian_roots_is_refused ... ok
+test physics::fluid::complex::tests::an_imaginary_state_is_not_a_real_fields_chart ... ok
+test physics::fluid::complex::tests::the_complex_exchange_is_nonzero_and_indefinite ... ok
+test physics::fluid::complex::tests::the_complex_law_exchanges_hermitian_energy_and_mhd_does_not ... ok
+test physics::fluid::complex::tests::the_fourier_chart_of_a_real_field_is_hermitian_and_diagonalizes_the_product ... ok
+test physics::fluid::complex::tests::the_real_projection_loses_the_definite_term ... ok
+test physics::fluid::complex::tests::the_skew_advection_is_skew_in_its_transported_argument ... ok
+test physics::fluid::control_volume::tests::a_dormant_vortex_circulates_without_vorticity ... ok
+test physics::fluid::control_volume::tests::a_face_returns_mass_momentum_and_traction ... ok
+test physics::fluid::control_volume::tests::a_negative_bulk_response_produces_negative_heat ... ok
+test physics::fluid::control_volume::tests::a_negative_shear_viscosity_produces_negative_heat ... ok
+test physics::fluid::control_volume::tests::dissipation_is_even_and_nonnegative_for_a_dissipative_material ... ok
+test physics::fluid::control_volume::tests::pressure_work_is_reversible_not_heat ... ok
+test physics::fluid::control_volume::tests::the_face_returns_of_an_affine_flow_are_exact ... ok
+test physics::fluid::control_volume::tests::the_joined_outflow_is_the_sum_and_ignores_the_shared_face ... ok
+test physics::fluid::control_volume::tests::the_lamb_term_is_the_cross_current ... ok
+test physics::fluid::control_volume::tests::the_transported_normals_close_with_the_identity_moment ... ok
+test physics::fluid::control_volume::tests::velocity_is_a_coholon_whose_vorticity_and_circulation_are_pairings ... ok
+test physics::fluid::control_volume::tests::viscous_work_enters_heat ... ok
+test hnn::tests::physics::the_word_balance_closes_across_its_commit ... ok
+test physics::fluid::medium::tests::a_pulse_from_rest_never_makes_vorticity ... ok
+test hnn::tests::physics::the_refine_receipt_carries_each_resonators_balance ... ok
+test hnn::tests::physics::the_word_balance_closes_across_its_commit_at_held_momentum ... ok
+test physics::fluid::medium::tests::a_tick_beyond_the_courant_bound_is_refused ... ok
+test physics::fluid::medium::tests::a_pulse_reaches_one_hop_per_turn ... ok
+test physics::fluid::medium::tests::ideal_flow_books_its_work_and_kelvin_reads_the_lamb_flux ... ok
+test physics::fluid::medium::tests::the_balance_closes_every_tick_and_the_heat_reaches_the_thermal_port ... ok
+test physics::fluid::medium::tests::the_medium_drives_a_ring_through_its_pressure_port ... ok
+test physics::fluid::medium::tests::the_torus_closes_and_its_colours_partition_the_cells ... ok
+test physics::fluid::medium::tests::the_whole_midpoint_reaches_every_vertex_in_one_tick ... ok
+test physics::fluid::singularity::tests::circulation_and_flux_are_winding_readings_of_the_ratio ... ok
+test physics::fluid::singularity::tests::the_doublet_is_null ... ok
+test physics::fluid::singularity::tests::the_kind_is_a_class_of_the_generator_up_to_its_clock ... ok
+test physics::fluid::singularity::tests::the_source_sink_pair_is_a_boost ... ok
+test physics::fluid::singularity::tests::the_spiral_pair_is_loxodromic ... ok
+test physics::fluid::singularity::tests::the_velocity_is_a_positive_multiple_of_the_mobius_field ... ok
+test physics::fluid::singularity::tests::the_vortex_pair_is_a_rotation ... ok
+test physics::information::tests::a_balance_is_not_a_second_law_certificate_the_finite_bath_fixture ... ok
+test physics::information::tests::a_cell_at_another_temperature_is_refused ... ok
+test physics::information::tests::a_clock_defect_refuses_the_rate ... ok
+test physics::information::tests::a_commuting_flow_square_returns_one_cross_entropy ... ok
+test physics::information::tests::a_finite_bath_destroys_entropy_in_either_direction ... ok
+test physics::information::tests::a_moving_support_is_refused ... ok
+test physics::information::tests::a_noncommuting_flow_square_changes_the_cross_entropy ... ok
+test physics::information::tests::a_square_can_close_on_a_state_without_commuting ... ok
+test physics::information::tests::an_irrational_heat_is_received_exactly_by_the_reservoir_and_refused_by_a_rational_consumer ... ok
+test physics::information::tests::an_unmatched_covector_produces_entropy_and_extracts_less ... ok
+test physics::information::tests::equal_cross_entropy_conceals_different_efforts ... ok
+test physics::information::tests::the_cross_entropy_rate_carries_both_motions ... ok
+test physics::information::tests::the_finite_bath_defect_shrinks_with_the_capacity ... ok
+test physics::information::tests::the_free_energy_rate_pairs_the_covector_with_the_velocity ... ok
+test physics::information::tests::the_matched_covector_at_the_port_is_reversible ... ok
+test physics::information::tests::the_matched_quench_makes_the_population_canonical ... ok
+test physics::information::tests::the_port_heat_returns_to_the_reservoir_and_the_source ... ok
+test physics::information::tests::the_port_is_constituted_by_its_levels ... ok
+test physics::information::tests::the_rate_on_plural_clocks_converts_each_dot_through_the_join ... ok
+test physics::information::tests::the_reference_motion_is_load_bearing ... ok
+test physics::spacetime::tests::a_boosted_observer_mixes_energy_heat_and_stress ... ok
+test physics::spacetime::tests::a_boosted_receiver_reads_the_transported_source_alike ... ok
+test physics::spacetime::tests::a_current_that_is_not_a_boundary_is_not_conserved ... ok
+test physics::spacetime::tests::a_potential_sourced_current_has_no_flux_at_any_grain ... ok
+test physics::spacetime::tests::a_receiver_gradient_must_preserve_the_unit_norm ... ok
+test physics::spacetime::tests::a_receiver_must_be_unit_timelike_and_future_directed ... ok
+test physics::spacetime::tests::a_reversed_boost_turns_the_orientation_not_the_sines ... ok
+test physics::spacetime::tests::a_rigid_receiver_reads_the_force_alone ... ok
+test physics::spacetime::tests::a_sheared_receiver_reads_viscous_heat ... ok
+test physics::spacetime::tests::an_equal_lapse_clock_is_closed ... ok
+test physics::spacetime::tests::an_expanding_receiver_reads_pressure_work ... ok
+test physics::spacetime::tests::collinear_boosts_carry_no_rotation ... ok
+test physics::spacetime::tests::sagnac_is_production_time ... ok
+test physics::spacetime::tests::the_boost_is_the_doppler_ratio ... ok
+test physics::spacetime::tests::the_comoving_deformation_is_pressure_work_plus_viscous_heat ... ok
+test physics::spacetime::tests::the_conservation_return_relates_source_and_residual ... ok
+test physics::spacetime::tests::the_discrete_bianchi_identity_is_the_boundary_of_a_boundary ... ok
+test physics::spacetime::tests::the_inertial_clock_reads_nothing_on_the_cycle ... ok
+test physics::spacetime::tests::the_redshift_is_production_time_and_a_rate_ratio ... ok
+test physics::spacetime::tests::the_source_map_is_symmetric_and_reads_its_energy_density ... ok
+test physics::spacetime::tests::the_spatial_trace_is_the_bulk_viscous_pressure ... ok
+test physics::spacetime::tests::the_stay_at_home_twin_ages_more ... ok
+test physics::spacetime::tests::the_wigner_rotation_is_the_defect_of_the_velocity_triangle ... ok
+test physics::spacetime::tests::time_dilation_is_the_rate_of_two_aeon_clocks ... ok
+test physics::spacetime::tests::trace_reversal_gives_the_newtonian_coupling ... ok
+test physics::spacetime::tests::without_the_bianchi_port_the_source_is_not_conserved ... ok
+test physics::spacetime::tests::without_viscosity_or_heat_the_source_is_a_perfect_fluid ... ok
+test physics::thermal::tests::a_cut_carries_at_most_the_epoch_production ... ok
+test physics::thermal::tests::a_cut_refuses_a_repeated_or_outside_state ... ok
+test physics::thermal::tests::a_finite_cell_never_books_more_entropy_than_the_reservoir_and_approaches_it ... ok
+test physics::thermal::tests::a_neck_produces_exactly_when_it_is_unbalanced ... ok
+test physics::thermal::tests::a_producing_open_chain_is_not_read_as_stationary ... ok
+test physics::thermal::tests::a_reservoir_books_the_clausius_entropy_and_its_support_returns_the_energy ... ok
+test physics::thermal::tests::a_ring_produces_its_current_times_its_cycle_affinity ... ok
+test physics::thermal::tests::an_open_chain_has_no_stationary_arrow ... ok
+test physics::thermal::tests::an_overshooting_tick_is_refused_because_it_destroys_entropy ... ok
+test physics::thermal::tests::equal_temperatures_produce_nothing ... ok
+test physics::thermal::tests::fluid_viscous_heat_enters_the_thermal_exchange_and_closes_the_joined_first_law ... ok
+test physics::thermal::tests::one_aeon_can_read_negative_entropy ... ok
+test physics::thermal::tests::reversing_the_orientation_negates_both_axes_and_keeps_the_production ... ok
+test physics::thermal::tests::the_contact_is_a_diffusion_holon_and_the_exchange_its_explicit_step ... ok
+test physics::thermal::tests::the_mean_signed_epoch_at_the_carry_section_is_the_current ... ok
+test physics::thermal::tests::the_neck_bounds_the_current ... ok
+test physics::thermal::tests::the_sharp_enclosure_decides_the_sign_the_clausius_readings_only_touch ... ok
+test physics::thermal::tests::the_sharp_enclosure_refuses_two_capacities ... ok
+test physics::thermal::tests::the_tick_condition_certifies_the_sign_of_the_entropy ... ok
+test physics::thermal::tests::the_time_and_entropy_axes_cross_at_the_carry_section ... ok
+test physics::thermal::tests::the_two_cell_exchange_is_a_one_junction_neck ... ok
+test physics::thermal::tests::two_cells_keep_the_first_law_and_an_exact_production_rate ... ok
+test physics::thermal::tests::viscous_work_enters_heat_with_its_entropy_enclosed ... ok
+test physics::thermal::tests::withdrawn_work_is_refused ... ok
+test physics::fluid::medium::tests::helicity_is_read_and_the_shears_keep_it ... ok
+test physics::wave::continuation::repeated_wave_material_returns_preserve_charge_flux_and_continue_the_native_joint_law ... ok
+test physics::wave::tests::a_tick_is_the_discretized_telegrapher_law ... ok
+test physics::wave::tests::beyond_the_courant_bound_the_staggered_energy_is_not_a_norm ... ok
+test physics::wave::tests::every_tick_balances_its_energy_exactly ... ok
+test physics::wave::tests::leakage_only_removes_energy ... ok
+test physics::wave::tests::loss_damps_the_front_but_never_speeds_it ... ok
+test physics::wave::tests::only_the_change_of_the_source_propagates ... ok
+test physics::wave::tests::only_the_coherent_receiver_reads_relative_phase ... ok
+test physics::wave::tests::opposite_amplitudes_cancel_before_the_intensity_is_read ... ok
+test physics::wave::tests::the_coherent_intensity_is_not_a_function_of_the_incoherent_reading ... ok
+test physics::wave::tests::the_coherent_intensity_is_the_incoherent_reading_plus_the_cross_terms ... ok
+test physics::wave::tests::the_courant_condition_bounds_the_staggered_energy_below ... ok
+test physics::wave::tests::the_field_is_a_telegrapher_holon_and_the_staggered_tick_a_different_integrator ... ok
+test physics::wave::tests::the_midpoint_reaches_the_far_node_where_the_staggered_tick_does_not ... ok
+test physics::wave::tests::the_staggered_tick_is_its_holons_declared_word_and_keeps_the_staggered_energy ... ok
+test physics::wave::tests::the_strict_courant_condition_makes_the_staggered_energy_a_norm ... ok
+test physics::wave::tests::uniform_motion_radiates_nothing ... ok
+test physics::fluid::medium::tests::the_complex_fibre_keeps_its_signed_exchange ... ok
+test physics::fluid::medium::tests::a_change_moves_at_most_one_hop_per_tick ... ok
+test physics::wave::tests::a_change_moves_at_most_one_cell_per_tick ... ok
+
+test result: ok. 159 passed; 0 failed; 0 ignored; 0 measured; 1160 filtered out; finished in 1.66s
+
+exit 0 wall_ms 26702
