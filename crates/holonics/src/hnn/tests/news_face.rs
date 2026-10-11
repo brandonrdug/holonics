@@ -331,3 +331,57 @@ fn continuing_and_frozen_news_faces_keep_their_complete_states() {
     assert_ne!(frozen, continuing, "the continuing face received the later arrivals");
     assert!(frozen.prior_and_absorbed().1 < continuing.prior_and_absorbed().1);
 }
+
+/// **A release is the certified minimum, and releasing the actual news decodes the actual sample**: releasing an
+/// arrival's own news `v` returns exactly the recorded pressure's sample (the executed step reaches it, `Φ_c = 0`);
+/// releasing nothing is silence; for other corrections the certified choice equals the brute-force minimum of the
+/// executed carried objective over a window wider than the certified one; releasing reads only.
+#[test]
+fn a_release_is_the_certified_minimum_and_decodes_the_actual_news() {
+    let (field, theta) = bank_field();
+    let mut bench = bench_on(&field, theta, 32);
+    let samples = pressures(12, 7);
+    let wave = wave_of(&bench, samples.clone());
+    let mut held = bench.refine(&wave, 0);
+    let unit = rat(1, 1 << 15);
+    let admitted = (-(1i64 << 15), (1i64 << 15) - 1);
+    for from in 1..8 {
+        let prospect = bench.stage(&held).unwrap();
+        let carried = bench.resident.recording().unwrap().clone();
+        let zero = vec![Rat::zero(); prospect.base().len()];
+        let silence = prospect.release_of(&zero, Lattice::new(15), admitted, 1 << 16).unwrap();
+        assert_eq!((silence.index, silence.phi.clone()), (0, Rat::zero()));
+        let next = bench.refine(&wave, from);
+        let arrival = bench.reference.recorded_arrival(&bench.resident, &prospect).unwrap();
+        let v = arrival.news().to_vec();
+        let decoded = prospect.release_of(&v, Lattice::new(15), admitted, 1 << 16).unwrap();
+        let actual = (&samples[from] / &unit).to_integer();
+        assert_eq!(BigInt::from(decoded.index), actual, "the actual news decodes the actual sample");
+        assert!(decoded.phi.is_zero());
+        assert!(decoded.window.0 <= decoded.index && decoded.index <= decoded.window.1);
+        // Other corrections: the certified choice is the brute-force minimum over a wider window.
+        for scale in [rat(3, 2), rat(-1, 3), rat(7, 5)] {
+            let n: Vec<Rat> = v.iter().map(|x| x * &scale).collect();
+            let release = prospect.release_of(&n, Lattice::new(15), admitted, 1 << 16).unwrap();
+            let centre = release.index;
+            let mut best: Option<(i64, Rat)> = None;
+            for s in (centre - 48)..=(centre + 48) {
+                let state = carried.prospect(&(Rat::from_integer(s.into()) * &unit)).unwrap();
+                let reached: Vec<Rat> = bench.reader.read([&state[0], &state[1]]).unwrap().iter().zip(prospect.base()).map(|(y, b)| y - b).collect();
+                let r: Vec<Rat> = reached.iter().zip(&n).map(|(a, b)| a - b).collect();
+                let phi = half_quadratic(&bench.reader, &r);
+                let better = match &best {
+                    None => true,
+                    Some((t, least)) => phi < *least || (phi == *least && (s.unsigned_abs(), s) < (t.unsigned_abs(), *t)),
+                };
+                if better {
+                    best = Some((s, phi));
+                }
+            }
+            assert_eq!(best.unwrap(), (release.index, release.phi.clone()));
+        }
+        assert_eq!(bench.resident.recording().unwrap().ticks(), carried.ticks() + 1);
+        bench.reference.discard(&mut bench.resident, Handle::Pending(held)).unwrap();
+        held = next;
+    }
+}

@@ -1151,3 +1151,44 @@ review pending]
   a decoded release or a floor.
 - **Descriptive.** The frozen face, trained on the first 16000, is above free on the later passage. The in-sample fit
   lies well below what the online face attains.
+
+## 15. The certified release: the news face's correction as one admitted pressure
+
+[definition; agent-inferred, October 11; the §3 M4 choice made at one ring; the proposal 77987d6d; source review
+pending]
+- **The law** (atlas `hnn.recorded-release`). Before the refine, a face's correction `n = W f` is released as the
+  admitted index `ŝ` of a caller-declared finite scalar control family (a lattice and an interval; the acoustic caller
+  declares the PCM grain `2^(−15)` and `[−2^15, 2^15 − 1]`, and the native law names no modality) that minimizes the
+  ACTUAL carried objective
+  `Φ_c(s) = ½(v_c(s) − n)ᵀG(v_c(s) − n)`, where `v_c(s)` is the executed carried step's news from the held carry.
+  - This is §3's second option, a certified minimization of the carried objective (agent-inferred).
+  - Certificate: the exact unsplit drive column `b`; the bound `ε ≥ ‖v_c(s) − s b‖_G` on the difference of two
+    executed carried steps from the same prior carry (the driven and the free step, both splits) against that column,
+    from `|δ_u| ≤ (|h| + 1)u` and `|δ_w| ≤ 3u` through the fixed reader and metric (not the face's map enclosure);
+    and `Q ≥ ‖v_c(s₀) − n‖_G = √(2Φ_c(s₀))` at the nearest admitted index to the affine minimizer. Any candidate
+    with `Φ_c(s) ≤ Φ_c(s₀)` satisfies `‖s b − n‖_G ≤ Q + ε`, and that complete interval is evaluated.
+  - Refused, never truncated: a null drive image (`bᵀGb = 0`) and an interval past the declared candidate ceiling.
+    The candidate count and time are measured, not assumed small.
+  - The chosen step, read backwards by the ring's exact inverse tick (`ResonatorOperands::inverse_step`), returns
+    exactly its drive.
+  - Releasing nothing is silence. Releasing an arrival's actual news decodes its actual sample.
+- **What it is.** Teacher-forced: the field still receives the real recording, so the released stream is the
+  machine's causal one-step prediction of each next sample from its retained state. It is not a continuation from a
+  prefix (closed loop) and not an emission. Listening quality is not a gate.
+- **Fixed acceptance** (before any read), the later passage, exact integers in PCM units:
+  - RELEASE-BENEFIT: `Σ(ŝ_c − s)² < Σ s²`, where silence is the free continuation's release;
+  - RELEASE-CONTINUATION: `Σ(ŝ_c − s)² < Σ(ŝ_f − s)²`;
+  - reported beside them: the unreachable part `Σ½|n − v_c(ŝ)|²_G`, and `Σ(s − s_prev)²` as an exterior
+    previous-sample foil, never a predictor;
+  - the news gates and structural gates of §14 unchanged.
+- **The utterances, each read and reported separately.**
+  - (a) 19-198-0000 at 16000+15440, taught prequentially as at §14.
+  - (b) The held speaker 84-121123-0000 (dev-clean), with no deposition (§2 item 7; Codex 3d6ef44f). A fresh
+    resident of the same field and constitution receives it from rest: the source ring and the listener are both at
+    rest at the file junction, and no carry crosses utterances. Two faces trained on (a) are read FROZEN on every
+    arrival: the final face after all of (a), and its clone at the end of (a)'s training. The matched free
+    continuation stands beside them.
+  - (b)'s gates, fixed before the read: HELD-BENEFIT `Σ Φ_final < Σ Φ_free`; HELD-RELEASE
+    `Σ(ŝ_final − s)² < Σ s²`. The final face against the earlier one is an ordering only.
+- **The output.** The released stream, the actual and their difference are assembled exterior from the log as WAV
+  files in `.local` only, never tracked, for Brandon to hear as they are.

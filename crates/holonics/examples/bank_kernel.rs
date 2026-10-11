@@ -1357,7 +1357,7 @@ fn prequential_pass(b: u32, samples: &[i16], train: usize, held: usize) -> Strin
 /// remainder centre `r f` and release radius `(u/2)·Σ2^(−k)·‖f‖₁` at the staged map, with its clock, apart (an upper
 /// enclosure relative to the executed updates, not a floor). The published step certifies the cumulative `J` over
 /// the absorbed arrivals; the scored own-arrival `Φ` may rise.
-fn news_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
+fn news_pass(b: u32, samples: &[i16], train: usize, held: usize, heldout: Option<&[i16]>) -> String {
     use holonics::hnn::HnnError;
     use holonics::hnn::field::Current;
     use holonics::hnn::port::{ExecutionPort, Handle};
@@ -1407,6 +1407,10 @@ fn news_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
     let (mut quiet, mut over_bound, mut off_lattice) = ([0usize; 2], 0usize, 0usize);
     let mut first_later_equal: Option<bool> = None;
     let mut segments: Vec<(usize, [Rat; 3], [usize; 2], usize)> = Vec::new();
+    // The releases in PCM units: Σ(ŝ − s)² per face, Σ s² (silence, free's release), Σ(s − s_prev)² (an exterior foil).
+    let (mut pcm_error, mut pcm_silence, mut pcm_previous) = ([[0i64; 2]; 2], [0i64; 2], [0i64; 2]);
+    let mut pcm_unreachable: [[Rat; 2]; 2] = std::array::from_fn(|_| std::array::from_fn(|_| Rat::zero()));
+    let mut widest = 0i64;
     let mut previous: Option<holonics::hnn::port::PendingId> = None;
     let (mut from, mut slots) = (0usize, 0usize);
     while from + 1 <= train + held {
@@ -1437,7 +1441,12 @@ fn news_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
             let centre: Vec<String> = (0..rows).map(|i| (0..f.len()).map(|j| carrier.remainder(i * f.len() + j) * &f[j]).sum::<Rat>().to_string()).collect();
             let radius = carrier.lattice().unit() / integer(2) * carrier.release_budget() * &norm;
             let enclosure = format!("staged remainder centre [{}], release radius {radius} (map clock {})", centre.join(", "), carrier.clock());
-            staged = Some((prospect, corrections, norm, enclosure));
+            // The certified releases of both corrections, staged before the pressure is consumed (record §15).
+            let releases: [Option<holonics::hnn::Release>; 2] = [
+                Some(prospect.release(face, Lattice::new(PCM), (-(1i64 << PCM), (1i64 << PCM) - 1), 1u64 << (PCM + 1)).unwrap()),
+                frozen.as_ref().map(|frozen| prospect.release(frozen, Lattice::new(PCM), (-(1i64 << PCM), (1i64 << PCM) - 1), 1u64 << (PCM + 1)).unwrap()),
+            ];
+            staged = Some((prospect, corrections, norm, enclosure, releases));
         }
         let stage_ns = slot_started.elapsed().as_nanos();
         let refine_started = Instant::now();
@@ -1447,7 +1456,7 @@ fn news_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
         slots += 1;
         let (mut score_ns, mut learn_ns) = (0u128, 0u128);
         let mut note = String::new();
-        if let (Some((prospect, corrections, norm, enclosure)), Some(held_id)) = (&staged, previous.take()) {
+        if let (Some((prospect, corrections, norm, enclosure, releases)), Some(held_id)) = (&staged, previous.take()) {
             let score_started = Instant::now();
             let phase = usize::from(!training);
             // [2] The arrival: one recorded hop of the prospect's own origin.
@@ -1473,6 +1482,19 @@ fn news_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
                 pairing[phase][n] += &ng;
                 below_free[phase][n] += usize::from(phi < vv);
                 phis[n] = Some(phi);
+            }
+            // The releases scored against the actual sample in PCM units, exact integers.
+            let actual = i64::from(samples[from - 1]);
+            let previous_sample = i64::from(samples[from - 2]);
+            pcm_silence[phase] += actual * actual;
+            pcm_previous[phase] += (actual - previous_sample) * (actual - previous_sample);
+            for (n, release) in releases.iter().enumerate() {
+                let Some(release) = release else { continue };
+                let error = release.index - actual;
+                pcm_error[phase][n] += error * error;
+                pcm_unreachable[phase][n] += half_quadratic(&reader, &release.unreachable);
+                widest = widest.max(release.window.1 - release.window.0 + 1);
+                readings.push(format!("{} release {} (actual {actual}; window [{}, {}], Φ_c {})", NAMES[n], release.index, release.window.0, release.window.1, release.phi));
             }
             counted[phase] += 1;
             quiet[phase] += usize::from(vv.is_zero());
@@ -1571,15 +1593,141 @@ fn news_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
         .iter()
         .map(|(start, sum, below, count)| format!("from target {start}: continuing Σ {} free's, Σ {} frozen's; below free continuing {}/{count}, frozen {}/{count}", gate(&sum[0], &sum[2]), gate(&sum[0], &sum[1]), below[0], below[1]))
         .collect();
+    let pcm_line = |phase: usize, label: &str| -> String {
+        format!(
+            "{label} releases in PCM units: Σ(ŝ − s)² continuing {}, frozen {}; Σ s² (silence, free's release) {}; Σ(s − s_prev)² (exterior foil) {}; Σ½|n − v_c(ŝ)|²_G continuing {}, frozen {}",
+            pcm_error[phase][0], if available[phase][1] == counted[phase] { pcm_error[phase][1].to_string() } else { "unavailable".to_string() }, pcm_silence[phase], pcm_previous[phase], pcm_unreachable[phase][0], pcm_unreachable[phase][1]
+        )
+    };
+    let igate = |a: i64, b: i64| if a < b { "<" } else if a == b { "=" } else { ">" };
+    // The held speaker, read separately: a fresh resident at rest (source and listener), both faces frozen.
+    if let (Some(utterance), Some(early), Some(last)) = (heldout, frozen.as_ref(), continuing.as_ref()) {
+        println!("{}", held_pass(b, utterance, [last, early]));
+    }
     format!(
-        "§news ring {b}: {slots} slots; first later predictions of the two branches equal: {first_later_equal:?}; carriers over X: {over_bound}; news off the target lattice: {off_lattice}; continuing face per phase [published, statistics-only, refused]: training {:?}, later {:?}; {}; {}; BENEFIT Σ_later continuing {} Σ_later free; CONTINUATION Σ_later continuing {} Σ_later frozen; segments: {}; {later_fit}; frozen branch checked unchanged; commit unchanged; total {} ms",
+        "§news ring {b}: {slots} slots; first later predictions of the two branches equal: {first_later_equal:?}; carriers over X: {over_bound}; news off the target lattice: {off_lattice}; continuing face per phase [published, statistics-only, refused]: training {:?}, later {:?}; {}; {}; BENEFIT Σ_later continuing {} Σ_later free; CONTINUATION Σ_later continuing {} Σ_later frozen; {}; {}; RELEASE-BENEFIT Σ_later(ŝ_c − s)² {} Σ_later s²; RELEASE-CONTINUATION Σ_later(ŝ_c − s)² {} Σ_later(ŝ_f − s)²; widest release window {widest}; segments: {}; {later_fit}; frozen branch checked unchanged; commit unchanged; total {} ms",
         face_counts[0],
         face_counts[1],
         phase_line(0, "training"),
         phase_line(1, "later"),
         gate(&sums[1][0], &sums[1][2]),
         gate(&sums[1][0], &sums[1][1]),
+        pcm_line(0, "training"),
+        pcm_line(1, "later"),
+        igate(pcm_error[1][0], pcm_silence[1]),
+        igate(pcm_error[1][0], pcm_error[1][1]),
         segment_lines.join(" | "),
+        started.elapsed().as_millis()
+    )
+}
+
+/// **The held speaker, read without deposition** (the LibriSpeech record §15; Codex's correction 3d6ef44f: no deposit
+/// on dev-clean). A fresh resident of the same field and constitution receives the held utterance from rest (the
+/// source ring and the listener both at rest at the file junction; no carry crosses utterances). Two faces trained on
+/// the development recording are read FROZEN on every arrival: the final face after all of its passage, and its clone
+/// at the end of training; the matched free continuation beside them. Each prospect is staged and both releases are
+/// chosen before the pressure is consumed; nothing is deposited, and both faces are checked unchanged at the close.
+/// The gates, separate and fixed before the read: HELD-BENEFIT `Σ Φ_final < Σ Φ_free`; HELD-RELEASE
+/// `Σ(ŝ_final − s)² < Σ s²`; the final against the earlier face is reported as an ordering, not a gate.
+fn held_pass(b: u32, samples: &[i16], faces: [&holonics::hnn::wave::TargetReceiving; 2]) -> String {
+    use holonics::hnn::field::Current;
+    use holonics::hnn::port::{ExecutionPort, Handle};
+    use holonics::hnn::receiving::ReceivingPhases;
+    use holonics::hnn::wave::ModalReader;
+    use holonics::hnn::{RecordingDeclaration, Reference};
+    use num_traits::Zero;
+    const NAMES: [&str; 3] = ["final", "early", "free"];
+    let started = Instant::now();
+    let kept = [faces[0].clone(), faces[1].clone()];
+    let (field, theta, source) = joined_field(b);
+    let current = Current::at_rest(&field);
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let reference = Reference::new(64, u64::MAX);
+    let mut resident = reference.mount_with(&field, &current, theta).unwrap();
+    let commit = resident.constitution().commit();
+    let last = phases.last_epoch();
+    let t = ladder(b);
+    let a = &t / integer(QUALITY);
+    let width = field.ring(source).width();
+    let identity = ExactRatMatrix::identity(width).unwrap();
+    let material = ResonatorMaterial::new(identity.clone(), identity.scaled(&(integer(4) * (&a * &a + &t * &t))), ExactRatMatrix::zero(width, width).unwrap(), None).unwrap();
+    let port_operands = ResonatorOperands::at_cut(source, &material, &(integer(1) / (integer(4) * &a)), &integer(1), None).unwrap();
+    let reader = ModalReader::identity(&WavePort::at_rest(port_operands.clone(), 0).unwrap(), integer(1), integer(1), integer(1)).unwrap();
+    let pcm = Rat::new(BigInt::from(1), BigInt::from(1) << PCM as usize);
+    let stream: Vec<Rat> = samples.iter().map(|&s| Rat::from_integer(s.into()) * &pcm).collect();
+    let wave = MatchedWave::new(port_operands.admittance().clone(), port_operands.hop().clone(), stream).unwrap();
+    let bind = RecordingDeclaration { ring: source, coordinate: 0, lattice: Some(Lattice::new(STATE_LATTICE)) };
+    let admitted = (-(1i64 << PCM), (1i64 << PCM) - 1);
+    let mut sums: [Rat; 3] = std::array::from_fn(|_| Rat::zero());
+    let mut energy: [Rat; 2] = std::array::from_fn(|_| Rat::zero());
+    let mut pairing: [Rat; 2] = std::array::from_fn(|_| Rat::zero());
+    let mut below_free = [0usize; 2];
+    let (mut pcm_error, mut pcm_silence, mut pcm_previous) = ([0i64; 2], 0i64, 0i64);
+    let mut widest = 0i64;
+    let mut counted = 0usize;
+    let mut previous: Option<holonics::hnn::port::PendingId> = None;
+    for from in 0..samples.len() {
+        let slot_started = Instant::now();
+        let mut staged = None;
+        if let Some(held_id) = &previous {
+            let prospect = reference.recorded_prospect(&resident, held_id, last, &reader).unwrap();
+            let corrections = [prospect.correction(faces[0]).unwrap(), prospect.correction(faces[1]).unwrap()];
+            let releases = [
+                prospect.release(faces[0], Lattice::new(PCM), admitted, 1u64 << (PCM + 1)).unwrap(),
+                prospect.release(faces[1], Lattice::new(PCM), admitted, 1u64 << (PCM + 1)).unwrap(),
+            ];
+            staged = Some((prospect, corrections, releases));
+        }
+        let (id, _) = reference.refine_recorded(&mut resident, &phases, &wave, from, (from == 0).then_some(bind)).unwrap();
+        let mut note = String::new();
+        if let (Some((prospect, corrections, releases)), Some(held_id)) = (&staged, previous.take()) {
+            let arrival = reference.recorded_arrival(&resident, prospect).unwrap();
+            let v = arrival.news().to_vec();
+            let vv = half_quadratic(&reader, &v);
+            let gv = reader.metric(&v).unwrap();
+            let mut readings = vec![format!("½vGv {vv}")];
+            for (n, c) in corrections.iter().enumerate() {
+                let nn = half_quadratic(&reader, c);
+                let ng = dot(c, &gv);
+                let residual: Vec<Rat> = v.iter().zip(c).map(|(x, y)| x - y).collect();
+                let phi = half_quadratic(&reader, &residual);
+                assert_eq!(phi, &nn - &ng + &vv, "ring {b}: held target {from}: the {} news series", NAMES[n]);
+                energy[n] += &nn;
+                pairing[n] += &ng;
+                below_free[n] += usize::from(phi < vv);
+                sums[n] += &phi;
+                let residual: Vec<String> = residual.iter().map(ToString::to_string).collect();
+                readings.push(format!("{} Φ {phi} (½nGn {nn}, nGv {ng}; residual [{}])", NAMES[n], residual.join(", ")));
+            }
+            sums[2] += &vv;
+            let actual = i64::from(samples[from]);
+            let previous_sample = i64::from(samples[from - 1]);
+            pcm_silence += actual * actual;
+            pcm_previous += (actual - previous_sample) * (actual - previous_sample);
+            for (n, release) in releases.iter().enumerate() {
+                let error = release.index - actual;
+                pcm_error[n] += error * error;
+                widest = widest.max(release.window.1 - release.window.0 + 1);
+                readings.push(format!("{} release {} (actual {actual}; window [{}, {}], Φ_c {})", NAMES[n], release.index, release.window.0, release.window.1, release.phi));
+            }
+            counted += 1;
+            reference.discard(&mut resident, Handle::Pending(held_id)).unwrap();
+            note = readings.join("; ");
+        }
+        previous = Some(id);
+        assert_eq!(resident.constitution().commit(), commit, "ring {b}: no field or ring material moves");
+        println!("§held ring {b}: slot {}, target {}: {} ns; {note}", from + 1, from + 1, slot_started.elapsed().as_nanos());
+    }
+    assert!(kept[0] == *faces[0] && kept[1] == *faces[1], "ring {b}: both held faces are unchanged");
+    let gate = |a: &Rat, b: &Rat| if a < b { "<" } else if a == b { "=" } else { ">" };
+    let igate = |a: i64, b: i64| if a < b { "<" } else if a == b { "=" } else { ">" };
+    format!(
+        "§held ring {b}: {} slots, {counted} scored, no deposit; free Σ {}; final Σ {} (Σ½nGn {}, ΣnGv {}; below free {}/{counted}); early Σ {} (Σ½nGn {}, ΣnGv {}; below free {}/{counted}); HELD-BENEFIT Σ final {} Σ free; final Σ {} early Σ (an ordering); releases in PCM units: Σ(ŝ − s)² final {}, early {}; Σ s² (silence) {pcm_silence}; Σ(s − s_prev)² (exterior foil) {pcm_previous}; HELD-RELEASE Σ(ŝ_final − s)² {} Σ s²; widest release window {widest}; both faces checked unchanged; commit unchanged; total {} ms",
+        samples.len(),
+        sums[2], sums[0], energy[0], pairing[0], below_free[0], sums[1], energy[1], pairing[1], below_free[1],
+        gate(&sums[0], &sums[2]), gate(&sums[0], &sums[1]),
+        pcm_error[0], pcm_error[1],
+        igate(pcm_error[0], pcm_silence),
         started.elapsed().as_millis()
     )
 }
@@ -1694,7 +1842,7 @@ fn main() {
             println!("{}", prequential_pass(b, &samples, train, held));
         }
         Some("news") => {
-            // news <in.s16le> <extent> <ring> <train ticks> <later ticks>
+            // news <in.s16le> <extent> <ring> <train ticks> <later ticks> [<held.s16le> <held extent>]
             let samples = read_raw(&args[2]);
             let extent: usize = args[3].parse().unwrap();
             let b: u32 = args[4].parse().unwrap();
@@ -1702,7 +1850,13 @@ fn main() {
             let held: usize = args[6].parse().unwrap();
             assert!(!samples.is_empty() && samples.len() == extent, "the decoded PCM has the manifest's native extent");
             assert!(train > 1 && held > 0 && train + held <= extent, "a declared training span and a later span within the utterance");
-            println!("{}", news_pass(b, &samples, train, held));
+            let heldout = args.get(7).map(|path| {
+                let utterance = read_raw(path);
+                let extent: usize = args[8].parse().unwrap();
+                assert!(!utterance.is_empty() && utterance.len() == extent, "the held utterance's decoded PCM has its manifest's native extent");
+                utterance
+            });
+            println!("{}", news_pass(b, &samples, train, held, heldout.as_deref()));
         }
         Some("calibrate") => {
             // calibrate <train path:extent,...> <ceiling> [threads] [rings]

@@ -1100,6 +1100,173 @@ impl RecordedProspect {
     pub fn predict(&self, face: &crate::hnn::wave::TargetReceiving) -> Result<Vec<Rat>, HnnError> {
         Ok(self.correction(face)?.iter().zip(&self.base).map(|(n, b)| n + b).collect())
     }
+
+    /// [definition; agent-inferred, October 11; the LibriSpeech record §15 and §3 (M4, the certified choice);
+    /// Codex's release contract, 989b4a18, and owner placement c87e737c] **Release a face's correction as one
+    /// admitted pressure**, read-only, before the next refine, from a caller-declared finite scalar control family:
+    /// the index `s` within `admitted` (inclusive) on the declared `control` lattice, amplitude `s·u_control`, that
+    /// minimizes the ACTUAL carried objective `Φ_c(s) = ½(v_c(s) − n)ᵀG(v_c(s) − n)`, where `n = W f` is the
+    /// face's correction and `v_c(s) = R(F_L(s_k, r_k; s·u_control)) − y_free` the executed carried step's news. The
+    /// law is the recorded port's own inverse over the declared family; any modality's codec (its sample format,
+    /// endpoints and grain) lives at the exterior caller.
+    /// Certified: with `b` the exact unsplit drive column, `ε` an exact bound of `‖v_c(s) − s·b‖_G`, the difference
+    /// of two executed carried steps from the same prior carry (the driven and the free step, both splits) against
+    /// the unsplit column, carried through the fixed reader and metric ([`crate::hnn::word::RecordingCarry`]'s split
+    /// bounds; not the face's map enclosure), and `Q ≥ ‖v_c(s₀) − n‖_G = √(2Φ_c(s₀))` at the nearest admitted
+    /// index `s₀` to the affine minimizer, any candidate with `Φ_c(s) ≤ Φ_c(s₀)` satisfies `‖s·b − n‖_G ≤ Q + ε`;
+    /// every admitted `s` in that complete interval is evaluated on the executed step, and the least wins, ties to
+    /// the smaller `|s|`, then the smaller `s`. The chosen step read backwards by the ring's exact inverse tick
+    /// returns exactly its drive (the consumer equation). With `n = 0` the release is silence. Refused, never
+    /// truncated, when the interval exceeds `ceiling` evaluations, and for a null drive image (`bᵀGb = 0`).
+    pub fn release(
+        &self,
+        face: &crate::hnn::wave::TargetReceiving,
+        control: crate::hnn::constitution::Lattice,
+        admitted: (i64, i64),
+        ceiling: u64,
+    ) -> Result<Release, HnnError> {
+        let n = self.correction(face)?;
+        self.release_of(&n, control, admitted, ceiling)
+    }
+
+    pub(crate) fn release_of(&self, n: &[Rat], control: crate::hnn::constitution::Lattice, admitted: (i64, i64), ceiling: u64) -> Result<Release, HnnError> {
+        let (lo, hi) = admitted;
+        if lo > 0 || hi < 0 || n.len() != self.base.len() {
+            return Err(HnnError::Unadmitted { reason: "a release's admitted samples contain silence and its correction has the reading's width" });
+        }
+        let reader = &self.reader;
+        let carry = &self.carry;
+        let unit = control.unit();
+        let quadratic = |x: &[Rat]| -> Result<Rat, HnnError> { Ok(x.iter().zip(&reader.metric(x)?).map(|(a, b)| a * b).sum()) };
+        let read = |state: &[Vec<Rat>; 2]| reader.read([&state[0], &state[1]]);
+        // The exact unsplit drive image b, per unit pressure.
+        let (one, zero) = (carry.prospect_step(&Rat::one(), None)?.state, carry.prospect_step(&Rat::zero(), None)?.state);
+        let b: Vec<Rat> = read(&one)?.iter().zip(&read(&zero)?).map(|(x, y)| x - y).collect();
+        let gb = reader.metric(&b)?;
+        let kappa: Rat = b.iter().zip(&gb).map(|(x, y)| x * y).sum();
+        // A null drive image (`bᵀGb = 0`: no pressure moves the reading) has no release: refused, never a
+        // window truncated and credited as a minimization.
+        if kappa.is_zero() {
+            return Err(HnnError::Unadmitted { reason: "a release through a drive image that moves the reading (bᵀGb > 0)" });
+        }
+        let affine = Some(n.iter().zip(&gb).map(|(x, y)| x * y).sum::<Rat>() / &kappa);
+        // ε: the split bounds carried through the reader and the metric, |·| entrywise.
+        let width = carry.operands().width();
+        let (bound_u, bound_w) = carry.split_bounds();
+        let basis = |j: usize| -> [Vec<Rat>; 2] {
+            let mut state = [vec![Rat::zero(); width], vec![Rat::zero(); width]];
+            state[j / width][j % width] = Rat::one();
+            state
+        };
+        let rows = self.base.len();
+        let mut reach = vec![Rat::zero(); rows];
+        for j in 0..2 * width {
+            let column = read(&basis(j))?;
+            let m = if j < width { &bound_u } else { &bound_w };
+            for (r, x) in reach.iter_mut().zip(&column) {
+                *r += x.abs() * m;
+            }
+        }
+        let mut epsilon_squared = Rat::zero();
+        for i in 0..rows {
+            let mut e = vec![Rat::zero(); rows];
+            e[i] = Rat::one();
+            let column = reader.metric(&e)?;
+            for (k, g) in column.iter().enumerate() {
+                epsilon_squared += g.abs() * &reach[i] * &reach[k];
+            }
+        }
+        let epsilon = upper_root(&epsilon_squared);
+        let evaluate = |s: i64| -> Result<(Vec<Rat>, Rat), HnnError> {
+            let next = carry.prospect(&(Rat::from_integer(s.into()) * &unit))?;
+            let v: Vec<Rat> = read(&next)?.iter().zip(&self.base).map(|(y, b)| y - b).collect();
+            let r: Vec<Rat> = v.iter().zip(n).map(|(x, y)| x - y).collect();
+            Ok((v, quadratic(&r)? / integer(2)))
+        };
+        let nearest = match &affine {
+            Some(a) => {
+                let x = a / &unit;
+                let floor = x.floor().to_integer();
+                let s = if (&x - Rat::from_integer(floor.clone())) * integer(2) >= Rat::one() { floor + 1 } else { floor };
+                num_traits::ToPrimitive::to_i64(&s).map_or(if x > Rat::zero() { hi } else { lo }, |s| s.clamp(lo, hi))
+            }
+            None => 0,
+        };
+        let (_, phi_nearest) = evaluate(nearest)?;
+        let window_radius = &upper_root(&(&phi_nearest * integer(2))) + &epsilon;
+        let window_squared = &window_radius * &window_radius;
+        let affine_distance = |s: i64| -> Result<Rat, HnnError> {
+            let p = Rat::from_integer(s.into()) * &unit;
+            let x: Vec<Rat> = b.iter().zip(n).map(|(bb, nn)| bb * &p - nn).collect();
+            quadratic(&x)
+        };
+        let (mut low, mut high) = (nearest, nearest);
+        while low > lo && affine_distance(low - 1)? <= window_squared {
+            low -= 1;
+            if (high - low) as u64 >= ceiling {
+                return Err(HnnError::Unadmitted { reason: "a release window within its declared candidate ceiling" });
+            }
+        }
+        while high < hi && affine_distance(high + 1)? <= window_squared {
+            high += 1;
+            if (high - low) as u64 >= ceiling {
+                return Err(HnnError::Unadmitted { reason: "a release window within its declared candidate ceiling" });
+            }
+        }
+        let mut best: Option<(i64, Vec<Rat>, Rat)> = None;
+        for s in low..=high {
+            let (v, phi) = evaluate(s)?;
+            let better = match &best {
+                None => true,
+                Some((t, _, least)) => phi < *least || (phi == *least && (s.unsigned_abs(), s) < (t.unsigned_abs(), *t)),
+            };
+            if better {
+                best = Some((s, v, phi));
+            }
+        }
+        let (index, reached, phi) = best.expect("the window holds its nearest index");
+        let pressure = Rat::from_integer(index.into()) * &unit;
+        // The consumer equation: the executed release step read backwards returns exactly its drive.
+        let step = carry.prospect_step(&pressure, carry.lattice().as_ref())?;
+        let drive = carry.operands().inverse_step(
+            carry.ticks(),
+            carry.state(),
+            [&step.state[0], &step.state[1]],
+            carry.remainders(),
+            step.remainders(),
+            carry.lattice().as_ref(),
+        )?;
+        if drive != carry.drive(&pressure) {
+            return Err(HnnError::Unadmitted { reason: "a released step read backwards returns its own drive" });
+        }
+        let unreachable = n.iter().zip(&reached).map(|(x, y)| x - y).collect();
+        Ok(Release { index, pressure, reached, unreachable, phi, affine, window: (low, high), epsilon })
+    }
+}
+
+/// `⌈√x⌉` on the rationals from above: `(⌊√(N·D)⌋ + 1)/D ≥ √(N/D)` for `x = N/D ≥ 0`; zero at zero.
+fn upper_root(x: &Rat) -> Rat {
+    if x.is_zero() {
+        return Rat::zero();
+    }
+    let product = (x.numer() * x.denom()).to_biguint().expect("a nonnegative square");
+    Rat::new(BigInt::from(product.sqrt()) + 1, x.denom().clone())
+}
+
+/// [definition; agent-inferred, October 11; the LibriSpeech record §15] **A certified release**
+/// ([`RecordedProspect::release`]): the admitted index and its pressure `index·u_control`, the executed carried step's news
+/// `v_c(s)`, the unreachable part `n − v_c(s)`, `Φ_c(s)`, the affine minimizer (pressure units; `None` when the
+/// drive image is null), the evaluated window `[low, high]` and the split bound `ε`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Release {
+    pub index: i64,
+    pub pressure: Rat,
+    pub reached: Vec<Rat>,
+    pub unreachable: Vec<Rat>,
+    pub phi: Rat,
+    pub affine: Option<Rat>,
+    pub window: (i64, i64),
+    pub epsilon: Rat,
 }
 
 /// [definition; agent-inferred, October 11; Codex's consumer 989b4a18] **A recorded arrival**

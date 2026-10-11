@@ -158,14 +158,25 @@ impl RecordingCarry {
     /// tick's own step ([`Word::tick`], the circulator: the pressure alone drives the ring, on the port's
     /// lattice, at the clock the hop meets), read-only, with each step's certificates enforced.
     pub(crate) fn prospect(&self, incident: &Rat) -> Result<[Vec<Rat>; 2], HnnError> {
+        Ok(self.prospect_step(incident, self.lattice.as_ref())?.state)
+    }
+
+    /// The pressure `incident` on the driven coordinate as the drive vector.
+    pub(crate) fn drive(&self, incident: &Rat) -> Vec<Rat> {
         let mut drive = vec![Rat::zero(); self.operands.width()];
         drive[self.coordinate] = incident.clone();
+        drive
+    }
+
+    /// The next hop's executed step under `incident`, on `lattice` (the carry's own, or `None`: the exact unsplit
+    /// law from the same state), read-only, with each step's certificates enforced.
+    pub(crate) fn prospect_step(&self, incident: &Rat, lattice: Option<&Lattice>) -> Result<ResonatorStep, HnnError> {
         let step = self.operands.step(
             self.ticks,
-            &drive,
+            &self.drive(incident),
             [&self.state[0], &self.state[1]],
             &self.remainders,
-            self.lattice.as_ref(),
+            lattice,
         )?;
         if !step.closes() {
             return Err(HnnError::Resonator {
@@ -173,7 +184,21 @@ impl RecordingCarry {
                 what: "a prospective tick exceeds its chart or split certificate",
             });
         }
-        Ok(step.state)
+        Ok(step)
+    }
+
+    /// [definition; agent-inferred, October 11; the LibriSpeech record §15] **The carry's split bound per state
+    /// coordinate**: two executed carried steps from this carry under different pressures differ from their unsplit
+    /// images' difference by `δ_u = −hΔρ′_ω − Δρ′_u` and `δ_w = −2Δρ′_ω − Δρ′_w`, each new remainder in `[−u/2, u/2)`, so
+    /// `|δ_u| ≤ (|h| + 1)u` and `|δ_w| ≤ 3u` on every coordinate (zero under the exact law).
+    pub(crate) fn split_bounds(&self) -> (Rat, Rat) {
+        match &self.lattice {
+            Some(lattice) => {
+                let unit = lattice.unit();
+                ((self.operands.hop().abs() + integer(1)) * &unit, integer(3) * unit)
+            }
+            None => (Rat::zero(), Rat::zero()),
+        }
     }
 }
 
