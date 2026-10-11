@@ -1,6 +1,6 @@
 # The joined library at one pin: final evidence (October 11)
 
-**Pin:** integration branch `claude/library-architecture-20261011` at `2a427d8195f683078c325f19e95727d318ce2869`, with a clean tree (`dirty` empty at launch). `manifest.txt` gives its tree, and the blob of every Rust source and integration test.
+**Pin:** integration branch `claude/library-architecture-20261011` at `2a427d8195f683078c325f19e95727d318ce2869`, with a clean tree (`dirty` empty at launch). `manifest.txt` gives the pin's tree hash, which fixes every compiled input. It also enumerates the blobs under `crates/holonics/src`, `crates/holonics-cuda/src` and `crates/holonics/tests`. It does not list `crates/holonics-cuda/build.rs`, `crates/holonics-cuda/tests/located_ingest.rs`, the holonics examples or the Cargo files: those are fixed by the tree hash, not enumerated.
 
 It joins:
 - G14, at its seal `e834dc8f2` with evidence `e939a4a03`;
@@ -26,7 +26,7 @@ Measured over projected: the long pool took 1,862,761 ms against its 2,400 s dea
 
 ## What this evidence covers, and what it does not
 
-**Covers:** test outcomes at this one pin. The library's laws and guards, every integration binary, and the host/card parity of every return (including the prior certificate and the selected successor) hold together on the joined source.
+**Covers:** the exercised tests pass at this one pin: the gate's guards, the library suite, every integration binary, and the host/card parity of every return (including the prior certificate and the selected successor). It is not acceptance of every library law or publication contract. Those are blocked by the source seams below.
 
 **Does not cover:**
 - Library-law joins found by Codex's source review at this pin and assigned to the streaming-variation worker, which land after it:
