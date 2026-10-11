@@ -430,18 +430,59 @@ does not reconstruct a discarded distinction.
   An unfold stays only while it pays for its own description.
 - "Cheaper to be wrong" is served by founding provisionally and folding back what does not pay.
 
-**The one choice that needs Brandon's lens.** Are the potential paths all declared from the start as dormant
-contacts, a rich lattice whose closed contacts carry no flux until a leader opens them ("they are all potential
-fields")? Or does the field grow new incidence by founding, so that a leader creates a contact that was never
-declared? Both are lawful.
-- The first keeps incidence fixed and every transition a constitutive change. With G11's frontier tick, closed
-  contacts cost no work.
-- The second makes incidence itself a base change, carrying its own transport square.
+**Withdrawn: "declared and dormant, or growing incidence".** I put this to Brandon as a choice. He answered
+that it is not one ("The answer is most likely both"), and that it rests on a philosophical snag. §3g states the
+snag.
 
 [agent-inferred] **What it changes.** L3 gains a consumer for the fold. A passage that cannot cross a neck of
 width `r` unfolded crosses folded where the factorization square holds, with the residual of the unfolded
 crossing reported. That joins L3's merge to L7's neck. The controller law that selects shape and routes is a
 named open join.
+
+## 3g. Lengths are faces (Brandon, October 11, 17:44)
+
+[project-postulate] Brandon, verbatim:
+
+> What does it mean for a volume, area, or length to expand or contract if the lengths themselves are not real but
+> rather the reflections of diffusing energy? That's why I mentioned the color theorems and spectral gaps … I call
+> them "faces", I say things like "conservation of faces" as it pertains to energy, because I do not think that
+> the lengths or geometric reflections are real otherwise, I think they are only perceivable faces but I do not
+> think that they can ever be privileged truths.
+
+[proved-derived; formal-checked; already in the guide] The library states this already, in `ELEMENTARY_OBJECTS.md`
+§3, "Conservation of faces":
+- Carrying material to another phase conjugates it, `M ↦ S⁻ᵈMSᵈ`.
+- What survives is every class function of the material: its determinant, its trace sequence `tr(Mᵏ)` and its
+  transfer determinant `det(1 − T·M)` (`Transport/NavigatorTraceFaces`).
+- Energy conservation is one such face (`Objects/Parametron.modeEnergy_conserved`).
+
+The conserved faces are spectral data. Coordinates, lengths, positions and wiring are charts of them. A length is a
+pairing `⟨ω | γ⟩` of a path with some receiver's form at its grain (`Objects/Pairing`, Stokes). No metric is
+privileged.
+
+[agent-inferred] **What this dissolves.** "Dormant declared contacts" and "newly founded incidence" are not two
+ontologies to choose between. They are two charts of one flux event, read at two grains.
+- At a fine grain, a path that a leader opens is a contact whose conductance leaves zero.
+- At a coarse grain, the same event is new wiring.
+- Both charts must reproduce the same faces: the transfer determinant and trace sequence of the material along the
+  route, and the energy balance. A dormant contact at zero conductance and an absent contact have the same faces,
+  and a new spectral line is the event every chart must show. The answer is both, because wiring is a face.
+
+[agent-inferred] **What it changes in the library.** Geometry inside the machine has to be a face, never a
+declared truth.
+- **F8, a frozen point found by this lens.** A ring's placements are declared positions
+  (`RingDeclaration::placements`), and the pair quadrance `Q` that sets a contact's conductance,
+  `κ = 2^(−βQ/2)`, is read from them. Those positions are privileged lengths.
+- **C8, a new completeness criterion: invariance under face-preserving re-charting.** Two declarations that differ
+  only in a chart preserving the faces (the material's class functions along every admitted route, and the energy
+  balance) produce identical receipts. The precedent is the sample relabelling that moves no reading
+  (`relabelling_the_sample_alphabet_moves_no_reading`; Lean `Compression/Relabelling.codeLength_relabel`). It
+  extends from labels to placements and incidence.
+- **The perceived quantities are spectral.**
+  - A length the machine uses is read from the energy distribution, for example as the effective resistance or
+    the diffusion distance of the field's Laplacian at a receiver's time scale.
+  - Its spectral gap is what a receiver perceives (§3b, §3c).
+  - The colour classes are the metamer classes of those spectra.
 
 ## 4. Where the source contradicts the ontology
 
@@ -542,6 +583,9 @@ owners. Each criterion is an equation or an executable comparison, never a score
   There is no replay.
 - **C6 Power.** Every medium's balance closes per tick with its residual reported, and every coupling's work
   is booked: viscous heat to the thermal port, stress to the spacetime source.
+- **C8 Faces, not lengths (§3g).** Every geometric quantity a law consumes is a face: a pairing or a class
+  function read at a receiver's grain. Two declarations related by a face-preserving re-charting produce
+  identical receipts.
 - **C7 Receiver relativity.** Every reading is per receiver, clock and grain. Codas are plural, and no
   global scalar is the objective.
 
