@@ -532,7 +532,7 @@ identifications] The library already owns the thermodynamics. It is not yet join
 | **first law** | conservation of faces: energy is one class function conserved along the winding, and the tick's power balance closes with dissipation booked | `ELEMENTARY_OBJECTS.md` §3; atlas `hnn.tick-power-balance`; `aeon::EnclosedLedger` |
 | **second law, entropy production** | along a passage `σ = D(P_γ ‖ P_(Rγ)) ≥ 0`. At a junction (the valve) `σ = Σ (J₊ − J₋) log(J₊/J₋) ≥ 0`, positive exactly where the currents are imbalanced. Dissipation `D ⪰ 0` is heat to the thermal port | atlas `aeon.parametric-time-cross-entropy`, `heat.schnakenberg-neck`; `physics::thermal` |
 | **free energy** | `F = ⟨H⟩ − TS`, and `F_T(p) − F_T(q) = T·D(p ‖ q)`: the circuit's stored power is `⟨H⟩`, and its configuration entropy is `S` | atlas `heat.gibbs-free-energy`, `xent.free-energy-kl` |
-| **Landauer: erasure costs heat** | a merge of `m` constitutions into one erases `⌈log₂ m⌉` bits, and every erased bit costs at least `k_B T ln 2` of heat. L1's forgetting and L3's fold are erasures | atlas `standing.erasure-is-merge`, `floor.landauer-erasure` |
+| **Landauer: erasure costs heat** | erasing a fibre costs at least `k_B T ln 2` per bit of its conditional entropy under the admitted measure (`receiver::release::ProbePartition`'s whole-fibre law). `⌈log₂ m⌉` per merged block (`standing.erasure-is-merge`) is a naming capacity, not that entropy: a uniform three-member fibre names in 2 bits but carries `log₂ 3` (Epime). L1's forgetting and L3's fold are erasures | atlas `standing.erasure-is-merge`, `floor.landauer-erasure`; `ProbePartition` |
 | **the 20 W ideal's floor** | operations per unit time are bounded by `2E/(πℏ)` (Margolus–Levitin), and erasure by `k_B T ln 2` per bit (Landauer). A never-frozen learner that forgets at rate `b` bits per tick pays at least `b·k_B T ln 2` per tick | atlas `floor.margolus-levitin`, `floor.landauer-erasure` |
 
 [definition; Epime's source audit] **The scope of these identifications.**
@@ -549,6 +549,13 @@ identifications] The library already owns the thermodynamics. It is not yet join
 - **The finite pair-collision identity is not kinetics** (`HolonicFieldTheoryPassage`). It is a finite balance,
   not a Boltzmann collision operator or an H-theorem. The kinetic composition (a phase-space distribution whose
   moments the fluid reads) is owed.
+- **A balance is not a second-law certificate (G13).** `physics::information::apply`'s `balances()` passes a
+  protocol whose total entropy falls. The fixture is `information/tests.rs:153–171`: bath `C = 2`, `U = 6`, `T = 3`,
+  reference `q` uniform on four states, population `p = (1/2, 1/4, 1/8, 1/8)`. The ensemble's entropy rises by
+  `H₂(q) − H₂(p) = 1/4` bit while the finite bath's falls by `2 ln(8/7)`, so the total `1/4 + 2 ln(7/8) < 0`.
+  The bath's temperature moves to `21/8`, while relaxation and restoration use the initial `T`. Either the bath
+  is a declared ideal reservoir with its external support return, or its temperature motion joins the
+  protocol. C9's acceptance includes this fixture refused by the closed second-law check.
 - **Thermodynamics alone supplies no P-versus-NP conclusion.** Constructive navigation is measured on its own,
   charging family formation, constraint visits, arithmetic width, resources and receiver resolution
   (`PVersusNPCausalLengthBridge`).
