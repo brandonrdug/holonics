@@ -2077,9 +2077,15 @@ review pending at the R3 pin]
         from deposition, and A2 may change because `b` shifts, not because the `Δ` algebra rescued anything (Codex
         b7616d02).
       - The baseline's carrier covector is `+G r` and the read's `−G r`; both are partial carrier faces, reported only.
-    - All modalities: any participant with a declared refine has its no-arrival refine. The recording ring's is its
-      zero-drive hop, so `hnn.recorded-news-receiving` is the one-hop instance. No text length, count or exterior mean
-      enters.
+    - **Admission.** The free read runs through `ExecutionPort::refine` and so through `admit_exact_current`, which
+      refuses a participating world and a recording (`admit_no_participating_world`). The implemented free read is
+      therefore the exact-current source-moment participant's (here the driven transcript), and those refusals are
+      kept. A recording participant's free read is the existing recording owner, `RecordingCarry::free_prospect`
+      through `recorded_prospect`, which also refuses a held contact variation and a nonzero carried enclosure. It is
+      not interchangeable with a source-moment refine.
+    - **All modalities, as a law and an interface obligation, not an implemented universal operation:** each participant
+      states its own admitted native no-arrival continuation. No text length, count or exterior mean enters
+      (Codex 446667f9).
   - **S8, fixed now:** S7's population and continuation, with four contacts received from each read (C/S raw, C/S news).
     - A0: the raw contacts reproduce S7's lines exactly.
     - A1: `Δ_news(W_C) > 0 > Δ_news(W_S)` on the fresh reception of the seen inputs.
