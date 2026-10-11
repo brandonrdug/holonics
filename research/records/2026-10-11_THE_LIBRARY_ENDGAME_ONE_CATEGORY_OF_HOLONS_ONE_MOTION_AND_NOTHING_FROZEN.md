@@ -265,6 +265,23 @@ labelled mechanisms. They name what the machine already does ontologically.
   continuation has an executable owner.
 - **Owners keep the sparsity.** No owner may introduce a dense all-to-all binding: every new coupling is a
   contact with its phase-opened conductance, inside a cone.
+- [definition; Epime's recovery] **The cone limits support, not yet work (G11).** `Word::tick` visits every
+  declared ring and contact in indexed passes. The causal cone and `Diamond` therefore bound what changes, not
+  what is computed, so the execution is not yet proportional to the active frontier.
+  - The join owed: a tick whose visited set is the active frontier, the rings and contacts within one hop of a
+    nonzero change, with the work receipt showing the visited count.
+  - This is the sparse-binding law made executable, and the 20 W ideal's first term.
+- **Recovered precedents.**
+  - The laboratory's `COMPUTATIONAL_BRAIN_HYPOTHESIS.md` (`f53bc65a`, sections 1 and 3) describes distinct
+    entrances, thin propagating supports and local superposition where routes intersect. It is graded a
+    hypothesis there.
+  - Its `sparse_bind.py` skipped the expensive messages at unfired positions but still enumerated every pair
+    quadratically. That is experience, not a realization, and none of its float or controller machinery
+    enters.
+- **The foil's existing consumers.** `physical::action::WorldModel` filters affine fibres from actual waves.
+  `coupled_prospect` runs the prepared Word against each candidate's response. `word/action_return.rs` returns
+  the phase and magnitude comparison through the native and World transposes. A separate "foil" module would
+  add no law.
 
 [project-postulate] Brandon, 17:25: "I'm describing the 'free energy principle'". [interpretation; agent-inferred]
 Its terms are owned objects here:
