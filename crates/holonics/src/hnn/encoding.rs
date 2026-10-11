@@ -1074,6 +1074,9 @@ struct EncodedChart {
     labels: Vec<Option<usize>>,
     advances: Option<LocatedAdvances>,
     founded: Option<Founded>,
+    /// The producing field of a driven passage (`DrivenEntrance`): the whole declared field it was admitted on,
+    /// which every consumer's `Field::admit` requires (an equal copy admitted). `None` on the other routes.
+    producer: Option<Field>,
 }
 
 /// [definition; agent-inferred, October 5] **The located route's founded encoding, read at the
@@ -1241,7 +1244,6 @@ impl BoundaryIncidence {
 pub struct DrivenEntrance {
     chart: Arc<EncodedChart>,
     incidence: BoundaryIncidence,
-    field: Field,
 }
 
 impl DrivenEntrance {
@@ -1273,11 +1275,11 @@ impl DrivenEntrance {
             labels,
             advances: None,
             founded: None,
+            producer: Some(field.clone()),
         });
         Ok(Self {
             chart: shared,
             incidence,
-            field: field.clone(),
         })
     }
 
@@ -1286,7 +1288,7 @@ impl DrivenEntrance {
     /// [`EncodingError::Unencoded`] at an undeclared label, and on any other field, its locks, contacts or receivers
     /// changed included.
     pub fn admit(&self, field: &Field, passages: &[Vec<usize>]) -> Result<Vec<Encoded>, EncodingError> {
-        if *field != self.field {
+        if self.chart.producer.as_ref() != Some(field) {
             return Err(chart_refusal("a driven entrance admits passages on the field it was founded on"));
         }
         passages
@@ -1353,6 +1355,7 @@ impl Encoded {
             labels: (0..classes).map(Some).collect(),
             advances: None,
             founded: None,
+            producer: None,
         });
         Ok(truth
             .passages()
@@ -1418,6 +1421,7 @@ impl Encoded {
                 coupling: chart.coupling.clone(),
                 transport,
             }),
+            producer: None,
         });
         passages
             .iter()
@@ -1494,6 +1498,11 @@ impl Encoded {
     pub fn advance_at(&self, at: usize, lift: u64) -> Option<Vec<u64>> {
         let cell = *self.cells.get(at)?;
         self.chart.advances.as_ref()?.digits_at(cell, lift)
+    }
+
+    /// The producing field of a driven passage (its whole declaration); `None` on the other routes.
+    pub fn producer(&self) -> Option<&Field> {
+        self.chart.producer.as_ref()
     }
 
     /// Whether every located move is a translation (an identity has none): the readers of the fixed per-class

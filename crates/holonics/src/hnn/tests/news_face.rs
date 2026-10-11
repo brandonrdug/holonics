@@ -583,10 +583,8 @@ fn a_commit_refuses_whole_after_its_staged_tick() {
 }
 
 /// The receiving test's binary text field (`receiving.rs`, the receiving map's descent): a period-7 ring feeding a
-/// receiving period-2 ring, alphabet 2, and a located passage `n % 7 == 5` of length 120 through its own key location.
-fn text_field_and_passage() -> (Field, crate::hnn::Encoded) {
-    use crate::compression::keys::frames::FrameFamily;
-    use crate::hnn::{Encoded, Encoding, PassageChart};
+/// receiving period-2 ring, alphabet 2, its one source ring the receiving ring.
+fn text_field() -> Field {
     let ring = |period: u64, lock: Vec<u64>| RingDeclaration {
         period,
         screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
@@ -596,7 +594,7 @@ fn text_field_and_passage() -> (Field, crate::hnn::Encoded) {
         admittance: integer(2),
         initial: 0,
     };
-    let field = Field::declare(
+    Field::declare(
         FieldDeclaration {
             rings: vec![ring(7, vec![0]), ring(2, vec![0, 1])],
             contacts: vec![ContactDeclaration { from: 0, to: 1, channel: vec![(0, 0), (1, 1)], admittance: integer(2), exponent: integer(2) }],
@@ -622,7 +620,14 @@ fn text_field_and_passage() -> (Field, crate::hnn::Encoded) {
         }
         .by_lattice_rule(),
     )
-    .unwrap();
+    .unwrap()
+}
+
+/// [`text_field`] and a located passage `n % 7 == 5` of length 120 through its own key location.
+fn text_field_and_passage() -> (Field, crate::hnn::Encoded) {
+    use crate::compression::keys::frames::FrameFamily;
+    use crate::hnn::{Encoded, Encoding, PassageChart};
+    let field = text_field();
     let (tau, length) = (7usize, 120usize);
     let word: Vec<usize> = (0..length).map(|n| usize::from(n % tau == 5)).collect();
     let location = FrameFamily::pairs(9).unwrap().locate(2, &[word.clone()]).unwrap();
@@ -817,7 +822,7 @@ fn a_driven_transcript_pairs_at_the_endpoint_with_its_producer_frozen() {
         bench.reference.discard(&mut bench.resident, Handle::Pending(acoustic)).unwrap();
         acoustic = next;
     }
-    let (field_t, _) = text_field_and_passage();
+    let field_t = text_field();
     let entrance = DrivenEntrance::found(&field_t, BoundaryIncidence::declared(vec![1, 0]).unwrap()).unwrap();
     let mut draw = super::support::Draw::new(2_026_101_141);
     let labels: Vec<usize> = (0..90).map(|_| draw.below(2)).collect();
@@ -829,6 +834,8 @@ fn a_driven_transcript_pairs_at_the_endpoint_with_its_producer_frozen() {
     let (mut transcript, moment_t) = trained_transcript(&reference_t, &field_t, &encoded, 40);
     assert!(transcript.constitution().receiving_map(1).unwrap().to_rows().iter().flatten().any(|x| !x.is_zero()), "an acquired, nonzero R_T");
     let frozen = transcript.constitution().commit();
+    let frozen_theta = transcript.constitution().clone();
+    let frozen_map = transcript.constitution().receiving_map(1).unwrap().clone();
     let width_t = field_t.ring(1).width();
     let metric = DeclaredMetric::certified(ExactRatMatrix::identity(width_t).unwrap()).unwrap();
     let carrier = bench.reference.receiving_carrier(&bench.resident, &acoustic).unwrap();
@@ -858,5 +865,10 @@ fn a_driven_transcript_pairs_at_the_endpoint_with_its_producer_frozen() {
             assert_eq!(contact, before, "{pair}: a held pair leaves the contact as it was");
         }
         assert_eq!(transcript.constitution().commit(), frozen, "{pair}: the transcript's producer stays frozen");
+        assert_eq!(transcript.constitution().receiving_map(1).unwrap(), &frozen_map, "{pair}: R_T unchanged");
+        assert!(
+            crate::hnn::reference::retained_equal(&field_t, transcript.admitted(), transcript.opens(), &frozen_theta, transcript.constitution()).unwrap(),
+            "{pair}: the transcript's whole constitution is retention-equal to the frozen one (source ports, pair maps, R_T)"
+        );
     }
 }

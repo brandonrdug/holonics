@@ -600,6 +600,15 @@ fn the_driven_entrance_admits_what_no_autonomous_source_emits_and_merges_nothing
     )
     .unwrap();
     assert!(entrance.admit(&relocked, std::slice::from_ref(&passage)).is_err());
+    // The passage already admitted on the field is refused by the relocked field's own consumers, and nothing moves.
+    let mut current = Current::at_rest(&relocked);
+    let mut moment = SourceMoment::open(&relocked, &current);
+    let (opened, held) = (current.clone(), moment.clone());
+    assert!(moment.ingest(&relocked, &mut current, &encoded).is_err(), "a driven passage steps only on its producer");
+    assert_eq!((&current, &moment), (&opened, &held));
+    let mut lift = opened.lift().to_vec();
+    assert!(relocked.selective_step(&mut lift, &encoded, 0).is_err());
+    assert_eq!(lift, opened.lift());
     assert!(BoundaryIncidence::declared(vec![usize::MAX]).is_err());
     assert_eq!(entrance.admit(&field.clone(), &[vec![0]]).unwrap()[0].cells()[0].class(), beta[0], "an equal copy is the field");
     let moment = PassageChart::moment(&field, 0).unwrap();

@@ -1522,6 +1522,16 @@ impl Field {
     /// located route's helix is this field's rings in carry order. Refused with
     /// [`HnnError::Unadmitted`].
     pub fn admit(&self, encoded: &Encoded) -> Result<(), HnnError> {
+        // A driven passage carries its producing field (`hnn::encoding::DrivenEntrance`): only that field, or an equal
+        // copy, steps it, so a field with another lock, contact or receiver is refused before anything moves.
+        if let Some(producer) = encoded.producer()
+            && !std::ptr::eq(producer, self)
+            && producer != self
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "a driven passage steps only on the field that admitted it",
+            });
+        }
         if encoded.classes() > self.alphabet {
             return Err(HnnError::Unadmitted {
                 reason: "its classes exceed the field's class count",
