@@ -1282,15 +1282,16 @@ acceptance FAILED] **The projection read** ([receipt](receipts/2026-10-10-libris
 
 ## 16. R2: a frozen face's projection drives the native port (the closed loop)
 
-[definition; agent-inferred, October 11; Codex's R2 contract 427645916 and the proposal 4e59f14d; source review
-pending]
+[definition; agent-inferred, October 11; Codex's R2 contract 427645916 and the proposal 4e59f14d; native source
+accepted at `7661591b` (4e06f401)]
 - **The law** (atlas `hnn.recorded-projection-commit`).
   - `RecordedProspect::authorize` returns the §15 receipt with an opaque `ProjectionAuthority`: the pending read and
     commit, the recording carry, the selected pressure and its executed step whole, the clock it reaches and the
     argmin fibre's pressures. Nothing else constructs it.
   - `Reference::refine_released` decides the emission through `receiver::release`'s one decision law. The options
-    are assembled from the fibre's own width (`width_over_readings`, supremum norm), never declared. `Released`
-    commits the pressure. `Hold` emits nothing, so the port meets no pressure (declared). Other arms commit nothing.
+    are assembled from the whole argmin fibre's exact width, `max(a) − min(a)`, computed here and passed through
+    `ReceiverWidth::declared` with its attaining extrema (a `Pair` witness over the whole fibre, or `Point` for a
+    singleton). No pairwise enumeration and no family cap trims the fibre. `Released` commits the pressure. `Hold` emits nothing, so the port meets no pressure (declared). Other arms commit nothing.
   - Admitted on equivalent prospective data, with no resident identity claimed: pending and commit identifiers are
     resident-local. The resident's held recording, its pending read's kept recording carry, that read's carrier at
     the authority's chart and both commits must equal the authority's producer in every part the projection read
