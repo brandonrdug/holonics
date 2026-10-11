@@ -52,3 +52,26 @@ Measured over projected:
 - `source_final.sha256`: the changed source files of the committed tree.
 
 Every log has the worktree path replaced by `<worktree>`.
+
+## Second loop: the common-owner joins (October 11, after Codex's source and architecture reviews)
+
+Same worktree and own target, 5 build jobs or 4 test threads (never both at once), one native command at a time,
+each in its own user scope capped at 6 GiB (`MemoryMax=6G`, no swap), with an outer deadline of 300 s fixed once.
+Peak is the largest child process's resident set (`ru_maxrss`), not the scope's sum; no run was stopped at the cap.
+
+### Join 1: the issued comparison, and the halving law
+
+| Run | Command | Projection | Deadline | Wall (ms) | Largest child peak | Outcome |
+|---|---|---|---|---|---|---|
+| `check1` | `cargo check -p holonics --all-targets` | unmeasured, incremental | 300 s | — | — | lib compiled; 2 test-only errors (a helper's lifetime capture), repaired |
+| `check2` | the same | ≤ 30 s | 300 s | 9,270 | — | exit 0, no warning in the touched files |
+| `gate3` | `tools/gate.sh` | ≤ 30 s (`gate4`: 22,453) | 300 s | 19,851 | 1,432,600,576 | check ok 3,310, guard-lints ok 9,963, guard-doctests 75 passed and the inherited G14 `ReturnCapability` failure (`join1_gate.log`) |
+| `passage1` | the passage tests (first build of the changed source) | ≤ 150 s (`main1`: 65,828) | 300 s | 80,194 | 4,243,042,304 | 8 passed, 1 ignored; the printed readings equal `passage_final.log` line for line, apart from times and the new counterexample line |
+| `touched1` | the continuation, deposition and HNN constitution and retention tests | ≤ 120 s | 300 s | 3,971 | 52,359,168 | 88 passed |
+| `final1` | all of the above on the committed source (`join1_tests.log`) | ≤ 150 s | 300 s | 63,665 | 2,163,499,008 | 96 passed, 1 ignored (the development read) |
+
+The passage's wall time is 63,665 ms over its 150,000 ms projection (the ratio of measured to projected is under
+a half). The counterexample line in `join1_tests.log` gives the exact returns `[a, 4a]` and `[4a, a]`.
+
+Files of this loop: `join1_tests.log` (`final1`), `join1_gate.log` (`gate3`), `source_join1.sha256` (the changed source
+files of the join 1 tree). Every log has the worktree path replaced by `<worktree>`.

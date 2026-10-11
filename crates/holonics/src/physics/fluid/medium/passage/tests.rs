@@ -139,11 +139,45 @@ fn fixture(shift: [usize; 2], order: &[usize]) -> Fixture {
 
 fn contact_mode(perception: &Perception) -> usize {
     perception
-        .modes
+        .modes()
         .iter()
         .find(|m| m.factor.coefficient(0) == rat(257, 64))
         .unwrap()
         .mode
+}
+
+/// A perception's readings, unbound: the binding is the producer's, and no equality of readings
+/// stands in for it.
+fn perceived(p: &Perception) -> impl PartialEq + std::fmt::Debug + use<> {
+    (
+        (p.opened(), p.ticks().to_vec(), p.news().to_vec(), p.score().clone(), p.modes().to_vec()),
+        (p.excited().to_vec(), p.silent().to_vec(), p.reached(), p.distance(), p.weights().to_vec()),
+    )
+}
+
+/// A deposit's readings, unbound.
+fn deposited(d: &DepositReading) -> impl PartialEq + std::fmt::Debug + use<> {
+    (
+        (
+            d.returned.covector().to_vec(),
+            d.returned.reached().to_vec(),
+            d.step.clone(),
+            d.curvature.clone(),
+            d.probes.clone(),
+            d.landings.clone(),
+            d.before.clone(),
+            d.after.clone(),
+        ),
+        (
+            d.epsilon.clone(),
+            d.storage.clone(),
+            d.score.clone(),
+            d.bound.clone(),
+            d.published.clone(),
+            d.tangent_pairing.clone(),
+            d.commit.clone(),
+        ),
+    )
 }
 
 fn print_modes(label: &str, modes: &[ModeReading]) {
@@ -205,10 +239,10 @@ fn a_fluid_torus_drives_a_globe_that_learns_through_their_joint_return() {
     let clock = std::time::Instant::now();
     let first = passage.receive(&arrival).unwrap();
     println!("(time) first reception {} ms", clock.elapsed().as_millis());
-    check_ticks("(a) first", &first.ticks);
-    let heat: Rat = first.ticks.iter().map(|t| t.heat.clone()).sum();
-    let delivered: Rat = first.ticks.iter().map(|t| t.arrival.clone()).sum();
-    let stored: Rat = first.ticks.iter().map(|t| t.joint.clone()).sum();
+    check_ticks("(a) first", first.ticks());
+    let heat: Rat = first.ticks().iter().map(|t| t.heat.clone()).sum();
+    let delivered: Rat = first.ticks().iter().map(|t| t.arrival.clone()).sum();
+    let stored: Rat = first.ticks().iter().map(|t| t.joint.clone()).sum();
     println!(
         "(a) first passage: delivered {} = stored {} + heat {}",
         exact(&delivered),
@@ -219,14 +253,17 @@ fn a_fluid_torus_drives_a_globe_that_learns_through_their_joint_return() {
     let contact = contact_mode(&first);
     println!(
         "(b) distance {}, the bank first moves after {:?} ticks; excited {:?}, silent {:?} (contact line {contact})",
-        first.distance, first.reached, first.excited, first.silent
+        first.distance(),
+        first.reached(),
+        first.excited(),
+        first.silent()
     );
-    assert_eq!(first.distance, 5);
-    assert_eq!(first.reached, Some(first.distance + 1));
-    assert_eq!(first.silent, vec![contact]);
-    assert_eq!(first.excited.len(), 2);
-    print_modes("(b) first", &first.modes);
-    println!("(b) score φ = {}", exact(&first.score));
+    assert_eq!(first.distance(), 5);
+    assert_eq!(first.reached(), Some(first.distance() + 1));
+    assert_eq!(first.silent(), [contact]);
+    assert_eq!(first.excited().len(), 2);
+    print_modes("(b) first", first.modes());
+    println!("(b) score φ = {}", exact(first.score()));
 
     // (c) one deposit from that news.
     let clock = std::time::Instant::now();
@@ -234,11 +271,11 @@ fn a_fluid_torus_drives_a_globe_that_learns_through_their_joint_return() {
     println!("(time) deposit {} ms", clock.elapsed().as_millis());
     println!(
         "(c) covector {:?}, reached loci {:?}",
-        deposit.returned.covector.iter().map(exact).collect::<Vec<_>>(),
-        deposit.returned.reached
+        deposit.returned.covector().iter().map(exact).collect::<Vec<_>>(),
+        deposit.returned.reached()
     );
-    assert!(deposit.returned.covector[2].is_zero());
-    assert_eq!(deposit.returned.reached, vec![0, 1]);
+    assert!(deposit.returned.covector()[2].is_zero());
+    assert_eq!(deposit.returned.reached(), [0, 1]);
     let step = deposit.step.clone().unwrap();
     println!(
         "(c) step 2^{} alignment {} curvature C₀ {} covector scale {} tangent pairing {:?}",
@@ -291,18 +328,18 @@ fn a_fluid_torus_drives_a_globe_that_learns_through_their_joint_return() {
     let clock = std::time::Instant::now();
     let later = passage.receive(&arrival).unwrap();
     println!("(time) later reception {} ms", clock.elapsed().as_millis());
-    check_ticks("(a) later", &later.ticks);
-    assert_ne!(later.ticks, first.ticks);
-    assert_eq!(later.score, deposit.published);
-    assert_eq!(later.silent, vec![contact]);
-    print_modes("(c) later", &later.modes);
+    check_ticks("(a) later", later.ticks());
+    assert_ne!(later.ticks(), first.ticks());
+    assert_eq!(*later.score(), deposit.published);
+    assert_eq!(later.silent(), [contact]);
+    print_modes("(c) later", later.modes());
     println!(
         "(c) later score {} against first {}: {:?}",
-        exact(&later.score),
-        exact(&first.score),
-        later.score.cmp(&first.score)
+        exact(later.score()),
+        exact(first.score()),
+        later.score().cmp(first.score())
     );
-    for (a, b) in first.modes.iter().zip(&later.modes) {
+    for (a, b) in first.modes().iter().zip(later.modes()) {
         if let (Some(a), Some(b)) = (&a.series, &b.series) {
             let mut order = [0usize; 3];
             for (x, y) in a.quadrance.iter().zip(&b.quadrance) {
@@ -336,6 +373,12 @@ fn a_fluid_torus_drives_a_globe_that_learns_through_their_joint_return() {
         identity.closes
     );
     assert!(identity.closes);
+
+    // The comparison is consumed by the producer that issued it, on its present law: after the
+    // deposit the first perception is no longer this producer's, and it is not of the present
+    // declaration either (its producing weights are the predecessor's).
+    assert!(passage.returned(&first).is_err());
+    assert!(passage.recompared(&first).is_err());
 
     // (d) generation from the changed field.
     let prelude = vec![
@@ -427,16 +470,18 @@ fn warm_and_cold_remounts_continue_identically() {
     let mut warm = remount(&continuation);
     let mut cold = remount(&Continuation::read(&text).unwrap());
     let mut readings = Vec::new();
+    let mut second_weights = Vec::new();
     for continuing in [&mut passage, &mut warm, &mut cold] {
         let perception = continuing.receive(&arrival).unwrap();
         let deposit = continuing.deposit(&perception).unwrap();
-        readings.push((perception, deposit, continuing.continuation()));
+        second_weights = deposit.after.clone();
+        readings.push((perceived(&perception), deposited(&deposit), continuing.continuation()));
     }
     assert_eq!(readings[0], readings[1]);
     assert_eq!(readings[0], readings[2]);
     println!(
         "(e) continuing, warm and cold: equal perceptions, deposits and continuations; second deposit's weights {:?}",
-        readings[0].1.after.iter().map(exact).collect::<Vec<_>>()
+        second_weights.iter().map(exact).collect::<Vec<_>>()
     );
 }
 
@@ -463,14 +508,17 @@ fn a_face_preserving_relabelling_moves_no_receipt() {
         "(f) moved: boundary {a_boundary:?} → {b_boundary:?}, arrival {a_vertex} → {b_vertex}, ring order (S₁, S₂, contact) → (contact, S₂, S₁)"
     );
     for (a, b) in [(&a_first, &b_first), (&a_later, &b_later)] {
-        assert_eq!(a.ticks, b.ticks);
-        assert_eq!(a.news, b.news);
-        assert_eq!(a.score, b.score);
-        assert_eq!(a.modes, b.modes);
-        assert_eq!((&a.excited, &a.silent, a.reached, a.distance), (&b.excited, &b.silent, b.reached, b.distance));
+        assert_eq!(a.ticks(), b.ticks());
+        assert_eq!(a.news(), b.news());
+        assert_eq!(a.score(), b.score());
+        assert_eq!(a.modes(), b.modes());
+        assert_eq!(
+            (a.excited(), a.silent(), a.reached(), a.distance()),
+            (b.excited(), b.silent(), b.reached(), b.distance())
+        );
     }
     for (k, ring) in order.iter().enumerate() {
-        assert_eq!(b_deposit.returned.covector[k], a_deposit.returned.covector[*ring]);
+        assert_eq!(b_deposit.returned.covector()[k], a_deposit.returned.covector()[*ring]);
         assert_eq!(b_deposit.after[k], a_deposit.after[*ring]);
         assert_eq!(b_deposit.landings[k], a_deposit.landings[*ring]);
     }
@@ -478,6 +526,107 @@ fn a_face_preserving_relabelling_moves_no_receipt() {
     assert_eq!(a_deposit.probes, b_deposit.probes);
     assert_eq!(a_deposit.storage, b_deposit.storage);
     println!("(f) kept: every balance, news value, mode reading (lines, points, quadrances, windings), score, step, probe and storage return");
+}
+
+/// A one-node bank on the incidence rows `rows` (branches × nodes), capacities and stiffness weights
+/// `[1, 1]`, no dissipation and one boundary port, with a short arrival beside the port. The rows
+/// `[1; 2]` and `[2; 1]` give the same `C = K = 5` (Codex's counterexample).
+fn one_node(rows: [i64; 2]) -> (CrossMediumPassage, Arrival) {
+    let medium = medium();
+    let torus = medium.torus().clone();
+    let bank = Bank::found(
+        Parametron::new(
+            ExactRatMatrix::new(rows.iter().map(|r| vec![integer(*r)]).collect()).unwrap(),
+            vec![Rat::one(); 2],
+            vec![Rat::one(); 2],
+        )
+        .unwrap(),
+        ExactRatMatrix::zero(1, 1).unwrap(),
+        ExactRatMatrix::new(vec![vec![integer(1)]]).unwrap(),
+    )
+    .unwrap();
+    let passage = CrossMediumPassage::found(
+        medium,
+        vec![torus.vertex(&[1, 0])],
+        bank,
+        Reservoir::new(integer(3)).unwrap(),
+    )
+    .unwrap();
+    let arrival = Arrival::new(
+        torus.vertex(&[1, 1]),
+        vec![integer(1), rat(-1, 2), rat(1, 4), Rat::zero(), Rat::zero(), Rat::zero()],
+    );
+    (passage, arrival)
+}
+
+/// **Equal primal trajectories do not identify the coordinate return** (Codex's counterexample):
+/// the incidence rows `[1; 2]` and `[2; 1]` give the same `C = K = 5`, the same trajectories, news
+/// and score, and the returns `[a, 4a]` and `[4a, a]`. A perception of the one is refused by the
+/// other, directly and by the current-producer comparison (the declarations differ).
+#[test]
+fn equal_primal_trajectories_do_not_identify_the_coordinate_return() {
+    let (mut a, arrival) = one_node([1, 2]);
+    let (mut b, _) = one_node([2, 1]);
+    let (pa, pb) = (a.receive(&arrival).unwrap(), b.receive(&arrival).unwrap());
+    assert!(!pa.score().is_zero());
+    assert_eq!(pa.score(), pb.score());
+    assert_eq!(pa.news(), pb.news());
+    assert_eq!(pa.modes(), pb.modes());
+    let (ga, gb) = (a.returned(&pa).unwrap(), b.returned(&pb).unwrap());
+    println!(
+        "(counterexample) score φ {}; returns {:?} against {:?}",
+        exact(pa.score()),
+        ga.covector().iter().map(exact).collect::<Vec<_>>(),
+        gb.covector().iter().map(exact).collect::<Vec<_>>()
+    );
+    assert!(!ga.covector()[0].is_zero());
+    assert_eq!(ga.covector()[1], integer(4) * &ga.covector()[0]);
+    assert_eq!(gb.covector()[0], integer(4) * &gb.covector()[1]);
+    assert_eq!(ga.covector()[0], gb.covector()[1]);
+    assert!(b.returned(&pa).is_err());
+    assert!(a.returned(&pb).is_err());
+    assert!(b.recompared(&pa).is_err());
+    assert!(a.recompared(&pb).is_err());
+}
+
+/// **The current-producer comparison**: a perception produced by an independently founded passage
+/// of an equal declaration is refused by direct consumption (the other producer issued it) and
+/// consumed through `recompared`, which runs this passage's own response from rest under its law
+/// and issues its own comparison. The readings are equal, and the original producer refuses the
+/// re-issued perception in turn.
+#[test]
+fn a_perception_produced_elsewhere_under_an_equal_declaration_is_re_issued_by_the_current_producer() {
+    let (mut a, arrival) = one_node([1, 2]);
+    let (mut other, _) = one_node([1, 2]);
+    let pa = a.receive(&arrival).unwrap();
+    assert!(other.returned(&pa).is_err());
+    assert!(other.deposit(&pa).is_err());
+    let re = other.recompared(&pa).unwrap();
+    assert_eq!(re.score(), pa.score());
+    assert_eq!(re.news(), pa.news());
+    assert_eq!(re.modes(), pa.modes());
+    assert_eq!(re.weights(), pa.weights());
+    let own = other.returned(&re).unwrap();
+    assert_eq!(own.covector(), a.returned(&pa).unwrap().covector());
+    assert!(a.returned(&re).is_err());
+}
+
+/// **A finite return reads only the return issued for the comparison it compares**: a return of
+/// the passage's other reception (equal values, no deposit between), and a return of another
+/// passage's comparison, are refused; its own return closes the identity.
+#[test]
+fn a_finite_return_reads_only_the_return_issued_for_its_comparison() {
+    let (mut a, arrival) = one_node([1, 2]);
+    let (first, second) = (a.receive(&arrival).unwrap(), a.receive(&arrival).unwrap());
+    let (r_first, r_second) = (a.returned(&first).unwrap(), a.returned(&second).unwrap());
+    assert_eq!(r_first.covector(), r_second.covector());
+    assert!(a.finite_return(&first, &r_second, &second).is_err());
+    let identity = a.finite_return(&first, &r_first, &second).unwrap();
+    assert!(identity.closes);
+    let (mut b, _) = one_node([1, 2]);
+    let pb = b.receive(&arrival).unwrap();
+    let r_b = b.returned(&pb).unwrap();
+    assert!(a.finite_return(&first, &r_b, &second).is_err());
 }
 
 /// **The open nonlinear residual, measured** (Codex's condition 1, its second branch): the full

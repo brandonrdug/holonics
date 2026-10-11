@@ -429,3 +429,124 @@ fn material_return_refuses_other_changes_bad_bound_and_wrong_boundary() {
         })
     ));
 }
+
+/// **The issued comparison** (module header): a producer issues a comparison and the return read
+/// from it; only that producer, on that law, consumes them; a current-producer comparison re-issues
+/// one of an equal declaration, chart and baseline; and a storage successor is published only under
+/// a return its producer issued, once.
+#[test]
+fn a_comparison_is_issued_answered_and_published_only_by_its_producer() {
+    let source = Arc::new(ints(&[1, 0]));
+    let clock = Arc::new(Clock::unwound(integer(1)).unwrap());
+    let producer = JointProducer::declared(law(1, 1), source.clone(), clock.clone()).unwrap();
+    let origin = producer
+        .open(HolonState::new((*source).clone()), &source, &clock)
+        .unwrap();
+    let produced = producer
+        .interact(&origin, &source, &clock, &ints(&[0]), &face(), &receipt())
+        .unwrap();
+    let reached = produced.forward.present().unwrap().reached();
+    let (baseline, declaration) = (rat(3, 2), "declared");
+
+    let comparison = producer
+        .compare(reached, &source, &clock, &receipt(), declaration, baseline.clone(), 7u32)
+        .unwrap();
+    assert_eq!(comparison.baseline(), &baseline);
+    assert_eq!((*comparison.declaration(), *comparison.payload()), (declaration, 7));
+    assert_eq!(comparison.opened(), &BigUint::from(1u8));
+    assert!(producer.issued(&comparison));
+    let another = producer
+        .compare(reached, &source, &clock, &receipt(), declaration, baseline.clone(), 7u32)
+        .unwrap();
+
+    // The return: the baseline and the receiver chart are the comparison's.
+    let other_chart = ReceiptLaw::new(1, vec![], vec![]).unwrap();
+    assert!(
+        producer
+            .answer(&comparison, reached, &source, &clock, &receipt(), &rat(1, 2), 11u32)
+            .is_err()
+    );
+    assert!(
+        producer
+            .answer(&comparison, reached, &source, &clock, &other_chart, &baseline, 11u32)
+            .is_err()
+    );
+    let answered = producer
+        .answer(&comparison, reached, &source, &clock, &receipt(), &baseline, 11u32)
+        .unwrap();
+    assert_eq!(*answered.payload(), 11);
+    assert!(answered.answers(&comparison));
+    assert_eq!(answered.baseline(), &baseline);
+    assert_eq!(*answered.comparison_payload(), 7);
+    // An equal comparison issued separately is not the one answered.
+    assert!(!answered.answers(&another));
+    let answer = |producer: &JointProducer<Vec<Rat>>, state: &BoundJointState<Vec<Rat>>| {
+        producer.answer(&comparison, state, &source, &clock, &receipt(), &baseline, 11u32)
+    };
+
+    // An independently declared producer (equal values, another law identity) neither issued the
+    // comparison nor answers it; it re-issues one of an equal declaration, chart and baseline.
+    let independent = JointProducer::declared(law(1, 1), source.clone(), clock.clone()).unwrap();
+    assert!(!independent.issued(&comparison));
+    let own = independent
+        .open(HolonState::new((*source).clone()), &source, &clock)
+        .unwrap();
+    assert!(
+        independent
+            .answer(&comparison, &own, &source, &clock, &receipt(), &baseline, 11u32)
+            .is_err()
+    );
+    for (declared, expected, chart) in [
+        ("another", &baseline, &receipt()),
+        (declaration, &rat(1, 2), &receipt()),
+        (declaration, &baseline, &other_chart),
+    ] {
+        assert!(
+            independent
+                .recompare(&comparison, &own, &source, &clock, chart, declared, expected.clone(), 5u32)
+                .is_err()
+        );
+    }
+    let reissued = independent
+        .recompare(&comparison, &own, &source, &clock, &receipt(), declaration, baseline.clone(), 5u32)
+        .unwrap();
+    assert!(independent.issued(&reissued) && !producer.issued(&reissued));
+    assert_eq!(*reissued.payload(), 5);
+
+    // Publication under the return, once: the successor is a new law.
+    // (An answer the independent producer cannot issue cannot be published by it either: it takes
+    // the one the original producer issued.)
+    assert!(answer(&independent, &own).is_err());
+    assert!(
+        independent
+            .return_storage_under(
+                answer(&producer, reached).unwrap(),
+                &own,
+                &source,
+                &clock,
+                law(2, 1),
+                integer(1),
+                &receipt()
+            )
+            .is_err()
+    );
+    let (successor, stored) = producer
+        .return_storage_under(answered, reached, &source, &clock, law(2, 1), integer(1), &receipt())
+        .unwrap();
+    assert_eq!(stored.deposit.present().unwrap().work, rat(9, 50));
+    assert!(!successor.issued(&comparison) && !successor.issued(&reissued));
+    let next = stored.forward.present().unwrap();
+    assert!(
+        successor
+            .return_storage_under(
+                answer(&producer, reached).unwrap(),
+                next,
+                &source,
+                &clock,
+                law(3, 1),
+                integer(1),
+                &receipt()
+            )
+            .is_err()
+    );
+}

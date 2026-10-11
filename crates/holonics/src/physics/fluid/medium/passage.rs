@@ -66,6 +66,27 @@
 //! carries the earlier one; its news is the forced passage under the deposited law (checked), an
 //! equivalent effect read through the same receiver, never the same occurrence.
 //!
+//! [definition; agent-inferred, October 11] **A perception is an issued comparison**
+//! ([`IssuedComparison`], the one binding the reception owner states). The passage issues it at the
+//! end of a reception through [`JointProducer::compare`], with the baseline `φ`, the arrival and the
+//! forced passage as its differential payload, and the **declaration** of the law it was produced
+//! under ([`Declaration`]: the medium, the placement, the incidence coordinates, the receiving family
+//! and the producing stiffness weights, by value). Every field of a [`Perception`] and of a
+//! [`Covector`] is private, so neither is caller-authored. The return and the deposit are read only
+//! for a comparison this producer issued on its present law; the deposit publishes its successor
+//! under the return the producer issued for it ([`JointProducer::return_storage_under`]), and a
+//! finite return reads only the return issued for the comparison it compares.
+//! - Equal primal trajectories do not identify a coordinate return. A bank whose incidence rows
+//!   `[1; 2]` are swapped to `[2; 1]` has the same `C = K = 5` and the same trajectories, and the
+//!   returns `[a, 4a]` and `[4a, a]`: a perception of the one is refused by the other.
+//! - A perception produced elsewhere under an equal declaration is consumed only through
+//!   [`CrossMediumPassage::recompared`], the **current-producer comparison**: this passage runs its
+//!   own forced response from rest under its present law and issues a fresh comparison for it
+//!   ([`JointProducer::recompare`]). Under the linear acoustic law the news is independent of the
+//!   carried opening, checked at every reception, so the two openings are equivalent through the
+//!   equal declaration and the equal baseline; no endpoint of the foreign passage is reversed or
+//!   carried.
+//!
 //! The computational object is the helical pair interaction: the rings are parametrons, and a ring
 //! joined to two boundary vertices with opposite orientation is a pair contact between them. Of the
 //! winding guide's objects this owner touches the **helix** (each mode's phase and its whole
@@ -96,7 +117,8 @@ use crate::ratio::surprisal::SymbolicSurprisal;
 use crate::receiver::globe::{CausalChord, GaussianChart, PhaseSeries};
 use crate::receiver::receipt::{ReceiptLaw, RegionChart};
 use crate::receiver::reception::continuation::{
-    BoundJointState, BoundJointStep, JointProducer, StorageReturn,
+    BoundJointState, BoundJointStep, ComparisonReturn, IssuedComparison, JointProducer,
+    StorageReturn,
 };
 use crate::receiver::reception::{JointLaw, ReceiverFace};
 
@@ -189,13 +211,22 @@ impl Bank {
                 "the bank's storage and stiffness forms are full rank by exact inertia (F9: no silent direction for a deposit to reopen)",
             ));
         }
-        for ((weight, grain), carried) in self
-            .ring
-            .inverse_inductance()
-            .iter()
-            .zip(&self.grains)
-            .zip(&self.carried)
-        {
+        let weights = self.ring.inverse_inductance();
+        if self.grains.len() != weights.len() || self.carried.len() != weights.len() {
+            return Err(refused(
+                "each stiffness weight has exactly one grain and one carried remainder",
+            ));
+        }
+        // [definition; agent-inferred, October 11] This consumer's hypothesis, beyond F9's full rank:
+        // the deposit's trust scale reads `|d_k| / w_k` on every branch, so every stiffness weight is
+        // strictly positive. A full-rank storage does not imply it (one node with incidence `[1; 1]`,
+        // capacities and stiffnesses `[1, 0]`: `diag(K, C) = I` with a zero branch).
+        if weights.iter().any(|weight| !weight.is_positive()) {
+            return Err(refused(
+                "each stiffness weight of a learning bank is strictly positive (the deposit's trust scale divides by it)",
+            ));
+        }
+        for ((weight, grain), carried) in weights.iter().zip(&self.grains).zip(&self.carried) {
             let bound = grain.unit() * half();
             if !grain.contains(weight) || carried.abs() > bound || carried == &bound {
                 return Err(refused(
@@ -274,6 +305,61 @@ impl Bank {
         bank.certify()?;
         Ok(bank)
     }
+}
+
+// -------------------------------------------------------------------------------------------
+// the declaration: the identity of the law a comparison is produced under
+
+/// [definition; agent-inferred, October 11] **A passage's founding declaration, by value**: the
+/// medium it runs (the torus's extents, the material's bulk modulus, density and viscosity, the
+/// fibre's width and the tick), the placement (the boundary vertices in port order), and the founding
+/// bank's incidence coordinates, capacities, stiffness weights, dissipation and boundary. The
+/// declared receiving family is a function of it ([`ReceivingFamily::of`]: the founding bank's chord
+/// and charts at the tick), so equal declarations have the same receiver. Equal primal trajectories
+/// do not identify it: the incidence `[1; 2]` and `[2; 1]` give the same `C`, `K` and trajectories
+/// and swapped stiffness-coordinate returns.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Founding {
+    extents: Vec<usize>,
+    bulk: Rat,
+    density: Rat,
+    viscosity: Rat,
+    fibre: usize,
+    step: Rat,
+    vertices: Vec<usize>,
+    incidence: ExactRatMatrix,
+    capacity: Vec<Rat>,
+    weights: Vec<Rat>,
+    dissipation: ExactRatMatrix,
+    boundary: ExactRatMatrix,
+}
+
+impl Founding {
+    fn declared(medium: &FluidMedium, vertices: &[usize], bank: &Bank) -> Self {
+        Self {
+            extents: medium.torus().extents().to_vec(),
+            bulk: medium.material().bulk().clone(),
+            density: medium.material().density().clone(),
+            viscosity: medium.material().viscosity().clone(),
+            fibre: medium.fibre().width(),
+            step: medium.tick_length().clone(),
+            vertices: vertices.to_vec(),
+            incidence: bank.ring.incidence().clone(),
+            capacity: bank.ring.capacity().to_vec(),
+            weights: bank.ring.inverse_inductance().to_vec(),
+            dissipation: bank.dissipation.clone(),
+            boundary: bank.boundary.clone(),
+        }
+    }
+}
+
+/// [definition; agent-inferred, October 11] **The declaration of the law a comparison was produced
+/// under**: the founding declaration and the stiffness weights the law carried. A comparison of
+/// another declaration is not this passage's, whatever its primal readings.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Declaration {
+    founding: Founding,
+    producing: Vec<Rat>,
 }
 
 // -------------------------------------------------------------------------------------------
@@ -447,37 +533,127 @@ impl Trajectory {
     }
 }
 
-/// [definition; agent-inferred, October 11] **What the globe perceived of an arrival**: the medium
-/// clock at its opening; the executed ticks' balances; the face's news per tick (the executed face
-/// less the free continuation's, equal to the forced passage's); the declared comparison
-/// `φ = ½ Σ |n_t|²`; each mode's reading of the news states; the excited and silent modes; the first
-/// tick count after which the arrival had reached the bank and the arrival's graph distance to the
-/// boundary; and the stiffness weights it was received under (its producing law).
+/// The comparison's differential payload: the arrival that was declared and the forced passage it
+/// excited from rest under the producing law (the span-local trajectory adjoint's operands).
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Perception {
-    pub opened: u64,
-    pub ticks: Vec<TickReading>,
-    pub news: Vec<Vec<Rat>>,
-    pub score: Rat,
-    pub modes: Vec<ModeReading>,
-    pub excited: Vec<usize>,
-    pub silent: Vec<usize>,
-    pub reached: Option<usize>,
-    pub distance: usize,
-    pub weights: Vec<Rat>,
-    forced: Trajectory,
+struct Differential {
     arrival: Arrival,
+    forced: Trajectory,
+}
+
+/// The return's payload: the covector, the loci it touched and the per-tick multipliers a finite
+/// return reads.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Gradient {
+    covector: Vec<Rat>,
+    reached: Vec<usize>,
+    multipliers: Vec<Vec<Rat>>,
+}
+
+type Comparison = IssuedComparison<FluidMedium, Declaration, Differential>;
+type Answer = ComparisonReturn<FluidMedium, Declaration, Differential, Gradient>;
+
+/// [definition; agent-inferred, October 11] **What the globe perceived of an arrival**: an issued
+/// comparison ([`IssuedComparison`], module header) whose baseline is the declared comparison
+/// `φ = ½ Σ |n_t|²` of the face's news (the executed face less the free continuation's, equal to the
+/// forced passage's); the medium clock at its opening; the executed ticks' balances; each mode's
+/// reading of the news states; the excited and silent modes; the first tick count after which the
+/// arrival had reached the bank and the arrival's graph distance to the boundary; and the stiffness
+/// weights it was received under (its producing law). Every field is private: a perception is issued
+/// by [`CrossMediumPassage::receive`] or re-issued by [`CrossMediumPassage::recompared`], and read
+/// through its getters.
+#[derive(Debug)]
+pub struct Perception {
+    comparison: Comparison,
+    opened: u64,
+    ticks: Vec<TickReading>,
+    modes: Vec<ModeReading>,
+    excited: Vec<usize>,
+    silent: Vec<usize>,
+    reached: Option<usize>,
+    distance: usize,
+}
+
+impl Perception {
+    /// The medium clock when the arrival opened.
+    pub fn opened(&self) -> u64 {
+        self.opened
+    }
+
+    /// The executed ticks' balances.
+    pub fn ticks(&self) -> &[TickReading] {
+        &self.ticks
+    }
+
+    /// The face's news per tick: the forced passage's face.
+    pub fn news(&self) -> &[Vec<Rat>] {
+        &self.comparison.payload().forced.face
+    }
+
+    /// The declared comparison `φ = ½ Σ |n_t|²`, as issued.
+    pub fn score(&self) -> &Rat {
+        self.comparison.baseline()
+    }
+
+    /// Each mode's reading of the news states.
+    pub fn modes(&self) -> &[ModeReading] {
+        &self.modes
+    }
+
+    pub fn excited(&self) -> &[usize] {
+        &self.excited
+    }
+
+    pub fn silent(&self) -> &[usize] {
+        &self.silent
+    }
+
+    /// The first tick count after which the arrival had reached the bank.
+    pub fn reached(&self) -> Option<usize> {
+        self.reached
+    }
+
+    /// The arrival's graph distance to the boundary.
+    pub fn distance(&self) -> usize {
+        self.distance
+    }
+
+    /// The stiffness weights the perception was produced under.
+    pub fn weights(&self) -> &[Rat] {
+        &self.comparison.declaration().producing
+    }
+
+    /// The arrival that was declared.
+    pub fn arrival(&self) -> &Arrival {
+        &self.comparison.payload().arrival
+    }
 }
 
 /// [definition; agent-inferred, October 11] **The comparison's return to the bank's weights**: the
 /// covector `g_k = ∂φ/∂w_k` through the joint transpose, the loci it touched (`g_k ≠ 0`), and the
 /// adjoint's own check, `⟨g, Δ⟩ = Σ_t ⟨n_t, δn_t⟩` on the tangent passage along the descent
-/// direction (read in [`DepositReading::tangent_pairing`]).
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// direction (read in [`DepositReading::tangent_pairing`]). It is issued by
+/// [`CrossMediumPassage::returned`] for one comparison ([`ComparisonReturn`]) and read through its
+/// getters.
+#[derive(Debug)]
 pub struct Covector {
-    pub covector: Vec<Rat>,
-    pub reached: Vec<usize>,
-    multipliers: Vec<Vec<Rat>>,
+    answer: Answer,
+}
+
+impl Covector {
+    /// `g_k = ∂φ/∂w_k` on the stiffness weights.
+    pub fn covector(&self) -> &[Rat] {
+        &self.answer.payload().covector
+    }
+
+    /// The loci it touched (`g_k ≠ 0`).
+    pub fn reached(&self) -> &[usize] {
+        &self.answer.payload().reached
+    }
+
+    fn multipliers(&self) -> &[Vec<Rat>] {
+        &self.answer.payload().multipliers
+    }
 }
 
 /// [definition; agent-inferred, October 11] **One probe of the step**: the step's exponent, the score
@@ -512,7 +688,7 @@ pub struct FiniteReturn {
 /// scores it was certified against (`φ(θ)`, the certified bound `φ(θ) − ½ηa`, and `φ(θ′)` at the
 /// published material) and the adjoint's pairing check. `step` is `None` when the covector is zero (nothing descends,
 /// nothing moves).
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct DepositReading {
     pub returned: Covector,
     pub step: Option<CertifiedStep>,
@@ -875,6 +1051,7 @@ pub struct CrossMediumPassage {
     port: PressurePort,
     bank: Bank,
     founding: Bank,
+    declared: Founding,
     fluid: FluidState,
     face: ReceiverFace,
     receipt: ReceiptLaw,
@@ -924,8 +1101,27 @@ impl CrossMediumPassage {
                 reason: "its return owes the transport's variation B(δu, ·) and its finite cross term; the passage runs the acoustic law",
             }));
         }
+        let torus = medium.torus();
+        if continuation.pressure.len() != torus.vertices()
+            || continuation.velocity.len() != torus.edges()
+        {
+            return Err(refused(
+                "a continuation's medium point lies on the torus's vertices and edges",
+            ));
+        }
+        // [definition; agent-inferred, October 11] Under the acoustic law every tick is a shear tick,
+        // and each advances the bank once through the port: the bank's commit is the medium's clock.
+        if continuation.commit != continuation.clock {
+            return Err(refused(
+                "a continuation's bank commit is its medium clock (one bank advance per acoustic tick)",
+            ));
+        }
         let grains = continuation.grains.iter().map(|l| Lattice::new(*l)).collect();
         let bank = founding.succeeded(continuation.weights.clone(), grains, continuation.carried.clone())?;
+        if continuation.bank.len() != 2 * bank.nodes() {
+            return Err(refused("a continuation's bank state has two coordinates per node"));
+        }
+        let declared = Founding::declared(&medium, &vertices, &founding);
         let medium = Arc::new(medium);
         let step = medium.tick_length().clone();
         let family = ReceivingFamily::of(&founding, &step)?;
@@ -977,6 +1173,7 @@ impl CrossMediumPassage {
             port,
             bank,
             founding,
+            declared,
             fluid,
             face,
             receipt,
@@ -999,6 +1196,15 @@ impl CrossMediumPassage {
             grains: self.bank.grains().iter().map(Lattice::exponent).collect(),
             carried: self.bank.carried().to_vec(),
             deposits: self.deposits,
+        }
+    }
+
+    /// The declaration of the law the passage presently runs: its founding declaration and the
+    /// stiffness weights it carries.
+    fn declaration(&self) -> Declaration {
+        Declaration {
+            founding: self.declared.clone(),
+            producing: self.bank.weights().to_vec(),
         }
     }
 
@@ -1201,7 +1407,21 @@ impl CrossMediumPassage {
                 }
             }
         }
-        let news = forced.face.clone();
+        self.perceived(arrival, opened, executed.ticks, forced, None)
+    }
+
+    /// The perception of a forced passage under the present law: its readings on the receiving
+    /// family, and the comparison this producer issues for it, with the baseline `φ = ½ Σ |n_t|²` of
+    /// its faces. `receive` issues it for the executed arrival; `recompared` re-issues a `foreign`
+    /// comparison for the response from rest it runs itself.
+    fn perceived(
+        &self,
+        arrival: &Arrival,
+        opened: u64,
+        ticks: Vec<TickReading>,
+        forced: Trajectory,
+        foreign: Option<&Comparison>,
+    ) -> Result<Perception, FluidError> {
         let modes = self.family.read(&forced.bank[1..])?;
         let excited = modes.iter().filter(|m| !m.silent).map(|m| m.mode).collect();
         let silent = modes.iter().filter(|m| m.silent).map(|m| m.mode).collect();
@@ -1217,20 +1437,74 @@ impl CrossMediumPassage {
             .map(|vertex| torus.distance(arrival.vertex, *vertex))
             .min()
             .unwrap_or(0);
+        let score = Self::score(&forced.face);
+        let differential = Differential {
+            arrival: arrival.clone(),
+            forced,
+        };
+        let (reached_state, source, clock, receipt) =
+            (self.held.reached(), &self.medium, &self.clock, &self.receipt);
+        let comparison = match foreign {
+            None => self.producer.compare(
+                reached_state,
+                source,
+                clock,
+                receipt,
+                self.declaration(),
+                score,
+                differential,
+            )?,
+            Some(foreign) => self.producer.recompare(
+                foreign,
+                reached_state,
+                source,
+                clock,
+                receipt,
+                self.declaration(),
+                score,
+                differential,
+            )?,
+        };
         Ok(Perception {
+            comparison,
             opened,
-            ticks: executed.ticks,
-            score: Self::score(&news),
-            news,
+            ticks,
             modes,
             excited,
             silent,
             reached,
             distance,
-            weights: self.bank.weights().to_vec(),
-            forced,
-            arrival: arrival.clone(),
         })
+    }
+
+    /// [definition; agent-inferred, October 11] **The current-producer comparison**: a perception
+    /// produced elsewhere under an equal declaration (the same medium, placement, incidence
+    /// coordinates, receiving family and producing weights, by value) is consumed here by issuing
+    /// this producer's own comparison for it. The passage runs the declared arrival's forced
+    /// response from rest under its present law, checks it against the return's chart, and
+    /// issues a fresh perception ([`JointProducer::recompare`]), whose baseline must be the one the
+    /// foreign comparison issued (the equivalence of the two openings under the linear acoustic
+    /// law). Nothing of the foreign passage's states is carried, and no endpoint is reversed. A
+    /// perception of another declaration is refused whatever its primal readings (the incidence
+    /// `[1; 2]` and `[2; 1]` banks).
+    pub fn recompared(&self, foreign: &Perception) -> Result<Perception, FluidError> {
+        let declaration = self.declaration();
+        if *foreign.comparison.declaration() != declaration {
+            return Err(refused(
+                "a perception is re-issued only under an equal declaration: medium, placement, incidence coordinates, receiving family and producing weights",
+            ));
+        }
+        let arrival = &foreign.comparison.payload().arrival;
+        let forced = self.forced(&self.port, arrival)?;
+        self.chart_checked(arrival, &forced)?;
+        let ticks = forced.ticks.clone();
+        self.perceived(
+            arrival,
+            self.fluid.clock(),
+            ticks,
+            forced,
+            Some(&foreign.comparison),
+        )
     }
 
     /// The return's chart of the current law, checked against a forced passage of it.
@@ -1257,14 +1531,27 @@ impl CrossMediumPassage {
         Ok(chart)
     }
 
-    /// [definition; agent-inferred, October 11] **The comparison's return** ([`Covector`]): refused
-    /// for a perception produced under another law than the passage's current one.
-    pub fn returned(&self, perception: &Perception) -> Result<Covector, FluidError> {
-        if perception.weights != self.bank.weights() {
-            return Err(refused("a return uses the operands that produced the perception"));
+    /// A perception is consumed only by the producer that issued it, on its present law.
+    fn issued(&self, perception: &Perception) -> Result<(), FluidError> {
+        if self.producer.issued(&perception.comparison) {
+            Ok(())
+        } else {
+            Err(refused(
+                "a return uses the operands that produced the perception: a comparison is consumed by the producer that issued it, on its present law (a perception produced elsewhere under an equal declaration is first re-issued by `recompared`)",
+            ))
         }
-        let forced = &perception.forced;
-        let chart = self.chart_checked(&perception.arrival, forced)?;
+    }
+
+    /// [definition; agent-inferred, October 11] **The comparison's return** ([`Covector`]): issued
+    /// by the producer for the comparison it issued, on its present law, and read from the
+    /// comparison's own forced passage. The return the producer issues carries the baseline it read,
+    /// which must be the comparison's. Refused for a perception another producer issued, or one
+    /// produced under another law than the present one.
+    pub fn returned(&self, perception: &Perception) -> Result<Covector, FluidError> {
+        self.issued(perception)?;
+        let differential = perception.comparison.payload();
+        let forced = &differential.forced;
+        let chart = self.chart_checked(&differential.arrival, forced)?;
         let ticks = forced.face.len();
         let mut covector = Point {
             p: zeros(self.medium.torus().vertices()),
@@ -1293,11 +1580,20 @@ impl CrossMediumPassage {
             .filter(|(_, g)| !g.is_zero())
             .map(|(k, _)| k)
             .collect();
-        Ok(Covector {
-            covector: gradient,
-            reached,
-            multipliers,
-        })
+        let answer = self.producer.answer(
+            &perception.comparison,
+            self.held.reached(),
+            &self.medium,
+            &self.clock,
+            &self.receipt,
+            &Self::score(&forced.face),
+            Gradient {
+                covector: gradient,
+                reached,
+                multipliers,
+            },
+        )?;
+        Ok(Covector { answer })
     }
 
     /// The tangent passage's faces along `direction` (the forced passage's tangent).
@@ -1336,15 +1632,19 @@ impl CrossMediumPassage {
     /// port joined to the successor. The commit's closed entropy account books no heat: every move
     /// below a grain is carried, nothing is erased.
     pub fn deposit(&mut self, perception: &Perception) -> Result<DepositReading, FluidError> {
+        // The reading's return, and the one the publication consumes (a return is consumed once
+        // per issued value).
         let returned = self.returned(perception)?;
-        let forced = &perception.forced;
-        let chart = self.chart_checked(&perception.arrival, forced)?;
+        let Covector { answer: published_return } = self.returned(perception)?;
+        let differential = perception.comparison.payload();
+        let forced = &differential.forced;
+        let chart = self.chart_checked(&differential.arrival, forced)?;
         let weights = self.bank.weights().to_vec();
-        let direction: Vec<Rat> = returned.covector.iter().map(|g| -g.clone()).collect();
+        let direction: Vec<Rat> = returned.covector().iter().map(|g| -g.clone()).collect();
         let alignment = dot(&direction, &direction);
         let tangent = self.tangent(&chart, forced, &direction)?;
         let tangent_pairing = (
-            -dot(&returned.covector, &direction),
+            -dot(returned.covector(), &direction),
             -forced
                 .face
                 .iter()
@@ -1363,7 +1663,7 @@ impl CrossMediumPassage {
             .zip(&direction)
             .map(|(w, d)| d.abs() / w)
             .fold(Rat::zero(), |best, v| if v > best { v } else { best });
-        let score = perception.score.clone();
+        let score = perception.comparison.baseline().clone();
         let zero_commit = ClosedEntropy {
             ensemble: SymbolicSurprisal::zero(),
             bath: BathEntropy::Exact(SymbolicSurprisal::zero()),
@@ -1386,8 +1686,19 @@ impl CrossMediumPassage {
                 commit: zero_commit,
             });
         };
+        // [definition; agent-inferred, October 11] The halving law (`holon::deposition::
+        // halved_while_landing`, the HNN's lobe law): the step is halved while its widest move, in the
+        // units of the grains the weights land on, still reaches half a unit. Past that the halved
+        // step lands nothing at the bank's grains and is dropped: the deposit is refused, with no
+        // literal bound on the halvings (they end within `⌊log₂(2ηw)⌋ + 1`, `w` the widest entry of
+        // `Δ` in grain units).
+        let half_unit = half();
+        let widest = direction
+            .iter()
+            .zip(&self.bank.grains)
+            .map(|(d, grain)| d.abs() / grain.unit())
+            .fold(Rat::zero(), |best, v| if v > best { v } else { best });
         let mut probes = Vec::new();
-        let mut halvings = 0u32;
         let (published, landings, after) = loop {
             let landings = (0..weights.len())
                 .map(|k| {
@@ -1404,7 +1715,7 @@ impl CrossMediumPassage {
                 .map(|(w, landing)| w + &landing.landed)
                 .collect();
             if candidate.iter().all(Signed::is_positive) {
-                let (probed, _) = self.probe(&perception.arrival, &candidate)?;
+                let (probed, _) = self.probe(&differential.arrival, &candidate)?;
                 let secant = (&probed - &score + &step.step * &alignment) * Rat::from_integer(2.into())
                     / (&step.step * &step.step);
                 let admitted = step.admits(&secant);
@@ -1418,11 +1729,13 @@ impl CrossMediumPassage {
                     break (probed, landings, candidate);
                 }
             }
-            halvings += 1;
-            if halvings > 64 {
-                return Err(refused("a step admitted at the material it publishes within 64 halvings"));
-            }
-            step = step.halved();
+            step = step
+                .halved_while_landing(&widest, &half_unit)
+                .ok_or_else(|| {
+                    refused(
+                        "a step admitted at the material it publishes before its halved step lands nothing at the bank's grains (the lobe law drops it)",
+                    )
+                })?;
         };
         let epsilon = weights
             .iter()
@@ -1436,7 +1749,8 @@ impl CrossMediumPassage {
         )?;
         let port = self.port.with_bank(&self.medium, successor.holon()?)?;
         let law = JointLaw::new(port.bank_law().clone(), 2 * successor.nodes())?;
-        let (producer, storage) = self.producer.return_storage(
+        let (producer, storage) = self.producer.return_storage_under(
+            published_return,
             self.held.reached(),
             &self.medium,
             &self.clock,
@@ -1480,37 +1794,53 @@ impl CrossMediumPassage {
     /// [definition; agent-inferred, October 11] **The finite return identity** (module header) of a
     /// deposit, read on the perception before it (its producing law and multipliers) and a
     /// perception of the same arrival after it: every term is computed on its own, and `closes`
-    /// reads their sum against the exact change. Refused when the later perception is not of the same
-    /// arrival over the same span.
+    /// reads their sum against the exact change. It is a diagnostic: the deposit recomputes its own
+    /// return and publishes under it, so no caller-supplied covector reaches a publication. Even so
+    /// the return it reads is bound to the comparison it compares ([`ComparisonReturn::answers`]),
+    /// and both perceptions are of this passage's founding declaration. Refused when the later
+    /// perception is not of the same arrival over the same span.
     pub fn finite_return(
         &self,
         before: &Perception,
         returned: &Covector,
         after: &Perception,
     ) -> Result<FiniteReturn, FluidError> {
-        if before.arrival != after.arrival || returned.multipliers.len() != before.news.len() {
+        if !returned.answer.answers(&before.comparison) {
+            return Err(refused(
+                "a finite return reads the return issued for the comparison it compares",
+            ));
+        }
+        for perception in [before, after] {
+            if perception.comparison.declaration().founding != self.declared {
+                return Err(refused(
+                    "a finite return compares passages of this passage's founding declaration",
+                ));
+            }
+        }
+        let (b, a) = (before.comparison.payload(), after.comparison.payload());
+        if b.arrival != a.arrival || returned.multipliers().len() != b.forced.face.len() {
             return Err(refused("a finite return compares two passages of one arrival"));
         }
         let producing = Bank {
-            ring: self.bank.ring.with_stiffness(before.weights.clone()).map_err(parametron)?,
+            ring: self.bank.ring.with_stiffness(before.weights().to_vec()).map_err(parametron)?,
             ..self.bank.clone()
         };
         let chart = ReturnChart::new(&self.medium, self.port.vertices(), &producing)?;
-        let delta = sub(&after.weights, &before.weights);
-        let first = dot(&returned.covector, &delta);
+        let delta = sub(after.weights(), before.weights());
+        let first = dot(returned.covector(), &delta);
         let mut cross = Rat::zero();
-        for (t, mu) in returned.multipliers.iter().enumerate() {
-            let here = sub(&after.forced.bank[t], &before.forced.bank[t]);
-            let next = sub(&after.forced.bank[t + 1], &before.forced.bank[t + 1]);
+        for (t, mu) in returned.multipliers().iter().enumerate() {
+            let here = sub(&a.forced.bank[t], &b.forced.bank[t]);
+            let next = sub(&a.forced.bank[t + 1], &b.forced.bank[t + 1]);
             cross += dot(&delta, &chart.material(mu, &here, &next)?);
         }
-        let change = &after.score - &before.score;
+        let change = after.score() - before.score();
         let quadratic = Self::score(
-            &before
-                .news
+            &b.forced
+                .face
                 .iter()
-                .zip(&after.news)
-                .map(|(a, b)| sub(b, a))
+                .zip(&a.forced.face)
+                .map(|(x, y)| sub(y, x))
                 .collect::<Vec<_>>(),
         );
         let closes = change == &first + &cross + &quadratic;
