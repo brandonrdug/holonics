@@ -38,7 +38,8 @@ The fixed limits:
 The release build comes first, enclosed with a 120 s deadline. Its provenance (corrected on Codex c4a4e6ab):
 - The largest comparable release build measured is the independent S7 validation's, 97020945793 ns with one Cargo job.
 - 116022238203 ns is that validation's fixed whole build deadline, not a measurement.
-- The 120 s budget is that fixed deadline rounded up to whole seconds, above the measured wall.
+- The 120 s budget is a fixed budget at the next ten-second boundary, above both the measured wall and that fixed
+  deadline (whose ceiling to whole seconds is 117 s).
 
 The binary hash is recorded with the read. The 13 free refines' inclusion bound is an agent-inferred forecast, telemetry
 under S6, not a runtime theorem.

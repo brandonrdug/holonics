@@ -2071,8 +2071,9 @@ review pending at the R3 pin]
       the transcript's own reference). No standalone free read is interchangeable (Codex 1ed286cb).
     - **The arrival's provenance is the producer's own record** (Codex 8cbc54ef). Every pending slot records the reception
       policy and the source moment its refine actually ran under. A news arrival must satisfy three conditions:
-      - it is the first handle issued after the stage, so only ingestion and an aeon's close, which issue none, lie
-        between;
+      - it is the first handle issued after the stage. That excludes the handle-issuing operations (a refine, a
+        compare, a moment open) between them. That only permitted native ingestion and an aeon's close lie between is
+        the separately stated, caller-controlled scope hypothesis below, not a consequence of the counter;
       - it runs under the free read's recorded policy and moment;
       - it opens on the free read's opening: exactly within one aeon, and released by the retained collapse when its own
         feed closed an aeon (`WordOpening::released`, reconstructed under the stage's field, admitted future and opening

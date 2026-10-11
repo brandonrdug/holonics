@@ -21,7 +21,8 @@ transcript fixture:
 - **Bound with its stage.** The stage binds the executed free read of its own producer (`stage_endpoint_news`).
 - **Refused:**
   - a refine between stage and arrival (not the first handle, another opening);
-  - an arrival on another source moment;
+  - an arrival on another source moment (the case opens a new moment, so the first-handle guard can refuse it before the
+    moment guard; this is not isolated coverage of the moment guard);
   - a free read under `Reception::Rest` against an arrival under the carry.
 - **Read.** The receipt's news is `y − y°`, `r = W f − v`, the predicted logits are `R_T(y° + W f)`, and
   `reached_free = +G r`.
