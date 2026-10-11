@@ -1842,8 +1842,8 @@ impl ToneContext {
 }
 
 /// **A run saved and restored cold** (K4): the resident's continuing state, written as text, read back and
-/// mounted on a fresh founding constitution with the same moment and admitted phases. Every refusal is
-/// returned typed, never unwrapped.
+/// mounted on a fresh founding constitution with the saved moment re-issued at its number and the admitted
+/// phases. Every refusal is returned typed, never unwrapped.
 fn restore_run(context: &ToneContext, run: &ToneRun) -> Result<ToneRun, holonics::hnn::HnnError> {
     use holonics::hnn::constitution::{Constitution, ContinuingState};
     use holonics::hnn::{Current, Reference};
@@ -1857,8 +1857,14 @@ fn restore_run(context: &ToneContext, run: &ToneRun) -> Result<ToneRun, holonics
         Constitution::initial(&context.field, u64::MAX)?,
         &state,
     )?;
+    // The cold mount is a new occurrence (G14; the endgame record §3h): the saved moment continues as the
+    // remount's own re-issue at its number, never as the saved handle.
+    let moment = resident
+        .moments()
+        .find(|moment| moment.number() == run.moment.number())
+        .ok_or(holonics::hnn::HnnError::UnknownHandle { handle: holonics::hnn::Handle::Moment(run.moment) })?;
     let phases = resident.admitted()[0].clone();
-    Ok(ToneRun { reference, resident, moment: run.moment, phases })
+    Ok(ToneRun { reference, resident, moment, phases })
 }
 
 /// The chart's class of each ordinal (the inverse of `ToneContext::classes`).
