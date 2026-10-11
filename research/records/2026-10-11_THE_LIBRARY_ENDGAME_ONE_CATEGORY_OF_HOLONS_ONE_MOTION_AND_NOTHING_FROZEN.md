@@ -581,6 +581,21 @@ identifications] The library already owns the thermodynamics. It is not yet join
   - This is the broad sense of navigation Brandon distinguishes from the official P-versus-NP problem: a
     search over a configuration space by local relaxation, with each step's weight and production exact.
   - It is a candidate, recorded with its owners. Its consuming law is open.
+  - [definition; Epime's relay of Brandon's requirement] A scalar price or free-energy selection is not a substitute
+    for the actual physical dynamics. Where the candidate is used, its weights must be those of the actual dynamics:
+    its declared reservoir, its entropy production and its erasure relations, read at the active owners. They are
+    never an external score.
+- **Interfaces enforce composition (G14).** Brandon requires, as non-negotiable, that public interfaces enforce
+  proper usage. No boundary or membrane path may silently bypass a required function. A scoped model states its
+  guarantees and never presents a partial composition as the full operation. The first four gaps are being
+  repaired at their owners:
+  - handles scoped to their resident;
+  - deposits bound to their producer;
+  - returns issued by their producing comparison;
+  - `with_ports` restricted to founding.
+
+  The interface reviewer's further gaps (advance, restriction, release, rechart, remount, acceptance) join the
+  same work.
 - **Perception is coarse graining.** A face is a macrostate, and the growth of its fibre under diffusion is the
   second law read by a receiver. The spectral gap a receiver perceives (§3b, §3c) is the face, and its entropy
   is the log of the interiors that share it.
