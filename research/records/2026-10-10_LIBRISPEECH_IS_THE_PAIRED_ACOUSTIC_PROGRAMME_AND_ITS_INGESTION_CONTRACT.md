@@ -815,17 +815,22 @@ isolates the update history within this representation.
   with no new pressure, leaves under `1/100` of zero's energy. The newly arriving pressure contributes little to
   the next reading, so a predictor holding the source's own state would predict it well.
 - **Same information, two predictors.** Both use the identical delayed anchor.
-  - The fixed hindsight map is level with zero in sum, below it at 8140 of 15440 ticks, and alternates by
-    segment.
+  - The fixed hindsight map is slightly above zero in sum (`[102/100, 103/100)`), below it at 8140 of 15440 ticks,
+    and alternates by segment.
   - The online map is far above zero and fits even its training population worse than zero, after every one of
     its steps decreased its own sample.
-  - The online update history within this chart is therefore poor (item E). The largest certified step, a near-full
-    projection on each sample, leaves a map fit to the last samples.
+  - The online update history within this chart is therefore poor (item E): the final map's fit to its own
+    training population is poor despite every own-sample descent.
+  - [agent-inferred, a hypothesis, not measured] The largest certified step, a near-full projection on each sample,
+    may leave a map adapted to the last samples. No last-span fit was measured, and the largest-step rule is not
+    isolated as the cause.
 - **The measured hindsight map.** The particular `W*`, fitted in hindsight on the training passage and read on the
   next passage of the same recording, loses slightly to zero in sum, and its segment order varies. Another fixed
   map is not excluded (acceptance E). The alternatives for this `W*` stay open:
   - the relation's drift across the recording;
-  - the anchor's conditioning (it is small: `‖f‖₁` from `1/256` to `7/2048` in the pilot);
+  - the Gram's conditioning, unmeasured. It is invariant under a common scaling, so the carrier's small amplitude
+    does not establish it; that amplitude is a separate exact reading (`‖f‖₁` from `1/256` to `7/2048` in the
+    pilot);
   - the latency of two pressures (ordinary causal propagation, §10).
   No step law, other fixed map, or stateful or nonlinear receiver is excluded. The observation points to this
   online update history and this receiving representation; it has not identified a unique cause, and it makes no
