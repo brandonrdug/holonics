@@ -2231,11 +2231,11 @@ impl Reference {
         let (predicted_read, news, aeon_closed, lift_advance) = match &stage.free {
             None => (stage.prediction.clone(), None, None, None),
             Some(free) => {
-                // The arrival is the producer's next native read after the stage: the first handle issued since (only
-                // ingestion and an aeon's close, which issue none, lie between), under the reception policy and on the
-                // source moment the free read actually ran under. Scope: caller-controlled native ingestion of the same
-                // target on the same moment between stage and arrival, and no intervening constitutive change (the
-                // stage's retained-constitution guard above); no resident identity is claimed.
+                // The arrival is the first handle issued since the stage (so no refine, compare or moment open, the
+                // handle-issuing actions, lies between), under the reception policy and on the source moment the free read
+                // actually ran under. That only native ingestion of the same target on the same moment lies between, with
+                // no intervening constitutive change, is the caller-controlled scope hypothesis: the counter does not
+                // exclude every non-handle action, and no resident identity is claimed.
                 if stage.staged_before.checked_add(1) != Some(pending.0) {
                     return Err(HnnError::Unadmitted { reason: "a news arrival is the first handle issued after its stage" });
                 }
@@ -2244,11 +2244,11 @@ impl Reference {
                         reason: "a news arrival runs under its free read's reception policy and on its source moment",
                     });
                 }
-                // The arrival's own pending opening (its carried change and absorption, so the policy that actually
-                // produced it) is the provenance: it must be the free read's opening, exactly within one aeon, and released
-                // by the aeon's collapse when the arrival's own feed closed one (the close releases the carried change by
-                // the collapse of the retained constitution under the admitted future and opening law the stage fixed; the
-                // released set depends on those alone).
+                // The arrival's own pending opening (its carried change and absorption) must be the free read's opening:
+                // exactly within one aeon, and, when the arrival's own feed closed one, released as the close releases the
+                // carried change, by the collapse reconstructed from the stage's constitution, admitted future and opening
+                // law. `Collapse::released` also reads the materialized resonators and loci already released, so this
+                // reconstruction repeats the actual close only under the scope above (no intervening constitutive change).
                 let closed = transcript.aeon.opening != free.aeon;
                 let expected = if closed {
                     let mut constitution = stage.transcript_constitution.clone();
