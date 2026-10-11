@@ -79,6 +79,7 @@ use crate::holon::HolonError;
 use crate::holon::restriction::LinearRestriction;
 use crate::holon::restriction::tower::Transition;
 use crate::ratio::Rat;
+use crate::ratio::gaussian::GaussianRat;
 use crate::ratio::linear::{ExactLinearError, ExactRatMatrix};
 use crate::ratio::polynomial::{
     ExactPolynomialError, HalfPlaneCount, RationalPolynomial, half_plane_count,
@@ -589,6 +590,224 @@ fn cayley_series(numerator: &PolynomialMatrix, denominator: &RationalPolynomial,
         .collect()
 }
 
+// -------------------------------------------------------------------------------------------
+// a second-order interior behind its boundary; a mode's own complex chart and its phase series
+
+impl CausalChord {
+    /// [definition; agent-inferred, October 11; the cross-medium record] **The globe of a
+    /// second-order interior behind its boundary**: `C ẍ + D ẋ + K x = P u` on node coordinates
+    /// (`C` invertible), read at the boundary as the rate it returns, `y = Pᵀ ẋ`. On the state
+    /// `(x, ẋ)`,
+    ///
+    /// ```text
+    /// A = [[0, I], [−C⁻¹K, −C⁻¹D]]      B = [0; C⁻¹P]      read = [0, Pᵀ]
+    /// ```
+    ///
+    /// so `H(s) = Pᵀ s (C s² + D s + K)⁻¹ P`. The ring behind a boundary
+    /// (`holon::parametron::Parametron::holon_behind`) is this law, and its port's force and rate are
+    /// `u` and `y`. Refused for a singular `C` (the descriptor chord is owed) or shapes that disagree.
+    pub fn second_order(
+        capacity: &ExactRatMatrix,
+        stiffness: &ExactRatMatrix,
+        dissipation: &ExactRatMatrix,
+        boundary: &ExactRatMatrix,
+    ) -> Result<Self, GlobeError> {
+        let n = capacity.rows();
+        for (what, matrix) in [("the stiffness K", stiffness), ("the dissipation D", dissipation)] {
+            if matrix.rows() != n || matrix.columns() != n {
+                return Err(GlobeError::Shape { what, expected: n, found: matrix.rows() });
+            }
+        }
+        if boundary.rows() != n {
+            return Err(GlobeError::Shape { what: "the boundary incidence's rows (the nodes)", expected: n, found: boundary.rows() });
+        }
+        let inverse = capacity.inverse().map_err(|_| GlobeError::Certificate { what: "an invertible capacity C (the descriptor chord is owed)" })?;
+        let stiff = inverse.multiply(stiffness)?;
+        let damp = inverse.multiply(dissipation)?;
+        let drive = inverse.multiply(boundary)?;
+        let m = boundary.columns();
+        let interior = ExactRatMatrix::shaped(
+            2 * n,
+            2 * n,
+            (0..2 * n)
+                .map(|i| {
+                    (0..2 * n)
+                        .map(|j| match (i < n, j < n) {
+                            (true, false) if j - n == i => Rat::one(),
+                            (true, _) => Rat::zero(),
+                            (false, true) => -stiff.get(i - n, j).cloned().unwrap_or_else(|_| Rat::zero()),
+                            (false, false) => -damp.get(i - n, j - n).cloned().unwrap_or_else(|_| Rat::zero()),
+                        })
+                        .collect()
+                })
+                .collect(),
+        )?;
+        let source = ExactRatMatrix::shaped(
+            2 * n,
+            m,
+            (0..2 * n)
+                .map(|i| (0..m).map(|j| if i < n { Rat::zero() } else { drive.get(i - n, j).cloned().unwrap_or_else(|_| Rat::zero()) }).collect())
+                .collect(),
+        )?;
+        let read = ExactRatMatrix::shaped(
+            m,
+            2 * n,
+            (0..m)
+                .map(|j| (0..2 * n).map(|i| if i < n { Rat::zero() } else { boundary.get(i - n, j).cloned().unwrap_or_else(|_| Rat::zero()) }).collect())
+                .collect(),
+        )?;
+        Self::new(interior, source, read)
+    }
+
+    /// [definition; agent-inferred, October 11; the cross-medium record] **A mode's own complex
+    /// chart** ([`GaussianChart`]), when the mode is a simple quadratic line whose residue field is
+    /// the Gaussian field and some boundary channel reaches it; `None` otherwise (an irreducible line
+    /// with another field keeps its residue in `ℚ[x]/(p_k)`, read by [`Mode::residue`]).
+    pub fn gaussian_chart(&self, mode: usize) -> Result<Option<GaussianChart>, GlobeError> {
+        let line = self.modes.get(mode).ok_or(GlobeError::Shape { what: "a mode of the chord", expected: self.modes.len(), found: mode })?;
+        if line.multiplicity != 1 || line.factor.degree() != Some(2) {
+            return Ok(None);
+        }
+        // p(s) = s² + a s + b (monic): λ = −a/2 + iω with ω² = b − a²/4.
+        let (a, b) = (line.factor.coefficient(1), line.factor.coefficient(0));
+        let centre = -(&a / Rat::from_integer(2.into()));
+        let Some(frequency) = rational_root(&(&b - &centre * &centre)) else {
+            return Ok(None);
+        };
+        if frequency.is_zero() {
+            return Ok(None);
+        }
+        let reached = (0..self.source.columns()).find_map(|j| {
+            let column: Vec<Rat> = (0..self.source.rows()).map(|i| self.source.get(i, j).cloned().unwrap_or_else(|_| Rat::zero())).collect();
+            line.projector.apply(&column).ok().filter(|r| r.iter().any(|x| !x.is_zero()))
+        });
+        let Some(anchor) = reached else {
+            return Ok(None);
+        };
+        let turned = self.interior.apply(&anchor)?;
+        let n = anchor.len();
+        let basis = ExactRatMatrix::shaped(n, 2, (0..n).map(|i| vec![anchor[i].clone(), turned[i].clone()]).collect())?;
+        if basis.rank()? != 2 {
+            return Err(GlobeError::Certificate { what: "an anchor of an irreducible quadratic line spans its component with its turn" });
+        }
+        Ok(Some(GaussianChart { mode, centre, frequency, projector: line.projector.clone(), basis }))
+    }
+}
+
+/// `√q` when `q ≥ 0` is the square of a rational, else `None`.
+fn rational_root(q: &Rat) -> Option<Rat> {
+    if q < &Rat::zero() {
+        return None;
+    }
+    let (numerator, denominator) = (q.numer().magnitude(), q.denom().magnitude());
+    let (p, r) = (numerator.sqrt(), denominator.sqrt());
+    (&p * &p == *numerator && &r * &r == *denominator)
+        .then(|| Rat::new(num_bigint::BigInt::from(p), num_bigint::BigInt::from(r)))
+}
+
+/// [definition; agent-inferred, October 11; the cross-medium record] **A mode's own complex chart**:
+/// for a simple line `p(s) = s² + a s + b` whose residue field `ℚ[x]/(p)` is the Gaussian field
+/// (`b − a²/4 = ω²`, `ω` rational and positive), the ℚ-linear map `φ` of the mode's primary component
+/// onto `ℚ(i)` with `φ(A v) = λ φ(v)`, `λ = −a/2 + iω`. On the basis `(r, A r)` of the component,
+/// `φ(α r + β A r) = α + β λ`; its anchor `r = P_k B e_j` is the mode's response to the first boundary
+/// channel that reaches it, so the chart is the chord's and moves with the state under a re-charting
+/// `(TAT⁻¹, TB, CT⁻¹)`. Every function of `A` acts on it as a multiplication, so the midpoint tick of
+/// step `h` multiplies `φ` by the Cayley image `(1 + hλ/2)/(1 − hλ/2)`: a free mode turns by a
+/// Gaussian rational, and a forced one is read in the same chart.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GaussianChart {
+    mode: usize,
+    centre: Rat,
+    frequency: Rat,
+    projector: ExactRatMatrix,
+    basis: ExactRatMatrix,
+}
+
+/// [definition; agent-inferred, October 11; the cross-medium record] **A mode's magnitude and phase
+/// series, with its carry**: per tick, the mode's point `φ(P_k x_t)` in `ℚ(i)` (its exact phase and
+/// magnitude), its quadrance `|φ|²`, and the whole turns of its logarithm's lift
+/// ([`crate::ratio::LogRatio`], `log(φ_t : 1)`), anchored on the principal branch at the
+/// first nonzero point and continued segment by segment through the series. A zero point has no
+/// logarithm (`None`); a segment through zero breaks the lift, and the next nonzero point anchors a new
+/// one, named in `restarts`. Never one number: the reading is the series.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PhaseSeries {
+    pub mode: usize,
+    pub points: Vec<GaussianRat>,
+    pub quadrance: Vec<Rat>,
+    pub winding: Vec<Option<i64>>,
+    pub restarts: Vec<usize>,
+}
+
+impl PhaseSeries {
+    /// Whether every point is zero: the mode was not excited.
+    pub fn is_silent(&self) -> bool {
+        self.points.iter().all(GaussianRat::is_zero)
+    }
+}
+
+impl GaussianChart {
+    pub fn mode(&self) -> usize {
+        self.mode
+    }
+
+    /// `λ = −a/2 + iω`, the line's root in the upper half-plane.
+    pub fn eigenvalue(&self) -> GaussianRat {
+        GaussianRat::new(self.centre.clone(), self.frequency.clone())
+    }
+
+    /// **`φ(P_k state)`**: the state's part on the mode, in the mode's own complex chart.
+    pub fn read(&self, state: &[Rat]) -> Result<GaussianRat, GlobeError> {
+        let part = self.projector.apply(state)?;
+        if part.iter().all(Zero::is_zero) {
+            return Ok(GaussianRat::zero());
+        }
+        let coordinates = match self.basis.preimage_fibre(&part)? {
+            Some((coordinates, kernel)) if kernel.is_empty() => coordinates,
+            _ => return Err(GlobeError::Certificate { what: "a mode's part lies in the span of its anchor and its turn" }),
+        };
+        let (alpha, beta) = (&coordinates[0], &coordinates[1]);
+        Ok(GaussianRat::new(alpha + beta * &self.centre, beta * &self.frequency))
+    }
+
+    /// **The mode's magnitude and phase series with its carry** ([`PhaseSeries`]) over a series of
+    /// states.
+    pub fn series(&self, states: &[Vec<Rat>]) -> Result<PhaseSeries, GlobeError> {
+        use crate::ratio::LogRatio;
+        let points = states.iter().map(|state| self.read(state)).collect::<Result<Vec<_>, _>>()?;
+        let quadrance = points.iter().map(GaussianRat::norm_sq).collect();
+        let mut winding = Vec::with_capacity(points.len());
+        let mut restarts = Vec::new();
+        let mut lift: Option<LogRatio> = None;
+        for (tick, point) in points.iter().enumerate() {
+            if point.is_zero() {
+                if lift.is_some() {
+                    restarts.push(tick);
+                }
+                lift = None;
+                winding.push(None);
+                continue;
+            }
+            let next = match &lift {
+                Some(current) => current.continued(std::slice::from_ref(point)).ok(),
+                None => None,
+            };
+            let next = match next {
+                Some(next) => next,
+                None => {
+                    if lift.is_some() {
+                        restarts.push(tick);
+                    }
+                    LogRatio::new(point.clone(), GaussianRat::one(), 0)?
+                }
+            };
+            winding.push(Some(next.winding));
+            lift = Some(next);
+        }
+        Ok(PhaseSeries { mode: self.mode, points, quadrance, winding, restarts })
+    }
+}
+
 /// [definition; agent-inferred] **A globe's reading of one arrival**: what crossed onto its boundary
 /// (`π u`), what the projection did not carry (the residual `u − σπu`, kept) and the modal reading.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -712,6 +931,8 @@ pub enum GlobeError {
     Polynomial(#[from] ExactPolynomialError),
     #[error(transparent)]
     Holon(#[from] HolonError),
+    #[error(transparent)]
+    Gaussian(#[from] crate::ratio::gaussian::GaussianError),
 }
 
 #[cfg(test)]

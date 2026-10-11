@@ -1,0 +1,585 @@
+//! The cross-medium passage's acceptance (the cross-medium record §4), each read exactly: (a) every
+//! tick closes the joint balance with its heat at the reservoir and the closed second law
+//! certified; (b) a two-mode arrival crosses the torus one hop per tick and the globe reads news on
+//! its two excited modes and nothing on the contact's; (c) one deposit from that news, through the
+//! joint return, moves only the touched rings' stiffness by the certified step, and a later
+//! identical arrival is read on the same family; (d) the learned Holarchy releases from a declared
+//! prelude and an independent globe reads it; (e) warm and cold remounts continue identically;
+//! (f) a face-preserving relabelling moves no receipt. Readings print with `--nocapture`.
+
+use num_traits::{One, Signed, Zero};
+
+use super::*;
+use crate::physics::fluid::medium::{CubicalTorus, Fibre, FluidMaterial};
+use crate::ratio::gaussian::GaussianRat;
+use crate::ratio::{integer, rat};
+
+/// `n/d` with the denominator's factorization over the primes below 100 (the cofactor kept).
+fn exact(value: &Rat) -> String {
+    let mut d = value.denom().clone();
+    if d == num_bigint::BigInt::one() {
+        return value.to_string();
+    }
+    let mut factors = Vec::new();
+    for p in [2u32, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97] {
+        let prime = num_bigint::BigInt::from(p);
+        let mut power = 0;
+        while (&d % &prime).is_zero() {
+            d /= &prime;
+            power += 1;
+        }
+        if power > 0 {
+            factors.push(if power == 1 { p.to_string() } else { format!("{p}^{power}") });
+        }
+    }
+    if d != num_bigint::BigInt::one() {
+        factors.push(format!("[{d}]"));
+    }
+    format!("{} / ({})", value.numer(), factors.join("·"))
+}
+
+fn gaussian(z: &GaussianRat) -> String {
+    format!("({}) + i({})", exact(&z.re), exact(&z.im))
+}
+
+fn polynomial(p: &crate::ratio::polynomial::RationalPolynomial) -> String {
+    p.coefficients()
+        .iter()
+        .enumerate()
+        .rev()
+        .filter(|(_, c)| !c.is_zero())
+        .map(|(k, c)| match k {
+            0 => c.to_string(),
+            1 => format!("({c})s"),
+            _ => format!("({c})s^{k}"),
+        })
+        .collect::<Vec<_>>()
+        .join(" + ")
+}
+
+/// The 6×6 torus under its acoustic law: `K = ρ₀ = 1`, `ν = 0`, `h = 1/2` (`h²β = 2 < 4`).
+fn medium() -> FluidMedium {
+    FluidMedium::acoustic(
+        CubicalTorus::new(vec![6, 6]).unwrap(),
+        FluidMaterial::new(Rat::one(), Rat::one(), Rat::zero()).unwrap(),
+        Fibre::Real,
+        rat(1, 2),
+    )
+    .unwrap()
+}
+
+/// The bank: three rings `C = 1`, `D = 1/4`, stiffness `65/64, 145/64, 257/64` (lines
+/// `(s + 1/8)² + ω²` at `ω = 1, 3/2, 2`), the first two joined to both boundary vertices with one
+/// orientation, the third (the contact) with opposite orientations. `order` permutes the rings.
+fn bank(order: &[usize]) -> Bank {
+    let stiffness = [rat(65, 64), rat(145, 64), rat(257, 64)];
+    let rows = [[1, 1], [1, 1], [1, -1]];
+    let n = order.len();
+    Bank::found(
+        Parametron::new(
+            ExactRatMatrix::identity(n).unwrap(),
+            vec![Rat::one(); n],
+            order.iter().map(|k| stiffness[*k].clone()).collect(),
+        )
+        .unwrap(),
+        ExactRatMatrix::identity(n).unwrap().scaled(&rat(1, 4)),
+        ExactRatMatrix::new(
+            order
+                .iter()
+                .map(|k| rows[*k].iter().map(|x| integer(*x)).collect())
+                .collect(),
+        )
+        .unwrap(),
+    )
+    .unwrap()
+}
+
+/// The two-mode arrival: `a_t = Re z₁ᵗ + Re z₂ᵗ` for `t < 12`, `z₁ = (15 + 8i)/17`,
+/// `z₂ = (55 + 48i)/73` (the Cayley images at `h = 1/2` of `i` and `3i/2`), then silence, over 24 ticks.
+fn two_mode(vertex: usize) -> Arrival {
+    two_mode_over(vertex, 24, 12)
+}
+
+/// The same two-mode arrival over `span` ticks with a burst of `burst`: the remount and relabelling
+/// tests read continuity and invariance, not the readings, so they run the shorter span.
+fn two_mode_over(vertex: usize, span: u32, burst: u32) -> Arrival {
+    let (z1, z2) = (
+        GaussianRat::new(rat(15, 17), rat(8, 17)),
+        GaussianRat::new(rat(55, 73), rat(48, 73)),
+    );
+    let waveform = (0..span)
+        .map(|t| if t < burst { z1.pow(t).re + z2.pow(t).re } else { Rat::zero() })
+        .collect();
+    Arrival::new(vertex, waveform)
+}
+
+struct Fixture {
+    passage: CrossMediumPassage,
+    arrival: Arrival,
+}
+
+/// The passage at rest, translated by `(dx, dy)` with the rings in `order`: boundary `(5, 0)` and
+/// `(1, 0)`, arrival at `(3, 3)` (five hops from each).
+fn fixture(shift: [usize; 2], order: &[usize]) -> Fixture {
+    let medium = medium();
+    let torus = medium.torus().clone();
+    let at = |x: usize, y: usize| torus.vertex(&[(x + shift[0]) % 6, (y + shift[1]) % 6]);
+    let passage = CrossMediumPassage::found(
+        medium,
+        vec![at(5, 0), at(1, 0)],
+        bank(order),
+        Reservoir::new(integer(3)).unwrap(),
+    )
+    .unwrap();
+    Fixture {
+        arrival: two_mode(at(3, 3)),
+        passage,
+    }
+}
+
+fn contact_mode(perception: &Perception) -> usize {
+    perception
+        .modes
+        .iter()
+        .find(|m| m.factor.coefficient(0) == rat(257, 64))
+        .unwrap()
+        .mode
+}
+
+fn print_modes(label: &str, modes: &[ModeReading]) {
+    for mode in modes {
+        println!(
+            "{label} mode {} line {} silent {}",
+            mode.mode,
+            polynomial(&mode.factor),
+            mode.silent
+        );
+        if let Some(series) = &mode.series {
+            for (t, ((point, quadrance), winding)) in series
+                .points
+                .iter()
+                .zip(&series.quadrance)
+                .zip(&series.winding)
+                .enumerate()
+            {
+                if point.is_zero() {
+                    continue;
+                }
+                println!(
+                    "{label} mode {} tick {}: point {} quadrance {} winding {:?}",
+                    mode.mode,
+                    t + 1,
+                    gaussian(point),
+                    exact(quadrance),
+                    winding
+                );
+            }
+            println!("{label} mode {} restarts {:?}", mode.mode, series.restarts);
+        }
+    }
+}
+
+fn check_ticks(label: &str, ticks: &[TickReading]) {
+    for (t, tick) in ticks.iter().enumerate() {
+        assert!(tick.residual.is_zero(), "{label} tick {t}: joint residual");
+        assert!(tick.interface.is_zero(), "{label} tick {t}: interface power");
+        assert_eq!(tick.second_law, SecondLaw::Certified, "{label} tick {t}");
+        assert!(!tick.heat.is_negative());
+    }
+}
+
+/// (a), (b), (c), (d) on one continuing passage.
+#[test]
+fn a_fluid_torus_drives_a_globe_that_learns_through_their_joint_return() {
+    let Fixture {
+        mut passage,
+        arrival,
+    } = fixture([0, 0], &[0, 1, 2]);
+
+    // The founding storage form is full rank by exact inertia (F9's first branch).
+    let founding_inertia = inertia(&passage.bank().storage().unwrap());
+    println!("(F9) founding storage inertia {founding_inertia:?}");
+    assert_eq!(founding_inertia.positive, 6);
+
+    // (b) perception through the medium.
+    let clock = std::time::Instant::now();
+    let first = passage.receive(&arrival).unwrap();
+    println!("(time) first reception {} ms", clock.elapsed().as_millis());
+    check_ticks("(a) first", &first.ticks);
+    let heat: Rat = first.ticks.iter().map(|t| t.heat.clone()).sum();
+    let delivered: Rat = first.ticks.iter().map(|t| t.arrival.clone()).sum();
+    let stored: Rat = first.ticks.iter().map(|t| t.joint.clone()).sum();
+    println!(
+        "(a) first passage: delivered {} = stored {} + heat {}",
+        exact(&delivered),
+        exact(&stored),
+        exact(&heat)
+    );
+    assert_eq!(delivered, &stored + &heat);
+    let contact = contact_mode(&first);
+    println!(
+        "(b) distance {}, the bank first moves after {:?} ticks; excited {:?}, silent {:?} (contact line {contact})",
+        first.distance, first.reached, first.excited, first.silent
+    );
+    assert_eq!(first.distance, 5);
+    assert_eq!(first.reached, Some(first.distance + 1));
+    assert_eq!(first.silent, vec![contact]);
+    assert_eq!(first.excited.len(), 2);
+    print_modes("(b) first", &first.modes);
+    println!("(b) score φ = {}", exact(&first.score));
+
+    // (c) one deposit from that news.
+    let clock = std::time::Instant::now();
+    let deposit = passage.deposit(&first).unwrap();
+    println!("(time) deposit {} ms", clock.elapsed().as_millis());
+    println!(
+        "(c) covector {:?}, reached loci {:?}",
+        deposit.returned.covector.iter().map(exact).collect::<Vec<_>>(),
+        deposit.returned.reached
+    );
+    assert!(deposit.returned.covector[2].is_zero());
+    assert_eq!(deposit.returned.reached, vec![0, 1]);
+    let step = deposit.step.clone().unwrap();
+    println!(
+        "(c) step 2^{} alignment {} curvature C₀ {} covector scale {} tangent pairing {:?}",
+        step.exponent,
+        exact(&step.alignment),
+        exact(&deposit.curvature),
+        exact(&step.covector),
+        (exact(&deposit.tangent_pairing.0), exact(&deposit.tangent_pairing.1))
+    );
+    for probe in &deposit.probes {
+        println!(
+            "(c) probe 2^{}: φ(θ′) at the landed material {} secant {} admitted {}",
+            probe.exponent,
+            exact(&probe.score),
+            exact(&probe.secant),
+            probe.admitted
+        );
+    }
+    for (k, landing) in deposit.landings.iter().enumerate() {
+        println!(
+            "(c) weight {k}: {} → {} on grain 2^-{} (refined {} levels), landed {}, carried {}",
+            exact(&deposit.before[k]),
+            exact(&deposit.after[k]),
+            landing.lattice.exponent(),
+            landing.levels,
+            exact(&landing.landed),
+            exact(&landing.carried)
+        );
+    }
+    assert_eq!(deposit.after[2], deposit.before[2]);
+    let storage = deposit.storage.clone().unwrap();
+    println!(
+        "(c) ε {}, storage at the held state {} → {}, work {}",
+        exact(&deposit.epsilon),
+        exact(&storage.before),
+        exact(&storage.after),
+        exact(&storage.work)
+    );
+    assert_eq!(&storage.after - &storage.before, storage.work);
+    assert_eq!(deposit.commit.second_law().unwrap(), SecondLaw::Certified);
+    println!(
+        "(c) φ(θ) {} certified bound φ(θ) − ½ηa {} published φ(θ′) {}",
+        exact(&deposit.score),
+        exact(&deposit.bound),
+        exact(&deposit.published)
+    );
+    assert!(deposit.published <= deposit.bound);
+
+    // The later identical arrival, a new occurrence on a Holarchy that still carries the first.
+    let clock = std::time::Instant::now();
+    let later = passage.receive(&arrival).unwrap();
+    println!("(time) later reception {} ms", clock.elapsed().as_millis());
+    check_ticks("(a) later", &later.ticks);
+    assert_ne!(later.ticks, first.ticks);
+    assert_eq!(later.score, deposit.published);
+    assert_eq!(later.silent, vec![contact]);
+    print_modes("(c) later", &later.modes);
+    println!(
+        "(c) later score {} against first {}: {:?}",
+        exact(&later.score),
+        exact(&first.score),
+        later.score.cmp(&first.score)
+    );
+    for (a, b) in first.modes.iter().zip(&later.modes) {
+        if let (Some(a), Some(b)) = (&a.series, &b.series) {
+            let mut order = [0usize; 3];
+            for (x, y) in a.quadrance.iter().zip(&b.quadrance) {
+                order[match y.cmp(x) {
+                    std::cmp::Ordering::Less => 0,
+                    std::cmp::Ordering::Equal => 1,
+                    std::cmp::Ordering::Greater => 2,
+                }] += 1;
+            }
+            let total = |s: &PhaseSeries| s.quadrance.iter().sum::<Rat>();
+            println!(
+                "(c) mode {}: ticks where the later quadrance is below, equal, above the first: {:?}; sums {} → {}; windings at the end {:?} → {:?}",
+                a.mode,
+                order,
+                exact(&total(a)),
+                exact(&total(b)),
+                a.winding.last(),
+                b.winding.last()
+            );
+        }
+    }
+    let identity = passage
+        .finite_return(&first, &deposit.returned, &later)
+        .unwrap();
+    println!(
+        "(c) finite return: Δφ {} = ⟨g, Δθ⟩ {} + cross {} + quadratic {} closes {}",
+        exact(&identity.change),
+        exact(&identity.first),
+        exact(&identity.cross),
+        exact(&identity.quadratic),
+        identity.closes
+    );
+    assert!(identity.closes);
+
+    // (d) generation from the changed field.
+    let prelude = vec![
+        Rat::one(),
+        Rat::one(),
+        Rat::one(),
+        Rat::zero(),
+        Rat::zero(),
+        Rat::zero(),
+    ];
+    let learned = passage.release(&prelude, 16).unwrap();
+    check_ticks("(d) learned release", &learned.ticks);
+    let founding = fixture([0, 0], &[0, 1, 2]).passage;
+    let unlearned = founding.release(&prelude, 16).unwrap();
+    for (t, (a, b)) in learned.pressures.iter().zip(&unlearned.pressures).enumerate() {
+        assert_eq!(&a[0] - &a[1], &b[0] - &b[1], "(d) tick {t}: the contact's antisymmetric release");
+        println!(
+            "(d) section {t}: learned release ({}, {}), founding release ({}, {})",
+            exact(&a[0]),
+            exact(&a[1]),
+            exact(&b[0]),
+            exact(&b[1])
+        );
+    }
+    let read_learned = passage.family().read_release(&learned).unwrap();
+    let read_founding = passage.family().read_release(&unlearned).unwrap();
+    print_modes("(d) independent globe, learned release", &read_learned);
+    print_modes("(d) independent globe, founding release", &read_founding);
+    assert_eq!(read_learned[contact], read_founding[contact]);
+    for globe in [passage.bank().globe().unwrap(), passage.founding().globe().unwrap()] {
+        for mode in globe.modes() {
+            let residue = mode.residue().unwrap();
+            let entries: Vec<String> = (0..residue.rows())
+                .flat_map(|i| (0..residue.columns()).map(move |j| (i, j)))
+                .map(|(i, j)| polynomial(residue.entry(i, j).unwrap()))
+                .collect();
+            println!(
+                "(d) chord line {} order {} residue [{}]",
+                polynomial(mode.factor()),
+                mode.order(),
+                entries.join("; ")
+            );
+        }
+    }
+}
+
+/// (b)'s discriminating contrast: the contact line's silence is the arrival's symmetry, not the
+/// line's. An arrival off the mirror axis excites it.
+#[test]
+fn an_arrival_off_the_mirror_axis_excites_the_contact() {
+    let Fixture { mut passage, .. } = fixture([0, 0], &[0, 1, 2]);
+    let torus = passage.medium().torus().clone();
+    let skew = Arrival::new(torus.vertex(&[2, 3]), two_mode(0).waveform().to_vec());
+    let perception = passage.receive(&skew).unwrap();
+    println!(
+        "(b) off-axis arrival: excited {:?}, silent {:?}",
+        perception.excited, perception.silent
+    );
+    assert!(perception.silent.is_empty());
+}
+
+/// (e) **Warm and cold remounts continue identically** after a deposit: the next arrival's
+/// perception, deposit and balances are equal on the continuing passage, its in-memory
+/// continuation and its exact text read back.
+#[test]
+fn warm_and_cold_remounts_continue_identically() {
+    let Fixture {
+        mut passage,
+        arrival,
+    } = fixture([0, 0], &[0, 1, 2]);
+    let arrival = two_mode_over(arrival.vertex(), 16, 8);
+    let first = passage.receive(&arrival).unwrap();
+    passage.deposit(&first).unwrap();
+    let continuation = passage.continuation();
+    let text = continuation.text();
+    println!("(e) continuation text: {} bytes", text.len());
+    let remount = |continuation: &Continuation| {
+        let medium = medium();
+        let torus = medium.torus().clone();
+        CrossMediumPassage::remount(
+            medium,
+            vec![torus.vertex(&[5, 0]), torus.vertex(&[1, 0])],
+            bank(&[0, 1, 2]),
+            Reservoir::new(integer(3)).unwrap(),
+            continuation,
+        )
+        .unwrap()
+    };
+    let mut warm = remount(&continuation);
+    let mut cold = remount(&Continuation::read(&text).unwrap());
+    let mut readings = Vec::new();
+    for continuing in [&mut passage, &mut warm, &mut cold] {
+        let perception = continuing.receive(&arrival).unwrap();
+        let deposit = continuing.deposit(&perception).unwrap();
+        readings.push((perception, deposit, continuing.continuation()));
+    }
+    assert_eq!(readings[0], readings[1]);
+    assert_eq!(readings[0], readings[2]);
+    println!(
+        "(e) continuing, warm and cold: equal perceptions, deposits and continuations; second deposit's weights {:?}",
+        readings[0].1.after.iter().map(exact).collect::<Vec<_>>()
+    );
+}
+
+/// (f) **A face-preserving relabelling moves no receipt**: the torus translated by `(2, 3)` and
+/// the rings reordered `(contact, S₂, S₁)`. Every balance, news value, mode reading and score is
+/// equal; the covector and the landed weights are permuted with the rings.
+#[test]
+fn a_face_preserving_relabelling_moves_no_receipt() {
+    let order = [2, 1, 0];
+    let run = |shift: [usize; 2], order: &[usize]| {
+        let Fixture {
+            mut passage,
+            arrival,
+        } = fixture(shift, order);
+        let arrival = two_mode_over(arrival.vertex(), 16, 8);
+        let first = passage.receive(&arrival).unwrap();
+        let deposit = passage.deposit(&first).unwrap();
+        let later = passage.receive(&arrival).unwrap();
+        (first, deposit, later, passage.port().vertices().to_vec(), arrival.vertex())
+    };
+    let (a_first, a_deposit, a_later, a_boundary, a_vertex) = run([0, 0], &[0, 1, 2]);
+    let (b_first, b_deposit, b_later, b_boundary, b_vertex) = run([2, 3], &order);
+    println!(
+        "(f) moved: boundary {a_boundary:?} → {b_boundary:?}, arrival {a_vertex} → {b_vertex}, ring order (S₁, S₂, contact) → (contact, S₂, S₁)"
+    );
+    for (a, b) in [(&a_first, &b_first), (&a_later, &b_later)] {
+        assert_eq!(a.ticks, b.ticks);
+        assert_eq!(a.news, b.news);
+        assert_eq!(a.score, b.score);
+        assert_eq!(a.modes, b.modes);
+        assert_eq!((&a.excited, &a.silent, a.reached, a.distance), (&b.excited, &b.silent, b.reached, b.distance));
+    }
+    for (k, ring) in order.iter().enumerate() {
+        assert_eq!(b_deposit.returned.covector[k], a_deposit.returned.covector[*ring]);
+        assert_eq!(b_deposit.after[k], a_deposit.after[*ring]);
+        assert_eq!(b_deposit.landings[k], a_deposit.landings[*ring]);
+    }
+    assert_eq!(a_deposit.step, b_deposit.step);
+    assert_eq!(a_deposit.probes, b_deposit.probes);
+    assert_eq!(a_deposit.storage, b_deposit.storage);
+    println!("(f) kept: every balance, news value, mode reading (lines, points, quadrances, windings), score, step, probe and storage return");
+}
+
+/// **The open nonlinear residual, measured** (Codex's condition 1, its second branch): the full
+/// medium (shears, four transport colours, two face colours per turn of duration `h`) and the
+/// acoustic law, the same bank at the same boundary and the same arrival on each turn's shears, from
+/// rest. The face ticks act on zero vorticity and move nothing, so the difference at the boundary
+/// after each turn is the transport `B(u, s)` the acoustic law omits, read exactly; it is zero until
+/// the arrival has moved the medium twice over (its first velocity and its first condensation at a
+/// common edge), and nonzero after.
+#[test]
+fn the_omitted_transport_is_measured_at_the_boundary() {
+    let full = FluidMedium::new(
+        CubicalTorus::new(vec![6, 6]).unwrap(),
+        FluidMaterial::new(Rat::one(), Rat::one(), Rat::zero()).unwrap(),
+        Fibre::Real,
+        rat(1, 2),
+    )
+    .unwrap();
+    let acoustic = medium();
+    let torus = acoustic.torus().clone();
+    let boundary = vec![torus.vertex(&[5, 0]), torus.vertex(&[1, 0])];
+    let arrival = two_mode(torus.vertex(&[3, 3]));
+    let holon = bank(&[0, 1, 2]).holon().unwrap();
+    let ports = [
+        PressurePort::attach(&full, boundary.clone(), holon.clone()).unwrap(),
+        PressurePort::attach(&acoustic, boundary.clone(), holon).unwrap(),
+    ];
+    let v = torus.vertices();
+    let rest = || (FluidState::new(zeros(v), zeros(torus.edges())), HolonState::new(zeros(6)));
+    let (mut a_fluid, mut a_bank) = rest();
+    let (mut f_fluid, mut f_bank) = rest();
+    let silent = zeros(v);
+    let turns = 6;
+    let clock = std::time::Instant::now();
+    for turn in 0..turns {
+        let sources = arrival.at(turn, v);
+        let ported = acoustic
+            .tick_with_port(&a_fluid, &ports[1], &a_bank, &sources)
+            .unwrap();
+        a_bank = ported.bank.unwrap().into_state();
+        a_fluid = ported.tick.next;
+        for tick in 0..full.turn() {
+            let input = if tick == 0 { &sources } else { &silent };
+            let ported = full
+                .tick_with_port(&f_fluid, &ports[0], &f_bank, input)
+                .unwrap();
+            if let Some(bank) = ported.bank {
+                f_bank = bank.into_state();
+            }
+            f_fluid = ported.tick.next;
+        }
+        let residual: Vec<Rat> = boundary
+            .iter()
+            .map(|b| &f_fluid.pressure()[*b] - &a_fluid.pressure()[*b])
+            .collect();
+        let anywhere = f_fluid
+            .pressure()
+            .iter()
+            .zip(a_fluid.pressure())
+            .filter(|(f, a)| f != a)
+            .count();
+        println!(
+            "(open) turn {} at {} ms: full − acoustic boundary pressures ({}, {}); vertices that differ {anywhere} of {v}; bank states equal {}",
+            turn + 1,
+            clock.elapsed().as_millis(),
+            exact(&residual[0]),
+            exact(&residual[1]),
+            f_bank == a_bank
+        );
+    }
+}
+
+/// **The development read** (the waiting standard: a run's projection is the declared count times
+/// the measured time per unit): the founding, then one forced passage of the fixture's law tick by
+/// tick, each tick's wall milliseconds and the widest denominator (in bits) of the bank's state, then
+/// one whole reception. Ignored by default; run alone by name.
+#[test]
+#[ignore]
+fn development_read_of_the_passage_unit_costs() {
+    let clock = std::time::Instant::now();
+    let Fixture { passage, arrival } = fixture([0, 0], &[0, 1, 2]);
+    println!("(dev) founding {} ms", clock.elapsed().as_millis());
+    let vertices = passage.medium().torus().vertices();
+    let mut fluid = FluidState::new(zeros(vertices), zeros(passage.medium().torus().edges()));
+    let mut bank = HolonState::new(zeros(6));
+    for tick in 0..arrival.waveform().len() {
+        let start = std::time::Instant::now();
+        let (next, checked, _, _) = passage
+            .port_tick(passage.port(), &fluid, &bank, &arrival.at(tick, vertices))
+            .unwrap();
+        fluid = next;
+        bank = checked.into_state();
+        let bits = bank
+            .configuration
+            .iter()
+            .map(|x| x.denom().bits())
+            .max()
+            .unwrap_or(0);
+        println!("(dev) tick {tick}: {} ms, bank denominator {bits} bits", start.elapsed().as_millis());
+    }
+    let mut passage = passage;
+    let start = std::time::Instant::now();
+    passage.receive(&arrival).unwrap();
+    println!("(dev) one reception {} ms", start.elapsed().as_millis());
+}

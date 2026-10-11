@@ -1,0 +1,1556 @@
+//! **The continuing cross-medium passage: a fluid torus driving a globe of rings, one Holarchy that
+//! perceives, deposits and releases** (the
+//! [cross-medium record](../../../../../../research/records/2026-10-11_THE_CROSS_MEDIUM_PASSAGE_A_FLUID_TORUS_DRIVES_A_GLOBE_THAT_LEARNS_THROUGH_THEIR_JOINT_RETURN.md);
+//! the library endgame §3b–§3i, C1, C5, C6, C8, C9; #73, #63).
+//!
+//! [definition; agent-inferred, October 11] **The Holarchy.** The medium under its acoustic law
+//! ([`FluidMedium::acoustic`]) and a bank of rings behind its boundary
+//! ([`Parametron::holon_behind`]) are joined at boundary vertices by [`PressurePort`], whose
+//! Holarchy `(⊔_j N_(v_j)) ⋈ bank` is formed by [`crate::holon::Holon::interconnect`]. Every tick is
+//! the medium's shears with the boundary's divergence shear solved by the Holarchy and checked
+//! against its parts (C1); the bank's continuation is bound to its producer
+//! ([`JointProducer::interact`], whose solve is the checked advance), and its material changes only
+//! through the producer's storage return ([`JointProducer::return_storage`], G14). Nothing here
+//! steps a medium by a second rule.
+//!
+//! [definition; agent-inferred] **Perception is the news on the globe's modes.** An arrival is node
+//! sources at a vertex over a declared span of ticks ([`Arrival`]). Its counterfactual is the
+//! Holarchy's own free continuation: the same ticks from the same state and clock with nothing
+//! arriving. The news is the executed reading less the free one; the motion is linear in the state
+//! and the arrival, so the news is the forced passage from rest whatever the Holarchy carried
+//! (checked, state by state). The globe ([`crate::receiver::globe`]) reads it on its modes in each
+//! mode's own complex chart ([`GaussianChart`]): per tick, the point, its quadrance and the whole
+//! turns of its logarithm's lift ([`PhaseSeries`]). The declared receiving family is the founding
+//! bank's chord, kept fixed through every deposit ([`ReceivingFamily`]): a later reading is read
+//! through the same receiver, charts and transport.
+//!
+//! [definition; agent-inferred] **The comparison and its return.** The declared comparison is the
+//! news at the globe's face, the rate it returns at its boundary: `φ = ½ Σ_t |n_t|²`,
+//! `n_t = Pᵀ(v_t + v_(t+1))/2` on the forced passage (the surprise in a Gaussian chart: what the
+//! participant's free continuation did not carry). Its covector returns through the transpose of
+//! the executed tick, the medium's and the boundary's together ([`ReturnChart`]), on the producing
+//! operands (the forced passage's states), to the bank's stiffness branch weights:
+//!
+//! ```text
+//! S W⁺ = R W + h F (inflow_B + a_B),  S = I − (h/2)G, R = I + (h/2)G,  W = (p_B/K, x, v)
+//! μ_t = S⁻ᵀ λ_(W⁺),   g_k = Σ_t (h/2)⟨μ_t, G′_k (W_t + W_(t+1))⟩,   G′_k = −C⁻¹ b_kᵀ b_k on (v, x)
+//! ```
+//!
+//! and the finite identity a deposit is read against, exact for any move `Δθ` with `e = X′ − X`:
+//!
+//! ```text
+//! φ(θ′) − φ(θ) = ⟨g, Δθ⟩ + Σ_t (h/2)⟨μ_t, ΔG (e_t + e_(t+1))⟩ + ½ Σ_t |n′_t − n_t|²
+//! ```
+//!
+//! (the middle term is the finite cross term the frozen-operand transpose would omit). The medium
+//! is linear under its acoustic law, so its transpose is exact; the full medium's transport
+//! `B(u, s)` and its finite cross term are outside this law, open and named (Codex's condition 1,
+//! its second branch).
+//!
+//! [definition; agent-inferred] **The deposit.** The direction is the descent covector in the
+//! weights' own coordinates, `Δ = −g` (agent-inferred: the identity metric; the weights carry no
+//! Gram), `a = |g|²`, the covector scale `c = max_k |Δ_k|/w_k` (so no weight moves past its own
+//! value), and a curvature `C₀ = Σ_t |δn_t|²` read on the tangent passage along `Δ` (the
+//! Gauss–Newton term). [`CertifiedStep::certify`] gives the largest dyadic `η` with `ηC₀ ≤ a`,
+//! `ηc ≤ 1`. Each weight's move `ηΔ_k` lands on its grain ([`land_on_grain`]; the grain follows a
+//! move that vanished below it), and the curvature is then read **at the material the step would
+//! publish**, exactly: `C_η = 2(φ(θ′) − φ(θ) + ηa)/η²` of a probe passage at the landed weights `θ′`.
+//! The step is halved until [`CertifiedStep::admits`] it, which is `φ(θ′) ≤ φ(θ) − ½ηa` exactly: the
+//! certified decrease holds at what is published, not only on the ray (the ray's point carries the
+//! covector's own digits, the landed one the grain's). The storage form is
+//! certified `Q′ ⪯ (1 + ε)Q` by the producer's storage return. The founding element relations are
+//! declared full rank and checked by exact inertia ([`Bank::found`], F9's first branch), and every
+//! successor stays so.
+//!
+//! [definition] **Never the same occurrence.** A later identical arrival meets a Holarchy that still
+//! carries the earlier one; its news is the forced passage under the deposited law (checked), an
+//! equivalent effect read through the same receiver, never the same occurrence.
+//!
+//! The computational object is the helical pair interaction: the rings are parametrons, and a ring
+//! joined to two boundary vertices with opposite orientation is a pair contact between them. Of the
+//! winding guide's objects this owner touches the **helix** (each mode's phase and its whole
+//! turns), the **pair** (the contact rings), **faces and placement** (the mode charts, C8) and the
+//! **tube** (the torus span the arrival crosses); cell holonomy and the tower thread stay attached
+//! and unclaimed.
+
+use std::sync::Arc;
+
+use num_bigint::BigUint;
+use num_traits::{One, Signed, Zero};
+
+use crate::hnn::constitution::Lattice;
+use crate::holon::conformance::check_declared_advance;
+use crate::holon::deposition::{CertifiedStep, GrainLanding, land_on_grain};
+use crate::holon::law::{EnergyBalance, HolonLaw, ReferenceHolon, Scheme};
+use crate::holon::parametron::{Parametron, ParametronError};
+use crate::holon::{Holon, HolonError, HolonState};
+use crate::navigator::Clock;
+use crate::physics::information::{BathEntropy, ClosedEntropy};
+use crate::physics::thermal::{Reservoir, SecondLaw};
+use crate::ratio::Rat;
+use crate::ratio::linear::ExactRatMatrix;
+use crate::ratio::linear::inertia::{SymmetricForm, inertia};
+use crate::ratio::linear::vector::{add, dot, scale, sub};
+use crate::ratio::polynomial::RationalPolynomial;
+use crate::ratio::surprisal::SymbolicSurprisal;
+use crate::receiver::globe::{CausalChord, GaussianChart, PhaseSeries};
+use crate::receiver::receipt::{ReceiptLaw, RegionChart};
+use crate::receiver::reception::continuation::{
+    BoundJointState, BoundJointStep, JointProducer, StorageReturn,
+};
+use crate::receiver::reception::{JointLaw, ReceiverFace};
+
+use super::super::FluidError;
+use super::{Couplings, FluidMedium, FluidState, PressurePort};
+
+fn refused(what: &'static str) -> FluidError {
+    FluidError::Holon(HolonError::ConformanceFailed { what })
+}
+
+fn parametron(error: ParametronError) -> FluidError {
+    match error {
+        ParametronError::Linear(error) => FluidError::Linear(error),
+        _ => refused("a bank's element relations are a parametron's (nonnegative weights of its branches)"),
+    }
+}
+
+fn zeros(extent: usize) -> Vec<Rat> {
+    vec![Rat::zero(); extent]
+}
+
+fn half() -> Rat {
+    Rat::new(1.into(), 2.into())
+}
+
+// -------------------------------------------------------------------------------------------
+// the bank: a parametron behind its boundary, its stiffness weights on their grains
+
+/// [definition; agent-inferred, October 11] **The bank's element relations**: a parametron
+/// (incidence, capacity and inverse-inductance weights), its node dissipation and its boundary
+/// incidence (nodes × boundary vertices), with each stiffness weight on its own dyadic grain and the
+/// remainder it carries below it. Deposition moves the stiffness weights only (a storage-only
+/// successor); the capacity, dissipation and boundary are the Holon's coupling and stay.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Bank {
+    ring: Parametron,
+    dissipation: ExactRatMatrix,
+    boundary: ExactRatMatrix,
+    grains: Vec<Lattice>,
+    carried: Vec<Rat>,
+}
+
+/// The coarsest dyadic grain holding a weight: `2^(−L)` with `2^L` its denominator.
+fn grain_of(weight: &Rat) -> Result<Lattice, FluidError> {
+    let denominator = weight.denom().magnitude().clone();
+    let exponent = denominator.bits().saturating_sub(1);
+    if denominator != BigUint::one() << exponent {
+        return Err(refused("a stiffness weight lies on a dyadic grain (its denominator a power of two)"));
+    }
+    u32::try_from(exponent)
+        .map(Lattice::new)
+        .map_err(|_| refused("a stiffness weight's grain within u32 levels"))
+}
+
+impl Bank {
+    /// [definition; agent-inferred, October 11] **Found a bank** (F9, its first branch): refused
+    /// unless the capacity is invertible and the founding storage form `blockdiag(K, C)` is full rank
+    /// by exact inertia (positive definite), so no deposit has a silent storage or stiffness
+    /// direction to reopen. Each stiffness weight's grain is the coarsest dyadic lattice holding it
+    /// (agent-inferred: the declaration's own grain, not a tuned one), carrying nothing.
+    pub fn found(
+        ring: Parametron,
+        dissipation: ExactRatMatrix,
+        boundary: ExactRatMatrix,
+    ) -> Result<Self, FluidError> {
+        let grains = ring
+            .inverse_inductance()
+            .iter()
+            .map(grain_of)
+            .collect::<Result<Vec<_>, _>>()?;
+        let carried = zeros(grains.len());
+        let bank = Self {
+            ring,
+            dissipation,
+            boundary,
+            grains,
+            carried,
+        };
+        bank.certify()?;
+        Ok(bank)
+    }
+
+    /// The full-rank check and the grains' hold on the weights and their carries.
+    fn certify(&self) -> Result<(), FluidError> {
+        self.ring.capacitance().map_err(parametron)?.inverse()?;
+        let storage = self.storage()?;
+        let signs = inertia(&storage);
+        if signs.negative != 0 || signs.zero != 0 {
+            return Err(refused(
+                "the bank's storage and stiffness forms are full rank by exact inertia (F9: no silent direction for a deposit to reopen)",
+            ));
+        }
+        for ((weight, grain), carried) in self
+            .ring
+            .inverse_inductance()
+            .iter()
+            .zip(&self.grains)
+            .zip(&self.carried)
+        {
+            let bound = grain.unit() * half();
+            if !grain.contains(weight) || carried.abs() > bound || carried == &bound {
+                return Err(refused(
+                    "each stiffness weight lies on its grain and carries less than half its unit",
+                ));
+            }
+        }
+        Ok(())
+    }
+
+    /// The bank as a Holon behind its boundary ([`Parametron::holon_behind`]).
+    pub fn holon(&self) -> Result<Holon, FluidError> {
+        Ok(self.ring.holon_behind(&self.dissipation, &self.boundary)?)
+    }
+
+    /// Its storage form `blockdiag(K, C)` on `(x, ẋ)`.
+    pub fn storage(&self) -> Result<SymmetricForm, FluidError> {
+        Ok(self.holon()?.port_holon().storage().clone())
+    }
+
+    /// [definition] **The bank's globe**: the chord of `C ẍ + D ẋ + K x = P u` read at its
+    /// boundary ([`CausalChord::second_order`]).
+    pub fn globe(&self) -> Result<CausalChord, FluidError> {
+        Ok(CausalChord::second_order(
+            &self.ring.capacitance().map_err(parametron)?,
+            &self.ring.stiffness().map_err(parametron)?,
+            &self.dissipation,
+            &self.boundary,
+        )?)
+    }
+
+    /// The stiffness branch weights.
+    pub fn weights(&self) -> &[Rat] {
+        self.ring.inverse_inductance()
+    }
+
+    pub fn grains(&self) -> &[Lattice] {
+        &self.grains
+    }
+
+    /// The remainders each weight carries below its grain (the material's unresolved fibre).
+    pub fn carried(&self) -> &[Rat] {
+        &self.carried
+    }
+
+    pub fn ring(&self) -> &Parametron {
+        &self.ring
+    }
+
+    pub fn boundary(&self) -> &ExactRatMatrix {
+        &self.boundary
+    }
+
+    pub fn dissipation(&self) -> &ExactRatMatrix {
+        &self.dissipation
+    }
+
+    fn nodes(&self) -> usize {
+        self.ring.nodes()
+    }
+
+    /// The same bank with its stiffness weights, grains and carries replaced, certified again.
+    fn succeeded(
+        &self,
+        weights: Vec<Rat>,
+        grains: Vec<Lattice>,
+        carried: Vec<Rat>,
+    ) -> Result<Self, FluidError> {
+        let bank = Self {
+            ring: self.ring.with_stiffness(weights).map_err(parametron)?,
+            dissipation: self.dissipation.clone(),
+            boundary: self.boundary.clone(),
+            grains,
+            carried,
+        };
+        bank.certify()?;
+        Ok(bank)
+    }
+}
+
+// -------------------------------------------------------------------------------------------
+// the declared receiving family
+
+/// [definition; agent-inferred, October 11] **One mode's reading of a passage**: the line's
+/// factor, whether every state's part on the mode is zero, and, where the line has a Gaussian chart,
+/// its magnitude and phase series with their carry.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ModeReading {
+    pub mode: usize,
+    pub factor: RationalPolynomial,
+    pub silent: bool,
+    pub series: Option<PhaseSeries>,
+}
+
+/// [definition; agent-inferred, October 11] **The declared receiving family**: the founding bank's
+/// chord with its modes' Gaussian charts, and the founding bank's own law for an independent
+/// occurrence that reads a release. It is fixed at the founding, so every later reading goes
+/// through the same receiver, charts and transport, whatever the deposits moved.
+#[derive(Clone, Debug)]
+pub struct ReceivingFamily {
+    chord: CausalChord,
+    charts: Vec<Option<GaussianChart>>,
+    reader: ReferenceHolon,
+}
+
+impl ReceivingFamily {
+    fn of(bank: &Bank, step: &Rat) -> Result<Self, FluidError> {
+        let chord = bank.globe()?;
+        let charts = (0..chord.modes().len())
+            .map(|mode| chord.gaussian_chart(mode))
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(Self {
+            chord,
+            charts,
+            reader: ReferenceHolon::new(bank.holon()?, step.clone(), Scheme::Midpoint)?,
+        })
+    }
+
+    pub fn chord(&self) -> &CausalChord {
+        &self.chord
+    }
+
+    pub fn charts(&self) -> &[Option<GaussianChart>] {
+        &self.charts
+    }
+
+    /// **Read a series of bank states on the family's modes** ([`ModeReading`]).
+    pub fn read(&self, states: &[Vec<Rat>]) -> Result<Vec<ModeReading>, FluidError> {
+        self.chord
+            .modes()
+            .iter()
+            .enumerate()
+            .map(|(mode, line)| {
+                let mut silent = true;
+                for state in states {
+                    if line.projector().apply(state)?.iter().any(|x| !x.is_zero()) {
+                        silent = false;
+                        break;
+                    }
+                }
+                let series = match &self.charts[mode] {
+                    Some(chart) => Some(chart.series(states)?),
+                    None => None,
+                };
+                Ok(ModeReading {
+                    mode,
+                    factor: line.factor().clone(),
+                    silent,
+                    series,
+                })
+            })
+            .collect()
+    }
+
+    /// [definition; agent-inferred, October 11] **An independent globe reads a release**: a separate
+    /// occurrence of the founding bank, at rest, receives the released boundary pressures as its
+    /// port efforts (their midpoint over each tick, through its own checked advance), with no
+    /// back-action on the medium; its states are read on the family's modes.
+    pub fn read_release(&self, release: &Release) -> Result<Vec<ModeReading>, FluidError> {
+        let sigma = self.reader.holon().counts().storage;
+        let mut state = HolonState::new(zeros(sigma));
+        let mut states = Vec::with_capacity(release.pressures.len().saturating_sub(1));
+        for pair in release.pressures.windows(2) {
+            let midpoint: Vec<Rat> = pair[0]
+                .iter()
+                .zip(&pair[1])
+                .map(|(a, b)| (a + b) * half())
+                .collect();
+            let checked = check_declared_advance(&self.reader, &state, &midpoint)?;
+            state = checked.into_state();
+            states.push(state.configuration.clone());
+        }
+        self.read(&states)
+    }
+}
+
+// -------------------------------------------------------------------------------------------
+// readings
+
+/// [definition] **An arrival**: node sources injected at one vertex, one value per tick, over the
+/// span the passage listens (trailing zeros listen without injecting).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Arrival {
+    vertex: usize,
+    waveform: Vec<Rat>,
+}
+
+impl Arrival {
+    pub fn new(vertex: usize, waveform: Vec<Rat>) -> Self {
+        Self { vertex, waveform }
+    }
+
+    pub fn vertex(&self) -> usize {
+        self.vertex
+    }
+
+    pub fn waveform(&self) -> &[Rat] {
+        &self.waveform
+    }
+
+    /// The node sources at tick `t`.
+    fn at(&self, tick: usize, vertices: usize) -> Vec<Rat> {
+        let mut sources = zeros(vertices);
+        sources[self.vertex] = self.waveform[tick].clone();
+        sources
+    }
+}
+
+/// [definition; agent-inferred, October 11] **One tick's balances, joint and thermodynamic** (C1,
+/// C6, C9): the medium's receipt and the bank's, the power the arrival delivered, the interface
+/// power (the medium's bank-port power plus the bank's own, exactly zero at a power-neutral join),
+/// the heat to the reservoir (the bank's dissipation and the medium's viscous heat), the joint
+/// stored change `ΔE_s + ΔE_bank` and its residual against the declared terms, and the closed
+/// entropy account against the ideal reservoir (G13's scope): the passage's mechanical state is one
+/// point, so its ensemble entropy does not change, and the reservoir gains `Q/T`, booked in bits by
+/// the declared unit `k_B ln 2` (agent-inferred).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TickReading {
+    pub medium: EnergyBalance,
+    pub bank: EnergyBalance,
+    pub arrival: Rat,
+    pub interface: Rat,
+    pub heat: Rat,
+    pub joint: Rat,
+    pub residual: Rat,
+    pub entropy: ClosedEntropy,
+    pub second_law: SecondLaw,
+}
+
+/// A passage's trajectory: the medium's states, the bank's, and the globe's face over each tick.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Trajectory {
+    pressure: Vec<Vec<Rat>>,
+    velocity: Vec<Vec<Rat>>,
+    bank: Vec<Vec<Rat>>,
+    face: Vec<Vec<Rat>>,
+    ticks: Vec<TickReading>,
+}
+
+impl Trajectory {
+    fn opened(fluid: &FluidState, bank: &[Rat]) -> Self {
+        Self {
+            pressure: vec![fluid.pressure().to_vec()],
+            velocity: vec![fluid.velocity().to_vec()],
+            bank: vec![bank.to_vec()],
+            face: Vec::new(),
+            ticks: Vec::new(),
+        }
+    }
+}
+
+/// [definition; agent-inferred, October 11] **What the globe perceived of an arrival**: the medium
+/// clock at its opening; the executed ticks' balances; the face's news per tick (the executed face
+/// less the free continuation's, equal to the forced passage's); the declared comparison
+/// `φ = ½ Σ |n_t|²`; each mode's reading of the news states; the excited and silent modes; the first
+/// tick count after which the arrival had reached the bank and the arrival's graph distance to the
+/// boundary; and the stiffness weights it was received under (its producing law).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Perception {
+    pub opened: u64,
+    pub ticks: Vec<TickReading>,
+    pub news: Vec<Vec<Rat>>,
+    pub score: Rat,
+    pub modes: Vec<ModeReading>,
+    pub excited: Vec<usize>,
+    pub silent: Vec<usize>,
+    pub reached: Option<usize>,
+    pub distance: usize,
+    pub weights: Vec<Rat>,
+    forced: Trajectory,
+    arrival: Arrival,
+}
+
+/// [definition; agent-inferred, October 11] **The comparison's return to the bank's weights**: the
+/// covector `g_k = ∂φ/∂w_k` through the joint transpose, the loci it touched (`g_k ≠ 0`), and the
+/// adjoint's own check, `⟨g, Δ⟩ = Σ_t ⟨n_t, δn_t⟩` on the tangent passage along the descent
+/// direction (read in [`DepositReading::tangent_pairing`]).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Covector {
+    pub covector: Vec<Rat>,
+    pub reached: Vec<usize>,
+    multipliers: Vec<Vec<Rat>>,
+}
+
+/// [definition; agent-inferred, October 11] **One probe of the step**: the step's exponent, the score
+/// at the material the step would publish (`θ` with `ηΔ` landed on the weights' grains, a
+/// counterfactual passage), the curvature that score reads on the step's quadratic model,
+/// `C = 2(φ(θ′) − φ(θ) + ηa)/η²`, and whether the step admits it (`ηC ≤ a`, which is
+/// `φ(θ′) ≤ φ(θ) − ½ηa`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Probe {
+    pub exponent: i64,
+    pub score: Rat,
+    pub secant: Rat,
+    pub admitted: bool,
+}
+
+/// [definition; agent-inferred, October 11] **The finite return identity on a deposit** (module
+/// header): `φ(θ′) − φ(θ) = first + cross + quadratic`, `first = ⟨g, Δθ⟩` on the landed move,
+/// `cross` the finite cross term, `quadratic = ½ Σ |n′_t − n_t|²`, each exact, and whether the sum
+/// closes.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FiniteReturn {
+    pub change: Rat,
+    pub first: Rat,
+    pub cross: Rat,
+    pub quadratic: Rat,
+    pub closes: bool,
+}
+
+/// [definition; agent-inferred, October 11] **A deposit's reading**: the return, the certified step
+/// with its probes, each weight's landing on its grain, the weights before and after, the certified
+/// growth `ε` (`Q′ ⪯ (1 + ε)Q`), the producer's storage return (the work at the held state), the
+/// scores it was certified against (`φ(θ)`, the certified bound `φ(θ) − ½ηa`, and `φ(θ′)` at the
+/// published material) and the adjoint's pairing check. `step` is `None` when the covector is zero (nothing descends,
+/// nothing moves).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DepositReading {
+    pub returned: Covector,
+    pub step: Option<CertifiedStep>,
+    pub curvature: Rat,
+    pub probes: Vec<Probe>,
+    pub landings: Vec<GrainLanding>,
+    pub before: Vec<Rat>,
+    pub after: Vec<Rat>,
+    pub epsilon: Rat,
+    pub storage: Option<StorageReturn>,
+    pub score: Rat,
+    pub bound: Rat,
+    pub published: Rat,
+    pub tangent_pairing: (Rat, Rat),
+    pub commit: ClosedEntropy,
+}
+
+/// [definition; agent-inferred, October 11] **A release**: the boundary pressures at each section
+/// of a passage run from a declared prelude with nothing arriving, and its ticks' balances.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Release {
+    pub pressures: Vec<Vec<Rat>>,
+    pub ticks: Vec<TickReading>,
+}
+
+// -------------------------------------------------------------------------------------------
+// the return's chart of the executed tick
+
+/// A point of the Holarchy: the medium's pressure and velocity and the bank's state.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Point {
+    p: Vec<Rat>,
+    u: Vec<Rat>,
+    y: Vec<Rat>,
+}
+
+/// [definition; agent-inferred, October 11] **The executed tick as a linear map, for its transpose**
+/// (module header). Built from the declared material and checked against every executed tick it is
+/// used on: a forward through it reproduces the forced passage exactly, or the return is refused.
+struct ReturnChart {
+    medium: Arc<FluidMedium>,
+    vertices: Vec<usize>,
+    on_boundary: Vec<bool>,
+    m: usize,
+    n: usize,
+    s_inverse: ExactRatMatrix,
+    s_inverse_t: ExactRatMatrix,
+    r: ExactRatMatrix,
+    r_t: ExactRatMatrix,
+    c_inverse: ExactRatMatrix,
+    rows: Vec<Vec<Rat>>,
+    boundary: ExactRatMatrix,
+}
+
+impl ReturnChart {
+    fn new(medium: &Arc<FluidMedium>, vertices: &[usize], bank: &Bank) -> Result<Self, FluidError> {
+        let (m, n) = (vertices.len(), bank.nodes());
+        let h = medium.tick_length();
+        let k = medium.material().bulk();
+        let c_inverse = bank.ring.capacitance().map_err(parametron)?.inverse()?;
+        let stiff = c_inverse.multiply(&bank.ring.stiffness().map_err(parametron)?)?;
+        let damp = c_inverse.multiply(&bank.dissipation)?;
+        let drive = c_inverse.multiply(&bank.boundary)?;
+        let dim = m + 2 * n;
+        // W = (q, x, v): q̇ = inflow − Pᵀv, ẋ = v, v̇ = C⁻¹(−Kx − Dv + K P q).
+        let generator = ExactRatMatrix::shaped(
+            dim,
+            dim,
+            (0..dim)
+                .map(|row| {
+                    (0..dim)
+                        .map(|column| -> Result<Rat, FluidError> {
+                            Ok(match (row, column) {
+                                (j, c) if j < m && c >= m + n => -bank.boundary.get(c - m - n, j)?.clone(),
+                                (r, c) if (m..m + n).contains(&r) && c == r + n => Rat::one(),
+                                (r, c) if r >= m + n && c < m => k * drive.get(r - m - n, c)?,
+                                (r, c) if r >= m + n && (m..m + n).contains(&c) => -stiff.get(r - m - n, c - m)?.clone(),
+                                (r, c) if r >= m + n && c >= m + n => -damp.get(r - m - n, c - m - n)?.clone(),
+                                _ => Rat::zero(),
+                            })
+                        })
+                        .collect::<Result<Vec<_>, _>>()
+                })
+                .collect::<Result<Vec<_>, _>>()?,
+        )?;
+        let identity = ExactRatMatrix::identity(dim)?;
+        let halfstep = h * half();
+        let s = identity.subtract(&generator.scaled(&halfstep))?;
+        let r = identity.add(&generator.scaled(&halfstep))?;
+        let s_inverse = s.inverse()?;
+        let mut on_boundary = vec![false; medium.torus().vertices()];
+        for vertex in vertices {
+            on_boundary[*vertex] = true;
+        }
+        Ok(Self {
+            medium: Arc::clone(medium),
+            vertices: vertices.to_vec(),
+            on_boundary,
+            m,
+            n,
+            s_inverse_t: s_inverse.transpose()?,
+            s_inverse,
+            r_t: r.transpose()?,
+            r,
+            c_inverse,
+            rows: bank.ring.incidence().to_rows(),
+            boundary: bank.boundary.clone(),
+        })
+    }
+
+    /// The forward map, with an optional term added to the boundary block's right side.
+    fn forward(&self, point: &Point, arrival: &[Rat], extra: Option<&[Rat]>) -> Result<Point, FluidError> {
+        let incidence = self.medium.chain().incidence();
+        let (h, k, rho) = (
+            self.medium.tick_length(),
+            self.medium.material().bulk(),
+            self.medium.material().density(),
+        );
+        let u = sub(&point.u, &scale(&(h / rho), &incidence.grad(&point.p)?));
+        let inflow = incidence.div(&u)?;
+        let mut p = point.p.clone();
+        for (vertex, value) in p.iter_mut().enumerate() {
+            if !self.on_boundary[vertex] {
+                *value += h * k * (&inflow[vertex] + &arrival[vertex]);
+            }
+        }
+        let mut w: Vec<Rat> = self.vertices.iter().map(|v| &point.p[*v] / k).collect();
+        w.extend(point.y.iter().cloned());
+        let mut rhs = self.r.apply(&w)?;
+        for (j, vertex) in self.vertices.iter().enumerate() {
+            rhs[j] += h * (&inflow[*vertex] + &arrival[*vertex]);
+        }
+        if let Some(extra) = extra {
+            rhs = add(&rhs, extra);
+        }
+        let next = self.s_inverse.apply(&rhs)?;
+        for (j, vertex) in self.vertices.iter().enumerate() {
+            p[*vertex] = k * &next[j];
+        }
+        Ok(Point {
+            p,
+            u,
+            y: next[self.m..].to_vec(),
+        })
+    }
+
+    /// The transpose: the covector on the tick's start, and the boundary block's multiplier `μ`.
+    fn transpose(&self, covector: &Point) -> Result<(Point, Vec<Rat>), FluidError> {
+        let incidence = self.medium.chain().incidence();
+        let (h, k, rho) = (
+            self.medium.tick_length(),
+            self.medium.material().bulk(),
+            self.medium.material().density(),
+        );
+        let mut on_next: Vec<Rat> = self.vertices.iter().map(|v| k * &covector.p[*v]).collect();
+        on_next.extend(covector.y.iter().cloned());
+        let mu = self.s_inverse_t.apply(&on_next)?;
+        let on_start = self.r_t.apply(&mu)?;
+        let mut on_inflow = zeros(covector.p.len());
+        let mut p = zeros(covector.p.len());
+        for (vertex, value) in covector.p.iter().enumerate() {
+            if !self.on_boundary[vertex] {
+                on_inflow[vertex] = h * k * value;
+                p[vertex] = value.clone();
+            }
+        }
+        for (j, vertex) in self.vertices.iter().enumerate() {
+            on_inflow[*vertex] = h * &mu[j];
+            p[*vertex] = &on_start[j] / k;
+        }
+        let u = add(&incidence.grad(&on_inflow)?, &covector.u);
+        p = sub(&p, &scale(&(h / rho), &incidence.div(&u)?));
+        Ok((
+            Point {
+                p,
+                u,
+                y: on_start[self.m..].to_vec(),
+            },
+            mu,
+        ))
+    }
+
+    /// `(h/2)⟨μ, G′_k z⟩` for every weight, `z = W_t + W_(t+1)` read on its displacement part.
+    fn material(&self, mu: &[Rat], before: &[Rat], after: &[Rat]) -> Result<Vec<Rat>, FluidError> {
+        let n = self.n;
+        let h = self.medium.tick_length();
+        let pulled = self.c_inverse.transpose()?.apply(&mu[self.m + n..])?;
+        let z = add(&before[..n], &after[..n]);
+        Ok(self
+            .rows
+            .iter()
+            .map(|row| -(h * half()) * dot(row, &pulled) * dot(row, &z))
+            .collect())
+    }
+
+    /// `(h/2) G_Δ z` on the boundary block, for the tangent passage along `Δ`.
+    fn directed(&self, direction: &[Rat], before: &[Rat], after: &[Rat]) -> Result<Vec<Rat>, FluidError> {
+        let n = self.n;
+        let h = self.medium.tick_length();
+        let z = add(&before[..n], &after[..n]);
+        let mut force = zeros(n);
+        for (row, delta) in self.rows.iter().zip(direction) {
+            let reach = delta * dot(row, &z);
+            for (f, b) in force.iter_mut().zip(row) {
+                *f += &reach * b;
+            }
+        }
+        let pushed = self.c_inverse.apply(&force)?;
+        let mut extra = zeros(self.m + 2 * n);
+        for (i, value) in pushed.iter().enumerate() {
+            extra[self.m + n + i] = -(h * half()) * value;
+        }
+        Ok(extra)
+    }
+
+    /// The face `Pᵀ(v_t + v_(t+1))/2`.
+    fn face(&self, before: &[Rat], after: &[Rat]) -> Result<Vec<Rat>, FluidError> {
+        let n = self.n;
+        let rate: Vec<Rat> = before[n..]
+            .iter()
+            .zip(&after[n..])
+            .map(|(a, b)| (a + b) * half())
+            .collect();
+        Ok(self.boundary.transpose()?.apply(&rate)?)
+    }
+
+    /// `½ P (r_(t−1) + r_t)` on the rate part of a bank state.
+    fn face_covector(&self, previous: Option<&Vec<Rat>>, next: Option<&Vec<Rat>>) -> Result<Vec<Rat>, FluidError> {
+        let mut sum = zeros(self.m);
+        for face in [previous, next].into_iter().flatten() {
+            sum = add(&sum, face);
+        }
+        let mut y = zeros(2 * self.n);
+        for (i, value) in self.boundary.apply(&sum)?.iter().enumerate() {
+            y[self.n + i] = value * half();
+        }
+        Ok(y)
+    }
+}
+
+// -------------------------------------------------------------------------------------------
+// the continuation
+
+/// [definition; agent-inferred, October 11] **The passage's continuing state, exactly**: the
+/// medium's clock and point, the bank's commit and state, its stiffness weights on their grains with
+/// their carried remainders, and its deposit count. A remount opens the bank's state through a
+/// producer declared at that clock reading (G14: the opening commit is the bound clock's reading),
+/// re-founds the Holarchy from the founding declaration with the carried material, and continues:
+/// no passage is replayed. It is issued by [`CrossMediumPassage::continuation`], written by
+/// [`Continuation::text`] and read back by [`Continuation::read`]; a remount checks every part
+/// against the founding declaration before any tick.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Continuation {
+    clock: u64,
+    pressure: Vec<Rat>,
+    velocity: Vec<Rat>,
+    commit: u64,
+    bank: Vec<Rat>,
+    weights: Vec<Rat>,
+    grains: Vec<u32>,
+    carried: Vec<Rat>,
+    deposits: u64,
+}
+
+impl Continuation {
+    /// The exact text: one keyed line per part, every value an exact ratio.
+    pub fn text(&self) -> String {
+        let row = |values: &[Rat]| values.iter().map(ToString::to_string).collect::<Vec<_>>().join(" ");
+        format!(
+            "cross-medium continuation v1\nclock {}\npressure {}\nvelocity {}\ncommit {}\nbank {}\nweights {}\ngrains {}\ncarried {}\ndeposits {}\n",
+            self.clock,
+            row(&self.pressure),
+            row(&self.velocity),
+            self.commit,
+            row(&self.bank),
+            row(&self.weights),
+            self.grains.iter().map(ToString::to_string).collect::<Vec<_>>().join(" "),
+            row(&self.carried),
+            self.deposits,
+        )
+    }
+
+    /// Read the exact text back, refused at the first malformed line.
+    pub fn read(text: &str) -> Result<Self, FluidError> {
+        let malformed = || refused("a continuation's text reads line by line, every value an exact ratio");
+        let mut lines = text.lines();
+        if lines.next() != Some("cross-medium continuation v1") {
+            return Err(malformed());
+        }
+        let mut field = |key: &str| -> Result<Vec<String>, FluidError> {
+            let line = lines.next().ok_or_else(malformed)?;
+            let mut words = line.split(' ');
+            if words.next() != Some(key) {
+                return Err(malformed());
+            }
+            Ok(words.filter(|word| !word.is_empty()).map(str::to_string).collect())
+        };
+        let ratios = |words: Vec<String>| -> Result<Vec<Rat>, FluidError> {
+            words.iter().map(|word| word.parse::<Rat>().map_err(|_| malformed())).collect()
+        };
+        let count = |words: Vec<String>| -> Result<u64, FluidError> {
+            words.first().ok_or_else(malformed)?.parse::<u64>().map_err(|_| malformed())
+        };
+        let clock = count(field("clock")?)?;
+        let pressure = ratios(field("pressure")?)?;
+        let velocity = ratios(field("velocity")?)?;
+        let commit = count(field("commit")?)?;
+        let bank = ratios(field("bank")?)?;
+        let weights = ratios(field("weights")?)?;
+        let grains = field("grains")?
+            .iter()
+            .map(|word| word.parse::<u32>().map_err(|_| malformed()))
+            .collect::<Result<Vec<_>, _>>()?;
+        let carried = ratios(field("carried")?)?;
+        let deposits = count(field("deposits")?)?;
+        Ok(Self {
+            clock,
+            pressure,
+            velocity,
+            commit,
+            bank,
+            weights,
+            grains,
+            carried,
+            deposits,
+        })
+    }
+}
+
+// -------------------------------------------------------------------------------------------
+// the passage
+
+/// The bank's bound continuation: as opened, or as the last bound step reached.
+#[derive(Debug)]
+enum Held {
+    Opened(BoundJointState<FluidMedium>),
+    Stepped(Box<BoundJointStep<FluidMedium>>),
+}
+
+impl Held {
+    fn reached(&self) -> &BoundJointState<FluidMedium> {
+        match self {
+            Self::Opened(state) => state,
+            Self::Stepped(step) => step.reached(),
+        }
+    }
+}
+
+/// [definition; agent-inferred, October 11] **The continuing cross-medium passage** (module
+/// header): the medium (the bank's bound source), the bank's producer and its bound clock, the
+/// port's Holarchy, the bank's element relations, the medium's point, the bank's bound continuation,
+/// the face and receipt the bank's steps are read through, the declared receiving family, the
+/// reservoir and the deposit count. Only the current point is retained: no passage is kept.
+#[derive(Debug)]
+pub struct CrossMediumPassage {
+    medium: Arc<FluidMedium>,
+    clock: Arc<Clock>,
+    producer: JointProducer<FluidMedium>,
+    held: Held,
+    port: PressurePort,
+    bank: Bank,
+    founding: Bank,
+    fluid: FluidState,
+    face: ReceiverFace,
+    receipt: ReceiptLaw,
+    family: ReceivingFamily,
+    reservoir: Reservoir,
+    deposits: u64,
+}
+
+impl CrossMediumPassage {
+    /// [definition; agent-inferred, October 11] **Found the passage at rest**: the medium under its
+    /// acoustic law, the bank joined at `vertices`, both at clock zero.
+    pub fn found(
+        medium: FluidMedium,
+        vertices: Vec<usize>,
+        bank: Bank,
+        reservoir: Reservoir,
+    ) -> Result<Self, FluidError> {
+        let rest = Continuation {
+            clock: 0,
+            pressure: zeros(medium.torus().vertices()),
+            velocity: zeros(medium.torus().edges()),
+            commit: 0,
+            bank: zeros(2 * bank.nodes()),
+            weights: bank.weights().to_vec(),
+            grains: bank.grains().iter().map(Lattice::exponent).collect(),
+            carried: bank.carried().to_vec(),
+            deposits: 0,
+        };
+        Self::remount(medium, vertices, bank, reservoir, &rest)
+    }
+
+    /// [definition; agent-inferred, October 11] **Remount a continuation** (C5) on the founding
+    /// declaration: the medium must run its acoustic law (the passage's return is that law's; the
+    /// full medium's return owes `B(δu, ·)` and its finite cross term, open), the carried material
+    /// must lie on its grains and keep the founding bank's capacity, dissipation and boundary, and
+    /// the bank's state is opened through a producer declared at the continuation's clock reading.
+    pub fn remount(
+        medium: FluidMedium,
+        vertices: Vec<usize>,
+        founding: Bank,
+        reservoir: Reservoir,
+        continuation: &Continuation,
+    ) -> Result<Self, FluidError> {
+        if medium.couplings() != Couplings::Acoustic {
+            return Err(FluidError::Holon(HolonError::Unsupported {
+                what: "a cross-medium passage over the full medium",
+                reason: "its return owes the transport's variation B(δu, ·) and its finite cross term; the passage runs the acoustic law",
+            }));
+        }
+        let grains = continuation.grains.iter().map(|l| Lattice::new(*l)).collect();
+        let bank = founding.succeeded(continuation.weights.clone(), grains, continuation.carried.clone())?;
+        let medium = Arc::new(medium);
+        let step = medium.tick_length().clone();
+        let family = ReceivingFamily::of(&founding, &step)?;
+        let port = PressurePort::attach(&medium, vertices, bank.holon()?)?;
+        let n = bank.nodes();
+        let m = port.vertices().len();
+        let mut clock = Clock::unwound(step)?;
+        clock.advance(&BigUint::from(continuation.commit));
+        let clock = Arc::new(clock);
+        let producer = JointProducer::declared(
+            JointLaw::new(port.bank_law().clone(), 2 * n)?,
+            Arc::clone(&medium),
+            Arc::clone(&clock),
+        )?;
+        let held = Held::Opened(producer.open(
+            HolonState::at(continuation.bank.clone(), continuation.commit),
+            &medium,
+            &clock,
+        )?);
+        let read = ExactRatMatrix::shaped(
+            m,
+            2 * n,
+            (0..m)
+                .map(|j| {
+                    (0..2 * n)
+                        .map(|i| {
+                            if i < n {
+                                Rat::zero()
+                            } else {
+                                bank.boundary.get(i - n, j).cloned().unwrap_or_else(|_| Rat::zero())
+                            }
+                        })
+                        .collect()
+                })
+                .collect(),
+        )?;
+        let face = ReceiverFace::new(read.clone(), ExactRatMatrix::zero(m, 0)?, zeros(m), zeros(m))?;
+        let receipt = ReceiptLaw::new(2 * n, read.to_rows(), vec![RegionChart::rate(); m])?;
+        let fluid = FluidState::at(
+            continuation.pressure.clone(),
+            continuation.velocity.clone(),
+            continuation.clock,
+        );
+        Ok(Self {
+            medium,
+            clock,
+            producer,
+            held,
+            port,
+            bank,
+            founding,
+            fluid,
+            face,
+            receipt,
+            family,
+            reservoir,
+            deposits: continuation.deposits,
+        })
+    }
+
+    /// [definition] **The continuing state** ([`Continuation`]).
+    pub fn continuation(&self) -> Continuation {
+        let reached = self.held.reached().state();
+        Continuation {
+            clock: self.fluid.clock(),
+            pressure: self.fluid.pressure().to_vec(),
+            velocity: self.fluid.velocity().to_vec(),
+            commit: reached.commit,
+            bank: reached.configuration.clone(),
+            weights: self.bank.weights().to_vec(),
+            grains: self.bank.grains().iter().map(Lattice::exponent).collect(),
+            carried: self.bank.carried().to_vec(),
+            deposits: self.deposits,
+        }
+    }
+
+    pub fn medium(&self) -> &FluidMedium {
+        &self.medium
+    }
+
+    pub fn bank(&self) -> &Bank {
+        &self.bank
+    }
+
+    pub fn founding(&self) -> &Bank {
+        &self.founding
+    }
+
+    pub fn family(&self) -> &ReceivingFamily {
+        &self.family
+    }
+
+    pub fn fluid(&self) -> &FluidState {
+        &self.fluid
+    }
+
+    pub fn port(&self) -> &PressurePort {
+        &self.port
+    }
+
+    /// The bank's bound state.
+    pub fn held(&self) -> &HolonState {
+        self.held.reached().state()
+    }
+
+    /// One port tick of `port`'s law from `(fluid, bank)`, with its readings: the medium's port
+    /// receipt, the bank's checked advance, the globe's face and the tick's balances.
+    fn port_tick(
+        &self,
+        port: &PressurePort,
+        fluid: &FluidState,
+        bank: &HolonState,
+        arrival: &[Rat],
+    ) -> Result<(FluidState, crate::holon::conformance::CheckedAdvance, Vec<Rat>, TickReading), FluidError> {
+        let ported = self.medium.tick_with_port(fluid, port, bank, arrival)?;
+        let checked = ported
+            .bank
+            .ok_or_else(|| refused("every tick of the acoustic law is a shear tick with its port"))?;
+        let face = port
+            .bank_law()
+            .kinds(&checked.declared().advance)?
+            .external
+            .flow()
+            .to_vec();
+        let medium = ported.tick.balance.clone();
+        let own = checked.balance().clone();
+        if !medium.is_exact() || !own.is_exact() {
+            return Err(refused("the medium's and the bank's balances close exactly"));
+        }
+        let interface = &medium.port - &ported.arrival + &own.port;
+        let heat = &medium.dissipated + &own.dissipated;
+        let joint = &medium.stored_change + &own.stored_change;
+        let declared = &ported.arrival - &heat
+            + &medium.active
+            + &medium.discretization_defect
+            + &own.active
+            + &own.discretization_defect
+            + &own.deposition_work;
+        let residual = &joint - &declared;
+        let received = self.reservoir.receive(&heat);
+        let entropy = ClosedEntropy {
+            ensemble: SymbolicSurprisal::zero(),
+            bath: BathEntropy::Exact(
+                SymbolicSurprisal::term(2, received.entropy)
+                    .map_err(|_| refused("a rational entropy is a form over the prime two"))?,
+            ),
+        };
+        let second_law = entropy.second_law()?;
+        let reading = TickReading {
+            medium,
+            bank: own,
+            arrival: ported.arrival,
+            interface,
+            heat,
+            joint,
+            residual,
+            entropy,
+            second_law,
+        };
+        Ok((ported.tick.next, checked, face, reading))
+    }
+
+    /// A counterfactual passage of `port`'s law from `(fluid, bank)`: never adopted.
+    fn run(
+        &self,
+        port: &PressurePort,
+        fluid: &FluidState,
+        bank: &HolonState,
+        arrival: &Arrival,
+        silent: bool,
+    ) -> Result<Trajectory, FluidError> {
+        let vertices = self.medium.torus().vertices();
+        let mut trajectory = Trajectory::opened(fluid, &bank.configuration);
+        let (mut fluid, mut bank) = (fluid.clone(), bank.clone());
+        for tick in 0..arrival.waveform.len() {
+            let sources = if silent {
+                zeros(vertices)
+            } else {
+                arrival.at(tick, vertices)
+            };
+            let (next, checked, face, reading) = self.port_tick(port, &fluid, &bank, &sources)?;
+            fluid = next;
+            bank = checked.into_state();
+            trajectory.pressure.push(fluid.pressure().to_vec());
+            trajectory.velocity.push(fluid.velocity().to_vec());
+            trajectory.bank.push(bank.configuration.clone());
+            trajectory.face.push(face);
+            trajectory.ticks.push(reading);
+        }
+        Ok(trajectory)
+    }
+
+    /// The forced passage of `port`'s law from rest at the passage's clock.
+    fn forced(&self, port: &PressurePort, arrival: &Arrival) -> Result<Trajectory, FluidError> {
+        let rest = FluidState::at(
+            zeros(self.medium.torus().vertices()),
+            zeros(self.medium.torus().edges()),
+            self.fluid.clock(),
+        );
+        let commit = self.held().commit;
+        self.run(
+            port,
+            &rest,
+            &HolonState::at(zeros(2 * self.bank.nodes()), commit),
+            arrival,
+            false,
+        )
+    }
+
+    /// `½ Σ_t |n_t|²` of a trajectory's faces.
+    fn score(faces: &[Vec<Rat>]) -> Rat {
+        faces.iter().map(|face| dot(face, face)).sum::<Rat>() * half()
+    }
+
+    /// [definition; agent-inferred, October 11] **Receive an arrival** (module header, "Perception
+    /// is the news on the globe's modes"): the free continuation first (a counterfactual of the same
+    /// law, state and clock), then the executed ticks, the bank's bound continuation carried by its
+    /// producer and checked against the port's checked advance, then the forced passage from rest,
+    /// checked to equal the executed less the free state by state and face by face.
+    pub fn receive(&mut self, arrival: &Arrival) -> Result<Perception, FluidError> {
+        let vertices = self.medium.torus().vertices();
+        if arrival.vertex >= vertices {
+            return Err(FluidError::Shape {
+                what: "an arrival's vertex",
+                expected: vertices,
+                found: arrival.vertex,
+            });
+        }
+        let opened = self.fluid.clock();
+        let free = self.run(&self.port, &self.fluid, self.held(), arrival, true)?;
+        let mut executed = Trajectory::opened(&self.fluid, &self.held().configuration);
+        for tick in 0..arrival.waveform.len() {
+            let sources = arrival.at(tick, vertices);
+            let (next, checked, face, reading) =
+                self.port_tick(&self.port, &self.fluid, self.held(), &sources)?;
+            let bound = self.producer.interact(
+                self.held.reached(),
+                &self.medium,
+                &self.clock,
+                checked.input(),
+                &self.face,
+                &self.receipt,
+            )?;
+            let step = bound
+                .forward
+                .into_present()
+                .ok_or_else(|| refused("the bank's bound step returns its forward"))?;
+            if step.step().next_state() != *checked.reached() {
+                return Err(refused(
+                    "the bank's bound continuation reaches the port's checked bank state",
+                ));
+            }
+            self.held = Held::Stepped(Box::new(step));
+            self.fluid = next;
+            executed.pressure.push(self.fluid.pressure().to_vec());
+            executed.velocity.push(self.fluid.velocity().to_vec());
+            executed.bank.push(self.held().configuration.clone());
+            executed.face.push(face);
+            executed.ticks.push(reading);
+        }
+        let forced = self.forced(&self.port, arrival)?;
+        for (run, quiet, once) in [
+            (&executed.pressure, &free.pressure, &forced.pressure),
+            (&executed.velocity, &free.velocity, &forced.velocity),
+            (&executed.bank, &free.bank, &forced.bank),
+            (&executed.face, &free.face, &forced.face),
+        ] {
+            for ((a, b), c) in run.iter().zip(quiet.iter()).zip(once.iter()) {
+                if sub(a, b) != *c {
+                    return Err(refused(
+                        "the news is the forced passage from rest whatever the Holarchy carried",
+                    ));
+                }
+            }
+        }
+        let news = forced.face.clone();
+        let modes = self.family.read(&forced.bank[1..])?;
+        let excited = modes.iter().filter(|m| !m.silent).map(|m| m.mode).collect();
+        let silent = modes.iter().filter(|m| m.silent).map(|m| m.mode).collect();
+        let reached = forced
+            .bank
+            .iter()
+            .position(|state| state.iter().any(|x| !x.is_zero()));
+        let torus = self.medium.torus();
+        let distance = self
+            .port
+            .vertices()
+            .iter()
+            .map(|vertex| torus.distance(arrival.vertex, *vertex))
+            .min()
+            .unwrap_or(0);
+        Ok(Perception {
+            opened,
+            ticks: executed.ticks,
+            score: Self::score(&news),
+            news,
+            modes,
+            excited,
+            silent,
+            reached,
+            distance,
+            weights: self.bank.weights().to_vec(),
+            forced,
+            arrival: arrival.clone(),
+        })
+    }
+
+    /// The return's chart of the current law, checked against a forced passage of it.
+    fn chart_checked(&self, arrival: &Arrival, forced: &Trajectory) -> Result<ReturnChart, FluidError> {
+        let chart = ReturnChart::new(&self.medium, self.port.vertices(), &self.bank)?;
+        let vertices = self.medium.torus().vertices();
+        for t in 0..forced.face.len() {
+            let point = Point {
+                p: forced.pressure[t].clone(),
+                u: forced.velocity[t].clone(),
+                y: forced.bank[t].clone(),
+            };
+            let next = chart.forward(&point, &arrival.at(t, vertices), None)?;
+            if next.p != forced.pressure[t + 1]
+                || next.u != forced.velocity[t + 1]
+                || next.y != forced.bank[t + 1]
+                || chart.face(&forced.bank[t], &forced.bank[t + 1])? != forced.face[t]
+            {
+                return Err(refused(
+                    "the return's chart reproduces the executed tick exactly (the transpose is of the executed motion)",
+                ));
+            }
+        }
+        Ok(chart)
+    }
+
+    /// [definition; agent-inferred, October 11] **The comparison's return** ([`Covector`]): refused
+    /// for a perception produced under another law than the passage's current one.
+    pub fn returned(&self, perception: &Perception) -> Result<Covector, FluidError> {
+        if perception.weights != self.bank.weights() {
+            return Err(refused("a return uses the operands that produced the perception"));
+        }
+        let forced = &perception.forced;
+        let chart = self.chart_checked(&perception.arrival, forced)?;
+        let ticks = forced.face.len();
+        let mut covector = Point {
+            p: zeros(self.medium.torus().vertices()),
+            u: zeros(self.medium.torus().edges()),
+            y: chart.face_covector(forced.face.last(), None)?,
+        };
+        let mut gradient = zeros(self.bank.weights().len());
+        let mut multipliers = vec![Vec::new(); ticks];
+        for t in (0..ticks).rev() {
+            let (previous, mu) = chart.transpose(&covector)?;
+            gradient = add(
+                &gradient,
+                &chart.material(&mu, &forced.bank[t], &forced.bank[t + 1])?,
+            );
+            multipliers[t] = mu;
+            covector = previous;
+            let direct = chart.face_covector(
+                if t >= 1 { forced.face.get(t - 1) } else { None },
+                forced.face.get(t),
+            )?;
+            covector.y = add(&covector.y, &direct);
+        }
+        let reached = gradient
+            .iter()
+            .enumerate()
+            .filter(|(_, g)| !g.is_zero())
+            .map(|(k, _)| k)
+            .collect();
+        Ok(Covector {
+            covector: gradient,
+            reached,
+            multipliers,
+        })
+    }
+
+    /// The tangent passage's faces along `direction` (the forced passage's tangent).
+    fn tangent(&self, chart: &ReturnChart, forced: &Trajectory, direction: &[Rat]) -> Result<Vec<Vec<Rat>>, FluidError> {
+        let vertices = self.medium.torus().vertices();
+        let silent = zeros(vertices);
+        let mut point = Point {
+            p: zeros(vertices),
+            u: zeros(self.medium.torus().edges()),
+            y: zeros(2 * self.bank.nodes()),
+        };
+        let mut faces = Vec::with_capacity(forced.face.len());
+        for t in 0..forced.face.len() {
+            let extra = chart.directed(direction, &forced.bank[t], &forced.bank[t + 1])?;
+            let next = chart.forward(&point, &silent, Some(&extra))?;
+            faces.push(chart.face(&point.y, &next.y)?);
+            point = next;
+        }
+        Ok(faces)
+    }
+
+    /// The score of the forced passage under candidate weights (a probe: never adopted).
+    fn probe(&self, arrival: &Arrival, weights: &[Rat]) -> Result<(Rat, Trajectory), FluidError> {
+        let candidate = Bank {
+            ring: self.bank.ring.with_stiffness(weights.to_vec()).map_err(parametron)?,
+            ..self.bank.clone()
+        };
+        let port = self.port.with_bank(&self.medium, candidate.holon()?)?;
+        let forced = self.forced(&port, arrival)?;
+        Ok((Self::score(&forced.face), forced))
+    }
+
+    /// [definition; agent-inferred, October 11] **Deposit from a perception** (module header, "The
+    /// deposit"): the return, the certified step read at the material it publishes, each weight's landing on its
+    /// grain, the producer's storage return (`Q′ ⪯ (1 + ε)Q` and the work at the held state), and the
+    /// port joined to the successor. The commit's closed entropy account books no heat: every move
+    /// below a grain is carried, nothing is erased.
+    pub fn deposit(&mut self, perception: &Perception) -> Result<DepositReading, FluidError> {
+        let returned = self.returned(perception)?;
+        let forced = &perception.forced;
+        let chart = self.chart_checked(&perception.arrival, forced)?;
+        let weights = self.bank.weights().to_vec();
+        let direction: Vec<Rat> = returned.covector.iter().map(|g| -g.clone()).collect();
+        let alignment = dot(&direction, &direction);
+        let tangent = self.tangent(&chart, forced, &direction)?;
+        let tangent_pairing = (
+            -dot(&returned.covector, &direction),
+            -forced
+                .face
+                .iter()
+                .zip(&tangent)
+                .map(|(face, delta)| dot(face, delta))
+                .sum::<Rat>(),
+        );
+        if tangent_pairing.0 != tangent_pairing.1 {
+            return Err(refused(
+                "the return's pairing with a direction equals the tangent passage's (⟨g, Δ⟩ = Σ⟨n, δn⟩)",
+            ));
+        }
+        let curvature: Rat = tangent.iter().map(|delta| dot(delta, delta)).sum();
+        let scale = weights
+            .iter()
+            .zip(&direction)
+            .map(|(w, d)| d.abs() / w)
+            .fold(Rat::zero(), |best, v| if v > best { v } else { best });
+        let score = perception.score.clone();
+        let zero_commit = ClosedEntropy {
+            ensemble: SymbolicSurprisal::zero(),
+            bath: BathEntropy::Exact(SymbolicSurprisal::zero()),
+        };
+        let Some(mut step) = CertifiedStep::certify(&alignment, &curvature, &scale)? else {
+            return Ok(DepositReading {
+                returned,
+                step: None,
+                curvature,
+                probes: Vec::new(),
+                landings: Vec::new(),
+                before: weights.clone(),
+                after: weights,
+                epsilon: Rat::zero(),
+                storage: None,
+                bound: score.clone(),
+                published: score.clone(),
+                score,
+                tangent_pairing,
+                commit: zero_commit,
+            });
+        };
+        let mut probes = Vec::new();
+        let mut halvings = 0u32;
+        let (published, landings, after) = loop {
+            let landings = (0..weights.len())
+                .map(|k| {
+                    land_on_grain(
+                        self.bank.grains[k],
+                        &self.bank.carried[k],
+                        &(&step.step * &direction[k]),
+                    )
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            let candidate: Vec<Rat> = weights
+                .iter()
+                .zip(&landings)
+                .map(|(w, landing)| w + &landing.landed)
+                .collect();
+            if candidate.iter().all(Signed::is_positive) {
+                let (probed, _) = self.probe(&perception.arrival, &candidate)?;
+                let secant = (&probed - &score + &step.step * &alignment) * Rat::from_integer(2.into())
+                    / (&step.step * &step.step);
+                let admitted = step.admits(&secant);
+                probes.push(Probe {
+                    exponent: step.exponent,
+                    score: probed.clone(),
+                    secant,
+                    admitted,
+                });
+                if admitted {
+                    break (probed, landings, candidate);
+                }
+            }
+            halvings += 1;
+            if halvings > 64 {
+                return Err(refused("a step admitted at the material it publishes within 64 halvings"));
+            }
+            step = step.halved();
+        };
+        let epsilon = weights
+            .iter()
+            .zip(&after)
+            .map(|(w, v)| (v - w) / w)
+            .fold(Rat::zero(), |best, v| if v > best { v } else { best });
+        let successor = self.bank.succeeded(
+            after.clone(),
+            landings.iter().map(|l| l.lattice).collect(),
+            landings.iter().map(|l| l.carried.clone()).collect(),
+        )?;
+        let port = self.port.with_bank(&self.medium, successor.holon()?)?;
+        let law = JointLaw::new(port.bank_law().clone(), 2 * successor.nodes())?;
+        let (producer, storage) = self.producer.return_storage(
+            self.held.reached(),
+            &self.medium,
+            &self.clock,
+            law,
+            epsilon.clone(),
+            &self.receipt,
+        )?;
+        let storage_return = storage
+            .deposit
+            .present()
+            .cloned()
+            .ok_or_else(|| refused("a storage return owes its deposit"))?;
+        let reached = storage
+            .forward
+            .into_present()
+            .ok_or_else(|| refused("a storage return owes its forward"))?;
+        self.producer = producer;
+        self.held = Held::Opened(reached);
+        self.port = port;
+        self.bank = successor;
+        self.deposits += 1;
+        let bound = &score - &step.decrease();
+        Ok(DepositReading {
+            returned,
+            step: Some(step),
+            curvature,
+            probes,
+            landings,
+            before: weights,
+            after,
+            epsilon,
+            storage: Some(storage_return),
+            score,
+            bound,
+            published,
+            tangent_pairing,
+            commit: zero_commit,
+        })
+    }
+
+    /// [definition; agent-inferred, October 11] **The finite return identity** (module header) of a
+    /// deposit, read on the perception before it (its producing law and multipliers) and a
+    /// perception of the same arrival after it: every term is computed on its own, and `closes`
+    /// reads their sum against the exact change. Refused when the later perception is not of the same
+    /// arrival over the same span.
+    pub fn finite_return(
+        &self,
+        before: &Perception,
+        returned: &Covector,
+        after: &Perception,
+    ) -> Result<FiniteReturn, FluidError> {
+        if before.arrival != after.arrival || returned.multipliers.len() != before.news.len() {
+            return Err(refused("a finite return compares two passages of one arrival"));
+        }
+        let producing = Bank {
+            ring: self.bank.ring.with_stiffness(before.weights.clone()).map_err(parametron)?,
+            ..self.bank.clone()
+        };
+        let chart = ReturnChart::new(&self.medium, self.port.vertices(), &producing)?;
+        let delta = sub(&after.weights, &before.weights);
+        let first = dot(&returned.covector, &delta);
+        let mut cross = Rat::zero();
+        for (t, mu) in returned.multipliers.iter().enumerate() {
+            let here = sub(&after.forced.bank[t], &before.forced.bank[t]);
+            let next = sub(&after.forced.bank[t + 1], &before.forced.bank[t + 1]);
+            cross += dot(&delta, &chart.material(mu, &here, &next)?);
+        }
+        let change = &after.score - &before.score;
+        let quadratic = Self::score(
+            &before
+                .news
+                .iter()
+                .zip(&after.news)
+                .map(|(a, b)| sub(b, a))
+                .collect::<Vec<_>>(),
+        );
+        let closes = change == &first + &cross + &quadratic;
+        Ok(FiniteReturn {
+            change,
+            first,
+            cross,
+            quadratic,
+            closes,
+        })
+    }
+
+    /// [definition; agent-inferred, October 11] **Release from a declared prelude**: the passage's
+    /// current law run with nothing arriving from the medium at rest and the bank at `prelude`, for
+    /// `ticks` ticks (a counterfactual of the continuing law, never adopted); the boundary pressures
+    /// at every section and the ticks' balances.
+    pub fn release(&self, prelude: &[Rat], ticks: usize) -> Result<Release, FluidError> {
+        let rest = FluidState::at(
+            zeros(self.medium.torus().vertices()),
+            zeros(self.medium.torus().edges()),
+            self.fluid.clock(),
+        );
+        let silent = Arrival::new(0, zeros(ticks));
+        let trajectory = self.run(
+            &self.port,
+            &rest,
+            &HolonState::at(prelude.to_vec(), self.held().commit),
+            &silent,
+            true,
+        )?;
+        Ok(Release {
+            pressures: trajectory
+                .pressure
+                .iter()
+                .map(|p| self.port.vertices().iter().map(|v| p[*v].clone()).collect())
+                .collect(),
+            ticks: trajectory.ticks,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests;

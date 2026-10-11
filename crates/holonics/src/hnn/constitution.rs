@@ -656,6 +656,32 @@ impl Lattice {
         (quotient, Rat::new_raw(remainder >> shift, whole >> shift))
     }
 
+    /// [definition; agent-inferred, October 11; the library endgame record §6, L1] **The levels a
+    /// carried move needs to take a coordinate** (the grain follows the move; Lean
+    /// `HNN/LatticeDeposit/Rebase.rebase_lands_of_half_lt`): the least `j ≥ 0` with
+    /// `2^(−L−j)/2 < |r|`, so that the division with remainder at `2^(−L−j)` gives `r` a nonzero
+    /// quotient. `None` for `r = 0`, which no level lands, or past `u32` levels. The one owner of
+    /// the law: the HNN channel's refinement (`Constitution::refined_below_grain`) and the holon
+    /// locus's (`holon::deposition::land_on_grain`) both read it.
+    pub fn levels_to_land(&self, remainder: &Rat) -> Option<u32> {
+        let largest = remainder.abs();
+        if largest.is_zero() {
+            return None;
+        }
+        let mut levels = 0u32;
+        let mut half = self.unit() * rat(1, 2);
+        while half >= largest {
+            half = half * rat(1, 2);
+            levels = levels.checked_add(1)?;
+        }
+        Some(levels)
+    }
+
+    /// The finer lattice `2^(−L−levels)ℤ`, `None` past `u32` exponents.
+    pub fn finer(&self, levels: u32) -> Option<Self> {
+        self.exponent.checked_add(levels).map(Self::new)
+    }
+
     /// **The same division of a point given by its coordinate on a finer lattice** `2^(−L−k)ℤ`
     /// (Lean `quot`, `rem` at a point of `OnLattice (L + k)`): `P·2^(−L−k) = q·2^(−L) + ρ·2^(−L−k)`
     /// with `q = ⌊(P + 2^(k−1)) / 2^k⌋` (ties upward) and `ρ = P − q·2^k ∈ [−2^(k−1), 2^(k−1))`. It is
@@ -6209,12 +6235,10 @@ impl Constitution {
             if largest.is_zero() {
                 continue;
             }
-            let mut levels = 0u32;
-            let mut half = self.lattice(locus)?.unit() * rat(1, 2);
-            while half >= largest {
-                half = half * rat(1, 2);
-                levels = levels.checked_add(1).ok_or(HnnError::Lattice { locus })?;
-            }
+            let levels = self
+                .lattice(locus)?
+                .levels_to_land(&largest)
+                .ok_or(HnnError::Lattice { locus })?;
             let before: Vec<(Carrier, Carry)> = self
                 .carries
                 .iter()

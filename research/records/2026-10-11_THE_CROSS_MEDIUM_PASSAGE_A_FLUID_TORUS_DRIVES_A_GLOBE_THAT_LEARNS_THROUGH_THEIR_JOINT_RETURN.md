@@ -1,0 +1,333 @@
+# The cross-medium passage: a fluid torus drives a globe that learns through their joint return
+
+Refs #73 #63 #62. October 11. The join that makes the
+[library endgame](2026-10-11_THE_LIBRARY_ENDGAME_ONE_CATEGORY_OF_HOLONS_ONE_MOTION_AND_NOTHING_FROZEN.md)'s
+separate pieces one continuing process ("ear in the air"): L6's fluid medium with its pressure port, L7's globe
+receiver, L5a's media under the one Holon law, L1's never-stopping deposition and the grain that follows a move,
+G13's closed second law, and G14's producer-bound owners. Grades follow
+[the epistemic grades](../../docs/canon/EPISTEMIC_GRADES.md). Source on `claude/cross-medium-20261011`; its base is
+the integration branch at `ed75a4fb3` merged with G14's unsealed tip `f6e99bda0` (`492768b2f`).
+
+## 0. Brandon's request, and what this join is not
+
+[project-postulate] Brandon wants one continuing process traced end to end: arrivals change the field,
+comparisons return through the actual dynamics, learning changes the dynamics, and later perception and generation
+use the changed field, with phase, clocks and fibres kept. "We actively want the models to learn from failure and
+**never** be frozen." "Never the same, ever … none of the fires will be the same fire."
+
+[definition] The library is the subject. The fixture applies it: a 6×6 torus, a three-ring bank, a two-mode
+arrival. No owner reads the fixture, and no routine computes what the globe reports.
+
+## 1. The law, as built (owners and their equations)
+
+[definition; agent-inferred; implemented-exact] Each owner extended, with the concrete term it lacked.
+
+| Owner | What it lacked | What it now states |
+|---|---|---|
+| `holon::parametron` (`loaded::ring_port_holon`, `Parametron::holon_behind`) | a ring had one port per node, so a bank could meet a medium only nodewise | the ring behind a boundary incidence `P` (nodes × ports): `e_x = C f_ẋ + e_R + P e_P`, `f_P + Pᵀ f_x = 0`; power neutral (`f_ẋᵀC f_x − f_xᵀC f_ẋ = 0`) and Lagrangian, so the kernel form certifies it Dirac; `P = I` is the old ring |
+| `physics::fluid::medium` (`Couplings`, `FluidMedium::acoustic`, `PortTick`) | the medium had one law, the full one, whose transport and face ticks are bilinear in the state, and no transpose | the **acoustic law** declared beside it: every tick the shears, linear in the state; what it omits is named (the transport `B(u, s)`; the face couplings, which move nothing on exact-gradient flows) |
+| `physics::fluid::medium::port` (`PressurePort`) | one vertex and a one-port ring; the parts' check read the raw advance | a boundary of distinct vertices joined to a bank with one port per vertex, `(⊔_j N_(v_j)) ⋈ bank` by `Holon::interconnect`; the whole's and the bank's advances are the checker's issues (`check_declared_advance`, G14); an arrival at a boundary vertex enters the boundary's inflow |
+| `receiver::globe` (`CausalChord::second_order`, `GaussianChart`, `PhaseSeries`) | the globe of a bank behind a boundary was built only inside `hnn::wave`; a mode had no chart in which to read its phase and whole turns | the chord of `C ẍ + D ẋ + K x = P u` read at the boundary; a simple line whose residue field is `ℚ(i)` reads a state as `φ(α r + β A r) = α + βλ ∈ ℚ(i)`, `φ(Av) = λφ(v)`, anchored at the mode's response to its first boundary channel; the series of points, quadrances and the windings of `log(φ_t : 1)` continued through the passage (`ratio::LogRatio::continued`) |
+| `holon::deposition` (`land_on_grain`, `GrainLanding`) and `hnn::constitution` (`Lattice::levels_to_land`, `Lattice::finer`) | the grain that follows a move existed only for the HNN's contact channels, with its law inline in `refined_below_grain` | the refinement law is one `Lattice` method, read by the HNN channel (unchanged behaviour) and by a holon locus's landing: `r + δ = q·u + r′`, and a nonzero move that takes no coordinate refines the locus's grain by the least `j` with `u·2^(−j)/2 < |r + δ|` |
+| `physics::fluid::medium::passage` (new submodule of the medium owner: `Bank`, `CrossMediumPassage`, `ReceivingFamily`, `Continuation`) | nothing ran the pieces as one continuing Holarchy | the passage below |
+
+[definition; agent-inferred] **The passage.** The medium under its acoustic law and the bank behind its boundary are
+one Holarchy at the port. Each tick, the medium's shears run with the boundary's divergence shear solved by the
+Holarchy and checked against its parts (C1). The bank's continuation is bound to its producer: each tick it is
+advanced by `JointProducer::interact` at the boundary's midpoint pressures, and checked equal to the port's checked
+bank advance. Its material changes only through `JointProducer::return_storage`, which certifies `Q′ ⪯ (1 + ε)Q` and
+reads the work at the held state. Nothing steps a medium by a second rule.
+
+[definition; agent-inferred] **The consumer equations**, each checked exactly where it is consumed:
+
+```text
+C1    advance(⊔N ⋈ bank)(inflow + a) = (q⁺, bank(p̄)),  K q⁺ = node update(a + s),  s_j = −(bank port rate j)
+C6    ΔE_s + ΔE_bank = P_arrival − (bank dissipation + viscous heat),  interface power = 0,  residual = 0
+news  executed − free = forced passage from rest, state by state and face by face
+G14   bank's bound step (JointProducer::interact) = the port's checked bank advance
+return  the chart's forward = the executed forced tick, every tick;  ⟨g, Δ⟩ = Σ_t ⟨n_t, δn_t⟩ on the tangent passage
+finite  φ(θ′) − φ(θ) = ⟨g, Δθ⟩ + Σ_t (h/2)⟨μ_t, ΔG(e_t + e_(t+1))⟩ + ½Σ_t |n′_t − n_t|²
+step  ηC₀ ≤ a, ηc ≤ 1, then admits(C_η) at the landed θ′: φ(θ′) ≤ φ(θ) − ½ηa exactly
+later  the later arrival's score = the certifying probe's φ(θ′), exactly
+C5    continuing, warm and cold remounts: equal perceptions, deposits and continuations
+C8    torus translated, rings permuted: equal balances, news, mode readings, steps; covector and landings permuted
+```
+
+[definition; agent-inferred] **The declared comparison.** The face is the rate the globe returns at its boundary,
+`n_t = Pᵀ(v_t + v_(t+1))/2` (the midpoint rate the bank's bond carries). The comparison is the news against the
+Holarchy's own free continuation, and its score is `φ = ½ Σ_t |n_t|²`: the surprise of a Gaussian chart, what the
+participant's continuation did not carry. On a linear globe the news is the forced response, so descending it lowers
+the globe's response on the lines the arrival excited: the later identical arrival is less surprising to this
+receiver. That is habituation, not prediction: a receiver whose own free continuation carries the arrival would
+predict it, and no such participant is built here (§4).
+
+[definition; agent-inferred] **The deposit's choices, each with its reason.**
+- Direction `Δ = −g` in the stiffness weights' own coordinates: the weights carry no Gram, so the identity metric is
+  the declared one.
+- Covector scale `c = max_k |Δ_k|/w_k`: `ηc ≤ 1` keeps every weight's move within its own value, so a step never
+  crosses a weight's zero.
+- Curvature: `C₀`, the Gauss–Newton term `Σ_t |δn_t|²` of the tangent passage, sets the first step. The score along
+  the ray is a rational function with no certified global bound, so the curvature is then read where the step
+  would publish. Each weight's move `ηΔ_k` is landed on its grain, a probe passage runs at the landed material
+  `θ′`, and `C_η = 2(φ(θ′) − φ(θ) + ηa)/η²` is its secant on the step's quadratic model (`CertifiedStep::admits`,
+  the fixed point the owner already names). The certificate is the exact descent at what is published:
+  `φ(θ′) ≤ φ(θ) − ½ηa`.
+  - The first version probed the ray's own point `θ + ηΔ`, and its stiffness carried the covector's thousand-bit
+    digits into every probe tick. That run passed its projection and is reported incomplete (§7).
+- Grain: each weight's grain is the coarsest dyadic lattice holding its founding value, the declaration's own, not a
+  tuned one.
+- F9's first branch: the founding storage form `blockdiag(K, C)` is declared full rank and checked by exact inertia,
+  and every successor is certified again, so no deposit has a silent direction to reopen.
+- Thermal unit: the reservoir's Clausius entropy `Q/T` is booked in bits under the declared unit `k_B ln 2`. The
+  passage's mechanical state is one point, so its ensemble entropy does not change.
+
+
+## 2. Acceptance (fixed before the build) and the readings
+
+[definition] **The fixture** (`physics/fluid/medium/passage/tests.rs`). The 6×6 torus is under its acoustic law with
+`K = ρ₀ = 1`, `ν = 0` and `h = 1/2` (`h²β = 2 < 4`). The boundary is `(5, 0)` and `(1, 0)`, mirror images under
+`x ↦ −x`. The bank has three rings with `C = 1`, `D = 1/4` and stiffness weights `65/64`, `145/64` and `257/64`, so
+its lines are `(s + 1/8)² + ω²` at `ω = 1, 3/2, 2`. The rings at `ω = 1` and `ω = 3/2` (S₁, S₂) are joined to both
+boundary vertices with one orientation. The ring at `ω = 2` is joined with opposite orientations: a pair contact
+between the two vertices. The arrival enters at `(3, 3)`, five hops from each boundary vertex and on the mirror axis:
+`a_t = Re z₁ᵗ + Re z₂ᵗ` for `t < 12`, with `z₁ = (15 + 8i)/17` and `z₂ = (55 + 48i)/73` (the Cayley images at `h` of
+`i` and `3i/2`), then silence, over 24 ticks. The reservoir is at `T = 3`.
+
+**Reading at a grain.** Exact values run to about a thousand bits within 24 ticks. The full exact values are in the
+receipts (`main.log`). Where a value is quoted here as `[lo, hi)`, it is read at a declared grain: its octave `2^e`
+and its mantissa class at grain 16, an enclosure with exact endpoints. Every equality and order below was decided on
+the exact values.
+
+**(a) Composition and thermodynamics** (C1, C6, C9). Every tick of every passage closes:
+- the joint residual is exactly `0`, and the interface power is exactly `0`;
+- the closed second law is `Certified`, the reservoir's `Q/T ≥ 0` beside a zero ensemble change;
+- the Holarchy's checked advance equals its parts' on every shear tick, checked inside the tick.
+
+Over the first passage, the arrival delivered `[13/4, 27/8)`, stored as `[21/8, 11/4)` and heated as `[21/32, 11/16)`.
+The equality `delivered = stored + heat` is exact. The deposit's commit books the work `−[29/128, 15/64)` at the held
+state, with storage `[31/64, 1/2) → [1/4, 17/64)`, `after − before = work` exactly. It books no heat, because every
+remainder is carried, so its closed account is `0 + 0`, `Certified`. F9: the founding storage form's inertia is
+`(6, 0, 0)`.
+
+**(b) Perception through the medium.**
+- **The cone.** The arrival vertex is 5 hops from each boundary vertex. The forced bank state is exactly zero through
+  tick 5 and first nonzero after tick 6 (`reached = distance + 1`): one hop per tick, then the boundary's own tick.
+- **The silence.** The globe's three lines are `s² + s/4 + 65/64`, `s² + s/4 + 145/64` and `s² + s/4 + 257/64`
+  (modes 0, 1, 2). The news excites modes 0 and 1. Mode 2, the contact, is silent: every state's part on it is
+  exactly zero at every tick.
+- **The silence is the arrival's** (the discriminating contrast). The same arrival entered at `(2, 3)`, off the
+  mirror axis, excites `[0, 1, 2]`.
+- **The first points** (tick 6, exact, in each mode's own chart; `1727057` is prime, the boundary block's
+  determinant per tick):
+  - mode 0: `203445/(2⁴·1727057) + i·6165/(2·1727057)`, quadrance `43822330425/(2⁸·1727057²)`;
+  - mode 1: `190245/(2⁴·1727057) + i·17295/(2²·1727057)`, quadrance `40979032425/(2⁸·1727057²)`.
+
+  From tick 7 the arrival's own `17·73` enters every denominator.
+- **Magnitude and phase with their carry.** Each tick reads as `[octave of the quadrance, its class at grain 16]`,
+  then the exact octant of the point (`o0`–`o7` counterclockwise), then the winding of the lift.
+  - mode 0: 6 `[−15,14] o0 w0`; 7 `[−9,8] o0 w0`; 8 `[−5,0] o0 w0`; 9 `[−3,0] o0 w0`; 10 `[−3,12] o0 w0`;
+    11 `[−3,8] o1 w0`; 12 `[−3,7] o2 w0`; 13 `[−3,13] o3 w0`; 14 `[−2,2] o4 w1`; 15 `[−2,12] o4 w1`;
+    16 `[−1,4] o5 w1`; 17 `[−1,3] o5 w1`; 18 `[−1,1] o6 w1`; 19 `[−1,7] o7 w1`; 20 `[−1,7] o0 w1`;
+    21 `[−1,4] o0 w1`; 22 `[−1,5] o1 w1`; 23 `[−1,5] o1 w1`; 24 `[−1,3] o2 w1`.
+  - mode 1: 6 `[−15,12] o0 w0`; 7 `[−9,6] o0 w0`; 8 `[−6,13] o0 w0`; 9 `[−4,10] o0 w0`; 10 `[−3,4] o1 w0`;
+    11 `[−3,2] o2 w0`; 12 `[−3,8] o3 w0`; 13 `[−2,1] o4 w1`; 14 `[−2,3] o5 w1`; 15 `[−2,5] o5 w1`;
+    16 `[−2,3] o6 w1`; 17 `[−3,15] o7 w1`; 18 `[−2,12] o0 w1`; 19 `[−1,5] o0 w1`; 20 `[−1,4] o1 w1`;
+    21 `[−1,2] o2 w1`; 22 `[−2,10] o3 w1`; 23 `[−2,0] o4 w2`; 24 `[−2,5] o5 w2`.
+  - mode 2: zero at every tick, with no lift (`None`).
+
+  No lift restarted. Mode 1 turns faster than mode 0 (2 turns against 1 by tick 24), as its line's frequency `3/2`
+  against `1` says.
+- **The score.** `φ = ½ Σ_t |n_t|² ∈ [13/2, 27/4)`.
+
+**(c) Learning changes the dynamics.**
+- **The return.** The covector is exactly `0` on the contact's weight. The loci it reached are `[0, 1]` (sparse
+  binding: the contact's displacement is zero on the forced passage, so `G′₂` meets nothing). The adjoint's check
+  `⟨g, Δ⟩ = Σ_t ⟨n_t, δn_t⟩` holds exactly on the tangent passage.
+- **The certified step.** `a = |g|² ∈ [18, 19)`, `C₀ ∈ [50, 52)` (`a/C₀ ∈ [23/64, 3/8)`) and
+  `c ∈ [15/4, 31/8)` (`1/c ∈ [1/4, 17/64)`). Both bounds give `η = 2⁻²`. The first probe was admitted: at the
+  published material the score reads the curvature `[19, 20)`, so `ηC_η ≤ a`.
+- **The landing.** Every weight landed on its own grain `2⁻⁶`, with no refinement: no move lay below its grain on
+  this fixture. The refinement branch is checked at its owner instead
+  (`a_move_below_its_grain_refines_the_grain_and_lands`): a move of `1/1000` at `2⁻⁶` takes no coordinate,
+  refines 3 levels, lands `1/512` at `2⁻⁹` and carries `−61/64000`.
+  - weight 0: `65/64 → 3/64` (landed `−31/32`);
+  - weight 1: `145/64 → 175/64` (landed `15/32`);
+  - weight 2 (the contact): `257/64` unchanged (landed `0`, carried `0`).
+
+  The carried remainders are exact (about 1100 bits, in the receipts). `ε = 6/29` (weight 1's growth `30/145`), and
+  the producer certified `Q′ ⪯ (1 + 6/29)Q` by exact inertia.
+- **The scores, on the same declared comparison.** `φ(θ) ∈ [13/2, 27/4)`. The certified bound is
+  `φ(θ) − ½ηa ∈ [17/4, 9/2)`. The published material reads `φ(θ′) ∈ [21/8, 11/4)`, with
+  `φ(θ′)/φ(θ) ∈ [25/64, 13/32)`. The order `φ(θ′) < φ(θ) − ½ηa < φ(θ)` is exact.
+- **The later identical arrival.** A new occurrence: the Holarchy still carries the first arrival, and its executed
+  balances differ tick by tick from the first's. Its news equals the forced passage under `θ′` (checked state by
+  state), and its score equals the certifying probe's `φ(θ′)` exactly.
+- **The finite return identity.** `Δφ = ⟨g, Δθ⟩ + cross + quadratic` closes exactly:
+  - `Δφ ∈ −[4, 17/4)`;
+  - `⟨g, Δθ⟩ ∈ −[9/2, 19/4)`;
+  - `cross ∈ −[31/32, 1)`;
+  - `quadratic ∈ [25/16, 13/8)`.
+
+  The cross term the frozen-operand transpose omits lies between `31/152` and `2/9` of the first-order term's size
+  here, with the same sign.
+- **The order on each mode** (read through the founding charts, tick by tick, the later quadrance against the
+  first's; counts below, equal, above):
+  - mode 0: `[10, 5, 9]`, sums `[15/2, 31/4) → [25/4, 13/2)`, ratio `[13/16, 27/32)`;
+  - mode 1: `[7, 5, 12]`, sums `[21/4, 11/2) → [17/2, 9)`, ratio `[25/16, 13/8)`. **The order does not hold on
+    mode 1.** Its content grew while the face's surprise fell: the deposit raised its line toward `175/64` and
+    lowered mode 0's to `3/64`, and the face reads their sum at the boundary;
+  - mode 2: `[0, 24, 0]`, zero throughout, untouched.
+
+  The five equal ticks on modes 0 and 1 are the ticks before the arrival reached the bank, where both readings are
+  zero. Final windings: mode 0 `1 → 1`, mode 1 `2 → 2`.
+- [definition] **What it is.** On a linear globe this is habituation, the surprise lowered by detuning the excited
+  lines, not prediction (§1).
+
+**(d) Generation from the changed field.**
+- **The prelude.** Every ring is displaced by `x = 1`, at rest, with the medium at rest. The learned Holarchy and,
+  separately, a founding one each release 16 ticks with nothing arriving. Every tick closes as in (a).
+- **The exact consequence.** The release's odd part at the boundary, `p(5,0) − p(1,0)`, is equal under the learned
+  and founding laws at every section. The contact lives in the mirror's odd subspace, and the deposit moved only
+  even-subspace material. The even part differs: at section 1, `p(5,0) + p(1,0)` is `778856/1679245` learned against
+  `989320/1727057` founding.
+- **The independent globe** (a separate occurrence of the founding bank, at rest, receiving the released boundary
+  pressures as its port efforts). It reads the contact line identically on both releases: 16 `[octave, class]`
+  readings with octants and windings, ending `w2`. It reads the S lines differently:
+  - learned release: mode 0 ends `[−2, 14] o2 w1`, mode 1 ends `[−2, 14] o5 w2`;
+  - founding release: mode 0 ends `[−1, 10] o0 w1`, mode 1 ends `[−5, 7] o3 w1`.
+
+  The full series are in the receipts.
+- **The chord residues against the learned modes.** The learned bank's lines are `s² + s/4 + 3/64`,
+  `s² + s/4 + 175/64` and `s² + s/4 + 257/64`. Their residues on the boundary's four entries, in `ℚ[x]/(p_k)`, are:
+  - `2x + 3/4` on every entry;
+  - `(2/87)x + 175/348` on every entry;
+  - `±((1/64)x + 257/512)` with the contact's signs.
+
+  The founding lines `65/64` and `145/64` had `(1/16)x + 65/128` and `(1/36)x + 145/288`; the contact's is
+  unchanged. The learned S₁ line `(s + 1/8)² + 1/32` has an irrational frequency, so its residue field is no longer
+  the Gaussian field. This is why the declared receiving family keeps the founding charts.
+
+**(e) Continuation (C5).** After a first reception and deposit (the 16-tick span with an 8-tick burst), the
+continuing passage, a warm remount (its in-memory continuation) and a cold remount (its exact text, 19644 bytes,
+read back) each received the arrival again and deposited. All three gave equal perceptions (every tick's balance,
+news, mode reading and score), equal deposit readings (covector, step, probes, landings, `ε`, storage return) and
+equal continuations. The second deposit's weights are `1/64`, `61/16` and `257/64`.
+
+Each remount opens the bank's state through a producer declared at the continuation's clock reading
+(`JointProducer::open` refuses another commit), and re-founds the port's Holarchy from the founding declaration
+with the carried material on its grains. The continuation carries no producing-return data: each return is read
+afresh from its own perception's forced passage, with no tape.
+
+**(f) Faces (C8).** The torus translated by `(2, 3)` and the rings reordered `(contact, S₂, S₁)`:
+- **What moves:** the boundary vertices (indices `[5, 1] → [19, 21]`), the arrival vertex (`21 → 5`), the ring order
+  and every ring-indexed reading. The covector and the landings are permuted with the rings, and equal ring by ring.
+- **What is kept, exactly:** every tick's balance, every news value, every mode reading (lines, points, quadrances,
+  windings: the charts' anchors move with the state, and the points do not), the score, the step, every probe and
+  the storage return.
+
+**The open residual, measured** (Codex's condition 1, its second branch). The full medium runs one turn of seven
+couplings per acoustic tick: the shears, four transport colours and two face colours. It ran with the same bank,
+boundary and arrival, from rest, against the acoustic law, for 6 turns.
+- The face ticks moved nothing on this exact-gradient flow.
+- The two laws agree at the boundary, and the banks agree, through turn 5. Meanwhile the transport changes the
+  interior pressures at 5, 13, 23 and 31 of 36 vertices (turns 2–5).
+- At turn 6 the boundary pressures differ by `[13/512, 27/1024)` and `[7/256, 29/1024)`. The two differences are
+  unequal, so the transport, executed colour by colour, does not keep the arrival's mirror symmetry. Under the full
+  law the contact line would not stay silent: its silence here is the acoustic law's, with the transport `B(u, s)`
+  open.
+- The full law's exact carrier reached `2^9113·3·17^597·73^624·847984987` in one denominator by turn 6 (15447 bits).
+  The acoustic passage's bank state carries 22 bits after its sixth tick (the development read). Turn 6 took 41 s of the run's 47 s. A seventh turn
+  was not run: the medium's charted solve on a declared lattice is the owed term, not a larger deadline.
+
+
+## 3. Refusals kept
+
+- `CrossMediumPassage::remount` refuses the full medium. Its return owes the transport's variation `B(δu, ·)` and the
+  finite cross term `B(δu, δv)`, and no frozen-advector return is admitted (Codex's condition 1). The residual is
+  measured instead (§2, the open residual).
+- `Bank::found` refuses a singular capacity, a storage form that is not full rank (F9), and a weight off a dyadic grain.
+  Every successor is checked again.
+- `returned` refuses a perception produced under another law: a return uses its producing operands.
+- The return's chart refuses to be used unless its forward reproduces every executed tick exactly.
+- `deposit` refuses an unadmitted step after 64 halvings. It never raises a limit.
+- `PressurePort::attach` refuses a repeated vertex, a bank whose port count is not the boundary's, the complex fibre,
+  and the loaded ring (the Holarchy owner's refusal, G2).
+- `tick_with_port` refuses an arrival off the shear tick: a source acts in the divergence shear.
+- `finite_return` refuses two passages of different arrivals.
+
+
+## 4. What this checkpoint does not claim (Codex's condition 5)
+
+[definition] What this checkpoint does not claim. Each item stays open at its owner.
+- **The HNN thermal join.** The passage books its heat to an ideal reservoir (G13's scope). It is not the HNN's thermal
+  join, which consumes actual word, deposition, pump and dissipative work through shared thermal ports.
+- **The carried phase comparison's physical consumer.** The mode charts read phase and whole turns. The declared
+  comparison is the face's modulus, so nothing consumes the phase as a comparison.
+- **Moving support.** The support is fixed, so measure and whole-fibre transport are not touched.
+- **Coupled finite-bath evolution.** The bath is ideal, and no temperature moves.
+- **The full medium's return.** The transport `B(u, s)` and its finite cross term are outside the acoustic law. Their
+  return is open, and their size on this passage is measured, not modelled.
+- **Generic `HolonLaw` media.** The passage runs the acoustic medium and any linear parametron bank behind any boundary.
+  A third medium cannot join the return, because `HolonLaw` has no tangent or transpose facet: the return's chart is
+  the acoustic medium's and the bank's, checked against their executed ticks. That facet is the missing term.
+- **Prediction.** On a linear globe the news is the forced response, so learning from it is habituation (§1).
+- **Dormant-mode reconstruction, shape selection and speech.** None is claimed (Codex's condition 2).
+- **Charts that move.** The declared receiving family is fixed at the founding. A receiver whose charts follow the
+  learned lines would need its own transport square.
+
+
+## 5. Lean obligations (#62)
+
+Owed in #62, none written here:
+- the ring behind a boundary is Dirac (`f_P + Pᵀ f_x = 0`, `e_x = C f_ẋ + e_R + P e_P`, power neutral and Lagrangian);
+- the boundary port's joint midpoint equals its parts';
+- the acoustic law is the full law's motion on exact-gradient flows, less `B(u, s)`;
+- the news is the forced passage for a linear tick (`executed − free = run(0, a)`);
+- the finite return identity with its cross term, for a midpoint block `S W⁺ = R W + hF·in` whose generator is affine in
+  the weights;
+- the Gaussian mode chart `φ(Av) = λφ(v)` on a simple quadratic line with `b − a²/4` a rational square;
+- Not owed: the step admitted at its exact secant is `Holon/Deposition.certified_step_descends` as it stands. Its
+  hypothesis `hmodel` is the quadratic model at the point taken, which holds with equality at `C = C_η`, and
+  `hstep` is `ηC_η ≤ a`.
+- The grain landing at a holon locus reads `HNN/LatticeDeposit/Rebase.rebase_lands_of_half_lt`, which is queued for
+  its check.
+
+
+## 6. Recorded failures checked
+
+Each choice, with the recorded failure it could repeat:
+- **An authored routine standing in for learning.** The globe reads modes through the chord's own projectors and
+  charts. No routine computes a mode or its content, and the deposit is the existing certified step on the return's
+  covector. The arrival's two lines are the fixture's terrain, generated exactly, and no owner reads them.
+- **Seen material graded as unseen.** The later arrival is the same arrival, declared as such. Its readings are
+  reported as habituation on that arrival, never as generalization.
+- **Bits read as progress.** No code length is read. The score's order is reported with every mode's own order beside
+  it.
+- **A located cause carried unrepaired** (the frozen-advector omission). The passage refuses the full medium. The
+  acoustic law's return is exact with its finite cross term, and the omitted transport is measured.
+- **An uncertified deposition step.** The step is admitted at its own ray by an exact secant. The storage growth is
+  certified by the producer, and the finite identity closes exactly.
+- **A refusal answered with a larger limit.** The halving bound is fixed at 64 and was never raised. No run was
+  relaunched with a larger deadline.
+- **A design thought in the programming language.** The bank is a parametron behind a boundary, the reading is lines
+  and their charts, and the move is a landing on a grain.
+
+
+## 7. Receipts
+
+[Receipts](receipts/2026-10-11-cross-medium/RECEIPT.md), on the worktree's own target with 5 build jobs and 4 test
+threads, each run in its own user scope under an 8 GiB aggregate cap:
+- **The base.** The gate at the merged base (`492768b2f`) passes check and lints. Its one doctest failure is G14's
+  `hnn::port::ReturnCapability` guard (`compile_fail,E0423`, which compiles to E0603): inherited from `f6e99bda0`,
+  not a merge seam, and left to G14.
+- **The first run of every passage test together** was planned at one to three minutes, unmeasured. It stopped at its
+  300 s deadline: incomplete, and not relaunched with a larger one.
+  - The development read gave the unit costs: per tick 4–531 ms, rising with the exact carrier (the bank's
+    denominator 857 bits by tick 35); one reception 18,676 ms.
+  - The located cause: each probe evaluated `θ + ηΔ`, whose stiffness carried the covector's thousand-bit digits.
+  - The repair is the declared read: the probe runs at the landed material, the passage is 24 ticks, and the open
+    residual is measured over 6 turns.
+- **The main test** then ran 65,828 ms of a 150 s projection. On the committed source every touched test passes:
+  164, with the development read ignored. The passage tests pass (5) with readings identical line for line, and the
+  gate passes check and lints with the inherited doctest failure alone.
+
