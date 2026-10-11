@@ -112,12 +112,20 @@ poles ⊆ eigenvalues with strict inclusion for an unexcited or unobserved mode
 `det(sI − A)` and already clears every entry, so a release removes only factors every entry
 cancels (`release_cancels`).
 
-[definition] **Its Rust realization is retired.** `holonics::receiver::causal_chord` built
-`H(s) = C adj(sI − A) B / det(sI − A)` exactly over `ℚ`. Once `hnn::modes` retired (U2) it had no
-library caller, and it was retired at U3's second loop, September 28
-([history at `c10acca9`](https://github.com/brandonrdug/holonics/blob/c10acca9/crates/holonics/src/receiver/causal_chord.rs)).
-Its pole readings re-entered `ratio::polynomial`, which stays their owner. The laws only it carried
-are kept here, so that an owner which needs the chord can re-enter them:
+[definition] **Its Rust realization re-entered as the globe receiver** (October 11).
+`holonics::receiver::causal_chord` built `H(s) = C adj(sI − A) B / det(sI − A)` exactly over `ℚ`.
+Once `hnn::modes` retired (U2) it had no library caller, and it was retired at U3's second loop,
+September 28 ([history at `c10acca9`](https://github.com/brandonrdug/holonics/blob/c10acca9/crates/holonics/src/receiver/causal_chord.rs)).
+It re-entered with an executing consumer as `holonics::receiver::globe::CausalChord`, read by
+`hnn::wave::WavePort::{globe, perceive}` ([the globe record](../research/records/2026-10-11_THE_GLOBE_RECEIVER_READS_AN_ARRIVAL_ON_ITS_INTERIOR_MODES_THROUGH_ITS_CAUSAL_CHORD.md)):
+the lines are now the irreducible factors of `det(sI − A)` over `ℚ`
+(`ratio::polynomial::irreducible_factorization`), the chord is decomposed into exact partial
+fractions over them, each line carries its rational projector `P_k = E_k(A)`, and the chord's
+Cayley series is the impulse response of its implicit-midpoint realization. The pole readings stay
+in `ratio::polynomial`. The laws only the retired realization carried are kept below. The globe owner
+realizes the construction, cancellation, the naming of a pole by its factor and the simple residue;
+the Laurent head of a pole of order above one, the resolvent at a Gaussian point with its index, and
+the cospectral pair are read only here:
 - [proved-standard] **The exact construction.** One Faddeev–LeVerrier recurrence returns both halves
   of `C adj(sI − A) B / det(sI − A)`. With `M_0 = 0`, `M_k = A M_(k−1) + c_(n−k+1) I` and
   `c_(n−k) = −tr(A M_k)/k` for `k = 1, …, n`, it gives `det(sI − A) = Σ_k c_k s^k` and

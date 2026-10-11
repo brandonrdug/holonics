@@ -171,9 +171,11 @@ use crate::hnn::HnnError;
 use crate::hnn::constitution::Lattice;
 use crate::hnn::contact::symmetric;
 use crate::hnn::ring::{ResonatorOperands, ResonatorRemainders, ResonatorStep};
+use crate::ratio::linear::ExactRatMatrix;
 use crate::ratio::linear::inertia::inertia;
 use crate::ratio::linear::vector::dot;
 use crate::ratio::{Rat, integer};
+use crate::receiver::globe::CausalChord;
 
 mod target;
 pub use target::{DeclaredMetric, ReadingMetric, TargetReceiving, TargetStep};
@@ -495,6 +497,165 @@ impl WavePort {
         }
         self.tick += 1;
         Ok(received)
+    }
+}
+
+// -------------------------------------------------------------------------------------------
+// the port's ring as a globe: its reflection read on its modes (the globe record)
+
+/// [definition; agent-inferred, October 11; the
+/// [globe record](../../../../research/records/2026-10-11_THE_GLOBE_RECEIVER_READS_AN_ARRIVAL_ON_ITS_INTERIOR_MODES_THROUGH_ITS_CAUSAL_CHORD.md)
+/// §2; the endgame record §3d] **What the port's ring perceived of a matched wave: the news.** The
+/// counterfactual is the port's own free continuation, its own tick run from the same state and clock
+/// with nothing arriving; what the arrival changed is the executed reading less that continuation.
+/// It carries the executed ticks and the free ticks, each closing its balance; the news of the
+/// emission `n_t = e_t − e^free_t` (`e_t = b_t − a_t e_c = −(2/Y) ω_t` over every coordinate); its
+/// split on the ring's modes, `n^(k)_t = C_e P_k (x̄_t − x̄^free_t)` with `x̄_t` the tick's midpoint
+/// state; what the arrival left on each mode at the section after the last tick,
+/// `P_k (x_L − x^free_L)`; and the modes it excited there.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Perception {
+    pub ticks: Vec<ReceivedTick>,
+    /// The free continuation's ticks: the same port, state and clock under a silent wave.
+    pub free: Vec<ReceivedTick>,
+    /// `[tick]`: the emission's news `e_t − e^free_t`.
+    pub news: Vec<Vec<Rat>>,
+    /// `[mode][tick]`: the mode's share of the news, over every coordinate of the port.
+    pub modal_news: Vec<Vec<Vec<Rat>>>,
+    /// `[mode]`: `P_k (x_L − x^free_L)`, as `[u, w]`: what the arrival left on the mode.
+    pub section: Vec<[Vec<Rat>; 2]>,
+    /// The modes on which the arrival left a nonzero section state.
+    pub excited: Vec<usize>,
+}
+
+impl WavePort {
+    /// The port's continuous law `ẋ = Ax + Bβ`, `e = C_e x` on `x = (u, w)`: `u̇ = w`,
+    /// `C ẇ = β − (I/Y + D) w − K u`, `e = −(2/Y) w`. Refused for a singular `C` (the descriptor
+    /// chord is owed).
+    fn globe_law(&self) -> Result<[ExactRatMatrix; 3], HnnError> {
+        let n = self.operands.width();
+        let (capacity, stiffness, dissipation) = self.operands.material().forms();
+        let inverse = capacity.inverse().map_err(|_| HnnError::Resonator {
+            ring: self.operands.ring(),
+            what: "the port's globe reads an invertible capacity C; the descriptor chord is owed",
+        })?;
+        let admittance = self.operands.admittance();
+        let damping = ExactRatMatrix::identity(n)?
+            .scaled(&(Rat::one() / admittance))
+            .add(dissipation)?;
+        let stiff = inverse.multiply(stiffness)?;
+        let damp = inverse.multiply(&damping)?;
+        let interior = ExactRatMatrix::shaped(
+            2 * n,
+            2 * n,
+            (0..2 * n)
+                .map(|i| {
+                    (0..2 * n)
+                        .map(|j| match (i < n, j < n) {
+                            (true, false) if j - n == i => Rat::one(),
+                            (true, _) => Rat::zero(),
+                            (false, true) => -stiff.get(i - n, j).expect("in range").clone(),
+                            (false, false) => -damp.get(i - n, j - n).expect("in range").clone(),
+                        })
+                        .collect()
+                })
+                .collect(),
+        )?;
+        let source = ExactRatMatrix::shaped(
+            2 * n,
+            1,
+            (0..2 * n)
+                .map(|i| vec![if i < n { Rat::zero() } else { inverse.get(i - n, self.coordinate).expect("in range").clone() }])
+                .collect(),
+        )?;
+        let gain = -integer(2) / admittance;
+        let read = ExactRatMatrix::shaped(
+            n,
+            2 * n,
+            (0..n)
+                .map(|i| (0..2 * n).map(|j| if j == n + i { gain.clone() } else { Rat::zero() }).collect())
+                .collect(),
+        )?;
+        Ok([interior, source, read])
+    }
+
+    /// [definition; agent-inferred, October 11] **The port's ring as a globe**: the causal chord
+    /// `H(s) = C_e(sI − A)⁻¹B` of its continuous law (`receiver::globe`), from the incident amplitude
+    /// on the driven coordinate to the emission on every coordinate. Its lines are the irreducible
+    /// factors of `det(C s² + (I/Y + D) s + K)` over `ℚ`; no eigenvector is declared (where
+    /// [`ModalReader`] reads the full state, this reads it on the ring's own modes).
+    pub fn globe(&self) -> Result<CausalChord, HnnError> {
+        let [interior, source, read] = self.globe_law()?;
+        Ok(CausalChord::new(interior, source, read)?)
+    }
+
+    /// [definition; agent-inferred, October 11] **Receive a matched wave and read its news on the
+    /// ring's modes** (the globe record §2). The ring executes its own tick (the owner's solve, each
+    /// balance closing before the state commits); a copy of the port at the same state and clock runs
+    /// the same tick under a silent wave (its free continuation, the counterfactual); and each tick's
+    /// midpoint difference `x̄_t − x̄^free_t` is split by the globe's projectors. The tick is the
+    /// implicit midpoint of `ẋ = Ax + Bβ` read at `x̄_t`, linear in `(x, β)`, so the news is the forced
+    /// response from rest whatever the port carried, and the consumer equation is, for every mode `k`
+    /// and tick `t`,
+    ///
+    /// ```text
+    /// n_t = e_t − e^free_t = Σ_k n^(k)_t ,   n^(k)_t = C_e P_k (x̄_t − x̄^free_t) = Σ_(j ≤ t) M^(k)_j a_(t−j)
+    /// Σ_j M^(k)_j z^(−j) = (N_k / p_k^(m_k))((2/h)(z − 1)/(z + 1))      (CausalChord::mode_series)
+    /// ```
+    ///
+    /// because `P_k` commutes with `(I − hA/2)⁻¹(I + hA/2)` and `C(x_t + x_(t+1))/2` has the
+    /// transfer `H((2/h)(z − 1)/(z + 1))` exactly. Refused for a globe that is not this port's
+    /// (`globe` must be [`Self::globe`]'s return) and on a lattice, where the carried state is split
+    /// by error feedback and the modal split of its remainders is owed. A refused tick leaves the
+    /// port where that tick found it, as [`Self::receive`] does.
+    pub fn perceive(&mut self, globe: &CausalChord, wave: &MatchedWave) -> Result<Perception, HnnError> {
+        if self.lattice.is_some() {
+            return Err(HnnError::Wave { what: "the modal split of a lattice-carried state is owed; perceive on the exact law" });
+        }
+        let [interior, source, read] = self.globe_law()?;
+        if globe.interior() != &interior || globe.source() != &source || globe.read() != &read {
+            return Err(HnnError::Wave { what: "the globe read here is the port's own chord" });
+        }
+        let mut continuation = self.clone();
+        let silent = MatchedWave::new(wave.admittance.clone(), wave.hop.clone(), vec![Rat::zero(); wave.len()])?;
+        let free = continuation.receive(&silent)?.collect::<Result<Vec<_>, _>>()?;
+        let ticks = self.receive(wave)?.collect::<Result<Vec<_>, _>>()?;
+        let midpoint = |tick: &ReceivedTick| -> Vec<Rat> {
+            tick.step
+                .input
+                .iter()
+                .zip(&tick.step.state)
+                .flat_map(|(before, after)| before.iter().zip(after).map(|(a, b)| (a + b) / integer(2)))
+                .collect()
+        };
+        let modes = globe.modes();
+        let mut news = Vec::with_capacity(ticks.len());
+        let mut modal_news = vec![Vec::with_capacity(ticks.len()); modes.len()];
+        for (driven, quiet) in ticks.iter().zip(&free) {
+            news.push(driven.emission().iter().zip(quiet.emission()).map(|(a, b)| a - b).collect());
+            let difference: Vec<Rat> = midpoint(driven).iter().zip(midpoint(quiet)).map(|(a, b)| a - b).collect();
+            for (k, mode) in modes.iter().enumerate() {
+                modal_news[k].push(read.apply(&mode.projector().apply(&difference)?)?);
+            }
+        }
+        let n = self.operands.width();
+        let left: Vec<Rat> = self
+            .state
+            .iter()
+            .flatten()
+            .zip(continuation.state.iter().flatten())
+            .map(|(a, b)| a - b)
+            .collect();
+        let mut section = Vec::with_capacity(modes.len());
+        let mut excited = Vec::new();
+        for (k, mode) in modes.iter().enumerate() {
+            let part = mode.projector().apply(&left)?;
+            if part.iter().any(|x| !x.is_zero()) {
+                excited.push(k);
+            }
+            section.push([part[..n].to_vec(), part[n..].to_vec()]);
+        }
+        Ok(Perception { ticks, free, news, modal_news, section, excited })
     }
 }
 
