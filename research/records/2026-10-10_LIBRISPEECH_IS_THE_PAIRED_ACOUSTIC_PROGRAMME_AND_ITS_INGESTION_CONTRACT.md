@@ -1657,3 +1657,41 @@ review pending at the R3 pin]
     - An index of contexts: no cell-to-successor table.
     - Seen material graded as unseen: no capability claim.
     - The unit-affine owner (R3.1) is not a prerequisite. It stays an optional context capability.
+  - **R3.2 stays unadopted** (Codex 52b0d309, reviewer 61c5c2f3, October 11).
+    - The reviewer's constructive scope is joined, as the sealed scope that adoption would build:
+      - a private sealed driven variant of `Encoded`, built only by an `hnn::encoding` constructor from the actual
+        field and source ring;
+      - no caller-supplied `T`, `B` or matrix, and no `KnownTruth` cast;
+      - the bare, byte and located refusals kept;
+      - the lock-and-carry clock (`t ≤ 2`);
+      - the injection square certified at actual ingest with the actual ring ticks and the transported bins;
+      - the complete first and ordered-pair `SourceMoment` carried into the native Word;
+      - then `stage_endpoint`, the transcript ingest, `receiving_carrier` and `receive_endpoint`, with `R_T` acquired
+        from training only.
+    - Its fixed entrance acceptance is the reviewer's:
+      - an input that no autonomous `D`-state source reproduces still enters;
+      - split and whole ingests agree across carry and aeon boundaries;
+      - an invalid class, a foreign chart or a fold is refused before publication;
+      - relabelling leaves native conduct equivalent;
+      - representative noncommuting orders are distinguished where the admitted modes read them, and collisions stay
+        explicit fibres.
+    - **The guard 9 bar.** THE_MACHINE (guard 9, "No residue chart" and "Exterior data waits for its encoding")
+      forbids a chart placed at first arrival, and refuses the moment chart over exterior codes. Relabelling invariance
+      is necessary, but it does not discharge that bar.
+    - **Learned against declared, stated explicitly.**
+      - *Declared:* the moment chart (the field's own rotor and node-0 injection), the lock-and-carry clock, and the
+        map from exterior codes to field classes (the boundary's equality register).
+      - *Learned:* nothing at the entrance. What is learned is downstream, in the deposits (`TargetReceiving`'s
+        cumulative law and the natively trained `R_T`).
+      - So the class map is the open term.
+    - **The two equations owed before adoption.**
+      - *The admission equation.* The partition of exterior codes into classes must come from a founded object, for
+        example injection fibres that the machine's own comparison or deposition founds. First arrival may then only
+        fix the gauge of an already-founded partition (Codex 52b0d309). A raw code basis ordered by first arrival is
+        not a founding.
+      - *The receiver-family equation.* `ker E` must be insensitive to the endpoint's admitted future: for every
+        endpoint form `φ` and every admitted action word `w`, `φ T_w v = 0` for `v ∈ ker E ∩ R`. Either the
+        transport closure of the endpoint's forms is the observing family of `Encoding::found`, or a descent witness
+        for them is supplied. The entry decoder `D` is not equated with the producing `R_T`, nor `ker E` with
+        `ker R_T`, without that join.
+    - If R3.2 is adopted, THE_MACHINE guard 9 is amended in the same change. It is never bypassed.
