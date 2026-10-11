@@ -16,6 +16,7 @@ use crate::hnn::port::{ChangeCovector, Deposit, WordReturn};
 use crate::hnn::propagation::transit_variation;
 use crate::hnn::ratio::{HolonRatio, target_phases};
 use crate::hnn::retention::Diamond;
+use crate::holon::variation::{ColumnError, ColumnLaw, TickColumns};
 
 mod rebase;
 pub mod gain;
@@ -85,8 +86,8 @@ pub struct VariationReading {
 pub struct HeldContactVariation {
     producing: Constitution,
     references: Vec<Rat>,
-    coordinates: Vec<ContactCoordinate>,
-    columns: Vec<EndChange>,
+    /// The live columns, one owner ([`TickColumns`]): the coordinates are its directions.
+    columns: TickColumns<ContactCoordinate, EndChange>,
     budget: VariationBudget,
     reading: VariationReading,
     action: ContactVariationAction,
@@ -114,6 +115,22 @@ pub struct HeldContactComparison {
 
 fn refuse<T>(reason: &'static str) -> Result<T, HnnError> {
     Err(HnnError::Unadmitted { reason })
+}
+
+impl From<ColumnError> for HnnError {
+    fn from(error: ColumnError) -> Self {
+        match error {
+            ColumnError::Population {
+                directions,
+                columns,
+            } => HnnError::Shape {
+                what: "one tangent column per contact coordinate",
+                expected: directions,
+                found: columns,
+            },
+            ColumnError::TickCount => HnnError::CountOverflow,
+        }
+    }
 }
 
 fn values(change: &EndChange) -> impl Iterator<Item = &Rat> {
@@ -322,8 +339,7 @@ impl HeldContactVariation {
         let mut retained = Self {
             producing: theta.clone(),
             references,
-            coordinates,
-            columns: vec![zero; parameters],
+            columns: TickColumns::new(coordinates, vec![zero; parameters])?,
             budget,
             reading: VariationReading {
                 parameters,
@@ -344,7 +360,7 @@ impl HeldContactVariation {
         &self.reading
     }
     pub fn coordinates(&self) -> &[ContactCoordinate] {
-        &self.coordinates
+        self.columns.directions()
     }
     pub fn action(&self) -> ContactVariationAction {
         self.action
@@ -356,7 +372,7 @@ impl HeldContactVariation {
     }
     /// Current full-state columns, not a history. Discrete phase tags are the primal tags.
     pub fn columns(&self) -> &[EndChange] {
-        &self.columns
+        self.columns.columns()
     }
 
     pub(crate) fn matches(&self, theta: &Constitution, carry: &ReceptionCarry) -> bool {
@@ -365,13 +381,14 @@ impl HeldContactVariation {
             && carry.conductances == self.references
             && self
                 .columns
+                .columns()
                 .iter()
                 .all(|chi| chi.resonator_phases == carry.change.resonator_phases)
     }
 
     pub(crate) fn admit_ticks(&self, ticks: usize) -> Result<(), HnnError> {
         let count = ticks
-            .checked_mul(self.coordinates.len())
+            .checked_mul(self.columns.directions().len())
             .and_then(|n| n.checked_add(self.reading.column_ticks))
             .ok_or(HnnError::CountOverflow)?;
         if count > self.budget.column_ticks {
@@ -382,7 +399,13 @@ impl HeldContactVariation {
 
     fn read_bits(&mut self) -> Result<(), HnnError> {
         let mut bits = self.producing.exact_bits();
-        for value in self.columns.iter().flat_map(values).chain(&self.references) {
+        for value in self
+            .columns
+            .columns()
+            .iter()
+            .flat_map(values)
+            .chain(&self.references)
+        {
             bits = bits
                 .checked_add(value.numer().bits())
                 .and_then(|n| n.checked_add(value.denom().bits()))
@@ -392,11 +415,13 @@ impl HeldContactVariation {
         // a separate measured peak resident set, not inferred from this bit count.
         for value in self
             .columns
+            .columns()
             .iter()
             .flat_map(|chi| chi.resonator_phases.iter().flatten())
             .copied()
             .chain(
-                self.coordinates
+                self.columns
+                    .directions()
                     .iter()
                     .flat_map(|c| [c.contact, c.family, c.row, c.column]),
             )
@@ -449,6 +474,7 @@ impl HeldContactVariation {
         }
         let mut columns: Vec<_> = self
             .columns
+            .columns()
             .iter()
             .cloned()
             .map(|chi| interior_of(word.field, chi))
@@ -468,23 +494,33 @@ impl HeldContactVariation {
         Ok(columns)
     }
 
-    /// Advance columns through this Word's recorded producing ticks. All primal states and
-    /// midpoints come from this Word; this is no second simulation of the physical passage.
-    pub(crate) fn advanced(&self, word: &Word<'_>, opened: &[EndChange]) -> Result<Self, HnnError> {
-        self.advance_contact_columns(word, opened, |_, _| Ok(()))
-    }
-
-    /// The one column transport, optionally observed BEFORE its producing junction.
-    /// The observer writes only its own transient reading; it changes no current column.
-    fn advance_contact_columns(&self, word: &Word<'_>, opened: &[EndChange],
-        mut observe: impl FnMut(usize, &[EndChange]) -> Result<(), HnnError>) -> Result<Self, HnnError>
-    {
-        if opened.len() != self.coordinates.len() {
+    /// [definition; agent-inferred, October 11] **Run the Word with these columns advancing in its
+    /// live tick.** The Word executes `ticks` full ticks from its unrun opening, and the columns
+    /// follow each tick as it finishes ([`Word::run_live`], [`TickColumns::advance`]): the column at
+    /// tick `t+1` is `J_(t+1) = T_t J_t + b_t` from that tick's own executed state and midpoint
+    /// ([`ExecutedTick`]), overwritten in place, with the tick's primal states and midpoints never
+    /// read back from the Word's record. `observe(tick, columns)` sees the columns entering each
+    /// tick, before they advance through it; it writes only its own transient reading and changes
+    /// no column. This is the one column transport of the held variation: the Word and the columns
+    /// run together, so there is no second simulation of the physical passage and no per-occurrence
+    /// replay of it.
+    pub(crate) fn run_live(
+        &self,
+        word: &mut Word<'_>,
+        ticks: usize,
+        opened: &[EndChange],
+        mut observe: impl FnMut(&ExecutedTick<'_>, &[EndChange]) -> Result<(), HnnError>,
+    ) -> Result<Self, HnnError> {
+        if opened.len() != self.columns.directions().len() {
             return refuse("the contact column transport preserves its complete parameter population");
         }
-        let count = word
-            .ticks()
-            .checked_mul(self.coordinates.len())
+        if word.ticks() != 0 || opened != self.opened(word)?.as_slice() {
+            return refuse(
+                "the live columns follow the Word from its unrun opening, the held opening differential",
+            );
+        }
+        let count = ticks
+            .checked_mul(self.columns.directions().len())
             .ok_or(HnnError::CountOverflow)?;
         let column_ticks = self
             .reading
@@ -495,7 +531,7 @@ impl HeldContactVariation {
             return refuse("the held contact variation exceeds its fixed column-tick budget");
         }
         let mut next = self.clone();
-        next.columns = opened.to_vec();
+        next.columns.set(opened.to_vec())?;
         next.reading.column_ticks = column_ticks;
         next.reading.words = next
             .reading
@@ -504,17 +540,74 @@ impl HeldContactVariation {
             .ok_or(HnnError::CountOverflow)?;
         next.reading.next_tick = word
             .opened_at()
-            .checked_add(word.ticks())
+            .checked_add(ticks)
             .ok_or(HnnError::CountOverflow)?;
-        for t in 0..word.ticks() {
-            observe(t, &next.columns)?;
-            for (coordinate, chi) in next.coordinates.iter().zip(&mut next.columns) {
-                *chi = word.contact_first_variation(t, chi, coordinate, &next.producing)?;
-            }
-            next.read_bits()?;
-        }
+        let law = ContactColumns {
+            field: word.field,
+            theta: &self.producing,
+        };
+        let mut live = Vec::new();
+        word.run_live(ticks, &mut |tick| {
+            observe(tick, next.columns.columns())?;
+            live.push(next.columns.columns().to_vec());
+            next.columns.advance(&law, tick)?;
+            next.read_bits()
+        })?;
         next.read_bits()?;
+        // [TEMPORARY, to be deleted with the recorded loop in the next commit] The live columns equal
+        // the columns advanced from the Word's recorded ticks, at every tick and at the end.
+        let mut recorded = opened.to_vec();
+        let mut seen = Vec::new();
+        for t in 0..ticks {
+            seen.push(recorded.clone());
+            let tick = word.executed_at(t);
+            for (coordinate, chi) in self.columns.directions().iter().zip(&mut recorded) {
+                *chi = law.transport(&tick, coordinate, chi)?;
+            }
+        }
+        if seen != live || recorded != next.columns.columns() {
+            return refuse("the live columns equal the columns advanced from the recorded ticks");
+        }
+        println!(
+            "live==recorded: ticks {ticks}, parameters {}, nonzero end entries {}, nonzero entering entries {}",
+            recorded.len(),
+            recorded.iter().flat_map(values).filter(|x| !x.is_zero()).count(),
+            seen.iter().flatten().flat_map(values).filter(|x| !x.is_zero()).count(),
+        );
         Ok(next)
+    }
+}
+
+/// [definition; agent-inferred, October 11] **The HNN's adapter of the column law**: the executed
+/// contact tick as the map on one coordinate's column. It is the existing full signed tick (no second
+/// homogeneous state engine; [`crate::hnn::prediction::physical_signed_tick`], which carries every
+/// ring and contact by the tick's linear operator at the pump's phase), then the contact's transit
+/// variation at the tick's own primal state and midpoint with zero state variation
+/// ([`crate::hnn::propagation::transit_variation`]), its forcing added at that contact's `u`/`w` and
+/// arrival slots; later signed ticks carry it to every ring. This is `J_(t+1) = T_t J_t + b_t(d)`
+/// for the coordinate `d`, with `T_t` the signed tick and `b_t` the transit's forcing. The one law
+/// of the held contact variation's columns and of [`MaterialTangent`](super::continuation::MaterialTangent).
+struct ContactColumns<'a> {
+    field: &'a Field,
+    theta: &'a Constitution,
+}
+
+impl ColumnLaw<ExecutedTick<'_>> for ContactColumns<'_> {
+    type Direction = ContactCoordinate;
+    type Column = EndChange;
+    type Error = HnnError;
+
+    fn transport(
+        &self,
+        tick: &ExecutedTick<'_>,
+        coordinate: &ContactCoordinate,
+        chi: &EndChange,
+    ) -> Result<EndChange, HnnError> {
+        tick.contact_variation(
+            chi,
+            coordinate.contact,
+            &coordinate_forms(self.field, self.theta, coordinate)?,
+        )
     }
 }
 
@@ -572,33 +665,22 @@ pub(crate) fn coordinate_forms(
     Ok(forms)
 }
 
-impl Word<'_> {
-    fn contact_first_variation(
-        &self,
-        t: usize,
-        chi: &EndChange,
-        coordinate: &ContactCoordinate,
-        theta: &Constitution,
-    ) -> Result<EndChange, HnnError> {
-        self.contact_forms_variation(t, chi, coordinate.contact, &coordinate_forms(self.field, theta, coordinate)?)
-    }
-
+impl ExecutedTick<'_> {
     /// [definition] **One tick of a contact material's first variation** at the form derivatives
-    /// `forms = [δC, δK, δD]` of contact `a`: the existing full signed tick used by physical
-    /// completion (no second homogeneous state engine), then the contact's transit variation at the
-    /// tick's own primal state and midpoint with zero state variation, its forcing added at this
-    /// contact's u/w and arrival slots; later signed ticks carry it to every ring. The one law of
-    /// the held contact variation's columns and of `MaterialTangent`.
-    pub(crate) fn contact_forms_variation(
+    /// `forms = [δC, δK, δD]` of contact `a`, for the tick just executed: the existing full signed
+    /// tick used by physical completion (no second homogeneous state engine), then the contact's
+    /// transit variation at the tick's own primal state and midpoint with zero state variation, its
+    /// forcing added at this contact's u/w and arrival slots; later signed ticks carry it to every
+    /// ring. `chi ↦ T_t chi + b_t`: the one law of the held contact variation's columns
+    /// ([`ContactColumns`]) and of `MaterialTangent`.
+    pub(crate) fn contact_variation(
         &self,
-        t: usize,
         chi: &EndChange,
         a: usize,
         forms: &[ExactRatMatrix; 3],
     ) -> Result<EndChange, HnnError> {
-        let ops = &self.operands;
-        let record = &self.passage[t];
-        let mut next = crate::hnn::prediction::physical_signed_tick(ops, chi, self.opened_at + t)?;
+        let ops = self.operands;
+        let mut next = crate::hnn::prediction::physical_signed_tick(ops, chi, self.clock)?;
         let contact = &ops.contacts()[a];
         let (from, to) = contact.ends();
         let width = contact.width();
@@ -612,9 +694,9 @@ impl Word<'_> {
             &zero_to,
             &zero_state,
             &zero_state,
-            &record.states[a][0],
-            &record.states[a][1],
-            &record.rates[a],
+            &self.contact_states[a][0],
+            &self.contact_states[a][1],
+            &self.contact_midpoints[a],
             forms,
         )?;
         next.arrivals[a] = [
@@ -627,7 +709,9 @@ impl Word<'_> {
         ];
         Ok(next)
     }
+}
 
+impl Word<'_> {
     pub(crate) fn compare_contacts_held(
         self,
         receiver: usize,
@@ -644,7 +728,7 @@ impl Word<'_> {
                 reason: "a held comparison consumes its actual source-bound Word",
             })?
             .clone();
-        if theta != held.producing || opened.len() != held.coordinates.len() {
+        if theta != held.producing || opened.len() != held.coordinates().len() {
             return refuse(
                 "the held comparison and every column keep their producing material identity",
             );
@@ -690,7 +774,7 @@ impl Word<'_> {
             })
             .collect::<Result<Vec<_>, _>>()?;
         let within_word = held
-            .coordinates
+            .coordinates()
             .iter()
             .map(|coordinate| {
                 let pull = &contact_returns[coordinate.contact].1;
@@ -719,7 +803,7 @@ impl Word<'_> {
                     .find(|s| s.gradient.family() == family_tag);
                 let mut descent = vec![vec![Rat::zero(); factor.columns()]; factor.rows()];
                 let mut column_power = Rat::zero();
-                for (i, coordinate) in held.coordinates.iter().enumerate() {
+                for (i, coordinate) in held.coordinates().iter().enumerate() {
                     if coordinate.contact == a && coordinate.family == family {
                         descent[coordinate.row][coordinate.column] = -total[i].clone();
                         column_power += opening_power(&ops, &opened[i])?;
@@ -801,7 +885,7 @@ impl Word<'_> {
         };
         Ok(HeldContactComparison {
             producing_commit: theta.commit(),
-            coordinates: held.coordinates.clone(),
+            coordinates: held.coordinates().to_vec(),
             ratio,
             pullback: back,
             opening,

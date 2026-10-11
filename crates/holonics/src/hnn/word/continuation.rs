@@ -1690,7 +1690,7 @@ impl MaterialDirection {
 /// - **Within the Word** (eq. 2): `χ_(k+1) = T_k χ_k + b_(a,k)`, where `T_k` is the tick's full
 ///   fixed-operand state map ([`crate::hnn::prediction::physical_signed_tick`]) and `b_(a,k)` the
 ///   transit's variation at the direction's forms with zero state variation
-///   (`propagation::transit_variation`). Both are [`Word::contact_forms_variation`], the one tick
+///   (`propagation::transit_variation`). Both are [`ExecutedTick::contact_variation`], the one tick
 ///   law it shares with the held contact variation's columns. The start state `(u_k, w_k)` and
 ///   midpoint `ω_k` are the Word's own passage record.
 /// - **At the opening:** `χ_0 = 0`, the held, parameter-independent opening.
@@ -2158,18 +2158,20 @@ impl MaterialTangent {
             });
         }
         let k = self.ticks;
-        let record = word.recorded().get(k).ok_or(HnnError::Unadmitted {
-            reason: "a material tangent follows a full tick the Word has executed",
-        })?;
-        if record.rates.is_empty() {
+        if word.recorded().get(k).is_none_or(|record| record.rates.is_empty()) {
             return Err(HnnError::Unadmitted {
-                reason: "a material tangent follows a full tick, not a last junction",
+                reason: "a material tangent follows a full tick the Word has executed, not a last junction",
             });
         }
+        // The tangent follows the tick just executed, the one law of the held columns
+        // ([`ExecutedTick::contact_variation`]): a Word that has run ahead of its tangent would need
+        // the earlier ticks' records, which the tangent does not read.
+        let tick = word.last_executed().filter(|tick| tick.index == k).ok_or(HnnError::Unadmitted {
+            reason: "a material tangent follows each full tick as it executes, never an earlier one",
+        })?;
         let a = self.direction.contact;
         let width = word.operands().contacts()[a].width();
-        self.tangent =
-            word.contact_forms_variation(k, &self.tangent, a, &self.direction.forms(width)?)?;
+        self.tangent = tick.contact_variation(&self.tangent, a, &self.direction.forms(width)?)?;
         self.ticks += 1;
         Ok(())
     }

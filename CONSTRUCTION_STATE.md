@@ -116,7 +116,7 @@ The helical code, the encoding every Holon carries, is defined in
 **October 9: the World teaches the contact material** (#73; the
 [held-carry record](research/records/2026-10-09_THE_ASKED_ENCOUNTER_TEACHES_THE_MATERIAL_THROUGH_ITS_HELD_CARRY.md)).
 - **The tangent:** a contact direction's forward tangent shares the held variation's one tick law
-  (`Word::contact_forms_variation`). It crosses the World port through the one live key, is credited
+  (`ExecutedTick::contact_variation`, advanced in the live tick by `holon::variation::TickColumns`). It crosses the World port through the one live key, is credited
   with the encounter's own comparison through the World's face, and continues into the next
   encounter. Each is checked against the actual World at second order. The queue passed the credit
   (4f248fac).
