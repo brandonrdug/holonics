@@ -276,6 +276,13 @@ The joined field is accepted only at its declared fixed-recording scope, not as 
        decision, subject to coherent reading-identity witnesses.
      - The existing affine source and pair joint step (`prediction.rs:3593` and after) fixes `R` and the exact linear
        Word; it does not supply this carried finite check. `FiniteDecrease`'s constructor rejects non-contact families.
+   - **Why independent certificates do not compose** (an exact counterexample, Codex f9ab2cb8; checked here).
+     - Take target class 0 and margin `z = R E`, starting from `R = 1`, `E = −1`, so `z = −1`.
+     - `R′ = −2` alone gives `z = 2`, and `E′ = 2` alone also gives `z = 2`. Each strictly improves `log(1 + e^{−z})`.
+     - Both together give `z = −4`, strictly worse than the start.
+     - The mixed term `ΔR ΔE` is the missing effect. An ordered contemporary re-read refuses the second step after the
+       first; stale independent reads would not.
+     - The example does not claim the native budget or cap would admit these particular moves.
    - **The published state and its energy.**
      - Only the actual already-executed end at tick `T` is published, crossed through each material move, with its own
        chart and split receipts and the actual `RecordingCarry`. No candidate-replay end is ever installed.
@@ -301,6 +308,12 @@ The joined field is accepted only at its declared fixed-recording scope, not as 
      with its positivity and its chart `X̂ = 2^{−k} I`.
    - A coordinate change with a correctly transported prior preserves the prior's dominance. It is not a repair of the
      relative prior weight.
+     - In a true scalar gauge `f′ = c f`, `H₀′ = c² H₀` and `W′ = W/c`, so the prior and the data Gram both scale by
+       `c²`.
+     - `with_scaled_prior` (`constitution.rs:2171-2184`, `k : u32`) cites a positivity margin of at least 1 in the
+       carried lattice certificate.
+     - Reducing physical prior dominance needs a changed material or prior law, with its units, exact chart, positivity
+       and deposition certificates (`M5′`). Covariance alone does not do it.
    - M2's contact `C`, `K` and `D` carry no `NormalLaw` prior. The question arises when `R` learns.
 4. **Alignment is optional annotation.**
    - Unaligned utterances enter paired learning immediately, with their correspondence unresolved and retained.
