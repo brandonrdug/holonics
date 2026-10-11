@@ -1452,3 +1452,40 @@ review pending at the R3 pin]
   - The duration-matched mismatch is the exterior grain `2^12` samples at `2^7·5^3` samples per second, a cell
     width of `2^5/5^3` s, with its within-cell remainder and residual duration confounding in scope. Its population
     and exclusions are fixed before any behavioural read. A two-utterance pilot fixes cost only.
+- **R3.0: does the field's own key location found a transcript chart?** (declared before any data; Codex 9de34a4e,
+  9df68d35; preparation only, not pairing).
+  - The first missing operand of the corpus contact: a transcript enters a field only as `Encoded::through` on a
+    chart the field's own key location founded. No chart has yet been founded on a LibriSpeech transcript.
+    - The October 5 emptiness of the stationary turn menu on text is evidence about a different navigator family,
+      never absence in the class-dependent advance owner read here.
+  - The corpus: the train-clean-100 transcripts in manifest order, coded at the exterior codec (`A`–`Z` to 0–25, the
+    apostrophe 26, the space 27, read for equality only): 28539 lines, 5269818 characters, none outside the codec.
+  - The capacity scope (agent-inferred): every helix the helix law admits with a receiving period of 28 (the
+    alphabet's size) or 29 (the least prime above) and a hidden period of 2 to 9. That is 11 frames, with joint
+    periods at most `261 = 3²·29`. The family `FrameFamily::pairs(9)` was rejected before data: every frame would
+    have read Narrow.
+  - The owner: `TransportLocation::locate_bounded` per frame within a declared work ceiling.
+    - A complete search reads its fibre with exact work.
+    - An unresolved one reports lower-bound work and its witnesses, none unique, never an empty or a refusal.
+    - A one-class fibre goes through `PassageChart::located` and `Encoding::found`. `Encoded::through` and the
+      `D E = ρ` join are owed if a chart founds.
+    - The unobserved classes are listed: such a class keeps the fibre plural.
+  - The pilot fixes the ceiling (`2^20` per frame) and the population count from its measured rate. No ceiling or
+    family is widened in response to Empty, Plural or Unresolved.
+  - **The two-successor obstruction** (Codex c41c6c26; an agent-derived exact consequence of the current owner, not a
+    Lean theorem; verified here).
+    - `CarryHelix::cell` reads `c(ℓ) = (ℓ mod D)/h`, with `h` the grain and `r` the receiving period, and a located
+      class `u` sits at one injectively labelled cell `c`. Write its lift `ℓ = c h + s` with `0 ≤ s < h`, and its
+      fixed advance `A(u) = q h + a` with `0 ≤ a < h`. Then the next cell is `c′ = (c + q + [s + a ≥ h]) mod r`.
+    - So a class has at most two following cells, hence at most two successor classes, for every hidden capacity.
+    - On the prepared corpus the first transcript alone (201 characters) breaks it: the space (class 27) is followed
+      by 15 distinct classes, and many letters by more than two. Its first three spaces, at positions 7, 11 and 18,
+      are followed by classes 14, 12 and 17.
+    - So no complete model of this located transport carries the first transcript, and all 11 declared frames have
+      empty exhaustive fibres, analytically, before any run. A bounded native search may still return Unresolved;
+      that operational result stays distinct from this analytic obstruction.
+    - The first two transcripts (201 and 283 characters) leave classes 23 (`X`) and 25 (`Z`) unobserved, a separate
+      plurality cause had any model survived.
+  - **The concrete missing interface.** A founded native transcript source relation capable of the actual successor
+    incidence: a class followed by many classes. It is not an absence of text in general, and not word alignment. An
+    authored parser or an identity chart would not repair it (no catered machinery).

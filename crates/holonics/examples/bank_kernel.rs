@@ -1906,6 +1906,94 @@ fn closed_pass(b: u32, samples: &[i16], prefix: usize, horizon: usize, tolerance
     )
 }
 
+/// The exterior transcript codec: one transcript per line, each character coded for equality only (`A`–`Z` → 0–25,
+/// the apostrophe → 26, the space → 27); a line with any other character is refused by name.
+#[allow(clippy::disallowed_methods, reason = "the exterior boundary reads the prepared transcripts here (crates/holonics/clippy.toml, guard 7)")]
+fn read_transcripts(path: &str) -> Vec<Vec<usize>> {
+    let text = std::fs::read_to_string(path).expect("the prepared transcripts read");
+    text.lines()
+        .map(|line| {
+            line.chars()
+                .map(|c| match c {
+                    'A'..='Z' => c as usize - 'A' as usize,
+                    '\'' => 26,
+                    ' ' => 27,
+                    other => panic!("a transcript character outside the declared codec: {other:?}"),
+                })
+                .collect()
+        })
+        .collect()
+}
+
+/// **R3.0: does the field's own key location found a transcript chart?** (the LibriSpeech record §17; Codex's
+/// R3 scope 9de34a4e, 9df68d35; no deposit). The capacity scope is declared before any data (agent-inferred): every
+/// two-ring carry helix the helix law admits whose receiving ring can inject the 28 declared classes, the receiving
+/// period 28 (the alphabet's size) or 29 (the least prime above it), with a hidden ring of period 2 to 9 (the existing
+/// frame family's ring bound). On each, the first `count` prepared transcripts are located by the bounded loop-closure
+/// owner (`TransportLocation::locate_bounded`) within the declared work `ceiling`: a complete search reads its fibre
+/// (empty, one gauge class, or plural) with its exact work; an unresolved one reports its lower-bound work and its
+/// witnesses, none unique, never an empty or a refusal. A one-class fibre is then taken through `PassageChart::located`
+/// and `Encoding::found`. The classes the passages never show are reported: such a class keeps the fibre plural.
+fn transcript_chart_pass(transcripts: &[Vec<usize>], count: usize, ceiling: u64) -> String {
+    use holonics::compression::keys::transport::{BoundedLocation, CarryHelix, TransportFibre, TransportLocation};
+    use holonics::hnn::{Encoding, PassageChart};
+    let started = Instant::now();
+    let passages: Vec<Vec<usize>> = transcripts.iter().take(count).cloned().collect();
+    let cells: usize = passages.iter().map(Vec::len).sum();
+    let mut seen = [false; 28];
+    for &c in passages.iter().flatten() {
+        seen[c] = true;
+    }
+    let unobserved: Vec<usize> = (0..28).filter(|&c| !seen[c]).collect();
+    let mut frames = Vec::new();
+    for receiving in [28u64, 29] {
+        for hidden in 2..=9u64 {
+            if let Ok(helix) = CarryHelix::new(vec![hidden, receiving]) {
+                frames.push(helix);
+            }
+        }
+    }
+    let mut tally = [0usize; 4]; // [empty, one, plural, unresolved]
+    let mut charts = Vec::new();
+    for helix in &frames {
+        let frame_started = Instant::now();
+        let periods = helix.periods().to_vec();
+        let reading = match TransportLocation::locate_bounded(helix.clone(), 28, &passages, ceiling) {
+            Ok(BoundedLocation::Complete { location, work }) => match location.fibre() {
+                TransportFibre::Empty => {
+                    tally[0] += 1;
+                    format!("complete, EMPTY (work {} of {ceiling})", work.charged)
+                }
+                TransportFibre::Plural { classes } => {
+                    tally[2] += 1;
+                    format!("complete, PLURAL ({classes} gauge classes; work {} of {ceiling})", work.charged)
+                }
+                TransportFibre::One(_) => {
+                    tally[1] += 1;
+                    let chart = PassageChart::located(&location, &passages);
+                    let founded = chart.as_ref().ok().map(|chart| Encoding::found(chart).is_ok());
+                    charts.push(format!("{periods:?}: located {}, founded {founded:?}", chart.is_ok()));
+                    format!("complete, ONE gauge class (work {} of {ceiling}); chart located {}, founded {founded:?}", work.charged, chart.is_ok())
+                }
+            },
+            Ok(BoundedLocation::Unresolved { work, witnesses, .. }) => {
+                tally[3] += 1;
+                format!("UNRESOLVED at the ceiling (work {} of {ceiling}, {} witnesses so far, none unique)", work.charged, witnesses.len())
+            }
+            Err(refusal) => format!("refused: {refusal}"),
+        };
+        println!("§transcript-chart frame {periods:?}: {reading}; {} ns", frame_started.elapsed().as_nanos());
+    }
+    format!(
+        "§transcript-chart: {} transcripts, {cells} characters, 28 classes ({} never observed: {unobserved:?}); {} frames (receiving 28 or 29, hidden 2..=9); readings [empty, one, plural, unresolved] {tally:?}; one-class charts [{}]; work ceiling {ceiling} per frame; total {} ms",
+        passages.len(),
+        unobserved.len(),
+        frames.len(),
+        charts.join("; "),
+        started.elapsed().as_millis()
+    )
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let started = Instant::now();
@@ -2044,6 +2132,14 @@ fn main() {
             assert!(!samples.is_empty() && samples.len() == extent, "the decoded PCM has the manifest's native extent");
             assert!(prefix > 2 && horizon > 0 && prefix + horizon <= extent, "a declared prefix and horizon within the utterance");
             println!("{}", closed_pass(b, &samples, prefix, horizon, tolerance));
+        }
+        Some("transcript-chart") => {
+            // transcript-chart <prepared transcripts, one per line> <count> <work ceiling per frame>
+            let transcripts = read_transcripts(&args[2]);
+            let count: usize = args[3].parse().unwrap();
+            let ceiling: u64 = args[4].parse().unwrap();
+            assert!(count > 0 && count <= transcripts.len(), "a declared count within the prepared transcripts");
+            println!("{}", transcript_chart_pass(&transcripts, count, ceiling));
         }
         Some("calibrate") => {
             // calibrate <train path:extent,...> <ceiling> [threads] [rings]
