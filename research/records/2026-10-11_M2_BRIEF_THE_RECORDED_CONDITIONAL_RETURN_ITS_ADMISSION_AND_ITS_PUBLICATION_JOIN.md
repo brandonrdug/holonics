@@ -259,8 +259,36 @@ The joined field is accepted only at its declared fixed-recording scope, not as 
      transport.
    - Each comparison gives one certified publication. No combined certificate is claimed, and no stale covector is
      spliced in.
-   - **The ordered contemporary re-read** (the reviewer is deriving its equations). Each block's actual blind end
-     survives.
+   - **Scope:** the chain publishes contact `C`, `K` and `D` only. `contact_only` admits `Channel` loci, and
+     `ContactCut::prepare` (`:688-692`) requires every resonator operand unchanged. Receiving-ring material is not
+     published by it.
+   - **The ordered contemporary comparison, defined** (Codex f57dde1a). It is a missing joined consumer.
+     - Let `O` be the bound original opening: the actual recording point and residues, the source moment, the clocks,
+       the pressure prefix, the correspondence, the receiver, the targets and the mask.
+     - `J_i` is defined by executing `O` under `θ_i`, never from the previous counterfactual end.
+     - Per block:
+       - regenerate the comparison covector and the proposal on `θ_i`'s actual operands;
+       - validate `θ_{i+1}` with the same carried finite comparator;
+       - rebuild any changed source imposition and receiving phases.
+     - Every candidate keeps the **same** compared receiver, clock and correspondence. A changed comparison is not a
+       telescoping objective.
+     - Consecutive non-increase of code and phase, with at least one admitted strict step, implies the endpoint
+       decision, subject to coherent reading-identity witnesses.
+     - The existing affine source and pair joint step (`prediction.rs:3593` and after) fixes `R` and the exact linear
+       Word; it does not supply this carried finite check. `FiniteDecrease`'s constructor rejects non-contact families.
+   - **The published state and its energy.**
+     - Only the actual already-executed end at tick `T` is published, crossed through each material move, with its own
+       chart and split receipts and the actual `RecordingCarry`. No candidate-replay end is ever installed.
+     - Each crossing's work is `W_i = P_{θ_i}(x_i*) − P_{θ_{i−1}}(x_{i−1})`, and the split contributes
+       `E(x_i*) − E(x_i)` separately. Summing the exact contemporary work and split terms closes the actual endpoint
+       energy.
+     - The held `C′w* = Cw` gives storage work `−½[w*ᵀ ΔC w* + (w − w*)ᵀ C (w − w*)]`, and stiffness work
+       `½ uᵀ ΔK u`. `D` affects later dissipation, not the instantaneous stored energy.
+     - Publishing `R`, sources or pairs while preserving the physical storage forms does zero instantaneous held-state
+       work. A changed source imposition at the next opening is separately supplied or absorbed.
+     - The face comparison's pairing is none of these supply terms, and a boundary-work objective keeps its nonzero
+       `e` covector.
+   - **The earlier sketch of the re-read** (kept for reference). Each block's actual blind end survives.
      - After `θ_i → θ_{i+1}`, the same comparison is re-read under `θ_{i+1}`, from its correctly crossed source and
        recorded opening.
      - The remaining covectors are regenerated on the contemporary operands and charts.

@@ -103,7 +103,13 @@ The qualifications remain binding:
 
 ### Material publication (existing owners at their certified scope)
 
-- **`C`, `K` and `D` of the contacts and receiving rings:**
+- **Scope correction** (Codex f57dde1a). The existing chain publishes the **contacts'** `C`, `K` and `D` only.
+  - `contact_only` (`word/continuation.rs:876` and after) admits `Channel` loci only, with no linear, receiving or
+    landmark steps.
+  - `ContactCut::prepare` (`:688-692`) requires every resonator operand unchanged.
+  - The receiving rings' material is not published by this chain. Frozen recorded material is narrower again, and is
+    never called acoustic resonator plasticity.
+- **`C`, `K` and `D` of the contacts:**
   - the chain (Codex 9fe1e06b): `physical/contact.rs::communicate_contact` → `word.compare_contacts_landing` →
     `ContactCut` continuation → `resident.publish_reception` (`contact.rs:267-299`). A declared field receiver observes
     a full-tick native passage, then changes the reached `C`, `K` and `D` through the existing contact return. Native
