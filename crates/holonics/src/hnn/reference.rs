@@ -1382,6 +1382,30 @@ impl Reference {
         }
     }
 
+    /// [definition; agent-inferred, October 10; the LibriSpeech record §12] **One arrival of the physical target
+    /// face, bound to its producing read** ([`crate::hnn::wave::TargetReceiving`]; host `Reference` only): the
+    /// carrier `f_j` at `epoch` read from the pending slot's kept word under its own phases and lift, with the
+    /// refusals of [`Reference::receiving_carrier`], received in the same call, so no copied or altered carrier
+    /// reaches the face's statistics or map. `observed` is the reader's reading of the actual physical motion at
+    /// the tick the consumer binds to `epoch`. The receiving chart is the anchor. It moves no field material.
+    pub fn step_target_receiving(
+        &self,
+        resident: &Resident,
+        pending: &PendingId,
+        epoch: usize,
+        receiving: &mut crate::hnn::wave::TargetReceiving,
+        reader: &crate::hnn::wave::ModalReader,
+        observed: &[Rat],
+    ) -> Result<crate::hnn::wave::TargetStep, HnnError> {
+        let read = self.receiving_carrier(resident, pending)?;
+        let at = read
+            .epochs
+            .iter()
+            .position(|&e| e == epoch)
+            .ok_or(HnnError::Unadmitted { reason: "an epoch of the pending ratio's own phases" })?;
+        receiving.receive(reader, &read.carriers[at], observed)
+    }
+
     /// [definition; agent-inferred, October 10; the departure record §15, B0] **A forward-only
     /// residual** (host `Reference` only): an occurrence of `moment`'s source that elapsed at the
     /// receiver's section with no class read, passed by its declared per-ring digits (a located

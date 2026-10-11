@@ -686,6 +686,9 @@ fn objective(reader: &holonics::hnn::wave::ModalReader, w: &[Vec<Rat>], z: &[Vec
 /// separates the available history, the lead to the target, the receiving representation and the update rule.
 /// Only the predictor measured is judged.
 ///
+/// - the target face `W_T f_k` (record §12): the causal, damped, carried exogenous target law on the same
+///   delayed pairs, its own map stepped in training, frozen after.
+///
 /// Each reading's `Φ(p, y) = ½ eᵀGe + ½ vᵀGv − eᵀGv` (`e = p − y_free`, `v = y − y_free`) is certified exactly per
 /// tick, with the signed cross term. Training sums `Z`, `H`, `Q` are exact; at the boundary `W*` is solved
 /// (a singular Gram is reported with its rank and `W*` omitted), `W* Z = H` is checked, and the objectives of
@@ -697,7 +700,7 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
     use holonics::hnn::field::Current;
     use holonics::hnn::port::{ExecutionPort, Handle};
     use holonics::hnn::receiving::ReceivingPhases;
-    use holonics::hnn::wave::{ModalReader, PhysicalCarrier, PhysicalReceiving};
+    use holonics::hnn::wave::{ModalReader, PhysicalCarrier, PhysicalReceiving, TargetReceiving};
     use holonics::hnn::{RecordingDeclaration, Reference};
     use num_traits::{Signed, Zero};
     let started = Instant::now();
@@ -726,7 +729,13 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
     let grain: u64 = 1 << PCM;
     let bound = field.ring(field.receivers()[0].ring).width() as u64;
     let zero_drive = vec![Rat::zero(); width];
-    let names = ["online", "zero", "hindsight", "persistence", "free"];
+    let names = ["online", "zero", "hindsight", "persistence", "free", "target"];
+    // The target face (record §12): its carrier lattice is the Word's transients' (the junctions split the anchor
+    // on it, `Ring::rotate` permutes it), its reading lattice the recording port's; the prior H₀ = I declared.
+    let features = field.word_lattice().map(|w| w.transient()).expect("the field's word lattice");
+    let mut face: Option<TargetReceiving> = None;
+    let mut face_frozen: Option<TargetReceiving> = None;
+    let (mut face_moved, mut face_held, mut face_refused) = (0usize, 0usize, 0usize);
     let mut relation: Option<PhysicalReceiving> = None;
     let mut frozen: Option<PhysicalReceiving> = None;
     let mut hindsight: Option<Vec<Vec<Rat>>> = None;
@@ -737,14 +746,14 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
     let mut previous: Option<(holonics::hnn::port::PendingId, holonics::hnn::BoundCarrier, holonics::hnn::word::RecordingCarry)> = None;
     let (mut from, mut slots) = (0usize, 0usize);
     let (mut published, mut refused, mut flat, mut strict) = (0usize, 0usize, 0usize, 0usize);
-    let mut sums: [[Rat; 5]; 2] = std::array::from_fn(|_| std::array::from_fn(|_| Rat::zero()));
-    let mut below_zero: [[usize; 5]; 2] = [[0; 5]; 2];
+    let mut sums: [[Rat; 6]; 2] = std::array::from_fn(|_| std::array::from_fn(|_| Rat::zero()));
+    let mut below_zero: [[usize; 6]; 2] = [[0; 6]; 2];
     // Each reading's count of targets it was available on (hindsight only after a nonsingular boundary).
-    let mut available: [[usize; 5]; 2] = [[0; 5]; 2];
+    let mut available: [[usize; 6]; 2] = [[0; 6]; 2];
     let mut over_bound = 0usize;
     let mut quiet = [0usize; 2];
     let mut counted = [0usize; 2];
-    let mut segments: Vec<(usize, [Rat; 5], [usize; 5], usize, [usize; 5])> = Vec::new();
+    let mut segments: Vec<(usize, [Rat; 6], [usize; 6], usize, [usize; 6])> = Vec::new();
     while from + per_slot <= train + held {
         let slot_started = Instant::now();
         let (id, _) = reference.refine_recorded(&mut resident, &phases, &wave, from, (from == 0).then_some(bind)).unwrap();
@@ -759,6 +768,7 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
             assert_eq!(epoch, last, "ring {b}: the slot's last epoch is the phases' last");
             let training = from <= train;
             let w = relation.get_or_insert_with(|| PhysicalReceiving::carried(rows, f.len(), grain, bound).unwrap());
+            let target = face.get_or_insert_with(|| TargetReceiving::founded(rows, f.len(), 0, grain, bound, features, lattice).unwrap());
             if z.is_empty() {
                 z = vec![vec![Rat::zero(); f.len()]; f.len()];
                 h = vec![vec![Rat::zero(); f.len()]; rows];
@@ -788,8 +798,16 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
                         format!("Gram SINGULAR, rank {rank} of {}, kernel basis [{}]: W* omitted, no extension chosen, the hindsight comparison incomplete; training objectives: final online map {objective_online}, zero {objective_zero}; solve {} ns", f.len(), kernel.join(", "), solve_started.elapsed().as_nanos())
                     }
                 };
+                let (face_total, face_data) = target.objectives(&reader).unwrap();
+                let face_population = objective(&reader, target.map(), &z, &h, &q);
+                boundary = format!(
+                    "{boundary}; target face: moved {face_moved}, held {face_held}, refused {face_refused}, absorbed {}, its J with prior {face_total}, on data {face_data} (zero's 0), its training-population objective {face_population} {} zero's",
+                    target.prior_and_absorbed().1,
+                    if face_population < objective_zero { "<" } else if face_population == objective_zero { "=" } else { ">" }
+                );
                 println!("§learn ring {b}: boundary at tick {from}: {boundary}");
                 frozen = Some(w.clone());
+                face_frozen = Some(target.clone());
             }
             let diag_started = Instant::now();
             // [B] The five readings on the same target.
@@ -798,14 +816,14 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
             let free_step = port_operands.step(carry.ticks(), &zero_drive, carry.state(), carry.remainders(), Some(&lattice)).unwrap();
             let free = reader.read([&free_step.state[0], &free_step.state[1]]).unwrap();
             let star = hindsight.as_ref().map(|star| -> Vec<Rat> { star.iter().map(|row| dot(row, &f)).collect() });
-            let predictions: [Option<Vec<Rat>>; 5] = [Some(online), Some(vec![Rat::zero(); rows]), star, Some(persistence), Some(free.clone())];
+            let predictions: [Option<Vec<Rat>>; 6] = [Some(online), Some(vec![Rat::zero(); rows]), star, Some(persistence), Some(free.clone()), Some(target.predict(&f))];
             // [C] Φ(p, y) = ½ eᵀGe + ½ vᵀGv − eᵀGv, e = p − y_free, v = y − y_free, exactly.
             let v: Vec<Rat> = y.iter().zip(&free).map(|(a, c)| a - c).collect();
             let vv = half_quadratic(&reader, &v);
             let gv = reader.metric(&v).unwrap();
             let phase = usize::from(!training);
             let mut readings = Vec::new();
-            let mut phis: [Option<Rat>; 5] = std::array::from_fn(|_| None);
+            let mut phis: [Option<Rat>; 6] = std::array::from_fn(|_| None);
             for (n, prediction) in predictions.iter().enumerate() {
                 let Some(p) = prediction else { continue };
                 let r: Vec<Rat> = p.iter().zip(&y).map(|(a, c)| a - c).collect();
@@ -821,7 +839,7 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
             let zero_phi = phis[1].clone().unwrap();
             quiet[phase] += usize::from(zero_phi.is_zero());
             counted[phase] += 1;
-            for n in 0..5 {
+            for n in 0..6 {
                 if let Some(phi) = &phis[n] {
                     sums[phase][n] += phi;
                     below_zero[phase][n] += usize::from(*phi < zero_phi);
@@ -831,11 +849,11 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
             if !training {
                 let index = (from - train - 1) / 2000;
                 if segments.len() <= index {
-                    segments.push((from, std::array::from_fn(|_| Rat::zero()), [0; 5], 0, [0; 5]));
+                    segments.push((from, std::array::from_fn(|_| Rat::zero()), [0; 6], 0, [0; 6]));
                 }
                 let segment = &mut segments[index];
                 segment.3 += 1;
-                for n in 0..5 {
+                for n in 0..6 {
                     if let Some(phi) = &phis[n] {
                         segment.1[n] += phi;
                         segment.2[n] += usize::from(*phi < zero_phi);
@@ -879,6 +897,23 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
                     Err(other) => panic!("ring {b}: {other:?}"),
                 };
                 readings.push(outcome);
+                // The target face on the same frozen carrier and the same reading.
+                let face_outcome = match reference.step_target_receiving(&resident, &held_id, epoch, target, &reader, &y) {
+                    Ok(step) if step.moved => {
+                        face_moved += 1;
+                        format!("target face moved: J {} → ideal {} → {}, defect {}, clock {}, map bits {}, statistics bits {}, chart bits {}", step.before, step.ideal, step.after, step.defect, step.clock, step.map_bits, step.statistic_bits, step.chart_bits)
+                    }
+                    Ok(step) => {
+                        face_held += 1;
+                        format!("target face held, statistics absorbed ({}), statistics bits {}", step.absorbed, step.statistic_bits)
+                    }
+                    Err(HnnError::CarriedStepRaises { before, ideal, carried }) => {
+                        face_refused += 1;
+                        format!("target face refused, would raise J: before {before}, ideal {ideal}, carried {carried}")
+                    }
+                    Err(other) => panic!("ring {b}: the target face: {other:?}"),
+                };
+                readings.push(face_outcome);
             } else {
                 let (centre, radius) = w.enclosure(&f).unwrap().unwrap();
                 let centre: Vec<String> = centre.iter().map(|c| c.to_string()).collect();
@@ -914,11 +949,14 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
     if let (Some(frozen), Some(w)) = (&frozen, &relation) {
         assert_eq!(frozen, w, "ring {b}: the map, remainders and clock are unchanged across the later ticks");
     }
+    if let (Some(frozen), Some(target)) = (&face_frozen, &face) {
+        assert_eq!(frozen, target, "ring {b}: the target face is unchanged across the later ticks");
+    }
     // A reading is summarized only where it was available on every target of the phase; an unavailable one
     // (hindsight in training, or after a singular Gram) is marked so, never scored.
     let order = |phase: usize| -> String {
         let mut parts = vec![format!("zero Σ {}", sums[phase][1])];
-        for n in [0usize, 2, 3, 4] {
+        for n in [0usize, 2, 3, 4, 5] {
             if available[phase][n] != counted[phase] {
                 parts.push(format!("{} unavailable ({} of {} targets)", names[n], available[phase][n], counted[phase]));
                 continue;
@@ -931,7 +969,7 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
     let segment_lines: Vec<String> = segments
         .iter()
         .map(|(start, sum, below, count, present)| {
-            let marks: Vec<String> = (0..5)
+            let marks: Vec<String> = (0..6)
                 .filter(|&n| n != 1)
                 .map(|n| {
                     if present[n] != *count {

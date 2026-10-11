@@ -175,6 +175,9 @@ use crate::ratio::linear::inertia::inertia;
 use crate::ratio::linear::vector::dot;
 use crate::ratio::{Rat, integer};
 
+mod target;
+pub use target::{TargetReceiving, TargetStep};
+
 /// [definition; agent-inferred, October 9] **A matched wave**: the incident wave amplitudes of a
 /// source matched to a port of admittance `Y`, on an exact step `h`, one amplitude per tick
 /// (module header). The fields are private and nothing converts an

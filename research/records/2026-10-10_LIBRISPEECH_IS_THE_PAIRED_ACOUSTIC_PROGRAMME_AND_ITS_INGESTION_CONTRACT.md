@@ -852,3 +852,50 @@ isolates the update history within this representation.
 The record's next subject is set by these measurements:
 - the online update law's step within its certificate;
 - a receiving representation whose relation to the source's continuation is located rather than fitted.
+
+## 12. The physical target face: the exogenous law for the port's learned relation
+
+[definition; Codex's law review (9f7f77f6, e7e2a61d, 78fe3f01, 4c04a704), adopted; agent-derived extensions of
+Lean `TargetFace`, checked exactly per arrival, not formal-checked] (`hnn::wave::TargetReceiving`; tests
+`hnn::tests::target_face`)
+- **The missing term.** §11 measured the online map fitting its own training population worse than zero. The
+  own-sample step keeps no memory of earlier target comparisons. The existing exogenous law (Lean `TargetFace`)
+  owns that memory: the Gram `H` and the target cross statistic `B`. Rust's `NormalLaw` carries `W` and `H` only,
+  with proxy targets, so the physical consumer was missing.
+  - The categorical prior locator (`LocatedPrior`: class masses, Fisher variance, prequential code) is not a
+    physical certificate and is not used.
+  - With one sample per step, a Gram preconditioner alone cancels in the curvature-limited step.
+- **What is retained.** For one fixed reader (units, symmetric positive semidefinite `G`), one carrier chart and the
+  declared prior `H₀ = I`, `W₀ = 0`:
+  - `H = H₀ + Σ f fᵀ` and `B = Σ y fᵀ`, over the actual frozen carriers and the actual readings;
+  - both exact, on the product of the admitted lattices. The carrier lies on the Word's transients' lattice: the
+    junctions split the anchor on it and `Ring::rotate` permutes it. The reading lies on the recording port's
+    lattice. Each arrival is admitted on them, so no tail is released.
+  - `W` is the only published map, on its bounded carry, with no exact shadow.
+- **One arrival.**
+  - `U = B′ − W H′ = T − W F − R`, with `R = W H − B` the actual old residual: a carried map does not satisfy
+    `W H = B`.
+  - `D = U X̂` with `X̂ = H′⁻¹`, the exact host inverse (both identities checked, `C = a`). It is not the resident
+    `NormalLaw` chart, and no hardware claim follows.
+  - `J(W) = ½ tr(G W H′ Wᵀ) − tr(G W B′ᵀ)`, with descent covector `G U`, `a = tr(G U Dᵀ)` and `C = tr(G D H′ Dᵀ)`,
+    into the unchanged `CertifiedStep`.
+  - `W_i = W + η D` is carried to `W′ = W_i + c_W`. The exact checks are the ideal certificate, the carried defect,
+    and the complete residual `W′H′ − B′ = −(1 − η) U − η U (1 − X̂H′) + c_W H′`.
+  - It is published only where `J(W′) ≤ J(W)`. A candidate that would raise `J` is refused whole: neither the map nor
+    the statistics change.
+  - Where nothing descends, the statistics absorb the arrival and the map is held.
+- **Two certificates.** The step descends the cumulative, prior-weighted comparison. It may trade one sample
+  against others, and it does not promise the own-sample nonincrease of the bounded map of §10.
+  - In the exact, uncarried, `η = 1` limit, `W` is the regularized normal solution `B H⁻¹`: the target law's content,
+    stated rather than hidden.
+  - The diagnostic's exterior statistics and its hindsight solve stay outside: `W*` is never read by the face.
+- **The reviewer's counterexample, as a unit test.**
+  - Setup: one feature `f = 1`, `G = 1`, targets `1, 1, −1`.
+  - Full own-sample steps bring every own-sample score to zero and end at `W = −1`, with population `Φ = 4` against
+    zero's `3/2`.
+  - The cumulative law's final map has population `Φ` below zero's.
+- **The read.** `bank_kernel learn` adds the face as a sixth reading on the same delayed pairs, with its own steps
+  in training, frozen after. At the boundary it reports the face's moved, held and refused counts, its `J` with and
+  without the prior, and its training-population objective against zero's through the diagnostic's exterior sums.
+  `H₀ = I` is declared and held, not located from the speech. A prior-dominated result is measured as such, not
+  credited as acquisition.
