@@ -123,12 +123,55 @@ fn a_carried_map_accounts_every_entry_and_keeps_its_state_across_the_boundary() 
     let kept = relation.clone();
     relation.compare(&reader, &f, &reading(Rat::one())).unwrap();
     assert_eq!(relation, kept);
-    let (centre, radius) = relation.enclosure(&f).unwrap();
+    assert!(matches!(relation.enclosure(&[Rat::one()]), Err(HnnError::Shape { .. })));
+    let (centre, radius) = relation.enclosure(&f).unwrap().unwrap();
     let carrier = relation.carrier().unwrap();
     let norm: Rat = f.iter().map(Signed::abs).sum();
     assert_eq!(radius, lattice.unit() / integer(2) * carrier.release_budget() * norm);
     assert!(carrier.release_budget() < Rat::one());
     for (i, c) in centre.iter().enumerate() {
         assert_eq!(*c, carrier.remainder(2 * i) * &f[0] + carrier.remainder(2 * i + 1) * &f[1]);
+    }
+}
+
+/// **The enclosure holds the accumulated updates** (Codex's source review, 1761b995; item 4): over several
+/// published steps, a finite witness sums the exact updates that reached the map, `A_m = Σ Δ`, and at a
+/// later carrier, including a zero entry, `(A_m − W_L) f` lies within `centre ± radius` on every output
+/// row; a later comparison changes neither the map nor the enclosure.
+#[test]
+fn the_enclosure_holds_the_reached_updates_across_the_later_boundary() {
+    let reader = identity_reader();
+    let mut relation = PhysicalReceiving::carried(4, 3, 1 << 4, 3).unwrap();
+    let f = [rat(1, 3), Rat::zero(), rat(-2, 7)];
+    let mut reached = vec![vec![Rat::zero(); 3]; 4];
+    for t in 1..=9i64 {
+        let y = vec![rat(t, 5), rat(-1, t + 1), rat(t % 4, 9), Rat::zero()];
+        match relation.step(&reader, &f, &y) {
+            Ok(step) => {
+                if let (Some(certified), Some(_)) = (step.step.as_ref(), step.carried.as_ref()) {
+                    for (i, row) in reached.iter_mut().enumerate() {
+                        for (j, entry) in row.iter_mut().enumerate() {
+                            *entry -= &certified.step * &step.before.gradient[i] * &f[j];
+                        }
+                    }
+                }
+            }
+            Err(HnnError::CarriedStepRaises { .. }) => {}
+            Err(other) => panic!("{other:?}"),
+        }
+    }
+    let later = [rat(-1, 2), rat(3, 4), Rat::zero()];
+    let kept = relation.clone();
+    relation.compare(&reader, &later, &reading(Rat::one())).unwrap();
+    assert_eq!(relation, kept);
+    let (centre, radius) = relation.enclosure(&later).unwrap().unwrap();
+    for (i, row) in reached.iter().enumerate() {
+        let deviation: Rat = row
+            .iter()
+            .zip(&relation.map()[i])
+            .zip(&later)
+            .map(|((a, w), x)| (a - w) * x)
+            .sum();
+        assert!(&centre[i] - &radius <= deviation && deviation <= &centre[i] + &radius, "row {i}");
     }
 }

@@ -599,7 +599,10 @@ pub struct PhysicalComparison {
 }
 
 /// [definition; agent-inferred, October 10] **One certified step of the learned relation**: the
-/// comparison before, the certified step (`a`, `C`, `η`) and `Φ` after, with `Φ_after ≤ Φ − η a / 2`.
+/// comparison before, the certified step (`a`, `C`, `η`) and `Φ` after. On the exact map
+/// `Φ_after ≤ Φ − η a / 2`. On a carried map that strict certificate holds for the ideal candidate
+/// ([`CarriedStep::phi_ideal`]) only; the published `Φ_after` is the carried map's, promised only not to
+/// exceed `Φ` (a candidate that would is refused, [`HnnError::CarriedStepRaises`]).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PhysicalStep {
     pub before: PhysicalComparison,
@@ -634,6 +637,11 @@ pub struct CarriedStep {
 /// the constitution's budgeted carry (`hnn::constitution`, `Carrier::Map`; Lean
 /// `HNN/LatticeDeposit.{carry_accounting, release_bounded_since_founding, within_one_unit_since_founding}`)
 /// applied to a physical relation's map.
+///
+/// [definition; Codex's source review, 1761b995] **A call-site obligation.** The carrier keeps the grain and
+/// the operand bound, not the reader, metric, units or carrier chart: a consumer reads and steps one map
+/// under one declared reader and chart (as `bank_kernel learn` does), and reusing a map under another
+/// same-width reader or chart is not claimed until that declaration is bound here.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MapCarrier {
     lattice: Lattice,
@@ -775,16 +783,22 @@ impl PhysicalReceiving {
     /// that reached the map differs from `W_L` per entry by `r_m + E_m` with `E_m ∈ [−u/2, u/2]`, so the
     /// prediction difference `(A_m − W_L) f` has centre `r f` per row and radius
     /// `(u/2) Σ_(k=1..m) 2^(−k_k) Σ_j |f_j|`, with exact endpoints. No released residual or shadow map is
-    /// kept to make it exact. `None` on the exact map.
-    pub fn enclosure(&self, carrier: &[Rat]) -> Option<(Vec<Rat>, Rat)> {
-        let carried = self.carrier.as_ref()?;
-        let columns = carrier.len();
+    /// kept to make it exact. `None` on the exact map; refused for a carrier that is not the map's width
+    /// (Codex's source review, 1761b995: the flat index is the map's own column count).
+    pub fn enclosure(&self, carrier: &[Rat]) -> Result<Option<(Vec<Rat>, Rat)>, HnnError> {
+        let Some(carried) = self.carrier.as_ref() else {
+            return Ok(None);
+        };
+        let columns = self.map.first().map_or(0, Vec::len);
+        if carrier.len() != columns {
+            return Err(HnnError::Shape { what: "a carrier read by the carried map's enclosure", expected: columns, found: carrier.len() });
+        }
         let centre = (0..self.map.len())
             .map(|i| (0..columns).map(|j| carried.remainder(i * columns + j) * &carrier[j]).sum())
             .collect();
         let norm: Rat = carrier.iter().map(Signed::abs).sum();
         let radius = carried.lattice.unit() / integer(2) * carried.release_budget() * norm;
-        Some((centre, radius))
+        Ok(Some((centre, radius)))
     }
 
     /// The learned map's rows.

@@ -632,25 +632,66 @@ fn joined_pass(b: u32, samples: &[i16], chunks: &[usize]) -> String {
     )
 }
 
-/// **N4's learning read on real speech** (the LibriSpeech record §9, (d), (e); the bounded map's acceptance,
-/// Codex's law review f6b39430): the joined fixture ([`joined_field`]) on a `Reference` that carries its
-/// motion, the recording bound at the first recorded refine and continued by every later one, pressure
-/// only. Each slot runs `e_max − 1` recorded ticks and freezes its carrier (the anchor at its last epoch).
-/// `W_phys` is carried on the bounded map ([`PhysicalReceiving::carried`]) declared before the read: output
-/// coordinate grain `L_R = 2^15` (the reading at the PCM amplitude grain, `T₀ = U₀ = E₀ = 1`) and operand
-/// bound `X` the carrier's width (the anchor's unit-scale chart). After the next slot, the ring's reading
-/// `y = (T₀ w / U₀, u / U₀)` is observed:
-/// - in the first `train` ticks, `W_phys` takes its carried step on the earlier slot's frozen carrier: a
-///   published step (its ideal and carried `Φ`, its exact defect), a refusal that would raise its own
-///   sample (`HnnError::CarriedStepRaises`, nothing published), or nothing to descend;
-/// - in the `held` ticks after them, `W_phys` is fixed and only compared, beside the zero relation's `Φ`
-///   on the same tick, each written exactly in tick order with their difference and the map's enclosure
-///   radius at that carrier.
+/// The exact dot product.
+fn dot(a: &[Rat], b: &[Rat]) -> Rat {
+    a.iter().zip(b).map(|(x, y)| x * y).sum()
+}
+
+/// `½ xᵀ G x` through a reader's metric.
+fn half_quadratic(reader: &holonics::hnn::wave::ModalReader, x: &[Rat]) -> Rat {
+    dot(x, &reader.metric(x).unwrap()) / integer(2)
+}
+
+/// `½ tr(G (W Z Wᵀ − W Hᵀ − H Wᵀ + Q))`, the objective `Σ ½ (W f − y)ᵀ G (W f − y)` over the training pairs
+/// read through their exact sums `Z = Σ f fᵀ`, `H = Σ y fᵀ`, `Q = Σ y yᵀ` (a reading, never deposited).
+fn objective(reader: &holonics::hnn::wave::ModalReader, w: &[Vec<Rat>], z: &[Vec<Rat>], h: &[Vec<Rat>], q: &[Vec<Rat>]) -> Rat {
+    let rows = q.len();
+    let cols = z.len();
+    // M = W Z Wᵀ − W Hᵀ − H Wᵀ + Q, then ½ tr(G M) = ½ Σ_j (G M)_jj with G applied column by column.
+    let mut m = q.to_vec();
+    for a in 0..rows {
+        for b in 0..rows {
+            let mut x = Rat::from_integer(BigInt::from(0));
+            for i in 0..cols {
+                let wz: Rat = (0..cols).map(|k| &w[a][k] * &z[k][i]).sum();
+                x += wz * &w[b][i] - &w[a][i] * &h[b][i] - &h[a][i] * &w[b][i];
+            }
+            m[a][b] += x;
+        }
+    }
+    let mut trace = Rat::from_integer(BigInt::from(0));
+    for j in 0..rows {
+        let column: Vec<Rat> = (0..rows).map(|a| m[a][j].clone()).collect();
+        trace += reader.metric(&column).unwrap()[j].clone();
+    }
+    trace / integer(2)
+}
+
+/// **N4's learning read on real speech, with the discriminating diagnostic** (the LibriSpeech record §9–§11;
+/// the bounded map's acceptance f6b39430; the diagnostic's acceptance 4d477a48, items A to G). The joined fixture
+/// on ring 12, the recording bound at the first recorded refine and continued after it, pressure only; `W_phys`
+/// on the bounded map (`L_R = 2^15`, `X` the receiver's width); one recorded tick per slot; the carrier the
+/// anchor at epoch 1. Before each refine the earlier slot's carrier `f_k` and the actual prior
+/// `RecordingCarry` `(s_k, r_k)` are frozen: two loci on two clocks (the receiver anchor reaches the pressures
+/// only through `a_(k−1)`, Codex 93228b3b; the carry holds `a_k`). On the target `y_(k+1)`, five readings:
+/// - the online bounded map `W f_k` (before its step, in training; frozen, after);
+/// - zero;
+/// - the hindsight `W* f_k`, `W* Z = H` on the same training pairs (later ticks only; a reading, never deposited);
+/// - persistence `R(s_k)` and the zero-pressure continuation `y_free = R(F_L(s_k, r_k; 0))` (the port's own step,
+///   not committed), both with the richer prior source observation, so reference diagnostics only.
 ///
-/// Each slot prints its elapsed time, the refine's and the step's nanoseconds, the map's and remainders'
-/// bits, the update's bits, the clock and its precision, and whether `‖f‖₁ ≤ X`. Own-sample descent and the
-/// later ticks of this recording are reported apart; no unseen speaker is read. No field or ring material
-/// moves (the commit is checked unchanged).
+/// The receiving contact responds to what has reached it, ordinary causal propagation (Brandon's
+/// clarification): the anchor's delay is a modelled physical condition, not a defect or an impossibility. The
+/// read asks a predictor, from what has reached the contact, to predict a later reading at the source; it
+/// separates the available history, the lead to the target, the receiving representation and the update rule.
+/// Only the predictor measured is judged.
+///
+/// Each reading's `Φ(p, y) = ½ eᵀGe + ½ vᵀGv − eᵀGv` (`e = p − y_free`, `v = y − y_free`) is certified exactly per
+/// tick, with the signed cross term. Training sums `Z`, `H`, `Q` are exact; at the boundary `W*` is solved
+/// (a singular Gram is reported with its rank and `W*` omitted), `W* Z = H` is checked, and the objectives of
+/// `W*`, the final online map and zero are read on the training population. The map, its remainders and clock
+/// are frozen across the later ticks (equality checked at the end). Per slot: elapsed time and the refine,
+/// step and diagnostic nanoseconds, the bits of the map, remainders, `Z`, `H`, `Q`.
 fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
     use holonics::hnn::HnnError;
     use holonics::hnn::field::Current;
@@ -658,7 +699,7 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
     use holonics::hnn::receiving::ReceivingPhases;
     use holonics::hnn::wave::{ModalReader, PhysicalCarrier, PhysicalReceiving};
     use holonics::hnn::{RecordingDeclaration, Reference};
-    use num_traits::Signed;
+    use num_traits::{Signed, Zero};
     let started = Instant::now();
     let (field, theta, source) = joined_field(b);
     let current = Current::at_rest(&field);
@@ -667,6 +708,7 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
     let mut resident = reference.mount_with(&field, &current, theta).unwrap();
     let commit = resident.constitution().commit();
     let per_slot = phases.junction_steps() - 1;
+    assert_eq!(per_slot, 1, "ring {b}: one recorded tick per slot, the diagnostic's one-step reference");
     let last = phases.last_epoch();
     let lattice = Lattice::new(STATE_LATTICE);
     let t = ladder(b);
@@ -676,80 +718,223 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
     let material = ResonatorMaterial::new(identity.clone(), identity.scaled(&(integer(4) * (&a * &a + &t * &t))), ExactRatMatrix::zero(width, width).unwrap(), None).unwrap();
     let port_operands = ResonatorOperands::at_cut(source, &material, &(integer(1) / (integer(4) * &a)), &integer(1), None).unwrap();
     let reader = ModalReader::identity(&WavePort::at_rest(port_operands.clone(), 0).unwrap(), integer(1), integer(1), integer(1)).unwrap();
+    let rows = reader.width();
     let pcm = Rat::new(BigInt::from(1), BigInt::from(1) << PCM as usize);
     let stream: Vec<Rat> = samples[..train + held].iter().map(|&s| Rat::from_integer(s.into()) * &pcm).collect();
     let wave = MatchedWave::new(port_operands.admittance().clone(), port_operands.hop().clone(), stream).unwrap();
     let bind = RecordingDeclaration { ring: source, coordinate: 0, lattice: Some(lattice) };
     let grain: u64 = 1 << PCM;
     let bound = field.ring(field.receivers()[0].ring).width() as u64;
+    let zero_drive = vec![Rat::zero(); width];
+    let names = ["online", "zero", "hindsight", "persistence", "free"];
     let mut relation: Option<PhysicalReceiving> = None;
-    let mut previous: Option<(holonics::hnn::port::PendingId, holonics::hnn::BoundCarrier)> = None;
+    let mut frozen: Option<PhysicalReceiving> = None;
+    let mut hindsight: Option<Vec<Vec<Rat>>> = None;
+    let mut boundary = String::new();
+    let mut z: Vec<Vec<Rat>> = Vec::new();
+    let mut h: Vec<Vec<Rat>> = Vec::new();
+    let mut q: Vec<Vec<Rat>> = vec![vec![Rat::zero(); rows]; rows];
+    let mut previous: Option<(holonics::hnn::port::PendingId, holonics::hnn::BoundCarrier, holonics::hnn::word::RecordingCarry)> = None;
     let (mut from, mut slots) = (0usize, 0usize);
     let (mut published, mut refused, mut flat, mut strict) = (0usize, 0usize, 0usize, 0usize);
-    let (mut held_slots, mut held_below, mut held_equal, mut over_bound) = (0usize, 0usize, 0usize, 0usize);
-    let mut boundaries = std::collections::BTreeSet::new();
-    let mut lines: Vec<String> = Vec::new();
+    let mut sums: [[Rat; 5]; 2] = std::array::from_fn(|_| std::array::from_fn(|_| Rat::zero()));
+    let mut below_zero: [[usize; 5]; 2] = [[0; 5]; 2];
+    let mut quiet = [0usize; 2];
+    let mut counted = [0usize; 2];
+    let mut segments: Vec<(usize, [Rat; 5], [usize; 5], usize)> = Vec::new();
     while from + per_slot <= train + held {
         let slot_started = Instant::now();
         let (id, _) = reference.refine_recorded(&mut resident, &phases, &wave, from, (from == 0).then_some(bind)).unwrap();
         let refine_ns = slot_started.elapsed().as_nanos();
         from += per_slot;
         slots += 1;
-        let step_started = Instant::now();
-        let y = reader.read(resident.recording().unwrap().state()).unwrap();
         let mut note = String::new();
-        if let Some((held_id, carrier)) = previous.take() {
+        let (mut step_ns, mut diag_ns) = (0u128, 0u128);
+        let y = reader.read(resident.recording().unwrap().state()).unwrap();
+        if let Some((held_id, carrier, carry)) = previous.take() {
             let (epoch, f) = (*carrier.epochs.last().unwrap(), carrier.carriers.last().unwrap().clone());
             assert_eq!(epoch, last, "ring {b}: the slot's last epoch is the phases' last");
-            let w = relation.get_or_insert_with(|| PhysicalReceiving::carried(reader.width(), f.len(), grain, bound).unwrap());
-            let norm: Rat = f.iter().map(Signed::abs).sum();
-            let within = norm <= Rat::from_integer(bound.into());
-            over_bound += usize::from(!within);
-            if from <= train {
-                match reference.step_physical_receiving(&resident, &held_id, epoch, PhysicalCarrier::Anchor, w, &reader, &y) {
+            let training = from <= train;
+            let w = relation.get_or_insert_with(|| PhysicalReceiving::carried(rows, f.len(), grain, bound).unwrap());
+            if z.is_empty() {
+                z = vec![vec![Rat::zero(); f.len()]; f.len()];
+                h = vec![vec![Rat::zero(); f.len()]; rows];
+            }
+            // [the diagnostic, A] The boundary: solve W* on the training sums, then freeze the map.
+            if !training && frozen.is_none() {
+                let solve_started = Instant::now();
+                let zm = ExactRatMatrix::shaped(f.len(), f.len(), z.clone()).unwrap();
+                let rank = zm.rank().unwrap();
+                let objective_zero = objective(&reader, &vec![vec![Rat::zero(); f.len()]; rows], &z, &h, &q);
+                let objective_online = objective(&reader, w.map(), &z, &h, &q);
+                boundary = match zm.inverse() {
+                    Ok(inverse) => {
+                        let hm = ExactRatMatrix::shaped(rows, f.len(), h.clone()).unwrap();
+                        let star = hm.multiply(&inverse).unwrap();
+                        let star: Vec<Vec<Rat>> = (0..rows).map(|i| star.row(i).unwrap().to_vec()).collect();
+                        let check = ExactRatMatrix::shaped(rows, f.len(), star.clone()).unwrap().multiply(&zm).unwrap();
+                        assert!((0..rows).all(|i| check.row(i).unwrap() == h[i].as_slice()), "ring {b}: W* Z = H");
+                        let objective_star = objective(&reader, &star, &z, &h, &q);
+                        assert!(objective_star <= objective_zero, "ring {b}: the training optimum is no worse than zero on its own population");
+                        let bits: u64 = star.iter().flatten().map(|x| x.numer().bits() + x.denom().bits()).sum();
+                        hindsight = Some(star);
+                        format!("W* solved: Gram rank {rank} of {}; W* Z = H checked; training objectives: W* {objective_star}, final online map {objective_online}, zero {objective_zero}; W* bits {bits}; solve {} ns", f.len(), solve_started.elapsed().as_nanos())
+                    }
+                    Err(_) => format!("Gram SINGULAR, rank {rank} of {}: W* omitted, the hindsight comparison incomplete; training objectives: final online map {objective_online}, zero {objective_zero}; solve {} ns", f.len(), solve_started.elapsed().as_nanos()),
+                };
+                println!("§learn ring {b}: boundary at tick {from}: {boundary}");
+                frozen = Some(w.clone());
+            }
+            let diag_started = Instant::now();
+            // [B] The five readings on the same target.
+            let online = w.predict(&f).unwrap();
+            let persistence = reader.read(carry.state()).unwrap();
+            let free_step = port_operands.step(carry.ticks(), &zero_drive, carry.state(), carry.remainders(), Some(&lattice)).unwrap();
+            let free = reader.read([&free_step.state[0], &free_step.state[1]]).unwrap();
+            let star = hindsight.as_ref().map(|star| -> Vec<Rat> { star.iter().map(|row| dot(row, &f)).collect() });
+            let predictions: [Option<Vec<Rat>>; 5] = [Some(online), Some(vec![Rat::zero(); rows]), star, Some(persistence), Some(free.clone())];
+            // [C] Φ(p, y) = ½ eᵀGe + ½ vᵀGv − eᵀGv, e = p − y_free, v = y − y_free, exactly.
+            let v: Vec<Rat> = y.iter().zip(&free).map(|(a, c)| a - c).collect();
+            let vv = half_quadratic(&reader, &v);
+            let gv = reader.metric(&v).unwrap();
+            let phase = usize::from(!training);
+            let mut readings = Vec::new();
+            let mut phis: [Option<Rat>; 5] = std::array::from_fn(|_| None);
+            for (n, prediction) in predictions.iter().enumerate() {
+                let Some(p) = prediction else { continue };
+                let r: Vec<Rat> = p.iter().zip(&y).map(|(a, c)| a - c).collect();
+                let phi = half_quadratic(&reader, &r);
+                let e: Vec<Rat> = p.iter().zip(&free).map(|(a, c)| a - c).collect();
+                let cross = -dot(&e, &gv);
+                assert_eq!(phi, half_quadratic(&reader, &e) + &vv + &cross, "ring {b}: tick {from}: the {} reading's three-term identity", names[n]);
+                readings.push(format!("{} Φ {phi} (½eGe {}, cross {cross})", names[n], half_quadratic(&reader, &e)));
+                phis[n] = Some(phi);
+            }
+            let zero_phi = phis[1].clone().unwrap();
+            quiet[phase] += usize::from(zero_phi.is_zero());
+            counted[phase] += 1;
+            for n in 0..5 {
+                if let Some(phi) = &phis[n] {
+                    sums[phase][n] += phi;
+                    below_zero[phase][n] += usize::from(*phi < zero_phi);
+                }
+            }
+            if !training {
+                let index = (from - train - 1) / 2000;
+                if segments.len() <= index {
+                    segments.push((from, std::array::from_fn(|_| Rat::zero()), [0; 5], 0));
+                }
+                let segment = &mut segments[index];
+                segment.3 += 1;
+                for n in 0..5 {
+                    if let Some(phi) = &phis[n] {
+                        segment.1[n] += phi;
+                        segment.2[n] += usize::from(*phi < zero_phi);
+                    }
+                }
+            }
+            diag_ns = diag_started.elapsed().as_nanos();
+            let step_started = Instant::now();
+            if training {
+                // [D] The exact training sums, read only.
+                for i in 0..f.len() {
+                    for k in 0..f.len() {
+                        z[i][k] += &f[i] * &f[k];
+                    }
+                }
+                for i in 0..rows {
+                    for k in 0..f.len() {
+                        h[i][k] += &y[i] * &f[k];
+                    }
+                    for k in 0..rows {
+                        q[i][k] += &y[i] * &y[k];
+                    }
+                }
+                let outcome = match reference.step_physical_receiving(&resident, &held_id, epoch, PhysicalCarrier::Anchor, w, &reader, &y) {
                     Ok(step) => match step.carried {
                         Some(carried) => {
                             published += 1;
                             strict += usize::from(step.phi_after < step.before.phi);
-                            boundaries.insert(carried.precision);
-                            note = format!("published: Φ before {}, ideal {}, carried {}, defect {}, clock {} at k {}, stepped {}, update bits {}", step.before.phi, carried.phi_ideal, step.phi_after, carried.defect, carried.clock, carried.precision, carried.stepped, carried.update_bits);
+                            format!("published, carried Φ {} from {}, ideal {}, defect {}, clock {} at k {}, update bits {}", step.phi_after, step.before.phi, carried.phi_ideal, carried.defect, carried.clock, carried.precision, carried.update_bits)
                         }
                         None => {
                             flat += 1;
-                            note = "nothing to descend".to_string();
+                            "nothing to descend".to_string()
                         }
                     },
                     Err(HnnError::CarriedStepRaises { before, ideal, carried }) => {
                         refused += 1;
-                        note = format!("refused, would raise: Φ before {before}, ideal {ideal}, carried {carried}");
+                        format!("refused, would raise: Φ before {before}, ideal {ideal}, carried {carried}")
                     }
                     Err(other) => panic!("ring {b}: {other:?}"),
-                }
+                };
+                readings.push(outcome);
             } else {
-                let learned = w.compare(&reader, &f, &y).unwrap().phi;
-                let zero = PhysicalReceiving::at_rest(reader.width(), f.len()).compare(&reader, &f, &y).unwrap().phi;
-                let (_, radius) = w.enclosure(&f).unwrap();
-                held_slots += 1;
-                held_below += usize::from(learned < zero);
-                held_equal += usize::from(learned == zero);
-                note = format!("held: learned Φ {learned}, zero Φ {zero}, learned − zero {}, enclosure radius {radius}", &learned - &zero);
+                let (centre, radius) = w.enclosure(&f).unwrap().unwrap();
+                let centre: Vec<String> = centre.iter().map(|c| c.to_string()).collect();
+                readings.push(format!("enclosure centre [{}] ± {radius}", centre.join(", ")));
             }
+            step_ns = step_started.elapsed().as_nanos();
             reference.discard(&mut resident, Handle::Pending(held_id)).unwrap();
-            let carrier_state = w.carrier().unwrap();
-            note = format!("‖f‖₁ {norm} within X {within}; map bits {}, remainder bits {}, clock {}; {note}", w.map_bits(), carrier_state.remainder_bits(), carrier_state.clock());
+            let bits = |m: &[Vec<Rat>]| -> u64 { m.iter().flatten().map(|x| x.numer().bits() + x.denom().bits()).sum() };
+            let (phase_anchor, cells) = carrier.joint_phase().unwrap_or((0, 0));
+            note = format!(
+                "anchor: pending slot epoch {epoch}, joint phase {phase_anchor} of {cells}; carry: next tick {}; ‖f‖₁ {}; map bits {}, remainder bits {}, clock {}; Z bits {}, H bits {}, Q bits {}; {}",
+                carry.ticks(),
+                f.iter().map(Signed::abs).sum::<Rat>(),
+                w.map_bits(),
+                w.carrier().unwrap().remainder_bits(),
+                w.carrier().unwrap().clock(),
+                bits(&z),
+                bits(&h),
+                bits(&q),
+                readings.join("; ")
+            );
         }
-        previous = Some((id, reference.receiving_carrier(&resident, &id).unwrap()));
+        let carry_now = resident.recording().cloned().unwrap();
+        previous = Some((id, reference.receiving_carrier(&resident, &id).unwrap(), carry_now));
         assert_eq!(resident.constitution().commit(), commit, "ring {b}: no field or ring material moves");
-        lines.push(format!(
-            "§learn ring {b}: slot {slots}, tick {from}: refine {refine_ns} ns, step and read {} ns, {} ms; {note}",
-            step_started.elapsed().as_nanos(),
+        println!(
+            "§learn ring {b}: slot {slots}, tick {from}: refine {refine_ns} ns, step and read {step_ns} ns, diagnostic {diag_ns} ns, {} ms; {note}",
             started.elapsed().as_millis()
-        ));
-        println!("{}", lines.last().unwrap());
+        );
     }
-    let lattice_exponent = relation.as_ref().map(|w| w.carrier().unwrap().lattice().exponent());
+    if let (Some(frozen), Some(w)) = (&frozen, &relation) {
+        assert_eq!(frozen, w, "ring {b}: the map, remainders and clock are unchanged across the later ticks");
+    }
+    // The hindsight reading exists only after the boundary.
+    let order = |phase: usize| -> String {
+        let mut parts = vec![format!("zero Σ {}", sums[phase][1])];
+        for n in [0usize, 2, 3, 4] {
+            if n == 2 && phase == 0 {
+                continue;
+            }
+            let relation = if sums[phase][n] < sums[phase][1] { "<" } else if sums[phase][n] == sums[phase][1] { "=" } else { ">" };
+            parts.push(format!("{} Σ {} {relation} zero's", names[n], sums[phase][n]));
+        }
+        parts.join("; ")
+    };
+    let segment_lines: Vec<String> = segments
+        .iter()
+        .map(|(start, sum, below, count)| {
+            let marks: Vec<String> = (0..5)
+                .filter(|&n| n != 1)
+                .map(|n| format!("{} below zero {}/{count}, Σ {} zero's", names[n], below[n], if sum[n] < sum[1] { "<" } else if sum[n] == sum[1] { "=" } else { ">" }))
+                .collect();
+            format!("from tick {start}: {}", marks.join(", "))
+        })
+        .collect();
     format!(
-        "§learn ring {b}: {slots} slots, {per_slot} recorded ticks each, carrier at epoch {last}; the map's lattice 2^(-{lattice_exponent:?}) at L_R {grain}, X {bound}; training: {published} published ({strict} strict own-sample decreases), {refused} refused as raising, {flat} with nothing to descend, precisions seen {boundaries:?}; carriers over X: {over_bound}; held {held_slots}: learned Φ below zero's at {held_below}, equal at {held_equal}; commit unchanged; total {} ms",
+        "§learn ring {b}: {slots} slots; boundary: {boundary}; training: {published} published ({strict} strict own-sample decreases), {refused} refused, {flat} nothing to descend; training targets {}: quiet (y = 0) {}; {}; below zero per reading {:?}; later targets {}: quiet {}; {}; below zero per reading {:?}; segments: {}; map frozen and checked; commit unchanged; total {} ms",
+        counted[0],
+        quiet[0],
+        order(0),
+        below_zero[0],
+        counted[1],
+        quiet[1],
+        order(1),
+        below_zero[1],
+        segment_lines.join(" | "),
         started.elapsed().as_millis()
     )
 }
