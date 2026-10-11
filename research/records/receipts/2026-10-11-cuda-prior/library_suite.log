@@ -1,0 +1,7 @@
+running 1342 tests
+test hnn::tests::physical::the_resident_certifies_the_applied_source_return_at_its_carried_clock_and_nonzero_phase has been running for over 60 seconds
+test holon::deposition::tests::the_span_factor_is_the_product_of_running_maxima ... ok
+test hnn::tests::reference::the_chained_balance_closes_on_a_pumped_field has been running for over 60 seconds
+test result: ok. 1342 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 559.10s
+PEAK_BYTES=1089069056 RC=0
+WALL_MS=559240 LABEL=libsuite EXIT=0
