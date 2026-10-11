@@ -632,41 +632,33 @@ fn joined_pass(b: u32, samples: &[i16], chunks: &[usize]) -> String {
     )
 }
 
-/// `x`'s exact dyadic exponent `k` with `2^k ≤ x < 2^(k+1)` (`x > 0`): an enclosure, not a value.
-fn exponent(x: &Rat) -> i64 {
-    let (n, d) = (x.numer().bits() as i64, x.denom().bits() as i64);
-    let mut k = n - d;
-    let two = Rat::from_integer(BigInt::from(2));
-    let at = |k: i64| if k >= 0 { two.pow(k as i32) } else { Rat::from_integer(BigInt::from(1)) / two.pow((-k) as i32) };
-    while at(k) > *x {
-        k -= 1;
-    }
-    while at(k + 1) <= *x {
-        k += 1;
-    }
-    k
-}
-
-/// **N4's learning read on real speech** (the LibriSpeech record §9, (d), (e)): the joined fixture
-/// ([`joined_field`]) mounted on a `Reference` that carries its motion, the recording bound at the
-/// first recorded refine and continued by every later one ([`Reference::refine_recorded`]), pressure
-/// only. Each slot runs `e_max − 1` recorded ticks and freezes its carrier (the anchor at its last epoch,
-/// declared before the read). After the next slot, the ring's reading `y = (T₀ w / U₀, u / U₀)`
-/// (`T₀ = U₀ = E₀ = 1`, declared) is observed:
-/// - on the first `train` ticks, `W_phys` takes its certified step on the earlier slot's frozen carrier
-///   (`Reference::step_physical_receiving`), and the step's own-sample `Φ` before and after are read;
-/// - on the `held` ticks after them, `W_phys` is fixed and only compared (`PhysicalReceiving::compare`),
-///   beside the zero relation's `Φ` on the same tick (`y`'s stored energy over `E₀`).
+/// **N4's learning read on real speech** (the LibriSpeech record §9, (d), (e); the bounded map's acceptance,
+/// Codex's law review f6b39430): the joined fixture ([`joined_field`]) on a `Reference` that carries its
+/// motion, the recording bound at the first recorded refine and continued by every later one, pressure
+/// only. Each slot runs `e_max − 1` recorded ticks and freezes its carrier (the anchor at its last epoch).
+/// `W_phys` is carried on the bounded map ([`PhysicalReceiving::carried`]) declared before the read: output
+/// coordinate grain `L_R = 2^15` (the reading at the PCM amplitude grain, `T₀ = U₀ = E₀ = 1`) and operand
+/// bound `X` the carrier's width (the anchor's unit-scale chart). After the next slot, the ring's reading
+/// `y = (T₀ w / U₀, u / U₀)` is observed:
+/// - in the first `train` ticks, `W_phys` takes its carried step on the earlier slot's frozen carrier: a
+///   published step (its ideal and carried `Φ`, its exact defect), a refusal that would raise its own
+///   sample (`HnnError::CarriedStepRaises`, nothing published), or nothing to descend;
+/// - in the `held` ticks after them, `W_phys` is fixed and only compared, beside the zero relation's `Φ`
+///   on the same tick, each written exactly in tick order with their difference and the map's enclosure
+///   radius at that carrier.
 ///
-/// Every `Φ` is reported as its exact dyadic enclosure exponent; the held series beside the zero
-/// relation's is the observation, not a usefulness claim. No field or ring material moves (the commit is
-/// checked unchanged). One line per 1000 slots with its elapsed time.
+/// Each slot prints its elapsed time, the refine's and the step's nanoseconds, the map's and remainders'
+/// bits, the update's bits, the clock and its precision, and whether `‖f‖₁ ≤ X`. Own-sample descent and the
+/// later ticks of this recording are reported apart; no unseen speaker is read. No field or ring material
+/// moves (the commit is checked unchanged).
 fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
+    use holonics::hnn::HnnError;
     use holonics::hnn::field::Current;
+    use holonics::hnn::port::{ExecutionPort, Handle};
     use holonics::hnn::receiving::ReceivingPhases;
     use holonics::hnn::wave::{ModalReader, PhysicalCarrier, PhysicalReceiving};
-    use holonics::hnn::port::{ExecutionPort, Handle};
     use holonics::hnn::{RecordingDeclaration, Reference};
+    use num_traits::Signed;
     let started = Instant::now();
     let (field, theta, source) = joined_field(b);
     let current = Current::at_rest(&field);
@@ -688,74 +680,76 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
     let stream: Vec<Rat> = samples[..train + held].iter().map(|&s| Rat::from_integer(s.into()) * &pcm).collect();
     let wave = MatchedWave::new(port_operands.admittance().clone(), port_operands.hop().clone(), stream).unwrap();
     let bind = RecordingDeclaration { ring: source, coordinate: 0, lattice: Some(lattice) };
-    println!(
-        "§learn ring {b}: {per_slot} recorded ticks per slot, carrier at epoch {last}, train {train} ticks, held {held} ticks, port lattice 2^(-{STATE_LATTICE})",
-    );
+    let grain: u64 = 1 << PCM;
+    let bound = field.ring(field.receivers()[0].ring).width() as u64;
     let mut relation: Option<PhysicalReceiving> = None;
-    let mut previous = None;
+    let mut previous: Option<(holonics::hnn::port::PendingId, holonics::hnn::BoundCarrier)> = None;
     let (mut from, mut slots) = (0usize, 0usize);
-    let (mut certified, mut flat) = (0usize, 0usize);
-    let mut decreased = 0usize;
-    let mut train_series: Vec<(i64, i64)> = Vec::new();
-    let mut held_series: Vec<(i64, i64)> = Vec::new();
-    let mut held_below = 0usize;
+    let (mut published, mut refused, mut flat, mut strict) = (0usize, 0usize, 0usize, 0usize);
+    let (mut held_slots, mut held_below, mut held_equal, mut over_bound) = (0usize, 0usize, 0usize, 0usize);
+    let mut boundaries = std::collections::BTreeSet::new();
+    let mut lines: Vec<String> = Vec::new();
     while from + per_slot <= train + held {
         let slot_started = Instant::now();
         let (id, _) = reference.refine_recorded(&mut resident, &phases, &wave, from, (from == 0).then_some(bind)).unwrap();
         let refine_ns = slot_started.elapsed().as_nanos();
-        let step_started = Instant::now();
         from += per_slot;
         slots += 1;
+        let step_started = Instant::now();
         let y = reader.read(resident.recording().unwrap().state()).unwrap();
+        let mut note = String::new();
         if let Some((held_id, carrier)) = previous.take() {
-            let carrier: holonics::hnn::BoundCarrier = carrier;
-            // The carrier at the slot's last epoch (its position in the slot's own epochs).
-            let (epoch, f) = (*carrier.epochs.last().unwrap(), carrier.carriers.last().unwrap());
+            let (epoch, f) = (*carrier.epochs.last().unwrap(), carrier.carriers.last().unwrap().clone());
             assert_eq!(epoch, last, "ring {b}: the slot's last epoch is the phases' last");
-            let w = relation.get_or_insert_with(|| PhysicalReceiving::at_rest(reader.width(), f.len()));
+            let w = relation.get_or_insert_with(|| PhysicalReceiving::carried(reader.width(), f.len(), grain, bound).unwrap());
+            let norm: Rat = f.iter().map(Signed::abs).sum();
+            let within = norm <= Rat::from_integer(bound.into());
+            over_bound += usize::from(!within);
             if from <= train {
-                let step = reference.step_physical_receiving(&resident, &held_id, epoch, PhysicalCarrier::Anchor, w, &reader, &y).unwrap();
-                assert!(step.phi_after <= step.before.phi, "ring {b}: a certified step never raises its own sample's Φ");
-                if step.step.is_some() { certified += 1 } else { flat += 1 }
-                decreased += usize::from(step.phi_after < step.before.phi);
-                if step.before.phi.numer().bits() > 0 && step.phi_after.numer().bits() > 0 {
-                    train_series.push((exponent(&step.before.phi), exponent(&step.phi_after)));
+                match reference.step_physical_receiving(&resident, &held_id, epoch, PhysicalCarrier::Anchor, w, &reader, &y) {
+                    Ok(step) => match step.carried {
+                        Some(carried) => {
+                            published += 1;
+                            strict += usize::from(step.phi_after < step.before.phi);
+                            boundaries.insert(carried.precision);
+                            note = format!("published: Φ before {}, ideal {}, carried {}, defect {}, clock {} at k {}, stepped {}, update bits {}", step.before.phi, carried.phi_ideal, step.phi_after, carried.defect, carried.clock, carried.precision, carried.stepped, carried.update_bits);
+                        }
+                        None => {
+                            flat += 1;
+                            note = "nothing to descend".to_string();
+                        }
+                    },
+                    Err(HnnError::CarriedStepRaises { before, ideal, carried }) => {
+                        refused += 1;
+                        note = format!("refused, would raise: Φ before {before}, ideal {ideal}, carried {carried}");
+                    }
+                    Err(other) => panic!("ring {b}: {other:?}"),
                 }
             } else {
-                let learned = w.compare(&reader, f, &y).unwrap().phi;
-                let zero = PhysicalReceiving::at_rest(reader.width(), f.len()).compare(&reader, f, &y).unwrap().phi;
+                let learned = w.compare(&reader, &f, &y).unwrap().phi;
+                let zero = PhysicalReceiving::at_rest(reader.width(), f.len()).compare(&reader, &f, &y).unwrap().phi;
+                let (_, radius) = w.enclosure(&f).unwrap();
+                held_slots += 1;
                 held_below += usize::from(learned < zero);
-                if learned.numer().bits() > 0 && zero.numer().bits() > 0 {
-                    held_series.push((exponent(&learned), exponent(&zero)));
-                }
+                held_equal += usize::from(learned == zero);
+                note = format!("held: learned Φ {learned}, zero Φ {zero}, learned − zero {}, enclosure radius {radius}", &learned - &zero);
             }
             reference.discard(&mut resident, Handle::Pending(held_id)).unwrap();
+            let carrier_state = w.carrier().unwrap();
+            note = format!("‖f‖₁ {norm} within X {within}; map bits {}, remainder bits {}, clock {}; {note}", w.map_bits(), carrier_state.remainder_bits(), carrier_state.clock());
         }
         previous = Some((id, reference.receiving_carrier(&resident, &id).unwrap()));
         assert_eq!(resident.constitution().commit(), commit, "ring {b}: no field or ring material moves");
-        let map_bits: u64 = relation.as_ref().map_or(0, |w| w.map().iter().flatten().map(|x| x.numer().bits() + x.denom().bits()).sum());
-        if slots <= 40 || slots % 100 == 0 {
-            println!(
-                "§learn ring {b}: slot {slots}, tick {from}: refine {refine_ns} ns, step and read {} ns, map bits {map_bits}, {} ms",
-                step_started.elapsed().as_nanos(),
-                started.elapsed().as_millis()
-            );
-        }
+        lines.push(format!(
+            "§learn ring {b}: slot {slots}, tick {from}: refine {refine_ns} ns, step and read {} ns, {} ms; {note}",
+            step_started.elapsed().as_nanos(),
+            started.elapsed().as_millis()
+        ));
+        println!("{}", lines.last().unwrap());
     }
-    let histogram = |series: &[(i64, i64)], pick: fn(&(i64, i64)) -> i64| {
-        let mut counts: std::collections::BTreeMap<i64, usize> = std::collections::BTreeMap::new();
-        for x in series {
-            *counts.entry(pick(x)).or_default() += 1;
-        }
-        counts
-    };
+    let lattice_exponent = relation.as_ref().map(|w| w.carrier().unwrap().lattice().exponent());
     format!(
-        "§learn ring {b}: {slots} slots; training steps: {certified} certified, {flat} with nothing to descend, {decreased} strict own-sample decreases; training Φ before by exponent {:?}, after {:?}; held slots {}: learned Φ below the zero relation's at {held_below}; held learned Φ by exponent {:?}, zero relation's {:?}; commit unchanged; total {} ms",
-        histogram(&train_series, |x| x.0),
-        histogram(&train_series, |x| x.1),
-        held_series.len(),
-        histogram(&held_series, |x| x.0),
-        histogram(&held_series, |x| x.1),
+        "§learn ring {b}: {slots} slots, {per_slot} recorded ticks each, carrier at epoch {last}; the map's lattice 2^(-{lattice_exponent:?}) at L_R {grain}, X {bound}; training: {published} published ({strict} strict own-sample decreases), {refused} refused as raising, {flat} with nothing to descend, precisions seen {boundaries:?}; carriers over X: {over_bound}; held {held_slots}: learned Φ below zero's at {held_below}, equal at {held_equal}; commit unchanged; total {} ms",
         started.elapsed().as_millis()
     )
 }

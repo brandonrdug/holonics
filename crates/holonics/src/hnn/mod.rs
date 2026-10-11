@@ -502,6 +502,11 @@ pub enum HnnError {
     /// (`hnn::wave`): not matched to the port, or a tick whose balance does not close.
     #[error("the matched wave refused: {what}")]
     Wave { what: &'static str },
+    /// [definition; agent-inferred, October 10] A learned physical relation's carried candidate would
+    /// raise its own sample's `Φ` (`hnn::wave::PhysicalReceiving`, the bounded map): nothing is
+    /// published, and the exact readings are returned.
+    #[error("the carried map's step raises its own sample's Φ: before {before}, ideal {ideal}, carried {carried}")]
+    CarriedStepRaises { before: Rat, ideal: Rat, carried: Rat },
     #[error("ring {ring}'s Floquet certificate is refused: {refusal:?}")]
     UncertifiedFloquet {
         ring: usize,

@@ -838,6 +838,16 @@ impl BudgetedCarry {
 pub(crate) struct Carry(BTreeMap<usize, Rat>);
 
 impl Carry {
+    /// The carried remainder at flat entry `index` (zero where none is stored).
+    pub(crate) fn remainder(&self, index: usize) -> Rat {
+        self.0.get(&index).cloned().unwrap_or_else(Rat::zero)
+    }
+
+    /// The nonzero carried remainders, by flat entry index.
+    pub(crate) fn remainders(&self) -> impl Iterator<Item = (usize, &Rat)> {
+        self.0.iter().map(|(index, remainder)| (*index, remainder))
+    }
+
     /// **One entry's budgeted deposit** (Lean `carry`, `carry_accounting`): `y = Δ + r_prev` split at
     /// the fine lattice `2^(−L−k_m)ℤ` into `y_f + e` and `y_f` at the lattice into `q·2^(−L) + r`; the
     /// entry moves by `q·2^(−L)`, `r` is carried and `e` is staged for release. Contact factors and

@@ -165,7 +165,7 @@
 //! }
 //! ```
 
-use num_traits::{Signed, Zero};
+use num_traits::{One, Signed, Zero};
 
 use crate::hnn::HnnError;
 use crate::hnn::constitution::Lattice;
@@ -605,7 +605,83 @@ pub struct PhysicalStep {
     pub before: PhysicalComparison,
     pub step: Option<crate::holon::deposition::CertifiedStep>,
     pub phi_after: Rat,
+    /// On a carried map ([`PhysicalReceiving::carried`]), the published step's own readings; `None` on
+    /// the exact map or where nothing descends.
+    pub carried: Option<CarriedStep>,
 }
+
+/// [definition; agent-inferred, October 10; the LibriSpeech record §9, the bounded map's acceptance
+/// (Codex's law review f6b39430)] **A carried map's published step**: the ideal candidate's `Φ`, the
+/// carried one's and their exact difference `⟨G r_ideal, d⟩ + dᵀ G d / 2` with `d = c f`,
+/// `c = r_old − r_new − e` per entry; the deposit clock it advanced to and its precision `k_m`; the
+/// entries whose applied coordinate moved; the released residuals `e` (receipts, not state); and the
+/// exact update's bits.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CarriedStep {
+    pub phi_ideal: Rat,
+    pub defect: Rat,
+    pub clock: u64,
+    pub precision: u32,
+    pub stepped: u64,
+    pub released: Vec<(usize, Rat)>,
+    pub update_bits: u64,
+}
+
+/// [definition; agent-inferred, October 10; the bounded map's acceptance, items 1, 4 and 5] **The
+/// bounded carrier of a learned map**: the declared lattice `2^(−L)ℤ`, the carried remainders by flat
+/// entry, the deposit clock `m` (advanced only by a published nonzero update), the declared output
+/// coordinate grain `L_R` and the declared operand bound `X` with `2 L_R X ≤ 2^L` checked exactly. It is
+/// the constitution's budgeted carry (`hnn::constitution`, `Carrier::Map`; Lean
+/// `HNN/LatticeDeposit.{carry_accounting, release_bounded_since_founding, within_one_unit_since_founding}`)
+/// applied to a physical relation's map.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MapCarrier {
+    lattice: Lattice,
+    carry: crate::hnn::constitution::Carry,
+    clock: u64,
+    grain: u64,
+    bound: u64,
+}
+
+impl MapCarrier {
+    /// The declared lattice.
+    pub fn lattice(&self) -> Lattice {
+        self.lattice
+    }
+
+    /// The deposit clock `m`.
+    pub fn clock(&self) -> u64 {
+        self.clock
+    }
+
+    /// The declared output coordinate grain `L_R` and operand bound `X`.
+    pub fn declaration(&self) -> (u64, u64) {
+        (self.grain, self.bound)
+    }
+
+    /// The carried remainder at flat entry `index`.
+    pub fn remainder(&self, index: usize) -> Rat {
+        self.carry.remainder(index)
+    }
+
+    /// The remainders' exact bits (every nonzero remainder's numerator and denominator).
+    pub fn remainder_bits(&self) -> u64 {
+        self.carry.remainders().map(|(_, r)| r.numer().bits() + r.denom().bits()).sum()
+    }
+
+    /// `Σ_(k=1..m) 2^(−k_k)`, the budget the releases since founding spend in units of `u/2`
+    /// (`1 − 2^(−p) + (m − 2^p + 1) 2^(−2p−1)`, `p = ⌊log₂ m⌋`; zero at `m = 0`).
+    pub fn release_budget(&self) -> Rat {
+        let m = self.clock;
+        if m == 0 {
+            return Rat::zero();
+        }
+        let p = m.ilog2() as usize;
+        let two = |k: usize| Rat::new(num_bigint::BigInt::from(1), num_bigint::BigInt::from(1) << k);
+        Rat::one() - two(p) + Rat::from_integer((m - (1u64 << p) + 1).into()) * two(2 * p + 1)
+    }
+}
+
 
 /// [definition; agent-inferred, October 10; the departure record, K4's located cause] **The carrier chart a
 /// physical receiving relation reads at its pending slot.** Both are read from the same live slot, under its
@@ -632,12 +708,83 @@ pub enum PhysicalCarrier {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PhysicalReceiving {
     map: Vec<Vec<Rat>>,
+    carrier: Option<MapCarrier>,
 }
 
 impl PhysicalReceiving {
     /// The relation at rest: `W = 0`, a reading of `rows` from a carrier of `columns`.
     pub fn at_rest(rows: usize, columns: usize) -> Self {
-        Self { map: vec![vec![Rat::zero(); columns]; rows] }
+        Self { map: vec![vec![Rat::zero(); columns]; rows], carrier: None }
+    }
+
+    /// [definition; agent-inferred, October 10; the bounded map's acceptance, item 1] **The relation at
+    /// rest on a bounded carrier**: `W = 0` on `2^(−L)ℤ`, every remainder zero and the clock `m = 0`,
+    /// with `L` the lattice rule's at the declared output coordinate grain `L_R` and operand bound `X`
+    /// (`hnn::field::lattice_exponent`), and `2 L_R X ≤ 2^L` checked in exact arithmetic (the rule's
+    /// helper saturates, so its return alone is not the certificate). Refused at a zero grain or bound
+    /// or where the check fails.
+    pub fn carried(rows: usize, columns: usize, grain: u64, bound: u64) -> Result<Self, HnnError> {
+        if grain == 0 || bound == 0 {
+            return Err(HnnError::Unadmitted { reason: "a carried map declares a positive output grain and operand bound" });
+        }
+        let exponent = crate::hnn::field::lattice_exponent(u128::from(grain), u128::from(bound));
+        let reach = num_bigint::BigInt::from(2) * grain * bound;
+        if reach > (num_bigint::BigInt::from(1) << exponent as usize) {
+            return Err(HnnError::Unadmitted { reason: "the rule's lattice certifies 2 L_R X ≤ 2^L" });
+        }
+        Ok(Self {
+            map: vec![vec![Rat::zero(); columns]; rows],
+            carrier: Some(MapCarrier {
+                lattice: Lattice::new(exponent),
+                carry: Default::default(),
+                clock: 0,
+                grain,
+                bound,
+            }),
+        })
+    }
+
+    /// A carried map seeded at a declared state, for the law's own tests.
+    #[cfg(test)]
+    pub(crate) fn seeded(map: Vec<Vec<Rat>>, lattice: Lattice, remainders: &[(usize, Rat)], clock: u64) -> Self {
+        let columns = map.first().map_or(0, Vec::len);
+        let mut carry = crate::hnn::constitution::Carry::default();
+        let mut at = crate::hnn::constitution::BudgetedCarry::new(lattice, clock.max(1));
+        let mut flat = vec![Rat::zero(); map.len() * columns];
+        for (index, remainder) in remainders {
+            // A remainder alone on the coarse cell carries to itself (`quot_eq_zero_of_bounds`).
+            let mut update = vec![Rat::zero(); flat.len()];
+            update[*index] = remainder.clone();
+            carry.deposit_all(&mut at, crate::hnn::constitution::Carrier::Map, &mut flat, &update);
+        }
+        Self { map, carrier: Some(MapCarrier { lattice, carry, clock, grain: 1, bound: 1 }) }
+    }
+
+    /// The bounded carrier, where the map is carried ([`Self::carried`]).
+    pub fn carrier(&self) -> Option<&MapCarrier> {
+        self.carrier.as_ref()
+    }
+
+    /// The map's exact bits (every entry's numerator and denominator).
+    pub fn map_bits(&self) -> u64 {
+        self.map.iter().flatten().map(|x| x.numer().bits() + x.denom().bits()).sum()
+    }
+
+    /// [definition; the bounded map's acceptance, item 4] **The prediction's enclosure against the
+    /// accumulated updates** at carrier `f`, on a carried map: the formal sum `A_m` of the exact updates
+    /// that reached the map differs from `W_L` per entry by `r_m + E_m` with `E_m ∈ [−u/2, u/2]`, so the
+    /// prediction difference `(A_m − W_L) f` has centre `r f` per row and radius
+    /// `(u/2) Σ_(k=1..m) 2^(−k_k) Σ_j |f_j|`, with exact endpoints. No released residual or shadow map is
+    /// kept to make it exact. `None` on the exact map.
+    pub fn enclosure(&self, carrier: &[Rat]) -> Option<(Vec<Rat>, Rat)> {
+        let carried = self.carrier.as_ref()?;
+        let columns = carrier.len();
+        let centre = (0..self.map.len())
+            .map(|i| (0..columns).map(|j| carried.remainder(i * columns + j) * &carrier[j]).sum())
+            .collect();
+        let norm: Rat = carrier.iter().map(Signed::abs).sum();
+        let radius = carried.lattice.unit() / integer(2) * carried.release_budget() * norm;
+        Some((centre, radius))
     }
 
     /// The learned map's rows.
@@ -675,16 +822,83 @@ impl PhysicalReceiving {
         let alignment = &g2 * &f2;
         let curvature = &f2 * &f2 * dot(&before.gradient, &reader.metric(&before.gradient)?);
         let step = crate::holon::deposition::CertifiedStep::certify(&alignment, &curvature, &Rat::zero())?;
-        let mut staged = self.clone();
-        if let Some(certified) = &step {
-            for (row, g) in staged.map.iter_mut().zip(&before.gradient) {
-                for (entry, f) in row.iter_mut().zip(carrier) {
-                    *entry -= &certified.step * g * f;
-                }
-            }
+        let Some(certified) = step.clone() else {
+            // Nothing descends: map, remainders and clock are unchanged.
+            let phi_after = before.phi.clone();
+            return Ok(PhysicalStep { before, step, phi_after, carried: None });
+        };
+        let columns = carrier.len();
+        let update: Vec<Rat> = (0..self.map.len() * columns)
+            .map(|k| -(&certified.step * &before.gradient[k / columns] * &carrier[k % columns]))
+            .collect();
+        let mut ideal = self.map.clone();
+        for (k, delta) in update.iter().enumerate() {
+            ideal[k / columns][k % columns] += delta;
         }
-        let phi_after = staged.compare(reader, carrier, observed)?.phi;
-        *self = staged;
-        Ok(PhysicalStep { before, step, phi_after })
+        let ideal = Self { map: ideal, carrier: None };
+        let ideal_reading = ideal.compare(reader, carrier, observed)?;
+        if ideal_reading.phi > &before.phi - &certified.step * &alignment / integer(2) {
+            return Err(HnnError::Unadmitted { reason: "the ideal step's certificate Φ_ideal ≤ Φ − η a / 2" });
+        }
+        let Some(bounded) = self.carrier.as_ref() else {
+            let phi_after = ideal_reading.phi;
+            self.map = ideal.map;
+            return Ok(PhysicalStep { before, step, phi_after, carried: None });
+        };
+        // [the bounded map's acceptance, items 2 and 3] One atomic candidate, staged on a clone.
+        let clock = bounded.clock.checked_add(1).ok_or(HnnError::Unadmitted { reason: "a deposit clock within u64" })?;
+        let mut carry = bounded.carry.clone();
+        let mut at = crate::hnn::constitution::BudgetedCarry::new(bounded.lattice, clock);
+        let old: Vec<Rat> = self.map.iter().flatten().cloned().collect();
+        let mut new = old.clone();
+        carry.deposit_all(&mut at, crate::hnn::constitution::Carrier::Map, &mut new, &update);
+        let released: std::collections::BTreeMap<usize, Rat> = at
+            .released()
+            .into_iter()
+            .filter(|(c, _, _)| *c == crate::hnn::constitution::Carrier::Map)
+            .map(|(_, k, e)| (k, e))
+            .collect();
+        let half = bounded.lattice.unit() / integer(2);
+        let mut shift = vec![Rat::zero(); self.map.len()];
+        for k in 0..old.len() {
+            let (r_old, r_new) = (bounded.carry.remainder(k), carry.remainder(k));
+            let e = released.get(&k).cloned().unwrap_or_else(Rat::zero);
+            let accounted = &new[k] - &old[k] + &r_new - &r_old + &e == update[k];
+            let bounded_entry = bounded.lattice.contains(&new[k]) && -&half <= r_new && r_new < half;
+            if !accounted || !bounded_entry {
+                return Err(HnnError::Unadmitted { reason: "the carry's per-entry accounting W′ − W + r′ − r + e = Δ, on the lattice, r′ in [−u/2, u/2)" });
+            }
+            // c = r_old − r_new − e, and d = c f row by row.
+            shift[k / columns] += (r_old - r_new - e) * &carrier[k % columns];
+        }
+        let mut candidate = self.map.clone();
+        for (k, value) in new.iter().enumerate() {
+            candidate[k / columns][k % columns] = value.clone();
+        }
+        let carried_map = Self { map: candidate, carrier: None };
+        let phi_carried = carried_map.compare(reader, carrier, observed)?.phi;
+        let defect = &phi_carried - &ideal_reading.phi;
+        let expected = dot(&ideal_reading.gradient, &shift) + dot(&shift, &reader.metric(&shift)?) / integer(2);
+        if defect != expected {
+            return Err(HnnError::Unadmitted { reason: "the carried step's defect ⟨G r_ideal, d⟩ + dᵀ G d / 2" });
+        }
+        if phi_carried > before.phi {
+            return Err(HnnError::CarriedStepRaises { before: before.phi.clone(), ideal: ideal_reading.phi, carried: phi_carried });
+        }
+        let reading = CarriedStep {
+            phi_ideal: ideal_reading.phi,
+            defect,
+            clock: if at.moved() { clock } else { bounded.clock },
+            precision: at.precision(),
+            stepped: at.stepped(),
+            released: released.into_iter().collect(),
+            update_bits: update.iter().map(|x| x.numer().bits() + x.denom().bits()).sum(),
+        };
+        let bounded = self.carrier.as_mut().expect("checked above");
+        bounded.carry = carry;
+        bounded.clock = reading.clock;
+        self.map = carried_map.map;
+        Ok(PhysicalStep { before, step, phi_after: phi_carried, carried: Some(reading) })
     }
+
 }
