@@ -149,8 +149,10 @@ The run receipts (gate, test times, memory) are in the branch's verification rec
   exact (the defect). The chart's term is executed and bounded (the residual).
 - **Each stage law's Holon is the medium in the word's scattering variables.** The mount chart
   `Field::holarchy` is the continuous Holarchy of the same constitution, and the two charts are not claimed
-  equal. The junction Swing, the scattering form of the gluing, is the missing law that would make the tick
-  the advance of the field's Holarchy.
+  equal. The junction Swing, the scattering form of the gluing, is the missing law. **Corrected by
+  [L5b](2026-10-11_THE_TICK_IS_A_WAVE_DIGITAL_NETWORK_OF_HOLON_WORDS_AND_NOT_THE_MIDPOINT_OF_ITS_HOLARCHY.md):**
+  with the junction as a Holon law (`JunctionLaw`) the tick is the ordered composition of the Holons' midpoint
+  words, and it is not the midpoint advance of the field's Holarchy.
 - **The three new laws refuse `interconnect` and `receive`.** The join of two stages is not a stage; its law is
   the reference law on the joined Holarchy. Reception joins a receiver into one Dirac solve. The wave's
   reception remains the midpoint joint law in `WaveReceiver`, a different integrator.

@@ -1,0 +1,3 @@
+# build: cargo test -p holonics --lib --no-run (fresh target, 5 jobs); guard timeout 1800 s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 33.53s
+MEASURE exit=0 wall_ms=33577 peak_rss_kib=3457884

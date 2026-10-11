@@ -1,0 +1,13 @@
+# tests: cargo test -p holonics --lib -- hnn::tests::wave_digital --test-threads=4; guard timeout 900 s
+test hnn::tests::wave_digital::a_rotating_ring_has_no_junction_law ... ok
+test hnn::tests::wave_digital::the_common_waves_of_a_channel_are_the_eigenvalue_minus_one ... ok
+test hnn::tests::wave_digital::the_junction_is_the_scattering_chart_of_the_kirchhoff_node ... ok
+test hnn::tests::wave_digital::a_bare_contact_is_a_unit_element_and_the_tick_is_of_order_four ... ok
+test hnn::tests::wave_digital::the_tick_is_not_the_midpoint_advance_of_the_fields_holarchy ... ok
+test hnn::tests::wave_digital::the_tick_is_the_ordered_composition_of_the_holons_midpoint_words ... ok
+test hnn::tests::wave_digital::the_tick_oscillates_slower_than_the_midpoint_by_an_exact_amount ... ok
+test hnn::tests::wave_digital::no_chart_makes_the_tick_the_midpoint_of_the_fields_holarchy ... ok
+test hnn::tests::wave_digital::the_midpoint_reaches_the_far_ring_where_the_tick_does_not ... ok
+test hnn::tests::wave_digital::the_spectra_are_the_exact_oscillation_formulas ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 1270 filtered out; finished in 0.39s
+MEASURE exit=0 wall_ms=11905 peak_rss_kib=3361176

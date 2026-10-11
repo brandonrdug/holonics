@@ -25,9 +25,11 @@
 //! midpoint word of, in the word's scattering variables (the storage wave; the channel waves).
 //! The field's mount chart ([`crate::hnn::Field::holarchy`]) is the continuous Holarchy of the same
 //! constitution (the ring with its contact-end ports and its contrast port as an active relation;
-//! the bare contact in its storage factor's chart); the junction Swing is the scattering form of its
-//! gluing. The two charts are not claimed equal here: the junction as a Holon law, which would make
-//! the tick the advance of the field's Holarchy, is the next part of L5.
+//! the bare contact in its storage factor's chart). The two charts are not equal, and the tick is not
+//! the midpoint advance of that Holarchy: [`JunctionLaw`], the ring's Kirchhoff node, is the missing
+//! law, and with it the tick is the ordered composition of the Holons' own midpoint words, a scheme
+//! other than the midpoint of their join (`hnn::tests::wave_digital`; the
+//! [record](../../../../../research/records/2026-10-11_THE_TICK_IS_A_WAVE_DIGITAL_NETWORK_OF_HOLON_WORDS_AND_NOT_THE_MIDPOINT_OF_ITS_HOLARCHY.md)).
 //!
 //! [definition; agent-inferred] **What the laws refuse.** `interconnect` and `receive`: the join of
 //! two stages is not a stage (its law is the reference law on the joined Holarchy), and reception
@@ -35,16 +37,19 @@
 //! reached state onto the word's transients' lattice is the word's carrier, outside the stage's law;
 //! [`super::TickBalance`] reports it.
 
-use num_traits::{One, Zero};
+use num_traits::{One, Signed, Zero};
 
 use super::{
-    ContactOperands, ElementStep, RingOperands, Transit, channel_right, channel_update,
-    element_step, transit_defect,
+    ContactOperands, ElementStep, Junction, Operands, RingOperands, Transit, channel_right,
+    channel_update, element_step, is_zero_matrix, junction_weights, participation,
+    scattering_about, transit_defect,
 };
 use crate::hnn::HnnError;
 use crate::holarchy::Gluing;
+use crate::holon::dirac::DiracStructure;
 use crate::holon::law::{
-    Advance, Declaration, DeclaredAdvance, EnergyBalance, HolonLaw, Scheme, StepSolve,
+    Advance, Declaration, DeclaredAdvance, EnergyBalance, HolonLaw, ReferenceHolon, Scheme,
+    StepSolve,
 };
 use crate::holon::port::Bond;
 use crate::holon::{Holon, HolonError, HolonState, KindBonds, PortHolon};
@@ -481,5 +486,262 @@ impl HolonLaw for ContactTransitLaw {
             chart,
             bound,
         })
+    }
+}
+
+// -------------------------------------------------------------------------------------------
+// the ring's junction
+
+/// [definition; agent-inferred, October 11] **The Kirchhoff node** on `ports` ports: the star of one
+/// node, whose bonds have a common effort `e_p = v` and no net flow `Σ_p f_p = 0`
+/// (`Holon/Dirac.kirchhoff`, the incidence a column of ones). It is the parallel adaptor's Dirac
+/// structure in physical variables; [`node_bond`] is its scattering chart.
+pub fn kirchhoff_node(ports: usize) -> Result<DiracStructure, HolonError> {
+    let star = matrix(ports, 1, |_, _| Rat::one())?;
+    DiracStructure::kirchhoff(&star)
+}
+
+/// [definition; agent-inferred, October 11] **A node's bond in its waves** on one coordinate: port
+/// `p` of conductance `G_p` meets the wave `a_p` incident on the node and leaves it as `o_p`, so the
+/// port's effort is `e_p = (a_p + o_p)/2` and its flow into the node `f_p = G_p (a_p − o_p)/2`
+/// (the Thevenin source of electromotive force `a_p` behind the conductance `G_p`). The bond lies in
+/// [`kirchhoff_node`] exactly when the outgoing waves are the junction's scattering
+/// `o = 2v − a`, `v = Σ G_p a_p / Σ G_p`: the Potter correspondence of the node's Dirac structure
+/// with the involution [`scattering_about`] (Lean `HNN/Propagation.junctionScattering_*`).
+pub fn node_bond(
+    conductances: &[Rat],
+    incident: &[Rat],
+    outgoing: &[Rat],
+) -> Result<Bond, HolonError> {
+    if incident.len() != conductances.len() || outgoing.len() != conductances.len() {
+        return Err(HolonError::Shape {
+            what: "node waves (one incident and one outgoing wave per port)",
+            expected: conductances.len(),
+            found: incident.len().min(outgoing.len()),
+        });
+    }
+    let half = rat(1, 2);
+    let effort = incident
+        .iter()
+        .zip(outgoing)
+        .map(|(a, o)| &half * (a + o))
+        .collect();
+    let flow = conductances
+        .iter()
+        .zip(incident.iter().zip(outgoing))
+        .map(|(g, (a, o))| &half * g * (a - o))
+        .collect();
+    Bond::new(flow, effort)
+}
+
+/// [definition; agent-inferred, October 11] **The ring's junction as a Holon law**: the Kirchhoff
+/// node of the ring's stub and its contact ends. The stub is a capacitor of mass `C_r = hY_r/2` per
+/// coordinate (the trapezoidal companion of the ring's storage port: its companion resistance is the
+/// port resistance `1/Y_r`), the node's state is its potential, the anchor `v_r`, and each incident
+/// contact end `a` is a Thevenin port: the arriving wave `a_(r←a)` is the electromotive force behind
+/// the conductance `G_a`. The medium is `C_r v̇ = −(Σ_a G_a) v + Σ_a G_a a_(r←a)` with `Q = 1`,
+/// `Ω = 0` (the node's Dirac structure is the medium's skew graph of [`PortHolon::medium`]).
+///
+/// ```text
+/// C_r (v⁺ − v) = h Σ_a G_a (ā_a − v̄),   v̄ = ½(v + v⁺),   ā_a = ½(a_a + a_a⁺)       the midpoint word
+/// v = (Y_r s + Σ_a G_a a_a)/(Y_r + Σ_a G_a),   s⁺ = 2v − s,   o_a = 2v − a_a           the tick's junction
+/// ```
+///
+/// [proved-derived; implemented-exact] **The tick's anchors are this law's midpoint words** (the
+/// trapezoidal half of Fettweis's theorem): with `s⁺ = 2v − s` (the stub reflects the node's wave) and
+/// the anchor `v = participation(s, a)`, the anchor of the next tick is the law's advance at the
+/// **average of the arrivals at the two ends of the step**,
+/// `participation(s⁺, a⁺) = advance(participation(s, a), ½(a + a⁺))`; the identity is
+/// `Y_r(v⁺ − v) = Σ G_a (a + a⁺ − v − v⁺)` from the two participation sums and `s⁺ = 2v − s`.
+/// The arrivals are exogenous to the node: each contact end's next wave is the contact's word on the
+/// outgoing waves of this tick, which is where the tick departs from the midpoint of the joined
+/// Holarchy (`hnn::tests::wave_digital`).
+///
+/// [definition] The law is for the plain storage ring: its element `K_r` and contrast port vanish, and
+/// no loaded resonator follows the element (the resonator's one-port replaces the stub, and its node
+/// law is owed). A ring whose wave the element rotates, `s⁺ = (I − ½K)⁻¹(I + ½K) b`, or drives is the
+/// stub with a Cayley two-port in series, whose lumped admittance is `Y(σ − K/2)(I − σK/2)⁻¹` with
+/// `σ = hs/2`, a gyrator-coupled oscillator; that Holon is owed (#62), and [`RingElementLaw`] is the
+/// ring's stage law for it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct JunctionLaw {
+    admittance: Rat,
+    conductances: Vec<Rat>,
+    width: usize,
+    law: ReferenceHolon,
+}
+
+impl JunctionLaw {
+    /// The node of a ring of width `width` and storage admittance `Y_r`, with one Thevenin port of
+    /// conductance `G_a` per incident contact end, at hop `h`.
+    pub fn new(
+        admittance: Rat,
+        conductances: Vec<Rat>,
+        step: Rat,
+        width: usize,
+    ) -> Result<Self, HnnError> {
+        if width == 0 || conductances.is_empty() {
+            return Err(HnnError::Unadmitted {
+                reason: "a junction has a width and at least one contact end",
+            });
+        }
+        if !admittance.is_positive()
+            || !step.is_positive()
+            || conductances.iter().any(|g| !g.is_positive())
+        {
+            return Err(HnnError::NonpositiveDeclaration);
+        }
+        let n = width;
+        let total: Rat = conductances.iter().sum();
+        let identity = ExactRatMatrix::identity(n)?;
+        let input = matrix(n, n * conductances.len(), |row, column| {
+            if column % n == row {
+                conductances[column / n].clone()
+            } else {
+                Rat::zero()
+            }
+        })?;
+        let medium = PortHolon::medium(
+            &ExactRatMatrix::zero(n, n)?,
+            &identity.scaled(&total),
+            identity_form(n)?,
+            &input,
+            false,
+        )?;
+        let mass = identity.scaled(&(&step * &admittance / integer(2)));
+        let holon = Holon::new(medium)?.with_mass(mass)?;
+        Ok(Self {
+            admittance,
+            conductances,
+            width,
+            law: ReferenceHolon::new(holon, step, Scheme::Midpoint)?,
+        })
+    }
+
+    /// The node of ring `ring` at the cut: its storage admittance and the conductance of each
+    /// incident contact, in the operands' order. Refused where the ring is not plain storage.
+    pub fn of(operands: &Operands, ring: usize) -> Result<Self, HnnError> {
+        let own = operands.rings().get(ring).ok_or(HnnError::RingOutside {
+            ring,
+            rings: operands.rings().len(),
+        })?;
+        if !is_zero_matrix(own.element())
+            || !is_zero_matrix(own.contrast())
+            || operands.resonators()[ring].is_some()
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "the junction law is the plain storage ring's node (K_r = 0, W_c = 0, no loaded resonator)",
+            });
+        }
+        let conductances = operands
+            .incident(ring)
+            .iter()
+            .map(|&a| operands.contacts()[a].conductance().clone())
+            .collect();
+        Self::new(
+            own.admittance().clone(),
+            conductances,
+            operands.step().clone(),
+            own.width(),
+        )
+    }
+
+    /// `Y_r`.
+    pub fn admittance(&self) -> &Rat {
+        &self.admittance
+    }
+
+    /// `G_a` per incident contact end, in order.
+    pub fn conductances(&self) -> &[Rat] {
+        &self.conductances
+    }
+
+    /// The ring's width.
+    pub fn width(&self) -> usize {
+        self.width
+    }
+
+    /// The anchor `v = (Y_r s + Σ G_a a_a)/(Y_r + Σ G_a)` of a storage wave and the arrivals, in the
+    /// order of [`JunctionLaw::conductances`].
+    pub fn anchor(&self, storage: &[Rat], arrivals: &[&[Rat]]) -> Result<Vec<Rat>, HnnError> {
+        let conductances: Vec<&Rat> = self.conductances.iter().collect();
+        let (weights, _, _) = junction_weights(&self.admittance, &conductances, None)?;
+        participation(&weights, storage, arrivals)
+    }
+
+    /// The junction's scattering about that anchor: `b = 2v − s`, `c = v − s`, `o_a = 2v − a_a`.
+    pub fn scatter(&self, storage: &[Rat], arrivals: &[&[Rat]]) -> Result<Junction, HnnError> {
+        Ok(scattering_about(
+            self.anchor(storage, arrivals)?,
+            storage,
+            arrivals,
+        ))
+    }
+
+    /// **The next anchor**: the law's midpoint word from the anchor `v`, at the average of the
+    /// arrivals before and after the step.
+    pub fn next_anchor(
+        &self,
+        anchor: &[Rat],
+        before: &[&[Rat]],
+        after: &[&[Rat]],
+    ) -> Result<Advance, HolonError> {
+        if before.len() != self.conductances.len() || after.len() != self.conductances.len() {
+            return Err(HolonError::Shape {
+                what: "arrivals (one wave per contact end)",
+                expected: self.conductances.len(),
+                found: before.len().min(after.len()),
+            });
+        }
+        let mut input = Vec::with_capacity(self.width * before.len());
+        for (b, a) in before.iter().zip(after) {
+            if b.len() != self.width || a.len() != self.width {
+                return Err(HolonError::Shape {
+                    what: "arriving wave",
+                    expected: self.width,
+                    found: b.len().min(a.len()),
+                });
+            }
+            input.extend(scale(&rat(1, 2), &add(b, a)));
+        }
+        self.advance(&HolonState::new(anchor.to_vec()), &input)
+    }
+}
+
+impl HolonLaw for JunctionLaw {
+    fn holon(&self) -> &Holon {
+        self.law.holon()
+    }
+
+    /// The midpoint word of the node from the anchor `state` at the held external efforts `input`,
+    /// the arrivals' average.
+    fn advance(&self, state: &HolonState, input: &[Rat]) -> Result<Advance, HolonError> {
+        self.law.advance(state, input)
+    }
+
+    fn interconnect(&self, _other: &Self, _gluing: &Gluing) -> Result<Self, HolonError> {
+        joined_refusal()
+    }
+
+    fn receive(
+        &self,
+        _state: &HolonState,
+        _input: &[Rat],
+        _reader: &ExactRatMatrix,
+        _receipt: &ReceiptLaw,
+    ) -> Result<InteractionReturn<JointStep>, HolonError> {
+        reception_refusal()
+    }
+
+    fn declaration(&self) -> Result<Declaration, HolonError> {
+        self.law.declaration()
+    }
+
+    fn declared_advance(
+        &self,
+        state: &HolonState,
+        input: &[Rat],
+    ) -> Result<DeclaredAdvance, HolonError> {
+        self.law.declared_advance(state, input)
     }
 }

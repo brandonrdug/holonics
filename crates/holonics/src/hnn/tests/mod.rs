@@ -39,4 +39,5 @@ mod resonator_deposit;
 mod retention;
 mod strands;
 pub(crate) mod support;
+mod wave_digital;
 mod word;

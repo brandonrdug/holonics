@@ -78,6 +78,19 @@
 //! unchanged. The descriptor forms and normalized operator have the library owner
 //! `holon::element::ContactConstitution`.
 //!
+//! [definition; agent-inferred, October 11] **The junction is a Holon law too, and the tick is not
+//! the midpoint of the join** (L5, the second part; the
+//! [record](../../../../research/records/2026-10-11_THE_TICK_IS_A_WAVE_DIGITAL_NETWORK_OF_HOLON_WORDS_AND_NOT_THE_MIDPOINT_OF_ITS_HOLARCHY.md)).
+//! [`JunctionLaw`] is the ring's Kirchhoff node: the stub is a capacitor `hY_r/2`, each contact end a
+//! Thevenin port (the arriving wave behind `G_a`), and the scattering `o = 2v − a` is that node's
+//! Dirac structure read in its ports' waves ([`kirchhoff_node`], [`node_bond`]). The tick's next
+//! anchor is the law's midpoint word at the average of the arrivals over the step (Fettweis's
+//! trapezoidal half), and the tick is the ordered composition of the Holons' own midpoint words:
+//! contacts on the held outgoing waves, then the nodes. It is therefore a scheme of its own, whose
+//! links are unit delays and whose conserved form is the wave power `P`; it is not the midpoint of
+//! the field's Holarchy (support one hop per tick, the eigenvalue `−1` of the common channel waves,
+//! a strictly slower oscillation: `hnn::tests::wave_digital`).
+//!
 //! [definition; agent-inferred] **The exponent's carry and phase.** `s_a = n_a + φ_a/L` is read by
 //! floor into its carry `n_a` (an exact shift `2^(n_a)`) and its phase class `φ_a ∈ ℤ/L`
 //! ([`ExponentReading`]); nothing is rounded. Campaign 1 declares `L = 1`, so `φ_a = 0` and
@@ -93,6 +106,7 @@
 //! | `HNN/Propagation.partialIsometry_transit`, `transit_balance`, `tick_well_defined` | [`transit`], [`transit_solve`], [`transit_update`], [`ContactOperands`] |
 //! | `HNN/Word.word_tick_balance`; `HNN/LatticeWord.{chart_energy_identity, feedback_tick}` | [`global_power`], [`TickBalance`] |
 //! | `Holon/Law.advance_law` (the midpoint scheme the element and the transit realize); the descriptor midpoint balance and the charted balance, owed in #62 | [`RingElementLaw`], [`ContactTransitLaw`] (checked by `holon::conformance::{check_declared_advance, check_reference_agreement}`) |
+//! | the Potter correspondence of the junction with the Kirchhoff node, and the node's midpoint word at the averaged arrivals, owed in #62 beside `HNN/Propagation.junctionScattering_involutive` | [`JunctionLaw`], [`kirchhoff_node`], [`node_bond`] |
 //! | `HNN/Contact.contact_boost_solve_or_singular_direction` (a declared boost's solve, certified at the cut or refused with its direction) | [`ContactOperands`] through `hnn::contact::certify_boost` |
 //! | `HNN/Ring.two_port_reference_balance` | [`Operands::port_scatterings`] |
 //!
@@ -102,7 +116,9 @@
 //! receipt reports it, so a shielded receiver is a located cause, not a silent uniform face.
 
 mod law;
-pub use law::{ContactTransitLaw, RingElementLaw};
+pub use law::{
+    ContactTransitLaw, JunctionLaw, RingElementLaw, kirchhoff_node, node_bond,
+};
 
 use num_bigint::BigInt;
 use num_traits::{One, Signed, ToPrimitive, Zero};
