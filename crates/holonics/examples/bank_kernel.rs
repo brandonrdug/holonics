@@ -2394,6 +2394,167 @@ fn swap_pass(
     )
 }
 
+/// One balanced 2×2 read (the record §17, S5's law), from a frozen transcript base under a given contact: each audio
+/// staged on the base before any fork, each arm `(i, j)` a fork ingesting and refining transcript `j` and received with
+/// `deposit = false`, the contact asserted unchanged. Returns the four `Φ_ij` and the line of exact read-only
+/// diagnostics: `‖p_i‖²`, `p_iᵀ y_j`, `‖y_j‖²`, the interaction `Δ = (p_1 − p_2)ᵀ(y_1 − y_2)` (asserted equal to its
+/// cells), the common preference `b = (d_1 + d_2)/2` with `d_j = Φ_1j − Φ_2j`, and the columns.
+#[allow(clippy::too_many_arguments)]
+fn square_read(
+    label: &str,
+    base: &holonics::hnn::Resident,
+    reference_t: &holonics::hnn::Reference,
+    entrance: &holonics::hnn::DrivenEntrance,
+    field_t: &holonics::hnn::Field,
+    moment_t: holonics::hnn::MomentId,
+    declared_t: &holonics::hnn::receiving::ReceivingPhases,
+    contact: &holonics::hnn::wave::TargetReceiving<holonics::hnn::wave::DeclaredMetric>,
+    metric: &holonics::hnn::wave::DeclaredMetric,
+    audios: [&RecordedUtterance; 2],
+    transcripts: [&[usize]; 2],
+) -> (Rat, String) {
+    use holonics::hnn::port::ExecutionPort;
+    use num_traits::Zero;
+    let dot = |a: &[Rat], b: &[Rat]| -> Rat { a.iter().zip(b).map(|(x, y)| x * y).sum() };
+    let staging = Instant::now();
+    let stages: Vec<_> = audios
+        .iter()
+        .enumerate()
+        .map(|(i, r)| {
+            let chart = (r.phases.ring(), r.phases.last_epoch());
+            r.reference.stage_endpoint(&r.resident, &r.pending, chart.1, base, declared_t, &format!("{label} audio {i}"), contact, metric).unwrap()
+        })
+        .collect();
+    println!("§assign {label} staging: {} ns", staging.elapsed().as_nanos());
+    let mut phi: [[Rat; 2]; 2] = std::array::from_fn(|_| std::array::from_fn(|_| Rat::zero()));
+    let mut y: [Option<Vec<Rat>>; 2] = [None, None];
+    for i in 0..2 {
+        for j in 0..2 {
+            let passage = Instant::now();
+            let mut fork = base.clone();
+            let encoded = entrance.admit(field_t, &[transcripts[j].to_vec()]).unwrap().remove(0);
+            feed(reference_t, &mut fork, Some(moment_t), &encoded);
+            let pending = reference_t.refine(&mut fork, &moment_t, declared_t).unwrap().0;
+            let mut held = contact.clone();
+            let receipt = reference_t
+                .receive_endpoint(&audios[i].resident, &fork, &pending, stages[i].clone(), &format!("{label} audio {i}"), &mut held, metric, false)
+                .unwrap();
+            assert_eq!(&held, contact, "{label}: a read arm leaves the contact");
+            match &y[j] {
+                Some(previous) => assert_eq!(previous, &receipt.reading, "{label}: transcript {j}'s read is the same on both audio arms"),
+                None => y[j] = Some(receipt.reading.clone()),
+            }
+            println!(
+                "§assign {label} arm (audio {i}, transcript {j}): Φ {}; decoded face: leaders {:?}, release {:?}, emitted {:?}; {} ns",
+                receipt.phi, receipt.leaders, receipt.release, receipt.emitted, passage.elapsed().as_nanos()
+            );
+            phi[i][j] = receipt.phi.clone();
+        }
+    }
+    let (p1, p2) = (stages[0].prediction(), stages[1].prediction());
+    let (y1, y2) = (y[0].as_ref().unwrap(), y[1].as_ref().unwrap());
+    let delta = &phi[0][1] + &phi[1][0] - &phi[0][0] - &phi[1][1];
+    let series: Rat = p1.iter().zip(p2).zip(y1.iter().zip(y2)).map(|((a, b), (c, d))| (a - b) * (c - d)).sum();
+    assert_eq!(series, delta, "{label}: Δ = (p_1 − p_2)ᵀ(y_1 − y_2) with G = I");
+    let d = [&phi[0][0] - &phi[1][0], &phi[0][1] - &phi[1][1]];
+    let b = (&d[0] + &d[1]) / integer(2);
+    let columns = [phi[0][0] < phi[1][0], phi[1][1] < phi[0][1]];
+    let line = format!(
+        "§assign {label}: Φ_11 {} Φ_12 {} Φ_21 {} Φ_22 {}; |p_1|² {} |p_2|² {}; p_1·y_1 {} p_1·y_2 {} p_2·y_1 {} p_2·y_2 {}; |y_1|² {} |y_2|² {}; Δ {}; b {}; columns {:?}",
+        phi[0][0], phi[0][1], phi[1][0], phi[1][1],
+        dot(p1, p1), dot(p2, p2),
+        dot(p1, y1), dot(p1, y2), dot(p2, y1), dot(p2, y2),
+        dot(y1, y1), dot(y2, y2),
+        delta, b, columns
+    );
+    println!("{line}");
+    (delta, line)
+}
+
+/// [agent-inferred, October 11; the LibriSpeech record §17, S7] **Correct against swapped training assignment from one
+/// complete base.** The transcript base is acquired (training transcripts only). The two training audios and the two
+/// held audios are each recorded once from rest, their kept Words shared immutably. From the same frozen base, two arms
+/// each fork the transcript resident and a fresh copy of the contact's initial state, then, in transcript order
+/// `k = 1, 2`, stage an audio before transcript `k`'s ingress and receive with a deposit (an accepted arrival required,
+/// else INCOMPLETE): arm C stages audio `k`, arm S stages audio `σ(k)` (the transposition). The transcript side is
+/// identical across the arms; only the deposit assignment differs. Each arm's frozen base is then read by the balanced
+/// 2×2 ([`square_read`]) in sample (the training pair) and in transfer (the held pair). The fixed acceptance:
+/// `Δ_train(W_C) > 0 > Δ_train(W_S)`; transfer `Δ_held(W_C) > Δ_held(W_S)` is reported as one held pair's reading.
+/// The contact objectives (the cumulative and the absorbed-data parts) are reported for each arm.
+fn assign_pass(
+    b: u32,
+    training: &[(String, String, Vec<i16>, Vec<usize>)],
+    held: &[(String, String, Vec<i16>, Vec<usize>)],
+    acquisition: &[usize],
+) -> String {
+    use holonics::hnn::port::{ExecutionPort, Handle};
+    use holonics::hnn::wave::{DeclaredMetric, TargetReceiving};
+    assert!(training.len() == 2 && held.len() == 2, "two training and two held utterances");
+    let started = Instant::now();
+    let TranscriptBase { field: field_t, entrance, reference: reference_t, resident: base, moment: moment_t, declared: declared_t } =
+        transcript_base(acquisition);
+    let (_, _, handles) = reference_t.read(&base).unwrap();
+    assert!(handles.iter().all(|(h, _)| !matches!(h, Handle::Pending(_) | Handle::Staged(_))), "the acquired base forks whole");
+    let width_t = field_t.ring(1).width();
+    let metric = DeclaredMetric::certified(ExactRatMatrix::identity(width_t).unwrap()).unwrap();
+    let train_audio: Vec<RecordedUtterance> = training.iter().map(|(id, _, samples, _)| record_utterance(b, id, samples)).collect();
+    let held_audio: Vec<RecordedUtterance> = held.iter().map(|(id, _, samples, _)| record_utterance(b, id, samples)).collect();
+    let first = &train_audio[0];
+    let chart = (first.phases.ring(), first.phases.last_epoch());
+    let carrier = first.reference.receiving_carrier(&first.resident, &first.pending).unwrap();
+    let features = first.field.word_lattice().map(|w| w.transient()).unwrap();
+    let targets = field_t.word_lattice().map(|w| w.transient()).unwrap();
+    let initial: TargetReceiving<DeclaredMetric> =
+        TargetReceiving::founded(&metric, chart, carrier.carriers.last().unwrap().len(), 0, 1 << 15, 4, features, targets).unwrap();
+    let mut deltas = Vec::new();
+    let mut lines = Vec::new();
+    for (arm, swapped) in [("C", false), ("S", true)] {
+        let arm_started = Instant::now();
+        let mut transcript = base.clone();
+        let mut contact = initial.clone();
+        for k in 0..2 {
+            let a = if swapped { 1 - k } else { k };
+            let r = &train_audio[a];
+            let id = format!("arm {arm} deposit {k}");
+            let stage = r.reference.stage_endpoint(&r.resident, &r.pending, chart.1, &transcript, &declared_t, &id, &contact, &metric).unwrap();
+            let encoded = entrance.admit(&field_t, std::slice::from_ref(&training[k].3)).unwrap().remove(0);
+            feed(&reference_t, &mut transcript, Some(moment_t), &encoded);
+            let pending = reference_t.refine(&mut transcript, &moment_t, &declared_t).unwrap().0;
+            let absorbed = contact.prior_and_absorbed().1;
+            let receipt = reference_t.receive_endpoint(&r.resident, &transcript, &pending, stage, &id, &mut contact, &metric, true).unwrap();
+            match &receipt.deposit {
+                Some(Ok(step)) if contact.prior_and_absorbed().1 == absorbed + 1 => {
+                    reference_t.discard(&mut transcript, Handle::Pending(pending)).unwrap();
+                    println!("§assign arm {arm} deposit {k} (audio {a} before transcript {k}): Φ {}, accepted (moved {}), absorbed {:?}", receipt.phi, step.moved, contact.prior_and_absorbed());
+                }
+                other => {
+                    let line = format!("§assign INCOMPLETE: arm {arm} deposit {k} was not accepted: {other:?}");
+                    println!("{line}");
+                    return line;
+                }
+            }
+        }
+        let (_, _, handles) = reference_t.read(&transcript).unwrap();
+        assert!(handles.iter().all(|(h, _)| !matches!(h, Handle::Pending(_) | Handle::Staged(_))), "arm {arm}'s base forks whole");
+        let (total, absorbed_part) = contact.objectives(&metric).unwrap();
+        println!("§assign arm {arm} contact objectives: cumulative {total}, absorbed-data {absorbed_part}; training passage {} ns", arm_started.elapsed().as_nanos());
+        let train_t: [&[usize]; 2] = [&training[0].3, &training[1].3];
+        let held_t: [&[usize]; 2] = [&held[0].3, &held[1].3];
+        let (dt, lt) = square_read(&format!("arm {arm} in-sample"), &transcript, &reference_t, &entrance, &field_t, moment_t, &declared_t, &contact, &metric, [&train_audio[0], &train_audio[1]], train_t);
+        let (dh, lh) = square_read(&format!("arm {arm} transfer"), &transcript, &reference_t, &entrance, &field_t, moment_t, &declared_t, &contact, &metric, [&held_audio[0], &held_audio[1]], held_t);
+        deltas.push((dt, dh));
+        lines.push(lt);
+        lines.push(lh);
+    }
+    let zero = Rat::from_integer(0.into());
+    let in_sample = deltas[0].0 > zero && deltas[1].0 < zero;
+    let transfer = deltas[0].1 > deltas[1].1;
+    format!(
+        "§assign: Δ_train(W_C) {} Δ_train(W_S) {}; in-sample acceptance (Δ_train(W_C) > 0 > Δ_train(W_S)) {in_sample}; Δ_held(W_C) {} Δ_held(W_S) {}, difference {}; transfer reading (Δ_held(W_C) > Δ_held(W_S)) {transfer}; total {} ms",
+        deltas[0].0, deltas[1].0, deltas[0].1, deltas[1].1, &deltas[0].1 - &deltas[1].1, started.elapsed().as_millis()
+    )
+}
+
 /// The prepared pairs (exterior, private): `id \t role \t s16le path \t transcript`, each transcript coded by the
 /// exterior codec ([`read_transcripts`]'s).
 fn read_pairs(path: &str) -> Vec<(String, String, Vec<i16>, Vec<usize>)> {
@@ -2588,6 +2749,19 @@ fn main() {
                 .collect();
             let b: u32 = args.get(6).map_or(12, |b| b.parse().unwrap());
             println!("{}", swap_pass(b, &training, &held, &acquisition));
+        }
+        Some("assign") => {
+            // assign <prepared training pairs (two)> <prepared held pairs (two)> <prepared training transcripts> <acquisition labels> [ring]
+            let training = read_pairs(&args[2]);
+            let held = read_pairs(&args[3]);
+            let count: usize = args[5].parse().unwrap();
+            let acquisition: Vec<usize> = read_transcripts(&args[4])
+                .iter()
+                .flat_map(|t| t.iter().copied().chain(std::iter::once(27)))
+                .take(count)
+                .collect();
+            let b: u32 = args.get(6).map_or(12, |b| b.parse().unwrap());
+            println!("{}", assign_pass(b, &training, &held, &acquisition));
         }
         Some("entrance-cost") => {
             // entrance-cost <class counts, comma-separated>
