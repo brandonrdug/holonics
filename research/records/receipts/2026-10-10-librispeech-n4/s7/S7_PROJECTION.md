@@ -5,8 +5,15 @@
 - **Build:** a 4-job release `bank_kernel` build, enclosed.
   - The 32 s attempt was killed at its deadline (exit 124, 32050503893 ns): INCOMPLETE, kept in
     `enclosure/attempts/s7build-32s.enclosure.json`. That deadline was a raw prior maximum, which S6 forbids.
-  - The retry used the S6 bound, the largest comparable measured build (the validator's library-plus-example release
-    build, 89709657505 ns), so 90 s. It exited 0 at 32508829939 ns (`enclosure/attempts/s7build-90s.enclosure.json`).
+  - The retry was the same workload with a larger deadline, so it is labelled a **projection and protocol
+    correction** of the 32 s attempt, not an automatic S6 pass (Codex 14a1b2c4). Its declared rationale was the largest
+    comparable measured build (the validator's library-plus-example release build, 89709657505 ns), giving 90 s.
+    - It started from the killed attempt's partial build state in the same target, not from a clean build: the cargo
+      artifacts the first attempt finished were reused.
+    - It exited 0 at 32508829939 ns (`enclosure/attempts/s7build-90s.enclosure.json`), admitted before native work and
+      quiescent after.
+  - The binary `bank_kernel` (release) has sha256 `27ad79e483604ce313730c36274871baff1348c8d9121e61c90efd5543e0f97a`. It was built from a tree whose `crates/`, `Cargo.toml` and
+    `Cargo.lock` are identical to 6b0815a7.
 - **The command:**
   `bank_kernel assign s7-training.tsv s7-held.tsv train-transcripts.txt 64`, ring 12. The inputs are in `S7_INPUTS.md`.
   - Training: `1447-130550-0000` (10 labels) and `1594-135914-0032` (26 labels).
