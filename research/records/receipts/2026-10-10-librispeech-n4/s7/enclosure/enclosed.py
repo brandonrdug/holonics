@@ -83,6 +83,10 @@ evidence = {
 }
 subprocess.run(['systemctl', '--user', 'stop', unit], capture_output=True)
 after = show(unit, 'ActiveState', 'ControlGroup')
-evidence['quiescent_after_stop'] = after.get('ActiveState') == 'inactive' and not after.get('ControlGroup')
+# Quiescent: the unit holds no cgroup (no process left), whether it ended inactive or failed; a failed unit is then
+# reset so nothing of it remains loaded.
+evidence['unit_after_stop'] = after
+evidence['quiescent_after_stop'] = after.get('ActiveState') in ('inactive', 'failed') and not after.get('ControlGroup')
+subprocess.run(['systemctl', '--user', 'reset-failed', unit], capture_output=True)
 open(log + '.enclosure.json', 'w').write(json.dumps(evidence, indent=1))
 print(json.dumps(evidence), flush=True)
