@@ -2058,6 +2058,160 @@ fn entrance_cost_pass(sizes: &[u64]) -> String {
     format!("§entrance-cost: {} sizes", lines.len())
 }
 
+/// Ingest `part` on `resident`'s moment, closing each aeon the moment carries out of; returns the moment.
+fn feed(
+    reference: &holonics::hnn::Reference,
+    resident: &mut holonics::hnn::Resident,
+    moment: Option<holonics::hnn::MomentId>,
+    part: &holonics::hnn::Encoded,
+) -> holonics::hnn::MomentId {
+    use holonics::hnn::port::ExecutionPort;
+    let mut moment = moment;
+    let mut rest = part.part(0..part.len()).unwrap();
+    loop {
+        let (id, ingest) = reference.ingest(resident, moment.as_ref(), &rest).unwrap();
+        moment = Some(id);
+        let ingested = ingest.forward.into_present().unwrap();
+        if ingested.carry_out {
+            let admitted = resident.admitted().to_vec();
+            reference.close_aeon(resident, &admitted).unwrap();
+        }
+        if ingested.cells == rest.len() {
+            return moment.unwrap();
+        }
+        rest = rest.part(ingested.cells..rest.len()).unwrap();
+    }
+}
+
+/// [agent-inferred, October 11; the LibriSpeech record §17, R3.2, S3] **The paired endpoint on LibriSpeech**: the
+/// transcript participant is `transcript_field(28)` entered through its structurally founded `DrivenEntrance` under
+/// the codec's declared boundary incidence (label `ℓ` enters class `ℓ`: primitive boundary coordinates); its `R_T` is
+/// acquired by the native receiving law (refine, compare with the next cell, deposit, ingest) on the first
+/// `acquisition.len()` labels of the training transcripts only, then frozen. Each manifest-joined pair records its
+/// utterance's whole extent on a fresh acoustic resident at rest (one tick per original sample), stages the endpoint
+/// prediction before its transcript's ingress, ingests the transcript whole, refines the terminal read and receives
+/// it: a training pair deposits the contact `W` once, a held pair (`deposit = false`) leaves it. One line per unit
+/// (each acquisition cell, each `2^12` acoustic samples, each pair) with its elapsed nanoseconds. A real endpoint
+/// comparison: no decoded sentence, learned symbol or benefit is claimed.
+fn pairs_pass(b: u32, pairs: &[(String, String, Vec<i16>, Vec<usize>)], acquisition: &[usize]) -> String {
+    use holonics::hnn::field::Current;
+    use holonics::hnn::port::{ExecutionPort, Handle};
+    use holonics::hnn::receiving::ReceivingPhases;
+    use holonics::hnn::wave::{DeclaredMetric, TargetReceiving};
+    use holonics::hnn::{BoundaryIncidence, DrivenEntrance, RecordingDeclaration, Reference};
+    let started = Instant::now();
+    let field_t = transcript_field(28);
+    let setup = Instant::now();
+    let entrance = DrivenEntrance::found(&field_t, BoundaryIncidence::declared((0..28).collect()).unwrap()).unwrap();
+    println!("§pairs setup: entrance founded structurally on {} chart coordinates, {} ns", 28 * 28, setup.elapsed().as_nanos());
+    let reference_t = Reference::new(64, u64::MAX);
+    let mut transcript = reference_t.mount(&field_t, &Current::at_rest(&field_t)).unwrap();
+    let acquired = entrance.admit(&field_t, &[acquisition.to_vec()]).unwrap().remove(0);
+    let moment_t = feed(&reference_t, &mut transcript, None, &acquired.part(0..7).unwrap());
+    let declared_t = transcript.admitted()[0].clone();
+    for n in 7..acquired.len() {
+        let unit = Instant::now();
+        let (pending, _) = reference_t.refine(&mut transcript, &moment_t, &declared_t).unwrap();
+        let (staged, _) = reference_t.compare(&mut transcript, pending, &acquired.part(n..n + 1).unwrap()).unwrap();
+        reference_t.deposit(&mut transcript, staged).unwrap();
+        feed(&reference_t, &mut transcript, Some(moment_t), &acquired.part(n..n + 1).unwrap());
+        println!("§pairs acquisition cell {n}: {} ns", unit.elapsed().as_nanos());
+    }
+    let frozen = transcript.constitution().commit();
+    let width_t = field_t.ring(1).width();
+    let metric = DeclaredMetric::certified(ExactRatMatrix::identity(width_t).unwrap()).unwrap();
+    let mut contact: Option<TargetReceiving<DeclaredMetric>> = None;
+    let mut lines = Vec::new();
+    for (id, role, samples, labels) in pairs {
+        let pair_started = Instant::now();
+        let (field_a, theta_a, source) = joined_field(b);
+        let current_a = Current::at_rest(&field_a);
+        let phases_a = ReceivingPhases::declare(&field_a, &theta_a, &current_a, &field_a.receivers()[0]).unwrap();
+        let reference_a = Reference::new(64, u64::MAX);
+        let mut acoustic_resident = reference_a.mount_with(&field_a, &current_a, theta_a).unwrap();
+        let t = ladder(b);
+        let a = &t / integer(QUALITY);
+        let width = field_a.ring(source).width();
+        let identity = ExactRatMatrix::identity(width).unwrap();
+        let material = ResonatorMaterial::new(identity.clone(), identity.scaled(&(integer(4) * (&a * &a + &t * &t))), ExactRatMatrix::zero(width, width).unwrap(), None).unwrap();
+        let port_operands = ResonatorOperands::at_cut(source, &material, &(integer(1) / (integer(4) * &a)), &integer(1), None).unwrap();
+        let pcm = Rat::new(BigInt::from(1), BigInt::from(1) << PCM as usize);
+        let stream: Vec<Rat> = samples.iter().map(|&s| Rat::from_integer(s.into()) * &pcm).collect();
+        let wave = MatchedWave::new(port_operands.admittance().clone(), port_operands.hop().clone(), stream).unwrap();
+        let bind = RecordingDeclaration { ring: source, coordinate: 0, lattice: Some(Lattice::new(STATE_LATTICE)) };
+        let mut last = None;
+        let mut block = Instant::now();
+        for from in 0..samples.len() {
+            let (pending, _) = reference_a.refine_recorded(&mut acoustic_resident, &phases_a, &wave, from, (from == 0).then_some(bind)).unwrap();
+            if let Some(previous) = last.replace(pending) {
+                reference_a.discard(&mut acoustic_resident, Handle::Pending(previous)).unwrap();
+            }
+            if (from + 1) % 4096 == 0 || from + 1 == samples.len() {
+                println!("§pairs {id} acoustic {}/{}: {} ns", from + 1, samples.len(), block.elapsed().as_nanos());
+                block = Instant::now();
+            }
+        }
+        let acoustic = last.expect("an utterance has a sample");
+        let chart = (phases_a.ring(), phases_a.last_epoch());
+        let carrier = reference_a.receiving_carrier(&acoustic_resident, &acoustic).unwrap();
+        let features = field_a.word_lattice().map(|w| w.transient()).unwrap();
+        let targets = field_t.word_lattice().map(|w| w.transient()).unwrap();
+        let contact = contact.get_or_insert_with(|| {
+            TargetReceiving::founded(&metric, chart, carrier.carriers.last().unwrap().len(), 0, 1 << 15, 4, features, targets).unwrap()
+        });
+        // Staged before the transcript's ingress.
+        let stage = reference_a.stage_endpoint(&acoustic_resident, &acoustic, chart.1, &transcript, &declared_t, id, contact, &metric).unwrap();
+        let encoded = entrance.admit(&field_t, std::slice::from_ref(labels)).unwrap().remove(0);
+        feed(&reference_t, &mut transcript, Some(moment_t), &encoded);
+        let pending = reference_t.refine(&mut transcript, &moment_t, &declared_t).unwrap().0;
+        let deposit = role == "training";
+        let before = contact.clone();
+        let receipt = reference_t.receive_endpoint(&acoustic_resident, &transcript, &pending, stage, id, contact, &metric, deposit).unwrap();
+        assert_eq!(transcript.constitution().commit(), frozen, "{id}: the transcript's producer stays frozen");
+        if !deposit {
+            assert_eq!(*contact, before, "{id}: a held pair leaves the contact");
+        }
+        let moved = matches!(&receipt.deposit, Some(Ok(step)) if step.moved);
+        let line = format!(
+            "§pairs {id} ({role}): {} samples, {} transcript labels; Φ {}, leaders {:?}, release {:?}, emitted {:?}, deposit {} (moved {moved}); {} ns",
+            samples.len(),
+            labels.len(),
+            receipt.phi,
+            receipt.leaders,
+            receipt.release,
+            receipt.emitted,
+            receipt.deposit.is_some(),
+            pair_started.elapsed().as_nanos()
+        );
+        println!("{line}");
+        lines.push(line);
+    }
+    format!("§pairs: {} pairs, acquisition {} labels, transcript producer frozen at commit {frozen}; total {} ms", lines.len(), acquisition.len(), started.elapsed().as_millis())
+}
+
+/// The prepared pairs (exterior, private): `id \t role \t s16le path \t transcript`, each transcript coded by the
+/// exterior codec ([`read_transcripts`]'s).
+fn read_pairs(path: &str) -> Vec<(String, String, Vec<i16>, Vec<usize>)> {
+    #[allow(clippy::disallowed_methods, reason = "the exterior boundary reads the prepared pairs here (crates/holonics/clippy.toml, guard 7)")]
+    let text = std::fs::read_to_string(path).expect("the prepared pairs read");
+    text.lines()
+        .map(|line| {
+            let fields: Vec<&str> = line.split('\t').collect();
+            assert_eq!(fields.len(), 4, "a pair line is id, role, path and transcript");
+            let labels = fields[3]
+                .chars()
+                .map(|c| match c {
+                    'A'..='Z' => c as usize - 'A' as usize,
+                    '\'' => 26,
+                    ' ' => 27,
+                    other => panic!("a transcript character outside the declared codec: {other:?}"),
+                })
+                .collect();
+            (fields[0].to_string(), fields[1].to_string(), read_raw(fields[2]), labels)
+        })
+        .collect()
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let started = Instant::now();
@@ -2204,6 +2358,18 @@ fn main() {
             let ceiling: u64 = args[4].parse().unwrap();
             assert!(count > 0 && count <= transcripts.len(), "a declared count within the prepared transcripts");
             println!("{}", transcript_chart_pass(&transcripts, count, ceiling));
+        }
+        Some("pairs") => {
+            // pairs <prepared pairs> <prepared training transcripts> <acquisition labels> [ring]
+            let pairs = read_pairs(&args[2]);
+            let count: usize = args[4].parse().unwrap();
+            let acquisition: Vec<usize> = read_transcripts(&args[3])
+                .iter()
+                .flat_map(|t| t.iter().copied().chain(std::iter::once(27)))
+                .take(count)
+                .collect();
+            let b: u32 = args.get(5).map_or(12, |b| b.parse().unwrap());
+            println!("{}", pairs_pass(b, &pairs, &acquisition));
         }
         Some("entrance-cost") => {
             // entrance-cost <class counts, comma-separated>

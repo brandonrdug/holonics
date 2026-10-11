@@ -613,6 +613,10 @@ fn the_driven_entrance_admits_what_no_autonomous_source_emits_and_merges_nothing
     assert_eq!(entrance.admit(&field.clone(), &[vec![0]]).unwrap()[0].cells()[0].class(), beta[0], "an equal copy is the field");
     let moment = PassageChart::moment(&field, 0).unwrap();
     let founded = Encoding::found(&moment).unwrap();
+    // The structural founding's theorem, cross-checked by the generic owner: an isomorphism whose squares hold.
+    assert_eq!(founded.dimension(), moment.chart());
+    founded.squares(&moment).unwrap();
+    assert_eq!(encoded.decoder(), &ExactRatMatrix::new(moment.coupling().to_vec()).unwrap());
     assert_eq!(
         Encoded::through(&founded, &moment, &field, std::slice::from_ref(&passage)),
         Err(EncodingError::Unencoded)

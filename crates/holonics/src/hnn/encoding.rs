@@ -1227,12 +1227,17 @@ impl BoundaryIncidence {
 /// **The driven entrance** (THE_MACHINE guard 9, "The driven entrance"): exterior passages enter a field's one
 /// source ring as arrivals into its own moment chart, through a declared boundary incidence, with no located advance.
 ///
-/// [proved-derived; implemented-exact by `hnn::tests::encoding`] **Founded once per declared field.** The chart is
-/// the field's own [`PassageChart::moment`] on its source ring `g`: the rotor's advances `T_t = P^t` (`t ≤ 2`, the
-/// selective lock-and-carry clock), the injection `B e_u = e_0 ⊗ e_u` and the node-0 forms. `{T_1^j B e_u}` is a
-/// basis of `ℚ^(d_g·|A|)` and the transported forms its dual, so `Encoding::found` (the `Closure` owner) founds an
-/// isomorphism, `ker E = {0}`: the entry merges no class and no direction, and every native future form descends
-/// through `E⁻¹`. The founding is refused unless its squares hold and it is that isomorphism.
+/// [proved-derived; implemented-exact by `hnn::tests::encoding`; Lean owed (#62)] **Founded once per declared field,
+/// structurally.** The chart is the field's own [`PassageChart::moment`] on its source ring `g`: the rotor's advances
+/// `T_t = P^t` (`t ≤ 2`, the selective lock-and-carry clock), the injection `B e_u = e_0 ⊗ e_u` and the node-0 forms.
+/// Then `T_1^j B e_u = e_j ⊗ e_u` is the standard basis of `ℚ^(d_g·|A|)` and `ρ_u T_1^j` its standard dual, so the
+/// minimal realization `Encoding::found` would found is the identity, `E = I` (`ker E = {0}`, `U_t = T_t`, `J = B`,
+/// `D = ρ`): the entry merges no class and no direction, and every native future form descends unchanged. The
+/// entrance certifies that structure exactly in `O(n²)` ([`moment_structure`]: each transport is the node shift,
+/// each injection and form the node-0 unit) instead of running the generic closure, whose exact elimination grows as
+/// about `n^3.4` (the receipt `R32_S3_ENTRANCE_COST`: 16914464257 ns at `n = 144`; about `5.4·10¹²` ns projected at
+/// the transcript codec's `n = 784`). The tests cross-check the theorem against `Encoding::found` itself (an
+/// isomorphism with its squares) where the generic founding is affordable.
 ///
 /// [definition] **What it claims and what it does not.** An admitted passage is a stream of arrivals; the field steps
 /// by its declared selective law and `SourceMoment` keeps its complete first and ordered-pair streams (the stream
@@ -1258,11 +1263,7 @@ impl DrivenEntrance {
         }
         let sources = holding_sources(field, classes)?;
         let chart = PassageChart::moment(field, ring)?;
-        let encoding = Encoding::found(&chart)?;
-        encoding.squares(&chart)?;
-        if encoding.dimension() != chart.chart() {
-            return Err(chart_refusal("the moment chart's founded encoding is an isomorphism"));
-        }
+        moment_structure(&chart, field.ring(ring).period() as usize, field.alphabet())?;
         let mut labels = vec![None; classes];
         for (label, &class) in incidence.classes.iter().enumerate() {
             labels[class] = Some(label);
@@ -1270,8 +1271,9 @@ impl DrivenEntrance {
         let shared = Arc::new(EncodedChart {
             classes,
             sources,
-            decoder: encoding.readout().clone(),
-            fibre: encoding.fibre()?,
+            // `E = I` on the moment chart, so `D E = ρ` reads `D = ρ`, and nothing is merged.
+            decoder: ExactRatMatrix::new(chart.coupling.clone())?,
+            fibre: Vec::new(),
             labels,
             advances: None,
             founded: None,
@@ -1315,6 +1317,39 @@ impl DrivenEntrance {
     pub fn incidence(&self) -> &BoundaryIncidence {
         &self.incidence
     }
+}
+
+/// [proved-derived] **The moment chart's structure, certified exactly** ([`DrivenEntrance::found`]): `n = d·|A|`
+/// coordinates `(node, cell)`; each admitted transport `T_t` (`t = 0, 1, 2`) sends `e_(j, u)` to `e_(j + t mod d, u)`
+/// and nothing else; each injection, opening and coupling form `u` is the node-0 unit `e_(0, u)`. Refused otherwise.
+fn moment_structure(chart: &PassageChart, d: usize, a: usize) -> Result<(), EncodingError> {
+    let n = d * a;
+    let refused = || chart_refusal("the moment chart is the rotor's node shift with node-0 injections and forms");
+    if chart.chart != n
+        || chart.transports.len() != 3
+        || chart.injection.len() != a
+        || chart.coupling.len() != a
+        || chart.openings.len() != a
+    {
+        return Err(refused());
+    }
+    for (t, transport) in chart.transports.iter().enumerate() {
+        for row in 0..n {
+            let (node, cell) = (row / a, row % a);
+            let source = ((node + d - t % d) % d) * a + cell;
+            let entries = transport.row(row)?;
+            if entries.len() != n || entries.iter().enumerate().any(|(column, value)| *value != if column == source { Rat::one() } else { Rat::zero() }) {
+                return Err(refused());
+            }
+        }
+    }
+    for u in 0..a {
+        let node_zero = unit(n, u);
+        if chart.injection[u] != node_zero || chart.coupling[u] != node_zero || chart.openings[u] != node_zero {
+            return Err(refused());
+        }
+    }
+    Ok(())
 }
 
 /// The source rings of a field with their periods; refused unless `classes ≤ d_g` on each (no fold).

@@ -1771,3 +1771,52 @@ review pending at the R3 pin]
     - Equal counts in a different order give a different `SourceMoment`.
   - **Guard 9.** THE_MACHINE gets a narrow revision stating this field-derived driven source relation and its consumer
     obligations. The old bars on caller matrices and on byte, copy, identity and first-arrival bypasses all stay.
+- **S3, the paired endpoint on LibriSpeech: the fixed acceptance and pilot plan** (agent-inferred, October 11; before
+  any read).
+  - **The structural founding** (Codex 35e3dab8, bd7b2897). The generic founding of the entrance's moment chart grows as
+    about `n^3.4` (receipt `R32_S3_ENTRANCE_COST`), so at the transcript codec's `n = 784` it is not attempted.
+    - The chart decomposes as `V = ⊕_u V_u`, with `V_u = span{e_(j,u)}`, `T_t = P_d^t ⊗ I_A`, `B e_u = e_(0,u)` and
+      `ρ_u = e_(0,u)*`. Its reach basis and observing dual are the standard ones, so `E = I` and `D = ρ`.
+    - `DrivenEntrance::found` certifies that structure exactly by a scan of `O(n²)` entries (`moment_structure`). The
+      storage stays quadratic: the moment chart is materialized dense, three `n × n` matrices.
+    - The cross-check against `Encoding::found` at small sizes (an isomorphism with its squares) is exactly the gauge
+      square with `Q = E_g⁻¹`: `E_s = Q E_g`, `D_s Q = D_g`, `U_s Q = Q U_g` and `J_s = Q J_g`. The all-size identity is
+      the decomposition above; its Lean statement is owed (#62).
+  - **The pairs, joined through the manifests** (exterior lineage only; the decoded PCM hashes are checked):
+    - training: `19-198-0000` (train-clean-100, speaker 19), the whole extent of 31440 samples, transcript
+      "NORTHANGER ABBEY";
+    - held: `84-121123-0000` (dev-clean, speaker 84), the whole extent of 33440 samples, transcript "GO DO YOU HEAR".
+  - **The participants.**
+    - *Acoustic:* `joined_field(12)`, a fresh resident at rest per utterance with the recording ring at rest, one
+      tick per original sample, and its constitution not deposited.
+    - *Transcript:* `transcript_field(28)`, a period-7 ring feeding a source and receiving ring of period 28 that
+      fits every port, alphabet 28, receiver tolerance `1/16`. Its boundary incidence is the codec's labels as
+      primitive boundary coordinates: `A`–`Z` are 0–25, the apostrophe 26, the space 27. It continues across pairs.
+    - *Contact:* `W` (`TargetReceiving`), founded at the first acoustic carrier under the identity metric on the
+      transcript receiving ring, and continuing across pairs.
+  - **Acquisition, training only.** `R_T` is acquired by the native receiving law (refine, compare with the next cell,
+    deposit, ingest) on the first 64 labels of the train-clean-100 transcripts in manifest order, joined by spaces.
+    From then on the transcript's constitution is frozen.
+  - **For each pair:**
+    - record the acoustic utterance whole;
+    - stage the endpoint prediction before the transcript's ingress;
+    - ingest the transcript whole and refine its terminal read;
+    - receive at the endpoint: the training pair deposits `W` once, and the held pair has `deposit = false`.
+  - **The fixed acceptance:**
+    - the chain completes for both pairs;
+    - `receive_endpoint`'s own guards hold, including `R_T y_T` equal to the returned logits, its bindings and
+      `retained_equal`;
+    - the transcript's commit is unchanged after each pair;
+    - the held pair leaves the contact equal.
+    - Reported per pair: `Φ` exactly, the leaders, the release, the emitted class, whether the deposit moved, and the
+      time per unit.
+  - **Scope.** A real endpoint comparison of two pairs. There is no decoded sentence, learned symbol, capability or
+    discrimination claim: one held pair separates nothing.
+  - **The cost units, kept separate and measured before the pilot's deadline is fixed:**
+    - the structural founding: one `O(n²)` scan of `3·784²` entries, unmeasured;
+    - acquisition: 57 cells, each a refine, compare, deposit and ingest on the 28-class field, unmeasured;
+    - acoustic recording: 64880 samples, at the comparable measured baseline of `[1491725, 2071932]` ns per slot on
+      this same field (§9's `LEARN_SLOTS`), so between `96784118000` and `134427948160` ns;
+    - the two endpoint stages and receipts.
+    - First a unit read of the founding and of 8 acquisition cells, under one job and 7 GiB. The pilot's deadline is
+      then the sum of each unit's measured upper end; no limit is raised.
