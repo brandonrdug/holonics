@@ -1740,54 +1740,66 @@ pub struct MaterialTangent {
     rides: Rides,
 }
 
-/// [definition; agent-inferred, October 11] **The identity of the Word a tangent rides**: its field and
-/// fixed operands by value (so the contact material `C, K, D`, the junction weights, the pump and the
-/// tick are the Word's), and the weak identity of its source moment, which keeps no source alive. A
-/// re-run of the same unrun Word (the coupled prospective passage's) has equal operands and shares the
-/// source moment, so it is the same Word for the tangent; a Word of the same shape with changed
-/// material, field or source is another one. A tangent never advances along an operand it was not
-/// opened on.
+/// [definition; agent-inferred, October 11] **The producing context of the Word a tangent rides**: its
+/// field and fixed operands by value (so the contact material `C, K, D`, the junction weights, the pump
+/// and the tick are the Word's), the producing material's commit, the current it was opened at and
+/// the opening it was entered on (all by value), and the weak identity of its source moment, which
+/// keeps no source alive. A Word with no declared producer or source (a raw chart opener) has no
+/// such context and is refused, never treated as equal to another raw Word. A re-run of the same unrun
+/// Word (the coupled prospective passage's) copies the opening, the operands, the producer and the
+/// opening, so it is the same Word for the tangent; a Word of the same shape with changed material,
+/// commit, current, opening, field or source is another one. A tangent never advances along a
+/// context it was not opened on.
 #[derive(Clone, Debug)]
 struct Rides {
     field: Field,
     operands: Operands,
-    source: Option<std::sync::Weak<crate::hnn::moment::SourceMoment>>,
+    commit: u64,
+    current: Current,
+    opened_on: Option<WordOpening>,
+    source: std::sync::Weak<crate::hnn::moment::SourceMoment>,
 }
 
 impl PartialEq for Rides {
     fn eq(&self, other: &Self) -> bool {
         self.field == other.field
             && self.operands == other.operands
-            && match (&self.source, &other.source) {
-                (Some(a), Some(b)) => a.ptr_eq(b),
-                (None, None) => true,
-                _ => false,
-            }
+            && self.commit == other.commit
+            && self.current == other.current
+            && self.opened_on == other.opened_on
+            && self.source.ptr_eq(&other.source)
     }
 }
 
 impl Eq for Rides {}
 
 impl Rides {
-    fn of(word: &Word<'_>) -> Self {
-        Self {
+    /// The context of `word`, refused when it declares no producer and source.
+    fn of(word: &Word<'_>) -> Result<Self, HnnError> {
+        let (theta, current, moment, _) =
+            word.native_source.as_ref().ok_or(HnnError::Unadmitted {
+                reason: "a material tangent follows a Word with a declared producer and source: its material commit, current and source moment",
+            })?;
+        Ok(Self {
             field: word.field.clone(),
             operands: word.operands.clone(),
-            source: word
-                .native_source
-                .as_ref()
-                .map(|(_, _, moment, _)| Arc::downgrade(moment)),
-        }
+            commit: theta.commit(),
+            current: current.clone(),
+            opened_on: word.opened_on.clone(),
+            source: Arc::downgrade(moment),
+        })
     }
 
     fn binds(&self, word: &Word<'_>) -> bool {
+        let Some((theta, current, moment, _)) = &word.native_source else {
+            return false;
+        };
         *word.field == self.field
             && word.operands == self.operands
-            && match (&self.source, &word.native_source) {
-                (Some(bound), Some((_, _, moment, _))) => bound.ptr_eq(&Arc::downgrade(moment)),
-                (None, None) => true,
-                _ => false,
-            }
+            && theta.commit() == self.commit
+            && *current == self.current
+            && word.opened_on == self.opened_on
+            && self.source.ptr_eq(&Arc::downgrade(moment))
     }
 }
 
@@ -1847,11 +1859,8 @@ impl MaterialTangent {
                 reason: "a material tangent opens with its Word, before any junction step",
             });
         }
-        if word
-            .native_source
-            .as_ref()
-            .is_some_and(|(theta, _, _, _)| theta.commit() != commit)
-        {
+        let rides = Rides::of(word)?;
+        if rides.commit != commit {
             return Err(HnnError::Unadmitted {
                 reason: "a material tangent is based at the producing material commit of its Word",
             });
@@ -1913,7 +1922,7 @@ impl MaterialTangent {
             forms,
             source: Vec::new(),
             origin: (commit, word.opened_at()),
-            rides: Rides::of(word),
+            rides,
         })
     }
 
@@ -2049,21 +2058,19 @@ impl MaterialTangent {
             && opening.arrivals.len() == self.tangent.arrivals.len()
             && opening.states.len() == self.tangent.states.len();
         super::variation::admit(word.operands())?;
+        let rides = Rides::of(word)?;
         if word.opened_at() != self.opened_at
             || !word.recorded().is_empty()
             || [c, k, d] != [&self.forms[0], &self.forms[1], &self.forms[2]]
             || !shaped
-            || word
-                .native_source
-                .as_ref()
-                .is_some_and(|(theta, _, _, _)| theta.commit() != commit)
+            || rides.commit != commit
         {
             return Err(HnnError::Unadmitted {
                 reason: "a continued tangent rides the next exact Word from its own opening, on the same contact material and at that Word's producing commit",
             });
         }
         self.commit = commit;
-        self.rides = Rides::of(word);
+        self.rides = rides;
         Ok(())
     }
 

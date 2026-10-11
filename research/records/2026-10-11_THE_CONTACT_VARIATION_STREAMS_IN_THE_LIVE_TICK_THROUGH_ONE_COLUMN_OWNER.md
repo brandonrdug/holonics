@@ -64,13 +64,21 @@ passage record.
   (`Word::last_executed`); it refuses any tick but the last. It is not inside the hook and is named
   here as the one reader of the record by a variation consumer.
 - **Three public-seam defects of `MaterialTangent`, repaired** (Codex's review of `34e807d3d`):
-  - *Word binding.* `held_opening` and `rebind` bind the tangent to the Word it rides: its field and fixed
-    operands by value (so the contact material `C, K, D` is the Word's) and the weak identity of its source
-    moment. `step`, `anchor` (and so `observe_station`), `crossed_at_held_momentum` and
-    `step_through_port` refuse any other Word. A re-run of the same unrun Word (the coupled prospective
-    passage's) has equal operands and shares the source moment, so it is the same Word; a Word of the same
-    shape with changed material or a separately opened source is another one
-    (`a_tangent_refuses_a_same_shape_word_of_changed_material_or_source`). The caller's `commit` must be the
+  - *Word binding.* `held_opening` and `rebind` bind the tangent to the producing context of the Word it rides:
+    its field and fixed operands by value (so the contact material `C, K, D` is the Word's), the producing material's
+    commit, the current it was opened at and the opening it was entered on (all by value), and the weak identity of
+    its source moment. `step`, `anchor` (and so `observe_station`), `crossed_at_held_momentum` and
+    `step_through_port` refuse any other Word. A Word with **no declared producer** (a raw chart opener:
+    `Word::open`, `open_charted` and `open_exact_received` leave `native_source` unset) has no such context and is
+    refused at `held_opening` and `rebind`; two raw Words of one field and material on different source moments have
+    equal operands, and "no producer" is never taken as equal to "no producer"
+    (`a_raw_word_with_no_declared_producer_is_refused_never_identified_with_another`). A re-run of the same unrun
+    Word (the coupled prospective passage's) copies the opening, the operands, the producer and the opening it was
+    entered on, so it binds; the world-flow tests that run it (the cycle, prospect, teaching and continuing-encounter
+    tests of `material_tangent_world`) are the evidence. A Word of the same shape with changed material
+    (`a_tangent_refuses_a_same_shape_word_of_changed_material_or_source`), the same contact material at another
+    commit, or the same carry under another absorption (equal operands and tick, another opening;
+    `a_tangent_refuses_equal_operands_of_another_commit_or_opening`) is another one. The caller's `commit` must be the
     commit of the Word's own producing material.
   - *Supported laws.* `held_opening` and `rebind` consume the held variation's support guard
     (`variation::admit`): a lattice, charted, split or saturating law owes its own differential and is

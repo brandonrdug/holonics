@@ -458,18 +458,33 @@ fn a_port_step_publishes_the_tick_and_the_exchange_together_or_not_at_all() {
     // has two, so a sum by zip would silently shorten the World's tangent. Each matrix's rows and
     // columns are checked, and the refusal is typed and changes nothing.
     let width = field.ring(ring).width();
-    let shapes = [
-        (ExactRatMatrix::zero(1, extent).unwrap(), to_world.clone(), from_world.clone(), through.clone(), "F"),
-        (identity.clone(), ExactRatMatrix::zero(1, width).unwrap(), from_world.clone(), through.clone(), "G"),
-        (identity.clone(), to_world.clone(), ExactRatMatrix::zero(width + 1, extent).unwrap(), through.clone(), "P"),
-        (identity.clone(), to_world.clone(), from_world.clone(), ExactRatMatrix::zero(width, width + 1).unwrap(), "Q"),
+    let zero = |rows: usize, columns: usize| ExactRatMatrix::zero(rows, columns).unwrap();
+    // For each matrix, one case with the wrong number of output rows (the input columns fit) and one
+    // with the wrong number of input columns.
+    let cases = [
+        ("F", zero(1, extent), "output rows"),
+        ("F", zero(extent, extent + 1), "input columns"),
+        ("G", zero(extent + 1, width), "output rows"),
+        ("G", zero(extent, width + 1), "input columns"),
+        ("P", zero(width + 1, extent), "output rows"),
+        ("P", zero(width, extent + 1), "input columns"),
+        ("Q", zero(width + 1, width), "output rows"),
+        ("Q", zero(width, width + 1), "input columns"),
     ];
-    for (f, g, p, q, which) in shapes {
+    for (which, bad, kind) in cases {
+        let (mut f, mut g, mut p, mut q) =
+            (identity.clone(), to_world.clone(), from_world.clone(), through.clone());
+        match which {
+            "F" => f = bad,
+            "G" => g = bad,
+            "P" => p = bad,
+            _ => q = bad,
+        }
         match ported.step_through_port(&word, &f, &g, &p, &q) {
             Err(HnnError::Shape { what, .. }) => assert!(what.contains(which), "{what} names {which}"),
-            other => panic!("expected a shape refusal naming {which}, found {other:?}"),
+            other => panic!("expected a shape refusal naming {which} ({kind}), found {other:?}"),
         }
-        assert_eq!(ported, before, "a refused exchange ({which}) changes nothing");
+        assert_eq!(ported, before, "a refused exchange ({which}, {kind}) changes nothing");
         assert_eq!(ported.world().unwrap().len(), extent);
     }
 
@@ -478,4 +493,107 @@ fn a_port_step_publishes_the_tick_and_the_exchange_together_or_not_at_all() {
     assert_eq!(ported.ticks(), 1);
     assert_eq!(ported.world().unwrap(), vec![Rat::zero(); extent]);
     assert!(ported.tangent().storage[ring].iter().all(Zero::is_zero), "the reflected storage replaced the emitted one");
+}
+
+/// 0279's source moment for `symbols` (the chart the `unrun` helper builds), for the raw openers.
+fn moment_of(field: &Field, theta: &Constitution, current: &Current, symbols: &[usize]) -> SourceMoment {
+    let declared = receiver();
+    let chart = encoded(field, symbols);
+    let section =
+        DamagedSection::of_runs(declared.aperture, &chart, vec![(0, chart.clone())]).unwrap();
+    let phases = ReceivingPhases::declare(field, theta, current, &declared).unwrap();
+    section.admit(field, theta, &phases).unwrap();
+    let mut moment = SourceMoment::open_with(field, current, theta).unwrap();
+    for &g in field.sources() {
+        moment = moment
+            .station_section(field, current, g, &section.placed())
+            .unwrap();
+    }
+    moment
+}
+
+/// **A Word with no declared producer is no context** (the raw-opener route). The raw openers
+/// (`Word::open_exact_received`) leave the Word without its producing material, current and source
+/// binding. Two raw Words of one field and material on different source moments have equal operands,
+/// and a tangent that treated "no producer" as equal to "no producer" would follow either: it is
+/// refused at the opening instead, never silently identified.
+#[test]
+fn a_raw_word_with_no_declared_producer_is_refused_never_identified_with_another() {
+    let field = field();
+    let current = Current::at_rest(&field);
+    let declared = declared(&field, &current);
+    let theta = declared.at(&Rat::zero());
+    let (moment_a, moment_b) = (
+        moment_of(&field, &theta, &current, &[0, 1]),
+        moment_of(&field, &theta, &current, &[0, 2]),
+    );
+    let (raw_a, _) =
+        Word::open_exact_received(&field, &theta, &current, &moment_a, &WordOpening::Rest).unwrap();
+    let (raw_b, _) =
+        Word::open_exact_received(&field, &theta, &current, &moment_b, &WordOpening::Rest).unwrap();
+    assert_eq!(raw_a.operands(), raw_b.operands(), "the same field and material");
+    assert!(MaterialTangent::held_opening(&raw_a, theta.commit(), storage_direction(&declared)).is_err());
+    assert!(MaterialTangent::held_opening(&raw_b, theta.commit(), storage_direction(&declared)).is_err());
+    // The source-bound opener declares its producer, and the same call is admitted.
+    let (bound, _) = unrun(&field, &theta, &current, &WordOpening::Rest);
+    assert!(MaterialTangent::held_opening(&bound, theta.commit(), storage_direction(&declared)).is_ok());
+}
+
+/// **The full producing context is bound** (commit and opening, with equal operands). A Word on the
+/// same contact material at another commit, and a Word entered on the same carry under another
+/// absorption (the same operands, the same tick), are not the Word the tangent was opened on: each
+/// is refused at `step`, with the tangent unchanged, while the Word it was opened on continues.
+#[test]
+fn a_tangent_refuses_equal_operands_of_another_commit_or_opening() {
+    let field = field();
+    let current = Current::at_rest(&field);
+    let declared = declared(&field, &current);
+    let theta = declared.at(&Rat::zero());
+    let direction = storage_direction(&declared);
+
+    // Another commit, the same contact material: the channel re-based one level finer (a deposit
+    // clock tick), then the same factors declared again.
+    let reads = crate::hnn::retention::loci(&field).into_iter().collect();
+    let again = declared
+        .base
+        .clone()
+        .rebased(Locus::Channel(0), 8, &reads)
+        .unwrap()
+        .with_channel(
+            0,
+            declared.storage.clone(),
+            declared.stiffness.clone(),
+            declared.dissipation.clone(),
+        )
+        .unwrap();
+    let (mut a, _) = unrun(&field, &theta, &current, &WordOpening::Rest);
+    let (mut b, _) = unrun(&field, &again, &current, &WordOpening::Rest);
+    assert_ne!(theta.commit(), again.commit());
+    assert_eq!(a.operands(), b.operands(), "equal operands at another commit");
+    let mut tangent = MaterialTangent::held_opening(&a, theta.commit(), direction.clone()).unwrap();
+    a.tick().unwrap();
+    b.tick().unwrap();
+    let before = tangent.clone();
+    assert!(tangent.step(&b).is_err());
+    assert_eq!(tangent, before);
+    tangent.step(&a).unwrap();
+
+    // Another opening: the same carry crossed under complete absorption against none.
+    let (mut first, steps) = unrun(&field, &theta, &current, &WordOpening::Rest);
+    first.run(steps).unwrap();
+    let carry = first.reception_end().unwrap();
+    let nothing = WordOpening::Received { carry: carry.clone(), absorption: Absorption::Nothing };
+    let complete = WordOpening::Received { carry, absorption: Absorption::Complete };
+    let (mut x, _) = unrun(&field, &theta, &current, &nothing);
+    let (mut y, _) = unrun(&field, &theta, &current, &complete);
+    assert_eq!(x.opened_at(), y.opened_at());
+    assert_eq!(x.operands(), y.operands(), "equal operands and tick under another opening");
+    let mut tangent = MaterialTangent::held_opening(&x, theta.commit(), direction).unwrap();
+    x.tick().unwrap();
+    y.tick().unwrap();
+    let before = tangent.clone();
+    assert!(tangent.step(&y).is_err());
+    assert_eq!(tangent, before);
+    tangent.step(&x).unwrap();
+    assert_eq!(tangent.ticks(), 1);
 }
