@@ -1,0 +1,109 @@
+pin e834dc8f21d1c04f18fbc49c1b007b36cda67937
+base d79032b88 (claude/library-architecture-20261011)
+
+test binaries (CARGO_TARGET_DIR <worktree>/.local/target), SHA256 at db9c7266f:
+c441cbc3bf55ef48c3ea2d65dd4e853023a2c770103172656a334b99791fbea3  .local/target/debug/deps/acoustic_encoding-192004a100a889a0
+596078ed9d746626957579be06f2123a198939ff732f41c528cca8f685fb7595  .local/target/debug/deps/acoustic_wave_port-aca6e58482c450f0
+6e01f8e8e21a2dd6bd410a327daff4a9747c1137827aa915a42af974d02dbfaf  .local/target/debug/deps/holonics-4ca36bb3d7db439e
+14e1534055b49b204faeffbf82bddb4ed05c719f48c9a0a6a71a7a21694361ec  .local/target/debug/deps/material_tangent_world-60ee2bfbd92f2caa
+2021c4d1f5d2d6ad5d94ff220b2eebcd717c6f2d0edaaf4ff9ab9b90ebc0a166  .local/target/debug/deps/native_action_return-f4357b7887b2ce36
+f42a80aa6cceeeda91cb414f9af2bb750e435c7bed175e4be01a1d126c89a704  .local/target/debug/deps/physical_action-97819edadbfe8a80
+f8a30a5102f772dc020ba7679d5ee19a234122da92f24b0d0e226f23f672545a  .local/target/debug/deps/physical_ask-18ba83bbd2d5f278
+7c4f03d5f06ab38faf9d0b8b02fe0f36e57899c23b56b452ab908a71d9c19724  .local/target/debug/deps/ranged_capacity-acb4ebd8023b95f5
+b7e3735818beb75c36a66370d4de79071cbcf331a9c812b15841e68a17bff007  .local/target/debug/deps/resident_cold_restore-f58f06bd2a8929f0
+6e2bbe6fe52268b62b974bc7be18259f92bac8522662f01d4be507d87cf843fb  .local/target/debug/deps/source_entrance-1e16916f089b04a9
+f4a497423cb9f754f2d924acb1329c2bc53e3834db877df30506cebf3576e49b  .local/target/debug/deps/world_model-92cae80cead061e6
+f5902faeeb58ce39ea5e244d3d88a48c6fa560e7d40684c4f135fded31350625  .local/target/debug/deps/holonics_cuda-162b84abbaed056d
+and at the pin (only acoustic_encoding changed, with tests/acoustic_encoding.rs):
+3c319c0c881adc667ad58bc3fab11767b23284801514c38a667cbe20be859d60  .local/target/debug/deps/acoustic_encoding-192004a100a889a0
+596078ed9d746626957579be06f2123a198939ff732f41c528cca8f685fb7595  .local/target/debug/deps/acoustic_wave_port-aca6e58482c450f0
+6e01f8e8e21a2dd6bd410a327daff4a9747c1137827aa915a42af974d02dbfaf  .local/target/debug/deps/holonics-4ca36bb3d7db439e
+14e1534055b49b204faeffbf82bddb4ed05c719f48c9a0a6a71a7a21694361ec  .local/target/debug/deps/material_tangent_world-60ee2bfbd92f2caa
+2021c4d1f5d2d6ad5d94ff220b2eebcd717c6f2d0edaaf4ff9ab9b90ebc0a166  .local/target/debug/deps/native_action_return-f4357b7887b2ce36
+f42a80aa6cceeeda91cb414f9af2bb750e435c7bed175e4be01a1d126c89a704  .local/target/debug/deps/physical_action-97819edadbfe8a80
+f8a30a5102f772dc020ba7679d5ee19a234122da92f24b0d0e226f23f672545a  .local/target/debug/deps/physical_ask-18ba83bbd2d5f278
+7c4f03d5f06ab38faf9d0b8b02fe0f36e57899c23b56b452ab908a71d9c19724  .local/target/debug/deps/ranged_capacity-acb4ebd8023b95f5
+b7e3735818beb75c36a66370d4de79071cbcf331a9c812b15841e68a17bff007  .local/target/debug/deps/resident_cold_restore-f58f06bd2a8929f0
+6e2bbe6fe52268b62b974bc7be18259f92bac8522662f01d4be507d87cf843fb  .local/target/debug/deps/source_entrance-1e16916f089b04a9
+f4a497423cb9f754f2d924acb1329c2bc53e3834db877df30506cebf3576e49b  .local/target/debug/deps/world_model-92cae80cead061e6
+f5902faeeb58ce39ea5e244d3d88a48c6fa560e7d40684c4f135fded31350625  .local/target/debug/deps/holonics_cuda-162b84abbaed056d
+
+receipts:
+  gate-db9c7266f.log, gate-e834dc8f2.log; runs-db9c7266f.txt (one line per unit at db9c7266f)
+  library-suite.log (db9c7266f; the binary is the pin's), library-suite-base-d79032b88.log
+  integration-<binary>.log: eight binaries whole at db9c7266f (each binary the pin's)
+  material_tangent_world: integration-material_tangent_world-stopped-at-2-threads.log (12 of 35 passed,
+    stopped early on its rate) and units-db9c7266f.txt with units-db9c7266f/ (the other 23, one unit each)
+  acoustic_encoding: graded whole at the pin, units-e834dc8f2.txt with units-e834dc8f2/ (28 units);
+    superseded at db9c7266f: integration-acoustic_encoding-db9c7266f-deadline-at-2-threads.log and its
+    units in units-db9c7266f/ (one FAILED, the restore regression the pin repairs; two stopped)
+    units-e834dc8f2-the_tones-with-output.log: the repaired test once more with its output shown (its K4 line)
+  gpu-parity-<pin>.log whole for d79032b88, a48b178e3 and db9c7266f, each with
+    gpu-parity-<pin>-first-divergence.txt, and gpu-parity-inputs.txt
+
+sha256 of every source and document changed from the base to the pin:
+c5c85e38142bf94695f48c690e3c21939a6f57b94aabd6038bed5be6f7ebefe4  crates/holonics-cuda/src/hnn/port.rs
+ef5bc61ce865c2f339fd276936f0f23c60050294a0032f6e8a5553bc2c5c5975  crates/holonics-cuda/src/hnn/port_tests.rs
+7c247f98fa204973026b756a97c39e9b0b643cac4829afdb50ff010f5614f29c  crates/holonics-cuda/src/hnn/readout.rs
+5ec47cd4608022ad494558a8e2ee1bc70ed8c5b761c1366493639f4d60403ba2  crates/holonics/examples/bank_kernel.rs
+e42184f94095b1399a09fd7a630c022fa19ae45f95306a1f71c0f857cbea7233  crates/holonics/src/compression/keys/duplex.rs
+115602b216ada9f5753d53590e4759329db5cbf4dda2583a851dc9485f6f695c  crates/holonics/src/compression/keys/repair.rs
+fcc0822b8a7392f25803a9d55af30f89226dd53e2e52ea7ad7e8fb3853fab878  crates/holonics/src/hnn/constitution.rs
+1c89fe646e65915675fc8d2d86b65b2bc8874d9706e8484d42db8eb62cb12360  crates/holonics/src/hnn/mod.rs
+36f41a1ce61599e275871c4471f4269becd2ab1c80f0392dc8a90fcd509c50ad  crates/holonics/src/hnn/pending.rs
+a4e0b4ddd11db66d35676cd6cee31491d04d912d178560eff807cf9967425bfa  crates/holonics/src/hnn/physical/action.rs
+2bc0750692cb669d636526379e19d5f9304d3a2bf939cde9a150466bb0684b42  crates/holonics/src/hnn/port.rs
+916afeced88d648c10aaf778056a5e0b837c99e0dbd128f3df652a0d6bfc6b11  crates/holonics/src/hnn/prediction/charted.rs
+df2479f2d02d162830f587205a63d14d5d6e42e801be81c98dd5eb396d736f51  crates/holonics/src/hnn/prediction.rs
+2571086fe202ee36773f6ffb391ba77cdbcf04caefe8392e664b1ab8a5761668  crates/holonics/src/hnn/reference/continuation.rs
+a4ba9b35b3aa906ee03d52148ab5794e0081e8970a408de4cd888d88622702e2  crates/holonics/src/hnn/reference/interaction.rs
+cf62cba1572eae8d1245e0b4ffaae43a5e56a845f6971a20eac031fa1b0f637a  crates/holonics/src/hnn/reference/passage.rs
+50356272e5fc63743adffc03120a4f1c15370d89359dd5f7c7b801c6b8789b23  crates/holonics/src/hnn/reference.rs
+067724ed393d0432fa1403ecc737a2ffe0eb186d8468b0261c6f5b9d714782fd  crates/holonics/src/hnn/retention.rs
+ca0b030a84a1e18d45e1409b1c453339e2f1c8b2678876dc2cc3d02f8a0397fe  crates/holonics/src/hnn/tests/constitution.rs
+e383141e55dc9d8dbc8438ddc057d20addf2986c94fac21e5da106c5ac371c88  crates/holonics/src/hnn/tests/enforcement.rs
+3a302b1bc40fbada39ed9f9e869ef3a2ff83526eb2716e293bdc479fc6bca095  crates/holonics/src/hnn/tests/finite_decrease.rs
+b749cd3e6b9797959ea77969b4753c57083c1a19124e2575ee95be65efee31cf  crates/holonics/src/hnn/tests/forgetting.rs
+4d665e07840583c2e64a30313c4d6e9d2016387470b6589e66d3d7af715034f3  crates/holonics/src/hnn/tests/guards.rs
+530418d039d4bd5d164e507825512e69f474d1b1bdbef7ab0566c735285a0442  crates/holonics/src/hnn/tests/mod.rs
+ce3e81003869c15c52214ffa58bfd708fe80bdf6868a1e152e791f5a0b968666  crates/holonics/src/hnn/tests/news_face.rs
+84d3024892aa1a9136684836c702a408a007415f2fe3bcea40ff0c0d5475d9e6  crates/holonics/src/hnn/tests/pending.rs
+989e6234e73a4e58b7f01562ff89db166a8d4d32631064768d07f9837833d494  crates/holonics/src/hnn/tests/port.rs
+563e9168cd323a3d5e1524d5bdc0e0f5356a8a09ce728c396bff9e79659b3088  crates/holonics/src/hnn/tests/prediction.rs
+0905416aaaff1047745775a7f8cc1869f1b0b25c14e9d3d0073d0dc5fefdaf9a  crates/holonics/src/hnn/tests/prior_carry.rs
+44e7e60ce34527346ecd724be19b777e6dc10ec16fc84453e0456b0238a3bb25  crates/holonics/src/hnn/tests/ratio.rs
+fff16a0177c28558cb53cd77e3254cffb9b09bc9ad5b0ce779ec4a49068aceaf  crates/holonics/src/hnn/tests/rebase_boundary.rs
+1120ff96089fb5ed9a948dfae159be31bb83336a1615557e6da40c2c3288ce56  crates/holonics/src/hnn/tests/receiving.rs
+174bb1f47fb57cc1d21e1a6588539c112d96a78b8b977824320f404feb499375  crates/holonics/src/hnn/tests/recording.rs
+586d081398a6b555c0e59cde9ea7692628b42b63608f8ee64be5394175af1265  crates/holonics/src/hnn/tests/reference.rs
+1f4f14a14c6134e321fdb941caabbe3ea6a9ea7e882590a38cf29d51d81358c0  crates/holonics/src/hnn/tests/resonator_deposit.rs
+dbf96ab3e219c9ed0bc10a4dac094bc73a3e208685af2d92f882ce58eba8491d  crates/holonics/src/hnn/tests/retention.rs
+5361cb549ca8fd2d18406385a8203a319d772c2a903b9ffe2ac62f1c54cc1a34  crates/holonics/src/hnn/tests/strands.rs
+a32ac0cd1927ad8214d0f20bf0343809217da3208ad412bc8df32b7e331ff0bd  crates/holonics/src/hnn/word/action_return.rs
+b60273ff143109b51ee51e299be27e83c24e2cce458b6347a946e25e3e085895  crates/holonics/src/hnn/word/continuation.rs
+d130f5df4b65404c5e31c6325f424efebff7198eb073bd4f40dec3358f89515c  crates/holonics/src/hnn/word.rs
+c43a6756770de3e330c1d3d9d4202c8535538c5ed8e0994e1d075e4e35abe7b2  crates/holonics/src/hnn/word/variation.rs
+d0b70d23885a1cac0b1f8a217853bd0ead1528e40b932d809e5ca66a57094abe  crates/holonics/src/holon/conformance.rs
+1d7dae029f3c56b9084325d1fd1864f158c3961f57fde249662e63d30f17a1be  crates/holonics/src/holon/deposition.rs
+246871851d25359f999176fbbbdf85031222986f838c8c034c5efd3fb5ba404d  crates/holonics/src/holon/law.rs
+ac3779ea913be3a55b50cb2c29c252e8005dcf72184baeae66706ff4444b12fb  crates/holonics/src/holon/mod.rs
+1396ea5dbd06692a70b98e07931e5577992cbedaf58e2d93800b00aebcc595cc  crates/holonics/src/holon/parametron/loaded.rs
+b31425fd068c3a9c2593948b98b999673250e9861112605bae445518f8b9e3fe  crates/holonics/src/holon/restriction/linear.rs
+133d10ea55a3518729eb036e6b4a25edf99cf10490276d567b954c63359af26a  crates/holonics/src/physics/wave/tests.rs
+40319f700c76fe5b67a6e47b79aabed9bf8770cfa91c56dce42cd019d30de6ab  crates/holonics/src/receiver/face.rs
+9522a8ab368cacd78df306efe4b758fd1d01fc25441a8aa6da9f0609d313e643  crates/holonics/src/receiver/population/chaser.rs
+0ea567ff3f2b2d63fa2121b1b4f1c713a45a9c71af53d3459392b2b1048cfafb  crates/holonics/src/receiver/reception/continuation.rs
+e0a62d7a71a18c5d911595c9bb0ac87d563b1afe0fdc8574ceb5fe2cf96da08c  crates/holonics/src/receiver/reception/continuation/tests.rs
+ade9608a2e9ba88e767b398047355ffd70cd541a0161de7d448cce85bdc6c638  crates/holonics/src/receiver/reception.rs
+8d1edbe6c347ed7ca911f21768dd6d51d19cb2c1238168ab9a13f157f3363a1e  crates/holonics/src/receiver/release.rs
+9a2c75a97daf8352ed8319af661f0b6b4c132c4fc9863f26bcb69ebeb9afeb7b  crates/holonics/src/receiver/release/tests.rs
+6da2babec28829e105675abba1b1a797b0d92ee49bfd1ce1d4661352e37b5f7c  crates/holonics/tests/acoustic_encoding.rs
+1a9cb4b9341d17b7b5c4329ace66ae201ad4635ddee44fbaaa57a9ebd1652bb7  crates/holonics/tests/native_action_return.rs
+05a38e933d803d71bf1c886aba6fe1a04b127ef2b9bf1c88fed4a9968ca273c1  crates/holonics/tests/physical_action.rs
+56dc37dc01d7064b7ad27908ea7e544432ff218f75d49aa67e10d2f3466ab7e6  crates/holonics/tests/physical_ask.rs
+f7480617c077fbc443e1b9754e1a09a729c59a35dbaad29f24edd44a0b811a69  crates/holonics/tests/ranged_capacity.rs
+6fd19c2e97228071cb8d548067ce73eb854de6bf9325054bc44e10feac247f96  crates/holonics/tests/resident_cold_restore.rs
+ef146f448ef7f8a28d1526a24bea94405ee64ee3185988453c14a20ce8c368f1  docs/atlas/objects.tsv
+01d73937f9bc91d8070c80a42c3e1ac8252e26a3c8476c3e2b5fb2293469651d  docs/ELEMENTARY_OBJECTS.md
+75c69782c93a508c7758af0ad184003d441a57521ee630dca5d8e650988bacdf  docs/THE_MACHINE.md
+49faac64518332363789c99fdfd2998cc88afb785b29a3d71cd9daf55d281f27  research/notebook/hnn_design/hnn_exposure.rs

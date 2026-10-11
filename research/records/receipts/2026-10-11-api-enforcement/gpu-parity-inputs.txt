@@ -1,0 +1,16 @@
+the card's parity suite: flock .local/gpu.lock cargo test -p holonics-cuda -- --include-ignored --test-threads=1
+deadline 1,200,000 ms at each pin; each run alone on the card under the lock; own CARGO_TARGET_DIR per worktree
+
+d79032b88 (the base, detached worktree api-enforcement-base-20261011, clean but .local/)
+  binary <base-worktree>/.local/target/debug/deps/holonics_cuda-162b84abbaed056d sha256 c3d9470006e95bce97048f5becde9554791d5b4a7d484f30eb9507a97e674c21
+  built 2026-10-11T20:48:29Z; unit gpu-parity-base measured exit=101 wall_ms=145865 peak_kib=2773240 test result: FAILED. 31 passed; 13 failed; 0 ignored; 0 measured; 0 filtered out; finished in 121.25s 
+
+a48b178e3 (this worktree, HEAD a48b178e3; db9c7266f was committed 2026-10-11T20:51:28Z, after this run)
+  binary <worktree>/.local/target/debug/deps/holonics_cuda-162b84abbaed056d sha256 7c342c98becf0bcfa372dc9ebc7d5f766ed06f700491148ccabfcfb1ed1441e3
+  built 2026-10-11T20:44:57Z; its build compiled holonics-cuda alone, holonics being fresh from its last build
+  unit gpu-parity started=20:44:52 measured exit=101 wall_ms=113755 peak_kib=996868 test result: FAILED. 31 passed; 13 failed; 0 ignored; 0 measured; 0 filtered out; finished in 109.37s 
+
+db9c7266f (this worktree, HEAD db9c7266f; the same binary at e834dc8f2, see manifest.txt)
+  binary <worktree>/.local/target/debug/deps/holonics_cuda-162b84abbaed056d sha256 f5902faeeb58ce39ea5e244d3d88a48c6fa560e7d40684c4f135fded31350625
+  built 2026-10-11T21:19:36Z; unit gpu-parity measured exit=101 wall_ms=244596 peak_kib=999588 test result: FAILED. 31 passed; 13 failed; 0 ignored; 0 measured; 0 filtered out; finished in 123.04s 
+  the measured wall includes the wait on the card's lock behind another worker's run; the tests ran 123.04 s
