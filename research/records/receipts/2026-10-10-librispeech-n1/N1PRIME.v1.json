@@ -1728,5 +1728,31 @@
  ],
  "memory_projection_miss": "projected under 600 MiB from one ring's pilot peak; the model omitted the extent-dependent retained state (each ring's forward and flipped readings and transports for the whole utterance, and the column and power caches per extent, 12 rings concurrent). Measured peaks 320276, 1444780 and 1874784 KiB grow with the utterance's extent",
  "decision": "not refused: on no ring of any utterance do near-identity transports reach 9/10 (from 30/196 to 348/1268). The face reads movement beyond the bank's free evolution; whether it carries learnable recording structure is the next loop's (the field's own keys on this face).",
- "per_unit_projection_miss": "ring 23's full span on 19-198-0000, 36080861124 ns for its 197 regions, exceeds the pilot span 32690590520 ns that was taken as the per-unit upper bound (a 12-thread read beside 11 other rings, against the pilot's one); every utterance still finished within its launched guard"
+ "per_unit_projection_miss": "ring 23's full span on 19-198-0000, 36080861124 ns for its 197 regions, exceeds the pilot span 32690590520 ns that was taken as the per-unit upper bound (a 12-thread read beside 11 other rings, against the pilot's one); every utterance still finished within its launched guard",
+ "native_validation": {
+  "source": "3069154b3c49415c55adf25020ba78f727f594da (implementation e841ddd4)",
+  "gate": "PASS, 63",
+  "region_moment": "PASS, 4",
+  "lattice_kernel": "PASS, 7",
+  "build": "PASS",
+  "regions": {
+   "19-198-0000": {
+    "exit": 0,
+    "wall_ns": 38894628840,
+    "peak_rss_kib": 309760
+   },
+   "26-495-0000": {
+    "exit": 0,
+    "wall_ns": 168568516890,
+    "peak_rss_kib": 1437368
+   },
+   "27-123349-0000": {
+    "exit": 0,
+    "wall_ns": 225717424850,
+    "peak_rss_kib": 1867408
+   }
+  },
+  "note": "the validator's launcher first refused its own unit name before any command ran; the remaining units were relaunched with the gate and decodes reused"
+ },
+ "guard_pin": "after validation: RegionReceiver::of refuses a non-positive storage metric; relative_transport returns Result and refuses k or c not positive; relative refuses another producer's readings, wrong widths and nonconsecutive regions; RegionReading binds its producer's law and coordinate (private, so it cannot be forged); 5 region_moment tests including the guards, 7 lattice_kernel, gate ok"
 }

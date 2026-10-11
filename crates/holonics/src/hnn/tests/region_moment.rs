@@ -81,7 +81,7 @@ fn the_relative_transport_is_the_rational_similarity() {
     let pairs = [([3, -2], [5, 7]), ([1, 0], [0, 1]), ([2, 2], [-4, -4]), ([7, 1], [7, 1]), ([1, 2], [2, 4])];
     for (p, n) in pairs {
         let (p, n) = ([integer(p[0]), integer(p[1])], [integer(n[0]), integer(n[1])]);
-        let t = relative_transport([&p[0], &p[1]], [&n[0], &n[1]], &k, &c);
+        let t = relative_transport([&p[0], &p[1]], [&n[0], &n[1]], &k, &c).unwrap();
         let s = similarity(&t, &k, &c).unwrap();
         let tp = [&s[0][0] * &p[0] + &s[0][1] * &p[1], &s[1][0] * &p[0] + &s[1][1] * &p[1]];
         assert_eq!(tp, n, "T p = n");
@@ -98,13 +98,13 @@ fn the_relative_transport_is_the_rational_similarity() {
     }
     let zero = integer(0);
     let one = integer(1);
-    assert_eq!(relative_transport([&zero, &zero], [&zero, &zero], &k, &c).kind, MoveKind::Rest);
-    assert_eq!(relative_transport([&zero, &zero], [&one, &zero], &k, &c).kind, MoveKind::Start);
-    assert_eq!(relative_transport([&one, &zero], [&zero, &zero], &k, &c).kind, MoveKind::Stop);
-    assert_eq!(relative_transport([&one, &zero], [&zero, &zero], &k, &c).quadrant, None);
-    assert_eq!(relative_transport([&one, &one], [&one, &one], &k, &c).kind, MoveKind::FreeFall);
+    assert_eq!(relative_transport([&zero, &zero], [&zero, &zero], &k, &c).unwrap().kind, MoveKind::Rest);
+    assert_eq!(relative_transport([&zero, &zero], [&one, &zero], &k, &c).unwrap().kind, MoveKind::Start);
+    assert_eq!(relative_transport([&one, &zero], [&zero, &zero], &k, &c).unwrap().kind, MoveKind::Stop);
+    assert_eq!(relative_transport([&one, &zero], [&zero, &zero], &k, &c).unwrap().quadrant, None);
+    assert_eq!(relative_transport([&one, &one], [&one, &one], &k, &c).unwrap().kind, MoveKind::FreeFall);
     let two = integer(2);
-    assert_eq!(relative_transport([&one, &zero], [&two, &zero], &k, &c).kind, MoveKind::Boost);
+    assert_eq!(relative_transport([&one, &zero], [&two, &zero], &k, &c).unwrap().kind, MoveKind::Boost);
 }
 
 /// **(v) The face is invariant to a common gain on corrected moments**: the drive scaled by −1 gives
@@ -131,4 +131,28 @@ fn the_relative_face_is_gain_invariant_on_corrected_moments() {
     for (f, g) in faces[0].iter().zip(&faces[1]) {
         assert_eq!((f.kind, f.quadrant, f.nearer_axis, f.boost), (g.kind, g.quadrant, g.nearer_axis, g.boost));
     }
+}
+
+/// **The guards**: a degenerate metric is refused (`k = 0`), and `relative` refuses a reading of another ring,
+/// a reading of the wrong width cannot be built, and nonconsecutive regions are refused.
+#[test]
+fn the_relative_face_refuses_degenerate_metrics_and_foreign_or_nonconsecutive_readings() {
+    let one = integer(1);
+    let zero = integer(0);
+    assert!(relative_transport([&one, &zero], [&zero, &zero], &zero, &one).is_err(), "k = 0 is refused, not read as rest");
+    let lattice = Lattice::new(32);
+    let kernel = ScalarLatticeKernel::of(&declared_ring(&ladder(10)), lattice).unwrap();
+    let other = ScalarLatticeKernel::of(&declared_ring(&ladder(11)), lattice).unwrap();
+    let mut receiver = RegionReceiver::of(&kernel, 0).unwrap();
+    let mut foreign = RegionReceiver::of(&other, 0).unwrap();
+    let samples = drive(480, 3);
+    let mut state = kernel.at_rest();
+    let mut other_state = other.at_rest();
+    let first = receiver.read(&mut state, &samples[..160]).unwrap();
+    let second = receiver.read(&mut state, &samples[160..320]).unwrap();
+    let third = receiver.read(&mut state, &samples[320..]).unwrap();
+    let alien = foreign.read(&mut other_state, &samples[..160]).unwrap();
+    assert!(receiver.relative(&first, &second).is_ok());
+    assert!(receiver.relative(&first, &third).is_err(), "nonconsecutive regions are refused");
+    assert!(receiver.relative(&alien, &second).is_err(), "another ring's reading is refused");
 }

@@ -4610,6 +4610,10 @@ pub struct RegionReading {
     pub moment: Vec<Rat>,
     pub residual: Vec<Rat>,
     pub raw: Vec<Rat>,
+    /// The producing ring's law and driven coordinate: a reading is compared only with readings of its own
+    /// producer, and it cannot be built outside [`RegionReceiver::read`].
+    binding: std::sync::Arc<KernelBinding>,
+    coordinate: usize,
 }
 
 /// [definition; Codex's derivation] **The relative transport of two region moments** in the storage metric
@@ -4622,6 +4626,12 @@ pub struct RegionReading {
 /// the turn modulo a whole turn only: no winding is read. The kind is the
 /// [`crate::geometry::motion::MoveKind`] law read in `G`: rest, start and stop where a moment is zero, with
 /// no chosen ratio.
+///
+/// **A decoder's obligation** (Codex's review): the comparison is `m_next = T A^(R_next) m_previous`, not
+/// `T m_previous`. A decoder needs the declared material and coordinate, each native extent, an absolute anchor
+/// for each nonzero connected span, the rest, start and stop cases with the branch and grain fibres, and the
+/// all-rings-on-one-source fibre `{a in the PCM domain : K_(b,R) a = m_b for every ring b}`. A start cannot be
+/// decoded from `T` alone. These readings are receiving diagnostics, not encoding authority.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RelativeTransport {
     pub kind: crate::geometry::motion::MoveKind,
@@ -4645,6 +4655,12 @@ impl RegionReceiver {
     pub fn of(kernel: &ScalarLatticeKernel, coordinate: usize) -> Result<Self, HnnError> {
         let operands = &kernel.operands;
         let n = operands.width();
+        if !kernel.binding.capacity.is_positive() || !kernel.binding.stiffness.is_positive() {
+            return Err(HnnError::Resonator {
+                ring: operands.ring,
+                what: "the relative transport's storage metric G = diag(k, c) is positive (k > 0, c > 0)",
+            });
+        }
         if coordinate >= n {
             return Err(HnnError::Shape { what: "the region receiver's driven coordinate", expected: n, found: coordinate });
         }
@@ -4874,13 +4890,28 @@ impl RegionReceiver {
         }
         self.read_regions += 1;
         *state = staged;
-        Ok(RegionReading { origin, extent, moment, residual, raw })
+        Ok(RegionReading { origin, extent, moment, residual, raw, binding: self.kernel.binding.clone(), coordinate: self.coordinate })
     }
 
     /// **The relative transport** of region `next` against the free evolution of region `previous`'s moment
-    /// through `next`'s extent, on the driven coordinate's plane.
+    /// through `next`'s extent, on the driven coordinate's plane: `m_next = T A^(R_next) m_previous`. Refused,
+    /// typed, unless both readings are this receiver's own (its law and coordinate), of the ring's width, and
+    /// consecutive (`previous.origin + previous.extent = next.origin`).
     pub fn relative(&mut self, previous: &RegionReading, next: &RegionReading) -> Result<RelativeTransport, HnnError> {
+        let ring = self.kernel.operands.ring;
         let n = self.kernel.width();
+        for reading in [previous, next] {
+            let own = std::sync::Arc::ptr_eq(&reading.binding, &self.kernel.binding) || *reading.binding == *self.kernel.binding;
+            if !own || reading.coordinate != self.coordinate {
+                return Err(HnnError::Resonator { ring, what: "a region reading is compared only by its own producer's receiver" });
+            }
+            if reading.moment.len() != 2 * n {
+                return Err(HnnError::Shape { what: "a region reading's moment (twice the ring's width)", expected: 2 * n, found: reading.moment.len() });
+            }
+        }
+        if previous.origin.checked_add(previous.extent) != Some(next.origin) {
+            return Err(HnnError::Resonator { ring, what: "relative transports compare consecutive regions" });
+        }
         let carried = self.free_evolution(next.extent, &previous.moment)?;
         let (i, j) = (self.coordinate, n + self.coordinate);
         let started = std::time::Instant::now();
@@ -4889,7 +4920,7 @@ impl RegionReceiver {
             [&next.moment[i], &next.moment[j]],
             &self.stiffness,
             &self.capacity,
-        );
+        )?;
         self.costs.relative += started.elapsed().as_nanos();
         Ok(transport)
     }
@@ -4898,8 +4929,13 @@ impl RegionReceiver {
 /// [definition] **The relative transport of `p` to `n` in `G = diag(k, c)`** ([`RelativeTransport`]). Read in
 /// integers: `p`, `n`, `k` and `c` in their integral charts, the four forms as integers over positive
 /// denominators, the classes from integer signs and comparisons, and only the four stored forms normalized.
-pub fn relative_transport(p: [&Rat; 2], n: [&Rat; 2], k: &Rat, c: &Rat) -> RelativeTransport {
+/// Refused, typed, unless `G` is positive (`k > 0`, `c > 0`): on a degenerate metric a nonzero moment can have
+/// zero quadrance, and the zero cases would misread it.
+pub fn relative_transport(p: [&Rat; 2], n: [&Rat; 2], k: &Rat, c: &Rat) -> Result<RelativeTransport, HnnError> {
     use crate::geometry::motion::MoveKind;
+    if !k.is_positive() || !c.is_positive() {
+        return Err(HnnError::Unadmitted { reason: "the relative transport's storage metric G = diag(k, c) is positive" });
+    }
     let chart = |v: [&Rat; 2]| -> (BigInt, [BigInt; 2]) {
         let d = crate::ratio::linear::vector::common_denominator(v.iter().copied());
         let scale = Rat::from_integer(d.clone());
@@ -4953,7 +4989,7 @@ pub fn relative_transport(p: [&Rat; 2], n: [&Rat; 2], k: &Rat, c: &Rat) -> Relat
         let below = if e0 >= 0 { a < (&b << e0 as usize) } else { (&a << (-e0) as usize) < b };
         (Some(quadrant), nearer, Some(if below { e0 - 1 } else { e0 }))
     };
-    RelativeTransport { kind, q, h, z, n: big_n, quadrant, nearer_axis, boost }
+    Ok(RelativeTransport { kind, q, h, z, n: big_n, quadrant, nearer_axis, boost })
 }
 
 /// **The similarity `T = (1/Q)[[H, −cZ], [kZ, H]]`** of a relative transport, `None` where a moment is zero.

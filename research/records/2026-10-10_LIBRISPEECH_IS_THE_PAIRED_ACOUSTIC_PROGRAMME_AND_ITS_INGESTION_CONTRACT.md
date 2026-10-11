@@ -295,8 +295,10 @@ and history at `13f8c734` found that no owner couples an acoustic-driven field w
       is reported.
   - **N1′'s decision, as first proposed and then corrected before source.**
     - The first proposal compared the series against the time-reversed samples and the free ring. Both were withdrawn
-      before source. The free ring's corrected moment is zero, so it has no class distribution to match. Forward and
-      reversed series differ for any drive through a damped, causal bank, so that comparison would not discriminate.
+      before source.
+      - The free ring's corrected moment is zero, so it has no class distribution to match.
+      - Reversal can expose causal order without discriminating learned speech structure, so it does not test the
+        hypothesis. (Corrected on review: a palindromic drive refutes any "always differ" claim.)
     - **The rule executed, fixed before source.**
       - The transport is read relative to free evolution (`m_(k+1)` against `A^R m_k`).
       - The sign-flipped utterance must give exactly negated corrected moments and identical transports.
@@ -309,8 +311,16 @@ and history at `13f8c734` found that no owner couples an acoustic-driven field w
 
 ## 6. Measured: N1′, each ring read relative to its own free evolution
 
-[measured, developer evidence] ([receipt](receipts/2026-10-10-librispeech-n1/N1PRIME.v1.json); the gate passed; native
-validation to be requested.)
+[measured, developer evidence; natively validated] ([receipt](receipts/2026-10-10-librispeech-n1/N1PRIME.v1.json).)
+- **The sole validator's native run at `3069154b` passed every stage:** the gate (63), `region_moment` (4),
+  `lattice_kernel` (7), the release build, and the three 24-ring reads. Their walls were `38894628840`,
+  `168568516890` and `225717424850` ns.
+- **The guards added after validation** (Codex's source review):
+  - `RegionReceiver::of` and `relative_transport` refuse a storage metric that is not positive. On a degenerate
+    metric a nonzero moment could read as rest.
+  - `relative` refuses another producer's readings, wrong widths and nonconsecutive regions.
+  - `RegionReading` carries its producer's law and coordinate in private fields, so it cannot be forged.
+  - A fifth `region_moment` test checks them.
 
 **The owner.** `hnn::ring::RegionReceiver`, with `RegionReading`, `RelativeTransport`, `relative_transport` and
 `similarity`, and the `regions` mode of `examples/bank_kernel`.
@@ -328,6 +338,13 @@ validation to be requested.)
   - zero under no drive;
   - the similarity equations and the zero cases;
   - gain invariance on corrected moments.
+  - Its scope, corrected on review: a common gain `g` scales `Q`, `H`, `Z` and `N` by `g²`. The similarity `T` and the
+    classes are invariant; the four forms are not. The declared `−1` flip leaves even the four forms identical.
+  - **The decoder's obligations.** The comparison is `m_next = T A^(R_next) m_previous`.
+    - A positive metric does not make `A` invertible. With `c = k = h = 1`, `d = 0` and `Y = 2/5`,
+      `A = [[4/5, 2/5], [−2/5, −1/5]]` and `det A = 0`.
+    - So a decoder that needs the inverse free transport admits a nonsingular `A` or carries its nonunit fibre.
+    - A start is relative to the transported previous moment, which can vanish even when the previous moment did not.
 
 **The development path.**
 - Units 1 to 5 stopped at their fixed 120 s, the realization changing each time with no limit raised: the streamed
