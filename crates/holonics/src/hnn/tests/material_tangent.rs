@@ -79,6 +79,12 @@ fn unrun<'f>(
     current: &Current,
     opening: &WordOpening,
 ) -> (Word<'f>, usize) {
+    unrun_on(field, theta, current, &source(field, theta, current), opening)
+}
+
+/// 0279's source moment (source `[0, 1]`) at `theta` and `current`: one declared object, which a
+/// test shares between Words to vary only their other context.
+fn source(field: &Field, theta: &Constitution, current: &Current) -> Arc<SourceMoment> {
     let declared = receiver();
     let chart = encoded(field, &[0, 1]);
     let section =
@@ -91,8 +97,20 @@ fn unrun<'f>(
             .station_section(field, current, g, &section.placed())
             .unwrap();
     }
+    Arc::new(moment)
+}
+
+/// [`unrun`] on the given source moment.
+fn unrun_on<'f>(
+    field: &'f Field,
+    theta: &Constitution,
+    current: &Current,
+    source: &Arc<SourceMoment>,
+    opening: &WordOpening,
+) -> (Word<'f>, usize) {
+    let phases = ReceivingPhases::declare(field, theta, current, &receiver()).unwrap();
     let (word, _) =
-        Word::open_source_exact_received(field, theta, current, Arc::new(moment), opening).unwrap();
+        Word::open_source_exact_received(field, theta, current, Arc::clone(source), opening).unwrap();
     (word, phases.junction_steps())
 }
 
@@ -539,12 +557,15 @@ fn a_raw_word_with_no_declared_producer_is_refused_never_identified_with_another
     assert!(MaterialTangent::held_opening(&bound, theta.commit(), storage_direction(&declared)).is_ok());
 }
 
-/// **The full producing context is bound** (commit and opening, with equal operands). A Word on the
-/// same contact material at another commit, and a Word entered on the same carry under another
-/// absorption (the same operands, the same tick), are not the Word the tangent was opened on: each
-/// is refused at `step`, with the tangent unchanged, while the Word it was opened on continues.
+/// **The full producing context is bound** (commit, opening and current, with equal operands). Every
+/// Word here is opened on one shared source moment, so each case varies only its declared context: a
+/// Word on the same contact material at another commit, a Word entered on the same carry under another
+/// absorption (the same operands, the same tick), and a Word at a current one whole winding of ring 0
+/// away (the same phase, the same operands) are not the Word the tangent was opened on. Each is refused
+/// at `step`, with the tangent unchanged. A twin of equal context on the same source is the same Word
+/// for the tangent and carries it, so each refusal is its varied context's alone.
 #[test]
-fn a_tangent_refuses_equal_operands_of_another_commit_or_opening() {
+fn a_tangent_refuses_equal_operands_of_another_commit_opening_or_current() {
     let field = field();
     let current = Current::at_rest(&field);
     let declared = declared(&field, &current);
@@ -566,34 +587,56 @@ fn a_tangent_refuses_equal_operands_of_another_commit_or_opening() {
             declared.dissipation.clone(),
         )
         .unwrap();
-    let (mut a, _) = unrun(&field, &theta, &current, &WordOpening::Rest);
-    let (mut b, _) = unrun(&field, &again, &current, &WordOpening::Rest);
+    let shared = source(&field, &theta, &current);
+    let (mut a, _) = unrun_on(&field, &theta, &current, &shared, &WordOpening::Rest);
+    let (mut b, _) = unrun_on(&field, &again, &current, &shared, &WordOpening::Rest);
+    let (mut twin, _) = unrun_on(&field, &theta, &current, &shared, &WordOpening::Rest);
     assert_ne!(theta.commit(), again.commit());
     assert_eq!(a.operands(), b.operands(), "equal operands at another commit");
     let mut tangent = MaterialTangent::held_opening(&a, theta.commit(), direction.clone()).unwrap();
     a.tick().unwrap();
     b.tick().unwrap();
+    twin.tick().unwrap();
     let before = tangent.clone();
-    assert!(tangent.step(&b).is_err());
+    assert!(tangent.step(&b).is_err(), "another commit, the same source");
     assert_eq!(tangent, before);
-    tangent.step(&a).unwrap();
+    tangent.step(&twin).unwrap();
+    assert_eq!(tangent.ticks(), 1, "the twin of equal context carries the tangent");
+
+    // Another current: ring 0 one whole winding on (its period is 4), the same phase.
+    let wound = Current::at(&field, vec![4.into(), 0.into()]).unwrap();
+    assert_ne!(wound, current);
+    let (mut c, _) = unrun_on(&field, &theta, &current, &shared, &WordOpening::Rest);
+    let (mut w, _) = unrun_on(&field, &theta, &wound, &shared, &WordOpening::Rest);
+    assert_eq!(c.operands(), w.operands(), "equal operands at another current");
+    let mut tangent = MaterialTangent::held_opening(&c, theta.commit(), direction.clone()).unwrap();
+    assert!(tangent.clone().crossed_at_held_momentum(&w).is_err(), "another current at the crossing");
+    tangent.clone().crossed_at_held_momentum(&c).unwrap();
+    c.tick().unwrap();
+    w.tick().unwrap();
+    let before = tangent.clone();
+    assert!(tangent.step(&w).is_err(), "another current, the same source");
+    assert_eq!(tangent, before);
+    tangent.step(&c).unwrap();
 
     // Another opening: the same carry crossed under complete absorption against none.
-    let (mut first, steps) = unrun(&field, &theta, &current, &WordOpening::Rest);
+    let (mut first, steps) = unrun_on(&field, &theta, &current, &shared, &WordOpening::Rest);
     first.run(steps).unwrap();
     let carry = first.reception_end().unwrap();
     let nothing = WordOpening::Received { carry: carry.clone(), absorption: Absorption::Nothing };
     let complete = WordOpening::Received { carry, absorption: Absorption::Complete };
-    let (mut x, _) = unrun(&field, &theta, &current, &nothing);
-    let (mut y, _) = unrun(&field, &theta, &current, &complete);
+    let (mut x, _) = unrun_on(&field, &theta, &current, &shared, &nothing);
+    let (mut y, _) = unrun_on(&field, &theta, &current, &shared, &complete);
+    let (mut z, _) = unrun_on(&field, &theta, &current, &shared, &nothing);
     assert_eq!(x.opened_at(), y.opened_at());
     assert_eq!(x.operands(), y.operands(), "equal operands and tick under another opening");
     let mut tangent = MaterialTangent::held_opening(&x, theta.commit(), direction).unwrap();
     x.tick().unwrap();
     y.tick().unwrap();
+    z.tick().unwrap();
     let before = tangent.clone();
-    assert!(tangent.step(&y).is_err());
+    assert!(tangent.step(&y).is_err(), "another opening, the same source");
     assert_eq!(tangent, before);
-    tangent.step(&x).unwrap();
-    assert_eq!(tangent.ticks(), 1);
+    tangent.step(&z).unwrap();
+    assert_eq!(tangent.ticks(), 1, "the twin of equal opening carries the tangent");
 }
