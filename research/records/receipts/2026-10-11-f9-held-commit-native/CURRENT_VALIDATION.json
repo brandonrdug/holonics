@@ -1,0 +1,182 @@
+{
+  "candidate_commit": "ed75a4fb35f32651031b1b11e52b2690bf9a3e61",
+  "isolated_canonical_source_base": "3679ff7d7cb38be2a0340c71fce80336f8a3f4c0",
+  "source_snapshot": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/SOURCE_SNAPSHOT.json",
+  "requested_owner_grade": {
+    "Deposition": {
+      "selectors": 3,
+      "standard_axioms_only": true
+    },
+    "Rebase": {
+      "selectors": 12,
+      "standard_axioms_only": true
+    }
+  },
+  "actual_consumer_grade": {
+    "Framework.HolonObject": {
+      "selectors": 180,
+      "standard_axioms_only": true,
+      "actual_accepted_owner_consumed": true
+    },
+    "HNN.LatticeDeposit_provider": {
+      "selectors": 28,
+      "retained_existing_native_output_not_repeated": true
+    },
+    "Holonics.HNN": {
+      "accepted": false,
+      "not_launched": true,
+      "blocker": "Actual Context.Tree producer exceeded its frozen single-unit projection; changed producing source partition/read needed"
+    }
+  },
+  "postseal": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted.postseal.v1.json",
+  "configuration_restored": true,
+  "all_owned_units_released": true,
+  "stages": {
+    "f9-rebase-plan-20261011-v1": {
+      "passed": true,
+      "wall_ns": 12753521667,
+      "projection_ns": 60000000000,
+      "measured_to_projected_ratio": [
+        12753521667,
+        60000000000
+      ],
+      "aggregate_CPU_ns": 12450396000,
+      "peak_cgroup_charged_bytes": "1794543616",
+      "peak_child_RSS_KiB": 972764,
+      "release_quiescent": true,
+      "accounting_grade": "final group CPU/cleanup/release accepted"
+    },
+    "f9-deposition-imports-20261011-v1": {
+      "passed": true,
+      "wall_ns": 10217041382,
+      "projection_ns": 60000000000,
+      "measured_to_projected_ratio": [
+        10217041382,
+        60000000000
+      ],
+      "aggregate_CPU_ns": 10121551000,
+      "peak_cgroup_charged_bytes": "461750272",
+      "peak_child_RSS_KiB": 442980,
+      "release_quiescent": true,
+      "accounting_grade": "final group CPU/cleanup/release accepted"
+    },
+    "f9-deposition-owner-20261011-v1": {
+      "passed": true,
+      "wall_ns": 34378738838,
+      "projection_ns": 180000000000,
+      "measured_to_projected_ratio": [
+        34378738838,
+        180000000000
+      ],
+      "aggregate_CPU_ns": 33902931000,
+      "peak_cgroup_charged_bytes": "3827793920",
+      "peak_child_RSS_KiB": 3658440,
+      "release_quiescent": true,
+      "accounting_grade": "final group CPU/cleanup/release accepted"
+    },
+    "f9-core-producers-20261011-v1": {
+      "passed": true,
+      "wall_ns": 63356830766,
+      "projection_ns": 204156049912,
+      "measured_to_projected_ratio": [
+        63356830766,
+        204156049912
+      ],
+      "aggregate_CPU_ns": 62881262000,
+      "peak_cgroup_charged_bytes": "2899619840",
+      "peak_child_RSS_KiB": 3838720,
+      "release_quiescent": true,
+      "accounting_grade": "final group CPU/cleanup/release accepted"
+    },
+    "f9-holonobject-imports-20261011-v1": {
+      "passed": true,
+      "wall_ns": 11004931632,
+      "projection_ns": 60000000000,
+      "measured_to_projected_ratio": [
+        11004931632,
+        60000000000
+      ],
+      "aggregate_CPU_ns": 10876204000,
+      "peak_cgroup_charged_bytes": "521330688",
+      "peak_child_RSS_KiB": 442996,
+      "release_quiescent": true,
+      "accounting_grade": "final group CPU/cleanup/release accepted"
+    },
+    "f9-holonobject-consumer-20261011-v1": {
+      "passed": true,
+      "wall_ns": 10239279567,
+      "projection_ns": 180000000000,
+      "measured_to_projected_ratio": [
+        10239279567,
+        180000000000
+      ],
+      "aggregate_CPU_ns": 10105266000,
+      "peak_cgroup_charged_bytes": "830636032",
+      "peak_child_RSS_KiB": 3647440,
+      "release_quiescent": true,
+      "accounting_grade": "final group CPU/cleanup/release accepted"
+    },
+    "f9-rebase-imports-20261011-v2": {
+      "passed": true,
+      "wall_ns": 11795683059,
+      "projection_ns": 60000000000,
+      "measured_to_projected_ratio": [
+        11795683059,
+        60000000000
+      ],
+      "aggregate_CPU_ns": 11600262000,
+      "peak_cgroup_charged_bytes": "579346432",
+      "peak_child_RSS_KiB": 443292,
+      "release_quiescent": true,
+      "accounting_grade": "final group CPU/cleanup/release accepted"
+    },
+    "f9-rebase-owner-20261011-v1": {
+      "passed": true,
+      "wall_ns": 20787192328,
+      "projection_ns": 180000000000,
+      "measured_to_projected_ratio": [
+        20787192328,
+        180000000000
+      ],
+      "aggregate_CPU_ns": 19042329000,
+      "peak_cgroup_charged_bytes": "4992196608",
+      "peak_child_RSS_KiB": 3772808,
+      "release_quiescent": true,
+      "accounting_grade": "final group CPU/cleanup/release accepted"
+    },
+    "f9-hnn-producers-20261011-v1": {
+      "passed": false,
+      "wall_ns": 89445275696,
+      "projection_ns": 1888714252974,
+      "measured_to_projected_ratio": [
+        89445275696,
+        1888714252974
+      ],
+      "aggregate_CPU_ns": 88952348000,
+      "peak_cgroup_charged_bytes": "1340985344",
+      "peak_child_RSS_KiB": null,
+      "release_quiescent": true,
+      "accounting_grade": "stop reading; not whole final acceptance"
+    },
+    "f9-accepted-postseal-20261011-v1": {
+      "passed": true,
+      "wall_ns": 12932328302,
+      "projection_ns": 60000000000,
+      "measured_to_projected_ratio": [
+        12932328302,
+        60000000000
+      ],
+      "aggregate_CPU_ns": 12801200000,
+      "peak_cgroup_charged_bytes": "469692416",
+      "peak_child_RSS_KiB": 450508,
+      "release_quiescent": true,
+      "accounting_grade": "final group CPU/cleanup/release accepted"
+    }
+  },
+  "G14_only_effects_commuted": true,
+  "Rust_state_held_publication_and_full_dormant_reconstruction_not_accepted": true,
+  "no_source_edits_or_push_merge_cleanup": true,
+  "scientific_raw_outputs_retained": true,
+  "private_mailbox_envelopes_excluded_from_exports": true,
+  "readiness": "Deposition/Framework and Rebase source accepted with actual corresponding provider/consumer scope; full HNN aggregate readiness remains incomplete"
+}

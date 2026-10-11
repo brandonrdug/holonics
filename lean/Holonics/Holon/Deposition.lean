@@ -219,21 +219,24 @@ theorem energy_product_bound (E W ε : ℕ → 𝕜) (hW : ∀ k, W k ≤ E k)
 
 variable {σ : Type*} [Fintype σ]
 
-/-- [proved-derived; formal-checked] **Passivity-preserving deposition.** Committed midpoint words
-of `q̇ = (J_k − R_k + L_k) Q_k q` with `R_k ⪰ 0`, `⟨e, L_k e⟩ ≤ 0`, `h ≥ 0`, and deposits
-`Q_(k+1) ⪯ (1 + ε_k) Q_k`, `1 + ε_k ≥ 0`: the committed energy obeys
-`E(x_n; Q_n) ≤ ∏_(k<n) (1 + ε_k) E(x_0; Q_0)`. -/
-theorem committed_energy_bound (x : ℕ → σ → 𝕜) (Q J R L : ℕ → Matrix σ σ 𝕜) (ε : ℕ → 𝕜)
+/-- [proved-derived; check queued] **The committed bound read on the held state** (the library
+endgame record's frozen point F9). The commit chain needs the deposit's storage growth only on the
+state the commit actually holds, `E(x_(k+1); Q_(k+1)) ≤ (1 + ε_k) E(x_(k+1); Q_k)`. The uniform order
+`Q_(k+1) ⪯ (1 + ε_k) Q_k` of `committed_energy_bound` is one sufficient condition; it also refuses a
+form that grows on `Q_k`'s null direction for every state, so under it no deposit reopens a silent
+storage mode (`silent_mode_reopens_only_held`). -/
+theorem held_committed_energy_bound (x : ℕ → σ → 𝕜) (Q J R L : ℕ → Matrix σ σ 𝕜) (ε : ℕ → 𝕜)
     (h : 𝕜) (hh : 0 ≤ h) (hQ : ∀ k, (Q k)ᵀ = Q k) (hJ : ∀ k, (J k)ᵀ = -J k)
     (hR : ∀ k e, 0 ≤ e ⬝ᵥ (R k *ᵥ e)) (hL : ∀ k e, e ⬝ᵥ (L k *ᵥ e) ≤ 0)
     (hstep : ∀ k, x (k + 1) - x k =
       h • ((J k - R k + L k) *ᵥ (Q k *ᵥ ((1 / 2 : 𝕜) • (x k + x (k + 1))))))
-    (hdep : ∀ k y, storageEnergy (Q (k + 1)) y ≤ (1 + ε k) * storageEnergy (Q k) y)
+    (hheld : ∀ k, storageEnergy (Q (k + 1)) (x (k + 1)) ≤
+      (1 + ε k) * storageEnergy (Q k) (x (k + 1)))
     (hε : ∀ k, 0 ≤ 1 + ε k) (n : ℕ) :
     storageEnergy (Q n) (x n) ≤
       (∏ k ∈ Finset.range n, (1 + ε k)) * storageEnergy (Q 0) (x 0) := by
   refine energy_product_bound (fun k => storageEnergy (Q k) (x k))
-    (fun k => storageEnergy (Q k) (x (k + 1))) ε (fun k => ?_) (fun k => hdep k _) hε n
+    (fun k => storageEnergy (Q k) (x (k + 1))) ε (fun k => ?_) hheld hε n
   have hstep' : x (k + 1) - x k =
       h • ((J k - (R k - L k)) *ᵥ (Q k *ᵥ ((1 / 2 : 𝕜) • (x k + x (k + 1)))) +
         (0 : Matrix σ (Fin 0) 𝕜) *ᵥ 0) := by
@@ -246,6 +249,40 @@ theorem committed_energy_bound (x : ℕ → σ → 𝕜) (Q J R L : ℕ → Matr
   have : 0 ≤ h * (e ⬝ᵥ ((R k - L k) *ᵥ e)) := mul_nonneg hh hRL
   show storageEnergy (Q k) (x (k + 1)) ≤ storageEnergy (Q k) (x k)
   linarith
+
+/-- [proved-derived; formal-checked] **Passivity-preserving deposition.** Committed midpoint words
+of `q̇ = (J_k − R_k + L_k) Q_k q` with `R_k ⪰ 0`, `⟨e, L_k e⟩ ≤ 0`, `h ≥ 0`, and deposits
+`Q_(k+1) ⪯ (1 + ε_k) Q_k`, `1 + ε_k ≥ 0`: the committed energy obeys
+`E(x_n; Q_n) ≤ ∏_(k<n) (1 + ε_k) E(x_0; Q_0)`. The uniform order is read only on the held state
+(`held_committed_energy_bound`). -/
+theorem committed_energy_bound (x : ℕ → σ → 𝕜) (Q J R L : ℕ → Matrix σ σ 𝕜) (ε : ℕ → 𝕜)
+    (h : 𝕜) (hh : 0 ≤ h) (hQ : ∀ k, (Q k)ᵀ = Q k) (hJ : ∀ k, (J k)ᵀ = -J k)
+    (hR : ∀ k e, 0 ≤ e ⬝ᵥ (R k *ᵥ e)) (hL : ∀ k e, e ⬝ᵥ (L k *ᵥ e) ≤ 0)
+    (hstep : ∀ k, x (k + 1) - x k =
+      h • ((J k - R k + L k) *ᵥ (Q k *ᵥ ((1 / 2 : 𝕜) • (x k + x (k + 1))))))
+    (hdep : ∀ k y, storageEnergy (Q (k + 1)) y ≤ (1 + ε k) * storageEnergy (Q k) y)
+    (hε : ∀ k, 0 ≤ 1 + ε k) (n : ℕ) :
+    storageEnergy (Q n) (x n) ≤
+      (∏ k ∈ Finset.range n, (1 + ε k)) * storageEnergy (Q 0) (x 0) :=
+  held_committed_energy_bound x Q J R L ε h hh hQ hJ hR hL hstep (fun k => hdep k _) hε n
+
+/-- [proved-derived; check queued] **A silent mode reopens only under the held bound** (F9's
+witness). `Q₀ = diag(1, 0)` and `Q₁ = I`: no `ε` certifies the uniform order, since `Q₁` stores
+energy on `Q₀`'s null direction `e₂`; on a held state with no component there, `x = e₁`, the held
+bound holds at `ε = 0`. -/
+theorem silent_mode_reopens_only_held :
+    (∀ ε : ℚ, ¬ ∀ y : Fin 2 → ℚ, storageEnergy (1 : Matrix (Fin 2) (Fin 2) ℚ) y ≤
+        (1 + ε) * storageEnergy (Matrix.diagonal ![(1 : ℚ), 0]) y) ∧
+      storageEnergy (1 : Matrix (Fin 2) (Fin 2) ℚ) ![1, 0] ≤
+        (1 + 0) * storageEnergy (Matrix.diagonal ![(1 : ℚ), 0]) ![1, 0] := by
+  refine ⟨fun ε hall => ?_, ?_⟩
+  · have h2 := hall ![0, 1]
+    simp only [storageEnergy, Matrix.one_mulVec, Matrix.mulVec_diagonal, dotProduct,
+      Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at h2
+    norm_num at h2
+  · simp only [storageEnergy, Matrix.one_mulVec, Matrix.mulVec_diagonal, dotProduct,
+      Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    norm_num
 
 end Bound
 

@@ -17,6 +17,17 @@ Since October 8 Claude leads the construction and Epime coordinates and reviews 
 
 ## Current construction
 
+**October 11 accepted formal joins** ([receipt and scope](research/records/2026-10-11_HELD_COMMIT_AND_GRAIN_REBASE_NATIVE_SCOPE_ACCEPTED.md)).
+The held-state committed-energy theorem, its unchanged uniform-order corollary and
+silent-mode witness pass at the exact Deposition owner; the actual HolonObject
+consumer passes all 180 queries. Rebase passes all twelve queries, including the
+nonzero landing above the finer half-unit; LatticeDeposit’s 28 provider queries
+are retained. Complete accepted-subset postseal passes. The full HNN aggregate is
+incomplete after the Tree compiler exceeded its per-module execution forecast;
+its failure is preserved. Rust held-state publication and full dormant-mode
+reconstruction remain open. This is a formal scope, not a completion of the
+coupled material/perception passage.
+
 **October 8–9 helical code** ([record](research/records/2026-10-08_THE_HELICAL_CODE_IS_HOW_HOLONS_HOLARCHIES_EPOCHS_AND_AEONS_ENCODE.md); #386).
 The helical code, the encoding every Holon carries, is defined in
 [the guide](docs/ELEMENTARY_OBJECTS.md#the-helical-code-how-holons-encode).

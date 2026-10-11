@@ -1,0 +1,12 @@
+{
+  "manifest_entries": 302,
+  "all_stored_pins_match": true,
+  "raw_private_envelopes_excluded": true,
+  "derived_file_count": 20,
+  "archive_compressed_bytes": 42356062,
+  "archive_members": 303,
+  "archive_uncompressed_bytes": 274847128,
+  "archive_matches_export": true,
+  "manifest_sha256": "2613877d112672632861b87b44dba5191ea53fee96c368a18afe51b90b0f6c5c",
+  "archive_sha256": "286f14d31e7dd73143fcdd4d7e238766d1feabdfd1ecd797f8d2350196996d91"
+}

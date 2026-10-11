@@ -1,0 +1,3941 @@
+{
+  "candidate_commit": "ed75a4fb35f32651031b1b11e52b2690bf9a3e61",
+  "original_receipts_unchanged": true,
+  "private_envelopes_excluded": true,
+  "files": [
+    {
+      "export_path": "native/f9-ADMISSION.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-ADMISSION.v1.json",
+      "export_pin": {
+        "sha256": "8b3b59761d1bbb0e89f2e43a68a1367cc9abdd80a906b52bfeae0f7025e54db2",
+        "bytes": 841
+      },
+      "original_pin": {
+        "sha256": "8b3b59761d1bbb0e89f2e43a68a1367cc9abdd80a906b52bfeae0f7025e54db2",
+        "bytes": 841
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-G14_SHARED_CAPACITY.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-G14_SHARED_CAPACITY.v1.json",
+      "export_pin": {
+        "sha256": "7d992fa7a073ee52b174ede6aca956a9841ae7ee473af3af8f8ad5ccfa0bffed",
+        "bytes": 892
+      },
+      "original_pin": {
+        "sha256": "7d992fa7a073ee52b174ede6aca956a9841ae7ee473af3af8f8ad5ccfa0bffed",
+        "bytes": 892
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-TERMINAL_RESULT.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-TERMINAL_RESULT.v1.json",
+      "export_pin": {
+        "sha256": "21fc3869a39a66c08a14cb46864f9b2bc1fd0c2bcb56d898b3a2066029929051",
+        "bytes": 6154
+      },
+      "original_pin": {
+        "sha256": "21fc3869a39a66c08a14cb46864f9b2bc1fd0c2bcb56d898b3a2066029929051",
+        "bytes": 6154
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-accepted-postseal-20261011-v1.acceptance.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted-postseal-20261011-v1.acceptance.json",
+      "export_pin": {
+        "sha256": "fca4bd3d572141cb8cb86779a2061b6f5d620feaacc41f68e7e8370b9dcce032",
+        "bytes": 378
+      },
+      "original_pin": {
+        "sha256": "fca4bd3d572141cb8cb86779a2061b6f5d620feaacc41f68e7e8370b9dcce032",
+        "bytes": 378
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-accepted-postseal-20261011-v1.child-identity.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted-postseal-20261011-v1.child-identity.json",
+      "export_pin": {
+        "sha256": "e8816aed49106ac0bcfb8a9959f53991bcaebc52a4186e55eddc2a7faf2e60a6",
+        "bytes": 77
+      },
+      "original_pin": {
+        "sha256": "e8816aed49106ac0bcfb8a9959f53991bcaebc52a4186e55eddc2a7faf2e60a6",
+        "bytes": 77
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-accepted-postseal-20261011-v1.config.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted-postseal-20261011-v1.config.json",
+      "export_pin": {
+        "sha256": "cd784af66f8fcd2497dd305cda9815c1c659bd9a0a2e429bdc7758071d9c996d",
+        "bytes": 692984
+      },
+      "original_pin": {
+        "sha256": "cd784af66f8fcd2497dd305cda9815c1c659bd9a0a2e429bdc7758071d9c996d",
+        "bytes": 692984
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-accepted-postseal-20261011-v1.external-lease.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted-postseal-20261011-v1.external-lease.json",
+      "export_pin": {
+        "sha256": "ad0a591184dff0376de6d67d19b449eec18f96f48d1cf2ecbba97be070733116",
+        "bytes": 486
+      },
+      "original_pin": {
+        "sha256": "ad0a591184dff0376de6d67d19b449eec18f96f48d1cf2ecbba97be070733116",
+        "bytes": 486
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-accepted-postseal-20261011-v1.final.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted-postseal-20261011-v1.final.json",
+      "export_pin": {
+        "sha256": "042bee3815debfd8d4fb9b21f52508bea3d53facf3967da8130cd378a125cccb",
+        "bytes": 5743
+      },
+      "original_pin": {
+        "sha256": "042bee3815debfd8d4fb9b21f52508bea3d53facf3967da8130cd378a125cccb",
+        "bytes": 5743
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-accepted-postseal-20261011-v1.host-preflight.json.public-derived",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted-postseal-20261011-v1.host-preflight.json",
+      "export_pin": {
+        "sha256": "e6226959b2cd125d64af3831900d8de76cc3123ff031bc218f53a4d7c5d2d9f5",
+        "bytes": 3215
+      },
+      "original_pin": {
+        "sha256": "108b6706eff7f694d7d43c75594b4d886da8dd9ae7cccb652faa9dee07660801",
+        "bytes": 8813
+      },
+      "derived": true,
+      "derivation": "External process argv omitted; private original retained unchanged"
+    },
+    {
+      "export_path": "native/f9-accepted-postseal-20261011-v1.host-pressure.ndjson",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted-postseal-20261011-v1.host-pressure.ndjson",
+      "export_pin": {
+        "sha256": "342a7823195f90e20e93ae410cbade8c549241e8470921416e5c7da01a6d4ae7",
+        "bytes": 124420
+      },
+      "original_pin": {
+        "sha256": "342a7823195f90e20e93ae410cbade8c549241e8470921416e5c7da01a6d4ae7",
+        "bytes": 124420
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-accepted-postseal-20261011-v1.input_seal.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted-postseal-20261011-v1.input_seal.json",
+      "export_pin": {
+        "sha256": "e84098360233f2463c584eb037631ba41ba267f39c203db1ba902624f44b01a0",
+        "bytes": 444403
+      },
+      "original_pin": {
+        "sha256": "e84098360233f2463c584eb037631ba41ba267f39c203db1ba902624f44b01a0",
+        "bytes": 444403
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-accepted-postseal-20261011-v1.lease-identity.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted-postseal-20261011-v1.lease-identity.json",
+      "export_pin": {
+        "sha256": "060a0e8f56db39f936d6c5974909860769c240fe7965850240bb914b745bd83f",
+        "bytes": 564
+      },
+      "original_pin": {
+        "sha256": "060a0e8f56db39f936d6c5974909860769c240fe7965850240bb914b745bd83f",
+        "bytes": 564
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-accepted-postseal-20261011-v1.memory-gate.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted-postseal-20261011-v1.memory-gate.json",
+      "export_pin": {
+        "sha256": "65eb8f30b903aa7524dd7a6e1fc2a90ab1632d97736e81b293fda5f6356a574d",
+        "bytes": 120
+      },
+      "original_pin": {
+        "sha256": "65eb8f30b903aa7524dd7a6e1fc2a90ab1632d97736e81b293fda5f6356a574d",
+        "bytes": 120
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-accepted-postseal-20261011-v1.memory-growth.ndjson",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted-postseal-20261011-v1.memory-growth.ndjson",
+      "export_pin": {
+        "sha256": "799c59bc8fa4514c32f99c3c895fda4664d11054fa40caa2d1d50fac0b9f40b8",
+        "bytes": 9823
+      },
+      "original_pin": {
+        "sha256": "799c59bc8fa4514c32f99c3c895fda4664d11054fa40caa2d1d50fac0b9f40b8",
+        "bytes": 9823
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-accepted-postseal-20261011-v1.output_seal.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted-postseal-20261011-v1.output_seal.json",
+      "export_pin": {
+        "sha256": "2c34a8f012328768c5e64a8bd0db927cb81b41b46db49ea3a61fd83bbd08aaae",
+        "bytes": 17848
+      },
+      "original_pin": {
+        "sha256": "2c34a8f012328768c5e64a8bd0db927cb81b41b46db49ea3a61fd83bbd08aaae",
+        "bytes": 17848
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-accepted-postseal-20261011-v1.publication.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted-postseal-20261011-v1.publication.json",
+      "export_pin": {
+        "sha256": "23757c1ca5970f93e07e603a00c1801bf7528a25796abd27ad07d8bc41285a8d",
+        "bytes": 2909
+      },
+      "original_pin": {
+        "sha256": "23757c1ca5970f93e07e603a00c1801bf7528a25796abd27ad07d8bc41285a8d",
+        "bytes": 2909
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-accepted-postseal-20261011-v1.quiescence.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted-postseal-20261011-v1.quiescence.json",
+      "export_pin": {
+        "sha256": "f1c6344715a54e7c417e41b156a7fd372e07d847df2df66dc7b20380eaab0657",
+        "bytes": 130
+      },
+      "original_pin": {
+        "sha256": "f1c6344715a54e7c417e41b156a7fd372e07d847df2df66dc7b20380eaab0657",
+        "bytes": 130
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-accepted-postseal-20261011-v1.release.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted-postseal-20261011-v1.release.json",
+      "export_pin": {
+        "sha256": "708d51be3e589021011a1873f44d65bc4aba4f77b4ee1018369fa26714c0c939",
+        "bytes": 174
+      },
+      "original_pin": {
+        "sha256": "708d51be3e589021011a1873f44d65bc4aba4f77b4ee1018369fa26714c0c939",
+        "bytes": 174
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-accepted-postseal-20261011-v1.shared-capacity.json.public-derived",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted-postseal-20261011-v1.shared-capacity.json",
+      "export_pin": {
+        "sha256": "401a6c5d984ccdf20a90fedde982ee3734e509e17574bf07ffcaeb3fb1268629",
+        "bytes": 448
+      },
+      "original_pin": {
+        "sha256": "401a6c5d984ccdf20a90fedde982ee3734e509e17574bf07ffcaeb3fb1268629",
+        "bytes": 448
+      },
+      "derived": true,
+      "derivation": "External process argv omitted; private original retained unchanged"
+    },
+    {
+      "export_path": "native/f9-accepted-postseal-20261011-v1.shared-capacity.ndjson.public-derived",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted-postseal-20261011-v1.shared-capacity.ndjson",
+      "export_pin": {
+        "sha256": "1667973a4be2fc77fb52e706aa2b0e7a663339f90a06cc4310e337b98d06b127",
+        "bytes": 32500
+      },
+      "original_pin": {
+        "sha256": "f73ce1fa12dad75daf8076357b58b0904131ea5eac30ec2167e8144b5365d29d",
+        "bytes": 104728
+      },
+      "derived": true,
+      "derivation": "External process argv omitted; private original retained unchanged"
+    },
+    {
+      "export_path": "native/f9-accepted-postseal-20261011-v1.stage-quiescence.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted-postseal-20261011-v1.stage-quiescence.json",
+      "export_pin": {
+        "sha256": "e82e3a9eb9db4a6411ce60f3252d1c8febb2f4ba73fdf6fe633e81f90540a5b2",
+        "bytes": 135
+      },
+      "original_pin": {
+        "sha256": "e82e3a9eb9db4a6411ce60f3252d1c8febb2f4ba73fdf6fe633e81f90540a5b2",
+        "bytes": 135
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-accepted-postseal-20261011-v1.stderr",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted-postseal-20261011-v1.stderr",
+      "export_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "original_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-accepted-postseal-20261011-v1.stdout",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted-postseal-20261011-v1.stdout",
+      "export_pin": {
+        "sha256": "8ba29a0e8ff90dad902987b971c81c84d8d8f1f095c9b84d96ba2bd44e30346b",
+        "bytes": 2160
+      },
+      "original_pin": {
+        "sha256": "8ba29a0e8ff90dad902987b971c81c84d8d8f1f095c9b84d96ba2bd44e30346b",
+        "bytes": 2160
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-accepted-postseal-20261011-v1.system-floor.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted-postseal-20261011-v1.system-floor.json",
+      "export_pin": {
+        "sha256": "d809f28d5e844b4c7229149c2db9cb3d643ee88728da6cde48b9d32351f644b1",
+        "bytes": 17093
+      },
+      "original_pin": {
+        "sha256": "d809f28d5e844b4c7229149c2db9cb3d643ee88728da6cde48b9d32351f644b1",
+        "bytes": 17093
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-accepted-postseal-20261011-v1.unit-cleanup.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted-postseal-20261011-v1.unit-cleanup.json",
+      "export_pin": {
+        "sha256": "f096fe6ac6624c613362b3d20d0b40faa51be33512fc778f47ee5626c25a9aa9",
+        "bytes": 691
+      },
+      "original_pin": {
+        "sha256": "f096fe6ac6624c613362b3d20d0b40faa51be33512fc778f47ee5626c25a9aa9",
+        "bytes": 691
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-accepted.POSTSEAL_REQUEST.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted.POSTSEAL_REQUEST.v1.json",
+      "export_pin": {
+        "sha256": "49041693cf1336d701d3cfee15cdd6a495ba66b07d2eae47d389bf4c5bb8a96d",
+        "bytes": 5461
+      },
+      "original_pin": {
+        "sha256": "49041693cf1336d701d3cfee15cdd6a495ba66b07d2eae47d389bf4c5bb8a96d",
+        "bytes": 5461
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-accepted.postseal-preparation.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted.postseal-preparation.v1.json",
+      "export_pin": {
+        "sha256": "9ab3953978121b8f73b732c977550f9061f1a1f64a413949c02665681421eff4",
+        "bytes": 1237
+      },
+      "original_pin": {
+        "sha256": "9ab3953978121b8f73b732c977550f9061f1a1f64a413949c02665681421eff4",
+        "bytes": 1237
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-accepted.postseal.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted.postseal.v1.json",
+      "export_pin": {
+        "sha256": "83732806854945bc37800aebf8dd16fe7316c99abb16f1d8f4afa5c5ce33cf4a",
+        "bytes": 56196620
+      },
+      "original_pin": {
+        "sha256": "83732806854945bc37800aebf8dd16fe7316c99abb16f1d8f4afa5c5ce33cf4a",
+        "bytes": 56196620
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-accepted.provider-namespace.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-accepted.provider-namespace.v1.json",
+      "export_pin": {
+        "sha256": "28d103963fad4fa8307771faf5875b7e8361b5ab73528d79e11059b222feec3d",
+        "bytes": 3513
+      },
+      "original_pin": {
+        "sha256": "28d103963fad4fa8307771faf5875b7e8361b5ab73528d79e11059b222feec3d",
+        "bytes": 3513
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.REQUEST.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.REQUEST.json",
+      "export_pin": {
+        "sha256": "a0f5344f3602e04bfbcc1555860952d0003267fc89cdd689b6599aef27b9231d",
+        "bytes": 2197
+      },
+      "original_pin": {
+        "sha256": "a0f5344f3602e04bfbcc1555860952d0003267fc89cdd689b6599aef27b9231d",
+        "bytes": 2197
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.RESULT.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.RESULT.json",
+      "export_pin": {
+        "sha256": "506d17773a59361d58e187c9b9c0506ca32d00c4b355c8511db5f9caaff0ff24",
+        "bytes": 7721
+      },
+      "original_pin": {
+        "sha256": "506d17773a59361d58e187c9b9c0506ca32d00c4b355c8511db5f9caaff0ff24",
+        "bytes": 7721
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.acceptance.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.acceptance.json",
+      "export_pin": {
+        "sha256": "14128908386043ada91850dd3aa133c1a94d475bb6bb1345c1d82a0082f6b750",
+        "bytes": 378
+      },
+      "original_pin": {
+        "sha256": "14128908386043ada91850dd3aa133c1a94d475bb6bb1345c1d82a0082f6b750",
+        "bytes": 378
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.child-identity.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.child-identity.json",
+      "export_pin": {
+        "sha256": "e2039e5e9e81c5c0dec637f93470f7b47c640b7c8841cfa0500e8c106c8df36b",
+        "bytes": 77
+      },
+      "original_pin": {
+        "sha256": "e2039e5e9e81c5c0dec637f93470f7b47c640b7c8841cfa0500e8c106c8df36b",
+        "bytes": 77
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.command.stderr",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.command.stderr",
+      "export_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "original_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.command.stdout",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.command.stdout",
+      "export_pin": {
+        "sha256": "7e9699b9c6d981c0eb086a0e918fe4befa783e74693c7414cf6621c4cca1c172",
+        "bytes": 2379752
+      },
+      "original_pin": {
+        "sha256": "7e9699b9c6d981c0eb086a0e918fe4befa783e74693c7414cf6621c4cca1c172",
+        "bytes": 2379752
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.config.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.config.json",
+      "export_pin": {
+        "sha256": "dcadb1a425d37d73c827a3442bd6213aebc3e691d18aac16d433022ceab6efbe",
+        "bytes": 689531
+      },
+      "original_pin": {
+        "sha256": "dcadb1a425d37d73c827a3442bd6213aebc3e691d18aac16d433022ceab6efbe",
+        "bytes": 689531
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.external-lease.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.external-lease.json",
+      "export_pin": {
+        "sha256": "0b46541b891d5aced7d013cc794fccecd43ca13c0463e392a3e54cf7f44641ab",
+        "bytes": 486
+      },
+      "original_pin": {
+        "sha256": "0b46541b891d5aced7d013cc794fccecd43ca13c0463e392a3e54cf7f44641ab",
+        "bytes": 486
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.final.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.final.json",
+      "export_pin": {
+        "sha256": "c8d985f86acbec85f77e65ec595e4acca4703efc4d9a5f6a3dbd2965ba2d33cd",
+        "bytes": 6388
+      },
+      "original_pin": {
+        "sha256": "c8d985f86acbec85f77e65ec595e4acca4703efc4d9a5f6a3dbd2965ba2d33cd",
+        "bytes": 6388
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.host-preflight.json.public-derived",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.host-preflight.json",
+      "export_pin": {
+        "sha256": "0d1fbb1348a59c1267989a6c650036c1d5c6f5091285b4efefcc4bc4833db022",
+        "bytes": 332
+      },
+      "original_pin": {
+        "sha256": "0d1fbb1348a59c1267989a6c650036c1d5c6f5091285b4efefcc4bc4833db022",
+        "bytes": 332
+      },
+      "derived": true,
+      "derivation": "External process argv omitted; private original retained unchanged"
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.host-pressure.ndjson",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.host-pressure.ndjson",
+      "export_pin": {
+        "sha256": "37cf65121e7a09faa21440ff4b39142065cd8df27a9f4276e5093529c77f5ad0",
+        "bytes": 983379
+      },
+      "original_pin": {
+        "sha256": "37cf65121e7a09faa21440ff4b39142065cd8df27a9f4276e5093529c77f5ad0",
+        "bytes": 983379
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.input_seal.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.input_seal.json",
+      "export_pin": {
+        "sha256": "eb702c13a186124de14f17ef22d30b708066ce78fe3ab754549656c1d369f1ae",
+        "bytes": 442056
+      },
+      "original_pin": {
+        "sha256": "eb702c13a186124de14f17ef22d30b708066ce78fe3ab754549656c1d369f1ae",
+        "bytes": 442056
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.lease-identity.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.lease-identity.json",
+      "export_pin": {
+        "sha256": "0d900ba6e9a68908c6210c78cbb1af6e8e66b51607c1f865d8f6a3c6b50d65d4",
+        "bytes": 564
+      },
+      "original_pin": {
+        "sha256": "0d900ba6e9a68908c6210c78cbb1af6e8e66b51607c1f865d8f6a3c6b50d65d4",
+        "bytes": 564
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.memory-gate.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.memory-gate.json",
+      "export_pin": {
+        "sha256": "6af8e4cbca869b4f5a2f5458bb98c60c90a9c1b11a6ff281ae1cd7b26dcd2292",
+        "bytes": 120
+      },
+      "original_pin": {
+        "sha256": "6af8e4cbca869b4f5a2f5458bb98c60c90a9c1b11a6ff281ae1cd7b26dcd2292",
+        "bytes": 120
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.memory-growth.ndjson",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.memory-growth.ndjson",
+      "export_pin": {
+        "sha256": "a40ef78f63a561a82496e46742ca0df94c7e1763ded72cd1691a02656ed3eb04",
+        "bytes": 54602
+      },
+      "original_pin": {
+        "sha256": "a40ef78f63a561a82496e46742ca0df94c7e1763ded72cd1691a02656ed3eb04",
+        "bytes": 54602
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.output_seal.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.output_seal.json",
+      "export_pin": {
+        "sha256": "9363348bb04cd41a3744a58b26a42cc5ed004f630c1d4fde5f80e04d50b5aefc",
+        "bytes": 91982
+      },
+      "original_pin": {
+        "sha256": "9363348bb04cd41a3744a58b26a42cc5ed004f630c1d4fde5f80e04d50b5aefc",
+        "bytes": 91982
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.publication.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.publication.json",
+      "export_pin": {
+        "sha256": "e94fbbdab5c02a662c7ccf711eb9aa36edf2ce5b6d5937166dfc25bec46343f4",
+        "bytes": 2883
+      },
+      "original_pin": {
+        "sha256": "e94fbbdab5c02a662c7ccf711eb9aa36edf2ce5b6d5937166dfc25bec46343f4",
+        "bytes": 2883
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.quiescence.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.quiescence.json",
+      "export_pin": {
+        "sha256": "3a78ef40af4044a54747e453727cb8146359d71b5b72ed1918bf8bc1b568a3d4",
+        "bytes": 130
+      },
+      "original_pin": {
+        "sha256": "3a78ef40af4044a54747e453727cb8146359d71b5b72ed1918bf8bc1b568a3d4",
+        "bytes": 130
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.release.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.release.json",
+      "export_pin": {
+        "sha256": "03f3abe4ef73b284156a9b300b69c4b8d629628b7033613f15fdf63d05015a1e",
+        "bytes": 174
+      },
+      "original_pin": {
+        "sha256": "03f3abe4ef73b284156a9b300b69c4b8d629628b7033613f15fdf63d05015a1e",
+        "bytes": 174
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.stage-quiescence.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.stage-quiescence.json",
+      "export_pin": {
+        "sha256": "a723a17f507ba5f9335671ac48d506af6a09ff0435d99c13d744a12c59d68c0b",
+        "bytes": 135
+      },
+      "original_pin": {
+        "sha256": "a723a17f507ba5f9335671ac48d506af6a09ff0435d99c13d744a12c59d68c0b",
+        "bytes": 135
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.stderr",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.stderr",
+      "export_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "original_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.stdout",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.stdout",
+      "export_pin": {
+        "sha256": "ffb5c8dd11419aa84a0d3b9f799e5db5891f96b28ff2d21df62b5e10d909a025",
+        "bytes": 6801
+      },
+      "original_pin": {
+        "sha256": "ffb5c8dd11419aa84a0d3b9f799e5db5891f96b28ff2d21df62b5e10d909a025",
+        "bytes": 6801
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.system-floor.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.system-floor.json",
+      "export_pin": {
+        "sha256": "d09436b36c0a1516a6c175922a54600e586faa2bb618d8ff2e3d0048600fd6e6",
+        "bytes": 96881
+      },
+      "original_pin": {
+        "sha256": "d09436b36c0a1516a6c175922a54600e586faa2bb618d8ff2e3d0048600fd6e6",
+        "bytes": 96881
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-core-producers-20261011-v1.unit-cleanup.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-core-producers-20261011-v1.unit-cleanup.json",
+      "export_pin": {
+        "sha256": "dd2a7c98959bea6aaf45fad33cf0e925c34a5c7683324355ecb781953470f67b",
+        "bytes": 685
+      },
+      "original_pin": {
+        "sha256": "dd2a7c98959bea6aaf45fad33cf0e925c34a5c7683324355ecb781953470f67b",
+        "bytes": 685
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-imports-20261011-v1.acceptance.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-imports-20261011-v1.acceptance.json",
+      "export_pin": {
+        "sha256": "7ebbf4095167e6aebaffdccf29b739bfc619c3c35bddfe79e1b2215321a58c5e",
+        "bytes": 378
+      },
+      "original_pin": {
+        "sha256": "7ebbf4095167e6aebaffdccf29b739bfc619c3c35bddfe79e1b2215321a58c5e",
+        "bytes": 378
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-imports-20261011-v1.child-identity.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-imports-20261011-v1.child-identity.json",
+      "export_pin": {
+        "sha256": "770b6debea5100491044a8f25aadd9a1ef1f503019b3eaadde19b06d1b87e276",
+        "bytes": 77
+      },
+      "original_pin": {
+        "sha256": "770b6debea5100491044a8f25aadd9a1ef1f503019b3eaadde19b06d1b87e276",
+        "bytes": 77
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-imports-20261011-v1.config.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-imports-20261011-v1.config.json",
+      "export_pin": {
+        "sha256": "d8d097e53482707aca2f2d296d05c3e2dac86e367c9171e435a2a763c084a099",
+        "bytes": 685397
+      },
+      "original_pin": {
+        "sha256": "d8d097e53482707aca2f2d296d05c3e2dac86e367c9171e435a2a763c084a099",
+        "bytes": 685397
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-imports-20261011-v1.external-lease.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-imports-20261011-v1.external-lease.json",
+      "export_pin": {
+        "sha256": "1f3eabd983b5a78ebda74da2bc6514e988866da24f760828b053d5a54ed72d69",
+        "bytes": 486
+      },
+      "original_pin": {
+        "sha256": "1f3eabd983b5a78ebda74da2bc6514e988866da24f760828b053d5a54ed72d69",
+        "bytes": 486
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-imports-20261011-v1.final.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-imports-20261011-v1.final.json",
+      "export_pin": {
+        "sha256": "6d938c984d819f26b0d2c39d559c067fb0662a4171eb78c040563603ee2ceb38",
+        "bytes": 5509
+      },
+      "original_pin": {
+        "sha256": "6d938c984d819f26b0d2c39d559c067fb0662a4171eb78c040563603ee2ceb38",
+        "bytes": 5509
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-imports-20261011-v1.host-preflight.json.public-derived",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-imports-20261011-v1.host-preflight.json",
+      "export_pin": {
+        "sha256": "72211b4b5bfb102f04e4715a00fc477260602131555e39b77e9d25e6fad1e9cf",
+        "bytes": 336
+      },
+      "original_pin": {
+        "sha256": "72211b4b5bfb102f04e4715a00fc477260602131555e39b77e9d25e6fad1e9cf",
+        "bytes": 336
+      },
+      "derived": true,
+      "derivation": "External process argv omitted; private original retained unchanged"
+    },
+    {
+      "export_path": "native/f9-deposition-imports-20261011-v1.host-pressure.ndjson",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-imports-20261011-v1.host-pressure.ndjson",
+      "export_pin": {
+        "sha256": "7b8600e4c7213ba5a6ab89cfc4f05fb56efb3dfd25926e931e1b2a18d87d4032",
+        "bytes": 111877
+      },
+      "original_pin": {
+        "sha256": "7b8600e4c7213ba5a6ab89cfc4f05fb56efb3dfd25926e931e1b2a18d87d4032",
+        "bytes": 111877
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-imports-20261011-v1.input_seal.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-imports-20261011-v1.input_seal.json",
+      "export_pin": {
+        "sha256": "202fab971c968237dd9a452f32e76c746af6c6222838224e8879e2a2c5b3d4bb",
+        "bytes": 439484
+      },
+      "original_pin": {
+        "sha256": "202fab971c968237dd9a452f32e76c746af6c6222838224e8879e2a2c5b3d4bb",
+        "bytes": 439484
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-imports-20261011-v1.lease-identity.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-imports-20261011-v1.lease-identity.json",
+      "export_pin": {
+        "sha256": "efce34309ccb57fb577eda1d36eeaabdb2b910acddee6d0fb2a10fd9bd7133dc",
+        "bytes": 564
+      },
+      "original_pin": {
+        "sha256": "efce34309ccb57fb577eda1d36eeaabdb2b910acddee6d0fb2a10fd9bd7133dc",
+        "bytes": 564
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-imports-20261011-v1.memory-gate.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-imports-20261011-v1.memory-gate.json",
+      "export_pin": {
+        "sha256": "f4fa2a6da2b7bd4640c379afa00bcea6d90534208da5769a8bd261dded7de5ac",
+        "bytes": 120
+      },
+      "original_pin": {
+        "sha256": "f4fa2a6da2b7bd4640c379afa00bcea6d90534208da5769a8bd261dded7de5ac",
+        "bytes": 120
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-imports-20261011-v1.memory-growth.ndjson",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-imports-20261011-v1.memory-growth.ndjson",
+      "export_pin": {
+        "sha256": "d5dfcd2a08d3da20024e06a197fb3272bf9c4ac77816f35d2d4287bd6288db29",
+        "bytes": 8650
+      },
+      "original_pin": {
+        "sha256": "d5dfcd2a08d3da20024e06a197fb3272bf9c4ac77816f35d2d4287bd6288db29",
+        "bytes": 8650
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-imports-20261011-v1.output_seal.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-imports-20261011-v1.output_seal.json",
+      "export_pin": {
+        "sha256": "84ab030e5c035325a6a369cb18932972f396dfc2c01082075e532917840189ca",
+        "bytes": 16290
+      },
+      "original_pin": {
+        "sha256": "84ab030e5c035325a6a369cb18932972f396dfc2c01082075e532917840189ca",
+        "bytes": 16290
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-imports-20261011-v1.publication.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-imports-20261011-v1.publication.json",
+      "export_pin": {
+        "sha256": "3502df28235a25f138487aaa6e58b3150fc3c192e0de3994660240bbea8d35ef",
+        "bytes": 2911
+      },
+      "original_pin": {
+        "sha256": "3502df28235a25f138487aaa6e58b3150fc3c192e0de3994660240bbea8d35ef",
+        "bytes": 2911
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-imports-20261011-v1.quiescence.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-imports-20261011-v1.quiescence.json",
+      "export_pin": {
+        "sha256": "3b00524415b8d607931a49faeef0563c5fe8b016b6d67dd9640a4cd1ab0d87ea",
+        "bytes": 130
+      },
+      "original_pin": {
+        "sha256": "3b00524415b8d607931a49faeef0563c5fe8b016b6d67dd9640a4cd1ab0d87ea",
+        "bytes": 130
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-imports-20261011-v1.release.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-imports-20261011-v1.release.json",
+      "export_pin": {
+        "sha256": "4d8a685c3a8e02c38161754fa68cea090437068ad543e7435138d79e64f6c005",
+        "bytes": 174
+      },
+      "original_pin": {
+        "sha256": "4d8a685c3a8e02c38161754fa68cea090437068ad543e7435138d79e64f6c005",
+        "bytes": 174
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-imports-20261011-v1.stage-quiescence.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-imports-20261011-v1.stage-quiescence.json",
+      "export_pin": {
+        "sha256": "afe9f87759ff7605a7290984bbb5db9cd979a38ddc288db54baa09cdfd23ada8",
+        "bytes": 135
+      },
+      "original_pin": {
+        "sha256": "afe9f87759ff7605a7290984bbb5db9cd979a38ddc288db54baa09cdfd23ada8",
+        "bytes": 135
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-imports-20261011-v1.stderr",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-imports-20261011-v1.stderr",
+      "export_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "original_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-imports-20261011-v1.stdout",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-imports-20261011-v1.stdout",
+      "export_pin": {
+        "sha256": "88f528fdf7e00bc5b665d318cc795161c80065bc8e9c35e4defcd3fcdd0f8be2",
+        "bytes": 2069
+      },
+      "original_pin": {
+        "sha256": "88f528fdf7e00bc5b665d318cc795161c80065bc8e9c35e4defcd3fcdd0f8be2",
+        "bytes": 2069
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-imports-20261011-v1.system-floor.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-imports-20261011-v1.system-floor.json",
+      "export_pin": {
+        "sha256": "9519da4c658a4c7ab83dcce5c938cd948cbb3895bf86621e35cdec04df0691ce",
+        "bytes": 15457
+      },
+      "original_pin": {
+        "sha256": "9519da4c658a4c7ab83dcce5c938cd948cbb3895bf86621e35cdec04df0691ce",
+        "bytes": 15457
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-imports-20261011-v1.unit-cleanup.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-imports-20261011-v1.unit-cleanup.json",
+      "export_pin": {
+        "sha256": "67cd135e69fffc191aafd6d3e54d5521785c5a18c4ff2cde54de3670f8e3169b",
+        "bytes": 693
+      },
+      "original_pin": {
+        "sha256": "67cd135e69fffc191aafd6d3e54d5521785c5a18c4ff2cde54de3670f8e3169b",
+        "bytes": 693
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-owner-20261011-v1.acceptance.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-owner-20261011-v1.acceptance.json",
+      "export_pin": {
+        "sha256": "0b2b0d81bd73de6e95db0272fb0a58cbe002a800fd4670404a0e00609ef99f69",
+        "bytes": 378
+      },
+      "original_pin": {
+        "sha256": "0b2b0d81bd73de6e95db0272fb0a58cbe002a800fd4670404a0e00609ef99f69",
+        "bytes": 378
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-owner-20261011-v1.child-identity.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-owner-20261011-v1.child-identity.json",
+      "export_pin": {
+        "sha256": "3703a0186b10ba91b825567535adbd36744d13408c16f24d6e0540bee0eba1c4",
+        "bytes": 77
+      },
+      "original_pin": {
+        "sha256": "3703a0186b10ba91b825567535adbd36744d13408c16f24d6e0540bee0eba1c4",
+        "bytes": 77
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-owner-20261011-v1.config.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-owner-20261011-v1.config.json",
+      "export_pin": {
+        "sha256": "64f4c7c41150c4b4fcc5c1be64d67e80f11c92f32b35d0813351653b886984f5",
+        "bytes": 687231
+      },
+      "original_pin": {
+        "sha256": "64f4c7c41150c4b4fcc5c1be64d67e80f11c92f32b35d0813351653b886984f5",
+        "bytes": 687231
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-owner-20261011-v1.external-lease.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-owner-20261011-v1.external-lease.json",
+      "export_pin": {
+        "sha256": "801e34b6d1e45edd518e7f68de9845db3caba08aaeb9e6074ae0dd2389dc4ebb",
+        "bytes": 486
+      },
+      "original_pin": {
+        "sha256": "801e34b6d1e45edd518e7f68de9845db3caba08aaeb9e6074ae0dd2389dc4ebb",
+        "bytes": 486
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-owner-20261011-v1.final.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-owner-20261011-v1.final.json",
+      "export_pin": {
+        "sha256": "4eadb03424230a2b27106a7b9cbde8589ce4594c76bca9ea56154d0d36e67078",
+        "bytes": 5480
+      },
+      "original_pin": {
+        "sha256": "4eadb03424230a2b27106a7b9cbde8589ce4594c76bca9ea56154d0d36e67078",
+        "bytes": 5480
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-owner-20261011-v1.host-preflight.json.public-derived",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-owner-20261011-v1.host-preflight.json",
+      "export_pin": {
+        "sha256": "000d1112c96defae6fc4e5dfde144a933760485573c2ca1e816c0f5ee27c9bcd",
+        "bytes": 334
+      },
+      "original_pin": {
+        "sha256": "000d1112c96defae6fc4e5dfde144a933760485573c2ca1e816c0f5ee27c9bcd",
+        "bytes": 334
+      },
+      "derived": true,
+      "derivation": "External process argv omitted; private original retained unchanged"
+    },
+    {
+      "export_path": "native/f9-deposition-owner-20261011-v1.host-pressure.ndjson",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-owner-20261011-v1.host-pressure.ndjson",
+      "export_pin": {
+        "sha256": "ac27f16c19473052a6e33be90309971075635d1bb1f41a6af39e94189b4461f4",
+        "bytes": 545493
+      },
+      "original_pin": {
+        "sha256": "ac27f16c19473052a6e33be90309971075635d1bb1f41a6af39e94189b4461f4",
+        "bytes": 545493
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-owner-20261011-v1.input_seal.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-owner-20261011-v1.input_seal.json",
+      "export_pin": {
+        "sha256": "17696b113307763b6be42517fdd4779347c190375b9b9be939974f1f79bb89e9",
+        "bytes": 440641
+      },
+      "original_pin": {
+        "sha256": "17696b113307763b6be42517fdd4779347c190375b9b9be939974f1f79bb89e9",
+        "bytes": 440641
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-owner-20261011-v1.lease-identity.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-owner-20261011-v1.lease-identity.json",
+      "export_pin": {
+        "sha256": "7fef4b6d0aabe5c88d7d9c5761034848ad72e68c6717c99261f237753fb89899",
+        "bytes": 564
+      },
+      "original_pin": {
+        "sha256": "7fef4b6d0aabe5c88d7d9c5761034848ad72e68c6717c99261f237753fb89899",
+        "bytes": 564
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-owner-20261011-v1.memory-gate.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-owner-20261011-v1.memory-gate.json",
+      "export_pin": {
+        "sha256": "0c60febcd7097b16fd17272e64428cde95999a7d5dc196d4ddff794c9ade9c34",
+        "bytes": 120
+      },
+      "original_pin": {
+        "sha256": "0c60febcd7097b16fd17272e64428cde95999a7d5dc196d4ddff794c9ade9c34",
+        "bytes": 120
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-owner-20261011-v1.memory-growth.ndjson",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-owner-20261011-v1.memory-growth.ndjson",
+      "export_pin": {
+        "sha256": "b982d9c9e95aa0940e29d3e7f0991bfb15a5c6d746d3e66f81f35685e50786ed",
+        "bytes": 28753
+      },
+      "original_pin": {
+        "sha256": "b982d9c9e95aa0940e29d3e7f0991bfb15a5c6d746d3e66f81f35685e50786ed",
+        "bytes": 28753
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-owner-20261011-v1.output_seal.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-owner-20261011-v1.output_seal.json",
+      "export_pin": {
+        "sha256": "23a3d50b8de34e29a7338ac449ba2ad189e8bc8faeb7b9b1b6c660555019428b",
+        "bytes": 52594
+      },
+      "original_pin": {
+        "sha256": "23a3d50b8de34e29a7338ac449ba2ad189e8bc8faeb7b9b1b6c660555019428b",
+        "bytes": 52594
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-owner-20261011-v1.publication.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-owner-20261011-v1.publication.json",
+      "export_pin": {
+        "sha256": "b3cd7691e349067e57d1560146444eb15ba5614ca506db2a3ffdb487de6dd5bd",
+        "bytes": 2904
+      },
+      "original_pin": {
+        "sha256": "b3cd7691e349067e57d1560146444eb15ba5614ca506db2a3ffdb487de6dd5bd",
+        "bytes": 2904
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-owner-20261011-v1.quiescence.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-owner-20261011-v1.quiescence.json",
+      "export_pin": {
+        "sha256": "fb6fd8b5f447e17289b9d41f0e7fa0b5ba8ce413264fafa087bb60ae14c95755",
+        "bytes": 130
+      },
+      "original_pin": {
+        "sha256": "fb6fd8b5f447e17289b9d41f0e7fa0b5ba8ce413264fafa087bb60ae14c95755",
+        "bytes": 130
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-owner-20261011-v1.release.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-owner-20261011-v1.release.json",
+      "export_pin": {
+        "sha256": "aa1387603fa3aeb78ff4b9de534fedfc62fdb1e87ceb01eacf79b7f9a59109ae",
+        "bytes": 174
+      },
+      "original_pin": {
+        "sha256": "aa1387603fa3aeb78ff4b9de534fedfc62fdb1e87ceb01eacf79b7f9a59109ae",
+        "bytes": 174
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-owner-20261011-v1.stage-quiescence.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-owner-20261011-v1.stage-quiescence.json",
+      "export_pin": {
+        "sha256": "6078ed0fe3052ae9db4d4092fba3360ec0b1a7327ef66eb99ae34d5a4438689f",
+        "bytes": 135
+      },
+      "original_pin": {
+        "sha256": "6078ed0fe3052ae9db4d4092fba3360ec0b1a7327ef66eb99ae34d5a4438689f",
+        "bytes": 135
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-owner-20261011-v1.stderr",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-owner-20261011-v1.stderr",
+      "export_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "original_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-owner-20261011-v1.stdout",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-owner-20261011-v1.stdout",
+      "export_pin": {
+        "sha256": "a0e8a5ebbfdf2b181654ed6e4bc901b275c752dda49c814f40c3da5fb3d1606a",
+        "bytes": 1952316
+      },
+      "original_pin": {
+        "sha256": "a0e8a5ebbfdf2b181654ed6e4bc901b275c752dda49c814f40c3da5fb3d1606a",
+        "bytes": 1952316
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-owner-20261011-v1.system-floor.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-owner-20261011-v1.system-floor.json",
+      "export_pin": {
+        "sha256": "b2116dcfee19c5857bb8b53cbc18fc9f59f4766e555bd88d3cda1c1146d9fc18",
+        "bytes": 54528
+      },
+      "original_pin": {
+        "sha256": "b2116dcfee19c5857bb8b53cbc18fc9f59f4766e555bd88d3cda1c1146d9fc18",
+        "bytes": 54528
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition-owner-20261011-v1.unit-cleanup.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition-owner-20261011-v1.unit-cleanup.json",
+      "export_pin": {
+        "sha256": "6b5966104bc6e8c463479a6beb1e8f8ef7b7e9b995096cd40d58f23e050b7a83",
+        "bytes": 689
+      },
+      "original_pin": {
+        "sha256": "6b5966104bc6e8c463479a6beb1e8f8ef7b7e9b995096cd40d58f23e050b7a83",
+        "bytes": 689
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition.COMPILER_REQUEST.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition.COMPILER_REQUEST.v1.json",
+      "export_pin": {
+        "sha256": "ce92054da09b5d44854757884c2bcd02d7b08f004c47107beaa6c6d05863a7fb",
+        "bytes": 2618
+      },
+      "original_pin": {
+        "sha256": "ce92054da09b5d44854757884c2bcd02d7b08f004c47107beaa6c6d05863a7fb",
+        "bytes": 2618
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition.KERNEL_VALIDATION.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition.KERNEL_VALIDATION.v1.json",
+      "export_pin": {
+        "sha256": "6490ab8a940f6f29105e5fd8f78577008914e679df5d31a54a888dbfae39ea62",
+        "bytes": 1688
+      },
+      "original_pin": {
+        "sha256": "6490ab8a940f6f29105e5fd8f78577008914e679df5d31a54a888dbfae39ea62",
+        "bytes": 1688
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition.PREPARATION_REQUEST.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition.PREPARATION_REQUEST.v1.json",
+      "export_pin": {
+        "sha256": "8d1151edf45ec134e7ca782f5d1fd8acce549fa0e5e23b77afef483f96e358a9",
+        "bytes": 4835
+      },
+      "original_pin": {
+        "sha256": "8d1151edf45ec134e7ca782f5d1fd8acce549fa0e5e23b77afef483f96e358a9",
+        "bytes": 4835
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition.audit.v1.stderr",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition.audit.v1.stderr",
+      "export_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "original_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition.audit.v1.stdout",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition.audit.v1.stdout",
+      "export_pin": {
+        "sha256": "b4019181b37b44e004e76f21f5a663d0b8670177d0c555b8ae1bb85d914108c3",
+        "bytes": 321
+      },
+      "original_pin": {
+        "sha256": "b4019181b37b44e004e76f21f5a663d0b8670177d0c555b8ae1bb85d914108c3",
+        "bytes": 321
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition.compiler.v1.stderr",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition.compiler.v1.stderr",
+      "export_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "original_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition.compiler.v1.stdout",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition.compiler.v1.stdout",
+      "export_pin": {
+        "sha256": "873a85967975803118f35403eabc831a5d272201f62f11bafd41da6ac04650f3",
+        "bytes": 1950263
+      },
+      "original_pin": {
+        "sha256": "873a85967975803118f35403eabc831a5d272201f62f11bafd41da6ac04650f3",
+        "bytes": 1950263
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition.imports.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition.imports.v1.json",
+      "export_pin": {
+        "sha256": "18705abc15dee00130c48cac243e07f74ba7a8fb54938cb57f4dc432882b2eb5",
+        "bytes": 53673647
+      },
+      "original_pin": {
+        "sha256": "18705abc15dee00130c48cac243e07f74ba7a8fb54938cb57f4dc432882b2eb5",
+        "bytes": 53673647
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-deposition.preparation.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-deposition.preparation.v1.json",
+      "export_pin": {
+        "sha256": "8269a006617e8f72136be51d8f7779616b4febd742c37afaa4524970ef78801e",
+        "bytes": 1240
+      },
+      "original_pin": {
+        "sha256": "8269a006617e8f72136be51d8f7779616b4febd742c37afaa4524970ef78801e",
+        "bytes": 1240
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-empty-provider-namespace.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-empty-provider-namespace.v1.json",
+      "export_pin": {
+        "sha256": "9cad8ea69a8ab709946c2ffbd09df7b73350bfa48fbe30c699b675a3e4669f84",
+        "bytes": 95
+      },
+      "original_pin": {
+        "sha256": "9cad8ea69a8ab709946c2ffbd09df7b73350bfa48fbe30c699b675a3e4669f84",
+        "bytes": 95
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn-producers-20261011-v1.REQUEST.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn-producers-20261011-v1.REQUEST.json",
+      "export_pin": {
+        "sha256": "ca2cfb2bf59221f0b21379a5b5765812b2fccd27b77d5dadd16c202e8ff81bab",
+        "bytes": 5753
+      },
+      "original_pin": {
+        "sha256": "ca2cfb2bf59221f0b21379a5b5765812b2fccd27b77d5dadd16c202e8ff81bab",
+        "bytes": 5753
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn-producers-20261011-v1.acceptance.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn-producers-20261011-v1.acceptance.json",
+      "export_pin": {
+        "sha256": "41f7a4543a268db7721dbd759fec86ea55cd3f78cc852599889975b78d4adb25",
+        "bytes": 379
+      },
+      "original_pin": {
+        "sha256": "41f7a4543a268db7721dbd759fec86ea55cd3f78cc852599889975b78d4adb25",
+        "bytes": 379
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn-producers-20261011-v1.child-identity.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn-producers-20261011-v1.child-identity.json",
+      "export_pin": {
+        "sha256": "960a1495549e00ec28f69ceaea1a3df64253403b7625b05e8a5af8111acb19aa",
+        "bytes": 77
+      },
+      "original_pin": {
+        "sha256": "960a1495549e00ec28f69ceaea1a3df64253403b7625b05e8a5af8111acb19aa",
+        "bytes": 77
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn-producers-20261011-v1.command.stderr",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn-producers-20261011-v1.command.stderr",
+      "export_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "original_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn-producers-20261011-v1.command.stdout",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn-producers-20261011-v1.command.stdout",
+      "export_pin": {
+        "sha256": "d44dcf65fcb90222a96b0a8fb4e2b8c739f8ec2ad2b5198ba5a7cd9607a288f3",
+        "bytes": 2521108
+      },
+      "original_pin": {
+        "sha256": "d44dcf65fcb90222a96b0a8fb4e2b8c739f8ec2ad2b5198ba5a7cd9607a288f3",
+        "bytes": 2521108
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn-producers-20261011-v1.config.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn-producers-20261011-v1.config.json",
+      "export_pin": {
+        "sha256": "49133929d4cfb15b37fcc66ba3e164d6d91837ae015bbdbeac2e2af59afea546",
+        "bytes": 692982
+      },
+      "original_pin": {
+        "sha256": "49133929d4cfb15b37fcc66ba3e164d6d91837ae015bbdbeac2e2af59afea546",
+        "bytes": 692982
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn-producers-20261011-v1.external-lease.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn-producers-20261011-v1.external-lease.json",
+      "export_pin": {
+        "sha256": "65e562232dd3103f468063eb122d9a91b686ed07e7898f123c426088e3fd6321",
+        "bytes": 486
+      },
+      "original_pin": {
+        "sha256": "65e562232dd3103f468063eb122d9a91b686ed07e7898f123c426088e3fd6321",
+        "bytes": 486
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn-producers-20261011-v1.failure.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn-producers-20261011-v1.failure.json",
+      "export_pin": {
+        "sha256": "708a2a5c1c85c697100871a2cab60b482f613aeaab6fc4269134c1158452414a",
+        "bytes": 236
+      },
+      "original_pin": {
+        "sha256": "708a2a5c1c85c697100871a2cab60b482f613aeaab6fc4269134c1158452414a",
+        "bytes": 236
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn-producers-20261011-v1.final.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn-producers-20261011-v1.final.json",
+      "export_pin": {
+        "sha256": "7b9149f87af6c7e589f6258a995499aa1836b0caa5880ea8799b8e418f37347e",
+        "bytes": 6022
+      },
+      "original_pin": {
+        "sha256": "7b9149f87af6c7e589f6258a995499aa1836b0caa5880ea8799b8e418f37347e",
+        "bytes": 6022
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn-producers-20261011-v1.host-preflight.json.public-derived",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn-producers-20261011-v1.host-preflight.json",
+      "export_pin": {
+        "sha256": "eb23e3f49cfe85ad76b9448a57dec9a10cfa3602afd48090ca0ae6f4e3f0ecc0",
+        "bytes": 3224
+      },
+      "original_pin": {
+        "sha256": "dcde9d02fe06d50853f3ebd2500bf92654a8c538db616313cea46f1f34c501e2",
+        "bytes": 8780
+      },
+      "derived": true,
+      "derivation": "External process argv omitted; private original retained unchanged"
+    },
+    {
+      "export_path": "native/f9-hnn-producers-20261011-v1.host-pressure.ndjson",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn-producers-20261011-v1.host-pressure.ndjson",
+      "export_pin": {
+        "sha256": "c510ae2da7733b361a3ba5b4a1b4975283c7b4b6bf6f5a174f23b2717ef92fee",
+        "bytes": 1320564
+      },
+      "original_pin": {
+        "sha256": "c510ae2da7733b361a3ba5b4a1b4975283c7b4b6bf6f5a174f23b2717ef92fee",
+        "bytes": 1320564
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn-producers-20261011-v1.input_seal.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn-producers-20261011-v1.input_seal.json",
+      "export_pin": {
+        "sha256": "44a5089da790f1e1a24779f99953be7ebb2ae3652070f71adeb435c4bbc7ea94",
+        "bytes": 444115
+      },
+      "original_pin": {
+        "sha256": "44a5089da790f1e1a24779f99953be7ebb2ae3652070f71adeb435c4bbc7ea94",
+        "bytes": 444115
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn-producers-20261011-v1.lease-identity.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn-producers-20261011-v1.lease-identity.json",
+      "export_pin": {
+        "sha256": "ea6f06980be09215441e81bfa42fb1b9c13eec7b43c6bc33fa9b2835b3613b84",
+        "bytes": 564
+      },
+      "original_pin": {
+        "sha256": "ea6f06980be09215441e81bfa42fb1b9c13eec7b43c6bc33fa9b2835b3613b84",
+        "bytes": 564
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn-producers-20261011-v1.memory-gate.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn-producers-20261011-v1.memory-gate.json",
+      "export_pin": {
+        "sha256": "3b79d23f685cf1e401a34b09107f50abbdb9ba1afadeb721c08dd15451a64e45",
+        "bytes": 120
+      },
+      "original_pin": {
+        "sha256": "3b79d23f685cf1e401a34b09107f50abbdb9ba1afadeb721c08dd15451a64e45",
+        "bytes": 120
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn-producers-20261011-v1.memory-growth.ndjson",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn-producers-20261011-v1.memory-growth.ndjson",
+      "export_pin": {
+        "sha256": "32be1a8c5f1e0347261c22cab1f9c1b63402bc1aaf10075373a71d9470cc57c6",
+        "bytes": 74219
+      },
+      "original_pin": {
+        "sha256": "32be1a8c5f1e0347261c22cab1f9c1b63402bc1aaf10075373a71d9470cc57c6",
+        "bytes": 74219
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn-producers-20261011-v1.publication.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn-producers-20261011-v1.publication.json",
+      "export_pin": {
+        "sha256": "1254f5709bab74c6e8aeec6abfd891626c8297d9138ff36245d8084d750d0cb2",
+        "bytes": 2117
+      },
+      "original_pin": {
+        "sha256": "1254f5709bab74c6e8aeec6abfd891626c8297d9138ff36245d8084d750d0cb2",
+        "bytes": 2117
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn-producers-20261011-v1.release.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn-producers-20261011-v1.release.json",
+      "export_pin": {
+        "sha256": "024dfa7dcacbcb35825185622e7bd1b807c75d182325e7dce9988ae109574841",
+        "bytes": 174
+      },
+      "original_pin": {
+        "sha256": "024dfa7dcacbcb35825185622e7bd1b807c75d182325e7dce9988ae109574841",
+        "bytes": 174
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn-producers-20261011-v1.shared-capacity.json.public-derived",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn-producers-20261011-v1.shared-capacity.json",
+      "export_pin": {
+        "sha256": "d189437ff64b7fb3c7a311e48f096bbcaee4ccbf6466fd6e416bf6406661ee9a",
+        "bytes": 6014
+      },
+      "original_pin": {
+        "sha256": "b3fdf668dfca1cc69b75047d5c021160c51e9845867018f3a5235b45c436935b",
+        "bytes": 16279
+      },
+      "derived": true,
+      "derivation": "External process argv omitted; private original retained unchanged"
+    },
+    {
+      "export_path": "native/f9-hnn-producers-20261011-v1.shared-capacity.ndjson.public-derived",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn-producers-20261011-v1.shared-capacity.ndjson",
+      "export_pin": {
+        "sha256": "8c01b8b3b5fe953a6b8542ddb2acb775069804d2fa9cd1ba0255de8c91004f38",
+        "bytes": 349027
+      },
+      "original_pin": {
+        "sha256": "8f05127659104546fa69bd1c9da7a306e3f284a534528cbbbab7c2f338155fbe",
+        "bytes": 1163509
+      },
+      "derived": true,
+      "derivation": "External process argv omitted; private original retained unchanged"
+    },
+    {
+      "export_path": "native/f9-hnn-producers-20261011-v1.stage-quiescence.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn-producers-20261011-v1.stage-quiescence.json",
+      "export_pin": {
+        "sha256": "d570e30906345c9106b6125f428d6168f26b20e34071efef0e3c6a0a9f72889b",
+        "bytes": 135
+      },
+      "original_pin": {
+        "sha256": "d570e30906345c9106b6125f428d6168f26b20e34071efef0e3c6a0a9f72889b",
+        "bytes": 135
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn-producers-20261011-v1.stderr",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn-producers-20261011-v1.stderr",
+      "export_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "original_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn-producers-20261011-v1.stdout",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn-producers-20261011-v1.stdout",
+      "export_pin": {
+        "sha256": "7731b9331b72b73171815ad3163aa61cc0fb1dbe0963ffd7ffd65758c046927e",
+        "bytes": 667
+      },
+      "original_pin": {
+        "sha256": "7731b9331b72b73171815ad3163aa61cc0fb1dbe0963ffd7ffd65758c046927e",
+        "bytes": 667
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn-producers-20261011-v1.unit-cleanup.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn-producers-20261011-v1.unit-cleanup.json",
+      "export_pin": {
+        "sha256": "e74faa459d78337a58efc2540d52043de45215e62ba29520571e22d57e06a30f",
+        "bytes": 744
+      },
+      "original_pin": {
+        "sha256": "e74faa459d78337a58efc2540d52043de45215e62ba29520571e22d57e06a30f",
+        "bytes": 744
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn.COMPILER_REQUEST.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn.COMPILER_REQUEST.v1.json",
+      "export_pin": {
+        "sha256": "5bb667af0186921edd941aa8be1555bc0361b5504ce59b1e3651b884310b08da",
+        "bytes": 1609
+      },
+      "original_pin": {
+        "sha256": "5bb667af0186921edd941aa8be1555bc0361b5504ce59b1e3651b884310b08da",
+        "bytes": 1609
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn.INCOMPLETE.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn.INCOMPLETE.v1.json",
+      "export_pin": {
+        "sha256": "ae321f73895bef66a69903f4664a6b4c4ab94df952716f0dcbd8b55137032081",
+        "bytes": 1758
+      },
+      "original_pin": {
+        "sha256": "ae321f73895bef66a69903f4664a6b4c4ab94df952716f0dcbd8b55137032081",
+        "bytes": 1758
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn.PREPARATION_REQUEST.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn.PREPARATION_REQUEST.v1.json",
+      "export_pin": {
+        "sha256": "d237b93e5a125bee1d4f4b7eb3d33829c98c3ded6ba89b21be25cf60b7a318b7",
+        "bytes": 5145
+      },
+      "original_pin": {
+        "sha256": "d237b93e5a125bee1d4f4b7eb3d33829c98c3ded6ba89b21be25cf60b7a318b7",
+        "bytes": 5145
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-hnn.RESOURCE_DIAGNOSIS.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-hnn.RESOURCE_DIAGNOSIS.v1.json",
+      "export_pin": {
+        "sha256": "389b5e1f71677de6f6bfe16bec079e6127186e78120b8d3eb382600c8d7febe7",
+        "bytes": 2134
+      },
+      "original_pin": {
+        "sha256": "389b5e1f71677de6f6bfe16bec079e6127186e78120b8d3eb382600c8d7febe7",
+        "bytes": 2134
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-consumer-20261011-v1.acceptance.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-consumer-20261011-v1.acceptance.json",
+      "export_pin": {
+        "sha256": "bc33a9939259d8df4c370aed76bd11f732994f0d8abace6b0d415a98d7e62c7e",
+        "bytes": 378
+      },
+      "original_pin": {
+        "sha256": "bc33a9939259d8df4c370aed76bd11f732994f0d8abace6b0d415a98d7e62c7e",
+        "bytes": 378
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-consumer-20261011-v1.child-identity.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-consumer-20261011-v1.child-identity.json",
+      "export_pin": {
+        "sha256": "98b42c8d1a02755301e7d69bb801b196846482d7e00304bcb9614cb7e6169301",
+        "bytes": 77
+      },
+      "original_pin": {
+        "sha256": "98b42c8d1a02755301e7d69bb801b196846482d7e00304bcb9614cb7e6169301",
+        "bytes": 77
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-consumer-20261011-v1.config.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-consumer-20261011-v1.config.json",
+      "export_pin": {
+        "sha256": "2cdea16db18d8ddec5bb04b4f9dcf7644b7306198c92a8effb07945f20017746",
+        "bytes": 689881
+      },
+      "original_pin": {
+        "sha256": "2cdea16db18d8ddec5bb04b4f9dcf7644b7306198c92a8effb07945f20017746",
+        "bytes": 689881
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-consumer-20261011-v1.external-lease.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-consumer-20261011-v1.external-lease.json",
+      "export_pin": {
+        "sha256": "b51100b331d4e858f19c03795043dc2e7ab326bc78a6fefef883c054f65952c7",
+        "bytes": 486
+      },
+      "original_pin": {
+        "sha256": "b51100b331d4e858f19c03795043dc2e7ab326bc78a6fefef883c054f65952c7",
+        "bytes": 486
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-consumer-20261011-v1.final.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-consumer-20261011-v1.final.json",
+      "export_pin": {
+        "sha256": "ab12d3215f9a19f93162e1dd899078091005aca5ce707aa8d517647ba67d6c03",
+        "bytes": 5550
+      },
+      "original_pin": {
+        "sha256": "ab12d3215f9a19f93162e1dd899078091005aca5ce707aa8d517647ba67d6c03",
+        "bytes": 5550
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-consumer-20261011-v1.host-preflight.json.public-derived",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-consumer-20261011-v1.host-preflight.json",
+      "export_pin": {
+        "sha256": "f1f842358efdfc6bb6f0137145d2769b1f666eb1468551a6dadbcf2086e12b7f",
+        "bytes": 338
+      },
+      "original_pin": {
+        "sha256": "f1f842358efdfc6bb6f0137145d2769b1f666eb1468551a6dadbcf2086e12b7f",
+        "bytes": 338
+      },
+      "derived": true,
+      "derivation": "External process argv omitted; private original retained unchanged"
+    },
+    {
+      "export_path": "native/f9-holonobject-consumer-20261011-v1.host-pressure.ndjson",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-consumer-20261011-v1.host-pressure.ndjson",
+      "export_pin": {
+        "sha256": "7b40ae602d4121e20b5042a4d6eada9aeb6796b9504c288093dac454c54c0477",
+        "bytes": 137665
+      },
+      "original_pin": {
+        "sha256": "7b40ae602d4121e20b5042a4d6eada9aeb6796b9504c288093dac454c54c0477",
+        "bytes": 137665
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-consumer-20261011-v1.input_seal.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-consumer-20261011-v1.input_seal.json",
+      "export_pin": {
+        "sha256": "bde1c7b5842bb424e9ddc4789bf98e3541fd6db4848717ec14db38091856650c",
+        "bytes": 442343
+      },
+      "original_pin": {
+        "sha256": "bde1c7b5842bb424e9ddc4789bf98e3541fd6db4848717ec14db38091856650c",
+        "bytes": 442343
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-consumer-20261011-v1.lease-identity.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-consumer-20261011-v1.lease-identity.json",
+      "export_pin": {
+        "sha256": "f6dbfa034a3caadb6dbf46d13364ca2c86b1f305966ef18ef528949e95cf8006",
+        "bytes": 564
+      },
+      "original_pin": {
+        "sha256": "f6dbfa034a3caadb6dbf46d13364ca2c86b1f305966ef18ef528949e95cf8006",
+        "bytes": 564
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-consumer-20261011-v1.memory-gate.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-consumer-20261011-v1.memory-gate.json",
+      "export_pin": {
+        "sha256": "eacf907809ef725fc0f3563dae7dfd921a381e82f7b378f3247552f67d269a29",
+        "bytes": 120
+      },
+      "original_pin": {
+        "sha256": "eacf907809ef725fc0f3563dae7dfd921a381e82f7b378f3247552f67d269a29",
+        "bytes": 120
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-consumer-20261011-v1.memory-growth.ndjson",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-consumer-20261011-v1.memory-growth.ndjson",
+      "export_pin": {
+        "sha256": "eb5ab8176ac3af61e175e04a2620915875a58eca7777592396cfaaf2ef9e9ee2",
+        "bytes": 8264
+      },
+      "original_pin": {
+        "sha256": "eb5ab8176ac3af61e175e04a2620915875a58eca7777592396cfaaf2ef9e9ee2",
+        "bytes": 8264
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-consumer-20261011-v1.output_seal.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-consumer-20261011-v1.output_seal.json",
+      "export_pin": {
+        "sha256": "82cdb2727335a9593b2ad8d00d5abeb3507241dee4e1a02abfcdc9ed555e0ea9",
+        "bytes": 15773
+      },
+      "original_pin": {
+        "sha256": "82cdb2727335a9593b2ad8d00d5abeb3507241dee4e1a02abfcdc9ed555e0ea9",
+        "bytes": 15773
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-consumer-20261011-v1.publication.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-consumer-20261011-v1.publication.json",
+      "export_pin": {
+        "sha256": "b9f05b51854de28c4a73c673c9bdd98e57b2ad37f141e6e59c8dc2f7db72ec4c",
+        "bytes": 2944
+      },
+      "original_pin": {
+        "sha256": "b9f05b51854de28c4a73c673c9bdd98e57b2ad37f141e6e59c8dc2f7db72ec4c",
+        "bytes": 2944
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-consumer-20261011-v1.quiescence.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-consumer-20261011-v1.quiescence.json",
+      "export_pin": {
+        "sha256": "520be9b4fb2419f7a1af2b5c0d49901ca87966a77d8e2d52ce56f0b0aa4b73db",
+        "bytes": 130
+      },
+      "original_pin": {
+        "sha256": "520be9b4fb2419f7a1af2b5c0d49901ca87966a77d8e2d52ce56f0b0aa4b73db",
+        "bytes": 130
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-consumer-20261011-v1.release.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-consumer-20261011-v1.release.json",
+      "export_pin": {
+        "sha256": "ff418a8402a25b44c09cde82e98148cc75232cebb7052d12f0feb7fb00afd1df",
+        "bytes": 174
+      },
+      "original_pin": {
+        "sha256": "ff418a8402a25b44c09cde82e98148cc75232cebb7052d12f0feb7fb00afd1df",
+        "bytes": 174
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-consumer-20261011-v1.stage-quiescence.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-consumer-20261011-v1.stage-quiescence.json",
+      "export_pin": {
+        "sha256": "53dbf66443e5e7754d69a1001b896f5658f802bde5fe14c6f9e0d9155f97117c",
+        "bytes": 135
+      },
+      "original_pin": {
+        "sha256": "53dbf66443e5e7754d69a1001b896f5658f802bde5fe14c6f9e0d9155f97117c",
+        "bytes": 135
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-consumer-20261011-v1.stderr",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-consumer-20261011-v1.stderr",
+      "export_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "original_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-consumer-20261011-v1.stdout",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-consumer-20261011-v1.stdout",
+      "export_pin": {
+        "sha256": "3f653c45ca3f87e1cdc7de092af8444e09a2b8e74ab95c953731b45ffd0716d0",
+        "bytes": 2334918
+      },
+      "original_pin": {
+        "sha256": "3f653c45ca3f87e1cdc7de092af8444e09a2b8e74ab95c953731b45ffd0716d0",
+        "bytes": 2334918
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-consumer-20261011-v1.system-floor.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-consumer-20261011-v1.system-floor.json",
+      "export_pin": {
+        "sha256": "212d1cd6c552500c18f944afeff6680465655abc7da044996776b17683b2a29d",
+        "bytes": 14872
+      },
+      "original_pin": {
+        "sha256": "212d1cd6c552500c18f944afeff6680465655abc7da044996776b17683b2a29d",
+        "bytes": 14872
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-consumer-20261011-v1.unit-cleanup.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-consumer-20261011-v1.unit-cleanup.json",
+      "export_pin": {
+        "sha256": "ab19556997b4440d768678d9491484660fb9bc0358ab80f4c4907693403671a5",
+        "bytes": 697
+      },
+      "original_pin": {
+        "sha256": "ab19556997b4440d768678d9491484660fb9bc0358ab80f4c4907693403671a5",
+        "bytes": 697
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-imports-20261011-v1.acceptance.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-imports-20261011-v1.acceptance.json",
+      "export_pin": {
+        "sha256": "84bd22e44ce512986cd6804820c3ebff4f0a1f90bd45c5f4aec62fcc0eff9e67",
+        "bytes": 378
+      },
+      "original_pin": {
+        "sha256": "84bd22e44ce512986cd6804820c3ebff4f0a1f90bd45c5f4aec62fcc0eff9e67",
+        "bytes": 378
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-imports-20261011-v1.child-identity.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-imports-20261011-v1.child-identity.json",
+      "export_pin": {
+        "sha256": "739dfab6a08c72811704bd6d517ad2ba0f07f1dc3e1b9d8c76968ca3eaabba73",
+        "bytes": 77
+      },
+      "original_pin": {
+        "sha256": "739dfab6a08c72811704bd6d517ad2ba0f07f1dc3e1b9d8c76968ca3eaabba73",
+        "bytes": 77
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-imports-20261011-v1.config.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-imports-20261011-v1.config.json",
+      "export_pin": {
+        "sha256": "929e4d3504f25a7e2621f113a0a5147fc0dd8a93144ff32ec4e8a3fddede195d",
+        "bytes": 685786
+      },
+      "original_pin": {
+        "sha256": "929e4d3504f25a7e2621f113a0a5147fc0dd8a93144ff32ec4e8a3fddede195d",
+        "bytes": 685786
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-imports-20261011-v1.external-lease.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-imports-20261011-v1.external-lease.json",
+      "export_pin": {
+        "sha256": "500c82dee4848d2f8e365594328beea3a17589b62e06133ee5ad8a2c767564a8",
+        "bytes": 486
+      },
+      "original_pin": {
+        "sha256": "500c82dee4848d2f8e365594328beea3a17589b62e06133ee5ad8a2c767564a8",
+        "bytes": 486
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-imports-20261011-v1.final.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-imports-20261011-v1.final.json",
+      "export_pin": {
+        "sha256": "50b8e1eb49f87366e187a967de45fe9a2507c2719da663195caa76b2cefae33a",
+        "bytes": 5527
+      },
+      "original_pin": {
+        "sha256": "50b8e1eb49f87366e187a967de45fe9a2507c2719da663195caa76b2cefae33a",
+        "bytes": 5527
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-imports-20261011-v1.host-preflight.json.public-derived",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-imports-20261011-v1.host-preflight.json",
+      "export_pin": {
+        "sha256": "c69631e9d9cb24b7df16aefc7a70242d3ea7c68852c98a523816855e122f43d5",
+        "bytes": 337
+      },
+      "original_pin": {
+        "sha256": "c69631e9d9cb24b7df16aefc7a70242d3ea7c68852c98a523816855e122f43d5",
+        "bytes": 337
+      },
+      "derived": true,
+      "derivation": "External process argv omitted; private original retained unchanged"
+    },
+    {
+      "export_path": "native/f9-holonobject-imports-20261011-v1.host-pressure.ndjson",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-imports-20261011-v1.host-pressure.ndjson",
+      "export_pin": {
+        "sha256": "2a572440e6528443c803328ef33da2bda3472a2bc27ab983761bd712efb95c9c",
+        "bytes": 119515
+      },
+      "original_pin": {
+        "sha256": "2a572440e6528443c803328ef33da2bda3472a2bc27ab983761bd712efb95c9c",
+        "bytes": 119515
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-imports-20261011-v1.input_seal.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-imports-20261011-v1.input_seal.json",
+      "export_pin": {
+        "sha256": "5052f512fb2f49b748e831ba527967007b74b612863ffc1f4a312d918e75160c",
+        "bytes": 439749
+      },
+      "original_pin": {
+        "sha256": "5052f512fb2f49b748e831ba527967007b74b612863ffc1f4a312d918e75160c",
+        "bytes": 439749
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-imports-20261011-v1.lease-identity.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-imports-20261011-v1.lease-identity.json",
+      "export_pin": {
+        "sha256": "e265dc797d69095d072eaabcf2f20b75591b4e12e0f88e1b273df2e7a1f49424",
+        "bytes": 564
+      },
+      "original_pin": {
+        "sha256": "e265dc797d69095d072eaabcf2f20b75591b4e12e0f88e1b273df2e7a1f49424",
+        "bytes": 564
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-imports-20261011-v1.memory-gate.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-imports-20261011-v1.memory-gate.json",
+      "export_pin": {
+        "sha256": "b3a42d19df29cd81dac8ea940f2a106ec0812875f6e2514f5c8fd663f98ce21b",
+        "bytes": 120
+      },
+      "original_pin": {
+        "sha256": "b3a42d19df29cd81dac8ea940f2a106ec0812875f6e2514f5c8fd663f98ce21b",
+        "bytes": 120
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-imports-20261011-v1.memory-growth.ndjson",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-imports-20261011-v1.memory-growth.ndjson",
+      "export_pin": {
+        "sha256": "2909b7a1c506de3c147bf05e065258eef07e5a6794198671bcc8cda1c5960299",
+        "bytes": 9328
+      },
+      "original_pin": {
+        "sha256": "2909b7a1c506de3c147bf05e065258eef07e5a6794198671bcc8cda1c5960299",
+        "bytes": 9328
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-imports-20261011-v1.output_seal.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-imports-20261011-v1.output_seal.json",
+      "export_pin": {
+        "sha256": "02efe76da292608e176379651f7dd7e2fcab518a563e8a53a0fbd8e04a4de449",
+        "bytes": 17087
+      },
+      "original_pin": {
+        "sha256": "02efe76da292608e176379651f7dd7e2fcab518a563e8a53a0fbd8e04a4de449",
+        "bytes": 17087
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-imports-20261011-v1.publication.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-imports-20261011-v1.publication.json",
+      "export_pin": {
+        "sha256": "1e86f578c3ea6d13d501be6d9d6a0711753d3e5029e0445c535ce276c5dfcefd",
+        "bytes": 2923
+      },
+      "original_pin": {
+        "sha256": "1e86f578c3ea6d13d501be6d9d6a0711753d3e5029e0445c535ce276c5dfcefd",
+        "bytes": 2923
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-imports-20261011-v1.quiescence.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-imports-20261011-v1.quiescence.json",
+      "export_pin": {
+        "sha256": "47a38563981cfbd2ddbdb1888e3e0b7627f46162775ff0d3421d1b4d5e5d6203",
+        "bytes": 130
+      },
+      "original_pin": {
+        "sha256": "47a38563981cfbd2ddbdb1888e3e0b7627f46162775ff0d3421d1b4d5e5d6203",
+        "bytes": 130
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-imports-20261011-v1.release.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-imports-20261011-v1.release.json",
+      "export_pin": {
+        "sha256": "069e878e48defce563302690877259ff033fd6c9744607dd5f7a022e34743bab",
+        "bytes": 174
+      },
+      "original_pin": {
+        "sha256": "069e878e48defce563302690877259ff033fd6c9744607dd5f7a022e34743bab",
+        "bytes": 174
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-imports-20261011-v1.stage-quiescence.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-imports-20261011-v1.stage-quiescence.json",
+      "export_pin": {
+        "sha256": "44dfc4be1f2c72079c4b3045179b5b6d5ab770c10f76e55e60076a55c93a0b80",
+        "bytes": 135
+      },
+      "original_pin": {
+        "sha256": "44dfc4be1f2c72079c4b3045179b5b6d5ab770c10f76e55e60076a55c93a0b80",
+        "bytes": 135
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-imports-20261011-v1.stderr",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-imports-20261011-v1.stderr",
+      "export_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "original_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-imports-20261011-v1.stdout",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-imports-20261011-v1.stdout",
+      "export_pin": {
+        "sha256": "c24d6597b0a7388dde8c15813b973012be4c6c5d729dc42f1e5c1e143aafd2be",
+        "bytes": 2074
+      },
+      "original_pin": {
+        "sha256": "c24d6597b0a7388dde8c15813b973012be4c6c5d729dc42f1e5c1e143aafd2be",
+        "bytes": 2074
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-imports-20261011-v1.system-floor.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-imports-20261011-v1.system-floor.json",
+      "export_pin": {
+        "sha256": "8a8d69f3d5aab5bc84fe8b000f614a397c53f23f0dc3dc600ff1e602581a1d9a",
+        "bytes": 16307
+      },
+      "original_pin": {
+        "sha256": "8a8d69f3d5aab5bc84fe8b000f614a397c53f23f0dc3dc600ff1e602581a1d9a",
+        "bytes": 16307
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject-imports-20261011-v1.unit-cleanup.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject-imports-20261011-v1.unit-cleanup.json",
+      "export_pin": {
+        "sha256": "fbaf2d18abaf63236faed0ca826f7123a7e86e4062e336b96d2f345c0d080b61",
+        "bytes": 695
+      },
+      "original_pin": {
+        "sha256": "fbaf2d18abaf63236faed0ca826f7123a7e86e4062e336b96d2f345c0d080b61",
+        "bytes": 695
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject.COMPILER_REQUEST.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject.COMPILER_REQUEST.v1.json",
+      "export_pin": {
+        "sha256": "212a88d18febc78c5358e9b20181532ee9c6b54b138a29699f9bd6724d37ff87",
+        "bytes": 6590
+      },
+      "original_pin": {
+        "sha256": "212a88d18febc78c5358e9b20181532ee9c6b54b138a29699f9bd6724d37ff87",
+        "bytes": 6590
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject.KERNEL_VALIDATION.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject.KERNEL_VALIDATION.v1.json",
+      "export_pin": {
+        "sha256": "ed9339cf001d5947141ade991b73de42e11507c2f3f9807f6631bbec0a9d5d4b",
+        "bytes": 22392
+      },
+      "original_pin": {
+        "sha256": "ed9339cf001d5947141ade991b73de42e11507c2f3f9807f6631bbec0a9d5d4b",
+        "bytes": 22392
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject.PREPARATION_REQUEST.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject.PREPARATION_REQUEST.v1.json",
+      "export_pin": {
+        "sha256": "475e6cd342426dde872203ddbe8b559dd8a619a146b3fe7ab1300b2165bf0cbb",
+        "bytes": 4847
+      },
+      "original_pin": {
+        "sha256": "475e6cd342426dde872203ddbe8b559dd8a619a146b3fe7ab1300b2165bf0cbb",
+        "bytes": 4847
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject.compiler.v1.stderr",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject.compiler.v1.stderr",
+      "export_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "original_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject.compiler.v1.stdout",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject.compiler.v1.stdout",
+      "export_pin": {
+        "sha256": "190af699a276744d3fe4ff9ff8a99464670aa118ef3f2d0fbfe61b468c7c271e",
+        "bytes": 2317432
+      },
+      "original_pin": {
+        "sha256": "190af699a276744d3fe4ff9ff8a99464670aa118ef3f2d0fbfe61b468c7c271e",
+        "bytes": 2317432
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject.imports.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject.imports.v1.json",
+      "export_pin": {
+        "sha256": "fabee901261b45d6460b24a1b0991238bb573fd2db214f784aa259be01573543",
+        "bytes": 55134474
+      },
+      "original_pin": {
+        "sha256": "fabee901261b45d6460b24a1b0991238bb573fd2db214f784aa259be01573543",
+        "bytes": 55134474
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-holonobject.preparation.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-holonobject.preparation.v1.json",
+      "export_pin": {
+        "sha256": "e654f57d0065cf3121dd451f3373c3e9780912f229ae6440d1aeee3f61bc40ce",
+        "bytes": 1245
+      },
+      "original_pin": {
+        "sha256": "e654f57d0065cf3121dd451f3373c3e9780912f229ae6440d1aeee3f61bc40ce",
+        "bytes": 1245
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-latticedeposit.RETAINED_QUERY_GRADE.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-latticedeposit.RETAINED_QUERY_GRADE.v1.json",
+      "export_pin": {
+        "sha256": "caee2092ef4701248bc9c8896bc0dd672ceddce4cef4e3bd94b1ea7fae40f865",
+        "bytes": 5661
+      },
+      "original_pin": {
+        "sha256": "caee2092ef4701248bc9c8896bc0dd672ceddce4cef4e3bd94b1ea7fae40f865",
+        "bytes": 5661
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-imports-20261011-v1.config.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-imports-20261011-v1.config.json",
+      "export_pin": {
+        "sha256": "691547cee6b56d4464e54ae9c88b62bf98aa72cab8a43deefe9356380f4b4981",
+        "bytes": 685382
+      },
+      "original_pin": {
+        "sha256": "691547cee6b56d4464e54ae9c88b62bf98aa72cab8a43deefe9356380f4b4981",
+        "bytes": 685382
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-imports-20261011-v2.acceptance.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-imports-20261011-v2.acceptance.json",
+      "export_pin": {
+        "sha256": "3c29fad47f3cd55380e3a629092769be85ac7ff9bde5c89122026b8d2efe3f5b",
+        "bytes": 378
+      },
+      "original_pin": {
+        "sha256": "3c29fad47f3cd55380e3a629092769be85ac7ff9bde5c89122026b8d2efe3f5b",
+        "bytes": 378
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-imports-20261011-v2.child-identity.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-imports-20261011-v2.child-identity.json",
+      "export_pin": {
+        "sha256": "708e00592631087899fd39c3de0f85baf697db2e86c12002aecd8e6cc1e95f0d",
+        "bytes": 77
+      },
+      "original_pin": {
+        "sha256": "708e00592631087899fd39c3de0f85baf697db2e86c12002aecd8e6cc1e95f0d",
+        "bytes": 77
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-imports-20261011-v2.config.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-imports-20261011-v2.config.json",
+      "export_pin": {
+        "sha256": "148c739a76e936a4d833a5f8b8a8dd7fded73037fd03b890ab67430fd4608496",
+        "bytes": 686230
+      },
+      "original_pin": {
+        "sha256": "148c739a76e936a4d833a5f8b8a8dd7fded73037fd03b890ab67430fd4608496",
+        "bytes": 686230
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-imports-20261011-v2.external-lease.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-imports-20261011-v2.external-lease.json",
+      "export_pin": {
+        "sha256": "02a735749361947517b680bc0c4b583e996704c3a057c81d59266503b318dc5f",
+        "bytes": 486
+      },
+      "original_pin": {
+        "sha256": "02a735749361947517b680bc0c4b583e996704c3a057c81d59266503b318dc5f",
+        "bytes": 486
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-imports-20261011-v2.final.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-imports-20261011-v2.final.json",
+      "export_pin": {
+        "sha256": "8b16c2fbd112ad722d50c4e111db899f3c60a8bb7fd448d7ad63526c59b9b11a",
+        "bytes": 5685
+      },
+      "original_pin": {
+        "sha256": "8b16c2fbd112ad722d50c4e111db899f3c60a8bb7fd448d7ad63526c59b9b11a",
+        "bytes": 5685
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-imports-20261011-v2.host-preflight.json.public-derived",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-imports-20261011-v2.host-preflight.json",
+      "export_pin": {
+        "sha256": "71513dbe0429219d563575b292091353d658f69365c2b5529660e57d9b5aab94",
+        "bytes": 3200
+      },
+      "original_pin": {
+        "sha256": "8e26354084dacdc40812487371df2c1313bef7bdcb2547afeb340ed9ddf575dd",
+        "bytes": 8756
+      },
+      "derived": true,
+      "derivation": "External process argv omitted; private original retained unchanged"
+    },
+    {
+      "export_path": "native/f9-rebase-imports-20261011-v2.host-pressure.ndjson",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-imports-20261011-v2.host-pressure.ndjson",
+      "export_pin": {
+        "sha256": "18c560a364efee9d8e26f0fa1a9fd6bdb0289ae56f6d342eefee3170dbb4b4d6",
+        "bytes": 117410
+      },
+      "original_pin": {
+        "sha256": "18c560a364efee9d8e26f0fa1a9fd6bdb0289ae56f6d342eefee3170dbb4b4d6",
+        "bytes": 117410
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-imports-20261011-v2.input_seal.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-imports-20261011-v2.input_seal.json",
+      "export_pin": {
+        "sha256": "9892526c24add254d0f888ff9dc66b49ce02283ba548cdca19be45ade71e7ac9",
+        "bytes": 439920
+      },
+      "original_pin": {
+        "sha256": "9892526c24add254d0f888ff9dc66b49ce02283ba548cdca19be45ade71e7ac9",
+        "bytes": 439920
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-imports-20261011-v2.lease-identity.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-imports-20261011-v2.lease-identity.json",
+      "export_pin": {
+        "sha256": "1f3b7183356d93ce8d9d844c97c88962afd4c56ce86f7caf1b35b0a106967aca",
+        "bytes": 564
+      },
+      "original_pin": {
+        "sha256": "1f3b7183356d93ce8d9d844c97c88962afd4c56ce86f7caf1b35b0a106967aca",
+        "bytes": 564
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-imports-20261011-v2.memory-gate.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-imports-20261011-v2.memory-gate.json",
+      "export_pin": {
+        "sha256": "5d33c9faca6a3a20ff943f7cc2916cab57486f6e0fec5da106e326fcea5fd045",
+        "bytes": 120
+      },
+      "original_pin": {
+        "sha256": "5d33c9faca6a3a20ff943f7cc2916cab57486f6e0fec5da106e326fcea5fd045",
+        "bytes": 120
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-imports-20261011-v2.memory-growth.ndjson",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-imports-20261011-v2.memory-growth.ndjson",
+      "export_pin": {
+        "sha256": "4855a51a81cd8316c0c9f3c20eeec35a2e116ba1b7fc3d4225af45613d910850",
+        "bytes": 9332
+      },
+      "original_pin": {
+        "sha256": "4855a51a81cd8316c0c9f3c20eeec35a2e116ba1b7fc3d4225af45613d910850",
+        "bytes": 9332
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-imports-20261011-v2.output_seal.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-imports-20261011-v2.output_seal.json",
+      "export_pin": {
+        "sha256": "46a4b8bca8bbad169aae44534583ec5dde0eb59172864d04f8b213bacfe05354",
+        "bytes": 17020
+      },
+      "original_pin": {
+        "sha256": "46a4b8bca8bbad169aae44534583ec5dde0eb59172864d04f8b213bacfe05354",
+        "bytes": 17020
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-imports-20261011-v2.publication.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-imports-20261011-v2.publication.json",
+      "export_pin": {
+        "sha256": "7d5ef203bc90206df2be21ff6ef8f2e1c6cb12f238670b98c883fc2a87f17885",
+        "bytes": 2868
+      },
+      "original_pin": {
+        "sha256": "7d5ef203bc90206df2be21ff6ef8f2e1c6cb12f238670b98c883fc2a87f17885",
+        "bytes": 2868
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-imports-20261011-v2.quiescence.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-imports-20261011-v2.quiescence.json",
+      "export_pin": {
+        "sha256": "71e10213ed54cc80a111c3e8d679312375dff9889e168c3c1c5904be8004b607",
+        "bytes": 130
+      },
+      "original_pin": {
+        "sha256": "71e10213ed54cc80a111c3e8d679312375dff9889e168c3c1c5904be8004b607",
+        "bytes": 130
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-imports-20261011-v2.release.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-imports-20261011-v2.release.json",
+      "export_pin": {
+        "sha256": "050b0741497d1c9b6f865259ffd3dfd66918a7fc2b75f716745f31781b35b765",
+        "bytes": 174
+      },
+      "original_pin": {
+        "sha256": "050b0741497d1c9b6f865259ffd3dfd66918a7fc2b75f716745f31781b35b765",
+        "bytes": 174
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-imports-20261011-v2.shared-capacity.json.public-derived",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-imports-20261011-v2.shared-capacity.json",
+      "export_pin": {
+        "sha256": "908e4bbad69bd58d9e365d23efe5c9735981d95ca6e90bf1d7cbf89237810e7b",
+        "bytes": 446
+      },
+      "original_pin": {
+        "sha256": "908e4bbad69bd58d9e365d23efe5c9735981d95ca6e90bf1d7cbf89237810e7b",
+        "bytes": 446
+      },
+      "derived": true,
+      "derivation": "External process argv omitted; private original retained unchanged"
+    },
+    {
+      "export_path": "native/f9-rebase-imports-20261011-v2.shared-capacity.ndjson.public-derived",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-imports-20261011-v2.shared-capacity.ndjson",
+      "export_pin": {
+        "sha256": "4bc5c80f565f57ff7a36e89d7c2423bc5883deb78ae153bcdd502c3c19551b93",
+        "bytes": 29856
+      },
+      "original_pin": {
+        "sha256": "fb3d69c4cb92ea218bbb0753f4ea394caba61c5c60d99538100ac125799bca8b",
+        "bytes": 96024
+      },
+      "derived": true,
+      "derivation": "External process argv omitted; private original retained unchanged"
+    },
+    {
+      "export_path": "native/f9-rebase-imports-20261011-v2.stage-quiescence.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-imports-20261011-v2.stage-quiescence.json",
+      "export_pin": {
+        "sha256": "ba1d1cd557f1ebd6fda8aa1b9748f79f39f54a050c9893eb702d6d5887c79b69",
+        "bytes": 135
+      },
+      "original_pin": {
+        "sha256": "ba1d1cd557f1ebd6fda8aa1b9748f79f39f54a050c9893eb702d6d5887c79b69",
+        "bytes": 135
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-imports-20261011-v2.stderr",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-imports-20261011-v2.stderr",
+      "export_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "original_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-imports-20261011-v2.stdout",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-imports-20261011-v2.stdout",
+      "export_pin": {
+        "sha256": "80ee93956d66508d509afd19ec0882c339b6e6036a983532ba680f3c3421b80f",
+        "bytes": 2172
+      },
+      "original_pin": {
+        "sha256": "80ee93956d66508d509afd19ec0882c339b6e6036a983532ba680f3c3421b80f",
+        "bytes": 2172
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-imports-20261011-v2.system-floor.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-imports-20261011-v2.system-floor.json",
+      "export_pin": {
+        "sha256": "e620476efa915f237a303de6082990eca2d47bffe7e7fa8df0a9920587c97a01",
+        "bytes": 16231
+      },
+      "original_pin": {
+        "sha256": "e620476efa915f237a303de6082990eca2d47bffe7e7fa8df0a9920587c97a01",
+        "bytes": 16231
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-imports-20261011-v2.unit-cleanup.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-imports-20261011-v2.unit-cleanup.json",
+      "export_pin": {
+        "sha256": "f043993520d224e4befa281bdd653706c9d3230007b72c98ec08c59803e4595d",
+        "bytes": 685
+      },
+      "original_pin": {
+        "sha256": "f043993520d224e4befa281bdd653706c9d3230007b72c98ec08c59803e4595d",
+        "bytes": 685
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-owner-20261011-v1.acceptance.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-owner-20261011-v1.acceptance.json",
+      "export_pin": {
+        "sha256": "050ffe6d67824273ffca4552d42c8beda7690f83bd024d5e3c355ad96fa455d2",
+        "bytes": 378
+      },
+      "original_pin": {
+        "sha256": "050ffe6d67824273ffca4552d42c8beda7690f83bd024d5e3c355ad96fa455d2",
+        "bytes": 378
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-owner-20261011-v1.child-identity.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-owner-20261011-v1.child-identity.json",
+      "export_pin": {
+        "sha256": "bbf8dca121dd422d3cc79aebd2b859d71ff7e4423561805a0208493e6dc3fb21",
+        "bytes": 77
+      },
+      "original_pin": {
+        "sha256": "bbf8dca121dd422d3cc79aebd2b859d71ff7e4423561805a0208493e6dc3fb21",
+        "bytes": 77
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-owner-20261011-v1.config.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-owner-20261011-v1.config.json",
+      "export_pin": {
+        "sha256": "d263c0a65c3ba658c77869d612922d03b030c7617d38cac8304f4e5226ec9420",
+        "bytes": 689497
+      },
+      "original_pin": {
+        "sha256": "d263c0a65c3ba658c77869d612922d03b030c7617d38cac8304f4e5226ec9420",
+        "bytes": 689497
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-owner-20261011-v1.external-lease.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-owner-20261011-v1.external-lease.json",
+      "export_pin": {
+        "sha256": "cd04541df94b743b4f0f8f0fa6102cd7e23be0e8392106801a1f3316cc875790",
+        "bytes": 486
+      },
+      "original_pin": {
+        "sha256": "cd04541df94b743b4f0f8f0fa6102cd7e23be0e8392106801a1f3316cc875790",
+        "bytes": 486
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-owner-20261011-v1.final.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-owner-20261011-v1.final.json",
+      "export_pin": {
+        "sha256": "6fdcc8941e840e37ddb3c61093bf03ca5cc649ed6f856e6ab840d12cca96a4c6",
+        "bytes": 5655
+      },
+      "original_pin": {
+        "sha256": "6fdcc8941e840e37ddb3c61093bf03ca5cc649ed6f856e6ab840d12cca96a4c6",
+        "bytes": 5655
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-owner-20261011-v1.host-preflight.json.public-derived",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-owner-20261011-v1.host-preflight.json",
+      "export_pin": {
+        "sha256": "52867e0b89518ef9e6d51e9dbb71ed32e93ff7769741b224d838830307d8a579",
+        "bytes": 3198
+      },
+      "original_pin": {
+        "sha256": "657093e609736352cb22d8c52370fdd6973b40406b474cd9905336b002efd90f",
+        "bytes": 8754
+      },
+      "derived": true,
+      "derivation": "External process argv omitted; private original retained unchanged"
+    },
+    {
+      "export_path": "native/f9-rebase-owner-20261011-v1.host-pressure.ndjson",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-owner-20261011-v1.host-pressure.ndjson",
+      "export_pin": {
+        "sha256": "4c590e47189b07c1d714224d841cd1dd846c1370ceaaa0eb68e656886ca872e6",
+        "bytes": 290925
+      },
+      "original_pin": {
+        "sha256": "4c590e47189b07c1d714224d841cd1dd846c1370ceaaa0eb68e656886ca872e6",
+        "bytes": 290925
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-owner-20261011-v1.input_seal.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-owner-20261011-v1.input_seal.json",
+      "export_pin": {
+        "sha256": "131daed32966ff69ce1ad391636c790dfd9df8213152f64971c3f73ef641b2ed",
+        "bytes": 442026
+      },
+      "original_pin": {
+        "sha256": "131daed32966ff69ce1ad391636c790dfd9df8213152f64971c3f73ef641b2ed",
+        "bytes": 442026
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-owner-20261011-v1.lease-identity.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-owner-20261011-v1.lease-identity.json",
+      "export_pin": {
+        "sha256": "abd6afbdf0696cadc32b1d501d67165ca6212245bce483d917de6851cf520afc",
+        "bytes": 564
+      },
+      "original_pin": {
+        "sha256": "abd6afbdf0696cadc32b1d501d67165ca6212245bce483d917de6851cf520afc",
+        "bytes": 564
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-owner-20261011-v1.memory-gate.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-owner-20261011-v1.memory-gate.json",
+      "export_pin": {
+        "sha256": "15efb6b26db90ec51d08424beabccbdb953f1af1a118c0961d3bd8d6751e4a72",
+        "bytes": 120
+      },
+      "original_pin": {
+        "sha256": "15efb6b26db90ec51d08424beabccbdb953f1af1a118c0961d3bd8d6751e4a72",
+        "bytes": 120
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-owner-20261011-v1.memory-growth.ndjson",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-owner-20261011-v1.memory-growth.ndjson",
+      "export_pin": {
+        "sha256": "6b6ad4ff34208ce253a277799c175fa65325675f2053f287e965f873b6465788",
+        "bytes": 15417
+      },
+      "original_pin": {
+        "sha256": "6b6ad4ff34208ce253a277799c175fa65325675f2053f287e965f873b6465788",
+        "bytes": 15417
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-owner-20261011-v1.output_seal.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-owner-20261011-v1.output_seal.json",
+      "export_pin": {
+        "sha256": "fdfdc467cb16d016c8eed54c1f68e38184ca2d636399ccb211beab1ea8475bb1",
+        "bytes": 30478
+      },
+      "original_pin": {
+        "sha256": "fdfdc467cb16d016c8eed54c1f68e38184ca2d636399ccb211beab1ea8475bb1",
+        "bytes": 30478
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-owner-20261011-v1.publication.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-owner-20261011-v1.publication.json",
+      "export_pin": {
+        "sha256": "1fcb3b8fe6740c00ea983c08646287caca7e2b4de0323f861ebb1b07f7949b47",
+        "bytes": 2860
+      },
+      "original_pin": {
+        "sha256": "1fcb3b8fe6740c00ea983c08646287caca7e2b4de0323f861ebb1b07f7949b47",
+        "bytes": 2860
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-owner-20261011-v1.quiescence.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-owner-20261011-v1.quiescence.json",
+      "export_pin": {
+        "sha256": "c9eb301d9ffcbef072b3b51611f814d62d16750393a8c3cf3fedb58ed36a2cb9",
+        "bytes": 130
+      },
+      "original_pin": {
+        "sha256": "c9eb301d9ffcbef072b3b51611f814d62d16750393a8c3cf3fedb58ed36a2cb9",
+        "bytes": 130
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-owner-20261011-v1.release.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-owner-20261011-v1.release.json",
+      "export_pin": {
+        "sha256": "a3d46f1b873cb4aef0b4f85190bd8ac4d952254285a568711129c4d2da24c289",
+        "bytes": 174
+      },
+      "original_pin": {
+        "sha256": "a3d46f1b873cb4aef0b4f85190bd8ac4d952254285a568711129c4d2da24c289",
+        "bytes": 174
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-owner-20261011-v1.shared-capacity.json.public-derived",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-owner-20261011-v1.shared-capacity.json",
+      "export_pin": {
+        "sha256": "5992ef352a7172e2f63aeb77cc49cd5caab09680c38e06712b756e27c6d123bc",
+        "bytes": 444
+      },
+      "original_pin": {
+        "sha256": "5992ef352a7172e2f63aeb77cc49cd5caab09680c38e06712b756e27c6d123bc",
+        "bytes": 444
+      },
+      "derived": true,
+      "derivation": "External process argv omitted; private original retained unchanged"
+    },
+    {
+      "export_path": "native/f9-rebase-owner-20261011-v1.shared-capacity.ndjson.public-derived",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-owner-20261011-v1.shared-capacity.ndjson",
+      "export_pin": {
+        "sha256": "a0eefbb37651a10eb9abec803544857e9f727b21a944f5f7718850fef4e1ed94",
+        "bytes": 52248
+      },
+      "original_pin": {
+        "sha256": "dcd323e53964b5bff22348c07b238fae7240d78dde22e9dc954a8db29420a080",
+        "bytes": 168042
+      },
+      "derived": true,
+      "derivation": "External process argv omitted; private original retained unchanged"
+    },
+    {
+      "export_path": "native/f9-rebase-owner-20261011-v1.stage-quiescence.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-owner-20261011-v1.stage-quiescence.json",
+      "export_pin": {
+        "sha256": "41214a02d7b004f28366b30526fa1f6b5b3ddd891c71ca0826444e5f17c7163c",
+        "bytes": 135
+      },
+      "original_pin": {
+        "sha256": "41214a02d7b004f28366b30526fa1f6b5b3ddd891c71ca0826444e5f17c7163c",
+        "bytes": 135
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-owner-20261011-v1.stderr",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-owner-20261011-v1.stderr",
+      "export_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "original_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-owner-20261011-v1.stdout",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-owner-20261011-v1.stdout",
+      "export_pin": {
+        "sha256": "f787f19ce6b52f479c745d491cfed9c82ec49607607c2ab73afcd65a77180bca",
+        "bytes": 2381997
+      },
+      "original_pin": {
+        "sha256": "f787f19ce6b52f479c745d491cfed9c82ec49607607c2ab73afcd65a77180bca",
+        "bytes": 2381997
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-owner-20261011-v1.system-floor.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-owner-20261011-v1.system-floor.json",
+      "export_pin": {
+        "sha256": "681bac83f05c9b0d190c14a312fb9efc672475f91e1d7e7d6457348bacb2c8b4",
+        "bytes": 30734
+      },
+      "original_pin": {
+        "sha256": "681bac83f05c9b0d190c14a312fb9efc672475f91e1d7e7d6457348bacb2c8b4",
+        "bytes": 30734
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-owner-20261011-v1.unit-cleanup.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-owner-20261011-v1.unit-cleanup.json",
+      "export_pin": {
+        "sha256": "13ab7bb04c238073d7fb0e77623f5083e268398ad62417598c49ad1904843ac8",
+        "bytes": 681
+      },
+      "original_pin": {
+        "sha256": "13ab7bb04c238073d7fb0e77623f5083e268398ad62417598c49ad1904843ac8",
+        "bytes": 681
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.REQUEST.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.REQUEST.json",
+      "export_pin": {
+        "sha256": "b0fb236f4adfa95ebd2654eced9a55bb6023bbe2be2a45171c832ba2abcb6b48",
+        "bytes": 1013
+      },
+      "original_pin": {
+        "sha256": "b0fb236f4adfa95ebd2654eced9a55bb6023bbe2be2a45171c832ba2abcb6b48",
+        "bytes": 1013
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.RESULT.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.RESULT.json",
+      "export_pin": {
+        "sha256": "3d5032e0380e63fe36c28cb510a4bd88d3c0a7d7dab04bc22249095dd9f321ec",
+        "bytes": 1497
+      },
+      "original_pin": {
+        "sha256": "3d5032e0380e63fe36c28cb510a4bd88d3c0a7d7dab04bc22249095dd9f321ec",
+        "bytes": 1497
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.acceptance.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.acceptance.json",
+      "export_pin": {
+        "sha256": "037252079634babaadeb0dc67a14295065dd0d7b0c94cd060f977758a62cc299",
+        "bytes": 378
+      },
+      "original_pin": {
+        "sha256": "037252079634babaadeb0dc67a14295065dd0d7b0c94cd060f977758a62cc299",
+        "bytes": 378
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.child-identity.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.child-identity.json",
+      "export_pin": {
+        "sha256": "08317d3c7a582d116303eafadd59b0b33c3f3e601475f67a7c87b1c56a51078a",
+        "bytes": 77
+      },
+      "original_pin": {
+        "sha256": "08317d3c7a582d116303eafadd59b0b33c3f3e601475f67a7c87b1c56a51078a",
+        "bytes": 77
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.command.stderr",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.command.stderr",
+      "export_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "original_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.command.stdout",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.command.stdout",
+      "export_pin": {
+        "sha256": "ea2aae28376a9072dfbb62fb4ac4d478fe818dc41be6cc1d0aa57dffecf65567",
+        "bytes": 2900126
+      },
+      "original_pin": {
+        "sha256": "ea2aae28376a9072dfbb62fb4ac4d478fe818dc41be6cc1d0aa57dffecf65567",
+        "bytes": 2900126
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.config.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.config.json",
+      "export_pin": {
+        "sha256": "c24755b30e473855c96147efedaae4b8b7551807c23dddf95f9c2f6df2ca2989",
+        "bytes": 682451
+      },
+      "original_pin": {
+        "sha256": "c24755b30e473855c96147efedaae4b8b7551807c23dddf95f9c2f6df2ca2989",
+        "bytes": 682451
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.external-lease.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.external-lease.json",
+      "export_pin": {
+        "sha256": "ef9c78156e90350489590613e9bdb6d363f70d55244507210511e49321564b67",
+        "bytes": 486
+      },
+      "original_pin": {
+        "sha256": "ef9c78156e90350489590613e9bdb6d363f70d55244507210511e49321564b67",
+        "bytes": 486
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.final.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.final.json",
+      "export_pin": {
+        "sha256": "360171af717898036ed7de6d1cb5e802aecb4010492feab234d213af16a80e94",
+        "bytes": 6319
+      },
+      "original_pin": {
+        "sha256": "360171af717898036ed7de6d1cb5e802aecb4010492feab234d213af16a80e94",
+        "bytes": 6319
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.host-preflight.json.public-derived",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.host-preflight.json",
+      "export_pin": {
+        "sha256": "82947a48006e8b2e0e36b59d61afd3ae90d5302fb13ee292715c345ac5ecd557",
+        "bytes": 329
+      },
+      "original_pin": {
+        "sha256": "82947a48006e8b2e0e36b59d61afd3ae90d5302fb13ee292715c345ac5ecd557",
+        "bytes": 329
+      },
+      "derived": true,
+      "derivation": "External process argv omitted; private original retained unchanged"
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.host-pressure.ndjson",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.host-pressure.ndjson",
+      "export_pin": {
+        "sha256": "585baf7c296f18ab36fd216657333eeef5e9aeb2fbd1026674a4d4c26d630fd6",
+        "bytes": 186473
+      },
+      "original_pin": {
+        "sha256": "585baf7c296f18ab36fd216657333eeef5e9aeb2fbd1026674a4d4c26d630fd6",
+        "bytes": 186473
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.input_seal.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.input_seal.json",
+      "export_pin": {
+        "sha256": "56cf9265f683e80920e0167194bcd072643a216d8be69f651a4e0b4e6049a392",
+        "bytes": 437510
+      },
+      "original_pin": {
+        "sha256": "56cf9265f683e80920e0167194bcd072643a216d8be69f651a4e0b4e6049a392",
+        "bytes": 437510
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.lease-identity.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.lease-identity.json",
+      "export_pin": {
+        "sha256": "1cb32a73c0324ae88a7c49e2b7863ca8d7cb97a518aebfb465745e2be4d82679",
+        "bytes": 564
+      },
+      "original_pin": {
+        "sha256": "1cb32a73c0324ae88a7c49e2b7863ca8d7cb97a518aebfb465745e2be4d82679",
+        "bytes": 564
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.memory-gate.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.memory-gate.json",
+      "export_pin": {
+        "sha256": "0f95584008338f244d1a56559140f8cf2d2e2e82aa434c09092eb16f306554ca",
+        "bytes": 120
+      },
+      "original_pin": {
+        "sha256": "0f95584008338f244d1a56559140f8cf2d2e2e82aa434c09092eb16f306554ca",
+        "bytes": 120
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.memory-growth.ndjson",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.memory-growth.ndjson",
+      "export_pin": {
+        "sha256": "a026cea8ca6e5eff987969aac622d09ce7ede466a6f482b75c24cc2e2f0f28fa",
+        "bytes": 9894
+      },
+      "original_pin": {
+        "sha256": "a026cea8ca6e5eff987969aac622d09ce7ede466a6f482b75c24cc2e2f0f28fa",
+        "bytes": 9894
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.output_seal.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.output_seal.json",
+      "export_pin": {
+        "sha256": "99241bfd8425e1a95e319f3fb4483ed9f33ff1b98901fb3c53ea5f7ae2017be0",
+        "bytes": 21831
+      },
+      "original_pin": {
+        "sha256": "99241bfd8425e1a95e319f3fb4483ed9f33ff1b98901fb3c53ea5f7ae2017be0",
+        "bytes": 21831
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.publication.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.publication.json",
+      "export_pin": {
+        "sha256": "8164a3d18db52320c1415e509e23d53a2f9a2a08e8ac33603ca4f18524b5f821",
+        "bytes": 2848
+      },
+      "original_pin": {
+        "sha256": "8164a3d18db52320c1415e509e23d53a2f9a2a08e8ac33603ca4f18524b5f821",
+        "bytes": 2848
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.quiescence.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.quiescence.json",
+      "export_pin": {
+        "sha256": "849e270bb688dd106c05077278b87023daa1933f23a184e373e36acc7bfb0e86",
+        "bytes": 130
+      },
+      "original_pin": {
+        "sha256": "849e270bb688dd106c05077278b87023daa1933f23a184e373e36acc7bfb0e86",
+        "bytes": 130
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.release.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.release.json",
+      "export_pin": {
+        "sha256": "8c73fddd9e30f734d1d1518d3b97f149ae3fc032e3db73472abe68123c886e6a",
+        "bytes": 174
+      },
+      "original_pin": {
+        "sha256": "8c73fddd9e30f734d1d1518d3b97f149ae3fc032e3db73472abe68123c886e6a",
+        "bytes": 174
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.stage-quiescence.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.stage-quiescence.json",
+      "export_pin": {
+        "sha256": "4453875b2bad4dbf7ff9c4256f8c6239566ad2014efe482cbb3545c0c5d998b1",
+        "bytes": 135
+      },
+      "original_pin": {
+        "sha256": "4453875b2bad4dbf7ff9c4256f8c6239566ad2014efe482cbb3545c0c5d998b1",
+        "bytes": 135
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.stderr",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.stderr",
+      "export_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "original_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.stdout",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.stdout",
+      "export_pin": {
+        "sha256": "bf5eac80262c16cf42504f53fdca19836079b458a89dc075d39688dd028281cf",
+        "bytes": 1325
+      },
+      "original_pin": {
+        "sha256": "bf5eac80262c16cf42504f53fdca19836079b458a89dc075d39688dd028281cf",
+        "bytes": 1325
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.system-floor.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.system-floor.json",
+      "export_pin": {
+        "sha256": "e8eaef66b2fb3faacd54f6563483289a63ebc6066c4788712a280f8722acb6cc",
+        "bytes": 21453
+      },
+      "original_pin": {
+        "sha256": "e8eaef66b2fb3faacd54f6563483289a63ebc6066c4788712a280f8722acb6cc",
+        "bytes": 21453
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase-plan-20261011-v1.unit-cleanup.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase-plan-20261011-v1.unit-cleanup.json",
+      "export_pin": {
+        "sha256": "f1c1c3939afbc0e06e64b051339cbd8ebdfecaed05bedc19a5785ffb65358ccf",
+        "bytes": 679
+      },
+      "original_pin": {
+        "sha256": "f1c1c3939afbc0e06e64b051339cbd8ebdfecaed05bedc19a5785ffb65358ccf",
+        "bytes": 679
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase.COMPILER_REQUEST.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase.COMPILER_REQUEST.v1.json",
+      "export_pin": {
+        "sha256": "9eaceb81aa1660e2fe5811d310be72b7ad9dba1efce37bdeb6499317df598744",
+        "bytes": 1993
+      },
+      "original_pin": {
+        "sha256": "9eaceb81aa1660e2fe5811d310be72b7ad9dba1efce37bdeb6499317df598744",
+        "bytes": 1993
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase.KERNEL_VALIDATION.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase.KERNEL_VALIDATION.v1.json",
+      "export_pin": {
+        "sha256": "cd3ce0ad2a5bf1356586b7d0bd8c9a570170b047e6b2db09c6b38e9823d3d732",
+        "bytes": 2829
+      },
+      "original_pin": {
+        "sha256": "cd3ce0ad2a5bf1356586b7d0bd8c9a570170b047e6b2db09c6b38e9823d3d732",
+        "bytes": 2829
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase.PREPARATION_REQUEST.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase.PREPARATION_REQUEST.v1.json",
+      "export_pin": {
+        "sha256": "0e96fa367bd314ad1ed544e1f0d2f9bc4814a95e27f64bb2f8b0f12c94aa738f",
+        "bytes": 4845
+      },
+      "original_pin": {
+        "sha256": "0e96fa367bd314ad1ed544e1f0d2f9bc4814a95e27f64bb2f8b0f12c94aa738f",
+        "bytes": 4845
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase.compiler.v1.stderr",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase.compiler.v1.stderr",
+      "export_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "original_pin": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase.compiler.v1.stdout",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase.compiler.v1.stdout",
+      "export_pin": {
+        "sha256": "8d7b099cc5eaa8cf6cba47d5d6cc0deb5f09e18fc4942e8b4f8829fbe4e12b55",
+        "bytes": 2379375
+      },
+      "original_pin": {
+        "sha256": "8d7b099cc5eaa8cf6cba47d5d6cc0deb5f09e18fc4942e8b4f8829fbe4e12b55",
+        "bytes": 2379375
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase.imports.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase.imports.v1.json",
+      "export_pin": {
+        "sha256": "a01c40c2858dec33b72d76785bf72611c14f4166062fc37bcf1f059daaffa7de",
+        "bytes": 56089279
+      },
+      "original_pin": {
+        "sha256": "a01c40c2858dec33b72d76785bf72611c14f4166062fc37bcf1f059daaffa7de",
+        "bytes": 56089279
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9-rebase.preparation.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9-rebase.preparation.v1.json",
+      "export_pin": {
+        "sha256": "e3cb0ebf33acc7e3a1c2d2262087933799e25b3f87d997f0b833a546b1d6a5bc",
+        "bytes": 1250
+      },
+      "original_pin": {
+        "sha256": "e3cb0ebf33acc7e3a1c2d2262087933799e25b3f87d997f0b833a546b1d6a5bc",
+        "bytes": 1250
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9_bounded_plan_v1.py",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9_bounded_plan_v1.py",
+      "export_pin": {
+        "sha256": "a680598ffb91a0cbdb6e17e95bbe84953b08e9f6867cd1492b54760a2a216137",
+        "bytes": 1423
+      },
+      "original_pin": {
+        "sha256": "a680598ffb91a0cbdb6e17e95bbe84953b08e9f6867cd1492b54760a2a216137",
+        "bytes": 1423
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9_native_owner_job_v1.py",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9_native_owner_job_v1.py",
+      "export_pin": {
+        "sha256": "29ffcbf009a89135cd4465f8fcbe8e27b712f2fa6ed5b460b622ed1ad67add4c",
+        "bytes": 3839
+      },
+      "original_pin": {
+        "sha256": "29ffcbf009a89135cd4465f8fcbe8e27b712f2fa6ed5b460b622ed1ad67add4c",
+        "bytes": 3839
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/f9_producing_job_v1.py",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/f9_producing_job_v1.py",
+      "export_pin": {
+        "sha256": "49a33a985c51335e008a5863f14d61dbdd92969aad1f405fdb244f6f2fd695e4",
+        "bytes": 3470
+      },
+      "original_pin": {
+        "sha256": "49a33a985c51335e008a5863f14d61dbdd92969aad1f405fdb244f6f2fd695e4",
+        "bytes": 3470
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/run_stage_g14_shared_v1.py",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/run_stage_g14_shared_v1.py",
+      "export_pin": {
+        "sha256": "bf316714627b421e99f45d21e1dcc7b37437b653587587aa64f43d056562e2a1",
+        "bytes": 5691
+      },
+      "original_pin": {
+        "sha256": "bf316714627b421e99f45d21e1dcc7b37437b653587587aa64f43d056562e2a1",
+        "bytes": 5691
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/run_stage_g14_shared_v2.py",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/run_stage_g14_shared_v2.py",
+      "export_pin": {
+        "sha256": "d9b8bbe17d43d39a245cc6a7252f952cbbe180bedc23c3530dddb8cbbb20ee9f",
+        "bytes": 6436
+      },
+      "original_pin": {
+        "sha256": "d9b8bbe17d43d39a245cc6a7252f952cbbe180bedc23c3530dddb8cbbb20ee9f",
+        "bytes": 6436
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/run_stage_runtime_aware_v1.py",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/run_stage_runtime_aware_v1.py",
+      "export_pin": {
+        "sha256": "e45ed03d59407f9c5a8b36c21ded412bad21e2039aa52bb3e939beb332116b62",
+        "bytes": 2360
+      },
+      "original_pin": {
+        "sha256": "e45ed03d59407f9c5a8b36c21ded412bad21e2039aa52bb3e939beb332116b62",
+        "bytes": 2360
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/final_stage_memory_v186.py",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/final_stage_memory_v186.py",
+      "export_pin": {
+        "sha256": "e715aa1afdaa99fe49b950b75c9747b2f6df9a4392765814e3c3506d778faa1f",
+        "bytes": 11321
+      },
+      "original_pin": {
+        "sha256": "e715aa1afdaa99fe49b950b75c9747b2f6df9a4392765814e3c3506d778faa1f",
+        "bytes": 11321
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/leased_stage_memory_v186.py",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/leased_stage_memory_v186.py",
+      "export_pin": {
+        "sha256": "3276491e6b7e9afdc6b48f0f9a0d12b39a0627fc269ed65ed22ffbaec0760613",
+        "bytes": 5556
+      },
+      "original_pin": {
+        "sha256": "3276491e6b7e9afdc6b48f0f9a0d12b39a0627fc269ed65ed22ffbaec0760613",
+        "bytes": 5556
+      },
+      "derived": false
+    },
+    {
+      "export_path": "native/bounded_stage_memory_v186.py",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/bounded_stage_memory_v186.py",
+      "export_pin": {
+        "sha256": "2525ebef0f879b14b370f4e00989dda5775139f00061050d2d8ec12cac5c46da",
+        "bytes": 16876
+      },
+      "original_pin": {
+        "sha256": "2525ebef0f879b14b370f4e00989dda5775139f00061050d2d8ec12cac5c46da",
+        "bytes": 16876
+      },
+      "derived": false
+    },
+    {
+      "export_path": "source/lean/Holonics/Holon/Deposition.lean",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/Holonics/Holon/Deposition.lean",
+      "export_pin": {
+        "sha256": "6108e03623301973cd194c99b50bc3672a6f02dbff850ac32a3c7d8a246fb481",
+        "bytes": 66221
+      },
+      "original_pin": {
+        "sha256": "6108e03623301973cd194c99b50bc3672a6f02dbff850ac32a3c7d8a246fb481",
+        "bytes": 66221
+      },
+      "derived": false
+    },
+    {
+      "export_path": "source/lean/Holonics/Framework/HolonObject.lean",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/Holonics/Framework/HolonObject.lean",
+      "export_pin": {
+        "sha256": "16db68c92c40c7ceede106b33a21d935151af52dd96350a157c82fb2e263088d",
+        "bytes": 7547
+      },
+      "original_pin": {
+        "sha256": "16db68c92c40c7ceede106b33a21d935151af52dd96350a157c82fb2e263088d",
+        "bytes": 7547
+      },
+      "derived": false
+    },
+    {
+      "export_path": "source/lean/Holonics/HNN/LatticeDeposit/Rebase.lean",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/Holonics/HNN/LatticeDeposit/Rebase.lean",
+      "export_pin": {
+        "sha256": "0e2e73fd0f521fb32f00502bef7d5a526670c0d886cd9067c9c9c85dd46e04a9",
+        "bytes": 14747
+      },
+      "original_pin": {
+        "sha256": "0e2e73fd0f521fb32f00502bef7d5a526670c0d886cd9067c9c9c85dd46e04a9",
+        "bytes": 14747
+      },
+      "derived": false
+    },
+    {
+      "export_path": "source/lean/Holonics/HNN.lean",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/Holonics/HNN.lean",
+      "export_pin": {
+        "sha256": "3d446fe68cf18c81710672ff37d04472a67901106f9adb9023c4f60e3d4f964f",
+        "bytes": 45829
+      },
+      "original_pin": {
+        "sha256": "3d446fe68cf18c81710672ff37d04472a67901106f9adb9023c4f60e3d4f964f",
+        "bytes": 45829
+      },
+      "derived": false
+    },
+    {
+      "export_path": "source/lean/Holonics/Compression/Landmark/Context/Tree.lean",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/Holonics/Compression/Landmark/Context/Tree.lean",
+      "export_pin": {
+        "sha256": "37d9dd274156bbe34d5834b33d78bd3f2abcc3c6dc6823abb62cfca7a49fcb88",
+        "bytes": 211827
+      },
+      "original_pin": {
+        "sha256": "37d9dd274156bbe34d5834b33d78bd3f2abcc3c6dc6823abb62cfca7a49fcb88",
+        "bytes": 211827
+      },
+      "derived": false
+    },
+    {
+      "export_path": "source/lean/AcceptedF9Consumers.lean",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/AcceptedF9Consumers.lean",
+      "export_pin": {
+        "sha256": "ee2ef837f432c75c30be064286cc2d754685b1b8fc23ca32fa3c4e1a9d347bab",
+        "bytes": 148
+      },
+      "original_pin": {
+        "sha256": "ee2ef837f432c75c30be064286cc2d754685b1b8fc23ca32fa3c4e1a9d347bab",
+        "bytes": 148
+      },
+      "derived": false
+    },
+    {
+      "export_path": "source/lean/lakefile.toml",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/lakefile.toml",
+      "export_pin": {
+        "sha256": "0b07ad6bd663cf65a8bfbf11fa4998663d5b87d0d3747a4c84442402163f517d",
+        "bytes": 629
+      },
+      "original_pin": {
+        "sha256": "0b07ad6bd663cf65a8bfbf11fa4998663d5b87d0d3747a4c84442402163f517d",
+        "bytes": 629
+      },
+      "derived": false
+    },
+    {
+      "export_path": "source/SOURCE_SNAPSHOT.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/SOURCE_SNAPSHOT.json",
+      "export_pin": {
+        "sha256": "d855cd53cb4920e7a0573ec7e00647f3dea1ed30ecdd4da9db7afa1efe37f2aa",
+        "bytes": 299115
+      },
+      "original_pin": {
+        "sha256": "d855cd53cb4920e7a0573ec7e00647f3dea1ed30ecdd4da9db7afa1efe37f2aa",
+        "bytes": 299115
+      },
+      "derived": false
+    },
+    {
+      "export_path": "source/READ_ONLY_SCOPE.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/READ_ONLY_SCOPE.json",
+      "export_pin": {
+        "sha256": "b09aaa3491545d345d1860b52b266186013bd13d6d8e4a405ec8e18157cd84b6",
+        "bytes": 7291
+      },
+      "original_pin": {
+        "sha256": "b09aaa3491545d345d1860b52b266186013bd13d6d8e4a405ec8e18157cd84b6",
+        "bytes": 7291
+      },
+      "derived": false
+    },
+    {
+      "export_path": "source/WORKLOAD.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/WORKLOAD.v1.json",
+      "export_pin": {
+        "sha256": "7a19303665c0c18983dd23a4d0db9aea2bf53a137d3676bb96c1e03992cef910",
+        "bytes": 4372
+      },
+      "original_pin": {
+        "sha256": "7a19303665c0c18983dd23a4d0db9aea2bf53a137d3676bb96c1e03992cef910",
+        "bytes": 4372
+      },
+      "derived": false
+    },
+    {
+      "export_path": "source/WORKLOAD.v2.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/WORKLOAD.v2.json",
+      "export_pin": {
+        "sha256": "7b52d7e19e7edac14ff398ea34ea009d61c9aeb81384fc7ff1de924a6a679af8",
+        "bytes": 2441
+      },
+      "original_pin": {
+        "sha256": "7b52d7e19e7edac14ff398ea34ea009d61c9aeb81384fc7ff1de924a6a679af8",
+        "bytes": 2441
+      },
+      "derived": false
+    },
+    {
+      "export_path": "source/PACKAGE_CONTROL.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/PACKAGE_CONTROL.json",
+      "export_pin": {
+        "sha256": "01bf4df17cfeae4f006510525c0f678740a97d0c429144a0e125865afbf08158",
+        "bytes": 444
+      },
+      "original_pin": {
+        "sha256": "01bf4df17cfeae4f006510525c0f678740a97d0c429144a0e125865afbf08158",
+        "bytes": 444
+      },
+      "derived": false
+    },
+    {
+      "export_path": "source/PACKAGE_RESTORATION.v1.json",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/PACKAGE_RESTORATION.v1.json",
+      "export_pin": {
+        "sha256": "909711ff061a45596cb73440d5b8b757c7825a8a2eb772637f02cf5105fdde0d",
+        "bytes": 479
+      },
+      "original_pin": {
+        "sha256": "909711ff061a45596cb73440d5b8b757c7825a8a2eb772637f02cf5105fdde0d",
+        "bytes": 479
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/Framework/HolonObject.olean",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/Framework/HolonObject.olean",
+      "export_pin": {
+        "sha256": "9fadf74bef52942340497a86279670fe3ad4cee3b2f9ec188b05db8ce8eaead1",
+        "bytes": 4720
+      },
+      "original_pin": {
+        "sha256": "9fadf74bef52942340497a86279670fe3ad4cee3b2f9ec188b05db8ce8eaead1",
+        "bytes": 4720
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/Framework/HolonObject.ilean",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/Framework/HolonObject.ilean",
+      "export_pin": {
+        "sha256": "850970907c7e525e2f520a6cf9c12668adf42ccd7d8860a22c4f048e2f689454",
+        "bytes": 26294
+      },
+      "original_pin": {
+        "sha256": "850970907c7e525e2f520a6cf9c12668adf42ccd7d8860a22c4f048e2f689454",
+        "bytes": 26294
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/Framework/HolonObject.trace",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/Framework/HolonObject.trace",
+      "export_pin": {
+        "sha256": "a7a382b2c5004aa3dfefedd6ba616099cf491688a4d5b8cf8899312a2691e64d",
+        "bytes": 38499
+      },
+      "original_pin": {
+        "sha256": "a7a382b2c5004aa3dfefedd6ba616099cf491688a4d5b8cf8899312a2691e64d",
+        "bytes": 38499
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/HNN/LatticeDeposit.olean",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/HNN/LatticeDeposit.olean",
+      "export_pin": {
+        "sha256": "973096aa7f8d936a69b612617eca14b3e3353c566b69d0991a6f705af9cc4340",
+        "bytes": 1935304
+      },
+      "original_pin": {
+        "sha256": "973096aa7f8d936a69b612617eca14b3e3353c566b69d0991a6f705af9cc4340",
+        "bytes": 1935304
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/HNN/LatticeDeposit.ilean",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/HNN/LatticeDeposit.ilean",
+      "export_pin": {
+        "sha256": "0699229c205ccf51d6f265830b92158b7ec724d013006948cdfa0e1ec574d8b0",
+        "bytes": 101279
+      },
+      "original_pin": {
+        "sha256": "0699229c205ccf51d6f265830b92158b7ec724d013006948cdfa0e1ec574d8b0",
+        "bytes": 101279
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/HNN/LatticeDeposit.trace",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/HNN/LatticeDeposit.trace",
+      "export_pin": {
+        "sha256": "0d41972b0feaef9402d83cb6bbfcc7e83d830fee281c651b02a0e952d64ce6e8",
+        "bytes": 9912
+      },
+      "original_pin": {
+        "sha256": "0d41972b0feaef9402d83cb6bbfcc7e83d830fee281c651b02a0e952d64ce6e8",
+        "bytes": 9912
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/HNN/LatticeDeposit/Rebase.olean",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/HNN/LatticeDeposit/Rebase.olean",
+      "export_pin": {
+        "sha256": "c3d9e68ac65a42f4aeb00565eb4e0c8f53baea9409f5cd97ad5f17492f5c0e2c",
+        "bytes": 707928
+      },
+      "original_pin": {
+        "sha256": "c3d9e68ac65a42f4aeb00565eb4e0c8f53baea9409f5cd97ad5f17492f5c0e2c",
+        "bytes": 707928
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/HNN/LatticeDeposit/Rebase.ilean",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/HNN/LatticeDeposit/Rebase.ilean",
+      "export_pin": {
+        "sha256": "5f9e60a83e4a5daff3642dc5cf0bd08220c2029dd8f45bc1442c160d965d587e",
+        "bytes": 34705
+      },
+      "original_pin": {
+        "sha256": "5f9e60a83e4a5daff3642dc5cf0bd08220c2029dd8f45bc1442c160d965d587e",
+        "bytes": 34705
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/HNN/LatticeDeposit/Rebase.trace",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/HNN/LatticeDeposit/Rebase.trace",
+      "export_pin": {
+        "sha256": "cb8c8010342d351f62ea50259f70ae0fb32ed929b75764d952434e57eba3359e",
+        "bytes": 5761
+      },
+      "original_pin": {
+        "sha256": "cb8c8010342d351f62ea50259f70ae0fb32ed929b75764d952434e57eba3359e",
+        "bytes": 5761
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/HNN/Propagation.olean",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/HNN/Propagation.olean",
+      "export_pin": {
+        "sha256": "ce253b025feb7bb9702921d8cbc6e65bae36eeceeb5b6895105b71573c4d9555",
+        "bytes": 3131200
+      },
+      "original_pin": {
+        "sha256": "ce253b025feb7bb9702921d8cbc6e65bae36eeceeb5b6895105b71573c4d9555",
+        "bytes": 3131200
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/HNN/Propagation.ilean",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/HNN/Propagation.ilean",
+      "export_pin": {
+        "sha256": "7d2b7060df9100b7189ded5597dbc978ca78b3124feaa65518d727d589c1fb1a",
+        "bytes": 107355
+      },
+      "original_pin": {
+        "sha256": "7d2b7060df9100b7189ded5597dbc978ca78b3124feaa65518d727d589c1fb1a",
+        "bytes": 107355
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/HNN/Propagation.trace",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/HNN/Propagation.trace",
+      "export_pin": {
+        "sha256": "75a30e25ea6534564b31b74c7ad0edcfbfc828dd9db25cef6ec26b6cbe7efdf4",
+        "bytes": 8299
+      },
+      "original_pin": {
+        "sha256": "75a30e25ea6534564b31b74c7ad0edcfbfc828dd9db25cef6ec26b6cbe7efdf4",
+        "bytes": 8299
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/HNN/Retention.olean",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/HNN/Retention.olean",
+      "export_pin": {
+        "sha256": "1e0306491c63c4e0740286f399b17628680d63c6fb11613d62e9966985ff6821",
+        "bytes": 2537616
+      },
+      "original_pin": {
+        "sha256": "1e0306491c63c4e0740286f399b17628680d63c6fb11613d62e9966985ff6821",
+        "bytes": 2537616
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/HNN/Retention.ilean",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/HNN/Retention.ilean",
+      "export_pin": {
+        "sha256": "e9bfc9641cc34ef9425b999b24af0950b2cd849e6977404d8b137566c51ceb07",
+        "bytes": 158487
+      },
+      "original_pin": {
+        "sha256": "e9bfc9641cc34ef9425b999b24af0950b2cd849e6977404d8b137566c51ceb07",
+        "bytes": 158487
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/HNN/Retention.trace",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/HNN/Retention.trace",
+      "export_pin": {
+        "sha256": "c976efa17e7694cd2b301ed9fe283d2677e6cf914a0975b725c2d4e22bea01dc",
+        "bytes": 10200
+      },
+      "original_pin": {
+        "sha256": "c976efa17e7694cd2b301ed9fe283d2677e6cf914a0975b725c2d4e22bea01dc",
+        "bytes": 10200
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/Holon/Cayley.olean",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/Holon/Cayley.olean",
+      "export_pin": {
+        "sha256": "157d768266c21e07a5d8efc0bd409cedafec1efb57aeab0f6b644038151f907c",
+        "bytes": 1678224
+      },
+      "original_pin": {
+        "sha256": "157d768266c21e07a5d8efc0bd409cedafec1efb57aeab0f6b644038151f907c",
+        "bytes": 1678224
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/Holon/Cayley.ilean",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/Holon/Cayley.ilean",
+      "export_pin": {
+        "sha256": "46143eb9439f2ce2d8c746766de24cd1d82f05cd2a47bc430ef1f2ceb0b2e308",
+        "bytes": 58384
+      },
+      "original_pin": {
+        "sha256": "46143eb9439f2ce2d8c746766de24cd1d82f05cd2a47bc430ef1f2ceb0b2e308",
+        "bytes": 58384
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/Holon/Cayley.trace",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/Holon/Cayley.trace",
+      "export_pin": {
+        "sha256": "46209a9449af66a6ff262eebf95d140e99b5946a7f5effad30215c29bf5917e7",
+        "bytes": 3685
+      },
+      "original_pin": {
+        "sha256": "46209a9449af66a6ff262eebf95d140e99b5946a7f5effad30215c29bf5917e7",
+        "bytes": 3685
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/Holon/Deposition.olean",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/Holon/Deposition.olean",
+      "export_pin": {
+        "sha256": "9e7703ab6125f4fa3b1ebf76f6cb576902392832942531dbcc710c8e5fb232ee",
+        "bytes": 3110104
+      },
+      "original_pin": {
+        "sha256": "9e7703ab6125f4fa3b1ebf76f6cb576902392832942531dbcc710c8e5fb232ee",
+        "bytes": 3110104
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/Holon/Deposition.ilean",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/Holon/Deposition.ilean",
+      "export_pin": {
+        "sha256": "b686c8768cafef642dcd832079139a09ef0f071c11696e746eafc09b6c3154bd",
+        "bytes": 92501
+      },
+      "original_pin": {
+        "sha256": "b686c8768cafef642dcd832079139a09ef0f071c11696e746eafc09b6c3154bd",
+        "bytes": 92501
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/Holon/Deposition.trace",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/Holon/Deposition.trace",
+      "export_pin": {
+        "sha256": "afe30dd6ce562db475fc2e9b018b58be3f94a6fb3d196b3f247cc1a852140937",
+        "bytes": 4919
+      },
+      "original_pin": {
+        "sha256": "afe30dd6ce562db475fc2e9b018b58be3f94a6fb3d196b3f247cc1a852140937",
+        "bytes": 4919
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/Holon/Law/Fisher.olean",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/Holon/Law/Fisher.olean",
+      "export_pin": {
+        "sha256": "74cafd5670ee9597a9b952697ba3b9d28b9f1de6c05b623b1cf4cb18d97ffadc",
+        "bytes": 505992
+      },
+      "original_pin": {
+        "sha256": "74cafd5670ee9597a9b952697ba3b9d28b9f1de6c05b623b1cf4cb18d97ffadc",
+        "bytes": 505992
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/Holon/Law/Fisher.ilean",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/Holon/Law/Fisher.ilean",
+      "export_pin": {
+        "sha256": "2fd83317359aa227fcff8ddd5bd05638366b3066eb63c1d43b4beb34b426621a",
+        "bytes": 31022
+      },
+      "original_pin": {
+        "sha256": "2fd83317359aa227fcff8ddd5bd05638366b3066eb63c1d43b4beb34b426621a",
+        "bytes": 31022
+      },
+      "derived": false
+    },
+    {
+      "export_path": "accepted-objects/Holonics/Holon/Law/Fisher.trace",
+      "original_path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/f9-rebase-ed75/lean/.lake/build/lib/lean/Holonics/Holon/Law/Fisher.trace",
+      "export_pin": {
+        "sha256": "ee3492d3e2eebe2d07f0c8f33e907640851492b74fefa9b403644a024d7ab0e4",
+        "bytes": 6427
+      },
+      "original_pin": {
+        "sha256": "ee3492d3e2eebe2d07f0c8f33e907640851492b74fefa9b403644a024d7ab0e4",
+        "bytes": 6427
+      },
+      "derived": false
+    },
+    {
+      "export_path": "README.txt",
+      "export_pin": {
+        "sha256": "f222bf8250445a4e919b32e61d281fac8629277fe5b4e4259111c6fc097a9467",
+        "bytes": 2282
+      },
+      "derived": true
+    },
+    {
+      "export_path": "exact-three-source-delta.patch",
+      "export_pin": {
+        "sha256": "21aa2f23aa7aff7dbb64a49ae83997c536f9e75693fc364b771d4d5bc87427c7",
+        "bytes": 6893
+      },
+      "derived": true
+    }
+  ]
+}
