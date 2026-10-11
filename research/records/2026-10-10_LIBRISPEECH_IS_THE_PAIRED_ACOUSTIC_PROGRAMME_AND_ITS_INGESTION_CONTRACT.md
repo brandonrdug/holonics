@@ -1979,3 +1979,17 @@ review pending at the R3 pin]
       29760 samples, distinct speakers.
   - **The contract:** S6. The whole-command deadline comes from the measured S5 units scaled to this workload, and the
     memory enclosure is established by evidence before launch.
+  - **S7, refined before any implementation run** (Codex cb9cf8f6).
+    - **One transcript continuation serves both arms.** At each training step, both arms' audios are staged before the
+      single ingress of transcript `k`. Its one terminal read is received twice, depositing `W_C` and `W_S` from copies
+      of one initial contact. Both contacts are then read on literally the same post-training base, which holds no
+      pending or staged handle.
+    - **Two readings, kept apart.**
+      - *(a) The actual deposited comparisons:* each contact's objectives, cumulative and absorbed-data.
+      - *(b) Fresh reception of the seen inputs on the common base:* the 2×2 over the training pair, whose re-ingressed
+        reads `y′_k` are not the deposited `y_k`.
+    - **The fixed acceptance, `Δ(W_C) > 0 > Δ(W_S)` on (b),** reads causal sensitivity of that receiver to the deposit
+      assignment. It is not fit to the original deposited reads.
+    - **The held pair is a comparative transfer reading only.** Its signs and columns are reported, it is never
+      substituted for S5's gate, and both contacts can be wrong at once.
+    - No Word or occurrence tape is kept for replay. S5's failed gate and history are unchanged.
