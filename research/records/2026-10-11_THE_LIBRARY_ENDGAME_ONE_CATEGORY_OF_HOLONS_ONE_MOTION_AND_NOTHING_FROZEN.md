@@ -174,7 +174,8 @@ encoding, time and flow, not a decoration of the encoding.
 | the globe reflects perturbing waves of particular spectral modes, which is what is perceived | perception is the spectral content of the globe's reflection. The reflected wave resonates at the interior's modes (its lines, as in atomic spectra), and a receiver reads which modes an arrival excited. This is "hearing the shape" (`fractal.minkowski-spectral-asymptotic`, `rh.inverse-spectral-fractal-string`) | `hnn::wave::ModalReader`; `hnn::ring::ReceivingBank`; atlas `rh.modular-scattering-residual` (the scattering phase as one instance) |
 
 [proved-standard: Fettweis's wave digital filters; agent-inferred: the identification, read from `hnn::propagation`]
-**The morphodynamic circuit is a wave digital filter.** The HNN tick is a wave digital circuit:
+**The morphodynamic circuit is a wave digital filter** (the rebuild's construction record of September 28
+already names the junction "the wave-digital parallel adaptor"). The HNN tick is a wave digital circuit:
 - **Junction.** The ring junction `v_r = (Y_r s_r + Σ_a G_a a_(r←a))/(Y_r + Σ_a G_a)`, `o = 2v − a`, is Fettweis's
   parallel adaptor: a lossless scattering junction whose port conductances are the storage's `Y_r` and each
   contact's `G_a`. This is the valve that is not a tightening.
@@ -286,6 +287,27 @@ labelled mechanisms. They name what the machine already does ontologically.
   - The join owed: a tick whose visited set is the active frontier, the rings and contacts within one hop of a
     nonzero change, with the work receipt showing the visited count.
   - This is the sparse-binding law made executable, and the 20 W ideal's first term.
+  - Conditions (Epime's review):
+    - **Exact quiescence first.** A first form skips only rings and contacts whose inputs, states and
+      remainders are exactly zero, so it omits no term and the values are unchanged.
+    - **Frontier maintained, not scanned.** The frontier is carried from tick to tick: one hop past the last
+      nonzero change, plus every pumped, driven or recorded ring. The gate work is then proportional to the
+      frontier, not to the field.
+    - **An omitted small term carries its residual** through the admitted receiver bound. A finite gain
+      certificate is neither an accuracy certificate nor an infinite-future one.
+    - **Separate work counts.** Report gate work, message work, chart costs and bit and storage work apart.
+      The old `SparseParallelBind`'s `n(n−1)/2` gate work is the caution against reporting skipped messages as
+      routing.
+    - **The transpose follows.** The returned transpose visits the same frontier, stored waves, clocks, pumps
+      and receiver changes included.
+- **Transport is covariant, not a score.**
+  - Differences compound through the actual transport product and the constitutive return, not through a large
+    association score (`HNN/Propagation.word_variation_exact`).
+  - The source innovation and a received comparison covector are distinct types until a metric or calibration
+    square joins them (Lean `SourceReceiverReturn`).
+  - What is not observed is not contradicted (`WorldModel::predict` constrains no undeclared face).
+  - L1's confidence forgetting must never silently erase a presently unobserved distinction while calling
+    itself compression.
 - **Recovered precedents.**
   - The laboratory's `COMPUTATIONAL_BRAIN_HYPOTHESIS.md` (`f53bc65a`, sections 1 and 3) describes distinct
     entrances, thin propagating supports and local superposition where routes intersect. It is graded a
