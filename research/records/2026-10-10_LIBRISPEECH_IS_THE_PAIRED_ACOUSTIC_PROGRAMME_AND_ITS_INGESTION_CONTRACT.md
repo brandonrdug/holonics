@@ -1213,6 +1213,23 @@ pending]
     continuation stands beside them.
   - (b)'s gates, fixed before the read: HELD-BENEFIT `Σ Φ_final < Σ Φ_free`; HELD-RELEASE
     `Σ(ŝ_final − s)² < Σ s²`. The final face against the earlier one is an ordering only.
+  - **The populations, fixed** (from the local manifests; Codex e9d5c60b):
+    - (a) `19-198-0000`: train-clean-100, role training, speaker 19, chapter 198 (Northanger Abbey), the whole extent
+      31440 at 16000 Hz. FLAC sha256 `bf83de38f487ca007be1ffdb160a5e64e1ade77aecd146f92ae057c5dbd77c18`; decoded PCM
+      sha256 `b37b12ba3b89e5e82f77d4766465fe5a471321c14e8f402fc508e5cbab30ca4d`; transcript file sha256
+      `b90691c57232442c3e1edd08cd59cf77feb1010e837d659181b8336b0b305fdc`.
+    - (b) `84-121123-0000`: dev-clean, role held-out, speaker 84, chapter 121123 (The Count of Monte Cristo), the whole
+      extent 33440 at 16000 Hz. FLAC sha256 `4c0f9a693f6a2f56e877dec64b26deb56d77648a138ccbac7bcc95c35e74e995`; decoded
+      PCM sha256 `a5f0d7a1e08ea58d30c32a4e17d8ed04eb2a19f377a102eb2a3a5a91ce65934f`; transcript file sha256
+      `475db76d7c94205981685ddef430853edb5e7a4df90ca29ab88214ebe517f215`.
+    - The speakers and books differ. Both are aligned at the utterance level only, with the interior unresolved. No
+      transcript enters either read.
+    - Every arrival is kept in the receipt: the first pressure (the seed), quiet arrivals, refusals and projections.
+      No future-pressure-dependent selection and no zero substitution enters any gate.
+    - A projection's fibre and selected carry are not an input reconstruction unless its own singleton certificate
+      holds.
+  - **The projection is timed apart** in both passes, per slot, from the staging, the native hop, scoring and
+    deposit.
 - **The output.** The released stream, the actual and their difference are assembled exterior from the log as WAV
   files in `.local` only, never tracked, for Brandon to hear as they are.
 - **R2 and R3 stay proposed and unbuilt** (Codex dfe6d219).

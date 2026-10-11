@@ -1416,6 +1416,7 @@ fn news_pass(b: u32, samples: &[i16], train: usize, held: usize, heldout: Option
     while from + 1 <= train + held {
         let slot_started = Instant::now();
         let training = from < train;
+        let mut project_ns = 0u128;
         // [1] Stage the prospect and both predictions BEFORE the pressure is consumed.
         let mut staged = None;
         if let Some(held_id) = &previous {
@@ -1441,11 +1442,14 @@ fn news_pass(b: u32, samples: &[i16], train: usize, held: usize, heldout: Option
             let centre: Vec<String> = (0..rows).map(|i| (0..f.len()).map(|j| carrier.remainder(i * f.len() + j) * &f[j]).sum::<Rat>().to_string()).collect();
             let radius = carrier.lattice().unit() / integer(2) * carrier.release_budget() * &norm;
             let enclosure = format!("staged remainder centre [{}], release radius {radius} (map clock {})", centre.join(", "), carrier.clock());
-            // The certified releases of both corrections, staged before the pressure is consumed (record §15).
+            // The certified projections of both corrections, staged before the pressure is consumed (record §15),
+            // timed apart from the rest of the staging.
+            let project_started = Instant::now();
             let releases: [Option<holonics::hnn::PressureProjection>; 2] = [
                 Some(prospect.project_pressure(face, Lattice::new(PCM), (-(1i64 << PCM), (1i64 << PCM) - 1), 1u64 << (PCM + 1)).unwrap()),
                 frozen.as_ref().map(|frozen| prospect.project_pressure(frozen, Lattice::new(PCM), (-(1i64 << PCM), (1i64 << PCM) - 1), 1u64 << (PCM + 1)).unwrap()),
             ];
+            project_ns = project_started.elapsed().as_nanos();
             staged = Some((prospect, corrections, norm, enclosure, releases));
         }
         let stage_ns = slot_started.elapsed().as_nanos();
@@ -1563,7 +1567,7 @@ fn news_pass(b: u32, samples: &[i16], train: usize, held: usize, heldout: Option
         previous = Some(id);
         assert_eq!(resident.constitution().commit(), commit, "ring {b}: no field or ring material moves");
         println!(
-            "§news ring {b}: slot {slots}, target {from}: stage {stage_ns} ns, refine {refine_ns} ns, score {score_ns} ns, learn {learn_ns} ns, {} ms; {note}",
+            "§news ring {b}: slot {slots}, target {from}: stage {stage_ns} ns (projection {project_ns} ns), refine {refine_ns} ns, score {score_ns} ns, learn {learn_ns} ns, {} ms; {note}",
             started.elapsed().as_millis()
         );
     }
@@ -1673,16 +1677,23 @@ fn held_pass(b: u32, samples: &[i16], faces: [&holonics::hnn::wave::TargetReceiv
     for from in 0..samples.len() {
         let slot_started = Instant::now();
         let mut staged = None;
+        let mut project_ns = 0u128;
         if let Some(held_id) = &previous {
             let prospect = reference.recorded_prospect(&resident, held_id, last, &reader).unwrap();
             let corrections = [prospect.correction(faces[0]).unwrap(), prospect.correction(faces[1]).unwrap()];
+            let project_started = Instant::now();
             let releases = [
                 prospect.project_pressure(faces[0], Lattice::new(PCM), admitted, 1u64 << (PCM + 1)).unwrap(),
                 prospect.project_pressure(faces[1], Lattice::new(PCM), admitted, 1u64 << (PCM + 1)).unwrap(),
             ];
+            project_ns = project_started.elapsed().as_nanos();
             staged = Some((prospect, corrections, releases));
         }
+        let stage_ns = slot_started.elapsed().as_nanos();
+        let refine_started = Instant::now();
         let (id, _) = reference.refine_recorded(&mut resident, &phases, &wave, from, (from == 0).then_some(bind)).unwrap();
+        let refine_ns = refine_started.elapsed().as_nanos();
+        let score_started = Instant::now();
         let mut note = String::new();
         if let (Some((prospect, corrections, releases)), Some(held_id)) = (&staged, previous.take()) {
             let arrival = reference.recorded_arrival(&resident, prospect).unwrap();
@@ -1720,7 +1731,13 @@ fn held_pass(b: u32, samples: &[i16], faces: [&holonics::hnn::wave::TargetReceiv
         }
         previous = Some(id);
         assert_eq!(resident.constitution().commit(), commit, "ring {b}: no field or ring material moves");
-        println!("§held ring {b}: slot {}, target {}: {} ns; {note}", from + 1, from + 1, slot_started.elapsed().as_nanos());
+        println!(
+            "§held ring {b}: slot {}, target {}: stage {stage_ns} ns (projection {project_ns} ns), refine {refine_ns} ns, score {} ns, {} ns; {note}",
+            from + 1,
+            from + 1,
+            score_started.elapsed().as_nanos(),
+            slot_started.elapsed().as_nanos()
+        );
     }
     assert!(kept[0] == *faces[0] && kept[1] == *faces[1], "ring {b}: both held faces are unchanged");
     let gate = |a: &Rat, b: &Rat| if a < b { "<" } else if a == b { "=" } else { ">" };
