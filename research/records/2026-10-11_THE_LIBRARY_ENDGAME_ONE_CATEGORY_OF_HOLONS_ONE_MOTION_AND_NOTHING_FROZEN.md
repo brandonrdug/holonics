@@ -46,8 +46,10 @@ and learner.**
   is a Holarchy, the joined whole with its constituents retained.
 - **Motion.** There is one law of motion, the Dirac-form advance, realized by declared schemes. Each scheme
   keeps its own conserved form and defect.
-  - The reference is the exact implicit midpoint (`holon::law::ReferenceHolon`). The HNN tick realizes it
-    locally (`hnn::propagation`, equated with the reference in `tests/propagation.rs`).
+  - The reference is the exact implicit midpoint (`holon::law::ReferenceHolon`). The HNN's ring element and
+    contact transit realize it stage by stage (`hnn::propagation`, equated in `tests/propagation.rs`). The
+    whole tick is a different declared scheme: a wave-digital network of the Holons' own midpoint words,
+    which conserves wave power rather than the Holarchy's energy (L5b, below).
   - `physics::wave` keeps its staggered telegrapher scheme, its one-neighbour cone and its staggered energy.
   - [counterexample; Epime's review, from the source equations] A midpoint solve would change propagation
     support. On a three-node open chain with unit `C`, `L`, `V = e₀`, `I = 0` and `s = h²/4`, the midpoint's
@@ -183,11 +185,22 @@ already names the junction "the wave-digital parallel adaptor"). The HNN tick is
   step.
 - **Contact.** Each contact carries a one-tick delay between a junction's output and the next arrival.
 
-The classical theorem states that such a recursion equals the trapezoidal discretization of its reference circuit
-with the delays as unit elements, and that it keeps the reference's passivity in its wave-power form. This gives
-L5's open term an exact statement: the tick is the midpoint advance of the field's Holarchy in which each
-contact's one-tick delay is declared as a unit element. That is C1 for the HNN, to be tested as an exact
-equality, not assumed.
+[proved-derived by L5b, which refuted the identification above] What holds exactly, and what does not
+(`hnn::tests::wave_digital`; [record](2026-10-11_THE_TICK_IS_A_WAVE_DIGITAL_NETWORK_OF_HOLON_WORDS_AND_NOT_THE_MIDPOINT_OF_ITS_HOLARCHY.md)):
+- **What holds.**
+  - The junction is the scattering chart of the Kirchhoff node (`DiracStructure::kirchhoff` of a column of
+    ones).
+  - Each ring's next anchor is its node law's midpoint word at the step's averaged arrivals.
+  - The tick is the ordered composition of the Holons' own midpoint words with unit-delay links.
+  - A bare contact is a unit element, and the tick has order four (`T⁴ = I` at `Y = G`).
+- **What does not hold: the tick is not the midpoint advance of `Field::holarchy`.**
+  - Its spectrum carries the eigenvalue `−1`, which no Cayley transform has.
+  - It conserves the wave power `P`, not the Holarchy's `E` (`E` moves from `1/8` to `109/392` in one
+    tick).
+  - On a three-ring chain it leaves the far ring at rest where the midpoint reaches `1/48`.
+  - Its oscillating pair is strictly slower at every admittance.
+- **What follows.** The tick needs its own declared wave-digital scheme as a `HolonLaw`. Claude's identification
+  is withdrawn.
 
 [agent-inferred] **What it changes.** It changes L7's law, and it gives G4 (the receiving tree is not a Holon at
 ports) its native form. A receiver is a globe, a Holon with an interior behind a boundary port, and its reading
@@ -862,9 +875,14 @@ owners. Each criterion is an equation or an executable comparison, never a score
    - **Acceptance:** C1 on a ring–contact–ring Holarchy with loaded rings.
    - **L5a, built** (merged at `35ad12c83`): the ring element, the contact transit and the staggered wave chain
      implement `HolonLaw` against their declared schemes.
-   - **L5b, open.** The junction is a wave digital parallel adaptor (§3b). The tick must equal, exactly, the
-     midpoint advance of the field's Holarchy with each contact's one-tick delay declared as a unit element.
-     Test that on a ring–contact–ring field, then extend it to loaded rings (G2).
+   - **L5b, built and refuted as first stated** (`502579cb6`).
+     - The junction is the Kirchhoff node's scattering chart (`JunctionLaw`).
+     - The tick is the ordered composition of the Holons' midpoint words, exactly.
+     - It is not the midpoint of `Field::holarchy`: a different spectrum, a different conserved form, a
+       different support (§3b).
+     - **Open:** the whole tick as a `HolonLaw` with a declared wave-digital scheme; the node law for a rotating
+       or resonator-bearing ring; and G2's loaded join, which needs `Holon::interconnect` to keep
+       `LoadedParametron` blockwise, a per-block scheme in `ReferenceHolon`, and the drift defect.
 6. **L6, the fluid medium executing (G3, C6).**
    - **Owner:** `physics::fluid`, `holon::law`, the thermal port.
    - **Law:** the fluid on the cell complex as a Holon, with each atlas row used only under its hypotheses.

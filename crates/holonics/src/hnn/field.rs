@@ -1882,9 +1882,12 @@ impl Field {
     /// rings in order, then each contact's `(u_a, z_a)`), assembled only when read
     /// ([`Holarchy::whole`]). The rings carry their navigators. Every element relation is read from
     /// the constitution, so the chart is never a second owner of `Θ`; a deposit is seen by building
-    /// the chart again. [agent-inferred] The chart is the continuous Holon whose tick the word takes
-    /// in wave variables; the word's junction Swing and midpoint two-port are its scattering form,
-    /// and the chart claims no more. Each contact is charted on its storage factor
+    /// the chart again. [proved-derived; `hnn::tests::wave_digital`] The chart is the continuous Holon of
+    /// the field, and the word's tick is not its midpoint advance. The tick is a wave-digital network of
+    /// the Holons' own midpoint words: the junction is the Kirchhoff node's scattering chart, each ring's
+    /// anchor is its node law's midpoint word, and the contacts are linked by unit delays. It conserves the
+    /// wave power, not this chart's energy, so its spectrum, support and conserved form differ, and the
+    /// chart claims no more than the gluing it certifies. Each contact is charted on its storage factor
     /// ([`Field::contact_holon`]), which needs no `C_a⁻¹`, so every constitution the word executes,
     /// a singular `C_a` and a channel the aeon's collapse released included, has its Holarchy.
     ///

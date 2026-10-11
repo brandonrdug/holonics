@@ -43,7 +43,12 @@ Since October 8 Claude leads the construction and Epime coordinates and reviews 
     - Helicity is read and is not conserved by this scheme.
     - A linear ring joins through a pressure port.
     - The whole-complex midpoint is a dense screened Poisson solve, so it is not the executed tick.
-- **In progress:** L7 (the globe receiver), L5b (the wave-digital equality).
+  - **L7, the globe receiver** (merged `047297c48`). An arrival is read on its interior modes through its exact
+    causal chord, as news against the port's free continuation. Its lines are irreducible factors over ℚ.
+  - **L5b, the tick is a wave-digital network of the Holons' midpoint words** (`502579cb6`). It is not the
+    midpoint of `Field::holarchy`: it conserves wave power, not the Holarchy's energy.
+- **In progress:** G13 (closing the second law in `physics::information`), G14 (interfaces that enforce
+  composition).
 - **Open:**
   - L3's resident re-chart, pair-port square and split;
   - L4;

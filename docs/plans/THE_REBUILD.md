@@ -86,8 +86,8 @@ and acceptance are in the [library endgame record](../../research/records/2026-1
 2. L2, strands with their own source incidence;
 3. L3, native charts and frames that move;
 4. L4, one held tangent over every locus kind, with ordered publication;
-5. L5, the passage over any Holarchy of media (L5a: every medium implements the Holon law; L5b: the tick as the
-   wave-digital midpoint advance of the field's Holarchy);
+5. L5, the passage over any Holarchy of media (L5a: every medium implements the Holon law; L5b: the tick as a wave-digital network of the Holons' midpoint
+   words, its own declared scheme);
 6. L6, the fluid medium;
 7. L7, plural codas and globe receivers;
 8. G11, a frontier-proportional tick and return.
