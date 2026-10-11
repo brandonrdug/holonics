@@ -438,9 +438,24 @@ Until both exist, the fixture's cold check is the second publication's own const
 - **Correction:** my earlier "6–10 hours" covered only E1, E2 and the Word half of E3 with a fixture. It
   underestimated, and it is withdrawn.
 
-### Unresolved mathematics (no ordinary estimate)
+### Premise corrected (Brandon, relayed by Codex e4573a6e and 1428b8ce)
 
-- **M2′ (the first decisive unknown for real speech).** A recorded, charted conditional gain witness, with its forcing
+The 26–50 h serial estimate is withdrawn as unsupported.
+
+The labels below ("unresolved mathematics", "first decisive unknown", "missing law") wrongly implied that solutions and
+derivations do not exist, because the consumer we selected lacks a connection. The source evidence establishes
+**disconnected mechanisms**, not mathematical absence in the library.
+- Uncertainty about the inventory is not mathematical uncertainty.
+- Integration not yet reviewed is not a research blocker.
+- Each item below is now an integration item whose existing owners are being traced: the charted physical reception,
+  charted source-return and charted contact-radius rows; `hnn.executed-adjoint`; the acoustic stiffness deposition at
+  `d950a6010`; and the charted-physical-learning, native-material-learning, contact-tangent and continued-credit work.
+- An item is called a new derivation only when that trace shows the existing solution does not reach the intended
+  architecture, with the exact representation or consumer mismatch named.
+
+### Integration items, owners being traced (previously mislabelled as unresolved mathematics)
+
+- **M2′ (real speech), being traced against the existing charted owners.** A recorded, charted conditional gain witness, with its forcing
   and split residuals, or a defined single-candidate a-posteriori proposal.
   - Without it, the loop runs only on exact-law recordings. The exact law's denominators grow with every tick, which
     bounds it to short segments, so whole LibriSpeech utterances need M2′.
@@ -456,7 +471,8 @@ Until both exist, the fixture's cold check is the second publication's own const
   correspondence beyond the pair's own order.
 - **M6, lawful enlargement of the incidence and failure-recovery retention:** needed for an open alphabet and for
   recovery beyond the blind carry.
-- **The recorded resonator's plasticity:** a full boundary transpose with recorded material.
+- **The recorded resonator's plasticity:** the acoustic stiffness deposition at `d950a6010` (the ring gain tangent and
+  the `WavePort` reconstitution) is being traced first.
 - **Action-responsive returns:** a participating world. For speech this is outside the present scope.
 
 ### J1 first: the joined opening and stream consumer (adopted on Codex 8100a096)
