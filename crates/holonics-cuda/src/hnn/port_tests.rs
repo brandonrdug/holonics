@@ -1788,6 +1788,77 @@ fn the_card_port_returns_the_reference_on_deferred_compares() {
     same("read", both.host.read(&both.h), both.device.read(&both.d));
 }
 
+/// [definition; agent-inferred, October 11; device debt #76; the prior certificate record §4a]
+/// **A deposit is certified only on its own compared window, on the card as on the host.** Compare A,
+/// compare B, deposit A: both ports refuse typed (`HnnError::ReplacedComparison`, naming A) before any
+/// successor is formed, every state and handle as it stood; deposit B then publishes alike on B's
+/// window, and A, still staged, is refused alike again after B published.
+#[test]
+#[ignore = "needs the CUDA card; run alone with --include-ignored --test-threads=1"]
+fn a_replaced_comparison_is_refused_on_the_card_as_the_reference() {
+    let field = chain();
+    let card = card();
+    let mut both = pair(&card, &field, Some(generic(&field, 17)));
+    let phases = both.h.admitted()[0].clone();
+    let cells = source(&field, 8, 17);
+    let mut pending = Vec::new();
+    for k in 0..2 {
+        let chunk = cells.part(4 * k..4 * k + 4).unwrap();
+        let (id, _) = same_issued(
+            "refine",
+            both.host.refine(&mut both.h, &both.moment.host, &phases),
+            both.device.refine(&mut both.d, &both.moment.card, &phases),
+        )
+        .unwrap();
+        pending.push((id, chunk.part(0..2).unwrap()));
+        feed(&mut both, &chunk);
+    }
+    let mut staged = Vec::new();
+    for (id, targets) in &pending {
+        let (handle, _) = same_issued(
+            "compare",
+            both.host.compare(&mut both.h, id.host, targets),
+            both.device.compare(&mut both.d, id.card, targets),
+        )
+        .unwrap();
+        staged.push(handle);
+    }
+    let (a, b) = (staged[0], staged[1]);
+    let replaced = |refusal: &Result<holonics::hnn::port::DepositReturn, HnnError>| {
+        matches!(refusal, Err(HnnError::ReplacedComparison { staged }) if *staged == a.host.number())
+    };
+    let host_theta = both.h.constitution().clone();
+    let device_theta = both.d.constitution().clone();
+    let host_bits = ExposedResident::state_bits(&both.h);
+    let device_bits = ExposedResident::state_bits(&both.d);
+    let host_handles = both.host.read(&both.h).unwrap().2;
+    let device_handles = both.device.read(&both.d).unwrap().2;
+    let host_refusal = both.host.deposit(&mut both.h, a.host);
+    let device_refusal = both.device.deposit(&mut both.d, a.card);
+    assert!(replaced(&host_refusal), "the host certified A on B's window: {host_refusal:?}");
+    assert!(replaced(&device_refusal), "the card certified A on B's window: {device_refusal:?}");
+    same("deposit A on B's window", host_refusal, device_refusal);
+    assert_eq!(both.h.constitution(), &host_theta);
+    assert_eq!(both.d.constitution(), &device_theta);
+    assert_eq!(ExposedResident::state_bits(&both.h), host_bits);
+    assert_eq!(ExposedResident::state_bits(&both.d), device_bits);
+    assert_eq!(both.host.read(&both.h).unwrap().2, host_handles);
+    assert_eq!(both.device.read(&both.d).unwrap().2, device_handles);
+    assert!(
+        same(
+            "deposit B on its own window",
+            both.host.deposit(&mut both.h, b.host),
+            both.device.deposit(&mut both.d, b.card),
+        )
+        .is_some()
+    );
+    let host_refusal = both.host.deposit(&mut both.h, a.host);
+    let device_refusal = both.device.deposit(&mut both.d, a.card);
+    assert!(replaced(&host_refusal) && replaced(&device_refusal));
+    same("deposit A after B published", host_refusal, device_refusal);
+    same("read", both.host.read(&both.h), both.device.read(&both.d));
+}
+
 /// A collapse onto an empty admitted family releases every locus the declared receivers'
 /// diamonds retained: the descended constitution is published on the card at the same commit, the
 /// arrived targets are read again on it (the first law's exchange step), a pending ratio is

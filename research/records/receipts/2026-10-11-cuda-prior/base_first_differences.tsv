@@ -1,0 +1,14 @@
+test	method	first differing field	host	card
+the_card_absorbs_each_reception_as_the_reference	deposit	bits	bits: 17055	bits: 17057
+the_card_carries_each_reception_as_the_reference	deposit	bits	bits: 17176	bits: 17137
+the_card_carries_the_pump_as_the_reference	deposit	bits	bits: 12802	bits: 12812
+the_card_carries_the_reference_on_a_generic_constitution	close_aeon	state_bits	state_bits: [41301, 41301]	state_bits: [41294, 41294]
+the_card_holds_a_rate_past_a_words_width_as_the_reference	deposit	bits	bits: 15272	bits: 15264
+the_card_port_returns_the_reference_across_a_moved_receiving_prior	deposit	bits	bits: 15200	bits: 15160
+the_card_port_returns_the_reference_on_a_generic_constitution	close_aeon	state_bits	state_bits: [41301, 41301]	state_bits: [41294, 41294]
+the_card_port_returns_the_reference_on_campaign_one	deposit	bits	bits: 248757	bits: 248374
+the_card_port_returns_the_reference_on_deferred_compares	deposit	prior_certificate	prior_certificate: Some(PriorCertificate { … })	prior_certificate: None
+the_card_port_returns_the_reference_on_the_chain	deposit	bits	bits: 17885	bits: 17846
+the_card_port_returns_the_reference_through_a_releasing_collapse	deposit	prior_certificate	prior_certificate: Some(PriorCertificate { … })	prior_certificate: None
+the_card_port_returns_the_reference_with_resonators	deposit	prior_certificate	prior_certificate: Some(PriorCertificate { … })	prior_certificate: None
+the_loaded_source_matches_with_y4_and_hop_two	close_aeon	state_bits	state_bits: [10154, 10154]	state_bits: [10147, 10147]

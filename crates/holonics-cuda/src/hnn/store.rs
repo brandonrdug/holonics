@@ -134,7 +134,10 @@ pub(crate) struct ChartStore<'c> {
 }
 
 /// The pre-publication chart state of one fallible deposit. It lives only until that call
-/// publishes or refuses; no history of completed updates is retained.
+/// publishes or refuses; no history of completed updates is retained. A deposit that re-reads two
+/// successors restores its predecessor's state before the second read and the admitted successor's
+/// after it, so it is copied within that call.
+#[derive(Clone)]
 pub(crate) struct ChartState {
     slots: BTreeMap<ChartKey, Slot>,
     used: usize,

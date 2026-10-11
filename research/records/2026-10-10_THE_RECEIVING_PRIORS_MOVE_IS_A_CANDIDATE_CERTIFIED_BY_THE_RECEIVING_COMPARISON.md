@@ -227,3 +227,46 @@ disjoint target ([publication note](receipts/2026-10-10-prior-certificate/native
   - CUDA parity or a measured late re-read refusal;
   - strict all-target Clippy.
 
+
+## 10. The card's deposit carries the admission (October 11, #76)
+
+[definition; agent-inferred] **One owner for every realization** (`hnn::reference::arrived`, at
+`a311b09ab`). §4a scoped the certificate to the host port. The CUDA port now publishes through the
+same owners, and no port can commit a moved candidate unadmitted:
+- `ArrivedComparison` holds the compared window (the pending ratio, the targets, the target phases and
+  the staged handle). It binds a deposit to its own window (`ReplacedComparison`), reads the window at
+  a constitution from the faces a realization executed (the population code `L` and the Holon ratio
+  with its excess `X`), and counts its bits, anchors included. The host's and the card's `Arrived` both
+  hold it, so their state bits count the same anchors.
+- `Successors::of` is the checked publication: the issuer and the producer are admitted by
+  `Constitution::published`, which is now crate-private, and the held successor is formed only where a
+  prior moved. `Successors::admitted` re-reads both through the caller's realization, decides with
+  `continuation::decide`, and attaches the certificate whichever branch wins.
+- The card re-reads both successors on its own word, chart store and tree mirror:
+  - the mirror moves once, and both successors are checked to carry the same tree;
+  - each successor's loci are published on the card;
+  - the store is restored to the predecessor's charts before the second read, and to the admitted
+    successor's charts after it;
+  - the normal-law mirror reads the admitted successor;
+  - any refusal restores every mirror.
+- A deposit whose window a later compare replaced is refused at the card's entry, before any successor
+  is formed (`a_replaced_comparison_is_refused_on_the_card_as_the_reference`).
+
+[measured] ([receipts](receipts/2026-10-11-cuda-prior/RECEIPT.md))
+- **At the base `39c175222`:** 31 passed and 13 failed, with the first differences in the
+  [table](receipts/2026-10-11-cuda-prior/base_first_differences.tsv). Codex's decoding stands:
+  - seven deposits published the wrong successor (the card committed the moved candidate where the
+    host's certificate held the prior), and their bits differ as a consequence;
+  - three omitted the certificate;
+  - three `close_aeon` state bits lacked the 7 bits of the anchors.
+- **At `a311b09ab`:** the GPU suite passed 45 of 45, run one test per unit under the lock (the 13
+  formerly failing tests and the new one included), with every return compared whole. The host library
+  suite passed 1342 tests, and gate 1 passed.
+- **The whole-suite read was incomplete.** Its 183 s deadline came from runs whose 13 lockstep tests
+  stopped at their first difference, so it projected a shorter workload than a passing suite. That
+  read was stopped at its deadline with 13 of 45 passed, and its deadline was not raised. The next
+  read changed the partition to one invocation per test. Two units dominate: the pump at 392,775 ms
+  and the absorbing reception at 244,992 ms, both read beside the host library suite.
+
+**Not claimed:** the certificate as a measure of learning capacity (§6); a measured late re-read
+refusal on either port; a timing of the whole suite in one invocation.

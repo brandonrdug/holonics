@@ -7344,12 +7344,16 @@ impl Constitution {
     }
 
     /// [definition; agent-inferred, October 11; the enforcement record §3] **The checked
-    /// publication transaction** a backend's resident publishes a staged deposit through: refused
-    /// unless `issuer`'s occurrence staged it ([`crate::hnn::port::Issuer::stage`]) and it was
-    /// computed on this material at this commit; then [`Constitution::deposited_within`]'s law.
-    /// The resident's `issuer` is private to it, so a deposit one resident compared is published
-    /// by no other.
-    pub fn published(
+    /// publication's moving pass**: refused unless `issuer`'s occurrence staged the deposit
+    /// ([`crate::hnn::port::Issuer::stage`]) and it was computed on this material at this commit;
+    /// then [`Constitution::deposited_within`]'s law. The resident's `issuer` is private to it, so a
+    /// deposit one resident compared is published by no other.
+    ///
+    /// [definition; agent-inferred, October 11; device debt #76] Crate-private: its successor is the
+    /// moved candidate, which commits only under the receiving comparison's admission. A backend's
+    /// resident publishes a staged deposit through [`crate::hnn::reference::Successors`] (`of`, which
+    /// calls this, then `admitted`), so no realization commits a moved candidate unadmitted.
+    pub(crate) fn published(
         &self,
         deposit: &Deposit,
         retained: &BTreeSet<Locus>,

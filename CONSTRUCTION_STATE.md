@@ -182,8 +182,10 @@ the [tone record](research/records/2026-10-10_THE_TONES_COMPLETE_CODE_MATCHED_AN
       ones (VALIDATION SHA-256 `d8cfdcc6c85378011f377e537e7d414e36c657bee12f63e8cb6da217c6da9499`,
       FILE_HASHES `a9d60cf0f226d31db8b76c0ce9c811d5e285c01969ef69c6e68ff7c939159d32`).
     - At both, the first window's complete code stays above the section word's (735 against 697).
-    - Not claimed: an all-suite pass; strict all-target Clippy, CUDA parity and the measured late re-read
-      refusal remain owed.
+    - Not claimed: an all-suite pass; strict all-target Clippy and the measured late re-read refusal remain
+      owed. CUDA parity holds since October 11 (`a311b09ab`, #76): the card publishes through the same
+      owners and passes its parity suite 45 of 45
+      ([record §10](research/records/2026-10-10_THE_RECEIVING_PRIORS_MOVE_IS_A_CANDIDATE_CERTIFIED_BY_THE_RECEIVING_COMPARISON.md#10-the-cards-deposit-carries-the-admission-october-11-76)).
   - These are results on a prefix-located chart. By themselves they do not establish formation or reuse of an
     interpretation route across unfamiliar presentations or media; within-family location and founding stay
     recognized.

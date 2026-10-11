@@ -1,0 +1,15 @@
+running 45 tests
+test cuda::tests::allocation_calibration_keeps_persistent_and_driver_failures ... ok
+test cuda::tests::allocation_calibration_retries_an_unstable_sample_without_guessing ... ok
+test cuda::tests::launch_census_attribute_numbers_match_the_cuda_driver_abi ... ok
+test cuda::tests::virtual_memory_structures_match_the_cuda_driver_abi ... ok
+test cuda::tests::zero_fill_count_is_measured_in_cuda_dwords ... ok
+test hnn::physics_tests::the_prox_deposit_on_the_card_equals_the_host_and_is_measured ... ok
+test hnn::port_tests::a_failed_ingest_leaves_no_further_reads ... ok
+test hnn::port_tests::a_located_capacity_refusal_leaves_both_ports_unchanged ... ok
+test hnn::port_tests::a_refused_deposit_restores_host_and_card_predecessors ... ok
+test hnn::port_tests::a_replaced_comparison_is_refused_on_the_card_as_the_reference ... ok
+test hnn::port_tests::key_relocation_keeps_the_open_capacity_readable ... ok
+test hnn::port_tests::sibling_moments_keep_their_counts_and_capacity_on_the_shared_clock ... ok
+test hnn::port_tests::the_card_absorbs_each_reception_as_the_reference ... PEAK_BYTES=608518144 RC=124
+WALL_MS=183036 LABEL=gpu1 EXIT=124
