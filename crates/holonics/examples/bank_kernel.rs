@@ -1753,6 +1753,159 @@ fn held_pass(b: u32, samples: &[i16], faces: [&holonics::hnn::wave::TargetReceiv
     )
 }
 
+/// **The closed loop** (the LibriSpeech record §16, R2; Codex's R2 contract 427645916). One resident receives the
+/// development recording's declared prefix `[0, P)` with the news face taught prequentially (§14's order); the face
+/// is then FROZEN. For the next `H` ticks the port is driven only by committed projections of that frozen face:
+/// each tick stages its prospect from the last pending read, authorizes the certified projection, and commits it
+/// through [`Reference::refine_released`] under `receiver::release`'s one decision law (a declared rule: release at
+/// the tolerance, otherwise hold; a hold meets no pressure). The recording's samples past `P` are never put on the
+/// wave. A matched second resident receives the same prefix and is then held every tick (the free closed loop: no
+/// pressure). After both loops, and only then, the actual continuation `s_[P, P+H)` is read exterior to score the
+/// emitted streams in PCM units: R2-CONTINUATION `Σ_H(ŝ − s)² < Σ_H s²` (the free loop emits silence). Per tick: the
+/// decision arm, the emitted index, the fibre's width and size, `Φ_c` and the unresolved energy.
+fn closed_pass(b: u32, samples: &[i16], prefix: usize, horizon: usize, tolerance: Rat) -> String {
+    use holonics::hnn::field::Current;
+    use holonics::hnn::port::{ExecutionPort, Handle};
+    use holonics::hnn::receiving::ReceivingPhases;
+    use holonics::hnn::wave::{ModalReader, TargetReceiving};
+    use holonics::hnn::{RecordingDeclaration, Reference};
+    use holonics::receiver::release::{BeyondTolerance, DecisionRule, ReleaseReturn, WithinTolerance};
+    let started = Instant::now();
+    let pcm = Rat::new(BigInt::from(1), BigInt::from(1) << PCM as usize);
+    let admitted = (-(1i64 << PCM), (1i64 << PCM) - 1);
+    let ceiling = 1u64 << (PCM + 1);
+    let rule = DecisionRule::new("release at the declared tolerance, else hold", WithinTolerance::Release, BeyondTolerance::Hold);
+    let silent = DecisionRule::new("hold: emit nothing", WithinTolerance::Hold, BeyondTolerance::Hold);
+    // Both residents: the same field, reader, port and prefix wave (the prefix only).
+    let mount = || {
+        let (field, theta, source) = joined_field(b);
+        let current = Current::at_rest(&field);
+        let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+        (field, theta, source, current, phases)
+    };
+    let t = ladder(b);
+    let a = &t / integer(QUALITY);
+    let (field, theta, source, current, phases) = mount();
+    let width = field.ring(source).width();
+    let identity = ExactRatMatrix::identity(width).unwrap();
+    let material = ResonatorMaterial::new(identity.clone(), identity.scaled(&(integer(4) * (&a * &a + &t * &t))), ExactRatMatrix::zero(width, width).unwrap(), None).unwrap();
+    let port_operands = ResonatorOperands::at_cut(source, &material, &(integer(1) / (integer(4) * &a)), &integer(1), None).unwrap();
+    let reader = ModalReader::identity(&WavePort::at_rest(port_operands.clone(), 0).unwrap(), integer(1), integer(1), integer(1)).unwrap();
+    let stream: Vec<Rat> = samples[..prefix].iter().map(|&s| Rat::from_integer(s.into()) * &pcm).collect();
+    let wave = MatchedWave::new(port_operands.admittance().clone(), port_operands.hop().clone(), stream).unwrap();
+    let bind = RecordingDeclaration { ring: source, coordinate: 0, lattice: Some(Lattice::new(STATE_LATTICE)) };
+    let features = field.word_lattice().map(|w| w.transient()).expect("the field's word lattice");
+    let bound = field.ring(field.receivers()[0].ring).width() as u64;
+    let last = phases.last_epoch();
+    let reference = Reference::new(64, u64::MAX);
+    // The prefix, taught prequentially.
+    let mut resident = reference.mount_with(&field, &current, theta).unwrap();
+    let mut face: Option<TargetReceiving> = None;
+    let mut previous: Option<holonics::hnn::port::PendingId> = None;
+    let mut taught = [0usize; 3];
+    for from in 0..prefix {
+        let prospect = previous.as_ref().map(|held| reference.recorded_prospect(&resident, held, last, &reader).unwrap());
+        let (id, _) = reference.refine_recorded(&mut resident, &phases, &wave, from, (from == 0).then_some(bind)).unwrap();
+        if let (Some(prospect), Some(held)) = (&prospect, previous.take()) {
+            let face = face.get_or_insert_with(|| TargetReceiving::founded(&reader, (phases.ring(), last), prospect.carrier().len(), 0, 1 << PCM, bound, features, Lattice::new(STATE_LATTICE)).unwrap());
+            let arrival = reference.recorded_arrival(&resident, prospect).unwrap();
+            match arrival.deposit(face) {
+                Ok(step) if step.moved => taught[0] += 1,
+                Ok(_) => taught[1] += 1,
+                Err(holonics::hnn::HnnError::CarriedStepRaises { .. }) => taught[2] += 1,
+                Err(other) => panic!("ring {b}: the prefix face: {other:?}"),
+            }
+            reference.discard(&mut resident, Handle::Pending(held)).unwrap();
+        }
+        previous = Some(id);
+    }
+    let frozen = face.expect("a prefix of at least two ticks teaches the face");
+    let kept = frozen.clone();
+    println!("§closed ring {b}: prefix {prefix} received; the face taught [published, statistics-only, refused] {taught:?}, then frozen; {} ms", started.elapsed().as_millis());
+    // The closed loop of the frozen face, and the free closed loop on a matched resident.
+    let mut emitted = Vec::with_capacity(horizon);
+    let mut arms = [0usize; 3];
+    let mut held = previous.take().expect("the prefix's last pending read");
+    for k in 0..horizon {
+        let tick_started = Instant::now();
+        let prospect = reference.recorded_prospect(&resident, &held, last, &reader).unwrap();
+        let project_started = Instant::now();
+        let (projection, authority) = prospect.authorize(&frozen, Lattice::new(PCM), admitted, ceiling).unwrap();
+        let project_ns = project_started.elapsed().as_nanos();
+        let fibre_width = authority.width().unwrap().diameter().clone();
+        let commit_started = Instant::now();
+        let commit = reference.refine_released(&mut resident, &phases, &authority, &rule, tolerance.clone(), true).unwrap();
+        let commit_ns = commit_started.elapsed().as_nanos();
+        // The emitted sample is the ACTUAL incident: the selected index under a release, silence under a hold (whose
+        // canonical index is not emitted), and the actual residual is the face's correction less what the actual tick
+        // reached.
+        let (arm, index, residual) = match &commit.decision {
+            ReleaseReturn::Released { .. } => (0, projection.index, half_quadratic(&reader, &projection.unreachable)),
+            ReleaseReturn::Hold => (1, 0, half_quadratic(&reader, &prospect.correction(&frozen).unwrap())),
+            other => {
+                println!("§closed ring {b}: tick {}: decision {other:?} commits nothing; the loop stops", prefix + k);
+                arms[2] += 1;
+                break;
+            }
+        };
+        // The emitted sample is the ACTUAL committed incident over the declared grain, checked against the arm's index.
+        let incident = commit.incident.clone().expect("a committed arm carries its actual incident");
+        assert_eq!(incident, Rat::from_integer(index.into()) * &pcm, "ring {b}: tick {}: the emitted index is the actual incident", prefix + k);
+        arms[arm] += 1;
+        emitted.push(index);
+        println!(
+            "§closed ring {b}: tick {}: project {project_ns} ns, commit {commit_ns} ns, {} ns; {} {index} (canonical {}; fibre {} wide {fibre_width}; selected Φ_c {}; actual residual ½|n − v_c(incident)|²_G {residual})",
+            prefix + k,
+            tick_started.elapsed().as_nanos(),
+            if arm == 0 { "released" } else { "held, emitted" },
+            projection.index,
+            projection.fibre.len(),
+            projection.phi
+        );
+        reference.discard(&mut resident, Handle::Pending(held)).unwrap();
+        held = commit.pending.expect("a committed tick returns its pending read");
+    }
+    assert_eq!(frozen, kept, "ring {b}: the closed loop's face stays frozen");
+    // The free closed loop: the same prefix (received only), then held every tick.
+    let (field_b, theta_b, _, current_b, phases_b) = mount();
+    let mut free_resident = reference.mount_with(&field_b, &current_b, theta_b).unwrap();
+    let mut free_previous = None;
+    for from in 0..prefix {
+        let (id, _) = reference.refine_recorded(&mut free_resident, &phases_b, &wave, from, (from == 0).then_some(bind)).unwrap();
+        if let Some(old) = free_previous.replace(id) {
+            reference.discard(&mut free_resident, Handle::Pending(old)).unwrap();
+        }
+    }
+    let mut free_held = free_previous.expect("the prefix's last pending read");
+    let zero_face = TargetReceiving::founded(&reader, (phases_b.ring(), last), frozen.statistics().0.len(), 0, 1 << PCM, bound, features, Lattice::new(STATE_LATTICE)).unwrap();
+    for _ in 0..emitted.len() {
+        let prospect = reference.recorded_prospect(&free_resident, &free_held, last, &reader).unwrap();
+        let (_, authority) = prospect.authorize(&zero_face, Lattice::new(PCM), admitted, ceiling).unwrap();
+        let commit = reference.refine_released(&mut free_resident, &phases_b, &authority, &silent, tolerance.clone(), true).unwrap();
+        assert_eq!(commit.decision, ReleaseReturn::Hold);
+        reference.discard(&mut free_resident, Handle::Pending(free_held)).unwrap();
+        free_held = commit.pending.expect("a held tick returns its pending read");
+    }
+    // Only now: the actual continuation, read exterior to score the emitted streams.
+    let actual: Vec<i64> = samples[prefix..prefix + emitted.len()].iter().map(|&s| i64::from(s)).collect();
+    let error: i64 = emitted.iter().zip(&actual).map(|(e, s)| (e - s) * (e - s)).sum();
+    let silence: i64 = actual.iter().map(|s| s * s).sum();
+    let nonzero = emitted.iter().filter(|e| **e != 0).count();
+    let gate = |a: i64, b: i64| if a < b { "<" } else if a == b { "=" } else { ">" };
+    let closing = free_resident.recording().unwrap().ticks();
+    // The fixed horizon is graded only when it was reached whole; a stopped loop is an INCOMPLETE read.
+    let graded = if emitted.len() == horizon {
+        format!("R2-CONTINUATION Σ_H(ŝ − s)² {} Σ_H s²", gate(error, silence))
+    } else {
+        format!("INCOMPLETE: the fixed horizon {horizon} was not reached ({} committed ticks); R2-CONTINUATION not graded", emitted.len())
+    };
+    format!(
+        "§closed ring {b}: prefix {prefix}, horizon {} of {horizon} ticks driven by the frozen face's committed projections; decisions [released, held, other] {arms:?}; nonzero emitted {nonzero}; Σ(ŝ − s)² {error}; Σ s² (the free loop's silence) {silence} over the committed ticks; {graded}; the free closed loop held every tick to clock {closing}; the face checked frozen; total {} ms",
+        emitted.len(),
+        started.elapsed().as_millis()
+    )
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let started = Instant::now();
@@ -1878,6 +2031,19 @@ fn main() {
                 utterance
             });
             println!("{}", news_pass(b, &samples, train, held, heldout.as_deref()));
+        }
+        Some("closed") => {
+            // closed <in.s16le> <extent> <ring> <prefix ticks> <horizon ticks> <tolerance numerator/denominator>
+            let samples = read_raw(&args[2]);
+            let extent: usize = args[3].parse().unwrap();
+            let b: u32 = args[4].parse().unwrap();
+            let prefix: usize = args[5].parse().unwrap();
+            let horizon: usize = args[6].parse().unwrap();
+            let (numerator, denominator) = args[7].split_once('/').expect("a tolerance n/d");
+            let tolerance = Rat::new(numerator.parse::<BigInt>().unwrap(), denominator.parse::<BigInt>().unwrap());
+            assert!(!samples.is_empty() && samples.len() == extent, "the decoded PCM has the manifest's native extent");
+            assert!(prefix > 2 && horizon > 0 && prefix + horizon <= extent, "a declared prefix and horizon within the utterance");
+            println!("{}", closed_pass(b, &samples, prefix, horizon, tolerance));
         }
         Some("calibrate") => {
             // calibrate <train path:extent,...> <ceiling> [threads] [rings]

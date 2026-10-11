@@ -1028,6 +1028,41 @@ struct RecordedRead<'w> {
     wave: &'w crate::hnn::wave::MatchedWave,
     from: usize,
     bind: Option<RecordingDeclaration>,
+    /// A committed projection's expected tick ([`Reference::refine_released`]): the recording's state, every
+    /// remainder and the clock the tick must leave, checked before anything is published; the read then runs on a
+    /// staged copy of the charts.
+    expected: Option<ExpectedTick<'w>>,
+}
+
+/// The tick a committed projection expects: the selected (or the held zero-drive) executed step's state, every
+/// remainder, its executed rate and the clock it reaches, with the prior carry's velocity and velocity remainder from
+/// which the actual rate is derived (`ω = (w′ + ρ′_w − ρ_w + w)/2`, the inverse tick's identity).
+pub(crate) struct ExpectedTick<'w> {
+    pub(crate) state: [&'w [Rat]; 2],
+    pub(crate) remainders: &'w crate::hnn::ring::ResonatorRemainders,
+    pub(crate) rate: &'w [Rat],
+    pub(crate) clock: usize,
+    pub(crate) prior_velocity: &'w [Rat],
+    pub(crate) prior_velocity_remainder: &'w [Rat],
+}
+
+impl ExpectedTick<'_> {
+    /// Whether the held recording `carry` is this tick: state, every remainder, clock, and the actual rate derived
+    /// from the carried states and remainders equal to the executed rate.
+    fn met_by(&self, carry: &crate::hnn::word::RecordingCarry) -> bool {
+        let width = self.rate.len();
+        let remainder = |part: &[Rat], k: usize| part.get(k).cloned().unwrap_or_else(Rat::zero);
+        let velocity = carry.state()[1];
+        let rate_met = velocity.len() == width
+            && (0..width).all(|k| {
+                let derived = (&velocity[k] + remainder(&carry.remainders().state[1], k)
+                    - remainder(self.prior_velocity_remainder, k)
+                    + &self.prior_velocity[k])
+                    / integer(2);
+                derived == self.rate[k]
+            });
+        rate_met && carry.state() == self.state && carry.remainders() == self.remainders && carry.ticks() == self.clock
+    }
 }
 
 /// [definition; agent-inferred, October 10; the departure record §17] **The producing carrier bound to its
@@ -1136,6 +1171,35 @@ impl RecordedProspect {
     ) -> Result<PressureProjection, HnnError> {
         let n = self.correction(face)?;
         self.project_of(&n, control, admitted, ceiling)
+    }
+
+    /// [definition; agent-inferred, October 11; the LibriSpeech record §16 (R2); Codex's R2 contract 427645916] **Project
+    /// and authorize**: [`Self::project_pressure`]'s receipt with its private authority, the only route to a committed
+    /// projection ([`Reference::refine_released`]). The authority binds this prospect's pending read and commit, the
+    /// recording's continuing point (ring, coordinate, operands, lattice, clock, state and remainders), the selected
+    /// index and pressure, its selected executed step whole, the clock it reaches and the argmin fibre's pressures.
+    pub fn authorize(
+        &self,
+        face: &crate::hnn::wave::TargetReceiving,
+        control: crate::hnn::constitution::Lattice,
+        admitted: (i64, i64),
+        ceiling: u64,
+    ) -> Result<(PressureProjection, ProjectionAuthority), HnnError> {
+        let n = self.correction(face)?;
+        let projection = self.project_of(&n, control, admitted, ceiling)?;
+        let unit = control.unit();
+        let authority = ProjectionAuthority {
+            pending: self.pending,
+            commit: self.commit,
+            chart: self.chart,
+            carrier: self.carrier.clone(),
+            carry: self.carry.clone(),
+            pressure: projection.pressure.clone(),
+            step: projection.step.clone(),
+            clock: projection.clock,
+            fibre: projection.fibre.iter().map(|s| Rat::from_integer((*s).into()) * &unit).collect(),
+        };
+        Ok((projection, authority))
     }
 
     pub(crate) fn project_of(&self, n: &[Rat], control: crate::hnn::constitution::Lattice, admitted: (i64, i64), ceiling: u64) -> Result<PressureProjection, HnnError> {
@@ -1275,6 +1339,76 @@ pub struct PressureProjection {
     pub affine: Rat,
     pub window: (i64, i64),
     pub epsilon: Rat,
+}
+
+/// [definition; agent-inferred, October 11; the LibriSpeech record §16 (R2); the reviewer's 4b2c7b59] **A
+/// projection's commit receipt** ([`Reference::refine_released`]): the decision `receiver::release` returned; the
+/// ACTUAL incident and executed step when committed (under `Hold`, zero and the zero-drive step, distinct from the
+/// authority's selected ones); and the new pending read. Nothing is committed under any other arm.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ProjectionCommit {
+    pub decision: crate::receiver::release::ReleaseReturn,
+    pub incident: Option<Rat>,
+    pub step: Option<crate::hnn::ring::ResonatorStep>,
+    pub pending: Option<PendingId>,
+}
+
+/// [definition; agent-inferred, October 11; the LibriSpeech record §16 (R2)] **A projection's authority**
+/// ([`RecordedProspect::authorize`]): opaque; every field is private and the only constructor is `authorize`.
+/// [`Reference::refine_released`] borrows it and alone may commit it. A commit advances the held recording, so the
+/// same authority is then spent by producer mismatch; reuse of an equal copy on equivalent producer data is what the
+/// scoped contract permits (no resident identity is claimed).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ProjectionAuthority {
+    pending: PendingId,
+    commit: u64,
+    chart: (usize, usize),
+    carrier: Vec<Rat>,
+    carry: crate::hnn::word::RecordingCarry,
+    pressure: Rat,
+    step: crate::hnn::ring::ResonatorStep,
+    clock: usize,
+    fibre: Vec<Rat>,
+}
+
+impl ProjectionAuthority {
+    /// The same authority read at another chart (a guard's differing-chart case only).
+    #[cfg(test)]
+    pub(crate) fn at_chart(&self, chart: (usize, usize)) -> Self {
+        Self { chart, ..self.clone() }
+    }
+
+    /// The selected pressure.
+    pub fn pressure(&self) -> &Rat {
+        &self.pressure
+    }
+
+    /// The clock the selected tick reaches.
+    pub fn clock(&self) -> usize {
+        self.clock
+    }
+
+    /// **The argmin fibre's width**, through the receiver's width owner ([`crate::receiver::face::ReceiverWidth::
+    /// declared`], computed here exactly): the fibre is one-dimensional and kept whole in increasing order, so its
+    /// supremum diameter is `max(a) − min(a)`, attained by its two extrema (a `Pair` witness over the whole fibre), or
+    /// zero with a `Point` witness for a singleton. A lawful partition of the width computation: no pairwise
+    /// enumeration and no family cap trims the fibre.
+    pub fn width(&self) -> Result<crate::receiver::face::ReceiverWidth, HnnError> {
+        use crate::receiver::face::{DiameterNorm, ReceiverWidth, WidthWitness};
+        let read = self.fibre.len();
+        let (diameter, attaining) = match (self.fibre.first(), self.fibre.last()) {
+            (Some(low), Some(high)) if read > 1 => (high - low, WidthWitness::Pair { left: 0, right: read - 1 }),
+            _ => (Rat::zero(), WidthWitness::Point),
+        };
+        Ok(ReceiverWidth::declared(
+            "the recording port",
+            "a pressure projection's whole argmin fibre (one-dimensional, in increasing order)",
+            DiameterNorm::Supremum,
+            diameter,
+            attaining,
+            read,
+        )?)
+    }
 }
 
 /// [definition; agent-inferred, October 11; Codex's consumer 989b4a18] **A recorded arrival**
@@ -1430,6 +1564,8 @@ impl Reference {
             resident.constitution.commit(),
         )?;
         let id = PendingId(resident.next_handle()?);
+        // A committed projection reads on a staged copy of the charts, published only with the rest.
+        let mut staged_charts = recorded.as_ref().filter(|read| read.expected.is_some()).map(|_| resident.charts.clone());
         let field = &resident.field;
         let start = Instant::now();
         let (word, faces) = match &recorded {
@@ -1448,10 +1584,14 @@ impl Reference {
                         });
                     }
                 };
+                let charts = match staged_charts.as_mut() {
+                    Some(staged) => staged,
+                    None => &mut resident.charts,
+                };
                 ratio.read_recorded_on(
                     field,
                     &resident.constitution,
-                    &mut resident.charts,
+                    charts,
                     &opening,
                     recording,
                     read.wave,
@@ -1463,6 +1603,14 @@ impl Reference {
             Some(_) => Some(word.recording_carry()?),
             None => None,
         };
+        // The consumer equation of a committed projection, before anything is published.
+        if let (Some(RecordedRead { expected: Some(expected), .. }), Some(carry)) = (&recorded, &recording_carry) {
+            if !expected.met_by(carry) {
+                return Err(HnnError::Unadmitted {
+                    reason: "a committed tick equals its projection's expected executed step, checked before publication",
+                });
+            }
+        }
         let read = start.elapsed();
         let ended = match self.reception {
             Reception::Rest => None,
@@ -1470,7 +1618,6 @@ impl Reference {
         };
         let start = Instant::now();
         let released = word.released()?;
-        resident.tally.read(&released.charts);
         let path = path_attenuation(
             field,
             ratio.anchor(),
@@ -1521,6 +1668,12 @@ impl Reference {
             word: word.keep(),
             faces: faces.clone(),
         };
+        // Publication. On the expected-tick (staged) path nothing before this line changed the resident; an ordinary
+        // read has already refined the resident's charts in place.
+        resident.tally.read(&released.charts);
+        if let Some(staged) = staged_charts {
+            resident.charts = staged;
+        }
         resident.wall.refine_read += read;
         resident.wall.release += start.elapsed();
         resident.next = id.0;
@@ -1590,7 +1743,103 @@ impl Reference {
             });
         }
         resident.admit_recorded_current()?;
-        self.refine_read(resident, None, phases, Some(RecordedRead { wave, from, bind }))
+        self.refine_read(resident, None, phases, Some(RecordedRead { wave, from, bind, expected: None }))
+    }
+
+    /// The staged recorded refine with a declared expected tick (crate-private): the transaction
+    /// [`Self::refine_released`] runs, exposed so a guard can reach its post-tick refusal with a wrong expectation.
+    pub(crate) fn refine_expected(
+        &self,
+        resident: &mut Resident,
+        phases: &ReceivingPhases,
+        wave: &crate::hnn::wave::MatchedWave,
+        expected: ExpectedTick<'_>,
+    ) -> Result<PendingId, HnnError> {
+        if !matches!(self.reception, Reception::Carry(Absorption::Nothing)) {
+            return Err(HnnError::Unadmitted { reason: "a recorded refine carries the motion, absorbing nothing" });
+        }
+        resident.admit_recorded_current()?;
+        Ok(self.refine_read(resident, None, phases, Some(RecordedRead { wave, from: 0, bind: None, expected: Some(expected) }))?.0)
+    }
+
+    /// [definition; agent-inferred, October 11; the LibriSpeech record §16 (R2); Codex's R2 contract 427645916 and the
+    /// reviewer's 4b2c7b59] **Commit a projection to the native port** (host `Reference` only), the closed loop's one
+    /// step. The emission is decided by `receiver::release`'s one decision law: the options are assembled from the
+    /// authority's own argmin fibre width at the caller's declared `tolerance` (no probe offered; `bridges` declared),
+    /// and `law` decides through [`crate::receiver::release::release`], which checks every return. The fibre's width
+    /// certifies this argmin action family; it is not an uncertainty about learned material, nor an identification of
+    /// a true future pressure.
+    /// - `Released`: the authority's selected pressure is the port's incident, and its selected executed step is the
+    ///   expected tick.
+    /// - `Hold`: nothing is emitted; the port meets no pressure (declared free evolution), and the expected tick is
+    ///   the full zero-drive step from the same carry, distinct from the selected one.
+    /// - `Widen`, `Ask`, `NoContinuation`: returned uncommitted; nothing changes and the caller's loop stops.
+    ///
+    /// Admitted on equivalent prospective data, with no resident identity claimed (pending and commit identifiers are
+    /// resident-local): the resident's held recording, its pending read's kept recording carry, that read's carrier at
+    /// the authority's chart and both commits must equal, in every part the projection read, the authority's producer;
+    /// so the commit is exactly one hop from that producer. The commit is the ordinary recorded refine on a
+    /// one-amplitude matched wave of the incident (a slot of more than one recorded tick is refused before any
+    /// change), staged: its charts are read on a copy and its consumer equation (the held recording's state, every
+    /// remainder and clock equal the expected tick, and the actual rate derived through the inverse tick's identity
+    /// `ω = (w′ + ρ′_w − ρ_w + w)/2` equals the expected executed rate) is checked before anything is published, so a
+    /// refusal leaves the resident whole. Returns the receipt; the new pending
+    /// read's kept Word supplies the next carrier. No teacher pressure, archive or refresh enters.
+    #[allow(clippy::too_many_arguments)]
+    pub fn refine_released(
+        &self,
+        resident: &mut Resident,
+        phases: &ReceivingPhases,
+        authority: &ProjectionAuthority,
+        law: &dyn crate::receiver::release::DecisionLaw,
+        tolerance: Rat,
+        bridges: bool,
+    ) -> Result<ProjectionCommit, HnnError> {
+        use crate::receiver::release::{LawfulOptions, ReleaseReturn, release};
+        let producer = resident
+            .pending
+            .get(&authority.pending)
+            .and_then(|slot| slot.kept.as_ref())
+            .filter(|kept| kept.commit == authority.commit)
+            .map(|kept| kept.word.recording_carry())
+            .transpose()?;
+        if phases.junction_steps().checked_sub(1) != Some(1) {
+            return Err(HnnError::Unadmitted { reason: "a committed projection is exactly one recorded tick per slot" });
+        }
+        let ring = resident.pending.get(&authority.pending).map(|slot| slot.ratio.phases().ring());
+        let carrier = self.receiving_carrier(resident, &authority.pending).ok().and_then(|read| {
+            read.epochs.iter().position(|&e| e == authority.chart.1).map(|at| read.carriers[at].clone())
+        });
+        if ring != Some(authority.chart.0)
+            || producer.as_ref() != Some(&authority.carry)
+            || carrier.as_ref() != Some(&authority.carrier)
+            || resident.constitution.commit() != authority.commit
+            || resident.recording.as_ref() != Some(&authority.carry)
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "a committed projection is one hop from an equal producer: held recording, pending read, chart and carrier, commits",
+            });
+        }
+        let options = LawfulOptions::assemble(&authority.width()?, tolerance, None, bridges)?;
+        let decision = release(law, &options)?;
+        let carry = &authority.carry;
+        let (incident, step) = match &decision {
+            ReleaseReturn::Released { .. } => (authority.pressure.clone(), authority.step.clone()),
+            ReleaseReturn::Hold => (Rat::zero(), carry.prospect_step(&Rat::zero(), carry.lattice().as_ref())?),
+            _ => return Ok(ProjectionCommit { decision, incident: None, step: None, pending: None }),
+        };
+        let operands = carry.operands();
+        let wave = crate::hnn::wave::MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), vec![incident.clone()])?;
+        let expected = ExpectedTick {
+            state: [&step.state[0], &step.state[1]],
+            remainders: step.remainders(),
+            rate: &step.rate,
+            clock: authority.clock,
+            prior_velocity: carry.state()[1],
+            prior_velocity_remainder: &carry.remainders().state[1],
+        };
+        let pending = self.refine_expected(resident, phases, &wave, expected)?;
+        Ok(ProjectionCommit { decision, incident: Some(incident), step: Some(step), pending: Some(pending) })
     }
 
     /// [definition; agent-inferred, October 10; the departure record §17] **One certified step of the port's

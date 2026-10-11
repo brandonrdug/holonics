@@ -432,3 +432,152 @@ fn a_projection_keeps_its_aliasing_fibre_and_meets_the_complete_family() {
     }
     assert_eq!(best.unwrap(), (projection.index, projection.phi.clone()));
 }
+
+/// A forging law: it claims a release whatever the width ([`crate::receiver::release::release`] must refuse it).
+struct Forger;
+
+impl crate::receiver::release::DecisionLaw for Forger {
+    fn name(&self) -> &str {
+        "forger"
+    }
+
+    fn decide(&self, _: &crate::receiver::release::LawfulOptions) -> crate::receiver::release::ReleaseReturn {
+        crate::receiver::release::ReleaseReturn::Released { width: Rat::zero(), tolerance: Rat::zero() }
+    }
+}
+
+/// **A committed projection is its selected native tick** (the LibriSpeech record §16, R2; the reviewer's 4b2c7b59):
+/// under the one decision law, a singleton fibre is released at tolerance zero and the committed tick's state,
+/// remainders and clock equal the projection's selected executed step; the next carrier is read from the new pending's
+/// own kept Word. A plural (aliasing) fibre is held beyond tolerance zero: the port meets no pressure and the receipt's
+/// actual step is the full zero-drive step, distinct from the selected one. A law forging a release outside its
+/// tolerance, a spent authority and an authority whose producer differs (another resident's recording on another
+/// lattice) are refused, each leaving the resident whole (its complete state unchanged).
+#[test]
+fn a_committed_projection_is_its_selected_native_tick() {
+    use crate::receiver::release::{BeyondTolerance, DecisionRule, ReleaseReturn, WithinTolerance};
+    let (field, theta) = bank_field();
+    let mut bench = bench_on(&field, theta.clone(), 32);
+    let wave = wave_of(&bench, pressures(16, 3));
+    let rule = DecisionRule::new("release at its tolerance, else hold", WithinTolerance::Release, BeyondTolerance::Hold);
+    let whole = |bench: &Bench| format!("{:?}", bench.resident);
+    // Train a face on a few arrivals so its correction is nonzero.
+    let mut held = bench.refine(&wave, 0);
+    let mut face = bench.face(&held);
+    for from in 1..8 {
+        let prospect = bench.stage(&held).unwrap();
+        let next = bench.refine(&wave, from);
+        let arrival = bench.reference.recorded_arrival(&bench.resident, &prospect).unwrap();
+        let _ = arrival.deposit(&mut face);
+        bench.reference.discard(&mut bench.resident, Handle::Pending(held)).unwrap();
+        held = next;
+    }
+    // Released: the committed tick is the selected executed step.
+    let prospect = bench.stage(&held).unwrap();
+    let (projection, authority) = prospect.authorize(&face, Lattice::new(15), (-(1i64 << 15), (1i64 << 15) - 1), 1 << 16).unwrap();
+    let before = bench.resident.recording().unwrap().clone();
+    let commit = bench.reference.refine_released(&mut bench.resident, &bench.phases, &authority, &rule, Rat::zero(), true).unwrap();
+    assert!(matches!(commit.decision, ReleaseReturn::Released { .. }), "{:?}", commit.decision);
+    assert_eq!(commit.incident.as_ref(), Some(&projection.pressure));
+    assert_eq!(commit.step.as_ref(), Some(&projection.step));
+    let after = bench.resident.recording().unwrap().clone();
+    assert_eq!(after.ticks(), before.ticks() + 1);
+    assert_eq!(after.state(), [projection.step.state[0].as_slice(), projection.step.state[1].as_slice()]);
+    assert_eq!(after.remainders(), projection.step.remainders());
+    let pending = commit.pending.unwrap();
+    // The authority is spent: one hop on, it is refused, the resident whole.
+    let snapshot = whole(&bench);
+    assert!(bench.reference.refine_released(&mut bench.resident, &bench.phases, &authority, &rule, Rat::zero(), true).is_err());
+    assert_eq!(whole(&bench), snapshot);
+    // The next carrier comes from the new pending's own kept Word.
+    let next = bench.stage(&pending).unwrap();
+    assert_eq!(next.clock(), after.ticks());
+    // A plural (aliasing) fibre: a forged release is refused whole; the rule holds and the port meets no pressure.
+    let silent = bench.face(&pending);
+    let (fine, plural) = next.authorize(&silent, Lattice::new(60), (-4, 4), 9).unwrap();
+    assert_eq!(fine.fibre.len(), 9);
+    let snapshot = whole(&bench);
+    assert!(bench.reference.refine_released(&mut bench.resident, &bench.phases, &plural, &Forger, Rat::zero(), true).is_err(), "a forged release");
+    assert_eq!(whole(&bench), snapshot);
+    let free = after.prospect_step(&Rat::zero(), after.lattice().as_ref()).unwrap();
+    let commit = bench.reference.refine_released(&mut bench.resident, &bench.phases, &plural, &rule, Rat::zero(), true).unwrap();
+    assert_eq!(commit.decision, ReleaseReturn::Hold);
+    assert_eq!(commit.incident, Some(Rat::zero()));
+    assert_eq!(commit.step.as_ref(), Some(&free));
+    let held_tick = bench.resident.recording().unwrap();
+    assert_eq!(held_tick.state(), [free.state[0].as_slice(), free.state[1].as_slice()]);
+    assert_eq!(held_tick.remainders(), free.remainders());
+    assert_eq!(held_tick.ticks(), after.ticks() + 1);
+    // An authority whose producer differs (another resident, its recording on another lattice) is refused whole.
+    let mut other = bench_on(&field, theta, 30);
+    let other_wave = wave_of(&other, pressures(4, 0));
+    let first = other.refine(&other_wave, 0);
+    let foreign = other.stage(&first).unwrap();
+    let (_, foreign) = foreign.authorize(&other.face(&first), Lattice::new(15), (-8, 8), 17).unwrap();
+    let snapshot = whole(&bench);
+    assert!(bench.reference.refine_released(&mut bench.resident, &bench.phases, &foreign, &rule, Rat::zero(), true).is_err());
+    assert_eq!(whole(&bench), snapshot);
+}
+
+/// **The commit transaction refuses whole after its staged tick** (the reviewer, 6dfc6965): an expected tick wrong in
+/// its clock, its rate or its state reaches the parity check after the staged Word has run and its charts were read on
+/// a copy; each is refused, and the complete resident (its whole state) is unchanged. An authority read at another
+/// chart is refused before any work.
+#[test]
+fn a_commit_refuses_whole_after_its_staged_tick() {
+    use crate::hnn::reference::ExpectedTick;
+    use crate::receiver::release::{BeyondTolerance, DecisionRule, WithinTolerance};
+    let (field, theta) = bank_field();
+    let mut bench = bench_on(&field, theta, 32);
+    let wave = wave_of(&bench, pressures(8, 9));
+    let held = bench.refine(&wave, 0);
+    let whole = |bench: &Bench| format!("{:?}", bench.resident);
+    let carry = bench.resident.recording().unwrap().clone();
+    let free = carry.prospect_step(&Rat::zero(), carry.lattice().as_ref()).unwrap();
+    let operands = carry.operands();
+    let silence = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), vec![Rat::zero()]).unwrap();
+    let mut wrong_rate = free.rate.clone();
+    wrong_rate[0] += rat(1, 1 << 20);
+    let mut wrong_state = free.state[0].clone();
+    wrong_state[0] += rat(1, 1 << 20);
+    let cases: [(usize, &[Rat], &[Rat]); 3] = [
+        (carry.ticks() + 5, &free.rate, &free.state[0]),
+        (carry.ticks() + 1, &wrong_rate, &free.state[0]),
+        (carry.ticks() + 1, &free.rate, &wrong_state),
+    ];
+    for (clock, rate, displacement) in cases {
+        let snapshot = whole(&bench);
+        let expected = ExpectedTick {
+            state: [displacement, &free.state[1]],
+            remainders: free.remainders(),
+            rate,
+            clock,
+            prior_velocity: carry.state()[1],
+            prior_velocity_remainder: &carry.remainders().state[1],
+        };
+        assert!(bench.reference.refine_expected(&mut bench.resident, &bench.phases, &silence, expected).is_err());
+        assert_eq!(whole(&bench), snapshot, "the resident is whole after a refused staged tick");
+    }
+    // The right expectation commits.
+    let expected = ExpectedTick {
+        state: [&free.state[0], &free.state[1]],
+        remainders: free.remainders(),
+        rate: &free.rate,
+        clock: carry.ticks() + 1,
+        prior_velocity: carry.state()[1],
+        prior_velocity_remainder: &carry.remainders().state[1],
+    };
+    let pending = bench.reference.refine_expected(&mut bench.resident, &bench.phases, &silence, expected).unwrap();
+    assert_eq!(bench.resident.recording().unwrap().ticks(), carry.ticks() + 1);
+    // An authority read at another chart is refused before any work.
+    let prospect = bench.stage(&pending).unwrap();
+    let (_, authority) = prospect.authorize(&bench.face(&pending), Lattice::new(15), (-8, 8), 17).unwrap();
+    let (ring, epoch) = prospect.chart();
+    let rule = DecisionRule::new("release at its tolerance, else hold", WithinTolerance::Release, BeyondTolerance::Hold);
+    for chart in [(ring + 1, epoch), (ring, epoch + 1)] {
+        let snapshot = whole(&bench);
+        assert!(bench.reference.refine_released(&mut bench.resident, &bench.phases, &authority.at_chart(chart), &rule, Rat::zero(), true).is_err());
+        assert_eq!(whole(&bench), snapshot);
+    }
+    let _ = held;
+}

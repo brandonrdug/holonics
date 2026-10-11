@@ -1249,3 +1249,90 @@ pending]
       - the cross-encoding face and clock admission;
       - the coupling contact's deposition.
     - An annotation lookup establishes no consumer join or encoding square.
+
+## 16. R2: a frozen face's projection drives the native port (the closed loop)
+
+[definition; agent-inferred, October 11; Codex's R2 contract 427645916 and the proposal 4e59f14d; source review
+pending]
+- **The law** (atlas `hnn.recorded-projection-commit`).
+  - `RecordedProspect::authorize` returns the §15 receipt with an opaque `ProjectionAuthority`: the pending read and
+    commit, the recording carry, the selected pressure and its executed step whole, the clock it reaches and the
+    argmin fibre's pressures. Nothing else constructs it.
+  - `Reference::refine_released` decides the emission through `receiver::release`'s one decision law. The options
+    are assembled from the fibre's own width (`width_over_readings`, supremum norm), never declared. `Released`
+    commits the pressure. `Hold` emits nothing, so the port meets no pressure (declared). Other arms commit nothing.
+  - Admitted on equivalent prospective data, with no resident identity claimed: pending and commit identifiers are
+    resident-local. The resident's held recording, its pending read's kept recording carry, that read's carrier at
+    the authority's chart and both commits must equal the authority's producer in every part the projection read
+    (the reviewer, 4b2c7b59).
+  - The commit is the ordinary recorded refine on a one-amplitude matched wave: the same native tick.
+  - It is staged. The charts are read on a copy, and the consumer equation is checked before anything is
+    published: the held recording's state, every remainder and the clock equal the expected tick, and the actual
+    rate, derived through the inverse tick's identity `ω = (w′ + ρ′_w − ρ_w + w)/2`, equals the expected executed
+    rate (Codex 2c1245d2). Under `Released` the expected tick is the selected executed step; under
+    `Hold` it is the full zero-drive step from the same carry. A refusal leaves the resident whole.
+  - The receipt (`ProjectionCommit`) keeps the decision, the ACTUAL incident and executed step, and the new
+    pending. Under `Hold` these are zero and the zero-drive step, distinct from the selected ones, and the residual
+    reported is the face's correction less what the actual tick reached. An uncommitted canonical index is never
+    logged as generated. `Widen`, `Ask` and `NoContinuation` commit nothing, and the loop stops.
+  - The fibre's width certifies this argmin action family, not an uncertainty about learned material and not an
+    identification of a true future pressure.
+  - The next carrier is read from the new pending's own kept Word. No teacher pressure, archive or refresh enters.
+- **The read** (fixed before it).
+  - The development recording's declared prefix `[0, P)` is received with the news face taught prequentially, then
+    frozen. The next `H` ticks are driven only by its committed projections, under a declared rule: release at the
+    declared tolerance, otherwise hold.
+  - A matched resident receives the same prefix and is held every tick: the free closed loop, silence.
+  - The recording's samples past `P` are never on the wave. They are read exterior only after both loops, to score
+    the emitted streams in PCM units.
+  - Gates:
+    - mechanism: parity on every committed tick, and every decision returned by `release`;
+    - behaviour: R2-CONTINUATION `Σ_H(ŝ − s)² < Σ_H s²`, reported with the decision-arm counts.
+  - No listening presentation before its acceptance.
+  - Scope: the frozen face has been taught the prefix only, so the horizon is the recording's held future, never
+    received by the field or the face (the reviewer, 6dfc6965). This supersedes the earlier proposal's face taught on
+    the whole utterance.
+  - Receipt: each emitted sample is the ACTUAL committed incident over the declared grain, asserted equal to the arm's
+    index. A loop stopped short of the fixed horizon is an INCOMPLETE read, and R2-CONTINUATION is not graded on its
+    shorter prefix.
+- **Guards** (`a_committed_projection_is_its_selected_native_tick`):
+  - a released singleton fibre commits exactly its selected step, and the receipt's incident and step are the
+    selected ones;
+  - the next carrier comes from the new pending;
+  - an aliasing fibre is held beyond tolerance zero, and the receipt's actual step is the full zero-drive step;
+  - each refusal leaves the resident's complete state unchanged: the spent authority one hop on, a forged release
+    (refused by `release`), and an authority whose producer differs (another resident's recording on another
+    lattice).
+- **R3, the first paired contact** (the reviewer, 4b2c7b59; Codex 6f32ed4c). No word alignment is needed for the
+  first contact.
+  - The manifests pair two whole passages under one utterance identity. A contact between their two terminal
+    sections, each in its own frame and clock, is a lawful coarse receiver. Interior times are not interpolated, and
+    no word boundary is invented. A finer contact family with interior claims would need word timing (`aeon::join`
+    supplies no positive rate map across the interior ticks).
+  - The construction, at paired utterance `i`'s terminal contact:
+    - `f_A` is read from the ACTUAL acoustic Word and `y_T` from the ACTUAL encoded transcript Word, each with its own
+      terminal clock, frame and producing commit;
+    - `W_AT : V_A → V_T` is learned contact material, with `r = W_AT f_A − y_T` and `Φ = ½ rᵀ G_T r`;
+    - the reached covectors are `g_W = G_T r f_Aᵀ`, `g_A = W_ATᵀ G_T r` and `g_T = −G_T r`;
+    - with both source constitutions frozen and only `W_AT` admitted to deposit, the return stops at that locus and
+      claims neither Word's unavailable transpose.
+  - The binding (Codex 33957134). One completed endpoint pair is bound by the manifest utterance identity, never by
+    a shared local epoch integer or by proportional sample or token positions: the two clocks may have unrelated
+    lengths. The contact receiver carries each source's terminal phase, winding and declared frame transport. The
+    reader, frame, metric and the feature and target grains are fixed at the contact. A change of `G` or of the
+    encoded chart needs a rebase law or a typed refusal, never reuse of the old statistics.
+  - The native owner still to build: a participating contact that binds the two pending reads and the learned
+    material, stages its prediction before the target's reception, receives the endpoint comparison, deposits once
+    at that locus, and makes its successor relation alter a native receiving or release consumer. Its port and
+    power effects are declared if its output drives a participant.
+    - The first successor consumer, proposed: the staged prediction `ŷ_T = W_AT f_A`, read at the transcript side's
+      endpoint receiver with its decoder fibre reported, and decided through `receiver::release`. The coupling's
+      learning is judged there.
+    - `Encoding::squares` checks the entry chart, not the final native reading's injectivity. A transcript-release
+      claim needs its decoder equation and fibre at that endpoint.
+    - A sidecar fit on copied endpoint vectors is not that contact.
+    - The located transcript chart (`TransportLocation::locate_bounded → PassageChart::located → Encoding::squares
+      → Encoded::through`) is its preparatory operand, not paired learning. A bounded `Unresolved` never becomes a
+      unique chart.
+    - At the first consumer, the transcript endpoint reading's decoder fibre is reported, and no full transcript
+      recovery is claimed from the endpoint `Φ` alone.
