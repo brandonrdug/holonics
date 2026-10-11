@@ -1,0 +1,69 @@
+{
+ "unit": "holonics-opus-s7decode-5f534569.service",
+ "admitted_before_native_work": true,
+ "admission": {
+  "cgroup": "/user.slice/user-1000.slice/user@1000.service/holonics.slice/holonics-dev.slice/holonics-dev-opus.slice/holonics-opus-s7decode-5f534569.service",
+  "unit_memory_max": "1073741824",
+  "unit_swap_max": "0",
+  "parent": "/user.slice/user-1000.slice/user@1000.service/holonics.slice/holonics-dev.slice/holonics-dev-opus.slice",
+  "parent_memory_max": "8589934592",
+  "parent_swap_max": "0",
+  "parent_is_slice": true,
+  "pid": 1231852,
+  "admitted": true
+ },
+ "controller": {
+  "cgroup": "/user.slice/user-1000.slice/user@1000.service/holonics.slice/holonics-dev.slice/holonics-dev-opus.slice/holonics-opus-ctrl-s7decode-1231839.service",
+  "parent": "/user.slice/user-1000.slice/user@1000.service/holonics.slice/holonics-dev.slice/holonics-dev-opus.slice",
+  "parent_memory_max": "8589934592",
+  "parent_swap_max": "0",
+  "own_memory_max": "268435456"
+ },
+ "job_inside_its_unit": false,
+ "unit_readback": {
+  "Result": "success",
+  "ExecMainStatus": "0",
+  "Slice": "holonics-dev-opus.slice",
+  "ControlGroup": "",
+  "MemoryCurrent": "[not set]",
+  "MemoryPeak": "10756096",
+  "MemoryMax": "1073741824",
+  "MemorySwapMax": "0"
+ },
+ "slice_readback": {
+  "ControlGroup": "/user.slice/user-1000.slice/user@1000.service/holonics.slice/holonics-dev.slice/holonics-dev-opus.slice",
+  "MemoryCurrent": "10858496",
+  "MemoryPeak": "19529728",
+  "MemoryMax": "8589934592",
+  "MemorySwapMax": "0"
+ },
+ "memory_events": {
+  "unit": {},
+  "slice": {
+   "low": "0",
+   "high": "0",
+   "max": "0",
+   "oom": "0",
+   "oom_kill": "0",
+   "oom_group_kill": "0",
+   "sock_throttled": "0"
+  },
+  "controller": {
+   "low": "0",
+   "high": "0",
+   "max": "0",
+   "oom": "0",
+   "oom_kill": "0",
+   "oom_group_kill": "0",
+   "sock_throttled": "0"
+  }
+ },
+ "outside_the_slice": "only the systemd-run --wait client of enclose.sh, which computes nothing and waits on the controller unit",
+ "encloses": "the slice holds the controller service (this readback and the systemd-run client) and the job service (the pre-exec admission, the timeout, the native command and its descendants)",
+ "exit": "0",
+ "result": "success",
+ "wall_ns": 183176469,
+ "systemd_run_rc": 0,
+ "systemd_run_stderr": "",
+ "quiescent_after_stop": true
+}
