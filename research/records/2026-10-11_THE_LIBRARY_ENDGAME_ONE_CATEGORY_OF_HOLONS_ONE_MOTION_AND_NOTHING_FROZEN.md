@@ -883,10 +883,14 @@ owners. Each criterion is an equation or an executable comparison, never a score
            standard axioms only;
          - the actual consumer `Framework.HolonObject` passes its 180 queries on the exact accepted F9 object;
          - the accepted subset's postseal passes.
-       - The whole `Holonics.HNN` aggregate consumer is incomplete. Its producing partition stopped early on its
-         own projection: `Compression.Landmark.Context.Tree` compiled in `34831697329` ns against the frozen
-         `34378738838` ns unit. That is a projection miss before any Tree query ran, not a refusal. The next read
-         changes the declared partition, not the bound.
+       - The whole `Holonics.HNN` aggregate consumer first ran incomplete. Its producing partition stopped early on
+         its own projection: `Compression.Landmark.Context.Tree` compiled in `34831697329` ns against the frozen
+         `34378738838` ns unit, a projection miss before any Tree query ran, not a refusal. That failed grade stays.
+         The re-forecast read on unchanged source then accepted it:
+         - Tree with 102 of 102 standard selectors;
+         - all 30 individual producer units, plus 19 source-current frontier objects;
+         - the actual HNN import with 4 of 4 standard selectors;
+         - the complete composite postseal (Codex's sole validator, October 11).
        - **The Rust half, built for stiffness on the exact word** (`hnn::constitution::certify_held_growth`, its
          reading `DepositReading::held_certified`; the held state reaches it through the loaded witness,
          `FiniteContactSpans::holding`, from `ContactCut`'s change).
