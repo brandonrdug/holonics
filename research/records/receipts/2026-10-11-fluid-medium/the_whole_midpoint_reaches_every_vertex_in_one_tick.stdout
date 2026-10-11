@@ -1,0 +1,7 @@
+
+running 1 test
+(c) one tick from a pulse: the shears reach 4 of 16 vertices, the whole midpoint 16 of 16
+test physics::fluid::medium::tests::the_whole_midpoint_reaches_every_vertex_in_one_tick ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1271 filtered out; finished in 0.09s
+

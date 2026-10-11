@@ -50,6 +50,7 @@ use thiserror::Error;
 
 use crate::geometry::rational_circle;
 use crate::geometry::screw::RationalPhase;
+use crate::holon::{Holon, HolonError};
 use crate::ratio::linear::{ExactLinearError, ExactRatMatrix};
 use crate::ratio::{GaussianRat, Rat, integer};
 
@@ -224,6 +225,28 @@ impl Parametron {
 
     pub fn inverse_inductance(&self) -> &[Rat] {
         &self.stiffness
+    }
+
+    /// [definition] **The linear ring as a Holon**: the port Holon on the node displacements and
+    /// rates `(x, ẋ)` with storage `½⟨x, K x⟩ + ½⟨ẋ, C ẋ⟩`, the declared node `dissipation` on the
+    /// rate, and one force/velocity port per node ([`loaded::ring_port_holon`], the loaded element's
+    /// quadratic facet with no quartic relation). A port takes the force on its node and returns
+    /// the node's rate, so a pressure joined to it drives the ring and the ring's rate is the flux it
+    /// draws. It carries no loaded relation, so [`Holon::interconnect`] admits it; the loaded element
+    /// stays refused there (`holarchy`, "joining loaded quartic elements").
+    pub fn holon(&self, dissipation: &ExactRatMatrix) -> Result<Holon, HolonError> {
+        // `C` and `K` are products of exact matrices of agreeing shapes: only a linear refusal.
+        let linear = |error: ParametronError| match error {
+            ParametronError::Linear(error) => HolonError::Linear(error),
+            _ => HolonError::ConformanceFailed {
+                what: "the ring's weighted incidence",
+            },
+        };
+        Holon::new(loaded::ring_port_holon(
+            &self.capacitance().map_err(linear)?,
+            &self.stiffness().map_err(linear)?,
+            dissipation,
+        )?)
     }
 }
 

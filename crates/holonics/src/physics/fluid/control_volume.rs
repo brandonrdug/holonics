@@ -37,12 +37,13 @@
 //! thermal cell gains over a tick is `h` times it (Lean `Thermal/ViscousPort.cell_port_join`).
 //!
 //! [open] The returns are read at one instant with uniform density and an affine velocity in the
-//! cell. Owed in #62 for battle test 3 (#74 stays open on them): the **time advance** (the momentum
-//! balance `ρ(∂ₜu + Gu) = div σ` stepped with its exact energy balance, so that the fluid's
-//! kinetic-energy change is computed rather than read as the mechanical deficit), the **pressure
-//! solve** (the projection of a provisional face flux onto the divergence-free fluxes, `∂ᵀ∂ p =
-//! ∂ᵀu*/h` on the cells of a joined complex, with its Lean counterpart), and the discretization
-//! defect of a non-affine field.
+//! cell. The **time advance** is now the executing medium's ([`super::medium`]): on a periodic
+//! cubical complex it steps continuity and momentum with its exact balance, so the kinetic-energy
+//! change is computed, and its viscous heat reaches the same thermal port
+//! ([`ViscousHeat::over_tick`]). The medium stores the pressure as a wave, so it needs no pressure
+//! solve; the projection `∂ᵀ∂ p = ∂ᵀu*/h` survives only as the incompressible receiver's reading,
+//! a global solve not built here. Owed in #62 for battle test 3 (#74 stays open on it): the
+//! discretization defect of a non-affine field in this control-volume chart.
 
 use num_traits::{One, Signed, Zero};
 
@@ -188,9 +189,10 @@ impl NewtonianMaterial {
 }
 
 /// [definition] **The viscous heat handed to the thermal port** (Lean `viscousHeat`): the signed
-/// exact rate `V Φ` that the cell's internal energy receives and its mechanical energy loses. Only
-/// [`ControlVolume::cell_return`] produces it; its consumer is the thermal instance's port
-/// ([`crate::physics::thermal::ViscousWork::received`], Lean `ViscousWork.ofFluid`).
+/// exact rate `V Φ` that the cell's internal energy receives and its mechanical energy loses. Two
+/// owners produce it: a control volume's instantaneous return ([`ControlVolume::cell_return`]) and
+/// the executing medium's tick ([`ViscousHeat::over_tick`]); its consumer is the thermal instance's
+/// port ([`crate::physics::thermal::ViscousWork::received`], Lean `ViscousWork.ofFluid`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ViscousHeat {
     rate: Rat,
@@ -200,6 +202,15 @@ impl ViscousHeat {
     /// `V Φ`.
     pub fn rate(&self) -> &Rat {
         &self.rate
+    }
+
+    /// [definition] **The medium's heat over one tick** ([`super::medium::FluidTick::heat`]): the
+    /// face blocks' dissipated energy `Σ H⟨f_R, R f_R⟩` read as the rate `dissipated / h` that the
+    /// thermal port receives over the tick `h`, so its internal gain `h · rate` is that energy.
+    pub(super) fn over_tick(dissipated: &Rat, tick: &Rat) -> Self {
+        Self {
+            rate: dissipated / tick,
+        }
     }
 }
 
