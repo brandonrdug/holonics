@@ -1,0 +1,95 @@
+§pairs unit field: the transcript field declared, 318658 ns
+§pairs unit founding: the moment chart materialized and certified on 784 coordinates, 47117124 ns
+§pairs unit opening: mount, admission and the initial 7-label feed, 167074640 ns
+§pairs acquisition cell 7: 42976947 ns
+§pairs acquisition cell 8: 53607826 ns
+§pairs acquisition cell 9: 57616967 ns
+§pairs acquisition cell 10: 61874245 ns
+§pairs acquisition cell 11: 118250938 ns
+§pairs acquisition cell 12: 116692387 ns
+§pairs acquisition cell 13: 122098196 ns
+§pairs acquisition cell 14: 127833793 ns
+§pairs acquisition cell 15: 132912109 ns
+§pairs acquisition cell 16: 130275608 ns
+§pairs acquisition cell 17: 87533252 ns
+§pairs acquisition cell 18: 76983354 ns
+§pairs acquisition cell 19: 73779301 ns
+§pairs acquisition cell 20: 76351481 ns
+§pairs acquisition cell 21: 152603204 ns
+§pairs acquisition cell 22: 165137871 ns
+§pairs acquisition cell 23: 172310479 ns
+§pairs acquisition cell 24: 172297145 ns
+§pairs acquisition cell 25: 95482967 ns
+§pairs acquisition cell 26: 100007464 ns
+§pairs acquisition cell 27: 100174448 ns
+§pairs acquisition cell 28: 100156404 ns
+§pairs acquisition cell 29: 99564334 ns
+§pairs acquisition cell 30: 104050000 ns
+§pairs acquisition cell 31: 103406393 ns
+§pairs acquisition cell 32: 104297573 ns
+§pairs acquisition cell 33: 109253339 ns
+§pairs acquisition cell 34: 105888394 ns
+§pairs acquisition cell 35: 107370030 ns
+§pairs acquisition cell 36: 107295741 ns
+§pairs acquisition cell 37: 105854541 ns
+§pairs acquisition cell 38: 108189064 ns
+§pairs acquisition cell 39: 111327866 ns
+§pairs acquisition cell 40: 114567566 ns
+§pairs acquisition cell 41: 108800360 ns
+§pairs acquisition cell 42: 116995335 ns
+§pairs acquisition cell 43: 113418012 ns
+§pairs acquisition cell 44: 115637891 ns
+§pairs acquisition cell 45: 113999992 ns
+§pairs acquisition cell 46: 115658630 ns
+§pairs acquisition cell 47: 116604102 ns
+§pairs acquisition cell 48: 115104873 ns
+§pairs acquisition cell 49: 121744193 ns
+§pairs acquisition cell 50: 218177581 ns
+§pairs acquisition cell 51: 218565137 ns
+§pairs acquisition cell 52: 224726121 ns
+§pairs acquisition cell 53: 221455894 ns
+§pairs acquisition cell 54: 224928560 ns
+§pairs acquisition cell 55: 226410747 ns
+§pairs acquisition cell 56: 117250052 ns
+§pairs acquisition cell 57: 116194364 ns
+§pairs acquisition cell 58: 118815966 ns
+§pairs acquisition cell 59: 117389133 ns
+§pairs acquisition cell 60: 115364159 ns
+§pairs acquisition cell 61: 118840973 ns
+§pairs acquisition cell 62: 117259961 ns
+§pairs acquisition cell 63: 118564886 ns
+§swap hard unit acquisition passage: 7144744254 ns
+§pairs 1183-124566-0005 unit acoustic setup: field, resident, phases, operands and wave, 17574068 ns
+§pairs 1183-124566-0005 acoustic 4096/22560: 6914534037 ns
+§pairs 1183-124566-0005 acoustic 8192/22560: 6758197552 ns
+§pairs 1183-124566-0005 acoustic 12288/22560: 6966821613 ns
+§pairs 1183-124566-0005 acoustic 16384/22560: 7061233645 ns
+§pairs 1183-124566-0005 acoustic 20480/22560: 6929981181 ns
+§pairs 1183-124566-0005 acoustic 22560/22560: 3433277490 ns
+§swap hard unit endpoint passage 1183-124566-0005 (training): Φ 26738859/536870912, deposit accepted (moved true), absorbed (0, 1); 391850975 ns
+§pairs 3374-298026-0040 unit acoustic setup: field, resident, phases, operands and wave, 17630895 ns
+§pairs 3374-298026-0040 acoustic 4096/24400: 6503953570 ns
+§pairs 3374-298026-0040 acoustic 8192/24400: 6420009693 ns
+§pairs 3374-298026-0040 acoustic 12288/24400: 6984025673 ns
+§pairs 3374-298026-0040 acoustic 16384/24400: 6997886297 ns
+§pairs 3374-298026-0040 acoustic 20480/24400: 7124346916 ns
+§pairs 3374-298026-0040 acoustic 24400/24400: 6444294362 ns
+§swap hard unit endpoint passage 3374-298026-0040 (training): Φ 12537190834394719/288230376151711744, deposit accepted (moved true), absorbed (0, 2); 640381849 ns
+§pairs 3081-166546-0018 unit acoustic setup: field, resident, phases, operands and wave, 19753121 ns
+§pairs 3081-166546-0018 acoustic 4096/28400: 6914012300 ns
+§pairs 3081-166546-0018 acoustic 8192/28400: 7065308012 ns
+§pairs 3081-166546-0018 acoustic 12288/28400: 7036757383 ns
+§pairs 3081-166546-0018 acoustic 16384/28400: 7026847371 ns
+§pairs 3081-166546-0018 acoustic 20480/28400: 7043660990 ns
+§pairs 3081-166546-0018 acoustic 24576/28400: 7033298631 ns
+§pairs 3081-166546-0018 acoustic 28400/28400: 6479211068 ns
+§pairs 8297-275155-0021 unit acoustic setup: field, resident, phases, operands and wave, 18898690 ns
+§pairs 8297-275155-0021 acoustic 4096/28400: 6764163635 ns
+§pairs 8297-275155-0021 acoustic 8192/28400: 6674738515 ns
+§pairs 8297-275155-0021 acoustic 12288/28400: 7185397230 ns
+§pairs 8297-275155-0021 acoustic 16384/28400: 7160537690 ns
+§pairs 8297-275155-0021 acoustic 20480/28400: 7162731248 ns
+§pairs 8297-275155-0021 acoustic 24576/28400: 6747002458 ns
+§pairs 8297-275155-0021 acoustic 28400/28400: 6113468739 ns
+§swap hard unit held staging passage: both audios under W and W₀, 3637966 ns
+s5full exit -15 wall_ns 183256431532 deadline_s 230 peak_child_rss_kib 170580 EARLY STOP: the held staging passage 3637966 ns over its bound 3562084
