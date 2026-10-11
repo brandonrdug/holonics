@@ -690,3 +690,55 @@ ring 12 of `19-198-0000`, with 1 recorded tick per slot (`e_max − 1 = 1`) and 
   lies in exponents `−16 … −11`; the zero relation's (the reading's own energy) in `−17 … −14`. Forty steps of the
   map, each certified on its own sample, predict the next tick's reading worse than predicting nothing. A
   descent on its own sample is not a prediction of the next.
+
+## 10. The bounded learned map, and what it measures on the later ticks of the recording
+
+[definition; agent-inferred, October 10; Codex's law review (863a8118, 7766985e, 7bec8ed7, f6b39430, 69f20e5d), adopted]
+**`W_phys` on the bounded carrier** (`PhysicalReceiving::carried`; tests `hnn::tests::map_carry`).
+- **Why a carrier.** The exact map grew by about 500 bits per step (§9's timing unit). The constitution's
+  budgeted lattice carry (`Carrier::Map`; Lean `HNN/LatticeDeposit`) now carries it.
+- **The declaration.** An output coordinate grain `L_R` and an operand bound `X` are declared, with `L` the rule's
+  and `2 L_R X ≤ 2^L` checked exactly. Each carrier's `‖f‖₁ ≤ X` is checked per slot, with no below-grain credit
+  where it fails.
+- **One atomic candidate.** The exact certified update `Δ = −η (G r) fᵀ` is unchanged. It is carried per entry at
+  `k = gamma_length(m + 1)`, and `W′ − W + r′ − r + e = Δ` is checked, along with the lattice and remainder
+  bounds and the ideal certificate.
+- **The actual step.** The carried step's exact defect `Φ_carried − Φ_ideal = ⟨G r_ideal, d⟩ + dᵀ G d / 2`
+  (`d = c f`, `c = r − r′ − e`) is checked and reported. A carried candidate that would raise its own sample is
+  refused (`CarriedStepRaises`) and publishes nothing; the reviewer's example (`r = 15u/32` at `m = 4`,
+  `y = u/16`) is the test.
+- **The future residual.** It is an enclosure, with centre `r f` and radius `(u/2) Σ 2^(−k_k) ‖f‖₁`. No shadow map
+  or release list is kept. No never-rounded trajectory bound is claimed: that needs a Lipschitz law
+  (`Objects/CommitRebase`).
+
+[measured, developer evidence; gate 1 passed at `097cef11`] **The reads**
+([receipt](receipts/2026-10-10-librispeech-n4/N4_LEARN.v1.json)). The fixture is the joined field, ring 12 of
+`19-198-0000`; the map's lattice is `2^(−18)` at `L_R = 2^15`, `X = 4`, with 1 recorded tick per slot.
+- **The pilot, 40 + 20.** Wall `133038455` ns, peak 13208 KiB. Map bits are at most 340 and remainder bits at most
+  268, against 18976 for the exact map at the same step.
+- **The range unit, 2000 + 500.** Wall `5486540499` ns against a projection of 7.25 s. Precisions `k` run 1 to 21,
+  and in every range the bits stay at most 340 (map) and 382 (remainders).
+- **The full read, 16000 + 15440.**
+  - The projection was `31440 × 8287679` ns, from the range unit's largest per-unit refine and step, with a
+    deadline of 265 s. Wall `64173342021` ns, measured over projected `64173342021/260564627760`, peak 29984 KiB.
+  - Training: 15998 published steps, every one a strict decrease of its own sample's carried `Φ`. 0 were refused
+    as raising, 1 had nothing to descend, and the precisions ran to 27. No carrier exceeded `X`, and the commit
+    was unchanged.
+- **The later ticks of this recording, 16001 to 31440** (the observation of (e)):
+  - The learned relation's `Φ` is below the zero relation's at **3209 of 15440** ticks.
+  - The sum of its `Φ` over the held ticks exceeds the zero relation's; their ratio lies in `[3/2, 8/5)`.
+  - By 2000-tick segments, the count below zero falls from 473 to 103 (the last 1440). Every segment's sum is
+    above the zero relation's.
+  - The signs come in runs: 1102 runs below (the longest 27 ticks) and 1102 above (the longest 384).
+- **Not read:** unseen speakers.
+
+[measured] **What this measures.** Every certified step of the map decreases its own sample's residual. The same
+map, fixed at the end of training and read on the following ticks of the same recording, predicts the ring's next
+reading worse than predicting nothing, in sum and in every segment. Own-sample descent of this relation does not
+carry to the recording's later ticks.
+
+The carrier `f` is the field's anchor, which the recorded ring's reflected wave drives. Its `‖f‖₁` is small
+(`1/256` to `7/2048` in the pilot). This is a measurement of the current relation and its law, not a claim about
+learning in general. A causal or representational explanation is owed before the next design: the largest
+certified step chasing each sample, the carrier lacking what the next reading depends on, or both. The next
+loop's subject is that discriminating observation, fixed before its read.
