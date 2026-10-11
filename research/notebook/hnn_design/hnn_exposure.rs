@@ -581,7 +581,10 @@ fn card_exposure(
 ) -> (Exposure, Option<String>) {
     let card =
         holonics_cuda::hnn::Card::open(0).expect("a CUDA card at ordinal 0 with its kernels");
-    let port = holonics_cuda::hnn::Resident::campaign_one(&card);
+    // The application declares the card trusted (G14): its arithmetic is checked by the GPU suite's lockstep.
+    let port = holonics_cuda::hnn::Resident::campaign_one(&card).trusted(
+        holonics::hnn::port::TrustedBackend::declared("holonics-cuda, checked by the GPU suite's lockstep"),
+    );
     let port = match deadline {
         Some(windows) => port.with_deadline(windows),
         None => port,

@@ -62,7 +62,7 @@ use holonics::hnn::port::{
     Issuer, MomentId, PendingId, PortReceipt, Pullback, ReceiptDetail, ReleaseReturnOf, StagedId,
     Transpose, CloseAeonOperation, CloseAeonReturn, DiscardOperation, DiscardReturn,
     LocateKeysOperation, LocateKeysReturn, RefineOperation, RefineReturn, ReturnCapability,
-    WordReturn, port_receipt, release_width, resonance_reading,
+    TrustedBackend, WordReturn, port_receipt, release_width, resonance_reading,
     source_order, stepped, wrote_all,
 };
 use holonics::hnn::propagation::path_attenuation;
@@ -556,9 +556,22 @@ pub struct Resident<'c> {
     traffic: Rc<Cell<Traffic>>,
     layouts: Rc<Cell<Option<(Layout, Layout)>>>,
     tree_times: Rc<Cell<TreeTimes>>,
+    /// The application's declaration that this card's arithmetic is trusted (G14 §4).
+    trusted: Option<TrustedBackend>,
 }
 
 impl<'c> Resident<'c> {
+    /// [definition; agent-inferred, October 11; the enforcement record §4] **The application declares
+    /// this card backend trusted**: its residents' issuers stage the deposits of its comparisons. The
+    /// card's arithmetic is trusted, not checked; the GPU suite's exact host and card lockstep is its
+    /// parity evidence.
+    pub fn trusted(self, declaration: TrustedBackend) -> Self {
+        Self {
+            trusted: Some(declaration),
+            ..self
+        }
+    }
+
     /// Campaign 1's declarations on a card: `B_Θ = 2^33` and a pending capacity of 64 (the
     /// reference's), every locus's step certified at its deposit.
     pub fn campaign_one(card: &'c Card) -> Self {
@@ -576,6 +589,7 @@ impl<'c> Resident<'c> {
             traffic: Rc::new(Cell::new(Traffic::default())),
             layouts: Rc::new(Cell::new(None)),
             tree_times: Rc::new(Cell::new(TreeTimes::default())),
+            trusted: None,
         }
     }
 
@@ -756,7 +770,12 @@ impl<'c> Resident<'c> {
             moments: BTreeMap::new(),
             pending: BTreeMap::new(),
             staged: BTreeMap::new(),
-            issuer: Issuer::mounted()?,
+            // The application's declaration at the port's construction ([`Resident::trusted`]):
+            // without it the card's comparisons are candidates and stage nothing (G14 §4).
+            issuer: match &self.trusted {
+                Some(declaration) => Issuer::trusted(declaration)?,
+                None => Issuer::mounted()?,
+            },
             admitted,
             parametric,
             aeon: AeonState {
@@ -947,7 +966,7 @@ impl<'c> Resident<'c> {
         )?;
         wall.pull_back = start.elapsed();
         let start = Instant::now();
-        let (pullback, deposit) = compose(field, &back, &comparison)?;
+        let (pullback, deposit) = compose(&back, &comparison)?;
         // Staged under the card resident's own occurrence (G14 §3): no other resident publishes it.
         let deposit = resident.issuer.stage(deposit)?;
         wall.compose = start.elapsed();

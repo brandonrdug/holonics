@@ -177,7 +177,7 @@ use crate::hnn::port::{
     Census, CompareReturn, ContactPullback, Deposit, DepositReturn, Emission, ExecutionPort,
     Handle, IngestReturn, Issued, Issuer, MomentId, Occurrence, PendingId, PortReceipt, Pullback,
     ReceiptDetail, ReleaseReturnOf, CloseAeonOperation, CloseAeonReturn, DiscardOperation, DiscardReturn, LocateKeysOperation,
-    LocateKeysReturn, RefineOperation, RefineReturn, ReturnCapability, ResonatorPullback, RingPullback, StagedId, Transpose, WordReturn,
+    LocateKeysReturn, RefineOperation, RefineReturn, ReturnCapability, TrustedBackend, ResonatorPullback, RingPullback, StagedId, Transpose, WordReturn,
     port_receipt, release_width, resonance_reading, source_order, wrote_all,
 };
 use crate::hnn::propagation::{Operands, contact_exponent, path_attenuation};
@@ -772,6 +772,8 @@ pub struct Comparison {
 /// The issued comparison's parts and producer.
 #[derive(Debug)]
 pub(crate) struct ComparisonCore {
+    /// The producing field, by value: [`compose`] reads this one and takes no other.
+    pub(crate) field: Field,
     pub(crate) targets: Vec<usize>,
     pub(crate) steps: Vec<ReceivingStep>,
     pub(crate) covector: RatioCovector,
@@ -890,6 +892,7 @@ pub(crate) fn compare_phase_for(
     let (scored, holon, covector) = rest?;
     let comparison = Comparison {
         core: std::sync::Arc::new(ComparisonCore {
+            field: field.clone(),
             targets: classes.clone(),
             steps: scored.steps.clone(),
             covector: covector.clone(),
@@ -2973,7 +2976,9 @@ impl Reference {
             moments: BTreeMap::new(),
             pending: BTreeMap::new(),
             staged: BTreeMap::new(),
-            issuer: Issuer::mounted()?,
+            // The host reference is the library's own trusted backend: its compare stages only its
+            // own Word's return (G14 §4).
+            issuer: Issuer::trusted(&TrustedBackend::declared("the host reference"))?,
             admitted,
             parametric,
             aeon: AeonState {
@@ -3504,7 +3509,13 @@ impl ExecutionPort for Reference {
             .bound_to(&comparison);
         wall.pull_back = start.elapsed();
         let start = Instant::now();
-        let (pullback, deposit) = compose(&field, &back, &comparison)?;
+        let (pullback, deposit) = compose(&back, &comparison)?;
+        // The staged deposit is this compare's own: its request names the admitted handle.
+        if deposit.requested_for() != Some(pending) {
+            return Err(HnnError::Unadmitted {
+                reason: "a compare stages only the deposit of its own admitted handle (G14)",
+            });
+        }
         // The deposit is staged under this resident's occurrence (G14 §3): no other resident's
         // constitution publishes it.
         let deposit = resident.issuer.stage(deposit)?;
@@ -4065,15 +4076,11 @@ fn matrix_of(rows: Vec<Vec<Rat>>, columns: usize) -> Result<ExactRatMatrix, HnnE
 /// comparison's own, never a caller's. It is public for a device backend's compare, whose resident
 /// then stages the deposit under the occurrence its return's loan was minted for
 /// ([`crate::hnn::port::Issuer::stage`]). The deposit shares the comparison's material.
-pub fn compose(
-    field: &Field,
-    back: &WordReturn,
-    comparison: &Comparison,
-) -> Result<(Pullback, Deposit), HnnError> {
+pub fn compose(back: &WordReturn, comparison: &Comparison) -> Result<(Pullback, Deposit), HnnError> {
     let request = comparison.binds(back)?;
     let core = comparison.core();
     let (pullback, deposit) = compose_on(
-        field,
+        &core.field,
         std::sync::Arc::clone(&core.material),
         &core.ratio,
         &core.opening,

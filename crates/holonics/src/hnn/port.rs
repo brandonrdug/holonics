@@ -278,6 +278,30 @@ impl Handle {
     }
 }
 
+/// [definition; agent-inferred, October 11; the enforcement record §4] **The application's declaration
+/// that a backend's arithmetic is trusted** (Codex's e742c9f1): implementing [`ExecutionPort`] gives a
+/// backend candidates only; its resident's [`Issuer`] stages a deposit only when the application declared
+/// the backend trusted, by name, at mount ([`Issuer::trusted`]). What it trusts is the backend's own
+/// arithmetic inside its `compare_issued`, which the library does not check; the card's backend
+/// (`holonics-cuda`) is the supported trusted realization, with its exact host and card lockstep (the GPU
+/// suite) as its parity evidence. A checked device certificate is future work.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TrustedBackend {
+    name: &'static str,
+}
+
+impl TrustedBackend {
+    /// The application's named declaration.
+    pub fn declared(name: &'static str) -> Self {
+        Self { name }
+    }
+
+    /// The backend it names.
+    pub fn name(&self) -> &'static str {
+        self.name
+    }
+}
+
 /// [definition; agent-inferred, October 11; the enforcement record §2] **The issuance every
 /// backend's resident shares**: its occurrence, the count of handles it issued, and, for a fork,
 /// the occurrence it was forked from with that occurrence's count at the fork. A resident holds one
@@ -299,26 +323,44 @@ pub struct Issuer {
     origin: Option<(Occurrence, u64)>,
     /// The pending handles whose comparison's deposit was staged here: each once.
     staged: std::collections::BTreeSet<u64>,
+    /// The trusted backend the application declared at mount; `None`: candidates only.
+    trusted: Option<TrustedBackend>,
 }
 
 impl Issuer {
-    /// A mount's issuance: a new occurrence, nothing issued.
+    /// A mount's issuance: a new occurrence, nothing issued, and no trust declared: its resident's
+    /// comparisons are candidates, and it stages nothing ([`Issuer::stage`]).
     pub fn mounted() -> Result<Self, HnnError> {
         Ok(Self {
             occurrence: Occurrence::drawn()?,
             count: 0,
             origin: None,
             staged: std::collections::BTreeSet::new(),
+            trusted: None,
         })
     }
 
+    /// A mount's issuance under the application's declaration that its backend is trusted.
+    pub fn trusted(declaration: &TrustedBackend) -> Result<Self, HnnError> {
+        Ok(Self {
+            trusted: Some(declaration.clone()),
+            ..Self::mounted()?
+        })
+    }
+
+    /// The trusted backend declared at mount, if any.
+    pub fn trust(&self) -> Option<&TrustedBackend> {
+        self.trusted.as_ref()
+    }
+
     /// A remount's issuance: a new occurrence whose count continues `count`, the saved count.
-    pub fn remounted(count: u64) -> Result<Self, HnnError> {
+    pub fn remounted(count: u64, trusted: Option<&TrustedBackend>) -> Result<Self, HnnError> {
         Ok(Self {
             occurrence: Occurrence::drawn()?,
             count,
             origin: None,
             staged: std::collections::BTreeSet::new(),
+            trusted: trusted.cloned(),
         })
     }
 
@@ -330,6 +372,7 @@ impl Issuer {
             count: self.count,
             origin: Some((self.occurrence, self.count)),
             staged: self.staged.clone(),
+            trusted: self.trusted.clone(),
         })
     }
 
@@ -390,6 +433,11 @@ impl Issuer {
             .as_ref()
             .filter(|request| self.admit(&request.pending).is_ok())
             .map(|request| request.pending.number());
+        if self.trusted.is_none() {
+            return Err(HnnError::Unadmitted {
+                reason: "a deposit is staged only by an issuer whose backend the application declared trusted at mount (G14)",
+            });
+        }
         let refused = HnnError::ForeignDeposit {
             commit: deposit.commit,
         };
@@ -911,6 +959,11 @@ impl Deposit {
             reach: None,
             producer: self.producer.clone(),
         }
+    }
+
+    /// The pending handle whose loan's comparison composed it, when one did.
+    pub fn requested_for(&self) -> Option<PendingId> {
+        self.producer.request.as_ref().map(|request| request.pending)
     }
 
     /// The deposit with the compare request its return was issued for (the composition's act).

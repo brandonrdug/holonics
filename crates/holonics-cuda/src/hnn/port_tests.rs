@@ -256,6 +256,12 @@ fn reading<T: std::fmt::Debug>(value: &T) -> String {
     out
 }
 
+/// The parity suite's declaration: the card is the supported trusted backend, its arithmetic checked
+/// here by the exact lockstep with the host (G14 §4).
+fn lockstep() -> holonics::hnn::port::TrustedBackend {
+    holonics::hnn::port::TrustedBackend::declared("holonics-cuda, in lockstep with the host reference")
+}
+
 /// Assert two results equal up to their occurrences, a refusal included, and hand back the host's
 /// value.
 fn same<T: std::fmt::Debug>(
@@ -410,7 +416,7 @@ fn lockstep_receiving(
     let host = Reference::campaign_one().with_reception(reception);
     // The lockstep runs the normal-law mirror (the parity test it moved into, off the exposure's
     // path), and reports its tally.
-    let device = Resident::campaign_one(&card)
+    let device = Resident::campaign_one(&card).trusted(lockstep())
         .with_normal_mirror()
         .with_reception(reception);
     let current = Current::at_rest(field);
@@ -819,7 +825,7 @@ fn the_card_carries_each_reception_as_the_reference() {
     // The exposure on both ports.
     let card = card();
     let host = Reference::campaign_one().with_reception(carry);
-    let device = Resident::campaign_one(&card).with_reception(carry);
+    let device = Resident::campaign_one(&card).trusted(lockstep()).with_reception(carry);
     let reference = without_wall(host.expose(&field, &cut).unwrap());
     let carried = without_wall(device.expose(&field, &cut).unwrap());
     let chained = &reference.word.chained;
@@ -957,7 +963,7 @@ fn the_card_carries_the_pump_as_the_reference() {
     );
     let card = card();
     let host = Reference::campaign_one().with_reception(carry);
-    let device = Resident::campaign_one(&card).with_reception(carry);
+    let device = Resident::campaign_one(&card).trusted(lockstep()).with_reception(carry);
     let reference = without_wall(host.expose_with(&field, &cut, theta.clone()).unwrap());
     let carried = without_wall(device.expose_with(&field, &cut, theta).unwrap());
     let chained = &reference.word.chained;
@@ -1128,7 +1134,7 @@ fn the_card_holds_a_resonators_momentum_as_the_reference() {
     let carry = Reception::Carry(Absorption::Nothing);
     let card = card();
     let host = Reference::campaign_one().with_reception(carry);
-    let device = Resident::campaign_one(&card).with_reception(carry);
+    let device = Resident::campaign_one(&card).trusted(lockstep()).with_reception(carry);
     let current = Current::at_rest(&field);
     let theta = pumped(&field);
     let mut h = host.mount_with(&field, &current, theta.clone()).unwrap();
@@ -1242,7 +1248,7 @@ fn the_card_holds_a_rate_past_a_words_width_as_the_reference() {
     let carry = Reception::Carry(Absorption::Nothing);
     let card = card();
     let host = Reference::campaign_one().with_reception(carry);
-    let device = Resident::campaign_one(&card).with_reception(carry);
+    let device = Resident::campaign_one(&card).trusted(lockstep()).with_reception(carry);
     let current = Current::at_rest(&field);
     let mut h = host.mount(&field, &current).unwrap();
     let mut d = device.mount(&field, &current).unwrap();
@@ -1524,7 +1530,7 @@ fn a_refused_deposit_restores_host_and_card_predecessors() {
         .unwrap();
     let host = Reference::new(64, u64::MAX);
     let card = card();
-    let device = Resident::new(&card, 64, u64::MAX);
+    let device = Resident::new(&card, 64, u64::MAX).trusted(lockstep());
     let current = Current::at_rest(&field);
     let mut h = host.mount_with(&field, &current, theta.clone()).unwrap();
     let mut d = device.mount_with(&field, &current, theta).unwrap();
@@ -1620,7 +1626,7 @@ fn the_card_port_refuses_as_the_reference() {
     let field = chain();
     let card = card();
     let host = Reference::campaign_one();
-    let device = Resident::campaign_one(&card);
+    let device = Resident::campaign_one(&card).trusted(lockstep());
     let current = Current::at_rest(&field);
     let mut h = host.mount(&field, &current).unwrap();
     let mut d = device.mount(&field, &current).unwrap();
@@ -1674,7 +1680,7 @@ struct Pair<'c> {
 
 fn pair<'c>(card: &'c super::Card, field: &Field, theta: Option<Constitution>) -> Pair<'c> {
     let host = Reference::campaign_one();
-    let device = Resident::campaign_one(card);
+    let device = Resident::campaign_one(card).trusted(lockstep());
     let current = Current::at_rest(field);
     let (mut h, mut d) = match theta {
         Some(theta) => (
@@ -1915,7 +1921,7 @@ fn a_located_capacity_refusal_leaves_both_ports_unchanged() {
     let (located, _) = partial_span(&field);
     let card = card();
     let host = Reference::campaign_one();
-    let device = Resident::campaign_one(&card);
+    let device = Resident::campaign_one(&card).trusted(lockstep());
     let opening = Current::at_rest(&field);
     let mut h = host.mount(&field, &opening).unwrap();
     let mut d = device.mount(&field, &opening).unwrap();
@@ -1999,7 +2005,7 @@ fn sibling_moments_keep_their_counts_and_capacity_on_the_shared_clock() {
     .unwrap();
     let card = card();
     let host = Reference::campaign_one();
-    let device = Resident::campaign_one(&card);
+    let device = Resident::campaign_one(&card).trusted(lockstep());
     let mut h = host.mount(&field, &opening).unwrap();
     let mut d = device.mount(&field, &opening).unwrap();
     let passage = word(&field, 32, 21);
@@ -2207,7 +2213,7 @@ fn a_failed_ingest_leaves_no_further_reads() {
     let (encoded, key) = partial_span(&field);
     let card = card();
     let host = Reference::campaign_one();
-    let device = Resident::campaign_one(&card);
+    let device = Resident::campaign_one(&card).trusted(lockstep());
     let lift = |ell: u64| {
         let ell = ell % 30;
         Current::at(

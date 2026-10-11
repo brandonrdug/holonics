@@ -237,18 +237,18 @@ fn a_return_is_composed_only_under_its_own_comparison() {
     assert_ne!(a.covector, b.covector);
     let raw = returned(&theta, &pending, &a);
     assert!(!raw.is_bound());
-    assert!(matches!(compose(&field, &raw, &a.comparison), Err(HnnError::Unadmitted { .. })));
+    assert!(matches!(compose(&raw, &a.comparison), Err(HnnError::Unadmitted { .. })));
     let back = raw.bound_to(&a.comparison);
-    let (_, deposit) = compose(&field, &back, &a.comparison).unwrap();
+    let (_, deposit) = compose(&back, &a.comparison).unwrap();
     assert!(deposit.produced_on(&theta));
-    assert!(matches!(compose(&field, &back, &b.comparison), Err(HnnError::Unadmitted { .. })));
+    assert!(matches!(compose(&back, &b.comparison), Err(HnnError::Unadmitted { .. })));
     // A second comparison with the same targets on the same read is another occurrence.
     let again = compared(&theta, &pending, &[2, 1]);
     assert_eq!(again.covector, a.covector);
-    assert!(matches!(compose(&field, &back, &again.comparison), Err(HnnError::Unadmitted { .. })));
+    assert!(matches!(compose(&back, &again.comparison), Err(HnnError::Unadmitted { .. })));
     // Cross-producer reuse at the same commit and anchor: another source moment's pending read.
     let c = compared(&theta, &other, &[2, 1]);
-    assert!(matches!(compose(&field, &back, &c.comparison), Err(HnnError::Unadmitted { .. })));
+    assert!(matches!(compose(&back, &c.comparison), Err(HnnError::Unadmitted { .. })));
     let mut rewritten = back.clone();
     rewritten.reads = rewritten
         .reads
@@ -256,12 +256,20 @@ fn a_return_is_composed_only_under_its_own_comparison() {
         .zip(c.covector.logits())
         .map(|((feature, _), gradient)| (feature.clone(), gradient.clone()))
         .collect();
-    assert!(matches!(compose(&field, &rewritten, &c.comparison), Err(HnnError::Unadmitted { .. })));
+    assert!(matches!(compose(&rewritten, &c.comparison), Err(HnnError::Unadmitted { .. })));
     let own = returned(&theta, &other, &c).bound_to(&c.comparison);
-    assert!(compose(&field, &own, &c.comparison).is_ok());
+    assert!(compose(&own, &c.comparison).is_ok());
     // Other material at the same commit: its own comparison refuses this material's return.
     let d = compared(&other_material, &pending, &[2, 1]);
-    assert!(matches!(compose(&field, &back, &d.comparison), Err(HnnError::Unadmitted { .. })));
+    assert!(matches!(compose(&back, &d.comparison), Err(HnnError::Unadmitted { .. })));
+    // A substituted field: compose takes no field (it reads the comparison's own), and a comparison on
+    // another field refuses this field's return.
+    let other_field = field.clone().with_exact_word();
+    assert_ne!(other_field, field);
+    let (_, faces) = pending.read(&other_field, &theta).unwrap();
+    let against = pending.against(&theta, &faces, &[2, 1]).unwrap();
+    let e = compare_phase(&other_field, &theta, &pending, &rest, against, &encoded(&field, &[2, 1])).unwrap();
+    assert!(matches!(compose(&back, &e.comparison), Err(HnnError::Unadmitted { .. })));
 }
 
 /// **A loan prepares one comparison of its own handle and target, and only its resident stages it,
@@ -325,13 +333,20 @@ fn a_loan_prepares_one_comparison_and_only_its_resident_stages_it_once() {
         Err(HnnError::Shape { .. })
     ));
     let back = WordReturn::issued(parts, &phase.comparison).unwrap();
-    let (_, deposit) = compose(&field, &back, &phase.comparison).unwrap();
+    let (_, deposit) = compose(&back, &phase.comparison).unwrap();
+    // An issuer no trusted backend was declared for stages nothing; a trusted one of another
+    // occurrence refuses this request.
     assert!(matches!(
         Issuer::mounted().unwrap().stage(deposit.clone()),
+        Err(HnnError::Unadmitted { .. })
+    ));
+    let declared = crate::hnn::port::TrustedBackend::declared("a test's declared backend");
+    assert!(matches!(
+        Issuer::trusted(&declared).unwrap().stage(deposit.clone()),
         Err(HnnError::ForeignDeposit { .. })
     ));
     // A loan for an unpublished preview of an issuer stages nothing there: its number is unissued.
-    let mut fresh = Issuer::mounted().unwrap();
+    let mut fresh = Issuer::trusted(&declared).unwrap();
     let preview: crate::hnn::PendingId = fresh.next().unwrap();
     let previewed = ReturnCapability::lent(preview, target.clone())
         .prepare(&field, &theta, &ratio, &rest, against(), &target)
@@ -347,7 +362,7 @@ fn a_loan_prepares_one_comparison_and_only_its_resident_stages_it_once() {
         .unwrap()
         .parts();
     let preview_back = WordReturn::issued(preview_parts, &previewed.comparison).unwrap();
-    let (_, preview_deposit) = compose(&field, &preview_back, &previewed.comparison).unwrap();
+    let (_, preview_deposit) = compose(&preview_back, &previewed.comparison).unwrap();
     assert!(matches!(
         fresh.stage(preview_deposit),
         Err(HnnError::ForeignDeposit { .. })

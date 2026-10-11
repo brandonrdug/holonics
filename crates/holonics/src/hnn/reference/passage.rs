@@ -111,7 +111,7 @@ impl Resident {
         // identity, so no handle issued before the save is admitted here. The remount's own law
         // re-issues the moment slot it restores ([`Issuer::restored`]); the caller reads it from
         // [`Resident::moments`] or `ExecutionPort::read`.
-        let issuer = Issuer::remounted(counter[0])?;
+        let issuer = Issuer::remounted(counter[0], self.issuer.trust())?;
         let moment = match slot.as_slice() {
             ["-"] => None,
             [id] => {

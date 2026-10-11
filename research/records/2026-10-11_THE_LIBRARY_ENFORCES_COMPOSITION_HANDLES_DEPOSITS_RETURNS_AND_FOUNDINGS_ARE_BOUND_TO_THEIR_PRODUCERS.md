@@ -84,8 +84,9 @@ comparison of compatible shape passed. `reference::compose` then minted a deposi
   accessors, bound to the very comparison it returns (`Arc` identity). The host binds its own
   `Word::pull_back`; a device backend issues its return with `WordReturn::issued` only for a comparison a
   loan prepared.
-- `compose(field, back, comparison)` takes nothing else: material, pending read, opening, targets and steps
-  come from the comparison, and it refuses (`Unadmitted`) a return bound to any other comparison
+- `compose(back, comparison)` takes nothing else (Codex's e742c9f1): the field, material, pending read,
+  opening, targets and steps come from the comparison, which owns its producing `Field` by value, so no
+  other field reaches the diamond, the support, the current, the step, the rings or the deposition, and it refuses (`Unadmitted`) a return bound to any other comparison
   occurrence (a second comparison of equal values included), an unbound return, or a source covector other
   than the comparison's.
 - **The loan** (`ReturnCapability`; Codex's 3454ad18, 4d880915): the port's provided
@@ -118,11 +119,11 @@ this states the scope after the `admits` guard and the admitted stage land).
   - the host's own route (`Reference::compare_issued`: the loan's handle, issuer admission, the pending
     slot, the kept or re-read Word, `against`, `prepare`, the owned `Word::pull_back`, `compose`, `stage`)
     uses only its own operands.
-- *Partial ownership, named:* the comparison core owns clones of the declared pending read, material,
-  opening, faces and request; it does not own the `Field`, the actual `Word` or its executed `Operands`.
-  `prepare` accepts those declared parts from its caller, and `compose` takes the `Field` separately
-  (`compose_on` reads it). The native callers pass coherent parts; a foreign backend's declared context is
-  trusted, not checked.
+- *Partial ownership, named:* the comparison core owns clones of the declared field, pending read,
+  material, opening, faces and request; it does not own the actual `Word` or its executed `Operands`.
+  `prepare` accepts those declared parts from its caller. The native callers pass their own coherent
+  parts; the host's compare checks that its deposit's request names its own admitted handle; a declared
+  trusted backend's context is trusted, not checked.
 - *Reverse checking, named:* `WordReturn::issued` checks that a loan prepared the comparison and that the
   reads are one per target; `compose`'s `binds` checks the comparison's `Arc` identity and that each read's
   gradient is the covector's. No check compares a return's complete reverse with the same-context reverse
@@ -132,10 +133,17 @@ this states the scope after the `admits` guard and the admitted stage land).
   lockstep of the GPU suite. A checker that verifies a foreign backend's forward, comparison and complete
   reverse against the prepared context, or re-runs the same-context host `Word::pull_back` and compares
   every part, is not built.
-- *What this reaches:* any crate may implement `ExecutionPort`. A foreign backend's loans, comparisons and
-  deposits stage only into residents whose issuer issued the handle, and the host's resident admits only
-  the handle its own loan names; so with the guard, a foreign backend reaches the host's resident only
-  through the host's own `compare_issued`, which uses its own operands.
+- *The authority boundary* (Codex's e742c9f1): implementing `ExecutionPort` gives a backend candidates
+  only. Its resident's `Issuer` stages a deposit only when the application declared the backend trusted,
+  by name, at mount (`TrustedBackend::declared`, `Issuer::trusted`; on the card, `Resident::trusted` at the
+  port's construction); an `Issuer::mounted` issuer stages nothing (`Unadmitted`). The host reference is
+  the library's own trusted backend. Arithmetic inside a declared trusted backend is trusted, not checked;
+  `holonics-cuda` is the supported trusted realization, with the GPU suite's exact host and card lockstep
+  as its parity evidence, and a checked device certificate is future work.
+- *What this reaches:* a foreign backend's loans, comparisons and deposits stage only into residents whose
+  trusted issuer issued the handle, and the host's resident admits only the handle its own loan names; so
+  a foreign backend reaches the host's resident only through the host's own `compare_issued`, which uses
+  its own operands.
 
 ## 5. A declaration replaces only founding material; a new founding is named
 
