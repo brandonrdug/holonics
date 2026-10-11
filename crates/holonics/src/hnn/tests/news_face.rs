@@ -875,3 +875,128 @@ fn a_driven_transcript_pairs_at_the_endpoint_with_its_producer_frozen() {
         );
     }
 }
+
+/// [definition; agent-inferred, October 11; the LibriSpeech record §17 (R4, revised on the reviewer's e3171a35,
+/// 85374641)] **The endpoint's news against the executed matched free read**: on the same transcript producer as
+/// above, each stage binds the participant's own no-arrival refine `y°` (a transient copy, read at the declared
+/// epoch, its consumer equation `R_T y°` = its logits checked), and the receipt reads the news `v = y_T − y°`, predicts
+/// `p = y° + W f_A`, compares `r = p − y_T = W f_A − v`, and a training pair deposits `(f_A, v)` under the contact's
+/// unchanged cumulative law. The free read leaves the participant's read state (field, current, handles) and
+/// constitution unchanged and is bound only with its stage, on the same transcript borrow. Refused at receipt: an arrival
+/// after another refine (not the first handle, another carried change), on another source moment, and under another
+/// reception policy than the free read's (Rest against Carry; a Rest-against-Carry case with no carried change, where
+/// only the policy separates them, needs a receiving-mapped resident with an absent carry, which this bench does not
+/// reach). At least one arrival crosses an aeon close and is admitted on the released opening.
+/// Representation only: no base-independence of `v`, no learned symbol and no benefit is claimed.
+#[test]
+fn a_driven_transcript_endpoint_reads_its_news_against_the_executed_free_read() {
+    use crate::hnn::wave::DeclaredMetric;
+    use crate::hnn::{BoundaryIncidence, DrivenEntrance};
+    let (field_a, theta_a) = bank_field();
+    let mut bench = bench_on(&field_a, theta_a, 32);
+    let wave = wave_of(&bench, pressures(12, 1));
+    let mut acoustic = bench.refine(&wave, 0);
+    for from in 1..12 {
+        let next = bench.refine(&wave, from);
+        bench.reference.discard(&mut bench.resident, Handle::Pending(acoustic)).unwrap();
+        acoustic = next;
+    }
+    let field_t = text_field();
+    let entrance = DrivenEntrance::found(&field_t, BoundaryIncidence::declared(vec![1, 0]).unwrap()).unwrap();
+    let mut draw = super::support::Draw::new(2_026_101_142);
+    let labels: Vec<usize> = (0..90).map(|_| draw.below(2)).collect();
+    let encoded = entrance.admit(&field_t, std::slice::from_ref(&labels)).unwrap().remove(0);
+    let reference_t = Reference::new(64, u64::MAX);
+    let (mut transcript, moment_t) = trained_transcript(&reference_t, &field_t, &encoded, 40);
+    let frozen = transcript.constitution().commit();
+    let width_t = field_t.ring(1).width();
+    let metric = DeclaredMetric::certified(ExactRatMatrix::identity(width_t).unwrap()).unwrap();
+    let carrier = bench.reference.receiving_carrier(&bench.resident, &acoustic).unwrap();
+    let chart = (bench.phases.ring(), bench.phases.last_epoch());
+    let features = field_a.word_lattice().map(|w| w.transient()).unwrap();
+    let targets = field_t.word_lattice().map(|w| w.transient()).unwrap();
+    let mut contact = crate::hnn::wave::TargetReceiving::founded(&metric, chart, carrier.carriers.last().unwrap().len(), 0, 1 << 15, 4, features, targets).unwrap();
+    let declared_t = transcript.admitted()[0].clone();
+    let map = transcript.constitution().receiving_map(1).unwrap().clone();
+    let segments = [(40usize, 55usize, true), (55, 70, true), (70, 90, false)];
+    let mut closes = 0usize;
+    for (index, &(from, to, deposit)) in segments.iter().enumerate() {
+        let pair = format!("pair {index}");
+        let before = (reference_t.read(&transcript).unwrap(), transcript.constitution().clone());
+        let free = reference_t.endpoint_free(&transcript, &moment_t, &declared_t).unwrap();
+        let after = (reference_t.read(&transcript).unwrap(), transcript.constitution().clone());
+        assert_eq!(before, after, "{pair}: the free read leaves the participant's field, current, handles and constitution");
+        assert_eq!(map.apply(free.reading()).unwrap(), free.logits(), "{pair}: R_T y° is the free read's returned logits");
+        let stage = bench
+            .reference
+            .stage_endpoint_news(&bench.resident, &acoustic, chart.1, &transcript, &reference_t, &moment_t, &declared_t, &pair, &contact, &metric)
+            .unwrap();
+        assert_eq!(stage.free(), Some(free.reading()), "{pair}: the stage binds the executed free read of its own producer");
+        if index == 0 {
+            // An arrival that opens on another carried change than the free read's (a refine in between, within the
+            // same aeon: nothing ingested) is refused.
+            let mut detour = transcript.clone();
+            let (extra, _) = reference_t.refine(&mut detour, &moment_t, &declared_t).unwrap();
+            reference_t.discard(&mut detour, Handle::Pending(extra)).unwrap();
+            let off = reference_t.refine(&mut detour, &moment_t, &declared_t).unwrap().0;
+            let mut held = contact.clone();
+            assert!(
+                reference_t.receive_endpoint(&bench.resident, &detour, &off, stage.clone(), &pair, &mut held, &metric, false).is_err(),
+                "a news arrival is the first handle after its stage and opens on its free read's opening"
+            );
+            // An arrival on another source moment of the same resident is refused.
+            let mut other = transcript.clone();
+            let second = feed(&reference_t, &mut other, None, &encoded.part(from..to).unwrap());
+            let elsewhere = reference_t.refine(&mut other, &second, &declared_t).unwrap().0;
+            assert!(
+                reference_t.receive_endpoint(&bench.resident, &other, &elsewhere, stage.clone(), &pair, &mut held, &metric, false).is_err(),
+                "a news arrival runs on its free read's source moment"
+            );
+            // A free read under Rest and an arrival under the carry: refused (by the producing policy, and here also by
+            // the opening, since a carried change exists).
+            let rest = Reference::new(64, u64::MAX).with_reception(crate::hnn::reference::Reception::Rest);
+            let at_rest = bench
+                .reference
+                .stage_endpoint_news(&bench.resident, &acoustic, chart.1, &transcript, &rest, &moment_t, &declared_t, &pair, &contact, &metric)
+                .unwrap();
+            let mut carried = transcript.clone();
+            feed(&reference_t, &mut carried, Some(moment_t), &encoded.part(from..to).unwrap());
+            let arrival = reference_t.refine(&mut carried, &moment_t, &declared_t).unwrap().0;
+            assert!(
+                reference_t.receive_endpoint(&bench.resident, &carried, &arrival, at_rest, &pair, &mut held, &metric, false).is_err(),
+                "a news arrival runs under its free read's reception policy"
+            );
+            assert_eq!(held, contact, "refused arrivals leave the contact");
+        }
+        feed(&reference_t, &mut transcript, Some(moment_t), &encoded.part(from..to).unwrap());
+        let pending = reference_t.refine(&mut transcript, &moment_t, &declared_t).unwrap().0;
+        let before = contact.clone();
+        let receipt = reference_t.receive_endpoint(&bench.resident, &transcript, &pending, stage.clone(), &pair, &mut contact, &metric, deposit).unwrap();
+        let y = &receipt.reading;
+        let z = free.reading();
+        let v: Vec<Rat> = y.iter().zip(z).map(|(a, b)| a - b).collect();
+        assert_eq!(receipt.free.as_deref(), Some(z), "{pair}: the bound free read");
+        assert_eq!(receipt.news.as_ref(), Some(&v), "{pair}: v = y_T − y°");
+        let p: Vec<Rat> = z.iter().zip(stage.prediction()).map(|(a, b)| a + b).collect();
+        let r: Vec<Rat> = stage.prediction().iter().zip(&v).map(|(a, b)| a - b).collect();
+        assert_eq!(receipt.residual, r, "{pair}: r = p − y_T = W f_A − v");
+        assert_eq!(receipt.predicted_logits, map.apply(&p).unwrap(), "{pair}: the decoder reads p = y° + W f_A");
+        assert_eq!(receipt.actual_logits, map.apply(y).unwrap(), "{pair}: R_T y_T is the returned logits");
+        if deposit {
+            let mut law = before.clone();
+            assert_eq!(receipt.deposit, Some(law.receive(&metric, stage.carrier(), &v)), "{pair}: the deposit is (f_A, v)");
+            assert_eq!(contact, law, "{pair}: the contact's cumulative law, once");
+            assert!(matches!(receipt.deposit, Some(Ok(_))), "{pair}: the training deposit is accepted");
+        } else {
+            assert_eq!(receipt.deposit, None);
+            assert_eq!(contact, before, "{pair}: a held pair leaves the contact as it was");
+        }
+        closes += usize::from(receipt.aeon_closed == Some(true));
+        assert!(receipt.aeon_closed.is_some(), "{pair}: a news receipt reports whether an aeon closed");
+        assert_eq!(receipt.reached_free.as_deref(), Some(receipt.residual.as_slice()), "{pair}: the free read's partial covector +G r (G = I)");
+        assert!(receipt.lift_advance.as_ref().is_some_and(|advance| advance.iter().any(|d| *d != BigInt::from(0))), "{pair}: the lifts advanced");
+        assert_eq!(transcript.constitution().commit(), frozen, "{pair}: the transcript's producer stays frozen");
+        reference_t.discard(&mut transcript, Handle::Pending(pending)).unwrap();
+    }
+    assert!(closes >= 1, "an arrival crossed an aeon close and was admitted on the released opening");
+}

@@ -212,6 +212,10 @@ struct PendingSlot {
     /// The opening the refine's word opened on (the resident's carried change at the refine, under a
     /// declared reception carry), so that a compare that reads again opens on the same change.
     opening: WordOpening,
+    /// The reception policy and the source moment the refine actually ran under (`None` for a recorded refine's empty
+    /// moment): a matched free read's arrival is bound to the producer by these, not by the consumer's reference.
+    reception: Reception,
+    moment: Option<MomentId>,
 }
 
 /// [definition; agent-inferred] **The refine's read, kept for its compare** (module header, "The
@@ -233,6 +237,8 @@ impl Clone for PendingSlot {
             emitted: self.emitted.clone(),
             kept: None,
             opening: self.opening.clone(),
+            reception: self.reception,
+            moment: self.moment,
         }
     }
 }
@@ -1411,6 +1417,8 @@ pub struct EndpointStage {
     transcript_opens: Opens,
     transcript_commit: u64,
     staged_before: u64,
+    /// The participant's matched free read, when the stage reads the endpoint's news ([`Reference::stage_endpoint_news`]).
+    free: Option<EndpointFree>,
 }
 
 impl EndpointStage {
@@ -1423,6 +1431,50 @@ impl EndpointStage {
     pub fn prediction(&self) -> &[Rat] {
         &self.prediction
     }
+
+    /// The matched free read `y°` the stage's news is read against, when bound.
+    pub fn free(&self) -> Option<&[Rat]> {
+        self.free.as_ref().map(|free| free.reading.as_slice())
+    }
+}
+
+/// [definition; agent-inferred, October 11; the LibriSpeech record §17 (R4, revised on the reviewer's e3171a35,
+/// 85374641)] **A participant's executed matched free read** ([`Reference::endpoint_free`]): its own refine at its
+/// declared phases with nothing arriving, run on a transient copy from the opening the next arrival's refine will open
+/// on (the same moment, carried change, current, commit and phases), read by [`Reference::receiving_carrier`] at the
+/// declared terminal epoch, with its consumer equation `R y°` = the free read's returned logits checked. It keeps `y°`,
+/// those logits and the opening's identity; the copy is dropped, so nothing grows with the stream. It is executed,
+/// never transported: a moment is population-normalized and a contact solve reads the whole lift, so no
+/// transport of an earlier read stands in for it. The cofuture of a driven participant is its next refine (its clock
+/// advances only with arrivals). Implemented for an exact-current source-moment participant only: the free read runs
+/// [`ExecutionPort::refine`], whose `admit_exact_current` refuses a participating world and a recording; a recording's
+/// free read is its own owner ([`Reference::recorded_prospect`]), not interchangeable.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct EndpointFree {
+    reading: Vec<Rat>,
+    logits: Vec<Rat>,
+    /// The free read's actual opening (its carried change and absorption): the arrival's pending must open on it.
+    opening: WordOpening,
+    /// The reception policy and source moment the free refine actually ran under (its pending slot's).
+    reception: Reception,
+    moment: Option<MomentId>,
+    /// The participant's aeon opening at the free read: an arrival whose feed closed an aeon opens on the carry that
+    /// close released, so its opening is compared with this opening released by the same collapse.
+    aeon: Vec<BigInt>,
+    /// The participant's lifts at the free read (`λ_s`, every ring): the arrival's own lifts are read against them.
+    lift: Vec<BigInt>,
+}
+
+impl EndpointFree {
+    /// The free read `y°`.
+    pub fn reading(&self) -> &[Rat] {
+        &self.reading
+    }
+
+    /// Its returned logits `R y°`.
+    pub fn logits(&self) -> &[Rat] {
+        &self.logits
+    }
 }
 
 /// [definition; agent-inferred, October 11; the LibriSpeech record §17 (R3)] **An endpoint contact's receipt**
@@ -1434,6 +1486,17 @@ impl EndpointStage {
 /// are in the read, separately); and the contact's deposit under its cumulative certified law, when admitted.
 #[derive(Debug, PartialEq)]
 pub struct EndpointReceipt {
+    /// The matched free read `y°`, the news `v = y_T − y°` and the free read's own leaders at the grain, when the stage
+    /// bound a free read (R4); `None` for an R3 stage.
+    pub free: Option<Vec<Rat>>,
+    pub news: Option<Vec<Rat>>,
+    pub free_leaders: Option<Vec<usize>>,
+    /// Whether an aeon closed between the free read and the arrival (its opening then compared released); `None` for R3.
+    pub aeon_closed: Option<bool>,
+    /// Each ring's lift advance `λ_a − λ_s` from the free read to the arrival; `None` for R3.
+    pub lift_advance: Option<Vec<BigInt>>,
+    /// The free read's partial carrier covector `+G r`, reported only; `None` for R3.
+    pub reached_free: Option<Vec<Rat>>,
     pub reading: Vec<Rat>,
     pub residual: Vec<Rat>,
     pub phi: Rat,
@@ -1784,6 +1847,8 @@ impl Reference {
                 emitted: faces.logits.clone(),
                 kept: Some(kept),
                 opening,
+                reception: self.reception,
+                moment: moment.copied(),
             },
         );
         // The word ran: its end is the motion the next refine opens on, and the motion every
@@ -2000,7 +2065,71 @@ impl Reference {
             transcript_opens: transcript.opens,
             transcript_commit: transcript.constitution.commit(),
             staged_before: transcript.next,
+            free: None,
         })
+    }
+
+    /// [definition; agent-inferred, October 11; the LibriSpeech record §17 (R4, revised on the reviewer's e3171a35,
+    /// 85374641)] **A participant's executed matched free read** ([`EndpointFree`]), read-only: `participant` is
+    /// copied, the copy refines `moment` at `phases` with nothing arriving under this reference's reception carry (the
+    /// participant's own reference, so the copy opens on the participant's carried change exactly as its next
+    /// arrival's refine will), and the terminal carrier `y°` at the phases' last epoch is read with its consumer
+    /// equation `R y°` = the copy's returned logits. The copy is dropped; the participant is untouched.
+    pub fn endpoint_free(&self, participant: &Resident, moment: &MomentId, phases: &ReceivingPhases) -> Result<EndpointFree, HnnError> {
+        let mut copy = participant.clone();
+        let (pending, _) = ExecutionPort::refine(self, &mut copy, moment, phases)?;
+        let read = self.receiving_carrier(&copy, &pending)?;
+        let at = read
+            .epochs
+            .iter()
+            .position(|&e| e == phases.last_epoch())
+            .ok_or(HnnError::Unadmitted { reason: "an epoch of the pending ratio's own phases" })?;
+        let slot = copy.pending.get(&pending).ok_or(HnnError::UnknownHandle { handle: Handle::Pending(pending) })?;
+        let map = copy
+            .constitution
+            .receiving_map(phases.ring())
+            .ok_or(HnnError::MissingReceivingMap { ring: phases.ring() })?;
+        let reading = read.carriers[at].clone();
+        let logits = apply_rows(map, &reading)?;
+        if slot.emitted.get(at) != Some(&logits) {
+            return Err(HnnError::Unadmitted {
+                reason: "the free read's terminal decoder on the rotated carrier reproduces its returned logits",
+            });
+        }
+        Ok(EndpointFree {
+            reading,
+            logits,
+            opening: slot.opening.clone(),
+            reception: slot.reception,
+            moment: slot.moment,
+            aeon: participant.aeon.opening.clone(),
+            lift: participant.current.lift().to_vec(),
+        })
+    }
+
+    /// [definition; agent-inferred, October 11; the LibriSpeech record §17 (R4, on the reviewer's 1ed286cb)] **Stage an
+    /// endpoint prediction that reads the news**: [`Self::stage_endpoint`] and the transcript's executed matched free
+    /// read ([`Self::endpoint_free`], run by `transcript_reference`, the transcript's own reference) on the same
+    /// `transcript` borrow, bound together, so the free read is the staged producer's at staging by construction. A free
+    /// read is bound only this way. The receipt then reads `v = y_T − y°` against `p = y° + W f_A`, and the arrival's own
+    /// pending opening (its carried change and absorption) is the provenance checked against the free read's.
+    #[allow(clippy::too_many_arguments)]
+    pub fn stage_endpoint_news(
+        &self,
+        acoustic: &Resident,
+        pending: &PendingId,
+        epoch: usize,
+        transcript: &Resident,
+        transcript_reference: &Reference,
+        moment: &MomentId,
+        transcript_phases: &ReceivingPhases,
+        pair: &str,
+        contact: &crate::hnn::wave::TargetReceiving<crate::hnn::wave::DeclaredMetric>,
+        metric: &crate::hnn::wave::DeclaredMetric,
+    ) -> Result<EndpointStage, HnnError> {
+        let mut stage = self.stage_endpoint(acoustic, pending, epoch, transcript, transcript_phases, pair, contact, metric)?;
+        stage.free = Some(transcript_reference.endpoint_free(transcript, moment, transcript_phases)?);
+        Ok(stage)
     }
 
     /// [definition; agent-inferred, October 11; the LibriSpeech record §17 (R3); the reviewer's 63f70d4b, c0329d5d]
@@ -2014,6 +2143,11 @@ impl Reference {
     /// comparison `r = ŷ_T − y_T` and its reached covectors are reported; with `deposit` (training material only) the
     /// contact takes `(f_A, y_T)` under its cumulative certified law (`TargetReceiving::receive`), whose refusal is
     /// returned in the receipt, never hidden. The stage is consumed.
+    ///
+    /// A stage bound to a matched free read ([`Reference::stage_endpoint_news`], R4) reads the endpoint's news instead: the
+    /// predicted read is `p = y° + W f_A`, the residual `r = p − y_T = W f_A − v` with `v = y_T − y°`, the decoder reads
+    /// `R_T p`, and the deposit takes `(f_A, v)`. The arrival's own pending opening must be the free read's opening,
+    /// released by the collapse when the arrival's own feed closed an aeon (reported).
     #[allow(clippy::too_many_arguments)]
     pub fn receive_endpoint(
         &self,
@@ -2091,7 +2225,57 @@ impl Reference {
         if stage.prediction.len() != reading.len() {
             return Err(HnnError::Shape { what: "an endpoint prediction against its transcript reading", expected: reading.len(), found: stage.prediction.len() });
         }
-        let predicted_logits = apply_rows(map, &stage.prediction)?;
+        // The news (R4): against the matched free read the predicted read is `p = y° + W f_A` and the contact's target
+        // the news `v = y_T − y°`, refused unless the arrival opened on the free read's own opening (the same carried
+        // change); without a free read, `p = W f_A` and the target is `y_T` (R3). Either way `r = p − y_T`.
+        let (predicted_read, news, aeon_closed, lift_advance) = match &stage.free {
+            None => (stage.prediction.clone(), None, None, None),
+            Some(free) => {
+                // The arrival is the producer's next native read after the stage: the first handle issued since (only
+                // ingestion and an aeon's close, which issue none, lie between), under the reception policy and on the
+                // source moment the free read actually ran under. Scope: caller-controlled native ingestion of the same
+                // target on the same moment between stage and arrival, and no intervening constitutive change (the
+                // stage's retained-constitution guard above); no resident identity is claimed.
+                if stage.staged_before.checked_add(1) != Some(pending.0) {
+                    return Err(HnnError::Unadmitted { reason: "a news arrival is the first handle issued after its stage" });
+                }
+                if slot.reception != free.reception || slot.moment != free.moment {
+                    return Err(HnnError::Unadmitted {
+                        reason: "a news arrival runs under its free read's reception policy and on its source moment",
+                    });
+                }
+                // The arrival's own pending opening (its carried change and absorption, so the policy that actually
+                // produced it) is the provenance: it must be the free read's opening, exactly within one aeon, and released
+                // by the aeon's collapse when the arrival's own feed closed one (the close releases the carried change by
+                // the collapse of the retained constitution under the admitted future and opening law the stage fixed; the
+                // released set depends on those alone).
+                let closed = transcript.aeon.opening != free.aeon;
+                let expected = if closed {
+                    let mut constitution = stage.transcript_constitution.clone();
+                    let collapsed = collapse(&stage.transcript_field, &mut constitution, &stage.transcript_admitted, stage.transcript_opens)?;
+                    free.opening.released(&collapsed.released)
+                } else {
+                    free.opening.clone()
+                };
+                if slot.opening != expected {
+                    return Err(HnnError::Unadmitted { reason: "a news arrival opens on its free read's opening (released by any aeon close)" });
+                }
+                if free.reading.len() != reading.len() {
+                    return Err(HnnError::Shape { what: "a free read against its transcript reading", expected: reading.len(), found: free.reading.len() });
+                }
+                let p: Vec<Rat> = free.reading.iter().zip(&stage.prediction).map(|(z, n)| z + n).collect();
+                let v: Vec<Rat> = reading.iter().zip(&free.reading).map(|(y, z)| y - z).collect();
+                // Each ring's lift advance from the free read's `λ_s` to the arrival's `λ_a` (reported; no free
+                // trajectory at `λ_a` is formed).
+                let arrived = slot.ratio.current(&transcript.field)?;
+                let advance: Vec<BigInt> = arrived.lift().iter().zip(&free.lift).map(|(a, s)| a - s).collect();
+                (p, Some(v), Some(closed), Some(advance))
+            }
+        };
+        let free_leaders = stage.free.as_ref().map(|free| {
+            crate::hnn::prediction::grain_leaders(&crate::hnn::receiving::ReceivingRead::of_logits(free.logits.clone(), phases.grain()))
+        });
+        let predicted_logits = apply_rows(map, &predicted_read)?;
         let predicted = crate::hnn::receiving::ReceivingRead::of_logits(predicted_logits.clone(), phases.grain());
         let kernel = map.kernel_basis()?;
         // The release over the staged read's action family (the reviewer's e71efed8): its complete leaders at the grain,
@@ -2119,7 +2303,7 @@ impl Reference {
         );
         let release = crate::receiver::release::release(&rule, &options)?;
         let emitted = matches!(release, crate::receiver::release::ReleaseReturn::Released { .. }).then(|| leaders[0]);
-        let residual: Vec<Rat> = stage.prediction.iter().zip(&reading).map(|(p, y)| p - y).collect();
+        let residual: Vec<Rat> = predicted_read.iter().zip(&reading).map(|(p, y)| p - y).collect();
         let gr = metric.metric(&residual)?;
         let phi = residual.iter().zip(&gr).map(|(a, b)| a * b).sum::<Rat>() / integer(2);
         let reached_contact = gr.iter().map(|g| stage.carrier.iter().map(|f| g * f).collect()).collect();
@@ -2127,8 +2311,17 @@ impl Reference {
         let w = stage.contact.map();
         let reached_acoustic = (0..stage.carrier.len()).map(|j| w.iter().zip(&gr).map(|(row, g)| &row[j] * g).sum()).collect();
         let reached_transcript = gr.iter().map(|g| -g.clone()).collect();
-        let deposit = deposit.then(|| contact.receive(metric, &stage.carrier, &reading));
+        // The free read's partial carrier covector `+G r` (R4), reported only: no producer deposits.
+        let reached_free = stage.free.as_ref().map(|_| gr.clone());
+        let target = news.as_deref().unwrap_or(reading.as_slice());
+        let deposit = deposit.then(|| contact.receive(metric, &stage.carrier, target));
         Ok(EndpointReceipt {
+            free: stage.free.as_ref().map(|free| free.reading.clone()),
+            news,
+            free_leaders,
+            aeon_closed,
+            lift_advance,
+            reached_free,
             reading,
             residual,
             phi,

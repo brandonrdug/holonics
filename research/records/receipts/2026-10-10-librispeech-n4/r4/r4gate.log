@@ -1,0 +1,72 @@
+gate check: ok (14466 ms)
+gate guard-lints: ok (18822 ms)
+
+running 63 tests
+test crates/holonics/src/compression/keys/repair.rs - compression::keys::repair::DamagedPassage (line 135) - compile fail ... ok
+test crates/holonics/src/hnn/encoding.rs - hnn::encoding::Encoded (line 1109) - compile fail ... ok
+test crates/holonics/src/hnn/encoding.rs - hnn::encoding::Encoded (line 1133) - compile fail ... ok
+test crates/holonics/src/hnn/constitution.rs - hnn::constitution (line 13) - compile fail ... ok
+test crates/holonics/src/hnn/encoding.rs - hnn::encoding::Encoded (line 1147) - compile fail ... ok
+test crates/holonics/src/hnn/encoding.rs - hnn::encoding::PortCell (line 1034) - compile fail ... ok
+test crates/holonics/src/hnn/encoding.rs - hnn::encoding::Encoded (line 1155) - compile fail ... ok
+test crates/holonics/src/hnn/encoding.rs - hnn::encoding::PortCell (line 1041) - compile fail ... ok
+test crates/holonics/src/hnn/encoding.rs - hnn::encoding::Encoded (line 1116) - compile fail ... ok
+test crates/holonics/src/hnn/encoding.rs - hnn::encoding::Encoded (line 1140) - compile fail ... ok
+test crates/holonics/src/hnn/encoding.rs - hnn::encoding::Encoded (line 1124) - compile fail ... ok
+test crates/holonics/src/hnn/constitution.rs - hnn::constitution::Constitution::with_element (line 4607) - compile fail ... ok
+test crates/holonics/src/hnn/encoding.rs - hnn::encoding::PortCell (line 1049) - compile fail ... ok
+test crates/holonics/src/hnn/field.rs - hnn::field::Current (line 2654) - compile fail ... ok
+test crates/holonics/src/hnn/field.rs - hnn::field::Current (line 2647) - compile fail ... ok
+test crates/holonics/src/hnn/field.rs - hnn::field::Current (line 2663) - compile fail ... ok
+test crates/holonics/src/hnn/field.rs - hnn::field::RingDeclaration (line 348) - compile fail ... ok
+test crates/holonics/src/hnn/field.rs - hnn::field::Field::selective_step (line 1592) - compile fail ... ok
+test crates/holonics/src/hnn/field.rs - hnn::field::FieldMaterial (line 226) - compile fail ... ok
+test crates/holonics/src/hnn/field.rs - hnn::field::Field::selective_step (line 1600) - compile fail ... ok
+test crates/holonics/src/hnn/keys.rs - hnn::keys::locate_keys (line 391) - compile fail ... ok
+test crates/holonics/src/hnn/field.rs - hnn::field::FieldMaterial (line 234) - compile fail ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 101) - compile fail ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 65) - compile ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 15) - compile fail ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 40) - compile fail ... ok
+test crates/holonics/src/hnn/moment.rs - hnn::moment::SourceMoment (line 1301) - compile fail ... ok
+test crates/holonics/src/hnn/pending.rs - hnn::pending (line 45) - compile fail ... ok
+test crates/holonics/src/hnn/moment.rs - hnn::moment::SourceMoment::ingest (line 1408) - compile fail ... ok
+test crates/holonics/src/hnn/port.rs - hnn::port::ExecutionPort (line 595) - compile fail ... ok
+test crates/holonics/src/hnn/keys.rs - hnn::keys::station_pairs (line 475) - compile fail ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 28) - compile fail ... ok
+test crates/holonics/src/hnn/moment.rs - hnn::moment::SourceMoment::ingest (line 1401) - compile fail ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 51) - compile fail ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 85) - compile fail ... ok
+test crates/holonics/src/hnn/pending.rs - hnn::pending (line 29) - compile fail ... ok
+test crates/holonics/src/hnn/port.rs - hnn::port (line 52) - compile fail ... ok
+test crates/holonics/src/hnn/wave.rs - hnn::wave (line 108) - compile fail ... ok
+test crates/holonics/src/hnn/port.rs - hnn::port::ExecutionPort (line 602) - compile fail ... ok
+test crates/holonics/src/hnn/port.rs - hnn::port::ExecutionPort (line 609) - compile fail ... ok
+test crates/holonics/src/hnn/wave.rs - hnn::wave (line 100) - compile fail ... ok
+test crates/holonics/src/hnn/ratio.rs - hnn::ratio::RatioCovector (line 729) - compile fail ... ok
+test crates/holonics/src/hnn/wave.rs - hnn::wave (line 116) - compile fail ... ok
+test crates/holonics/src/hnn/prediction.rs - hnn::prediction::CurrentSourceReceivingReturn (line 3234) - compile fail ... ok
+test crates/holonics/src/hnn/port.rs - hnn::port::ExecutionPort (line 617) - compile fail ... ok
+test crates/holonics/src/hnn/wave.rs - hnn::wave (line 124) - compile fail ... ok
+test crates/holonics/src/hnn/word.rs - hnn::word (line 98) - compile fail ... ok
+test crates/holonics/src/receiver/population.rs - receiver::population::Emitters (line 629) - compile fail ... ok
+test crates/holonics/src/hnn/wave.rs - hnn::wave (line 133) - compile fail ... ok
+test crates/holonics/src/hnn/word.rs - hnn::word (line 89) - compile fail ... ok
+test crates/holonics/src/receiver/population/composition.rs - receiver::population::composition::PortReader (line 197) - compile fail ... ok
+test crates/holonics/src/receiver/population.rs - receiver::population::Family (line 516) - compile fail ... ok
+test crates/holonics/src/receiver/population/composition.rs - receiver::population::composition::Keystone (line 107) - compile fail ... ok
+test crates/holonics/src/physics/wave/chain.rs - physics::wave::chain::WaveChain::return_material (line 633) - compile fail ... ok
+test crates/holonics/src/receiver/population.rs - receiver::population::Family (line 496) - compile fail ... ok
+test crates/holonics/src/receiver/population/dormancy.rs - receiver::population::dormancy::Layered (line 86) - compile fail ... ok
+test crates/holonics/src/hnn/field.rs - hnn::field::FieldMaterial (line 244) ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 112) ... ok
+test crates/holonics/src/hnn/wave.rs - hnn::wave (line 144) ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 181) ... ok
+test crates/holonics/src/hnn/encoding.rs - hnn::encoding::Encoded (line 1166) ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 250) ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 123) ... ok
+
+test result: ok. 63 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+
+all doctests ran in 1.05s; merged doctests compilation took 0.02s
+gate guard-doctests: ok (21832 ms)

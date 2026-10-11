@@ -2412,7 +2412,8 @@ fn square_read(
     metric: &holonics::hnn::wave::DeclaredMetric,
     audios: [&RecordedUtterance; 2],
     transcripts: [&[usize]; 2],
-) -> (Rat, String) {
+    news: bool,
+) -> (Rat, String, [Vec<Rat>; 2], [Vec<Rat>; 2], [bool; 2], Option<Vec<Rat>>) {
     use holonics::hnn::port::ExecutionPort;
     use num_traits::Zero;
     // Each reading is kept as its series over the receiver chart's realified node axes (node k: axes 2k and 2k + 1),
@@ -2426,17 +2427,27 @@ fn square_read(
         format!("{sum} = Σ [{}]", terms.iter().map(ToString::to_string).collect::<Vec<_>>().join(", "))
     };
     let staging = Instant::now();
+    // R4: with `news`, every stage binds the common base's executed free read with it (on the same base borrow), the
+    // stages' free reads are asserted one, and each cell's target is its news.
     let stages: Vec<_> = audios
         .iter()
         .enumerate()
         .map(|(i, r)| {
             let chart = (r.phases.ring(), r.phases.last_epoch());
-            r.reference.stage_endpoint(&r.resident, &r.pending, chart.1, base, declared_t, &format!("{label} audio {i}"), contact, metric).unwrap()
+            let pair = format!("{label} audio {i}");
+            if news {
+                r.reference.stage_endpoint_news(&r.resident, &r.pending, chart.1, base, reference_t, &moment_t, declared_t, &pair, contact, metric).unwrap()
+            } else {
+                r.reference.stage_endpoint(&r.resident, &r.pending, chart.1, base, declared_t, &pair, contact, metric).unwrap()
+            }
         })
         .collect();
     println!("§assign {label} staging: {} ns", staging.elapsed().as_nanos());
+    let free: Option<Vec<Rat>> = stages[0].free().map(<[Rat]>::to_vec);
+    assert_eq!(stages[1].free().map(<[Rat]>::to_vec), free, "{label}: one free read of the common base");
     let mut phi: [[Rat; 2]; 2] = std::array::from_fn(|_| std::array::from_fn(|_| Rat::zero()));
     let mut y: [Option<Vec<Rat>>; 2] = [None, None];
+    let mut free_leaders = None;
     for i in 0..2 {
         for j in 0..2 {
             let passage = Instant::now();
@@ -2449,14 +2460,26 @@ fn square_read(
                 .receive_endpoint(&audios[i].resident, &fork, &pending, stages[i].clone(), &format!("{label} audio {i}"), &mut held, metric, false)
                 .unwrap();
             assert_eq!(&held, contact, "{label}: a read arm leaves the contact");
-            match &y[j] {
-                Some(previous) => assert_eq!(previous, &receipt.reading, "{label}: transcript {j}'s read is the same on both audio arms"),
-                None => y[j] = Some(receipt.reading.clone()),
+            if free_leaders.is_none() {
+                free_leaders = receipt.free_leaders.clone();
             }
-            println!(
-                "§assign {label} arm (audio {i}, transcript {j}): Φ {}; decoded face: leaders {:?}, release {:?}, emitted {:?}; {} ns",
-                receipt.phi, receipt.leaders, receipt.release, receipt.emitted, passage.elapsed().as_nanos()
-            );
+            // The cell's target: the news `v_j = y_j − y°` under R4, the read `y_j` under R3.
+            let target = receipt.news.clone().unwrap_or_else(|| receipt.reading.clone());
+            match &y[j] {
+                Some(previous) => assert_eq!(previous, &target, "{label}: transcript {j}'s target is the same on both audio arms"),
+                None => y[j] = Some(target),
+            }
+            if news {
+                println!(
+                    "§assign {label} arm (audio {i}, transcript {j}): Φ {}; decoded face of p = y° + W f: leaders {:?}, release {:?}, emitted {:?}; aeon closed since the free read {:?}; lift advance λ_a − λ_s per ring {:?}; {} ns",
+                    receipt.phi, receipt.leaders, receipt.release, receipt.emitted, receipt.aeon_closed, receipt.lift_advance, passage.elapsed().as_nanos()
+                );
+            } else {
+                println!(
+                    "§assign {label} arm (audio {i}, transcript {j}): Φ {}; decoded face: leaders {:?}, release {:?}, emitted {:?}; {} ns",
+                    receipt.phi, receipt.leaders, receipt.release, receipt.emitted, passage.elapsed().as_nanos()
+                );
+            }
             phi[i][j] = receipt.phi.clone();
         }
     }
@@ -2479,7 +2502,10 @@ fn square_read(
         shown(&series(y1, y1)), shown(&series(y2, y2))
     );
     println!("{line}");
-    (delta, line)
+    if let Some(free) = &free {
+        println!("§assign {label} free read y°: |y°|² {}; its own face: leaders {:?}", shown(&series(free, free)), free_leaders);
+    }
+    (delta, line, [p1.to_vec(), p2.to_vec()], [y1.clone(), y2.clone()], columns, free)
 }
 
 /// [agent-inferred, October 11; the LibriSpeech record §17, S7] **Correct against swapped training assignment from one
@@ -2563,8 +2589,8 @@ fn assign_pass(
         println!("§assign arm {arm} contact objectives on its own retained statistics (the actual deposited comparisons; relative to the zero map, the target-energy constant omitted): cumulative {total}, absorbed-data {absorbed_part}");
         let train_t: [&[usize]; 2] = [&training[0].3, &training[1].3];
         let held_t: [&[usize]; 2] = [&held[0].3, &held[1].3];
-        let (dt, lt) = square_read(&format!("arm {arm} seen-inputs fresh reception"), &transcript, &reference_t, &entrance, &field_t, moment_t, &declared_t, contact, &metric, [&train_audio[0], &train_audio[1]], train_t);
-        let (dh, lh) = square_read(&format!("arm {arm} held transfer"), &transcript, &reference_t, &entrance, &field_t, moment_t, &declared_t, contact, &metric, [&held_audio[0], &held_audio[1]], held_t);
+        let (dt, lt, _, _, _, _) = square_read(&format!("arm {arm} seen-inputs fresh reception"), &transcript, &reference_t, &entrance, &field_t, moment_t, &declared_t, contact, &metric, [&train_audio[0], &train_audio[1]], train_t, false);
+        let (dh, lh, _, _, _, _) = square_read(&format!("arm {arm} held transfer"), &transcript, &reference_t, &entrance, &field_t, moment_t, &declared_t, contact, &metric, [&held_audio[0], &held_audio[1]], held_t, false);
         deltas.push((dt, dh));
         lines.push(lt);
         lines.push(lh);
@@ -2575,6 +2601,172 @@ fn assign_pass(
     format!(
         "§assign: seen inputs, fresh reception on the common base: Δ(W_C) {} Δ(W_S) {}; acceptance (Δ(W_C) > 0 > Δ(W_S)) {in_sample}; held transfer, comparative only: Δ_held(W_C) {} Δ_held(W_S) {}, difference {}; reading (Δ_held(W_C) > Δ_held(W_S)) {transfer}; total {} ms",
         deltas[0].0, deltas[1].0, deltas[0].1, deltas[1].1, &deltas[0].1 - &deltas[1].1, started.elapsed().as_millis()
+    )
+}
+
+/// [agent-inferred, October 11; the LibriSpeech record §17, R4 (revised) and S8] **The endpoint news face beside S7's
+/// raw law, from one continuation.** S7's base, recordings and transcript continuation, with four contacts received
+/// from each training read: C and S under R3 (the raw target `y_T`, printed in S7's own lines, which they must
+/// reproduce: A0) and C and S under R4 (each stage binds the participant's executed matched free read `y°`, the target
+/// is the news `v = y_T − y°`). Each news stage executes its own free read with it (`Reference::stage_endpoint_news`, a transient
+/// copy): two per training step (one per news arm), two per news 2×2 read (one per audio stage; four reads), and one
+/// more on the post-training base for D2, 13 executions in all; equality asserts establish one value per base, not
+/// one execution. Fixed acceptance: A1 `Δ_news(W_C) > 0 > Δ_news(W_S)` and A2 both of `C_news`'s columns
+/// on the fresh reception of the seen inputs; the held pair is comparative only. Readings: D1 the deposit-time news
+/// against the fresh news of the same transcript (no predicted value), D2 `M_raw = M_news + M_free` on the raw contacts
+/// (exact, `y°` common to the four cells), D3 every decoded face of `p = y° + W f` and `y°`'s own.
+fn assign_news_pass(
+    b: u32,
+    training: &[(String, String, Vec<i16>, Vec<usize>)],
+    held: &[(String, String, Vec<i16>, Vec<usize>)],
+    acquisition: &[usize],
+) -> String {
+    use holonics::hnn::port::{ExecutionPort, Handle};
+    use holonics::hnn::wave::{DeclaredMetric, TargetReceiving};
+    use num_traits::Zero;
+    assert!(training.len() == 2 && held.len() == 2, "two training and two held utterances");
+    let started = Instant::now();
+    let TranscriptBase { field: field_t, entrance, reference: reference_t, resident: base, moment: moment_t, declared: declared_t } =
+        transcript_base(acquisition);
+    let (_, _, handles) = reference_t.read(&base).unwrap();
+    assert!(handles.iter().all(|(h, _)| !matches!(h, Handle::Pending(_) | Handle::Staged(_))), "the acquired base forks whole");
+    let width_t = field_t.ring(1).width();
+    let metric = DeclaredMetric::certified(ExactRatMatrix::identity(width_t).unwrap()).unwrap();
+    let train_audio: Vec<RecordedUtterance> = training.iter().map(|(id, _, samples, _)| record_utterance(b, id, samples)).collect();
+    let held_audio: Vec<RecordedUtterance> = held.iter().map(|(id, _, samples, _)| record_utterance(b, id, samples)).collect();
+    let first = &train_audio[0];
+    let chart = (first.phases.ring(), first.phases.last_epoch());
+    let carrier = first.reference.receiving_carrier(&first.resident, &first.pending).unwrap();
+    let features = first.field.word_lattice().map(|w| w.transient()).unwrap();
+    let targets = field_t.word_lattice().map(|w| w.transient()).unwrap();
+    let initial: TargetReceiving<DeclaredMetric> =
+        TargetReceiving::founded(&metric, chart, carrier.carriers.last().unwrap().len(), 0, 1 << 15, 4, features, targets).unwrap();
+    // Arms: C raw, S raw (S7's law and lines), C news, S news (R4).
+    let names = ["C", "S", "C", "S"];
+    // Every reading built from contributions is printed as its coordinate series with its sum, never alone.
+    let shown = |a: &[Rat], b: &[Rat], scale: &Rat| -> (Rat, String) {
+        let terms: Vec<Rat> = a.iter().zip(b).map(|(x, y)| x * y * scale).collect();
+        let sum: Rat = terms.iter().cloned().sum();
+        let line = format!("{sum} = Σ [{}]", terms.iter().map(ToString::to_string).collect::<Vec<_>>().join(", "));
+        (sum, line)
+    };
+    let one = Rat::from_integer(1.into());
+    let mut transcript = base.clone();
+    let mut contacts = [initial.clone(), initial.clone(), initial.clone(), initial.clone()];
+    let mut deposited_news: Vec<Vec<Rat>> = Vec::new();
+    let training_started = Instant::now();
+    for k in 0..2 {
+        let assigned = [k, 1 - k, k, 1 - k];
+        let stages: Vec<_> = (0..4)
+            .map(|arm| {
+                let r = &train_audio[assigned[arm]];
+                let id = if arm < 2 { format!("arm {} deposit {k}", names[arm]) } else { format!("news arm {} deposit {k}", names[arm]) };
+                let stage = if arm < 2 {
+                    r.reference.stage_endpoint(&r.resident, &r.pending, chart.1, &transcript, &declared_t, &id, &contacts[arm], &metric).unwrap()
+                } else {
+                    r.reference.stage_endpoint_news(&r.resident, &r.pending, chart.1, &transcript, &reference_t, &moment_t, &declared_t, &id, &contacts[arm], &metric).unwrap()
+                };
+                (id, stage)
+            })
+            .collect();
+        let free: Vec<Rat> = stages[2].1.free().expect("a news stage binds its free read").to_vec();
+        assert_eq!(stages[3].1.free(), Some(free.as_slice()), "both news arms bind one free read of transcript {k}'s base");
+        let encoded = entrance.admit(&field_t, std::slice::from_ref(&training[k].3)).unwrap().remove(0);
+        feed(&reference_t, &mut transcript, Some(moment_t), &encoded);
+        let pending = reference_t.refine(&mut transcript, &moment_t, &declared_t).unwrap().0;
+        let mut news_k: Option<(Vec<Rat>, Option<bool>, Option<Vec<num_bigint::BigInt>>)> = None;
+        for (arm, (id, stage)) in stages.into_iter().enumerate() {
+            let r = &train_audio[assigned[arm]];
+            let absorbed = contacts[arm].prior_and_absorbed().1;
+            let receipt = reference_t.receive_endpoint(&r.resident, &transcript, &pending, stage, &id, &mut contacts[arm], &metric, true).unwrap();
+            match &receipt.deposit {
+                Some(Ok(step)) if contacts[arm].prior_and_absorbed().1 == absorbed + 1 => {
+                    println!("§assign {id} (audio {} with transcript {k}): Φ {}, accepted (moved {}), absorbed {:?}", assigned[arm], receipt.phi, step.moved, contacts[arm].prior_and_absorbed());
+                }
+                other => {
+                    let line = format!("§assign INCOMPLETE: {id} was not accepted: {other:?}");
+                    println!("{line}");
+                    return line;
+                }
+            }
+            if arm >= 2 {
+                let v = receipt.news.clone().expect("a news stage's receipt carries its news");
+                match &news_k {
+                    Some((previous, _, _)) => assert_eq!(previous, &v, "both news arms read one news of transcript {k}"),
+                    None => news_k = Some((v, receipt.aeon_closed, receipt.lift_advance.clone())),
+                }
+            }
+        }
+        let (v, closed, advance) = news_k.expect("two news arms");
+        println!(
+            "§news deposit {k}: transcript {k}'s news |v|² {}; free read |y°|² {}; aeon closed since the free read {closed:?}; lift advance λ_a − λ_s per ring {advance:?}",
+            shown(&v, &v, &one).1,
+            shown(&free, &free, &one).1
+        );
+        deposited_news.push(v);
+        reference_t.discard(&mut transcript, Handle::Pending(pending)).unwrap();
+    }
+    let (_, _, handles) = reference_t.read(&transcript).unwrap();
+    assert!(handles.iter().all(|(h, _)| !matches!(h, Handle::Pending(_) | Handle::Staged(_))), "the common post-training base forks whole");
+    println!("§assign training passage (four contacts, one continuation): {} ns", training_started.elapsed().as_nanos());
+    // The executed free read of the common post-training base for D2; every news read's stages bind the same one.
+    let free = reference_t.endpoint_free(&transcript, &moment_t, &declared_t).unwrap();
+    let train_t: [&[usize]; 2] = [&training[0].3, &training[1].3];
+    let held_t: [&[usize]; 2] = [&held[0].3, &held[1].3];
+    let dot = |a: &[Rat], b: &[Rat]| -> Rat { a.iter().zip(b).map(|(x, y)| x * y).sum() };
+    let mut deltas = Vec::new();
+    let mut seen_columns = Vec::new();
+    let mut seen_targets = Vec::new();
+    for (arm, contact) in contacts.iter().enumerate() {
+        let tag = if arm < 2 { format!("arm {}", names[arm]) } else { format!("news arm {}", names[arm]) };
+        let news = arm >= 2;
+        let (total, absorbed_part) = contact.objectives(&metric).unwrap();
+        println!("§assign {tag} contact objectives on its own retained statistics (the actual deposited comparisons; relative to the zero map, the target-energy constant omitted): cumulative {total}, absorbed-data {absorbed_part}");
+        let (dt, _, pt, yt, ct, ft) = square_read(&format!("{tag} seen-inputs fresh reception"), &transcript, &reference_t, &entrance, &field_t, moment_t, &declared_t, contact, &metric, [&train_audio[0], &train_audio[1]], train_t, news);
+        let (dh, _, ph, yh, _, fh) = square_read(&format!("{tag} held transfer"), &transcript, &reference_t, &entrance, &field_t, moment_t, &declared_t, contact, &metric, [&held_audio[0], &held_audio[1]], held_t, news);
+        if news {
+            assert_eq!(ft.as_deref(), Some(free.reading()), "{tag}: the seen read's stages bind the common base's free read");
+            assert_eq!(fh.as_deref(), Some(free.reading()), "{tag}: the held read's stages bind the common base's free read");
+        }
+        if !news {
+            // D2 on the raw contacts: with `v_j = y_j − y°`, `M_raw = M_news + M_free` exactly.
+            for (read, p, y) in [("seen-inputs fresh reception", &pt, &yt), ("held transfer", &ph, &yh)] {
+                let dp: Vec<Rat> = p[0].iter().zip(&p[1]).map(|(a, b)| a - b).collect();
+                let sum: Vec<Rat> = y[0].iter().zip(&y[1]).map(|(a, b)| a + b).collect();
+                let v_sum: Vec<Rat> = sum.iter().zip(free.reading()).map(|(s, z)| s - z - z).collect();
+                let half = -(Rat::from_integer(1.into()) / integer(2));
+                let minus = -Rat::from_integer(1.into());
+                let (m_raw, m_raw_series) = shown(&dp, &sum, &half);
+                let (m_free, m_free_series) = shown(&dp, free.reading(), &minus);
+                let (m_news, m_news_series) = shown(&dp, &v_sum, &half);
+                assert_eq!(&m_news + &m_free, m_raw, "{tag} {read}: M_raw = M_news + M_free");
+                // For one W and a common y°, Δ is unchanged: (a₁ − a₂)ᵀ(v₁ − v₂) = (a₁ − a₂)ᵀ(y₁ − y₂).
+                let dy: Vec<Rat> = y[0].iter().zip(&y[1]).map(|(a, b)| a - b).collect();
+                let v: [Vec<Rat>; 2] = std::array::from_fn(|j| y[j].iter().zip(free.reading()).map(|(a, z)| a - z).collect());
+                let dv: Vec<Rat> = v[0].iter().zip(&v[1]).map(|(a, b)| a - b).collect();
+                assert_eq!(dot(&dp, &dv), dot(&dp, &dy), "{tag} {read}: Δ_news^W = Δ_raw^W");
+                println!("§d2 {tag} {read}: M_raw {m_raw_series}\n  M_news {m_news_series}\n  M_free {m_free_series}\n  Δ^W {} unchanged", shown(&dp, &dy, &one).1);
+            }
+        } else {
+            seen_targets.push(yt.clone());
+        }
+        deltas.push((dt, dh));
+        seen_columns.push(ct);
+    }
+    // D1: the deposit-time news against the fresh news of the same transcript (a reading; no predicted value).
+    for k in 0..2 {
+        let difference: Vec<Rat> = deposited_news[k].iter().zip(&seen_targets[0][k]).map(|(a, b)| a - b).collect();
+        let terms: Vec<String> = difference.iter().map(|d| (d * d).to_string()).collect();
+        let norm: Rat = difference.iter().map(|d| d * d).sum();
+        println!("§d1 transcript {k}: |v(dep) − v′(fresh)|² {norm} = Σ [{}]", terms.join(", "));
+    }
+    let zero = Rat::zero();
+    let a0_note = "A0 is read by comparing the raw arms' lines with S7's log";
+    let a1 = deltas[2].0 > zero && deltas[3].0 < zero;
+    let a2 = seen_columns[2] == [true, true];
+    format!(
+        "§assign-news: raw Δ(W_C) {} Δ(W_S) {} ({a0_note}); news, seen inputs, fresh reception: Δ_news(W_C) {} Δ_news(W_S) {}; A1 (Δ_news(W_C) > 0 > Δ_news(W_S)) {a1}; A2 (C_news's seen columns both true) {a2}, columns {:?}; S_news's seen columns {:?}; held, comparative only: Δ_news,held(W_C) {} Δ_news,held(W_S) {}; total {} ms",
+        deltas[0].0, deltas[1].0, deltas[2].0, deltas[3].0, seen_columns[2], seen_columns[3], deltas[2].1, deltas[3].1, started.elapsed().as_millis()
     )
 }
 
@@ -2785,6 +2977,19 @@ fn main() {
                 .collect();
             let b: u32 = args.get(6).map_or(12, |b| b.parse().unwrap());
             println!("{}", assign_pass(b, &training, &held, &acquisition));
+        }
+        Some("assign-news") => {
+            // assign-news <prepared training pairs (two)> <prepared held pairs (two)> <prepared training transcripts> <acquisition labels> [ring]
+            let training = read_pairs(&args[2]);
+            let held = read_pairs(&args[3]);
+            let count: usize = args[5].parse().unwrap();
+            let acquisition: Vec<usize> = read_transcripts(&args[4])
+                .iter()
+                .flat_map(|t| t.iter().copied().chain(std::iter::once(27)))
+                .take(count)
+                .collect();
+            let b: u32 = args.get(6).map_or(12, |b| b.parse().unwrap());
+            println!("{}", assign_news_pass(b, &training, &held, &acquisition));
         }
         Some("entrance-cost") => {
             // entrance-cost <class counts, comma-separated>
