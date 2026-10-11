@@ -1551,10 +1551,26 @@ review pending at the R3 pin]
       An Empty reads as "no unit-affine model on these frames", and an Unresolved as incomplete. Neither is a property
       of text.
     - None of A, B or C is a prediction or generation claim. Each reads a seen passage as representation.
+  - **The identifiability limits, bound to the claim** (Codex 510cc413).
+    - `Closure` founds an observable realization of *known* admitted transports and infers no unknown one. No finite
+      passive observation identifies an unrestricted navigator (`HolonicsResearch/Computation/NavigatorObservationScope`).
+    - The owner's claim therefore has four separate parts:
+      1. context changes the actual consuming step through the current retained phase (acceptance A);
+      2. the observed loop constraints restrict the declared move family, and every unvisited coefficient and key stays
+         free in the fibre;
+      3. founding goes through `Closure` only on a One gauge class. A Plural fibre is reported whole, and no
+         representative is chosen to pass `Encoded::through`; a family-wide founding with a common decoder is owed,
+         not assumed;
+      4. output benefit is tested only on unseen families, after the consumer works.
+    - Fitting the witness's observed orbit (B) shows what the family can express. It does not identify the witness's
+      navigator. A passive search is never widened until it becomes unique.
   - **The corpus relation stays the next subject, with its barrier named.** A driven source steps the lift by
-    `F_(u_k)` while the field's own receivers read a plural face, learned by deposition. `PlacedSource::admit` refuses
-    every located chart (it needs a certified sparse station-clock chart, `D = I_A`, `λ = c`). That guard stays: the
-    corpus endpoint needs the actual producing-`D` and contextual-clock join, not its removal.
+    `F_(u_k)` while the field's own receivers read a plural face, learned by deposition. The endpoint route
+    (`stage_endpoint`, `receive_endpoint`) consumes two actual native terminal carriers. It still needs the founded
+    transcript source, its ingest and the actual producing `R_T`.
+    - `DamagedSection::admit`'s refusal of located charts (it needs a certified sparse station-clock chart, `D = I_A`
+      and `λ = c`) guards `physical_forward`, not the endpoint route. It stays scoped to a later physical sparse
+      consumer, and it is not widened here (Codex d8c85d8f).
     - The failure this could repeat is an index of contexts: a cell-to-successor table filled from seen text. It is
       refused before design.
   - **The failures each choice could repeat, refused.**
