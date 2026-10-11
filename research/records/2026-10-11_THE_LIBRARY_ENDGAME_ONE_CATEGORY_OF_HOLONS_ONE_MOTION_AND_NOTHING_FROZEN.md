@@ -399,6 +399,19 @@ owners. Each criterion is an equation or an executable comparison, never a score
        `Objects/Parametron.dormant_mode_reopens`).
      - Each chart change carries its transport square, and every admitted reading moves by at most the
        declared tolerance, reported exactly.
+   - **Brandon's requirement is not met by the confidence release.** The first pass builds a small
+     confidence-release step at a retained address. That does not complete dormant-mode reconstruction and
+     navigation, which stays open and is connected to its owners:
+     - `receiver::population::dormancy`: silent keys and their continuing phase;
+     - species: reopening seeds and shares;
+     - `holon::restriction::{LinearRestriction, LinearTube}`: reconstruction through the retained residual and
+       the navigation defect;
+     - Lean `HNN/ModeQuotient`: dynamics, variations and costates descending together;
+     - `receiver::face::ReceiverWidth` and `receiver::release`: the tolerance, given the actual displaced
+       receiving family.
+
+     The off-diagonal counterexample remains the receiving test (`H = [[3,2],[2,3]]`, dormant coordinate 0:
+     the probe moves `η/8`, the read at `e₁` moves `η/4`), and a diagonal probe certifies no tolerance.
    - **The whole-law re-expression stays open** (Epime's review). An exact chart transport `f′ = Pf` carries
      the off-support prior `2^k I` to `P(2^k I)Pᵀ`, which is generally anisotropic, and it can carry the
      executed dyadic `X̂` off its lattice.
