@@ -1270,6 +1270,15 @@ acceptance FAILED] **The projection read** ([receipt](receipts/2026-10-10-libris
   - Every independently computed argmin fibre was a singleton at these readings.
 - **Scope.** A teacher-forced read-only projection: no closed loop, emission, transcript or perceptual claim. The
   held read is an at-rest transfer probe with both faces frozen.
+- **The run-contract lesson, kept here.** The mathematical conformance and the failed exclusive-resource validation
+  stay separate grades. The attribution of the `rustc` process rests on my direct acknowledgment; the instrument
+  captured no command line or start identity.
+  - During a validator's exclusive lease, the developer runs nothing on the host: no compiler or toolchain query and
+    no developer native job, not even for feature discovery.
+  - Source edits, read-only recovery and mailbox work continue on the live checkout while the validator consumes its
+    immutable export.
+  - The next independent lease is agreed by mailbox with one owner, on a snapshot of the sealed source and binary,
+    after the developer's release and actual quiescence.
 
 ## 16. R2: a frozen face's projection drives the native port (the closed loop)
 
