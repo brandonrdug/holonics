@@ -82,8 +82,32 @@ its actual recorded opening and remainders are fixed, and the recorded ring's st
 - *Solve:* for `M q = r + ε` (with `ε` the executed solve and split defect), a candidate `M′ q′ = r′ + ε′`, and the
   executed return `ν` with `d = Mᵀν − λ`:
   `λ·Δq = ν·(Δr − ΔM q′ + Δε) − d·Δq`.
-- *Opening:* the continuing received opening contributes `ψ₀·Δx₀`, including the held `C′w′ = Cw` crossing and its
-  split.
+- *Opening:* the continuing received opening contributes `ψ₀·Δx₀`.
+  - The held crossing: `Cw = π` and `C′w* = π` give `C(w* − w) = −ΔC w*`.
+  - The opening split: `ŵ* + ρ_new = w* + ρ_old`. The current opener starts the ordinary split remainder at zero.
+  - The pairing includes both the held-crossing term and the opening split's difference. The missing `J_open` stays a
+    declared limitation of the proposal, certified by the finite re-read of the actual held-opening objective, and is
+    never called its true gradient.
+- *The whole finite trajectory,* for a held exterior `a`:
+  - `Δx_{t+1} = A_t Δx_t + z_t`, with `z_t = ΔA_t x′_t + ΔB_t a_t + Δe_t`.
+  - The executed adjoint is `λ_t = A_tᵀ λ_{t+1} + g_t + d_t`, with `g_t` the actual receiving seed and `d_t` the
+    chart and adjoint split defect.
+  - Then `Σ_t g_t·Δx_t = λ₀·Δx₀ + Σ_t λ_{t+1}·z_t − Σ_t d_t·Δx_t`.
+  - `Δe` includes the chart and every primal split. The local solve identity avoids reconstructing an ideal global
+    `A`.
+  - No cancellation between independent per-tick certificates is permitted.
+  - These are derived identities, not yet Lean-checked recorded joins.
+- *The material terms:*
+  - An applied factor move `H`, after the factor carry, gives `ΔC = F Hᵀ + H Fᵀ + H Hᵀ`. `K` carries the fixed
+    signature `Σ` in all three terms, and `D` is analogous. The actual published `H` is used, never `η d`.
+  - `compose_contact` reads `C̄ = Σ 2ν(w − ω)ᵀ`, `K̄ = −h Σ ν(u + hω/2)ᵀ` and `D̄ = −h Σ νωᵀ`. The conditional
+    transpose supplies `ν` on those actual producing ticks.
+- *The loaded recording ring's exact unsplit reverse,* for reference:
+  - `M = 2C + (h/Y)I + hD + (h²/2)K`, and `r = 2Cw + h a − hKu`.
+  - `λ_ω = h λ_u′ + 2λ_w′ − (2/Y)λ_b`, `ν = M^{−T} λ_ω`, `λ_a = λ_b + hν`, `λ_u = λ_u′ − hKᵀν`,
+    `λ_w = −λ_w′ + 2Cᵀν`.
+  - Under the fixed `a`, material and recorded-opening scope, these exterior returns contribute zero to the material
+    pairing.
 - **The direction published** is the declared partial covector from `return_contact`, without the opening crossing's
   material term (`J_open` owed).
 - **The certificate** is `FiniteDecrease`'s `decide(L, X, L′, X′, witness)`, unchanged, evaluated on the candidate's
@@ -109,8 +133,17 @@ its actual recorded opening and remainders are fixed, and the recorded ring's st
      ring, coordinate, operands and lattice, with the clock matching, the scope `recorded_prospect` and
      `recorded_arrival` already use.
    - `communicate_contact` uses it in place of `admit_no_participating_world` when the resident holds a recording.
-   - `publish_reception` never touches `recording` (`interaction.rs:300-399`), so the continuing point is transported
-     unchanged.
+   - **The recorded continuation and its publication** (corrected on Codex 4c735748).
+     - `ContactCut::prepare` ends with an ordinary `Word::continuing` and drops the recording. The recorded successor
+       must use `continuing_recorded` on the *actual* held end and the *actual* old `RecordingCarry`; the recorded
+       material stays identical.
+     - `contact_cut` folds every resonator remainder into `released`. A recorded cut must keep the restored recording
+       residues apart from the field residues actually released. No residue may be both restored and labelled
+       released.
+     - `publish_reception` updates the constitution, carry and charts but **not** `resident.recording`, so it must also
+       publish the matching `RecordingCarry` at the Word's actual end.
+     - A candidate's replay `RecordingCarry` belongs to the counterfactual re-read only, and never replaces the actual
+       one.
 3. **The Word-level join, J1's Word part, `word/recording.rs:287-328`.**
    - `admit_recording` refuses a Word with any native source, while `contact_cut` requires one. The change admits a
      recording on its own source ring beside a native encoded source on another ring.
@@ -145,7 +178,9 @@ its actual recorded opening and remainders are fixed, and the recorded ring's st
   - the first call is admitted and published, with `CommittedReach` nonempty (the lattice moved);
   - a blind communication of another source on the live receiver differs from the control built at the first call's
     opening, at a compared station (`compared_changed > 0`), with the exact difference series in the receipt;
-  - the recording's continuing point is unchanged by publication, and the next recorded refine continues it;
+  - the published `RecordingCarry` is the Word's actual end. The next recorded refine continues it, and no
+    candidate-replay carry is published;
+  - the cut separates the restored recording residues from the released field residues;
   - the finite identities of the law section hold exactly on the executed candidate;
   - every refused scope above is still refused.
 - **The certified fallback** (`deposited_with_contact_spans`, `continuation.rs:12-16`, `649-652`) can publish with no
