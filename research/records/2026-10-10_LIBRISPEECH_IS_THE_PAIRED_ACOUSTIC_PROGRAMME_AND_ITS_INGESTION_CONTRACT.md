@@ -1550,6 +1550,17 @@ review pending at the R3 pin]
       - the separation claim is accepted only on a Complete One or Plural.
       An Empty reads as "no unit-affine model on these frames", and an Unresolved as incomplete. Neither is a property
       of text.
+    - *C's frames, classified before any run* (exact, read-only on the prefix).
+      - The prefix has 20 classes, and its largest successor count is 9.
+      - Its least repetition index is 83: a repeated state `i < j` forces `x_k = x_(k − (j − i))` for `j ≤ k < n`
+        (Codex 5549e56f), and the first compatible `j` is 83, with `i = 22`. So any autonomous map needs at least 83
+        lifts.
+      - Cell capacity excludes every frame with `h ≤ 8`, nine frames in all. Autonomy also excludes `(2, 29)`
+        (`D = 58 < 83`).
+      - Two frames stay open: `(9, 28)` with `D = 252 = 2²·3²·7`, and `(9, 29)` with `D = 261 = 3²·29`. Location runs
+        only on these two. The nine excluded frames are reported as analytic exclusions, never as search results.
+      - Codex's same audit puts the whole second transcript (283 characters) at a least repetition index of
+        `282 = 2·3·47`, so all 11 frames are excluded on it for every autonomous map.
     - None of A, B or C is a prediction or generation claim. Each reads a seen passage as representation.
   - **The identifiability limits, bound to the claim** (Codex 510cc413).
     - `Closure` founds an observable realization of *known* admitted transports and infers no unknown one. No finite
