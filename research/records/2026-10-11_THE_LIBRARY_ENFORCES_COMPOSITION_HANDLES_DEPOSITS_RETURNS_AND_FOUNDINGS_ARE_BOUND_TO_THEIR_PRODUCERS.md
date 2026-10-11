@@ -75,26 +75,49 @@ comparison of compatible shape passed. `reference::compose` then minted a deposi
 - `Word::pull_back` and `pull_back_full` are crate-private (`compile_fail,E0624` guard). The public
   comparison return is `ExecutionPort::compare`, whose resident holds the producing Word, map, lift and
   phases.
-- `compare_phase` issues a `Comparison` (no public constructor): the targets, the receiving steps, the
-  covector, the pending read by value (anchor, source moment, address, phases, commit), and the commit it
-  read.
-- `WordReturn` is issued by its producing owner (Codex's d8b963a4): its fields are crate-private and read
-  through accessors; the host's reverse sweep produces it, and the comparison owner binds it to the
-  material its word ran on (by value), the pending read and the opening (`ReturnBinding`). A device backend
-  issues its return with `WordReturn::issued` under a `ReturnCapability` (no constructor outside
-  `hnn::port`, not `Clone`), which only the port's provided `ExecutionPort::compare` builds and lends to the
-  backend's required `compare_issued` for that one call.
-- `compose` refuses, `Unadmitted`, an unbound return (a raw differential tool's), a return bound to another
-  material, pending read or opening, a return whose source is another covector (each `reads[j]`'s
-  gradient must be `logits()[j]`), and a comparison of another pending read or commit. The deposit shares
-  the bound material. `compose_raw` is crate-private.
-- The read-only differential tools stay public and mint nothing: `pull_back_continuing` (an unbound
+- A `Comparison` is one issued occurrence (no public constructor; its clones share it) carrying its
+  producer: the compared targets, the receiving steps, the covector, the pending read by value (anchor,
+  source moment, address, phases, commit), the material by value (shared with the deposit it mints), the
+  opening and the compared faces. `Against` is owner-issued (crate-private fields; built only by the
+  pending read's combination law, `against` or a device's `against_trees`).
+- `WordReturn` is issued by its producing owner (Codex's d8b963a4): crate-private fields read through
+  accessors, bound to the very comparison it returns (`Arc` identity). The host binds its own
+  `Word::pull_back`; a device backend issues its return with `WordReturn::issued` only for a comparison a
+  loan prepared.
+- `compose(field, back, comparison)` takes nothing else: material, pending read, opening, targets and steps
+  come from the comparison, and it refuses (`Unadmitted`) a return bound to any other comparison
+  occurrence (a second comparison of equal values included), an unbound return, or a source covector other
+  than the comparison's.
+- **The loan** (`ReturnCapability`; Codex's 3454ad18, 4d880915): the port's provided
+  `ExecutionPort::compare` mints exactly one per call, bound to the exact pending handle and the full
+  encoded target, and moves it to the backend's required `compare_issued`. It is neither `Copy` nor
+  `Clone`, and nothing outside `hnn::port` builds it. `ReturnCapability::prepare` consumes it to prepare
+  the one comparison (refused for another target or chart); the comparison carries the request into its
+  deposit, and `Issuer::stage` stages a deposit only for a request of its own occurrence, each handle once.
+  A comparison the public `compare_phase` issues carries no request: its returns compose, but no resident
+  stages their deposit.
+- The read-only differential tools stay public and mint nothing staged: `pull_back_continuing` (an unbound
   return), `compose_return` (no deposit).
-- The remaining trust is named: a device backend is a crate that implements `ExecutionPort`; inside its
-  `compare_issued` it issues its own reverse sweep's return under the lent capability, and nothing checks
-  that sweep against its word except the GPU suite's lockstep with the host. Any crate may implement the
-  port, so the capability confines return issuance to a backend's comparison; it does not certify a
-  foreign backend's arithmetic.
+
+[definition] **What is enforced, and what is trusted.**
+- *Enforced by the library:* a handle, a staged deposit or a return of one resident reaches no other; a
+  deposit publishes only on its own material and commit, under its own comparing resident's issuer, once
+  per pending handle; a return composes only under the comparison occurrence it was bound to; a comparison
+  is prepared under a loan only for that loan's handle and target; a forwarding port cannot omit an owed
+  part of any port return; the host's own route (`Reference::compare_issued`: issuer admission, the pending
+  slot, the kept or re-read Word, `against`, the loan's `prepare`, the owned `Word::pull_back`, `compose`,
+  `stage`) uses only its own operands.
+- *Trusted, and named as such:* any crate may implement `ExecutionPort`, and a backend's `compare_issued`
+  is trusted for its own residents. Within it, the library does not check that the pending read it
+  prepares is the slot of the loan's handle (a backend could prepare one handle's loan on another of its
+  own handles' reads with the same target), that its device word's faces and executed operands are the
+  ones its resident holds, or that its reverse sweep is the transpose of the word it executed (the
+  executed `M̂`, `HNN/LatticeWord.executed_adjoint_unique`). The card's backend (`holonics-cuda`) is that
+  supported, trusted implementation, and its exact host and card lockstep (the GPU suite) is the evidence.
+  None of this reaches the host's resident: a foreign backend's loans, comparisons and deposits stage only
+  into its own residents. A checker that verifies a foreign backend's forward, comparison and complete
+  reverse (every feature, tick, conductance, phase, carry and remainder) against the prepared context, or
+  re-runs the same-context host `Word::pull_back` and compares every part, is not built.
 
 ## 5. A declaration replaces only founding material; a new founding is named
 
@@ -218,19 +241,25 @@ passive joint step, its pullback and deposit declared absent, passes).
   reads its bits falling, and a ring off the constitution is `Shape`.
 - **Held release.** A holding rule returns `Emission::Held` with decision `Hold` and the receipt's own
   unresolved fibres.
-- **Authored and reused returns** (Codex's d8b963a4). On one pending read, a raw (unbound) return is
-  `Unadmitted` under its own comparison; bound, it composes. A second pending read at the same commit and
-  anchor (another source moment) refuses the first read's bound return, and refuses it again with its
-  gradients rewritten to the second read's own covector; the second read's own bound return composes. The
-  first read's bound return on other material at the same commit (`generic(66)`) is `Unadmitted`.
+- **Authored and reused returns** (Codex's d8b963a4, bfc7da55). On one pending read, a raw (unbound)
+  return is `Unadmitted` under its own comparison; bound, it composes, and its deposit is produced on the
+  comparison's material. Under another comparison of the same read (other targets), and under a second
+  comparison of equal values (a separately issued occurrence), it is `Unadmitted`. A second pending read at
+  the same commit and anchor (another source moment) refuses it, and refuses it again with its gradients
+  rewritten to that read's own covector, while its own bound return composes. A comparison of other
+  material at the same commit (`generic(66)`) refuses it.
+- **The loan** (Codex's 3454ad18, 4d880915). A loan minted for target `[2, 1]` prepares no comparison of
+  `[1, 0]`; a comparison the public `compare_phase` issued issues no device return; parts with one read
+  short are `Shape`; the deposit of a loan's comparison is `ForeignDeposit` under a fresh issuer, staged
+  once by its own resident, and `ForeignDeposit` on its second staging.
 - **Forwarding port** (Codex's 02fa2fa2). A port that forwards to the host and blanks the owed parts of
   `refine` (forward, order, phases) and `locate_keys` (location, published clocks, order) is refused at
   each, `Holon(Return(RequiredAbsent { part: Forward }))`; the genuine route on the same resident returns
   every owed part.
 - **Guards** (all run by the gate's doctests): the tuple constructor (`E0423`), the field literal (`E0451`),
   the generic supertrait forge (`E0061`, the token), the raw return (`E0624`), the omitted compare deposit
-  (`E0063`), an authored `WordReturn` (`E0451`), the return capability (`E0423`), a forged
-  `ValidatedReturn` (`E0451`).
+  (`E0063`), an authored `WordReturn` (`E0451`), a forged loan (`E0451`), one loan prepared twice
+  (`E0382`), a forged `ValidatedReturn` (`E0451`).
 
 [measured] Tests rewritten by name, each one that exercised a misuse, to the lawful route: the cold
 restores (`tests/reference.rs`, `tests/receiving.rs`, `tests/resident_cold_restore.rs`) read the re-issued

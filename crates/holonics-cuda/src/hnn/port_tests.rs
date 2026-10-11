@@ -683,8 +683,8 @@ fn the_tree_is_read_at_each_phases_address_in_cell_order() {
     let (_, wave) = pending.read(&field, &theta).unwrap();
     let against = pending.against(&theta, &wave, &[1, 2]).unwrap();
     let trees = phases.tree_faces(&theta, &address, &[1, 2]).unwrap();
-    assert_eq!(against.trees, trees);
-    assert_eq!(against.faces, phases.combine(&wave, &trees).unwrap());
+    assert_eq!(against.trees(), trees.as_slice());
+    assert_eq!(against.faces(), &phases.combine(&wave, &trees).unwrap());
     let addresses = pending.addresses(&[1, 2]).unwrap();
     assert_eq!(addresses[1], vec![Letter::Cell(1), Letter::Cell(3)]);
     let mut deposited = tree.clone();

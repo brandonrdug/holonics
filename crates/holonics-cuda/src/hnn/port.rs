@@ -70,7 +70,7 @@ use holonics::hnn::ratio::{HolonRatio, PhaseRatio};
 use holonics::hnn::receiving::faces_of_splits;
 use holonics::hnn::reference::{
     ChartTally, ComparePhase, Cut, Declared, ExposedResident, Exposure, Reception,
-    WallTimes, carry_bits, compare_phase, compose, expose, expose_from, window_code_length,
+    WallTimes, carry_bits, compose, expose, expose_from, window_code_length,
 };
 use holonics::hnn::retention::{
     Diamond, aeon_readings, collapse_carrying, contained, retained, separator,
@@ -811,11 +811,11 @@ fn tree_against(
     let trees = faces_of_splits(declaration, &splits, phases.grain())?;
     let complete = completing.elapsed();
     let combining = Instant::now();
-    let faces = phases.combine(wave, &trees)?;
+    let against = ratio.against_trees(wave, trees)?;
     tree.completed(complete, combining.elapsed());
     let transfer = tree.times().transfer - before;
     Ok((
-        Against { faces, trees },
+        against,
         start.elapsed() - transfer,
         transfer,
     ))
@@ -848,7 +848,7 @@ impl<'c> Resident<'c> {
         kept: Option<KeptRead<'c>>,
         target: &Encoded,
         field: &Field,
-        capability: &ReturnCapability,
+        capability: ReturnCapability,
     ) -> Result<Compared<'c>, HnnError> {
         let classes: Vec<usize> = target.classes_read().collect();
         let targets = classes.as_slice();
@@ -903,7 +903,7 @@ impl<'c> Resident<'c> {
             holon,
             covector,
             comparison,
-        } = compare_phase(field, &resident.constitution, ratio, against, target)?;
+        } = capability.prepare(field, &resident.constitution, ratio, &slot.opening.host(), against, target)?;
         resident.constitution.receiving_map(phases.ring()).ok_or(
             HnnError::MissingReceivingMap {
                 ring: phases.ring(),
@@ -936,7 +936,6 @@ impl<'c> Resident<'c> {
         // The card's return, issued under the capability its port's compare lent and bound to the
         // material, pending read and opening the word ran on (G14 §4).
         let back = WordReturn::issued(
-            capability,
             readout::word_return(
                 &word.word.plan,
                 &publication.loci,
@@ -944,20 +943,11 @@ impl<'c> Resident<'c> {
                 &reverse,
                 source,
             ),
-            &resident.constitution,
-            ratio,
-            &slot.opening.host(),
-        );
-        wall.pull_back = start.elapsed();
-        let start = Instant::now();
-        let (pullback, deposit) = compose(
-            field,
-            &resident.constitution,
-            ratio,
-            &slot.opening.host(),
-            &back,
             &comparison,
         )?;
+        wall.pull_back = start.elapsed();
+        let start = Instant::now();
+        let (pullback, deposit) = compose(field, &back, &comparison)?;
         // Staged under the card resident's own occurrence (G14 §3): no other resident publishes it.
         let deposit = resident.issuer.stage(deposit)?;
         wall.compose = start.elapsed();
@@ -1481,7 +1471,7 @@ impl<'c> ExecutionPort for Resident<'c> {
         resident: &mut Mounted<'c>,
         pending: PendingId,
         target: &Encoded,
-        capability: &ReturnCapability,
+        capability: ReturnCapability,
     ) -> Result<(StagedId, CompareReturn), HnnError> {
         resident.issuer.admit(&pending)?;
         let field = resident.field.clone();
@@ -1815,7 +1805,8 @@ impl<'c> ExecutionPort for Resident<'c> {
             &[],
         )?
         .0
-        .faces;
+        .faces()
+        .clone();
         let field = &resident.field;
         let phases = ratio.phases().clone();
         let anchors = readout::anchors(&word.word.plan, &word.word.record);

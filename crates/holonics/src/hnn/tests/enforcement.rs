@@ -154,7 +154,7 @@ fn a_deposit_is_published_only_on_its_material_by_its_resident() {
     let reference = Reference::campaign_one();
     let field = chain();
     let (mut a, staged, compared) = compared_once(&reference);
-    let b = reference.mount(&field, &Current::at_rest(&field)).unwrap();
+    let mut b = reference.mount(&field, &Current::at_rest(&field)).unwrap();
     let deposit = compared.deposit;
     assert_eq!(deposit.cut(), Some(a.occurrence()));
     assert_eq!(a.constitution(), b.constitution());
@@ -171,7 +171,7 @@ fn a_deposit_is_published_only_on_its_material_by_its_resident() {
     ));
     // Another issuer cannot restage it: the cut is the comparing resident's.
     assert!(matches!(
-        b.issuer().stage(deposit.clone()),
+        b.issuer_mut().stage(deposit.clone()),
         Err(HnnError::ForeignDeposit { .. })
     ));
     let (successor, _) = a
@@ -182,23 +182,25 @@ fn a_deposit_is_published_only_on_its_material_by_its_resident() {
     reference.deposit(&mut a, staged).unwrap();
 }
 
-/// **A return is composed only under its own comparison and producer** (G14 §4; Codex's d8b963a4): the
-/// composition takes the comparison `compare_phase` issued and a return its comparison owner bound to
-/// the material, pending read and opening its word ran on. It refuses an unbound return (the raw
-/// differential tool's, or any authored one), a return whose source covector is another comparison's,
-/// a comparison read at another commit, a genuine return reused for another pending read at the same
-/// commit and anchor (another source moment), the same with its gradients rewritten to that pending
-/// read's own, and a genuine return composed on other material at the same commit.
+/// **A return is composed only under the comparison it was bound to** (G14 §4; Codex's d8b963a4,
+/// bfc7da55): `compare_phase` issues a comparison that carries its producer (the material, pending
+/// read, opening and faces it compared), and a return composes only under that very comparison, from
+/// its own covector. It refuses an unbound return (the raw differential tool's, or any authored one), a
+/// return bound to another comparison of the same pending read, a comparison of another pending read
+/// at the same commit and anchor (another source moment), the same with the gradients rewritten to that
+/// read's own, and a comparison of other material at the same commit.
 #[test]
 fn a_return_is_composed_only_under_its_own_comparison() {
     use super::learning::{generic, moment, phases};
     use crate::hnn::pending::PendingRatio;
     use crate::hnn::receiving::ActiveAddress;
     use crate::hnn::reference::{ComparePhase, compare_phase, compose};
-    use crate::hnn::WordOpening;
+    use crate::hnn::{Constitution, WordOpening};
     use crate::hnn::field::ConstitutionRead;
     let field = chain();
     let theta = generic(&field, 65);
+    let other_material = generic(&field, 66);
+    assert_eq!(other_material.commit(), theta.commit());
     let (current, open) = moment(&field, 66, 13);
     let (_, other_open) = moment(&field, 99, 13);
     let phases = phases(&field, &theta, &current);
@@ -215,51 +217,38 @@ fn a_return_is_composed_only_under_its_own_comparison() {
     let (pending, other) = (produce(&open), produce(&other_open));
     assert_eq!(pending.anchor(), other.anchor());
     assert_ne!(pending, other);
-    let compared = |ratio: &PendingRatio, targets: &[usize]| -> ComparePhase {
-        let (_, faces) = ratio.read(&field, &theta).unwrap();
-        let against = ratio.against(&theta, &faces, targets).unwrap();
-        compare_phase(&field, &theta, ratio, against, &encoded(&field, targets)).unwrap()
+    let rest = WordOpening::Rest;
+    let compared = |material: &Constitution, ratio: &PendingRatio, targets: &[usize]| -> ComparePhase {
+        let (_, faces) = ratio.read(&field, material).unwrap();
+        let against = ratio.against(material, &faces, targets).unwrap();
+        compare_phase(&field, material, ratio, &rest, against, &encoded(&field, targets)).unwrap()
     };
-    let returned = |ratio: &PendingRatio, phase: &ComparePhase| {
-        let (word, _) = ratio.read(&field, &theta).unwrap();
+    let returned = |material: &Constitution, ratio: &PendingRatio, phase: &ComparePhase| {
+        let (word, _) = ratio.read(&field, material).unwrap();
         word.pull_back(
             &phase.covector,
-            theta.receiving_map(phases.ring()).unwrap(),
+            material.receiving_map(phases.ring()).unwrap(),
             &ratio.anchor()[phases.ring()],
             &phases,
         )
         .unwrap()
     };
-    let rest = WordOpening::Rest;
-    let (a, b) = (compared(&pending, &[2, 1]), compared(&pending, &[1, 0]));
+    let (a, b) = (compared(&theta, &pending, &[2, 1]), compared(&theta, &pending, &[1, 0]));
     assert_ne!(a.covector, b.covector);
-    let raw = returned(&pending, &a);
+    let raw = returned(&theta, &pending, &a);
     assert!(!raw.is_bound());
-    assert!(matches!(
-        compose(&field, &theta, &pending, &rest, &raw, &a.comparison),
-        Err(HnnError::Unadmitted { .. })
-    ));
-    let back = raw.bound(&theta, &pending, &rest);
-    assert!(compose(&field, &theta, &pending, &rest, &back, &a.comparison).is_ok());
-    assert!(matches!(
-        compose(&field, &theta, &pending, &rest, &back, &b.comparison),
-        Err(HnnError::Unadmitted { .. })
-    ));
-    // The same comparison against other material at another commit.
-    let (moved, _) = theta
-        .deposited(&compose(&field, &theta, &pending, &rest, &back, &a.comparison).unwrap().1)
-        .unwrap();
-    assert_eq!(moved.commit(), theta.commit() + 1);
-    assert!(matches!(
-        compose(&field, &moved, &pending, &rest, &back, &a.comparison),
-        Err(HnnError::Unadmitted { .. })
-    ));
+    assert!(matches!(compose(&field, &raw, &a.comparison), Err(HnnError::Unadmitted { .. })));
+    let back = raw.bound_to(&a.comparison);
+    let (_, deposit) = compose(&field, &back, &a.comparison).unwrap();
+    assert!(deposit.produced_on(&theta));
+    assert!(matches!(compose(&field, &back, &b.comparison), Err(HnnError::Unadmitted { .. })));
+    // A second comparison with the same targets on the same read is another occurrence.
+    let again = compared(&theta, &pending, &[2, 1]);
+    assert_eq!(again.covector, a.covector);
+    assert!(matches!(compose(&field, &back, &again.comparison), Err(HnnError::Unadmitted { .. })));
     // Cross-producer reuse at the same commit and anchor: another source moment's pending read.
-    let c = compared(&other, &[2, 1]);
-    assert!(matches!(
-        compose(&field, &theta, &other, &rest, &back, &c.comparison),
-        Err(HnnError::Unadmitted { .. })
-    ));
+    let c = compared(&theta, &other, &[2, 1]);
+    assert!(matches!(compose(&field, &back, &c.comparison), Err(HnnError::Unadmitted { .. })));
     let mut rewritten = back.clone();
     rewritten.reads = rewritten
         .reads
@@ -267,19 +256,83 @@ fn a_return_is_composed_only_under_its_own_comparison() {
         .zip(c.covector.logits())
         .map(|((feature, _), gradient)| (feature.clone(), gradient.clone()))
         .collect();
+    assert!(matches!(compose(&field, &rewritten, &c.comparison), Err(HnnError::Unadmitted { .. })));
+    let own = returned(&theta, &other, &c).bound_to(&c.comparison);
+    assert!(compose(&field, &own, &c.comparison).is_ok());
+    // Other material at the same commit: its own comparison refuses this material's return.
+    let d = compared(&other_material, &pending, &[2, 1]);
+    assert!(matches!(compose(&field, &back, &d.comparison), Err(HnnError::Unadmitted { .. })));
+}
+
+/// **A loan prepares one comparison of its own handle and target, and only its resident stages it,
+/// once** (G14 §4; Codex's 3454ad18, 4d880915). A loan minted for one target refuses to prepare
+/// another; a comparison no loan prepared (the public `compare_phase`) issues no device return; parts of
+/// the wrong length are refused; the deposit of a loan's comparison is staged by no other resident's
+/// issuer, by its own resident's once, and a second staging of the same request is refused. (A second
+/// comparison from one loan does not compile: `ReturnCapability`'s `compile_fail,E0382` guard.)
+#[test]
+fn a_loan_prepares_one_comparison_and_only_its_resident_stages_it_once() {
+    use crate::hnn::port::{Issuer, ReturnCapability, WordReturn};
+    use crate::hnn::reference::{compare_phase, compose};
+    use crate::hnn::WordOpening;
+    use crate::hnn::field::ConstitutionRead;
+    let reference = Reference::campaign_one();
+    let field = chain();
+    let mut a = reference.mount(&field, &Current::at_rest(&field)).unwrap();
+    let (moment, _) = reference
+        .ingest(&mut a, None, &encoded(&field, &[1, 2, 0, 3, 1]))
+        .unwrap();
+    let phases = a.admitted()[0].clone();
+    let (pending, _) = reference.refine(&mut a, &moment, &phases).unwrap();
+    let ratio = a.pending_ratio(&pending).unwrap().clone();
+    let theta = a.constitution().clone();
+    let rest = WordOpening::Rest;
+    let target = encoded(&field, &[1, 0]);
+    let against = || {
+        let (_, faces) = ratio.read(&field, &theta).unwrap();
+        ratio.against(&theta, &faces, &[1, 0]).unwrap()
+    };
+    // A loan of another target prepares nothing.
     assert!(matches!(
-        compose(&field, &theta, &other, &rest, &rewritten, &c.comparison),
+        ReturnCapability::lent(pending, encoded(&field, &[2, 1]))
+            .prepare(&field, &theta, &ratio, &rest, against(), &target),
         Err(HnnError::Unadmitted { .. })
     ));
-    // Its own return composes for the other pending read.
-    let own = returned(&other, &c).bound(&theta, &other, &rest);
-    assert!(compose(&field, &theta, &other, &rest, &own, &c.comparison).is_ok());
-    // A genuine return on other material at the same commit.
-    let other_material = generic(&field, 66);
-    assert_eq!(other_material.commit(), theta.commit());
+    let phase = ReturnCapability::lent(pending, target.clone())
+        .prepare(&field, &theta, &ratio, &rest, against(), &target)
+        .unwrap();
+    let (word, _) = ratio.read(&field, &theta).unwrap();
+    let parts = word
+        .pull_back(
+            &phase.covector,
+            theta.receiving_map(phases.ring()).unwrap(),
+            &ratio.anchor()[phases.ring()],
+            &phases,
+        )
+        .unwrap()
+        .parts();
+    // A comparison no loan prepared issues no device return.
+    let public = compare_phase(&field, &theta, &ratio, &rest, against(), &target).unwrap();
     assert!(matches!(
-        compose(&field, &other_material, &pending, &rest, &back, &a.comparison),
+        WordReturn::issued(parts.clone(), &public.comparison),
         Err(HnnError::Unadmitted { .. })
+    ));
+    let mut short = parts.clone();
+    short.reads.pop();
+    assert!(matches!(
+        WordReturn::issued(short, &phase.comparison),
+        Err(HnnError::Shape { .. })
+    ));
+    let back = WordReturn::issued(parts, &phase.comparison).unwrap();
+    let (_, deposit) = compose(&field, &back, &phase.comparison).unwrap();
+    assert!(matches!(
+        Issuer::mounted().unwrap().stage(deposit.clone()),
+        Err(HnnError::ForeignDeposit { .. })
+    ));
+    assert!(a.issuer_mut().stage(deposit.clone()).is_ok());
+    assert!(matches!(
+        a.issuer_mut().stage(deposit),
+        Err(HnnError::ForeignDeposit { .. })
     ));
 }
 
@@ -448,7 +501,7 @@ impl ExecutionPort for Forwarding {
         resident: &mut Self::Resident,
         pending: crate::hnn::PendingId,
         target: &crate::hnn::Encoded,
-        capability: &crate::hnn::port::ReturnCapability,
+        capability: crate::hnn::port::ReturnCapability,
     ) -> Result<(crate::hnn::StagedId, crate::hnn::port::CompareReturn), HnnError> {
         self.0.compare_issued(resident, pending, target, capability)
     }

@@ -756,59 +756,75 @@ pub struct ComparePhase {
     pub comparison: Comparison,
 }
 
-/// [definition; agent-inferred, October 11; the enforcement record §4] **A comparison's binding**
-/// (G14), issued by [`compare_phase`] alone (no public constructor): the compared targets, the
-/// receiving face's steps the receiver's population took on them, the ratio's covector, the pending
-/// read it compared (by value: its anchor, source moment, address, receiving phases and commit) and
-/// the constitution commit it read. [`compose`] composes a return only under it, on that commit,
-/// for that pending read, and only a return whose source is this covector (each `reads[j]`'s
-/// gradient is its `logits()[j]`) and which its comparison owner bound to the same material, pending
-/// read and opening ([`WordReturn`]), so a deposit is never composed from caller-authored targets,
-/// steps, covector or return.
+/// [definition; agent-inferred, October 11; the enforcement record §4] **A comparison, issued**
+/// (G14; Codex's d8b963a4, 3454ad18, bfc7da55) by [`compare_phase`] alone (no public constructor): the
+/// compared targets, the receiving face's steps the receiver's population took on them, the ratio's
+/// covector, and its producer's identity: the pending read (by value), the material it read (by
+/// value, shared with the deposit it mints), the opening its word opened on and the faces it compared.
+/// It is one occurrence: its clones share it, and a [`WordReturn`] is bound to it
+/// ([`WordReturn::issued`], or the host's own binding), so [`compose`] composes only a return bound to
+/// this very comparison, from its own material, pending read and opening, never a caller's.
 #[derive(Clone, Debug)]
 pub struct Comparison {
-    targets: Vec<usize>,
-    steps: Vec<ReceivingStep>,
-    covector: RatioCovector,
-    ratio: PendingRatio,
-    commit: u64,
+    core: std::sync::Arc<ComparisonCore>,
+}
+
+/// The issued comparison's parts and producer.
+#[derive(Debug)]
+pub(crate) struct ComparisonCore {
+    pub(crate) targets: Vec<usize>,
+    pub(crate) steps: Vec<ReceivingStep>,
+    pub(crate) covector: RatioCovector,
+    pub(crate) ratio: PendingRatio,
+    pub(crate) material: std::sync::Arc<Constitution>,
+    pub(crate) opening: WordOpening,
+    pub(crate) faces: Faces,
+    /// The loan's request when a backend's comparison prepared it (`ReturnCapability::prepare`):
+    /// only its deposits are staged, under its exact handle.
+    pub(crate) request: Option<crate::hnn::port::ReturnRequest>,
 }
 
 impl Comparison {
     /// The compared targets.
     pub fn targets(&self) -> &[usize] {
-        &self.targets
+        &self.core.targets
     }
 
     /// The constitution commit the comparison read.
     pub fn commit(&self) -> u64 {
-        self.commit
+        self.core.material.commit()
     }
 
-    /// Refused unless this comparison is `ratio`'s at `constitution`'s commit, `back`'s source is
-    /// its covector, and `back` was bound by its comparison owner to this material (by value), this
-    /// pending read and `opening`. Returns the bound material, which the deposit shares.
+    /// The faces it compared.
+    pub fn faces(&self) -> &Faces {
+        &self.core.faces
+    }
+
+    /// The shared core a return binds to.
+    pub(crate) fn core(&self) -> &std::sync::Arc<ComparisonCore> {
+        &self.core
+    }
+
+    /// Refused unless `back` was bound to this very comparison (its occurrence) and its source is
+    /// this comparison's covector; returns the loan's request the deposit carries.
     fn binds(
         &self,
-        constitution: &Constitution,
-        ratio: &PendingRatio,
-        opening: &WordOpening,
         back: &WordReturn,
-    ) -> Result<std::sync::Arc<Constitution>, HnnError> {
-        let same_read = self.commit == constitution.commit() && self.ratio == *ratio;
-        let same_source = back.reads.len() == self.covector.logits().len()
+    ) -> Result<Option<crate::hnn::port::ReturnRequest>, HnnError> {
+        let same_source = back.reads.len() == self.core.covector.logits().len()
             && back
                 .reads
                 .iter()
-                .zip(self.covector.logits())
+                .zip(self.core.covector.logits())
                 .all(|((_, gradient), logits)| gradient == logits);
-        let producer = back.binding.as_ref().filter(|binding| {
-            binding.ratio == *ratio && binding.opening == *opening && *binding.material == *constitution
-        });
-        match producer {
-            Some(binding) if same_read && same_source => Ok(std::sync::Arc::clone(&binding.material)),
+        let bound = back
+            .binding
+            .as_ref()
+            .filter(|binding| std::sync::Arc::ptr_eq(&binding.comparison, &self.core));
+        match bound {
+            Some(_) if same_source => Ok(self.core.request.clone()),
             _ => Err(HnnError::Unadmitted {
-                reason: "a return is composed only under its own comparison and producer: its pending read, commit, covector, opening and material (G14)",
+                reason: "a return is composed only under the comparison it was bound to, from that comparison's covector (G14)",
             }),
         }
     }
@@ -821,12 +837,30 @@ impl Comparison {
 /// own readings, so they run together (`rayon::join`), and the phases of the first run together
 /// (`hnn::realization`); the population's steps stay in cell order inside the second. Every value is
 /// the serial realization's. The host reference and every device realization call it.
+///
+/// [agent-inferred, October 11; the enforcement record §4] A comparison issued here carries no loan's
+/// request: its returns compose, but no resident stages their deposit. A backend's compare prepares its
+/// comparison under the loan its port lent ([`crate::hnn::port::ReturnCapability::prepare`]).
 pub fn compare_phase(
     field: &Field,
     constitution: &Constitution,
     ratio: &PendingRatio,
+    opening: &WordOpening,
     against: Against,
     target: &Encoded,
+) -> Result<ComparePhase, HnnError> {
+    compare_phase_for(field, constitution, ratio, opening, against, target, None)
+}
+
+/// [`compare_phase`] under a loan's request (`ReturnCapability::prepare`'s law).
+pub(crate) fn compare_phase_for(
+    field: &Field,
+    constitution: &Constitution,
+    ratio: &PendingRatio,
+    opening: &WordOpening,
+    against: Against,
+    target: &Encoded,
+    request: Option<crate::hnn::port::ReturnRequest>,
 ) -> Result<ComparePhase, HnnError> {
     field.admit(target)?;
     let classes: Vec<usize> = target.classes_read().collect();
@@ -855,11 +889,16 @@ pub fn compare_phase(
     );
     let (scored, holon, covector) = rest?;
     let comparison = Comparison {
-        targets: classes.clone(),
-        steps: scored.steps.clone(),
-        covector: covector.clone(),
-        ratio: ratio.clone(),
-        commit: constitution.commit(),
+        core: std::sync::Arc::new(ComparisonCore {
+            targets: classes.clone(),
+            steps: scored.steps.clone(),
+            covector: covector.clone(),
+            ratio: ratio.clone(),
+            material: std::sync::Arc::new(constitution.clone()),
+            opening: opening.clone(),
+            faces: against.faces.clone(),
+            request,
+        }),
     };
     Ok(ComparePhase {
         tree_grain: tree_grain?,
@@ -984,6 +1023,18 @@ impl Resident {
     #[cfg(test)]
     pub(crate) fn issuer(&self) -> &Issuer {
         &self.issuer
+    }
+
+    /// The resident's issuance, mutable, for the tests that stage outside the port.
+    #[cfg(test)]
+    pub(crate) fn issuer_mut(&mut self) -> &mut Issuer {
+        &mut self.issuer
+    }
+
+    /// A pending ratio's read, for the tests that compare it outside the port.
+    #[cfg(test)]
+    pub(crate) fn pending_ratio(&self, pending: &PendingId) -> Option<&PendingRatio> {
+        self.pending.get(pending).map(|slot| &slot.ratio)
     }
 
     /// [definition; agent-inferred, October 11; the enforcement record §2] **A fork**: a new
@@ -3365,7 +3416,7 @@ impl ExecutionPort for Reference {
         resident: &mut Resident,
         pending: PendingId,
         target: &Encoded,
-        _capability: &ReturnCapability,
+        capability: ReturnCapability,
     ) -> Result<(StagedId, CompareReturn), HnnError> {
         resident.admit_exact_current()?;
         resident.issuer.admit(&pending)?;
@@ -3433,7 +3484,7 @@ impl ExecutionPort for Reference {
             holon,
             covector,
             comparison,
-        } = compare_phase(&field, &resident.constitution, ratio, against, target)?;
+        } = capability.prepare(&field, &resident.constitution, ratio, &slot.opening, against, target)?;
         let anchors = compared_anchors(&holon);
         let map = resident
             .constitution
@@ -3448,17 +3499,10 @@ impl ExecutionPort for Reference {
         // ran on (G14 §4): compose admits no other.
         let back = word
             .pull_back(&covector, &map, &ratio.anchor()[phases.ring()], &phases)?
-            .bound(&resident.constitution, ratio, &slot.opening);
+            .bound_to(&comparison);
         wall.pull_back = start.elapsed();
         let start = Instant::now();
-        let (pullback, deposit) = compose(
-            &field,
-            &resident.constitution,
-            ratio,
-            &slot.opening,
-            &back,
-            &comparison,
-        )?;
+        let (pullback, deposit) = compose(&field, &back, &comparison)?;
         // The deposit is staged under this resident's occurrence (G14 §3): no other resident's
         // constitution publishes it.
         let deposit = resident.issuer.stage(deposit)?;
@@ -4014,29 +4058,28 @@ fn matrix_of(rows: Vec<Vec<Rat>>, columns: usize) -> Result<ExactRatMatrix, HnnE
 /// joined afterwards in ring and contact order, so the deposit's steps stand in the serial order.
 ///
 /// [definition; agent-inferred, October 11; the enforcement record §4] **Bound to its comparison**
-/// (G14): composed only under the [`Comparison`] that [`compare_phase`] issued for this pending read
-/// at this constitution's commit, from a return whose source is that comparison's covector; the
-/// targets and the receiving steps are the comparison's own. It is public for a device backend's
-/// compare, whose resident then stages the deposit under its occurrence
-/// ([`crate::hnn::port::Issuer::stage`]). The deposit is bound to `constitution` by value.
+/// (G14): composed only from a return bound to this very [`Comparison`] (its occurrence) and whose
+/// source is its covector; the material, pending read, opening, targets and receiving steps are the
+/// comparison's own, never a caller's. It is public for a device backend's compare, whose resident
+/// then stages the deposit under the occurrence its return's loan was minted for
+/// ([`crate::hnn::port::Issuer::stage`]). The deposit shares the comparison's material.
 pub fn compose(
     field: &Field,
-    constitution: &Constitution,
-    ratio: &PendingRatio,
-    opening: &WordOpening,
     back: &WordReturn,
     comparison: &Comparison,
 ) -> Result<(Pullback, Deposit), HnnError> {
-    let material = comparison.binds(constitution, ratio, opening, back)?;
-    compose_on(
+    let request = comparison.binds(back)?;
+    let core = comparison.core();
+    let (pullback, deposit) = compose_on(
         field,
-        material,
-        ratio,
-        opening,
+        std::sync::Arc::clone(&core.material),
+        &core.ratio,
+        &core.opening,
         back,
-        &comparison.targets,
-        &comparison.steps,
-    )
+        &core.targets,
+        &core.steps,
+    )?;
+    Ok((pullback, deposit.requested(request)))
 }
 
 /// [`compose`]'s law on caller-supplied targets and receiving steps: crate-private, for the owners

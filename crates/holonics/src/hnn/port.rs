@@ -297,6 +297,8 @@ pub struct Issuer {
     occurrence: Occurrence,
     count: u64,
     origin: Option<(Occurrence, u64)>,
+    /// The pending handles whose comparison's deposit was staged here: each once.
+    staged: std::collections::BTreeSet<u64>,
 }
 
 impl Issuer {
@@ -306,6 +308,7 @@ impl Issuer {
             occurrence: Occurrence::drawn()?,
             count: 0,
             origin: None,
+            staged: std::collections::BTreeSet::new(),
         })
     }
 
@@ -315,6 +318,7 @@ impl Issuer {
             occurrence: Occurrence::drawn()?,
             count,
             origin: None,
+            staged: std::collections::BTreeSet::new(),
         })
     }
 
@@ -325,6 +329,7 @@ impl Issuer {
             occurrence: Occurrence::drawn()?,
             count: self.count,
             origin: Some((self.occurrence, self.count)),
+            staged: self.staged.clone(),
         })
     }
 
@@ -371,12 +376,27 @@ impl Issuer {
     /// staged takes this one; a deposit another occurrence staged is refused
     /// ([`HnnError::ForeignDeposit`]). Only a deposit staged here is published by this resident's
     /// constitution ([`Constitution::published`]).
-    pub fn stage(&self, mut deposit: Deposit) -> Result<Deposit, HnnError> {
-        match deposit.producer.cut {
-            Some(cut) if cut != self.occurrence => Err(HnnError::ForeignDeposit {
-                commit: deposit.commit,
-            }),
-            _ => {
+    ///
+    /// [agent-inferred, October 11; Codex's 3454ad18, 4d880915] Only a deposit composed under a
+    /// comparison a loan prepared for a pending handle of this occurrence is staged here, and each
+    /// handle's once: a deposit of another resident's request, of no request, or a second deposit of
+    /// one request is refused.
+    pub fn stage(&mut self, mut deposit: Deposit) -> Result<Deposit, HnnError> {
+        let handle = deposit
+            .producer
+            .request
+            .as_ref()
+            .filter(|request| request.pending.resident() == self.occurrence)
+            .map(|request| request.pending.number());
+        let refused = HnnError::ForeignDeposit {
+            commit: deposit.commit,
+        };
+        match (deposit.producer.cut, handle) {
+            (Some(cut), _) if cut != self.occurrence => Err(refused),
+            (_, None) => Err(refused),
+            (_, Some(number)) if self.staged.contains(&number) => Err(refused),
+            (_, Some(number)) => {
+                self.staged.insert(number);
                 deposit.producer.cut = Some(self.occurrence);
                 Ok(deposit)
             }
@@ -791,10 +811,12 @@ pub struct Deposit {
     producer: Producer,
 }
 
-/// The material a deposit was computed on, by value, and the cut that staged it.
+/// The material a deposit was computed on, by value, the compare request its return was issued for,
+/// and the cut that staged it.
 #[derive(Clone)]
 struct Producer {
     material: std::sync::Arc<Constitution>,
+    request: Option<ReturnRequest>,
     cut: Option<Occurrence>,
 }
 
@@ -803,6 +825,7 @@ impl std::fmt::Debug for Producer {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Producer")
             .field("commit", &self.material.commit())
+            .field("request", &self.request)
             .field("cut", &self.cut)
             .finish()
     }
@@ -840,6 +863,7 @@ impl Deposit {
             reach: None,
             producer: Producer {
                 material: std::sync::Arc::new(producing.clone()),
+                request: None,
                 cut: None,
             },
         }
@@ -862,6 +886,7 @@ impl Deposit {
             reach: None,
             producer: Producer {
                 material,
+                request: None,
                 cut: None,
             },
         }
@@ -884,6 +909,12 @@ impl Deposit {
             reach: None,
             producer: self.producer.clone(),
         }
+    }
+
+    /// The deposit with the compare request its return was issued for (the composition's act).
+    pub(crate) fn requested(mut self, request: Option<ReturnRequest>) -> Self {
+        self.producer.request = request;
+        self
     }
 
     /// Whether `constitution` is the material this deposit was computed on (by value).
@@ -909,6 +940,7 @@ impl Deposit {
         Self {
             producer: Producer {
                 material,
+                request: self.producer.request.clone(),
                 cut: self.producer.cut,
             },
             ..self.clone()
@@ -1342,7 +1374,13 @@ pub trait ExecutionPort {
         pending: PendingId,
         target: &Encoded,
     ) -> Result<(StagedId, CompareReturn), HnnError> {
-        self.compare_issued(resident, pending, target, &ReturnCapability(()))
+        let capability = ReturnCapability {
+            request: ReturnRequest {
+                pending,
+                target: target.clone(),
+            },
+        };
+        self.compare_issued(resident, pending, target, capability)
     }
 
     /// [definition; agent-inferred, October 11; the enforcement record §4] **The backend's compare**,
@@ -1354,7 +1392,7 @@ pub trait ExecutionPort {
         resident: &mut Self::Resident,
         pending: PendingId,
         target: &Encoded,
-        capability: &ReturnCapability,
+        capability: ReturnCapability,
     ) -> Result<(StagedId, CompareReturn), HnnError>;
 
     /// Consumes the staged deposit once its successor and the first law's re-read are computed,
@@ -1472,24 +1510,88 @@ pub struct WordReturnParts {
 }
 
 /// [definition; agent-inferred, October 11; the enforcement record §4] **What a return was produced
-/// for**: the material its word ran on, by value, the pending read it compared, and the opening the
-/// word opened on.
+/// for**: the comparison it returns (its occurrence, which holds the material, pending read, opening,
+/// faces and the loan's request).
 #[derive(Clone)]
 pub(crate) struct ReturnBinding {
-    pub(crate) material: std::sync::Arc<Constitution>,
-    pub(crate) ratio: crate::hnn::PendingRatio,
-    pub(crate) opening: crate::hnn::WordOpening,
+    pub(crate) comparison: std::sync::Arc<crate::hnn::reference::ComparisonCore>,
 }
 
-/// [definition; agent-inferred, October 11; the enforcement record §4] **The capability to issue a
-/// word's return**: only the port's provided [`ExecutionPort::compare`] builds one, and lends it to its
-/// backend's [`ExecutionPort::compare_issued`] for that call. It is not `Clone`, and nothing outside
-/// this module builds it:
+/// The compare request a return was issued for: the exact pending ratio's handle (whose occurrence
+/// is the comparing resident's) and the full encoded target with its chart.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct ReturnRequest {
+    pub(crate) pending: PendingId,
+    pub(crate) target: Encoded,
+}
+
+/// [definition; agent-inferred, October 11; the enforcement record §4] **The capability to prepare one
+/// comparison, bound to the compare request it was minted for** (Codex's 3454ad18, 4d880915): the
+/// port's provided [`ExecutionPort::compare`] mints exactly one per call, bound to the exact pending
+/// handle (so to the comparing resident's occurrence) and to the full encoded target, and hands it by
+/// value to its backend's [`ExecutionPort::compare_issued`]. It is neither `Copy` nor `Clone`, so one
+/// loan prepares one comparison ([`ReturnCapability::prepare`] consumes it), and nothing outside this
+/// module builds it. The comparison carries the request into its returns and deposit, and
+/// [`Issuer::stage`] stages it once, only under the occurrence and handle it was minted for:
 ///
-/// ```compile_fail,E0423
-/// let lent = holonics::hnn::port::ReturnCapability(());
+/// ```compile_fail,E0451
+/// fn lent(pending: holonics::hnn::PendingId) -> holonics::hnn::port::ReturnCapability {
+///     holonics::hnn::port::ReturnCapability { request: todo!() }
+/// }
 /// ```
-pub struct ReturnCapability(());
+///
+/// ```compile_fail,E0382
+/// use holonics::hnn::port::ReturnCapability;
+/// use holonics::hnn::pending::Against;
+/// use holonics::hnn::{Constitution, Encoded, Field, PendingRatio, WordOpening};
+/// fn twice(loan: ReturnCapability, f: &Field, c: &Constitution, r: &PendingRatio, o: &WordOpening, a: Against, t: &Encoded) {
+///     let _ = loan.prepare(f, c, r, o, a.clone(), t);
+///     let _ = loan.prepare(f, c, r, o, a, t);
+/// }
+/// ```
+pub struct ReturnCapability {
+    request: ReturnRequest,
+}
+
+impl ReturnCapability {
+    /// **The comparison this loan was minted for** (consumed: one loan, one comparison): the
+    /// [`crate::hnn::reference::compare_phase`] of the backend's own pending read of the loan's exact
+    /// handle against the loan's exact encoded target, refused for any other target or chart. The
+    /// comparison carries the loan's request, so the returns it issues and the deposit composed from
+    /// them are staged only for that handle ([`Issuer::stage`]).
+    pub fn prepare(
+        self,
+        field: &Field,
+        constitution: &Constitution,
+        ratio: &crate::hnn::PendingRatio,
+        opening: &crate::hnn::WordOpening,
+        against: crate::hnn::pending::Against,
+        target: &Encoded,
+    ) -> Result<crate::hnn::reference::ComparePhase, HnnError> {
+        if *target != self.request.target {
+            return Err(HnnError::Unadmitted {
+                reason: "a loan prepares the comparison of its own target and chart (G14)",
+            });
+        }
+        crate::hnn::reference::compare_phase_for(
+            field,
+            constitution,
+            ratio,
+            opening,
+            against,
+            target,
+            Some(self.request),
+        )
+    }
+
+    /// A loan for tests that show what a loan admits.
+    #[cfg(test)]
+    pub(crate) fn lent(pending: PendingId, target: Encoded) -> Self {
+        Self {
+            request: ReturnRequest { pending, target },
+        }
+    }
+}
 
 impl std::fmt::Debug for WordReturn {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -1501,7 +1603,7 @@ impl std::fmt::Debug for WordReturn {
             .field("conductance", &self.conductance)
             .field("reads", &self.reads)
             .field("released", &self.released)
-            .field("bound", &self.binding.as_ref().map(|b| b.material.commit()))
+            .field("bound", &self.binding.as_ref().map(|b| b.comparison.material.commit()))
             .finish()
     }
 }
@@ -1522,15 +1624,27 @@ impl PartialEq for WordReturn {
 impl Eq for WordReturn {}
 
 impl WordReturn {
-    /// **A device backend's return**, issued under the capability its port's `compare` lent, bound
-    /// to the material its word ran on, the pending read it compared and the opening it opened on.
+    /// **A device backend's return**, issued under the capability its port's `compare` lent (consumed:
+    /// one loan, one return), bound to the request the loan was minted for and to the comparison it
+    /// returns (its occurrence: the material, pending read, opening and faces it compared). Refused
+    /// when its reads are not one per compared target class, or the loan's targets are not the
+    /// comparison's.
     pub fn issued(
-        _capability: &ReturnCapability,
         parts: WordReturnParts,
-        material: &Constitution,
-        ratio: &crate::hnn::PendingRatio,
-        opening: &crate::hnn::WordOpening,
-    ) -> Self {
+        comparison: &crate::hnn::reference::Comparison,
+    ) -> Result<Self, HnnError> {
+        if comparison.core().request.is_none() {
+            return Err(HnnError::Unadmitted {
+                reason: "a device return is issued only for a comparison a loan prepared (G14)",
+            });
+        }
+        if parts.reads.len() != comparison.targets().len() {
+            return Err(HnnError::Shape {
+                what: "a device return's reads, one per compared target class",
+                expected: comparison.targets().len(),
+                found: parts.reads.len(),
+            });
+        }
         let WordReturnParts {
             opening: storage,
             elements,
@@ -1540,7 +1654,7 @@ impl WordReturn {
             reads,
             released,
         } = parts;
-        Self {
+        Ok(Self {
             opening: storage,
             elements,
             transits,
@@ -1550,20 +1664,13 @@ impl WordReturn {
             released,
             binding: None,
         }
-        .bound(material, ratio, opening)
+        .bound_to(comparison))
     }
 
-    /// The return bound to its producer (the comparison owner's act).
-    pub(crate) fn bound(
-        mut self,
-        material: &Constitution,
-        ratio: &crate::hnn::PendingRatio,
-        opening: &crate::hnn::WordOpening,
-    ) -> Self {
+    /// The return bound to the comparison it returns (the comparison owner's act).
+    pub(crate) fn bound_to(mut self, comparison: &crate::hnn::reference::Comparison) -> Self {
         self.binding = Some(ReturnBinding {
-            material: std::sync::Arc::new(material.clone()),
-            ratio: ratio.clone(),
-            opening: opening.clone(),
+            comparison: std::sync::Arc::clone(comparison.core()),
         });
         self
     }
@@ -1607,6 +1714,22 @@ impl WordReturn {
     pub fn is_bound(&self) -> bool {
         self.binding.is_some()
     }
+
+    /// Its parts, for tests that issue them again under a loan.
+    #[cfg(test)]
+    pub(crate) fn parts(self) -> WordReturnParts {
+        WordReturnParts {
+            opening: self.opening,
+            elements: self.elements,
+            transits: self.transits,
+            resonators: self.resonators,
+            conductance: self.conductance,
+            reads: self.reads,
+            released: self.released,
+        }
+    }
+
+
 }
 
 /// One loaded resonator tick's material-free adjoint operands.
