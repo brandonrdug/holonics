@@ -2083,23 +2083,22 @@ fn feed(
     }
 }
 
-/// [agent-inferred, October 11; the LibriSpeech record §17, R3.2, S3] **The paired endpoint on LibriSpeech**: the
-/// transcript participant is `transcript_field(28)` entered through its structurally founded `DrivenEntrance` under
-/// the codec's declared boundary incidence (label `ℓ` enters class `ℓ`: primitive boundary coordinates); its `R_T` is
-/// acquired by the native receiving law (refine, compare with the next cell, deposit, ingest) on the first
-/// `acquisition.len()` labels of the training transcripts only, then frozen. Each manifest-joined pair records its
-/// utterance's whole extent on a fresh acoustic resident at rest (one tick per original sample), stages the endpoint
-/// prediction before its transcript's ingress, ingests the transcript whole, refines the terminal read and receives
-/// it: a training pair deposits the contact `W` once, a held pair (`deposit = false`) leaves it. One line per unit
-/// (each acquisition cell, each `2^12` acoustic samples, each pair) with its elapsed nanoseconds. A real endpoint
-/// comparison: no decoded sentence, learned symbol or benefit is claimed.
-fn pairs_pass(b: u32, pairs: &[(String, String, Vec<i16>, Vec<usize>)], acquisition: &[usize]) -> String {
+/// The transcript participant's frozen base: the 28-class transcript field, its structurally founded driven entrance
+/// under the codec's declared boundary incidence, and `R_T` acquired by the native receiving law on the acquisition
+/// labels (training transcripts only); one line per unit.
+struct TranscriptBase {
+    field: holonics::hnn::Field,
+    entrance: holonics::hnn::DrivenEntrance,
+    reference: holonics::hnn::Reference,
+    resident: holonics::hnn::Resident,
+    moment: holonics::hnn::MomentId,
+    declared: holonics::hnn::receiving::ReceivingPhases,
+}
+
+fn transcript_base(acquisition: &[usize]) -> TranscriptBase {
     use holonics::hnn::field::Current;
-    use holonics::hnn::port::{ExecutionPort, Handle};
-    use holonics::hnn::receiving::ReceivingPhases;
-    use holonics::hnn::wave::{DeclaredMetric, TargetReceiving};
-    use holonics::hnn::{BoundaryIncidence, DrivenEntrance, RecordingDeclaration, Reference};
-    let started = Instant::now();
+    use holonics::hnn::port::ExecutionPort;
+    use holonics::hnn::{BoundaryIncidence, DrivenEntrance, Reference};
     let unit = Instant::now();
     let field_t = transcript_field(28);
     println!("§pairs unit field: the transcript field declared, {} ns", unit.elapsed().as_nanos());
@@ -2121,6 +2120,78 @@ fn pairs_pass(b: u32, pairs: &[(String, String, Vec<i16>, Vec<usize>)], acquisit
         feed(&reference_t, &mut transcript, Some(moment_t), &acquired.part(n..n + 1).unwrap());
         println!("§pairs acquisition cell {n}: {} ns", unit.elapsed().as_nanos());
     }
+    TranscriptBase { field: field_t, entrance, reference: reference_t, resident: transcript, moment: moment_t, declared: declared_t }
+}
+
+/// One acoustic utterance recorded whole on a fresh resident at rest: the field, its phases, the reference, the resident
+/// and the last slot's pending read (each earlier slot's discarded), with one line per block of at most `2^12` samples.
+struct RecordedUtterance {
+    field: holonics::hnn::Field,
+    phases: holonics::hnn::receiving::ReceivingPhases,
+    reference: holonics::hnn::Reference,
+    resident: holonics::hnn::Resident,
+    pending: holonics::hnn::port::PendingId,
+}
+
+fn record_utterance(b: u32, id: &str, samples: &[i16]) -> RecordedUtterance {
+    use holonics::hnn::field::Current;
+    use holonics::hnn::port::{ExecutionPort, Handle};
+    use holonics::hnn::receiving::ReceivingPhases;
+    use holonics::hnn::{RecordingDeclaration, Reference};
+    let unit = Instant::now();
+    let (field_a, theta_a, source) = joined_field(b);
+    let current_a = Current::at_rest(&field_a);
+    let phases_a = ReceivingPhases::declare(&field_a, &theta_a, &current_a, &field_a.receivers()[0]).unwrap();
+    let reference_a = Reference::new(64, u64::MAX);
+    let mut acoustic_resident = reference_a.mount_with(&field_a, &current_a, theta_a).unwrap();
+    let t = ladder(b);
+    let a = &t / integer(QUALITY);
+    let width = field_a.ring(source).width();
+    let identity = ExactRatMatrix::identity(width).unwrap();
+    let material = ResonatorMaterial::new(identity.clone(), identity.scaled(&(integer(4) * (&a * &a + &t * &t))), ExactRatMatrix::zero(width, width).unwrap(), None).unwrap();
+    let port_operands = ResonatorOperands::at_cut(source, &material, &(integer(1) / (integer(4) * &a)), &integer(1), None).unwrap();
+    let pcm = Rat::new(BigInt::from(1), BigInt::from(1) << PCM as usize);
+    let stream: Vec<Rat> = samples.iter().map(|&s| Rat::from_integer(s.into()) * &pcm).collect();
+    let wave = MatchedWave::new(port_operands.admittance().clone(), port_operands.hop().clone(), stream).unwrap();
+    let bind = RecordingDeclaration { ring: source, coordinate: 0, lattice: Some(Lattice::new(STATE_LATTICE)) };
+    println!("§pairs {id} unit acoustic setup: field, resident, phases, operands and wave, {} ns", unit.elapsed().as_nanos());
+    let mut last = None;
+    let mut block = Instant::now();
+    for from in 0..samples.len() {
+        let (pending, _) = reference_a.refine_recorded(&mut acoustic_resident, &phases_a, &wave, from, (from == 0).then_some(bind)).unwrap();
+        if let Some(previous) = last.replace(pending) {
+            reference_a.discard(&mut acoustic_resident, Handle::Pending(previous)).unwrap();
+        }
+        if (from + 1) % 4096 == 0 || from + 1 == samples.len() {
+            println!("§pairs {id} acoustic {}/{}: {} ns", from + 1, samples.len(), block.elapsed().as_nanos());
+            block = Instant::now();
+        }
+    }
+    RecordedUtterance {
+        field: field_a,
+        phases: phases_a,
+        reference: reference_a,
+        resident: acoustic_resident,
+        pending: last.expect("an utterance has a sample"),
+    }
+}
+
+/// [agent-inferred, October 11; the LibriSpeech record §17, R3.2, S3] **The paired endpoint on LibriSpeech**: the
+/// transcript participant is `transcript_field(28)` entered through its structurally founded `DrivenEntrance` under
+/// the codec's declared boundary incidence (label `ℓ` enters class `ℓ`: primitive boundary coordinates); its `R_T` is
+/// acquired by the native receiving law (refine, compare with the next cell, deposit, ingest) on the first
+/// `acquisition.len()` labels of the training transcripts only, then frozen. Each manifest-joined pair records its
+/// utterance's whole extent on a fresh acoustic resident at rest (one tick per original sample), stages the endpoint
+/// prediction before its transcript's ingress, ingests the transcript whole, refines the terminal read and receives
+/// it: a training pair deposits the contact `W` once, a held pair (`deposit = false`) leaves it. One line per unit
+/// (each acquisition cell, each `2^12` acoustic samples, each pair) with its elapsed nanoseconds. A real endpoint
+/// comparison: no decoded sentence, learned symbol or benefit is claimed.
+fn pairs_pass(b: u32, pairs: &[(String, String, Vec<i16>, Vec<usize>)], acquisition: &[usize]) -> String {
+    use holonics::hnn::port::ExecutionPort;
+    use holonics::hnn::wave::{DeclaredMetric, TargetReceiving};
+    let started = Instant::now();
+    let TranscriptBase { field: field_t, entrance, reference: reference_t, resident: mut transcript, moment: moment_t, declared: declared_t } =
+        transcript_base(acquisition);
     let frozen = transcript.constitution().commit();
     let width_t = field_t.ring(1).width();
     let metric = DeclaredMetric::certified(ExactRatMatrix::identity(width_t).unwrap()).unwrap();
@@ -2128,46 +2199,19 @@ fn pairs_pass(b: u32, pairs: &[(String, String, Vec<i16>, Vec<usize>)], acquisit
     let mut lines = Vec::new();
     for (id, role, samples, labels) in pairs {
         let pair_started = Instant::now();
-        let unit = Instant::now();
-        let (field_a, theta_a, source) = joined_field(b);
-        let current_a = Current::at_rest(&field_a);
-        let phases_a = ReceivingPhases::declare(&field_a, &theta_a, &current_a, &field_a.receivers()[0]).unwrap();
-        let reference_a = Reference::new(64, u64::MAX);
-        let mut acoustic_resident = reference_a.mount_with(&field_a, &current_a, theta_a).unwrap();
-        let t = ladder(b);
-        let a = &t / integer(QUALITY);
-        let width = field_a.ring(source).width();
-        let identity = ExactRatMatrix::identity(width).unwrap();
-        let material = ResonatorMaterial::new(identity.clone(), identity.scaled(&(integer(4) * (&a * &a + &t * &t))), ExactRatMatrix::zero(width, width).unwrap(), None).unwrap();
-        let port_operands = ResonatorOperands::at_cut(source, &material, &(integer(1) / (integer(4) * &a)), &integer(1), None).unwrap();
-        let pcm = Rat::new(BigInt::from(1), BigInt::from(1) << PCM as usize);
-        let stream: Vec<Rat> = samples.iter().map(|&s| Rat::from_integer(s.into()) * &pcm).collect();
-        let wave = MatchedWave::new(port_operands.admittance().clone(), port_operands.hop().clone(), stream).unwrap();
-        let bind = RecordingDeclaration { ring: source, coordinate: 0, lattice: Some(Lattice::new(STATE_LATTICE)) };
-        println!("§pairs {id} unit acoustic setup: field, resident, phases, operands and wave, {} ns", unit.elapsed().as_nanos());
-        let mut last = None;
-        let mut block = Instant::now();
-        for from in 0..samples.len() {
-            let (pending, _) = reference_a.refine_recorded(&mut acoustic_resident, &phases_a, &wave, from, (from == 0).then_some(bind)).unwrap();
-            if let Some(previous) = last.replace(pending) {
-                reference_a.discard(&mut acoustic_resident, Handle::Pending(previous)).unwrap();
-            }
-            if (from + 1) % 4096 == 0 || from + 1 == samples.len() {
-                println!("§pairs {id} acoustic {}/{}: {} ns", from + 1, samples.len(), block.elapsed().as_nanos());
-                block = Instant::now();
-            }
-        }
-        let acoustic = last.expect("an utterance has a sample");
+        let recorded = record_utterance(b, id, samples);
+        let (field_a, phases_a, reference_a, acoustic_resident, acoustic) =
+            (&recorded.field, &recorded.phases, &recorded.reference, &recorded.resident, recorded.pending);
         let unit = Instant::now();
         let chart = (phases_a.ring(), phases_a.last_epoch());
-        let carrier = reference_a.receiving_carrier(&acoustic_resident, &acoustic).unwrap();
+        let carrier = reference_a.receiving_carrier(acoustic_resident, &acoustic).unwrap();
         let features = field_a.word_lattice().map(|w| w.transient()).unwrap();
         let targets = field_t.word_lattice().map(|w| w.transient()).unwrap();
         let contact = contact.get_or_insert_with(|| {
             TargetReceiving::founded(&metric, chart, carrier.carriers.last().unwrap().len(), 0, 1 << 15, 4, features, targets).unwrap()
         });
         // Staged before the transcript's ingress.
-        let stage = reference_a.stage_endpoint(&acoustic_resident, &acoustic, chart.1, &transcript, &declared_t, id, contact, &metric).unwrap();
+        let stage = reference_a.stage_endpoint(acoustic_resident, &acoustic, chart.1, &transcript, &declared_t, id, contact, &metric).unwrap();
         println!("§pairs {id} unit stage: carrier, contact and the staged prediction, {} ns", unit.elapsed().as_nanos());
         let unit = Instant::now();
         let encoded = entrance.admit(&field_t, std::slice::from_ref(labels)).unwrap().remove(0);
@@ -2179,7 +2223,7 @@ fn pairs_pass(b: u32, pairs: &[(String, String, Vec<i16>, Vec<usize>)], acquisit
         let unit = Instant::now();
         let deposit = role == "training";
         let before = contact.clone();
-        let receipt = reference_t.receive_endpoint(&acoustic_resident, &transcript, &pending, stage, id, contact, &metric, deposit).unwrap();
+        let receipt = reference_t.receive_endpoint(acoustic_resident, &transcript, &pending, stage, id, contact, &metric, deposit).unwrap();
         println!("§pairs {id} unit receive: the endpoint receipt, {} ns", unit.elapsed().as_nanos());
         assert_eq!(transcript.constitution().commit(), frozen, "{id}: the transcript's producer stays frozen");
         if !deposit {
@@ -2204,6 +2248,132 @@ fn pairs_pass(b: u32, pairs: &[(String, String, Vec<i16>, Vec<usize>)], acquisit
         lines.push(line);
     }
     format!("§pairs: {} pairs, acquisition {} labels, transcript producer frozen at commit {frozen}; total {} ms", lines.len(), acquisition.len(), started.elapsed().as_millis())
+}
+
+/// [agent-inferred, October 11; the LibriSpeech record §17, S5] **The balanced 2×2 swap on two held utterances.** The
+/// transcript base is acquired (training transcripts only); the training pairs then deposit the contact `W` once each
+/// (an accepted arrival required, else the read is reported incomplete), and the base is frozen. Each held audio `i` is
+/// recorded once from rest, its kept Word shared immutably, and staged on the base before any fork, under the learned
+/// `W` and under the contact's initial state `W₀`. For each arm `(i, j)` the transcript resident is forked from the
+/// base, transcript `j` is ingested and refined on the fork, and both stages are received with `deposit = false`. The
+/// four `Φ_ij`, the swap interaction `Δ = Φ_12 + Φ_21 − Φ_11 − Φ_22 = (p_1 − p_2)ᵀ G (y_1 − y_2)` (checked exactly, `G = I`)
+/// with its per-coordinate contributions, the columns, the rows and the `W₀` baseline (`Δ = 0` exactly) are reported;
+/// the decoded grain face (leaders, release) is reported separately from the carrier comparison. One line per hard unit:
+/// the acquisition passage, each acoustic block, each endpoint passage.
+fn swap_pass(
+    b: u32,
+    training: &[(String, String, Vec<i16>, Vec<usize>)],
+    held: &[(String, String, Vec<i16>, Vec<usize>)],
+    acquisition: &[usize],
+) -> String {
+    use holonics::hnn::port::ExecutionPort;
+    use holonics::hnn::wave::{DeclaredMetric, TargetReceiving};
+    use num_traits::Zero;
+    assert_eq!(held.len(), 2, "the balanced 2x2 reads two held utterances");
+    let started = Instant::now();
+    let acquisition_started = Instant::now();
+    let TranscriptBase { field: field_t, entrance, reference: reference_t, resident: mut transcript, moment: moment_t, declared: declared_t } =
+        transcript_base(acquisition);
+    println!("§swap hard unit acquisition passage: {} ns", acquisition_started.elapsed().as_nanos());
+    let width_t = field_t.ring(1).width();
+    let metric = DeclaredMetric::certified(ExactRatMatrix::identity(width_t).unwrap()).unwrap();
+    let mut contact: Option<TargetReceiving<DeclaredMetric>> = None;
+    let mut initial: Option<TargetReceiving<DeclaredMetric>> = None;
+    for (id, role, samples, labels) in training {
+        let targets = field_t.word_lattice().map(|w| w.transient()).unwrap();
+        assert_eq!(role, "training", "{id}: a training pair");
+        let recorded = record_utterance(b, id, samples);
+        let passage = Instant::now();
+        let chart = (recorded.phases.ring(), recorded.phases.last_epoch());
+        let carrier = recorded.reference.receiving_carrier(&recorded.resident, &recorded.pending).unwrap();
+        let features = recorded.field.word_lattice().map(|w| w.transient()).unwrap();
+        let contact = contact.get_or_insert_with(|| {
+            TargetReceiving::founded(&metric, chart, carrier.carriers.last().unwrap().len(), 0, 1 << 15, 4, features, targets).unwrap()
+        });
+        initial.get_or_insert_with(|| contact.clone());
+        let stage = recorded.reference.stage_endpoint(&recorded.resident, &recorded.pending, chart.1, &transcript, &declared_t, id, contact, &metric).unwrap();
+        let encoded = entrance.admit(&field_t, std::slice::from_ref(labels)).unwrap().remove(0);
+        feed(&reference_t, &mut transcript, Some(moment_t), &encoded);
+        let pending = reference_t.refine(&mut transcript, &moment_t, &declared_t).unwrap().0;
+        let absorbed = contact.prior_and_absorbed().1;
+        let receipt = reference_t.receive_endpoint(&recorded.resident, &transcript, &pending, stage, id, contact, &metric, true).unwrap();
+        match &receipt.deposit {
+            Some(Ok(step)) if contact.prior_and_absorbed().1 == absorbed + 1 => {
+                println!("§swap hard unit endpoint passage {id} (training): Φ {}, deposit accepted (moved {}), absorbed {:?}; {} ns", receipt.phi, step.moved, contact.prior_and_absorbed(), passage.elapsed().as_nanos());
+            }
+            other => {
+                let line = format!("§swap INCOMPLETE: the training deposit at {id} was not accepted: {other:?}");
+                println!("{line}");
+                return line;
+            }
+        }
+    }
+    let contact = contact.expect("a training pair founds the contact");
+    let initial = initial.expect("the contact's initial state");
+    let frozen = transcript.constitution().commit();
+    let recorded: Vec<RecordedUtterance> = held.iter().map(|(id, _, samples, _)| record_utterance(b, id, samples)).collect();
+    // Each held audio is staged on the frozen base before any fork, under W and under W₀.
+    let mut stages = Vec::new();
+    let mut zero_stages = Vec::new();
+    for ((id, ..), r) in held.iter().zip(&recorded) {
+        let chart = (r.phases.ring(), r.phases.last_epoch());
+        stages.push(r.reference.stage_endpoint(&r.resident, &r.pending, chart.1, &transcript, &declared_t, id, &contact, &metric).unwrap());
+        zero_stages.push(r.reference.stage_endpoint(&r.resident, &r.pending, chart.1, &transcript, &declared_t, id, &initial, &metric).unwrap());
+    }
+    let mut phi: [[Rat; 2]; 2] = std::array::from_fn(|_| std::array::from_fn(|_| Rat::zero()));
+    let mut phi_zero: [[Rat; 2]; 2] = std::array::from_fn(|_| std::array::from_fn(|_| Rat::zero()));
+    let mut y: [Option<Vec<Rat>>; 2] = [None, None];
+    for i in 0..2 {
+        for j in 0..2 {
+            let passage = Instant::now();
+            let id_i = &held[i].0;
+            let mut fork = transcript.clone();
+            let encoded = entrance.admit(&field_t, std::slice::from_ref(&held[j].3)).unwrap().remove(0);
+            feed(&reference_t, &mut fork, Some(moment_t), &encoded);
+            let pending = reference_t.refine(&mut fork, &moment_t, &declared_t).unwrap().0;
+            let mut held_contact = contact.clone();
+            let receipt = reference_t.receive_endpoint(&recorded[i].resident, &fork, &pending, stages[i].clone(), id_i, &mut held_contact, &metric, false).unwrap();
+            assert_eq!(held_contact, contact, "a held arm leaves the contact");
+            let mut zero_contact = initial.clone();
+            let zero = reference_t.receive_endpoint(&recorded[i].resident, &fork, &pending, zero_stages[i].clone(), id_i, &mut zero_contact, &metric, false).unwrap();
+            assert_eq!(zero_contact, initial, "a held arm leaves W₀");
+            assert_eq!(fork.constitution().commit(), frozen, "the transcript's producer stays frozen on every fork");
+            assert_eq!(zero.reading, receipt.reading, "one target read per arm");
+            match &y[j] {
+                Some(previous) => assert_eq!(previous, &receipt.reading, "transcript {j}'s read is the same on both audio arms"),
+                None => y[j] = Some(receipt.reading.clone()),
+            }
+            println!(
+                "§swap hard unit endpoint passage arm (audio {}, transcript {}): Φ {} (W₀: {}); decoded face: leaders {:?}, release {:?}, emitted {:?}; {} ns",
+                held[i].0, held[j].0, receipt.phi, zero.phi, receipt.leaders, receipt.release, receipt.emitted, passage.elapsed().as_nanos()
+            );
+            phi[i][j] = receipt.phi.clone();
+            phi_zero[i][j] = zero.phi.clone();
+        }
+    }
+    let delta = &phi[0][1] + &phi[1][0] - &phi[0][0] - &phi[1][1];
+    let delta_zero = &phi_zero[0][1] + &phi_zero[1][0] - &phi_zero[0][0] - &phi_zero[1][1];
+    let (p1, p2) = (stages[0].prediction(), stages[1].prediction());
+    let (y1, y2) = (y[0].as_ref().unwrap(), y[1].as_ref().unwrap());
+    let contributions: Vec<Rat> = p1.iter().zip(p2).zip(y1.iter().zip(y2)).map(|((a, b), (c, d))| (a - b) * (c - d)).collect();
+    let sum: Rat = contributions.iter().cloned().sum();
+    assert_eq!(sum, delta, "Δ = (p_1 − p_2)ᵀ G (y_1 − y_2) with G = I");
+    let columns = [phi[0][0] < phi[1][0], phi[1][1] < phi[0][1]];
+    let rows = [phi[0][0] < phi[0][1], phi[1][1] < phi[1][0]];
+    let blockers: Vec<&str> = [(p1 == p2, "p_1 = p_2: the two audio predictions coincide"), (y1 == y2, "y_1 = y_2: the two transcript reads coincide")]
+        .into_iter()
+        .filter_map(|(hit, why)| hit.then_some(why))
+        .collect();
+    let accepted = delta > Rat::zero() && columns[0] && columns[1];
+    let contributions: Vec<String> = contributions.iter().map(ToString::to_string).collect();
+    format!(
+        "§swap: Φ_11 {} Φ_12 {} Φ_21 {} Φ_22 {}; columns (Φ_11 − Φ_21, Φ_22 − Φ_12) ({}, {}) matched-better {:?}; rows (Φ_11 − Φ_12, Φ_22 − Φ_21) ({}, {}) {:?}; Δ {} = Σ [{}]; W₀ baseline Δ {} (zero {}); blockers {:?}; acceptance (Δ > 0 and both columns) {}; transcript frozen at commit {frozen}; total {} ms",
+        phi[0][0], phi[0][1], phi[1][0], phi[1][1],
+        &phi[0][0] - &phi[1][0], &phi[1][1] - &phi[0][1], columns,
+        &phi[0][0] - &phi[0][1], &phi[1][1] - &phi[1][0], rows,
+        delta, contributions.join(", "), delta_zero, delta_zero.is_zero(), blockers, accepted,
+        started.elapsed().as_millis()
+    )
 }
 
 /// The prepared pairs (exterior, private): `id \t role \t s16le path \t transcript`, each transcript coded by the
@@ -2387,6 +2557,19 @@ fn main() {
                 .collect();
             let b: u32 = args.get(5).map_or(12, |b| b.parse().unwrap());
             println!("{}", pairs_pass(b, &pairs, &acquisition));
+        }
+        Some("swap") => {
+            // swap <prepared training pairs> <prepared held pairs (two)> <prepared training transcripts> <acquisition labels> [ring]
+            let training = read_pairs(&args[2]);
+            let held = read_pairs(&args[3]);
+            let count: usize = args[5].parse().unwrap();
+            let acquisition: Vec<usize> = read_transcripts(&args[4])
+                .iter()
+                .flat_map(|t| t.iter().copied().chain(std::iter::once(27)))
+                .take(count)
+                .collect();
+            let b: u32 = args.get(6).map_or(12, |b| b.parse().unwrap());
+            println!("{}", swap_pass(b, &training, &held, &acquisition));
         }
         Some("entrance-cost") => {
             // entrance-cost <class counts, comma-separated>
