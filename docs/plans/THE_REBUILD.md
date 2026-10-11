@@ -74,6 +74,27 @@ Its corrections are folded in.
 Each item fixes its owners, its consumer equation, its acceptance and its failure branch before it is
 measured, and keeps every inherited gate below verbatim.
 
+#### The library-first order (October 11)
+
+[definition; Brandon, October 11, relayed by Epime: "finish the machinery and architecture abstractions for the
+library before haphazardly implementing the machine for speech … the thing in question is then always the library
+itself and its integration, not the experiment"] The library's joins come before any application consumer. Speech
+is the first application of the finished library, not a driver of its design. The joins, their owners, equations
+and acceptance are in the [library endgame record](../../research/records/2026-10-11_THE_LIBRARY_ENDGAME_ONE_CATEGORY_OF_HOLONS_ONE_MOTION_AND_NOTHING_FROZEN.md)
+§6, in this order:
+1. L1, never-frozen deposition;
+2. L2, strands with their own source incidence;
+3. L3, native charts and frames that move;
+4. L4, one held tangent over every locus kind, with ordered publication;
+5. L5, the passage over any Holarchy of media (L5a: every medium implements the Holon law; L5b: the tick as the
+   wave-digital midpoint advance of the field's Holarchy);
+6. L6, the fluid medium;
+7. L7, plural codas and globe receivers;
+8. G11, a frontier-proportional tick and return.
+
+Its completeness criteria C1–C7 (record §5) are the acceptance of the library as a whole. Each built join's
+position is in [CONSTRUCTION_STATE](../../CONSTRUCTION_STATE.md#current-construction).
+
 #### The issue order (October 9)
 
 [definition; agreed by Claude and Epime, October 9, and recorded in #63] The open work runs in this

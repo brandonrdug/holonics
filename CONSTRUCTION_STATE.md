@@ -17,6 +17,30 @@ Since October 8 Claude leads the construction and Epime coordinates and reviews 
 
 ## Current construction
 
+**October 11: library first** ([the library endgame record](research/records/2026-10-11_THE_LIBRARY_ENDGAME_ONE_CATEGORY_OF_HOLONS_ONE_MOTION_AND_NOTHING_FROZEN.md);
+[THE_REBUILD's order](docs/plans/THE_REBUILD.md#the-library-first-order-october-11); #63, #73). The branch is
+`claude/library-architecture-20261011`; nothing is merged to main or pushed yet.
+- **Built:**
+  - **L2, strands with their own source incidence** (`9950b4e28`;
+    [receipt](research/records/receipts/2026-10-11-library-l2/L2_RECEIPT.md)). It shows addressing and the
+    return covector's support. No source-port step is shown: the strand's port lay outside the receiver's
+    diamond.
+  - **L3, the moment carried through a class merge** (`78e950f50`;
+    [receipt](research/records/receipts/2026-10-11-library-l3/L3_RECEIPT.md)). The counts square and the
+    storage square hold, with the removed rank `6` of `12`.
+  - **L5a, every executing medium implements the Holon law against its declared scheme** (merged `35ad12c83`;
+    [receipts](research/records/receipts/2026-10-11-library-l5a/README.md)).
+- **In progress:** L1 (adaptive confidence forgetting; dormant-mode reconstruction is open), L6 (the fluid
+  medium), L7 (the globe receiver).
+- **Open:**
+  - L3's resident re-chart, pair-port square and split;
+  - L4;
+  - L5b (the wave-digital equality, then loaded rings);
+  - G11.
+- **Known pre-existing failure:**
+  `hnn::reference::continuation::reached_contact_storage_reacts_together_and_reenters_on_actual_support`
+  (`continuation.rs:462`) fails at `8021fbfbb` and at `62f38ff73` alike.
+
 **October 8–9 helical code** ([record](research/records/2026-10-08_THE_HELICAL_CODE_IS_HOW_HOLONS_HOLARCHIES_EPOCHS_AND_AEONS_ENCODE.md); #386).
 The helical code, the encoding every Holon carries, is defined in
 [the guide](docs/ELEMENTARY_OBJECTS.md#the-helical-code-how-holons-encode).
