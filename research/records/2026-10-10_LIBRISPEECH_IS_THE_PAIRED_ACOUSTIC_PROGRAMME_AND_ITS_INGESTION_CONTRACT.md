@@ -293,13 +293,18 @@ and history at `13f8c734` found that no owner couples an acoustic-driven field w
     - Its relative transport between consecutive regions is a planar similarity in the ring's energy metric: a turn and
       a boost, by the Swing law. It is invariant to a common gain on the exact law, and the lattice's rounding residual
       is reported.
-  - **N1′'s decision, fixed before source.**
-    - The turn and boost class series per ring on training speech is read against two counterfactual drives: the same
-      samples time-reversed, and the free ring.
-    - A series distributed as the free ring's, or invariant under reversal, reads the bank again. N1′ is then refused
-      as an encoding route.
-    - Otherwise the next loop locates the field's own keys on the relative transports (guard 9) and measures
-      held-speaker coverage.
+  - **N1′'s decision, as first proposed and then corrected before source.**
+    - The first proposal compared the series against the time-reversed samples and the free ring. Both were withdrawn
+      before source. The free ring's corrected moment is zero, so it has no class distribution to match. Forward and
+      reversed series differ for any drive through a damped, causal bank, so that comparison would not discriminate.
+    - **The rule executed, fixed before source.**
+      - The transport is read relative to free evolution (`m_(k+1)` against `A^R m_k`).
+      - The sign-flipped utterance must give exactly negated corrected moments and identical transports.
+      - The face is refused if, on every ring and utterance, at least 9/10 of the transports are near-identity
+        (`|turn| < π/4`).
+      - Otherwise the next loop locates the field's own keys on the relative transports (guard 9) and measures
+        held-speaker coverage.
+    - Time reversal is not part of the executed read.
     - Empty and plural results are reported as such, and no limit is raised.
 
 ## 6. Measured: N1′, each ring read relative to its own free evolution
