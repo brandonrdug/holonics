@@ -1994,6 +1994,70 @@ fn transcript_chart_pass(transcripts: &[Vec<usize>], count: usize, ceiling: u64)
     )
 }
 
+/// [agent-inferred, October 11; the LibriSpeech record §17, R3.2, S3] **The transcript field** at a declared class count
+/// `a`: the receiving test's text field scaled to the transcript codec's classes, a period-7 ring feeding a source and
+/// receiving ring of period `a` whose lock fits every port, alphabet `a`.
+fn transcript_field(a: u64) -> holonics::hnn::Field {
+    use holonics::compression::landmark::context::{BaseMeasure, StopPrior};
+    use holonics::geometry::{RatVec3, screw::ScrewGenerator};
+    use holonics::hnn::field::{ContactDeclaration, CribDeclaration, ReceiverDeclaration};
+    use holonics::hnn::{Field, FieldDeclaration, RingDeclaration};
+    let ring = |period: u64, lock: Vec<u64>| RingDeclaration {
+        period,
+        screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
+        placements: (0..period).map(|node| FieldDeclaration::quarter_turn(node, period)).collect(),
+        lock,
+        reflector: (0..period).map(|p| ((period - p) % period) as usize).collect(),
+        admittance: integer(2),
+        initial: 0,
+    };
+    Field::declare(
+        FieldDeclaration {
+            rings: vec![ring(7, vec![0]), ring(a, (0..a).collect())],
+            contacts: vec![ContactDeclaration { from: 0, to: 1, channel: vec![(0, 0), (1, 1)], admittance: integer(2), exponent: integer(2) }],
+            loops: Vec::new(),
+            sources: vec![1],
+            offsets: Vec::new(),
+            alphabet: a as usize,
+            step: integer(1),
+            exponent_grain: 1,
+            receivers: vec![ReceiverDeclaration {
+                ring: 1,
+                aperture: 1,
+                tolerance: rat(1, 16),
+                depth: 2,
+                prior: StopPrior::half(),
+                mass: 1,
+                base: BaseMeasure::Even,
+                receiving_prior: 0,
+            }],
+            crib: CribDeclaration { window: 16, offset: 1 },
+            population: 1 << 24,
+            lattice: Default::default(),
+        }
+        .by_lattice_rule(),
+    )
+    .unwrap()
+}
+
+/// **S3's first unit cost: founding the driven entrance** on the transcript field at each declared class count (its
+/// moment chart has `a·a` dimensions), one line per size with its elapsed nanoseconds, so the 28-class founding is
+/// projected from measured sizes before it is attempted.
+fn entrance_cost_pass(sizes: &[u64]) -> String {
+    use holonics::hnn::{BoundaryIncidence, DrivenEntrance};
+    let mut lines = Vec::new();
+    for &a in sizes {
+        let field = transcript_field(a);
+        let started = Instant::now();
+        let entrance = DrivenEntrance::found(&field, BoundaryIncidence::declared((0..a as usize).collect()).unwrap());
+        let ns = started.elapsed().as_nanos();
+        let line = format!("§entrance-cost a {a}: chart {} dimensions, founded {}, {ns} ns", a * a, entrance.is_ok());
+        println!("{line}");
+        lines.push(line);
+    }
+    format!("§entrance-cost: {} sizes", lines.len())
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let started = Instant::now();
@@ -2140,6 +2204,11 @@ fn main() {
             let ceiling: u64 = args[4].parse().unwrap();
             assert!(count > 0 && count <= transcripts.len(), "a declared count within the prepared transcripts");
             println!("{}", transcript_chart_pass(&transcripts, count, ceiling));
+        }
+        Some("entrance-cost") => {
+            // entrance-cost <class counts, comma-separated>
+            let sizes: Vec<u64> = args[2].split(',').map(|a| a.parse().unwrap()).collect();
+            println!("{}", entrance_cost_pass(&sizes));
         }
         Some("calibrate") => {
             // calibrate <train path:extent,...> <ceiling> [threads] [rings]
