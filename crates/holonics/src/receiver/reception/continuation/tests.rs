@@ -141,7 +141,7 @@ fn material_work_at_reached_point_and_successor_delegation_agree() {
     let committed = producer
         .law()
         .law()
-        .commit(
+        .commit_balance(
             origin.state(),
             &ints(&[0]),
             producer.law().law().holon().port_holon().storage(),

@@ -1749,7 +1749,7 @@ impl ProjectionAuthority {
     }
 
     /// **The argmin fibre's width**, through the receiver's width owner ([`crate::receiver::face::ReceiverWidth::
-    /// declared`], computed here exactly): the fibre is one-dimensional and kept whole in increasing order, so its
+    /// issued`], computed here exactly): the fibre is one-dimensional and kept whole in increasing order, so its
     /// supremum diameter is `max(a) − min(a)`, attained by its two extrema (a `Pair` witness over the whole fibre), or
     /// zero with a `Point` witness for a singleton. A lawful partition of the width computation: no pairwise
     /// enumeration and no family cap trims the fibre.
@@ -1760,7 +1760,7 @@ impl ProjectionAuthority {
             (Some(low), Some(high)) if read > 1 => (high - low, WidthWitness::Pair { left: 0, right: read - 1 }),
             _ => (Rat::zero(), WidthWitness::Point),
         };
-        Ok(ReceiverWidth::declared(
+        Ok(ReceiverWidth::issued(
             "the recording port",
             "a pressure projection's whole argmin fibre (one-dimensional, in increasing order)",
             DiameterNorm::Supremum,
@@ -2533,7 +2533,7 @@ impl Reference {
             // The witness indexes members of the leaders family itself, whose class identities stay in `leaders`.
             [_, _, ..] => (Rat::one(), crate::receiver::face::WidthWitness::Pair { left: 0, right: 1 }),
         };
-        let width = crate::receiver::face::ReceiverWidth::declared(
+        let width = crate::receiver::face::ReceiverWidth::issued(
             "the transcript's endpoint receiver",
             "the staged prediction's leading classes at the receiving grain (an action family; no learned-material uncertainty)",
             crate::receiver::face::DiameterNorm::Supremum,

@@ -8,7 +8,7 @@
 //! (`Holarchy/Reception.JointLaw.Q`). The joint law of two Holons joined at ports is a
 //! Holarchy's whole ([`JointLaw::of_holarchy`]). One admitted joint step **is solved** from the
 //! law, never taken as an input: the Dirac-form implicit-midpoint step of
-//! [`ReferenceHolon::commit`], refused with `NotUniquelySolvable` or `Inconsistent` exactly when
+//! [`ReferenceHolon::commit_balance`], refused with `NotUniquelySolvable` or `Inconsistent` exactly when
 //! the step does not determine the motion (Lean `Holarchy/Reception.interact`, `interact_ok_iff`:
 //! a singular step matrix `1 − (h/2)(J − R)Q` is refused).
 //!
@@ -140,6 +140,16 @@ impl JointLaw {
     /// `ẋ_R = C ē_S`, `ẋ_S += −Cᵀ ē_R`. The joint structure is the source's Dirac structure with
     /// the source storage flow read as `f_S − Cᵀ e_R`, plus the rows `f_R + C e_S = 0`; it is
     /// re-certified Dirac. Named ports, the complex and the navigators stay with the source.
+    ///
+    /// [definition; agent-inferred, October 11; G14] **Scope: a zero-storage specialization, not a
+    /// cellular receiver join.** The joint law is a port Holon of the pair (one Dirac structure, the
+    /// source's storage and resistance widened by zero receiver storage, its active relation and
+    /// pump): the receiver has no complex, connection, interior chain, port faces, named ports,
+    /// navigators or restrictions, and no [`Gluing`](crate::holarchy::Gluing) joins it to the
+    /// source, so [`JointLaw::law`]'s Holon is not a [`Holarchy`] whole and carries none of the
+    /// join's retained constituents. A consumer that admits it as a full Holon of the receiver's
+    /// join states this scope at admission; the join of a source and a cellular receiver at ports is
+    /// [`JointLaw::of_holarchy`].
     pub fn reading(source: &ReferenceHolon, reader: &ExactRatMatrix) -> Result<Self, HolonError> {
         let holon = source.holon();
         refuse_mass(holon)?;
@@ -265,7 +275,12 @@ impl JointLaw {
                 found: face.source.columns() + face.receiver.columns(),
             });
         }
-        let advance = self.law.advance(state, input)?;
+        // [G14] The joint step continues only a word the scheme-specific checker has read: the
+        // reference law's candidate is checked against its declared scheme, step and input
+        // (`holon::conformance::check_declared_advance`, the free entry no implementation can
+        // stand in for) before any of it is published.
+        let checked = crate::holon::conformance::check_declared_advance(&self.law, state, input)?;
+        let advance = &checked.advance;
         if !advance.balance.is_exact() {
             return Err(HolonError::ConformanceFailed {
                 what: "the joint balance closes",
@@ -285,17 +300,17 @@ impl JointLaw {
             &add(&add(&motion.source, &motion.receiver), &motion.chart),
         );
         let directions = face.receiver.kernel_basis()?;
-        Ok(InteractionReturn {
+        let returned = InteractionReturn {
             forward: Component::Present(JointStep {
                 next_source: source_after.to_vec(),
                 next_receiver: receiver_after.to_vec(),
                 commit: advance.state.commit,
                 face: face_after,
                 face_motion: motion,
-                boundary: self.law.kinds(&advance)?.external,
+                boundary: self.law.kinds(advance)?.external,
                 stored_before: self.stored(before, state.commit)?,
                 stored_after: self.stored(after, advance.state.commit)?,
-                balance: advance.balance,
+                balance: advance.balance.clone(),
                 unresolved: UnresolvedFibre {
                     point: receiver_after.to_vec(),
                     directions,
@@ -308,7 +323,9 @@ impl JointLaw {
             order: Component::Absent("a joint step reads no source order"),
             phases: Component::Absent("a joint step is bound to no receiving phases"),
             receipt: receipt.receive(after)?,
-        })
+        };
+        // [G14] The return is validated against this operation's requirement before it leaves.
+        Ok(returned.validated(&Requirement::joint_step())?)
     }
 }
 
@@ -372,7 +389,9 @@ impl ReceiverFace {
 
     /// The declared explicit motion of this chart, for a consumer's clock admission.
     /// Reading this does not advance either participant or choose a receiving face.
-    pub fn chart_rate(&self) -> &[Rat] { &self.chart_rate }
+    pub fn chart_rate(&self) -> &[Rat] {
+        &self.chart_rate
+    }
 }
 
 /// [definition] **The face's motion over the solved step**, split into the three terms of the
@@ -544,6 +563,15 @@ impl JointStep {
 /// receipt is the [`Receipt`] of its [`ReceiptLaw`]. The HNN's execution port fills every
 /// component (`crate::hnn::port`), returning faces, ratios, readings and handles, never its
 /// resident's state.
+///
+/// [definition; agent-inferred, October 11; G14] **The parts are authorable, so each operation
+/// states which it owes.** The fields are public and [`Component::Absent`] is any text: nothing in
+/// the type says an operation that must return its forward did. The owner of an operation states a
+/// [`Requirement`] (which parts must be present; every other part may be absent only with a
+/// declared reason) and its producer validates the return against it before returning
+/// ([`InteractionReturn::validated`]): a required part that is absent, or an absence with no reason,
+/// is a typed [`ReturnRefusal`]. The joint law's passive return (pullback, deposit, order and phases
+/// declared absent) is [`Requirement::joint_step`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct InteractionReturn<Fw = (), Pb = (), Dp = (), Ph = (), Rc = Receipt> {
     pub forward: Component<Fw>,
@@ -558,6 +586,204 @@ impl<Pb, Dp, Ph, Rc> InteractionReturn<JointStep, Pb, Dp, Ph, Rc> {
     /// The solved joint step, when the forward is present.
     pub fn step(&self) -> Option<&JointStep> {
         self.forward.present()
+    }
+}
+
+/// [definition; agent-inferred, October 11; G14] **The parts of an interaction's return** that an
+/// operation may owe: the forward, the pullback, the deposit, the source order and the receiving
+/// phases. The receipt is the owner's own and carries no requirement.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum ReturnPart {
+    Forward,
+    Pullback,
+    Deposit,
+    Order,
+    Phases,
+}
+
+impl ReturnPart {
+    /// Every part, in the order [`InteractionReturn::validate`] reads them.
+    pub const ALL: [ReturnPart; 5] = [
+        ReturnPart::Forward,
+        ReturnPart::Pullback,
+        ReturnPart::Deposit,
+        ReturnPart::Order,
+        ReturnPart::Phases,
+    ];
+}
+
+/// [definition; agent-inferred, October 11; G14] **What an operation owes in its return**: which
+/// parts must be [`Component::Present`]. Every other part may be absent, and only with a declared
+/// reason (a non-empty text). It is built from the named constructors, never from a field:
+///
+/// - [`Requirement::none`]: every part may be absent (each with its reason);
+/// - [`Requirement::forward_only`]: the forward is owed, the rest may be declared absent;
+/// - [`Requirement::all`]: every part is owed;
+/// - [`Requirement::and`] adds one more owed part to any requirement, so an operation that owes
+///   the forward, the phases and the order is
+///   `Requirement::forward_only().and(ReturnPart::Phases).and(ReturnPart::Order)`;
+/// - [`Requirement::joint_step`]: the passive joint step (`JointLaw::interact`, the bound
+///   `JointProducer::interact`): the forward, with the pullback, deposit, order and phases declared
+///   absent;
+/// - [`Requirement::storage_return`]: a storage-only return (`JointProducer::return_storage`): the
+///   forward and the deposit.
+///
+/// The HNN's operations state their own from these (the forward and phases of an ingest, the forward
+/// and deposit of a deposit, and so on) where they produce.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Requirement {
+    forward: bool,
+    pullback: bool,
+    deposit: bool,
+    order: bool,
+    phases: bool,
+}
+
+impl Requirement {
+    /// No part is owed: every one may be absent, each with a declared reason.
+    pub const fn none() -> Self {
+        Self {
+            forward: false,
+            pullback: false,
+            deposit: false,
+            order: false,
+            phases: false,
+        }
+    }
+
+    /// The forward is owed; the rest may be declared absent.
+    pub const fn forward_only() -> Self {
+        Self::none().and(ReturnPart::Forward)
+    }
+
+    /// Every part is owed.
+    pub const fn all() -> Self {
+        Self::none()
+            .and(ReturnPart::Forward)
+            .and(ReturnPart::Pullback)
+            .and(ReturnPart::Deposit)
+            .and(ReturnPart::Order)
+            .and(ReturnPart::Phases)
+    }
+
+    /// This requirement, and `part` owed as well.
+    pub const fn and(self, part: ReturnPart) -> Self {
+        match part {
+            ReturnPart::Forward => Self {
+                forward: true,
+                ..self
+            },
+            ReturnPart::Pullback => Self {
+                pullback: true,
+                ..self
+            },
+            ReturnPart::Deposit => Self {
+                deposit: true,
+                ..self
+            },
+            ReturnPart::Order => Self {
+                order: true,
+                ..self
+            },
+            ReturnPart::Phases => Self {
+                phases: true,
+                ..self
+            },
+        }
+    }
+
+    /// Whether `part` is owed.
+    pub const fn requires(&self, part: ReturnPart) -> bool {
+        match part {
+            ReturnPart::Forward => self.forward,
+            ReturnPart::Pullback => self.pullback,
+            ReturnPart::Deposit => self.deposit,
+            ReturnPart::Order => self.order,
+            ReturnPart::Phases => self.phases,
+        }
+    }
+
+    /// The passive joint step: the forward is owed; the covector, the material, the source order
+    /// and the receiving phases are declared absent.
+    pub const fn joint_step() -> Self {
+        Self::forward_only()
+    }
+
+    /// A storage-only return: the forward and the deposit are owed.
+    pub const fn storage_return() -> Self {
+        Self::forward_only().and(ReturnPart::Deposit)
+    }
+}
+
+/// Why a return was refused against its operation's [`Requirement`].
+#[derive(Clone, Copy, Debug, thiserror::Error, PartialEq, Eq)]
+pub enum ReturnRefusal {
+    /// The operation owes this part and it is absent (the reason the producer declared, possibly
+    /// empty).
+    #[error("the operation owes its {part:?} and it is absent ({reason:?})")]
+    RequiredAbsent {
+        part: ReturnPart,
+        reason: &'static str,
+    },
+    /// A part the operation does not owe is absent with no declared reason.
+    #[error("the {part:?} is absent with no declared reason")]
+    UndeclaredAbsence { part: ReturnPart },
+}
+
+impl<Fw, Pb, Dp, Ph, Rc> InteractionReturn<Fw, Pb, Dp, Ph, Rc> {
+    /// Read the return against the operation's requirement: every part is read in
+    /// [`ReturnPart::ALL`] order; an owed part that is absent is [`ReturnRefusal::RequiredAbsent`],
+    /// and any other absent part must carry a non-empty declared reason
+    /// ([`ReturnRefusal::UndeclaredAbsence`]). Present parts are not inspected: what a payload
+    /// means is its owner's.
+    pub fn validate(&self, requirement: &Requirement) -> Result<(), ReturnRefusal> {
+        let parts = [
+            (
+                ReturnPart::Forward,
+                self.forward.reason(),
+                self.forward.is_present(),
+            ),
+            (
+                ReturnPart::Pullback,
+                self.pullback.reason(),
+                self.pullback.is_present(),
+            ),
+            (
+                ReturnPart::Deposit,
+                self.deposit.reason(),
+                self.deposit.is_present(),
+            ),
+            (
+                ReturnPart::Order,
+                self.order.reason(),
+                self.order.is_present(),
+            ),
+            (
+                ReturnPart::Phases,
+                self.phases.reason(),
+                self.phases.is_present(),
+            ),
+        ];
+        for (part, reason, present) in parts {
+            if present {
+                continue;
+            }
+            let reason = reason.unwrap_or("");
+            if requirement.requires(part) {
+                return Err(ReturnRefusal::RequiredAbsent { part, reason });
+            }
+            if reason.is_empty() {
+                return Err(ReturnRefusal::UndeclaredAbsence { part });
+            }
+        }
+        Ok(())
+    }
+
+    /// The return itself, once it has passed [`InteractionReturn::validate`]: what a producer
+    /// returns.
+    pub fn validated(self, requirement: &Requirement) -> Result<Self, ReturnRefusal> {
+        self.validate(requirement)?;
+        Ok(self)
     }
 }
 
@@ -653,7 +879,10 @@ mod tests {
             energy(&state.configuration, 0)
         );
         assert_eq!(after.commit, returned.commit());
-        assert_eq!(returned.stored_after().joint(), energy(&after.configuration, after.commit));
+        assert_eq!(
+            returned.stored_after().joint(),
+            energy(&after.configuration, after.commit)
+        );
         assert_eq!(
             returned.stored_after().joint() - returned.stored_before().joint(),
             returned.balance().stored_change
@@ -819,7 +1048,10 @@ mod tests {
         assert_eq!(returned.face(), &[&read[0] + &h * &chart_rate]);
         // The medium's field at the midpoint, `Q = 1`.
         let reached = returned.next_state();
-        let midpoint = scale(&rat(1, 2), &add(&state.configuration, &reached.configuration));
+        let midpoint = scale(
+            &rat(1, 2),
+            &add(&state.configuration, &reached.configuration),
+        );
         let drift = sub(
             &omega.apply(&midpoint).unwrap(),
             &resistance.apply(&midpoint).unwrap(),
@@ -905,5 +1137,92 @@ mod tests {
             .into_present()
             .unwrap();
         assert_eq!(returned.unresolved().directions, vec![ints(&[0, 1])]);
+    }
+
+    /// **A return is read against its operation's requirement** (G14). The passive joint step
+    /// (pullback, deposit, order and phases declared absent) passes `Requirement::joint_step`, and
+    /// `Requirement::none`; it is refused, with the producer's own declared reason, under a
+    /// requirement that owes the covector or the material. An all-absent return is refused under a
+    /// requirement that owes the forward, and passes where nothing is owed, each absence carrying
+    /// its reason; an absence with no reason is refused even then.
+    #[test]
+    fn a_return_is_read_against_its_operations_requirement() {
+        let law = joint(&[&[0, -1], &[1, 0]], &zero(2, 2), &zero(2, 0), None);
+        let face = ReceiverFace::receiver_state(1, 1).unwrap();
+        let returned = law
+            .interact(
+                &HolonState::at(ints(&[1, 0]), 1),
+                &[],
+                &face,
+                &no_receipt(2),
+            )
+            .unwrap();
+        assert_eq!(returned.validate(&Requirement::joint_step()), Ok(()));
+        assert_eq!(returned.validate(&Requirement::none()), Ok(()));
+        assert_eq!(
+            returned.validate(&Requirement::all()),
+            Err(ReturnRefusal::RequiredAbsent {
+                part: ReturnPart::Pullback,
+                reason: "a joint step returns no covector"
+            })
+        );
+        assert_eq!(
+            returned.validate(&Requirement::forward_only().and(ReturnPart::Deposit)),
+            Err(ReturnRefusal::RequiredAbsent {
+                part: ReturnPart::Deposit,
+                reason: "a joint step stages no material; its deposition work is in its balance"
+            })
+        );
+        assert!(
+            returned
+                .clone()
+                .validated(&Requirement::joint_step())
+                .is_ok()
+        );
+        let empty: InteractionReturn<JointStep, (), (), (), ()> = InteractionReturn {
+            forward: Component::Absent("no step was solved"),
+            pullback: Component::Absent("no covector"),
+            deposit: Component::Absent("no material"),
+            order: Component::Absent("no source order"),
+            phases: Component::Absent("no receiving phases"),
+            receipt: (),
+        };
+        assert_eq!(
+            empty.validate(&Requirement::forward_only()),
+            Err(ReturnRefusal::RequiredAbsent {
+                part: ReturnPart::Forward,
+                reason: "no step was solved"
+            })
+        );
+        assert_eq!(
+            empty.validate(&Requirement::joint_step().and(ReturnPart::Phases)),
+            Err(ReturnRefusal::RequiredAbsent {
+                part: ReturnPart::Forward,
+                reason: "no step was solved"
+            })
+        );
+        assert_eq!(empty.validate(&Requirement::none()), Ok(()));
+        let unexplained = InteractionReturn {
+            order: Component::Absent(""),
+            ..empty.clone()
+        };
+        assert_eq!(
+            unexplained.validate(&Requirement::none()),
+            Err(ReturnRefusal::UndeclaredAbsence {
+                part: ReturnPart::Order
+            })
+        );
+        assert_eq!(
+            Requirement::all().and(ReturnPart::Forward),
+            Requirement::all()
+        );
+        assert!(
+            ReturnPart::ALL
+                .iter()
+                .all(|part| Requirement::all().requires(*part)
+                    && !Requirement::none().requires(*part))
+        );
+        assert!(Requirement::storage_return().requires(ReturnPart::Deposit));
+        assert!(!Requirement::storage_return().requires(ReturnPart::Pullback));
     }
 }

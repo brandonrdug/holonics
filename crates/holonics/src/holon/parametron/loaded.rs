@@ -157,6 +157,20 @@ impl LoadedParametron {
     pub fn stiffness(&self) -> &ExactRatMatrix {
         &self.stiffness
     }
+    /// The capacity `C` (nonnegative, possibly singular), read by the declared conformance
+    /// (`holon::conformance::check_declared_advance`).
+    pub fn capacity(&self) -> &ExactRatMatrix {
+        &self.capacity
+    }
+    /// The dissipation `D` (nonnegative), read by the declared conformance.
+    pub fn dissipation(&self) -> &ExactRatMatrix {
+        &self.dissipation
+    }
+    /// The wave-port admittance `Y > 0`: the port effort is `e − ω/Y`, read by the declared
+    /// conformance.
+    pub fn admittance(&self) -> &Rat {
+        &self.admittance
+    }
 
     pub fn operator(&self, h: &Rat) -> Result<ExactRatMatrix, HolonError> {
         if !h.is_positive() {

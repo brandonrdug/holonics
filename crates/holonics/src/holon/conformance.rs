@@ -34,11 +34,42 @@
 //! with an exact solve; a staggered tick is a different law of the same Holon (its one-neighbour
 //! cone).
 //!
+//! [definition; agent-inferred, October 11; G14] **Two scopes: a narrow diagnostic and the checked
+//! continuation.**
+//! - [`check_exact_advance`] (and [`check_run`], [`check_interaction`], which repeat it) reads that
+//!   one candidate's balance residual is zero and its step bond is contained in `D`, nothing more.
+//!   It does not read that the reached state, the commit, the bond's kinds, the powers or the stored
+//!   change are the law's, so a candidate that invents them passes. It returns the candidate
+//!   unchanged and issues nothing a continuation may rely on.
+//! - [`check_declared_advance`] is the **scheme-specific checker**. It refuses the domain before it
+//!   executes the law (a nonpositive step, a state or an input of the wrong extent), refuses a
+//!   composition it does not state (no declaration; a scheme the Holon's constitution does not
+//!   carry; a charted solve of the loaded quartic) with a typed [`HolonError`], reads the word
+//!   against its declared scheme, and issues the [`CheckedAdvance`], the only continuation an
+//!   application may take from a law. The entry is this free function and no method of
+//!   [`HolonLaw`]: a trait method can be overridden, and an external implementation could then hand
+//!   back a genuine continuation it holds from another state or input.
+//!
+//! [definition; agent-inferred, October 11; G14] **The external port is bound to the requested
+//! input, by each scheme's own relation.** For the midpoint, backward Euler and the staggered tick
+//! the bond's external effort is the requested input `u` (the Holon's sources: `ReferenceHolon`'s
+//! `u`, the ring element's contrast, the transit's channel waves, the wave chain's node sources
+//! `s`), and a plugin that ignores a nonzero `u` is refused. For the loaded quartic it is the wave
+//! port's own relation `e_P = input − ω/Y` (`Y` the element's admittance,
+//! [`LoadedParametron::admittance`]), and the word is read against the element's actual step
+//! relation `Nω = Cw + h e − h(Ku + ∇Q(u))`, `F(u, w) = (u + hω, ω)` and its actual energy
+//! (`E = ½uᵀKu + ½wᵀCw + Q(u)`), the balance's defect being the kick/drift term; the quartic's
+//! solve is exact (a charted loaded solve needs the envelope its certificates do not give). A new
+//! [`Scheme`] must state its external relation here: the match over schemes is exhaustive, so none
+//! falls back to the midpoint's.
+//!
 //! [definition; agent-inferred] The Lie–Poisson witness freezes the modulated structure at the
 //! current state, `Ω = hat(x_k)`: every frozen structure is skew, so each word is Dirac and
 //! balances exactly, and with `G = 1` the energy is the Casimir `|x|²/2`, preserved exactly. The
 //! Casimir for general `G` needs the midpoint-modulated structure `hat(x̄)`, a nonlinear implicit
 //! step that is not implemented here.
+
+use std::ops::Deref;
 
 use crate::ratio::Rat;
 use num_traits::Zero;
@@ -46,13 +77,15 @@ use num_traits::Zero;
 use crate::holarchy::Gluing;
 use crate::holon::dirac::DiracStructure;
 use crate::holon::law::{
-    Advance, DeclaredAdvance, EnergyBalance, HolonLaw, ReferenceHolon, Scheme, StepSolve,
+    Advance, Declaration, DeclaredAdvance, EnergyBalance, HolonLaw, ReferenceHolon, Scheme,
+    StepSolve,
 };
+use crate::holon::parametron::LoadedParametron;
 use crate::holon::port::Bond;
 use crate::holon::restriction::PortMap;
-use crate::holon::{HolonError, HolonState, KindBonds};
+use crate::holon::{Holon, HolonError, HolonState, KindBonds};
 use crate::ratio::linear::vector::{add, dot, form_matrix, is_zero, neg, scale, sub};
-use crate::ratio::rat;
+use crate::ratio::{integer, rat};
 use num_traits::{One, Signed};
 
 /// Tellegen on a structure: every basis pair pairs to zero and `D^⊥ = D`. Returns the pairings
@@ -67,7 +100,15 @@ pub fn check_tellegen(structure: &DiracStructure) -> Result<usize, HolonError> {
     Ok(checked)
 }
 
-/// One advance whose balance closes exactly and whose step bond is admitted.
+/// [definition; agent-inferred, October 11; G14] **A narrow diagnostic of one candidate**: its
+/// balance residual is zero and its step bond is contained in `D`. Nothing more is read. The reached
+/// state, the commit, the bond's kinds, the dissipated, port and active powers and the stored change
+/// are not compared with the law's, so a candidate that invents them passes. It returns the
+/// candidate unchanged and issues no continuation: a word that is continued is read by
+/// [`check_declared_advance`], which binds each of those terms to the declared scheme and issues the
+/// [`CheckedAdvance`]. This diagnostic is kept for the reference law's own closure
+/// (`Holon/Law.advance_law`), where the law is the definition, and for the tests of its
+/// composites ([`check_run`], [`check_interaction`]).
 pub fn check_exact_advance<L: HolonLaw>(
     law: &L,
     state: &HolonState,
@@ -85,8 +126,8 @@ pub fn check_exact_advance<L: HolonLaw>(
     Ok(advance)
 }
 
-/// `commits` exact advances under one input; returns the reached state and the summed balance
-/// (only the aggregate is retained).
+/// `commits` candidates, each read by the narrow diagnostic [`check_exact_advance`], under one
+/// input; returns the reached state and the summed balance (only the aggregate is retained).
 pub fn check_run<L: HolonLaw>(
     law: &L,
     state: &HolonState,
@@ -120,8 +161,9 @@ pub fn check_run<L: HolonLaw>(
 }
 
 /// **Interaction closure and additivity**: the joined law is a Holon (its structure is Dirac), its
-/// energy at the concatenated state is the sum of the parts' energies, its advance is exact, and
-/// its dissipation is the sum of the parts' dissipations on their resistive flows.
+/// energy at the concatenated state is the sum of the parts' energies, its advance closes (read by
+/// the narrow diagnostic [`check_exact_advance`]), and its dissipation is the sum of the parts'
+/// dissipations on their resistive flows.
 pub fn check_interaction<L: HolonLaw>(
     a: &L,
     b: &L,
@@ -183,61 +225,306 @@ fn failed(what: &'static str) -> HolonError {
     HolonError::ConformanceFailed { what }
 }
 
-/// [definition; agent-inferred, October 11] **One declared word, read against its declaration**
-/// ([`HolonLaw::declaration`], [`HolonLaw::declared_advance`]). With `x⁺` the reached point,
-/// `Δx = x⁺ − x`, `ē` the bond's storage effort and `Q x̄` the midpoint's:
-/// 1. the storage flow is the actual change, `f_S = −M Δx/h`;
-/// 2. the effort is the declared scheme's: `Q x̄` (midpoint, staggered) or `Q x⁺` (backward Euler);
+fn shape(what: &'static str, expected: usize, found: usize) -> Result<(), HolonError> {
+    if found == expected {
+        Ok(())
+    } else {
+        Err(HolonError::Shape {
+            what,
+            expected,
+            found,
+        })
+    }
+}
+
+/// [definition; agent-inferred, October 11; G14] **The checked application continuation**: a
+/// declared word ([`DeclaredAdvance`]) that [`check_declared_advance`] has read against its
+/// [`Declaration`], from a state under a requested input. This is what an application continues
+/// from; [`HolonLaw::advance`] and [`HolonLaw::declared_advance`] return candidates.
+///
+/// **Issued by one function.** Every field is private and there is no constructor: the only issuer
+/// is the free function [`check_declared_advance`], which executes the law itself and reads the
+/// word, so a value of this type exists only for a word whose domain was valid, whose composition
+/// the checker states, and whose storage flow, effort, bond, powers, energy, defect and residual
+/// were each bound to the scheme that produced them. There is no [`HolonLaw`] method that returns
+/// one, so no implementation, in or out of this crate, can answer a request with a genuine
+/// continuation it holds from another one. It dereferences to the [`DeclaredAdvance`] it checked,
+/// read-only.
+///
+/// **One request.** It carries the state it was read from and the input it was read under
+/// ([`CheckedAdvance::from`], [`CheckedAdvance::input`]) and is **not `Clone`**: a continuation is
+/// consumed, never duplicated. A consumer that is handed one rather than asking the checker itself
+/// asks [`CheckedAdvance::continues`] for its own state and input (and compares
+/// [`CheckedAdvance::declaration`] with its law's) before it applies it.
+///
+/// ```compile_fail,E0451
+/// use holonics::holon::HolonState;
+/// use holonics::holon::conformance::CheckedAdvance;
+/// use holonics::holon::law::{Declaration, DeclaredAdvance};
+///
+/// fn forged(
+///     declared: DeclaredAdvance,
+///     declaration: Declaration,
+///     from: HolonState,
+/// ) -> CheckedAdvance {
+///     CheckedAdvance { declared, declaration, from, input: Vec::new() }
+/// }
+/// ```
+///
+/// A trait implementation cannot supply the continuation either: the trait has no such method to
+/// implement or override (`E0407`).
+///
+/// ```compile_fail,E0407
+/// use holonics::holarchy::Gluing;
+/// use holonics::holon::conformance::CheckedAdvance;
+/// use holonics::holon::law::{Advance, HolonLaw};
+/// use holonics::holon::{Holon, HolonError, HolonState};
+/// use holonics::ratio::Rat;
+/// use holonics::ratio::linear::ExactRatMatrix;
+/// use holonics::receiver::receipt::ReceiptLaw;
+/// use holonics::receiver::reception::{InteractionReturn, JointStep};
+///
+/// struct Caching;
+/// impl HolonLaw for Caching {
+///     fn holon(&self) -> &Holon { unimplemented!() }
+///     fn advance(&self, _: &HolonState, _: &[Rat]) -> Result<Advance, HolonError> {
+///         unimplemented!()
+///     }
+///     fn interconnect(&self, _: &Self, _: &Gluing) -> Result<Self, HolonError> {
+///         unimplemented!()
+///     }
+///     fn receive(
+///         &self,
+///         _: &HolonState,
+///         _: &[Rat],
+///         _: &ExactRatMatrix,
+///         _: &ReceiptLaw,
+///     ) -> Result<InteractionReturn<JointStep>, HolonError> {
+///         unimplemented!()
+///     }
+///     // A continuation cached from another request has no method to be returned from.
+///     fn checked_advance(&self, _: &HolonState, _: &[Rat]) -> Result<CheckedAdvance, HolonError> {
+///         unimplemented!()
+///     }
+/// }
+/// ```
+///
+/// The checked path itself is open to every implementer of the trait:
+///
+/// ```
+/// use holonics::holon::conformance::{CheckedAdvance, check_declared_advance};
+/// use holonics::holon::law::HolonLaw;
+/// use holonics::holon::{HolonError, HolonState};
+/// use holonics::ratio::Rat;
+///
+/// fn continue_from<L: HolonLaw>(
+///     law: &L,
+///     state: &HolonState,
+///     input: &[Rat],
+/// ) -> Result<CheckedAdvance, HolonError> {
+///     check_declared_advance(law, state, input)
+/// }
+/// ```
+#[derive(Debug, PartialEq, Eq)]
+pub struct CheckedAdvance {
+    declared: DeclaredAdvance,
+    declaration: Declaration,
+    from: HolonState,
+    input: Vec<Rat>,
+}
+
+impl CheckedAdvance {
+    /// The checked word with its two storage-equation residuals and the solve's bound.
+    pub fn declared(&self) -> &DeclaredAdvance {
+        &self.declared
+    }
+
+    /// The scheme, step and solve the word was read against.
+    pub fn declaration(&self) -> &Declaration {
+        &self.declaration
+    }
+
+    /// The state the word was read from.
+    pub fn from(&self) -> &HolonState {
+        &self.from
+    }
+
+    /// The external input the word was read under.
+    pub fn input(&self) -> &[Rat] {
+        &self.input
+    }
+
+    /// Whether this continuation was read from `state` under `input`: a consumer that is handed a
+    /// continuation checks it against its own request before applying it.
+    pub fn continues(&self, state: &HolonState, input: &[Rat]) -> bool {
+        self.from == *state && self.input == input
+    }
+
+    /// The state the word reaches.
+    pub fn reached(&self) -> &HolonState {
+        &self.declared.advance.state
+    }
+
+    /// The word's balance, each term traced to what produced it.
+    pub fn balance(&self) -> &EnergyBalance {
+        &self.declared.advance.balance
+    }
+
+    /// The checked word, by value.
+    pub fn into_declared(self) -> DeclaredAdvance {
+        self.declared
+    }
+
+    /// The reached state, by value.
+    pub fn into_state(self) -> HolonState {
+        self.declared.advance.state
+    }
+}
+
+impl Deref for CheckedAdvance {
+    type Target = DeclaredAdvance;
+
+    fn deref(&self) -> &DeclaredAdvance {
+        &self.declared
+    }
+}
+
+/// [definition; agent-inferred, October 11; G14] **One declared word, read against its declaration**
+/// ([`HolonLaw::declaration`], [`HolonLaw::declared_advance`]), and the issue of the
+/// [`CheckedAdvance`].
+///
+/// **The domain, before the law executes:** `h > 0` ([`HolonError::NonpositiveStep`]), the state
+/// of the Holon's storage extent and the input of its external extent ([`HolonError::Shape`]).
+/// **The composition, before it is read:** a law that declares nothing is refused by its default
+/// declaration; a quartic scheme is stated only for a Holon retaining a loaded element and a
+/// quadratic scheme only for one that does not; a charted solve of the loaded quartic is not stated
+/// ([`HolonError::Unsupported`]). Each refusal precedes [`HolonLaw::declared_advance`], so no
+/// continuation, and no executed word, exists for a composition the checker does not state.
+///
+/// **A quadratic scheme's word** (midpoint, backward Euler, the staggered tick). With `x⁺` the
+/// reached point, `Δx = x⁺ − x`, `ē` the bond's storage effort and `Q x̄` the midpoint's:
+/// 1. the bond has the Holon's ports, and its external effort is the requested input;
+/// 2. the storage flow is the actual change, `f_S = −M Δx/h`;
+/// 3. the effort is the declared scheme's: `Q x̄` (midpoint, staggered) or `Q x⁺` (backward Euler);
 ///    the midpoint and backward Euler schemes carry no residual of their own, and an exact solve
 ///    no chart residual and no bound;
-/// 3. the bond with `f_S + (r_s + r_c)/h` is admitted by `D`, and its resistive and active efforts
+/// 4. the bond with `f_S + (r_s + r_c)/h` is admitted by `D`, and its resistive and active efforts
 ///    are `−R f_R` and `L f_A`;
-/// 4. `dissipated = h⟨f_R, R f_R⟩`, `port = h⟨e_P, f_P⟩`, `active = h⟨f_A, L f_A⟩`;
-/// 5. `stored_change = E(x⁺; Q⁺) − E(x; Q)` and `deposition_work = E(x⁺; Q⁺) − E(x⁺; Q)`, read
+/// 5. `dissipated = h⟨f_R, R f_R⟩`, `port = h⟨e_P, f_P⟩`, `active = h⟨f_A, L f_A⟩`;
+/// 6. `stored_change = E(x⁺; Q⁺) − E(x; Q)` and `deposition_work = E(x⁺; Q⁺) − E(x⁺; Q)`, read
 ///    through the Holon's energy form `QᵀM`;
-/// 6. `discretization_defect = ⟨ē, r_s⟩ + ⟨Q x̄ − ē, M Δx⟩` and `residual = ⟨ē, r_c⟩`, with
+/// 7. `discretization_defect = ⟨ē, r_s⟩ + ⟨Q x̄ − ē, M Δx⟩` and `residual = ⟨ē, r_c⟩`, with
 ///    `|residual| ≤ bound`.
 ///
+/// **The loaded quartic's word** is read against the element's own relations: the map
+/// `(u + hω, ω)`, the step relation `Nω = Cw + h e − h(Ku + ∇Q(u))`, the bond
+/// `(−ω, −Δω/h; ω; ω | Ku + ∇Q(u), Cω, −Dω, e − ω/Y)`, the powers of that bond, the element's
+/// energy and the kick/drift defect, with a zero residual.
+///
 /// Together these are the law `E(x⁺) − E(x) = −dissipated + port + active + deposition_work +
-/// discretization_defect + residual`, each term traced to what produced it. A quartic law is
-/// refused here: its energy is the loaded element's own, read by [`check_exact_advance`].
+/// discretization_defect + residual`, each term traced to what produced it.
 pub fn check_declared_advance<L: HolonLaw>(
     law: &L,
     state: &HolonState,
     input: &[Rat],
-) -> Result<DeclaredAdvance, HolonError> {
+) -> Result<CheckedAdvance, HolonError> {
     let declaration = law.declaration()?;
     let holon = law.holon();
-    if holon.loaded_parametron().is_some() || declaration.scheme == Scheme::QuarticKickDrift {
-        return Err(HolonError::Unsupported {
-            what: "the declared conformance of a quartic law",
-            reason: "its energy is the loaded element's own; check_exact_advance reads it",
-        });
+    if !declaration.step.is_positive() {
+        return Err(HolonError::NonpositiveStep);
     }
+    let counts = holon.counts();
+    shape(
+        "state configuration",
+        counts.storage,
+        state.configuration.len(),
+    )?;
+    shape("external input efforts", counts.external, input.len())?;
+    let loaded = match (declaration.scheme, holon.loaded_parametron()) {
+        (Scheme::QuarticKickDrift, Some(element)) => {
+            if declaration.solve != StepSolve::Exact {
+                return Err(HolonError::Unsupported {
+                    what: "a charted solve of the loaded quartic",
+                    reason: "the loaded element's certificates never certify a charted solve implicitly",
+                });
+            }
+            Some(element)
+        }
+        (Scheme::QuarticKickDrift, None) => {
+            return Err(HolonError::Unsupported {
+                what: "a quartic scheme declared on a Holon with no loaded element",
+                reason: "the kick/drift step reads the Holon's loaded constitutive relation",
+            });
+        }
+        (Scheme::Midpoint | Scheme::BackwardEuler | Scheme::Staggered, Some(_)) => {
+            return Err(HolonError::Unsupported {
+                what: "a quadratic scheme declared on a Holon retaining a loaded quartic element",
+                reason: "midpoint, backward Euler and the staggered tick read a quadratic storage form; the loaded element's relation is its own",
+            });
+        }
+        (Scheme::Midpoint | Scheme::BackwardEuler | Scheme::Staggered, None) => None,
+    };
     let declared = law.declared_advance(state, input)?;
-    let (advance, h) = (&declared.advance, &declaration.step);
-    let port_holon = holon.port_holon();
-    let sigma = port_holon.counts().storage;
+    match loaded {
+        Some(element) => check_loaded_word(holon, element, &declaration, state, input, &declared)?,
+        None => check_quadratic_word(holon, &declaration, state, input, &declared)?,
+    }
+    Ok(CheckedAdvance {
+        declared,
+        declaration,
+        from: state.clone(),
+        input: input.to_vec(),
+    })
+}
+
+/// The extents of a declared word against the Holon's ports, its commit against the state's, and
+/// its certified bound's sign: what both readings of a word share.
+fn check_word_extents(
+    holon: &Holon,
+    state: &HolonState,
+    declared: &DeclaredAdvance,
+) -> Result<(), HolonError> {
+    let counts = holon.counts();
+    shape(
+        "step bond ports",
+        counts.total(),
+        declared.advance.bond.ports(),
+    )?;
     for (what, found) in [
-        ("starting configuration", state.configuration.len()),
-        ("reached configuration", advance.state.configuration.len()),
+        (
+            "reached configuration",
+            declared.advance.state.configuration.len(),
+        ),
         ("the scheme's storage residual", declared.scheme.len()),
         ("the chart's storage residual", declared.chart.len()),
     ] {
-        if found != sigma {
-            return Err(HolonError::Shape {
-                what,
-                expected: sigma,
-                found,
-            });
-        }
+        shape(what, counts.storage, found)?;
     }
-    if Some(advance.state.commit) != state.commit.checked_add(1) {
+    if Some(declared.advance.state.commit) != state.commit.checked_add(1) {
         return Err(failed("a word advances the commit by one"));
     }
+    if declared.bound.is_negative() {
+        return Err(failed("a certified bound is nonnegative"));
+    }
+    Ok(())
+}
+
+fn check_quadratic_word(
+    holon: &Holon,
+    declaration: &Declaration,
+    state: &HolonState,
+    input: &[Rat],
+    declared: &DeclaredAdvance,
+) -> Result<(), HolonError> {
+    let (advance, h) = (&declared.advance, &declaration.step);
+    let port_holon = holon.port_holon();
+    check_word_extents(holon, state, declared)?;
     let (x, x_next) = (&state.configuration, &advance.state.configuration);
     let change = holon.momentum(&sub(x_next, x))?;
     let kinds = port_holon.split(&advance.bond)?;
+    if kinds.external.effort() != input {
+        return Err(failed("the external effort is the requested input"));
+    }
     let inverse_step = Rat::one() / h;
     if kinds.storage.flow() != neg(&scale(&inverse_step, &change)).as_slice() {
         return Err(failed("the storage flow is the actual change −MΔx/h"));
@@ -248,7 +535,7 @@ pub fn check_declared_advance<L: HolonLaw>(
     let declared_effort = match declaration.scheme {
         Scheme::Midpoint | Scheme::Staggered => midpoint.clone(),
         Scheme::BackwardEuler => form_matrix(storage).apply(x_next)?,
-        Scheme::QuarticKickDrift => unreachable!("refused above"),
+        Scheme::QuarticKickDrift => unreachable!("read by the loaded word"),
     };
     if effort != declared_effort.as_slice() {
         return Err(failed("the storage effort is the declared scheme's"));
@@ -309,7 +596,99 @@ pub fn check_declared_advance<L: HolonLaw>(
     if balance.residual != dot(effort, &declared.chart) || balance.residual.abs() > declared.bound {
         return Err(failed("the residual is the chart's term within its bound"));
     }
-    Ok(declared)
+    Ok(())
+}
+
+/// The loaded quartic's word against the element's own relations (module header): its map, its
+/// step relation, its bond with the wave port `e − ω/Y`, the powers of that bond, its energy and
+/// its kick/drift defect.
+fn check_loaded_word(
+    holon: &Holon,
+    element: &LoadedParametron,
+    declaration: &Declaration,
+    state: &HolonState,
+    input: &[Rat],
+    declared: &DeclaredAdvance,
+) -> Result<(), HolonError> {
+    let (advance, h) = (&declared.advance, &declaration.step);
+    let port_holon = holon.port_holon();
+    check_word_extents(holon, state, declared)?;
+    if !is_zero(&declared.scheme) || !is_zero(&declared.chart) || !declared.bound.is_zero() {
+        return Err(failed(
+            "the loaded kick/drift word carries no residual of its own",
+        ));
+    }
+    let n = element.width();
+    let (u, w) = state.configuration.split_at(n);
+    let next = &advance.state.configuration;
+    let rate = &next[n..];
+    let drift = scale(h, rate);
+    if &next[..n] != add(u, &drift).as_slice() {
+        return Err(failed("the loaded map is (u + hω, ω)"));
+    }
+    if element.operator(h)?.apply(rate)? != element.right(h, &state.configuration, input)? {
+        return Err(failed(
+            "the loaded step relation Nω = Cw + he − h(Ku + ∇Q(u))",
+        ));
+    }
+    let change = sub(rate, w);
+    let saturating = element
+        .saturation()
+        .effort(u)
+        .map_err(|_| failed("the loaded quartic effort shape"))?;
+    let force = add(&element.stiffness().apply(u)?, &saturating);
+    let dissipation = element.dissipation().apply(rate)?;
+    let port_effort = sub(input, &scale(&(Rat::one() / element.admittance()), rate));
+    let expected = Bond::new(
+        [
+            neg(rate),
+            scale(&(-Rat::one() / h), &change),
+            rate.to_vec(),
+            rate.to_vec(),
+        ]
+        .concat(),
+        [
+            force,
+            element.capacity().apply(rate)?,
+            neg(&dissipation),
+            port_effort.clone(),
+        ]
+        .concat(),
+    )?;
+    if advance.bond != expected {
+        return Err(failed(
+            "the loaded bond is the element's own, with the wave port e − ω/Y",
+        ));
+    }
+    if !port_holon.dirac().contains(&advance.bond)? {
+        return Err(HolonError::NotAdmitted);
+    }
+    let balance = &advance.balance;
+    if balance.dissipated != h * dot(rate, &dissipation)
+        || balance.port != h * dot(rate, &port_effort)
+        || !balance.active.is_zero()
+        || !balance.deposition_work.is_zero()
+    {
+        return Err(failed(
+            "the loaded dissipated and port terms are the bond's powers",
+        ));
+    }
+    if balance.stored_change != element.energy(next)? - element.energy(&state.configuration)? {
+        return Err(failed("the stored change is the loaded element's energy"));
+    }
+    let kick_drift = dot(&drift, &element.stiffness().apply(&drift)?) / integer(2)
+        + element
+            .saturation()
+            .drift_defect(u, &drift)
+            .map_err(|_| failed("the loaded quartic drift shape"))?
+        - dot(&change, &element.capacity().apply(&change)?) / integer(2);
+    if balance.discretization_defect != kick_drift {
+        return Err(failed("the defect is the loaded kick/drift term"));
+    }
+    if !balance.residual.is_zero() {
+        return Err(failed("the loaded exact solve closes its balance"));
+    }
+    Ok(())
 }
 
 /// [definition; agent-inferred, October 11] **A declared midpoint (or backward Euler) law with an
@@ -810,7 +1189,10 @@ mod tests {
             .law()
             .advance(&HolonState::new(configuration), &input)
             .unwrap();
-        assert_eq!(step.state.configuration, received.next_state().configuration);
+        assert_eq!(
+            step.state.configuration,
+            received.next_state().configuration
+        );
         let storage = joint.law().kinds(&step).unwrap().storage;
         assert!(is_zero(&storage.effort()[joint.source_extent()..]));
         assert_eq!(
@@ -928,7 +1310,9 @@ mod tests {
         let after = form(&[vec![3, 1], vec![1, 2]]);
         let state = HolonState::new(ints(&[2, -1]));
         let learned = law.holon().active().relation().clone();
-        let advance = law.commit(&state, &[], &before, &learned, &after).unwrap();
+        let advance = law
+            .commit_balance(&state, &[], &before, &learned, &after)
+            .unwrap();
         assert!(advance.balance.is_exact());
         assert_eq!(
             advance.balance.stored_change,
@@ -975,9 +1359,14 @@ mod tests {
                 } else {
                     integer_matrix(injection).unwrap()
                 };
-                let port_holon =
-                    PortHolon::medium(&zero(2, 2), &zero(2, 2), diagonal(&[1, 1]), &injection, true)
-                        .unwrap();
+                let port_holon = PortHolon::medium(
+                    &zero(2, 2),
+                    &zero(2, 2),
+                    diagonal(&[1, 1]),
+                    &injection,
+                    true,
+                )
+                .unwrap();
                 let holon = Holon::new(port_holon)
                     .unwrap()
                     .with_active(ActiveRelation::new(learned.clone()).unwrap())
@@ -1016,7 +1405,9 @@ mod tests {
                     .unwrap()
                     .expect("a consistent step");
                 assert!(kernel.is_empty());
-                let advance = law.commit(&state, &input, &before, &active, &after).unwrap();
+                let advance = law
+                    .commit_balance(&state, &input, &before, &active, &after)
+                    .unwrap();
                 assert_eq!(&z[..2], &advance.state.configuration[..]);
                 assert!(advance.balance.is_exact());
             }
@@ -1038,7 +1429,7 @@ mod tests {
                 .unwrap();
             assert!(coefficients.system.rank().unwrap() < coefficients.system.rows());
             assert!(matches!(
-                law.commit(&state, &[], &identity, &learned, &identity),
+                law.commit_balance(&state, &[], &identity, &learned, &identity),
                 Err(HolonError::NotUniquelySolvable { nullity: 1 } | HolonError::Inconsistent)
             ));
         }
@@ -1064,7 +1455,7 @@ mod tests {
                     balance.discretization_defect.clone(),
                     balance.residual.clone(),
                 );
-                state = declared.advance.state;
+                state = declared.into_state();
                 reading
             })
             .collect()
@@ -1553,6 +1944,641 @@ mod tests {
                 false
             ),
             Err(HolonError::NotSkew)
+        );
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // G14: the checked continuation, its domain, its composition and its input
+
+    /// The two-state medium of the tests above, with one external port: the honest law of the
+    /// enforcement tests.
+    fn forced_medium() -> ReferenceHolon {
+        medium_law(
+            &integer_matrix(&[&[0, 2], &[-2, 0]]).unwrap(),
+            &integer_matrix(&[&[1, 0], &[0, 3]]).unwrap(),
+            form(&[vec![2, 1], vec![1, 1]]),
+            &integer_matrix(&[&[1], &[-1]]).unwrap(),
+            rat(1, 2),
+        )
+    }
+
+    /// A law that reports another's candidate after a chosen alteration (and, optionally, under a
+    /// declaration of its choosing), counting how often the wrapped law executes.
+    struct Reported<'a, L: HolonLaw> {
+        law: &'a L,
+        declaration: Option<Declaration>,
+        alter: fn(&mut DeclaredAdvance),
+        executed: std::cell::Cell<usize>,
+    }
+
+    fn untouched(_: &mut DeclaredAdvance) {}
+
+    impl<'a, L: HolonLaw> Reported<'a, L> {
+        fn of(law: &'a L) -> Self {
+            Self {
+                law,
+                declaration: None,
+                alter: untouched,
+                executed: std::cell::Cell::new(0),
+            }
+        }
+
+        fn altered(law: &'a L, alter: fn(&mut DeclaredAdvance)) -> Self {
+            Self {
+                alter,
+                ..Self::of(law)
+            }
+        }
+
+        fn declaring(law: &'a L, declaration: Declaration) -> Self {
+            Self {
+                declaration: Some(declaration),
+                ..Self::of(law)
+            }
+        }
+    }
+
+    impl<L: HolonLaw> HolonLaw for Reported<'_, L> {
+        fn holon(&self) -> &Holon {
+            self.law.holon()
+        }
+        fn advance(&self, state: &HolonState, input: &[Rat]) -> Result<Advance, HolonError> {
+            Ok(self.declared_advance(state, input)?.advance)
+        }
+        fn interconnect(&self, _: &Self, _: &Gluing) -> Result<Self, HolonError> {
+            Err(HolonError::Inconsistent)
+        }
+        fn receive(
+            &self,
+            _: &HolonState,
+            _: &[Rat],
+            _: &ExactRatMatrix,
+            _: &ReceiptLaw,
+        ) -> Result<
+            crate::receiver::reception::InteractionReturn<crate::receiver::reception::JointStep>,
+            HolonError,
+        > {
+            Err(HolonError::Inconsistent)
+        }
+        fn declaration(&self) -> Result<Declaration, HolonError> {
+            match &self.declaration {
+                Some(declaration) => Ok(declaration.clone()),
+                None => self.law.declaration(),
+            }
+        }
+        fn declared_advance(
+            &self,
+            state: &HolonState,
+            input: &[Rat],
+        ) -> Result<DeclaredAdvance, HolonError> {
+            self.executed.set(self.executed.get() + 1);
+            let mut declared = self.law.declared_advance(state, input)?;
+            (self.alter)(&mut declared);
+            Ok(declared)
+        }
+    }
+
+    /// A plugin that executes its word as if the requested input were zero, whatever it is.
+    struct Ignoring<'a, L: HolonLaw> {
+        law: &'a L,
+    }
+
+    impl<L: HolonLaw> HolonLaw for Ignoring<'_, L> {
+        fn holon(&self) -> &Holon {
+            self.law.holon()
+        }
+        fn advance(&self, state: &HolonState, input: &[Rat]) -> Result<Advance, HolonError> {
+            self.law.advance(state, &vec![Rat::zero(); input.len()])
+        }
+        fn interconnect(&self, _: &Self, _: &Gluing) -> Result<Self, HolonError> {
+            Err(HolonError::Inconsistent)
+        }
+        fn receive(
+            &self,
+            _: &HolonState,
+            _: &[Rat],
+            _: &ExactRatMatrix,
+            _: &ReceiptLaw,
+        ) -> Result<
+            crate::receiver::reception::InteractionReturn<crate::receiver::reception::JointStep>,
+            HolonError,
+        > {
+            Err(HolonError::Inconsistent)
+        }
+        fn declaration(&self) -> Result<Declaration, HolonError> {
+            self.law.declaration()
+        }
+        fn declared_advance(
+            &self,
+            state: &HolonState,
+            input: &[Rat],
+        ) -> Result<DeclaredAdvance, HolonError> {
+            self.law
+                .declared_advance(state, &vec![Rat::zero(); input.len()])
+        }
+    }
+
+    /// A law that states its word and declares nothing: the trait's defaults stand.
+    struct Undeclared<'a, L: HolonLaw> {
+        law: &'a L,
+        executed: std::cell::Cell<usize>,
+    }
+
+    impl<L: HolonLaw> HolonLaw for Undeclared<'_, L> {
+        fn holon(&self) -> &Holon {
+            self.law.holon()
+        }
+        fn advance(&self, state: &HolonState, input: &[Rat]) -> Result<Advance, HolonError> {
+            self.executed.set(self.executed.get() + 1);
+            self.law.advance(state, input)
+        }
+        fn interconnect(&self, _: &Self, _: &Gluing) -> Result<Self, HolonError> {
+            Err(HolonError::Inconsistent)
+        }
+        fn receive(
+            &self,
+            _: &HolonState,
+            _: &[Rat],
+            _: &ExactRatMatrix,
+            _: &ReceiptLaw,
+        ) -> Result<
+            crate::receiver::reception::InteractionReturn<crate::receiver::reception::JointStep>,
+            HolonError,
+        > {
+            Err(HolonError::Inconsistent)
+        }
+    }
+
+    /// The loaded element of the quartic readings: `C = diag(1, 2)`, `K = diag(2, 1)`,
+    /// `D = diag(1/4, 1/2)`, `β = 1`, `Y = 2`, at the hop `h = 1/2`.
+    fn loaded_law() -> ReferenceHolon {
+        use crate::holon::parametron::SymmetricQuartic;
+        LoadedParametron::new(
+            integer_matrix(&[&[1, 0], &[0, 2]]).unwrap(),
+            integer_matrix(&[&[2, 0], &[0, 1]]).unwrap(),
+            ExactRatMatrix::from_diagonal(vec![rat(1, 4), rat(1, 2)]).unwrap(),
+            SymmetricQuartic::new(Rat::one()).unwrap(),
+            integer(2),
+        )
+        .unwrap()
+        .law(rat(1, 2))
+        .unwrap()
+    }
+
+    fn loaded_state() -> HolonState {
+        HolonState::new(vec![integer(1), rat(1, 2), Rat::zero(), rat(1, 3)])
+    }
+
+    fn loaded_drive() -> Vec<Rat> {
+        vec![rat(1, 5), rat(-1, 7)]
+    }
+
+    /// **A checked continuation is issued for a declared word, and carries what it was read
+    /// under.** The free function is the checker; the continuation holds the law's own
+    /// candidate, its declaration and the requested input, and dereferences to the candidate.
+    #[test]
+    fn a_declared_word_is_issued_as_a_checked_continuation() {
+        let law = forced_medium();
+        let state = HolonState::new(ints(&[1, -2]));
+        let input = ints(&[3]);
+        let checked = check_declared_advance(&law, &state, &input).unwrap();
+        assert_eq!(
+            checked,
+            check_declared_advance(&law, &state, &input).unwrap()
+        );
+        assert_eq!(checked.input(), input.as_slice());
+        assert_eq!(checked.declaration().scheme, Scheme::Midpoint);
+        assert_eq!(checked.declaration().step, rat(1, 2));
+        assert_eq!(
+            checked.declared().advance,
+            law.advance(&state, &input).unwrap()
+        );
+        assert_eq!(checked.advance, checked.declared().advance);
+        assert_eq!(checked.reached().commit, 1);
+        assert!(checked.balance().is_exact());
+        assert!(checked.balance().discretization_defect.is_zero());
+        assert_eq!(checked.into_state().commit, 1);
+    }
+
+    /// **A plugin that ignores a nonzero input is refused** (the bound external relation of the
+    /// quadratic schemes: the bond's external effort is the requested input). At input zero the
+    /// plugin is indistinguishable from the honest law and passes; at `u = 3` its external effort is
+    /// `0 ≠ 3` and the checker refuses with a typed error, while the honest law's external effort is
+    /// the input.
+    #[test]
+    fn a_plugin_that_ignores_its_input_is_refused() {
+        let law = forced_medium();
+        let state = HolonState::new(ints(&[1, -2]));
+        let ignoring = Ignoring { law: &law };
+        assert!(check_declared_advance(&ignoring, &state, &ints(&[0])).is_ok());
+        assert_eq!(
+            check_declared_advance(&ignoring, &state, &ints(&[3])),
+            Err(HolonError::ConformanceFailed {
+                what: "the external effort is the requested input"
+            })
+        );
+        let honest = check_declared_advance(&law, &state, &ints(&[3])).unwrap();
+        let kinds = law
+            .holon()
+            .port_holon()
+            .split(&honest.advance.bond)
+            .unwrap();
+        assert_eq!(kinds.external.effort(), ints(&[3]).as_slice());
+        // The staggered tick's external effort is its node sources, bound the same way.
+        let chain = crate::physics::wave::WaveChain::new(
+            crate::physics::wave::Incidence::open_chain(3).unwrap(),
+            crate::physics::wave::WaveMaterial::uniform(
+                &crate::physics::wave::Incidence::open_chain(3).unwrap(),
+                &integer(1),
+                &Rat::zero(),
+                &integer(1),
+            )
+            .unwrap(),
+            rat(1, 2),
+        )
+        .unwrap();
+        let start = HolonState::new(
+            chain
+                .configuration(&crate::physics::wave::WaveState::new(
+                    ints(&[1, 0, 0]),
+                    ints(&[0, 0]),
+                ))
+                .unwrap(),
+        );
+        assert!(check_declared_advance(&chain, &start, &ints(&[1, 0, -1])).is_ok());
+        assert_eq!(
+            check_declared_advance(&Ignoring { law: &chain }, &start, &ints(&[1, 0, -1])),
+            Err(HolonError::ConformanceFailed {
+                what: "the external effort is the requested input"
+            })
+        );
+    }
+
+    /// **The domain is validated before the law executes.** `h = 0` and `h < 0` are declarable
+    /// (`Declaration`'s fields are public) and refused with `NonpositiveStep`; a state or an input of
+    /// the wrong extent is a `Shape` refusal; a bond with a port more than the Holon's is refused.
+    /// In each case the wrapped law was never executed.
+    #[test]
+    fn the_domain_is_refused_before_the_law_executes() {
+        let law = forced_medium();
+        let state = HolonState::new(ints(&[1, -2]));
+        let input = ints(&[3]);
+        for step in [Rat::zero(), rat(-1, 2)] {
+            let declared = Reported::declaring(
+                &law,
+                Declaration {
+                    scheme: Scheme::Midpoint,
+                    step,
+                    solve: StepSolve::Exact,
+                },
+            );
+            assert_eq!(
+                check_declared_advance(&declared, &state, &input),
+                Err(HolonError::NonpositiveStep)
+            );
+            assert_eq!(declared.executed.get(), 0);
+        }
+        let counted = Reported::of(&law);
+        assert_eq!(
+            check_declared_advance(&counted, &HolonState::new(ints(&[1])), &input),
+            Err(HolonError::Shape {
+                what: "state configuration",
+                expected: 2,
+                found: 1
+            })
+        );
+        assert_eq!(
+            check_declared_advance(&counted, &state, &[]),
+            Err(HolonError::Shape {
+                what: "external input efforts",
+                expected: 1,
+                found: 0
+            })
+        );
+        assert_eq!(counted.executed.get(), 0);
+        let padded = Reported::altered(&law, |declared| {
+            let bond = &declared.advance.bond;
+            let (mut flow, mut effort) = (bond.flow().to_vec(), bond.effort().to_vec());
+            flow.push(Rat::zero());
+            effort.push(Rat::zero());
+            declared.advance.bond = Bond::new(flow, effort).unwrap();
+        });
+        assert_eq!(
+            check_declared_advance(&padded, &state, &input),
+            Err(HolonError::Shape {
+                what: "step bond ports",
+                expected: 5,
+                found: 6
+            })
+        );
+    }
+
+    /// **An unsupported declared composition refuses with a typed error before any word is
+    /// executed or published.** A law that declares nothing, a quartic scheme on a Holon with no
+    /// loaded element, a quadratic scheme on the loaded quartic and a charted loaded solve each
+    /// return `Unsupported`, and the wrapped law's word was never asked for.
+    #[test]
+    fn an_unsupported_composition_is_refused_before_publication() {
+        let law = forced_medium();
+        let state = HolonState::new(ints(&[1, -2]));
+        let input = ints(&[3]);
+        let silent = Undeclared {
+            law: &law,
+            executed: std::cell::Cell::new(0),
+        };
+        assert!(matches!(
+            check_declared_advance(&silent, &state, &input),
+            Err(HolonError::Unsupported {
+                what: "a declared scheme",
+                ..
+            })
+        ));
+        assert_eq!(silent.executed.get(), 0);
+        let quartic_on_quadratic = Reported::declaring(
+            &law,
+            Declaration {
+                scheme: Scheme::QuarticKickDrift,
+                step: rat(1, 2),
+                solve: StepSolve::Exact,
+            },
+        );
+        assert!(matches!(
+            check_declared_advance(&quartic_on_quadratic, &state, &input),
+            Err(HolonError::Unsupported {
+                what: "a quartic scheme declared on a Holon with no loaded element",
+                ..
+            })
+        ));
+        assert_eq!(quartic_on_quadratic.executed.get(), 0);
+        let loaded = loaded_law();
+        for (scheme, solve, what) in [
+            (
+                Scheme::Midpoint,
+                StepSolve::Exact,
+                "a quadratic scheme declared on a Holon retaining a loaded quartic element",
+            ),
+            (
+                Scheme::Staggered,
+                StepSolve::Exact,
+                "a quadratic scheme declared on a Holon retaining a loaded quartic element",
+            ),
+            (
+                Scheme::QuarticKickDrift,
+                StepSolve::Charted,
+                "a charted solve of the loaded quartic",
+            ),
+        ] {
+            let declared = Reported::declaring(
+                &loaded,
+                Declaration {
+                    scheme,
+                    step: rat(1, 2),
+                    solve,
+                },
+            );
+            assert!(matches!(
+                check_declared_advance(&declared, &loaded_state(), &loaded_drive()),
+                Err(HolonError::Unsupported { what: refused, .. }) if refused == what
+            ));
+            assert_eq!(declared.executed.get(), 0);
+        }
+    }
+
+    /// **The narrow diagnostic passes what the checker refuses.** A candidate with an invented
+    /// commit and an invented balance that closes by construction (`residual` is computed) keeps its
+    /// admitted bond: `check_exact_advance` accepts it and issues nothing; the scheme-specific
+    /// checker refuses each invention at its own term (the commit, then the stored change).
+    #[test]
+    fn the_narrow_diagnostic_accepts_inventions_the_checker_refuses() {
+        let law = forced_medium();
+        let state = HolonState::new(ints(&[1, -2]));
+        let input = ints(&[3]);
+        let invented_balance = Reported::altered(&law, |declared| {
+            let b = &declared.advance.balance;
+            declared.advance.balance = EnergyBalance::closed(
+                &b.stored_change + integer(5),
+                b.dissipated.clone(),
+                b.port.clone(),
+                b.active.clone(),
+                b.deposition_work.clone(),
+                &b.discretization_defect + integer(5),
+            );
+        });
+        assert!(
+            invented_balance
+                .advance(&state, &input)
+                .unwrap()
+                .balance
+                .is_exact()
+        );
+        assert!(check_exact_advance(&invented_balance, &state, &input).is_ok());
+        assert_eq!(
+            check_declared_advance(&invented_balance, &state, &input),
+            Err(HolonError::ConformanceFailed {
+                what: "the stored change is the Holon's energy"
+            })
+        );
+        let invented_commit =
+            Reported::altered(&law, |declared| declared.advance.state.commit += 6);
+        assert!(check_exact_advance(&invented_commit, &state, &input).is_ok());
+        assert_eq!(
+            check_declared_advance(&invented_commit, &state, &input),
+            Err(HolonError::ConformanceFailed {
+                what: "a word advances the commit by one"
+            })
+        );
+        let invented_point = Reported::altered(&law, |declared| {
+            declared.advance.state.configuration[0] += Rat::one();
+        });
+        assert_eq!(
+            check_declared_advance(&invented_point, &state, &input),
+            Err(HolonError::ConformanceFailed {
+                what: "the storage flow is the actual change −MΔx/h"
+            })
+        );
+    }
+
+    /// **The loaded quartic is read against its own step relation and its own energy.** With
+    /// `C = diag(1, 2)`, `K = diag(2, 1)`, `D = diag(1/4, 1/2)`, `β = 1`, `Y = 2`, `h = 1/2` from
+    /// `(u, w) = ((1, 1/2), (0, 1/3))` under `e = (1/5, −1/7)`, the rate solves
+    /// `Nω = Cw + he − h(Ku + ∇Q(u))` at `ω = (−61/55, 11/840)`, the map reaches
+    /// `u⁺ = (49/110, 851/1680)`, the wave port's effort is `e − ω/Y = (83/110, −251/1680)`, the
+    /// energy goes `937/576 → 18543109137281257/18660696529305600`, and the kick/drift defect is
+    /// `−1116399525762839/18660696529305600` with a zero residual. A plugin that ignores the input,
+    /// moves the rate without the map, or invents the port effort, the defect or a residual is
+    /// refused at its own term.
+    #[test]
+    fn the_loaded_quartic_is_read_against_its_own_relations() {
+        let law = loaded_law();
+        let (state, drive) = (loaded_state(), loaded_drive());
+        let checked = check_declared_advance(&law, &state, &drive).unwrap();
+        assert_eq!(checked.declaration().scheme, Scheme::QuarticKickDrift);
+        assert_eq!(
+            checked.declared().advance,
+            law.advance(&state, &drive).unwrap()
+        );
+        let next = &checked.reached().configuration;
+        assert_eq!(next[2..], [rat(-61, 55), rat(11, 840)]);
+        assert_eq!(next[..2], [rat(49, 110), rat(851, 1680)]);
+        let kinds = law
+            .holon()
+            .port_holon()
+            .split(&checked.advance.bond)
+            .unwrap();
+        assert_eq!(kinds.external.effort(), [rat(83, 110), rat(-251, 1680)]);
+        assert_eq!(kinds.external.flow(), [rat(-61, 55), rat(11, 840)]);
+        let balance = checked.balance();
+        assert_eq!(
+            law.holon()
+                .loaded_parametron()
+                .unwrap()
+                .energy(&state.configuration)
+                .unwrap(),
+            rat(937, 576)
+        );
+        assert_eq!(
+            balance.discretization_defect,
+            rat(-1116399525762839, 18660696529305600)
+        );
+        assert!(balance.residual.is_zero() && balance.active.is_zero());
+        assert!(balance.deposition_work.is_zero());
+        // The plugin that ignores the drive: its map holds, its step relation does not.
+        assert_eq!(
+            check_declared_advance(&Ignoring { law: &law }, &state, &drive),
+            Err(HolonError::ConformanceFailed {
+                what: "the loaded step relation Nω = Cw + he − h(Ku + ∇Q(u))"
+            })
+        );
+        let cases: [(fn(&mut DeclaredAdvance), &'static str); 5] = [
+            (
+                |declared| declared.advance.state.configuration[3] += Rat::one(),
+                "the loaded map is (u + hω, ω)",
+            ),
+            (
+                |declared| {
+                    let bond = &declared.advance.bond;
+                    let mut effort = bond.effort().to_vec();
+                    *effort.last_mut().unwrap() += Rat::one();
+                    declared.advance.bond = Bond::new(bond.flow().to_vec(), effort).unwrap();
+                },
+                "the loaded bond is the element's own, with the wave port e − ω/Y",
+            ),
+            (
+                |declared| declared.advance.balance.port += Rat::one(),
+                "the loaded dissipated and port terms are the bond's powers",
+            ),
+            (
+                |declared| declared.advance.balance.discretization_defect += Rat::one(),
+                "the defect is the loaded kick/drift term",
+            ),
+            (
+                |declared| declared.bound = integer(1),
+                "the loaded kick/drift word carries no residual of its own",
+            ),
+        ];
+        for (alter, what) in cases {
+            assert_eq!(
+                check_declared_advance(&Reported::altered(&law, alter), &state, &drive),
+                Err(HolonError::ConformanceFailed { what }),
+                "{what}"
+            );
+        }
+        // A residual the balance does not close: the stored change is the energy's, so a forged
+        // residual shows as a stored change that is not the element's.
+        assert!(matches!(
+            check_declared_advance(
+                &Reported::altered(&law, |declared| declared.advance.balance.residual +=
+                    Rat::one()),
+                &state,
+                &drive
+            ),
+            Err(HolonError::ConformanceFailed { .. })
+        ));
+    }
+
+    /// A plugin that holds a genuine word from one request and states it for every request.
+    struct Cached<'a, L: HolonLaw> {
+        law: &'a L,
+        word: DeclaredAdvance,
+    }
+
+    impl<L: HolonLaw> HolonLaw for Cached<'_, L> {
+        fn holon(&self) -> &Holon {
+            self.law.holon()
+        }
+        fn advance(&self, _: &HolonState, _: &[Rat]) -> Result<Advance, HolonError> {
+            Ok(self.word.advance.clone())
+        }
+        fn interconnect(&self, _: &Self, _: &Gluing) -> Result<Self, HolonError> {
+            Err(HolonError::Inconsistent)
+        }
+        fn receive(
+            &self,
+            _: &HolonState,
+            _: &[Rat],
+            _: &ExactRatMatrix,
+            _: &ReceiptLaw,
+        ) -> Result<
+            crate::receiver::reception::InteractionReturn<crate::receiver::reception::JointStep>,
+            HolonError,
+        > {
+            Err(HolonError::Inconsistent)
+        }
+        fn declaration(&self) -> Result<Declaration, HolonError> {
+            self.law.declaration()
+        }
+        fn declared_advance(
+            &self,
+            _: &HolonState,
+            _: &[Rat],
+        ) -> Result<DeclaredAdvance, HolonError> {
+            Ok(self.word.clone())
+        }
+    }
+
+    /// **A continuation is bound to the request it was read under, and a cached word is not a
+    /// continuation of another request.** The checker is the only entry (a free function: the trait
+    /// has no method to override, and `CheckedAdvance` is not `Clone`), so an external-style plugin
+    /// that holds a genuine word from `((1, −2), u = 3)` and states it for every request is read
+    /// again each time: for the same request the checker reissues an equal continuation; for
+    /// `u = 0`, for the state `(2, −2)` and for commit 1 it refuses, each at its own term. The
+    /// continuation reports the request it continues (`continues`) so a consumer handed one
+    /// compares it with its own.
+    #[test]
+    fn a_cached_word_is_refused_for_another_request() {
+        let law = forced_medium();
+        let (state, input) = (HolonState::new(ints(&[1, -2])), ints(&[3]));
+        let genuine = check_declared_advance(&law, &state, &input).unwrap();
+        assert_eq!(genuine.from(), &state);
+        assert!(genuine.continues(&state, &input));
+        assert!(!genuine.continues(&state, &ints(&[0])));
+        assert!(!genuine.continues(&HolonState::new(ints(&[2, -2])), &input));
+        assert!(!genuine.continues(&HolonState::at(ints(&[1, -2]), 1), &input));
+        let cached = Cached {
+            law: &law,
+            word: genuine.declared().clone(),
+        };
+        assert_eq!(
+            check_declared_advance(&cached, &state, &input).unwrap(),
+            genuine
+        );
+        assert_eq!(
+            check_declared_advance(&cached, &state, &ints(&[0])),
+            Err(HolonError::ConformanceFailed {
+                what: "the external effort is the requested input"
+            })
+        );
+        assert_eq!(
+            check_declared_advance(&cached, &HolonState::new(ints(&[2, -2])), &input),
+            Err(HolonError::ConformanceFailed {
+                what: "the storage flow is the actual change −MΔx/h"
+            })
+        );
+        assert_eq!(
+            check_declared_advance(&cached, &HolonState::at(ints(&[1, -2]), 1), &input),
+            Err(HolonError::ConformanceFailed {
+                what: "a word advances the commit by one"
+            })
         );
     }
 }
