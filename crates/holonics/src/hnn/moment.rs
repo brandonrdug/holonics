@@ -788,6 +788,81 @@ impl SourceMoment {
         &self.incidence
     }
 
+    /// [proved-derived; agent-inferred, October 11; the library endgame record §6, L3; the founding record §5] **The
+    /// moment carried through a class merge** `π: A → A`, each class to the class it merges into. The counts move
+    /// exactly, `M′_g[c][π(u)] = Σ_(π(u′) = π(u)) M_g[c][u′]` on every phase, and every offset pair moves with both its
+    /// classes. So the merged moment is the moment of `π∘x` on the same Current whenever the merge keeps the clock:
+    /// every ring advances on `π(u)` exactly as on `u` (`A′∘π = A` on the identity route). Then, for any port `E′`
+    /// with `E′ e_(π(u)) = P E e_u` and `P` commuting with every ring rotation (`Ĝ′P = PĜ`), the open storage
+    /// carries by `P`: `s′(0) = P s(0)`, the merge square `m′(π∘u) = P m(u)`.
+    ///
+    /// The merged face fixes only the fibre `P⁻¹(m)` of what it merged: a split is a forward founding from later
+    /// passages, never a read of this moment. Refused with [`HnnError::Unadmitted`] for a map that is not a class map
+    /// of the alphabet, a merge that changes any ring's advance on some class, and a located moment (its merge needs
+    /// `A′∘π = A` on its located digits, owed).
+    pub fn merged(&self, field: &Field, merge: &[usize]) -> Result<Self, HnnError> {
+        let refused = |reason: &'static str| HnnError::Unadmitted { reason };
+        self.admit_partition(field)?;
+        let a = self.alphabet;
+        if merge.len() != a || merge.iter().any(|&class| class >= a) {
+            return Err(refused("a merge maps every class of the alphabet to a class of it"));
+        }
+        if self.located {
+            return Err(refused("a located moment's merge needs its located digits kept, owed"));
+        }
+        let keeps_clock = (0..field.rings().len())
+            .all(|g| (0..a).all(|u| field.advance_of(g, u, None) == field.advance_of(g, merge[u], None)));
+        if !keeps_clock {
+            return Err(refused("a merge keeps every ring's advance on each class (the clock unchanged)"));
+        }
+        let mut moved = self.clone();
+        for counts in &mut moved.rings {
+            let d = counts.period;
+            let mut first = vec![0u64; d * a];
+            for phase in 0..d {
+                for u in 0..a {
+                    let slot = &mut first[phase * a + merge[u]];
+                    *slot = slot.checked_add(counts.first[phase * a + u]).ok_or(HnnError::CountOverflow)?;
+                }
+            }
+            counts.first = first;
+            for table in &mut counts.offset {
+                let mut pairs = vec![0u64; d * a * a];
+                for phase in 0..d {
+                    for u in 0..a {
+                        for v in 0..a {
+                            let slot = &mut pairs[phase * a * a + merge[u] * a + merge[v]];
+                            *slot = slot
+                                .checked_add(table[phase * a * a + u * a + v])
+                                .ok_or(HnnError::CountOverflow)?;
+                        }
+                    }
+                }
+                *table = pairs;
+            }
+            if let Some(leaky) = &mut counts.leaky {
+                let carry = |map: &BTreeMap<usize, BigInt>, slot: &dyn Fn(usize) -> usize| {
+                    let mut moved = BTreeMap::new();
+                    for (key, value) in map {
+                        *moved.entry(slot(*key)).or_insert_with(BigInt::zero) += value;
+                    }
+                    moved
+                };
+                leaky.first = carry(&leaky.first, &|key| (key / a) * a + merge[key % a]);
+                for table in &mut leaky.offset {
+                    *table = carry(table, &|key| {
+                        let (phase, rest) = (key / (a * a), key % (a * a));
+                        phase * a * a + merge[rest / a] * a + merge[rest % a]
+                    });
+                }
+            }
+        }
+        for cell in moved.window.iter_mut().flatten() {
+            *cell = merge[*cell];
+        }
+        Ok(moved)
+    }
+
     /// [definition; agent-inferred, October 11; the library endgame record §6, L2] **The joint moment of sibling
     /// strands**: the field's source moment at the cut when several strands with disjoint incidence share its
     /// Current. The phase-carried moment is a sum over arrivals, `m_g = Σ_k Ĝ_g(τ_g(k))⁻¹ E_g(u_k)`, and each

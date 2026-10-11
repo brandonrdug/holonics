@@ -15,6 +15,7 @@ mod lattice_kernel;
 pub(crate) mod learning;
 mod loaded_scalar;
 mod material_tangent;
+mod merge;
 mod moment;
 mod pending;
 mod prior_carry;

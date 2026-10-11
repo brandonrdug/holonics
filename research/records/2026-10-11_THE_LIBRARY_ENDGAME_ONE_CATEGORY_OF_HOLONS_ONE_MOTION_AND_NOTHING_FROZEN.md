@@ -418,6 +418,20 @@ owners. Each criterion is an equation or an executable comparison, never a score
      - the learned pairing `σ`, by key location over the matching menu from contact slip receipts.
    - **Acceptance:** re-chart at a boundary, then continue, with identical readings on the merged span and
      the fibre reported off it.
+   - **Built (October 11, the moment owner; `hnn::tests::merge`).** `SourceMoment::merged(field, π)` carries
+     the counts exactly, offset pairs, leaky maps and held window included. It is refused for a non-class map,
+     for a merge that changes any ring's advance on some class (the clock), and for a located moment.
+     Exact readings:
+     - the counts square `merged(M(x)) = M(π∘x)` on a drawn 40-label passage with an offset pair, for the
+       merges 4 → 2 and 5 → 3;
+     - the storage square `s′(0) = P s(0)` on the field's own source port, for 5 → 3, with `P` the projection
+       off every ring rotation of `E e₅ − E e₃`: the removed span has rank 6 of the storage's width 12, and the
+       square is read on a nonzero storage.
+   - **Finding.** A rotation-equivariant merge quotients a difference's whole rotation orbit. On this port the
+     two pairs' orbits together span all 12 coordinates, so `P = 0`. Merging is a mode-level compression,
+     never a class-level one.
+   - **Not built:** the resident's re-chart at an aeon boundary, whose source port moves by the whole-law
+     transport L1 builds; the pair port's square; the split as forward founding; the learned `σ`.
 4. **L4, one held tangent over every locus kind (F6).**
    - **Owner:** `hnn::word::variation`, `hnn::physical`, `Reference::compose_return`.
    - **Law:** `MaterialDirection` and `HeldContactVariation` gain ring gains (`gain_tangent`,
