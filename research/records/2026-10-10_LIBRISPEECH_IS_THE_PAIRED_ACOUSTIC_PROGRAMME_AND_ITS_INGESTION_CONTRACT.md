@@ -1773,15 +1773,18 @@ review pending at the R3 pin]
     obligations. The old bars on caller matrices and on byte, copy, identity and first-arrival bypasses all stay.
 - **S3, the paired endpoint on LibriSpeech: the fixed acceptance and pilot plan** (agent-inferred, October 11; before
   any read).
-  - **The structural founding** (Codex 35e3dab8, bd7b2897). The generic founding of the entrance's moment chart grows as
-    about `n^3.4` (receipt `R32_S3_ENTRANCE_COST`), so at the transcript codec's `n = 784` it is not attempted.
+  - **The structural founding** (Codex 35e3dab8, bd7b2897, df433fab). The generic founding of the entrance's moment
+    chart measured 12905641, 160256353, 1111393342, 4904683364 and 16914464257 ns at `n` = 16, 36, 64, 100 and 144
+    (receipt `R32_S3_ENTRANCE_COST`). Any figure at the transcript codec's `n = 784` is an uncertified developer
+    forecast, not a growth law. The measured series alone justifies not attempting the generic founding there.
     - The chart decomposes as `V = ⊕_u V_u`, with `V_u = span{e_(j,u)}`, `T_t = P_d^t ⊗ I_A`, `B e_u = e_(0,u)` and
       `ρ_u = e_(0,u)*`. Its reach basis and observing dual are the standard ones, so `E = I` and `D = ρ`.
     - `DrivenEntrance::found` certifies that structure exactly by a scan of `O(n²)` entries (`moment_structure`). The
       storage stays quadratic: the moment chart is materialized dense, three `n × n` matrices.
-    - The cross-check against `Encoding::found` at small sizes (an isomorphism with its squares) is exactly the gauge
-      square with `Q = E_g⁻¹`: `E_s = Q E_g`, `D_s Q = D_g`, `U_s Q = Q U_g` and `J_s = Q J_g`. The all-size identity is
-      the decomposition above; its Lean statement is owed (#62).
+    - The cross-check against `Encoding::found` at small sizes establishes an isomorphism whose squares hold, plus the
+      structural `D = ρ`. It does not establish a literal `E_g = I`. The coordinates are related by the gauge square with
+      `Q = E_g⁻¹`: `E_s = Q E_g`, `D_s Q = D_g`, `U_s Q = Q U_g` and `J_s = Q J_g`. The all-size identity is the
+      decomposition above; its Lean statement is owed (#62).
   - **The pairs, joined through the manifests** (exterior lineage only; the decoded PCM hashes are checked):
     - training: `19-198-0000` (train-clean-100, speaker 19), the whole extent of 31440 samples, transcript
       "NORTHANGER ABBEY";
@@ -1812,11 +1815,19 @@ review pending at the R3 pin]
       time per unit.
   - **Scope.** A real endpoint comparison of two pairs. There is no decoded sentence, learned symbol, capability or
     discrimination claim: one held pair separates nothing.
-  - **The cost units, kept separate and measured before the pilot's deadline is fixed:**
-    - the structural founding: one `O(n²)` scan of `3·784²` entries, unmeasured;
-    - acquisition: 57 cells, each a refine, compare, deposit and ingest on the 28-class field, unmeasured;
-    - acoustic recording: 64880 samples, at the comparable measured baseline of `[1491725, 2071932]` ns per slot on
-      this same field (§9's `LEARN_SLOTS`), so between `96784118000` and `134427948160` ns;
+  - **The cost units, kept separate; every one enters the pilot's deadline** (Codex df433fab):
+    - the transcript field's declaration and the materialized dense moment chart, three `784 × 784` matrices;
+    - the structural founding: one scan of `3·784²` entries;
+    - the initial 7-label feed, with mount and aeon closures;
+    - acquisition: 57 cells, each a refine, compare, deposit and ingest on the 28-class field;
+    - per pair, the acoustic setup: the joined field, its resident, phases and resonator operands;
+    - acoustic recording: 64880 samples. The comparable measured baseline on this same field is `[1491725, 2071932]` ns
+      per slot (§9's `LEARN_SLOTS`), between `96784118000` and `134427948160` ns. That is a baseline for comparison,
+      not a bound for this run.
+    - target ingress and refinement: the whole transcripts of 16 and 14 labels;
     - the two endpoint stages and receipts.
-    - First a unit read of the founding and of 8 acquisition cells, under one job and 7 GiB. The pilot's deadline is
-      then the sum of each unit's measured upper end; no limit is raised.
+    - First a unit read (one job): the field and founding, the 7-label feed and 8 acquisition cells, one acoustic
+      setup with 4096 recorded samples, and one stage, ingress and receipt on a short transcript. Its peak resident set
+      is measured; nothing is assumed from the 7 GiB scope.
+    - The pilot's deadline is then the sum, over the units, of the declared count times the measured upper time per
+      unit. Its memory is set from the measured peak. No limit is raised.

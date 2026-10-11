@@ -1231,13 +1231,16 @@ impl BoundaryIncidence {
 /// structurally.** The chart is the field's own [`PassageChart::moment`] on its source ring `g`: the rotor's advances
 /// `T_t = P^t` (`t ≤ 2`, the selective lock-and-carry clock), the injection `B e_u = e_0 ⊗ e_u` and the node-0 forms.
 /// Then `T_1^j B e_u = e_j ⊗ e_u` is the standard basis of `ℚ^(d_g·|A|)` and `ρ_u T_1^j` its standard dual, so the
-/// minimal realization `Encoding::found` would found is the identity, `E = I` (`ker E = {0}`, `U_t = T_t`, `J = B`,
-/// `D = ρ`): the entry merges no class and no direction, and every native future form descends unchanged. The
-/// entrance certifies that structure exactly in `O(n²)` ([`moment_structure`]: each transport is the node shift,
-/// each injection and form the node-0 unit) instead of running the generic closure, whose exact elimination grows as
-/// about `n^3.4` (the receipt `R32_S3_ENTRANCE_COST`: 16914464257 ns at `n = 144`; about `5.4·10¹²` ns projected at
-/// the transcript codec's `n = 784`). The tests cross-check the theorem against `Encoding::found` itself (an
-/// isomorphism with its squares) where the generic founding is affordable.
+/// minimal realization is an isomorphism (`ker E = {0}`): the entry merges no class and no direction, and every native
+/// future form descends. In the standard coordinates the entrance takes `E = I`, `U_t = T_t`, `J = B`, `D = ρ`; the
+/// generic owner's coordinates differ by the gauge `Q = E_g⁻¹` (`E_s = Q E_g`, `D_s Q = D_g`, `U_s Q = Q U_g`,
+/// `J_s = Q J_g`). The entrance certifies the structure exactly by a scan of the dense chart's `O(n²)` entries
+/// ([`moment_structure`]: each transport the node shift, each injection, opening and form the node-0 unit; the
+/// storage stays quadratic) instead of running the generic closure. Its measured cost on this field family (the receipt
+/// `R32_S3_ENTRANCE_COST`) rose from 12905641 ns at `n = 16` to 16914464257 ns at `n = 144`; any figure at the
+/// transcript codec's `n = 784` is an uncertified developer forecast, not a law. The tests cross-check the theorem
+/// against `Encoding::found` itself (an isomorphism whose squares hold, so the gauge square holds with `Q = E_g⁻¹`)
+/// and assert `D = ρ`, where the generic founding is affordable.
 ///
 /// [definition] **What it claims and what it does not.** An admitted passage is a stream of arrivals; the field steps
 /// by its declared selective law and `SourceMoment` keeps its complete first and ordered-pair streams (the stream
