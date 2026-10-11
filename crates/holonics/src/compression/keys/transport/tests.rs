@@ -235,11 +235,12 @@ fn location_equals_the_brute_force_fibre() {
         survivors.sort();
         assert_eq!(survivors, brute_fibre(&helix, 3, &passages), "trial {trial}");
         let pairs = location.survivors();
-        for (advances, labels) in &pairs {
-            let reflected: (Vec<Option<u64>>, Vec<Option<usize>>) = (
-                advances.iter().map(|a| a.map(|a| (6 - a) % 6)).collect(),
-                (0..3).map(|c| labels[(3 - c) % 3]).collect(),
-            );
+        for pair in &pairs {
+            let reflected = Coordinates {
+                advances: pair.advances.iter().map(|a| a.map(|a| (6 - a) % 6)).collect(),
+                labels: (0..3).map(|c| pair.labels[(3 - c) % 3]).collect(),
+                multipliers: pair.multipliers.clone(),
+            };
             assert!(pairs.contains(&reflected), "trial {trial}");
         }
         if matches!(location.fibre(), TransportFibre::One(_)) {
@@ -704,4 +705,95 @@ fn a_complete_empty_location_and_a_single_emission() {
         TransportLocation::locate_bounded(helix.clone(), 3, &[vec![1]], 0).unwrap(),
         BoundedLocation::Complete { .. }
     ));
+}
+
+/// [implemented-exact; the LibriSpeech record §17, R3.1, acceptance B; Codex 063537fd, eda3d2e5] **The unit-affine
+/// witness escapes the two-successor obstruction, by membership, not identification.** On `CarryHelix(5, 7)` with
+/// classes `u … z` at cells `0 … 5` (cell 6 unlabelled), `F_u(ℓ) = 6ℓ + 5` (the identity modulo 5, a reflection
+/// modulo 7) and translations for the other classes, the orbit from key 0 is the lifts `0, 5, 1, 11, 2, 17, 3, 23,
+/// 4, 29, 0`: `u` is followed by five distinct classes in one passage.
+/// - Membership: the witness regenerates the passage from key 0, and its reflection (`R F R`) regenerates it from the
+///   reflected key.
+/// - The translation family's location is complete and empty: a translation gives a class at most two successor
+///   cells.
+/// - The unit-affine fibre is not claimed complete: each of `v … z` is seen at one lift, and every one of the 24 units
+///   `a` with `b = y − a x` reproduces its transition, so the complete fibre has at least `24⁵ = 2¹⁵·3⁵` members. The
+///   enumerating location is not run on it.
+#[test]
+fn the_unit_affine_witness_escapes_the_two_successor_obstruction() {
+    let helix = helix(&[5, 7]);
+    let labels: Vec<Option<usize>> = (0..6).map(Some).chain([None]).collect();
+    let witness = LocatedTransport::affine(
+        helix.clone(),
+        vec![6, 1, 1, 1, 1, 1],
+        vec![5, 31, 26, 21, 16, 6],
+        labels.clone(),
+    )
+    .unwrap();
+    let passage = witness.regenerate(0, 11).unwrap();
+    assert_eq!(passage, vec![0, 1, 0, 2, 0, 3, 0, 4, 0, 5, 0]);
+    let lifts: Vec<u64> = witness.lifts(0, &passage[..10]).unwrap().iter().map(|l| l % 35).collect();
+    assert_eq!(lifts, vec![0, 5, 1, 11, 2, 17, 3, 23, 4, 29, 0]);
+    assert!(witness.keys(&passage).contains(&0));
+    let reflected = witness.reflected();
+    assert_eq!(reflected.regenerate(witness.reflect_key(0), 11), Some(passage.clone()));
+    let translations = TransportLocation::locate(helix.clone(), 6, std::slice::from_ref(&passage)).unwrap();
+    assert_eq!(translations.fibre(), TransportFibre::Empty);
+    let units = MoveFamily::UnitAffine.multipliers(35);
+    assert_eq!(units.len(), 24);
+    for class in 1..6 {
+        let (x, y) = (lifts[2 * class - 1], lifts[2 * class]);
+        let reproducing = units
+            .iter()
+            .filter(|&&a| {
+                let mut multipliers = witness.multipliers().to_vec();
+                let mut advances = witness.advances().to_vec();
+                multipliers[class] = a;
+                advances[class] = (y + 35 - a * x % 35) % 35;
+                LocatedTransport::affine(helix.clone(), multipliers, advances, labels.clone())
+                    .unwrap()
+                    .regenerate(0, 11)
+                    == Some(passage.clone())
+            })
+            .count();
+        assert_eq!(reproducing, 24, "class {class}: every unit reproduces its one transition");
+    }
+}
+
+/// [implemented-exact] **The translation family is the unit-affine family's subfamily, candidate for candidate**: on
+/// drawn translation terrains the two entries agree where every multiplier is one, the unit-affine move steps a
+/// translation as before, and a unit-affine located code reads back its read set.
+#[test]
+fn the_translation_family_is_the_unit_affine_subfamily() {
+    let helix = helix(&[2, 3]);
+    let mut draw = Draw::new(2_026_101_180);
+    for trial in 0..6 {
+        let terrain = SteppedTerrain::draw(helix.clone(), &mut draw);
+        let passages = read_set(&terrain, &mut draw, 2, 5 + trial % 3);
+        let translations = locate(&helix, 3, &passages);
+        let affine = TransportLocation::locate_in(helix.clone(), MoveFamily::UnitAffine, 3, &passages).unwrap();
+        let ones: Vec<Coordinates> = affine
+            .survivors()
+            .into_iter()
+            .filter(|s| s.multipliers.iter().all(|m| m.is_none_or(|m| m == 1)))
+            .collect();
+        let mut expected = translations.survivors();
+        expected.sort();
+        let mut ones = ones;
+        ones.sort();
+        assert_eq!(ones, expected, "trial {trial}");
+        let truth = LocatedTransport::of_terrain(&terrain);
+        for class in 0..3 {
+            for lift in 0..6 {
+                assert_eq!(truth.move_at(class, lift), (lift + truth.advances()[class]) % 6);
+                assert_eq!(truth.advance_at(class, lift), truth.advances()[class]);
+            }
+        }
+    }
+    let terrain = SteppedTerrain::draw_in(helix.clone(), MoveFamily::UnitAffine, &mut draw);
+    let truth = LocatedTransport::of_terrain(&terrain);
+    let passages = vec![terrain.passage(1, 9), terrain.passage(4, 7)];
+    let code = located_code_in(&truth, MoveFamily::UnitAffine, &passages).unwrap();
+    let lengths: Vec<usize> = passages.iter().map(Vec::len).collect();
+    assert_eq!(read_located_in(&helix, MoveFamily::UnitAffine, 3, &code, &lengths).unwrap(), passages);
 }

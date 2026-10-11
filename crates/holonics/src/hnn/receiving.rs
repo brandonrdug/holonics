@@ -1194,6 +1194,11 @@ pub fn clock_letters(
             found: kinds.len(),
         });
     }
+    if !cells.is_translation() {
+        return Err(HnnError::Unadmitted {
+            reason: "the letter register reads translation moves; its unit-affine reading is owed",
+        });
+    }
     let mut current = Current::at_rest(field);
     let mut reader = LetterReader::of(field, family.clone(), &current)?;
     let crib = field.crib();

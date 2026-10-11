@@ -54,13 +54,17 @@
 //! residue chart `code mod d_g` was deleted with its constructor (October 5); it is at
 //! [`f91666c0`](https://github.com/brandonrdug/holonics/blob/f91666c0/crates/holonics/src/hnn/field.rs).
 //!
-//! [definition; agent-inferred, October 5] **The located step.** An occurrence of the located route
-//! (`Encoded::advance`) steps ring `g` by its class's located digit plus the carry,
+//! [definition; agent-inferred, October 5; October 11, the LibriSpeech record §17, R3.1] **The located step.** An
+//! occurrence of the located route steps ring `g` by the digit of its class's located advance at the lift the field
+//! holds (`Encoded::advance_at`: the class's fixed digit on a translation, `δ_c(ℓ) = F_c(ℓ) − ℓ mod D` on a unit-affine
+//! move, so the retained phase chooses the advance) plus the carry,
 //! `a_g(c) + carry_g ≤ (d_g − 1) + 1 = d_g`, in place of the lock's fit; its carry out is still the
 //! ring clock's jumps, `⌊(τ_g + a_g + carry_g)/d_g⌋ ∈ {0, 1}`. A ring's ticks are held as `u64` (the
 //! width the helix declares its periods in), so each digit, section flux and winding is exact; the
-//! squares `D E = ρ` and `E T_a = U_a E` are checked on the lift the step actually reads and reaches
-//! (`Encoded::check_step`).
+//! move `ℓ′ = F_c(ℓ)` and the squares `D E = ρ` and `E T_a = U_a E` are checked on the lift the step actually reads
+//! and reaches, atomically, before the occurrence is counted (`Encoded::check_step`). The card's mounted table, the
+//! crib and the letter register read fixed per-class digits and refuse a unit-affine passage (their extension, and
+//! the card's acceptance, are owed: #76).
 //!
 //! [definition; agent-inferred, U5] **The rings' clocks.** Ring `g`'s clock is its navigator's
 //! `navigator::Clock`, a ring of period `d_g` ([`Ring::clock_at`]); the lift coordinate `λ_g` is
@@ -1628,11 +1632,16 @@ impl Field {
             found: at,
         })?;
         let mut staged = lift.to_vec();
-        let step = match encoded.advance(at) {
+        let step = match encoded.located() {
             None => self.step_class(&mut staged, cell.class(), None)?,
-            Some(digits) => {
+            Some(_) => {
+                // The move is read at the lift the field actually holds: a unit-affine class's advance depends
+                // on the retained phase (`Encoded::advance_at`), a translation's does not.
                 let before = self.helix_lift(lift)?;
-                let step = self.step_class(&mut staged, cell.class(), Some(digits))?;
+                let digits = encoded.advance_at(at, before).ok_or(HnnError::Unadmitted {
+                    reason: "a located occurrence's class has a located move",
+                })?;
+                let step = self.step_class(&mut staged, cell.class(), Some(&digits))?;
                 let after = self.helix_lift(&staged)?;
                 encoded.check_step(at, before, after)?;
                 step

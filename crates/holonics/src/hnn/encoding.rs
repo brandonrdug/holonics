@@ -259,10 +259,18 @@ struct LocatedChart {
 /// `⌊(τ_g + a_g(c) + carry_g) / d_g⌋ ∈ {0, 1}` (the odometer, `CarryHelix::step_digits`): its
 /// declared bound is the ring's period, not the selective step's two ticks, so a consumer stepping
 /// rings by these digits keeps each tick count, section flux and winding at least at that width.
+///
+/// [definition; agent-inferred, October 11; the LibriSpeech record §17, R3.1] **The class's move.** Each class also
+/// carries its located move `F_c(ℓ) = a_c ℓ + A(λ(c)) mod D` (`compression::keys::transport::MoveFamily`): on a
+/// translation (`a_c = 1`) the advance is the same at every lift and [`LocatedAdvances::digits`] are its digits; on a
+/// unit-affine class the advance depends on the retained phase, `δ_c(ℓ) = F_c(ℓ) − ℓ mod D` at its least
+/// nonnegative residue, and its digits are read at the actual lift ([`LocatedAdvances::digits_at`]), each still
+/// below its period, so a ring's carry stays a clock jump in `{0, 1}`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LocatedAdvances {
     periods: Vec<u64>,
     digits: Vec<Option<Vec<u64>>>,
+    moves: Vec<Option<(u64, u64)>>,
 }
 
 impl LocatedAdvances {
@@ -271,9 +279,51 @@ impl LocatedAdvances {
         &self.periods
     }
 
-    /// The digits `a_g(c)` of a class's located advance, ring 0 first; `None` at an unlabelled cell.
+    /// The digits `a_g(c)` of a class's located advance `A(λ(c))`, ring 0 first (a translation's whole step, a
+    /// unit-affine move's offset); `None` at an unlabelled cell.
     pub fn digits(&self, cell: PortCell) -> Option<&[u64]> {
         self.digits.get(cell.class).and_then(|digits| digits.as_deref())
+    }
+
+    /// A class's multiplier `a_c`; `None` at an unlabelled cell.
+    pub fn multiplier(&self, cell: PortCell) -> Option<u64> {
+        self.moves.get(cell.class).copied().flatten().map(|(a, _)| a)
+    }
+
+    /// Whether every labelled class moves by a translation (`a_c = 1`).
+    pub fn is_translation(&self) -> bool {
+        self.moves.iter().flatten().all(|&(a, _)| a == 1)
+    }
+
+    /// The joint period `D = ∏ d_g`.
+    fn period(&self) -> u64 {
+        self.periods.iter().product()
+    }
+
+    /// **A class's move at a lift**, `F_c(ℓ) = a_c ℓ + A(λ(c)) mod D`; `None` at an unlabelled cell.
+    pub fn move_at(&self, cell: PortCell, lift: u64) -> Option<u64> {
+        let (a, b) = self.moves.get(cell.class).copied().flatten()?;
+        let period = u128::from(self.period());
+        let image = (u128::from(a) * (u128::from(lift) % period) + u128::from(b)) % period;
+        u64::try_from(image).ok()
+    }
+
+    /// **The digits of a class's advance at the actual lift**: `δ_c(ℓ) = F_c(ℓ) − ℓ mod D` in the odometer chart,
+    /// ring 0 first, each below its period; `None` at an unlabelled cell.
+    pub fn digits_at(&self, cell: PortCell, lift: u64) -> Option<Vec<u64>> {
+        let period = self.period();
+        let lift = lift % period;
+        let mut rest = (self.move_at(cell, lift)? + period - lift) % period;
+        Some(
+            self.periods
+                .iter()
+                .map(|&d| {
+                    let digit = rest % d;
+                    rest /= d;
+                    digit
+                })
+                .collect(),
+        )
     }
 }
 
@@ -359,11 +409,16 @@ impl PassageChart {
             .iter()
             .map(|label| label.map(|class| member.digits(class)))
             .collect();
+        let moves = labels
+            .iter()
+            .map(|label| label.map(|class| (member.multipliers()[class], member.advances()[class])))
+            .collect();
         chart.located = Some(LocatedChart {
             labels,
             advances: LocatedAdvances {
                 periods: helix.periods().to_vec(),
                 digits,
+                moves,
             },
         });
         Ok(chart)
@@ -1284,17 +1339,34 @@ impl Encoded {
 
     /// **The located advance of occurrence `at`**: its class's digits `a_g(c)`, ring 0 first, on
     /// the located route; `None` for an identity (the field's lock fit steps it) or past the
-    /// passage.
+    /// passage. On a unit-affine class these are the move's offset, not its advance: the field steps
+    /// by [`Encoded::advance_at`], and every other reader of this face requires [`Encoded::is_translation`].
     pub fn advance(&self, at: usize) -> Option<&[u64]> {
         let cell = *self.cells.get(at)?;
         self.chart.advances.as_ref()?.digits(cell)
     }
 
+    /// **The located advance of occurrence `at` at the actual lift** `ℓ` the field reads before it:
+    /// `δ_c(ℓ) = F_c(ℓ) − ℓ mod D` in the odometer chart ([`LocatedAdvances::digits_at`]); `None` for an
+    /// identity, an unlabelled class or past the passage.
+    pub fn advance_at(&self, at: usize, lift: u64) -> Option<Vec<u64>> {
+        let cell = *self.cells.get(at)?;
+        self.chart.advances.as_ref()?.digits_at(cell, lift)
+    }
+
+    /// Whether every located move is a translation (an identity has none): the readers of the fixed per-class
+    /// digits (the crib, the letter register, the card's mounted table) require it; the unit-affine step is the
+    /// field's own (`Field::step_occurrence`), and those readers' extension is owed.
+    pub fn is_translation(&self) -> bool {
+        self.chart.advances.as_ref().is_none_or(LocatedAdvances::is_translation)
+    }
+
     /// **The squares at the consumer** (module header; the located route only): at the lift `ℓ` the
-    /// field read before occurrence `at` and the lift `ℓ′` its step reached, both on `ℚ^D`,
-    /// `D E e_ℓ = ρ e_ℓ` and `E e_ℓ′ = U_a E e_ℓ` for the occurrence's transport `a`. An identity
+    /// field read before occurrence `at` and the lift `ℓ′` its step reached, both on `ℚ^D`, the move
+    /// `ℓ′ = F_c(ℓ)` (the class's located move at the lift actually read), `D E e_ℓ = ρ e_ℓ` and
+    /// `E e_ℓ′ = U_a E e_ℓ` for the occurrence's transport `a`. An identity
     /// has nothing to check. Refused with [`EncodingError::Square`] (state: the occurrence) when
-    /// either fails, with [`EncodingError::Unreached`] when a lift leaves the reached span, and with
+    /// any fails, with [`EncodingError::Unreached`] when a lift leaves the reached span, and with
     /// [`EncodingError::Unencoded`] at an unlabelled class.
     pub fn check_step(&self, at: usize, before: u64, after: u64) -> Result<(), EncodingError> {
         let Some(founded) = &self.chart.founded else {
@@ -1312,6 +1384,18 @@ impl Encoded {
         );
         if before >= n || after >= n {
             return Err(EncodingError::Unreached);
+        }
+        let moved = self
+            .chart
+            .advances
+            .as_ref()
+            .and_then(|advances| advances.move_at(PortCell { class }, before as u64))
+            .ok_or(EncodingError::Unencoded)?;
+        if moved != after as u64 {
+            return Err(EncodingError::Square {
+                square: "the move ℓ′ = F_c(ℓ) at the consuming step",
+                state: at,
+            });
         }
         let encoded = founded.encoding.encode(&unit(n, before))?;
         let read = founded.encoding.readout().apply(&encoded)?;

@@ -279,6 +279,11 @@ impl<'c> ResidentMoment<'c> {
         // after the first stopping cell. Only the admitted prefix is counted and committed.
         // A mounted value is an encoding's actual resident transport face, not an inferred or
         // authored table of answers.
+        if !encoded.is_translation() {
+            return Err(DeviceError::Hnn(HnnError::Unadmitted {
+                reason: "the card mounts translation digits; the unit-affine step is the host's (card acceptance owed, #76)",
+            }));
+        }
         let located = if encoded.located().is_some() {
             let mut advances = vec![0u64; rings * self.alphabet];
             for at in 0..encoded.len() {

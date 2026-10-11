@@ -221,6 +221,18 @@ use crate::receiver::release::{
 
 use super::transport::{CarryHelix, LocatedTransport};
 
+/// The duplex reads translation moves only: its placement, receiver and carried shift read each class's advance as
+/// one cyclic shift (`T_c⁻¹ = T_cᵀ`, `Δ = A(u′) − A(u)`), which a unit-affine move is not; that extension is owed.
+fn translation_only(transport: &LocatedTransport) -> Result<(), CompressionError> {
+    if transport.is_translation() {
+        Ok(())
+    } else {
+        Err(CompressionError::Helix {
+            reason: "the duplex reads translation moves; its unit-affine reading is owed",
+        })
+    }
+}
+
 // -------------------------------------------------------------------------------------------
 // the defects
 
@@ -498,6 +510,7 @@ impl Duplex {
         key: u64,
         strand: &[usize],
     ) -> Result<Self, DuplexDefect> {
+        translation_only(transport)?;
         if pairing.classes() != transport.classes() {
             return Err(CompressionError::Extent {
                 what: "a pairing over the transport's classes",
@@ -752,6 +765,7 @@ impl Receiver {
         transport: &LocatedTransport,
         development_keys: &[u64],
     ) -> Result<Self, DuplexDefect> {
+        translation_only(transport)?;
         let (chart, transports, coupling, openings) = transport.chart(development_keys)?;
         let passage = PassageChart::new(chart, transports, Vec::new(), coupling, openings)?;
         let encoding = Encoding::found(&passage)?;
@@ -884,6 +898,7 @@ pub fn carried_shift(
     was: usize,
     now: usize,
 ) -> Result<i64, CompressionError> {
+    translation_only(transport)?;
     let signed = |class: usize| -> Result<i64, CompressionError> {
         let advance = *transport
             .advances()

@@ -46,6 +46,17 @@
 //! The survivors are the future-sufficient quotient of the key fibre: a survivor keeps the lifts it
 //! admits now, not the history that produced them.
 //!
+//! [definition; agent-inferred, October 11; the LibriSpeech record §17, R3.1] **The declared move family**
+//! ([`MoveFamily`]). A class's move may be unit-affine on the lift residues, `F_u(ℓ) = a_u ℓ + A(u) mod D` with
+//! `a_u ∈ (ℤ/D)^×`; the translation `a_u = 1` is the family above, candidate for candidate. A translation carries a
+//! cell's `h = D_low` lifts onto `h` consecutive lifts, so at most two receiving cells follow a class; a unit
+//! multiplier lets the retained phase choose among up to `h`. Location branches a class's first step over the
+//! family's moves, the dihedral gauge acts by conjugation (`R F R`, `R(ℓ) = D_low − 1 − ℓ`), and a move is restricted
+//! only where the orbit visits it: a class seen at one lift keeps every multiplier that reproduces that transition,
+//! so its fibre stays plural there, and the enumeration is bounded to read sets that pin every move. Its consumer is
+//! the field's located step at the actual lift (`hnn::field::Field::step_occurrence`, through
+//! [`LocatedTransport::advance_at`]).
+//!
 //! [proved-derived] **The relabelling law.** Location reads only the equality of occurrences, so for
 //! every permutation `π` of the classes the survivors on `π∘x` are those on `x` with each advance
 //! and label carried by `π`: the located transport on `π∘x` is `A∘π⁻¹`, and the navigator's code
@@ -84,6 +95,7 @@
 //! | the odometer and CRT charts are one lift; the carry is the defect of additivity | `Geometry/PhaseCarry.winding_add`, `odometer_iterate`; the CRT chart owed (#62) | [`CarryHelix`] |
 //! | the dihedral gauge of the receiving chart | owed (#62) | [`LocatedTransport::reflected`], the owner's brute-force test |
 //! | a failed survivor stays failed | `Keys.fibre_cons` | [`TransportLocation::locate`] |
+//! | the unit-affine moves, their dihedral conjugation and the state-dependent located step | owed (#62) | [`MoveFamily`], [`LocatedTransport::reflected`], [`TransportLocation::locate_in`] |
 //! | the relabelling law `L(π∘x) = L(x)` | owed (#62) | the owner's relabelling test |
 //! | the restriction's fixed point is the joint fibre's projection on a chain | owed (#62, the repair owner's item) | [`LiftRestriction::certified`] |
 //! | the residual reopens the source | `Transport/Fold.reopen_apply_fold`, `residual_injective_on_fibre` | [`lift_reopen`], [`read_residual`] |
@@ -124,6 +136,66 @@ fn gcd(mut a: u64, mut b: u64) -> u64 {
 
 fn bits(population: u64) -> u64 {
     ceil_log2(&BigUint::from(population))
+}
+
+/// [definition; agent-inferred, October 11; the LibriSpeech record §17, R3.1] **The declared move family** of a
+/// location: each class's move on the lift residues is `F_u(ℓ) = a_u ℓ + b_u mod D`, `a_u` one of the family's
+/// multipliers and `b_u ∈ ℤ/D` the class's advance. Both families are phase maps (permutations of `ℤ/D`); neither is
+/// graded as energetic without a declared metric and its power law.
+///
+/// [proved-derived; verified on the first prepared transcript] **Why the unit group.** A translation (`a_u = 1`)
+/// moves a cell's `h = D_low` consecutive lifts onto `h` consecutive lifts, so at most two receiving cells follow a
+/// class (Codex's two-successor obstruction); a unit multiplier spreads the carried lift across the receiving
+/// cells, so the next reading depends on the retained phase. Every class-indexed map still gives a class at most `h`
+/// successor classes, and an autonomous orbit repeats within `D` steps: the family is a representation repair for
+/// producers of this kind, never a corpus relation (the record's capacity and autonomy bounds).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MoveFamily {
+    /// `a_u = 1`: the translations `ℓ ↦ ℓ + A(u)` (the module header's located transport).
+    Translation,
+    /// `a_u ∈ (ℤ/D)^×`: the whole unit group, declared before any passage; no multiplier is chosen by hand.
+    UnitAffine,
+}
+
+impl MoveFamily {
+    /// The family's multipliers on a joint period, ascending (`1` first).
+    pub fn multipliers(self, period: u64) -> Vec<u64> {
+        match self {
+            Self::Translation => vec![1],
+            Self::UnitAffine => (1..period).filter(|&a| gcd(a, period) == 1).collect(),
+        }
+    }
+}
+
+/// **A class's move on a lift residue**, `F(ℓ) = a ℓ + b mod D`.
+fn apply_move(period: u64, multiplier: u64, advance: u64, lift: u64) -> u64 {
+    let image = (u128::from(multiplier) * u128::from(lift % period) + u128::from(advance)) % u128::from(period);
+    u64::try_from(image).expect("a residue below the period fits")
+}
+
+/// **The move's advance at a lift**: the least nonnegative residue `δ = F(ℓ) − ℓ mod D`, so that
+/// `ℓ + δ ≡ F(ℓ)` and each ring's carry stays a clock jump in `{0, 1}` (the record's declared winding branch).
+fn advance_at(period: u64, multiplier: u64, advance: u64, lift: u64) -> u64 {
+    let lift = lift % period;
+    let image = apply_move(period, multiplier, advance, lift);
+    (image + period - lift) % period
+}
+
+/// **The reflection gauge on one move**: `R F R` with `R(ℓ) = D_low − 1 − ℓ` is `ℓ ↦ a ℓ + (1 − a)(D_low − 1) − b`
+/// (for `a = 1`, `b ↦ −b`).
+fn reflect_move(period: u64, grain: u64, multiplier: u64, advance: u64) -> u64 {
+    let one_minus = (period + 1 - multiplier % period) % period;
+    let shift = (u128::from(one_minus) * u128::from(grain - 1)) % u128::from(period);
+    let shift = u64::try_from(shift).expect("a residue below the period fits");
+    (shift + period - advance % period) % period
+}
+
+/// The multipliers' refusal: each is a unit below the period.
+fn check_multipliers(period: u64, multipliers: &[u64]) -> Result<(), CompressionError> {
+    if multipliers.iter().any(|&a| a == 0 || a >= period || gcd(a, period) != 1) {
+        return Err(helix_refusal("a unit-affine move's multiplier is a unit of ℤ/D"));
+    }
+    Ok(())
 }
 
 // -------------------------------------------------------------------------------------------
@@ -277,12 +349,13 @@ impl CarryHelix {
 // the known-truth terrain
 
 /// [definition; agent-inferred] **A stepped terrain**, known truth generated by an exact routine:
-/// the helix, the transport `A(u) ∈ ℤ/D` of each class and the receiving chart's labels (cell to
-/// class, a bijection). Its passage from the key `ℓ(0)` is autonomous: `u_k = λ(c(ℓ(k)))`,
-/// `ℓ(k+1) = ℓ(k) + A(u_k)`. The machine reads only the emitted classes.
+/// the helix, the move `F_u(ℓ) = a_u ℓ + A(u)` of each class (`a_u = 1` unless the terrain is drawn unit-affine,
+/// [`MoveFamily`]) and the receiving chart's labels (cell to class, a bijection). Its passage from the key `ℓ(0)` is
+/// autonomous: `u_k = λ(c(ℓ(k)))`, `ℓ(k+1) = F_(u_k)(ℓ(k))`. The machine reads only the emitted classes.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SteppedTerrain {
     helix: CarryHelix,
+    multipliers: Vec<u64>,
     advances: Vec<u64>,
     labels: Vec<usize>,
 }
@@ -311,16 +384,41 @@ impl SteppedTerrain {
             }
         }
         Ok(Self {
+            multipliers: vec![1; cells],
             helix,
             advances,
             labels,
         })
     }
 
+    /// A unit-affine terrain ([`MoveFamily::UnitAffine`]): [`SteppedTerrain::new`] with each class's multiplier,
+    /// refused unless every multiplier is a unit of `ℤ/D`.
+    pub fn affine(
+        helix: CarryHelix,
+        multipliers: Vec<u64>,
+        advances: Vec<u64>,
+        labels: Vec<usize>,
+    ) -> Result<Self, CompressionError> {
+        check_multipliers(helix.period(), &multipliers)?;
+        if multipliers.len() != advances.len() {
+            return Err(helix_refusal("a terrain moves every class once"));
+        }
+        let mut terrain = Self::new(helix, advances, labels)?;
+        terrain.multipliers = multipliers;
+        Ok(terrain)
+    }
+
     /// **The terrain's draw** (the order the record pins): each class's advance below `D`, then the
     /// labels by a uniform shuffle of the cells (each cell, in order, takes a uniform class among
     /// those left).
     pub fn draw(helix: CarryHelix, draw: &mut Draw) -> Self {
+        Self::draw_in(helix, MoveFamily::Translation, draw)
+    }
+
+    /// **The terrain's draw in a family**: [`SteppedTerrain::draw`]'s advances and labels, in that order, then (unit-
+    /// affine only) each class's multiplier uniform over the family's units; a translation draw is
+    /// [`SteppedTerrain::draw`]'s, draw for draw.
+    pub fn draw_in(helix: CarryHelix, family: MoveFamily, draw: &mut Draw) -> Self {
         let cells = usize::try_from(helix.cells()).expect("a cell count fits");
         let period = usize::try_from(helix.period()).expect("a period fits");
         let advances = (0..cells).map(|_| draw.below(period) as u64).collect();
@@ -328,8 +426,14 @@ impl SteppedTerrain {
         let labels = (0..cells)
             .map(|_| left.remove(draw.below(left.len())))
             .collect();
+        let units = family.multipliers(helix.period());
+        let multipliers = match family {
+            MoveFamily::Translation => vec![1; cells],
+            MoveFamily::UnitAffine => (0..cells).map(|_| units[draw.below(units.len())]).collect(),
+        };
         Self {
             helix,
+            multipliers,
             advances,
             labels,
         }
@@ -345,6 +449,11 @@ impl SteppedTerrain {
         &self.advances
     }
 
+    /// `a_u` of each class (`1` on a translation terrain).
+    pub fn multipliers(&self) -> &[u64] {
+        &self.multipliers
+    }
+
     /// The labels, cell to class.
     pub fn labels(&self) -> &[usize] {
         &self.labels
@@ -352,11 +461,12 @@ impl SteppedTerrain {
 
     /// **The passage** of `length` cells from the key `ℓ(0)`.
     pub fn passage(&self, key: u64, length: usize) -> Vec<usize> {
-        let mut lift = key % self.helix.period();
+        let period = self.helix.period();
+        let mut lift = key % period;
         (0..length)
             .map(|_| {
                 let class = self.labels[self.helix.cell(lift) as usize];
-                lift = (lift + self.advances[class]) % self.helix.period();
+                lift = apply_move(period, self.multipliers[class], self.advances[class], lift);
                 class
             })
             .collect()
@@ -385,11 +495,12 @@ pub struct Cycle {
     pub winding: u64,
 }
 
-/// [definition] **A located transport** (module header): the helix, each class's advance and the
-/// labels (cell to class, injective).
+/// [definition] **A located transport** (module header): the helix, each class's move (its multiplier `a_u`, `1`
+/// on the translation family, and its advance `A(u)`; [`MoveFamily`]) and the labels (cell to class, injective).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LocatedTransport {
     helix: CarryHelix,
+    multipliers: Vec<u64>,
     advances: Vec<u64>,
     labels: Vec<Option<usize>>,
 }
@@ -415,10 +526,28 @@ impl LocatedTransport {
             }
         }
         Ok(Self {
+            multipliers: vec![1; advances.len()],
             helix,
             advances,
             labels,
         })
+    }
+
+    /// A unit-affine located transport ([`MoveFamily::UnitAffine`]): [`LocatedTransport::new`] with each class's
+    /// multiplier, refused unless every multiplier is a unit of `ℤ/D`, one per class.
+    pub fn affine(
+        helix: CarryHelix,
+        multipliers: Vec<u64>,
+        advances: Vec<u64>,
+        labels: Vec<Option<usize>>,
+    ) -> Result<Self, CompressionError> {
+        check_multipliers(helix.period(), &multipliers)?;
+        if multipliers.len() != advances.len() {
+            return Err(helix_refusal("a located transport moves every class once"));
+        }
+        let mut transport = Self::new(helix, advances, labels)?;
+        transport.multipliers = multipliers;
+        Ok(transport)
     }
 
     /// The located transport of a terrain's own truth (for the terrain's checks and the harness's
@@ -426,6 +555,7 @@ impl LocatedTransport {
     pub fn of_terrain(terrain: &SteppedTerrain) -> Self {
         Self {
             helix: terrain.helix.clone(),
+            multipliers: terrain.multipliers.clone(),
             advances: terrain.advances.clone(),
             labels: terrain.labels.iter().map(|&class| Some(class)).collect(),
         }
@@ -436,9 +566,19 @@ impl LocatedTransport {
         &self.helix
     }
 
-    /// `A(u)` of each class.
+    /// `A(u)` of each class: the whole step of a translation, the offset `b_u` of a unit-affine move.
     pub fn advances(&self) -> &[u64] {
         &self.advances
+    }
+
+    /// `a_u` of each class (`1` throughout on the translation family).
+    pub fn multipliers(&self) -> &[u64] {
+        &self.multipliers
+    }
+
+    /// Whether every move is a translation (`a_u = 1`): then each class's advance is the same at every lift.
+    pub fn is_translation(&self) -> bool {
+        self.multipliers.iter().all(|&a| a == 1)
     }
 
     /// The labels, cell to class.
@@ -451,7 +591,8 @@ impl LocatedTransport {
         self.advances.len()
     }
 
-    /// `A(u)` in the odometer chart: the digits `a_g(u)`.
+    /// `A(u)` in the odometer chart: the digits `a_g(u)` (a unit-affine class's offset; its advance at a lift is
+    /// [`LocatedTransport::digits_at`]).
     pub fn digits(&self, class: usize) -> Vec<u64> {
         self.helix.digits(self.advances[class])
     }
@@ -461,13 +602,37 @@ impl LocatedTransport {
         self.helix.residues(self.advances[class])
     }
 
-    /// **The reflection gauge** (module header): `A ↦ −A`, `λ ↦ λ∘(c ↦ −c)`.
+    /// **A class's move at a lift**, `F_u(ℓ) = a_u ℓ + A(u) mod D`.
+    pub fn move_at(&self, class: usize, lift: u64) -> u64 {
+        apply_move(self.helix.period(), self.multipliers[class], self.advances[class], lift)
+    }
+
+    /// **A class's advance at a lift**: the least nonnegative residue `δ_u(ℓ) = F_u(ℓ) − ℓ mod D` (on a
+    /// translation, `A(u)` at every lift).
+    pub fn advance_at(&self, class: usize, lift: u64) -> u64 {
+        advance_at(self.helix.period(), self.multipliers[class], self.advances[class], lift)
+    }
+
+    /// `δ_u(ℓ)` in the odometer chart: the digits the rings step by at that lift.
+    pub fn digits_at(&self, class: usize, lift: u64) -> Vec<u64> {
+        self.helix.digits(self.advance_at(class, lift))
+    }
+
+    /// **The reflection gauge** (module header): `F_u ↦ R F_u R` with `R(ℓ) = D_low − 1 − ℓ` (`A ↦ −A` on a
+    /// translation), `λ ↦ λ∘(c ↦ −c)`.
     pub fn reflected(&self) -> Self {
         let period = self.helix.period();
+        let grain = self.helix.grain();
         let cells = self.labels.len();
         Self {
             helix: self.helix.clone(),
-            advances: self.advances.iter().map(|&a| (period - a) % period).collect(),
+            multipliers: self.multipliers.clone(),
+            advances: self
+                .multipliers
+                .iter()
+                .zip(&self.advances)
+                .map(|(&a, &b)| reflect_move(period, grain, a, b))
+                .collect(),
             labels: (0..cells).map(|c| self.labels[(cells - c) % cells]).collect(),
         }
     }
@@ -491,10 +656,10 @@ impl LocatedTransport {
             .map(|cell| cell as u64)
     }
 
-    /// **The navigator's step** `F(ℓ) = ℓ + A(λ(c(ℓ)))`, when the lift's cell is labelled.
+    /// **The navigator's step** `F(ℓ) = F_(λ(c(ℓ)))(ℓ)` (`ℓ + A(λ(c(ℓ)))` on a translation), when the lift's cell is
+    /// labelled.
     pub fn step(&self, lift: u64) -> Option<u64> {
-        self.emit(lift)
-            .map(|class| (lift + self.advances[class]) % self.helix.period())
+        self.emit(lift).map(|class| self.move_at(class, lift))
     }
 
     /// **The regenerated passage** of `length` cells from a key, or `None` past an unlabelled cell.
@@ -503,14 +668,15 @@ impl LocatedTransport {
         (0..length)
             .map(|_| {
                 let class = self.emit(lift)?;
-                lift = (lift + self.advances[class]) % self.helix.period();
+                lift = self.move_at(class, lift);
                 Some(class)
             })
             .collect()
     }
 
     /// **The absolute lifts of a word from a key**: the `n + 1` lifts
-    /// `ℓ_0 = key mod D`, `ℓ_(k+1) = ℓ_k + A(u_k)` with no reduction. It reads no label.
+    /// `ℓ_0 = key mod D`, `ℓ_(k+1) = ℓ_k + δ_(u_k)(ℓ_k)` with no reduction (`δ = A(u_k)` on a translation, the least
+    /// nonnegative advance of a unit-affine move otherwise). It reads no label.
     ///
     /// [definition] Helix = circle + carry: each lift is its phase `ℓ mod D` (what the receiving
     /// chart reads) and its whole winding `ℓ div D` (the carry), `ℓ = (ℓ div D) D + ℓ mod D`
@@ -523,13 +689,13 @@ impl LocatedTransport {
         let mut lifts = Vec::with_capacity(word.len() + 1);
         lifts.push(lift);
         for &class in word {
-            let advance = *self
-                .advances
-                .get(class)
-                .ok_or(CompressionError::IndexOutside {
+            if class >= self.advances.len() {
+                return Err(CompressionError::IndexOutside {
                     index: class,
                     population: self.advances.len(),
-                })?;
+                });
+            }
+            let advance = self.advance_at(class, lift);
             lift = lift
                 .checked_add(advance)
                 .ok_or_else(|| helix_refusal("an absolute lift stays within the machine word"))?;
@@ -556,7 +722,7 @@ impl LocatedTransport {
         let mut lift = start;
         let mut total: u64 = 0;
         for step in 1..=period {
-            let advance = self.advances[self.emit(lift)?];
+            let advance = self.advance_at(self.emit(lift)?, lift);
             total = total.checked_add(advance)?;
             lift = (lift + advance) % period;
             if lift == start {
@@ -573,11 +739,12 @@ impl LocatedTransport {
     /// class, the cells where the labelled reading differs from the passage (an unlabelled cell is a
     /// patch).
     pub fn patches(&self, passage: &[usize], key: u64) -> usize {
-        driven_patches(&self.helix, &self.advances, &self.labels, passage, key).len()
+        driven_patches(&self.helix, &self.multipliers, &self.advances, &self.labels, passage, key).len()
     }
 
     /// **The encoding consumer's chart** on the helix `ℚ^D`, read in the receiving cells and never
-    /// in the labels: each labelled cell's transport `T_c e_ℓ = e_(ℓ + A(λ(c)))`, in cell order; the
+    /// in the labels: each labelled cell's transport `T_c e_ℓ = e_(F_(λ(c))(ℓ))` (`e_(ℓ + A(λ(c)))` on a
+    /// translation; a permutation either way), in cell order; the
     /// receiving forms `ρ_c = Σ_(ℓ: c(ℓ) = c) e_ℓ*`, one per cell of the receiving ring; and an
     /// opening `e_k` per key. `hnn::encoding::PassageChart::located` reads them.
     ///
@@ -602,12 +769,13 @@ impl LocatedTransport {
             .iter()
             .flatten()
             .map(|&class| {
-                let a = usize::try_from(self.advances[class]).expect("an advance fits");
-                ExactRatMatrix::new(
-                    (0..n)
-                        .map(|row| unit((row + n - a) % n))
-                        .collect(),
-                )
+                // Row `F(ℓ)` reads column `ℓ`: the inverse permutation names each row's one column.
+                let mut source = vec![0; n];
+                for (lift, slot) in (0..n).zip(0u64..) {
+                    let image = usize::try_from(self.move_at(class, slot)).expect("a residue fits");
+                    source[image] = lift;
+                }
+                ExactRatMatrix::new(source.into_iter().map(unit).collect())
             })
             .collect::<Result<Vec<_>, _>>()?;
         let coupling = (0..self.helix.cells())
@@ -632,22 +800,24 @@ impl LocatedTransport {
 }
 
 /// The driven reading's patches: positions where `λ(c(ℓ(k)))` differs from `x_k`, the lift stepped
-/// by each actual class; each patch with its class and the reading it replaces.
+/// by each actual class's move; each patch with its class and the reading it replaces.
 fn driven_patches(
     helix: &CarryHelix,
+    multipliers: &[u64],
     advances: &[u64],
     labels: &[Option<usize>],
     passage: &[usize],
     key: u64,
 ) -> Vec<(usize, usize, Option<usize>)> {
-    let mut lift = key % helix.period();
+    let period = helix.period();
+    let mut lift = key % period;
     let mut patches = Vec::new();
     for (k, &class) in passage.iter().enumerate() {
         let predicted = labels[helix.cell(lift) as usize];
         if predicted != Some(class) {
             patches.push((k, class, predicted));
         }
-        lift = (lift + advances[class]) % helix.period();
+        lift = apply_move(period, multipliers[class], advances[class], lift);
     }
     patches
 }
@@ -675,6 +845,16 @@ pub struct LocationWork {
     pub stopped_inside_parent: bool,
 }
 
+/// [definition] **A survivor's located coordinates** as a location's consumers read them: each class's advance and
+/// multiplier (`None` unread) and the labels (cell to class). On the translation family every read multiplier is `1`,
+/// and the ordering is the advances', then the labels'.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Coordinates {
+    pub advances: Vec<Option<u64>>,
+    pub labels: Vec<Option<usize>>,
+    pub multipliers: Vec<Option<u64>>,
+}
+
 /// [definition; Codex's contract] **A bounded location's outcome** ([`TransportLocation::locate_bounded`]).
 #[derive(Clone, Debug)]
 pub enum BoundedLocation {
@@ -685,7 +865,7 @@ pub enum BoundedLocation {
     Unresolved {
         work: LocationWork,
         partial: Vec<SurvivorCount>,
-        witnesses: Vec<(Vec<Option<u64>>, Vec<Option<usize>>)>,
+        witnesses: Vec<Coordinates>,
     },
 }
 
@@ -726,6 +906,7 @@ impl Budget {
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Survivor {
     advances: Vec<Option<u64>>,
+    multipliers: Vec<Option<u64>>,
     labels: Vec<Option<usize>>,
     lifts: Vec<u64>,
 }
@@ -740,6 +921,14 @@ impl Survivor {
 
     fn complete(&self, classes: usize) -> bool {
         self.advances.iter().all(Option::is_some) && self.labels.iter().flatten().count() == classes
+    }
+
+    fn coordinates(&self) -> Coordinates {
+        Coordinates {
+            advances: self.advances.clone(),
+            labels: self.labels.clone(),
+            multipliers: self.multipliers.clone(),
+        }
     }
 }
 
@@ -978,6 +1167,9 @@ impl LocatedTransport {
     /// **Open the station join** at `key`, with `station_period` station units a turn and a declared
     /// `bound` on the survivors a branching may produce ([`StationJoinState`]).
     pub fn open_station_join(&self, key: u64, station_period: u64, bound: u64) -> Result<StationJoinState, CompressionError> {
+        if !self.is_translation() {
+            return Err(helix_refusal("a station join reads each class's advance as one translation"));
+        }
         if station_period == 0 {
             return Err(helix_refusal("a station join reads a turning station"));
         }
@@ -1063,6 +1255,7 @@ pub enum TransportFibre {
 #[derive(Clone, Debug)]
 pub struct TransportLocation {
     helix: CarryHelix,
+    family: MoveFamily,
     classes: usize,
     survivors: Vec<Survivor>,
     order: Vec<usize>,
@@ -1077,8 +1270,22 @@ impl TransportLocation {
         classes: usize,
         passages: &[Vec<usize>],
     ) -> Result<Self, CompressionError> {
+        Self::locate_in(helix, MoveFamily::Translation, classes, passages)
+    }
+
+    /// **Locate in a declared move family** ([`MoveFamily`]): [`TransportLocation::locate`] with each class's first
+    /// step branching over the family's moves, every multiplier (ascending) and, under each, every advance of
+    /// `ℤ/D`. The translation family is [`TransportLocation::locate`] itself, candidate for candidate. A move is
+    /// restricted only where the orbit visits it: a class seen at one lift keeps every multiplier whose move
+    /// reproduces that transition, so a unit-affine fibre is plural there (the record's `24⁵` count).
+    pub fn locate_in(
+        helix: CarryHelix,
+        family: MoveFamily,
+        classes: usize,
+        passages: &[Vec<usize>],
+    ) -> Result<Self, CompressionError> {
         let mut budget = Budget::unbounded();
-        let (location, _) = Self::search(helix, classes, passages, &mut budget)?;
+        let (location, _) = Self::search(helix, family, classes, passages, &mut budget)?;
         Ok(location)
     }
 
@@ -1102,12 +1309,24 @@ impl TransportLocation {
         passages: &[Vec<usize>],
         ceiling: u64,
     ) -> Result<BoundedLocation, CompressionError> {
+        Self::locate_bounded_in(helix, MoveFamily::Translation, classes, passages, ceiling)
+    }
+
+    /// **Locate in a declared move family within a declared work ceiling** ([`TransportLocation::locate_in`],
+    /// [`TransportLocation::locate_bounded`]); a move candidate is charged as an advance candidate is.
+    pub fn locate_bounded_in(
+        helix: CarryHelix,
+        family: MoveFamily,
+        classes: usize,
+        passages: &[Vec<usize>],
+        ceiling: u64,
+    ) -> Result<BoundedLocation, CompressionError> {
         let mut budget = Budget::within(ceiling);
-        let (location, complete) = Self::search(helix, classes, passages, &mut budget)?;
+        let (location, complete) = Self::search(helix, family, classes, passages, &mut budget)?;
         Ok(if complete {
             BoundedLocation::Complete { location, work: budget.work }
         } else {
-            let witnesses = location.survivors.iter().map(|s| (s.advances.clone(), s.labels.clone())).collect();
+            let witnesses = location.survivors.iter().map(Survivor::coordinates).collect();
             BoundedLocation::Unresolved { work: budget.work, partial: location.curve, witnesses }
         })
     }
@@ -1115,6 +1334,7 @@ impl TransportLocation {
     /// The loop closure under a budget: the location and whether the search completed.
     fn search(
         helix: CarryHelix,
+        family: MoveFamily,
         classes: usize,
         passages: &[Vec<usize>],
         budget: &mut Budget,
@@ -1147,6 +1367,7 @@ impl TransportLocation {
         }
         let mut location = Self {
             helix,
+            family,
             classes,
             survivors: Vec::new(),
             order,
@@ -1170,6 +1391,7 @@ impl TransportLocation {
             0usize,
             Survivor {
                 advances: vec![None; classes],
+                multipliers: vec![None; classes],
                 labels,
                 lifts: location.helix.cell_lifts(0).collect(),
             },
@@ -1198,15 +1420,17 @@ impl TransportLocation {
         }
         budget.work.remaining_frontier = stack.len();
         if complete {
-            location.survivors.sort_by(|a, b| (&a.advances, &a.labels).cmp(&(&b.advances, &b.labels)));
+            location.survivors.sort_by(|a, b| {
+                (&a.advances, &a.labels, &a.multipliers).cmp(&(&b.advances, &b.labels, &b.multipliers))
+            });
         }
         Ok((location, complete))
     }
 
     /// **A survivor's successors at the next emission** (module header): its lifts stepped by the
-    /// previous class's advance (each advance of `ℤ/D` when unread; every lift at a passage's start),
-    /// kept in the cell the class is labelled with, or else in each unlabelled cell with the label
-    /// read there.
+    /// previous class's move (each of the family's moves when unread: every multiplier, ascending, and under it
+    /// every advance of `ℤ/D`; every lift at a passage's start), kept in the cell the class is labelled with, or
+    /// else in each unlabelled cell with the label read there.
     fn successors(
         &self,
         parent: &Survivor,
@@ -1218,7 +1442,7 @@ impl TransportLocation {
         let helix = &self.helix;
         let period = helix.period();
         // Each cell candidate is charged `1 +` the lifts it scans before it is formed; false stops the parent.
-        let mut place = |advances: &Vec<Option<u64>>, moved: &[u64], budget: &mut Budget| -> bool {
+        let mut place = |advances: &Vec<Option<u64>>, multipliers: &Vec<Option<u64>>, moved: &[u64], budget: &mut Budget| -> bool {
             let mut keep = |cell: u64, labels: Vec<Option<usize>>, budget: &mut Budget| -> bool {
                 if !budget.charge(1 + moved.len() as u64) {
                     return false;
@@ -1235,6 +1459,7 @@ impl TransportLocation {
                     budget.work.accepted = budget.work.accepted.saturating_add(1);
                     emit(Survivor {
                         advances: advances.clone(),
+                        multipliers: multipliers.clone(),
                         labels,
                         lifts,
                     });
@@ -1263,24 +1488,31 @@ impl TransportLocation {
                     return false;
                 }
                 let every: Vec<u64> = (0..period).collect();
-                place(&parent.advances, &every, budget)
+                place(&parent.advances, &parent.multipliers, &every, budget)
             }
             Some(previous) => {
-                let candidates: Vec<u64> = match parent.advances[previous] {
-                    Some(a) => vec![a],
-                    None => (0..period).collect(),
+                let candidates: Vec<(u64, u64)> = match (parent.multipliers[previous], parent.advances[previous]) {
+                    (Some(m), Some(a)) => vec![(m, a)],
+                    _ => self
+                        .family
+                        .multipliers(period)
+                        .into_iter()
+                        .flat_map(|m| (0..period).map(move |a| (m, a)))
+                        .collect(),
                 };
-                for a in candidates {
-                    // Stepping the parent's lifts by the advance is charged before it is done.
+                for (m, a) in candidates {
+                    // Stepping the parent's lifts by the move is charged before it is done.
                     if !budget.charge(parent.lifts.len() as u64) {
                         return false;
                     }
                     let mut moved: Vec<u64> =
-                        parent.lifts.iter().map(|&lift| (lift + a) % period).collect();
+                        parent.lifts.iter().map(|&lift| apply_move(period, m, a, lift)).collect();
                     moved.sort_unstable();
                     let mut advances = parent.advances.clone();
                     advances[previous] = Some(a);
-                    if !place(&advances, &moved, budget) {
+                    let mut multipliers = parent.multipliers.clone();
+                    multipliers[previous] = Some(m);
+                    if !place(&advances, &multipliers, &moved, budget) {
                         return false;
                     }
                 }
@@ -1320,49 +1552,54 @@ impl TransportLocation {
     }
 
     /// A survivor's ordering key in the classes' first-occurrence order: each advance (`D` unread),
-    /// then each cell's label as its class's first-occurrence rank (`|A|` unread).
-    fn ordering(&self, advances: &[Option<u64>], labels: &[Option<usize>]) -> (Vec<u64>, Vec<usize>) {
+    /// then each cell's label as its class's first-occurrence rank (`|A|` unread), then each multiplier in the
+    /// advances' order (all `1` on the translation family, so its order is the advances' and labels').
+    fn ordering(&self, coordinates: &Coordinates) -> (Vec<u64>, Vec<usize>, Vec<u64>) {
         let rank = |class: usize| self.order.iter().position(|&c| c == class).unwrap_or(self.classes);
+        let classes: Vec<usize> = self
+            .order
+            .iter()
+            .copied()
+            .chain((0..self.classes).filter(|class| !self.order.contains(class)))
+            .collect();
+        let period = self.helix.period();
         (
-            self.order
-                .iter()
-                .map(|&class| advances[class].unwrap_or(self.helix.period()))
-                .chain(
-                    (0..self.classes)
-                        .filter(|class| !self.order.contains(class))
-                        .map(|class| advances[class].unwrap_or(self.helix.period())),
-                )
-                .collect(),
-            labels
+            classes.iter().map(|&class| coordinates.advances[class].unwrap_or(period)).collect(),
+            coordinates
+                .labels
                 .iter()
                 .map(|label| label.map_or(self.classes, rank))
                 .collect(),
+            classes.iter().map(|&class| coordinates.multipliers[class].unwrap_or(period)).collect(),
         )
     }
 
-    /// A survivor's gauge class representative: itself or its reflection, whichever orders first.
-    fn representative(&self, survivor: &Survivor) -> (Vec<Option<u64>>, Vec<Option<usize>>) {
+    /// A survivor's gauge class representative: itself or its reflection ([`LocatedTransport::reflected`]'s law on
+    /// each read move), whichever orders first.
+    fn representative(&self, survivor: &Survivor) -> Coordinates {
         let period = self.helix.period();
+        let grain = self.helix.grain();
         let cells = survivor.labels.len();
-        let reflected_advances: Vec<Option<u64>> = survivor
-            .advances
-            .iter()
-            .map(|a| a.map(|a| (period - a) % period))
-            .collect();
-        let reflected_labels: Vec<Option<usize>> =
-            (0..cells).map(|c| survivor.labels[(cells - c) % cells]).collect();
-        if self.ordering(&reflected_advances, &reflected_labels)
-            < self.ordering(&survivor.advances, &survivor.labels)
-        {
-            (reflected_advances, reflected_labels)
+        let reflected = Coordinates {
+            advances: survivor
+                .advances
+                .iter()
+                .zip(&survivor.multipliers)
+                .map(|(a, m)| a.map(|a| reflect_move(period, grain, m.unwrap_or(1), a)))
+                .collect(),
+            labels: (0..cells).map(|c| survivor.labels[(cells - c) % cells]).collect(),
+            multipliers: survivor.multipliers.clone(),
+        };
+        let itself = survivor.coordinates();
+        if self.ordering(&reflected) < self.ordering(&itself) {
+            reflected
         } else {
-            (survivor.advances.clone(), survivor.labels.clone())
+            itself
         }
     }
 
     /// The survivors' distinct gauge classes, each its representative.
-    #[allow(clippy::type_complexity)]
-    pub fn gauge_classes(&self) -> Vec<(Vec<Option<u64>>, Vec<Option<usize>>)> {
+    pub fn gauge_classes(&self) -> Vec<Coordinates> {
         let mut classes: Vec<_> = self
             .survivors
             .iter()
@@ -1377,28 +1614,30 @@ impl TransportLocation {
     pub fn members(&self) -> Vec<LocatedTransport> {
         self.gauge_classes()
             .into_iter()
-            .filter(|(advances, labels)| {
-                advances.iter().all(Option::is_some)
-                    && labels.iter().flatten().count() == self.classes
+            .filter(|class| {
+                class.advances.iter().all(Option::is_some)
+                    && class.labels.iter().flatten().count() == self.classes
             })
-            .filter_map(|(advances, labels)| {
-                LocatedTransport::new(
+            .filter_map(|class| {
+                LocatedTransport::affine(
                     self.helix.clone(),
-                    advances.into_iter().map(|a| a.expect("every advance read")).collect(),
-                    labels,
+                    class.multipliers.into_iter().map(|m| m.expect("every move read")).collect(),
+                    class.advances.into_iter().map(|a| a.expect("every advance read")).collect(),
+                    class.labels,
                 )
                 .ok()
             })
             .collect()
     }
 
-    /// The survivors themselves (each transport and labels, unreduced by the reflection).
-    #[allow(clippy::type_complexity)]
-    pub fn survivors(&self) -> Vec<(Vec<Option<u64>>, Vec<Option<usize>>)> {
-        self.survivors
-            .iter()
-            .map(|s| (s.advances.clone(), s.labels.clone()))
-            .collect()
+    /// The declared move family.
+    pub fn family(&self) -> MoveFamily {
+        self.family
+    }
+
+    /// The survivors themselves (each move and the labels, unreduced by the reflection).
+    pub fn survivors(&self) -> Vec<Coordinates> {
+        self.survivors.iter().map(Survivor::coordinates).collect()
     }
 
     /// **The fibre at the read set's end** (module header).
@@ -1426,14 +1665,16 @@ pub fn gauge_representative(
 ) -> LocatedTransport {
     let survivor = Survivor {
         advances: transport.advances.iter().map(|&a| Some(a)).collect(),
+        multipliers: transport.multipliers.iter().map(|&m| Some(m)).collect(),
         labels: transport.labels.clone(),
         lifts: Vec::new(),
     };
-    let (advances, labels) = location.representative(&survivor);
+    let class = location.representative(&survivor);
     LocatedTransport {
         helix: transport.helix.clone(),
-        advances: advances.into_iter().map(|a| a.expect("every advance read")).collect(),
-        labels,
+        multipliers: class.multipliers.into_iter().map(|m| m.expect("every move read")).collect(),
+        advances: class.advances.into_iter().map(|a| a.expect("every advance read")).collect(),
+        labels: class.labels,
     }
 }
 
@@ -1529,9 +1770,10 @@ fn shape_refusal(passages: &[Vec<usize>], classes: usize, cells: u64) -> Result<
 }
 
 /// **The residual** (module header): the labels, each passage's key, the patch count and the
-/// patches, for any fixed transport `advances` (one per class).
+/// patches, for any fixed moves (`multipliers` and `advances`, one each per class).
 pub fn residual_code(
     helix: &CarryHelix,
+    multipliers: &[u64],
     advances: &[u64],
     labels: &[Option<usize>],
     keys: &[u64],
@@ -1539,6 +1781,9 @@ pub fn residual_code(
 ) -> Result<Vec<bool>, CompressionError> {
     let classes = advances.len();
     shape_refusal(passages, classes, helix.cells())?;
+    if multipliers.len() != classes {
+        return Err(helix_refusal("the residual moves every class once"));
+    }
     if keys.len() != passages.len() {
         return Err(CompressionError::Extent {
             what: "a key per passage",
@@ -1557,7 +1802,7 @@ pub fn residual_code(
     let mut patches = Vec::new();
     let mut offset = 0;
     for (passage, &key) in passages.iter().zip(keys) {
-        for (k, class, predicted) in driven_patches(helix, advances, labels, passage, key) {
+        for (k, class, predicted) in driven_patches(helix, multipliers, advances, labels, passage, key) {
             let predicted = predicted.expect("a bijection labels every cell");
             let index = if class < predicted { class } else { class - 1 };
             patches.push((offset + k, index));
@@ -1573,9 +1818,10 @@ pub fn residual_code(
 }
 
 /// **Read the residual back**: the passages of the declared lengths regenerated by stepping the
-/// lift by each decoded class. Refused on a truncated or trailing code.
+/// lift by each decoded class's move. Refused on a truncated or trailing code.
 pub fn read_residual(
     helix: &CarryHelix,
+    multipliers: &[u64],
     advances: &[u64],
     code: &mut impl Iterator<Item = bool>,
     lengths: &[usize],
@@ -1614,7 +1860,7 @@ pub fn read_residual(
                         }
                         _ => predicted,
                     };
-                    lift = (lift + advances[class]) % helix.period();
+                    lift = apply_move(helix.period(), multipliers[class], advances[class], lift);
                     class
                 })
                 .collect();
@@ -1634,13 +1880,32 @@ pub fn located_code(
     located: &LocatedTransport,
     passages: &[Vec<usize>],
 ) -> Result<Vec<bool>, CompressionError> {
+    located_code_in(located, MoveFamily::Translation, passages)
+}
+
+/// **The located navigator's code in a declared move family**: [`located_code`], each cell's move written as its
+/// advance in `⌈log₂ D⌉` bits and then, on the unit-affine family, its multiplier's index among the units (ascending)
+/// in `⌈log₂ φ(D)⌉` bits. Refused when a move lies outside the family.
+pub fn located_code_in(
+    located: &LocatedTransport,
+    family: MoveFamily,
+    passages: &[Vec<usize>],
+) -> Result<Vec<bool>, CompressionError> {
     let helix = &located.helix;
     shape_refusal(passages, located.classes(), helix.cells())?;
     let widths = CodeWidths::of(helix, located.classes(), 1);
+    let units = family.multipliers(helix.period());
     let mut code = Vec::new();
     for label in &located.labels {
         let class = label.ok_or(helix_refusal("the code's labels are a bijection"))?;
         write_index(&mut code, located.advances[class] as usize, widths.key);
+        let index = units
+            .iter()
+            .position(|&m| m == located.multipliers[class])
+            .ok_or(helix_refusal("the code's moves lie in its declared family"))?;
+        if family == MoveFamily::UnitAffine {
+            write_index(&mut code, index, bits(units.len() as u64));
+        }
     }
     let keys: Vec<u64> = passages
         .iter()
@@ -1650,7 +1915,7 @@ pub fn located_code(
                 .expect("a helix has a lift")
         })
         .collect();
-    code.extend(residual_code(helix, &located.advances, &located.labels, &keys, passages)?);
+    code.extend(residual_code(helix, &located.multipliers, &located.advances, &located.labels, &keys, passages)?);
     Ok(code)
 }
 
@@ -1661,24 +1926,45 @@ pub fn read_located(
     code: &[bool],
     lengths: &[usize],
 ) -> Result<Vec<Vec<usize>>, CompressionError> {
+    read_located_in(helix, MoveFamily::Translation, classes, code, lengths)
+}
+
+/// **Read the located navigator's code back in a declared move family** ([`located_code_in`]).
+pub fn read_located_in(
+    helix: &CarryHelix,
+    family: MoveFamily,
+    classes: usize,
+    code: &[bool],
+    lengths: &[usize],
+) -> Result<Vec<Vec<usize>>, CompressionError> {
     let widths = CodeWidths::of(helix, classes, 1);
-    let mut bits = code.iter().copied();
+    let mut bits_read = code.iter().copied();
     let period = usize::try_from(helix.period()).expect("a period fits");
+    let units = family.multipliers(helix.period());
     let per_cell = (0..helix.cells())
-        .map(|_| read_index(&mut bits, widths.key, period).map(|a| a as u64))
-        .collect::<Result<Vec<_>, _>>()?;
+        .map(|_| {
+            let advance = read_index(&mut bits_read, widths.key, period)? as u64;
+            let multiplier = match family {
+                MoveFamily::Translation => 1,
+                MoveFamily::UnitAffine => units[read_index(&mut bits_read, bits(units.len() as u64), units.len())?],
+            };
+            Ok((multiplier, advance))
+        })
+        .collect::<Result<Vec<_>, CompressionError>>()?;
     // The residual's labels come next; the transport per class is read through them.
     let label_bits = CodeWidths::of(helix, classes, 1).labels;
-    let rest: Vec<bool> = bits.collect();
+    let rest: Vec<bool> = bits_read.collect();
     let labels = label_unrank(
         read_index(&mut rest.iter().copied(), label_bits, factorial(classes))?,
         classes,
     );
     let mut advances = vec![0; classes];
+    let mut multipliers = vec![1; classes];
     for (cell, label) in labels.iter().enumerate() {
-        advances[label.expect("a bijection")] = per_cell[cell];
+        let class = label.expect("a bijection");
+        (multipliers[class], advances[class]) = per_cell[cell];
     }
-    read_residual(helix, &advances, &mut rest.into_iter(), lengths)
+    read_residual(helix, &multipliers, &advances, &mut rest.into_iter(), lengths)
 }
 
 // -------------------------------------------------------------------------------------------

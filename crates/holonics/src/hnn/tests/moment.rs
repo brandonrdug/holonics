@@ -10,7 +10,9 @@ use num_traits::{Signed, Zero};
 use super::learning::chain;
 use crate::hnn::tests::support::encoded;
 use super::support::{Draw, Medium, Parts, contact, small_field};
-use crate::compression::keys::transport::{CarryHelix, SteppedTerrain, TransportLocation};
+use crate::compression::keys::transport::{
+    CarryHelix, LocatedTransport, MoveFamily, SteppedTerrain, TransportFibre, TransportLocation, gauge_representative,
+};
 use crate::geometry::RatVec3;
 use crate::geometry::screw::ScrewGenerator;
 use crate::hnn::HnnError;
@@ -706,6 +708,82 @@ fn a_refused_located_step_leaves_the_current_and_the_moment_unchanged() {
         );
         assert_eq!(lift, opened.lift());
     }
+}
+
+/// [implemented-exact; the LibriSpeech record §17, R3.1, acceptance A] **A unit-affine passage steps the field by the
+/// retained phase.** A unit-affine terrain on the helix `(2, 3, 5)` (`MoveFamily::UnitAffine`), read from every key,
+/// visits every lift, so each class's move is pinned (two lifts of a cell differ by one, a unit) and the location in
+/// the unit-affine family is one gauge class, the terrain's own. Its chart is founded on the first passage
+/// (`PassageChart::located`, `Encoding::found`) and the passage enters through `Encoded::through`. The source moment
+/// then ingests it occurrence by occurrence: at each one the field reads the move at the lift it holds
+/// (`Encoded::advance_at`), and the lift it reaches is the terrain's own orbit, `ℓ_(k+1) = F_(u_k)(ℓ_k)`, with the move
+/// and both squares checked before the occurrence is counted. A class whose multiplier is not one advances by
+/// different digits at different lifts (the retained phase chooses the advance). The crib, which reads fixed
+/// per-class digits, refuses the passage.
+///
+/// [agent-inferred, October 11] The draw: the first of `2_026_101_140 … 2_026_101_171` (a range no ref, tree or
+/// receipt held) whose read set locates one gauge class with a multiplier other than one.
+#[test]
+fn a_unit_affine_passage_steps_the_field_by_the_retained_phase() {
+    let field = helix_field();
+    let helix = CarryHelix::new(vec![2, 3, 5]).unwrap();
+    let (terrain, passages, location) = (2_026_101_140u64..2_026_101_172)
+        .find_map(|seed| {
+            let mut draw = Draw::new(seed);
+            let terrain = SteppedTerrain::draw_in(helix.clone(), MoveFamily::UnitAffine, &mut draw);
+            if terrain.multipliers().iter().all(|&a| a == 1) {
+                return None;
+            }
+            let passages: Vec<Vec<usize>> = (0..helix.period()).map(|key| terrain.passage(key, 60)).collect();
+            let location = TransportLocation::locate_in(helix.clone(), MoveFamily::UnitAffine, 5, &passages).unwrap();
+            matches!(location.fibre(), TransportFibre::One(_)).then_some((terrain, passages, location))
+        })
+        .expect("a draw in the range locates one gauge class");
+    let TransportFibre::One(member) = location.fibre() else { unreachable!() };
+    let truth = LocatedTransport::of_terrain(&terrain);
+    assert_eq!(member, gauge_representative(&location, &truth), "the fibre is the terrain's gauge class");
+    assert!(!member.is_translation());
+    for passage in &passages {
+        assert!(!member.keys(passage).is_empty(), "the member regenerates every passage");
+    }
+    let chart = PassageChart::located(&location, &passages[..1]).unwrap();
+    let encoding = Encoding::found(&chart).unwrap();
+    encoding.squares(&chart).unwrap();
+    let key = chart.openings()[0]
+        .iter()
+        .position(|entry| !entry.is_zero())
+        .expect("an opening is a lift") as u64;
+    let encoded = Encoded::through(&encoding, &chart, &field, &passages[..1]).unwrap().remove(0);
+    assert!(!encoded.is_translation());
+    let helix_lift = |current: &Current| -> u64 {
+        let lift = current.lift();
+        let digit = |g: usize, d: u64| -> u64 {
+            let r: BigInt = &lift[g] % BigInt::from(d);
+            u64::try_from(r).unwrap()
+        };
+        digit(0, 2) + 2 * digit(1, 3) + 6 * digit(2, 5)
+    };
+    let mut current = at_helix(&field, key);
+    let mut moment = SourceMoment::open(&field, &current);
+    let mut digits_by_class: Vec<std::collections::BTreeSet<Vec<u64>>> = vec![Default::default(); 5];
+    for at in 0..encoded.len() {
+        let before = helix_lift(&current);
+        let digits = encoded.advance_at(at, before).unwrap();
+        digits_by_class[encoded.cells()[at].class()].insert(digits);
+        let part = encoded.part(at..at + 1).unwrap();
+        assert_eq!(moment.ingest(&field, &mut current, &part).unwrap().cells, 1, "occurrence {at}");
+        let class = encoded.label(encoded.cells()[at]).unwrap();
+        assert_eq!(helix_lift(&current), member.move_at(class, before), "occurrence {at}: ℓ′ = F_u(ℓ)");
+    }
+    let moving = (0..5)
+        .filter(|&cell| member.multipliers()[member.labels()[cell].unwrap()] != 1)
+        .filter(|&cell| digits_by_class[cell].len() > 1)
+        .count();
+    assert!(moving > 0, "a unit-affine class advances by more than one digit vector");
+    assert!(matches!(
+        crate::hnn::keys::crib_ticks(&field, 0, &encoded, &[0, 0, 0]),
+        Err(HnnError::Unadmitted { .. })
+    ));
 }
 
 /// [definition; agent-inferred, October 6] **A located moment reads the located clock's capacity,
