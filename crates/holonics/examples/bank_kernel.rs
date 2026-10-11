@@ -19,7 +19,7 @@
 use std::time::Instant;
 
 use holonics::hnn::constitution::Lattice;
-use holonics::hnn::ring::{ResonatorMaterial, ResonatorOperands, ScalarLatticeKernel};
+use holonics::hnn::ring::{RegionReceiver, ResonatorMaterial, ResonatorOperands, ScalarLatticeKernel};
 use holonics::hnn::wave::{MatchedWave, WavePort};
 use holonics::ratio::linear::ExactRatMatrix;
 use holonics::ratio::{Rat, integer, rat};
@@ -30,6 +30,11 @@ const QUALITY: i64 = 32;
 const STATE_LATTICE: u32 = 32;
 const PCM: u32 = 15;
 const CHUNK: usize = 8000;
+/// The receiving region of N1′: 160 native samples, ten milliseconds at 16000 per second.
+const REGION: usize = 160;
+/// The Horner identity `p(A) B = K_R a` is checked on the first region and every 64th after it; the endpoint
+/// identity `x_end − A^R x_start − e_R = K_R a` on every region.
+const HORNER_STRIDE: usize = 64;
 
 fn declared_ring(t: &Rat) -> ResonatorOperands {
     let a = t / integer(QUALITY);
@@ -156,6 +161,60 @@ fn receive_pass(b: u32, samples: &[i16]) -> String {
     )
 }
 
+/// The regions pass of ring `b` (the LibriSpeech record §5, N1′): the utterance cut into receiving regions of
+/// `REGION` native samples (the final partial region at its own extent), each read by the region receiver with its
+/// three consumer equations, then the relative transport of each region against the previous one's free
+/// evolution. The same is read on the sign-flipped utterance, whose corrected moments must be exactly negated
+/// and whose transports must be identical. Returns the ring's line: the class histogram, the near-zero-turn count,
+/// the extremes of the boost exponent, and the cost.
+fn regions_pass(b: u32, samples: &[i16]) -> String {
+    let started = Instant::now();
+    let lattice = Lattice::new(STATE_LATTICE);
+    let kernel = ScalarLatticeKernel::of(&declared_ring(&ladder(b)), lattice).unwrap();
+    let shift = STATE_LATTICE - PCM;
+    let read = |sign: i128| {
+        let mut receiver = RegionReceiver::of(&kernel, 0).unwrap().with_horner_stride(HORNER_STRIDE).unwrap();
+        let mut state = kernel.at_rest();
+        let drive: Vec<i128> = samples.iter().map(|&s| sign * (i128::from(s) << shift)).collect();
+        let readings: Vec<_> = drive.chunks(REGION).map(|region| receiver.read(&mut state, region).unwrap()).collect();
+        let transports: Vec<_> = readings.windows(2).map(|w| receiver.relative(&w[0], &w[1]).unwrap()).collect();
+        (readings, transports, receiver.costs())
+    };
+    let forward_started = Instant::now();
+    let (readings, transports, costs) = read(1);
+    let forward_ns = forward_started.elapsed().as_nanos();
+    let (flipped, flipped_transports, _) = read(-1);
+    let check_started = Instant::now();
+    for (r, f) in readings.iter().zip(&flipped) {
+        assert_eq!(r.moment.iter().map(|x| -x).collect::<Vec<_>>(), f.moment, "ring {b}: the corrected moment is linear in the drive at region {}", r.origin);
+    }
+    let raw_differ = readings.iter().zip(&flipped).filter(|(r, f)| r.raw.iter().map(|x| -x).collect::<Vec<_>>() != f.raw).count();
+    let mut classes: std::collections::BTreeMap<String, u64> = std::collections::BTreeMap::new();
+    let (mut near_zero, mut boosts) = (0u64, (i64::MAX, i64::MIN));
+    for (t, f) in transports.iter().zip(&flipped_transports) {
+        assert_eq!((t.kind, t.quadrant, t.nearer_axis, t.boost), (f.kind, f.quadrant, f.nearer_axis, f.boost), "ring {b}: the face is gain-invariant");
+        let label = format!("{}/q{}/{}", t.kind.label(), t.quadrant.map_or("-".into(), |q| q.to_string()), t.nearer_axis.map_or("-", |x| if x { "a" } else { "d" }));
+        *classes.entry(label).or_default() += 1;
+        if matches!(t.quadrant, Some(0) | Some(3)) && t.nearer_axis == Some(true) {
+            near_zero += 1;
+        }
+        if let Some(e) = t.boost {
+            boosts = (boosts.0.min(e), boosts.1.max(e));
+        }
+    }
+    let bits = readings.iter().flat_map(|r| r.moment.iter().chain(&r.residual)).map(|x| x.denom().bits()).max().unwrap_or(0);
+    let check_ns = check_started.elapsed().as_nanos();
+    format!(
+        "§regions ring {b}: {} regions, {} transports; |turn| < quarter of a half-turn at {near_zero} of {}; boost exponent in [{}, {}]; classes {classes:?}; sign flip: moments exactly negated, transports identical, raw lattice differences at {raw_differ} regions; largest denominator {bits} bits; costs (forward read, ns) {costs:?}; forward read {forward_ns} ns, sign-flip comparison {check_ns} ns; ring span {} ns",
+        readings.len(),
+        transports.len(),
+        transports.len(),
+        boosts.0,
+        boosts.1,
+        started.elapsed().as_nanos()
+    )
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let started = Instant::now();
@@ -177,7 +236,18 @@ fn main() {
             println!("§receive {} ticks at the manifest's {rate} per second, {RINGS} rings on {threads} threads", samples.len());
             run(threads, |b| receive_pass(b, &samples));
         }
-        _ => panic!("usage: bank_kernel identity <in.wav> [threads] | receive <in.s16le> <rate> <extent> [threads]"),
+        Some("regions") => {
+            let samples = read_raw(&args[2]);
+            let rate: u32 = args[3].parse().unwrap();
+            let extent: usize = args[4].parse().unwrap();
+            let threads: u32 = args.get(5).map_or(12, |x| x.parse().unwrap());
+            let rings: Vec<u32> = args.get(6).map_or((0..RINGS).collect(), |x| x.split(',').map(|r| r.parse().unwrap()).collect());
+            assert!(threads > 0, "at least one thread");
+            assert!(!samples.is_empty() && samples.len() == extent, "the decoded PCM has the manifest's native extent");
+            println!("§regions {} ticks at the manifest's {rate} per second, regions of {REGION}, rings {rings:?} on {threads} threads", samples.len());
+            run_rings(threads, &rings, |b| regions_pass(b, &samples));
+        }
+        _ => panic!("usage: bank_kernel identity <in.wav> [threads] | receive <in.s16le> <rate> <extent> [threads] | regions <in.s16le> <rate> <extent> [threads] [rings]"),
     }
     println!("§done {} ns since launch", started.elapsed().as_nanos());
 }
@@ -193,6 +263,22 @@ fn run(threads: u32, pass: impl Fn(u32) -> String + Sync) {
                     if b >= RINGS {
                         break;
                     }
+                    println!("{}", pass(b));
+                }
+            });
+        }
+    });
+}
+
+/// The declared rings, taken in turn by `threads` workers, each printing its ring's line.
+fn run_rings(threads: u32, rings: &[u32], pass: impl Fn(u32) -> String + Sync) {
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    std::thread::scope(|scope| {
+        for _ in 0..threads {
+            scope.spawn(|| {
+                loop {
+                    let i = next.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                    let Some(&b) = rings.get(i) else { break };
                     println!("{}", pass(b));
                 }
             });

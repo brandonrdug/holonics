@@ -4181,9 +4181,9 @@ fn joint_of(members: &[Growth]) -> Growth {
 /// [`ResonatorOperands::step`] is the consumer equation of the tests.
 #[derive(Clone, Debug)]
 pub struct ScalarLatticeKernel {
-    operands: ResonatorOperands,
+    pub(crate) operands: ResonatorOperands,
     lattice: Lattice,
-    binding: std::sync::Arc<KernelBinding>,
+    pub(crate) binding: std::sync::Arc<KernelBinding>,
     hop: i128,
     alpha: BigInt,
     beta: BigInt,
@@ -4508,6 +4508,461 @@ impl ScalarLatticeKernel {
             ResonatorRemainders { rate, state: [vec![Rat::zero(); n], vec![Rat::zero(); n]] },
         ))
     }
+}
+
+// -------------------------------------------------------------------------------------------
+// the region moment: a ring's innovation over a receiving region, relative to its free evolution
+
+/// [definition; agent-inferred, October 10; the
+/// [LibriSpeech programme record](../../../../research/records/2026-10-10_LIBRISPEECH_IS_THE_PAIRED_ACOUSTIC_PROGRAMME_AND_ITS_INGESTION_CONTRACT.md)
+/// §5, N1′; Codex's source review] **A ring's region moment, read relative to its free evolution.** On
+/// the exact linear law a tick is `x′ = A x + B a` (`x = (u, w)`, both realified coordinates kept), with
+/// `A` and `B` read from [`ResonatorOperands::step`] without a lattice. Over a receiving region of `R`
+/// ticks the drive's contribution is the region's moment
+///
+/// ```text
+/// m = Σ_j A^(R−1−j) B a_j = p(A) B        p(z) = Σ_j a_j z^(R−1−j), the region's sample polynomial
+/// ```
+///
+/// On the lattice kernel each tick also carries the remainder's change, `x_(j+1) = A x_j + B a_j +
+/// Σ_i V_i (r_(j,i) − r_(j+1,i))`, `V_i = h e_(u_i) + 2 e_(w_i)`. So `x_end − A^R x_start = m + e_R` with
+/// the tape-free residual `e_0 = 0`, `e_(j+1) = A e_j + Σ_i V_i (r_(j,i) − r_(j+1,i))`. The corrected moment is
+/// the exact drive moment. `A` is the free evolution of the open port (it radiates through `Y`), not a
+/// pure rotation, so subtracting `A^R x_start` removes the whole free term.
+///
+/// It is a receiving face, not an encoding: its fibre is `{a on the PCM lattice : K_R a = m}`, joined over
+/// every ring on the same source `a`, and nothing here reconstructs the source.
+#[derive(Clone, Debug)]
+pub struct RegionReceiver {
+    kernel: ScalarLatticeKernel,
+    coordinate: usize,
+    free: ExactRatMatrix,
+    drive: Vec<Rat>,
+    residual: Vec<Vec<Rat>>,
+    capacity: Rat,
+    stiffness: Rat,
+    powers: std::collections::BTreeMap<usize, IntegralColumns>,
+    columns: std::collections::BTreeMap<usize, IntegralColumns>,
+    residual_columns: std::collections::BTreeMap<usize, Vec<IntegralColumns>>,
+    horner_stride: usize,
+    read_regions: usize,
+    costs: RegionCosts,
+}
+
+/// [definition] **A region receiver's measured costs** (the reviewer's acceptance (vi)), in nanoseconds of wall
+/// time, accumulated over the regions read: the one-time formation of `K_R`'s and the residual's columns and of
+/// `A^R`, and the per-region kernel stream with its residual, the dot, the Horner check and the free evolutions.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct RegionCosts {
+    pub columns: u128,
+    pub residual_columns: u128,
+    pub power: u128,
+    pub stream: u128,
+    pub dot: u128,
+    pub horner: u128,
+    pub evolution: u128,
+    /// The opening and closing reads and the raw and corrected moments' assembly.
+    pub assembly: u128,
+    /// The relative transports' rational forms and classes.
+    pub relative: u128,
+}
+
+/// A region's resident columns in their integral chart: integer numerators over one common denominator, so
+/// that a region's dot accumulates in integers and divides once per entry.
+#[derive(Clone, Debug)]
+struct IntegralColumns {
+    denominator: BigInt,
+    numerators: Vec<Vec<BigInt>>,
+}
+
+impl IntegralColumns {
+    /// `M x` for the matrix held row by row: the integer rows against `x`'s integral chart, one division per entry.
+    fn apply(&self, x: &[Rat]) -> Vec<Rat> {
+        let denominator = crate::ratio::linear::vector::common_denominator(x.iter());
+        let scale = Rat::from_integer(denominator.clone());
+        let numerators: Vec<BigInt> = x.iter().map(|v| (v * &scale).to_integer()).collect();
+        let over = &self.denominator * &denominator;
+        self.numerators
+            .iter()
+            .map(|row| {
+                let sum = row.iter().zip(&numerators).fold(BigInt::zero(), |acc, (a, b)| acc + a * b);
+                Rat::new(sum, over.clone())
+            })
+            .collect()
+    }
+
+    fn of(columns: &[Vec<Rat>]) -> Self {
+        let denominator = crate::ratio::linear::vector::common_denominator(columns.iter().flatten());
+        let numerators = columns
+            .iter()
+            .map(|column| column.iter().map(|x| (x * Rat::from_integer(denominator.clone())).to_integer()).collect())
+            .collect();
+        Self { denominator, numerators }
+    }
+}
+
+/// [definition] **One receiving region's reading**: its native origin tick and extent, the corrected
+/// moment `m`, the lattice residual `e_R`, and the raw `x_end − A^R x_start = m + e_R` it was checked on.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RegionReading {
+    pub origin: usize,
+    pub extent: usize,
+    pub moment: Vec<Rat>,
+    pub residual: Vec<Rat>,
+    pub raw: Vec<Rat>,
+}
+
+/// [definition; Codex's derivation] **The relative transport of two region moments** in the storage metric
+/// `G = diag(k, c)` on the driven coordinate's plane `(u, w)`. The pair `(p, n)` is carried undivided,
+/// with `Q = pᵀGp`, `H = pᵀGn`, `Z = det(p, n)` and `N = nᵀGn`. Where `Q, N > 0` the unique
+/// orientation-preserving `G`-similarity carrying `p` to `n` is `T = (1/Q)[[H, −cZ], [kZ, H]]`, with `T p = n`,
+/// `det T = N/Q` and `TᵀGT = (N/Q) G`. The boost squared is the typed ratio `N/Q`, read as its exact dyadic
+/// exponent. The turn's quadrant comes from the signs of `(H, Z)` and its octant from `H²` against `kcZ²`. The
+/// frame is `(u, w)`, whose orientation is opposite to the section reader's `(w, u)`. Two region endpoints fix
+/// the turn modulo a whole turn only: no winding is read. The kind is the
+/// [`crate::geometry::motion::MoveKind`] law read in `G`: rest, start and stop where a moment is zero, with
+/// no chosen ratio.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RelativeTransport {
+    pub kind: crate::geometry::motion::MoveKind,
+    pub q: Rat,
+    pub h: Rat,
+    pub z: Rat,
+    pub n: Rat,
+    /// The turn's quadrant `0..4` counterclockwise in `(u, w)` from the signs of `(H, Z)`, half-open toward
+    /// the positive turn: `None` where a moment is zero.
+    pub quadrant: Option<u8>,
+    /// Whether the turn lies nearer its quadrant's `H` axis than its `Z` axis (`H² > kcZ²`); `None` where a
+    /// moment is zero or on the diagonal.
+    pub nearer_axis: Option<bool>,
+    /// The exact dyadic exponent `e` with `2^e ≤ N/Q < 2^(e+1)`: `None` where a moment is zero.
+    pub boost: Option<i64>,
+}
+
+impl RegionReceiver {
+    /// The region receiver of `kernel`'s ring, driven on `coordinate`. `A` and `B` are read from the
+    /// ring's exact step on basis states and a basis drive.
+    pub fn of(kernel: &ScalarLatticeKernel, coordinate: usize) -> Result<Self, HnnError> {
+        let operands = &kernel.operands;
+        let n = operands.width();
+        if coordinate >= n {
+            return Err(HnnError::Shape { what: "the region receiver's driven coordinate", expected: n, found: coordinate });
+        }
+        let zero = vec![Rat::zero(); n];
+        let rest = ResonatorRemainders::default();
+        let image = |u: &[Rat], w: &[Rat], a: &[Rat]| -> Result<Vec<Rat>, HnnError> {
+            let step = operands.step(0, a, [u, w], &rest, None)?;
+            Ok([step.state[0].clone(), step.state[1].clone()].concat())
+        };
+        let mut columns = Vec::with_capacity(2 * n);
+        for i in 0..2 * n {
+            let mut basis = vec![Rat::zero(); 2 * n];
+            basis[i] = Rat::one();
+            columns.push(image(&basis[..n], &basis[n..], &zero)?);
+        }
+        let rows = (0..2 * n).map(|r| (0..2 * n).map(|c| columns[c][r].clone()).collect()).collect();
+        let free = ExactRatMatrix::new(rows).map_err(|_| HnnError::Resonator { ring: operands.ring, what: "the free tick is a square matrix" })?;
+        let mut unit = zero.clone();
+        unit[coordinate] = Rat::one();
+        let drive = image(&zero, &zero, &unit)?;
+        let h = operands.step.clone();
+        let residual = (0..n)
+            .map(|i| {
+                let mut v = vec![Rat::zero(); 2 * n];
+                v[i] = h.clone();
+                v[n + i] = integer(2);
+                v
+            })
+            .collect();
+        Ok(Self {
+            kernel: kernel.clone(),
+            coordinate,
+            free,
+            drive,
+            residual,
+            capacity: kernel.binding.capacity.clone(),
+            stiffness: kernel.binding.stiffness.clone(),
+            powers: std::collections::BTreeMap::new(),
+            columns: std::collections::BTreeMap::new(),
+            residual_columns: std::collections::BTreeMap::new(),
+            horner_stride: 1,
+            read_regions: 0,
+            costs: RegionCosts::default(),
+        })
+    }
+
+    /// The costs measured so far.
+    pub fn costs(&self) -> RegionCosts {
+        self.costs
+    }
+
+    /// The free tick `A`.
+    pub fn free(&self) -> &ExactRatMatrix {
+        &self.free
+    }
+
+    /// The drive column `B`.
+    pub fn drive(&self) -> &[Rat] {
+        &self.drive
+    }
+
+    /// `A^ticks` applied to `x`: the power is read once by its owner (`power_reduced`) and held row by row in its
+    /// integral chart as the navigator's resident face.
+    fn free_evolution(&mut self, ticks: usize, x: &[Rat]) -> Result<Vec<Rat>, HnnError> {
+        if !self.powers.contains_key(&ticks) {
+            let started = std::time::Instant::now();
+            let power = self
+                .free
+                .power_reduced(ticks as u64)
+                .map_err(|_| HnnError::Resonator { ring: self.kernel.operands.ring, what: "the free evolution's power" })?;
+            self.powers.insert(ticks, IntegralColumns::of(&power.to_rows()));
+            self.costs.power += started.elapsed().as_nanos();
+        }
+        let started = std::time::Instant::now();
+        let image = self.powers[&ticks].apply(x);
+        self.costs.evolution += started.elapsed().as_nanos();
+        Ok(image)
+    }
+
+    /// `K_R`'s columns `A^(R−1−j) B`, `j = 0..R`, held as the navigator's resident face once read, in their
+    /// integral chart.
+    fn kernel_columns(&mut self, extent: usize) -> Result<IntegralColumns, HnnError> {
+        if let Some(columns) = self.columns.get(&extent) {
+            return Ok(columns.clone());
+        }
+        let started = std::time::Instant::now();
+        let width = self.drive.len();
+        let mut columns = vec![Vec::new(); extent];
+        let mut column = self.drive.clone();
+        for slot in columns.iter_mut().rev() {
+            *slot = column.clone();
+            column = self.free.apply(&column).map_err(|_| HnnError::Shape { what: "the free tick's column", expected: width, found: column.len() })?;
+        }
+        let integral = IntegralColumns::of(&columns);
+        self.columns.insert(extent, integral.clone());
+        self.costs.columns += started.elapsed().as_nanos();
+        Ok(integral)
+    }
+
+    /// Declare the Horner identity `p(A) B = K_R a` to be checked on every `stride`-th region read (the first
+    /// region always), the other two consumer equations on every region. A stride of `0` is refused.
+    pub fn with_horner_stride(mut self, stride: usize) -> Result<Self, HnnError> {
+        if stride == 0 {
+            return Err(HnnError::Unadmitted { reason: "a Horner stride of at least one region" });
+        }
+        self.horner_stride = stride;
+        Ok(self)
+    }
+
+    /// The residual's columns `A^(R−1−j) V_i`, `j = 0..R`, per coordinate `i`, held once read in their integral
+    /// chart.
+    fn residual_kernel(&mut self, extent: usize) -> Result<Vec<IntegralColumns>, HnnError> {
+        if let Some(columns) = self.residual_columns.get(&extent) {
+            return Ok(columns.clone());
+        }
+        let started = std::time::Instant::now();
+        let width = self.drive.len();
+        let mut all = Vec::with_capacity(self.residual.len());
+        for v in &self.residual {
+            let mut columns = vec![Vec::new(); extent];
+            let mut column = v.clone();
+            for slot in columns.iter_mut().rev() {
+                *slot = column.clone();
+                column = self.free.apply(&column).map_err(|_| HnnError::Shape { what: "the residual's column", expected: width, found: column.len() })?;
+            }
+            all.push(IntegralColumns::of(&columns));
+        }
+        self.residual_columns.insert(extent, all.clone());
+        self.costs.residual_columns += started.elapsed().as_nanos();
+        Ok(all)
+    }
+
+    /// **`K_R a`**: the moment as the dot of the region's amplitudes with `A^(R−1−j) B`.
+    pub fn moment(&self, amplitudes: &[Rat]) -> Result<Vec<Rat>, HnnError> {
+        let width = self.drive.len();
+        let mut column = self.drive.clone();
+        let mut moment = vec![Rat::zero(); width];
+        for a in amplitudes.iter().rev() {
+            for (m, c) in moment.iter_mut().zip(&column) {
+                *m += a * c;
+            }
+            column = self.free.apply(&column).map_err(|_| HnnError::Shape { what: "the free tick's column", expected: width, found: column.len() })?;
+        }
+        Ok(moment)
+    }
+
+    /// **`p(A) B` by Horner**: the region's sample polynomial evaluated at the free tick.
+    pub fn horner(&self, amplitudes: &[Rat]) -> Result<Vec<Rat>, HnnError> {
+        let width = self.drive.len();
+        let mut acc = vec![Rat::zero(); width];
+        for a in amplitudes {
+            acc = self.free.apply(&acc).map_err(|_| HnnError::Shape { what: "the free tick's accumulator", expected: width, found: acc.len() })?;
+            for (x, b) in acc.iter_mut().zip(&self.drive) {
+                *x += a * b;
+            }
+        }
+        Ok(acc)
+    }
+
+    /// **One receiving region read on the kernel**: the kernel takes the region's drive (lattice integers on
+    /// the driven coordinate) from `state`, the residual `e_R` is carried tick by tick, and the corrected
+    /// moment is checked three ways: `x_end − A^R x_start − e_R = K_R a = p(A) B`. Refused, typed, when any of
+    /// them disagrees; the kernel state advances only when all hold.
+    pub fn read(&mut self, state: &mut KernelState, drive: &[i128]) -> Result<RegionReading, HnnError> {
+        let ring = self.kernel.operands.ring;
+        let n = self.kernel.width();
+        let extent = drive.len();
+        let unit = self.kernel.lattice().unit();
+        let flat = |x: &([Vec<Rat>; 2], ResonatorRemainders)| [x.0[0].clone(), x.0[1].clone()].concat();
+        let opening = self.kernel.rational(state)?;
+        let origin = state.tick();
+        let mut staged = state.clone();
+        // e_R = Σ_j A^(R−1−j) Σ_i V_i (r_(j,i) − r_(j+1,i)), streamed tick by tick on the resident columns: the
+        // remainder changes are the kernel's integers ρ_j − ρ_(j+1) over P·2^L, read from the carried state alone.
+        let residual_columns = self.residual_kernel(extent)?;
+        let scale = self.kernel.denominator() << self.kernel.lattice().exponent() as usize;
+        let stream_started = std::time::Instant::now();
+        let mut sums: Vec<Vec<BigInt>> = vec![vec![BigInt::zero(); 2 * n]; n];
+        for (j, &a) in drive.iter().enumerate() {
+            let mut tick = vec![0i128; n];
+            tick[self.coordinate] = a;
+            let before: Vec<BigInt> = staged.remainder.clone();
+            self.kernel.tick(&mut staged, &tick)?;
+            for i in 0..n {
+                let change = &before[i] - &staged.remainder[i];
+                if !change.is_zero() {
+                    for (sum, x) in sums[i].iter_mut().zip(&residual_columns[i].numerators[j]) {
+                        *sum += &change * x;
+                    }
+                }
+            }
+        }
+        self.costs.stream += stream_started.elapsed().as_nanos();
+        let mut residual = vec![Rat::zero(); 2 * n];
+        for (i, sum) in sums.iter().enumerate() {
+            let denominator = &residual_columns[i].denominator * &scale;
+            for (e, x) in residual.iter_mut().zip(sum) {
+                *e += Rat::new(x.clone(), denominator.clone());
+            }
+        }
+        let closing = self.kernel.rational(&staged)?;
+        let carried = self.free_evolution(extent, &flat(&opening))?;
+        let assembly_started = std::time::Instant::now();
+        let raw: Vec<Rat> = flat(&closing).iter().zip(&carried).map(|(x, y)| x - y).collect();
+        let moment: Vec<Rat> = raw.iter().zip(&residual).map(|(x, e)| x - e).collect();
+        self.costs.assembly += assembly_started.elapsed().as_nanos();
+        let amplitudes: Vec<Rat> = drive.iter().map(|&a| Rat::from_integer(BigInt::from(a)) * &unit).collect();
+        let columns = self.kernel_columns(extent)?;
+        let dot_started = std::time::Instant::now();
+        let mut sum = vec![BigInt::zero(); 2 * n];
+        for (&a, column) in drive.iter().zip(&columns.numerators) {
+            if a != 0 {
+                for (m, c) in sum.iter_mut().zip(column) {
+                    *m += c * a;
+                }
+            }
+        }
+        let over = &columns.denominator << self.kernel.lattice().exponent() as usize;
+        let dotted: Vec<Rat> = sum.into_iter().map(|x| Rat::new(x, over.clone())).collect();
+        self.costs.dot += dot_started.elapsed().as_nanos();
+        let horner = self.read_regions % self.horner_stride == 0;
+        let horner_started = std::time::Instant::now();
+        let horner_holds = !horner || self.horner(&amplitudes)? == moment;
+        self.costs.horner += horner_started.elapsed().as_nanos();
+        if dotted != moment || !horner_holds {
+            return Err(HnnError::Resonator { ring, what: "a region's corrected moment is its drive moment K_R a = p(A) B" });
+        }
+        self.read_regions += 1;
+        *state = staged;
+        Ok(RegionReading { origin, extent, moment, residual, raw })
+    }
+
+    /// **The relative transport** of region `next` against the free evolution of region `previous`'s moment
+    /// through `next`'s extent, on the driven coordinate's plane.
+    pub fn relative(&mut self, previous: &RegionReading, next: &RegionReading) -> Result<RelativeTransport, HnnError> {
+        let n = self.kernel.width();
+        let carried = self.free_evolution(next.extent, &previous.moment)?;
+        let (i, j) = (self.coordinate, n + self.coordinate);
+        let started = std::time::Instant::now();
+        let transport = relative_transport(
+            [&carried[i], &carried[j]],
+            [&next.moment[i], &next.moment[j]],
+            &self.stiffness,
+            &self.capacity,
+        );
+        self.costs.relative += started.elapsed().as_nanos();
+        Ok(transport)
+    }
+}
+
+/// [definition] **The relative transport of `p` to `n` in `G = diag(k, c)`** ([`RelativeTransport`]). Read in
+/// integers: `p`, `n`, `k` and `c` in their integral charts, the four forms as integers over positive
+/// denominators, the classes from integer signs and comparisons, and only the four stored forms normalized.
+pub fn relative_transport(p: [&Rat; 2], n: [&Rat; 2], k: &Rat, c: &Rat) -> RelativeTransport {
+    use crate::geometry::motion::MoveKind;
+    let chart = |v: [&Rat; 2]| -> (BigInt, [BigInt; 2]) {
+        let d = crate::ratio::linear::vector::common_denominator(v.iter().copied());
+        let scale = Rat::from_integer(d.clone());
+        (d, [(v[0] * &scale).to_integer(), (v[1] * &scale).to_integer()])
+    };
+    let (dp, pi) = chart(p);
+    let (dn, ni) = chart(n);
+    let (kn, kd) = (k.numer().clone(), k.denom().clone());
+    let (cn, cd) = (c.numer().clone(), c.denom().clone());
+    let (kw, cw) = (&kn * &cd, &cn * &kd); // k and c over the common kd·cd
+    let qi = &kw * &pi[0] * &pi[0] + &cw * &pi[1] * &pi[1];
+    let hi = &kw * &pi[0] * &ni[0] + &cw * &pi[1] * &ni[1];
+    let zi = &pi[0] * &ni[1] - &pi[1] * &ni[0];
+    let big_ni = &kw * &ni[0] * &ni[0] + &cw * &ni[1] * &ni[1];
+    let kc = &kd * &cd;
+    let q = Rat::new(qi.clone(), &kc * &dp * &dp);
+    let h = Rat::new(hi.clone(), &kc * &dp * &dn);
+    let z = Rat::new(zi.clone(), &dp * &dn);
+    let big_n = Rat::new(big_ni.clone(), &kc * &dn * &dn);
+    let (p_zero, n_zero) = (qi.is_zero(), big_ni.is_zero());
+    let kind = match (p_zero, n_zero) {
+        (true, true) => MoveKind::Rest,
+        (true, false) => MoveKind::Start,
+        (false, true) => MoveKind::Stop,
+        _ if p[0] == n[0] && p[1] == n[1] => MoveKind::FreeFall,
+        _ if q == big_n => MoveKind::Turn,
+        _ if zi.is_zero() && hi.is_positive() => MoveKind::Boost,
+        _ => MoveKind::TurnAndBoost,
+    };
+    let (quadrant, nearer_axis, boost) = if p_zero || n_zero {
+        (None, None, None)
+    } else {
+        // Half-open quadrants of the turn, cos ∝ H and sin ∝ Z (positive denominators): [0, π/2), [π/2, π),
+        // [π, 3π/2), [3π/2, 2π).
+        let quadrant = if hi.is_positive() && !zi.is_negative() {
+            0
+        } else if !hi.is_positive() && zi.is_positive() {
+            1
+        } else if hi.is_negative() && !zi.is_positive() {
+            2
+        } else {
+            3
+        };
+        // H² against kcZ², both scaled by (kd·cd·dp·dn)²: Hi² against kn·cn·kd·cd·Zi².
+        let axis = &hi * &hi;
+        let cross = &kn * &cn * &kc * &zi * &zi;
+        let nearer = if axis == cross { None } else { Some(axis > cross) };
+        // N/Q = Ni·dp² / (Qi·dn²): its exact dyadic exponent from the bit lengths.
+        let (a, b) = (&big_ni * &dp * &dp, &qi * &dn * &dn);
+        let e0 = a.bits() as i64 - b.bits() as i64;
+        let below = if e0 >= 0 { a < (&b << e0 as usize) } else { (&a << (-e0) as usize) < b };
+        (Some(quadrant), nearer, Some(if below { e0 - 1 } else { e0 }))
+    };
+    RelativeTransport { kind, q, h, z, n: big_n, quadrant, nearer_axis, boost }
+}
+
+/// **The similarity `T = (1/Q)[[H, −cZ], [kZ, H]]`** of a relative transport, `None` where a moment is zero.
+pub fn similarity(transport: &RelativeTransport, k: &Rat, c: &Rat) -> Option<[[Rat; 2]; 2]> {
+    if transport.q.is_zero() || transport.n.is_zero() {
+        return None;
+    }
+    let q = &transport.q;
+    Some([[&transport.h / q, -(c * &transport.z) / q], [k * &transport.z / q, &transport.h / q]])
 }
 
 // -------------------------------------------------------------------------------------------

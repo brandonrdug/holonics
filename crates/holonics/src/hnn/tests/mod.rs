@@ -28,6 +28,7 @@ mod propagation;
 mod ratio;
 mod rebase_boundary;
 mod receiving;
+mod region_moment;
 mod reference;
 mod resonator_deposit;
 mod retention;

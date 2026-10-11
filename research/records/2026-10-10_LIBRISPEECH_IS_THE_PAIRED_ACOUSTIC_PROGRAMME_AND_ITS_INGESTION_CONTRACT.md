@@ -301,3 +301,56 @@ and history at `13f8c734` found that no owner couples an acoustic-driven field w
     - Otherwise the next loop locates the field's own keys on the relative transports (guard 9) and measures
       held-speaker coverage.
     - Empty and plural results are reported as such, and no limit is raised.
+
+## 6. Measured: N1′, each ring read relative to its own free evolution
+
+[measured, developer evidence] ([receipt](receipts/2026-10-10-librispeech-n1/N1PRIME.v1.json); the gate passed; native
+validation to be requested.)
+
+**The owner.** `hnn::ring::RegionReceiver`, with `RegionReading`, `RelativeTransport`, `relative_transport` and
+`similarity`, and the `regions` mode of `examples/bank_kernel`.
+- `A` and `B` are read from the ring's exact step.
+- A region's corrected moment is checked on every region as `x_end − A^R x_start − e_R = K_R a`.
+  - `e_R` is streamed on the resident columns `A^(R−1−j) V` from the kernel's integer remainder changes, so it is
+    independent of the endpoints.
+  - Horner's `p(A) B = K_R a` is checked on the first region and every 64th.
+- The relative transport of `m_(k+1)` against `A^R m_k` is read in integers. It is the reviewer's rational similarity,
+  `T = (1/Q)[[H, −cZ], [kZ, H]]` with `T p = n`, `det T = N/Q` and `TᵀGT = (N/Q) G`, together with the
+  `MoveKind` law's zero cases. Its turn class is the quadrant, with the octant split nearer the `H` or the `Z` axis,
+  and its boost is the exact dyadic exponent of `N/Q`.
+- The 4 `region_moment` tests pass:
+  - the corrected moment on full and partial regions from a nonzero opening, with a nonvacuous residual;
+  - zero under no drive;
+  - the similarity equations and the zero cases;
+  - gain invariance on corrected moments.
+
+**The development path.**
+- Units 1 to 5 stopped at their fixed 120 s, the realization changing each time with no limit raised: the streamed
+  residual, the integral charts of the columns and of `A^R`, then instrumentation.
+- Unit 6 named the cost: the relative transport's big-rational arithmetic, `16621935064` of ring 12's `19712806570` ns
+  forward read.
+- Read in integers, ring 12's span fell from `39406972489` to `11138883168` ns, with classes identical. Ring 23 alone
+  took `32690590520` ns for 197 regions.
+
+**The read.** The first utterance of each of the first three training speakers in sorted order (`19-198-0000`,
+`26-495-0000`, `27-123349-0000`), declared before reading, on 24 rings with 12 threads.
+- Walls: `36085224231`, `163741090447` and `209012055602` ns, against projections of 65, 321 and 421 s and deadlines
+  of 90, 360 and 470 s.
+- Peak resident sets: 320276, 1444780 and 1874784 KiB. The projection said under 600 MiB; the column, power and
+  reading caches were not in it. That projection error is recorded.
+- Every region's identities held. The sign flip negated every corrected moment and every raw lattice moment exactly,
+  and left every transport identical.
+- **Decision: not refused.** On no ring of any utterance do near-identity transports (`|turn| < π/4`) reach 9/10. They
+  run from 30 of 196 to 348 of 1268, about one fifth to one third. The face reads movement beyond the bank's free
+  evolution.
+- **The boosts by ring.** On slow rings the boost exponents spread both ways, from about −14 to about 14. On fast
+  rings, whose memory (about `32/t` ticks) is shorter than a region, they are positive and large (ring 23: 3 to 27).
+  Such a ring forgets most of a region within it, so its relative transport mostly reads the new innovation.
+
+**Scope.**
+- This is a receiving face, not an encoding. Its fibre is `K_R a = m`, joined over all rings on the same source, with
+  the classes' receiving-grain fibre beside it.
+- A non-identity distribution says the face is not the bank's free evolution. It does not say the movement is learnable
+  speech structure.
+- That is the next loop: the field's own keys located on this face (guard 9), with the key families fixed from
+  training and the held-speaker coverage read on `dev-clean`, at a projection made from these costs.
