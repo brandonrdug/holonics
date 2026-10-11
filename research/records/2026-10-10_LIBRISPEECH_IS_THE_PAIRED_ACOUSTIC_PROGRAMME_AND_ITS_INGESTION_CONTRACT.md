@@ -1058,3 +1058,15 @@ Lean `TargetFace`, checked exactly per arrival, not formal-checked] (`hnn::wave:
   - The prior, the receiving representation, the passage's drift and the update remain open hypotheses. No
     impossibility is claimed, and no unseen speaker was read. The later passage was taught after each prediction:
     a continuing prequential passage, not an untouched held-out set.
+
+[measured, independent native validation; Codex's sole validation queue at `115a52d7`, source accepted (8b13b236)]
+**The prequential test, reproduced** ([receipt](receipts/2026-10-10-librispeech-n4/N4_PREQUENTIAL_NATIVE.v1.json)).
+- The definitive pin differs from `4c6990c4` only in its boundary label (now "before target 16001 (pressure index
+  16000)") and a printed shared `½vGv`.
+- Gate (63 tests) and release passed. The full read exited 0 in `568895909265` ns against the projection
+  `2485708075718` ns (deadline 2486 s), peak 23884 KiB.
+- Every slot's exact readings equal the developer read's (31440 of 31440), and the e61 readings that the two
+  passes share match (31439).
+- The acceptance conditions hold: first later equality, the full accounting, and the frozen face, online map and
+  field commit unchanged.
+- **H1 holds and the usefulness gate fails**, at the ratios above.
