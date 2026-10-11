@@ -353,6 +353,39 @@ impl Founding {
     }
 }
 
+/// The words of a matrix: its rows, its columns and its entries row by row.
+fn matrix_words(matrix: &ExactRatMatrix) -> String {
+    std::iter::once(matrix.rows().to_string())
+        .chain(std::iter::once(matrix.columns().to_string()))
+        .chain(matrix.entries().iter().map(ToString::to_string))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+impl Founding {
+    /// The exact text: one keyed line per part (a continuation's declaration of the passage it
+    /// continues).
+    fn text(&self) -> String {
+        let ratios = |values: &[Rat]| values.iter().map(ToString::to_string).collect::<Vec<_>>().join(" ");
+        let counts = |values: &[usize]| values.iter().map(ToString::to_string).collect::<Vec<_>>().join(" ");
+        format!(
+            "founding-extents {}\nfounding-material {} {} {} {} {}\nfounding-vertices {}\nfounding-incidence {}\nfounding-capacity {}\nfounding-weights {}\nfounding-dissipation {}\nfounding-boundary {}\n",
+            counts(&self.extents),
+            self.bulk,
+            self.density,
+            self.viscosity,
+            self.step,
+            self.fibre,
+            counts(&self.vertices),
+            matrix_words(&self.incidence),
+            ratios(&self.capacity),
+            ratios(&self.weights),
+            matrix_words(&self.dissipation),
+            matrix_words(&self.boundary),
+        )
+    }
+}
+
 /// [definition; agent-inferred, October 11] **The declaration of the law a comparison was produced
 /// under**: the founding declaration and the stiffness weights the law carried. A comparison of
 /// another declaration is not this passage's, whatever its primal readings.
@@ -937,11 +970,19 @@ impl ReturnChart {
 /// their carried remainders, and its deposit count. A remount opens the bank's state through a
 /// producer declared at that clock reading (G14: the opening commit is the bound clock's reading),
 /// re-founds the Holarchy from the founding declaration with the carried material, and continues:
-/// no passage is replayed. It is issued by [`CrossMediumPassage::continuation`], written by
-/// [`Continuation::text`] and read back by [`Continuation::read`]; a remount checks every part
-/// against the founding declaration before any tick.
+/// no passage is replayed. It carries the **identity of the founding declaration** it continues
+/// (the medium, the placement, the founding bank's incidence coordinates, capacities, stiffness
+/// weights, dissipation and boundary, and the reservoir's temperature; [`Founding`]), by value, as
+/// `Constitution::continued` carries the constitution's: the restored running dynamics depend on
+/// the carried material alone, but the declared receiving family is a function of the founding
+/// stiffness, so a remount on a founding that differs only there would restore the same dynamics
+/// under another receiver. It is issued by [`CrossMediumPassage::continuation`], written by
+/// [`Continuation::text`] and read back by [`Continuation::read`]; a remount refuses another
+/// founding declaration and checks every other part against it before any tick.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Continuation {
+    founding: Founding,
+    temperature: Rat,
     clock: u64,
     pressure: Vec<Rat>,
     velocity: Vec<Rat>,
@@ -958,7 +999,9 @@ impl Continuation {
     pub fn text(&self) -> String {
         let row = |values: &[Rat]| values.iter().map(ToString::to_string).collect::<Vec<_>>().join(" ");
         format!(
-            "cross-medium continuation v1\nclock {}\npressure {}\nvelocity {}\ncommit {}\nbank {}\nweights {}\ngrains {}\ncarried {}\ndeposits {}\n",
+            "cross-medium continuation v2\n{}temperature {}\nclock {}\npressure {}\nvelocity {}\ncommit {}\nbank {}\nweights {}\ngrains {}\ncarried {}\ndeposits {}\n",
+            self.founding.text(),
+            self.temperature,
             self.clock,
             row(&self.pressure),
             row(&self.velocity),
@@ -975,7 +1018,7 @@ impl Continuation {
     pub fn read(text: &str) -> Result<Self, FluidError> {
         let malformed = || refused("a continuation's text reads line by line, every value an exact ratio");
         let mut lines = text.lines();
-        if lines.next() != Some("cross-medium continuation v1") {
+        if lines.next() != Some("cross-medium continuation v2") {
             return Err(malformed());
         }
         let mut field = |key: &str| -> Result<Vec<String>, FluidError> {
@@ -989,9 +1032,61 @@ impl Continuation {
         let ratios = |words: Vec<String>| -> Result<Vec<Rat>, FluidError> {
             words.iter().map(|word| word.parse::<Rat>().map_err(|_| malformed())).collect()
         };
+        let counts = |words: Vec<String>| -> Result<Vec<usize>, FluidError> {
+            words.iter().map(|word| word.parse::<usize>().map_err(|_| malformed())).collect()
+        };
         let count = |words: Vec<String>| -> Result<u64, FluidError> {
             words.first().ok_or_else(malformed)?.parse::<u64>().map_err(|_| malformed())
         };
+        let matrix = |words: Vec<String>| -> Result<ExactRatMatrix, FluidError> {
+            let (rows, columns) = match (words.first(), words.get(1)) {
+                (Some(rows), Some(columns)) => (
+                    rows.parse::<usize>().map_err(|_| malformed())?,
+                    columns.parse::<usize>().map_err(|_| malformed())?,
+                ),
+                _ => return Err(malformed()),
+            };
+            let entries = ratios(words[2..].to_vec())?;
+            if rows.checked_mul(columns) != Some(entries.len()) {
+                return Err(malformed());
+            }
+            let dense = (0..rows)
+                .map(|row| entries[row * columns..(row + 1) * columns].to_vec())
+                .collect();
+            Ok(ExactRatMatrix::shaped(rows, columns, dense)?)
+        };
+        let extents = counts(field("founding-extents")?)?;
+        let material = field("founding-material")?;
+        if material.len() != 5 {
+            return Err(malformed());
+        }
+        let [bulk, density, viscosity, step] = <[Rat; 4]>::try_from(ratios(material[..4].to_vec())?)
+            .map_err(|_| malformed())?;
+        let fibre = material[4].parse::<usize>().map_err(|_| malformed())?;
+        let vertices = counts(field("founding-vertices")?)?;
+        let incidence = matrix(field("founding-incidence")?)?;
+        let capacity = ratios(field("founding-capacity")?)?;
+        let founding_weights = ratios(field("founding-weights")?)?;
+        let dissipation = matrix(field("founding-dissipation")?)?;
+        let boundary = matrix(field("founding-boundary")?)?;
+        let founding = Founding {
+            extents,
+            bulk,
+            density,
+            viscosity,
+            fibre,
+            step,
+            vertices,
+            incidence,
+            capacity,
+            weights: founding_weights,
+            dissipation,
+            boundary,
+        };
+        let temperature = ratios(field("temperature")?)?
+            .into_iter()
+            .next()
+            .ok_or_else(malformed)?;
         let clock = count(field("clock")?)?;
         let pressure = ratios(field("pressure")?)?;
         let velocity = ratios(field("velocity")?)?;
@@ -1005,6 +1100,8 @@ impl Continuation {
         let carried = ratios(field("carried")?)?;
         let deposits = count(field("deposits")?)?;
         Ok(Self {
+            founding,
+            temperature,
             clock,
             pressure,
             velocity,
@@ -1070,6 +1167,8 @@ impl CrossMediumPassage {
         reservoir: Reservoir,
     ) -> Result<Self, FluidError> {
         let rest = Continuation {
+            founding: Founding::declared(&medium, &vertices, &bank),
+            temperature: reservoir.temperature().clone(),
             clock: 0,
             pressure: zeros(medium.torus().vertices()),
             velocity: zeros(medium.torus().edges()),
@@ -1100,6 +1199,16 @@ impl CrossMediumPassage {
                 what: "a cross-medium passage over the full medium",
                 reason: "its return owes the transport's variation B(δu, ·) and its finite cross term; the passage runs the acoustic law",
             }));
+        }
+        // [definition; agent-inferred, October 11] The continuation continues the passage it was
+        // issued by: the founding declaration it carries, by value, is the one supplied (the
+        // pattern of `Constitution::continued`), whatever the carried material would restore.
+        if continuation.founding != Founding::declared(&medium, &vertices, &founding)
+            || continuation.temperature != *reservoir.temperature()
+        {
+            return Err(refused(
+                "a remount continues the founding declaration its continuation carries: the medium, placement, founding bank and reservoir",
+            ));
         }
         let torus = medium.torus();
         if continuation.pressure.len() != torus.vertices()
@@ -1187,6 +1296,8 @@ impl CrossMediumPassage {
     pub fn continuation(&self) -> Continuation {
         let reached = self.held.reached().state();
         Continuation {
+            founding: self.declared.clone(),
+            temperature: self.reservoir.temperature().clone(),
             clock: self.fluid.clock(),
             pressure: self.fluid.pressure().to_vec(),
             velocity: self.fluid.velocity().to_vec(),

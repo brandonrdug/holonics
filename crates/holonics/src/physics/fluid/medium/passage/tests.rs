@@ -528,27 +528,31 @@ fn a_face_preserving_relabelling_moves_no_receipt() {
     println!("(f) kept: every balance, news value, mode reading (lines, points, quadrances, windings), score, step, probe and storage return");
 }
 
-/// A one-node bank on the incidence rows `rows` (branches × nodes), capacities and stiffness weights
-/// `[1, 1]`, no dissipation and one boundary port, with a short arrival beside the port. The rows
-/// `[1; 2]` and `[2; 1]` give the same `C = K = 5` (Codex's counterexample).
-fn one_node(rows: [i64; 2]) -> (CrossMediumPassage, Arrival) {
-    let medium = medium();
-    let torus = medium.torus().clone();
-    let bank = Bank::found(
+/// A one-node bank on the incidence rows `rows` (branches × nodes), capacities `[1, 1]`, the given
+/// stiffness weights, no dissipation and one boundary port.
+fn one_node_bank(rows: [i64; 2], stiffness: [i64; 2]) -> Bank {
+    Bank::found(
         Parametron::new(
             ExactRatMatrix::new(rows.iter().map(|r| vec![integer(*r)]).collect()).unwrap(),
             vec![Rat::one(); 2],
-            vec![Rat::one(); 2],
+            stiffness.iter().map(|w| integer(*w)).collect(),
         )
         .unwrap(),
         ExactRatMatrix::zero(1, 1).unwrap(),
         ExactRatMatrix::new(vec![vec![integer(1)]]).unwrap(),
     )
-    .unwrap();
+    .unwrap()
+}
+
+/// The one-node passage on `rows` with stiffness weights `[1, 1]`, and a short arrival beside the
+/// port. The rows `[1; 2]` and `[2; 1]` give the same `C = K = 5` (Codex's counterexample).
+fn one_node(rows: [i64; 2]) -> (CrossMediumPassage, Arrival) {
+    let medium = medium();
+    let torus = medium.torus().clone();
     let passage = CrossMediumPassage::found(
         medium,
         vec![torus.vertex(&[1, 0])],
-        bank,
+        one_node_bank(rows, [1, 1]),
         Reservoir::new(integer(3)).unwrap(),
     )
     .unwrap();
@@ -627,6 +631,60 @@ fn a_finite_return_reads_only_the_return_issued_for_its_comparison() {
     let pb = b.receive(&arrival).unwrap();
     let r_b = b.returned(&pb).unwrap();
     assert!(a.finite_return(&first, &r_b, &second).is_err());
+}
+
+/// **A remount continues the founding declaration its continuation carries.** The continuation
+/// carries the medium, the placement, the founding bank (incidence coordinates, capacities, stiffness
+/// weights, dissipation, boundary) and the reservoir, by value. A founding that differs only in its
+/// founding stiffness (the same incidence, `C`, `D` and `P`) accepts the carried weights and restores
+/// the same running dynamics, yet the declared receiving family is a function of the founding
+/// stiffness, so later modal perception would differ: the remount is refused, as is a founding of
+/// another incidence, placement, reservoir or tick. The same declaration remounts, in memory and from
+/// the exact text.
+#[test]
+fn a_remount_refuses_another_founding_declaration() {
+    let (mut a, arrival) = one_node([1, 2]);
+    a.receive(&arrival).unwrap();
+    let continuation = a.continuation();
+    let text = continuation.text();
+    assert_eq!(Continuation::read(&text).unwrap(), continuation);
+    let torus = medium().torus().clone();
+    let boundary = vec![torus.vertex(&[1, 0])];
+    let remount = |medium: FluidMedium, vertices: Vec<usize>, bank: Bank, temperature: i64| {
+        move |continuation: &Continuation| {
+            CrossMediumPassage::remount(
+                medium,
+                vertices,
+                bank,
+                Reservoir::new(integer(temperature)).unwrap(),
+                continuation,
+            )
+        }
+    };
+    let same = || remount(medium(), boundary.clone(), one_node_bank([1, 2], [1, 1]), 3);
+    assert!(same()(&continuation).is_ok());
+    assert!(same()(&Continuation::read(&text).unwrap()).is_ok());
+    let declined = |result: Result<CrossMediumPassage, FluidError>| {
+        matches!(
+            result,
+            Err(FluidError::Holon(HolonError::ConformanceFailed { what }))
+                if what.starts_with("a remount continues the founding declaration")
+        )
+    };
+    // Only the founding stiffness changed: the carried weights [1, 1] fit the bank.
+    assert!(declined(remount(medium(), boundary.clone(), one_node_bank([1, 2], [1, 2]), 3)(&continuation)));
+    // Another incidence, placement, reservoir, tick.
+    assert!(declined(remount(medium(), boundary.clone(), one_node_bank([2, 1], [1, 1]), 3)(&continuation)));
+    assert!(declined(remount(medium(), vec![torus.vertex(&[3, 0])], one_node_bank([1, 2], [1, 1]), 3)(&continuation)));
+    assert!(declined(remount(medium(), boundary.clone(), one_node_bank([1, 2], [1, 1]), 5)(&continuation)));
+    let quarter = FluidMedium::acoustic(
+        CubicalTorus::new(vec![6, 6]).unwrap(),
+        FluidMaterial::new(Rat::one(), Rat::one(), Rat::zero()).unwrap(),
+        Fibre::Real,
+        rat(1, 4),
+    )
+    .unwrap();
+    assert!(declined(remount(quarter, boundary.clone(), one_node_bank([1, 2], [1, 1]), 3)(&continuation)));
 }
 
 /// **The open nonlinear residual, measured** (Codex's condition 1, its second branch): the full

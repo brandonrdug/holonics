@@ -75,3 +75,13 @@ a half). The counterexample line in `join1_tests.log` gives the exact returns `[
 
 Files of this loop: `join1_tests.log` (`final1`), `join1_gate.log` (`gate3`), `source_join1.sha256` (the changed source
 files of the join 1 tree). Every log has the worktree path replaced by `<worktree>`.
+
+### Join 2: the continuation carries its founding declaration
+
+| Run | Command | Projection | Deadline | Wall (ms) | Largest child peak | Outcome |
+|---|---|---|---|---|---|---|
+| `check` | `cargo check -p holonics --all-targets` | ≤ 30 s | 300 s | 8,928 | 1,789,710,336 | exit 0 |
+| `tests1` | the passage tests, with `a_remount_refuses_another_founding_declaration` (`join2_tests.log`) | ≤ 150 s | 300 s | 73,986 | 4,317,396,992 | 9 passed, 1 ignored; every reading equals join 1's except the continuation text, 19644 → 19917 bytes |
+| `gate1` | `tools/gate.sh` (`join2_gate.log`) | ≤ 30 s | 300 s | 30,876 | 2,937,516,032 | check ok, guard-lints ok, guard-doctests 75 passed and the inherited G14 `ReturnCapability` failure |
+
+Files: `join2_tests.log`, `join2_gate.log`, `source_join2.sha256`.

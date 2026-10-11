@@ -220,8 +220,8 @@ remainder is carried, so its closed account is `0 + 0`, `Certified`. F9: the fou
   the Gaussian field. This is why the declared receiving family keeps the founding charts.
 
 **(e) Continuation (C5).** After a first reception and deposit (the 16-tick span with an 8-tick burst), the
-continuing passage, a warm remount (its in-memory continuation) and a cold remount (its exact text, 19644 bytes,
-read back) each received the arrival again and deposited. All three gave equal perceptions (every tick's balance,
+continuing passage, a warm remount (its in-memory continuation) and a cold remount (its exact text, 19917 bytes
+with the founding declaration below, read back) each received the arrival again and deposited. All three gave equal perceptions (every tick's balance,
 news, mode reading and score), equal deposit readings (covector, step, probes, landings, `ε`, storage return) and
 equal continuations. The second deposit's weights are `1/64`, `61/16` and `257/64`.
 
@@ -278,6 +278,18 @@ source-moment and clocked-ring owners, whose adjoints need no trajectory, are no
   it is not the HNN's opening/commit rule, which the passage does not copy, and no endpoint of the foreign passage
   is reversed. A comparison after a material update is read afresh at the contemporary material, never by reusing
   an old covector: a perception of the predecessor law is refused by `returned`, `deposit` and `recompared`.
+- **A continuation carries the identity of its founding declaration** (join 2, after Codex's review). It stores the
+  point, weights, grains, carried remainders and clock, but a remount overlays the weights on a caller-supplied founding
+  bank. With only the founding stiffness changed (the same incidence, `C`, `D` and `P`), the carried weights fit and the
+  restored running dynamics are identical, yet `ReceivingFamily::of` builds a different founding chord, so later modal
+  perception differs. The continuation now carries the founding declaration by value, as an exact keyed text: the
+  torus's extents, the material's bulk modulus, density and viscosity, the fibre's width and the tick, the boundary
+  vertices in port order, the founding bank's incidence, capacities, stiffness weights, dissipation and boundary, and
+  the reservoir's temperature. A remount whose supplied declaration differs is refused before any state is opened
+  (the pattern of `Constitution::continued`). The test
+  `a_remount_refuses_another_founding_declaration` remounts the same declaration in memory and from its exact text,
+  and refuses a founding that differs only in its stiffness, and one of another incidence, placement, reservoir or
+  tick. The text grows from 19644 to 19917 bytes; every reading of (a)–(f) is otherwise line for line unchanged.
 - **A learning bank's stiffness weights are strictly positive.** This is the consumer's own hypothesis: the
   deposit's trust scale divides by each weight. Full-rank storage does not imply it. Codex's counterexample is one
   node with incidence `[1; 1]` and capacities and stiffnesses `[1, 0]`, where `diag(K, C) = I` with a zero
@@ -307,6 +319,8 @@ boundary and arrival, from rest, against the acoustic law, for 6 turns.
 
 ## 3. Refusals kept
 
+- `CrossMediumPassage::remount` refuses a founding declaration (medium, placement, founding bank, reservoir) other
+  than the one its continuation carries.
 - `CrossMediumPassage::remount` refuses the full medium. Its return owes the transport's variation `B(δu, ·)` and the
   finite cross term `B(δu, δv)`, and no frozen-advector return is admitted (Codex's condition 1). The residual is
   measured instead (§2, the open residual).
