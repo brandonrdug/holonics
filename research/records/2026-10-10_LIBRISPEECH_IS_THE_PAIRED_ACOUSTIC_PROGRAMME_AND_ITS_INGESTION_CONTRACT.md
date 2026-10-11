@@ -2129,3 +2129,21 @@ review pending at the R3 pin]
   - **Not chosen now** (agent-inferred, a scope choice): deploying `g_A, g_T` into the producers. The measured norm
     change locates base-dependence, not its sub-cause, so this deferral is not a consequence of a proved free-component
     cause.
+- **S8, outcome** (accepted pin 52296acf9; Brandon's approval at 14:30 UTC; run once under S6; receipt
+  `receipts/2026-10-10-librispeech-n4/s8/S8_READ.md`, log `s8read.log`).
+  - The run exited 0 at 136234661195 ns, against the fixed 271 s deadline.
+  - The job's peak was 175042560 bytes under its 1073741824-byte cap. It was admitted before native work and quiescent
+    after, and the slice's memory.events read zero.
+  - **A0 TRUE:** the raw contacts' 58 scientific lines equal S7's, with timings stripped.
+  - **A1 TRUE:** `Δ_news(W_C) = 437605/2⁴³ > 0 > Δ_news(W_S) = −775327/2⁴³`.
+  - **A2 TRUE:** `C_news`'s seen-input columns are `[true, true]`, which S5 and S7 did not attain.
+  - **Held, comparative:** `C_news` reads `[true, true]` with `Δ = 1344307/2⁴³`; `S_news` reads `[false, true]` with
+    `Δ = −1258073/2⁴³`.
+  - **D1:** the news is strongly base-dependent: `‖v(dep) − v′‖²` exceeds `‖v(dep)‖²` for both transcripts.
+  - **D2:** on S7's correct raw contact, seen read, `M_raw = 110203/2⁴³` is carried by the free part
+    (`M_free = 194273/2⁴³`, `M_news = −42035/2⁴²`). The same `W` read on news would still fail a column, so `C_news`'s
+    success comes from its own news deposition.
+  - **D3:** every news arm releases class 27 (the space), which is also the free read's own face. The release does not
+    depend on the audio: no decoded text and no recognition.
+  - **Not established:** generalization, base-independence, a sole cause of S7's failure, or any listening output.
+    The acquisition passage ran over its unit bound by 1045517246 ns (telemetry under S6).
