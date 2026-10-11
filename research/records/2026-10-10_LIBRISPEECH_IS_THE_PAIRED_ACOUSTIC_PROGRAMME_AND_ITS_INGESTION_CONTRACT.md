@@ -1618,3 +1618,42 @@ review pending at the R3 pin]
     branches over the transitions' next lifts and keeps this family symbolically keeps every free coordinate without
     enumerating it. It is the complete owner for passages that visit a class once, and it is owed. The enumerating
     owner built here is bounded to fixtures whose moves are pinned.
+- **R3.2: the driven entrance, proposed for review before implementation** (agent-inferred, October 11; Codex
+  4dc54fbd, f3b7c828; not adopted until the reviewer has discussed it).
+  - **What the endpoint needs.** The paired endpoint needs no autonomous transcript transport. The consumer is
+    already driven:
+    - `Encoded::through` maps codes to classes through labels and never regenerates the passage;
+    - `Field::step_occurrence` steps by each observed class;
+    - `check_step` verifies the move and the squares at the reached lift;
+    - `PassageChart::located` already opens non-orbit passages at their fewest-patch keys.
+    The one blocker is admission: a located chart needs a One fibre, and no transcript read set gives one.
+  - **The recovered law** (Codex f3b7c828). `PassageChart::moment` is the source ring's own moment chart: the
+    rotor's advances as transports, and each class entering at node 0, `B e_x = e_0 ⊗ e_x`. `Encoding::found` (the
+    `Closure` owner) founds it, with the injection square `E(T_a x + B e_u) = U_a E x + J e_u`, `J = E B`. The
+    September 29 record checks the moment's reduced recurrence against `SourceMoment` on 200 cells. Today
+    `Encoded::through` refuses this chart, because its classes would be the exterior codes.
+  - **The proposed admission**, `Encoded::driven`:
+    - the chart is the field's own moment chart, founded and with its three squares checked;
+    - each exterior code becomes a field class by causal first-arrival order: a class's index is fixed at the code's
+      first arrival and never revised. This is the location's own gauge convention, it reads only equality, and it
+      never reads a later occurrence or any target;
+    - the step is the field's declared selective step, no located advance;
+    - codes past the field's alphabet are refused (`Fold`), and unfounded injection directions stay in the Preimage
+      Fibre, never a fabricated class.
+  - **The consumer chain.** `SourceMoment::ingest`, then the receivers, then the producing `R_T`, then
+    `stage_endpoint`/`receive_endpoint` (the R3 owner), with deposits under `TargetReceiving`. `DamagedSection` is not
+    widened.
+  - **The acceptance, to be fixed with the reviewer.**
+    - *Relabelling.* For twelve permutations `π`, the encoded cells, `D`, the fibre and the `SourceMoment` after ingest
+      are equal on `π∘x`, so the codec's values are invisible.
+    - *Squares at the consumer.* The founded squares hold on the reached states, and the moment's reduced recurrence
+      equals the ingest.
+    - *Causality.* Admitting a prefix gives that prefix's classes unchanged when the passage is extended.
+    - *The paired consumer.* A fixture utterance's driven entry yields a terminal carrier that `stage_endpoint`
+      consumes. This is representation only; no capability or benefit claim.
+  - **Failure risks, named before design.**
+    - The codec grain as architecture: refused unless the relabelling acceptance holds.
+    - An authored routine: the first-arrival order is equality-only, and nothing is chosen per code.
+    - An index of contexts: no cell-to-successor table.
+    - Seen material graded as unseen: no capability claim.
+    - The unit-affine owner (R3.1) is not a prerequisite. It stays an optional context capability.
