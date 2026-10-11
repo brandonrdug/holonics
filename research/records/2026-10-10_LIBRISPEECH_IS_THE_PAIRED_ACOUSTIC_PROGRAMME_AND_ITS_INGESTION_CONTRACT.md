@@ -758,3 +758,71 @@ source. Its outcome depends on four things, which the diagnostic (§11) separate
 Persistence and the zero-drive continuation read more recent source information, the source's own state, and are
 named as such when compared. The online and hindsight maps use the identical delayed pairs, so their comparison
 isolates the update history within this representation.
+
+## 11. The discriminating diagnostic: what the delayed receiving chart predicts
+
+[definition; Codex's acceptance 4d477a48, with 93228b3b and 37cfc449; agent-inferred where marked] **The read**
+(`bank_kernel learn` at `3b85ddb4`).
+- **Five readings of the same target** `y_(k+1)`, the source ring's reading after arrival `k + 1`:
+  - the online bounded map `W f_k`, before its step in training and frozen after;
+  - zero;
+  - the hindsight map `W* f_k`: the exact least squares `W* Z = H` on the identical delayed training pairs,
+    `Z = Σ f fᵀ`, `H = Σ y fᵀ`. It is a reading, never deposited or fed to the field.
+  - persistence `R(s_k)`;
+  - the zero-pressure continuation `y_free = R(F_L(s_k, r_k; 0))`: the port's own step at the retained state and
+    remainders, not committed.
+- **Who sees what.** The last two read the source's own prior state, which holds `a_k`. They are richer-observation
+  references, not learners with matched information. The anchor `f_k` reaches the pressures only through
+  `a_(k−1)`.
+- **The identity.** Each reading's `Φ = ½ eᵀGe + ½ vᵀGv − eᵀGv` (`e = p − y_free`, `v = y − y_free`) is certified
+  exactly at every tick. The signed cross term is kept, and none of the terms is a prediction floor.
+- **Training.** The objectives of `W*`, the final online map and zero are read exactly on the training population
+  through `Z`, `H`, `Q`.
+- **The freeze.** The map, its remainders and its clock are held frozen across the later ticks and checked equal
+  at the end.
+
+[measured, developer evidence; gate 1, `map_carry` 5/5 and `recording` 7/7 passed at `3b85ddb4`]
+([receipt](receipts/2026-10-10-librispeech-n4/N4_DIAGNOSTIC.v1.json))
+- **The units.**
+  - The pilot, 40 + 20: wall `179035453` ns.
+  - The range unit, 2000 + 500: wall `7221869220` ns against a projection of 23.02 s.
+  - The full read, 16000 + 15440: per-unit bound `10043280` ns (the largest of each stage over all measurements),
+    projection `315778070256` ns, deadline 316 s. Wall `93927901273` ns, peak 13452 KiB. The per-unit and
+    cumulative guards were both armed, and neither fired.
+- **The Gram** has rank 4 of 4, and `W* Z = H` is checked.
+- **The training population.** Ordered exactly: `W*` < zero < the final online map. The online map, after 15998
+  certified own-sample decreases, fits its own training pairs worse than predicting nothing.
+- **The later ticks, 16001 to 31440.** Sums over zero's sum, with counts below zero:
+
+  | reading | `Σ Φ / Σ Φ_zero` | ticks below zero (of 15440) |
+  |---|---|---|
+  | online map (same information) | `[159/100, 160/100)` | 3209 |
+  | hindsight `W*` (same information) | `[102/100, 103/100)` | 8140 |
+  | persistence (richer) | `[12/100, 13/100)` | 15210 |
+  | zero-pressure continuation (richer) | `[0, 1/100)` | 15224 |
+
+  - The forced response's energy `½ vᵀGv` is under `1/100` of zero's.
+  - The hindsight map's sum is below zero's in the 2000-tick segments from 16001, 18001, 24001 and 26001, and above
+    it from 20001, 22001, 28001 and 30001.
+
+[measured; conditional observations, not verdicts (acceptance C, E)] **What the readings show.**
+- **The target is almost all the ring's own continuation.** The source's own prior state, propagated one tick
+  with no new pressure, leaves under `1/100` of zero's energy. The newly arriving pressure contributes little to
+  the next reading, so a predictor holding the source's own state would predict it well.
+- **Same information, two predictors.** Both use the identical delayed anchor.
+  - The fixed hindsight map is level with zero in sum, below it at 8140 of 15440 ticks, and alternates by
+    segment.
+  - The online map is far above zero and fits even its training population worse than zero, after every one of
+    its steps decreased its own sample.
+  - The online update history within this chart is therefore poor (item E). The largest certified step, a near-full
+    projection on each sample, leaves a map fit to the last samples.
+- **The delayed chart itself.** A fixed map fitted in hindsight on a passage, read on the next passage of the same
+  recording, does not hold the relation between this anchor and the ring's reading. The alternatives stay open:
+  - the relation's drift across the recording (the segments alternate);
+  - the anchor's conditioning (it is small: `‖f‖₁` from `1/256` to `7/2048` in the pilot);
+  - the latency of two pressures (ordinary causal propagation, §10).
+  No step law is excluded by this read, and neither is a stateful or nonlinear receiver.
+
+The record's next subject is set by these measurements:
+- the online update law's step within its certificate;
+- a receiving representation whose relation to the source's continuation is located rather than fitted.
