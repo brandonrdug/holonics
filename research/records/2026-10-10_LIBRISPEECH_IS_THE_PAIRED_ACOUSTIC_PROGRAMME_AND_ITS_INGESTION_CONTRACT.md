@@ -2009,3 +2009,24 @@ review pending at the R3 pin]
       were not learned" until the target shift and the residual are separated this way.
     - Building it needs the contacts' `H`, `B` and `W` and the carriers `f_i`, printed as exact series. That is a later
       source change, reviewed before use. S7 at `6b0815a7` runs unchanged.
+- **S7, outcome** (6b0815a7, run once under S6 in the established enclosure; receipt
+  `receipts/2026-10-10-librispeech-n4/s7/S7_READ.md`, log `s7read.log`).
+  - The run exited 0 at 206479604567 ns, against the fixed 266 s deadline: measured over projected
+    `206479604567/265879207810`.
+  - The job's peak was 175423488 bytes under its 1073741824-byte cap. It was admitted before native work and quiescent
+    after. The slice's `memory.events` read zero.
+  - Both arms' two deposits were accepted and moved, absorbed 2. The contact objectives on their own retained statistics
+    were C `−483136055717/2⁵⁹` (cumulative) and `−966563146149/2⁵⁹` (absorbed); S `−255598501161/2⁵⁸` and
+    `−510979185961/2⁵⁸`.
+  - **The fixed acceptance holds:** `Δ(W_C) = 28559/2⁴² > 0 > Δ(W_S) = −181723/2⁴¹` on the fresh reception of the seen
+    inputs. The receiver's reception of those inputs is causally sensitive to the deposit assignment.
+  - **Held transfer, comparative:** `Δ_held(W_C) = 62081/2⁴¹` and `Δ_held(W_S) = −1001253/2⁴³`, with difference
+    `1249577/2⁴³`.
+  - **Matched columns are not attained by either contact on either pair:** C reads `[false, true]` on both pairs, and S
+    reads `[false, false]`.
+  - **The new diagnostics separate `b`.** `b = N + M` exactly, and `b > 0` in every read. It is carried by the
+    target-midpoint term `M = −(p_1 − p_2)ᵀ(y_1 + y_2)/2`, which exceeds `2¹⁰·N` everywhere, rather than by the
+    prediction-norm term `N`. In C, `b > Δ/2` decides column 1.
+  - **Decoded faces:** in all 16 arms the leaders are a 12- to 16-class tie, the release held, and nothing was emitted.
+  - **Not established:** fit to the deposited reads, held discrimination, generalization, matched columns, or decoded
+    text. S5's failure stands. No reselection, extra training, threshold or raised limit.
