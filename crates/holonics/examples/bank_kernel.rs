@@ -2415,7 +2415,16 @@ fn square_read(
 ) -> (Rat, String) {
     use holonics::hnn::port::ExecutionPort;
     use num_traits::Zero;
-    let dot = |a: &[Rat], b: &[Rat]| -> Rat { a.iter().zip(b).map(|(x, y)| x * y).sum() };
+    // Each reading is kept as its series over the receiver chart's realified node axes (node k: axes 2k and 2k + 1),
+    // with its sum asserted, never collapsed alone.
+    let series = |a: &[Rat], b: &[Rat]| -> (Vec<Rat>, Rat) {
+        let terms: Vec<Rat> = a.iter().zip(b).map(|(x, y)| x * y).collect();
+        let sum = terms.iter().cloned().sum();
+        (terms, sum)
+    };
+    let shown = |(terms, sum): &(Vec<Rat>, Rat)| -> String {
+        format!("{sum} = Σ [{}]", terms.iter().map(ToString::to_string).collect::<Vec<_>>().join(", "))
+    };
     let staging = Instant::now();
     let stages: Vec<_> = audios
         .iter()
@@ -2454,18 +2463,20 @@ fn square_read(
     let (p1, p2) = (stages[0].prediction(), stages[1].prediction());
     let (y1, y2) = (y[0].as_ref().unwrap(), y[1].as_ref().unwrap());
     let delta = &phi[0][1] + &phi[1][0] - &phi[0][0] - &phi[1][1];
-    let series: Rat = p1.iter().zip(p2).zip(y1.iter().zip(y2)).map(|((a, b), (c, d))| (a - b) * (c - d)).sum();
-    assert_eq!(series, delta, "{label}: Δ = (p_1 − p_2)ᵀ(y_1 − y_2) with G = I");
+    let dp: Vec<Rat> = p1.iter().zip(p2).map(|(a, b)| a - b).collect();
+    let dy: Vec<Rat> = y1.iter().zip(y2).map(|(a, b)| a - b).collect();
+    let interaction = series(&dp, &dy);
+    assert_eq!(interaction.1, delta, "{label}: Δ = (p_1 − p_2)ᵀ(y_1 − y_2) with G = I");
     let d = [&phi[0][0] - &phi[1][0], &phi[0][1] - &phi[1][1]];
     let b = (&d[0] + &d[1]) / integer(2);
     let columns = [phi[0][0] < phi[1][0], phi[1][1] < phi[0][1]];
     let line = format!(
-        "§assign {label}: Φ_11 {} Φ_12 {} Φ_21 {} Φ_22 {}; |p_1|² {} |p_2|² {}; p_1·y_1 {} p_1·y_2 {} p_2·y_1 {} p_2·y_2 {}; |y_1|² {} |y_2|² {}; Δ {}; b {}; columns {:?}",
+        "§assign {label}: Φ_11 {} Φ_12 {} Φ_21 {} Φ_22 {}; Δ {}; b {}; columns {:?}\n  |p_1|² {}\n  |p_2|² {}\n  p_1·y_1 {}\n  p_1·y_2 {}\n  p_2·y_1 {}\n  p_2·y_2 {}\n  |y_1|² {}\n  |y_2|² {}",
         phi[0][0], phi[0][1], phi[1][0], phi[1][1],
-        dot(p1, p1), dot(p2, p2),
-        dot(p1, y1), dot(p1, y2), dot(p2, y1), dot(p2, y2),
-        dot(y1, y1), dot(y2, y2),
-        delta, b, columns
+        shown(&interaction), b, columns,
+        shown(&series(p1, p1)), shown(&series(p2, p2)),
+        shown(&series(p1, y1)), shown(&series(p1, y2)), shown(&series(p2, y1)), shown(&series(p2, y2)),
+        shown(&series(y1, y1)), shown(&series(y2, y2))
     );
     println!("{line}");
     (delta, line)
@@ -2549,7 +2560,7 @@ fn assign_pass(
     let mut lines = Vec::new();
     for (arm, contact) in ["C", "S"].iter().zip(&contacts) {
         let (total, absorbed_part) = contact.objectives(&metric).unwrap();
-        println!("§assign arm {arm} contact objectives (the actual deposited comparisons): cumulative {total}, absorbed-data {absorbed_part}");
+        println!("§assign arm {arm} contact objectives on its own retained statistics (the actual deposited comparisons; relative to the zero map, the target-energy constant omitted): cumulative {total}, absorbed-data {absorbed_part}");
         let train_t: [&[usize]; 2] = [&training[0].3, &training[1].3];
         let held_t: [&[usize]; 2] = [&held[0].3, &held[1].3];
         let (dt, lt) = square_read(&format!("arm {arm} seen-inputs fresh reception"), &transcript, &reference_t, &entrance, &field_t, moment_t, &declared_t, contact, &metric, [&train_audio[0], &train_audio[1]], train_t);
