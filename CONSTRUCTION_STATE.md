@@ -47,6 +47,14 @@ Since October 8 Claude leads the construction and Epime coordinates and reviews 
     causal chord, as news against the port's free continuation. Its lines are irreducible factors over ℚ.
   - **L5b, the tick is a wave-digital network of the Holons' midpoint words** (`502579cb6`). It is not the
     midpoint of `Field::holarchy`: it conserves wave power, not the Holarchy's energy.
+  - **The contact variation streams in the live tick** (`claude/streaming-variation-20261011`;
+    [record](research/records/2026-10-11_THE_CONTACT_VARIATION_STREAMS_IN_THE_LIVE_TICK_THROUGH_ONE_COLUMN_OWNER.md);
+    [receipt](research/records/receipts/2026-10-11-streaming-variation/RECEIPT.md)). One owner of live columns
+    (`holon::variation::TickColumns`) is advanced by the HNN's Word hook and by the acoustic passage's stream, each
+    with its own adapter law; the live columns equalled the recorded-tick columns exactly on ten Word runs before
+    the recorded loop was deleted. The acoustic comparison binds its source by weak identity, `receive` is one
+    pass with a constant current-state workspace, and `MaterialTangent` is bound to its Word's producing context.
+    **The HNN is not tape-free:** the Word's reverse sweep (`pull_back`, `hnn::port`) still reads its record.
 - **In progress:** G13 (closing the second law in `physics::information`), G14 (interfaces that enforce
   composition).
 - **Open:**
@@ -116,7 +124,7 @@ The helical code, the encoding every Holon carries, is defined in
 **October 9: the World teaches the contact material** (#73; the
 [held-carry record](research/records/2026-10-09_THE_ASKED_ENCOUNTER_TEACHES_THE_MATERIAL_THROUGH_ITS_HELD_CARRY.md)).
 - **The tangent:** a contact direction's forward tangent shares the held variation's one tick law
-  (`Word::contact_forms_variation`). It crosses the World port through the one live key, is credited
+  (`ExecutedTick::contact_variation`, advanced in the live tick by `holon::variation::TickColumns`). It crosses the World port through the one live key, is credited
   with the encounter's own comparison through the World's face, and continues into the next
   encounter. Each is checked against the actual World at second order. The queue passed the credit
   (4f248fac).

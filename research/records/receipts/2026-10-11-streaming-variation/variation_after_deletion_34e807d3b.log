@@ -1,0 +1,39 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling thiserror v2.0.19
+   Compiling quote v1.0.47
+   Compiling syn v3.0.3
+   Compiling thiserror-impl v2.0.19
+   Compiling holonics v0.1.0 (<worktree>/crates/holonics)
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4186:5
+     |
+4186 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4198:1
+     |
+4198 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: `holonics` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 20.48s
+     Running unittests src/lib.rs (.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 10 tests
+test hnn::word::variation::rebase::tests::identity_crossing_keeps_a_singular_compatible_rate_tangent ... ok
+test hnn::word::variation::rebase::tests::fixed_factor_translation_differentiates_the_native_held_rate ... ok
+test hnn::word::variation::rebase::tests::parameter_rechart_refuses_a_truncated_or_mismatched_phase_column ... ok
+test hnn::word::variation::rebase::tests::parameter_rechart_transforms_full_hidden_credit_by_the_inverse_dual ... ok
+test holon::variation::tests::a_column_population_is_one_per_direction ... ok
+test holon::variation::tests::a_refused_tick_changes_no_column_and_no_count ... ok
+test holon::variation::tests::the_columns_follow_the_executed_ticks_and_keep_no_history ... ok
+test hnn::word::variation::rebase::tests::native_canonical_state_and_current_parameter_columns_survive_two_rebases ... ok
+test hnn::word::variation::gain::tests::forward_station_rows_match_the_full_current_and_delayed_adjoint ... ok
+test hnn::word::variation::gain::tests::the_live_columns_equal_the_columns_advanced_from_the_recorded_ticks ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 1352 filtered out; finished in 0.47s
+
+
+exit 0 wall_ms 21027 max_child_rss_kib 2982968

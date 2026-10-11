@@ -1690,7 +1690,7 @@ impl MaterialDirection {
 /// - **Within the Word** (eq. 2): `χ_(k+1) = T_k χ_k + b_(a,k)`, where `T_k` is the tick's full
 ///   fixed-operand state map ([`crate::hnn::prediction::physical_signed_tick`]) and `b_(a,k)` the
 ///   transit's variation at the direction's forms with zero state variation
-///   (`propagation::transit_variation`). Both are [`Word::contact_forms_variation`], the one tick
+///   (`propagation::transit_variation`). Both are [`ExecutedTick::contact_variation`], the one tick
 ///   law it shares with the held contact variation's columns. The start state `(u_k, w_k)` and
 ///   midpoint `ω_k` are the Word's own passage record.
 /// - **At the opening:** `χ_0 = 0`, the held, parameter-independent opening.
@@ -1735,6 +1735,72 @@ pub struct MaterialTangent {
     /// The held opening the tangent started from: its producing commit and opening tick. A
     /// continuation keeps it, so a chain of observations names the one opening it descends from.
     origin: (u64, usize),
+    /// The Word this tangent rides (its field, fixed operands and source), bound at the held opening
+    /// or the rebinding: every method that is handed a Word refuses another one.
+    rides: Rides,
+}
+
+/// [definition; agent-inferred, October 11] **The producing context of the Word a tangent rides**: its
+/// field and fixed operands by value (so the contact material `C, K, D`, the junction weights, the pump
+/// and the tick are the Word's), the producing material's commit, the current it was opened at and
+/// the opening it was entered on (all by value), and the weak identity of its source moment, which
+/// keeps no source alive. A Word with no declared producer or source (a raw chart opener) has no
+/// such context and is refused, never treated as equal to another raw Word. A re-run of the same unrun
+/// Word (the coupled prospective passage's) copies the opening, the operands, the producer and the
+/// opening, so it is the same Word for the tangent; a Word of the same shape with changed material,
+/// commit, current, opening, field or source is another one. A tangent never advances along a
+/// context it was not opened on.
+#[derive(Clone, Debug)]
+struct Rides {
+    field: Field,
+    operands: Operands,
+    commit: u64,
+    current: Current,
+    opened_on: Option<WordOpening>,
+    source: std::sync::Weak<crate::hnn::moment::SourceMoment>,
+}
+
+impl PartialEq for Rides {
+    fn eq(&self, other: &Self) -> bool {
+        self.field == other.field
+            && self.operands == other.operands
+            && self.commit == other.commit
+            && self.current == other.current
+            && self.opened_on == other.opened_on
+            && self.source.ptr_eq(&other.source)
+    }
+}
+
+impl Eq for Rides {}
+
+impl Rides {
+    /// The context of `word`, refused when it declares no producer and source.
+    fn of(word: &Word<'_>) -> Result<Self, HnnError> {
+        let (theta, current, moment, _) =
+            word.native_source.as_ref().ok_or(HnnError::Unadmitted {
+                reason: "a material tangent follows a Word with a declared producer and source: its material commit, current and source moment",
+            })?;
+        Ok(Self {
+            field: word.field.clone(),
+            operands: word.operands.clone(),
+            commit: theta.commit(),
+            current: current.clone(),
+            opened_on: word.opened_on.clone(),
+            source: Arc::downgrade(moment),
+        })
+    }
+
+    fn binds(&self, word: &Word<'_>) -> bool {
+        let Some((theta, current, moment, _)) = &word.native_source else {
+            return false;
+        };
+        *word.field == self.field
+            && word.operands == self.operands
+            && theta.commit() == self.commit
+            && *current == self.current
+            && word.opened_on == self.opened_on
+            && self.source.ptr_eq(&Arc::downgrade(moment))
+    }
 }
 
 /// [definition; agent-inferred, October 9] **The tangent at one compared station** of the encounter
@@ -1784,14 +1850,19 @@ impl MaterialTangent {
         commit: u64,
         direction: MaterialDirection,
     ) -> Result<Self, HnnError> {
-        if word.operands().lattice().is_some() {
-            return Err(HnnError::Unadmitted {
-                reason: "a material tangent follows an exact, unsplit Word",
-            });
-        }
+        // The tick law is a homogeneous linear transport only under the quadratic support the held
+        // variation enforces ([`super::variation::admit`]): a charted, split or saturating law owes
+        // its own differential and is refused.
+        super::variation::admit(word.operands())?;
         if !word.recorded().is_empty() {
             return Err(HnnError::Unadmitted {
                 reason: "a material tangent opens with its Word, before any junction step",
+            });
+        }
+        let rides = Rides::of(word)?;
+        if rides.commit != commit {
+            return Err(HnnError::Unadmitted {
+                reason: "a material tangent is based at the producing material commit of its Word",
             });
         }
         let contacts = word.operands().contacts();
@@ -1851,6 +1922,7 @@ impl MaterialTangent {
             forms,
             source: Vec::new(),
             origin: (commit, word.opened_at()),
+            rides,
         })
     }
 
@@ -1877,6 +1949,7 @@ impl MaterialTangent {
             forms: self.forms.clone(),
             source: Vec::new(),
             origin: self.origin,
+            rides: self.rides.clone(),
         })
     }
 
@@ -1937,6 +2010,7 @@ impl MaterialTangent {
                 reason: "the opening's crossing tangent is read at the opening, before any tick",
             });
         }
+        self.rides_word(word)?;
         let Some(delta) = &self.direction.storage else {
             return Ok(self);
         };
@@ -1983,17 +2057,20 @@ impl MaterialTangent {
                 .all(|(a, b)| a.len() == b.len())
             && opening.arrivals.len() == self.tangent.arrivals.len()
             && opening.states.len() == self.tangent.states.len();
+        super::variation::admit(word.operands())?;
+        let rides = Rides::of(word)?;
         if word.opened_at() != self.opened_at
             || !word.recorded().is_empty()
-            || word.operands().lattice().is_some()
             || [c, k, d] != [&self.forms[0], &self.forms[1], &self.forms[2]]
             || !shaped
+            || rides.commit != commit
         {
             return Err(HnnError::Unadmitted {
-                reason: "a continued tangent rides the next exact Word from its own opening, on the same contact material",
+                reason: "a continued tangent rides the next exact Word from its own opening, on the same contact material and at that Word's producing commit",
             });
         }
         self.commit = commit;
+        self.rides = rides;
         Ok(())
     }
 
@@ -2034,14 +2111,53 @@ impl MaterialTangent {
         p: &ExactRatMatrix,
         q: &ExactRatMatrix,
     ) -> Result<(), HnnError> {
-        self.step(word)?;
-        let (ring, world) = self.port.as_mut().ok_or(HnnError::Unadmitted {
+        // The port, the tick and the exchange are all staged; the tangent, the World's tangent and
+        // the tick count are published together or not at all.
+        let (ring, world) = self.port.as_ref().ok_or(HnnError::Unadmitted {
             reason: "a World-port tangent declares its port",
         })?;
-        let incident = self.tangent.storage[*ring].clone();
+        let ring = *ring;
+        // The exchange's full shapes, before anything advances: with `n` the World's extent and `r` the
+        // port ring's width, `F` is `n × n`, `G` is `n × r`, `P` is `r × n` and `Q` is `r × r`. A sum of
+        // vectors truncates by zip, so an output of the wrong length would silently shrink the World's
+        // tangent or the reflected storage.
+        let rings = self.tangent.storage.len();
+        let width = self
+            .tangent
+            .storage
+            .get(ring)
+            .ok_or(HnnError::RingOutside { ring, rings })?
+            .len();
+        let extent = world.len();
+        for (what, matrix, rows, columns) in [
+            ("the World exchange F (world × world)", f, extent, extent),
+            ("the World exchange G (world × port ring)", g, extent, width),
+            ("the World exchange P (port ring × world)", p, width, extent),
+            ("the World exchange Q (port ring × port ring)", q, width, width),
+        ] {
+            if matrix.rows() != rows {
+                return Err(HnnError::Shape {
+                    what,
+                    expected: rows,
+                    found: matrix.rows(),
+                });
+            }
+            if matrix.columns() != columns {
+                return Err(HnnError::Shape {
+                    what,
+                    expected: columns,
+                    found: matrix.columns(),
+                });
+            }
+        }
+        let mut next = self.advanced(word)?;
+        let incident = next.storage[ring].clone();
         let reflected = add(&p.apply(world)?, &q.apply(&incident)?);
-        *world = add(&f.apply(world)?, &g.apply(&incident)?);
-        self.tangent.storage[*ring] = reflected;
+        let next_world = add(&f.apply(world)?, &g.apply(&incident)?);
+        next.storage[ring] = reflected;
+        self.tangent = next;
+        self.ticks += 1;
+        self.port = Some((ring, next_world));
         Ok(())
     }
 
@@ -2053,6 +2169,7 @@ impl MaterialTangent {
     /// **The anchor tangent** `δv = ŵ_s δs + Σ_a ŵ_a δa` that ring `ring`'s next junction reads: the
     /// participation at the junction's own weights, which a contact-material direction does not move.
     pub fn anchor(&self, word: &Word<'_>, ring: usize) -> Result<Vec<Rat>, HnnError> {
+        self.rides_word(word)?;
         let operands = word.operands();
         let storage = self.tangent.storage.get(ring).ok_or(HnnError::RingOutside {
             ring,
@@ -2150,26 +2267,47 @@ impl MaterialTangent {
         Ok(credit)
     }
 
-    /// **Follow the Word's next full tick** (eq. 2): call after the Word has executed it.
-    pub fn step(&mut self, word: &Word<'_>) -> Result<(), HnnError> {
+    /// The Word handed to a method is the one this tangent rides ([`Rides`]).
+    fn rides_word(&self, word: &Word<'_>) -> Result<(), HnnError> {
+        if self.rides.binds(word) {
+            Ok(())
+        } else {
+            Err(HnnError::Unadmitted {
+                reason: "a material tangent rides the Word it was opened on: its field, operands and source",
+            })
+        }
+    }
+
+    /// The tangent after the Word's next full tick (eq. 2), staged and not yet published: the tick
+    /// just executed, the one law of the held columns ([`ExecutedTick::contact_variation`]).
+    fn advanced(&self, word: &Word<'_>) -> Result<EndChange, HnnError> {
+        self.rides_word(word)?;
         if word.opened_at() != self.opened_at {
             return Err(HnnError::Unadmitted {
                 reason: "a material tangent follows the Word it opened with",
             });
         }
         let k = self.ticks;
-        let record = word.recorded().get(k).ok_or(HnnError::Unadmitted {
-            reason: "a material tangent follows a full tick the Word has executed",
-        })?;
-        if record.rates.is_empty() {
+        if word.recorded().get(k).is_none_or(|record| record.rates.is_empty()) {
             return Err(HnnError::Unadmitted {
-                reason: "a material tangent follows a full tick, not a last junction",
+                reason: "a material tangent follows a full tick the Word has executed, not a last junction",
             });
         }
+        // A Word that has run ahead of its tangent would need the earlier ticks' records, which the
+        // tangent does not read.
+        let tick = word.last_executed().filter(|tick| tick.index == k).ok_or(HnnError::Unadmitted {
+            reason: "a material tangent follows each full tick as it executes, never an earlier one",
+        })?;
         let a = self.direction.contact;
         let width = word.operands().contacts()[a].width();
-        self.tangent =
-            word.contact_forms_variation(k, &self.tangent, a, &self.direction.forms(width)?)?;
+        tick.contact_variation(&self.tangent, a, &self.direction.forms(width)?)
+    }
+
+    /// **Follow the Word's next full tick** (eq. 2): call after the Word has executed it. All or
+    /// none: a refused tick changes neither the tangent nor its tick count.
+    pub fn step(&mut self, word: &Word<'_>) -> Result<(), HnnError> {
+        let next = self.advanced(word)?;
+        self.tangent = next;
         self.ticks += 1;
         Ok(())
     }

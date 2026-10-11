@@ -148,6 +148,31 @@ pub(crate) struct Passage {
     pub(crate) rates: Vec<Vec<Rat>>,
 }
 
+/// [definition; agent-inferred, October 11] **The tick a word has just executed, as a live hook sees
+/// it** ([`Word::tick_with`], [`Word::run_live`]): the tick's index in the word and on the refinement's
+/// clock (the pump reads it), the word's field and fixed operands, and, for each contact, its
+/// displacement and rate at the tick's start and the midpoint rate `ω_a` the transit executed. It is
+/// the tick being executed, handed over at the execute site with its own local states and midpoints:
+/// a consumer that advances a differential column in this hook
+/// ([`crate::holon::variation::TickColumns`]) reads no earlier tick and no later one, and the type
+/// gives it no route to the word's passage record (which the word still keeps, for its reverse
+/// sweep).
+pub(crate) struct ExecutedTick<'a> {
+    /// The tick's index in the word (`t`).
+    pub(crate) index: usize,
+    /// The tick on the refinement's clock (`opened_at + t`): the pump's phase reads it.
+    pub(crate) clock: usize,
+    pub(crate) field: &'a Field,
+    pub(crate) operands: &'a Operands,
+    /// Each contact's `[displacement, rate]` at the tick's start.
+    pub(crate) contact_states: &'a [[Vec<Rat>; 2]],
+    /// Each contact's midpoint rate `ω_a` as executed.
+    pub(crate) contact_midpoints: &'a [Vec<Rat>],
+}
+
+/// The hook of a live tick: it sees the tick as the word finishes it, before the next tick.
+pub(crate) type TickHook<'a> = dyn FnMut(&ExecutedTick<'_>) -> Result<(), HnnError> + 'a;
+
 /// [definition] **The word's carried remainders**: one per carried transient's coordinate (the
 /// opening storage's included in the storage's), each in the half-open cell of the transients'
 /// lattice. Zero under the exact law.
@@ -2415,6 +2440,16 @@ impl<'c> Word<'c> {
         Ok(())
     }
 
+    /// **Run `ticks` full ticks with a live hook**: each tick is handed to `hook` as it finishes
+    /// ([`Word::tick_with`]), so a consumer's differential columns advance in the tick, beside the
+    /// primal, and read no recorded tick afterwards.
+    pub(crate) fn run_live(&mut self, ticks: usize, hook: &mut TickHook<'_>) -> Result<(), HnnError> {
+        for _ in 0..ticks {
+            self.tick_with(Some(&mut *hook))?;
+        }
+        Ok(())
+    }
+
     /// **The change now** (module header, "Continuing motion within a refinement"): the storage
     /// waves, the arriving waves, the contact states and the resonator states as the last full
     /// tick left them, with the pump phase of each resonator's form, which a continuing word opens
@@ -2707,6 +2742,14 @@ impl<'c> Word<'c> {
     /// each carried output split with its remainder. Returns its balance, which closes up to its
     /// reported residual (Lean `HNN/Word.word_tick_balance`; exactly under the exact law).
     pub fn tick(&mut self) -> Result<TickBalance, HnnError> {
+        self.tick_with(None)
+    }
+
+    /// **One full tick, with an optional live hook**: the tick of [`Word::tick`], and then, once the
+    /// tick's balance is closed and recorded, `hook` sees the tick just executed ([`ExecutedTick`]).
+    /// A refused hook leaves the word complete at this tick; the consumer that owns the hook drops
+    /// its working population with the error.
+    pub(crate) fn tick_with(&mut self, hook: Option<&mut TickHook<'_>>) -> Result<TickBalance, HnnError> {
         // A recorded Word ticks only on its staged pressure, taken before anything changes.
         let recorded = self.take_recorded()?;
         // The previous tick's `after` is this tick's `before`: the change has not moved since.
@@ -2912,6 +2955,9 @@ impl<'c> Word<'c> {
                 resonance.steps.push(step);
             }
         }
+        // A live hook is handed the contacts' states at the tick's start (before the transits
+        // overwrite them) and the midpoints the transits execute.
+        let hooked_states = hook.as_ref().map(|_| self.states.clone());
         // Every contact reads the outgoing waves of its two ends, its own state and its own
         // remainders, and writes only its own arrivals, state and remainders: the contacts run
         // together.
@@ -3033,6 +3079,7 @@ impl<'c> Word<'c> {
             self.carried.solves[a] = solve;
             rates.push(passed.midpoint);
         }
+        let hooked_midpoints = hook.as_ref().map(|_| rates.clone());
         if let Some(record) = self.passage.last_mut() {
             record.midpoints = midpoints;
             record.rates = rates;
@@ -3096,7 +3143,50 @@ impl<'c> Word<'c> {
         self.settled = Some(balance.after.clone());
         self.balances.push(balance.clone());
         work::reached(work::Event::FullTick);
+        if let (Some(hook), Some(states), Some(midpoints)) = (hook, hooked_states, hooked_midpoints) {
+            hook(&ExecutedTick {
+                index: self.passage.len() - 1,
+                clock: self.opened_at + self.passage.len() - 1,
+                field: self.field,
+                operands: &self.operands,
+                contact_states: &states,
+                contact_midpoints: &midpoints,
+            })?;
+        }
         Ok(balance)
+    }
+
+    /// Tick `t` as the Word's record holds it: the recorded-tick control of the equation that the
+    /// live columns equal the columns advanced from the recorded ticks. Tests only; no runtime
+    /// consumer reads a tick of the record by index.
+    #[cfg(test)]
+    pub(crate) fn executed_at(&self, t: usize) -> ExecutedTick<'_> {
+        let record = &self.passage[t];
+        ExecutedTick {
+            index: t,
+            clock: self.opened_at + t,
+            field: self.field,
+            operands: &self.operands,
+            contact_states: &record.states,
+            contact_midpoints: &record.rates,
+        }
+    }
+
+    /// The record of the full tick just executed as an [`ExecutedTick`], or `None` before a full tick
+    /// (or at a last junction, whose hop has not run). This is the reading of a consumer beside the
+    /// Word that follows each tick from outside it ([`continuation::MaterialTangent::step`], called
+    /// after the tick); a consumer inside the tick takes the hook ([`Word::tick_with`]), which is
+    /// handed the tick's own states and midpoints.
+    pub(crate) fn last_executed(&self) -> Option<ExecutedTick<'_>> {
+        let record = self.passage.last()?;
+        (self.fields.len() == self.passage.len()).then(|| ExecutedTick {
+            index: self.passage.len() - 1,
+            clock: self.opened_at + self.passage.len() - 1,
+            field: self.field,
+            operands: &self.operands,
+            contact_states: &record.states,
+            contact_midpoints: &record.rates,
+        })
     }
 
     /// **Every full tick's break receipts**, per contact where its break law is declared

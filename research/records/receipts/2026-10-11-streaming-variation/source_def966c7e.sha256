@@ -1,0 +1,14 @@
+pin def966c7e84bffecdaa5377d15093ad3855bdeaa
+base 2a427d819
+commit 1: live columns with the recorded-loop cross-check
+sha256 of each file changed since the base, as committed at the pin:
+7278f9442f2bc964ffcfb525c5fe8c8af6af7f2eeb3eb1e1deb61a24b8819089  CONSTRUCTION_STATE.md
+037b400a25a89636ce261aba3428f84fd5a794c685c5ecf8e15aa1f732e5757d  crates/holonics/src/hnn/physical/contact.rs
+15688d14913828951bc1a54365e88bb4444de5eb2c4e59c5ea729a9ce818b02f  crates/holonics/src/hnn/word.rs
+44f161106641da4b4c2bf2e67e07affb634a504995f2214d581a2c063db84c45  crates/holonics/src/hnn/word/continuation.rs
+bdd40d849afac6b6bb075bc544efc17333cbb09f438202f0c641db7f552acee4  crates/holonics/src/hnn/word/variation.rs
+8195dbfcd3cecf6ec90f7540d88fde0f7941d62256d900701030d4fec013565c  crates/holonics/src/hnn/word/variation/gain.rs
+bce1003d6e8129065383f8a7393ec540c9c7c715a902eba8dfbef94645e230d7  crates/holonics/src/hnn/word/variation/rebase.rs
+68a6487fc5a28cd4cb8975d2eeb97ff50800a2bfce46f384618d37dcee725af2  crates/holonics/src/holon/mod.rs
+de5d78bd155dcb32a73e2b043231a43c506e391f2a3940472a6e59bb5137e8c1  crates/holonics/src/holon/variation.rs
+870ce2db41f00eb80b571f096465e8b10f6033dc5415b9b251e61e1810def4c4  docs/atlas/objects.tsv

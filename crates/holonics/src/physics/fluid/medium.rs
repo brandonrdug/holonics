@@ -131,7 +131,7 @@ mod tests;
 
 pub use passage::{
     Arrival, Bank, Continuation, Covector, CrossMediumPassage, DepositReading, FiniteReturn,
-    ModeReading, Perception, Probe, ReceivingFamily, Release, TickReading,
+    ModeReader, ModeReading, Perception, Probe, ReceivingFamily, Release, TickReading,
 };
 pub use port::PressurePort;
 pub use torus::CubicalTorus;
