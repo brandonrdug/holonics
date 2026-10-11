@@ -871,12 +871,21 @@ owners. Each criterion is an equation or an executable comparison, never a score
          change, the resident's Current). Use the uniform bound on the predecessor's range, and the held
          state's own component on the null directions (zero component: free; otherwise booked as deposition
          work against the declared bound).
-       - The Lean half is written (check queued). `Holon/Deposition.held_committed_energy_bound` proves the
+       - The Lean half is checked natively at `ed75a4fb3`. `Holon/Deposition.held_committed_energy_bound` proves the
          commit chain `E(x_n; Q_n) ≤ ∏(1 + ε_k) E(x_0; Q_0)` from the held-state hypothesis alone,
          `E(x_(k+1); Q_(k+1)) ≤ (1 + ε_k) E(x_(k+1); Q_k)`. The existing proof of `committed_energy_bound`
          only ever read the uniform order at the held state, so it is now a corollary.
          `silent_mode_reopens_only_held` is the witness: for `Q₀ = diag(1, 0)` and `Q₁ = I`, no `ε` certifies
          the uniform order, while on the held state `e₁` the held bound holds at `ε = 0`.
+       - Native grades from Codex's sole validator, October 11:
+         - the three Deposition owner queries and Rebase's twelve (`rebase_lands_of_half_lt` among them) use
+           standard axioms only;
+         - the actual consumer `Framework.HolonObject` passes its 180 queries on the exact accepted F9 object;
+         - the accepted subset's postseal passes.
+       - The whole `Holonics.HNN` aggregate consumer is incomplete. Its producing partition stopped early on its
+         own projection: `Compression.Landmark.Context.Tree` compiled in `34831697329` ns against the frozen
+         `34378738838` ns unit. That is a projection miss before any Tree query ran, not a refusal. The next read
+         changes the declared partition, not the bound.
        - Owner of the Rust half: the publication path that G14 binds to its producer (`Constitution::published`,
          `ContactCut` preparation). The certificate reads the held state there: the contact cut's change and the
          resident's Current. It is the next loop's subject after G14 merges.
