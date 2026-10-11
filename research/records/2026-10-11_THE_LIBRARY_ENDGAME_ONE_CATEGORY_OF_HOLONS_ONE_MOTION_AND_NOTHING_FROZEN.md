@@ -1,0 +1,346 @@
+# The library endgame: one category of Holons, one motion, and nothing frozen
+
+Refs #63 #73 #386 #62. Claude's independent synthesis, October 11, written for Brandon's library-first
+instruction (relayed by Epime, 16:17 UTC: "finish the machinery and architecture abstractions for the library
+before haphazardly implementing the machine for speech … the thing in question is then always the library
+itself and its integration, not the experiment") and his 16:00 message to Claude ("outline the ambitious
+end-goal and proper architecture … we actively want the models to learn from failure and **never** be
+frozen").
+
+Grades follow [the epistemic grades](../../docs/canon/EPISTEMIC_GRADES.md). Source citations are at
+`62f38ff73`. Three read-only source maps (the HNN core; the physical and medium layer; compression,
+receivers, aeon and Lean) supplied the caller and refusal inventory, and the primary checked each cited line.
+
+## 0. What Brandon has asked for, read from his messages
+
+[project-postulate] These are his directions, in his order. None of them is new on October 11.
+
+- **September 24 and 28.** Holonic Compression couples resonating modes with terrain. What is built
+  "would probably encapsulate Navier-Stokes, not merely utilize NS … but justify it and show where it comes
+  from".
+- **September 27.** "Aeons and Holarchies are at the top." Parameters are pins: "there, fold or pivot
+  around that". "The input data needs to be like structured fluid input that's ready to channel as flux."
+- **October 1.** "Pay attention to our abstraction and encapsulation … we've been reviewing individual
+  calculations more consistently than enforcing the library abstractions that should be composing."
+- **October 5.** "A more rewarding high-level theoretical framework … to accommodate the full networks
+  we're engineering seamlessly." Also: "why are library conventions not preventing mistakes like this?"
+- **October 7.** "We are not doing well with using Holons as literal data structures and mathematical
+  objects."
+- **October 9, 03:57.** Build "the whole model … not little-by-little". Use "a category theory or graph
+  theory abstract mathematical diagram that is like the blueprint/model … implemented in Rust". It is "a
+  morphodynamic circuit". Do not use "port and join types forming a closed vocabulary".
+- **October 10.** The ballad notation:
+  `[prelude & overture → ballad(s) → coda] == song/story (recursive) == [Holon_{x,y,z}…] × [Epoch_{r,s,t}…]⁻¹ == Holarchy_{[Aeon…]}`.
+- **October 11.**
+  - Helical encoding and winding motions are pivotal.
+  - There is no privileged coda, and no privileged impression of "repair", "error" or "prediction".
+  - The models learn from failure and are never frozen.
+  - Library first.
+
+## 1. The end goal
+
+[project-postulate; agent-inferred where marked] **The Holonics library is one physical simulator, emulator
+and learner.**
+
+- **Medium.** Every medium is a Holon: a law with power ports `H = (K, ∂_A; Π; 𝒟; 𝓔; G; π)`. Every assembly
+  is a Holarchy, the joined whole with its constituents retained.
+- **Motion.** There is one motion, the Dirac-form advance. The reference is the exact implicit midpoint
+  (`holon::law::ReferenceHolon`). Local realizations of it include the HNN tick (`hnn::propagation`, equated
+  with the reference in `tests/propagation.rs`).
+- **Learning.** There is one learning law: deposition into the element relations that a comparison's
+  covector actually reached, through the adjoint of the operands that produced the forward motion.
+- **Time.** Time is aeons, epochs and cycles. An aeon is a 1-chain on the parametric complex. Elapsed time
+  is the pairing `⟨ω_R | γ⟩ = windings + phase`, which belongs to the receiver.
+- **Encoding.** There is one encoding, the helical code. Strands run on navigator helices with face
+  `m = Σ_k Ĝ(τ(k))⁻¹ E(u_k)`, and they are paired by a fixed-point-free involution `σ` through pair contacts.
+- **Nothing frozen.** Every structural object has a lawful path to change: material, frames, charts,
+  decoders, pairing, the shape of the Holarchy, and its resource budget.
+
+[agent-inferred] **Simulation, emulation and learning are one composition.**
+
+- **Simulation** runs a declared Holarchy forward.
+- **Emulation** runs a Holarchy whose keys and constitution were located so that its receipts reproduce
+  another realization's. That is equation extraction ("Soulkiller"): foreign operators read as element
+  relations, interconnection and navigators.
+- **Learning** is that location carried on while the Holarchy keeps running.
+
+[agent-inferred] **Athena is this library running on the world's media.** Its first application shows the
+whole stack, because speech is literally a fluid:
+- the air is a compressible fluid medium, and the pressure wave is its acoustic mode;
+- the vocal tract is a tube, whose `Λ_DN` is its impedance and whose cross-section charts are its area
+  function;
+- the glottis is a parametron pump, a periodic modulation of the constitution;
+- the ear is a bank of rings;
+- the transcript is a second strand paired with the acoustic one.
+
+Learning speech is locating the tube's and pump's keys and depositing into the rings and contacts.
+Generation runs the learned Holarchy forward from a prelude and releases the pressure at the radiation
+boundary. No routine is authored: each family is a declared navigator of the machine's own kind whose keys
+are located (CLAUDE.md, "No catered machinery"). This is the application, built after the library joins in
+§6.
+
+## 2. The blueprint as a category
+
+[definition; proved-derived where a Lean owner is named; agent-inferred for the categorical reading] This
+diagram is the blueprint Brandon asked for on October 9. It uses no closed vocabulary of port and join types:
+any law that passes Holon conformance is an object, and composition is gluing.
+
+| Categorical part | Holonic object | Owner today |
+|---|---|---|
+| Object | a port signature: power ports with flow and effort units, a frame | `holon::port`, `holon::PortCounts` |
+| Morphism | a Holon as a decorated cospan: the ports are the legs; the decoration is the Dirac structure, the element relations and the navigators | `holon::Holon`, `holon::dirac::DiracStructure` |
+| Composition | `interconnect`, gluing at shared ports. The composite of Dirac structures is Dirac, and energy and dissipation add | `Holon::interconnect` (`holarchy/mod.rs`), Lean `Holarchy/Join.joinHolon`, `Holon/Law.storageEnergy_blocks` |
+| The retained term | the Holarchy: the composite with its factorization kept, an operad term of wiring. This is the "design file": the diagram itself, serializable and changing by commits | `holarchy::Holarchy`; the HNN's chart of it, `hnn::Field` (`Field::holarchy`) |
+| Restriction | pushforward along a port map, Kron reduction, `Λ_DN`; the tube and the tower | `holon::restriction`, Lean `Holon/Restriction.pushforwardD_isDirac` |
+| The motion functor `Run` | the law on the whole, with no second stepping rule: `Run(H₁ ∘ H₂)` is the joint advance | `holon::law::HolonLaw::{advance, interconnect}`, Lean `Holon/Law.advance_law` |
+| The return | the transpose of the executed motion through its producing operands: `Σ g·Δx = λ₀·Δx₀ + Σ λ·z − Σ d·Δx` | `hnn::port` (element and transit ticks), `Reference::compose_return` |
+| The material fibre `Θ_H` over each Holon | deposition moves the constitution within its fibre by the certified normal step | `holon::deposition::CertifiedStep`, `hnn::constitution`, Lean `Holon/Deposition` |
+| A change of base | founding, release, merge, split and re-chart change the diagram. Each carries a transport square, so the retained moments survive: `E′π = PE`, `Ĝ′P = PĜ`, `A′π = A` give `m′(π∘u) = P m(u)` | the merge square (the [founding record](2026-10-09_A_PROVISIONAL_FOUNDING_IS_A_REVISABLE_FIRST_KEY_AND_ITS_CONSTITUENTS_MERGE_BY_A_SQUARE_AND_SPLIT_ONLY_WHERE_THE_FINER_FACE_WAS_KEPT.md) §5, witnessed over ℚ); population birth, death, merge and split (`receiver::population`) |
+| A chart | a natural transformation between an exterior dynamics and the field: `E T = U E`, `D E = ρ`, with the fibre as kernel | `hnn::encoding` (`Encoded::check_step`) |
+| A comparison | a ratio of two Holons at a common receiver: `R = Ĝ_(T←H)`, `ℓ = log R` with its winding, covector `R⁻¹dR`. Both sides participate: `I_C(\|H_S⟩, \|H_R⟩) = (\|H′_S⟩, \|H′_R⟩, f_R)` | `ratio`, `receiver::reception::{JointLaw, ReceiverFace}` |
+| Time | an aeon is a 1-chain on the parametric complex. A clock is a closed 1-form, an epoch a cut at a section, a cycle a closed aeon | `aeon::{Aeon, Clock, Epochs, Cycle, ClockLift, rate}` |
+
+[agent-inferred] **Plasticity has two directions.** Moving within a fibre is ordinary learning. Moving the
+base, with its transport square, is structural learning: new frames, merged or split classes, a founded or
+released Holon, a moved chart. The current library implements the first and almost none of the second.
+That is the precise content of "never frozen" (§4).
+
+## 3. The ballad notation, read on the objects
+
+[interpretation; agent-inferred] Brandon's October 10 notation, read on owned objects:
+
+| Notation | Object | Owner |
+|---|---|---|
+| prelude | the navigators' initial configuration: the key, the opening lift point and the opening moment | `hnn::Current`, `SourceMoment::open`, `Reference::mount` |
+| overture ("hidden interior + surface wrapping around it") | the relatively complete region: a boundary that bounds an interior coupled to, but not determined by, its exterior | the globe of the elementary objects (theorem owed, #62); `fluid.boundary-memory` and `fluid.boundary-reduction` in the atlas |
+| ballad (dances, motions, swings, spins) | a strand's passage through the field: each move factors as turn · boost · shear (`SL(2)`), and a dance is a paired strand | `Geometry/Motion`, `hnn::moment` ingest, `hnn::paired` |
+| coda (tail, code length literal, pinch, squeeze) | the aeon boundary at a receiver's section. It is the collapse onto the retention quotient (squeeze), the neck where the interior is eliminated (pinch, `Λ_DN` and Kron), and the literal code length crossing that section | `Reference::close_aeon`, `hnn::retention`, `aeon::EnclosedLedger`'s `LiteralComparison` |
+| song or story, recursive | a coda's released boundary is the next prelude, and aeons concatenate | `Aeon::concat` |
+| `[Holon_{x,y,z}…] × [Epoch_{r,s,t}…]⁻¹` | spatial groups read per temporal groups: a rate, a Holon's motion read against a receiver's clock | `aeon::rate`, `rate_through` |
+| `θ, φ, α` (spin) | the screw frame's turn, precession and twist: a navigator's frame transport | `geometry::screw`, `navigator` |
+
+[project-postulate; Brandon, October 11] **There is no privileged coda.** Every receiver has its own sections,
+so codas are plural and receiver-relative. Today's code closes one aeon at the joint clock's carry-out
+(`ExecutionPort::close_aeon`); that is one receiver's coda among many. Likewise "repair", "error" and
+"prediction" are not privileged:
+- a comparison is a ratio of two participating Holons;
+- the "target" of `ExecutionPort::compare` is the other participant;
+- a held release, a refusal or a failed comparison is a reading with its fibre, which the library returns
+  and deposits from rather than discards.
+
+[proved-derived; Lean `Foundation/RelationLadder.theSongIsTheFamilyNotOneEnactment`, atlas
+`holon.song-is-a-family`] **The song is already a receiver-relative object in Lean.** Two different
+enactments have equal potential for the musical receiver (`songSituation`), and an absolute receiver
+separates them. A song is the family its receiver cannot tell apart, not one enactment. No Rust owner
+consumes it (`ELEMENTARY_OBJECTS.md:167`, "No musical consumer is certified"). The linking number of the
+duplex passage has a Lean owner (`Transport/HelicalCode.duplex_passage_linking`) and no Rust one, and the
+carry word (`Aeon/Clock/CarryWord`) has no Rust `carry_word`.
+
+[proved-derived; atlas `fluid.helicity-linking`, `fluid.kelvin-holonomy`] **The helical code and the fluid
+read one invariant.** Fluid helicity is `H(Γ) = Σ_{i,j} lk(i, j) Γ_i Γ_j`, and Kelvin's circulation is the
+pairing `Γ(γ) = ⟨u♭ | γ⟩` of the velocity coholon with a material cycle. The helical code's aeon charge on
+closed strands is their linking number, and elapsed time is the pairing `⟨ω_R | γ⟩`. These are the same
+coholon–cycle pairing read on two media. [agent-inferred] Winding is therefore the shared coordinate of
+encoding, time and flow, not a decoration of the encoding.
+
+## 4. Where the source contradicts the ontology
+
+[definition; source-inspected at `62f38ff73`] Each item is a concrete line, not an inference about absent
+mathematics.
+
+**What is frozen.**
+
+| # | Frozen point | Source |
+|---|---|---|
+| F1 | **The budget stops learning permanently.** "No further deposit is admitted after it." Remount then refuses "a resident whose deposits have stopped". | `hnn/reference.rs:796–803` (`BudgetStop`), `:3323–3341`; `hnn/reference/passage.rs:34` |
+| F2 | **The Gram only accumulates.** A normal law keeps `W` and `H = H₀ + Σ w f f*`, and steps by `D = Σ w g (H′⁻¹ f)*`, so its step shrinks like the inverse of its population. Every learned locus therefore freezes asymptotically, even below the budget. | `hnn/constitution.rs:2123–2145` (`NormalLaw { map, gram, … }`) |
+| F3 | **Frames do not move.** Class count, helix periods, the pairing `σ`, clocks and the founded quotient: "nothing live changes them". | [founding record](2026-10-09_A_PROVISIONAL_FOUNDING_IS_A_REVISABLE_FIRST_KEY_AND_ITS_CONSTITUENTS_MERGE_BY_A_SQUARE_AND_SPLIT_ONLY_WHERE_THE_FINER_FACE_WAS_KEPT.md) §3 |
+| F4 | **A chart is born once.** `EncodedChart` keeps one decoder, fibre, founded encoding and producer for life, and `Encoded::check_step` consumes static squares. | `hnn/encoding.rs:1069–1080` |
+| F5 | **The driven entrance learns nothing.** "Nothing at the entrance is learned." | `hnn/encoding.rs:77–81` |
+| F6 | **The recorded world freezes its loci.** Resonator gains are refused on a recorded Word, R is held while contacts publish, and the cycle requires a fixed readout. | the M2 brief §2; `hnn/physical/action/cycle.rs:219–225` |
+| F7 | **Only channels rebase.** Ring loci are refused (`RebaseLocus`). | `hnn/constitution.rs:5540–5548` |
+
+**What does not compose.**
+
+| # | Composition gap | Source |
+|---|---|---|
+| G1 | **One source partition.** A passage must carry exactly every source ring of the field, and each occurrence is counted on every source ring at the same class. Two strands broadcast into one another rather than staying addressed. | `hnn/field.rs:1540–1549`; `hnn/moment.rs:1427–1447`; `open_storage` at `:2365` |
+| G2 | **The loaded parametron does not interconnect.** "Joining loaded quartic elements" is refused, so the Holarchy certificate covers the linear ring, not the executing nonlinear one. | `holarchy/mod.rs:153–157` |
+| G3 | **The passage port's object is the HNN `Field`, not a Holarchy of media.** No physical medium has a passage interface, and the fluid has no time advance ("A native source-conforming fluid solver … owed"). | `hnn/port.rs:632`; `physics/fluid.rs:36–38` |
+| G4 | **The receiving tree is not a Holon at ports.** | THE_MACHINE, "The top", the open item |
+| G5 | **Comparison is one-sided in the HNN path.** The producer's loci deposit; the general mutual reception exists but is not the HNN's comparison. | `ExecutionPort::compare`; `receiver::reception` |
+
+**What is duplicated or left without a consumer.**
+
+| # | Duplicate or unconsumed owner | Source |
+|---|---|---|
+| G8 | **The physics layer is an island.** Nothing outside `physics/` imports `crate::physics`. The fluid's `ControlVolume` feeds only `physics::thermal` and `physics::spacetime`, and the complex advection has no caller outside tests. | grep of `crate::physics`; `physics/fluid/complex.rs` |
+| G9 | **The HNN does not implement the Holon law.** `HolonLaw` has one implementation, `ReferenceHolon`. The HNN tick re-implements the ring and contact stepping and reuses holon types only as values: the mount-time `Field::holarchy` certificate, and `ReferenceHolon` inside the quartic loaded ring. `physics::wave` is a second integrator (staggered telegrapher) beside the HNN's midpoint. | `holon/law.rs:160, 479`; `hnn/field.rs:1885–2196`; `hnn/ring.rs:1040` |
+| G10 | **The physical-receiver layer is reachable only from tests.** `PhysicalReceiver` has no non-test caller, so neither do `HeldContactVariation`, `MaterialTangent`, the recording path, `PairedCarrier`, `dynamic_section`, `section_lock`, the pumped `ReceivingBank` or `drive_interval`. The wave port refuses a pumped ring ("the pumped port is owed"). | `hnn/physical.rs:80`; `hnn/wave.rs:318–335` |
+| G6 | **Parallel implementations of one object.** | see the list below |
+| G7 | **Owners the executing HNN never consumes.** | see the list below |
+
+G6, the parallel implementations:
+- the Bayes population `receiver::population::Population` against the HNN's `PortPopulation` (`hnn/receiving.rs:1355`);
+- the duplex `Pairing`, `Duplex` and `Decoder` against `hnn::paired`;
+- `geometry::winding::Odometer` against `CarryHelix::step_digits`, and `ceil_log2` three times;
+- the parametron in `holon::parametron`, in `hnn::ring`'s Floquet types and in `hnn::section_lock::Lock`;
+- the pump three times: `holon::element::Pump`, `hnn::ring::PumpSchedule`, `holon::parametron::pump_storage`;
+- the contact four times: `holon::contact::PairContact`, `hnn::field::Contact`, `physics::thermal::Contact`, the `ContactCut` family;
+- the port six times, the receiver five times and the deposition five times (`holon::deposition`, `hnn::port::Deposit`, `DepositReading`, `PairedCarrier::deposit`, `hnn::executed::pair_deposit`);
+- `hnn::physical::action::BoundJointWorld` beside `receiver::reception::continuation::{JointProducer, BoundJointState}`, which the HNN never calls;
+- one name for distinct types: `RegionReceiver`, `AdmittedFuture`, `Family`, `Closure`, `Clock`, `Junction`, `Carrier`;
+- the dependency cycle `compression::keys` ↔ `hnn::encoding` (`duplex.rs:212`, `repair.rs:64`).
+
+G7, the owners the executing HNN never consumes:
+- the population's `merge`, `species`, `dormancy`, `evolution` and `composition` (no caller outside their own tests), the very owners of merge, split and dormancy;
+- the duplex `Decoder`;
+- the codec cost types;
+- `aeon::{hodge_split, MarkovChain, join_axes, learning_balance}`;
+- `holarchy::view::RegionReceiver`;
+- Lean `RelativeCompleteness` (cited only by `physics/fluid/body.rs`).
+
+[agent-inferred] **What G6 to G10 say together.** Brandon's October 7 question ("I can't tell if it is
+drift or if you are reflecting a rejection of the defined data types because they are insufficient") has a
+source answer: both. The Holon types were insufficient for the executed tick in two specific ways:
+- a word charts its solves once at the cut and applies them every tick;
+- a contact may have a singular `C_a`, which `ReferenceHolon`'s unit-mass step does not state
+  (`hnn/propagation.rs:71–77`).
+
+So the HNN wrote its own stepping and kept the Holon as a certificate. Every later layer (physical,
+recording, paired) was then built beside it as a test-reachable consumer. The repair is not a new layer. It
+is to make the Holon law say what the executed tick needs (a descriptor mass and a charted solve), so that
+the tick, the wave chain, the thermal exchange and the fluid all implement one trait (L5).
+
+[definition] These mismatches are not missing mathematics. The merge square, the leaky moment law, the joint
+Dirac advance, the atlas's complete fluid derivation (the Lamb form, pressure elimination, the swing split,
+the paired Cayley step) and mutual reception exist. What is missing is their consumer at the owner.
+
+## 5. Contracts and completeness criteria
+
+[definition; agent-inferred] The library is complete for an admitted family when these hold at its consuming
+owners. Each criterion is an equation or an executable comparison, never a score.
+
+- **C1 Composition.** `Run(interconnect(H₁, H₂))` equals the joint advance of the parts on executed states
+  and energy balances, exactly, for every medium admitted, the loaded parametron included (G2).
+- **C2 Return.** Every return uses the producing operands, and the finite identity
+  `Σ g·Δx = λ₀·Δx₀ + Σ λ·z − Σ d·Δx` closes per passage.
+- **C3 Charts.** `D E = ρ` and `E T = U E` are checked at every consuming step, and across every change of
+  chart by its transport square. A split asked of a merged face without a seed is refused with its fibre
+  `P⁻¹(m)`.
+- **C4 Never frozen.** Every locus, frame, chart, decoder, pairing and diagram constituent owned by the
+  library has a change path that some admitted encounter reaches. The test enumerates them.
+  - The falsifier is the founding record's §7.5: "a founded constituent that no admitted encounter moves
+    was a frozen inventory".
+  - A finite resource never stops learning. It forgets confidence, or it releases what no admitted
+    receiver distinguishes, and it reports the released part exactly.
+- **C5 Remount.** The continuing state of any composite restores, and continues with identical future
+  receipts, deposits, releases and balances: multi-strand, re-charted and forgetting composites included.
+  There is no replay.
+- **C6 Power.** Every medium's balance closes per tick with its residual reported, and every coupling's work
+  is booked: viscous heat to the thermal port, stress to the spacetime source.
+- **C7 Receiver relativity.** Every reading is per receiver, clock and grain. Codas are plural, and no
+  global scalar is the objective.
+
+## 6. The joins, in order, at their owners
+
+[definition; agent-inferred] Each join lands with its consumer and its equation, and is gated by
+`tools/gate.sh` and its own tests. The order is by dependency and by how much frozen surface each removes.
+
+1. **L1, never-frozen deposition (F1, F2, F7).**
+   - **Owner:** `hnn::constitution` (`NormalLaw`), with the deposit branch of `hnn::reference` and
+     `reference/passage.rs`.
+   - **Law:** the Gram decays at its locus's clock by the leak law the moments already use
+     (`SourceMoment`'s `Leaky`), toward the prior `H₀`. `W` is kept exactly, so every admitted reading is
+     unchanged: the retention contract holds, because readings read `W`.
+   - **Budget:** a budget refusal becomes a forgetting commit, the Gram halved above `H₀` with the released
+     remainder reported, never a stop.
+   - **Consumer and acceptance:** a resident that stopped at `BudgetStop` at this commit keeps depositing.
+     Its bits stay within `B_Θ`, each forgetting commit reports its exact released part, the next readings
+     equal the predecessor's, and the step on a repeated reading stays above a positive floor.
+2. **L2, strands with their own incidence (G1).**
+   - **Owner:** `hnn::{encoding, field, moment}` and the word's opening.
+   - **Law:** each `Encoded` carries its source incidence and clock. `Field::admit` checks it against the
+     field's source rings. `SourceMoment::open` and `ingest` count only the strand's rings. The word opens
+     on the sum of the open moments' storages, and siblings pay their actual ticks and leaks through
+     `synchronize_clock`. The injection square `E(T_a x + B e_u) = U_a E x + J e_u` is kept.
+   - **Acceptance:** two strands with disjoint incidence in one field reach only their own rings. Their
+     returns deposit at the loci their forward reached. Staggered, chunked and reframed arrivals commute
+     only under the admitted support and clock squares. Single-strand behaviour is unchanged.
+3. **L3, charts and frames that move (F3, F4, F5).**
+   - **Owner:** `hnn::{encoding, moment}`, `compression::keys`.
+   - **Law:**
+     - the merge square at the moment owner, `m′(π∘u) = P m(u)`, consumed at an aeon boundary, onto which
+       the continuing state restores;
+     - a split as forward founding, with the fibre held;
+     - the learned pairing `σ`, by key location over the matching menu from contact slip receipts.
+   - **Acceptance:** re-chart at a boundary, then continue, with identical readings on the merged span and
+     the fibre reported off it.
+4. **L4, one held tangent over every locus kind (F6).**
+   - **Owner:** `hnn::word::variation`, `hnn::physical`, `Reference::compose_return`.
+   - **Law:** `MaterialDirection` and `HeldContactVariation` gain ring gains (`gain_tangent`,
+     `reconstitute` from `8ca9c415`), source ports and the receiving map, each from its direct derivative.
+     Publication is ordered: each `θ_(i+1)` is validated against a covector regenerated on `θ_i` through one
+     finite comparator. The rebase is `J_after = (H_x J_before + H_before + H_after P) P⁻¹`.
+   - **Acceptance:** a delayed comparison credits the earlier material it actually reached, through held
+     publication, with no tape.
+5. **L5, the passage over any Holarchy (G2, G3, G8, G9, G10).**
+   - **Owner:** `holon::law`, `hnn::port`, `holarchy`.
+   - **Law:** `HolonLaw` states a descriptor mass and a charted solve, so the HNN's element and transit,
+     `physics::wave`, the thermal exchange and the fluid each implement it. The tests that today equate
+     the tick with `ReferenceHolon` become the conformance of one implementation. The passage port's
+     object becomes a Holarchy whose media implement `HolonLaw` and a plastic facet (tangent and commit). `hnn::Field` stays the HNN's chart of it. Loaded parametrons interconnect
+     by retaining their element relations blockwise; the Dirac join is linear and the nonlinearity stays in
+     the elements.
+   - **Acceptance:** C1 on a ring–contact–ring Holarchy with loaded rings.
+6. **L6, the fluid medium executing (G3, C6).**
+   - **Owner:** `physics::fluid`, `holon::law`, the thermal port.
+   - **Law:** the compressible complex fluid on the cell complex as a Holon.
+     - Velocity is a coholon on 1-cells, and advection is the Lamb cross-current `i_u dα`, skew under the
+       declared incompressible restriction (`fluid.advection-skew`).
+     - The pressure is a stored wave, so every solve stays local, as in the HNN tick. The incompressible
+       flow is its receiver reading through the Hodge projection (`fluid.pressure-elimination`).
+     - Viscosity is a resistive element, and the step is the midpoint, which is the paired Cayley step
+       (`fluid.paired-swing-cayley`).
+     - The complex fluid keeps its signed energy exchange (`fluid.complex-euler`), distinct from MHD and
+       from a real field's Fourier chart.
+   - **Acceptance:** the per-tick energy balance closes exactly with viscous heat booked to the thermal
+     port, Kelvin's circulation on a material cycle is conserved at zero viscosity, and helicity is read as
+     the linking form. This is the medium speech travels through and the one complex NS is studied in.
+7. **L7, plural codas (C7, G5).**
+   - **Owner:** `aeon`, `hnn::reference`, `receiver::reception`.
+   - **Law:** every receiver's section closure is reported with its collapse, its literal code length and
+     its fibre, beside the joint carry-out. The comparison is mutual where both participants are plastic.
+     A held, refused or failed reading is returned and deposited from.
+   - **Acceptance:** two receivers of coprime periods on one passage report their own codas, and the joint
+     clock's coda is one of them.
+
+[agent-inferred] **The work is split by owner.**
+- L1 and L6 touch disjoint owners from L2, so they run in parallel with it, each in its own worktree and
+  `CARGO_TARGET_DIR`.
+- L3, L4, L5 and L7 follow, in that order, on the joined result.
+- Epime reviews each pin read-only and holds the sole validation queue.
+
+## 7. Recorded failures this plan could repeat
+
+- **An authored routine standing in for learning.** None is declared. Speech's tube, pump and bank are
+  declared families whose keys are located.
+- **Text, or now speech, as the exception.** Every join is a library owner with no modality in it. Speech
+  is §1's application only.
+- **A refusal answered with a larger limit.** L1 does not raise `B_Θ`. It forgets confidence, which keeps
+  every reading.
+- **An uncertified deposition step.** L1's forgetting moves no reading. L4's ordered publication validates
+  each step on its own contemporary covector; the counterexample of the M2 brief, where independent
+  certificates do not compose, is why.
+- **A located cause carried unrepaired into a new consumer.** §4's items are each repaired at their owner
+  before the speech consumer is built.
+- **A design thought in the programming language.** The blueprint is stated in Holons, gluing, fibres,
+  squares and pairings.
+
+## 8. Questions for Brandon
+
+[definition] None is open after the history read. His messages settle each choice this plan makes:
+- forgetting is lawful: "learning can be lost (masked or erased)", October 9;
+- the whole model is built first;
+- speech follows the library;
+- there are no privileged codas.
