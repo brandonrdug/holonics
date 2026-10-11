@@ -102,6 +102,31 @@ its actual recorded opening and remainders are fixed, and the recorded ring's st
     signature `Σ` in all three terms, and `D` is analogous. The actual published `H` is used, never `η d`.
   - `compose_contact` reads `C̄ = Σ 2ν(w − ω)ᵀ`, `K̄ = −h Σ ν(u + hω/2)ᵀ` and `D̄ = −h Σ νωᵀ`. The conditional
     transpose supplies `ν` on those actual producing ticks.
+- *The carried recording tick, explicit* (Codex 1dd9a460; linear passive frozen recorded material, `h` and `Y` fixed,
+  `X̂` the exact solve or, in general, the declared chart):
+  - `r = 2Cw + h a − hKu`. With `d_ω = ρ_ω,old − ρ_ω,new`, `d_u` and `d_w` likewise on the recording's port lattice,
+    and `d_s` on the field's storage lattice:
+    - `ω = X̂ r + d_ω`
+    - `u′ = u + h X̂ r + h d_ω + d_u`
+    - `w′ = 2X̂ r − w + 2d_ω + d_w`
+    - `b = a − (2/Y) X̂ r − (2/Y) d_ω`
+    - `s′ = b + d_s`
+  - These read `ring.rs::step` and `word.rs::tick` directly. The absorbed `e` is unsplit, and the drive remainder is
+    unchanged. The rate and state residuals' clocks are not interchangeable.
+  - When `X̂` differs from the physical inverse, the physical solve defect is `ε = (M X̂ − I) r + M d_ω`.
+- *Why the transpose is not a quantizer gradient* (the reviewer's example). A nearest split at unit `u`, with images
+  `0` and `u/4`, gives the same carried `q = 0` and a remainder difference of `u/4`.
+  - Treating the carried map's derivative as the identity would predict a nonzero pairing, and the exact split residual
+    cancels it.
+  - The executed-chart transpose's uniqueness is a theorem about `X̂`'s unsplit linear map, not about the quantizer.
+  - A whole finite comparison may still admit a candidate through the actual grain and phase read. That is why the
+    certificate is the finite re-read, and no universally nonzero quantizer gradient is demanded.
+- *The receiver compared.*
+  - The declared comparison is the transcript receiver's face.
+  - The normal derivative into the recorded opening may be reported as an exterior sensitivity, but its contraction
+    is zero under R6's fixed recorded opening, material and pressure.
+  - A comparison seeded on the absorbed-energy output would make `e`'s costate nonzero. That receiver is not the
+    declared one.
 - *The loaded recording ring's exact unsplit reverse,* for reference:
   - `M = 2C + (h/Y)I + hD + (h²/2)K`, and `r = 2Cw + h a − hKu`.
   - `λ_ω = h λ_u′ + 2λ_w′ − (2/Y)λ_b`, `ν = M^{−T} λ_ω`, `λ_a = λ_b + hν`, `λ_u = λ_u′ − hKᵀν`,
