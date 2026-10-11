@@ -1154,8 +1154,8 @@ review pending]
 
 ## 15. The certified pressure projection: the news face's correction onto one admitted pressure
 
-[definition; agent-inferred, October 11; the §3 M4 choice made at one ring; the proposal 77987d6d; source review
-pending]
+[definition; agent-inferred, October 11; the §3 M4 choice made at one ring; the proposal 77987d6d; native source
+accepted at `4b7776ad` (226b0daf) and its timing successor `0ba602e0` (e97d3489)]
 - **The law** (atlas `hnn.recorded-pressure-projection`, `RecordedProspect::project_pressure`). Before the refine, a
   face's correction `n = W f` is projected onto the port's admitted drive image, at the admitted index `ŝ`
   (pressure `â = ŝ·u_control`) of a caller-declared finite scalar control family (a lattice and an interval; the acoustic caller
