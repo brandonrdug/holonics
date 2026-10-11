@@ -71,7 +71,8 @@ its actual recorded opening and remainders are fixed, and the recorded ring's st
   remainder inside its cell, `carry(0, r) = (0, r)` (`chart.rs:837-847`).
 - The resonator reverse block (`port.rs:1482-1558`) is not run for `r`. Its only consumer is the exogenous pressure.
   So the port-lattice versus field-lattice carrier mismatch, and the absent recorded drive split, are never reached by
-  a material covector. `b̄_r = storage_bar[r]` may be reported as the pressure-side costate. Running that reverse would
+  a material covector. `b̄_r = storage_bar[r]` is the reflected output's costate. The pressure-side `λ_a = λ_b + hν` needs the recording's
+own carrier, and under the fixed scope neither is a deposited material return. Running that reverse would
   need its own port-lattice carrier.
 - The source ring's junction, outgoing and contact paths keep their ordinary reverse, because their arrivals from the
   field are endogenous. Zeroing the whole source ring would be wrong.
@@ -417,9 +418,37 @@ Until both exist, the fixture's cold check is the second publication's own const
 - **The recorded resonator's plasticity:** a full boundary transpose with recorded material.
 - **Action-responsive returns:** a participating world. For speech this is outside the present scope.
 
+### J1 first: the joined opening and stream consumer (adopted on Codex 8100a096)
+
+- **Why it comes first.** `communicate_contact` (`:141-154`) creates `DamagedSection`, then calls `station_section` on
+  every `field.sources` ring. `DamagedSection::admit` proves `τ_g + 1 + j` through the identity square, while the
+  driven entrance has `D = ρ : A × (dA)`, `E = I_{dA}`, `J = B`, `U_t = P^t` and the selective stream law. So source-role
+  declarations alone do not establish the joined entrance.
+- **Role separation reaches the opening and the books.**
+  - `interior_of`, the opening energy and `ChainedBalance` absorb or count every `is_source` ring today. The joined
+    receipt reads absorbed or imposed energy only on encoded source ports.
+  - Pressure storage is continuation. The recorded Continue opener restores the reflected storage after `interior_of`.
+  - The ticks book `W_boundary = hY(‖a‖² − ‖e‖²)/4` and `W_ring = hY(‖a‖² − ‖b‖²)/4`.
+    `W_boundary − W_ring = hY(‖b‖² − ‖e‖²)/4` is the field's circulation supply.
+  - The native `SourceMoment` is imposed once, at the opening; a tick does not re-inject it (`word.rs:2641` and after).
+    No source moment is ever imposed on the pressure ring.
+- **J1's acceptance:**
+  - the actual `DrivenEntrance` is admitted beside a pressure source, and the pressure ring is excluded from the
+    `SourceMoment`;
+  - the node-shift, injection and decoder squares (`E T = U E`, `J = E B`, `D E = ρ`), the label incidence and the
+    selective clock are witnessed, including non-unit carries and selective advances;
+  - the recorded trajectory and its residues equal the standalone `WavePort`'s across two openings, and the reflected
+    storage is retained;
+  - the exact opening, tick and chained balances close;
+  - substituting the pressure and encoded roles, or the sparse identity, is refused.
+- **The entry decoder `D`** stays distinct from the learned `R`, which has physical-field columns and complex output
+  rows.
+
 ### The order
 
-1. E1, E2 and E3, then E5 in its exact-law form: the M2 test.
+0. **J1, the joined opening and stream consumer**, with the acceptance above. This is the first implementable
+   dependency, and it merges E3 with the opening half of E4.
+1. E1 and E2, then E5 in its exact-law form: the M2 test, as an implementation fixture.
 2. Then E4 and E6.
 3. Then E7, after reading the receiving chart.
 4. Then the loop fixture on short exact-law real segments.
