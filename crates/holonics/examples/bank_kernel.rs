@@ -2100,15 +2100,19 @@ fn pairs_pass(b: u32, pairs: &[(String, String, Vec<i16>, Vec<usize>)], acquisit
     use holonics::hnn::wave::{DeclaredMetric, TargetReceiving};
     use holonics::hnn::{BoundaryIncidence, DrivenEntrance, RecordingDeclaration, Reference};
     let started = Instant::now();
+    let unit = Instant::now();
     let field_t = transcript_field(28);
-    let setup = Instant::now();
+    println!("§pairs unit field: the transcript field declared, {} ns", unit.elapsed().as_nanos());
+    let unit = Instant::now();
     let entrance = DrivenEntrance::found(&field_t, BoundaryIncidence::declared((0..28).collect()).unwrap()).unwrap();
-    println!("§pairs setup: entrance founded structurally on {} chart coordinates, {} ns", 28 * 28, setup.elapsed().as_nanos());
+    println!("§pairs unit founding: the moment chart materialized and certified on {} coordinates, {} ns", 28 * 28, unit.elapsed().as_nanos());
+    let unit = Instant::now();
     let reference_t = Reference::new(64, u64::MAX);
     let mut transcript = reference_t.mount(&field_t, &Current::at_rest(&field_t)).unwrap();
     let acquired = entrance.admit(&field_t, &[acquisition.to_vec()]).unwrap().remove(0);
     let moment_t = feed(&reference_t, &mut transcript, None, &acquired.part(0..7).unwrap());
     let declared_t = transcript.admitted()[0].clone();
+    println!("§pairs unit opening: mount, admission and the initial 7-label feed, {} ns", unit.elapsed().as_nanos());
     for n in 7..acquired.len() {
         let unit = Instant::now();
         let (pending, _) = reference_t.refine(&mut transcript, &moment_t, &declared_t).unwrap();
@@ -2124,6 +2128,7 @@ fn pairs_pass(b: u32, pairs: &[(String, String, Vec<i16>, Vec<usize>)], acquisit
     let mut lines = Vec::new();
     for (id, role, samples, labels) in pairs {
         let pair_started = Instant::now();
+        let unit = Instant::now();
         let (field_a, theta_a, source) = joined_field(b);
         let current_a = Current::at_rest(&field_a);
         let phases_a = ReceivingPhases::declare(&field_a, &theta_a, &current_a, &field_a.receivers()[0]).unwrap();
@@ -2139,6 +2144,7 @@ fn pairs_pass(b: u32, pairs: &[(String, String, Vec<i16>, Vec<usize>)], acquisit
         let stream: Vec<Rat> = samples.iter().map(|&s| Rat::from_integer(s.into()) * &pcm).collect();
         let wave = MatchedWave::new(port_operands.admittance().clone(), port_operands.hop().clone(), stream).unwrap();
         let bind = RecordingDeclaration { ring: source, coordinate: 0, lattice: Some(Lattice::new(STATE_LATTICE)) };
+        println!("§pairs {id} unit acoustic setup: field, resident, phases, operands and wave, {} ns", unit.elapsed().as_nanos());
         let mut last = None;
         let mut block = Instant::now();
         for from in 0..samples.len() {
@@ -2152,6 +2158,7 @@ fn pairs_pass(b: u32, pairs: &[(String, String, Vec<i16>, Vec<usize>)], acquisit
             }
         }
         let acoustic = last.expect("an utterance has a sample");
+        let unit = Instant::now();
         let chart = (phases_a.ring(), phases_a.last_epoch());
         let carrier = reference_a.receiving_carrier(&acoustic_resident, &acoustic).unwrap();
         let features = field_a.word_lattice().map(|w| w.transient()).unwrap();
@@ -2161,12 +2168,19 @@ fn pairs_pass(b: u32, pairs: &[(String, String, Vec<i16>, Vec<usize>)], acquisit
         });
         // Staged before the transcript's ingress.
         let stage = reference_a.stage_endpoint(&acoustic_resident, &acoustic, chart.1, &transcript, &declared_t, id, contact, &metric).unwrap();
+        println!("§pairs {id} unit stage: carrier, contact and the staged prediction, {} ns", unit.elapsed().as_nanos());
+        let unit = Instant::now();
         let encoded = entrance.admit(&field_t, std::slice::from_ref(labels)).unwrap().remove(0);
         feed(&reference_t, &mut transcript, Some(moment_t), &encoded);
+        println!("§pairs {id} unit ingress: {} transcript labels admitted and ingested, {} ns", labels.len(), unit.elapsed().as_nanos());
+        let unit = Instant::now();
         let pending = reference_t.refine(&mut transcript, &moment_t, &declared_t).unwrap().0;
+        println!("§pairs {id} unit refine: the terminal read, {} ns", unit.elapsed().as_nanos());
+        let unit = Instant::now();
         let deposit = role == "training";
         let before = contact.clone();
         let receipt = reference_t.receive_endpoint(&acoustic_resident, &transcript, &pending, stage, id, contact, &metric, deposit).unwrap();
+        println!("§pairs {id} unit receive: the endpoint receipt, {} ns", unit.elapsed().as_nanos());
         assert_eq!(transcript.constitution().commit(), frozen, "{id}: the transcript's producer stays frozen");
         if !deposit {
             assert_eq!(*contact, before, "{id}: a held pair leaves the contact");
