@@ -1491,17 +1491,21 @@ review pending at the R3 pin]
     authored parser or an identity chart would not repair it (no catered machinery).
 - **R3.1: the contextual transport repair, decided** (agent-inferred, October 11, before any run; Codex 8d88f5b8,
   063537fd, e2b6a449).
-  - **Why the shear family fails.** The located transport `ℓ ↦ ℓ + A(u)` uses only the shear factor of the swing law
-    (free fall, multiplier 1). Its reflection gauge is the half-turn, multiplier `−1`. Both are isometries of the
-    lift torus: they move a class's `h` lifts onto `h` consecutive lifts, so at most two receiving cells follow it.
-    The carried lift reaches the reading only through one carry bit.
-  - **The decision.** Admit the boost factor. Each class's move is unit-affine (the Borel moves of the lift torus):
-    `F_u(ℓ) = a_u ℓ + b_u mod D`, with `a_u ∈ (ℤ/D)^×` and `b_u ∈ ℤ/D`.
-    - The shear is `a_u = 1`, so the current owner is the subfamily, not a second owner. The half-turn is `a_u = −1`.
+  - **Why the translation family fails.** The located transport `ℓ ↦ ℓ + A(u)` is a translation of the lift
+    residues, and its reflection gauge is `ℓ ↦ −ℓ` up to a translation. Both move a class's `h` consecutive lifts onto
+    `h` consecutive lifts, so at most two receiving cells follow a class. The carried lift reaches the reading only
+    through one carry bit.
+  - **The decision.** Each class's move is a unit-affine navigator on the lift residues: `F_u(ℓ) = a_u ℓ + b_u mod D`,
+    with `a_u ∈ (ℤ/D)^×` and `b_u ∈ ℤ/D`.
+    - It is a phase map, a permutation of the residues. It is not called a boost: an energetic grade needs a declared
+      metric and its power law, which this declaration does not supply (Codex eda3d2e5).
+    - The translation is `a_u = 1`, so the current owner is the subfamily, not a second owner. The reflection is
+      `a_u = −1`.
     - The advance becomes state-dependent: `δ_u(ℓ) = (a_u − 1)ℓ + b_u mod D`. The transport reads the actual retained
       phase, and no occurrence identity, recent-text window or authored successor table enters it.
     - The multiplier family is the whole unit group, declared before data. No multiplier is chosen by hand (a hand-set
-      doubling would be a catered shift register). Every `a_u` and `b_u` is located by the same loop closure.
+      doubling would be a catered shift register). Every `a_u` and `b_u` is located by the same loop closure, which
+      restricts them only where the orbit visits.
     - Codex's exact terrain separator (063537fd; checked independently by the validator): `CarryHelix(5,7)` with
       `F_u(ℓ) = 6ℓ + 5`, which reads the identity modulo 5 and a reflection modulo 7, and translations for the other
       classes. One orbit, lifts `0,5,1,11,2,17,3,23,4,29,0`, gives `u` five distinct successors.
@@ -1539,17 +1543,24 @@ review pending at the R3 pin]
   - **The fixed acceptance** (all ceilings fixed; no widening; Empty, Plural and Unresolved are kept as returned).
     - *A, the consumer.* On located moves, `Encoded::through` and the field's step reproduce the passage exactly, with
       the three checks above on every occurrence. On the shear subfamily, the current owner's tests return unchanged.
-    - *B, the terrain separator.* On Codex's witness passage (`u v u w u x u y u z u` on `CarryHelix(5,7)`), the shear
-      family is Complete and Empty. The unit-affine family, at a work ceiling of `2²⁰`, is Complete with the witness's
-      gauge class in its fibre (One or Plural). Location sees only the passage, and the fibre is carried under twelve
-      relabellings.
-    - *C, the real separator.* On the first transcript's first 85 characters, over the 11 declared frames, at `2²⁰`
-      per frame:
-      - the shear family is Empty, analytically and natively;
-      - the unit-affine family's result is reported per frame;
-      - the separation claim is accepted only on a Complete One or Plural.
-      An Empty reads as "no unit-affine model on these frames", and an Unresolved as incomplete. Neither is a property
-      of text.
+    - *A's fixture is a genuine One* (revised before any build; Codex eda3d2e5). The fixture is a drawn unit-affine
+      terrain on a small helix. Its read set visits every class at two lifts whose difference is a unit, which pins
+      each move. The test requires the location to return Complete One, equal to the terrain's gauge class, before
+      the consumer runs. No representative of a Plural fibre ever reaches `Encoded::through`.
+    - *B, the terrain separator, revised before any build.* On Codex's witness passage (`u v u w u x u y u z u` on
+      `CarryHelix(5,7)`):
+      - the translation family's location is Complete and Empty;
+      - the witness's membership in the unit-affine family is checked directly. Its moves, labels and key regenerate
+        the passage, and every recurrence closes.
+      - No complete unit-affine fibre is claimed. Each of `v, w, x, y, z` is seen at one lift only, so every unit `a`
+        with `b = y − a x` reproduces its transition. That gives at least `24⁵ = 2¹⁵·3⁵` complete models, which do not
+        merge under the dihedral gauge. An enumerating location therefore charges more than `2²⁰`: its Unresolved is
+        known before any run, and the location is not run on B.
+      - B shows what the family can express, never identification.
+    - *C, the real separator: withdrawn as a run* (before any run). Of the 11 declared frames, nine are excluded
+      analytically on the 85-character prefix (below). On the two open frames, a class seen at one lift leaves its
+      multiplier free, so an enumerating location cannot complete within `2²⁰`. Running it would be an acceptance
+      known to fail. No native claim on transcripts is made.
     - *C's frames, classified before any run* (exact, read-only on the prefix).
       - The prefix has 20 classes, and its largest successor count is 9.
       - Its least repetition index is 83: a repeated state `i < j` forces `x_k = x_(k − (j − i))` for `j ≤ k < n`
@@ -1585,7 +1596,8 @@ review pending at the R3 pin]
     - The failure this could repeat is an index of contexts: a cell-to-successor table filled from seen text. It is
       refused before design.
   - **The failures each choice could repeat, refused.**
-    - A refusal answered with a larger limit: the ceiling and the frames stay fixed.
+    - A refusal answered with a larger limit: the ceiling and the frames stay fixed, and no search whose plurality is
+      known to exceed its ceiling is launched.
     - An authored routine standing in for learning: no chosen multiplier; the moves are located.
     - An index of contexts: only `|A|` moves, no per-occurrence parameter.
     - Seen material graded as unseen: B and C are representation readings only.
@@ -1594,3 +1606,8 @@ review pending at the R3 pin]
       words), and the codec stays exterior.
     - An uncertified step: the step is checked atomically.
     - The Lean statements of the Borel gauge and the state-dependent selective step are owed (#62).
+  - **The owed symbolic owner.** Off the orbit, each class's move fibre is the exact congruence family
+    `{(a, y₁ − a x₁) : a ≡ a₀ (mod M), a ∈ (ℤ/D)^×}`, which solves `a(x_j − x₁) ≡ y_j − y₁ (mod D)`. A location that
+    branches over the transitions' next lifts and keeps this family symbolically keeps every free coordinate without
+    enumerating it. It is the complete owner for passages that visit a class once, and it is owed. The enumerating
+    owner built here is bounded to fixtures whose moves are pinned.
