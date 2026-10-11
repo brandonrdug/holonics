@@ -37,7 +37,7 @@ source-only: nothing is built or run before the independent audit's synthesis.]
 |---|---|---|---|
 | pressure `a_t` at the matched port, every sample | `MatchedWave`, `Word` recording (`hnn.word-recording-boundary`) | the exact incident wave, with its energy balance per tick | native, physical boundary |
 | one ring's state `x_t = (u_t, w_t)` per tick | the recorded ring, or the scalar lattice kernel (`hnn.scalar-lattice-kernel`) | that ring's band, with its phase | native |
-| **today:** ring 0's anchor at `last_epoch` of the last pending (`bank_kernel.rs:2542`) | `receiving_carrier` on one `joined_field(12)` | four real coordinates, dominated by the final tens of milliseconds (ideal `Q`-bound; ring 0 unproved) | **retire as the learning interface** |
+| **today:** ring 0's anchor at `last_epoch` of the last pending (`bank_kernel.rs:2542`) | `receiving_carrier` on one `joined_field(12)` | four real coordinates. Ring 0's terminal memory is unproved. The recorded source ring's ideal `Q`-metric decay is separate evidence, not this carrier's bound | **retire as the learning interface** |
 | **proposed:** region moment `m_{g,r} = x_{g,end(r)} − A_g^{R} x_{g,start(r)} − e_{g,r}`, with `R = 160` | the law of `hnn.region-moment-relative-transport`, under a native continuing owner (missing interface M1) | each region's whole drive moment in band `g`, relative to its free evolution, with its phase | native once M1 exists; today a diagnostic receipt |
 | carrier per region `f_r = (m_{1,r}, …, m_{24,r}) ∈ ℚ⁴⁸` | the 24 declared rings `ladder(b)`, as in N1′ | the utterance's whole interior, region by region and band by band | native (M1) |
 
@@ -95,7 +95,13 @@ What survives: every region of the utterance, in 24 bands, each as an exact mome
     and `B`. Only a statistics-only arrival (`a = 0`) is absorbed.
   - `PhysicalReceiver`'s preservation of an already executed blind carry on a comparison refusal is a different owner
     and scope.
-  - So a refused learning step keeps the readout unchanged and reports the residual and `Φ`. It is not absorbed.
+  - A refused learning step keeps the readout unchanged and is not absorbed. The direct return of
+    `TargetReceiving::receive` (`target.rs:347-464`) is `CarriedStepRaises` with the cumulative objective's before,
+    ideal and carried values only. The vector residual and the `TargetStep` are not returned on that error. A residual
+    receipt must come from its own owner, the caller's comparison computed before the deposit (as `EndpointReceipt`
+    does), and is named as such.
+  - Shape and identity refusals preserve the readout, not automatically the whole recording resident.
+    `PhysicalReceiver`'s source-checked semantics are a different admitted scope.
 - No tape is kept. Richer retention of a refused arrival's partial residual would need its own future-sufficient law,
   and none is claimed.
 
