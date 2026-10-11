@@ -128,7 +128,9 @@ open Holonics.HolonCore
 #print axioms learned_rate_form
 #print axioms learned_energy_balance
 #print axioms energy_product_bound
+#print axioms held_committed_energy_bound
 #print axioms committed_energy_bound
+#print axioms silent_mode_reopens_only_held
 #print axioms product_le_exp_sum
 #print axioms normal_law_divergence_witness
 #print axioms clipNeg_nonpos

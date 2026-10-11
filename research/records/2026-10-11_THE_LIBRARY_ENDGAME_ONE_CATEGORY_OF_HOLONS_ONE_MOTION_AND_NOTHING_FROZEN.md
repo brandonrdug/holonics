@@ -871,9 +871,15 @@ owners. Each criterion is an equation or an executable comparison, never a score
          change, the resident's Current). Use the uniform bound on the predecessor's range, and the held
          state's own component on the null directions (zero component: free; otherwise booked as deposition
          work against the declared bound).
-       - Owner: the publication path that G14 binds to its producer (`Constitution::published`, `ContactCut`
-         preparation), with Lean `Holon/Deposition.committed_energy_bound` extended by its state-bound form.
-         It is the next loop's subject after G14 merges.
+       - The Lean half is written (check queued). `Holon/Deposition.held_committed_energy_bound` proves the
+         commit chain `E(x_n; Q_n) ≤ ∏(1 + ε_k) E(x_0; Q_0)` from the held-state hypothesis alone,
+         `E(x_(k+1); Q_(k+1)) ≤ (1 + ε_k) E(x_(k+1); Q_k)`. The existing proof of `committed_energy_bound`
+         only ever read the uniform order at the held state, so it is now a corollary.
+         `silent_mode_reopens_only_held` is the witness: for `Q₀ = diag(1, 0)` and `Q₁ = I`, no `ε` certifies
+         the uniform order, while on the held state `e₁` the held bound holds at `ε = 0`.
+       - Owner of the Rust half: the publication path that G14 binds to its producer (`Constitution::published`,
+         `ContactCut` preparation). The certificate reads the held state there: the contact cut's change and the
+         resident's Current. It is the next loop's subject after G14 merges.
      - **Codex's dependency map for the thermal join** (18:47 UTC, after G13's review), kept open at its owners:
        - The HNN thermal join consumes actual word, deposition, pump and dissipative work through shared
          thermal ports and the participating receiver clocks. A reservoir account is not yet the learned
