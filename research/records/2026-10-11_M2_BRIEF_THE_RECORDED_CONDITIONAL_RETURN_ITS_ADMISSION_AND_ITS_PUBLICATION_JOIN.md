@@ -1,0 +1,181 @@
+# M2 brief: the recorded conditional return, its admission and its publication join
+
+[brief; agent-inferred technical decisions, October 11; Claude, integrating the mathematical reviewer's equations
+(Codex 7736f347) with three read-only source traces. This is a source-only brief for the R6 contract
+([record](2026-10-11_R6_CONTRACT_THE_RECORDING_IS_A_PARTICIPATING_WORLD_AND_ITS_LOOP_CLOSES_THROUGH_MATERIAL_AND_ACTION.md)),
+dependency 1. No code, build or run before the coordinator's go. It restores Brandon's continuous coupled design (R6,
+"Authorship").]
+
+Paths are under `crates/holonics/src/hnn/`, at HEAD `4b76ce2c0`, whose source is unchanged since `52296acf9`.
+
+## What exists, exactly
+
+- **The recorded forward tick** (`word.rs:2641-3032`; `word/recording.rs:1-25`, `:287-374`, `:572-603`).
+  - The scatter takes `(a, b, e)` to `(e, a, b)`. The drive `a·e_coordinate` is exact and unsplit, and its remainder
+    is frozen at the opening (`word.rs:2701-2703`).
+  - The resonator steps on the port's own state lattice (`:2697-2715`; `ring.rs:1598-1750`), with
+    `b = drive − (2/Y)ω` (`ring.rs:1690`).
+  - Only `b → storage` is split, on the field's transient lattice (`word.rs:2724-2725`).
+  - `e` goes only into the circulated pair and the books (`:2737-2742`). Contacts read the junction's outgoing waves,
+    not `e` (`:2851-2951`).
+- **The reverse sweep** (`port.rs:1299-1834`).
+  - It is refused first, at `:1308` (`admit_unrecorded`, `recording.rs:398-403`). Every pull-back route reaches that
+    refusal, and so does `return_observed_receiving` (`word/action_return.rs:43`).
+  - For an unrecorded loaded ring, the resonator reverse runs at `:1482-1558`, and the edge into the element output is
+    `element_output_bar[r] = drive` (`:1559-1562`).
+  - Every split in the reverse uses the field's lattice (`:1327`).
+  - The opening dual is dropped: the return stops at the opening (`word.rs:72`; `word/continuation.rs:46-48`, `J_open`
+    owed under #73).
+- **The publication chain** (`physical/contact.rs:124-313`).
+  - `communicate_contact` admits through `admit_no_participating_world` (`:130`), which refuses a recording, and
+    `admit_exact_current_point` (`:131`).
+  - It opens `Word::open_source_exact_received` on `Operands::exact_at_cut` (`word.rs:1842`).
+  - Then `compare_contacts_landing` (`:267`), then `ContactCut`, then `publish_reception` (`:292-297`).
+  - The comparison covector is `R⁻¹dR` at the face (`ratio.rs:467-485`). `return_contact` (`continuation.rs:454-476`)
+    and `compose_contact` (`reference.rs:4408-4412`) form `C̄`, `K̄` and `D̄`.
+  - Certification: `FiniteDecrease` (`continuation.rs:1117-1521`), `first_reach` (`constitution.rs:6672-6685`) and
+    `CommittedReach` (`:7097-7146`).
+  - `contact_cut` requires a native source (`continuation.rs:388-448`).
+- **The cold state** (`reference/passage.rs:25-190`; `constitution.rs:9450-9480`).
+  - What is saved: the whole passage, which is the constitution (with every `NormalLaw`: Gram, chart, carries, located
+    prior and phase statistics), the charts, the address register, the aeon, the ledger, one moment, the lift and the
+    carried change.
+  - `continuing_state` refuses:
+    - a held recording (`interaction.rs:62-66`). `RecordingCarry` has no serializer (`recording.rs:103-111`).
+    - a receiving chart (`passage.rs:27-29`). Publication sets one (`interaction.rs:393`), so every published
+      `PhysicalReceiver` resident is refused.
+  - The second publication's own cold path (`physical_communication.rs:1391-1440`) carries only constitution and
+    carry. Its 8-coordinate later change is printed, and only `compared_changed > 0` is asserted (`:3133-3143`).
+- **No test combines a recorded resident with a constitution compare, deposit or publication.** The refusal test
+  `recording.rs:341-360` covers `refine` and `continuing_state`.
+
+## The law (the reviewer's equations, at their consumers)
+
+**Provenance.** At reception, the recorded pressure is exterior data: `δa = 0`. The recorded resonator's material and
+its actual recorded opening and remainders are fixed, and the recorded ring's storage is excluded from deposition
+(`Π_int′`). Hence `δb = 0` for every admitted material variation.
+
+**Transpose of the scatter.** `Sᵀ(λ_e, λ_a, λ_b) = (λ_a, λ_b, λ_e)`.
+- The field carrier's costate `λ_b` routes to the resonator's output.
+- The loaded drive's costate routes to the exterior `a`, never to `e`.
+- `e`'s costate is zero exactly when the declared objective reads only the receiver's face, and not the absorbed
+  output or the boundary work. If boundary work were differentiated, `δW_boundary = −(hY/2)⟨e, δe⟩ ≠ 0`.
+
+**The conditional transpose at a recorded ring `r`** (the change to `reverse_core_joined`):
+- `element_output_bar[r] = 0`, the only zero-return edge. It is lawful because `e` is a forward dead end, and with a
+  remainder inside its cell, `carry(0, r) = (0, r)` (`chart.rs:837-847`).
+- The resonator reverse block (`port.rs:1482-1558`) is not run for `r`. Its only consumer is the exogenous pressure.
+  So the port-lattice versus field-lattice carrier mismatch, and the absent recorded drive split, are never reached by
+  a material covector. `b̄_r = storage_bar[r]` may be reported as the pressure-side costate. Running that reverse would
+  need its own port-lattice carrier.
+- The source ring's junction, outgoing and contact paths keep their ordinary reverse, because their arrivals from the
+  field are endogenous. Zeroing the whole source ring would be wrong.
+
+**The certificate is finite and exact, never a derivative of rounding.**
+- *Split:* `y = A x + r_old − r_new` gives `Δy = A Δx + ΔA x′ + Δr_old − Δr_new`. With
+  `λ₋ = Aᵀλ₊ + k_old − k_new`, the pairing gains `λ₊·(Δr_old − Δr_new) − (k_old − k_new)·Δx`.
+- *Solve:* for `M q = r + ε` (with `ε` the executed solve and split defect), a candidate `M′ q′ = r′ + ε′`, and the
+  executed return `ν` with `d = Mᵀν − λ`:
+  `λ·Δq = ν·(Δr − ΔM q′ + Δε) − d·Δq`.
+- *Opening:* the continuing received opening contributes `ψ₀·Δx₀`, including the held `C′w′ = Cw` crossing and its
+  split.
+- **The direction published** is the declared partial covector from `return_contact`, without the opening crossing's
+  material term (`J_open` owed).
+- **The certificate** is `FiniteDecrease`'s `decide(L, X, L′, X′, witness)`, unchanged, evaluated on the candidate's
+  actual carried recorded execution: a re-read from the Word's own opening under `θ′`, including that crossing. The
+  differential pairing is the tangent limit and is never the certificate.
+
+## The source changes (proposed; each lands with its law test and the gate)
+
+1. **The conditional transpose, `port.rs`.**
+   - `reverse_core_joined` replaces its first refusal with a scoped admission. A recorded Word is admitted only under
+     all of these:
+     - reception provenance: a staged exterior pressure, not a committed `refine_released` incident;
+     - the declared objective is the receiver's face only;
+     - the deposit's reach excludes the recorded ring's material.
+   - The block runs as stated: `element_output_bar[r] = 0`, no resonator reverse for `r`, and ordinary everywhere
+     else.
+   - **Refused as before:** generated-action provenance; an objective on `e` or on boundary work; a recorded-material
+     reach; `return_observed_receiving` (`action_return.rs:43`) until its own check is written.
+2. **The recorded admission, M2b, `reference/interaction.rs` and `physical/contact.rs`.**
+   - A new `admit_recorded_point` refuses a participating world, a held contact variation and a nonzero carried
+     enclosure, exactly as `admit_recorded_current` does.
+   - It admits the held recording only when the comparison's Word continues the resident's own `RecordingCarry`: equal
+     ring, coordinate, operands and lattice, with the clock matching, the scope `recorded_prospect` and
+     `recorded_arrival` already use.
+   - `communicate_contact` uses it in place of `admit_no_participating_world` when the resident holds a recording.
+   - `publish_reception` never touches `recording` (`interaction.rs:300-399`), so the continuing point is transported
+     unchanged.
+3. **The Word-level join, J1's Word part, `word/recording.rs:287-328`.**
+   - `admit_recording` refuses a Word with any native source, while `contact_cut` requires one. The change admits a
+     recording on its own source ring beside a native encoded source on another ring.
+   - **Per tick:** the staged pressure is taken first (`take_recorded`), then the junctions, then the element steps:
+     the recorded ring is driven by `a`, every other loaded ring by its element output, and the native source injects
+     on its ring by its own law.
+   - **The books:** `W_boundary` for the recording, and the native source's injection as it is booked today.
+   - **Its test:** the recorded ring's trajectory and `b` equal the standalone `WavePort`'s on the same operands while
+     a native source runs, and the tick balance closes.
+   - **The field-declaration role join is needed by this fixture too** (corrected before sending).
+     - `admit_recording` requires the recorded ring to be in `field.sources` (`recording.rs:304-305`).
+     - An encoded passage must inject into every source ring's ports: `Encoded::identity`'s fold rule, `|A| ≤ d_g` for
+       every source ring, and `Field::admit`.
+     - So the field declares source *roles*: encoded sources and pressure sources. The encoded passage's injection and
+       admission read the encoded role only, and the recording's admission reads the pressure role only.
+     - `DrivenEntrance::found`'s one-source rule reads the encoded role.
+     - *Its test:* an encoded passage is admitted on a field that also declares a pressure source, and is refused on a
+       pressure ring.
+4. **Exact operands.** The fixture's recording uses the port's exact law (`RecordingDeclaration.lattice = None`). The
+   Word is opened by `open_source_exact_received`, so `ChartedOperands` (`continuation.rs:1436-1439`) and
+   `FiniteContactSpans::of`'s exact-unsplit requirement (`finite_gain.rs:120-127`) hold.
+
+## The fixture join (the changed later response, asserted)
+
+- **Pattern:** the second publication's (`physical_communication.rs:2995-3213`), on its field and receiver, with
+  ring 1 (period 3, unlocked) made a recorded source carrying an exact declared pressure sequence beside the native
+  source on ring 0.
+  - *Agent-inferred:* this ring was chosen because it holds no lock and no receiver.
+- **Two calls:** at rest, then at the received opening the first left. Both are recorded Words continuing one
+  `RecordingCarry`.
+- **Asserted, not printed:**
+  - the first call is admitted and published, with `CommittedReach` nonempty (the lattice moved);
+  - a blind communication of another source on the live receiver differs from the control built at the first call's
+    opening, at a compared station (`compared_changed > 0`), with the exact difference series in the receipt;
+  - the recording's continuing point is unchanged by publication, and the next recorded refine continues it;
+  - the finite identities of the law section hold exactly on the executed candidate;
+  - every refused scope above is still refused.
+- **The certified fallback** (`deposited_with_contact_spans`, `continuation.rs:12-16`, `649-652`) can publish with no
+  lattice move. The fixture records which branch landed and does not count a fallback as a move.
+
+## Cold-state dependencies (M7, named; the fixture's cold check is narrower until they exist)
+
+- **M7a, a `RecordingCarry` serializer:** ring, coordinate, operands, lattice, state, remainders and clock, with
+  `continuing_state` admitting a held recording through it.
+- **M7b, the receiving chart's passage serialization** (`passage.rs:27-29`), with which every published receiver
+  resident would save.
+
+Until both exist, the fixture's cold check is the second publication's own constitution-plus-carry remount
+(`acceptance_cold`), stated as narrower. The whole-passage remount is asserted to be refused with its named reasons.
+
+## Unsupported scopes and failures (refused or receipted, never silently admitted)
+
+- **Refused:**
+  - a charted or lattice recording, until M2′ (the charted-operand split, carried comparison and decrease law; real
+    speech needs it);
+  - teaching from generated-action provenance;
+  - an objective on `e` or on boundary work;
+  - deposition of recorded-ring material;
+  - the opening dual `J_open`, owed;
+  - a participating world beside a recording;
+  - a held variation;
+  - a nonzero carried enclosure.
+- **The branches of the chain, receipted exactly as the trace found them:**
+  - admitted and published;
+  - admitted, then refused, which falls back to the certified continuation with the typed refusal kept;
+  - landing refused, which publishes the certified continuation;
+  - comparison refused, which publishes the blind carry with the material unchanged.
+
+## Timing (a projection, not a promise)
+
+Implementation of changes 1–4, the fixture and the gate: a projected 6 to 10 hours of source work, plus one announced
+developer gate-and-test run. The basis is the size of the touched owners: four modules and one fixture modelled on an
+existing one. Nothing starts before the coordinator's go.
