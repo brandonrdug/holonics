@@ -1740,3 +1740,34 @@ review pending at the R3 pin]
     - None of these claims learned symbols or regeneration.
   - THE_MACHINE guard 9 is amended in the same change as the adoption: first-arrival placement stays barred wherever
     class-indexed conduct is declared, and is a gauge only under E2.
+- **R3.2, revised by the reviewer and adopted** (reviewer 04a78a1b, October 11; this supersedes the first-arrival
+  contract above).
+  - **What is refused.** First arrival founds nothing: it could at most order fibres already founded by a native law,
+    so it is dropped. E2's exchangeable prior is not needed either.
+  - **The declared boundary incidence `β`.** The source declaration fixes the exterior labels as *primitive boundary
+    coordinates*: each label with its native class, before any passage and independent of occurrence order. It is
+    reported as exactly that, never as learned symbols. Native material learns their consequences; acoustic symbols
+    still come from acoustic dynamics.
+  - **The sealed admission, `DrivenEntrance`.**
+    - It is founded once per declared field and source ring, from the field alone: the moment chart, `E` (an
+      isomorphism, `ker E = {0}`) and `J = E B`.
+    - Its `admit` maps each label through `β` and refuses a label outside `β`, a foreign field or a fold.
+    - The passage then steps by the field's declared selective law (lock and carry).
+    - No caller-supplied matrix, no byte, copy or identity chart, and no `KnownTruth` cast. `Encoded::through` still
+      refuses the moment chart.
+  - **The receiver is the actual consumer chain, kept whole.**
+    - `SourceMoment`, with its complete first and ordered-pair streams, opens through the actual `E_g/E_g^(δ)`. The
+      Word opens with the actual `Current`, reception carry and constitution, and `R_T` then reads the pending carrier.
+    - Retention is deliberately nonminimal: the full stream state is kept, and no smaller quotient is claimed.
+    - `ker E` of the entry, the source-history fibre, `ker R_T` and the endpoint's grain ties stay distinct.
+  - **The first endpoint loop.** The transcript's `E_g/E_g^(δ)`, its clocks and `R_T` are frozen during the staged
+    paired comparison; only the endpoint contact `W` deposits.
+  - **The acceptance.**
+    - The ingest law: `S_T(x ++ u) = I_u(S_T(x))`, so split and whole ingests agree.
+    - `y_T = Φ_Θ(S_T)`, and `R_T y_T` equals the returned logits (the R3 owner's guard).
+    - Relabelling with the incidence carried, `β∘π⁻¹` on `π∘x`, gives equal native state.
+    - Refusals happen before publication.
+    - A passage that no autonomous `D`-state source reproduces enters.
+    - Equal counts in a different order give a different `SourceMoment`.
+  - **Guard 9.** THE_MACHINE gets a narrow revision stating this field-derived driven source relation and its consumer
+    obligations. The old bars on caller matrices and on byte, copy, identity and first-arrival bypasses all stay.
