@@ -24,34 +24,64 @@
 //! bank's chord, kept fixed through every deposit ([`ReceivingFamily`]): a later reading is read
 //! through the same receiver, charts and transport.
 //!
-//! [definition; agent-inferred] **The comparison and its return.** The declared comparison is the
-//! news at the globe's face, the rate it returns at its boundary: `φ = ½ Σ_t |n_t|²`,
-//! `n_t = Pᵀ(v_t + v_(t+1))/2` on the forced passage (the surprise in a Gaussian chart: what the
-//! participant's free continuation did not carry). Its covector returns through the transpose of
-//! the executed tick, the medium's and the boundary's together ([`ReturnChart`]), on the producing
-//! operands (the forced passage's states), to the bank's stiffness branch weights:
+//! [definition; agent-inferred] **The comparison and its return, streamed forward.** The declared
+//! comparison is the news at the globe's face, the rate it returns at its boundary: `φ = ½ Σ_t |n_t|²`,
+//! `n_t = Pᵀ(v_t + v_(t+1))/2` on the forced passage from rest (the surprise in a Gaussian chart: what
+//! the participant's free continuation did not carry). Its covector is the forward-mode sensitivity of
+//! the executed tick ([`Stream`]): beside the primal, one tangent column per stiffness weight advances
+//! by the same executed midpoint map with the material sensitivity as its source, and `φ` and `g` are
+//! accumulated tick by tick:
 //!
 //! ```text
-//! S W⁺ = R W + h F (inflow_B + a_B),  S = I − (h/2)G, R = I + (h/2)G,  W = (p_B/K, x, v)
-//! μ_t = S⁻ᵀ λ_(W⁺),   g_k = Σ_t (h/2)⟨μ_t, G′_k (W_t + W_(t+1))⟩,   G′_k = −C⁻¹ b_kᵀ b_k on (v, x)
+//! S W⁺ = R W + h F (inflow_B + a_B),   S = I − (h/2)G, R = I + (h/2)G,   W = (p_B/K, x, v)
+//! S J_k⁺ = R J_k + (h/2) G′_k (W + W⁺)  (+ the same medium, shear and source terms),   G′_k = −C⁻¹ b_kᵀ b_k on (v, x)
+//! φ = ½ Σ_t |n_t|²,   g_k = Σ_t ⟨n_t, ∂n_t/∂w_k⟩,   ∂n_t/∂w_k = Pᵀ(J_k,t + J_k,t+1)_v / 2
 //! ```
 //!
-//! and the finite identity a deposit is read against, exact for any move `Δθ` with `e = X′ − X`:
+//! and the finite identity a deposit is read against, exact for any move `Δθ = θ′ − θ` with the
+//! two passages run forward in lockstep from rest, `e_t = n′_t − n_t` and `J_tΔθ` the column along `Δθ`:
 //!
 //! ```text
-//! φ(θ′) − φ(θ) = ⟨g, Δθ⟩ + Σ_t (h/2)⟨μ_t, ΔG (e_t + e_(t+1))⟩ + ½ Σ_t |n′_t − n_t|²
+//! φ(θ′) − φ(θ) = ⟨g, Δθ⟩ + Σ_t ⟨n_t, e_t − J_tΔθ⟩ + ½ Σ_t |e_t|²,   ⟨g, Δθ⟩ = Σ_t ⟨n_t, J_tΔθ⟩
 //! ```
 //!
-//! (the middle term is the finite cross term the frozen-operand transpose would omit). The medium
-//! is linear under its acoustic law, so its transpose is exact; the full medium's transport
-//! `B(u, s)` and its finite cross term are outside this law, open and named (Codex's condition 1,
-//! its second branch).
+//! (the middle term is the second-order remainder along the trajectory, the finite cross term a
+//! frozen-operand transpose would omit; it equalled the reverse sweep's `Σ_t (h/2)⟨μ_t, ΔG (e_t + e_(t+1))⟩`
+//! exactly, checked on the fixture before that sweep was deleted: receipt `join3_equality.log`). The columns are the existing
+//! `J_next = T J + b` law of `hnn::word::variation::HeldContactVariation` and
+//! `hnn::word::continuation::MaterialTangent`, which advance differential columns without history,
+//! in the acoustic stiffness-weight coordinates; their factor-coordinate realization is the Word's, and
+//! the sensitivity rows ([`ReturnChart::directed`]) are the acoustic chart's own. With
+//! `z = (n, J_1, …, J_p)`, `φ` and `g_k` are selected contractions of the second moment `Σ_t z_t z_tᵀ`
+//! (Lean `Holon/QuadraticMoment.contract_quadraticMoment_eq_enumerateQuadraticReceiver`); that is the
+//! reading of them, not a certificate for variable-stiffness probes, a nonlinear `B(u, s)`, a moving
+//! chart or delayed material credit. The medium is linear under its acoustic law; the full medium's
+//! transport `B(u, s)` and its finite cross term are outside this law, open and named (Codex's
+//! condition 1, its second branch).
+//!
+//! [definition; agent-inferred] **What is retained, and the source is borrowed.** The bounded
+//! immediate evaluation is the streaming forward passage during `receive` and a probe: the primal and
+//! its columns are overwritten at each tick, so no state array, no multiplier and no inverse of `R` is
+//! kept or taken (the executed midpoint map `S⁻¹R` can be singular: for `h = 1`, `K = 1`, `C = K = 1`,
+//! `D = 3`, `P = 1` the block `R` has the kernel vector `(1, −1, 2)` while `S` is invertible, with
+//! positive-definite storage and positive weights, so reversing the map is refused as a design). The
+//! continuation carries the point, material and declaration (the Markov carrier); a comparison
+//! carries `φ`, `g` and its declaration, which are fixed-law statistics, not sufficient retention for
+//! every future probe: a comparison after a material update is read afresh at the contemporary
+//! material with its residual, never by reusing an old `g`. The arrival is an explicitly declared,
+//! immutable external terrain source. It is not retained in the comparison, an identity or a shared
+//! pointer; it is borrowed, with its binding, by the bounded operation that reads the comparison
+//! again (`deposit`, `recompared`, `finite_return`), which streams it under the producing law and
+//! refuses a source that does not reproduce the issued `φ` and `g`. Delayed source re-reading is not
+//! admitted in this passage. The receiver's receipt (the executed ticks, each mode's points,
+//! quadrances and turns per tick) scales with the span and is valid receiver output, kept beside
+//! the comparison and excluded from the learning operands; it is not a claim of what is retained.
 //!
 //! [definition; agent-inferred] **The deposit.** The direction is the descent covector in the
 //! weights' own coordinates, `Δ = −g` (agent-inferred: the identity metric; the weights carry no
 //! Gram), `a = |g|²`, the covector scale `c = max_k |Δ_k|/w_k` (so no weight moves past its own
-//! value), and a curvature `C₀ = Σ_t |δn_t|²` read on the tangent passage along `Δ` (the
-//! Gauss–Newton term). [`CertifiedStep::certify`] gives the largest dyadic `η` with `ηC₀ ≤ a`,
+//! value), and a curvature `C₀ = Σ_t |δn_t|²` read on the tangent column along `Δ` streamed with the
+//! primal (the Gauss–Newton term). [`CertifiedStep::certify`] gives the largest dyadic `η` with `ηC₀ ≤ a`,
 //! `ηc ≤ 1`. Each weight's move `ηΔ_k` lands on its grain ([`land_on_grain`]; the grain follows a
 //! move that vanished below it), and the curvature is then read **at the material the step would
 //! publish**, exactly: `C_η = 2(φ(θ′) − φ(θ) + ηa)/η²` of a probe passage at the landed weights `θ′`.
@@ -353,6 +383,39 @@ impl Founding {
     }
 }
 
+/// The words of a matrix: its rows, its columns and its entries row by row.
+fn matrix_words(matrix: &ExactRatMatrix) -> String {
+    std::iter::once(matrix.rows().to_string())
+        .chain(std::iter::once(matrix.columns().to_string()))
+        .chain(matrix.entries().iter().map(ToString::to_string))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+impl Founding {
+    /// The exact text: one keyed line per part (a continuation's declaration of the passage it
+    /// continues).
+    fn text(&self) -> String {
+        let ratios = |values: &[Rat]| values.iter().map(ToString::to_string).collect::<Vec<_>>().join(" ");
+        let counts = |values: &[usize]| values.iter().map(ToString::to_string).collect::<Vec<_>>().join(" ");
+        format!(
+            "founding-extents {}\nfounding-material {} {} {} {} {}\nfounding-vertices {}\nfounding-incidence {}\nfounding-capacity {}\nfounding-weights {}\nfounding-dissipation {}\nfounding-boundary {}\n",
+            counts(&self.extents),
+            self.bulk,
+            self.density,
+            self.viscosity,
+            self.step,
+            self.fibre,
+            counts(&self.vertices),
+            matrix_words(&self.incidence),
+            ratios(&self.capacity),
+            ratios(&self.weights),
+            matrix_words(&self.dissipation),
+            matrix_words(&self.boundary),
+        )
+    }
+}
+
 /// [definition; agent-inferred, October 11] **The declaration of the law a comparison was produced
 /// under**: the founding declaration and the stiffness weights the law carried. A comparison of
 /// another declaration is not this passage's, whatever its primal readings.
@@ -511,7 +574,9 @@ pub struct TickReading {
     pub second_law: SecondLaw,
 }
 
-/// A passage's trajectory: the medium's states, the bank's, and the globe's face over each tick.
+/// A passage's trajectory over a span: the medium's states, the bank's, and the globe's face over
+/// each tick. It is a call-local working set of `receive` (the free, executed and forced passages it
+/// compares, and the mode series it reads) and of `release`'s output; no comparison retains one.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Trajectory {
     pressure: Vec<Vec<Rat>>,
@@ -533,21 +598,18 @@ impl Trajectory {
     }
 }
 
-/// The comparison's differential payload: the arrival that was declared and the forced passage it
-/// excited from rest under the producing law (the span-local trajectory adjoint's operands).
+/// The comparison's differential payload: the covector `g_k = ∂φ/∂w_k` of the declared comparison at
+/// the producing law, streamed forward while the arrival was received. The arrival's source is not
+/// here (module header, "The source is borrowed").
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Differential {
-    arrival: Arrival,
-    forced: Trajectory,
+    gradient: Vec<Rat>,
 }
 
-/// The return's payload: the covector, the loci it touched and the per-tick multipliers a finite
-/// return reads.
+/// The return's payload: the loci the covector touched (`g_k ≠ 0`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Gradient {
-    covector: Vec<Rat>,
     reached: Vec<usize>,
-    multipliers: Vec<Vec<Rat>>,
 }
 
 type Comparison = IssuedComparison<FluidMedium, Declaration, Differential>;
@@ -556,12 +618,15 @@ type Answer = ComparisonReturn<FluidMedium, Declaration, Differential, Gradient>
 /// [definition; agent-inferred, October 11] **What the globe perceived of an arrival**: an issued
 /// comparison ([`IssuedComparison`], module header) whose baseline is the declared comparison
 /// `φ = ½ Σ |n_t|²` of the face's news (the executed face less the free continuation's, equal to the
-/// forced passage's); the medium clock at its opening; the executed ticks' balances; each mode's
-/// reading of the news states; the excited and silent modes; the first tick count after which the
-/// arrival had reached the bank and the arrival's graph distance to the boundary; and the stiffness
-/// weights it was received under (its producing law). Every field is private: a perception is issued
-/// by [`CrossMediumPassage::receive`] or re-issued by [`CrossMediumPassage::recompared`], and read
-/// through its getters.
+/// forced passage's), its covector `g` (the differential payload) and the declaration of its
+/// producing law; and, beside them, the receiver's receipt: the medium clock at its opening, the
+/// executed ticks' balances, each mode's reading of the news states (points, quadrances and whole
+/// turns per tick), the excited and silent modes, the first tick count after which the arrival had
+/// reached the bank and the arrival's graph distance to the boundary. The receipt scales with the
+/// span and is valid receiver output, accounted apart from the learning operands: the comparison
+/// keeps `φ`, `g` and the declaration, and **no state of the passage, no per-tick news and no
+/// multiplier**. Every field is private: a perception is issued by [`CrossMediumPassage::receive`]
+/// or re-issued by [`CrossMediumPassage::recompared`], and read through its getters.
 #[derive(Debug)]
 pub struct Perception {
     comparison: Comparison,
@@ -585,9 +650,9 @@ impl Perception {
         &self.ticks
     }
 
-    /// The face's news per tick: the forced passage's face.
-    pub fn news(&self) -> &[Vec<Rat>] {
-        &self.comparison.payload().forced.face
+    /// The comparison's covector `g_k = ∂φ/∂w_k` at the producing law, as issued.
+    pub fn gradient(&self) -> &[Rat] {
+        &self.comparison.payload().gradient
     }
 
     /// The declared comparison `φ = ½ Σ |n_t|²`, as issued.
@@ -622,16 +687,11 @@ impl Perception {
     pub fn weights(&self) -> &[Rat] {
         &self.comparison.declaration().producing
     }
-
-    /// The arrival that was declared.
-    pub fn arrival(&self) -> &Arrival {
-        &self.comparison.payload().arrival
-    }
 }
 
 /// [definition; agent-inferred, October 11] **The comparison's return to the bank's weights**: the
-/// covector `g_k = ∂φ/∂w_k` through the joint transpose, the loci it touched (`g_k ≠ 0`), and the
-/// adjoint's own check, `⟨g, Δ⟩ = Σ_t ⟨n_t, δn_t⟩` on the tangent passage along the descent
+/// covector `g_k = ∂φ/∂w_k` the comparison carries (streamed forward at the reception), the loci it
+/// touched (`g_k ≠ 0`), and the check `⟨g, Δ⟩ = Σ_t ⟨n_t, δn_t⟩` on the tangent column along the descent
 /// direction (read in [`DepositReading::tangent_pairing`]). It is issued by
 /// [`CrossMediumPassage::returned`] for one comparison ([`ComparisonReturn`]) and read through its
 /// getters.
@@ -643,16 +703,12 @@ pub struct Covector {
 impl Covector {
     /// `g_k = ∂φ/∂w_k` on the stiffness weights.
     pub fn covector(&self) -> &[Rat] {
-        &self.answer.payload().covector
+        &self.answer.comparison_payload().gradient
     }
 
     /// The loci it touched (`g_k ≠ 0`).
     pub fn reached(&self) -> &[usize] {
         &self.answer.payload().reached
-    }
-
-    fn multipliers(&self) -> &[Vec<Rat>] {
-        &self.answer.payload().multipliers
     }
 }
 
@@ -667,6 +723,15 @@ pub struct Probe {
     pub score: Rat,
     pub secant: Rat,
     pub admitted: bool,
+}
+
+/// The finite return's terms read forward: see [`CrossMediumPassage::finite_streamed`].
+struct FiniteStream {
+    first: Rat,
+    cross: Rat,
+    quadratic: Rat,
+    score_before: Rat,
+    score_after: Rat,
 }
 
 /// [definition; agent-inferred, October 11] **The finite return identity on a deposit** (module
@@ -686,7 +751,7 @@ pub struct FiniteReturn {
 /// with its probes, each weight's landing on its grain, the weights before and after, the certified
 /// growth `ε` (`Q′ ⪯ (1 + ε)Q`), the producer's storage return (the work at the held state), the
 /// scores it was certified against (`φ(θ)`, the certified bound `φ(θ) − ½ηa`, and `φ(θ′)` at the
-/// published material) and the adjoint's pairing check. `step` is `None` when the covector is zero (nothing descends,
+/// published material) and the pairing check of the covector with the tangent column. `step` is `None` when the covector is zero (nothing descends,
 /// nothing moves).
 #[derive(Debug)]
 pub struct DepositReading {
@@ -725,7 +790,7 @@ struct Point {
     y: Vec<Rat>,
 }
 
-/// [definition; agent-inferred, October 11] **The executed tick as a linear map, for its transpose**
+/// [definition; agent-inferred, October 11] **The executed tick as a linear map, with its material sensitivity**
 /// (module header). Built from the declared material and checked against every executed tick it is
 /// used on: a forward through it reproduces the forced passage exactly, or the return is refused.
 struct ReturnChart {
@@ -735,9 +800,7 @@ struct ReturnChart {
     m: usize,
     n: usize,
     s_inverse: ExactRatMatrix,
-    s_inverse_t: ExactRatMatrix,
     r: ExactRatMatrix,
-    r_t: ExactRatMatrix,
     c_inverse: ExactRatMatrix,
     rows: Vec<Vec<Rat>>,
     boundary: ExactRatMatrix,
@@ -789,9 +852,7 @@ impl ReturnChart {
             on_boundary,
             m,
             n,
-            s_inverse_t: s_inverse.transpose()?,
             s_inverse,
-            r_t: r.transpose()?,
             r,
             c_inverse,
             rows: bank.ring.incidence().to_rows(),
@@ -835,56 +896,8 @@ impl ReturnChart {
         })
     }
 
-    /// The transpose: the covector on the tick's start, and the boundary block's multiplier `μ`.
-    fn transpose(&self, covector: &Point) -> Result<(Point, Vec<Rat>), FluidError> {
-        let incidence = self.medium.chain().incidence();
-        let (h, k, rho) = (
-            self.medium.tick_length(),
-            self.medium.material().bulk(),
-            self.medium.material().density(),
-        );
-        let mut on_next: Vec<Rat> = self.vertices.iter().map(|v| k * &covector.p[*v]).collect();
-        on_next.extend(covector.y.iter().cloned());
-        let mu = self.s_inverse_t.apply(&on_next)?;
-        let on_start = self.r_t.apply(&mu)?;
-        let mut on_inflow = zeros(covector.p.len());
-        let mut p = zeros(covector.p.len());
-        for (vertex, value) in covector.p.iter().enumerate() {
-            if !self.on_boundary[vertex] {
-                on_inflow[vertex] = h * k * value;
-                p[vertex] = value.clone();
-            }
-        }
-        for (j, vertex) in self.vertices.iter().enumerate() {
-            on_inflow[*vertex] = h * &mu[j];
-            p[*vertex] = &on_start[j] / k;
-        }
-        let u = add(&incidence.grad(&on_inflow)?, &covector.u);
-        p = sub(&p, &scale(&(h / rho), &incidence.div(&u)?));
-        Ok((
-            Point {
-                p,
-                u,
-                y: on_start[self.m..].to_vec(),
-            },
-            mu,
-        ))
-    }
-
-    /// `(h/2)⟨μ, G′_k z⟩` for every weight, `z = W_t + W_(t+1)` read on its displacement part.
-    fn material(&self, mu: &[Rat], before: &[Rat], after: &[Rat]) -> Result<Vec<Rat>, FluidError> {
-        let n = self.n;
-        let h = self.medium.tick_length();
-        let pulled = self.c_inverse.transpose()?.apply(&mu[self.m + n..])?;
-        let z = add(&before[..n], &after[..n]);
-        Ok(self
-            .rows
-            .iter()
-            .map(|row| -(h * half()) * dot(row, &pulled) * dot(row, &z))
-            .collect())
-    }
-
-    /// `(h/2) G_Δ z` on the boundary block, for the tangent passage along `Δ`.
+    /// `(h/2) G_Δ z` on the boundary block: the executed map's material sensitivity along `Δ`, the
+    /// source of a tangent column ([`Stream`]).
     fn directed(&self, direction: &[Rat], before: &[Rat], after: &[Rat]) -> Result<Vec<Rat>, FluidError> {
         let n = self.n;
         let h = self.medium.tick_length();
@@ -914,19 +927,96 @@ impl ReturnChart {
             .collect();
         Ok(self.boundary.transpose()?.apply(&rate)?)
     }
+}
 
-    /// `½ P (r_(t−1) + r_t)` on the rate part of a bank state.
-    fn face_covector(&self, previous: Option<&Vec<Rat>>, next: Option<&Vec<Rat>>) -> Result<Vec<Rat>, FluidError> {
-        let mut sum = zeros(self.m);
-        for face in [previous, next].into_iter().flatten() {
-            sum = add(&sum, face);
+// -------------------------------------------------------------------------------------------
+// the forward-mode stream
+
+/// [definition; agent-inferred, October 11] **The forced passage from rest, streamed forward with a
+/// tangent column per direction** (the cross-medium record, "The forward-mode stream"). The primal is
+/// `W_(t+1) = T W_t + B a_t`, the executed midpoint map [`ReturnChart::forward`]. For a direction `d`
+/// in the stiffness weights the column `J_t = ∂W_t/∂d` obeys the same map with the material
+/// sensitivity as its source:
+///
+/// ```text
+/// S J_(t+1) = R J_t + (h/2) G′_d (W_t + W_(t+1)),   J_0 = 0,   G′_d = −C⁻¹ Σ_k d_k b_kᵀ b_k on (v, x)
+/// ```
+///
+/// (the medium, shear and source terms are the primal's own; [`ReturnChart::directed`] is the
+/// sensitivity row). It holds the primal point and one point per column, overwritten at each tick:
+/// no state array, no multiplier, and no inverse of `R` (the midpoint map `S⁻¹R` can be singular).
+/// It is the existing `J_next = T J + b` law of `hnn::word::variation::HeldContactVariation` and
+/// `hnn::word::continuation::MaterialTangent`, which advance their differential columns without
+/// history, in the acoustic stiffness-weight coordinates; their factor-coordinate realization is
+/// the Word's, and the sensitivity rows here are the acoustic chart's own.
+struct Stream<'a> {
+    chart: &'a ReturnChart,
+    arrival: &'a Arrival,
+    vertices: usize,
+    silent: Vec<Rat>,
+    tick: usize,
+    point: Point,
+    columns: Vec<(Vec<Rat>, Point)>,
+}
+
+/// One tick of a stream: the face `n_t` and each column's `∂n_t/∂d = Pᵀ(J_t + J_(t+1))_v/2`.
+struct StreamTick {
+    face: Vec<Rat>,
+    tangents: Vec<Vec<Rat>>,
+}
+
+impl<'a> Stream<'a> {
+    fn new(chart: &'a ReturnChart, arrival: &'a Arrival, nodes: usize, directions: Vec<Vec<Rat>>) -> Self {
+        let vertices = chart.medium.torus().vertices();
+        let rest = Point {
+            p: zeros(vertices),
+            u: zeros(chart.medium.torus().edges()),
+            y: zeros(2 * nodes),
+        };
+        Self {
+            chart,
+            arrival,
+            vertices,
+            silent: zeros(vertices),
+            tick: 0,
+            point: rest.clone(),
+            columns: directions
+                .into_iter()
+                .map(|direction| (direction, rest.clone()))
+                .collect(),
         }
-        let mut y = zeros(2 * self.n);
-        for (i, value) in self.boundary.apply(&sum)?.iter().enumerate() {
-            y[self.n + i] = value * half();
-        }
-        Ok(y)
     }
+
+    /// One tick: the primal, then each column by the map and its sensitivity source; `None` once
+    /// the arrival's span is spent.
+    fn advance(&mut self) -> Result<Option<StreamTick>, FluidError> {
+        if self.tick >= self.arrival.waveform.len() {
+            return Ok(None);
+        }
+        let sources = self.arrival.at(self.tick, self.vertices);
+        let next = self.chart.forward(&self.point, &sources, None)?;
+        let face = self.chart.face(&self.point.y, &next.y)?;
+        let mut tangents = Vec::with_capacity(self.columns.len());
+        for (direction, column) in &mut self.columns {
+            let extra = self.chart.directed(direction, &self.point.y, &next.y)?;
+            let moved = self.chart.forward(column, &self.silent, Some(&extra))?;
+            tangents.push(self.chart.face(&column.y, &moved.y)?);
+            *column = moved;
+        }
+        self.point = next;
+        self.tick += 1;
+        Ok(Some(StreamTick { face, tangents }))
+    }
+}
+
+/// What a stream accumulates, with no history: `φ = ½ Σ |n_t|²`, `g_k = Σ_t ⟨n_t, ∂n_t/∂w_k⟩`, and
+/// along a direction `Δ` the Gauss–Newton curvature `Σ |δn_t|²` and the pairing `Σ ⟨n_t, δn_t⟩`,
+/// `δn_t = Σ_k Δ_k ∂n_t/∂w_k`. With `z = (n, J_1, …, J_p)` these are selected contractions of the
+/// second moment `Σ_t z_t z_tᵀ` (Lean `Holon/QuadraticMoment.contract_quadraticMoment_eq_enumerateQuadraticReceiver`).
+struct Sensitivity {
+    score: Rat,
+    gradient: Vec<Rat>,
+    along: Option<(Rat, Rat)>,
 }
 
 // -------------------------------------------------------------------------------------------
@@ -937,11 +1027,19 @@ impl ReturnChart {
 /// their carried remainders, and its deposit count. A remount opens the bank's state through a
 /// producer declared at that clock reading (G14: the opening commit is the bound clock's reading),
 /// re-founds the Holarchy from the founding declaration with the carried material, and continues:
-/// no passage is replayed. It is issued by [`CrossMediumPassage::continuation`], written by
-/// [`Continuation::text`] and read back by [`Continuation::read`]; a remount checks every part
-/// against the founding declaration before any tick.
+/// no passage is replayed. It carries the **identity of the founding declaration** it continues
+/// (the medium, the placement, the founding bank's incidence coordinates, capacities, stiffness
+/// weights, dissipation and boundary, and the reservoir's temperature; [`Founding`]), by value, as
+/// `Constitution::continued` carries the constitution's: the restored running dynamics depend on
+/// the carried material alone, but the declared receiving family is a function of the founding
+/// stiffness, so a remount on a founding that differs only there would restore the same dynamics
+/// under another receiver. It is issued by [`CrossMediumPassage::continuation`], written by
+/// [`Continuation::text`] and read back by [`Continuation::read`]; a remount refuses another
+/// founding declaration and checks every other part against it before any tick.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Continuation {
+    founding: Founding,
+    temperature: Rat,
     clock: u64,
     pressure: Vec<Rat>,
     velocity: Vec<Rat>,
@@ -958,7 +1056,9 @@ impl Continuation {
     pub fn text(&self) -> String {
         let row = |values: &[Rat]| values.iter().map(ToString::to_string).collect::<Vec<_>>().join(" ");
         format!(
-            "cross-medium continuation v1\nclock {}\npressure {}\nvelocity {}\ncommit {}\nbank {}\nweights {}\ngrains {}\ncarried {}\ndeposits {}\n",
+            "cross-medium continuation v2\n{}temperature {}\nclock {}\npressure {}\nvelocity {}\ncommit {}\nbank {}\nweights {}\ngrains {}\ncarried {}\ndeposits {}\n",
+            self.founding.text(),
+            self.temperature,
             self.clock,
             row(&self.pressure),
             row(&self.velocity),
@@ -975,7 +1075,7 @@ impl Continuation {
     pub fn read(text: &str) -> Result<Self, FluidError> {
         let malformed = || refused("a continuation's text reads line by line, every value an exact ratio");
         let mut lines = text.lines();
-        if lines.next() != Some("cross-medium continuation v1") {
+        if lines.next() != Some("cross-medium continuation v2") {
             return Err(malformed());
         }
         let mut field = |key: &str| -> Result<Vec<String>, FluidError> {
@@ -989,9 +1089,61 @@ impl Continuation {
         let ratios = |words: Vec<String>| -> Result<Vec<Rat>, FluidError> {
             words.iter().map(|word| word.parse::<Rat>().map_err(|_| malformed())).collect()
         };
+        let counts = |words: Vec<String>| -> Result<Vec<usize>, FluidError> {
+            words.iter().map(|word| word.parse::<usize>().map_err(|_| malformed())).collect()
+        };
         let count = |words: Vec<String>| -> Result<u64, FluidError> {
             words.first().ok_or_else(malformed)?.parse::<u64>().map_err(|_| malformed())
         };
+        let matrix = |words: Vec<String>| -> Result<ExactRatMatrix, FluidError> {
+            let (rows, columns) = match (words.first(), words.get(1)) {
+                (Some(rows), Some(columns)) => (
+                    rows.parse::<usize>().map_err(|_| malformed())?,
+                    columns.parse::<usize>().map_err(|_| malformed())?,
+                ),
+                _ => return Err(malformed()),
+            };
+            let entries = ratios(words[2..].to_vec())?;
+            if rows.checked_mul(columns) != Some(entries.len()) {
+                return Err(malformed());
+            }
+            let dense = (0..rows)
+                .map(|row| entries[row * columns..(row + 1) * columns].to_vec())
+                .collect();
+            Ok(ExactRatMatrix::shaped(rows, columns, dense)?)
+        };
+        let extents = counts(field("founding-extents")?)?;
+        let material = field("founding-material")?;
+        if material.len() != 5 {
+            return Err(malformed());
+        }
+        let [bulk, density, viscosity, step] = <[Rat; 4]>::try_from(ratios(material[..4].to_vec())?)
+            .map_err(|_| malformed())?;
+        let fibre = material[4].parse::<usize>().map_err(|_| malformed())?;
+        let vertices = counts(field("founding-vertices")?)?;
+        let incidence = matrix(field("founding-incidence")?)?;
+        let capacity = ratios(field("founding-capacity")?)?;
+        let founding_weights = ratios(field("founding-weights")?)?;
+        let dissipation = matrix(field("founding-dissipation")?)?;
+        let boundary = matrix(field("founding-boundary")?)?;
+        let founding = Founding {
+            extents,
+            bulk,
+            density,
+            viscosity,
+            fibre,
+            step,
+            vertices,
+            incidence,
+            capacity,
+            weights: founding_weights,
+            dissipation,
+            boundary,
+        };
+        let temperature = ratios(field("temperature")?)?
+            .into_iter()
+            .next()
+            .ok_or_else(malformed)?;
         let clock = count(field("clock")?)?;
         let pressure = ratios(field("pressure")?)?;
         let velocity = ratios(field("velocity")?)?;
@@ -1005,6 +1157,8 @@ impl Continuation {
         let carried = ratios(field("carried")?)?;
         let deposits = count(field("deposits")?)?;
         Ok(Self {
+            founding,
+            temperature,
             clock,
             pressure,
             velocity,
@@ -1070,6 +1224,8 @@ impl CrossMediumPassage {
         reservoir: Reservoir,
     ) -> Result<Self, FluidError> {
         let rest = Continuation {
+            founding: Founding::declared(&medium, &vertices, &bank),
+            temperature: reservoir.temperature().clone(),
             clock: 0,
             pressure: zeros(medium.torus().vertices()),
             velocity: zeros(medium.torus().edges()),
@@ -1100,6 +1256,16 @@ impl CrossMediumPassage {
                 what: "a cross-medium passage over the full medium",
                 reason: "its return owes the transport's variation B(δu, ·) and its finite cross term; the passage runs the acoustic law",
             }));
+        }
+        // [definition; agent-inferred, October 11] The continuation continues the passage it was
+        // issued by: the founding declaration it carries, by value, is the one supplied (the
+        // pattern of `Constitution::continued`), whatever the carried material would restore.
+        if continuation.founding != Founding::declared(&medium, &vertices, &founding)
+            || continuation.temperature != *reservoir.temperature()
+        {
+            return Err(refused(
+                "a remount continues the founding declaration its continuation carries: the medium, placement, founding bank and reservoir",
+            ));
         }
         let torus = medium.torus();
         if continuation.pressure.len() != torus.vertices()
@@ -1187,6 +1353,8 @@ impl CrossMediumPassage {
     pub fn continuation(&self) -> Continuation {
         let reached = self.held.reached().state();
         Continuation {
+            founding: self.declared.clone(),
+            temperature: self.reservoir.temperature().clone(),
             clock: self.fluid.clock(),
             pressure: self.fluid.pressure().to_vec(),
             velocity: self.fluid.velocity().to_vec(),
@@ -1422,6 +1590,22 @@ impl CrossMediumPassage {
         forced: Trajectory,
         foreign: Option<&Comparison>,
     ) -> Result<Perception, FluidError> {
+        let chart = ReturnChart::new(&self.medium, self.port.vertices(), &self.bank)?;
+        let read = self.sensitivity(&chart, arrival, Some(&forced), None)?;
+        let score = Self::score(&forced.face);
+        if read.score != score {
+            return Err(refused("the chart's streamed φ is the executed passage's"));
+        }
+        let differential = Differential {
+            gradient: read.gradient,
+        };
+        if let Some(foreign) = foreign {
+            if foreign.payload().gradient != differential.gradient {
+                return Err(refused(
+                    "a current-producer comparison has the covector the original comparison issued",
+                ));
+            }
+        }
         let modes = self.family.read(&forced.bank[1..])?;
         let excited = modes.iter().filter(|m| !m.silent).map(|m| m.mode).collect();
         let silent = modes.iter().filter(|m| m.silent).map(|m| m.mode).collect();
@@ -1437,11 +1621,6 @@ impl CrossMediumPassage {
             .map(|vertex| torus.distance(arrival.vertex, *vertex))
             .min()
             .unwrap_or(0);
-        let score = Self::score(&forced.face);
-        let differential = Differential {
-            arrival: arrival.clone(),
-            forced,
-        };
         let (reached_state, source, clock, receipt) =
             (self.held.reached(), &self.medium, &self.clock, &self.receipt);
         let comparison = match foreign {
@@ -1480,26 +1659,25 @@ impl CrossMediumPassage {
     /// [definition; agent-inferred, October 11] **The current-producer comparison**: a perception
     /// produced elsewhere under an equal declaration (the same medium, placement, incidence
     /// coordinates, receiving family and producing weights, by value) is consumed here by issuing
-    /// this producer's own comparison for it. The passage runs the declared arrival's forced
+    /// this producer's own comparison for it. The passage runs the borrowed source's forced
     /// response from rest under its present law, checks it against the return's chart, and
-    /// issues a fresh perception ([`JointProducer::recompare`]), whose baseline must be the one the
-    /// foreign comparison issued (the equivalence of the two openings under the linear acoustic
-    /// law). Nothing of the foreign passage's states is carried, and no endpoint is reversed. A
+    /// issues a fresh perception ([`JointProducer::recompare`]), whose baseline and covector must be
+    /// the ones the foreign comparison issued (the equivalence of the two openings under the linear
+    /// acoustic law, and under unchanged material: equal producing weights in the declaration).
+    /// Nothing of the foreign passage's states is carried, and no endpoint is reversed. A
     /// perception of another declaration is refused whatever its primal readings (the incidence
     /// `[1; 2]` and `[2; 1]` banks).
-    pub fn recompared(&self, foreign: &Perception) -> Result<Perception, FluidError> {
+    pub fn recompared(&self, foreign: &Perception, source: &Arrival) -> Result<Perception, FluidError> {
         let declaration = self.declaration();
         if *foreign.comparison.declaration() != declaration {
             return Err(refused(
                 "a perception is re-issued only under an equal declaration: medium, placement, incidence coordinates, receiving family and producing weights",
             ));
         }
-        let arrival = &foreign.comparison.payload().arrival;
-        let forced = self.forced(&self.port, arrival)?;
-        self.chart_checked(arrival, &forced)?;
+        let forced = self.forced(&self.port, source)?;
         let ticks = forced.ticks.clone();
         self.perceived(
-            arrival,
+            source,
             self.fluid.clock(),
             ticks,
             forced,
@@ -1507,28 +1685,105 @@ impl CrossMediumPassage {
         )
     }
 
-    /// The return's chart of the current law, checked against a forced passage of it.
-    fn chart_checked(&self, arrival: &Arrival, forced: &Trajectory) -> Result<ReturnChart, FluidError> {
-        let chart = ReturnChart::new(&self.medium, self.port.vertices(), &self.bank)?;
-        let vertices = self.medium.torus().vertices();
-        for t in 0..forced.face.len() {
-            let point = Point {
-                p: forced.pressure[t].clone(),
-                u: forced.velocity[t].clone(),
-                y: forced.bank[t].clone(),
-            };
-            let next = chart.forward(&point, &arrival.at(t, vertices), None)?;
-            if next.p != forced.pressure[t + 1]
-                || next.u != forced.velocity[t + 1]
-                || next.y != forced.bank[t + 1]
-                || chart.face(&forced.bank[t], &forced.bank[t + 1])? != forced.face[t]
-            {
-                return Err(refused(
-                    "the return's chart reproduces the executed tick exactly (the transpose is of the executed motion)",
-                ));
+    /// [definition; agent-inferred, October 11] **The comparison's sensitivities, streamed forward**
+    /// ([`Stream`], [`Sensitivity`]) under the law `chart` was built from, against `executed`
+    /// where the forced passage was run by the checked path (the chart must reproduce every tick
+    /// and face exactly, or the sensitivities are refused).
+    fn sensitivity(
+        &self,
+        chart: &ReturnChart,
+        arrival: &Arrival,
+        executed: Option<&Trajectory>,
+        along: Option<&[Rat]>,
+    ) -> Result<Sensitivity, FluidError> {
+        let weights = chart.rows.len();
+        let units = (0..weights)
+            .map(|k| {
+                (0..weights)
+                    .map(|j| if j == k { Rat::one() } else { Rat::zero() })
+                    .collect()
+            })
+            .collect();
+        let mut stream = Stream::new(chart, arrival, self.bank.nodes(), units);
+        let (mut score, mut gradient) = (Rat::zero(), zeros(weights));
+        let (mut curvature, mut pairing) = (Rat::zero(), Rat::zero());
+        let mut tick = 0;
+        while let Some(step) = stream.advance()? {
+            if let Some(forced) = executed {
+                if stream.point.p != forced.pressure[tick + 1]
+                    || stream.point.u != forced.velocity[tick + 1]
+                    || stream.point.y != forced.bank[tick + 1]
+                    || step.face != forced.face[tick]
+                {
+                    return Err(refused(
+                        "the return's chart reproduces the executed tick exactly (the sensitivities are of the executed motion)",
+                    ));
+                }
             }
+            score += dot(&step.face, &step.face);
+            for (g, tangent) in gradient.iter_mut().zip(&step.tangents) {
+                *g += dot(&step.face, tangent);
+            }
+            if let Some(direction) = along {
+                let mut moved = zeros(step.face.len());
+                for (c, tangent) in direction.iter().zip(&step.tangents) {
+                    moved = add(&moved, &scale(c, tangent));
+                }
+                curvature += dot(&moved, &moved);
+                pairing += dot(&step.face, &moved);
+            }
+            tick += 1;
         }
-        Ok(chart)
+        Ok(Sensitivity {
+            score: score * half(),
+            gradient,
+            along: along.map(|_| (curvature, pairing)),
+        })
+    }
+
+    /// The finite return's terms, streamed forward in lockstep from rest: the passage under the
+    /// `before` weights with its tangent column along `Δθ = after − before`, and the passage under
+    /// the `after` weights. With `e_t = n′_t − n_t` and `J_t Δθ` the column's face:
+    /// `Δφ = Σ⟨n_t, e_t⟩ + ½Σ|e_t|²`, `⟨g, Δθ⟩ = Σ⟨n_t, J_tΔθ⟩`, and the cross term
+    /// `Σ⟨n_t, e_t − J_tΔθ⟩` (the second-order trajectory remainder), exact algebra.
+    fn finite_streamed(
+        &self,
+        before: &[Rat],
+        after: &[Rat],
+        arrival: &Arrival,
+    ) -> Result<FiniteStream, FluidError> {
+        let under = |weights: &[Rat]| -> Result<ReturnChart, FluidError> {
+            let producing = Bank {
+                ring: self.bank.ring.with_stiffness(weights.to_vec()).map_err(parametron)?,
+                ..self.bank.clone()
+            };
+            ReturnChart::new(&self.medium, self.port.vertices(), &producing)
+        };
+        let (chart_before, chart_after) = (under(before)?, under(after)?);
+        let delta = sub(after, before);
+        let nodes = self.bank.nodes();
+        let mut one = Stream::new(&chart_before, arrival, nodes, vec![delta]);
+        let mut two = Stream::new(&chart_after, arrival, nodes, Vec::new());
+        let mut read = FiniteStream {
+            first: Rat::zero(),
+            cross: Rat::zero(),
+            quadratic: Rat::zero(),
+            score_before: Rat::zero(),
+            score_after: Rat::zero(),
+        };
+        while let Some(step) = one.advance()? {
+            let other = two
+                .advance()?
+                .ok_or_else(|| refused("a finite return compares two passages of one span"))?;
+            let e = sub(&other.face, &step.face);
+            let along = &step.tangents[0];
+            read.first += dot(&step.face, along);
+            read.cross += dot(&step.face, &sub(&e, along));
+            read.quadratic += dot(&e, &e) * half();
+            read.score_before += dot(&step.face, &step.face) * half();
+            read.score_after += dot(&other.face, &other.face) * half();
+        }
+        Ok(read)
     }
 
     /// A perception is consumed only by the producer that issued it, on its present law.
@@ -1543,38 +1798,16 @@ impl CrossMediumPassage {
     }
 
     /// [definition; agent-inferred, October 11] **The comparison's return** ([`Covector`]): issued
-    /// by the producer for the comparison it issued, on its present law, and read from the
-    /// comparison's own forced passage. The return the producer issues carries the baseline it read,
-    /// which must be the comparison's. Refused for a perception another producer issued, or one
-    /// produced under another law than the present one.
+    /// by the producer for the comparison it issued, on its present law. The covector is the one the
+    /// comparison carries (streamed forward at the reception), the loci are its nonzero entries, and
+    /// the return the producer issues reads the baseline its comparison issued. Refused for a
+    /// perception another producer issued, or one produced under another law than the present one:
+    /// a comparison after a material update is read afresh at the contemporary material, never by
+    /// reusing an old `g`.
     pub fn returned(&self, perception: &Perception) -> Result<Covector, FluidError> {
         self.issued(perception)?;
-        let differential = perception.comparison.payload();
-        let forced = &differential.forced;
-        let chart = self.chart_checked(&differential.arrival, forced)?;
-        let ticks = forced.face.len();
-        let mut covector = Point {
-            p: zeros(self.medium.torus().vertices()),
-            u: zeros(self.medium.torus().edges()),
-            y: chart.face_covector(forced.face.last(), None)?,
-        };
-        let mut gradient = zeros(self.bank.weights().len());
-        let mut multipliers = vec![Vec::new(); ticks];
-        for t in (0..ticks).rev() {
-            let (previous, mu) = chart.transpose(&covector)?;
-            gradient = add(
-                &gradient,
-                &chart.material(&mu, &forced.bank[t], &forced.bank[t + 1])?,
-            );
-            multipliers[t] = mu;
-            covector = previous;
-            let direct = chart.face_covector(
-                if t >= 1 { forced.face.get(t - 1) } else { None },
-                forced.face.get(t),
-            )?;
-            covector.y = add(&covector.y, &direct);
-        }
-        let reached = gradient
+        let reached = perception
+            .gradient()
             .iter()
             .enumerate()
             .filter(|(_, g)| !g.is_zero())
@@ -1586,44 +1819,42 @@ impl CrossMediumPassage {
             &self.medium,
             &self.clock,
             &self.receipt,
-            &Self::score(&forced.face),
-            Gradient {
-                covector: gradient,
-                reached,
-                multipliers,
-            },
+            perception.score(),
+            Gradient { reached },
         )?;
         Ok(Covector { answer })
     }
 
-    /// The tangent passage's faces along `direction` (the forced passage's tangent).
-    fn tangent(&self, chart: &ReturnChart, forced: &Trajectory, direction: &[Rat]) -> Result<Vec<Vec<Rat>>, FluidError> {
+    /// The score of the forced passage of `port`'s law from rest, streamed through the checked
+    /// ticks, keeping only the current state: `½ Σ |n_t|²`.
+    fn forced_score(&self, port: &PressurePort, arrival: &Arrival) -> Result<Rat, FluidError> {
         let vertices = self.medium.torus().vertices();
-        let silent = zeros(vertices);
-        let mut point = Point {
-            p: zeros(vertices),
-            u: zeros(self.medium.torus().edges()),
-            y: zeros(2 * self.bank.nodes()),
-        };
-        let mut faces = Vec::with_capacity(forced.face.len());
-        for t in 0..forced.face.len() {
-            let extra = chart.directed(direction, &forced.bank[t], &forced.bank[t + 1])?;
-            let next = chart.forward(&point, &silent, Some(&extra))?;
-            faces.push(chart.face(&point.y, &next.y)?);
-            point = next;
+        let mut fluid = FluidState::at(
+            zeros(vertices),
+            zeros(self.medium.torus().edges()),
+            self.fluid.clock(),
+        );
+        let mut bank = HolonState::at(zeros(2 * self.bank.nodes()), self.held().commit);
+        let mut sum = Rat::zero();
+        for tick in 0..arrival.waveform.len() {
+            let (next, checked, face, _) =
+                self.port_tick(port, &fluid, &bank, &arrival.at(tick, vertices))?;
+            fluid = next;
+            bank = checked.into_state();
+            sum += dot(&face, &face);
         }
-        Ok(faces)
+        Ok(sum * half())
     }
 
-    /// The score of the forced passage under candidate weights (a probe: never adopted).
-    fn probe(&self, arrival: &Arrival, weights: &[Rat]) -> Result<(Rat, Trajectory), FluidError> {
+    /// The score of the forced passage under candidate weights (a probe: never adopted), a fresh
+    /// response from rest under the candidate law.
+    fn probe(&self, arrival: &Arrival, weights: &[Rat]) -> Result<Rat, FluidError> {
         let candidate = Bank {
             ring: self.bank.ring.with_stiffness(weights.to_vec()).map_err(parametron)?,
             ..self.bank.clone()
         };
         let port = self.port.with_bank(&self.medium, candidate.holon()?)?;
-        let forced = self.forced(&port, arrival)?;
-        Ok((Self::score(&forced.face), forced))
+        self.forced_score(&port, arrival)
     }
 
     /// [definition; agent-inferred, October 11] **Deposit from a perception** (module header, "The
@@ -1631,33 +1862,35 @@ impl CrossMediumPassage {
     /// grain, the producer's storage return (`Q′ ⪯ (1 + ε)Q` and the work at the held state), and the
     /// port joined to the successor. The commit's closed entropy account books no heat: every move
     /// below a grain is carried, nothing is erased.
-    pub fn deposit(&mut self, perception: &Perception) -> Result<DepositReading, FluidError> {
+    pub fn deposit(&mut self, perception: &Perception, source: &Arrival) -> Result<DepositReading, FluidError> {
         // The reading's return, and the one the publication consumes (a return is consumed once
         // per issued value).
         let returned = self.returned(perception)?;
         let Covector { answer: published_return } = self.returned(perception)?;
-        let differential = perception.comparison.payload();
-        let forced = &differential.forced;
-        let chart = self.chart_checked(&differential.arrival, forced)?;
         let weights = self.bank.weights().to_vec();
         let direction: Vec<Rat> = returned.covector().iter().map(|g| -g.clone()).collect();
         let alignment = dot(&direction, &direction);
-        let tangent = self.tangent(&chart, forced, &direction)?;
-        let tangent_pairing = (
-            -dot(returned.covector(), &direction),
-            -forced
-                .face
-                .iter()
-                .zip(&tangent)
-                .map(|(face, delta)| dot(face, delta))
-                .sum::<Rat>(),
-        );
+        // [definition; agent-inferred, October 11] The borrowed source is read again under the
+        // producing law, streamed forward with its tangent along the descent direction, and must
+        // reproduce the comparison's φ and g exactly: it is the source the comparison was issued
+        // for. Its curvature `C₀ = Σ|δn_t|²` and pairing `Σ⟨n_t, δn_t⟩` are the Gauss–Newton term
+        // and the check of the step.
+        let chart = ReturnChart::new(&self.medium, self.port.vertices(), &self.bank)?;
+        let read = self.sensitivity(&chart, source, None, Some(&direction))?;
+        if read.score != *perception.score() || read.gradient != returned.covector() {
+            return Err(refused(
+                "the borrowed source is the one the comparison was issued for: under the producing law it reproduces the comparison's φ and g",
+            ));
+        }
+        let (curvature, pairing) = read
+            .along
+            .ok_or_else(|| refused("a deposit's tangent runs along its direction"))?;
+        let tangent_pairing = (-dot(returned.covector(), &direction), -pairing);
         if tangent_pairing.0 != tangent_pairing.1 {
             return Err(refused(
                 "the return's pairing with a direction equals the tangent passage's (⟨g, Δ⟩ = Σ⟨n, δn⟩)",
             ));
         }
-        let curvature: Rat = tangent.iter().map(|delta| dot(delta, delta)).sum();
         let scale = weights
             .iter()
             .zip(&direction)
@@ -1715,7 +1948,7 @@ impl CrossMediumPassage {
                 .map(|(w, landing)| w + &landing.landed)
                 .collect();
             if candidate.iter().all(Signed::is_positive) {
-                let (probed, _) = self.probe(&differential.arrival, &candidate)?;
+                let probed = self.probe(source, &candidate)?;
                 let secant = (&probed - &score + &step.step * &alignment) * Rat::from_integer(2.into())
                     / (&step.step * &step.step);
                 let admitted = step.admits(&secant);
@@ -1792,18 +2025,23 @@ impl CrossMediumPassage {
     }
 
     /// [definition; agent-inferred, October 11] **The finite return identity** (module header) of a
-    /// deposit, read on the perception before it (its producing law and multipliers) and a
-    /// perception of the same arrival after it: every term is computed on its own, and `closes`
-    /// reads their sum against the exact change. It is a diagnostic: the deposit recomputes its own
-    /// return and publishes under it, so no caller-supplied covector reaches a publication. Even so
-    /// the return it reads is bound to the comparison it compares ([`ComparisonReturn::answers`]),
-    /// and both perceptions are of this passage's founding declaration. Refused when the later
-    /// perception is not of the same arrival over the same span.
+    /// deposit, read forward on the perception before it and a perception of the same arrival after
+    /// it: the two passages run from rest in lockstep over the borrowed source, the before-passage
+    /// with its tangent column along `Δθ` ([`Self::finite_streamed`]), and each term is accumulated
+    /// on its own, `⟨g, Δθ⟩ = Σ⟨n_t, J_tΔθ⟩`, the cross term `Σ⟨n_t, e_t − J_tΔθ⟩` and the quadratic
+    /// term `½Σ|e_t|²`; `closes` reads their sum against the exact change of the issued baselines. It
+    /// is a diagnostic: the deposit recomputes its own return and publishes under it, so no
+    /// caller-supplied covector reaches a publication. Even so the return it reads is bound to the
+    /// comparison it compares ([`ComparisonReturn::answers`]), both perceptions are of this
+    /// passage's founding declaration, and the borrowed source must reproduce both issued
+    /// baselines. The cross term equalled the reverse sweep's `Σ(h/2)⟨μ_t, ΔG(e_t + e_(t+1))⟩`
+    /// exactly (checked on the fixture before that sweep was deleted).
     pub fn finite_return(
         &self,
         before: &Perception,
         returned: &Covector,
         after: &Perception,
+        source: &Arrival,
     ) -> Result<FiniteReturn, FluidError> {
         if !returned.answer.answers(&before.comparison) {
             return Err(refused(
@@ -1817,38 +2055,26 @@ impl CrossMediumPassage {
                 ));
             }
         }
-        let (b, a) = (before.comparison.payload(), after.comparison.payload());
-        if b.arrival != a.arrival || returned.multipliers().len() != b.forced.face.len() {
-            return Err(refused("a finite return compares two passages of one arrival"));
+        let read = self.finite_streamed(before.weights(), after.weights(), source)?;
+        if read.score_before != *before.score() || read.score_after != *after.score() {
+            return Err(refused(
+                "a finite return compares two passages of one borrowed source: it reproduces both comparisons' φ",
+            ));
         }
-        let producing = Bank {
-            ring: self.bank.ring.with_stiffness(before.weights().to_vec()).map_err(parametron)?,
-            ..self.bank.clone()
-        };
-        let chart = ReturnChart::new(&self.medium, self.port.vertices(), &producing)?;
         let delta = sub(after.weights(), before.weights());
         let first = dot(returned.covector(), &delta);
-        let mut cross = Rat::zero();
-        for (t, mu) in returned.multipliers().iter().enumerate() {
-            let here = sub(&a.forced.bank[t], &b.forced.bank[t]);
-            let next = sub(&a.forced.bank[t + 1], &b.forced.bank[t + 1]);
-            cross += dot(&delta, &chart.material(mu, &here, &next)?);
+        if first != read.first {
+            return Err(refused(
+                "the return's pairing with Δθ equals the tangent column's (⟨g, Δθ⟩ = Σ⟨n, J Δθ⟩)",
+            ));
         }
         let change = after.score() - before.score();
-        let quadratic = Self::score(
-            &b.forced
-                .face
-                .iter()
-                .zip(&a.forced.face)
-                .map(|(x, y)| sub(y, x))
-                .collect::<Vec<_>>(),
-        );
-        let closes = change == &first + &cross + &quadratic;
+        let closes = change == &first + &read.cross + &read.quadratic;
         Ok(FiniteReturn {
             change,
             first,
-            cross,
-            quadratic,
+            cross: read.cross,
+            quadratic: read.quadratic,
             closes,
         })
     }

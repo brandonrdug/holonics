@@ -150,7 +150,7 @@ fn contact_mode(perception: &Perception) -> usize {
 /// stands in for it.
 fn perceived(p: &Perception) -> impl PartialEq + std::fmt::Debug + use<> {
     (
-        (p.opened(), p.ticks().to_vec(), p.news().to_vec(), p.score().clone(), p.modes().to_vec()),
+        (p.opened(), p.ticks().to_vec(), p.gradient().to_vec(), p.score().clone(), p.modes().to_vec()),
         (p.excited().to_vec(), p.silent().to_vec(), p.reached(), p.distance(), p.weights().to_vec()),
     )
 }
@@ -267,7 +267,7 @@ fn a_fluid_torus_drives_a_globe_that_learns_through_their_joint_return() {
 
     // (c) one deposit from that news.
     let clock = std::time::Instant::now();
-    let deposit = passage.deposit(&first).unwrap();
+    let deposit = passage.deposit(&first, &arrival).unwrap();
     println!("(time) deposit {} ms", clock.elapsed().as_millis());
     println!(
         "(c) covector {:?}, reached loci {:?}",
@@ -362,7 +362,7 @@ fn a_fluid_torus_drives_a_globe_that_learns_through_their_joint_return() {
         }
     }
     let identity = passage
-        .finite_return(&first, &deposit.returned, &later)
+        .finite_return(&first, &deposit.returned, &later, &arrival)
         .unwrap();
     println!(
         "(c) finite return: Δφ {} = ⟨g, Δθ⟩ {} + cross {} + quadratic {} closes {}",
@@ -378,7 +378,7 @@ fn a_fluid_torus_drives_a_globe_that_learns_through_their_joint_return() {
     // deposit the first perception is no longer this producer's, and it is not of the present
     // declaration either (its producing weights are the predecessor's).
     assert!(passage.returned(&first).is_err());
-    assert!(passage.recompared(&first).is_err());
+    assert!(passage.recompared(&first, &arrival).is_err());
 
     // (d) generation from the changed field.
     let prelude = vec![
@@ -451,7 +451,7 @@ fn warm_and_cold_remounts_continue_identically() {
     } = fixture([0, 0], &[0, 1, 2]);
     let arrival = two_mode_over(arrival.vertex(), 16, 8);
     let first = passage.receive(&arrival).unwrap();
-    passage.deposit(&first).unwrap();
+    passage.deposit(&first, &arrival).unwrap();
     let continuation = passage.continuation();
     let text = continuation.text();
     println!("(e) continuation text: {} bytes", text.len());
@@ -473,7 +473,7 @@ fn warm_and_cold_remounts_continue_identically() {
     let mut second_weights = Vec::new();
     for continuing in [&mut passage, &mut warm, &mut cold] {
         let perception = continuing.receive(&arrival).unwrap();
-        let deposit = continuing.deposit(&perception).unwrap();
+        let deposit = continuing.deposit(&perception, &arrival).unwrap();
         second_weights = deposit.after.clone();
         readings.push((perceived(&perception), deposited(&deposit), continuing.continuation()));
     }
@@ -498,7 +498,7 @@ fn a_face_preserving_relabelling_moves_no_receipt() {
         } = fixture(shift, order);
         let arrival = two_mode_over(arrival.vertex(), 16, 8);
         let first = passage.receive(&arrival).unwrap();
-        let deposit = passage.deposit(&first).unwrap();
+        let deposit = passage.deposit(&first, &arrival).unwrap();
         let later = passage.receive(&arrival).unwrap();
         (first, deposit, later, passage.port().vertices().to_vec(), arrival.vertex())
     };
@@ -509,7 +509,9 @@ fn a_face_preserving_relabelling_moves_no_receipt() {
     );
     for (a, b) in [(&a_first, &b_first), (&a_later, &b_later)] {
         assert_eq!(a.ticks(), b.ticks());
-        assert_eq!(a.news(), b.news());
+        for (k, ring) in order.iter().enumerate() {
+            assert_eq!(b.gradient()[k], a.gradient()[*ring]);
+        }
         assert_eq!(a.score(), b.score());
         assert_eq!(a.modes(), b.modes());
         assert_eq!(
@@ -528,27 +530,31 @@ fn a_face_preserving_relabelling_moves_no_receipt() {
     println!("(f) kept: every balance, news value, mode reading (lines, points, quadrances, windings), score, step, probe and storage return");
 }
 
-/// A one-node bank on the incidence rows `rows` (branches × nodes), capacities and stiffness weights
-/// `[1, 1]`, no dissipation and one boundary port, with a short arrival beside the port. The rows
-/// `[1; 2]` and `[2; 1]` give the same `C = K = 5` (Codex's counterexample).
-fn one_node(rows: [i64; 2]) -> (CrossMediumPassage, Arrival) {
-    let medium = medium();
-    let torus = medium.torus().clone();
-    let bank = Bank::found(
+/// A one-node bank on the incidence rows `rows` (branches × nodes), capacities `[1, 1]`, the given
+/// stiffness weights, no dissipation and one boundary port.
+fn one_node_bank(rows: [i64; 2], stiffness: [i64; 2]) -> Bank {
+    Bank::found(
         Parametron::new(
             ExactRatMatrix::new(rows.iter().map(|r| vec![integer(*r)]).collect()).unwrap(),
             vec![Rat::one(); 2],
-            vec![Rat::one(); 2],
+            stiffness.iter().map(|w| integer(*w)).collect(),
         )
         .unwrap(),
         ExactRatMatrix::zero(1, 1).unwrap(),
         ExactRatMatrix::new(vec![vec![integer(1)]]).unwrap(),
     )
-    .unwrap();
+    .unwrap()
+}
+
+/// The one-node passage on `rows` with stiffness weights `[1, 1]`, and a short arrival beside the
+/// port. The rows `[1; 2]` and `[2; 1]` give the same `C = K = 5` (Codex's counterexample).
+fn one_node(rows: [i64; 2]) -> (CrossMediumPassage, Arrival) {
+    let medium = medium();
+    let torus = medium.torus().clone();
     let passage = CrossMediumPassage::found(
         medium,
         vec![torus.vertex(&[1, 0])],
-        bank,
+        one_node_bank(rows, [1, 1]),
         Reservoir::new(integer(3)).unwrap(),
     )
     .unwrap();
@@ -570,7 +576,6 @@ fn equal_primal_trajectories_do_not_identify_the_coordinate_return() {
     let (pa, pb) = (a.receive(&arrival).unwrap(), b.receive(&arrival).unwrap());
     assert!(!pa.score().is_zero());
     assert_eq!(pa.score(), pb.score());
-    assert_eq!(pa.news(), pb.news());
     assert_eq!(pa.modes(), pb.modes());
     let (ga, gb) = (a.returned(&pa).unwrap(), b.returned(&pb).unwrap());
     println!(
@@ -585,8 +590,8 @@ fn equal_primal_trajectories_do_not_identify_the_coordinate_return() {
     assert_eq!(ga.covector()[0], gb.covector()[1]);
     assert!(b.returned(&pa).is_err());
     assert!(a.returned(&pb).is_err());
-    assert!(b.recompared(&pa).is_err());
-    assert!(a.recompared(&pb).is_err());
+    assert!(b.recompared(&pa, &arrival).is_err());
+    assert!(a.recompared(&pb, &arrival).is_err());
 }
 
 /// **The current-producer comparison**: a perception produced by an independently founded passage
@@ -600,15 +605,40 @@ fn a_perception_produced_elsewhere_under_an_equal_declaration_is_re_issued_by_th
     let (mut other, _) = one_node([1, 2]);
     let pa = a.receive(&arrival).unwrap();
     assert!(other.returned(&pa).is_err());
-    assert!(other.deposit(&pa).is_err());
-    let re = other.recompared(&pa).unwrap();
+    assert!(other.deposit(&pa, &arrival).is_err());
+    let re = other.recompared(&pa, &arrival).unwrap();
     assert_eq!(re.score(), pa.score());
-    assert_eq!(re.news(), pa.news());
+    assert_eq!(re.gradient(), pa.gradient());
     assert_eq!(re.modes(), pa.modes());
     assert_eq!(re.weights(), pa.weights());
     let own = other.returned(&re).unwrap();
     assert_eq!(own.covector(), a.returned(&pa).unwrap().covector());
     assert!(a.returned(&re).is_err());
+}
+
+/// **The source is borrowed, and read again against the comparison.** The comparison keeps `φ`, `g`
+/// and its declaration, not the arrival; a deposit, a current-producer comparison and a finite return
+/// are given the immutable source and refuse another one: under the producing law it must reproduce the
+/// issued `φ` (and `g`).
+#[test]
+fn another_source_is_refused_where_the_comparison_is_read_again() {
+    let (mut a, arrival) = one_node([1, 2]);
+    let (other, _) = one_node([1, 2]);
+    let doubled = Arrival::new(
+        arrival.vertex(),
+        arrival.waveform().iter().map(|x| x * integer(2)).collect(),
+    );
+    let pa = a.receive(&arrival).unwrap();
+    assert!(a.deposit(&pa, &doubled).is_err());
+    assert!(other.recompared(&pa, &doubled).is_err());
+    let second = a.receive(&arrival).unwrap();
+    let returned = a.returned(&pa).unwrap();
+    assert!(a.finite_return(&pa, &returned, &second, &doubled).is_err());
+    // The right source is not refused as another source (the step itself may land or not).
+    assert!(!matches!(
+        a.deposit(&pa, &arrival),
+        Err(FluidError::Holon(HolonError::ConformanceFailed { what })) if what.starts_with("the borrowed source")
+    ));
 }
 
 /// **A finite return reads only the return issued for the comparison it compares**: a return of
@@ -620,13 +650,93 @@ fn a_finite_return_reads_only_the_return_issued_for_its_comparison() {
     let (first, second) = (a.receive(&arrival).unwrap(), a.receive(&arrival).unwrap());
     let (r_first, r_second) = (a.returned(&first).unwrap(), a.returned(&second).unwrap());
     assert_eq!(r_first.covector(), r_second.covector());
-    assert!(a.finite_return(&first, &r_second, &second).is_err());
-    let identity = a.finite_return(&first, &r_first, &second).unwrap();
+    assert!(a.finite_return(&first, &r_second, &second, &arrival).is_err());
+    let identity = a.finite_return(&first, &r_first, &second, &arrival).unwrap();
     assert!(identity.closes);
     let (mut b, _) = one_node([1, 2]);
     let pb = b.receive(&arrival).unwrap();
     let r_b = b.returned(&pb).unwrap();
-    assert!(a.finite_return(&first, &r_b, &second).is_err());
+    assert!(a.finite_return(&first, &r_b, &second, &arrival).is_err());
+}
+
+/// **A remount continues the founding declaration its continuation carries.** The continuation
+/// carries the medium, the placement, the founding bank (incidence coordinates, capacities, stiffness
+/// weights, dissipation, boundary) and the reservoir, by value. A founding that differs only in its
+/// founding stiffness (the same incidence, `C`, `D` and `P`) accepts the carried weights and restores
+/// the same running dynamics, yet the declared receiving family is a function of the founding
+/// stiffness, so later modal perception would differ: the remount is refused, as is a founding of
+/// another incidence, placement, reservoir or tick. The same declaration remounts, in memory and from
+/// the exact text.
+#[test]
+fn a_remount_refuses_another_founding_declaration() {
+    let (mut a, arrival) = one_node([1, 2]);
+    a.receive(&arrival).unwrap();
+    let continuation = a.continuation();
+    let text = continuation.text();
+    assert_eq!(Continuation::read(&text).unwrap(), continuation);
+    let torus = medium().torus().clone();
+    let boundary = vec![torus.vertex(&[1, 0])];
+    let remount = |medium: FluidMedium, vertices: Vec<usize>, bank: Bank, temperature: i64| {
+        move |continuation: &Continuation| {
+            CrossMediumPassage::remount(
+                medium,
+                vertices,
+                bank,
+                Reservoir::new(integer(temperature)).unwrap(),
+                continuation,
+            )
+        }
+    };
+    let same = || remount(medium(), boundary.clone(), one_node_bank([1, 2], [1, 1]), 3);
+    assert!(same()(&continuation).is_ok());
+    assert!(same()(&Continuation::read(&text).unwrap()).is_ok());
+    let declined = |result: Result<CrossMediumPassage, FluidError>| {
+        matches!(
+            result,
+            Err(FluidError::Holon(HolonError::ConformanceFailed { what }))
+                if what.starts_with("a remount continues the founding declaration")
+        )
+    };
+    // Only the founding stiffness changed: the carried weights [1, 1] fit the bank.
+    assert!(declined(remount(medium(), boundary.clone(), one_node_bank([1, 2], [1, 2]), 3)(&continuation)));
+    // Another incidence, placement, reservoir, tick.
+    assert!(declined(remount(medium(), boundary.clone(), one_node_bank([2, 1], [1, 1]), 3)(&continuation)));
+    assert!(declined(remount(medium(), vec![torus.vertex(&[3, 0])], one_node_bank([1, 2], [1, 1]), 3)(&continuation)));
+    assert!(declined(remount(medium(), boundary.clone(), one_node_bank([1, 2], [1, 1]), 5)(&continuation)));
+    let quarter = FluidMedium::acoustic(
+        CubicalTorus::new(vec![6, 6]).unwrap(),
+        FluidMaterial::new(Rat::one(), Rat::one(), Rat::zero()).unwrap(),
+        Fibre::Real,
+        rat(1, 4),
+    )
+    .unwrap();
+    assert!(declined(remount(quarter, boundary.clone(), one_node_bank([1, 2], [1, 1]), 3)(&continuation)));
+}
+
+/// **The executed midpoint map can be singular** (Codex's counterexample to reversing it): for
+/// `h = 1`, bulk `1`, one boundary node and one bank node, `C = K = 1`, `D = 3`, `P = 1`, the generator
+/// `G` on `(q, x, v)` has eigenvalues `0, −1, −2`; `S = I − G/2` is invertible and `R = I + G/2` has the
+/// kernel vector `(1, −1, 2)`, so `T = S⁻¹R` is singular with positive-definite storage and positive
+/// weights. The stream therefore uses `S` and never `R⁻¹`.
+#[test]
+fn the_executed_midpoint_map_can_be_singular() {
+    let g = ExactRatMatrix::new(vec![
+        vec![Rat::zero(), Rat::zero(), integer(-1)],
+        vec![Rat::zero(), Rat::zero(), integer(1)],
+        vec![integer(1), integer(-1), integer(-3)],
+    ])
+    .unwrap();
+    let identity = ExactRatMatrix::identity(3).unwrap();
+    let half_g = g.scaled(&rat(1, 2));
+    let s = identity.subtract(&half_g).unwrap();
+    let r = identity.add(&half_g).unwrap();
+    assert!(s.inverse().is_ok());
+    assert!(r.inverse().is_err());
+    let kernel = vec![integer(1), integer(-1), integer(2)];
+    assert!(r.apply(&kernel).unwrap().iter().all(Zero::is_zero));
+    // G v = −2 v on that vector: the eigenvalue −2 that h = 1 meets at R = I + G/2.
+    let moved = g.apply(&kernel).unwrap();
+    assert_eq!(moved, kernel.iter().map(|x| x * integer(-2)).collect::<Vec<_>>());
 }
 
 /// **The open nonlinear residual, measured** (Codex's condition 1, its second branch): the full
