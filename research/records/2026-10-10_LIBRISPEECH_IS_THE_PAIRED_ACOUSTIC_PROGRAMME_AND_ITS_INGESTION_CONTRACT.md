@@ -2055,8 +2055,12 @@ review pending at the R3 pin]
       `resident.carried` exactly as the arrival's refine will), the same current, commit and phases.
     - Its kept read gives `y° = receiving_carrier` at the declared epoch, and the stage asserts the consumer equation
       `R_T y°` = the free pending's returned logits.
-    - Only `y°` and the opening's identity (moment id, carried, current) are bound; the receive re-reads them against the
-      arrival's opening. This is `RecordedProspect`'s executed pattern, here for a driven participant: its cofuture is
+    - Only `y°` and the opening's identity are bound: the free read's `WordOpening`, the aeon opening, and the
+      reception policy of the participant's own reference.
+    - The receive admits the arrival only under that policy. Its pending's actual opening must equal the free read's
+      opening: exactly within one aeon, and released by the retained collapse when its own feed closed an aeon
+      (`WordOpening::released`, the set fixed by the stage's admitted future and opening law). Otherwise it refuses.
+    - The no-arrival branch stays at `λ_s`: it is not a free trajectory at `λ_a`, nor a duration match. This is `RecordedProspect`'s executed pattern, here for a driven participant: its cofuture is
       the next refine with nothing arriving. A driven entrance has no blank label and its clock advances only with
       arrivals, so no free clock span is invented.
   - **The news is `v = y_T − y°`:** everything `T`'s arrival changed between two executed reads from one opening.
@@ -2067,7 +2071,12 @@ review pending at the R3 pin]
     - `p = y° + W f_A`, `r = W f_A − v` and `Φ = ½ rᵀG r`; the deposit `(f_A, v)` is under the unchanged cumulative law.
     - The decoder: `face = of_logits(R_T p, grain)`. Both consumer equations are asserted, and `y_T = y° + v` exactly.
     - The covectors: `g_W = G r f_Aᵀ`, `g_A = WᵀG r` and `g_T = −G r`; `y°`'s covector is reported only.
-    - The complete residual: `Φ_raw = Φ_news − (Wf − v)ᵀG y° + ½ y°ᵀG y°`.
+    - The complete residual, for one `W` (`a = W f`): `Φ_raw^W(a, y) = Φ_news^W(a, v) − (a − v)ᵀG y° + ½ y°ᵀG y°`.
+      - Over a common `y°`, `Δ_raw^W = Δ_news^W` and `b_raw^W = b_news^W − (a₁ − a₂)ᵀG y°`.
+      - Contacts trained raw and news are different maps and never enter one identity. A change of `Δ` between them comes
+        from deposition, and A2 may change because `b` shifts, not because the `Δ` algebra rescued anything (Codex
+        b7616d02).
+      - The baseline's carrier covector is `+G r` and the read's `−G r`; both are partial carrier faces, reported only.
     - All modalities: any participant with a declared refine has its no-arrival refine. The recording ring's is its
       zero-drive hop, so `hnn.recorded-news-receiving` is the one-hop instance. No text length, count or exterior mean
       enters.
@@ -2082,5 +2091,6 @@ review pending at the R3 pin]
       - D3: every decoded face of `R_T(y° + W f)`, and `R_T y°`'s own face.
       - Aeon closes and each ring's lift advance, per arrival.
     - Nothing is assumed to succeed, and a failed A2 is the next loop's subject.
-  - **Not chosen now:** deploying `g_A, g_T` into the producers. The measured term lies in the target's common part,
-    which producer adaptation would chase rather than remove.
+  - **Not chosen now** (agent-inferred, a scope choice): deploying `g_A, g_T` into the producers. The measured norm
+    change locates base-dependence, not its sub-cause, so this deferral is not a consequence of a proved free-component
+    cause.
