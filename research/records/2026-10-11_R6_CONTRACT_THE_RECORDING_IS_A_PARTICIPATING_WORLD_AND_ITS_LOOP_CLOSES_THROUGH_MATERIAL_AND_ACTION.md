@@ -77,6 +77,24 @@ The qualifications remain binding:
   decision, a function of the field's state over its fibre, not data. No derivative through that discrete decision is
   claimed. The action's consequence enters learning only as the comparison at its returned arrival.
 
+### The decoded release becomes a committed continuation (M3, restored as a missing interface; Codex 114c0a1e)
+
+- **No existing owner turns a character release into a native action.** `refine_released` takes a
+  `ProjectionAuthority` for a scalar pressure. Its only public producer, `RecordedProspect::authorize`
+  (`reference.rs:1192-1213`), and `project_pressure` (`:1176-1184`) both require a `TargetReceiving` readout, which
+  R6 removes.
+- `physical/action.rs` (a prepared source port with its actual world returning `p − q`) is a pressure-control owner
+  at its own exact identity-chart, fixed-frame scope. It does not take a character release.
+- **M3, then, is the lawful joined-decoder-to-continuation authority.**
+  - `receiver::release` decides over the leaders of `R y` at the grain.
+  - A Released class `ĉ` is committed as the transcript ring's next driven arrival, through the entrance's declared
+    incidence, with release provenance (decision, fibre, clock and commit). A Hold commits no arrival.
+  - Its returned comparison consumer is the field's next pre-arrival face against the actual next transcript arrival
+    (teaching), or against the continuation's own next arrival (generation). The returned comparison deposits through
+    the same conditional return.
+  - Reading a character and scoring an exterior edit count is not this join. M8's edit count is only the evaluation
+    reading of the emitted sequence.
+
 ### Material publication (existing owners at their certified scope)
 
 - **`C`, `K` and `D` of the contacts and receiving rings:**
@@ -107,8 +125,12 @@ The qualifications remain binding:
   - The transcript ring advances once per driven arrival.
   - The joined current carries both lifts, and a region is 160 recorded ticks, an epoch at the receiver's section.
 - **Training correspondence** (declared, exterior lineage; missing interface M4):
-  - Each transcript character is delivered through the driven entrance at the recorded region where the forced
-    alignment places it: its word times, with the character order inside each word.
+  - Word alignment fixes each word's region interval. Word times plus the character order inside each word do not fix
+    the characters' arrival times (Codex 114c0a1e).
+  - So the correspondence inside a word stays **plural**: the word's characters arrive, in order, within its declared
+    interval. The comparison reads the word's interval as one section with that monotone, unresolved placement, unless
+    M4's boundary chart declares per-character times.
+  - No unique native clock is inferred from word times.
   - Annotations enter only as the declared comparison schedule and as lineage (ingestion contract §2.6). The
     artifact's rights are pinned before use; until then the real-corpus step is blocked, not substituted.
   - The decoded consequence at that region is published before the character is ingested.
@@ -132,12 +154,24 @@ The qualifications remain binding:
   - The driven entrance binds the field's declared incidence (`encoding.rs:1285-1291`), which material publication
     does not change. A changed incidence refuses the entrance.
   - The recording's chart is its operands, lattice and coordinate, never deposited.
-- **Units.**
-  - `FiniteDecrease` compares the comparison's re-read before and after in one declared metric, so a publication is
-    unit-consistent by construction.
-  - No external normal statistics are retained, and no covector is retained across a publication: each is consumed by
-    its publication or refused.
-  - The prior question becomes the material's own declared lattice and grain, with no learning-rate knob.
+- **Units and the native prior** (corrected on Codex 114c0a1e).
+  - `FiniteDecrease` compares the re-read before and after in one declared metric. That does not by itself settle
+    feature-unit covariance, nor remove a prior-dominated direction.
+  - The native constitution carries `NormalLaw` maps with their Gram `H` (`constitution.rs:437`, `:493`, `:502`,
+    `:2111-2143`).
+    - `with_prior` founds `H₀ = I`, whose scale is the features' amplitude unit: a prior `c² I` on features `c f` reads
+      as `I` on `f` (Lean `HNN/ReceivingPrior`).
+    - `with_scaled_prior` and `with_receiving_prior` (`:2172-2218`) found the declared scale.
+    - `LocatedPrior` and `phase_statistics` also live in the law.
+  - So the prior is the native `NormalLaw`'s founding scale in the features' amplitude unit, founded at the field's
+    declared scale from the measured feature amplitude (the existing receiving-prior records). It is not a learning-rate
+    knob, and not a matter of lattice and grain alone.
+  - The `NormalLaw` state (maps, Gram, remainders, phase statistics) is retained in the resident and carried at
+    remount (M7).
+  - No external statistics are retained. Covectors are consumed by their publication or refused.
+  - **A changed chart:** a change of a feature chart, under which the native Gram, phase statistics or covectors would
+    need transport, is **bound and refused** until its transport exists. That transport belongs to M6, together with
+    the chart enlargement.
 - **The remount contents** (missing interface M7). A source-detached cold remount of the joined whole must carry the
   recording's continuing point (when it continues), the transcript's moment, `R` with its charts, the field's
   incidence, the current and its clocks, and the unresolved fibres.
@@ -168,7 +202,7 @@ R6 says so.
 | 2 | The target's state and clocks inside the relation: the joined field's frames, chart, statistics and covector handling as above | `DrivenEntrance`; the kept-read rule; `receiving_map` | **J1**: an explicit encoded-versus-pressure source-role join. `DrivenEntrance::found` demands one `field.sources` ring (`encoding.rs:1260-1262`), and `Word::admit_recording` requires the recording's ring in `field.sources` (`recording.rs:304-305`). The join declares each source ring's role, and its stream law and its input energy and clock provenance cover both |
 | 3 | A unit- and frame-consistent prior: the material's declared lattice and grain | `FiniteDecrease`; `first_reach`; the lattice owners | none beyond 1 and 2 |
 | 4 | A revisable entrance, residual founding, a recoverable future, and Hold teaching | retention contract; first reach | **M6** chart enlargement; **M8** the native emission and monotone comparison consumer |
-| 5 | Output port, returned consequence, material change, later behaviour, and source-detached remount of the whole | `refine_released`; `receiver::release`; `communicate_contact` | **M7** continuing state with recording and receiving chart; **M4** alignment schedule and rights |
+| 5 | Output port, returned consequence, material change, later behaviour, and source-detached remount of the whole | `receiver::release`; `communicate_contact`; `refine_released` (scalar pressure only) | **M3** the joined-decoder-to-continuation authority and its returned-comparison consumer; **M7** continuing state with recording, receiving chart and `NormalLaw` state; **M4** the alignment chart (word intervals, plural within) and its rights |
 
 ## The decisive comparison (fixed before any run)
 
@@ -196,7 +230,9 @@ R6 says so.
 - The acoustic-only loop (prequential news under learned, initial, scrambled and reversed material) as a first stage:
   abandoned. No audio-only capability is a prerequisite.
 - Joining the transcript only after an acoustic loop passes, M3 as a later stage, and listening only after a gate:
-  abandoned. All are inside the one acceptance above.
+  abandoned. All are inside the one acceptance above, and M3 is a missing interface of that acceptance.
+- "The prior becomes the material's lattice and grain": withdrawn. The native `NormalLaw` prior scale governs.
+- A unique character clock from word times: withdrawn. The within-word correspondence stays plural.
 - "A failed update loses its covector, the honest cost of having no tape": withdrawn as a claim. It is replaced by the
   failure table, with its consumers and missing interfaces.
 - "Zero response derivative of the whole boundary": withdrawn. Only the loaded-drive-to-element-output edge returns
