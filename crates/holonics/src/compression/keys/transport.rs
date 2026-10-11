@@ -657,6 +657,72 @@ fn driven_patches(
 
 /// One survivor: a partial transport, a partial label map (cell to class) and the lifts it admits
 /// at the current emission.
+/// [definition; agent-inferred, October 11; Codex's bounded-location contract] **A bounded location's work**:
+/// the ceiling, the units charged (each candidate's stepped and scanned lifts, charged before it is formed), the
+/// candidates checked with how many were accepted or rejected, the survivors expanded, the frontier's peak and
+/// what remained on it at a stop, and whether the stop fell inside a parent's candidates. Every counter is checked:
+/// an overflow stops the search as unresolved.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct LocationWork {
+    pub ceiling: u64,
+    pub charged: u64,
+    pub candidates: u64,
+    pub accepted: u64,
+    pub rejected: u64,
+    pub popped: u64,
+    pub peak_frontier: usize,
+    pub remaining_frontier: usize,
+    pub stopped_inside_parent: bool,
+}
+
+/// [definition; Codex's contract] **A bounded location's outcome** ([`TransportLocation::locate_bounded`]).
+#[derive(Clone, Debug)]
+pub enum BoundedLocation {
+    /// No branch remained: the exact location and its work.
+    Complete { location: TransportLocation, work: LocationWork },
+    /// The ceiling (or a counter) stopped the search: lower-bound counts and the complete models found so far, each
+    /// in the exhaustive fibre and none unique. Never empty, one or a refusal.
+    Unresolved {
+        work: LocationWork,
+        partial: Vec<SurvivorCount>,
+        witnesses: Vec<(Vec<Option<u64>>, Vec<Option<usize>>)>,
+    },
+}
+
+/// The search's budget: unbounded for [`TransportLocation::locate`], a ceiling for the bounded entry.
+struct Budget {
+    ceiling: Option<u64>,
+    work: LocationWork,
+}
+
+impl Budget {
+    fn unbounded() -> Self {
+        Self { ceiling: None, work: LocationWork { ceiling: u64::MAX, ..LocationWork::default() } }
+    }
+
+    fn within(ceiling: u64) -> Self {
+        Self { ceiling: Some(ceiling), work: LocationWork { ceiling, ..LocationWork::default() } }
+    }
+
+    /// Charge `units` before the work is done: false when it would pass the ceiling or overflow (bounded), and
+    /// always true when unbounded (saturating).
+    fn charge(&mut self, units: u64) -> bool {
+        match self.ceiling {
+            None => {
+                self.work.charged = self.work.charged.saturating_add(units);
+                true
+            }
+            Some(ceiling) => match self.work.charged.checked_add(units) {
+                Some(next) if next <= ceiling => {
+                    self.work.charged = next;
+                    true
+                }
+                _ => false,
+            },
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Survivor {
     advances: Vec<Option<u64>>,
@@ -1011,6 +1077,48 @@ impl TransportLocation {
         classes: usize,
         passages: &[Vec<usize>],
     ) -> Result<Self, CompressionError> {
+        let mut budget = Budget::unbounded();
+        let (location, _) = Self::search(helix, classes, passages, &mut budget)?;
+        Ok(location)
+    }
+
+    /// [definition; agent-inferred, October 11; Codex's bounded-location contract] **Locate within a declared
+    /// work ceiling.** The same loop closure as [`TransportLocation::locate`], in the same deterministic order
+    /// (the stack's depth-first order, each parent's advances ascending, then its cells ascending), with every
+    /// candidate charged before it is formed. A candidate costs the parent's lifts it steps (once per advance) and
+    /// `1 +` the stepped lifts it scans for its cell (once per cell); a charge that would pass the ceiling stops the
+    /// search, inside a parent's candidates if that is where it falls.
+    /// - [`BoundedLocation::Complete`]: no branch remained. Its location equals the unbounded owner's on the same
+    ///   read set (survivors, curve, gauge classes, fibre), and its work is exact.
+    /// - [`BoundedLocation::Unresolved`]: the ceiling stopped the search, or a counter would overflow. Its counts
+    ///   are lower bounds only (an unvisited observation's zero is not an empty prefix), and its witnesses are the
+    ///   complete models found so far: each is in the exhaustive fibre, but none is unique, and no first empty
+    ///   observation, gauge uniqueness or refusal is asserted.
+    ///
+    /// A read that needs no candidate (a single emission) is complete under any ceiling, zero included.
+    pub fn locate_bounded(
+        helix: CarryHelix,
+        classes: usize,
+        passages: &[Vec<usize>],
+        ceiling: u64,
+    ) -> Result<BoundedLocation, CompressionError> {
+        let mut budget = Budget::within(ceiling);
+        let (location, complete) = Self::search(helix, classes, passages, &mut budget)?;
+        Ok(if complete {
+            BoundedLocation::Complete { location, work: budget.work }
+        } else {
+            let witnesses = location.survivors.iter().map(|s| (s.advances.clone(), s.labels.clone())).collect();
+            BoundedLocation::Unresolved { work: budget.work, partial: location.curve, witnesses }
+        })
+    }
+
+    /// The loop closure under a budget: the location and whether the search completed.
+    fn search(
+        helix: CarryHelix,
+        classes: usize,
+        passages: &[Vec<usize>],
+        budget: &mut Budget,
+    ) -> Result<(Self, bool), CompressionError> {
         if classes == 0 || classes as u64 > helix.cells() {
             return Err(helix_refusal(
                 "the classes are injective labels of the receiving cells",
@@ -1052,7 +1160,7 @@ impl TransportLocation {
             ],
         };
         let Some(&(first, _)) = emissions.first() else {
-            return Ok(location);
+            return Ok((location, true));
         };
         // The rotation gauge: the read set's first emission reads the receiving digit 0.
         let cells = location.helix.cells() as usize;
@@ -1066,7 +1174,10 @@ impl TransportLocation {
                 lifts: location.helix.cell_lifts(0).collect(),
             },
         )];
+        budget.work.peak_frontier = 1;
+        let mut complete = true;
         while let Some((k, survivor)) = stack.pop() {
+            budget.work.popped = budget.work.popped.saturating_add(1);
             let count = &mut location.curve[k];
             count.survivors += 1;
             count.lifts += survivor.lifts.len() as u64;
@@ -1077,10 +1188,19 @@ impl TransportLocation {
             }
             let (class, starts) = emissions[k + 1];
             let previous = (!starts).then_some(emissions[k].0);
-            location.successors(&survivor, previous, class, |child| stack.push((k + 1, child)));
+            let finished = location.successors(&survivor, previous, class, budget, |child| stack.push((k + 1, child)));
+            budget.work.peak_frontier = budget.work.peak_frontier.max(stack.len());
+            if !finished {
+                budget.work.stopped_inside_parent = true;
+                complete = false;
+                break;
+            }
         }
-        location.survivors.sort_by(|a, b| (&a.advances, &a.labels).cmp(&(&b.advances, &b.labels)));
-        Ok(location)
+        budget.work.remaining_frontier = stack.len();
+        if complete {
+            location.survivors.sort_by(|a, b| (&a.advances, &a.labels).cmp(&(&b.advances, &b.labels)));
+        }
+        Ok((location, complete))
     }
 
     /// **A survivor's successors at the next emission** (module header): its lifts stepped by the
@@ -1092,42 +1212,58 @@ impl TransportLocation {
         parent: &Survivor,
         previous: Option<usize>,
         class: usize,
+        budget: &mut Budget,
         mut emit: impl FnMut(Survivor),
-    ) {
+    ) -> bool {
         let helix = &self.helix;
         let period = helix.period();
-        let mut place = |advances: &Vec<Option<u64>>, moved: &[u64]| {
-            let mut keep = |cell: u64, labels: Vec<Option<usize>>| {
+        // Each cell candidate is charged `1 +` the lifts it scans before it is formed; false stops the parent.
+        let mut place = |advances: &Vec<Option<u64>>, moved: &[u64], budget: &mut Budget| -> bool {
+            let mut keep = |cell: u64, labels: Vec<Option<usize>>, budget: &mut Budget| -> bool {
+                if !budget.charge(1 + moved.len() as u64) {
+                    return false;
+                }
+                budget.work.candidates = budget.work.candidates.saturating_add(1);
                 let lifts: Vec<u64> = moved
                     .iter()
                     .copied()
                     .filter(|&lift| helix.cell(lift) == cell)
                     .collect();
-                if !lifts.is_empty() {
+                if lifts.is_empty() {
+                    budget.work.rejected = budget.work.rejected.saturating_add(1);
+                } else {
+                    budget.work.accepted = budget.work.accepted.saturating_add(1);
                     emit(Survivor {
                         advances: advances.clone(),
                         labels,
                         lifts,
                     });
                 }
+                true
             };
             match parent.cell_of(class) {
-                Some(cell) => keep(cell, parent.labels.clone()),
+                Some(cell) => keep(cell, parent.labels.clone(), budget),
                 None => {
                     for cell in 0..helix.cells() {
                         if parent.labels[cell as usize].is_none() {
                             let mut labels = parent.labels.clone();
                             labels[cell as usize] = Some(class);
-                            keep(cell, labels);
+                            if !keep(cell, labels, budget) {
+                                return false;
+                            }
                         }
                     }
+                    true
                 }
             }
         };
         match previous {
             None => {
+                if !budget.charge(period) {
+                    return false;
+                }
                 let every: Vec<u64> = (0..period).collect();
-                place(&parent.advances, &every);
+                place(&parent.advances, &every, budget)
             }
             Some(previous) => {
                 let candidates: Vec<u64> = match parent.advances[previous] {
@@ -1135,13 +1271,20 @@ impl TransportLocation {
                     None => (0..period).collect(),
                 };
                 for a in candidates {
+                    // Stepping the parent's lifts by the advance is charged before it is done.
+                    if !budget.charge(parent.lifts.len() as u64) {
+                        return false;
+                    }
                     let mut moved: Vec<u64> =
                         parent.lifts.iter().map(|&lift| (lift + a) % period).collect();
                     moved.sort_unstable();
                     let mut advances = parent.advances.clone();
                     advances[previous] = Some(a);
-                    place(&advances, &moved);
+                    if !place(&advances, &moved, budget) {
+                        return false;
+                    }
                 }
+                true
             }
         }
     }

@@ -603,3 +603,105 @@ fn the_station_join_refuses_without_corrupting_its_carrier() {
         }
     }
 }
+
+/// The survivors of a location as sorted `(advances, labels, lifts)`.
+fn sorted_survivors(location: &TransportLocation) -> Vec<(Vec<Option<u64>>, Vec<Option<usize>>, Vec<u64>)> {
+    let mut survivors: Vec<_> = location.survivors.iter().map(|s| (s.advances.clone(), s.labels.clone(), s.lifts.clone())).collect();
+    survivors.sort();
+    survivors
+}
+
+/// **A complete bounded location is the unbounded one** (Codex's bounded-location contract): on drawn read sets
+/// of a small helix, with a ceiling no search reaches, the bounded entry completes with the same survivors, curve,
+/// gauge classes and fibre as `locate`, and both equal the brute-force fibre. Then, at the complete run's exact
+/// charge the entry still completes, and one unit below it, it does not.
+#[test]
+fn a_complete_bounded_location_is_the_unbounded_one_and_stops_exactly_at_its_ceiling() {
+    let helix = helix(&[2, 3]);
+    let mut draw = Draw::new(2_026_101_111);
+    for trial in 0..16 {
+        let terrain = SteppedTerrain::draw(helix.clone(), &mut draw);
+        let passages = read_set(&terrain, &mut draw, 1 + trial % 3, 3 + trial % 5);
+        let unbounded = locate(&helix, 3, &passages);
+        let BoundedLocation::Complete { location, work } = TransportLocation::locate_bounded(helix.clone(), 3, &passages, u64::MAX).unwrap() else {
+            panic!("trial {trial}: an unreached ceiling completes");
+        };
+        assert_eq!(sorted_survivors(&location), sorted_survivors(&unbounded), "trial {trial}: the survivors");
+        assert_eq!(sorted_survivors(&location), brute_fibre(&helix, 3, &passages), "trial {trial}: the brute-force fibre");
+        assert_eq!(location.curve(), unbounded.curve(), "trial {trial}: the curve");
+        assert_eq!(location.survivors(), unbounded.survivors(), "trial {trial}: the gauge classes");
+        assert_eq!(format!("{:?}", location.fibre()), format!("{:?}", unbounded.fibre()), "trial {trial}: the fibre");
+        assert_eq!(work.remaining_frontier, 0);
+        assert!(!work.stopped_inside_parent);
+        assert!(matches!(
+            TransportLocation::locate_bounded(helix.clone(), 3, &passages, work.charged).unwrap(),
+            BoundedLocation::Complete { .. }
+        ), "trial {trial}: exhausted exactly at the ceiling is complete");
+        if work.charged > 0 {
+            assert!(matches!(
+                TransportLocation::locate_bounded(helix.clone(), 3, &passages, work.charged - 1).unwrap(),
+                BoundedLocation::Unresolved { .. }
+            ), "trial {trial}: one unit below the exact charge is unresolved");
+        }
+    }
+}
+
+/// **A stopped location's witnesses are in the exhaustive fibre, its counts are lower bounds, and a stop can fall
+/// inside a parent's candidates.** At every ceiling up to the complete run's charge, each witness of an unresolved
+/// result is a member of the exhaustive fibre, and each partial count is at most the exhaustive one. A zero ceiling
+/// on a read that needs a candidate is unresolved, inside the first parent's candidates.
+#[test]
+fn a_stopped_location_keeps_sound_witnesses_and_lower_bounds() {
+    let helix = helix(&[2, 3]);
+    let mut draw = Draw::new(2_026_101_112);
+    let mut stopped_with_witness = 0usize;
+    for trial in 0..8 {
+        let terrain = SteppedTerrain::draw(helix.clone(), &mut draw);
+        let passages = read_set(&terrain, &mut draw, 2, 4 + trial % 3);
+        let exhaustive = locate(&helix, 3, &passages);
+        let members: Vec<_> = exhaustive.survivors();
+        let BoundedLocation::Complete { work: complete, .. } = TransportLocation::locate_bounded(helix.clone(), 3, &passages, u64::MAX).unwrap() else {
+            panic!("trial {trial}: completes");
+        };
+        let step = (complete.charged / 40).max(1);
+        let mut ceiling = 0;
+        while ceiling < complete.charged {
+            if let BoundedLocation::Unresolved { work, partial, witnesses } = TransportLocation::locate_bounded(helix.clone(), 3, &passages, ceiling).unwrap() {
+                for witness in &witnesses {
+                    assert!(members.contains(witness), "trial {trial}, ceiling {ceiling}: a witness is in the exhaustive fibre");
+                }
+                for (bounded, full) in partial.iter().zip(exhaustive.curve()) {
+                    assert!(bounded.survivors <= full.survivors, "trial {trial}, ceiling {ceiling}: a lower bound");
+                }
+                if !witnesses.is_empty() && work.remaining_frontier > 0 {
+                    stopped_with_witness += 1;
+                }
+                assert!(work.charged <= ceiling);
+            }
+            ceiling += step;
+        }
+        let BoundedLocation::Unresolved { work, .. } = TransportLocation::locate_bounded(helix.clone(), 3, &passages, 0).unwrap() else {
+            panic!("trial {trial}: a zero ceiling on a read needing candidates is unresolved");
+        };
+        assert!(work.stopped_inside_parent && work.charged == 0);
+    }
+    assert!(stopped_with_witness > 0, "an early witness with unvisited alternatives occurs");
+}
+
+/// **A complete empty location stays empty, and a single emission completes under a zero ceiling.**
+#[test]
+fn a_complete_empty_location_and_a_single_emission() {
+    let helix = helix(&[2, 3]);
+    // Twelve emissions with no eventual period p and preperiod s, s + p ≤ 6 = D: no map of Z/6 regenerates it
+    // (the N2 periodicity certificate), so the fibre is empty, and the bounded entry reads it complete and empty.
+    let passages = vec![vec![0, 1, 0, 2, 0, 1, 2, 2, 1, 0, 0, 2]];
+    assert!(brute_fibre(&helix, 3, &passages).is_empty());
+    let BoundedLocation::Complete { location, .. } = TransportLocation::locate_bounded(helix.clone(), 3, &passages, u64::MAX).unwrap() else {
+        panic!("an unreached ceiling completes");
+    };
+    assert!(matches!(location.fibre(), TransportFibre::Empty));
+    assert!(matches!(
+        TransportLocation::locate_bounded(helix.clone(), 3, &[vec![1]], 0).unwrap(),
+        BoundedLocation::Complete { .. }
+    ));
+}
