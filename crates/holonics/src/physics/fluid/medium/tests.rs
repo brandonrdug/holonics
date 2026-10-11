@@ -385,7 +385,7 @@ fn the_whole_midpoint_reaches_every_vertex_in_one_tick() {
     assert_eq!(near.len(), 4);
     assert!(near.iter().all(|v| medium.torus().distance(0, *v) == 1));
     let chain = medium.chain();
-    let law = ReferenceHolon::new(chain.holon().unwrap(), rat(1, 2), Scheme::Midpoint).unwrap();
+    let law = ReferenceHolon::new(HolonLaw::holon(chain).clone(), rat(1, 2), Scheme::Midpoint).unwrap();
     let configuration = chain.configuration(start.wave()).unwrap();
     let advance = law
         .advance(&HolonState::new(configuration), &vec![Rat::zero(); 16])
