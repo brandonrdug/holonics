@@ -377,8 +377,15 @@ which we are arcing lightning between". Smith charts and the centre of the tube.
   cycle of the base (§2), beside the material's motion in its fibre.
 - **"Denatured" is the neck's rank bound.** An unfolded representation of rank above a neck's inner width `r`
   cannot cross it without loss: `rank(C X B) ≤ r` (`tube.neck-rank-bound`). What does not fit goes into the
-  residual. So folding is what lets a representation pass a neck intact, and the loss of an unfolded crossing
-  is exactly the residual the restriction keeps (`LinearRestriction`'s `r = x − σπx`).
+  residual. Folding is therefore necessary to pass a narrow neck, but not sufficient (Epime's review).
+  - Intact passage needs the actual factorization, a square commuting with the admitted source and with every
+    future and variation consumer, with the mismatch residual propagated. A neck can still kill one of the
+    retained coordinates.
+  - The residual kept for reopening (`LinearRestriction`'s `r = x − σπx`) can cost more storage than the fold
+    saves in transport, and is accounted locally.
+  - Three things are distinct and do not share a rank-only certificate: an invertible re-expression, an
+    information-preserving fold carrying its reopening fibre, and an actual change of constitution, incidence
+    or routes.
 - **Tube, globe and blanket are roles of one Holon, set by its declared ports and sections.** It is a tube when
   read longitudinally, as transfer between cross-sections. It is a globe when its boundary bounds an interior
   that is coupled but not determined (relative completeness). It is a blanket when read as the separating
@@ -402,6 +409,13 @@ transition. The transitions are driven by physical events:
 | **unfold** (split, founding, reopening) | (1) an arrival whose news lands in a folded fibre: the comparison's residual on `P⁻¹(m)`, read as the excess code at the receiver; a population birth from a reached residual (`receiver::population::birth`, Lean `Compression/Landmark/Context/Birth.founding_intertwines`); (2) a constitutive change that reopens a silent mode (`Objects/Parametron.dormant_mode_reopens`): a pump, a source or a deposit | the held fibre becomes the founded chart's initial span; nothing discarded is recovered, and the founding learns from new arrivals | the receiver that distinguished the arrival | the founded chart's description charge (`Field::describe`), and the founding's deposition work |
 | **medium shape**: tube ↔ globe ↔ blanket | contacts opening and closing. Conductance opens with phase alignment (`κ = 2^(−βQ/2)`), locks and breaks fire at their declared bounds (`hnn::contact::{ContactLock, BreakReceipt}`), and flux founds paths where the constitution passes threshold (`heat.leader-breakdown`: `Θ ← Θ + Γ(j)`, growth on frontier cells). A tube becomes a globe when a closing contact bounds an interior; a globe opens into a tube through a new neck | the medium's own state and constitution, continuing; the role is the receiver's reading of the new incidence | the receiver whose declared ports read the new role | the change of stored energy at each commit (`commit_balance`), the pump work `½⟨u, (K_t − K_prev)u⟩`, and the break's parting work |
 
+[definition; Epime's review] **The controller is the open term.** A changing shape is no type obstruction: Lean
+`DependentMachineLearningCarrier` already lets conduct pass between carriers of different shapes (`nextShape`,
+totalized as a Sigma type). What is not located is the controller law. Nothing yet selects the shape and routes
+from the current constitution, the receivers' needs and the attained residual, with the physical, time, work and
+overlap obligations that selection carries. The table above names the drivers, not that law. A forward founding
+does not reconstruct a discarded distinction.
+
 [agent-inferred] **What is decided by the mathematics.**
 - A retention change happens only at a coda, because retention is re-quotiented there.
 - A chart change happens only between words, because a word's operands are fixed at its cut.
@@ -418,9 +432,10 @@ declared? Both are lawful.
   contacts cost no work.
 - The second makes incidence itself a base change, carrying its own transport square.
 
-[agent-inferred] **What it changes.** L3 gains a consumer for the fold: a passage that cannot cross a neck of
-width `r` unfolded crosses folded, with the residual of the unfolded crossing reported. That joins L3's merge to
-L7's neck.
+[agent-inferred] **What it changes.** L3 gains a consumer for the fold. A passage that cannot cross a neck of
+width `r` unfolded crosses folded where the factorization square holds, with the residual of the unfolded
+crossing reported. That joins L3's merge to L7's neck. The controller law that selects shape and routes is a
+named open join.
 
 ## 4. Where the source contradicts the ontology
 
