@@ -1,0 +1,64 @@
+{
+  "kernel_accepted": true,
+  "compiler_exit": 0,
+  "compiler_wall_ns": 17185735801,
+  "axioms": {
+    "Holonics.Physics.ConductiveFluidReflection.complexReal_hidden_feedback": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Physics.ConductiveFluidReflection.complexImaginary_hidden_feedback": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Physics.ConductiveFluidReflection.norm_B_mixed_difference_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Physics.ConductiveFluidReflection.norm_complex_hidden_feedback_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Physics.ConductiveFluidReflection.moving_complex_receiver_equation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Physics.ConductiveFluidReflection.norm_complex_receiver_defect_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Physics.ConductiveFluidReflection.magnetic_hidden_feedback": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Physics.ConductiveFluidReflection.magnetic_hidden_feedback_differs_from_complex": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Physics.ConductiveFluidReflection.norm_magnetic_hidden_feedback_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Physics.ConductiveFluidReflection.moving_mhd_receiver_equation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "selector_count_matches": true,
+  "standard_axioms_only": true,
+  "metadata_unchanged": true,
+  "broad_library_checked": false,
+  "fresh_target_built": true,
+  "raw_stdout_retained": true,
+  "query_filter": "Exact owner namespace only; cached dependency query logs retained but excluded"
+}

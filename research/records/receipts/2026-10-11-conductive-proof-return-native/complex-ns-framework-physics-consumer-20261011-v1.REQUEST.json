@@ -1,0 +1,58 @@
+{
+  "label": "complex-ns-framework-physics-consumer-20261011-v1",
+  "argv": [
+    "/usr/bin/env",
+    "-i",
+    "PATH=/home/b/.local/lib/lean-4.33.0/bin:/usr/bin",
+    "HOME=/home/b",
+    "LANG=C",
+    "LC_ALL=C",
+    "LEAN_NUM_THREADS=1",
+    "/home/b/.local/lib/lean-4.33.0/bin/lake",
+    "--dir",
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean",
+    "--offline",
+    "--no-cache",
+    "-v",
+    "build",
+    "+Holonics.Framework.Physics:olean"
+  ],
+  "cwd": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011",
+  "expected_exits": [
+    0
+  ],
+  "plan_only": false,
+  "candidate_main": "337f351e9fb675c5e2498ca6750180542147db29",
+  "target": "Holonics.Framework.Physics",
+  "requires_accepted_whole_owner": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/conductive-repair.KERNEL_VALIDATION.v1.json",
+  "expected_corrected_source_sha256": "a86f383ea2d2c8e229737f329f959c118de8e3fa3eb4aa24772477d198d9cda4",
+  "owner_stage_acceptance": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-conductive-repair-owner-20261011-v1.acceptance.json",
+  "owner_stage_release": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-conductive-repair-owner-20261011-v1.release.json",
+  "owner_source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/ConductiveFluidReflection.lean",
+  "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Framework/Physics.lean",
+  "accepted_owner_parts": {
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/ConductiveFluidReflection.olean": {
+      "sha256": "13dda6601fa8136810d82e3ea4126125e1b340b1e92afe3a3822149851fd97cc",
+      "bytes": 1049584
+    },
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/ConductiveFluidReflection.ilean": {
+      "sha256": "707ed659faddf1362433ea822f8258e13a22ce0da2ae2e29af4a262959018ecd",
+      "bytes": 59672
+    },
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/ConductiveFluidReflection.trace": {
+      "sha256": "80dfff3a6b67572db73eda07153e0c1e7a1374b85d5346c060692f4e86bee500",
+      "bytes": 5784
+    }
+  },
+  "accepted_owner_optional_absent": [
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/ConductiveFluidReflection.olean.private",
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/ConductiveFluidReflection.olean.server",
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/ConductiveFluidReflection.ir",
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/ConductiveFluidReflection.ir.sig"
+  ],
+  "consumer_parts": [
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Framework/Physics.olean",
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Framework/Physics.ilean",
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Framework/Physics.trace"
+  ]
+}

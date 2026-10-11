@@ -1,0 +1,58 @@
+{
+  "lease_still_held": true,
+  "own_group_other_PIDs": [],
+  "outcome": {
+    "provisional_passed": false,
+    "final_acceptance_requires_external_CPU_read": true,
+    "label": "complex-ns-conductive-repair-imports-20261011-v1",
+    "error_type": "SystemExit",
+    "error": "1",
+    "child_launched": true,
+    "child_reaped": true,
+    "aggregate_cpu_final_us": 1473891,
+    "aggregate_cpu_limit_us": 60000000,
+    "CPU_kernel_hard_total_limit": false
+  },
+  "outputs": {
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-conductive-repair-imports-20261011-v1.lease-identity.json": {
+      "sha256": "1449015505a6255d0cd61d9c57ff7e866cf965913067fa1124527fd5e3299177",
+      "bytes": 564
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-conductive-repair-imports-20261011-v1.memory-gate.json": {
+      "sha256": "bffc72f82ad453a5c189d0f4030e2eee654879cb4a0ca1aa61515d6e43e2c288",
+      "bytes": 120
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-conductive-repair-imports-20261011-v1.child-identity.json": {
+      "sha256": "61a1c329a62d7dc2a35b9aa51338b9b43351ae51aaf561131ee0a67fc963c3d1",
+      "bytes": 77
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-conductive-repair-imports-20261011-v1.system-floor.json": {
+      "sha256": "7c746655c32be88182eb23aafc16a66258f56acd6e2916c546dc4581d1de8f9d",
+      "bytes": 1434
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-conductive-repair-imports-20261011-v1.quiescence.json": {
+      "sha256": "b9a22f9e034d76fb8fe692aadc23dfb9d8a4af00a8e2fb74ae253476ba2668f3",
+      "bytes": 130
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-conductive-repair-imports-20261011-v1.input_seal.json": {
+      "sha256": "5a805b60d53067582f548083073a6f56b22cda36ab2a7e75cc761e8966061f31",
+      "bytes": 420998
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-conductive-repair-imports-20261011-v1.output_seal.json": {
+      "sha256": "64cc729c5161add8f6f9b44900187e6de4e90a4d6021c63c31c6b365e7a1dc84",
+      "bytes": 3209
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-conductive-repair-imports-20261011-v1.failure.json": {
+      "sha256": "e80e83981771130d0299f9818917846d231760bc1e56cae01278d5f5444f377c",
+      "bytes": 248
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-conductive-repair-imports-20261011-v1.stdout": {
+      "sha256": "33e72e862a83a269ebebc3e048e1ef2d2f9175b6cf78e6f3937c5a35ca1b7ea7",
+      "bytes": 221
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-conductive-repair-imports-20261011-v1.stderr": {
+      "sha256": "bc03fdbcc350f0a794b2c6be27cba80f750d9312f4825d82f72e5d8df7199334",
+      "bytes": 854
+    }
+  }
+}

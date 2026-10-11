@@ -1,0 +1,11 @@
+{
+  "label": "complex-ns-framework-physics-consumer-20261011-v2-prepared",
+  "read_at_UTC": "2026-10-11T18:49:43.082641+00:00",
+  "monotonic_ns": 84846605317756,
+  "MemAvailable_bytes": 19668004864,
+  "native_processes": [],
+  "active_units": "",
+  "reservation_bytes": 8589934592,
+  "enforced_cap_bytes": 8589934592,
+  "maximum_authorized_bytes": 8589934592
+}

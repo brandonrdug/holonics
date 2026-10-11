@@ -1,0 +1,32 @@
+{
+  "interfaces_byte_identical": true,
+  "interface_declaration_count": 28,
+  "imports_identical": true,
+  "ten_query_selectors_identical": true,
+  "default_heartbeats_unchanged": true,
+  "native_acceptance_pending": true,
+  "changed_proofs": [
+    "norm_B_mixed_difference_le",
+    "norm_magnetic_hidden_feedback_le",
+    "norm_complex_hidden_feedback_le",
+    "norm_complex_receiver_defect_le"
+  ],
+  "failed_source_sha256": "a615d1d55c51a31e4f6c29d9ad1a4646903daee03b0b04651854098c97ccee20",
+  "corrected_source_sha256": "a86f383ea2d2c8e229737f329f959c118de8e3fa3eb4aa24772477d198d9cda4",
+  "imports": [
+    "Holonics.Physics.FluidReceiverClosure"
+  ],
+  "selectors": [
+    "complexReal_hidden_feedback",
+    "complexImaginary_hidden_feedback",
+    "norm_B_mixed_difference_le",
+    "norm_complex_hidden_feedback_le",
+    "moving_complex_receiver_equation",
+    "norm_complex_receiver_defect_le",
+    "magnetic_hidden_feedback",
+    "magnetic_hidden_feedback_differs_from_complex",
+    "norm_magnetic_hidden_feedback_le",
+    "moving_mhd_receiver_equation"
+  ],
+  "review_scope": "Source interfaces and patch; no kernel grade inferred"
+}

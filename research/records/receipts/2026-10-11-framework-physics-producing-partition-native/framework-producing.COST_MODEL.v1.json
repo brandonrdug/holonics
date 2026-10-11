@@ -1,0 +1,36 @@
+{
+  "schema": "holonics-actual-producer-partition-cost-v1",
+  "source_read_change": "12 explicitly required producing owners; Framework.Physics entry excluded until all are ready",
+  "plan_receipt": "complex-ns-framework-producing-plan-20261011-v1.RESULT.json",
+  "required_targets": [
+    "Holonics.Objects.SourceHolon",
+    "Holonics.Aeon.Production.FirstLaw.Continuous",
+    "Holonics.Foundation.NavigatorInference",
+    "Holonics.Foundation.GrainRestriction",
+    "Holonics.Foundation.ReceiverAtlas",
+    "Holonics.Physics.ConstitutiveModulation",
+    "Holonics.Physics.PartitionedHodgeEnergy",
+    "Holonics.Physics.TemporalHodgeResidue",
+    "Holonics.Physics.Thermal.ViscousPort",
+    "Holonics.Physics.Spacetime.StressEnergy",
+    "Holonics.Physics.Spacetime.Einstein",
+    "Holonics.Physics.Information.PortWork"
+  ],
+  "producer_unit_count": 12,
+  "largest_measured_owner_unit_wall_ns": 20599101732,
+  "largest_measured_planning_control_unit_wall_ns": 16131177861,
+  "fixed_projection_ns": 279451576506,
+  "fixed_aggregate_CPU_ceiling_us": 279451577,
+  "resident_bytes": 8589934592,
+  "threads": 1,
+  "final_consumer_ceiling_unchanged_ns": 180000000000,
+  "authority": "Root01a11863 latest explicitly authorizes evidence-based longer producing validation coordinated beside Cargo; old incomplete actual consumer not repeated as unchanged larger run",
+  "old_consumer_receipt_commit": "c479dbf1e",
+  "old_runtime_name_detection_gap": {
+    "detected_by_opus": "dc244d8ed14b4cbe83a0a37d80ca75e8",
+    "process_PID": 2000559,
+    "argv": ".local/wt/api-enforcement-20261011/.local/g14a-lib-tests --test-threads=4",
+    "no_build_plan_commutes_authorized": true,
+    "new_preflight": "Repository-local native executable identity/argv/cwd, not comm only; caps unchanged."
+  }
+}

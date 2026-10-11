@@ -1,0 +1,218 @@
+{
+  "source": {
+    "path": "lean/Holonics/Physics/ConductiveFluidReflection.lean",
+    "sha256": "a86f383ea2d2c8e229737f329f959c118de8e3fa3eb4aa24772477d198d9cda4",
+    "bytes": 25399
+  },
+  "scientific_source_commit": "ebd52abfafe2425958eed758ee90cec1c31dd65a",
+  "whole_owner_kernel": {
+    "kernel_accepted": true,
+    "compiler_exit": 0,
+    "compiler_wall_ns": 17185735801,
+    "axioms": {
+      "Holonics.Physics.ConductiveFluidReflection.complexReal_hidden_feedback": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Holonics.Physics.ConductiveFluidReflection.complexImaginary_hidden_feedback": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Holonics.Physics.ConductiveFluidReflection.norm_B_mixed_difference_le": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Holonics.Physics.ConductiveFluidReflection.norm_complex_hidden_feedback_le": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Holonics.Physics.ConductiveFluidReflection.moving_complex_receiver_equation": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Holonics.Physics.ConductiveFluidReflection.norm_complex_receiver_defect_le": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Holonics.Physics.ConductiveFluidReflection.magnetic_hidden_feedback": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Holonics.Physics.ConductiveFluidReflection.magnetic_hidden_feedback_differs_from_complex": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Holonics.Physics.ConductiveFluidReflection.norm_magnetic_hidden_feedback_le": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Holonics.Physics.ConductiveFluidReflection.moving_mhd_receiver_equation": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "selector_count_matches": true,
+    "standard_axioms_only": true,
+    "metadata_unchanged": true,
+    "broad_library_checked": false,
+    "fresh_target_built": true,
+    "raw_stdout_retained": true,
+    "query_filter": "Exact owner namespace only; cached dependency query logs retained but excluded"
+  },
+  "consumer": {
+    "label": "complex-ns-framework-physics-consumer-20261011-v2-prepared",
+    "argv": [
+      "/usr/bin/env",
+      "-i",
+      "PATH=/home/b/.local/lib/lean-4.33.0/bin:/usr/bin",
+      "HOME=/home/b",
+      "LANG=C",
+      "LC_ALL=C",
+      "LEAN_NUM_THREADS=1",
+      "/home/b/.local/lib/lean-4.33.0/bin/lake",
+      "--dir",
+      "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean",
+      "--offline",
+      "--no-cache",
+      "-v",
+      "build",
+      "+Holonics.Framework.Physics:olean"
+    ],
+    "target": "Holonics.Framework.Physics",
+    "exit": 0,
+    "command_wall_ns": 164202161686,
+    "expected_command_exit": true,
+    "kernel_command_passed": true,
+    "native_acceptance": true,
+    "sorry_rejected": false,
+    "fresh_consumer_built": true,
+    "accepted_owner_source_and_parts_unchanged": true,
+    "source_pin": {
+      "sha256": "0d5c2a934047c54634a840e9394027e88cd69b4b83cbd5a39a434354e2594b47",
+      "bytes": 2104
+    },
+    "consumer_parts": {
+      "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Framework/Physics.olean": {
+        "sha256": "7ce8b3587655016f530a4aa179b24c8ab6407beae397fdd78bb2abdade153a03",
+        "bytes": 7232
+      },
+      "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Framework/Physics.ilean": {
+        "sha256": "bbaa9e4cd26ef2bc47e9de28ac71af013bcafb98486a7b8c5f1cf3c6b37b7318",
+        "bytes": 2360
+      },
+      "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Framework/Physics.trace": {
+        "sha256": "0f89e92228fc8d17232c1478b7ae716ba81a4556498d24ef47839c5d7db25029",
+        "bytes": 10352
+      }
+    },
+    "stdout_SHA256": "db4d4d84e3c509f8e23fd6bdc2aaf6e279ac6956aef155b6d4790fff01c9a4ba",
+    "stderr_SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "plan_only": false,
+    "owner_ten_query_acceptance_reused": true,
+    "claim_scope": "Actual Framework.Physics importing repaired whole owner; does not certify terminal PDE/global hypotheses."
+  },
+  "post_import_seal": {
+    "target": "Holonics.Framework.Physics",
+    "wall_ns": 41331741702,
+    "projection_ns": 60000000000,
+    "peak_RSS_KiB": 334936,
+    "module_count": 10819,
+    "bound_path_count": 65680,
+    "source_prefix_inferred_absence_count": 150073,
+    "complete_ordered_import_part_seal": true,
+    "actual_namespace_lookup_verified": true,
+    "compiler_launched": false,
+    "events": [
+      {
+        "phase": "load only reusable source-SHA headers and present-part byte identities",
+        "wall_ns": 925888038,
+        "upstream_path_rows_not_individually_validated": 113092,
+        "reusable_present_paths": 28679,
+        "reusable_headers": 4780
+      },
+      {
+        "phase": "resolve and seal every consumed source and ordered object part",
+        "wall_ns": 32301725060,
+        "module_count": 10819,
+        "bound_path_count": 65671,
+        "reused_headers": 4780,
+        "freshly_parsed_headers": 6039
+      },
+      {
+        "phase": "independent namespace validation and complete selected metadata postcheck",
+        "wall_ns": 4495571697
+      },
+      {
+        "phase": "serialize complete reduced current graph",
+        "wall_ns": 3606291730,
+        "bytes": 123024629
+      }
+    ],
+    "unused_upstream_paths_not_reverified": 113092,
+    "same_source_claims_and_resource_enforcement": true
+  },
+  "stages": {
+    "complex-ns-framework-producing-plan-20261011-v1": {
+      "passed": true,
+      "released": true,
+      "wall_ns": 16131177861,
+      "projection_ns": 60000000000,
+      "final_CPU_ns": 13334028000,
+      "group_memory_peak_bytes": "1820889088",
+      "measured_to_projected": {
+        "numerator": 16131177861,
+        "denominator": 60000000000
+      }
+    },
+    "complex-ns-framework-producing-owners-20261011-v1": {
+      "passed": true,
+      "released": true,
+      "wall_ns": 68569360338,
+      "projection_ns": 279451576506,
+      "final_CPU_ns": 67969193000,
+      "group_memory_peak_bytes": "4185612288",
+      "measured_to_projected": {
+        "numerator": 68569360338,
+        "denominator": 279451576506
+      }
+    },
+    "complex-ns-framework-physics-consumer-20261011-v2-prepared": {
+      "passed": true,
+      "released": true,
+      "wall_ns": 164913578273,
+      "projection_ns": 180000000000,
+      "final_CPU_ns": 163858471000,
+      "group_memory_peak_bytes": "4788441088",
+      "measured_to_projected": {
+        "numerator": 164913578273,
+        "denominator": 180000000000
+      }
+    },
+    "complex-ns-framework-physics-imports-20261011-v2-prepared": {
+      "passed": true,
+      "released": true,
+      "wall_ns": 43356026647,
+      "projection_ns": 60000000000,
+      "final_CPU_ns": 43064041000,
+      "group_memory_peak_bytes": "556486656",
+      "measured_to_projected": {
+        "numerator": 43356026647,
+        "denominator": 60000000000
+      }
+    }
+  },
+  "prior_failed_grade_commit": "c479dbf1e",
+  "Opus_window_release": "ad4fc5364ef34f5581cf70885c0ef3c4",
+  "canonical_configuration_restored": true,
+  "integration_is_exact_source_not_historical_merge": true
+}

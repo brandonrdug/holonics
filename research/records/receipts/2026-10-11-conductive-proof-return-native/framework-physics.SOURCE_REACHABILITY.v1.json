@@ -1,0 +1,3738 @@
+{
+  "entrypoint": "Holonics.Framework.Physics",
+  "custom_module_count": 305,
+  "external_direct_names": [
+    "Cslib.Foundations.Semantics.LTS.Bisimulation",
+    "Cslib.Foundations.Semantics.LTS.Execution",
+    "Init",
+    "Lean.Elab.Tactic.Omega",
+    "Mathlib",
+    "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
+    "Mathlib.Algebra.BigOperators.Intervals",
+    "Mathlib.Algebra.ContinuedFractions.Computation.TerminatesIffRat",
+    "Mathlib.Algebra.DualNumber",
+    "Mathlib.Algebra.Exact.Basic",
+    "Mathlib.Algebra.Field.Basic",
+    "Mathlib.Algebra.Group.Basic",
+    "Mathlib.Algebra.Group.Finsupp",
+    "Mathlib.Algebra.Group.ForwardDiff",
+    "Mathlib.Algebra.Group.Hom.Basic",
+    "Mathlib.Algebra.Group.Subgroup.Basic",
+    "Mathlib.Algebra.Group.Subgroup.Ker",
+    "Mathlib.Algebra.Module.LinearMap.Basic",
+    "Mathlib.Algebra.Order.Archimedean.Real.Basic",
+    "Mathlib.Algebra.Order.BigOperators.Group.Finset",
+    "Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset",
+    "Mathlib.Algebra.Order.BigOperators.Ring.Finset",
+    "Mathlib.Algebra.Order.Chebyshev",
+    "Mathlib.Algebra.Order.Field.Basic",
+    "Mathlib.Algebra.Order.Field.Rat",
+    "Mathlib.Algebra.Order.Floor.Ring",
+    "Mathlib.Algebra.Order.Round",
+    "Mathlib.Algebra.Ring.GeomSum",
+    "Mathlib.Analysis.CStarAlgebra.Matrix",
+    "Mathlib.Analysis.Calculus.ContDiff.Basic",
+    "Mathlib.Analysis.Calculus.Deriv.Add",
+    "Mathlib.Analysis.Calculus.Deriv.Comp",
+    "Mathlib.Analysis.Calculus.Deriv.Inv",
+    "Mathlib.Analysis.Calculus.Deriv.MeanValue",
+    "Mathlib.Analysis.Calculus.Deriv.Mul",
+    "Mathlib.Analysis.Calculus.Deriv.Pi",
+    "Mathlib.Analysis.Calculus.Deriv.Pow",
+    "Mathlib.Analysis.Calculus.Deriv.Prod",
+    "Mathlib.Analysis.Calculus.DifferentialForm.Basic",
+    "Mathlib.Analysis.Calculus.FDeriv.Mul",
+    "Mathlib.Analysis.Calculus.FDeriv.Symmetric",
+    "Mathlib.Analysis.Calculus.Gradient.Basic",
+    "Mathlib.Analysis.Calculus.MeanValue",
+    "Mathlib.Analysis.Calculus.ParametricIntegral",
+    "Mathlib.Analysis.Calculus.ParametricIntervalIntegral",
+    "Mathlib.Analysis.Complex.Basic",
+    "Mathlib.Analysis.Complex.CoveringMap",
+    "Mathlib.Analysis.Complex.Exponential",
+    "Mathlib.Analysis.Complex.ExponentialBounds",
+    "Mathlib.Analysis.Complex.Order",
+    "Mathlib.Analysis.Complex.Trigonometric",
+    "Mathlib.Analysis.Convex.Contractible",
+    "Mathlib.Analysis.Convex.SpecificFunctions.Basic",
+    "Mathlib.Analysis.Fourier.AddCircleMulti",
+    "Mathlib.Analysis.Fourier.ZMod",
+    "Mathlib.Analysis.InnerProductSpace.Adjoint",
+    "Mathlib.Analysis.InnerProductSpace.Basic",
+    "Mathlib.Analysis.InnerProductSpace.Calculus",
+    "Mathlib.Analysis.InnerProductSpace.EuclideanDist",
+    "Mathlib.Analysis.InnerProductSpace.GramMatrix",
+    "Mathlib.Analysis.InnerProductSpace.Laplacian",
+    "Mathlib.Analysis.InnerProductSpace.Orthogonal",
+    "Mathlib.Analysis.InnerProductSpace.Projection.Submodule",
+    "Mathlib.Analysis.Matrix.Spectrum",
+    "Mathlib.Analysis.Normed.Group.Basic",
+    "Mathlib.Analysis.Normed.Group.Tannery",
+    "Mathlib.Analysis.Normed.Operator.BoundedLinearMaps",
+    "Mathlib.Analysis.Quaternion",
+    "Mathlib.Analysis.RCLike.Basic",
+    "Mathlib.Analysis.Real.Pi.Bounds",
+    "Mathlib.Analysis.Real.Sqrt",
+    "Mathlib.Analysis.SpecialFunctions.Complex.Arg",
+    "Mathlib.Analysis.SpecialFunctions.Complex.Circle",
+    "Mathlib.Analysis.SpecialFunctions.Complex.Log",
+    "Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv",
+    "Mathlib.Analysis.SpecialFunctions.Exp",
+    "Mathlib.Analysis.SpecialFunctions.ExpDeriv",
+    "Mathlib.Analysis.SpecialFunctions.Log.Base",
+    "Mathlib.Analysis.SpecialFunctions.Log.Basic",
+    "Mathlib.Analysis.SpecialFunctions.Log.Deriv",
+    "Mathlib.Analysis.SpecialFunctions.Log.NegMulLog",
+    "Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric",
+    "Mathlib.Analysis.SpecialFunctions.Pow.Deriv",
+    "Mathlib.Analysis.SpecialFunctions.Pow.Real",
+    "Mathlib.Analysis.SpecialFunctions.Sqrt",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv",
+    "Mathlib.Analysis.SpecificLimits.Basic",
+    "Mathlib.CategoryTheory.Category.Basic",
+    "Mathlib.CategoryTheory.Groupoid",
+    "Mathlib.Combinatorics.SimpleGraph.Acyclic",
+    "Mathlib.Data.Complex.Basic",
+    "Mathlib.Data.ENat.Lattice",
+    "Mathlib.Data.Fin.VecNotation",
+    "Mathlib.Data.Finset.Lattice.Fold",
+    "Mathlib.Data.Finsupp.Basic",
+    "Mathlib.Data.Fintype.BigOperators",
+    "Mathlib.Data.Fintype.Pi",
+    "Mathlib.Data.Int.GCD",
+    "Mathlib.Data.Int.ModEq",
+    "Mathlib.Data.List.GetD",
+    "Mathlib.Data.List.Perm.Basic",
+    "Mathlib.Data.Matrix.Basic",
+    "Mathlib.Data.Matrix.Block",
+    "Mathlib.Data.Matrix.ColumnRowPartitioned",
+    "Mathlib.Data.Matrix.Mul",
+    "Mathlib.Data.Nat.Basic",
+    "Mathlib.Data.Nat.Choose.Basic",
+    "Mathlib.Data.Nat.Factorization.Basic",
+    "Mathlib.Data.Nat.Log",
+    "Mathlib.Data.Nat.Prime.Basic",
+    "Mathlib.Data.Nat.Prime.Int",
+    "Mathlib.Data.Nat.Size",
+    "Mathlib.Data.Prod.Lex",
+    "Mathlib.Data.Rat.Cast.CharZero",
+    "Mathlib.Data.Rat.Cast.Order",
+    "Mathlib.Data.Rat.Floor",
+    "Mathlib.Data.Rat.Lemmas",
+    "Mathlib.Data.Real.Basic",
+    "Mathlib.Data.Set.Defs",
+    "Mathlib.Data.Set.Finite.Basic",
+    "Mathlib.Data.Set.Image",
+    "Mathlib.Data.Set.Operations",
+    "Mathlib.Data.Sym.Card",
+    "Mathlib.Data.ZMod.Basic",
+    "Mathlib.Dynamics.PeriodicPts.Lemmas",
+    "Mathlib.FieldTheory.RatFunc.Basic",
+    "Mathlib.GroupTheory.Index",
+    "Mathlib.GroupTheory.OrderOfElement",
+    "Mathlib.GroupTheory.Perm.Basic",
+    "Mathlib.GroupTheory.QuotientGroup.Basic",
+    "Mathlib.GroupTheory.QuotientGroup.Defs",
+    "Mathlib.LinearAlgebra.BilinearForm.Orthogonal",
+    "Mathlib.LinearAlgebra.BilinearForm.Properties",
+    "Mathlib.LinearAlgebra.BilinearMap",
+    "Mathlib.LinearAlgebra.Charpoly.Basic",
+    "Mathlib.LinearAlgebra.Charpoly.ToMatrix",
+    "Mathlib.LinearAlgebra.Complex.Module",
+    "Mathlib.LinearAlgebra.CrossProduct",
+    "Mathlib.LinearAlgebra.Dimension.Constructions",
+    "Mathlib.LinearAlgebra.Dual.Defs",
+    "Mathlib.LinearAlgebra.Dual.Lemmas",
+    "Mathlib.LinearAlgebra.ExteriorAlgebra.Basic",
+    "Mathlib.LinearAlgebra.FiniteDimensional.Basic",
+    "Mathlib.LinearAlgebra.FiniteDimensional.Lemmas",
+    "Mathlib.LinearAlgebra.Finsupp.LinearCombination",
+    "Mathlib.LinearAlgebra.FreeModule.Finite.CardQuotient",
+    "Mathlib.LinearAlgebra.Matrix.Adjugate",
+    "Mathlib.LinearAlgebra.Matrix.Block",
+    "Mathlib.LinearAlgebra.Matrix.Charpoly.Basic",
+    "Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff",
+    "Mathlib.LinearAlgebra.Matrix.ConjTranspose",
+    "Mathlib.LinearAlgebra.Matrix.Determinant.Basic",
+    "Mathlib.LinearAlgebra.Matrix.Hermitian",
+    "Mathlib.LinearAlgebra.Matrix.NonsingularInverse",
+    "Mathlib.LinearAlgebra.Matrix.Notation",
+    "Mathlib.LinearAlgebra.Matrix.PosDef",
+    "Mathlib.LinearAlgebra.Matrix.Rank",
+    "Mathlib.LinearAlgebra.Matrix.ToLin",
+    "Mathlib.LinearAlgebra.Matrix.ToLinearEquiv",
+    "Mathlib.LinearAlgebra.Matrix.Trace",
+    "Mathlib.LinearAlgebra.Pi",
+    "Mathlib.LinearAlgebra.PiTensorProduct.Basic",
+    "Mathlib.LinearAlgebra.Prod",
+    "Mathlib.LinearAlgebra.Projection",
+    "Mathlib.LinearAlgebra.Quotient.Basic",
+    "Mathlib.LinearAlgebra.Span.Basic",
+    "Mathlib.LinearAlgebra.TensorProduct.Basic",
+    "Mathlib.LinearAlgebra.Trace",
+    "Mathlib.Logic.Equiv.Defs",
+    "Mathlib.Logic.IsEmpty.Basic",
+    "Mathlib.Logic.Relation",
+    "Mathlib.MeasureTheory.Function.L1Space.Integrable",
+    "Mathlib.MeasureTheory.Integral.Bochner.Basic",
+    "Mathlib.MeasureTheory.Integral.DivergenceTheorem",
+    "Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus",
+    "Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic",
+    "Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace",
+    "Mathlib.NumberTheory.DiophantineApproximation.ContinuedFractions",
+    "Mathlib.NumberTheory.Padics.RingHoms",
+    "Mathlib.NumberTheory.Real.GoldenRatio",
+    "Mathlib.NumberTheory.Real.Irrational",
+    "Mathlib.Order.Defs.PartialOrder",
+    "Mathlib.Order.Interval.Finset.SuccPred",
+    "Mathlib.RingTheory.AdjoinRoot",
+    "Mathlib.RingTheory.Polynomial.Eisenstein.Basic",
+    "Mathlib.RingTheory.Polynomial.GaussLemma",
+    "Mathlib.Tactic",
+    "Mathlib.Tactic.Abel",
+    "Mathlib.Tactic.FieldSimp",
+    "Mathlib.Tactic.FinCases",
+    "Mathlib.Tactic.IntervalCases",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.LinearCombination",
+    "Mathlib.Tactic.Module",
+    "Mathlib.Tactic.NoncommRing",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Topology.Algebra.ContinuousMonoidHom",
+    "Mathlib.Topology.Algebra.Group.Quotient",
+    "Mathlib.Topology.Algebra.InfiniteSum.Real",
+    "Mathlib.Topology.Algebra.Module.FiniteDimension",
+    "Mathlib.Topology.Algebra.Module.LocallyConvex",
+    "Mathlib.Topology.Algebra.Order.Field",
+    "Mathlib.Topology.CompactOpen",
+    "Mathlib.Topology.Compactness.LocallyCompact",
+    "Mathlib.Topology.DiscreteSubset",
+    "Mathlib.Topology.Homotopy.Lifting",
+    "Mathlib.Topology.Instances.AddCircle.Real",
+    "Mathlib.Topology.Instances.Int",
+    "Mathlib.Topology.Instances.Rat",
+    "Mathlib.Topology.MetricSpace.Basic",
+    "Mathlib.Topology.MetricSpace.Pseudo.Lemmas",
+    "Mathlib.Topology.Order.IntermediateValue",
+    "Mathlib.Topology.Path",
+    "Mathlib.Topology.UniformSpace.CompleteSeparated",
+    "Physlib.QuantumMechanics.FiniteTarget"
+  ],
+  "missing_custom_objects": [
+    "Holonics.Aeon.Production.FirstLaw.Continuous",
+    "Holonics.Physics.ConductiveFluidReflection"
+  ],
+  "missing_custom_traces": [
+    "Holonics.Aeon.Production.FirstLaw.Continuous"
+  ],
+  "modules": {
+    "Holonics.Framework.Physics": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Framework/Physics.lean",
+      "imports": [
+        "Holonics.Framework.Dynamics",
+        "Holonics.Physics.PhaseCarrier",
+        "Holonics.Physics.CompactifiedModeTransport",
+        "Holonics.Physics.DirectionalPolarization",
+        "Holonics.Physics.FermionicModeReceiver",
+        "Holonics.Physics.CoupledIncidence",
+        "Holonics.Physics.PortEnergyHeat",
+        "Holonics.Physics.PartitionedHodgeEnergy",
+        "Holonics.Physics.TemporalHodgeResidue",
+        "Holonics.Physics.ReleasedMotion",
+        "Holonics.Physics.ObserverBoundaryCurrent",
+        "Holonics.Physics.CompositeMassEnergy",
+        "Holonics.Physics.MaxwellEnergyCone",
+        "Holonics.Physics.ScatteringWaveHeat",
+        "Holonics.Physics.PhaseContactPassage",
+        "Holonics.Physics.ReactionCurrent",
+        "Holonics.Physics.ReceiverStressEnergy",
+        "Holonics.Physics.MechanicalReceiver",
+        "Holonics.Physics.FluidReceiverClosure",
+        "Holonics.Physics.ReflectedBoundaryMemory",
+        "Holonics.Physics.ConductiveFluidReflection",
+        "Holonics.Physics.ConstitutiveWorldTube",
+        "Holonics.Physics.FourTorusParametronCurrent",
+        "Holonics.Physics.AccumulatedNormalResponse",
+        "Holonics.Physics.InformationDifference",
+        "Holonics.Physics.TwoCellEntropyTransport",
+        "Holonics.Physics.Fluid",
+        "Holonics.Physics.Wave",
+        "Holonics.Physics.Thermal",
+        "Holonics.Physics.Spacetime",
+        "Holonics.Physics.Information",
+        "Holonics.Geometry.HolonicCurvedArcEinstein",
+        "Holonics.Physics.HolonicTypedOriginDimensions",
+        "Holonics.Physics.HolonicCosmologicalInference",
+        "Holonics.Physics.HolonicFourForceSectorCarrier",
+        "Holonics.Computation.HolonicQuantumTransport",
+        "Holonics.Computation.HolonicPolarizedCrystalTransport",
+        "Holonics.Computation.HolonicEvolutionKinds",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.HolonicEvolutionKinds": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/HolonicEvolutionKinds.lean",
+      "imports": [
+        "Holonics.Computation.HolonicFermiHubbard",
+        "Holonics.Computation.HolonicDiffusionCharts",
+        "Holonics.Transport.HolonicPortResolvedBoundaryTransport",
+        "Physlib.QuantumMechanics.FiniteTarget",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.HolonicPortResolvedBoundaryTransport": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/HolonicPortResolvedBoundaryTransport.lean",
+      "imports": [
+        "Holonics.Physics.HolonicEntropyActionInduction",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.HolonicEntropyActionInduction": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/HolonicEntropyActionInduction.lean",
+      "imports": [
+        "Holonics.Physics.HolonicDiscreteInduction",
+        "Holonics.Physics.HolonicFieldTheoryPassage",
+        "Holonics.Physics.HolonicFourForceSectorCarrier",
+        "Mathlib.LinearAlgebra.BilinearForm.Properties",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.HolonicFourForceSectorCarrier": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/HolonicFourForceSectorCarrier.lean",
+      "imports": [
+        "Holonics.Transport.HolonicComposition",
+        "Holonics.Foundation.ConnectionLineage",
+        "Holonics.Foundation.TransportWord",
+        "Holonics.Geometry.HolonicInteractionExterior",
+        "Holonics.Physics.HolonicRankFourInteractionPlanes",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.HolonicRankFourInteractionPlanes": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/HolonicRankFourInteractionPlanes.lean",
+      "imports": [
+        "Holonics.Physics.HolonicDiscreteInduction",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.HolonicDiscreteInduction": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/HolonicDiscreteInduction.lean",
+      "imports": [
+        "Holonics.Geometry.SixSphereTorusFibre",
+        "Holonics.Geometry.Telescoping",
+        "Holonics.Physics.HolonicFourTorusParametronRealization",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.HolonicFourTorusParametronRealization": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/HolonicFourTorusParametronRealization.lean",
+      "imports": [
+        "Holonics.Physics.HolonicFourTorusCarrier",
+        "Holonics.Physics.CoupledIncidence",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.CoupledIncidence": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/CoupledIncidence.lean",
+      "imports": [
+        "Holonics.Foundation.Holon",
+        "Holonics.Physics.PhaseCarrier",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.PhaseCarrier": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/PhaseCarrier.lean",
+      "imports": [
+        "Holonics.Foundation.Holon",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.Holon": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/Holon.lean",
+      "imports": [
+        "Holonics.Foundation.AddressedBoundary",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.AddressedBoundary": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/AddressedBoundary.lean",
+      "imports": [
+        "Holonics.Foundation.Lineage",
+        "Mathlib.Data.Finsupp.Basic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.Lineage": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/Lineage.lean",
+      "imports": [
+        "Holonics.Foundation.Receiver",
+        "Mathlib.Logic.Equiv.Defs",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.Receiver": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/Receiver.lean",
+      "imports": [
+        "Mathlib.Algebra.Group.Subgroup.Ker",
+        "Mathlib.LinearAlgebra.Prod",
+        "Mathlib.Logic.Relation",
+        "Mathlib.Data.Set.Operations",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.HolonicFourTorusCarrier": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/HolonicFourTorusCarrier.lean",
+      "imports": [
+        "Holonics.Physics.HolonicRankFourWindingRealization",
+        "Holonics.Foundation.BoundaryReceiver",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.BoundaryReceiver": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/BoundaryReceiver.lean",
+      "imports": [
+        "Mathlib.Algebra.Group.Subgroup.Ker",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.HolonicRankFourWindingRealization": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/HolonicRankFourWindingRealization.lean",
+      "imports": [
+        "Holonics.Geometry.HolonicTorusMonodromyReceiver",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.HolonicTorusMonodromyReceiver": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/HolonicTorusMonodromyReceiver.lean",
+      "imports": [
+        "Holonics.Geometry.SixSphereMonodromy",
+        "Holonics.Physics.HolonicTorusParametronRealization",
+        "Holonics.Foundation.TransportLift",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.TransportLift": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/TransportLift.lean",
+      "imports": [
+        "Holonics.Foundation.Receiver",
+        "Mathlib.Algebra.Group.Subgroup.Ker",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.HolonicTorusParametronRealization": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/HolonicTorusParametronRealization.lean",
+      "imports": [
+        "Holonics.Geometry.HolonicPolygonalTorusCarrier",
+        "Holonics.Physics.HolonicMeasuredParametron",
+        "Holonics.Transport.HolonicComposition",
+        "Holonics.Foundation.TransportLift",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.HolonicComposition": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/HolonicComposition.lean",
+      "imports": [
+        "Holonics.Geometry.AffineSwing",
+        "Holonics.Foundation.ComparisonCell",
+        "Holonics.Foundation.TransportWord",
+        "Holonics.Physics.PhysicalRealization",
+        "Holonics.Geometry.SwingBridges",
+        "Holonics.Foundation.ConnectionLineage",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.ConnectionLineage": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/ConnectionLineage.lean",
+      "imports": [
+        "Holonics.Foundation.Lineage",
+        "Holonics.Foundation.ComparisonCell",
+        "Mathlib.GroupTheory.Perm.Basic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.ComparisonCell": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/ComparisonCell.lean",
+      "imports": [
+        "Holonics.Foundation.AddressedBoundary",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.SwingBridges": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/SwingBridges.lean",
+      "imports": [
+        "Holonics.Geometry.AffineSwing",
+        "Holonics.Geometry.CrossRatio",
+        "Holonics.Foundation.Chronology",
+        "Holonics.Coupling.Paying",
+        "Holonics.Geometry.WindingLedger",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.WindingLedger": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/WindingLedger.lean",
+      "imports": [
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Coupling.Paying": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Coupling/Paying.lean",
+      "imports": [
+        "Mathlib.Algebra.Group.Subgroup.Basic",
+        "Mathlib.Data.Finset.Lattice.Fold",
+        "Mathlib.Data.Set.Finite.Basic",
+        "Holonics.Foundation.Gluing",
+        "Holonics.Geometry.Swing",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.Swing": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/Swing.lean",
+      "imports": [
+        "Mathlib.Tactic",
+        "Mathlib.Data.ZMod.Basic",
+        "Mathlib.Algebra.Order.Field.Basic",
+        "Mathlib.LinearAlgebra.Matrix.Determinant.Basic",
+        "Holonics.Foundation.Gluing",
+        "Holonics.Geometry.AffineSwing",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.AffineSwing": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/AffineSwing.lean",
+      "imports": [
+        "Mathlib.Algebra.Group.Basic",
+        "Mathlib.Tactic.Abel",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.Gluing": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/Gluing.lean",
+      "imports": [
+        "Mathlib.Algebra.Order.Field.Rat",
+        "Mathlib.GroupTheory.QuotientGroup.Basic",
+        "Holonics.Foundation.GluingPassage",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.GluingPassage": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/GluingPassage.lean",
+      "imports": [
+        "Mathlib.Logic.IsEmpty.Basic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.Chronology": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/Chronology.lean",
+      "imports": [
+        "Holonics.Geometry.AffineSwing",
+        "Mathlib.Analysis.Calculus.MeanValue",
+        "Mathlib.GroupTheory.Perm.Basic",
+        "Holonics.Geometry.Swing",
+        "Holonics.Foundation.TransportWord",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.TransportWord": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/TransportWord.lean",
+      "imports": [
+        "Mathlib.Data.List.Perm.Basic",
+        "Mathlib.GroupTheory.Perm.Basic",
+        "Lean.Elab.Tactic.Omega",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.CrossRatio": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/CrossRatio.lean",
+      "imports": [
+        "Mathlib.Algebra.Field.Basic",
+        "Mathlib.Tactic.FieldSimp",
+        "Mathlib.Tactic.NoncommRing",
+        "Mathlib.Tactic.Ring",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.PhysicalRealization": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/PhysicalRealization.lean",
+      "imports": [
+        "Holonics.Foundation.Lineage",
+        "Holonics.Foundation.Receiver",
+        "Holonics.Foundation.ReceiverHistoryCompression",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.ReceiverHistoryCompression": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/ReceiverHistoryCompression.lean",
+      "imports": [
+        "Holonics.Foundation.Lineage",
+        "Holonics.Foundation.TransportWord",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.HolonicMeasuredParametron": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/HolonicMeasuredParametron.lean",
+      "imports": [
+        "Holonics.Foundation.MeasuredDifferenceReceiver",
+        "Holonics.Physics.CoupledIncidence",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.MeasuredDifferenceReceiver": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/MeasuredDifferenceReceiver.lean",
+      "imports": [
+        "Mathlib.Analysis.Normed.Group.Basic",
+        "Mathlib.Analysis.SpecialFunctions.Exp",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.HolonicPolygonalTorusCarrier": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/HolonicPolygonalTorusCarrier.lean",
+      "imports": [
+        "Holonics.Geometry.HolonicTorusKnots",
+        "Holonics.Foundation.BoundaryReceiver",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.HolonicTorusKnots": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/HolonicTorusKnots.lean",
+      "imports": [
+        "Mathlib.Topology.Instances.AddCircle.Real",
+        "Holonics.Transport.HolonicComposition",
+        "Mathlib.Data.Int.GCD",
+        "Mathlib.Data.Nat.Prime.Basic",
+        "Mathlib.Topology.Path",
+        "Mathlib.LinearAlgebra.FreeModule.Finite.CardQuotient",
+        "Mathlib.LinearAlgebra.Matrix.ToLinearEquiv",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.SixSphereMonodromy": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/SixSphereMonodromy.lean",
+      "imports": [
+        "Mathlib.Data.Matrix.Basic",
+        "Mathlib.LinearAlgebra.Matrix.Determinant.Basic",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.Telescoping": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/Telescoping.lean",
+      "imports": [
+        "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
+        "Mathlib.Algebra.Ring.GeomSum",
+        "Mathlib.Tactic.Abel",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.SixSphereTorusFibre": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/SixSphereTorusFibre.lean",
+      "imports": [
+        "Holonics.Geometry.SixSpherePeriods",
+        "Mathlib.Analysis.Complex.Basic",
+        "Mathlib.GroupTheory.QuotientGroup.Defs",
+        "Mathlib.LinearAlgebra.Matrix.NonsingularInverse",
+        "Mathlib.Topology.Algebra.ContinuousMonoidHom",
+        "Mathlib.Topology.Algebra.Group.Quotient",
+        "Mathlib.Topology.Algebra.Module.FiniteDimension",
+        "Mathlib.Topology.DiscreteSubset",
+        "Mathlib.Topology.Instances.Int",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.SixSpherePeriods": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/SixSpherePeriods.lean",
+      "imports": [
+        "Holonics.Geometry.SixSphereMonodromy",
+        "Mathlib.Data.Complex.Basic",
+        "Mathlib.LinearAlgebra.Matrix.PosDef",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.HolonicInteractionExterior": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/HolonicInteractionExterior.lean",
+      "imports": [
+        "Holonics.Geometry.SixSphereMonodromy",
+        "Holonics.Foundation.HolonicDifferenceCalculus",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.HolonicDifferenceCalculus": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/HolonicDifferenceCalculus.lean",
+      "imports": [
+        "Holonics.Geometry.AffineSwing",
+        "Holonics.Geometry.Telescoping",
+        "Holonics.Geometry.Horizon",
+        "Holonics.Geometry.Polarisation",
+        "Holonics.Geometry.Swing",
+        "Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic",
+        "Mathlib.Data.Int.ModEq",
+        "Mathlib.Data.ZMod.Basic",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.Polarisation": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/Polarisation.lean",
+      "imports": [
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.Horizon": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/Horizon.lean",
+      "imports": [
+        "Mathlib.Analysis.SpecialFunctions.Complex.Circle",
+        "Mathlib.Combinatorics.SimpleGraph.Acyclic",
+        "Holonics.Geometry.CrossRatio",
+        "Mathlib.Analysis.SpecialFunctions.Pow.Real",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.HolonicFieldTheoryPassage": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/HolonicFieldTheoryPassage.lean",
+      "imports": [
+        "Holonics.Foundation.HolonicDifferenceCalculus",
+        "Holonics.Physics.HolonicTypedOriginDimensions",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.HolonicTypedOriginDimensions": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/HolonicTypedOriginDimensions.lean",
+      "imports": [
+        "Holonics.Foundation.TransportLift",
+        "Holonics.Physics.Ellipse",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Ellipse": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Ellipse.lean",
+      "imports": [
+        "Holonics.Geometry.AffineSwing",
+        "Holonics.Geometry.Swing",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.HolonicDiffusionCharts": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/HolonicDiffusionCharts.lean",
+      "imports": [
+        "Holonics.Computation.HolonicArchitectureCharts",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.HolonicArchitectureCharts": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/HolonicArchitectureCharts.lean",
+      "imports": [
+        "Holonics.Computation.HolonicAdjointNormalization",
+        "Holonics.Computation.HolonicNeuralEcology",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.HolonicNeuralEcology": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/HolonicNeuralEcology.lean",
+      "imports": [
+        "Holonics.Computation.DependentMachineLearningCarrier",
+        "Holonics.Foundation.CompleteReceiverHistory",
+        "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.CompleteReceiverHistory": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/CompleteReceiverHistory.lean",
+      "imports": [
+        "Holonics.Foundation.ReceiverHistoryCompression",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.DependentMachineLearningCarrier": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/DependentMachineLearningCarrier.lean",
+      "imports": [
+        "Holonics.Computation.SituatedMachineLearning",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.SituatedMachineLearning": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/SituatedMachineLearning.lean",
+      "imports": [
+        "Holonics.Computation.MachineLearningStrictLift",
+        "Holonics.Foundation.Receiver",
+        "Holonics.Physics.CoupledIncidence",
+        "Holonics.Transport.SituatedReturnedDifference",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.SituatedReturnedDifference": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/SituatedReturnedDifference.lean",
+      "imports": [
+        "Holonics.Foundation.Lineage",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.MachineLearningStrictLift": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/MachineLearningStrictLift.lean",
+      "imports": [
+        "Holonics.Computation.MachineLearningChart",
+        "Mathlib.LinearAlgebra.Quotient.Basic",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.MachineLearningChart": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/MachineLearningChart.lean",
+      "imports": [
+        "Holonics.Foundation.ReceiverHistoryCompression",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.HolonicAdjointNormalization": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/HolonicAdjointNormalization.lean",
+      "imports": [
+        "Holonics.Computation.HolonicInformationTheory",
+        "Holonics.Geometry.AffineSwing",
+        "Mathlib.Analysis.InnerProductSpace.Adjoint",
+        "Mathlib.Analysis.Calculus.Deriv.Mul",
+        "Mathlib.Analysis.Calculus.Deriv.Inv",
+        "Mathlib.Analysis.SpecialFunctions.ExpDeriv",
+        "Mathlib.Analysis.SpecialFunctions.Pow.Real",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.HolonicInformationTheory": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/HolonicInformationTheory.lean",
+      "imports": [
+        "Holonics.Foundation.InformationReceiver",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.InformationReceiver": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/InformationReceiver.lean",
+      "imports": [
+        "Mathlib.Tactic",
+        "Mathlib.Analysis.SpecialFunctions.Log.Basic",
+        "Mathlib.Data.Fin.VecNotation",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.HolonicFermiHubbard": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/HolonicFermiHubbard.lean",
+      "imports": [
+        "Holonics.Computation.HolonicFermionicOccupation",
+        "Mathlib.Data.Prod.Lex",
+        "Mathlib.LinearAlgebra.Matrix.Hermitian",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.HolonicFermionicOccupation": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/HolonicFermionicOccupation.lean",
+      "imports": [
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.HolonicPolarizedCrystalTransport": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/HolonicPolarizedCrystalTransport.lean",
+      "imports": [
+        "Holonics.Computation.HolonicOrientedSiteTransport",
+        "Mathlib.Analysis.Complex.Exponential",
+        "Mathlib.LinearAlgebra.Matrix.NonsingularInverse",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.HolonicOrientedSiteTransport": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/HolonicOrientedSiteTransport.lean",
+      "imports": [
+        "Holonics.Computation.HolonicDiffusionCharts",
+        "Holonics.Computation.HolonicRecurrentEcology",
+        "Holonics.Computation.HolonicInformationTheory",
+        "Mathlib.LinearAlgebra.Matrix.ToLin",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.HolonicRecurrentEcology": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/HolonicRecurrentEcology.lean",
+      "imports": [
+        "Holonics.Computation.HolonicNeuralEcology",
+        "Holonics.Foundation.CausalNaturalHolon",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.CausalNaturalHolon": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/CausalNaturalHolon.lean",
+      "imports": [
+        "Holonics.Foundation.Holon",
+        "Holonics.Foundation.Receiver",
+        "Mathlib.CategoryTheory.Category.Basic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.HolonicQuantumTransport": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/HolonicQuantumTransport.lean",
+      "imports": [
+        "Holonics.Computation.HolonicMachineLearning",
+        "Holonics.Computation.HolonicFermionicOccupation",
+        "Holonics.Computation.HolonicFermiHubbard",
+        "Holonics.Computation.HolonicEvolutionKinds",
+        "Holonics.Computation.HolonicOrientedSiteTransport",
+        "Holonics.Computation.HolonicPolarizedCrystalTransport",
+        "Holonics.Computation.HolonicSimulationCertificate",
+        "Holonics.Computation.HolonicConstructiveDifferentialBoundary",
+        "Holonics.Computation.HolonicExcitationFoundedQuotient",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.HolonicExcitationFoundedQuotient": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/HolonicExcitationFoundedQuotient.lean",
+      "imports": [
+        "Holonics.Computation.HolonicNeuralEcology",
+        "Holonics.Computation.NativeMorphologyVariant",
+        "Holonics.Computation.HolonicIntelligenceLifecycle",
+        "Holonics.Foundation.CompleteReceiverHistory",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.HolonicIntelligenceLifecycle": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/HolonicIntelligenceLifecycle.lean",
+      "imports": [
+        "Holonics.Computation.IntrinsicHolonProfile",
+        "Holonics.Computation.HolonicNeuralEcology",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.IntrinsicHolonProfile": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/IntrinsicHolonProfile.lean",
+      "imports": [
+        "Holonics.Foundation.Holon",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.NativeMorphologyVariant": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/NativeMorphologyVariant.lean",
+      "imports": [
+        "Holonics.Computation.ExactForeignWeight",
+        "Holonics.Computation.HolonicCultivationCharts",
+        "Holonics.Computation.HolonicNeuralEcology",
+        "Holonics.Computation.NativeTransportScaffold",
+        "Holonics.Foundation.ReceiverHistoryCompression",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.NativeTransportScaffold": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/NativeTransportScaffold.lean",
+      "imports": [
+        "Holonics.Computation.HolonicIntelligenceLifecycle",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.HolonicCultivationCharts": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/HolonicCultivationCharts.lean",
+      "imports": [
+        "Holonics.Computation.HolonicAdjointNormalization",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.ExactForeignWeight": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/ExactForeignWeight.lean",
+      "imports": [
+        "Holonics.Computation.IntrinsicHolonProfile",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.HolonicConstructiveDifferentialBoundary": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/HolonicConstructiveDifferentialBoundary.lean",
+      "imports": [
+        "Holonics.Foundation.Chronology",
+        "Holonics.Foundation.HolonicDifferenceCalculus",
+        "Mathlib.Algebra.DualNumber",
+        "Mathlib.Analysis.Calculus.Deriv.MeanValue",
+        "Mathlib.Analysis.SpecificLimits.Basic",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.HolonicSimulationCertificate": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/HolonicSimulationCertificate.lean",
+      "imports": [
+        "Holonics.Computation.HolonicEvolutionKinds",
+        "Mathlib.LinearAlgebra.Matrix.Hermitian",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.HolonicMachineLearning": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/HolonicMachineLearning.lean",
+      "imports": [
+        "Holonics.Computation.MachineLearningChart",
+        "Holonics.Computation.MachineLearningStrictLift",
+        "Holonics.Computation.SituatedMachineLearning",
+        "Holonics.Computation.DependentMachineLearningCarrier",
+        "Holonics.Computation.CslibExecutionReceiver",
+        "Holonics.Computation.HolonicNeuralEcology",
+        "Holonics.Computation.HolonicRecurrentEcology",
+        "Holonics.Computation.HolonicOrientedSiteTransport",
+        "Holonics.Computation.HolonicInformationTheory",
+        "Holonics.Computation.HolonicAdjointNormalization",
+        "Holonics.Computation.HolonicArchitectureCharts",
+        "Holonics.Computation.HolonicDiffusionCharts",
+        "Holonics.Computation.HolonicCultivationCharts",
+        "Holonics.Computation.HolonicIntelligenceFramework",
+        "Holonics.Computation.NativeMorphologyVariant",
+        "Holonics.Computation.HolonicCirculationPassage",
+        "Holonics.Computation.HolonicWorldReturnDeposit",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.HolonicWorldReturnDeposit": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/HolonicWorldReturnDeposit.lean",
+      "imports": [
+        "Holonics.Computation.NativeMorphologyVariant",
+        "Holonics.Computation.HolonicOrientedSiteTransport",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.HolonicCirculationPassage": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/HolonicCirculationPassage.lean",
+      "imports": [
+        "Holonics.Computation.HolonicDiffusionCharts",
+        "Holonics.Computation.NativeMorphologyVariant",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.HolonicIntelligenceFramework": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/HolonicIntelligenceFramework.lean",
+      "imports": [
+        "Holonics.Computation.IntrinsicHolonProfile",
+        "Holonics.Computation.HolonicIntelligenceLifecycle",
+        "Holonics.Computation.ExactForeignWeight",
+        "Holonics.Computation.NativeTransportScaffold",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.CslibExecutionReceiver": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/CslibExecutionReceiver.lean",
+      "imports": [
+        "Holonics.Computation.SituatedMachineLearning",
+        "Cslib.Foundations.Semantics.LTS.Execution",
+        "Cslib.Foundations.Semantics.LTS.Bisimulation",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.HolonicCosmologicalInference": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/HolonicCosmologicalInference.lean",
+      "imports": [
+        "Holonics.Physics.HolonicTypedOriginDimensions",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.HolonicCurvedArcEinstein": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/HolonicCurvedArcEinstein.lean",
+      "imports": [
+        "Holonics.Transport.HolonicComposition",
+        "Holonics.Foundation.ConnectionLineage",
+        "Holonics.Fluid.NavierStokesCurvedTransport",
+        "Holonics.Foundation.TransportWord",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Fluid.NavierStokesCurvedTransport": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Fluid/NavierStokesCurvedTransport.lean",
+      "imports": [
+        "Mathlib.Tactic",
+        "Mathlib.LinearAlgebra.BilinearMap",
+        "Holonics.Fluid.NavierStokesMaterialPolygon",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Fluid.NavierStokesMaterialPolygon": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Fluid/NavierStokesMaterialPolygon.lean",
+      "imports": [
+        "Holonics.Geometry.AffineSwing",
+        "Mathlib.Tactic",
+        "Mathlib.Analysis.InnerProductSpace.Basic",
+        "Holonics.Geometry.CrossRatio",
+        "Holonics.Geometry.Gyrogroup",
+        "Holonics.Fluid.NavierStokes",
+        "Holonics.Geometry.Swing",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Fluid.NavierStokes": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Fluid/NavierStokes.lean",
+      "imports": [
+        "Mathlib.Analysis.Calculus.ContDiff.Basic",
+        "Mathlib.Analysis.Calculus.Gradient.Basic",
+        "Mathlib.Analysis.InnerProductSpace.Laplacian",
+        "Mathlib.LinearAlgebra.Trace",
+        "Mathlib.MeasureTheory.Function.L1Space.Integrable",
+        "Mathlib.MeasureTheory.Integral.Bochner.Basic",
+        "Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.Gyrogroup": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/Gyrogroup.lean",
+      "imports": [
+        "Mathlib.Algebra.Group.Basic",
+        "Mathlib.Tactic.Abel",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Information": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Information.lean",
+      "imports": [
+        "Holonics.Physics.Information.CrossEntropyRate",
+        "Holonics.Physics.Information.PortWork",
+        "Holonics.Physics.Information.ClockJoin",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Information.ClockJoin": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Information/ClockJoin.lean",
+      "imports": [
+        "Holonics.Aeon.Clock.Reading",
+        "Holonics.Physics.InformationDifference",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.InformationDifference": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/InformationDifference.lean",
+      "imports": [
+        "Holonics.Foundation.InformationReceiver",
+        "Holonics.Foundation.FiniteCrossEntropyReceiver",
+        "Mathlib.Data.Complex.Basic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.FiniteCrossEntropyReceiver": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/FiniteCrossEntropyReceiver.lean",
+      "imports": [
+        "Mathlib.Analysis.SpecialFunctions.Log.Basic",
+        "Mathlib.Data.Fintype.BigOperators",
+        "Mathlib.Data.Set.Defs",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Aeon.Clock.Reading": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Aeon/Clock/Reading.lean",
+      "imports": [
+        "Holonics.Aeon.Clock.Groupoid",
+        "Holonics.Objects.Pairing",
+        "Holonics.Geometry.CrossRatio",
+        "Holonics.Transport.CellHolonomy",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.CellHolonomy": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/CellHolonomy.lean",
+      "imports": [
+        "Holonics.Foundation.HodgeReceiver",
+        "Holonics.Transport.NavigatorTraceFaces",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.NavigatorTraceFaces": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/NavigatorTraceFaces.lean",
+      "imports": [
+        "Holonics.Transport.HelicalPairInteraction",
+        "Holonics.Geometry.LocalFactor",
+        "Mathlib.LinearAlgebra.Matrix.Block",
+        "Mathlib.LinearAlgebra.Matrix.Trace",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.LocalFactor": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/LocalFactor.lean",
+      "imports": [
+        "Holonics.Geometry.TraceSequence",
+        "Holonics.Geometry.PartitionFunction",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.PartitionFunction": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/PartitionFunction.lean",
+      "imports": [
+        "Mathlib.LinearAlgebra.Matrix.Trace",
+        "Mathlib.LinearAlgebra.Matrix.Determinant.Basic",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.TraceSequence": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/TraceSequence.lean",
+      "imports": [
+        "Mathlib.Analysis.SpecialFunctions.Complex.Circle",
+        "Mathlib.Analysis.SpecialFunctions.Pow.Real",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.HelicalPairInteraction": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/HelicalPairInteraction.lean",
+      "imports": [
+        "Holonics.Geometry.ScrewGeometry",
+        "Holonics.Transport.HolonicInteraction",
+        "Mathlib.GroupTheory.Perm.Basic",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.HolonicInteraction": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/HolonicInteraction.lean",
+      "imports": [
+        "Holonics.Physics.HolonicSnellInteraction",
+        "Mathlib.Data.Matrix.Basic",
+        "Mathlib.Data.Matrix.Mul",
+        "Mathlib.LinearAlgebra.Matrix.Notation",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.HolonicSnellInteraction": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/HolonicSnellInteraction.lean",
+      "imports": [
+        "Holonics.Foundation.HolonicDirectedPassage",
+        "Mathlib.Analysis.Complex.Trigonometric",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.HolonicDirectedPassage": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/HolonicDirectedPassage.lean",
+      "imports": [
+        "Holonics.Foundation.HolonicDifferenceCalculus",
+        "Mathlib.Topology.UniformSpace.CompleteSeparated",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.ScrewGeometry": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/ScrewGeometry.lean",
+      "imports": [
+        "Mathlib.LinearAlgebra.CrossProduct",
+        "Mathlib.Tactic",
+        "Holonics.Holon.QuadraticMoment",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Holon.QuadraticMoment": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Holon/QuadraticMoment.lean",
+      "imports": [
+        "Mathlib.Data.Matrix.Basic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.HodgeReceiver": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/HodgeReceiver.lean",
+      "imports": [
+        "Mathlib.LinearAlgebra.Matrix.ToLin",
+        "Mathlib.LinearAlgebra.BilinearForm.Orthogonal",
+        "Mathlib.LinearAlgebra.FiniteDimensional.Lemmas",
+        "Mathlib.LinearAlgebra.Projection",
+        "Mathlib.Tactic.Ring",
+        "Mathlib.Tactic.Linarith",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Objects.Pairing": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Objects/Pairing.lean",
+      "imports": [
+        "Holonics.Geometry.ExteriorBoundary",
+        "Holonics.Foundation.Holon",
+        "Holonics.Transport.CellHolonomy",
+        "Holonics.Transport.JunctionLaw",
+        "Holonics.Transport.EditRigidity",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.EditRigidity": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/EditRigidity.lean",
+      "imports": [
+        "Holonics.Foundation.RigidityReceiver",
+        "Mathlib.LinearAlgebra.Dual.Lemmas",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.RigidityReceiver": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/RigidityReceiver.lean",
+      "imports": [
+        "Mathlib.LinearAlgebra.Matrix.Rank",
+        "Mathlib.LinearAlgebra.FiniteDimensional.Lemmas",
+        "Mathlib.Tactic.Ring",
+        "Mathlib.Tactic.Linarith",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.JunctionLaw": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/JunctionLaw.lean",
+      "imports": [
+        "Holonics.Foundation.HodgeReceiver",
+        "Holonics.Foundation.Lineage",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.ExteriorBoundary": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/ExteriorBoundary.lean",
+      "imports": [
+        "Mathlib.LinearAlgebra.Dual.Defs",
+        "Mathlib.Analysis.Calculus.DifferentialForm.Basic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Aeon.Clock.Groupoid": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Aeon/Clock/Groupoid.lean",
+      "imports": [
+        "Mathlib.CategoryTheory.Groupoid",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Information.PortWork": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Information/PortWork.lean",
+      "imports": [
+        "Holonics.Objects.RatioPhase",
+        "Holonics.Physics.InformationDifference",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Objects.RatioPhase": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Objects/RatioPhase.lean",
+      "imports": [
+        "Holonics.Objects.Ratio",
+        "Mathlib.Analysis.Complex.CoveringMap",
+        "Mathlib.Analysis.Convex.Contractible",
+        "Mathlib.Topology.Homotopy.Lifting",
+        "Mathlib.Topology.Algebra.Module.LocallyConvex",
+        "Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Objects.Ratio": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Objects/Ratio.lean",
+      "imports": [
+        "Holonics.Physics.InformationDifference",
+        "Holonics.Computation.HolonicAdjointNormalization",
+        "Holonics.Geometry.CrossRatio",
+        "Holonics.Objects.Ratio.ExponentialKernel",
+        "Holonics.Objects.Ratio.CarriedPower",
+        "Holonics.Objects.Ratio.SelectedQuadratic.SourceRoot",
+        "Holonics.Objects.Ratio.GaugeCalculus",
+        "Holonics.Transport.JetStaircase",
+        "Mathlib.Analysis.Quaternion",
+        "Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv",
+        "Mathlib.Analysis.SpecialFunctions.Log.Deriv",
+        "Mathlib.Analysis.SpecialFunctions.Sqrt",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.JetStaircase": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/JetStaircase.lean",
+      "imports": [
+        "Holonics.Foundation.HigherDifferenceTransport",
+        "Mathlib.Data.Nat.Choose.Basic",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.HigherDifferenceTransport": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/HigherDifferenceTransport.lean",
+      "imports": [
+        "Holonics.Foundation.Receiver",
+        "Holonics.Foundation.TransportWord",
+        "Mathlib.Algebra.Group.ForwardDiff",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Objects.Ratio.GaugeCalculus": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Objects/Ratio/GaugeCalculus.lean",
+      "imports": [
+        "Holonics.Geometry.ConnectionCalculus",
+        "Mathlib.Tactic.NoncommRing",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.ConnectionCalculus": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/ConnectionCalculus.lean",
+      "imports": [
+        "Mathlib.Analysis.Calculus.FDeriv.Mul",
+        "Mathlib.Analysis.Calculus.FDeriv.Symmetric",
+        "Mathlib.Analysis.Calculus.ContDiff.Basic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Objects.Ratio.SelectedQuadratic.SourceRoot": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Objects/Ratio/SelectedQuadratic/SourceRoot.lean",
+      "imports": [
+        "Holonics.Objects.Ratio.SelectedQuadratic.PositiveRoot",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Objects.Ratio.SelectedQuadratic.PositiveRoot": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Objects/Ratio/SelectedQuadratic/PositiveRoot.lean",
+      "imports": [
+        "Holonics.Objects.Ratio.SelectedQuadratic",
+        "Mathlib.Analysis.Real.Sqrt",
+        "Mathlib.Data.Rat.Cast.Order",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Objects.Ratio.SelectedQuadratic": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Objects/Ratio/SelectedQuadratic.lean",
+      "imports": [
+        "Holonics.Mathematics.PolynomialReading",
+        "Mathlib.Tactic.Ring",
+        "Mathlib.Tactic.FieldSimp",
+        "Mathlib.Tactic.Linarith",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Mathematics.PolynomialReading": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Mathematics/PolynomialReading.lean",
+      "imports": [
+        "Mathlib.Data.Real.Basic",
+        "Mathlib.Data.Rat.Cast.CharZero",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Objects.Ratio.CarriedPower": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Objects/Ratio/CarriedPower.lean",
+      "imports": [
+        "Mathlib.RingTheory.Polynomial.Eisenstein.Basic",
+        "Mathlib.RingTheory.Polynomial.GaussLemma",
+        "Mathlib.RingTheory.AdjoinRoot",
+        "Mathlib.Data.Nat.Prime.Int",
+        "Mathlib.Analysis.SpecialFunctions.Pow.Real",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Objects.Ratio.ExponentialKernel": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Objects/Ratio/ExponentialKernel.lean",
+      "imports": [
+        "Mathlib.Analysis.SpecialFunctions.Complex.Log",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Information.CrossEntropyRate": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Information/CrossEntropyRate.lean",
+      "imports": [
+        "Holonics.Transport.ChangingReceiver",
+        "Holonics.Aeon.Production.FirstLaw.Continuous",
+        "Holonics.Foundation.InformationReceiver",
+        "Holonics.Foundation.FiniteCrossEntropyReceiver",
+        "Mathlib.Analysis.SpecialFunctions.Log.Deriv",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Aeon.Production.FirstLaw.Continuous": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Aeon/Production/FirstLaw/Continuous.lean",
+      "imports": [
+        "Mathlib.Analysis.SpecialFunctions.Log.Deriv",
+        "Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus",
+        "Mathlib.Tactic.Ring",
+        "Init"
+      ],
+      "olean_present": false,
+      "trace_present": false
+    },
+    "Holonics.Transport.ChangingReceiver": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/ChangingReceiver.lean",
+      "imports": [
+        "Holonics.Transport.ChangingReceiver.Defect",
+        "Mathlib.Analysis.Calculus.ParametricIntervalIntegral",
+        "Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus",
+        "Mathlib.Analysis.Calculus.Deriv.Comp",
+        "Mathlib.Analysis.Calculus.Deriv.Prod",
+        "Mathlib.Analysis.Calculus.Deriv.Add",
+        "Holonics.Holon.Element",
+        "Holonics.Foundation.Lineage",
+        "Holonics.Foundation.ReceiverHistoryCompression",
+        "Mathlib.Analysis.Calculus.Deriv.Mul",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Holon.Element": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Holon/Element.lean",
+      "imports": [
+        "Holonics.Holon.Dirac",
+        "Holonics.Transport.AffineJointBall",
+        "Mathlib.Analysis.Calculus.Deriv.Mul",
+        "Mathlib.Analysis.Calculus.Deriv.Pi",
+        "Mathlib.LinearAlgebra.Matrix.PosDef",
+        "Mathlib.LinearAlgebra.Dual.Defs",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.AffineJointBall": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/AffineJointBall.lean",
+      "imports": [
+        "Mathlib.Analysis.Normed.Operator.BoundedLinearMaps",
+        "Mathlib.Analysis.InnerProductSpace.Basic",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Holon.Dirac": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Holon/Dirac.lean",
+      "imports": [
+        "Holonics.Holon.Port",
+        "Mathlib.Data.Matrix.ColumnRowPartitioned",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Holon.Port": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Holon/Port.lean",
+      "imports": [
+        "Holonics.Geometry.ExteriorBoundary",
+        "Mathlib.LinearAlgebra.BilinearForm.Orthogonal",
+        "Mathlib.LinearAlgebra.Dual.Lemmas",
+        "Mathlib.LinearAlgebra.Matrix.ToLin",
+        "Mathlib.Data.Matrix.Mul",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.ChangingReceiver.Defect": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/ChangingReceiver/Defect.lean",
+      "imports": [
+        "Holonics.Foundation.Lineage",
+        "Holonics.Foundation.ReceiverHistoryCompression",
+        "Mathlib.Analysis.Calculus.Deriv.Mul",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Spacetime": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Spacetime.lean",
+      "imports": [
+        "Holonics.Physics.Spacetime.StressEnergy",
+        "Holonics.Physics.Spacetime.Einstein",
+        "Holonics.Physics.Spacetime.Boost",
+        "Holonics.Physics.Spacetime.Wigner",
+        "Holonics.Physics.Spacetime.NonClosedClock",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Spacetime.NonClosedClock": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Spacetime/NonClosedClock.lean",
+      "imports": [
+        "Holonics.Aeon.Production.HodgeTime",
+        "Holonics.Physics.Spacetime.Boost",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Spacetime.Boost": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Spacetime/Boost.lean",
+      "imports": [
+        "Holonics.Physics.CompositeMassEnergy",
+        "Holonics.Compression.Landmark.FixedPoint",
+        "Holonics.Aeon.Clock.Reading",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Compression.Landmark.FixedPoint": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Compression/Landmark/FixedPoint.lean",
+      "imports": [
+        "Holonics.Compression.Landmark.SiteKind",
+        "Holonics.Geometry.CrossRatio",
+        "Mathlib.Topology.Algebra.Order.Field",
+        "Mathlib.Topology.Instances.Rat",
+        "Mathlib.Analysis.SpecificLimits.Basic",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Compression.Landmark.SiteKind": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Compression/Landmark/SiteKind.lean",
+      "imports": [
+        "Holonics.Transport.NavigatorTraceFaces",
+        "Holonics.Physics.CompositeMassEnergy",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.CompositeMassEnergy": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/CompositeMassEnergy.lean",
+      "imports": [
+        "Holonics.Physics.HolonicMassShellFace",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.HolonicMassShellFace": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/HolonicMassShellFace.lean",
+      "imports": [
+        "Holonics.Physics.Ellipse",
+        "Holonics.Fluid.NavierStokesMaterialPolygon",
+        "Mathlib.Analysis.SpecialFunctions.Pow.Real",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Aeon.Production.HodgeTime": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Aeon/Production/HodgeTime.lean",
+      "imports": [
+        "Holonics.Objects.Pairing",
+        "Holonics.Aeon.Clock.Reading",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Spacetime.Wigner": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Spacetime/Wigner.lean",
+      "imports": [
+        "Holonics.Physics.Spacetime.Boost",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Spacetime.Einstein": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Spacetime/Einstein.lean",
+      "imports": [
+        "Holonics.Fluid.NavierStokesCurvedTransport",
+        "Holonics.Physics.Fluid.Cells",
+        "Holonics.Holarchy.View",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Holarchy.View": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Holarchy/View.lean",
+      "imports": [
+        "Holonics.Holarchy.Join",
+        "Holonics.Foundation.HodgeReceiver",
+        "Holonics.Aeon.Clock.Epoch",
+        "Holonics.Holon.Restriction",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Holon.Restriction": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Holon/Restriction.lean",
+      "imports": [
+        "Holonics.Holon.Restriction.Morphism",
+        "Holonics.Holon.Dirac",
+        "Holonics.Objects.Membrane",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Objects.Membrane": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Objects/Membrane.lean",
+      "imports": [
+        "Holonics.Objects.RelativeCompleteness",
+        "Holonics.Objects.Deposition",
+        "Holonics.Geometry.Reflection",
+        "Mathlib.Data.Matrix.Block",
+        "Mathlib.LinearAlgebra.Matrix.NonsingularInverse",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.Reflection": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/Reflection.lean",
+      "imports": [
+        "Holonics.Geometry.Ricci",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.Ricci": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/Ricci.lean",
+      "imports": [
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Objects.Deposition": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Objects/Deposition.lean",
+      "imports": [
+        "Holonics.Transport.JunctionLaw",
+        "Holonics.Foundation.Standing",
+        "Holonics.Physics.AccumulatedNormalResponse",
+        "Holonics.Computation.HolonicWorldReturnDeposit",
+        "Mathlib.LinearAlgebra.Matrix.PosDef",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.AccumulatedNormalResponse": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/AccumulatedNormalResponse.lean",
+      "imports": [
+        "Mathlib.LinearAlgebra.Matrix.ConjTranspose",
+        "Mathlib.Analysis.InnerProductSpace.EuclideanDist",
+        "Mathlib.Analysis.CStarAlgebra.Matrix",
+        "Mathlib.Algebra.Order.BigOperators.Ring.Finset",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.Standing": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/Standing.lean",
+      "imports": [
+        "Holonics.Foundation.Standing.Law",
+        "Holonics.Foundation.ReceiverRelease",
+        "Holonics.Foundation.CausalRelevance",
+        "Holonics.Transport.ChangingReceiver.Defect",
+        "Holonics.Foundation.RelationLadder.Comparison",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.RelationLadder.Comparison": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/RelationLadder/Comparison.lean",
+      "imports": [
+        "Holonics.Foundation.CausalRelevance",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.CausalRelevance": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/CausalRelevance.lean",
+      "imports": [
+        "Mathlib.Algebra.Order.Field.Rat",
+        "Holonics.Foundation.JointReceiverDescent",
+        "Holonics.Foundation.CompleteReceiverHistory",
+        "Holonics.Foundation.ReceiverFamily",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.ReceiverFamily": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/ReceiverFamily.lean",
+      "imports": [
+        "Mathlib.Data.Set.Defs",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.JointReceiverDescent": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/JointReceiverDescent.lean",
+      "imports": [
+        "Mathlib.GroupTheory.QuotientGroup.Basic",
+        "Holonics.Foundation.ReceiverHistoryCompression",
+        "Holonics.Foundation.Receiver",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.ReceiverRelease": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/ReceiverRelease.lean",
+      "imports": [
+        "Mathlib.Data.Finset.Lattice.Fold",
+        "Mathlib.Data.Rat.Lemmas",
+        "Mathlib.Tactic.NormNum",
+        "Mathlib.Tactic.Linarith",
+        "Mathlib.Tactic.IntervalCases",
+        "Mathlib.Tactic.FinCases",
+        "Holonics.Foundation.Receiver",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.Standing.Law": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/Standing/Law.lean",
+      "imports": [
+        "Holonics.Foundation.CausalRelevance",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Objects.RelativeCompleteness": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Objects/RelativeCompleteness.lean",
+      "imports": [
+        "Holonics.Foundation.CausalRelevance",
+        "Holonics.Foundation.Standing",
+        "Holonics.Geometry.ExteriorBoundary",
+        "Holonics.Transport.WorldTube",
+        "Holonics.Geometry.Ricci",
+        "Mathlib.LinearAlgebra.Charpoly.Basic",
+        "Mathlib.LinearAlgebra.Dual.Lemmas",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.WorldTube": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/WorldTube.lean",
+      "imports": [
+        "Holonics.Foundation.Holon",
+        "Holonics.Foundation.HolonicDirectedPassage",
+        "Holonics.Foundation.ReceiverHistoryCompression",
+        "Holonics.Transport.SituatedReturnedDifference",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Holon.Restriction.Morphism": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Holon/Restriction/Morphism.lean",
+      "imports": [
+        "Holonics.Holon.Dirac",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Aeon.Clock.Epoch": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Aeon/Clock/Epoch.lean",
+      "imports": [
+        "Holonics.Aeon.Clock.Winding",
+        "Mathlib.Data.Nat.Factorization.Basic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Aeon.Clock.Winding": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Aeon/Clock/Winding.lean",
+      "imports": [
+        "Holonics.Aeon.Clock.Reading",
+        "Holonics.Geometry.PhaseCarry",
+        "Holonics.Objects.Parametron",
+        "Holonics.Holon.Navigator",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Holon.Navigator": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Holon/Navigator.lean",
+      "imports": [
+        "Holonics.Physics.PhaseCarrier",
+        "Holonics.Geometry.PhaseCarry",
+        "Holonics.Geometry.HolonicClockedPantographicSwing",
+        "Mathlib.GroupTheory.OrderOfElement",
+        "Mathlib.GroupTheory.Perm.Basic",
+        "Mathlib.Data.ZMod.Basic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.HolonicClockedPantographicSwing": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/HolonicClockedPantographicSwing.lean",
+      "imports": [
+        "Holonics.Transport.WorldTube",
+        "Holonics.Geometry.HolonicPantographicSwingJets",
+        "Holonics.Transport.HolonicComposition",
+        "Holonics.Foundation.ConnectionLineage",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.HolonicPantographicSwingJets": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/HolonicPantographicSwingJets.lean",
+      "imports": [
+        "Holonics.Geometry.AffineSwing",
+        "Holonics.Geometry.Swing",
+        "Mathlib.Data.Nat.Choose.Basic",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.PhaseCarry": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/PhaseCarry.lean",
+      "imports": [
+        "Mathlib.Data.ZMod.Basic",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Objects.Parametron": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Objects/Parametron.lean",
+      "imports": [
+        "Holonics.Physics.PhaseCarrier",
+        "Holonics.Physics.CoupledIncidence",
+        "Holonics.Physics.HolonicMeasuredParametron",
+        "Holonics.Geometry.HolonicClockedPantographicSwing",
+        "Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Holarchy.Join": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Holarchy/Join.lean",
+      "imports": [
+        "Holonics.Holon.Law",
+        "Holonics.Foundation.ContinuingTower",
+        "Holonics.Objects.Pairing",
+        "Holonics.Aeon.Clock.Lock",
+        "Mathlib.NumberTheory.Real.Irrational",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Aeon.Clock.Lock": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Aeon/Clock/Lock.lean",
+      "imports": [
+        "Holonics.Aeon.Clock.Winding",
+        "Holonics.Geometry.PairResonance",
+        "Holonics.Transport.HelicalPairInteraction",
+        "Mathlib.NumberTheory.DiophantineApproximation.ContinuedFractions",
+        "Mathlib.Algebra.ContinuedFractions.Computation.TerminatesIffRat",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.PairResonance": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/PairResonance.lean",
+      "imports": [
+        "Mathlib.Data.ZMod.Basic",
+        "Mathlib.LinearAlgebra.Matrix.Adjugate",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.ContinuingTower": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/ContinuingTower.lean",
+      "imports": [
+        "Holonics.Foundation.PadicTower",
+        "Mathlib.NumberTheory.Padics.RingHoms",
+        "Holonics.Foundation.Holon",
+        "Holonics.Foundation.Receiver",
+        "Holonics.Foundation.SectionResidual",
+        "Holonics.Foundation.ReceiverHistoryCompression",
+        "Holonics.Foundation.GluingPassage",
+        "Holonics.Foundation.SuccessorWitnessSystem",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.SuccessorWitnessSystem": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/SuccessorWitnessSystem.lean",
+      "imports": [
+        "Mathlib.Data.Nat.Basic",
+        "Mathlib.Logic.IsEmpty.Basic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.SectionResidual": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/SectionResidual.lean",
+      "imports": [
+        "Mathlib.Algebra.Module.LinearMap.Basic",
+        "Mathlib.Data.Real.Basic",
+        "Mathlib.Tactic.Abel",
+        "Mathlib.LinearAlgebra.Complex.Module",
+        "Mathlib.Tactic.Ring",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.PadicTower": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/PadicTower.lean",
+      "imports": [
+        "Holonics.Foundation.TowerCarrier",
+        "Mathlib.Data.ZMod.Basic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.TowerCarrier": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/TowerCarrier.lean",
+      "imports": [
+        "Mathlib.Order.Defs.PartialOrder",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Holon.Law": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Holon/Law.lean",
+      "imports": [
+        "Holonics.Holon.Element",
+        "Holonics.Holon.Restriction.Morphism",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Fluid.Cells": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Fluid/Cells.lean",
+      "imports": [
+        "Holonics.Holarchy.View",
+        "Holonics.Geometry.AffineSwing",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Spacetime.StressEnergy": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Spacetime/StressEnergy.lean",
+      "imports": [
+        "Holonics.Physics.ObserverBoundaryCurrent",
+        "Holonics.Physics.Fluid.ControlVolume",
+        "Holonics.Physics.Spacetime.Boost",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Fluid.ControlVolume": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Fluid/ControlVolume.lean",
+      "imports": [
+        "Holonics.Physics.Fluid.Cells",
+        "Holonics.Objects.Pairing",
+        "Mathlib.LinearAlgebra.CrossProduct",
+        "Mathlib.Algebra.Order.Chebyshev",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.ObserverBoundaryCurrent": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/ObserverBoundaryCurrent.lean",
+      "imports": [
+        "Holonics.Physics.ReceiverStressEnergy",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.ReceiverStressEnergy": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/ReceiverStressEnergy.lean",
+      "imports": [
+        "Holonics.Physics.HolonicMassShellFace",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Thermal": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Thermal.lean",
+      "imports": [
+        "Holonics.Physics.Thermal.Exchange",
+        "Holonics.Physics.Thermal.ViscousPort",
+        "Holonics.Physics.Thermal.Schnakenberg",
+        "Holonics.Physics.Thermal.ChainAxes",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Thermal.ChainAxes": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Thermal/ChainAxes.lean",
+      "imports": [
+        "Holonics.Aeon.Production.PathReversal",
+        "Holonics.Aeon.Clock.Epoch",
+        "Holonics.Physics.Thermal.Schnakenberg",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Thermal.Schnakenberg": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Thermal/Schnakenberg.lean",
+      "imports": [
+        "Holonics.Aeon.Production.PathReversal",
+        "Holonics.Physics.TwoCellEntropyTransport",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.TwoCellEntropyTransport": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/TwoCellEntropyTransport.lean",
+      "imports": [
+        "Mathlib.Analysis.Calculus.Deriv.Add",
+        "Mathlib.Analysis.SpecialFunctions.Log.NegMulLog",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Aeon.Production.PathReversal": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Aeon/Production/PathReversal.lean",
+      "imports": [
+        "Holonics.Foundation.ReceiverCodeCost",
+        "Holonics.Aeon.Production.Kac",
+        "Holonics.Aeon.Clock.Epoch",
+        "Mathlib.Analysis.SpecialFunctions.Pow.Real",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Aeon.Production.Kac": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Aeon/Production/Kac.lean",
+      "imports": [
+        "Holonics.Foundation.SituatedInformationRate",
+        "Holonics.Geometry.CrossRatio",
+        "Mathlib.Analysis.SpecialFunctions.Log.NegMulLog",
+        "Mathlib.Topology.Algebra.InfiniteSum.Real",
+        "Mathlib.LinearAlgebra.FiniteDimensional.Lemmas",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.SituatedInformationRate": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/SituatedInformationRate.lean",
+      "imports": [
+        "Holonics.Foundation.InformationReceiver",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.ReceiverCodeCost": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/ReceiverCodeCost.lean",
+      "imports": [
+        "Holonics.Foundation.Holon",
+        "Holonics.Foundation.SituatedInformationRate",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Thermal.ViscousPort": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Thermal/ViscousPort.lean",
+      "imports": [
+        "Holonics.Physics.Thermal.Exchange",
+        "Holonics.Physics.Fluid.ControlVolume",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Thermal.Exchange": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Thermal/Exchange.lean",
+      "imports": [
+        "Holonics.Physics.TwoCellEntropyTransport",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Wave": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Wave.lean",
+      "imports": [
+        "Holonics.Physics.Wave.Interference",
+        "Holonics.Physics.Wave.Telegrapher",
+        "Holonics.Physics.Wave.Energy",
+        "Holonics.Physics.Wave.Radiation",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Wave.Radiation": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Wave/Radiation.lean",
+      "imports": [
+        "Holonics.Physics.Wave.Telegrapher",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Wave.Telegrapher": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Wave/Telegrapher.lean",
+      "imports": [
+        "Mathlib",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Wave.Energy": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Wave/Energy.lean",
+      "imports": [
+        "Mathlib",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Wave.Interference": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Wave/Interference.lean",
+      "imports": [
+        "Mathlib",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Fluid": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Fluid.lean",
+      "imports": [
+        "Holonics.Physics.Fluid.Cells",
+        "Holonics.Physics.Fluid.ControlVolume",
+        "Holonics.Physics.Fluid.ComplexFluid",
+        "Holonics.Physics.Fluid.Singularity",
+        "Holonics.Physics.Fluid.Body",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Fluid.Body": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Fluid/Body.lean",
+      "imports": [
+        "Holonics.Physics.Fluid.Singularity",
+        "Holonics.Holarchy.Globe",
+        "Mathlib.Analysis.SpecialFunctions.Complex.Arg",
+        "Mathlib.Topology.Order.IntermediateValue",
+        "Mathlib.Analysis.Complex.CoveringMap",
+        "Mathlib.Topology.Homotopy.Lifting",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Holarchy.Globe": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Holarchy/Globe.lean",
+      "imports": [
+        "Holonics.Holarchy.View",
+        "Holonics.Objects.RelativeCompleteness",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Fluid.Singularity": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Fluid/Singularity.lean",
+      "imports": [
+        "Holonics.Compression.Landmark.FixedPoint",
+        "Holonics.Objects.Ratio",
+        "Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.Fluid.ComplexFluid": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/Fluid/ComplexFluid.lean",
+      "imports": [
+        "Mathlib.Analysis.Fourier.ZMod",
+        "Mathlib.Analysis.RCLike.Basic",
+        "Mathlib.Data.Matrix.Mul",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.FourTorusParametronCurrent": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/FourTorusParametronCurrent.lean",
+      "imports": [
+        "Holonics.Physics.FourTorusTwoFace",
+        "Holonics.Physics.CoupledIncidence",
+        "Holonics.Physics.ConstitutiveScale",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.ConstitutiveScale": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/ConstitutiveScale.lean",
+      "imports": [
+        "Holonics.Physics.ConstitutiveWorldTube",
+        "Holonics.Foundation.BoundaryScalePassage",
+        "Holonics.Transport.ReceiverPotential",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.ReceiverPotential": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/ReceiverPotential.lean",
+      "imports": [
+        "Holonics.Foundation.Receiver",
+        "Holonics.Foundation.TransportWord",
+        "Mathlib.Topology.MetricSpace.Basic",
+        "Mathlib.Topology.MetricSpace.Pseudo.Lemmas",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.BoundaryScalePassage": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/BoundaryScalePassage.lean",
+      "imports": [
+        "Mathlib.LinearAlgebra.Matrix.ToLin",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.ConstitutiveWorldTube": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/ConstitutiveWorldTube.lean",
+      "imports": [
+        "Holonics.Transport.WorldTubePotential",
+        "Holonics.Physics.ConstitutiveCurrentReduction",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.ConstitutiveCurrentReduction": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/ConstitutiveCurrentReduction.lean",
+      "imports": [
+        "Holonics.Physics.TwoFaceConstitutive",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.TwoFaceConstitutive": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/TwoFaceConstitutive.lean",
+      "imports": [
+        "Mathlib.LinearAlgebra.Pi",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.WorldTubePotential": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/WorldTubePotential.lean",
+      "imports": [
+        "Holonics.Transport.WorldTube",
+        "Holonics.Transport.ReceiverPotential",
+        "Holonics.Foundation.BoundaryScalePassage",
+        "Mathlib.Data.Set.Image",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.FourTorusTwoFace": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/FourTorusTwoFace.lean",
+      "imports": [
+        "Holonics.Physics.FourTorusCurrentChart",
+        "Holonics.Physics.ConstitutiveCurrentReduction",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.FourTorusCurrentChart": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/FourTorusCurrentChart.lean",
+      "imports": [
+        "Holonics.Physics.HolonicFourTorusParametronRealization",
+        "Holonics.Foundation.BoundaryScalePassage",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.ConductiveFluidReflection": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/ConductiveFluidReflection.lean",
+      "imports": [
+        "Holonics.Physics.FluidReceiverClosure",
+        "Init"
+      ],
+      "olean_present": false,
+      "trace_present": true
+    },
+    "Holonics.Physics.FluidReceiverClosure": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/FluidReceiverClosure.lean",
+      "imports": [
+        "Holonics.Transport.ChangingReceiver",
+        "Holonics.Fluid.NavierStokesFiniteGalerkin",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Fluid.NavierStokesFiniteGalerkin": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Fluid/NavierStokesFiniteGalerkin.lean",
+      "imports": [
+        "Holonics.Fluid.NavierStokesMildFourierNonlinearity",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Fluid.NavierStokesMildFourierNonlinearity": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Fluid/NavierStokesMildFourierNonlinearity.lean",
+      "imports": [
+        "Holonics.Fluid.NavierStokesInfiniteFourierHeatRestart",
+        "Holonics.Fluid.NavierStokesFourierTriads",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Fluid.NavierStokesFourierTriads": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Fluid/NavierStokesFourierTriads.lean",
+      "imports": [
+        "Holonics.Fluid.NavierStokesTorusFourier",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Fluid.NavierStokesTorusFourier": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Fluid/NavierStokesTorusFourier.lean",
+      "imports": [
+        "Holonics.Fluid.NavierStokesTorusVorticity",
+        "Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Fluid.NavierStokesTorusVorticity": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Fluid/NavierStokesTorusVorticity.lean",
+      "imports": [
+        "Holonics.Fluid.NavierStokesOpenLifespan",
+        "Mathlib.Analysis.Fourier.AddCircleMulti",
+        "Mathlib.Topology.CompactOpen",
+        "Mathlib.Topology.Compactness.LocallyCompact",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Fluid.NavierStokesOpenLifespan": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Fluid/NavierStokesOpenLifespan.lean",
+      "imports": [
+        "Holonics.Fluid.NavierStokesFiniteTimeVorticity",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Fluid.NavierStokesFiniteTimeVorticity": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Fluid/NavierStokesFiniteTimeVorticity.lean",
+      "imports": [
+        "Holonics.Fluid.NavierStokesFiniteTime",
+        "Holonics.Fluid.NavierStokesCurlCommutation",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Fluid.NavierStokesCurlCommutation": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Fluid/NavierStokesCurlCommutation.lean",
+      "imports": [
+        "Holonics.Fluid.NavierStokesPeriodicEnstrophy",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Fluid.NavierStokesPeriodicEnstrophy": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Fluid/NavierStokesPeriodicEnstrophy.lean",
+      "imports": [
+        "Holonics.Fluid.NavierStokesPeriodicEnergy",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Fluid.NavierStokesPeriodicEnergy": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Fluid/NavierStokesPeriodicEnergy.lean",
+      "imports": [
+        "Holonics.Fluid.NavierStokesPeriodicFlux",
+        "Mathlib.Analysis.InnerProductSpace.Calculus",
+        "Mathlib.Analysis.Calculus.ParametricIntegral",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Fluid.NavierStokesPeriodicFlux": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Fluid/NavierStokesPeriodicFlux.lean",
+      "imports": [
+        "Mathlib.MeasureTheory.Integral.DivergenceTheorem",
+        "Holonics.Fluid.NavierStokesVorticity",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Fluid.NavierStokesVorticity": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Fluid/NavierStokesVorticity.lean",
+      "imports": [
+        "Holonics.Geometry.AffineSwing",
+        "Mathlib.Tactic",
+        "Mathlib.Analysis.Calculus.FDeriv.Symmetric",
+        "Mathlib.LinearAlgebra.CrossProduct",
+        "Mathlib.LinearAlgebra.Matrix.ToLin",
+        "Holonics.Foundation.Lineage",
+        "Holonics.Coupling.Coupling",
+        "Holonics.Fluid.NavierStokes",
+        "Holonics.Geometry.Swing",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Coupling.Coupling": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Coupling/Coupling.lean",
+      "imports": [
+        "Mathlib.Algebra.Group.Subgroup.Ker",
+        "Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic",
+        "Holonics.Foundation.Gluing",
+        "Holonics.Geometry.Turn",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Geometry.Turn": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Geometry/Turn.lean",
+      "imports": [
+        "Mathlib.Analysis.SpecialFunctions.Complex.Log",
+        "Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic",
+        "Mathlib.Analysis.Real.Pi.Bounds",
+        "Mathlib.Data.Fintype.BigOperators",
+        "Mathlib.NumberTheory.Real.GoldenRatio",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Fluid.NavierStokesFiniteTime": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Fluid/NavierStokesFiniteTime.lean",
+      "imports": [
+        "Mathlib.Tactic",
+        "Holonics.Fluid.NavierStokes",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Fluid.NavierStokesInfiniteFourierHeatRestart": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Fluid/NavierStokesInfiniteFourierHeatRestart.lean",
+      "imports": [
+        "Holonics.Fluid.NavierStokesInfiniteFourierHeatH3",
+        "Mathlib.Analysis.Normed.Group.Tannery",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Fluid.NavierStokesInfiniteFourierHeatH3": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Fluid/NavierStokesInfiniteFourierHeatH3.lean",
+      "imports": [
+        "Holonics.Fluid.NavierStokesInfiniteFourierHeat",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Fluid.NavierStokesInfiniteFourierHeat": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Fluid/NavierStokesInfiniteFourierHeat.lean",
+      "imports": [
+        "Holonics.Fluid.NavierStokesFiniteFourierHeat",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Fluid.NavierStokesFiniteFourierHeat": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Fluid/NavierStokesFiniteFourierHeat.lean",
+      "imports": [
+        "Holonics.Fluid.NavierStokesFourierTriads",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.ReflectedBoundaryMemory": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/ReflectedBoundaryMemory.lean",
+      "imports": [
+        "Mathlib",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.MechanicalReceiver": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/MechanicalReceiver.lean",
+      "imports": [
+        "Holonics.Physics.ConformationResponse",
+        "Holonics.Physics.ConstitutiveModulation",
+        "Holonics.Transport.ReceiverPotential",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.ConstitutiveModulation": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/ConstitutiveModulation.lean",
+      "imports": [
+        "Holonics.Physics.CoupledIncidence",
+        "Holonics.Transport.ChangingReceiver",
+        "Mathlib.Analysis.Calculus.Deriv.Comp",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.ConformationResponse": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/ConformationResponse.lean",
+      "imports": [
+        "Mathlib.Tactic",
+        "Mathlib.Analysis.Calculus.Deriv.Mul",
+        "Mathlib.Analysis.Calculus.Deriv.Add",
+        "Mathlib.Analysis.Calculus.Deriv.Pow",
+        "Holonics.Foundation.TransportWord",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.ReactionCurrent": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/ReactionCurrent.lean",
+      "imports": [
+        "Mathlib",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.PhaseContactPassage": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/PhaseContactPassage.lean",
+      "imports": [
+        "Mathlib",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.ScatteringWaveHeat": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/ScatteringWaveHeat.lean",
+      "imports": [
+        "Mathlib",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.MaxwellEnergyCone": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/MaxwellEnergyCone.lean",
+      "imports": [
+        "Mathlib",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.ReleasedMotion": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/ReleasedMotion.lean",
+      "imports": [
+        "Mathlib.Analysis.InnerProductSpace.Basic",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.TemporalHodgeResidue": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/TemporalHodgeResidue.lean",
+      "imports": [
+        "Holonics.Hodge.HodgeGreenOperator",
+        "Holonics.Transport.ChangingReceiver.Defect",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Hodge.HodgeGreenOperator": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Hodge/HodgeGreenOperator.lean",
+      "imports": [
+        "Holonics.Hodge.HodgeLeastNorm",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Hodge.HodgeLeastNorm": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Hodge/HodgeLeastNorm.lean",
+      "imports": [
+        "Holonics.Hodge.HodgeHarmonicRepresentative",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Hodge.HodgeHarmonicRepresentative": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Hodge/HodgeHarmonicRepresentative.lean",
+      "imports": [
+        "Holonics.Hodge.HodgeFiniteDecomposition",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Hodge.HodgeFiniteDecomposition": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Hodge/HodgeFiniteDecomposition.lean",
+      "imports": [
+        "Mathlib.Analysis.InnerProductSpace.Adjoint",
+        "Mathlib.Analysis.InnerProductSpace.Projection.Submodule",
+        "Mathlib.Analysis.InnerProductSpace.Orthogonal",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.PartitionedHodgeEnergy": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/PartitionedHodgeEnergy.lean",
+      "imports": [
+        "Mathlib.Tactic",
+        "Mathlib.Data.Complex.Basic",
+        "Holonics.Foundation.SectionResidual",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.PortEnergyHeat": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/PortEnergyHeat.lean",
+      "imports": [
+        "Holonics.Physics.CoupledIncidence",
+        "Mathlib.Analysis.Calculus.Deriv.Comp",
+        "Mathlib.Analysis.Calculus.Deriv.Add",
+        "Mathlib.Analysis.Calculus.Deriv.Mul",
+        "Mathlib.Analysis.Calculus.Deriv.Pow",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.FermionicModeReceiver": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/FermionicModeReceiver.lean",
+      "imports": [
+        "Holonics.Computation.HolonicFermionicOccupation",
+        "Holonics.Computation.HolonicAdjointNormalization",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.DirectionalPolarization": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/DirectionalPolarization.lean",
+      "imports": [
+        "Holonics.Computation.HolonicPolarizedCrystalTransport",
+        "Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic",
+        "Mathlib.LinearAlgebra.Matrix.Determinant.Basic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Physics.CompactifiedModeTransport": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/CompactifiedModeTransport.lean",
+      "imports": [
+        "Holonics.Geometry.HolonicTorusKnots",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Framework.Dynamics": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Framework/Dynamics.lean",
+      "imports": [
+        "Holonics.Framework.Core",
+        "Holonics.Transport.AddressedLinearizedPassage",
+        "Holonics.Transport.WorldTube",
+        "Holonics.Transport.WorldTubePotential",
+        "Holonics.Transport.ChangingReceiver",
+        "Holonics.Transport.ContinuingTube",
+        "Holonics.Transport.HolonicInteraction",
+        "Holonics.Transport.HolonicChain",
+        "Holonics.Transport.HelicalPairInteraction",
+        "Holonics.Transport.SerialScrewChain",
+        "Holonics.Transport.NavigatorMachineCharts",
+        "Holonics.Transport.ContactFactorScale",
+        "Holonics.Transport.SourceMoment",
+        "Holonics.Transport.ReflectiveContinuation",
+        "Holonics.Transport.AffineJointBall",
+        "Holonics.Transport.PairJointBall",
+        "Holonics.Transport.NavigatorTraceFaces",
+        "Holonics.Transport.CellHolonomy",
+        "Holonics.Mathematics.AffineOrbitDivisor",
+        "Holonics.Mathematics.AnalyticNavigation",
+        "Holonics.Mathematics.AnalyticReceiving",
+        "Holonics.Foundation.HolonicDifferenceCalculus",
+        "Holonics.Foundation.HolonicDirectedPassage",
+        "Holonics.Geometry.HolonicClockedPantographicSwing",
+        "Holonics.Computation.HolonicConstructiveDifferentialBoundary",
+        "Holonics.Physics.ConstitutiveModulation",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Mathematics.AnalyticReceiving": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Mathematics/AnalyticReceiving.lean",
+      "imports": [
+        "Holonics.Mathematics.AnalyticNavigation",
+        "Holonics.Foundation.Holon",
+        "Holonics.Computation.HolonicRecurrentEcology",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Mathematics.AnalyticNavigation": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Mathematics/AnalyticNavigation.lean",
+      "imports": [
+        "Mathlib",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Mathematics.AffineOrbitDivisor": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Mathematics/AffineOrbitDivisor.lean",
+      "imports": [
+        "Mathlib.Data.ZMod.Basic",
+        "Mathlib.Dynamics.PeriodicPts.Lemmas",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.PairJointBall": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/PairJointBall.lean",
+      "imports": [
+        "Mathlib.Analysis.InnerProductSpace.Basic",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.ReflectiveContinuation": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/ReflectiveContinuation.lean",
+      "imports": [
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.SourceMoment": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/SourceMoment.lean",
+      "imports": [
+        "Holonics.Foundation.ReceiverHistoryCompression",
+        "Mathlib.LinearAlgebra.TensorProduct.Basic",
+        "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.ContactFactorScale": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/ContactFactorScale.lean",
+      "imports": [
+        "Holonics.Transport.NavigatorMachineCharts",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.NavigatorMachineCharts": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/NavigatorMachineCharts.lean",
+      "imports": [
+        "Holonics.Transport.SerialScrewChain",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.SerialScrewChain": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/SerialScrewChain.lean",
+      "imports": [
+        "Holonics.Geometry.ScrewGeometry",
+        "Mathlib.LinearAlgebra.Matrix.Notation",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.HolonicChain": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/HolonicChain.lean",
+      "imports": [
+        "Holonics.Transport.HolonicInteraction",
+        "Holonics.Foundation.ReceiverAtlas",
+        "Mathlib.LinearAlgebra.Matrix.Rank",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.ReceiverAtlas": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/ReceiverAtlas.lean",
+      "imports": [
+        "Holonics.Foundation.ContinuingTower",
+        "Holonics.Foundation.CausalChord",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.CausalChord": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/CausalChord.lean",
+      "imports": [
+        "Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff",
+        "Mathlib.LinearAlgebra.Charpoly.ToMatrix",
+        "Mathlib.LinearAlgebra.Dimension.Constructions",
+        "Mathlib.LinearAlgebra.Matrix.NonsingularInverse",
+        "Mathlib.LinearAlgebra.Matrix.PosDef",
+        "Mathlib.LinearAlgebra.Matrix.Notation",
+        "Mathlib.FieldTheory.RatFunc.Basic",
+        "Mathlib.Analysis.Complex.Basic",
+        "Mathlib.Analysis.Complex.Order",
+        "Mathlib.Analysis.RCLike.Basic",
+        "Mathlib.Tactic.FinCases",
+        "Mathlib.Tactic.NormNum",
+        "Mathlib.Tactic.LinearCombination",
+        "Mathlib.Tactic.Module",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.ContinuingTube": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/ContinuingTube.lean",
+      "imports": [
+        "Holonics.Transport.WorldTube",
+        "Holonics.Foundation.ContinuingTower",
+        "Holonics.Foundation.BoundaryScalePassage",
+        "Holonics.Foundation.GrainRestriction",
+        "Holonics.Foundation.ReceiverAtlas",
+        "Holonics.Foundation.ReceiverRelease",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.GrainRestriction": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/GrainRestriction.lean",
+      "imports": [
+        "Holonics.Foundation.ContinuingTower",
+        "Holonics.Foundation.AperturedGradedComplex",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.AperturedGradedComplex": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/AperturedGradedComplex.lean",
+      "imports": [
+        "Mathlib.LinearAlgebra.Finsupp.LinearCombination",
+        "Mathlib.Algebra.Group.Finsupp",
+        "Mathlib.Algebra.BigOperators.Intervals",
+        "Mathlib.Data.Nat.Choose.Basic",
+        "Mathlib.Tactic.Abel",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Transport.AddressedLinearizedPassage": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Transport/AddressedLinearizedPassage.lean",
+      "imports": [
+        "Holonics.Foundation.Lineage",
+        "Mathlib.Analysis.InnerProductSpace.Adjoint",
+        "Mathlib.LinearAlgebra.FiniteDimensional.Basic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Framework.Core": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Framework/Core.lean",
+      "imports": [
+        "Holonics.Foundation.Holon",
+        "Holonics.Foundation.CausalNaturalHolon",
+        "Holonics.Foundation.HolonTensorLens",
+        "Holonics.Foundation.ComparisonCell",
+        "Holonics.Foundation.ComparisonLoss",
+        "Holonics.Foundation.CausalRelevance",
+        "Holonics.Foundation.ReceiverQuotient",
+        "Holonics.Foundation.TransportWord",
+        "Holonics.Foundation.ReceiverHistoryCompression",
+        "Holonics.Foundation.ReceiverRelease",
+        "Holonics.Foundation.Standing",
+        "Holonics.Foundation.Unicity",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.Unicity": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/Unicity.lean",
+      "imports": [
+        "Holonics.Compression.Landmark.Context.Population",
+        "Mathlib.Algebra.Order.Floor.Ring",
+        "Mathlib.Data.Fintype.Pi",
+        "Mathlib.Data.Nat.Log",
+        "Mathlib.Algebra.Order.Archimedean.Real.Basic",
+        "Mathlib.Algebra.Order.BigOperators.Group.Finset",
+        "Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset",
+        "Mathlib.GroupTheory.Index",
+        "Mathlib.Tactic.LinearCombination",
+        "Mathlib.Tactic.Linarith",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Compression.Landmark.Context.Population": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Compression/Landmark/Context/Population.lean",
+      "imports": [
+        "Holonics.Compression.Landmark.Context.LocalWeighing",
+        "Holonics.Computation.HolonicAdjointNormalization",
+        "Holonics.Foundation.ReceiverRelease",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Compression.Landmark.Context.LocalWeighing": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Compression/Landmark/Context/LocalWeighing.lean",
+      "imports": [
+        "Holonics.Compression.Landmark.Context.Tree",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Compression.Landmark.Context.Tree": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Compression/Landmark/Context/Tree.lean",
+      "imports": [
+        "Holonics.HNN.RegionCounts",
+        "Holonics.Aeon.Production.FirstLaw",
+        "Holonics.Foundation.FractalPacking",
+        "Holonics.Compression.Core.Cost",
+        "Holonics.Foundation.Standing",
+        "Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric",
+        "Mathlib.Analysis.Complex.ExponentialBounds",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Compression.Core.Cost": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Compression/Core/Cost.lean",
+      "imports": [
+        "Holonics.Foundation.NavigatorInference",
+        "Holonics.Foundation.ReceiverCodeCost",
+        "Mathlib.Data.Nat.Log",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.NavigatorInference": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/NavigatorInference.lean",
+      "imports": [
+        "Holonics.Foundation.ReceiverCodeCost",
+        "Holonics.Foundation.ReceiverHistoryCompression",
+        "Holonics.Foundation.Standing",
+        "Holonics.Computation.HolonicAdjointNormalization",
+        "Holonics.Physics.InformationDifference",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.FractalPacking": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/FractalPacking.lean",
+      "imports": [
+        "Mathlib.Tactic",
+        "Mathlib.Analysis.SpecificLimits.Basic",
+        "Holonics.Geometry.AffineSwing",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Aeon.Production.FirstLaw": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Aeon/Production/FirstLaw.lean",
+      "imports": [
+        "Holonics.Aeon.Production.FirstLaw.Continuous",
+        "Holonics.Physics.InformationDifference",
+        "Holonics.Objects.Deposition",
+        "Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.HNN.RegionCounts": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/HNN/RegionCounts.lean",
+      "imports": [
+        "Holonics.HNN.LatticeDeposit",
+        "Holonics.HNN.TargetFace",
+        "Holonics.HNN.IndexedOpen",
+        "Mathlib.Analysis.SpecialFunctions.Pow.Deriv",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.HNN.IndexedOpen": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/HNN/IndexedOpen.lean",
+      "imports": [
+        "Holonics.HNN.Moment",
+        "Mathlib.Data.Rat.Floor",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.HNN.Moment": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/HNN/Moment.lean",
+      "imports": [
+        "Holonics.Objects.SourceHolon",
+        "Holonics.Objects.SourcePorts",
+        "Mathlib.Data.Sym.Card",
+        "Mathlib.Data.Fintype.BigOperators",
+        "Holonics.Aeon.Clock.Epoch",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Objects.SourcePorts": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Objects/SourcePorts.lean",
+      "imports": [
+        "Holonics.Transport.SourceMoment",
+        "Holonics.Foundation.Standing",
+        "Mathlib.LinearAlgebra.Dual.Lemmas",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Objects.SourceHolon": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Objects/SourceHolon.lean",
+      "imports": [
+        "Holonics.Transport.SourceMoment",
+        "Holonics.Foundation.Standing",
+        "Holonics.Foundation.CausalChord",
+        "Holonics.Foundation.FractalPacking",
+        "Mathlib.LinearAlgebra.Dual.Lemmas",
+        "Mathlib.LinearAlgebra.Matrix.Charpoly.Basic",
+        "Mathlib.Data.List.GetD",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.HNN.TargetFace": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/HNN/TargetFace.lean",
+      "imports": [
+        "Holonics.HNN.LatticeWord",
+        "Holonics.HNN.Ratio",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.HNN.Ratio": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/HNN/Ratio.lean",
+      "imports": [
+        "Holonics.Objects.RatioPhase",
+        "Holonics.Objects.Ratio.CarriedPower",
+        "Holonics.Aeon.Clock.Winding",
+        "Mathlib.Analysis.InnerProductSpace.Adjoint",
+        "Mathlib.Analysis.SpecialFunctions.Pow.Real",
+        "Mathlib.Analysis.SpecialFunctions.Log.Base",
+        "Mathlib.Analysis.Convex.SpecificFunctions.Basic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.HNN.LatticeWord": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/HNN/LatticeWord.lean",
+      "imports": [
+        "Holonics.HNN.LatticeDeposit",
+        "Holonics.HNN.Normal",
+        "Holonics.Holon.Cayley",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Holon.Cayley": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Holon/Cayley.lean",
+      "imports": [
+        "Holonics.Holon.Reaction",
+        "Holonics.Holon.Deposition",
+        "Mathlib.LinearAlgebra.Matrix.ToLinearEquiv",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Holon.Deposition": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Holon/Deposition.lean",
+      "imports": [
+        "Holonics.Holon.Element",
+        "Mathlib.Algebra.Order.Chebyshev",
+        "Mathlib.Analysis.Calculus.MeanValue",
+        "Mathlib.Analysis.Matrix.Spectrum",
+        "Mathlib.Analysis.SpecialFunctions.Exp",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Holon.Reaction": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Holon/Reaction.lean",
+      "imports": [
+        "Holonics.Holon.Conformance",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Holon.Conformance": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Holon/Conformance.lean",
+      "imports": [
+        "Holonics.Holon.Law",
+        "Holonics.Holon.Complex",
+        "Holonics.Holon.Navigator",
+        "Holonics.Transport.HolonicInteraction",
+        "Holonics.Objects.Pairing",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Holon.Complex": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Holon/Complex.lean",
+      "imports": [
+        "Holonics.Holon.Dirac",
+        "Holonics.Transport.CellHolonomy",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.HNN.Normal": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/HNN/Normal.lean",
+      "imports": [
+        "Holonics.Physics.AccumulatedNormalResponse",
+        "Holonics.Objects.Deposition",
+        "Holonics.Holon.Deposition",
+        "Holonics.Holon.MomentStorage",
+        "Holonics.Transport.SourceMoment",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Holon.MomentStorage": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Holon/MomentStorage.lean",
+      "imports": [
+        "Holonics.Holon.Element",
+        "Holonics.Holon.QuadraticMoment",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.HNN.LatticeDeposit": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/HNN/LatticeDeposit.lean",
+      "imports": [
+        "Holonics.HNN.Retention",
+        "Holonics.Holarchy.Hearing",
+        "Mathlib.Algebra.Order.Round",
+        "Mathlib.Data.Nat.Log",
+        "Mathlib.Data.Nat.Size",
+        "Mathlib.Data.Rat.Lemmas",
+        "Mathlib.Algebra.BigOperators.Intervals",
+        "Mathlib.Order.Interval.Finset.SuccPred",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Holarchy.Hearing": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Holarchy/Hearing.lean",
+      "imports": [
+        "Holonics.Foundation.CausalRelevance",
+        "Holonics.Foundation.Standing.Law",
+        "Holonics.Holarchy.Reception",
+        "Mathlib.LinearAlgebra.Dual.Lemmas",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Holarchy.Reception": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Holarchy/Reception.lean",
+      "imports": [
+        "Holonics.Holarchy.Receipt",
+        "Holonics.Holon.Law",
+        "Mathlib.Analysis.Calculus.Deriv.Prod",
+        "Mathlib.Analysis.Calculus.Deriv.Comp",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Holarchy.Receipt": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Holarchy/Receipt.lean",
+      "imports": [
+        "Holonics.Objects.Ratio",
+        "Holonics.Aeon.Clock.Reading",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.HNN.Retention": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/HNN/Retention.lean",
+      "imports": [
+        "Holonics.HNN.Propagation",
+        "Holonics.Compression.Core.FaceMap",
+        "Holonics.Aeon.Clock.Winding",
+        "Mathlib.Data.ENat.Lattice",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Compression.Core.FaceMap": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Compression/Core/FaceMap.lean",
+      "imports": [
+        "Holonics.Foundation.Standing",
+        "Holonics.Foundation.ReceiverQuotient",
+        "Holonics.Foundation.NavigatorModeQuotient",
+        "Holonics.Objects.Pairing",
+        "Mathlib.LinearAlgebra.FiniteDimensional.Lemmas",
+        "Mathlib.LinearAlgebra.Dual.Lemmas",
+        "Mathlib.Algebra.Exact.Basic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.NavigatorModeQuotient": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/NavigatorModeQuotient.lean",
+      "imports": [
+        "Holonics.Foundation.ReceiverHistoryCompression",
+        "Mathlib.Analysis.InnerProductSpace.GramMatrix",
+        "Mathlib.LinearAlgebra.ExteriorAlgebra.Basic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.ReceiverQuotient": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/ReceiverQuotient.lean",
+      "imports": [
+        "Holonics.Foundation.MeasuredDifferenceReceiver",
+        "Holonics.Foundation.TransportLift",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.HNN.Propagation": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/HNN/Propagation.lean",
+      "imports": [
+        "Holonics.Holon.Cayley",
+        "Holonics.Geometry.AffineSwing",
+        "Holonics.Computation.HolonicAdjointNormalization",
+        "Holonics.Computation.HolonicConstitutiveCirculation",
+        "Holonics.Computation.HolonicWorldReturnDeposit",
+        "Mathlib.Analysis.InnerProductSpace.Adjoint",
+        "Mathlib.LinearAlgebra.Dual.Lemmas",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.HolonicConstitutiveCirculation": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/HolonicConstitutiveCirculation.lean",
+      "imports": [
+        "Holonics.Geometry.AffineSwing",
+        "Holonics.Computation.HolonicConstitutiveFibre",
+        "Holonics.Geometry.Swing",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Computation.HolonicConstitutiveFibre": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Computation/HolonicConstitutiveFibre.lean",
+      "imports": [
+        "Holonics.Foundation.Receiver",
+        "Mathlib.LinearAlgebra.Prod",
+        "Mathlib.LinearAlgebra.Span.Basic",
+        "Mathlib.Tactic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.ComparisonLoss": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/ComparisonLoss.lean",
+      "imports": [
+        "Holonics.Foundation.ComparisonCell",
+        "Mathlib.Algebra.Group.Hom.Basic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    },
+    "Holonics.Foundation.HolonTensorLens": {
+      "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Foundation/HolonTensorLens.lean",
+      "imports": [
+        "Holonics.Foundation.CausalNaturalHolon",
+        "Mathlib.LinearAlgebra.PiTensorProduct.Basic",
+        "Init"
+      ],
+      "olean_present": true,
+      "trace_present": true
+    }
+  },
+  "compile_inferred": false,
+  "note": "Read-only current source reachability and file presence; no source/object freshness or acceptance inferred. Normal Lake actual consumer must validate its closure."
+}

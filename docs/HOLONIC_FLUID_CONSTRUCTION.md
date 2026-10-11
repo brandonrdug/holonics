@@ -436,8 +436,23 @@ current, metric work and unresolved source returns. The
 binds the accepted original owner and twelve standard queries. The current
 [validation receipt](../research/records/receipts/2026-10-11-complex-energy-integration/CURRENT_VALIDATION.json)
 checks the complete contemporary import closure and actual `Physics.Fluid`
-consumer. The broader `Framework.Physics` check awaits separate conductive
-proof repair.
+consumer. The repaired conductive owner and actual `Framework.Physics`
+consumer are now bound by the separate
+[conductive acceptance](../research/records/receipts/2026-10-11-framework-physics-producing-partition-native/CURRENT_VALIDATION.json).
+
+[proved-derived; formal-checked] The same finite Galerkin owner now consumes the
+complex pair at a changing receiver. With `U = lift(qu)`, `V = lift(qb)`,
+`r = u − U` and `s = b − V`, each component pays
+`q̇x + q(F(u,b) − F(U,V)) + (q source − coarseSource)` (`x = u` or `b`) beside its
+coarse field and coarse source. Both hidden fields and all quadratic returns
+remain. The magnetic receiver instead consumes the actual induction field;
+at equal Stokes coefficients its hidden return differs from the complex
+imaginary return by `2(B(s,u) + B(b,r) + B(s,r))`. Distinct coefficients add
+their separate Stokes difference. The ten standard-axiom queries include the actual
+moving complex and MHD derivative consumers and finite aperture-dependent norm
+services. A right-inverse law is needed to identify hidden residuals with kernel
+fibres; pressure/traction lifting, unresolved stress and continuum-uniform or
+terminal estimates remain separate attachments.
 
 [proved-derived; formal-checked] For constant-density incompressible MHD with magnetic
 velocity `b=B_magnetic/√(μ₀ρ)`, induction instead has

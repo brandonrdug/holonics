@@ -1,0 +1,21 @@
+{
+  "commit": "ebd52abfafe2425958eed758ee90cec1c31dd65a",
+  "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/ConductiveFluidReflection.lean",
+  "source_pin": {
+    "bytes": 25399,
+    "sha256": "a86f383ea2d2c8e229737f329f959c118de8e3fa3eb4aa24772477d198d9cda4"
+  },
+  "source_request": "/home/b/Workspaces/holonics/.local/wt/ns-conductive-proof-repair-20261011/.local/conductive-proof-repair-20261011/SOURCE_REQUEST.json",
+  "failed_source_preserved": {
+    "bytes": 21676,
+    "sha256": "a615d1d55c51a31e4f6c29d9ad1a4646903daee03b0b04651854098c97ccee20"
+  },
+  "validation_only_lakefile": {
+    "current_sha256": "26ce0a83dd68ffdfec25aa8110bad964f98348af8c378939d8814ec47535cace",
+    "original_sha256": "0b07ad6bd663cf65a8bfbf11fa4998663d5b87d0d3747a4c84442402163f517d",
+    "weakLeanArgs": [
+      "-j1",
+      "-M8192"
+    ]
+  }
+}

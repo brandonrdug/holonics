@@ -1,0 +1,138 @@
+{
+  "exit": 1,
+  "wall_ns": 799238680,
+  "CPU_count": 1,
+  "CPU_affinity": [
+    0
+  ],
+  "CPU_user_us": 302401,
+  "CPU_system_us": 76218,
+  "CPU_reading_grain_ns": 1000,
+  "timing_source": "monotonic_ns wall; glibc wait4 integer timeval CPU",
+  "peak_child_RSS_KiB": 223004,
+  "cap_ns": 60000000000,
+  "projection_ns": 60000000000,
+  "projection_kill_triggered": false,
+  "system_floor_breached": false,
+  "system_floor_sampling_period_ns": 10000000,
+  "group_memory_max_bytes": 8589934592,
+  "group_memory_peak_bytes": 649433088,
+  "group_memory_current_bytes": 432836608,
+  "memory_events_after": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0,
+    "sock_throttled": 0
+  },
+  "memory_events_delta": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0,
+    "sock_throttled": 0
+  },
+  "stdout": {
+    "sha256": "33e72e862a83a269ebebc3e048e1ef2d2f9175b6cf78e6f3937c5a35ca1b7ea7",
+    "bytes": 221
+  },
+  "stderr": {
+    "sha256": "bc03fdbcc350f0a794b2c6be27cba80f750d9312f4825d82f72e5d8df7199334",
+    "bytes": 854
+  },
+  "outputs": {},
+  "all_outputs_present": false,
+  "inputs_unchanged": true,
+  "within_projection": false,
+  "sealed_before_audit": true,
+  "aggregate_cpu_limit_us": 60000000,
+  "aggregate_cpu_used_us": 1473743,
+  "aggregate_cpu_guard_triggered": false,
+  "aggregate_cpu_samples": [
+    {
+      "since_start_ns": 1816212,
+      "usage_usec": 474793
+    },
+    {
+      "since_start_ns": 42365263,
+      "usage_usec": 514199
+    },
+    {
+      "since_start_ns": 80611280,
+      "usage_usec": 551043
+    },
+    {
+      "since_start_ns": 131456405,
+      "usage_usec": 601641
+    },
+    {
+      "since_start_ns": 182735304,
+      "usage_usec": 652755
+    },
+    {
+      "since_start_ns": 235246160,
+      "usage_usec": 705088
+    },
+    {
+      "since_start_ns": 286109459,
+      "usage_usec": 755782
+    },
+    {
+      "since_start_ns": 338925737,
+      "usage_usec": 808428
+    },
+    {
+      "since_start_ns": 391925318,
+      "usage_usec": 861247
+    },
+    {
+      "since_start_ns": 443744408,
+      "usage_usec": 912901
+    },
+    {
+      "since_start_ns": 494526035,
+      "usage_usec": 963518
+    },
+    {
+      "since_start_ns": 546349293,
+      "usage_usec": 1015170
+    },
+    {
+      "since_start_ns": 597963159,
+      "usage_usec": 1066606
+    },
+    {
+      "since_start_ns": 649746352,
+      "usage_usec": 1118202
+    },
+    {
+      "since_start_ns": 701457951,
+      "usage_usec": 1169733
+    },
+    {
+      "since_start_ns": 749344074,
+      "usage_usec": 1217349
+    }
+  ],
+  "aggregate_cpu_scope": "whole dedicated cgroup, including controller and already-reaped descendants",
+  "CPU_kernel_hard_total_limit": false,
+  "host_full_memory_stall_triggered": false,
+  "owned_memory_cap_triggered": false,
+  "compiler_concurrency_triggered": false,
+  "pressure_before": {
+    "some": 217143550,
+    "full": 212714520
+  },
+  "pressure_after": {
+    "some": 217143550,
+    "full": 212714520
+  },
+  "system_floor_inherited": false,
+  "aggregate_cpu_stop_margin_us": 1000000,
+  "aggregate_cpu_stop_us": 59000000,
+  "acceptance_provisional_until_external_final_CPU_read": true
+}

@@ -1,0 +1,41 @@
+{
+  "target": "Holonics.Physics.ConductiveFluidReflection",
+  "source": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/Holonics/Physics/ConductiveFluidReflection.lean",
+  "metadata_verifier": "/home/b/Workspaces/holonics/.local/lean-rust-pruning/admission-v1/verify_lean_metadata_v1.py",
+  "sealer": "/home/b/Workspaces/holonics/.local/hodge-cut-cartier-20261003/runner-recovery-02/import_sealer.py",
+  "import_seal": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/conductive-repair.imports.v2.json",
+  "compiler_argv": [
+    "/usr/bin/env",
+    "-i",
+    "PATH=/home/b/.local/lib/lean-4.33.0/bin:/usr/bin",
+    "HOME=/home/b",
+    "LANG=C",
+    "LC_ALL=C",
+    "LEAN_NUM_THREADS=1",
+    "/home/b/.local/lib/lean-4.33.0/bin/lake",
+    "--dir",
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean",
+    "--offline",
+    "--no-cache",
+    "-v",
+    "build",
+    "+Holonics.Physics.ConductiveFluidReflection:olean"
+  ],
+  "compiler_stdout": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/conductive-repair.compiler.v1.stdout",
+  "compiler_stderr": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/conductive-repair.compiler.v1.stderr",
+  "expected_selectors": [
+    "complexReal_hidden_feedback",
+    "complexImaginary_hidden_feedback",
+    "norm_B_mixed_difference_le",
+    "norm_complex_hidden_feedback_le",
+    "moving_complex_receiver_equation",
+    "norm_complex_receiver_defect_le",
+    "magnetic_hidden_feedback",
+    "magnetic_hidden_feedback_differs_from_complex",
+    "norm_magnetic_hidden_feedback_le",
+    "moving_mhd_receiver_equation"
+  ],
+  "kernel_receipt": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/conductive-repair.KERNEL_VALIDATION.v1.json",
+  "corrected_source_commit": "ebd52abfafe2425958eed758ee90cec1c31dd65a",
+  "corrected_source_sha256": "a86f383ea2d2c8e229737f329f959c118de8e3fa3eb4aa24772477d198d9cda4"
+}

@@ -1,0 +1,52 @@
+{
+  "label": "complex-ns-framework-physics-consumer-20261011-v2-prepared",
+  "argv": [
+    "/usr/bin/env",
+    "-i",
+    "PATH=/home/b/.local/lib/lean-4.33.0/bin:/usr/bin",
+    "HOME=/home/b",
+    "LANG=C",
+    "LC_ALL=C",
+    "LEAN_NUM_THREADS=1",
+    "/home/b/.local/lib/lean-4.33.0/bin/lake",
+    "--dir",
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean",
+    "--offline",
+    "--no-cache",
+    "-v",
+    "build",
+    "+Holonics.Framework.Physics:olean"
+  ],
+  "target": "Holonics.Framework.Physics",
+  "exit": 0,
+  "command_wall_ns": 164202161686,
+  "expected_command_exit": true,
+  "kernel_command_passed": true,
+  "native_acceptance": true,
+  "sorry_rejected": false,
+  "fresh_consumer_built": true,
+  "accepted_owner_source_and_parts_unchanged": true,
+  "source_pin": {
+    "sha256": "0d5c2a934047c54634a840e9394027e88cd69b4b83cbd5a39a434354e2594b47",
+    "bytes": 2104
+  },
+  "consumer_parts": {
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Framework/Physics.olean": {
+      "sha256": "7ce8b3587655016f530a4aa179b24c8ab6407beae397fdd78bb2abdade153a03",
+      "bytes": 7232
+    },
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Framework/Physics.ilean": {
+      "sha256": "bbaa9e4cd26ef2bc47e9de28ac71af013bcafb98486a7b8c5f1cf3c6b37b7318",
+      "bytes": 2360
+    },
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Framework/Physics.trace": {
+      "sha256": "0f89e92228fc8d17232c1478b7ae716ba81a4556498d24ef47839c5d7db25029",
+      "bytes": 10352
+    }
+  },
+  "stdout_SHA256": "db4d4d84e3c509f8e23fd6bdc2aaf6e279ac6956aef155b6d4790fff01c9a4ba",
+  "stderr_SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "plan_only": false,
+  "owner_ten_query_acceptance_reused": true,
+  "claim_scope": "Actual Framework.Physics importing repaired whole owner; does not certify terminal PDE/global hypotheses."
+}

@@ -1,0 +1,123 @@
+{
+  "passed": false,
+  "label": "complex-ns-framework-physics-consumer-20261011-v1",
+  "scientific_job": false,
+  "deferred_lock_busy": false,
+  "final_CPU_ns": 179249673000,
+  "CPU_reading_grain_ns": 1000,
+  "aggregate_CPU_limit_us": 180000000,
+  "final_CPU_source": "systemd retained oneshot CPUUsageNSec after all group processes exit",
+  "CPU_kernel_hard_total_limit": false,
+  "sampled_stop_margin_us": 1000000,
+  "aggregate_CPU_within_limit": true,
+  "no_overshoot_accepted": true,
+  "wall_ns": 180137930617,
+  "projection_ns": 180000000000,
+  "wall_source": "external monotonic_ns through final property read",
+  "quiescent": true,
+  "completion_event": "oneshot start job completed; no polling",
+  "unit_properties": {
+    "Description": "Owned holonics admission complex-ns-framework-physics-consumer-20261011-v1 56cec099b810e4407edf8a9f36f97453",
+    "LoadState": "loaded",
+    "ActiveState": "failed",
+    "SubState": "failed",
+    "InvocationID": "e8d564b6682340cdae04ce68cc3ce861",
+    "Result": "timeout",
+    "ExecMainStatus": "125",
+    "ControlGroup": "",
+    "MemoryPeak": "1000058880",
+    "CPUUsageNSec": "179249673000",
+    "TasksCurrent": "[not set]"
+  },
+  "outer_error": "outer fixed wall projection exceeded",
+  "unit_start_exit": null,
+  "unit_start_stdout": "",
+  "unit_start_stderr": "",
+  "config": {
+    "sha256": "f24d722c22d8e5f79b29850d4ff7fb050273ed5c83ed6752b35282d1ccd001b2",
+    "bytes": 650789
+  },
+  "receipt_pins": {
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-physics-consumer-20261011-v1.REQUEST.json": {
+      "sha256": "b7d894c08303b6d683fc1017549f2411164b057976e7aa6910f0914ff19885c4",
+      "bytes": 3512
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-physics-consumer-20261011-v1.config.json": {
+      "sha256": "f24d722c22d8e5f79b29850d4ff7fb050273ed5c83ed6752b35282d1ccd001b2",
+      "bytes": 650789
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-physics-consumer-20261011-v1.host-preflight.json": {
+      "sha256": "850fd07c844ebb8a7a7dee7bae6f3db9ecfc68cb02cf1dc9385bc64e9e35c710",
+      "bytes": 352
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-physics-consumer-20261011-v1.external-lease.json": {
+      "sha256": "c51feb2f27598f3aa8c38249d853997fd1452931bcbc07a7e21ac28617e778e1",
+      "bytes": 486
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-physics-consumer-20261011-v1.lease-identity.json": {
+      "sha256": "16f174df0a4b11eabeeada366a846c9232606d79c6d2b789cbde5586f530f15f",
+      "bytes": 564
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-physics-consumer-20261011-v1.host-pressure.ndjson": {
+      "sha256": "63b543aaa839fa257ee758d483749aac950f22ca3d1b9638d944d7d77df9f138",
+      "bytes": 2895749
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-physics-consumer-20261011-v1.input_seal.json": {
+      "sha256": "97ab846be16e115be0212b36f613b2e42194fa273cc567b2b73b7b44883ad42d",
+      "bytes": 421878
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-physics-consumer-20261011-v1.memory-growth.ndjson": {
+      "sha256": "154b613384c44a2a1d6fd0a14f769cb5df81c2707a1764e2b5b7d3d5854adedd",
+      "bytes": 163640
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-physics-consumer-20261011-v1.stdout": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-physics-consumer-20261011-v1.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-physics-consumer-20261011-v1.memory-gate.json": {
+      "sha256": "d4a9e8a76a02e11a5752bf762b807b2573f4d7b155241b41ceffe1be3d9f1021",
+      "bytes": 120
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-physics-consumer-20261011-v1.child-identity.json": {
+      "sha256": "8aeb3073a052cdc15a4320ef7f4ffcf765acd439523ae88402920f4158aa51f4",
+      "bytes": 77
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-physics-consumer-20261011-v1.command.stdout": {
+      "sha256": "7d7fbe267381dea27c7a37e3410eb6652d72b54f582d01bb67bf07cb400cb583",
+      "bytes": 2460671
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-physics-consumer-20261011-v1.command.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-physics-consumer-20261011-v1.system-floor.json": {
+      "sha256": "95764313c3b73f33b401dd96cca313578c1478b6e084fc1f630496905b45dc60",
+      "bytes": 288355
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-physics-consumer-20261011-v1.quiescence.json": {
+      "sha256": "2c5220b4dc34e82f6d45f40f03ee2193e8d6ffde0f9108351826afc519bce4dc",
+      "bytes": 131
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-physics-consumer-20261011-v1.failure.json": {
+      "sha256": "2130b1a5ea40df102ec14980eec57aeb2a9d305406352b7267c2e3fb78175ff1",
+      "bytes": 257
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-physics-consumer-20261011-v1.publication.json": {
+      "sha256": "13cfbd234a7381cba74a39d37da814a72f3c5c53f71de708d5f718a152dde8a2",
+      "bytes": 2804
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-physics-consumer-20261011-v1.stage-quiescence.json": {
+      "sha256": "5e3602ac9db5a71b6b0d28414f2e88c572158dbfdf143b8a13922e9b73a5bed1",
+      "bytes": 135
+    }
+  },
+  "launcher_outside_native_group": true,
+  "lease_owner_outside_capped_group": true,
+  "lease_held_through_final_CPU_read_and_publication": true,
+  "stage_passed_before_cleanup": false,
+  "requires_cleanup_acceptance": true
+}

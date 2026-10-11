@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "final_CPU_receipt": {
+    "sha256": "a748df7657520baf199cd65eddc6f9942827e38852e521f18c1d1aa7cb5e6317",
+    "bytes": 5750
+  },
+  "cleanup_receipt": {
+    "sha256": "9d8d05a74641bea4f840d07f6891a7d6bb9238c1e01db6ff021e853c9fd4f223",
+    "bytes": 719
+  },
+  "lease_still_held": true,
+  "scientific_job": false,
+  "requires_matching_release_receipt": true
+}

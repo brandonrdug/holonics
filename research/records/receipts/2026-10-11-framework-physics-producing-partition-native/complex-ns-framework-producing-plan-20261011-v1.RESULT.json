@@ -1,0 +1,30 @@
+{
+  "label": "complex-ns-framework-producing-plan-20261011-v1",
+  "argv": [
+    "/usr/bin/env",
+    "-i",
+    "PATH=/home/b/.local/lib/lean-4.33.0/bin:/usr/bin",
+    "HOME=/home/b",
+    "LANG=C",
+    "LC_ALL=C",
+    "LEAN_NUM_THREADS=1",
+    "/home/b/.local/lib/lean-4.33.0/bin/lake",
+    "--dir",
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean",
+    "--no-build",
+    "--offline",
+    "--no-cache",
+    "-v",
+    "build",
+    "+Holonics.Framework.Physics:olean"
+  ],
+  "cwd": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011",
+  "exit": 3,
+  "command_wall_ns": 15522830612,
+  "expected_command_exit": true,
+  "sorry_rejected": false,
+  "stdout_SHA256": "83ced35d5c267a3acb19bbe54ec0fc0e8053f644120fd131bfd3f9af62c55c69",
+  "stderr_SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "plan_only": true,
+  "native_acceptance": false
+}

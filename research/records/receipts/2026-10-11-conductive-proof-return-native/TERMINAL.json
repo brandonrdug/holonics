@@ -1,0 +1,260 @@
+{
+  "schema": "holonics-conductive-native-terminal-v1",
+  "source_commit": "ebd52abfafe2425958eed758ee90cec1c31dd65a",
+  "source_pin": {
+    "sha256": "a86f383ea2d2c8e229737f329f959c118de8e3fa3eb4aa24772477d198d9cda4",
+    "bytes": 25399
+  },
+  "canonical_main_unchanged_by_validator": "af522ca11ef7a774140d254ff70d68ea20f9dd74",
+  "whole_owner_ten_queries": "accepted; all standard axioms, fresh target, complete pre/post current import metadata",
+  "Framework_Physics_consumer": "incomplete fixed wall timeout; not accepted; no fresh target built",
+  "kernel_receipt": "conductive-repair.KERNEL_VALIDATION.v1.json",
+  "accepted_owner_parts": {
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/ConductiveFluidReflection.olean": {
+      "sha256": "13dda6601fa8136810d82e3ea4126125e1b340b1e92afe3a3822149851fd97cc",
+      "bytes": 1049584
+    },
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/ConductiveFluidReflection.ilean": {
+      "sha256": "707ed659faddf1362433ea822f8258e13a22ce0da2ae2e29af4a262959018ecd",
+      "bytes": 59672
+    },
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/ConductiveFluidReflection.trace": {
+      "sha256": "80dfff3a6b67572db73eda07153e0c1e7a1374b85d5346c060692f4e86bee500",
+      "bytes": 5784
+    }
+  },
+  "optional_owner_parts_still_absent": [
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/ConductiveFluidReflection.olean.private",
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/ConductiveFluidReflection.olean.server",
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/ConductiveFluidReflection.ir",
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/ConductiveFluidReflection.ir.sig"
+  ],
+  "owner_source_and_parts_unchanged_after_failed_consumer": true,
+  "grades": {
+    "complex-ns-conductive-repair-imports-20261011-v1": {
+      "accepted": false,
+      "released_quiescent": true,
+      "wall_ns": 1776229881,
+      "projection_ns": 60000000000,
+      "measured_over_projected": {
+        "numerator": 1776229881,
+        "denominator": 60000000000
+      },
+      "aggregate_CPU_ns": 1485417000,
+      "aggregate_CPU_ceiling_us": 60000000,
+      "group_memory_peak_bytes": 649433088,
+      "group_memory_ceiling_bytes": 8589934592,
+      "peak_child_RSS_KiB": null,
+      "outer_error": null,
+      "acceptance_receipt": "complex-ns-conductive-repair-imports-20261011-v1.acceptance.json",
+      "release_receipt": "complex-ns-conductive-repair-imports-20261011-v1.release.json"
+    },
+    "complex-ns-conductive-repair-imports-20261011-v2": {
+      "accepted": true,
+      "released_quiescent": true,
+      "wall_ns": 12743458868,
+      "projection_ns": 60000000000,
+      "measured_over_projected": {
+        "numerator": 12743458868,
+        "denominator": 60000000000
+      },
+      "aggregate_CPU_ns": 12594196000,
+      "aggregate_CPU_ceiling_us": 60000000,
+      "group_memory_peak_bytes": 687194112,
+      "group_memory_ceiling_bytes": 8589934592,
+      "peak_child_RSS_KiB": 334796,
+      "outer_error": null,
+      "acceptance_receipt": "complex-ns-conductive-repair-imports-20261011-v2.acceptance.json",
+      "release_receipt": "complex-ns-conductive-repair-imports-20261011-v2.release.json"
+    },
+    "complex-ns-conductive-repair-owner-20261011-v1": {
+      "accepted": true,
+      "released_quiescent": true,
+      "wall_ns": 20599101732,
+      "projection_ns": 180000000000,
+      "measured_over_projected": {
+        "numerator": 20599101732,
+        "denominator": 180000000000
+      },
+      "aggregate_CPU_ns": 20148353000,
+      "aggregate_CPU_ceiling_us": 180000000,
+      "group_memory_peak_bytes": 4834557952,
+      "group_memory_ceiling_bytes": 8589934592,
+      "peak_child_RSS_KiB": 3834824,
+      "outer_error": null,
+      "acceptance_receipt": "complex-ns-conductive-repair-owner-20261011-v1.acceptance.json",
+      "release_receipt": "complex-ns-conductive-repair-owner-20261011-v1.release.json"
+    },
+    "complex-ns-framework-physics-consumer-20261011-v1": {
+      "accepted": false,
+      "released_quiescent": true,
+      "wall_ns": 180137930617,
+      "projection_ns": 180000000000,
+      "measured_over_projected": {
+        "numerator": 180137930617,
+        "denominator": 180000000000
+      },
+      "aggregate_CPU_ns": 179249673000,
+      "aggregate_CPU_ceiling_us": 180000000,
+      "group_memory_peak_bytes": 1000058880,
+      "group_memory_ceiling_bytes": 8589934592,
+      "peak_child_RSS_KiB": null,
+      "outer_error": "outer fixed wall projection exceeded",
+      "acceptance_receipt": "complex-ns-framework-physics-consumer-20261011-v1.acceptance.json",
+      "release_receipt": "complex-ns-framework-physics-consumer-20261011-v1.release.json"
+    }
+  },
+  "completed_producer_count": 19,
+  "completed_producer_frontier": [
+    {
+      "finished_task_ordinal": 3239,
+      "current_lake_task_count": 3245,
+      "module": "Holonics.Holon.Conformance",
+      "tool_reported_elapsed": "8.6s",
+      "raw_line": "\u2139 [3239/3245] Built Holonics.Holon.Conformance (8.6s)"
+    },
+    {
+      "finished_task_ordinal": 3241,
+      "current_lake_task_count": 3351,
+      "module": "Holonics.Holon.Reaction",
+      "tool_reported_elapsed": "4.5s",
+      "raw_line": "\u2139 [3241/3351] Built Holonics.Holon.Reaction (4.5s)"
+    },
+    {
+      "finished_task_ordinal": 3349,
+      "current_lake_task_count": 3351,
+      "module": "Holonics.Holon.Deposition",
+      "tool_reported_elapsed": "16s",
+      "raw_line": "\u2139 [3349/3351] Built Holonics.Holon.Deposition (16s)"
+    },
+    {
+      "finished_task_ordinal": 3350,
+      "current_lake_task_count": 3379,
+      "module": "Holonics.Holon.Cayley",
+      "tool_reported_elapsed": "10s",
+      "raw_line": "\u2139 [3350/3379] Built Holonics.Holon.Cayley (10s)"
+    },
+    {
+      "finished_task_ordinal": 3385,
+      "current_lake_task_count": 3449,
+      "module": "Holonics.HNN.Propagation",
+      "tool_reported_elapsed": "17s",
+      "raw_line": "\u2139 [3385/3449] Built Holonics.HNN.Propagation (17s)"
+    },
+    {
+      "finished_task_ordinal": 3447,
+      "current_lake_task_count": 3459,
+      "module": "Holonics.Compression.Core.FaceMap",
+      "tool_reported_elapsed": "8.2s",
+      "raw_line": "\u2139 [3447/3459] Built Holonics.Compression.Core.FaceMap (8.2s)"
+    },
+    {
+      "finished_task_ordinal": 3458,
+      "current_lake_task_count": 3489,
+      "module": "Holonics.HNN.Retention",
+      "tool_reported_elapsed": "10s",
+      "raw_line": "\u2139 [3458/3489] Built Holonics.HNN.Retention (10s)"
+    },
+    {
+      "finished_task_ordinal": 3484,
+      "current_lake_task_count": 3489,
+      "module": "Holonics.Holarchy.Receipt",
+      "tool_reported_elapsed": "3.7s",
+      "raw_line": "\u2139 [3484/3489] Built Holonics.Holarchy.Receipt (3.7s)"
+    },
+    {
+      "finished_task_ordinal": 3486,
+      "current_lake_task_count": 3489,
+      "module": "Holonics.Holarchy.Reception",
+      "tool_reported_elapsed": "8.5s",
+      "raw_line": "\u2139 [3486/3489] Built Holonics.Holarchy.Reception (8.5s)"
+    },
+    {
+      "finished_task_ordinal": 3487,
+      "current_lake_task_count": 3489,
+      "module": "Holonics.Holarchy.Hearing",
+      "tool_reported_elapsed": "3.8s",
+      "raw_line": "\u2139 [3487/3489] Built Holonics.Holarchy.Hearing (3.8s)"
+    },
+    {
+      "finished_task_ordinal": 3488,
+      "current_lake_task_count": 3497,
+      "module": "Holonics.HNN.LatticeDeposit",
+      "tool_reported_elapsed": "9.6s",
+      "raw_line": "\u2139 [3488/3497] Built Holonics.HNN.LatticeDeposit (9.6s)"
+    },
+    {
+      "finished_task_ordinal": 3493,
+      "current_lake_task_count": 3497,
+      "module": "Holonics.Holon.MomentStorage",
+      "tool_reported_elapsed": "2.9s",
+      "raw_line": "\u2139 [3493/3497] Built Holonics.Holon.MomentStorage (2.9s)"
+    },
+    {
+      "finished_task_ordinal": 3495,
+      "current_lake_task_count": 3498,
+      "module": "Holonics.HNN.Normal",
+      "tool_reported_elapsed": "11s",
+      "raw_line": "\u2139 [3495/3498] Built Holonics.HNN.Normal (11s)"
+    },
+    {
+      "finished_task_ordinal": 3496,
+      "current_lake_task_count": 3511,
+      "module": "Holonics.HNN.LatticeWord",
+      "tool_reported_elapsed": "18s",
+      "raw_line": "\u2139 [3496/3511] Built Holonics.HNN.LatticeWord (18s)"
+    },
+    {
+      "finished_task_ordinal": 3569,
+      "current_lake_task_count": 3573,
+      "module": "Holonics.Objects.RatioPhase",
+      "tool_reported_elapsed": "6.4s",
+      "raw_line": "\u2139 [3569/3573] Built Holonics.Objects.RatioPhase (6.4s)"
+    },
+    {
+      "finished_task_ordinal": 3571,
+      "current_lake_task_count": 3575,
+      "module": "Holonics.HNN.Ratio",
+      "tool_reported_elapsed": "8.8s",
+      "raw_line": "\u2139 [3571/3575] Built Holonics.HNN.Ratio (8.8s)"
+    },
+    {
+      "finished_task_ordinal": 3572,
+      "current_lake_task_count": 3575,
+      "module": "Holonics.HNN.TargetFace",
+      "tool_reported_elapsed": "8.6s",
+      "raw_line": "\u2139 [3572/3575] Built Holonics.HNN.TargetFace (8.6s)"
+    },
+    {
+      "finished_task_ordinal": 3573,
+      "current_lake_task_count": 3581,
+      "module": "Holonics.Foundation.CausalChord",
+      "tool_reported_elapsed": "8.4s",
+      "raw_line": "\u2139 [3573/3581] Built Holonics.Foundation.CausalChord (8.4s)"
+    },
+    {
+      "finished_task_ordinal": 3576,
+      "current_lake_task_count": 3581,
+      "module": "Holonics.Objects.SourcePorts",
+      "tool_reported_elapsed": "7.8s",
+      "raw_line": "\u2139 [3576/3581] Built Holonics.Objects.SourcePorts (7.8s)"
+    }
+  ],
+  "last_completed_producer": "Holonics.Objects.SourcePorts",
+  "in_flight_locus": {
+    "module": "Holonics.Objects.SourceHolon",
+    "grade": "inferred only from last-created setup metadata; actual failing declaration not identified, no proof error emitted"
+  },
+  "consumer_stderr_empty": true,
+  "sampled_peak_owned_process_RSS_KiB": 3898956,
+  "sampled_peak_sum_owned_RSS_KiB": 4857864,
+  "consumer_wait4_peak_RSS_unavailable_due_to_fixed_deadline_interrupt": true,
+  "projection_error": "Actual Framework.Physics entry read included nineteen stale producing modules; first whole-consumer180s projection did not cover the complete rebuild closure. Target not reached.",
+  "next_loop_constraint": "Change declared producing partition/read on this failure; no unchanged consumer repeat or larger bound. No next native job launched.",
+  "config_restored": true,
+  "opus_release_mailbox": "9af634f9f5424cdeb2d1375734b3fa5c",
+  "all_prior_failed_source_and_native_receipts_preserved": true,
+  "full_import_graph_gzip": "conductive-repair.imports.v2.json.gz",
+  "full_raw_output_gzip_retained": true,
+  "source_request": "/home/b/Workspaces/holonics/.local/wt/ns-conductive-proof-repair-20261011/.local/conductive-proof-repair-20261011/SOURCE_REQUEST.json"
+}

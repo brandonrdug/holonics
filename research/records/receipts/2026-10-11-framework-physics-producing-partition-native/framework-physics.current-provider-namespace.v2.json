@@ -1,0 +1,92 @@
+{
+  "copies": [
+    {
+      "module": "Holonics.Transport.ChangingReceiver.Defect",
+      "source_pin": {
+        "sha256": "0fd69509667e6e3b3cee7c9ef853e29236c67c4f6c205dd1571b9bce4945c950",
+        "bytes": 7493
+      },
+      "parts": {
+        "main": {
+          "path": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Transport/ChangingReceiver/Defect.olean",
+          "pin": {
+            "sha256": "70a3efd5253ae74cc6dd7743fa4741c8461fbf33008d22740efda2012b24052c",
+            "bytes": 235864
+          }
+        }
+      }
+    },
+    {
+      "module": "Holonics.Holon.Element",
+      "source_pin": {
+        "sha256": "48197e7453f674319f04635043dfe6e9a2649c8440023c88dcbd49636239dd70",
+        "bytes": 26059
+      },
+      "parts": {
+        "main": {
+          "path": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Holon/Element.olean",
+          "pin": {
+            "sha256": "c9e0766bff4d47dd9d16263c134ea5338a3788826c73b598a759334900ff4d7b",
+            "bytes": 1301992
+          }
+        }
+      }
+    },
+    {
+      "module": "Holonics.Transport.ChangingReceiver",
+      "source_pin": {
+        "sha256": "076349edd4c133d8b48aab35398a8ff74fc183afa5c8c18997eeec217f5b0483",
+        "bytes": 12889
+      },
+      "parts": {
+        "main": {
+          "path": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Transport/ChangingReceiver.olean",
+          "pin": {
+            "sha256": "66973c23cba705fc16c5d7428e044fc2d273c0d93069d97c6ea60a7d7252aaaf",
+            "bytes": 407288
+          }
+        }
+      }
+    },
+    {
+      "module": "Holonics.Physics.FluidReceiverClosure",
+      "source_pin": {
+        "sha256": "3d879a586306f75f0924731dda463229ea530862baf424badd07306ceacd0114",
+        "bytes": 15012
+      },
+      "parts": {
+        "main": {
+          "path": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/FluidReceiverClosure.olean",
+          "pin": {
+            "sha256": "7cb92e1174c197f31929efdcecb5cdc6991e01679f835384d8a6c92ddf8b5bf5",
+            "bytes": 462088
+          }
+        }
+      }
+    },
+    {
+      "module": "Holonics.Physics.ConductiveFluidReflection",
+      "source_pin": {
+        "sha256": "a86f383ea2d2c8e229737f329f959c118de8e3fa3eb4aa24772477d198d9cda4",
+        "bytes": 25399
+      },
+      "parts": {
+        "main": {
+          "path": "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/ConductiveFluidReflection.olean",
+          "pin": {
+            "sha256": "13dda6601fa8136810d82e3ea4126125e1b340b1e92afe3a3822149851fd97cc",
+            "bytes": 1049584
+          }
+        }
+      },
+      "acceptance_receipt": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-conductive-repair-owner-20261011-v1.acceptance.json",
+      "kernel_receipt": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/conductive-repair.KERNEL_VALIDATION.v1.json"
+    }
+  ],
+  "acceptance_basis": [
+    "READY_PROVIDER_RECOVERY.json",
+    "complex-ns-element-provider-20261011-v1.acceptance.json",
+    "complex-ns-receiver-provider-20261011-v1.acceptance.json"
+  ],
+  "current_normal_Lake_source_import_check": true
+}

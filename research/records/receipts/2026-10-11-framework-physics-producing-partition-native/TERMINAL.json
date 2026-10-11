@@ -1,0 +1,39 @@
+{
+  "stages": {
+    "complex-ns-framework-producing-plan-20261011-v1": {
+      "passed": true,
+      "released": true,
+      "wall_ns": 16131177861,
+      "projection_ns": 60000000000,
+      "final_CPU_ns": 13334028000,
+      "group_memory_peak_bytes": "1820889088"
+    },
+    "complex-ns-framework-producing-owners-20261011-v1": {
+      "passed": true,
+      "released": true,
+      "wall_ns": 68569360338,
+      "projection_ns": 279451576506,
+      "final_CPU_ns": 67969193000,
+      "group_memory_peak_bytes": "4185612288"
+    },
+    "complex-ns-framework-physics-consumer-20261011-v2-prepared": {
+      "passed": true,
+      "released": true,
+      "wall_ns": 164913578273,
+      "projection_ns": 180000000000,
+      "final_CPU_ns": 163858471000,
+      "group_memory_peak_bytes": "4788441088"
+    },
+    "complex-ns-framework-physics-imports-20261011-v2-prepared": {
+      "passed": true,
+      "released": true,
+      "wall_ns": 43356026647,
+      "projection_ns": 60000000000,
+      "final_CPU_ns": 43064041000,
+      "group_memory_peak_bytes": "556486656"
+    }
+  },
+  "prior_failed_consumer_commit": "c479dbf1e",
+  "owner_ten_query_grade_reused": "conductive-repair.KERNEL_VALIDATION.v1.json",
+  "no_source_integration": true
+}

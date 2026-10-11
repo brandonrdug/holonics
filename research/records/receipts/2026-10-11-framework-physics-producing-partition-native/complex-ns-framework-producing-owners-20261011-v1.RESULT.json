@@ -1,0 +1,388 @@
+{
+  "label": "complex-ns-framework-producing-owners-20261011-v1",
+  "argv": [
+    "/usr/bin/env",
+    "-i",
+    "PATH=/home/b/.local/lib/lean-4.33.0/bin:/usr/bin",
+    "HOME=/home/b",
+    "LANG=C",
+    "LC_ALL=C",
+    "LEAN_NUM_THREADS=1",
+    "/home/b/.local/lib/lean-4.33.0/bin/lake",
+    "--dir",
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean",
+    "--offline",
+    "--no-cache",
+    "-v",
+    "build",
+    "+Holonics.Objects.SourceHolon:olean",
+    "+Holonics.Aeon.Production.FirstLaw.Continuous:olean",
+    "+Holonics.Foundation.NavigatorInference:olean",
+    "+Holonics.Foundation.GrainRestriction:olean",
+    "+Holonics.Foundation.ReceiverAtlas:olean",
+    "+Holonics.Physics.ConstitutiveModulation:olean",
+    "+Holonics.Physics.PartitionedHodgeEnergy:olean",
+    "+Holonics.Physics.TemporalHodgeResidue:olean",
+    "+Holonics.Physics.Thermal.ViscousPort:olean",
+    "+Holonics.Physics.Spacetime.StressEnergy:olean",
+    "+Holonics.Physics.Spacetime.Einstein:olean",
+    "+Holonics.Physics.Information.PortWork:olean"
+  ],
+  "exit": 0,
+  "command_wall_ns": 67916453010,
+  "expected_command_exit": true,
+  "kernel_command_passed": true,
+  "native_acceptance": true,
+  "all_declared_producers_fresh": true,
+  "accepted_owner_source_and_parts_unchanged": true,
+  "targets": [
+    "Holonics.Objects.SourceHolon",
+    "Holonics.Aeon.Production.FirstLaw.Continuous",
+    "Holonics.Foundation.NavigatorInference",
+    "Holonics.Foundation.GrainRestriction",
+    "Holonics.Foundation.ReceiverAtlas",
+    "Holonics.Physics.ConstitutiveModulation",
+    "Holonics.Physics.PartitionedHodgeEnergy",
+    "Holonics.Physics.TemporalHodgeResidue",
+    "Holonics.Physics.Thermal.ViscousPort",
+    "Holonics.Physics.Spacetime.StressEnergy",
+    "Holonics.Physics.Spacetime.Einstein",
+    "Holonics.Physics.Information.PortWork"
+  ],
+  "fresh": {
+    "Holonics.Objects.SourceHolon": true,
+    "Holonics.Aeon.Production.FirstLaw.Continuous": true,
+    "Holonics.Foundation.NavigatorInference": true,
+    "Holonics.Foundation.GrainRestriction": true,
+    "Holonics.Foundation.ReceiverAtlas": true,
+    "Holonics.Physics.ConstitutiveModulation": true,
+    "Holonics.Physics.PartitionedHodgeEnergy": true,
+    "Holonics.Physics.TemporalHodgeResidue": true,
+    "Holonics.Physics.Thermal.ViscousPort": true,
+    "Holonics.Physics.Spacetime.StressEnergy": true,
+    "Holonics.Physics.Spacetime.Einstein": true,
+    "Holonics.Physics.Information.PortWork": true
+  },
+  "producer_objects": {
+    "Holonics.Objects.SourceHolon": {
+      "source": {
+        "sha256": "ee0bb62a8a091c41a5e91d5ac6ce2ce831e692caf982b3ecf043439c747d5568",
+        "bytes": 36493
+      },
+      "parts": {
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Objects/SourceHolon.olean": {
+          "sha256": "1ddbbfce7e878e1a1ff3e1ea67c1b6d748e195014b30962e0ff0724501b35f74",
+          "bytes": 1901032
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Objects/SourceHolon.ilean": {
+          "sha256": "574d756f39459d549ddd4053ad532582181bef685e031a4f2f0c6b77f540965b",
+          "bytes": 106267
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Objects/SourceHolon.trace": {
+          "sha256": "7cca7912f11073abf0bd6703ac7c0006d905b7d492c08d980df1ce4a7ef0d009",
+          "bytes": 8327
+        }
+      }
+    },
+    "Holonics.Aeon.Production.FirstLaw.Continuous": {
+      "source": {
+        "sha256": "96cd731020900e67a333ae5d50a124a5f3598e49e041e2be7341d10b478ce3e0",
+        "bytes": 2557
+      },
+      "parts": {
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Aeon/Production/FirstLaw/Continuous.olean": {
+          "sha256": "10b5b52e025b9d6ee1c11e565779b069bc1421584386fec47e97a79f5f16db21",
+          "bytes": 64896
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Aeon/Production/FirstLaw/Continuous.ilean": {
+          "sha256": "098a158d508433f852fa62047a153cffefdff93b73d617941201e58935c72a05",
+          "bytes": 5020
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Aeon/Production/FirstLaw/Continuous.trace": {
+          "sha256": "428416678f1b8498150719aa5b9c25452e84c2917ac6b9daa7a3bb2d6cf87e20",
+          "bytes": 3842
+        }
+      }
+    },
+    "Holonics.Foundation.NavigatorInference": {
+      "source": {
+        "sha256": "8d72fa02817e3cafd03c74d5930d773abebfe720129880f874ab5e2d01de886b",
+        "bytes": 18455
+      },
+      "parts": {
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Foundation/NavigatorInference.olean": {
+          "sha256": "2a74ca3333a77227ceb276a916c53e5ec8b4664e00ae77f9a326d08b5c85478d",
+          "bytes": 745656
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Foundation/NavigatorInference.ilean": {
+          "sha256": "16db1aaba4734f3ff7c6b1b30001c1e434a61e06059e28cd298da0103b3f9c0f",
+          "bytes": 46523
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Foundation/NavigatorInference.trace": {
+          "sha256": "d0d5ec997fd5cbd92ba904dea37b6375e64e3a37d7e316b26136b06ef556cae0",
+          "bytes": 8012
+        }
+      }
+    },
+    "Holonics.Foundation.GrainRestriction": {
+      "source": {
+        "sha256": "75b3803a876863ec8e781251287dca8063a52a1a294e161f7e4a43e5816f014a",
+        "bytes": 33658
+      },
+      "parts": {
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Foundation/GrainRestriction.olean": {
+          "sha256": "c6c724a84bdf939a59144ef0292523203e2e290135fca8032955afa609a55dc9",
+          "bytes": 627416
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Foundation/GrainRestriction.ilean": {
+          "sha256": "9e721d4e42ff463df318b96ce8b2b46edefc5d24e20494f648bbfb9c77e63562",
+          "bytes": 53451
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Foundation/GrainRestriction.trace": {
+          "sha256": "9b4894371e7c5ad0a604fc6ca3230ab16aff6a4817ac3dc16d610fc4a029bab6",
+          "bytes": 9711
+        }
+      }
+    },
+    "Holonics.Foundation.ReceiverAtlas": {
+      "source": {
+        "sha256": "ea04009a9c65cc52f36b5379458568f3548f45d6e7b71c460a16fa84c5c168f2",
+        "bytes": 62736
+      },
+      "parts": {
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Foundation/ReceiverAtlas.olean": {
+          "sha256": "df5366a322592781ebe3c5b2af9919840aa04fc6d7b0ffb53d113c72b54df219",
+          "bytes": 1707960
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Foundation/ReceiverAtlas.ilean": {
+          "sha256": "ba5700cf763023bcac637f1a025272add5fbc83b4f5c0084def190013eb185cf",
+          "bytes": 121845
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Foundation/ReceiverAtlas.trace": {
+          "sha256": "cd02fcf062cf2d49e26e100c4ad0945dfaa148285b528d5dd7fcc6d0612b3a34",
+          "bytes": 12490
+        }
+      }
+    },
+    "Holonics.Physics.ConstitutiveModulation": {
+      "source": {
+        "sha256": "3d8f0273c7cf322b7c340ade89e2b0afc6dab6c847d8a6ef466e10d74fbe2c4f",
+        "bytes": 13206
+      },
+      "parts": {
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/ConstitutiveModulation.olean": {
+          "sha256": "43014ec8c835aecce9c5dce1acebaa437e010969f4388fa5626431daf8dfc877",
+          "bytes": 993376
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/ConstitutiveModulation.ilean": {
+          "sha256": "f789fff32ff748144a375fcc29b15e9cf727476d59c47f29ee1bae99ab8bd5d7",
+          "bytes": 34883
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/ConstitutiveModulation.trace": {
+          "sha256": "6eab0fdecbd71bbda58eb592cd34bddd66fd6e90c1fc99c329430deb5c62ea47",
+          "bytes": 6893
+        }
+      }
+    },
+    "Holonics.Physics.PartitionedHodgeEnergy": {
+      "source": {
+        "sha256": "42b02c455bb012fe616bf2334db4fa288f5d7d8a98c725b70b62c62b529a9d6b",
+        "bytes": 15959
+      },
+      "parts": {
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/PartitionedHodgeEnergy.olean": {
+          "sha256": "90f944ca029d1a6b56addb28179023dcb950809813e1b124a0a5c45540602803",
+          "bytes": 1097248
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/PartitionedHodgeEnergy.ilean": {
+          "sha256": "d587eb6de8d16388b21ebb8322eb6a5fbcd488a94494e858de9ba0e3a9013710",
+          "bytes": 72682
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/PartitionedHodgeEnergy.trace": {
+          "sha256": "11e20814069aba60333468409ece4f0e08d6566391044dbef374ff48deb4d649",
+          "bytes": 8118
+        }
+      }
+    },
+    "Holonics.Physics.TemporalHodgeResidue": {
+      "source": {
+        "sha256": "0bbe6c79889c85332e73c0404f4a4737cc4663144a6c81d702d93daf639288cb",
+        "bytes": 8709
+      },
+      "parts": {
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/TemporalHodgeResidue.olean": {
+          "sha256": "e563e27e904ccb7c950e8a699b4e108d2bf0f43617e9771615192f6bf3b5225a",
+          "bytes": 473616
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/TemporalHodgeResidue.ilean": {
+          "sha256": "db1d25473677942e5eacd8783e87e919993be3d764b7fee03d261884a3c75d55",
+          "bytes": 26298
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/TemporalHodgeResidue.trace": {
+          "sha256": "f9bb2f847a4003bdb347a962944009f2f9ce0561f23e3423b3c02445cfe16d8f",
+          "bytes": 6852
+        }
+      }
+    },
+    "Holonics.Physics.Thermal.ViscousPort": {
+      "source": {
+        "sha256": "7b55724fce2bd05e62922f806e1e1229a84792b35102413875b46f9f6e09803a",
+        "bytes": 8226
+      },
+      "parts": {
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/Thermal/ViscousPort.olean": {
+          "sha256": "f35239972a53a84cb7d8a6aaef149c7d263bb917aa6b4537e128b747e51d1288",
+          "bytes": 232584
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/Thermal/ViscousPort.ilean": {
+          "sha256": "ba51c86946f4f45801f4fdeb9d414a68d50eeb4813a021c9af4ac0d15643dc90",
+          "bytes": 15970
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/Thermal/ViscousPort.trace": {
+          "sha256": "7cbb7d00b834f26d67efa00baa53a5159613e4f83a5e7f5fe2a8ace8af97a731",
+          "bytes": 4822
+        }
+      }
+    },
+    "Holonics.Physics.Spacetime.StressEnergy": {
+      "source": {
+        "sha256": "016e64e4d1121a1c5fc9c1aa82eb8f8f6ab1903aa607708604cab644e32a7b77",
+        "bytes": 26282
+      },
+      "parts": {
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/Spacetime/StressEnergy.olean": {
+          "sha256": "19f0499ec2f60944dbe1fd05d47a282b70a9e1e45a575069582fad78becd806a",
+          "bytes": 1643496
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/Spacetime/StressEnergy.ilean": {
+          "sha256": "cc07ea2f5becd8943ff85efa84337ef16177683e2f9e50060c6138dcbe1489bb",
+          "bytes": 81573
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/Spacetime/StressEnergy.trace": {
+          "sha256": "421f33b1a58ba14c294b57bd971afe970cec6951385939b1ed528af9e34fddbf",
+          "bytes": 8866
+        }
+      }
+    },
+    "Holonics.Physics.Spacetime.Einstein": {
+      "source": {
+        "sha256": "697a43c3e8a945a13f17b0768b1f36bc37f77154511f1febd1bc576e34dc31a3",
+        "bytes": 9993
+      },
+      "parts": {
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/Spacetime/Einstein.olean": {
+          "sha256": "1c4afed90bdda84404fa94cd309d9ebed4e9126d4fa1fa0ddc6a4c6dc6df1faf",
+          "bytes": 234928
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/Spacetime/Einstein.ilean": {
+          "sha256": "b85f20f594f585d40b567d99f13603f98946eb021e166db8e8c7d776523776d3",
+          "bytes": 22486
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/Spacetime/Einstein.trace": {
+          "sha256": "3535c8af353e5d027f5d181c41cf32a263c1a482185fb4b00a4a520b7880a41a",
+          "bytes": 5419
+        }
+      }
+    },
+    "Holonics.Physics.Information.PortWork": {
+      "source": {
+        "sha256": "351a6c15f65c004f6e055ad3811563390eb75a01a46d666f880b7bea816d184e",
+        "bytes": 25101
+      },
+      "parts": {
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/Information/PortWork.olean": {
+          "sha256": "b411c689e0019eefc0aa98541598058ba63b87a5b7333507909a6f307985fd8f",
+          "bytes": 945936
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/Information/PortWork.ilean": {
+          "sha256": "ee15051ee6dc515f3372e58962458e26fe28e43db9552f5a69bfbd252c1aa514",
+          "bytes": 62284
+        },
+        "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean/.lake/build/lib/lean/Holonics/Physics/Information/PortWork.trace": {
+          "sha256": "0890ebbd2e040a3dcc48b2e65d14d9f7e1a0a67e176a6bb8056d6700cda2678f",
+          "bytes": 8701
+        }
+      }
+    }
+  },
+  "unit_duration_readings": [
+    {
+      "target": "Holonics.Objects.SourceHolon",
+      "Lake_display_lower_ns": 12000000000,
+      "display_grain_ns": 1000000000,
+      "elapsed_ns": 14526555722
+    },
+    {
+      "target": "Holonics.Aeon.Production.FirstLaw.Continuous",
+      "Lake_display_lower_ns": 2900000000,
+      "display_grain_ns": 100000000,
+      "elapsed_ns": 17630215173
+    },
+    {
+      "target": "Holonics.Foundation.NavigatorInference",
+      "Lake_display_lower_ns": 4400000000,
+      "display_grain_ns": 100000000,
+      "elapsed_ns": 22033805754
+    },
+    {
+      "target": "Holonics.Foundation.GrainRestriction",
+      "Lake_display_lower_ns": 3600000000,
+      "display_grain_ns": 100000000,
+      "elapsed_ns": 25638065571
+    },
+    {
+      "target": "Holonics.Foundation.ReceiverAtlas",
+      "Lake_display_lower_ns": 5200000000,
+      "display_grain_ns": 100000000,
+      "elapsed_ns": 30842948583
+    },
+    {
+      "target": "Holonics.Physics.ConstitutiveModulation",
+      "Lake_display_lower_ns": 5000000000,
+      "display_grain_ns": 100000000,
+      "elapsed_ns": 35849492161
+    },
+    {
+      "target": "Holonics.Physics.PartitionedHodgeEnergy",
+      "Lake_display_lower_ns": 6900000000,
+      "display_grain_ns": 100000000,
+      "elapsed_ns": 42754825205
+    },
+    {
+      "target": "Holonics.Physics.TemporalHodgeResidue",
+      "Lake_display_lower_ns": 5200000000,
+      "display_grain_ns": 100000000,
+      "elapsed_ns": 47959898368
+    },
+    {
+      "target": "Holonics.Physics.Thermal.ViscousPort",
+      "Lake_display_lower_ns": 3600000000,
+      "display_grain_ns": 100000000,
+      "elapsed_ns": 51561855485
+    },
+    {
+      "target": "Holonics.Physics.Spacetime.StressEnergy",
+      "Lake_display_lower_ns": 8200000000,
+      "display_grain_ns": 100000000,
+      "elapsed_ns": 59770817313
+    },
+    {
+      "target": "Holonics.Physics.Spacetime.Einstein",
+      "Lake_display_lower_ns": 3500000000,
+      "display_grain_ns": 100000000,
+      "elapsed_ns": 63273458859
+    },
+    {
+      "target": "Holonics.Physics.Information.PortWork",
+      "Lake_display_lower_ns": 4600000000,
+      "display_grain_ns": 100000000,
+      "elapsed_ns": 67776226317
+    }
+  ],
+  "projection_error": null,
+  "sorry_rejected": false,
+  "stdout_SHA256": "5bcf8ac557b99888629009ffddb4a532482473fedf30aa940f786e71a316b8c3",
+  "stderr_SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "Framework_Physics_not_executed": true,
+  "claim_scope": "Named producing partition only; actual Framework.Physics consumer acceptance separate."
+}

@@ -1,0 +1,11 @@
+{
+  "label": "complex-ns-framework-producing-owners-20261011-v1",
+  "read_at_UTC": "2026-10-11T18:48:24.861823+00:00",
+  "monotonic_ns": 84768384497666,
+  "MemAvailable_bytes": 19998871552,
+  "native_processes": [],
+  "active_units": "",
+  "reservation_bytes": 8589934592,
+  "enforced_cap_bytes": 8589934592,
+  "maximum_authorized_bytes": 8589934592
+}

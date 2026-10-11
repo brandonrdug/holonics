@@ -1,0 +1,127 @@
+{
+  "passed": false,
+  "label": "complex-ns-framework-producing-plan-20261011-v1",
+  "scientific_job": false,
+  "deferred_lock_busy": false,
+  "final_CPU_ns": 13334028000,
+  "CPU_reading_grain_ns": 1000,
+  "aggregate_CPU_limit_us": 60000000,
+  "final_CPU_source": "systemd retained oneshot CPUUsageNSec after all group processes exit",
+  "CPU_kernel_hard_total_limit": false,
+  "sampled_stop_margin_us": 1000000,
+  "aggregate_CPU_within_limit": true,
+  "no_overshoot_accepted": true,
+  "wall_ns": 16131177861,
+  "projection_ns": 60000000000,
+  "wall_source": "external monotonic_ns through final property read",
+  "quiescent": true,
+  "completion_event": "oneshot start job completed; no polling",
+  "unit_properties": {
+    "Description": "Owned holonics admission complex-ns-framework-producing-plan-20261011-v1 1544b7052ab73acf79251b553cc926ff",
+    "LoadState": "loaded",
+    "ActiveState": "active",
+    "SubState": "exited",
+    "InvocationID": "496aac2a21b14d28a94a99828b836333",
+    "Result": "success",
+    "ExecMainStatus": "0",
+    "ControlGroup": "",
+    "MemoryPeak": "1820889088",
+    "CPUUsageNSec": "13334028000",
+    "TasksCurrent": "[not set]"
+  },
+  "outer_error": null,
+  "unit_start_exit": 0,
+  "unit_start_stdout": "",
+  "unit_start_stderr": "",
+  "config": {
+    "sha256": "160650126f96f693d7b58cb9112342c9c1dffd51cca17bc98c4f0c7996141df9",
+    "bytes": 645186
+  },
+  "receipt_pins": {
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-producing-plan-20261011-v1.REQUEST.json": {
+      "sha256": "d51c3bb619b4f5f09813608f9260fc81ad8ba2edb5bc9985edf7797f252eee07",
+      "bytes": 1034
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-producing-plan-20261011-v1.config.json": {
+      "sha256": "160650126f96f693d7b58cb9112342c9c1dffd51cca17bc98c4f0c7996141df9",
+      "bytes": 645186
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-producing-plan-20261011-v1.host-preflight.json": {
+      "sha256": "71f147692cdbf35f47356586b077a167b7115d6ec987c760cd9ca3a3b2b81e37",
+      "bytes": 350
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-producing-plan-20261011-v1.external-lease.json": {
+      "sha256": "bcd6459f3836c5d889bb43afbd5bb0a209ee111dca1ae3e7b4f99ce42226aea1",
+      "bytes": 486
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-producing-plan-20261011-v1.lease-identity.json": {
+      "sha256": "391b317fbdcf817659611fb7d6c48343b487aeff375a36a5f9973db3c15c4128",
+      "bytes": 564
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-producing-plan-20261011-v1.host-pressure.ndjson": {
+      "sha256": "b6bc3a9926cd96cd982fb00d10dcccea89f6507e11c5db1fdf90ae9813f2dad2",
+      "bytes": 168792
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-producing-plan-20261011-v1.input_seal.json": {
+      "sha256": "eb0707e3c9c5e50953cab47a038c727b373ebaff8e8dcbd3422059f18e73a2bc",
+      "bytes": 418493
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-producing-plan-20261011-v1.memory-growth.ndjson": {
+      "sha256": "74c5219918b0d02da09e732271a779c0e3af43826a1eb7bcdadf55c6dc4d6431",
+      "bytes": 11097
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-producing-plan-20261011-v1.stdout": {
+      "sha256": "1b10c607890d0150b69dcffc862f819d5cbc89d61391f005c07ee2aa99326980",
+      "bytes": 3382607
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-producing-plan-20261011-v1.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-producing-plan-20261011-v1.memory-gate.json": {
+      "sha256": "62d36a808c47ebca0f88ab97a7652a3720b7cb0bc8909f82a61f08652436c41d",
+      "bytes": 120
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-producing-plan-20261011-v1.child-identity.json": {
+      "sha256": "cb99b4fc989eda377e36e950f651e9ba2130c79dc11fa6c1d93f0785f783f157",
+      "bytes": 77
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-producing-plan-20261011-v1.command.stdout": {
+      "sha256": "83ced35d5c267a3acb19bbe54ec0fc0e8053f644120fd131bfd3f9af62c55c69",
+      "bytes": 3381783
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-producing-plan-20261011-v1.command.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-producing-plan-20261011-v1.RESULT.json": {
+      "sha256": "f1a38d801f3a695be6fceec2b751fc3fe8678ddbf1123f915f7d6955280bcaea",
+      "bytes": 916
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-producing-plan-20261011-v1.system-floor.json": {
+      "sha256": "47f26f2f0bb2eb453c669e79aa5dc0de93b22595dd7f5f26fe1afba24bff5453",
+      "bytes": 19494
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-producing-plan-20261011-v1.quiescence.json": {
+      "sha256": "0e3c38847393904e46281542bb1b2aff341ab43d01b39e7479a559f7059f583c",
+      "bytes": 130
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-producing-plan-20261011-v1.output_seal.json": {
+      "sha256": "c3784fbda9bc473f96c69c03f7bced4f5b6c25e95bbb003b31921440257c08c3",
+      "bytes": 20079
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-producing-plan-20261011-v1.publication.json": {
+      "sha256": "fbd52ea954368b8cc45e256fb55b489eb4bba569d5957c7cc20999cf1ec44204",
+      "bytes": 3081
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/complex-ns-framework-producing-plan-20261011-v1.stage-quiescence.json": {
+      "sha256": "fd98d8388fa4e295e35046bf98fb5d93d5dba0295fb8d1e595a2e4728fee7cd9",
+      "bytes": 135
+    }
+  },
+  "launcher_outside_native_group": true,
+  "lease_owner_outside_capped_group": true,
+  "lease_held_through_final_CPU_read_and_publication": true,
+  "stage_passed_before_cleanup": true,
+  "requires_cleanup_acceptance": true
+}

@@ -1,0 +1,40 @@
+{
+  "target": "Holonics.Physics.ConductiveFluidReflection",
+  "wall_ns": 11541134064,
+  "projection_ns": 60000000000,
+  "peak_RSS_KiB": 334796,
+  "module_count": 5105,
+  "bound_path_count": 31272,
+  "source_prefix_inferred_absence_count": 73892,
+  "complete_ordered_import_part_seal": true,
+  "actual_namespace_lookup_verified": true,
+  "compiler_launched": false,
+  "events": [
+    {
+      "phase": "load only reusable source-SHA headers and present-part byte identities",
+      "wall_ns": 920283146,
+      "upstream_path_rows_not_individually_validated": 113092,
+      "reusable_present_paths": 28679,
+      "reusable_headers": 4780
+    },
+    {
+      "phase": "resolve and seal every consumed source and ordered object part",
+      "wall_ns": 6732043228,
+      "module_count": 5105,
+      "bound_path_count": 31265,
+      "reused_headers": 4753,
+      "freshly_parsed_headers": 352
+    },
+    {
+      "phase": "independent namespace validation and complete selected metadata postcheck",
+      "wall_ns": 2148317572
+    },
+    {
+      "phase": "serialize complete reduced current graph",
+      "wall_ns": 1740031018,
+      "bytes": 57598376
+    }
+  ],
+  "unused_upstream_paths_not_reverified": 113092,
+  "same_source_claims_and_resource_enforcement": true
+}
