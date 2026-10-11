@@ -470,10 +470,32 @@ fn reached_contact_storage_reacts_together_and_reenters_on_actual_support() {
     // no motion meanwhile: frozen in practice. On this exact word the deposit re-bases each frozen
     // channel within its commit by the least levels at which its largest carried move takes a
     // coordinate (`Constitution::refined_below_grain`), losslessly, and certifies the refined
-    // successor as it certifies the deposit. Contact 0 refines and lands; contact 1's refinement is
-    // withheld by the committed energy bound, because its rank-one form would grow on the
-    // predecessor's null direction (the endgame record's frozen point F9).
+    // successor as it certifies the deposit. Both contacts refine and land. Contact 1's rank-one
+    // stiffness grows on the predecessor's null direction, which the uniform bound refuses for every
+    // state (the endgame record's frozen point F9); it is certified on the displacement the commit
+    // actually holds (`certify_held_growth`).
     use crate::hnn::constitution::{Carrier, Family};
+    // F9 (the endgame record's frozen point; Lean `Holon/Deposition.held_committed_energy_bound`):
+    // contact 1's stiffness Gram is rank one, and its landed move grows it on the predecessor's null
+    // direction, so no uniform `ε` certifies `K′ ⪯ (1 + ε) K`. The commit holds contact 1's
+    // displacement `u` exactly, and `uᵀ K u > 0`, so the growth is certified on the held state.
+    {
+        use crate::hnn::constitution::certify_storage_growth;
+        let gram = |factor: &ExactRatMatrix| factor.multiply(&factor.transpose().unwrap()).unwrap();
+        let (before, after) = (gram(theta.contact_stiffness(1)), gram(successor.contact_stiffness(1)));
+        assert!(before.rank().unwrap() < before.rows(), "contact 1's stiffness Gram is rank deficient");
+        assert_eq!(certify_storage_growth(&[before.clone()], &[after.clone()]).unwrap(), None,
+            "no uniform ε certifies contact 1's stiffness growth");
+        let u = &reached.states[1][0];
+        let energy = |form: &ExactRatMatrix| -> Rat {
+            u.iter().zip(form.apply(u).unwrap()).map(|(a, b)| a * &b).sum()
+        };
+        let (was, now) = (energy(&before), energy(&after));
+        assert!(was > Rat::zero(), "the held displacement stores energy in contact 1's stiffness");
+        eprintln!("F9 contact 1 held displacement {u:?}: energy before {was}, after {now}, ratio {}",
+            &now / &was);
+        assert_eq!(reading.held_certified, vec![Locus::Channel(1)], "contact 1 is certified on its held state");
+    }
     assert_eq!(reading.refined.iter().map(|r| r.locus).collect::<Vec<_>>(),
         vec![Locus::Channel(0), Locus::Channel(1)], "both channels refine");
     for refinement in &reading.refined {

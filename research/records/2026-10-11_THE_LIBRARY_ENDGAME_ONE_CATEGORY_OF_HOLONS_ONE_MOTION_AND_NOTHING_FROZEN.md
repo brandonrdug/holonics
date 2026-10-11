@@ -852,7 +852,8 @@ owners. Each criterion is an equation or an executable comparison, never a score
        - Open, and named by its owner: a carrier-aware refinement on the charted word, admitted while the refined
          operands stay within the 64-bit word and the 2^127 product certificate. It belongs with F9's state-bound
          certificate in the producer-bound publication path, after G14.
-     - **A new frozen point, F9: the uniform energy bound keeps a silent mode silent.**
+     - **A frozen point, F9: the uniform energy bound keeps a silent mode silent** (repaired for stiffness on the
+       exact word below).
        - Contact 1's refinement is withheld (`RefinementWithheld::UncertifiedStorage`). Its refused form is its
          stiffness Gram, the rank-one `[[9/4, 3/4], [3/4, 1/4]] = c cᵀ` with `c = (3/2, 1/2)`; its storage Gram
          `diag(1/2, 1/2)` is full rank. The test asserts both ranks. The landed move turns `c` to `(3/2 − 2^-22, 1/2)` and grows the form on the
@@ -886,9 +887,29 @@ owners. Each criterion is an equation or an executable comparison, never a score
          own projection: `Compression.Landmark.Context.Tree` compiled in `34831697329` ns against the frozen
          `34378738838` ns unit. That is a projection miss before any Tree query ran, not a refusal. The next read
          changes the declared partition, not the bound.
-       - Owner of the Rust half: the publication path that G14 binds to its producer (`Constitution::published`,
-         `ContactCut` preparation). The certificate reads the held state there: the contact cut's change and the
-         resident's Current. It is the next loop's subject after G14 merges.
+       - **The Rust half, built for stiffness on the exact word** (`hnn::constitution::certify_held_growth`, its
+         reading `DepositReading::held_certified`; the held state reaches it through the loaded witness,
+         `FiniteContactSpans::holding`, from `ContactCut`'s change).
+         - The commit certifies each changed block uniformly where it can.
+         - A contact's stiffness that no uniform `ε` certifies is certified on the displacement `u_a` the commit
+           holds exactly: `u_aᵀ K′ u_a ≤ (1 + ε) u_aᵀ K u_a` at the least declared `ε`.
+         - A zero-energy drift turning into energy (`u_aᵀ K u_a = 0 < u_aᵀ K′ u_a`) is still refused.
+         - Storage keeps the uniform order: the continuation holds its momentum `C w`, not its rate.
+       - **Measured on the fixture.** Contact 1, withheld under the uniform bound alone, now refines 16 levels
+         (`2^-6` to `2^-22`) and lands four entries: stiffness entry 0 takes `−1/2^22`, and the scales take
+         `771/2^22`, `193/2^22` and `771/2^22`.
+         - Its stiffness Gram stays rank deficient before the move, and the uniform certificate returns none. The
+           test asserts both.
+         - Its held displacement stores
+           `50362297561055259657434112690274060151097234449560396009/52016633465647984235226624223774966537825613762359040409600`
+           in the stiffness before the move. The move does not raise it: the ratio after over before is
+           `553739110987537012018849748228378757398948335696451856911789361518304841/553739317698951432902317253835534504002814567620880543834787639459840000`,
+           below one, so it certifies at `ε = 0`.
+         - `held_certified = [Channel(1)]`. Both channels now learn on this fixture.
+       - Still open:
+         - storage reopening, which needs the momentum-held form `πᵀ C⁻¹ π`;
+         - the charted word's held certificate, together with its carrier-aware refinement;
+         - the resident (non-contact) publication path, whose held state is the Current.
      - **Codex's dependency map for the thermal join** (18:47 UTC, after G13's review), kept open at its owners:
        - The HNN thermal join consumes actual word, deposition, pump and dissipative work through shared
          thermal ports and the participating receiver clocks. A reservoir account is not yet the learned

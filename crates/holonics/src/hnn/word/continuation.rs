@@ -499,6 +499,12 @@ impl ContactCut {
         self.next_tick
     }
 
+    /// The displacement each contact holds across the commit (`state[0]` of the cut's change; the
+    /// continuation keeps it exactly), for the commit's held-state certificate.
+    fn held_displacements(&self) -> Vec<Vec<Rat>> {
+        self.change.states.iter().map(|state| state[0].clone()).collect()
+    }
+
     /// [definition; agent-inferred, October 11; the library endgame record §3d] **The free
     /// continuation**: this cut continued on its own producing constitution with no deposit, the foil
     /// a deposited continuation's later readings are read against. It opens on the same change at the
@@ -605,7 +611,8 @@ impl ContactCut {
     ) -> Result<PreparedContinuation<'c>, LandingRefusal> {
         self.binds(admission, source, deposit)?;
         let reach = deposit.reach().ok_or(HnnError::MissingReach)?;
-        let spans = super::finite_gain::FiniteContactSpans::of(&self.operands, self.opened_at, reach)?;
+        let spans = super::finite_gain::FiniteContactSpans::of(&self.operands, self.opened_at, reach)?
+            .holding(self.held_displacements());
         let (successor, publication, committed) = self
             .producing
             .deposited_with_contact_spans_at(deposit, &spans, &admission.candidate.declared)?
@@ -680,7 +687,8 @@ impl ContactCut {
             None => {
                 let (successor, publication) = if self.operands.lattice().is_none() {
                     let spans = super::finite_gain::FiniteContactSpans::of(&self.operands, self.opened_at,
-                        deposit.reach().ok_or(HnnError::MissingReach)?)?;
+                        deposit.reach().ok_or(HnnError::MissingReach)?)?
+                        .holding(self.held_displacements());
                     self.producing.deposited_with_contact_spans(deposit, &spans)?
                 } else {
                     // Historical charted consumer keeps its conditional certificate. It issues
@@ -1479,7 +1487,8 @@ impl ContactCut {
         }
         // The declared step, produced by the native deposit law at its first reach.
         let reach = deposit.reach().ok_or(HnnError::MissingReach)?;
-        let spans = super::finite_gain::FiniteContactSpans::of(&self.operands, self.opened_at, reach)?;
+        let spans = super::finite_gain::FiniteContactSpans::of(&self.operands, self.opened_at, reach)?
+            .holding(self.held_displacements());
         let exponents = self
             .producing
             .first_reach(deposit, &spans)?

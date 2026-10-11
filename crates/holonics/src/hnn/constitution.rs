@@ -4046,6 +4046,11 @@ pub struct DepositReading {
     /// loaded witness (`Constitution::deposited_with_contact_spans`); a charted word keeps its grain. A family that landed there leaves `vanished`. A
     /// declared step reproduces the native deposit's refinement; a first-reach scan publishes nothing.
     pub refined: Vec<GrainRefinement>,
+    /// [definition; agent-inferred, October 11; the library endgame record's F9] **The channels whose
+    /// stiffness growth was certified on the displacement the commit holds** ([`certify_held_growth`]),
+    /// because no uniform `ε` certified it: a silent stiffness mode reopened on a held state with energy
+    /// in it. Empty when every changed form certified uniformly.
+    pub held_certified: Vec<Locus>,
     pub charts: Vec<(Locus, ChartReading)>,
     pub landmarks: u64,
     /// Every loaded resonator gain step the deposit backtracked instead of carrying a gain to
@@ -4105,10 +4110,9 @@ pub struct GrainRefinement {
 }
 
 /// [definition; agent-inferred, October 11] **Why a channel's refinement was withheld**
-/// ([`GrainRefinement`]): the refined storage forms are not certified `Q_(k+1) ⪯ (1 + ε) Q_k` against
-/// the predecessor (a landed move grows a form on the predecessor's null direction, reopening a
-/// silent mode), the refined channel's boost solve is singular, or the refined successor's bits
-/// exceed `B_Θ`.
+/// ([`GrainRefinement`]): the refined storage forms are certified neither uniformly against the
+/// predecessor nor on the state the commit holds ([`certify_held_growth`]), the refined channel's
+/// boost solve is singular, or the refined successor's bits exceed `B_Θ`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RefinementWithheld {
     UncertifiedStorage,
@@ -5912,14 +5916,13 @@ impl Constitution {
     /// withheld, and named.** Each channel's refined successor is certified as the deposit's is: its
     /// storage forms against the predecessor's (`Q_(k+1) ⪯ (1 + ε) Q_k`, `predecessor`) and its
     /// boost's solve. A channel that fails keeps its grain, its moves stay carried and vanished, and
-    /// the reading names it ([`RefinementWithheld`]). Measured on the 462 fixture: contact 1's
-    /// stiffness Gram is rank one (`[[9/4, 3/4], [3/4, 1/4]] = c cᵀ`, `c = (3/2, 1/2)`), the landed
-    /// move turns its range, and no finite `ε` certifies a form that grows on the predecessor's null
-    /// direction; contact 0's stiffness Gram `diag(13/4, 0)` is rank one too, but its landed move
-    /// stays in its range and certifies. A deposit
-    /// therefore cannot reopen a silent storage or stiffness mode under the uniform bound: the
-    /// library endgame record names this frozen point and its repair (a certificate read on the
-    /// state actually held at the commit).
+    /// the reading names it ([`RefinementWithheld`]). The certificate is the commit's own
+    /// ([`certify_held_growth`]): uniform where it can be, and on the displacement the commit holds
+    /// for a contact's stiffness that grows on its null direction. Measured on the 462 fixture:
+    /// contact 1's stiffness Gram is rank one (`[[9/4, 3/4], [3/4, 1/4]] = c cᵀ`, `c = (3/2, 1/2)`) and
+    /// its landed move turns its range, which no uniform `ε` certifies (the endgame record's F9); the
+    /// held displacement stores energy there and the move does not raise it, so it certifies at
+    /// `ε = 0` and lands.
     ///
     /// [definition; agent-inferred, October 11; the forgetting record §5] **A refinement adds
     /// precision, so it is admitted only within `B_Θ`.** The budget's answer forgets carried precision
@@ -5929,6 +5932,7 @@ impl Constitution {
         &mut self,
         vanished: &[(Locus, Family)],
         predecessor: &[ExactRatMatrix],
+        held: Option<&[Vec<Rat>]>,
         retained: &BTreeSet<Locus>,
         budget: u64,
     ) -> Result<Vec<GrainRefinement>, HnnError> {
@@ -5971,8 +5975,13 @@ impl Constitution {
             let mut counted = retained.clone();
             counted.insert(locus);
             let over_budget = candidate.bits_within(&counted) > budget;
-            let withheld = if certify_storage_growth(predecessor, &candidate.storage_forms()?)?
-                .is_none()
+            let withheld = if certify_held_growth(
+                predecessor,
+                &candidate.storage_forms()?,
+                candidate.contacts.len(),
+                held,
+            )?
+            .is_none()
             {
                 Some(RefinementWithheld::UncertifiedStorage)
             } else if let Some(boost) = &candidate.contacts[contact].boost
@@ -7547,6 +7556,10 @@ impl Constitution {
         mode: DepositMode<'_>, prior: PriorStep)
         -> Result<DepositOutcome,HnnError>
     {
+        // The displacements the commit holds (the contact cut's change), when the loaded witness
+        // carries them: the held-state energy certificate reads them (F9).
+        let held: Option<Vec<Vec<Rat>>> =
+            loaded.and_then(|spans| spans.held_displacements()).map(<[Vec<Rat>]>::to_vec);
         if deposit.commit() != self.commit {
             return Err(HnnError::StaleDeposit {
                 staged: deposit.commit(),
@@ -7863,7 +7876,7 @@ impl Constitution {
         // stay carried and named in `vanished`.
         let refined = match (&mode, loaded.is_some()) {
             (DepositMode::Certified | DepositMode::Declared(_), true) => {
-                next.refined_below_grain(&frozen, &self.storage_forms()?, retained, self.budget)?
+                next.refined_below_grain(&frozen, &self.storage_forms()?, held.as_deref(), retained, self.budget)?
             }
             _ => Vec::new(),
         };
@@ -7912,11 +7925,16 @@ impl Constitution {
             .values()
             .flat_map(|at| at.backtracks().iter().cloned())
             .collect();
-        // The committed energy bound at the commit: the storage growth certified by inertia, or the
-        // deposit refused (module header, "The committed energy bound, enforced at the commit").
-        let storage_growth =
-            certify_storage_growth(&self.storage_forms()?, &next.storage_forms()?)?
-                .ok_or(HnnError::UncertifiedStorage)?;
+        // The committed energy bound at the commit: the storage growth certified by inertia, or on
+        // the state the commit holds where the loaded witness carries it (F9), or the deposit refused
+        // (module header, "The committed energy bound, enforced at the commit").
+        let (storage_growth, held_contacts) = certify_held_growth(
+            &self.storage_forms()?,
+            &next.storage_forms()?,
+            self.contacts.len(),
+            held.as_deref(),
+        )?
+        .ok_or(HnnError::UncertifiedStorage)?;
         next.storage_product = &self.storage_product * (Rat::one() + &storage_growth);
         // The budget reads the bits of the resident's retention (record B §8): the loci the
         // admitted family's collapse keeps, which are what the resident holds after it. The collapse
@@ -8011,6 +8029,7 @@ impl Constitution {
             stepped,
             vanished,
             refined,
+            held_certified: held_contacts.into_iter().map(Locus::Channel).collect(),
             charts,
             landmarks: deposit.landmarks().len() as u64,
             backtracks,
@@ -9890,15 +9909,7 @@ pub(crate) fn certify_storage_growth(
     before: &[ExactRatMatrix],
     after: &[ExactRatMatrix],
 ) -> Result<Option<Rat>, HnnError> {
-    let candidates: Vec<Rat> = std::iter::once(Rat::zero())
-        .chain((-20i32..=40).map(|k| {
-            if k < 0 {
-                Rat::new(BigInt::one(), BigInt::one() << (-k) as usize)
-            } else {
-                Rat::from_integer(BigInt::one() << k as usize)
-            }
-        }))
-        .collect();
+    let candidates = growth_candidates();
     let last = candidates.len() - 1;
     let mut least = 0usize;
     for (old, new) in before.iter().zip(after) {
@@ -9929,6 +9940,74 @@ pub(crate) fn certify_storage_growth(
         least = hi;
     }
     Ok(Some(candidates[least].clone()))
+}
+
+/// The declared search of storage growths: `{0} ∪ {2^k : −20 ≤ k ≤ 40}`, ascending.
+fn growth_candidates() -> Vec<Rat> {
+    std::iter::once(Rat::zero())
+        .chain((-20i32..=40).map(|k| {
+            if k < 0 {
+                Rat::new(BigInt::one(), BigInt::one() << (-k) as usize)
+            } else {
+                Rat::from_integer(BigInt::one() << k as usize)
+            }
+        }))
+        .collect()
+}
+
+/// [definition; agent-inferred, October 11; the library endgame record's F9; Lean
+/// `Holon/Deposition.held_committed_energy_bound`] **The commit's storage growth read on the state
+/// it holds.** The commit chain needs `E(x; Q_(k+1)) ≤ (1 + ε) E(x; Q_k)` only at the state `x` the
+/// commit holds; the uniform order `Q_(k+1) ⪯ (1 + ε) Q_k` is one sufficient condition, and under it no
+/// deposit reopens a silent mode (Lean `silent_mode_reopens_only_held`). Each changed block is certified
+/// uniformly where it can be ([`certify_storage_growth`]). A contact's stiffness block that no uniform
+/// `ε` certifies (it grows on `K_k`'s null direction) is certified on the displacement `u_a` the commit
+/// holds exactly (`held`, the contact cut's change), `u_aᵀ K′ u_a ≤ (1 + ε) u_aᵀ K u_a` at the least
+/// declared `ε`. Where `u_aᵀ K u_a = 0 < u_aᵀ K′ u_a`, a zero-energy drift would become energy, and
+/// nothing certifies it. Storage blocks keep the uniform order: the continuation holds their momentum
+/// `C w`, not their rate. Returns the least joint `ε` and the contacts certified on the held state;
+/// `None` refuses.
+pub(crate) fn certify_held_growth(
+    before: &[ExactRatMatrix],
+    after: &[ExactRatMatrix],
+    contacts: usize,
+    held: Option<&[Vec<Rat>]>,
+) -> Result<Option<(Rat, Vec<usize>)>, HnnError> {
+    let (mut joint, mut on_state) = (Rat::zero(), Vec::new());
+    for (block, (old, new)) in before.iter().zip(after).enumerate() {
+        if old == new {
+            continue;
+        }
+        if let Some(epsilon) =
+            certify_storage_growth(std::slice::from_ref(old), std::slice::from_ref(new))?
+        {
+            joint = joint.max(epsilon);
+            continue;
+        }
+        let contact = block / 2;
+        let stiffness = block < 2 * contacts && block % 2 == 1;
+        let Some(u) = held.and_then(|held| held.get(contact)).filter(|_| stiffness) else {
+            return Ok(None);
+        };
+        let energy = |form: &ExactRatMatrix| -> Result<Rat, HnnError> {
+            Ok(u.iter().zip(form.apply(u)?).fold(Rat::zero(), |sum, (a, b)| sum + a * b))
+        };
+        let (was, now) = (energy(old)?, energy(new)?);
+        let epsilon = if now <= was {
+            Rat::zero()
+        } else if was.is_zero() {
+            return Ok(None);
+        } else {
+            let need = &now / &was - Rat::one();
+            match growth_candidates().into_iter().find(|candidate| candidate >= &need) {
+                Some(candidate) => candidate,
+                None => return Ok(None),
+            }
+        };
+        joint = joint.max(epsilon);
+        on_state.push(contact);
+    }
+    Ok(Some((joint, on_state)))
 }
 
 // -------------------------------------------------------------------------------------------
