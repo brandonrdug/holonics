@@ -374,6 +374,14 @@ owners. Each criterion is an equation or an executable comparison, never a score
        `Objects/Parametron.dormant_mode_reopens`).
      - Each chart change carries its transport square, and every admitted reading moves by at most the
        declared tolerance, reported exactly.
+   - **The whole-law re-expression stays open** (Epime's review). An exact chart transport `f′ = Pf` carries
+     the off-support prior `2^k I` to `P(2^k I)Pᵀ`, which is generally anisotropic, and it can carry the
+     executed dyadic `X̂` off its lattice.
+     - The congruence constructor (`holon::deposition::congruence_diagonalization`) supplies a certified
+       chart, but it is not by itself an arbitrary-`P` `NormalLaw` rebase.
+     - The chosen family must either preserve the actual prior and lattice (including located prior
+       motion), or carry the transported prior and chart.
+     - The chart, decoder and residual count toward `B_Θ`, so diagonalizing need not save bits.
    - **Budget:** a budget refusal becomes a forgetting commit, never a stop. It acts on what actually grew,
      which may be the map, the remainders, the chart or the phase statistics as well as the Gram. A content
      forgetting (a coarser `W`) reports its changed readings.
