@@ -30,6 +30,7 @@ mod rebase_boundary;
 mod receiving;
 mod region_moment;
 mod map_carry;
+mod news_face;
 mod recording;
 mod reference;
 mod target_face;

@@ -1049,6 +1049,94 @@ pub struct BoundCarrier {
     pub phase: Vec<(u64, u64)>,
 }
 
+/// [definition; agent-inferred, October 11; the LibriSpeech record §14; Codex's consumer 989b4a18] **A staged
+/// recorded prospect** ([`Reference::recorded_prospect`]): immutable once staged; it binds the pending read and
+/// its commit, the receiving chart `(ring, epoch)`, the reader, the carrier `f`, the recording's continuing point
+/// (ring, coordinate, operands, lattice, clock, state and remainders) and the base `y_free` read from its
+/// zero-drive prospect. Nothing that grows with the stream.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RecordedProspect {
+    pending: PendingId,
+    commit: u64,
+    chart: (usize, usize),
+    reader: crate::hnn::wave::ModalReader,
+    carrier: Vec<Rat>,
+    carry: crate::hnn::word::RecordingCarry,
+    base: Vec<Rat>,
+}
+
+impl RecordedProspect {
+    /// The base `y_free`: the reader's reading of the recording ring's zero-drive prospect.
+    pub fn base(&self) -> &[Rat] {
+        &self.base
+    }
+
+    /// The receiving carrier `f` at the chart's epoch.
+    pub fn carrier(&self) -> &[Rat] {
+        &self.carrier
+    }
+
+    /// The receiving chart `(ring, epoch)`.
+    pub fn chart(&self) -> (usize, usize) {
+        self.chart
+    }
+
+    /// The clock the recording's next hop meets.
+    pub fn clock(&self) -> usize {
+        self.carry.ticks()
+    }
+
+    /// The correction `n = W f` a face stages on this prospect; refused for a face of another chart or reader.
+    pub fn correction(&self, face: &crate::hnn::wave::TargetReceiving) -> Result<Vec<Rat>, HnnError> {
+        if face.chart() != self.chart {
+            return Err(HnnError::Unadmitted {
+                reason: "a target face reads a prospect only at the chart it was founded on",
+            });
+        }
+        face.predict(&self.reader, &self.carrier)
+    }
+
+    /// The prediction `y_free + W f`.
+    pub fn predict(&self, face: &crate::hnn::wave::TargetReceiving) -> Result<Vec<Rat>, HnnError> {
+        Ok(self.correction(face)?.iter().zip(&self.base).map(|(n, b)| n + b).collect())
+    }
+}
+
+/// [definition; agent-inferred, October 11; Codex's consumer 989b4a18] **A recorded arrival**
+/// ([`Reference::recorded_arrival`]): the reading `y` and the news `v = y − y_free` of the hop its prospect
+/// awaited, read for scoring before any deposit, and deposited at most once.
+#[derive(Debug, PartialEq, Eq)]
+pub struct RecordedArrival<'p> {
+    prospect: &'p RecordedProspect,
+    reading: Vec<Rat>,
+    news: Vec<Rat>,
+}
+
+impl RecordedArrival<'_> {
+    /// The reading `y` of the actual successor.
+    pub fn reading(&self) -> &[Rat] {
+        &self.reading
+    }
+
+    /// The news `v = y − y_free`.
+    pub fn news(&self) -> &[Rat] {
+        &self.news
+    }
+
+    /// **Deposit the arrival** under the face's unchanged law: `TargetReceiving::receive(reader, f, v)`, so the
+    /// face's `H = H₀ + Σ f fᵀ`, `B = Σ v fᵀ` and its carried certificate are the existing law's on the news.
+    /// The comparison it descends is `Φ(y_free + W f, y) = ½(v − W f)ᵀ G (v − W f)`. Refused whole for a face of
+    /// another chart or reader, or an arrival off the face's lattices or bound.
+    pub fn deposit(self, face: &mut crate::hnn::wave::TargetReceiving) -> Result<crate::hnn::wave::TargetStep, HnnError> {
+        if face.chart() != self.prospect.chart {
+            return Err(HnnError::Unadmitted {
+                reason: "a target face receives a prospect's arrival only at the chart it was founded on",
+            });
+        }
+        face.receive(&self.prospect.reader, &self.prospect.carrier, &self.news)
+    }
+}
+
 impl BoundCarrier {
     /// The joint phase `φ = Σ_g φ_g Π_(h<g) P_h` and the joint ring's cell count `Π_g P_g`; `None` past `u64`.
     pub fn joint_phase(&self) -> Option<(u64, u64)> {
@@ -1412,6 +1500,95 @@ impl Reference {
             .position(|&e| e == epoch)
             .ok_or(HnnError::Unadmitted { reason: "an epoch of the pending ratio's own phases" })?;
         receiving.receive(reader, &read.carriers[at], observed)
+    }
+
+    /// [definition; agent-inferred, October 11; the LibriSpeech record §14; Codex's consumer 989b4a18, 62bc01df]
+    /// **Stage a recorded prospect** (host `Reference` only, read-only): from the pending slot's kept word, the
+    /// receiving carrier `f` at `epoch` ([`Reference::receiving_carrier`]'s refusals) and the recording's
+    /// continuing point that same word left ([`crate::hnn::word::RecordingCarry`]); its zero-drive prospect
+    /// `F_L(s, r; 0)` on the carry's own operands, lattice, clock, state and remainders, read by `reader`, is the
+    /// base `y_free`. The base is the recording ring's own continuation, a source-side reading newer than `f`: a
+    /// face predicting `y_free + W f` reads the family `{s, r} ∪ {f}`, never the receiver's anchor alone.
+    ///
+    /// Refused unless that carry is the resident's held recording, so a prospect is staged after the pending's
+    /// refine and before the next one. Nothing changes: no live state advances and no tick is recorded.
+    pub fn recorded_prospect(
+        &self,
+        resident: &Resident,
+        pending: &PendingId,
+        epoch: usize,
+        reader: &crate::hnn::wave::ModalReader,
+    ) -> Result<RecordedProspect, HnnError> {
+        let read = self.receiving_carrier(resident, pending)?;
+        let slot = resident
+            .pending
+            .get(pending)
+            .ok_or(HnnError::UnknownHandle { handle: Handle::Pending(*pending) })?;
+        let kept = slot.kept.as_ref().ok_or(HnnError::Unadmitted {
+            reason: "a pending ratio's kept read (a cloned slot reads again)",
+        })?;
+        let at = read
+            .epochs
+            .iter()
+            .position(|&e| e == epoch)
+            .ok_or(HnnError::Unadmitted { reason: "an epoch of the pending ratio's own phases" })?;
+        let carry = kept.word.recording_carry()?;
+        if resident.recording.as_ref() != Some(&carry) {
+            return Err(HnnError::Unadmitted {
+                reason: "a recorded prospect is staged from the read the recording last left, before the next refine",
+            });
+        }
+        let next = carry.free_prospect()?;
+        let base = reader.read([&next[0], &next[1]])?;
+        Ok(RecordedProspect {
+            pending: *pending,
+            commit: kept.commit,
+            chart: (slot.ratio.phases().ring(), epoch),
+            reader: reader.clone(),
+            carrier: read.carriers[at].clone(),
+            carry,
+            base,
+        })
+    }
+
+    /// [definition; agent-inferred, October 11; the LibriSpeech record §14; Codex's consumer 989b4a18] **The
+    /// arrival a prospect awaited** (host `Reference` only, read-only): the resident's recording after exactly one
+    /// recorded hop of the prospect's own ring, coordinate, operands and lattice (clock `+1`), its pending read
+    /// still held at the prospect's commit and the field's commit unchanged, read by the prospect's reader. It
+    /// returns the reading `y` and the news `v = y − y_free` for scoring before any deposit. `v` is the difference
+    /// of two executed carried steps from the same prior carry, so it carries their differing split residuals;
+    /// it is not the unsplit drive image. Refused otherwise.
+    pub fn recorded_arrival<'p>(
+        &self,
+        resident: &Resident,
+        prospect: &'p RecordedProspect,
+    ) -> Result<RecordedArrival<'p>, HnnError> {
+        let slot = resident
+            .pending
+            .get(&prospect.pending)
+            .ok_or(HnnError::UnknownHandle { handle: Handle::Pending(prospect.pending) })?;
+        let held = slot.kept.as_ref().is_some_and(|kept| kept.commit == prospect.commit);
+        if !held || resident.constitution.commit() != prospect.commit {
+            return Err(HnnError::Unadmitted {
+                reason: "an arrival meets its prospect's own pending read at an unchanged field commit",
+            });
+        }
+        let next = resident.recording.as_ref().ok_or(HnnError::Unadmitted {
+            reason: "an arrival reads a held recording",
+        })?;
+        let before = &prospect.carry;
+        let same = next.ring() == before.ring()
+            && next.coordinate() == before.coordinate()
+            && next.operands() == before.operands()
+            && next.lattice() == before.lattice();
+        if !same || before.ticks().checked_add(1) != Some(next.ticks()) {
+            return Err(HnnError::Unadmitted {
+                reason: "an arrival is one recorded hop of its prospect's own ring, coordinate, operands and lattice",
+            });
+        }
+        let reading = prospect.reader.read(next.state())?;
+        let news = reading.iter().zip(&prospect.base).map(|(y, b)| y - b).collect();
+        Ok(RecordedArrival { prospect, reading, news })
     }
 
     /// [definition; agent-inferred, October 10; the departure record §15, B0] **A forward-only

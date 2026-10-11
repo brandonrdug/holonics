@@ -1070,3 +1070,48 @@ Lean `TargetFace`, checked exactly per arrival, not formal-checked] (`hnn::wave:
 - The acceptance conditions hold: first later equality, the full accounting, and the frozen face, online map and
   field commit unchanged.
 - **H1 holds and the usefulness gate fails**, at the ratios above.
+
+## 14. The recorded news face
+
+[definition; agent-inferred, October 11; Codex's consumer 989b4a18 and 62bc01df, fixed by the parent; source
+review pending]
+- **What the prequential test located, descriptively.** The 4c69 later sums are split exactly into the three-term
+  series, over `Z = Σ_later Φ_zero` with `e = p − y_free`, `v = y − y_free` and `cross = −eᵀGv`:
+  - `Σ ½vᵀGv / Z ∈ [559/100000, 560/100000)`;
+  - the continuing face's cross term is below zero's by `(446/100000, 448/100000)`, so its prediction pairs
+    positively with the news;
+  - its `½eᵀGe` exceeds zero's by `(53/10000, 55/10000)`.
+  These are orderings of the passage's terms, not causes. The receiver's joint phase is 0 of 4 on every e61 slot,
+  which excludes variation of that quarter-turn label only.
+- **The law** (atlas `hnn.recorded-news-receiving`).
+  - A prospect is staged from one kept read before the next refine: the receiving carrier `f` and the recording carry
+    the same Word left, refused unless that carry is the resident's held recording.
+  - Its base `y_free = R(F_L(s, r; 0))` is the recording ring's zero-drive prospect on the carry's own operands,
+    lattice, clock, state and remainders, read-only.
+  - The arrival is exactly one recorded hop of the same origin (clock `+1`), read for scoring before any deposit,
+    with news `v = y − y_free`. `v` is the difference of two executed carried steps from one prior carry, so it
+    carries their differing split residuals.
+  - The target face deposits `(f, v)` under its unchanged law, so `Φ(y_free + Wf, y) = ½(v − Wf)ᵀG(v − Wf)`.
+  - The family `{s, r} ∪ {f}` is strictly richer than the receiving anchor alone: the source state is newer than
+    `f`. It is never presented as the restricted predictor.
+  - The translation identity and the read-only prospect's equality with the executed step are owed to #62 as Lean
+    statements.
+- **Fixed acceptance** (before any read), as separate gates:
+  - benefit over the matched free continuation, `Σ_later Φ_continuing < Σ_later Φ_free`, i.e.
+    `Σ_later (½nᵀGn − nᵀGv) < 0`;
+  - continuation learning, `Σ_later Φ_continuing < Σ_later Φ_frozen`;
+  - the structural gates of §13.
+  Nothing is credited against zero.
+  - Passing both establishes a learned correction to the forced part beyond the same free baseline on this
+    sequentially taught passage, and nothing about the old raw face's cause, unseen speakers or a decoded release.
+  - The remainder centre and release radius are printed apart as an upper enclosure relative to the executed
+    updates, never a floor.
+- **Fixture facts.** `v` lies on `2^(−32)`, `f` on `2^(−11)` and the map on `2^(−18)`, so `Wf` lies on its
+  containing grid `2^(−29)`. There is no `2^(−15)` prediction floor. This is availability, not adequacy.
+- **Guards** (`hnn/tests/news_face.rs`):
+  - the free prospect is the executed step's own law and moves nothing;
+  - a staged prospect is blind to the next pressure;
+  - every mismatch is refused whole (stale, before or past its hop, discarded pending, another recording's lattice,
+    another chart or reader, the news off the face's target lattice);
+  - the translated comparison and the deposit are the face's law on the news;
+  - the continuing and frozen faces keep their complete states.

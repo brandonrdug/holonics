@@ -1336,6 +1336,252 @@ fn prequential_pass(b: u32, samples: &[i16], train: usize, held: usize) -> Strin
     )
 }
 
+/// **The recorded news face** (the LibriSpeech record §14; Codex's consumer 989b4a18, fixed by the parent). The
+/// joined fixture on ring 12, pressure only, the same opening, carrier, reader, prior, lattices and carry schedule
+/// as the prequential test. A target face `TargetReceiving` receives the news `v = y − y_free` under its unchanged
+/// law, where `y_free` is the recording ring's own zero-drive prospect, staged natively from the pending's kept
+/// read ([`Reference::recorded_prospect`]); its prediction is `y_free + W f`, a face of the declared richer family
+/// `{s, r} ∪ {f}`. At the last training arrival's close the complete face is cloned: the frozen branch holds; the
+/// continuing branch keeps receiving. On every arrival, in this order:
+/// 1. the prospect is staged and both faces' predictions are read from it BEFORE the next pressure is consumed;
+/// 2. the recorded refine consumes the pressure; the arrival (clock `+1`, same origin) gives `y` and `v`;
+/// 3. every staged prediction is scored against `y`, including arrivals the face refuses or absorbs as statistics
+///    only: `Φ = ½(v − n)ᵀG(v − n) = ½nᵀGn − nᵀGv + ½vᵀGv`, free's `Φ = ½vᵀGv`;
+/// 4. only then does the continuing face take the arrival.
+///
+/// The gates, separate: benefit over the matched FREE baseline, `Σ_later Φ_continuing < Σ_later Φ_free`, i.e.
+/// `Σ_later (½nᵀGn − nᵀGv) < 0`; and continuation learning, `Σ_later Φ_continuing < Σ_later Φ_frozen`. Nothing is
+/// credited against zero. After the passage, an exterior in-sample fixed linear fit of `v` from `f` on the later
+/// pairs is solved and read beside free: a finite linear-fit comparison, never a predictor. Per slot: the stage
+/// nanoseconds, the series terms, the residual vectors `v − n`, the arrival's outcome, and the continuing face's
+/// remainder centre `r f` and release radius `(u/2)·Σ2^(−k)·‖f‖₁`, apart (an upper enclosure relative to the executed
+/// updates, not a floor).
+fn news_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
+    use holonics::hnn::HnnError;
+    use holonics::hnn::field::Current;
+    use holonics::hnn::port::{ExecutionPort, Handle};
+    use holonics::hnn::receiving::ReceivingPhases;
+    use holonics::hnn::wave::{ModalReader, TargetReceiving};
+    use holonics::hnn::{RecordingDeclaration, Reference};
+    use num_traits::{Signed, Zero};
+    const NAMES: [&str; 3] = ["continuing", "frozen", "free"];
+    let started = Instant::now();
+    let (field, theta, source) = joined_field(b);
+    let current = Current::at_rest(&field);
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let reference = Reference::new(64, u64::MAX);
+    let mut resident = reference.mount_with(&field, &current, theta).unwrap();
+    let commit = resident.constitution().commit();
+    assert_eq!(phases.junction_steps() - 1, 1, "ring {b}: one recorded tick per slot");
+    let last = phases.last_epoch();
+    let lattice = Lattice::new(STATE_LATTICE);
+    let features = field.word_lattice().map(|w| w.transient()).expect("the field's word lattice");
+    let t = ladder(b);
+    let a = &t / integer(QUALITY);
+    let width = field.ring(source).width();
+    let identity = ExactRatMatrix::identity(width).unwrap();
+    let material = ResonatorMaterial::new(identity.clone(), identity.scaled(&(integer(4) * (&a * &a + &t * &t))), ExactRatMatrix::zero(width, width).unwrap(), None).unwrap();
+    let port_operands = ResonatorOperands::at_cut(source, &material, &(integer(1) / (integer(4) * &a)), &integer(1), None).unwrap();
+    let reader = ModalReader::identity(&WavePort::at_rest(port_operands.clone(), 0).unwrap(), integer(1), integer(1), integer(1)).unwrap();
+    let rows = reader.width();
+    let pcm = Rat::new(BigInt::from(1), BigInt::from(1) << PCM as usize);
+    let stream: Vec<Rat> = samples[..train + held].iter().map(|&s| Rat::from_integer(s.into()) * &pcm).collect();
+    let wave = MatchedWave::new(port_operands.admittance().clone(), port_operands.hop().clone(), stream).unwrap();
+    let bind = RecordingDeclaration { ring: source, coordinate: 0, lattice: Some(lattice) };
+    let grain: u64 = 1 << PCM;
+    let bound = field.ring(field.receivers()[0].ring).width() as u64;
+    let mut continuing: Option<TargetReceiving> = None;
+    let mut frozen: Option<TargetReceiving> = None;
+    let mut frozen_check: Option<TargetReceiving> = None;
+    // Exterior later moments (Σ f fᵀ, Σ v fᵀ, Σ v vᵀ) for the post-passage fit; never an input.
+    let (mut zl, mut hl, mut ql): (Vec<Vec<Rat>>, Vec<Vec<Rat>>, Vec<Vec<Rat>>) = (Vec::new(), Vec::new(), vec![vec![Rat::zero(); rows]; rows]);
+    let mut face_counts = [[0usize; 3]; 2];
+    // Per phase, per reading: ΣΦ; per face: Σ ½nᵀGn and Σ nᵀGv.
+    let mut sums: [[Rat; 3]; 2] = std::array::from_fn(|_| std::array::from_fn(|_| Rat::zero()));
+    let mut energy: [[Rat; 2]; 2] = std::array::from_fn(|_| std::array::from_fn(|_| Rat::zero()));
+    let mut pairing: [[Rat; 2]; 2] = std::array::from_fn(|_| std::array::from_fn(|_| Rat::zero()));
+    let mut below_free = [[0usize; 2]; 2];
+    let mut available = [[0usize; 3]; 2];
+    let mut counted = [0usize; 2];
+    let (mut quiet, mut over_bound, mut off_lattice) = ([0usize; 2], 0usize, 0usize);
+    let mut first_later_equal: Option<bool> = None;
+    let mut segments: Vec<(usize, [Rat; 3], [usize; 2], usize)> = Vec::new();
+    let mut previous: Option<holonics::hnn::port::PendingId> = None;
+    let (mut from, mut slots) = (0usize, 0usize);
+    while from + 1 <= train + held {
+        let slot_started = Instant::now();
+        let training = from < train;
+        // [1] Stage the prospect and both predictions BEFORE the pressure is consumed.
+        let mut staged = None;
+        if let Some(held_id) = &previous {
+            let prospect = reference.recorded_prospect(&resident, held_id, last, &reader).unwrap();
+            let face = continuing.get_or_insert_with(|| TargetReceiving::founded(&reader, (phases.ring(), last), prospect.carrier().len(), 0, grain, bound, features, lattice).unwrap());
+            if !training && frozen.is_none() {
+                frozen = Some(face.clone());
+                frozen_check = Some(face.clone());
+                zl = vec![vec![Rat::zero(); prospect.carrier().len()]; prospect.carrier().len()];
+                hl = vec![vec![Rat::zero(); prospect.carrier().len()]; rows];
+                println!("§news ring {b}: boundary before target {} (pressure index {from}): the face cloned whole; published {}, statistics-only {}, refused {}", from + 1, face_counts[0][0], face_counts[0][1], face_counts[0][2]);
+            }
+            let corrections: [Option<Vec<Rat>>; 2] = [Some(prospect.correction(face).unwrap()), frozen.as_ref().map(|frozen| prospect.correction(frozen).unwrap())];
+            if !training && first_later_equal.is_none() {
+                first_later_equal = Some(corrections[0] == corrections[1]);
+            }
+            let norm: Rat = prospect.carrier().iter().map(Signed::abs).sum();
+            over_bound += usize::from(norm > Rat::from_integer(bound.into()));
+            staged = Some((prospect, corrections, norm));
+        }
+        let stage_ns = slot_started.elapsed().as_nanos();
+        let refine_started = Instant::now();
+        let (id, _) = reference.refine_recorded(&mut resident, &phases, &wave, from, (from == 0).then_some(bind)).unwrap();
+        let refine_ns = refine_started.elapsed().as_nanos();
+        from += 1;
+        slots += 1;
+        let (mut score_ns, mut learn_ns) = (0u128, 0u128);
+        let mut note = String::new();
+        if let (Some((prospect, corrections, norm)), Some(held_id)) = (&staged, previous.take()) {
+            let score_started = Instant::now();
+            let phase = usize::from(!training);
+            // [2] The arrival: one recorded hop of the prospect's own origin.
+            let arrival = reference.recorded_arrival(&resident, prospect).unwrap();
+            let v = arrival.news().to_vec();
+            let on_lattice = v.iter().all(|x| lattice.contains(x));
+            off_lattice += usize::from(!on_lattice);
+            // [3] Score every staged prediction on this arrival.
+            let vv = half_quadratic(&reader, &v);
+            let gv = reader.metric(&v).unwrap();
+            let mut readings = vec![format!("½vGv {vv}"), format!("‖f‖₁ {norm}, v on 2^(−{STATE_LATTICE}) {on_lattice}")];
+            let mut phis: [Option<Rat>; 3] = [None, None, Some(vv.clone())];
+            for (n, correction) in corrections.iter().enumerate() {
+                let Some(c) = correction else { continue };
+                let nn = half_quadratic(&reader, c);
+                let ng = dot(c, &gv);
+                let residual: Vec<Rat> = v.iter().zip(c).map(|(x, y)| x - y).collect();
+                let phi = half_quadratic(&reader, &residual);
+                assert_eq!(phi, &nn - &ng + &vv, "ring {b}: target {from}: the {} news series", NAMES[n]);
+                let residual: Vec<String> = residual.iter().map(ToString::to_string).collect();
+                readings.push(format!("{} Φ {phi} (½nGn {nn}, nGv {ng}; residual [{}])", NAMES[n], residual.join(", ")));
+                energy[phase][n] += &nn;
+                pairing[phase][n] += &ng;
+                below_free[phase][n] += usize::from(phi < vv);
+                phis[n] = Some(phi);
+            }
+            counted[phase] += 1;
+            quiet[phase] += usize::from(vv.is_zero());
+            for n in 0..3 {
+                if let Some(phi) = &phis[n] {
+                    sums[phase][n] += phi;
+                    available[phase][n] += 1;
+                }
+            }
+            if !training {
+                let index = (from - train - 1) / 2000;
+                if segments.len() <= index {
+                    segments.push((from, std::array::from_fn(|_| Rat::zero()), [0; 2], 0));
+                }
+                let segment = &mut segments[index];
+                segment.3 += 1;
+                for n in 0..3 {
+                    if let Some(phi) = &phis[n] {
+                        segment.1[n] += phi;
+                    }
+                }
+                for n in 0..2 {
+                    if let Some(phi) = &phis[n] {
+                        segment.2[n] += usize::from(*phi < vv);
+                    }
+                }
+                let f = prospect.carrier();
+                for i in 0..f.len() {
+                    for k in 0..f.len() {
+                        zl[i][k] += &f[i] * &f[k];
+                    }
+                }
+                for i in 0..rows {
+                    for k in 0..f.len() {
+                        hl[i][k] += &v[i] * &f[k];
+                    }
+                    for k in 0..rows {
+                        ql[i][k] += &v[i] * &v[k];
+                    }
+                }
+            }
+            score_ns = score_started.elapsed().as_nanos();
+            // [4] Only now does the continuing face take the arrival.
+            let learn_started = Instant::now();
+            let face = continuing.as_mut().unwrap();
+            let outcome = match arrival.deposit(face) {
+                Ok(step) if step.moved => {
+                    face_counts[phase][0] += 1;
+                    format!("continuing face published: absorbed-data J {} → {}, stepped {}, clock {}, statistics bits {}, chart bits {}", step.before, step.after, step.stepped, step.clock, step.statistic_bits, step.chart_bits)
+                }
+                Ok(step) => {
+                    face_counts[phase][1] += 1;
+                    format!("continuing face statistics-only ({})", step.absorbed)
+                }
+                Err(HnnError::CarriedStepRaises { before, carried, .. }) => {
+                    face_counts[phase][2] += 1;
+                    format!("continuing face refused whole: {before} → {carried}")
+                }
+                Err(other) => panic!("ring {b}: the continuing face: {other:?}"),
+            };
+            readings.push(outcome);
+            // The continuing face's remainder centre r f and release radius (u/2)·Σ2^(−k)·‖f‖₁, apart.
+            let carrier = face.carrier();
+            let f = prospect.carrier();
+            let centre: Vec<String> = (0..rows).map(|i| (0..f.len()).map(|j| carrier.remainder(i * f.len() + j) * &f[j]).sum::<Rat>().to_string()).collect();
+            let radius = carrier.lattice().unit() / integer(2) * carrier.release_budget() * norm;
+            readings.push(format!("remainder centre [{}], release radius {radius}", centre.join(", ")));
+            learn_ns = learn_started.elapsed().as_nanos();
+            reference.discard(&mut resident, Handle::Pending(held_id)).unwrap();
+            note = readings.join("; ");
+        }
+        previous = Some(id);
+        assert_eq!(resident.constitution().commit(), commit, "ring {b}: no field or ring material moves");
+        println!(
+            "§news ring {b}: slot {slots}, target {from}: stage {stage_ns} ns, refine {refine_ns} ns, score {score_ns} ns, learn {learn_ns} ns, {} ms; {note}",
+            started.elapsed().as_millis()
+        );
+    }
+    assert_eq!(frozen, frozen_check, "ring {b}: the frozen face is unchanged across the later passage");
+    let later_fit = match hindsight_solve(&zl, &hl) {
+        Ok(star) => format!("in-sample W*_later news objective {} against free's {} (a finite linear-fit comparison, not a predictor)", objective(&reader, &star, &zl, &hl, &ql), sums[1][2]),
+        Err(singular) => format!("{singular}: W*_later unavailable (incomplete; not evidence that no better fit exists)"),
+    };
+    let gate = |a: &Rat, b: &Rat| if a < b { "<" } else if a == b { "=" } else { ">" };
+    let difference = |phase: usize, n: usize| &sums[phase][n] - &sums[phase][2];
+    let rate = |phase: usize, n: usize| if sums[phase][2].is_zero() { "free's sum is zero: difference only".to_string() } else { (&sums[phase][n] / &sums[phase][2]).to_string() };
+    let phase_line = |phase: usize, label: &str| -> String {
+        let mut parts = vec![format!("{label} targets {} (quiet {})", counted[phase], quiet[phase]), format!("free Σ {}", sums[phase][2])];
+        for n in 0..2 {
+            if available[phase][n] == counted[phase] {
+                parts.push(format!(
+                    "{} Σ {} (Σ½nGn {}, ΣnGv {}; minus free's {}, over free's {}; below free {}/{})",
+                    NAMES[n], sums[phase][n], energy[phase][n], pairing[phase][n], difference(phase, n), rate(phase, n), below_free[phase][n], counted[phase]
+                ));
+            } else {
+                parts.push(format!("{} unavailable ({} of {})", NAMES[n], available[phase][n], counted[phase]));
+            }
+        }
+        parts.join("; ")
+    };
+    let segment_lines: Vec<String> = segments
+        .iter()
+        .map(|(start, sum, below, count)| format!("from target {start}: continuing Σ {} free's, Σ {} frozen's; below free continuing {}/{count}, frozen {}/{count}", gate(&sum[0], &sum[2]), gate(&sum[0], &sum[1]), below[0], below[1]))
+        .collect();
+    format!(
+        "§news ring {b}: {slots} slots; first later predictions of the two branches equal: {first_later_equal:?}; carriers over X: {over_bound}; news off the target lattice: {off_lattice}; continuing face per phase [published, statistics-only, refused]: training {:?}, later {:?}; {}; {}; BENEFIT Σ_later continuing {} Σ_later free; CONTINUATION Σ_later continuing {} Σ_later frozen; segments: {}; {later_fit}; frozen branch checked unchanged; commit unchanged; total {} ms",
+        face_counts[0],
+        face_counts[1],
+        phase_line(0, "training"),
+        phase_line(1, "later"),
+        gate(&sums[1][0], &sums[1][2]),
+        gate(&sums[1][0], &sums[1][1]),
+        segment_lines.join(" | "),
+        started.elapsed().as_millis()
+    )
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let started = Instant::now();
@@ -1444,6 +1690,17 @@ fn main() {
             assert!(!samples.is_empty() && samples.len() == extent, "the decoded PCM has the manifest's native extent");
             assert!(train > 1 && held > 0 && train + held <= extent, "a declared training span and a later span within the utterance");
             println!("{}", prequential_pass(b, &samples, train, held));
+        }
+        Some("news") => {
+            // news <in.s16le> <extent> <ring> <train ticks> <later ticks>
+            let samples = read_raw(&args[2]);
+            let extent: usize = args[3].parse().unwrap();
+            let b: u32 = args[4].parse().unwrap();
+            let train: usize = args[5].parse().unwrap();
+            let held: usize = args[6].parse().unwrap();
+            assert!(!samples.is_empty() && samples.len() == extent, "the decoded PCM has the manifest's native extent");
+            assert!(train > 1 && held > 0 && train + held <= extent, "a declared training span and a later span within the utterance");
+            println!("{}", news_pass(b, &samples, train, held));
         }
         Some("calibrate") => {
             // calibrate <train path:extent,...> <ceiling> [threads] [rings]

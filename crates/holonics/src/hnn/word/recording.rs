@@ -135,6 +135,111 @@ impl RecordingCarry {
     pub fn remainders(&self) -> &ResonatorRemainders {
         &self.remainders
     }
+
+    /// The resonator's operands the recording runs on.
+    pub fn operands(&self) -> &ResonatorOperands {
+        &self.operands
+    }
+
+    /// The port's state lattice (`None`: the exact law).
+    pub fn lattice(&self) -> Option<Lattice> {
+        self.lattice
+    }
+
+    /// [definition; agent-inferred, October 11; the LibriSpeech record §14; Codex's consumer 989b4a18]
+    /// **The zero-drive prospect**: the state `F_L(s, r; 0)` the ring's next hop reaches under no pressure,
+    /// by the carry's own operands, lattice, clock, state and remainders. Read-only: the carry, and every
+    /// live state, stay as they are; no tick is recorded.
+    pub fn free_prospect(&self) -> Result<[Vec<Rat>; 2], HnnError> {
+        self.prospect(&Rat::zero())
+    }
+
+    /// The state the next hop reaches under the pressure `incident` on the driven coordinate: the recorded
+    /// tick's own step ([`Word::tick`], the circulator: the pressure alone drives the ring, on the port's
+    /// lattice, at the clock the hop meets), read-only, with each step's certificates enforced.
+    pub(crate) fn prospect(&self, incident: &Rat) -> Result<[Vec<Rat>; 2], HnnError> {
+        let mut drive = vec![Rat::zero(); self.operands.width()];
+        drive[self.coordinate] = incident.clone();
+        let step = self.operands.step(
+            self.ticks,
+            &drive,
+            [&self.state[0], &self.state[1]],
+            &self.remainders,
+            self.lattice.as_ref(),
+        )?;
+        if !step.closes() {
+            return Err(HnnError::Resonator {
+                ring: self.ring,
+                what: "a prospective tick exceeds its chart or split certificate",
+            });
+        }
+        Ok(step.state)
+    }
+}
+
+/// [definition; Codex's review, c2742a32, 5b5148ae] **Every recorded tick completed**, over a Word's parts
+/// (shared by a live Word, [`Word::admit_completed_recording`], and a kept one): refused on a recording whose
+/// tick failed after the Word began to change, and unless the circulation receipts, the full ticks' balances
+/// and the crossings agree (one receipt per full tick, one crossing per full tick and one for an ended Word's
+/// last junction). Nothing otherwise.
+fn completed(recording: Option<&Recording>, passage: usize, balances: usize, ended: bool) -> Result<(), HnnError> {
+    let Some(recording) = recording else {
+        return Ok(());
+    };
+    if recording.broken || recording.ticks.len() != balances || passage != balances + usize::from(ended) {
+        return Err(HnnError::Unadmitted {
+            reason: "a recorded Word whose tick failed partway publishes no carry, receipt or release",
+        });
+    }
+    Ok(())
+}
+
+/// The recording ring's continuing point over a Word's parts ([`Word::recording_carry`]'s law, shared with a
+/// kept Word's read): the clock its next hop meets, the ring's state and remainders as its last hop left them.
+fn carry_of(
+    recording: Option<&Recording>,
+    opened_at: usize,
+    passage: usize,
+    balances: usize,
+    ended: bool,
+    operands: &Operands,
+    resonators: &[Option<Resonance>],
+) -> Result<RecordingCarry, HnnError> {
+    let recording = recording.ok_or(HnnError::Unadmitted {
+        reason: "a recording's carry is read from a recorded Word",
+    })?;
+    completed(Some(recording), passage, balances, ended)?;
+    let resonance = resonators[recording.ring]
+        .as_ref()
+        .expect("a bound recording's ring has its resonance");
+    Ok(RecordingCarry {
+        ring: recording.ring,
+        coordinate: recording.coordinate,
+        ticks: opened_at + passage - usize::from(ended),
+        lattice: recording.lattice,
+        operands: operands.resonators()[recording.ring]
+            .clone()
+            .expect("a bound recording's ring has its resonator"),
+        state: resonance.state.clone(),
+        remainders: resonance.remainders.clone(),
+    })
+}
+
+impl KeptWord {
+    /// [definition; agent-inferred, October 11; Codex's consumer 989b4a18] **A kept Word's recording carry**,
+    /// read-only: the continuing point the Word left, by [`Word::recording_carry`]'s own construction and
+    /// admission, so a pending ratio's carrier and the recording's state are read from the same kept read.
+    pub(crate) fn recording_carry(&self) -> Result<RecordingCarry, HnnError> {
+        carry_of(
+            self.recording.as_ref(),
+            self.opened_at,
+            self.passage.len(),
+            self.balances.len(),
+            self.ended,
+            &self.operands,
+            &self.resonators,
+        )
+    }
 }
 
 impl<'c> Word<'c> {
@@ -250,18 +355,7 @@ impl<'c> Word<'c> {
     /// ticks' balances and the crossings agree (one receipt per full tick, one crossing per full tick
     /// and one for an ended Word's last junction). Nothing otherwise.
     pub(crate) fn admit_completed_recording(&self) -> Result<(), HnnError> {
-        let Some(recording) = self.recording.as_ref() else {
-            return Ok(());
-        };
-        if recording.broken
-            || recording.ticks.len() != self.balances.len()
-            || self.passage.len() != self.balances.len() + usize::from(self.ended)
-        {
-            return Err(HnnError::Unadmitted {
-                reason: "a recorded Word whose tick failed partway publishes no carry, receipt or release",
-            });
-        }
-        Ok(())
+        completed(self.recording.as_ref(), self.passage.len(), self.balances.len(), self.ended)
     }
 
     /// The circulation receipts of the ticks the recording drove, in order.
@@ -307,24 +401,15 @@ impl<'c> Word<'c> {
     /// whose hop has not run (the reception carry's clock, [`Word::reception_end`]); the ring's state
     /// is as its last hop left it either way. Refused unless a recording is bound.
     pub fn recording_carry(&self) -> Result<RecordingCarry, HnnError> {
-        let recording = self.recording.as_ref().ok_or(HnnError::Unadmitted {
-            reason: "a recording's carry is read from a recorded Word",
-        })?;
-        self.admit_completed_recording()?;
-        let resonance = self.resonators[recording.ring]
-            .as_ref()
-            .expect("a bound recording's ring has its resonance");
-        Ok(RecordingCarry {
-            ring: recording.ring,
-            coordinate: recording.coordinate,
-            ticks: self.opened_at + self.passage.len() - usize::from(self.ended),
-            lattice: recording.lattice,
-            operands: self.operands.resonators()[recording.ring]
-                .clone()
-                .expect("a bound recording's ring has its resonator"),
-            state: resonance.state.clone(),
-            remainders: resonance.remainders.clone(),
-        })
+        carry_of(
+            self.recording.as_ref(),
+            self.opened_at,
+            self.passage.len(),
+            self.balances.len(),
+            self.ended,
+            &self.operands,
+            &self.resonators,
+        )
     }
 
     /// [definition; agent-inferred] **Open the next recorded Word** on the change the previous one left
