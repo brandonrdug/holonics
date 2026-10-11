@@ -765,6 +765,23 @@ owners. Each criterion is an equation or an executable comparison, never a score
        and its tree from `331` to `357`, and the forgotten commit-4 constitution still holds `2950` bits.
      - No forgetting law reaches content. Brandon's re-representation (content folded into dormant modes,
        rebuilt on the fly) is that missing law.
+   - **The first material-learning failure, diagnosed** (Epime asked that it not be stepped past). The test
+     `reached_contact_storage_reacts_together_and_reenters_on_actual_support` had failed since before this
+     branch.
+     - All six contact families stepped at their certified `η`, and every one vanished: each move was below
+       its contact lattice's unit, so no coordinate published. The moves are kept exactly as carried
+       remainders.
+     - Contact 0 carries `97132042929219927060527/200719543408750753126117539840000` against the unit
+       `1/16384`. Contact 1 carries `546336630934628431198391/11592121841198414735553331200000` against `1/64`.
+       A coordinate would land only after the order of `10⁵` identical deposits: learning frozen in practice
+       at this grain.
+     - The test now asserts the actual returned form: vanished families, nonzero carried storage remainders on
+       both contacts, and no applied coordinate.
+     - **The repair owed, the grain breathing both ways.** L1 coarsens when the material outgrows `B_Θ`. The
+       converse is a re-base onto a finer lattice when a locus's certified moves persistently vanish below its
+       unit. `Constitution::rebased` exists for channels, and no schedule calls it. Its trigger would be the
+       vanished family with its carried remainder, and its cost the bits the budget then governs (owner:
+       `hnn::constitution`, `deposited_with_contact_spans_at`).
    - **Brandon's requirement is not met by the confidence release.** The first pass builds a small
      confidence-release step at a retained address. That does not complete dormant-mode reconstruction and
      navigation, which stays open and is connected to its owners:

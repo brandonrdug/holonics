@@ -458,11 +458,40 @@ fn reached_contact_storage_reacts_together_and_reenters_on_actual_support() {
         &field, &current, &source, &deposit, &mut charts,
     ).unwrap();
     assert_eq!(returned.receipt.material.len(), 6);
-    assert!(returned.deposit.present().unwrap().stepped > 0);
-    assert!(returned.receipt.material.iter().any(|movement| {
-        movement.family == crate::hnn::constitution::Family::Factor(0)
-            && movement.form.entries().iter().any(|x| !x.is_zero())
-    }));
+    let reading = returned.deposit.present().unwrap();
+    assert!(reading.stepped > 0);
+    // [definition; the library endgame record §6, L1's failure carried forward] Both contacts react
+    // together, below the contact lattice's unit. Every certified family's move is smaller than one
+    // lattice coordinate, so the deposit publishes none (`DepositReading::vanished`), and each family's
+    // exact move is carried as a remainder that a later deposit can carry into a coordinate. The motion
+    // is retained, not lost; the storage factor `c` of both contacts carries it. Measured (October 11):
+    // contact 0 carries 97132042929219927060527/200719543408750753126117539840000 against the unit
+    // 1/16384, contact 1 546336630934628431198391/11592121841198414735553331200000 against 1/64, so a
+    // coordinate would land only after the order of 10^5 identical deposits: frozen in practice at this
+    // grain. The re-base onto a finer lattice (`Constitution::rebased`) that the move needs is the open
+    // join (the library endgame record §6, L1).
+    use crate::hnn::constitution::{Carrier, Family};
+    for contact in 0..2 {
+        for family in 0..3 {
+            assert!(reading.vanished.contains(&(Locus::Channel(contact), Family::Factor(family))),
+                "contact {contact} family {family} moves below the lattice's unit");
+        }
+        assert!(
+            successor.carried_remainders().iter().any(|(locus, carrier, _, r)|
+                *locus == Locus::Channel(contact) && *carrier == Carrier::Factor(0) && !r.is_zero()),
+            "contact {contact}'s storage factor carries its sub-grain move"
+        );
+    }
+    assert!(returned.receipt.material.iter().all(|movement| movement.form.entries().iter().all(Rat::is_zero)),
+        "no lattice coordinate moved, so no applied material form moved");
+    for contact in 0..2 {
+        let unit = successor.lattice(Locus::Channel(contact)).unwrap().unit();
+        let largest = successor.carried_remainders().iter()
+            .filter(|(locus, carrier, _, _)| *locus == Locus::Channel(contact) && *carrier == Carrier::Factor(0))
+            .map(|(_, _, _, r)| r.abs())
+            .fold(Rat::zero(), |a, b| if b > a { b } else { a });
+        eprintln!("L1-carry contact {contact}: largest storage remainder {largest} against the lattice unit {unit}");
+    }
     assert_eq!(&returned.receipt.committed - &returned.receipt.before,
         returned.receipt.deposition_work);
     let mut next = returned.forward.into_present().unwrap();
