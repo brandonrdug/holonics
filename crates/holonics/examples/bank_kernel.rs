@@ -2266,7 +2266,7 @@ fn swap_pass(
     held: &[(String, String, Vec<i16>, Vec<usize>)],
     acquisition: &[usize],
 ) -> String {
-    use holonics::hnn::port::ExecutionPort;
+    use holonics::hnn::port::{ExecutionPort, Handle};
     use holonics::hnn::wave::{DeclaredMetric, TargetReceiving};
     use num_traits::Zero;
     assert_eq!(held.len(), 2, "the balanced 2x2 reads two held utterances");
@@ -2299,6 +2299,8 @@ fn swap_pass(
         let receipt = reference_t.receive_endpoint(&recorded.resident, &transcript, &pending, stage, id, contact, &metric, true).unwrap();
         match &receipt.deposit {
             Some(Ok(step)) if contact.prior_and_absorbed().1 == absorbed + 1 => {
+                // The completed target read leaves the base, so a fork of the base is the complete base.
+                reference_t.discard(&mut transcript, Handle::Pending(pending)).unwrap();
                 println!("§swap hard unit endpoint passage {id} (training): Φ {}, deposit accepted (moved {}), absorbed {:?}; {} ns", receipt.phi, step.moved, contact.prior_and_absorbed(), passage.elapsed().as_nanos());
             }
             other => {
@@ -2311,6 +2313,13 @@ fn swap_pass(
     let contact = contact.expect("a training pair founds the contact");
     let initial = initial.expect("the contact's initial state");
     let frozen = transcript.constitution().commit();
+    // At the fork boundary the base holds no pending or staged read: `Resident::clone` drops a pending slot's kept Word,
+    // so a base with one would not fork whole (the reviewer's f6844934).
+    let (_, _, handles) = reference_t.read(&transcript).unwrap();
+    assert!(
+        handles.iter().all(|(handle, _)| !matches!(handle, Handle::Pending(_) | Handle::Staged(_))),
+        "the frozen base holds no pending or staged read at the fork boundary: {handles:?}"
+    );
     let recorded: Vec<RecordedUtterance> = held.iter().map(|(id, _, samples, _)| record_utterance(b, id, samples)).collect();
     // Each held audio is staged on the frozen base before any fork, under W and under W₀: its own hard unit.
     let staging = Instant::now();
