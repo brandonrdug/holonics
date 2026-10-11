@@ -63,5 +63,10 @@
   "HELD-RELEASE": "<",
   "news BENEFIT and CONTINUATION": "<, mixed segments retained"
  },
- "scope": "teacher-forced read-only projection; no closed loop, emission, transcript or perceptual claim; the held read is an at-rest transfer probe with both faces frozen and no deposit; unique pressure recovery only where the zero-cost fibre is a singleton modulo ker G"
+ "scope": "teacher-forced read-only projection; no closed loop, emission, transcript or perceptual claim; the held read is an at-rest transfer probe with both faces frozen and no deposit; unique pressure recovery only where the zero-cost fibre is a singleton modulo ker G",
+ "memory": {
+  "full_read_charged_group_peak_bytes": "125186048 = 2^12·13·2351",
+  "full_read_wrapper_descendant_rss_kib": "40116 = 2^2·3·3343",
+  "limitation": "the simultaneous R1-only aggregate including the validator's exterior metadata was not independently sampled; the prior shared-slice MemoryPeak 2^33 B is not a new R1 measurement (Codex c0329d5d)"
+ }
 }

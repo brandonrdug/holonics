@@ -1268,6 +1268,9 @@ acceptance FAILED] **The projection read** ([receipt](receipts/2026-10-10-libris
   - On (b) the final face is above the early face. Both stay far above the exterior previous-sample foil, which
     reads the actual previous sample and is no predictor of the machine's.
   - Every independently computed argmin fibre was a singleton at these readings.
+- **Memory.** The full read's charged group peaked at `125186048` B and its wrapper's descendants at 40116 KiB. The
+  simultaneous R1-only aggregate including the validator's exterior metadata was not independently sampled, and
+  the prior shared-slice peak of `2^33` B is not a new R1 measurement.
 - **Scope.** A teacher-forced read-only projection: no closed loop, emission, transcript or perceptual claim. The
   held read is an at-rest transfer probe with both faces frozen.
 - **The run-contract lesson, kept here.** The mathematical conformance and the failed exclusive-resource validation
