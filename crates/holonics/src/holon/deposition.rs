@@ -383,6 +383,22 @@ pub fn dyadic(k: i64) -> Rat {
     }
 }
 
+/// [definition; agent-inferred, October 11; the lobe law and the cross-medium record] **The halving
+/// ends where the step lands nothing.** A step `η` along a direction whose widest entry is `w` moves
+/// each locus by at most `η w`, and a move below half the lattice's unit takes no coordinate there
+/// (`r + δ = q·u + r′` with `q = 0`). Halving a step is a search for one the exact comparison
+/// admits; it ends when the halved step would land nothing at the resolution it is read at: the
+/// halved step `η/2` when `(η/2)·w ≥ u/2`, and `None` otherwise (the step is dropped, as
+/// `hnn::constitution::Constitution::lobe` drops a standing family whose step falls below half its
+/// fine lattice's unit on its widest entry). Each halving halves `η w`, so the search ends within
+/// `⌊log₂(2 η w/u)⌋ + 1` halvings, derived from the step and the lattice and never a literal
+/// (Lean `HNN/Normal.lobe_move_is_null`; the halving's termination is owed in #62). Both consumers,
+/// the HNN's lobe and the cross-medium passage's deposit, call this rule.
+pub fn halved_while_landing(step: &Rat, widest: &Rat, half_unit: &Rat) -> Option<Rat> {
+    let next = step * dyadic(-1);
+    (&next * widest >= *half_unit).then_some(next)
+}
+
 /// [definition; agent-inferred] **The certified step** (module header, "The certified step"): the
 /// unit step's first-order decrease `a = ⟨G, Δ⟩`, its certified curvature `C` along the ray, the
 /// lattice's covector scale `c`, and the largest dyadic `η = 2^k` with `η C ≤ a` and `η c ≤ 1`.
@@ -464,6 +480,14 @@ impl CertifiedStep {
             step: dyadic(self.exponent - 1),
             ..self.clone()
         }
+    }
+
+    /// **The step halved while its halved move still lands** ([`halved_while_landing`]): the step
+    /// with `k − 1`, or `None` once its widest move falls below half the lattice's unit and the
+    /// halved step would land nothing.
+    pub fn halved_while_landing(&self, widest: &Rat, half_unit: &Rat) -> Option<Self> {
+        halved_while_landing(&self.step, widest, half_unit)?;
+        Some(self.halved())
     }
 
     /// Both bounds at the step: `η C ≤ a` and `η c ≤ 1`.
@@ -956,6 +980,33 @@ mod tests {
             CertifiedStep::certify(&a, &integer(-1), &Rat::one()),
             Err(HolonError::Negative { .. })
         ));
+    }
+
+    /// The halving law: a step halves while its halved widest move still reaches half a unit, and
+    /// is dropped at the first halving that lands nothing; the count is `⌊log₂(2 η w/u)⌋ + 1`.
+    #[test]
+    fn the_halving_ends_where_the_step_lands_nothing() {
+        let step = CertifiedStep::certify(&integer(3), &integer(5), &rat(1, 4))
+            .unwrap()
+            .unwrap();
+        assert_eq!(step.step, rat(1, 2));
+        // widest move in units: η·w = 1/2·(3/2) = 3/4; halvings keep 3/8 < 1/2 ⇒ the first is dropped.
+        let widest = rat(3, 2);
+        assert_eq!(halved_while_landing(&step.step, &widest, &rat(1, 2)), None);
+        assert!(step.halved_while_landing(&widest, &rat(1, 2)).is_none());
+        // a wider direction halves while it lands: η w = 1/2·12 = 6, then 3, 3/2, 3/4, 3/8.
+        let widest = integer(12);
+        let mut current = step.clone();
+        let mut count = 0;
+        while let Some(next) = current.halved_while_landing(&widest, &rat(1, 2)) {
+            assert_eq!(next.step, current.step.clone() * rat(1, 2));
+            assert_eq!(next, current.halved());
+            current = next;
+            count += 1;
+        }
+        // ⌊log₂(2·6)⌋ = 3 halvings land; the 4th (3/8 < 1/2) is dropped.
+        assert_eq!(count, 3);
+        assert_eq!(current.exponent, step.exponent - 3);
     }
 
     /// A dyadic face at a few significant bits encloses its value: `1/3` at 4 bits lies in

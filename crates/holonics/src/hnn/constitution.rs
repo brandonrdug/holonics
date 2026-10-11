@@ -562,8 +562,8 @@ use crate::hnn::ring::{
 };
 use crate::hnn::word::ReceptionCarry;
 use crate::holon::deposition::{
-    CertifiedStep, CommittedEnergyBound, JointReading, root_ceiling, schur_norms, significant,
-    span_factors, spectral_norm, sqrt_ceiling,
+    CertifiedStep, CommittedEnergyBound, JointReading, halved_while_landing, root_ceiling,
+    schur_norms, significant, span_factors, spectral_norm, sqrt_ceiling,
 };
 use crate::ratio::linear::inertia::{SymmetricForm, inertia};
 use crate::ratio::linear::vector::{
@@ -8464,10 +8464,10 @@ impl Constitution {
                 {
                     continue;
                 }
-                let next = step * rat(1, 2);
                 halvings[index] += 1;
                 halved = true;
-                steps[index] = (&next * widest(gradient) / scale >= *half_fine).then_some(next);
+                // The halving law both deposits share (`holon::deposition::halved_while_landing`).
+                steps[index] = halved_while_landing(step, &(widest(gradient) / scale), half_fine);
             }
             if !halved {
                 return Err(HnnError::Carrier {

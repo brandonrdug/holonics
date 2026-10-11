@@ -29,6 +29,8 @@ arrival. No owner reads the fixture, and no routine computes what the globe repo
 | `physics::fluid::medium::port` (`PressurePort`) | one vertex and a one-port ring; the parts' check read the raw advance | a boundary of distinct vertices joined to a bank with one port per vertex, `(⊔_j N_(v_j)) ⋈ bank` by `Holon::interconnect`; the whole's and the bank's advances are the checker's issues (`check_declared_advance`, G14); an arrival at a boundary vertex enters the boundary's inflow |
 | `receiver::globe` (`CausalChord::second_order`, `GaussianChart`, `PhaseSeries`) | the globe of a bank behind a boundary was built only inside `hnn::wave`; a mode had no chart in which to read its phase and whole turns | the chord of `C ẍ + D ẋ + K x = P u` read at the boundary; a simple line whose residue field is `ℚ(i)` reads a state as `φ(α r + β A r) = α + βλ ∈ ℚ(i)`, `φ(Av) = λφ(v)`, anchored at the mode's response to its first boundary channel; the series of points, quadrances and the windings of `log(φ_t : 1)` continued through the passage (`ratio::LogRatio::continued`) |
 | `holon::deposition` (`land_on_grain`, `GrainLanding`) and `hnn::constitution` (`Lattice::levels_to_land`, `Lattice::finer`) | the grain that follows a move existed only for the HNN's contact channels, with its law inline in `refined_below_grain` | the refinement law is one `Lattice` method, read by the HNN channel (unchanged behaviour) and by a holon locus's landing: `r + δ = q·u + r′`, and a nonzero move that takes no coordinate refines the locus's grain by the least `j` with `u·2^(−j)/2 < |r + δ|` |
+| `receiver::reception::continuation` (`IssuedComparison`, `ComparisonReturn`; `JointProducer::{compare, recompare, answer, return_storage_under}`) | the producer bound a continuation to its source and clock, and left the comparison, its covector and the material selection to each consumer | **one issued comparison**: the producer issues it from its own law, source and clock identities, the receiver chart, the consumer's declaration of the producing law (a value), the baseline `φ` and the consumer's differential payload; it issues the return for it (same baseline, same chart); it publishes a storage successor only under a return it issued, on its present law, consuming the return by value (neither type is `Clone`: once per issued binding value) after the public check `check_publication`; and it re-issues a comparison of an equal declaration afresh (`recompare`, the current-producer comparison). **Its first and only consumer today is the acoustic passage.** The HNN keeps its own sealed, Field-specific `ComparisonCore` with asynchronous issuer staging (G14), and shares with the passage only the lobe/grain halving law below. The HNN's adoption of `IssuedComparison` is open; its missing term is that `ComparisonCore`'s provenance core would hold an `IssuedComparison` |
+| `holon::deposition` (`halved_while_landing`, `CertifiedStep::halved_while_landing`) and `hnn::constitution` (`Constitution::lobe`) | the halving of a step had its end inline in the HNN's lobe, and a literal (64) in the passage | the one rule both call: a step halves while its halved widest move still reaches half a lattice unit, and is dropped where it would land nothing |
 | `physics::fluid::medium::passage` (new submodule of the medium owner: `Bank`, `CrossMediumPassage`, `ReceivingFamily`, `Continuation`) | nothing ran the pieces as one continuing Holarchy | the passage below |
 
 [definition; agent-inferred] **The passage.** The medium under its acoustic law and the bank behind its boundary are
@@ -47,7 +49,8 @@ news  executed − free = forced passage from rest, state by state and face by f
 G14   bank's bound step (JointProducer::interact) = the port's checked bank advance
 return  the chart's forward = the executed forced tick, every tick;  ⟨g, Δ⟩ = Σ_t ⟨n_t, δn_t⟩ on the tangent passage
 finite  φ(θ′) − φ(θ) = ⟨g, Δθ⟩ + Σ_t (h/2)⟨μ_t, ΔG(e_t + e_(t+1))⟩ + ½Σ_t |n′_t − n_t|²
-step  ηC₀ ≤ a, ηc ≤ 1, then admits(C_η) at the landed θ′: φ(θ′) ≤ φ(θ) − ½ηa exactly
+step  ηC₀ ≤ a, ηc ≤ 1, then admits(C_η) at the landed θ′: φ(θ′) ≤ φ(θ) − ½ηa exactly;  halve while (η/2)·w ≥ ½ (w the widest |Δ_k|/u_k)
+issue  a perception is an issued comparison: returned/deposit read it only on the producer that issued it, on its present law; deposit publishes under the return the producer issued for it
 later  the later arrival's score = the certifying probe's φ(θ′), exactly
 C5    continuing, warm and cold remounts: equal perceptions, deposits and continuations
 C8    torus translated, rings permuted: equal balances, news, mode readings, steps; covector and landings permuted
@@ -74,6 +77,15 @@ predict it, and no such participant is built here (§4).
   `φ(θ′) ≤ φ(θ) − ½ηa`.
   - The first version probed the ray's own point `θ + ηΔ`, and its stiffness carried the covector's thousand-bit
     digits into every probe tick. That run passed its projection and is reported incomplete (§7).
+- Halving ends by the lobe law, with no literal bound. A step not admitted at the material it publishes is halved by
+  `holon::deposition::halved_while_landing`, the rule `Constitution::lobe` also calls: the halved step is kept while
+  its widest move in the units of the weights' grains, `η·max_k |Δ_k|/u_k`, still reaches half a unit, and otherwise
+  it lands nothing at the bank's grains, is dropped, and the deposit is refused. Each halving halves `η·w`, so the
+  search ends within `⌊log₂(2ηw)⌋ + 1` halvings of the certified step, a count derived from the step and the grains.
+  The certified step itself is not subject to the rule: a certified step below every grain lands by the grain's
+  refinement, so learning continues at convergence, and the rule bounds only the search for a smaller admitted step.
+  [agent-inferred; reason: the lobe law is the existing owner of this ending, and the passage's grain follows a move,
+  so a literal bound had no derivation. The 64 it replaces was never reached on this fixture.]
 - Grain: each weight's grain is the coarsest dyadic lattice holding its founding value, the declaration's own, not a
   tuned one.
 - F9's first branch: the founding storage form `blockdiag(K, C)` is declared full rank and checked by exact inertia,
@@ -215,8 +227,61 @@ equal continuations. The second deposit's weights are `1/64`, `61/16` and `257/6
 
 Each remount opens the bank's state through a producer declared at the continuation's clock reading
 (`JointProducer::open` refuses another commit), and re-founds the port's Holarchy from the founding declaration
-with the carried material on its grains. The continuation carries no producing-return data: each return is read
-afresh from its own perception's forced passage, with no tape.
+with the carried material on its grains. The persisted continuation carries no producing-return data. Each
+return is read from its own perception, which holds the forced passage's trajectory (state per tick) for the span
+of that return: a span-local trajectory adjoint, not a tape-free moment form. The joins to the navigator's
+source-moment and clocked-ring owners, whose adjoints need no trajectory, are not made here.
+
+**Consumer boundaries, repaired after Codex's source review** (October 11):
+- **Remount** checks the continuation whole. The medium point lies on the torus's vertices and edges. The bank
+  state has two coordinates per node. Under the acoustic law every tick is a shear tick that advances the bank
+  once, so the bank's commit equals the medium's clock. `Bank::certify` requires exactly one grain and one carried
+  remainder per stiffness weight. Before this, an empty grains or carried row was accepted, and the next deposit
+  could index past it.
+- **The perception is an issued comparison** (October 11, after Codex's source review and its common-owner review).
+  Every field of `Perception` and `Covector` is private. The passage issues the comparison at the end of a
+  reception through `JointProducer::compare`, with the baseline `φ` and the forced passage as its payload; `score`
+  is the issued baseline, not a field a caller can replace. `returned` and `deposit` read it only on the producer
+  that issued it, on its present law (`JointProducer::issued`, by the law, source and clock identities); the
+  deposit publishes its successor under the return the producer issued for it
+  (`JointProducer::return_storage_under`, which calls the public `JointProducer::check_publication` and takes the
+  return by value). Neither `IssuedComparison` nor `ComparisonReturn` is `Clone`, and both are owned values with no
+  borrow, so a consumer that stages its deposit at another call (the HNN's asynchronous issuer staging) carries the
+  binding into the staging and calls `check_publication` where it publishes. The one-time claim is exactly: a
+  return is consumed once per issued binding value, by value at `return_storage_under`; a cloned producer issuing
+  an equal replacement is a new issuance, refused only where the occurrence identity (the law, source and clock)
+  differs; `finite_return` reads only the return issued for the comparison it compares
+  (`ComparisonReturn::answers`). Before this, a caller could replace `score` and have the step admitted against a
+  baseline that was not the produced `φ`, and could pass any covector to the finite return. The interim `authentic`
+  check is deleted.
+- **What the common owner guarantees, and what it does not.** `JointProducer::compare` accepts a caller's baseline
+  and payload, `answer` a caller's return payload, and `return_storage_under` checks the issued identity and
+  delegates to `return_storage`. Those are provenance guarantees (which producer, law, source, clock and receiver
+  chart issued what) and the same-chart storage certificate. The numerical relation between `φ` and `g` is owned by
+  the passage's private `Perception` and its executed accumulation. The declared trust boundary is the consumer's
+  declaration value, baseline, payload and receipt law; the consuming checks are the `Arc` identities of the law,
+  source and clock, equality of the receiver chart, equality of the baseline in `answer`, and for `recompare` equality
+  of the declaration, chart and baseline.
+- **The binding keys on the producing law's declaration, not on the occurrence.** Equal primal trajectories do not
+  identify a coordinate return (Codex's counterexample, in `equal_primal_trajectories_do_not_identify_the_coordinate_return`):
+  one node, incidence `[1; 2]` against `[2; 1]`, capacities and stiffness weights `[1, 1]`, no dissipation, `P = [1]`.
+  Both give `C = K = 5` and the same trajectories, news and score `φ = 30957184357351857409 / (2²³·43¹⁰)`, and the returns
+  `[a, 4a]` and `[4a, a]` with `a = 85920207917975613903 / (2²³·43¹¹)`. A perception of the one is refused by the
+  other, directly and by `recompared`, because the declarations differ (the incidence coordinates are in the
+  declaration, by value).
+- **The current-producer comparison.** A perception produced elsewhere under an equal declaration (the medium,
+  placement, incidence coordinates, receiving family and producing weights, by value) is refused by direct
+  consumption and consumed through `CrossMediumPassage::recompared`: this passage runs its **own** forced response
+  from rest under its present law and issues its own comparison for it (`JointProducer::recompare`), whose baseline
+  must equal the foreign one's. This is an equivalence of openings under the linear acoustic law, checked at every
+  reception (the news is the forced passage from rest whatever the Holarchy carried) and under unchanged material:
+  it is not the HNN's opening/commit rule, which the passage does not copy, and no endpoint of the foreign passage
+  is reversed. A comparison after a material update is read afresh at the contemporary material, never by reusing
+  an old covector: a perception of the predecessor law is refused by `returned`, `deposit` and `recompared`.
+- **A learning bank's stiffness weights are strictly positive.** This is the consumer's own hypothesis: the
+  deposit's trust scale divides by each weight. Full-rank storage does not imply it. Codex's counterexample is one
+  node with incidence `[1; 1]` and capacities and stiffnesses `[1, 0]`, where `diag(K, C) = I` with a zero
+  branch.
 
 **(f) Faces (C8).** The torus translated by `(2, 3)` and the rings reordered `(contact, S₂, S₁)`:
 - **What moves:** the boundary vertices (indices `[5, 1] → [19, 21]`), the arrival vertex (`21 → 5`), the ring order
@@ -249,11 +314,15 @@ boundary and arrival, from rest, against the acoustic law, for 6 turns.
   Every successor is checked again.
 - `returned` refuses a perception produced under another law: a return uses its producing operands.
 - The return's chart refuses to be used unless its forward reproduces every executed tick exactly.
-- `deposit` refuses an unadmitted step after 64 halvings. It never raises a limit.
+- `deposit` refuses a step that is not admitted at the material it publishes before its halved step lands nothing at the
+  bank's grains. The halving ends by the grain law (below), with no literal bound.
+- `returned`, `deposit` and `finite_return` refuse a perception or a return another producer issued, or one issued
+  under a law the producer has since replaced; `recompared` refuses a perception of another declaration.
 - `PressurePort::attach` refuses a repeated vertex, a bank whose port count is not the boundary's, the complex fibre,
   and the loaded ring (the Holarchy owner's refusal, G2).
 - `tick_with_port` refuses an arrival off the shear tick: a source acts in the divergence shear.
-- `finite_return` refuses two passages of different arrivals.
+- `finite_return` refuses two passages of different arrivals, a return issued for another comparison, and a
+  perception of another founding declaration.
 
 
 ## 4. What this checkpoint does not claim (Codex's condition 5)
@@ -291,6 +360,9 @@ Owed in #62, none written here:
   `hstep` is `ηC_η ≤ a`.
 - The grain landing at a holon locus reads `HNN/LatticeDeposit/Rebase.rebase_lands_of_half_lt`, which is queued for
   its check.
+- The halving's end: a dyadic step halved while `η w ≥ u/2` ends within `⌊log₂(2ηw/u)⌋ + 1` halvings, and the step
+  it drops moves nothing (shared by `Constitution::lobe`, whose null move is `HNN/Normal.lobe_move_is_null`; the
+  count is not stated there).
 
 
 ## 6. Recorded failures checked
@@ -307,8 +379,11 @@ Each choice, with the recorded failure it could repeat:
   acoustic law's return is exact with its finite cross term, and the omitted transport is measured.
 - **An uncertified deposition step.** The step is admitted at its own ray by an exact secant. The storage growth is
   certified by the producer, and the finite identity closes exactly.
-- **A refusal answered with a larger limit.** The halving bound is fixed at 64 and was never raised. No run was
-  relaunched with a larger deadline.
+- **A refusal answered with a larger limit.** No run was relaunched with a larger deadline, and the halving has no
+  literal bound: it ends by the grain law (below).
+- **A located cause carried unrepaired into a new consumer** (the equal-trajectory counterexample). The comparison
+  is bound to the declaration of the law that produced it, so equal primal readings do not stand in for the
+  coordinate return.
 - **A design thought in the programming language.** The bank is a parametron behind a boundary, the reading is lines
   and their charts, and the move is a landing on a grain.
 
