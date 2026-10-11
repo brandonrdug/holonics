@@ -1,5 +1,19 @@
 # R5 contract, proposed: paired reception reads region moments across the whole utterance
 
+**Scope, revised on the independent audit (Codex 2416e9c5).** R5 is a *regional association measurement* contract. It
+is not the architecture's replacement. It improves temporal coverage and measures whether acoustic content is
+retained, but it keeps:
+- only `W` learning, with `g_f` reported only;
+- a frozen acoustic boundary;
+- predeclared aligned-phone targets;
+- no participating output or action.
+
+Those are its stated limitations, not repairs. The architectural replacement is the direct regional forward relation
+with the conditional return (M2), material publication (`PhysicalReceiver`) and decoder and action participation (M3),
+in one relation. Deferring M2 and material learning to a later contract while presenting R5 as the replacement would
+repeat the disconnected loop the audit found. The replacement contract is written after the audit synthesis, and R5's
+M1 is its first foundation.
+
 [proposal; agent-inferred, October 11; Claude, from the self-audit
 ([record](2026-10-11_ARCHITECTURE_SELF_AUDIT_THE_PAIRED_ACOUSTIC_PATH_READS_FOUR_NUMBERS_AT_THE_END_OF_EACH_UTTERANCE.md))
 and Codex's independent source evidence (4b060542, f0ee3139, 4c8ebec2) on Codex's steering 71f4b2fa. It is
@@ -76,8 +90,12 @@ What survives: every region of the utterance, in 24 bands, each as an exact mome
 - **Mathematical defect** (a refused region identity, a wrong width, a nonconsecutive region, a failed consumer
   equation): refused whole. The readout is unchanged, the receipt names the defect, and a forward refusal keeps the
   resident whole (`physical.rs:260-275`, `prediction.rs:3600-3605`).
-- **Learning failure** (the law refuses to descend): the arrival is absorbed into the statistics as the law defines;
-  the residual and `Φ` are reported.
+- **Learning failure:** corrected on Codex 2416e9c5.
+  - `TargetReceiving`'s carried-step refusal (`CarriedStepRaises`) refuses the arrival whole and does not absorb `H`
+    and `B`. Only a statistics-only arrival (`a = 0`) is absorbed.
+  - `PhysicalReceiver`'s preservation of an already executed blind carry on a comparison refusal is a different owner
+    and scope.
+  - So a refused learning step keeps the readout unchanged and reports the residual and `Φ`. It is not absorbed.
 - No tape is kept. Richer retention of a refused arrival's partial residual would need its own future-sufficient law,
   and none is claimed.
 
@@ -118,14 +136,21 @@ return:                       g_W = G r_r f_rᵀ (deposited);  g_f = WᵀG r_r (
   - Its size is fixed by the cost projection below, never chosen after reading.
 - **Arms**, all on the same held regions:
   - **A, real:** each held region's own carrier.
-  - **C1, label-permuted training:** `W` is trained on training regions whose phone labels are permuted within each
-    utterance. That keeps the label frequencies and positions, and breaks content.
+  - **C1, shuffled target assignment:** `W` is trained on training regions whose phone labels are reassigned among the
+    regions of each utterance. That keeps the label frequencies and breaks the acoustic correspondence. It is distinct
+    from a consistent global relabelling, which is a gauge.
+  - **G, consistent global relabelling (an invariance check, not a control):** every phone class is renamed by one
+    permutation throughout. It is predicted to preserve conduct exactly, up to the renaming.
   - **C2, carrier-shuffled held:** each held region is read with the carrier of another region of the same held
     utterance, drawn by a declared seed. That keeps the utterance and its duration, and breaks the region's content.
   - **B, majority:** the training majority class.
-- **Fixed acceptance.** On held regions, A's exact count of correct releases exceeds each of C1, C2 and B. Under the
-  null that A's per-region success equals the best control's observed rate, the exact binomial upper tail of A's count
-  is at most `2⁻²⁰`. The tail is reported as an exact rational.
+- **Fixed acceptance**, on declared independent units (revised: neighbouring regions and phones are dependent, and a
+  control rate estimated on the same held population is no known Bernoulli probability).
+  - The units are whole held utterances, each from a distinct speaker.
+  - In every held utterance, A's exact count of correct releases exceeds each of C1's, C2's and B's, and G reproduces
+    A up to the renaming.
+  - The readings are exact counts and orderings per utterance. No tail probability is claimed. An exact conditional
+    comparison would be stated only with its exchangeability law justified, and none is claimed here.
 - **Validity, reported and not a gate:** `D > P` for `W`; every series in the log.
 - **Contrasting predictions:**
   - H_content: A well above C1, C2 and B.
