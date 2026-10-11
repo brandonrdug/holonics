@@ -8,7 +8,7 @@
 //! (`Holarchy/Reception.JointLaw.Q`). The joint law of two Holons joined at ports is a
 //! Holarchy's whole ([`JointLaw::of_holarchy`]). One admitted joint step **is solved** from the
 //! law, never taken as an input: the Dirac-form implicit-midpoint step of
-//! [`ReferenceHolon::commit`], refused with `NotUniquelySolvable` or `Inconsistent` exactly when
+//! [`ReferenceHolon::commit_balance`], refused with `NotUniquelySolvable` or `Inconsistent` exactly when
 //! the step does not determine the motion (Lean `Holarchy/Reception.interact`, `interact_ok_iff`:
 //! a singular step matrix `1 − (h/2)(J − R)Q` is refused).
 //!
@@ -140,6 +140,16 @@ impl JointLaw {
     /// `ẋ_R = C ē_S`, `ẋ_S += −Cᵀ ē_R`. The joint structure is the source's Dirac structure with
     /// the source storage flow read as `f_S − Cᵀ e_R`, plus the rows `f_R + C e_S = 0`; it is
     /// re-certified Dirac. Named ports, the complex and the navigators stay with the source.
+    ///
+    /// [definition; agent-inferred, October 11; G14] **Scope: a zero-storage specialization, not a
+    /// cellular receiver join.** The joint law is a port Holon of the pair (one Dirac structure, the
+    /// source's storage and resistance widened by zero receiver storage, its active relation and
+    /// pump): the receiver has no complex, connection, interior chain, port faces, named ports,
+    /// navigators or restrictions, and no [`Gluing`](crate::holarchy::Gluing) joins it to the
+    /// source, so [`JointLaw::law`]'s Holon is not a [`Holarchy`] whole and carries none of the
+    /// join's retained constituents. A consumer that admits it as a full Holon of the receiver's
+    /// join states this scope at admission; the join of a source and a cellular receiver at ports is
+    /// [`JointLaw::of_holarchy`].
     pub fn reading(source: &ReferenceHolon, reader: &ExactRatMatrix) -> Result<Self, HolonError> {
         let holon = source.holon();
         refuse_mass(holon)?;
@@ -265,7 +275,11 @@ impl JointLaw {
                 found: face.source.columns() + face.receiver.columns(),
             });
         }
-        let advance = self.law.advance(state, input)?;
+        // [G14] The joint step continues only a word the scheme-specific checker has read: the
+        // reference law's candidate is checked against its declared scheme, step and input
+        // (`HolonLaw::checked_advance`) before any of it is published.
+        let checked = self.law.checked_advance(state, input)?;
+        let advance = &checked.advance;
         if !advance.balance.is_exact() {
             return Err(HolonError::ConformanceFailed {
                 what: "the joint balance closes",
@@ -292,10 +306,10 @@ impl JointLaw {
                 commit: advance.state.commit,
                 face: face_after,
                 face_motion: motion,
-                boundary: self.law.kinds(&advance)?.external,
+                boundary: self.law.kinds(advance)?.external,
                 stored_before: self.stored(before, state.commit)?,
                 stored_after: self.stored(after, advance.state.commit)?,
-                balance: advance.balance,
+                balance: advance.balance.clone(),
                 unresolved: UnresolvedFibre {
                     point: receiver_after.to_vec(),
                     directions,

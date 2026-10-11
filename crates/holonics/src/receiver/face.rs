@@ -533,14 +533,41 @@ impl Reading for LinearReading {
     }
 }
 
-/// **The width of a receiver reading over a compatible family.**
+/// **The width of a receiver reading over a compatible family, as the machine's emission reads
+/// it.**
 ///
 /// Lean counterpart: `Foundation/ReceiverRelease.width`.
 ///
-/// [implemented-exact] Every field is private. The constructors are [`width_over_readings`] and
-/// [`Self::declared`], which refuses a negative diameter or an attaining witness incoherent with its
-/// own `read` count, so a forged width cannot be handed to
-/// [`crate::receiver::release::LawfulOptions::assemble`].
+/// [implemented-exact; G14] **Owner-issued, not caller-declared.** Every field is private, and a
+/// value exists only where a library owner computed the width from what it read:
+/// - [`width_over_readings`] reads each face of an enumerated family and takes the attained
+///   diameter;
+/// - `ReceiverWidth::issued`, crate-private, is the constructor of an owner that bounded the width
+///   by its own certificate: the HNN's receiving fibres (`hnn::port::release_width`), the draw's
+///   interval enclosure ([`crate::receiver::release::draw`]), the chaser's capture basin, a repaired
+///   cell's compatible family. It checks structural coherence only (a diameter is nonnegative, a pair
+///   indexes the family, a coordinate indexes the enclosure, a point has width zero); the
+///   certificate is the issuing owner's, and its scope is that owner's hypotheses.
+///
+/// This is the only width [`crate::receiver::release::LawfulOptions::assemble`] takes, so a
+/// [`crate::receiver::release::ReleaseReturn::Released`] is minted only from a width an owner of
+/// this crate issued. A width a caller outside the crate asserts is a [`DeclaredWidth`]: a different
+/// type, whose assumptions are its own, which cannot be assembled into an emission (the guard
+/// below), and which `ReceiverWidth` cannot be built from outside the crate:
+///
+/// ```compile_fail,E0624
+/// use holonics::ratio::integer;
+/// use holonics::receiver::face::{DiameterNorm, ReceiverWidth, WidthWitness};
+///
+/// let _ = ReceiverWidth::issued(
+///     "a receiver",
+///     "a family nobody read",
+///     DiameterNorm::Supremum,
+///     integer(0),
+///     WidthWitness::Point,
+///     2,
+/// );
+/// ```
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReceiverWidth {
     receiver: String,
@@ -551,10 +578,47 @@ pub struct ReceiverWidth {
     read: usize,
 }
 
+/// The structural coherence of a width's parts, which both routes check: a diameter is never
+/// negative (`width_nonneg`); a pair indexes two distinct members of the family read; a coordinate
+/// indexes the enclosure's coordinates; a point is the width zero.
+fn check_structure(
+    diameter: &Rat,
+    attaining: &WidthWitness,
+    read: usize,
+) -> Result<(), WidthRefusal> {
+    if diameter.is_negative() {
+        return Err(WidthRefusal::NegativeWidth {
+            declared: diameter.to_string(),
+        });
+    }
+    let outside = |witness: String| WidthRefusal::WitnessOutsideReading { read, witness };
+    match attaining {
+        WidthWitness::Pair { left, right } => {
+            if left >= right || *right >= read {
+                return Err(outside(format!("{attaining:?}")));
+            }
+        }
+        WidthWitness::Coordinate { coordinate } => {
+            if *coordinate >= read {
+                return Err(outside(format!("{attaining:?}")));
+            }
+        }
+        WidthWitness::Point => {
+            if !diameter.is_zero() {
+                return Err(outside("point witness with a nonzero diameter".to_owned()));
+            }
+        }
+    }
+    Ok(())
+}
+
 impl ReceiverWidth {
-    /// **A width declared by an owner that computed it** (an enclosure width). It passes the same
-    /// structural checks as every other route.
-    pub fn declared(
+    /// **A width an owner of this crate issued from its own certificate** (an enclosure width, a
+    /// capture basin, a compatible family it enumerated elsewhere). Crate-private: the issuing owner
+    /// is the one who read the family, so a caller outside the crate declares a [`DeclaredWidth`]
+    /// instead. The structure is checked ([`check_structure`]); the certificate behind the diameter
+    /// is the owner's.
+    pub(crate) fn issued(
         receiver: impl Into<String>,
         lineage: impl Into<String>,
         norm: DiameterNorm,
@@ -562,29 +626,111 @@ impl ReceiverWidth {
         attaining: WidthWitness,
         read: usize,
     ) -> Result<Self, WidthRefusal> {
-        if diameter.is_negative() {
-            return Err(WidthRefusal::NegativeWidth {
-                declared: diameter.to_string(),
-            });
-        }
+        check_structure(&diameter, &attaining, read)?;
+        Ok(Self {
+            receiver: receiver.into(),
+            lineage: lineage.into(),
+            norm,
+            diameter,
+            attaining,
+            read,
+        })
+    }
+}
+
+/// **A width a caller declares, as an assumption.**
+///
+/// [definition; agent-inferred, October 11; G14] A declared width asserts a diameter, a witness and
+/// a read count about a family the caller read elsewhere. Nothing here read it: the assertion is
+/// the caller's, and a diameter of zero declared over two or more members, or over an enclosure
+/// with generators, is an assumption with no readings behind it. So the type is **separate from
+/// [`ReceiverWidth`]** and stops short of an emission: it has accessors and
+/// [`DeclaredWidth::releasable_at`], and no route to [`crate::receiver::release::LawfulOptions`],
+/// hence none to a [`crate::receiver::release::ReleaseReturn::Released`]. A width that is to be
+/// emitted from is read by [`width_over_readings`] or issued by an owner that computed it.
+///
+/// [`DeclaredWidth::declare`] checks what a declaration of its shape can mean:
+/// - a diameter is nonnegative;
+/// - a `Point` is a single member (`read == 1`) of width zero: it names no pair and no enclosure
+///   coordinate, so it asserts no generator of an enclosure and no second reading;
+/// - a `Pair` indexes two distinct members of the `read` it claims and separates them by a
+///   positive diameter;
+/// - a `Coordinate` indexes one of the `read` coordinates of an enclosure and attains a positive
+///   extent.
+///
+/// ```compile_fail,E0308
+/// use holonics::ratio::integer;
+/// use holonics::receiver::face::{DeclaredWidth, DiameterNorm, WidthWitness};
+/// use holonics::receiver::release::LawfulOptions;
+///
+/// let declared = DeclaredWidth::declare(
+///     "a receiver",
+///     "a family the caller read elsewhere",
+///     DiameterNorm::Supremum,
+///     integer(0),
+///     WidthWitness::Point,
+///     1,
+/// )
+/// .unwrap();
+/// // A declared width is not the owner-issued width an emission assembles.
+/// let _ = LawfulOptions::assemble(&declared, integer(0), None, false);
+/// ```
+///
+/// A declared width is read, compared with a tolerance and reported:
+///
+/// ```
+/// use holonics::ratio::integer;
+/// use holonics::receiver::face::{DeclaredWidth, DiameterNorm, WidthWitness};
+///
+/// let declared = DeclaredWidth::declare(
+///     "a receiver",
+///     "a family the caller read elsewhere",
+///     DiameterNorm::Supremum,
+///     integer(1),
+///     WidthWitness::Pair { left: 0, right: 1 },
+///     2,
+/// )
+/// .unwrap();
+/// assert!(!declared.releasable_at(&integer(0)));
+/// assert!(declared.releasable_at(&integer(1)));
+/// ```
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DeclaredWidth {
+    receiver: String,
+    lineage: String,
+    norm: DiameterNorm,
+    diameter: Rat,
+    attaining: WidthWitness,
+    read: usize,
+}
+
+impl DeclaredWidth {
+    /// Declare a width; refused where the declaration cannot mean what it says (type header).
+    pub fn declare(
+        receiver: impl Into<String>,
+        lineage: impl Into<String>,
+        norm: DiameterNorm,
+        diameter: Rat,
+        attaining: WidthWitness,
+        read: usize,
+    ) -> Result<Self, WidthRefusal> {
+        check_structure(&diameter, &attaining, read)?;
+        let outside = |witness: &str| WidthRefusal::WitnessOutsideReading {
+            read,
+            witness: witness.to_owned(),
+        };
         match &attaining {
-            WidthWitness::Pair { left, right } => {
-                if left >= right || *right >= read {
-                    return Err(WidthRefusal::WitnessOutsideReading {
-                        read,
-                        witness: format!("{attaining:?}"),
-                    });
-                }
+            WidthWitness::Point if read != 1 => {
+                return Err(outside(
+                    "a declared point names a single member; it asserts no second reading and no enclosure generator",
+                ));
             }
-            WidthWitness::Coordinate { .. } => {}
-            WidthWitness::Point => {
-                if !diameter.is_zero() {
-                    return Err(WidthRefusal::WitnessOutsideReading {
-                        read,
-                        witness: "point witness with a nonzero diameter".to_owned(),
-                    });
-                }
+            WidthWitness::Pair { .. } | WidthWitness::Coordinate { .. } if diameter.is_zero() => {
+                return Err(outside(
+                    "a declared pair or coordinate attains a positive diameter; width zero is a point",
+                ));
             }
+            _ => {}
         }
         Ok(Self {
             receiver: receiver.into(),
@@ -594,6 +740,47 @@ impl ReceiverWidth {
             attaining,
             read,
         })
+    }
+
+    /// The receiver whose reading this declares.
+    pub fn receiver(&self) -> &str {
+        &self.receiver
+    }
+
+    /// What the fibre is the fibre of.
+    pub fn lineage(&self) -> &str {
+        &self.lineage
+    }
+
+    /// The declared norm.
+    pub fn norm(&self) -> DiameterNorm {
+        self.norm
+    }
+
+    /// The declared diameter.
+    pub fn diameter(&self) -> &Rat {
+        &self.diameter
+    }
+
+    /// The declared witness.
+    pub fn attaining(&self) -> &WidthWitness {
+        &self.attaining
+    }
+
+    /// The declared member or generator count.
+    pub fn read(&self) -> usize {
+        self.read
+    }
+
+    /// Whether the declared diameter is zero.
+    pub fn is_zero(&self) -> bool {
+        self.diameter.is_zero()
+    }
+
+    /// Whether the declared diameter falls inside a tolerance (`Releasable`, on the caller's
+    /// assertion).
+    pub fn releasable_at(&self, tolerance: &Rat) -> bool {
+        &self.diameter <= tolerance
     }
 }
 

@@ -14,6 +14,14 @@
 //! Malformed operands (an empty or unnormalizable face, a key outside `[0, 1)`, a forged width) are
 //! not decisions: they are returned as [`DrawRefusal`] or [`WidthRefusal`] content, never as an arm.
 //!
+//! [definition; agent-inferred, October 11; G14] **An emission is released only from an owner-issued
+//! width.** [`LawfulOptions::assemble`] takes a [`ReceiverWidth`], which a caller outside the crate
+//! cannot construct: it is read by [`crate::receiver::face::width_over_readings`] or issued by an
+//! owner of this crate from its own certificate. A width a caller declares is a
+//! [`crate::receiver::face::DeclaredWidth`] (its assumptions are the caller's, and `Point` over
+//! several members, or a coordinate beyond the enclosure, is refused at declaration); it has no
+//! route to [`LawfulOptions`], so it cannot mint a [`ReleaseReturn::Released`].
+//!
 //! [proved-derived; formal-checked] **The join: a certified draw is a release at tolerance zero.**
 //! A declared draw is a different act from deciding at a tolerance. Its key is an exterior declared
 //! input (the release's key, a navigator's initial configuration read at the receiver), and what it
@@ -89,7 +97,7 @@
 //! | Lean | Rust |
 //! |---|---|
 //! | `width`, `width_nonneg`, `abs_sub_le_width`, `width_mono`, `width_eq_zero_iff` | [`crate::receiver::face::width_over_readings`], [`crate::receiver::face::ReceiverWidth`] (`the_width_is_monotone_under_fibre_inclusion`, `width_zero_is_constancy_on_the_fibre`) |
-//! | `width_le_of_bounds` | [`crate::receiver::face::ReceiverWidth::declared`], a width an owner bounded (the HNN's receiving fibres; [`draw`]'s certificate) |
+//! | `width_le_of_bounds` | `ReceiverWidth::issued` (crate-private), a width an owner of this crate bounded by its own certificate (the HNN's receiving fibres; [`draw`]'s certificate); a caller's own assertion is a [`crate::receiver::face::DeclaredWidth`], which no emission assembles |
 //! | `releasable_at_every_tolerance_iff_width_zero`, `Releasable` | [`crate::receiver::face::ReceiverWidth::releasable_at`] (`width_zero_releases_at_every_tolerance`) |
 //! | `NonExpansive`, `width_nonExpansive_factor`, `expansive_factor_increases_width` | `a_non_expansive_coarser_reading_has_no_larger_width`, `an_expansive_factor_widens_the_reading` |
 //! | `ReleaseReturn` | [`ReleaseReturn`] (its `releaseCoarser` has no Rust realization: no owner builds a coarser receiver) |
@@ -487,7 +495,7 @@ fn decide(
             },
         ),
     };
-    let width = ReceiverWidth::declared(
+    let width = ReceiverWidth::issued(
         "the key's inverse-CDF class",
         "the normalized faces inside the interval enclosure",
         DiameterNorm::Supremum,

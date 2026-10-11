@@ -6,7 +6,9 @@
 //! here (September 28), reproduced exactly.
 
 use super::*;
-use crate::receiver::face::{ExactFace, FAMILY_CEILING, Horizon, Reading, width_over_readings};
+use crate::receiver::face::{
+    DeclaredWidth, ExactFace, FAMILY_CEILING, Horizon, Reading, width_over_readings,
+};
 use num_bigint::BigInt;
 
 fn ratio(numerator: i64, denominator: i64) -> Rat {
@@ -689,7 +691,7 @@ fn a_certified_capture_releases_at_zero_and_an_uncertified_one_asks_or_holds() {
         } else {
             WidthWitness::Coordinate { coordinate: 0 }
         };
-        ReceiverWidth::declared(
+        ReceiverWidth::issued(
             "capture within m",
             "the selected fibre",
             DiameterNorm::Supremum,
@@ -855,7 +857,7 @@ fn a_draw_is_the_holding_law_at_tolerance_zero() {
         } else {
             WidthWitness::Coordinate { coordinate: 0 }
         };
-        let width = ReceiverWidth::declared(
+        let width = ReceiverWidth::issued(
             "the key's class",
             "the enclosure",
             DiameterNorm::Supremum,
@@ -997,5 +999,125 @@ fn the_width_over_readings_refuses_empty_and_oversized_families() {
     assert!(matches!(
         width_over_readings("r", "l", &too_many, DiameterNorm::Supremum),
         Err(WidthRefusal::FamilyCeiling { .. })
+    ));
+}
+
+// ---------------------------------------------------------------------------------------------
+// G14: an emission is released from an owner-issued width, never from a caller's assertion
+// ---------------------------------------------------------------------------------------------
+
+/// **A declared width with no readings behind it is refused at declaration.** `declare(…, 0, Point,
+/// 2)` asserts a diameter of zero over two members that nobody read, and a `Point` over an
+/// enclosure's generators is the same assumption; a coordinate beyond the enclosure's count, a pair
+/// beyond the family, a negative diameter and a pair or coordinate of width zero are incoherent.
+/// Each is a typed `WidthRefusal`, and the declaration that is coherent (a single member of width
+/// zero; a pair at a positive diameter) is admitted.
+#[test]
+fn a_declared_width_with_no_readings_behind_it_is_refused() {
+    let declare = |diameter: i64, attaining: WidthWitness, read: usize| {
+        DeclaredWidth::declare(
+            "a receiver",
+            "a family the caller read elsewhere",
+            DiameterNorm::Supremum,
+            integer(diameter),
+            attaining,
+            read,
+        )
+    };
+    // The reported counterexample: zero width over two unread members.
+    assert!(matches!(
+        declare(0, WidthWitness::Point, 2),
+        Err(WidthRefusal::WitnessOutsideReading { read: 2, .. })
+    ));
+    assert!(matches!(
+        declare(0, WidthWitness::Point, 0),
+        Err(WidthRefusal::WitnessOutsideReading { read: 0, .. })
+    ));
+    assert!(matches!(
+        declare(1, WidthWitness::Point, 1),
+        Err(WidthRefusal::WitnessOutsideReading { .. })
+    ));
+    // A coordinate beyond the enclosure, a pair beyond the family, a negative diameter.
+    assert!(matches!(
+        declare(1, WidthWitness::Coordinate { coordinate: 3 }, 3),
+        Err(WidthRefusal::WitnessOutsideReading { read: 3, .. })
+    ));
+    assert!(matches!(
+        declare(1, WidthWitness::Pair { left: 0, right: 2 }, 2),
+        Err(WidthRefusal::WitnessOutsideReading { read: 2, .. })
+    ));
+    assert!(matches!(
+        declare(-1, WidthWitness::Pair { left: 0, right: 1 }, 2),
+        Err(WidthRefusal::NegativeWidth { .. })
+    ));
+    // Width zero is a point, not a pair or a coordinate.
+    assert!(matches!(
+        declare(0, WidthWitness::Pair { left: 0, right: 1 }, 2),
+        Err(WidthRefusal::WitnessOutsideReading { .. })
+    ));
+    assert!(matches!(
+        declare(0, WidthWitness::Coordinate { coordinate: 0 }, 1),
+        Err(WidthRefusal::WitnessOutsideReading { .. })
+    ));
+    // The coherent declarations.
+    let single = declare(0, WidthWitness::Point, 1).expect("a single member");
+    assert!(single.is_zero() && single.releasable_at(&Rat::zero()));
+    let pair = declare(2, WidthWitness::Pair { left: 0, right: 1 }, 2).expect("a pair");
+    assert!(!pair.releasable_at(&integer(1)) && pair.releasable_at(&integer(2)));
+    assert_eq!(pair.read(), 2);
+    let coordinate =
+        declare(1, WidthWitness::Coordinate { coordinate: 2 }, 3).expect("a coordinate");
+    assert_eq!(coordinate.attaining(), &WidthWitness::Coordinate { coordinate: 2 });
+}
+
+/// **The owner-issued width checks the same structure, and a coordinate indexes the enclosure.**
+/// The crate's owners issue a `Point` over many members (a capture basin certified for every
+/// member; an enclosure with no generator extent), which a caller's declaration may not; they may
+/// not issue a coordinate beyond their count.
+#[test]
+fn an_owner_issued_width_is_structurally_coherent() {
+    let issue = |diameter: i64, attaining: WidthWitness, read: usize| {
+        ReceiverWidth::issued(
+            "an owner",
+            "its own certificate",
+            DiameterNorm::Supremum,
+            integer(diameter),
+            attaining,
+            read,
+        )
+    };
+    assert!(issue(0, WidthWitness::Point, 4).is_ok());
+    assert!(issue(1, WidthWitness::Coordinate { coordinate: 3 }, 4).is_ok());
+    assert!(matches!(
+        issue(1, WidthWitness::Coordinate { coordinate: 4 }, 4),
+        Err(WidthRefusal::WitnessOutsideReading { read: 4, .. })
+    ));
+    assert!(matches!(
+        issue(1, WidthWitness::Point, 4),
+        Err(WidthRefusal::WitnessOutsideReading { .. })
+    ));
+    assert!(matches!(
+        issue(-1, WidthWitness::Point, 4),
+        Err(WidthRefusal::NegativeWidth { .. })
+    ));
+    // The owner's width mints the emission's release; a width read over faces does as well.
+    let rule = DecisionRule::new("hold", WithinTolerance::Release, BeyondTolerance::Hold);
+    let width = issue(0, WidthWitness::Point, 4).unwrap();
+    let options = LawfulOptions::assemble(&width, Rat::zero(), None, false).unwrap();
+    assert_eq!(
+        release(&rule, &options).unwrap(),
+        ReleaseReturn::Released {
+            width: Rat::zero(),
+            tolerance: Rat::zero()
+        }
+    );
+    let faces = vec![ExactFace::Count(BigInt::from(7)), ExactFace::Count(BigInt::from(7))];
+    let read = width_over_readings("a receiver", "two equal readings", &faces, DiameterNorm::Supremum)
+        .unwrap();
+    assert!(read.is_zero() && read.read() == 2);
+    let options = LawfulOptions::assemble(&read, Rat::zero(), None, false).unwrap();
+    assert!(matches!(
+        release(&rule, &options).unwrap(),
+        ReleaseReturn::Released { .. }
     ));
 }

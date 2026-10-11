@@ -67,7 +67,7 @@ use crate::holon::dirac::DiracStructure;
 use crate::holon::element::{
     ActiveRelation, ElementRelation, Pump, ResistiveRelation, storage_effort, storage_energy,
 };
-use crate::holon::port::{Bond, Port};
+use crate::holon::port::{Bond, Port, PortKind};
 use crate::holon::restriction::PortMap;
 use crate::navigator::Navigator;
 use crate::ratio::linear::inertia::{Inertia, InertiaError, SymmetricForm};
@@ -85,6 +85,13 @@ pub enum HolonError {
     },
     #[error("port {port} lies outside {ports} ports")]
     PortOutside { port: usize, ports: usize },
+    /// A named port declares a kind other than the slot it stands in (`σ ⊕ ρ ⊕ π ⊕ α`).
+    #[error("named port {port} is declared {found:?} but its slot is {expected:?}")]
+    PortKindMismatch {
+        port: usize,
+        expected: PortKind,
+        found: PortKind,
+    },
     #[error("port {port} is joined or listed twice")]
     PortJoinedTwice { port: usize },
     #[error("a port relabelling must be a permutation")]
@@ -753,14 +760,37 @@ impl Holon {
         self.energy_in(self.storage_at(commit), x)
     }
 
-    /// Name the ports; one per port of `D`.
+    /// Name the ports; one per port of `D`, each declaring the kind of the slot it stands in: the
+    /// first `σ` are storage, the next `ρ` resistive, the next `π` external and the last `α` active
+    /// (`Holon/Element.Ports`). A name that declares another kind is a
+    /// [`HolonError::PortKindMismatch`]; the units are checked where ports are joined
+    /// ([`Holon::interconnect`]), against the kind each port was declared in.
     pub fn with_ports(mut self, ports: Vec<Port>) -> Result<Self, HolonError> {
-        if ports.len() != self.counts().total() {
+        let counts = self.counts();
+        if ports.len() != counts.total() {
             return Err(HolonError::Shape {
                 what: "named ports",
-                expected: self.counts().total(),
+                expected: counts.total(),
                 found: ports.len(),
             });
+        }
+        for (index, port) in ports.iter().enumerate() {
+            let expected = if index < counts.resistive_offset() {
+                PortKind::Storage
+            } else if index < counts.external_offset() {
+                PortKind::Resistive
+            } else if index < counts.active_offset() {
+                PortKind::External
+            } else {
+                PortKind::Active
+            };
+            if port.kind != expected {
+                return Err(HolonError::PortKindMismatch {
+                    port: index,
+                    expected,
+                    found: port.kind,
+                });
+            }
         }
         self.ports = Some(ports);
         Ok(self)
@@ -768,6 +798,12 @@ impl Holon {
 
     /// Place the Holon on a complex; an interior chain or port faces declared on an earlier
     /// complex are dropped, since they name its cells.
+    ///
+    /// [definition; agent-inferred, October 11; G14] **Scope: placement, not agreement.** The
+    /// complex and its connection are recorded as declared; their incidence is not compared with
+    /// the Holon's ports here, so a Holon can be placed on an unrelated complex. The agreement is
+    /// read where it is consumed: [`Holon::interconnect`] checks the cell shapes, the cells and the
+    /// clocks of a gluing and returns a typed [`crate::holarchy::GluingDefect`] for a mismatch.
     pub fn with_complex(
         mut self,
         complex: CellComplex,
@@ -831,6 +867,15 @@ impl Holon {
     }
 
     /// Declare a restriction; its source must be this Holon's ports.
+    ///
+    /// [definition; agent-inferred, October 11; G14] **Scope: the source width only.** Only the
+    /// map's source extent is checked against the Holon's ports. The map is a static pushforward
+    /// ([`HolonLaw::restrict`](crate::holon::law::HolonLaw::restrict)): declaring it records nothing
+    /// of a square, a future or a residual. A native moving or recharted continuation consumes the
+    /// restriction's existing obligations (`restriction::{square_descent, tower_square_descent}`,
+    /// `tube`) before it discards a fibre, returning the failed square as a
+    /// [`Descent::Defect`](crate::holon::restriction::Descent) with its fibre or a typed
+    /// [`HolonError::Unsupported`]; a declared restriction is not evidence that either held.
     pub fn with_restriction(mut self, map: PortMap) -> Result<Self, HolonError> {
         if map.source_ports() != self.counts().total() {
             return Err(HolonError::Shape {
@@ -1082,6 +1127,77 @@ mod tests {
         assert_eq!(
             joined.storage_energy(&ints(&[1, 1])).unwrap(),
             integer(1) + rat(3, 2)
+        );
+    }
+
+    /// **A named port declares the kind of its slot** (`Holon/Element.Ports`: storage, resistive,
+    /// external, active, in that order). `one_medium` has one port of each of the first three
+    /// kinds; a name that declares another kind there, in any position, is refused with its port,
+    /// the kind the slot is and the kind declared; the right names are admitted. The joined whole's
+    /// names, taken from its constituents by provenance, keep passing (`holarchy` tests).
+    #[test]
+    fn named_ports_declare_the_kind_of_their_slot() {
+        use crate::holon::port::{Dimension, PortUnits};
+        let named = |name: &str, kind: PortKind| Port {
+            name: name.to_owned(),
+            kind,
+            units: PortUnits::new(Dimension::base("A"), Dimension::base("V")),
+        };
+        let holon = || Holon::new(one_medium(2)).unwrap();
+        let right = vec![
+            named("q", PortKind::Storage),
+            named("r", PortKind::Resistive),
+            named("u", PortKind::External),
+        ];
+        assert!(holon().with_ports(right).is_ok());
+        for (ports, port, expected, found) in [
+            (
+                vec![
+                    named("q", PortKind::Storage),
+                    named("r", PortKind::Resistive),
+                    named("u", PortKind::Resistive),
+                ],
+                2,
+                PortKind::External,
+                PortKind::Resistive,
+            ),
+            (
+                vec![
+                    named("r", PortKind::Resistive),
+                    named("q", PortKind::Storage),
+                    named("u", PortKind::External),
+                ],
+                0,
+                PortKind::Storage,
+                PortKind::Resistive,
+            ),
+            (
+                vec![
+                    named("q", PortKind::Storage),
+                    named("r", PortKind::Resistive),
+                    named("a", PortKind::Active),
+                ],
+                2,
+                PortKind::External,
+                PortKind::Active,
+            ),
+        ] {
+            assert_eq!(
+                holon().with_ports(ports),
+                Err(HolonError::PortKindMismatch {
+                    port,
+                    expected,
+                    found
+                })
+            );
+        }
+        assert_eq!(
+            holon().with_ports(vec![named("q", PortKind::Storage)]),
+            Err(HolonError::Shape {
+                what: "named ports",
+                expected: 3,
+                found: 1
+            })
         );
     }
 }

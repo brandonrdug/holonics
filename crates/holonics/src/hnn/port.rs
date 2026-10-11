@@ -338,7 +338,7 @@ pub fn release_width(phases: &ReceivingPhases, faces: &Faces) -> Result<Receiver
         }
         _ => (Rat::zero(), WidthWitness::Point),
     };
-    ReceiverWidth::declared(
+    ReceiverWidth::issued(
         format!("receiving ring {}", phases.ring()),
         "the code lengths of the pending ratio's faces over the receiver's fibre at its grain",
         DiameterNorm::Supremum,
