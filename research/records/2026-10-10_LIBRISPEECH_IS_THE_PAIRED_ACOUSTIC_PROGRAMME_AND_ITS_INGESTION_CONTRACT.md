@@ -810,6 +810,19 @@ isolates the update history within this representation.
   - The hindsight map's sum is below zero's in the 2000-tick segments from 16001, 18001, 24001 and 26001, and above
     it from 20001, 22001, 28001 and 30001.
 
+[measured, validated natively at `3b85ddb4` (Codex, 64ebe9d0)] **The native read reproduces the developer read.**
+- Gate 1 (63), `map_carry` 5, `recording` 7, the release build, and the full 31440-tick read all pass, exit 0. Wall
+  `75322904407` ns within the fixed 334 s envelope; peak 22868 KiB.
+- The same held ratios to zero and the same counts below zero (3209, 8140, 15210, 15224).
+- 15998 strict own-sample decreases. Every signed identity and every later centre ± radius is checked, and
+  `‖f‖₁ ≤ 4` holds at every comparison.
+- Seven per-unit timing outliers are kept as events, the largest 52708320 ns at tick 9745. There was no deadline or
+  resource miss, and nothing was raised or retried.
+- Limits stated by the validator:
+  - only the rank-4 case was validated (the singular branch's summary defect and the missing residual-vector and
+    norm-flag telemetry are fixed only at the separate example pin `88eded55`);
+  - no broad suite or GPU validation.
+
 [measured; conditional observations, not verdicts (acceptance C, E)] **What the readings show.**
 - **The target is almost all the ring's own continuation.** The source's own prior state, propagated one tick
   with no new pressure, leaves under `1/100` of zero's energy. The newly arriving pressure contributes little to
