@@ -425,7 +425,8 @@ does not reconstruct a discarded distinction.
 - **A fold is reversible only while its reopening data evolves.** `Physics/ReflectedBoundaryMemory` gives
   `z = Kx + r` with `ṙ = (D − KB)r + (C + DK − KA − KBK − K̇)x + g − Kf`. Agreement `r = 0` at one cut is not
   enough: the passive witness has `ṙ = 1`. This is the consumer equation for breathing without a tape.
-- An unfold is priced by the population's existing merge and split prices (receiver::population, `Price`; the
+- **A proposed implementation policy, until its consuming law establishes it:** an unfold is priced by the
+  population's existing merge and split prices (receiver::population, `Price`; the
   [landmark-merge record](2026-09-25_THE_COMPRESSION_IS_OF_LANDMARKS_A_TREE_COCYCLE_AND_MERGES_PRICED_BY_THEIR_CODE_LENGTH_PAIR.md)).
   An unfold stays only while it pays for its own description.
 - "Cheaper to be wrong" is served by founding provisionally and folding back what does not pay.
@@ -583,11 +584,11 @@ owners. Each criterion is an equation or an executable comparison, never a score
   There is no replay.
 - **C6 Power.** Every medium's balance closes per tick with its residual reported, and every coupling's work
   is booked: viscous heat to the thermal port, stress to the spacetime source.
+- **C7 Receiver relativity.** Every reading is per receiver, clock and grain. Codas are plural, and no
+  global scalar is the objective.
 - **C8 Faces, not lengths (§3g).** Every geometric quantity a law consumes is a face: a pairing or a class
   function read at a receiver's grain. Two declarations related by a face-preserving re-charting produce
   identical receipts.
-- **C7 Receiver relativity.** Every reading is per receiver, clock and grain. Codas are plural, and no
-  global scalar is the objective.
 
 ## 6. The joins, in order, at their owners
 
