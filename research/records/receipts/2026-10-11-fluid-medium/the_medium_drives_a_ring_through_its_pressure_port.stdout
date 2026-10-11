@@ -1,0 +1,17 @@
+
+running 1 test
+(d) the loaded ring is refused: joining loaded quartic elements
+(d) tick 0 Shears: ring storage 0, port power into the medium 0
+(d) tick 1 Transport(0): ring storage 0, port power into the medium 0
+(d) tick 2 Transport(1): ring storage 0, port power into the medium 0
+(d) tick 3 Transport(2): ring storage 0, port power into the medium 0
+(d) tick 4 Transport(3): ring storage 0, port power into the medium 0
+(d) tick 5 Faces(0): ring storage 0, port power into the medium 0
+(d) tick 6 Faces(1): ring storage 0, port power into the medium 0
+(d) tick 7 Shears: ring storage 239121/1677721600, port power into the medium -504811/3355443200
+(d) tick 8 Transport(0): ring storage 239121/1677721600, port power into the medium 0
+(d) tick 9 Transport(1): ring storage 239121/1677721600, port power into the medium 0
+test physics::fluid::medium::tests::the_medium_drives_a_ring_through_its_pressure_port ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1271 filtered out; finished in 0.03s
+

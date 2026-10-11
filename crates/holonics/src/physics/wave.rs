@@ -63,6 +63,11 @@
 //! | `Physics/Wave/Telegrapher.step_front_right`, `impulse_front_damped`, `damping` | [`WaveChain::front_factor`], [`damping`] |
 //! | `Physics/Wave/Radiation.stationary_emits_nothing`, `radiation_is_the_change`, `receiver_reads_the_change` | [`WaveChain::is_stationary`] |
 //!
+//! [definition] The fluid medium consumes this chain outside the module
+//! ([`crate::physics::fluid::medium`]): its shear ticks are [`WaveChain::propagate`] on a periodic
+//! cubical complex's 1-skeleton, with capacitance `1/K`, inductance `ρ₀`, voltage the pressure and
+//! current the velocity, and its balance is read in [`WaveChain::energy`].
+//!
 //! [open] The cone is proved on the unbounded chain (`ℤ` nodes) and exercised here on finite open
 //! chains away from their ends; the cone on a general incidence (one graph neighbourhood per
 //! tick) and the continuum consistency of the staggered scheme with the telegrapher equation are
