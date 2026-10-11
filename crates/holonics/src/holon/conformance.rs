@@ -21,6 +21,19 @@
 //! `Holon/Deposition`. A resident realization owes the chart square "exact reference value ∈
 //! returned ball" against these checks.
 //!
+//! [definition; agent-inferred, October 11] **Each law is checked against its declared scheme**
+//! ([`check_declared_advance`]): every executing medium (the reference law, the HNN's ring element
+//! and contact transit, `hnn::propagation::{RingElementLaw, ContactTransitLaw}`, and the staggered
+//! wave chain, `physics::wave::WaveChain`) declares its scheme, step and solve, and its word is read
+//! against that declaration: the storage flow is the actual change `−M Δx/h`, the effort is the
+//! scheme's, the bond is admitted up to the scheme's and the chart's storage-equation residuals,
+//! the dissipated, port and active terms are the bond's powers, the stored change is the Holon's
+//! energy (descriptor mass included), the defect is the scheme's own term and the residual is the
+//! chart's term within its certified bound. Agreement with the reference law
+//! ([`check_reference_agreement`]) is claimed only for a declared midpoint or backward Euler law
+//! with an exact solve; a staggered tick is a different law of the same Holon (its one-neighbour
+//! cone).
+//!
 //! [definition; agent-inferred] The Lie–Poisson witness freezes the modulated structure at the
 //! current state, `Ω = hat(x_k)`: every frozen structure is skew, so each word is Dirac and
 //! balances exactly, and with `G = 1` the energy is the Casimir `|x|²/2`, preserved exactly. The
@@ -32,11 +45,15 @@ use num_traits::Zero;
 
 use crate::holarchy::Gluing;
 use crate::holon::dirac::DiracStructure;
-use crate::holon::element::storage_energy;
-use crate::holon::law::{Advance, EnergyBalance, HolonLaw};
+use crate::holon::law::{
+    Advance, DeclaredAdvance, EnergyBalance, HolonLaw, ReferenceHolon, Scheme, StepSolve,
+};
+use crate::holon::port::Bond;
 use crate::holon::restriction::PortMap;
-use crate::holon::{HolonError, HolonState};
-use crate::ratio::linear::vector::dot;
+use crate::holon::{HolonError, HolonState, KindBonds};
+use crate::ratio::linear::vector::{add, dot, form_matrix, is_zero, neg, scale, sub};
+use crate::ratio::rat;
+use num_traits::{One, Signed};
 
 /// Tellegen on a structure: every basis pair pairs to zero and `D^⊥ = D`. Returns the pairings
 /// checked.
@@ -118,9 +135,9 @@ pub fn check_interaction<L: HolonLaw>(
     check_tellegen(port_holon.dirac())?;
     let mut configuration = state_a.to_vec();
     configuration.extend(state_b.iter().cloned());
-    let parts = a.holon().port_holon().storage_energy(state_a)?
-        + b.holon().port_holon().storage_energy(state_b)?;
-    if port_holon.storage_energy(&configuration)? != parts {
+    let energy = |law: &L, x: &[Rat]| law.holon().energy_in(law.holon().port_holon().storage(), x);
+    let parts = energy(a, state_a)? + energy(b, state_b)?;
+    if energy(&composite, &configuration)? != parts {
         return Err(HolonError::ConformanceFailed {
             what: "energy is additive over an interconnection",
         });
@@ -157,9 +174,173 @@ pub fn check_restriction<L: HolonLaw>(
     Ok(restricted)
 }
 
-/// The stored energy at a state under the storage in force.
+/// The stored energy at a state under the storage in force (and the descriptor mass).
 pub fn energy_at<L: HolonLaw>(law: &L, state: &HolonState) -> Result<Rat, HolonError> {
-    storage_energy(law.holon().storage_at(state.commit), &state.configuration)
+    law.holon().energy_at(state.commit, &state.configuration)
+}
+
+fn failed(what: &'static str) -> HolonError {
+    HolonError::ConformanceFailed { what }
+}
+
+/// [definition; agent-inferred, October 11] **One declared word, read against its declaration**
+/// ([`HolonLaw::declaration`], [`HolonLaw::declared_advance`]). With `x⁺` the reached point,
+/// `Δx = x⁺ − x`, `ē` the bond's storage effort and `Q x̄` the midpoint's:
+/// 1. the storage flow is the actual change, `f_S = −M Δx/h`;
+/// 2. the effort is the declared scheme's: `Q x̄` (midpoint, staggered) or `Q x⁺` (backward Euler);
+///    the midpoint and backward Euler schemes carry no residual of their own, and an exact solve
+///    no chart residual and no bound;
+/// 3. the bond with `f_S + (r_s + r_c)/h` is admitted by `D`, and its resistive and active efforts
+///    are `−R f_R` and `L f_A`;
+/// 4. `dissipated = h⟨f_R, R f_R⟩`, `port = h⟨e_P, f_P⟩`, `active = h⟨f_A, L f_A⟩`;
+/// 5. `stored_change = E(x⁺; Q⁺) − E(x; Q)` and `deposition_work = E(x⁺; Q⁺) − E(x⁺; Q)`, read
+///    through the Holon's energy form `QᵀM`;
+/// 6. `discretization_defect = ⟨ē, r_s⟩ + ⟨Q x̄ − ē, M Δx⟩` and `residual = ⟨ē, r_c⟩`, with
+///    `|residual| ≤ bound`.
+///
+/// Together these are the law `E(x⁺) − E(x) = −dissipated + port + active + deposition_work +
+/// discretization_defect + residual`, each term traced to what produced it. A quartic law is
+/// refused here: its energy is the loaded element's own, read by [`check_exact_advance`].
+pub fn check_declared_advance<L: HolonLaw>(
+    law: &L,
+    state: &HolonState,
+    input: &[Rat],
+) -> Result<DeclaredAdvance, HolonError> {
+    let declaration = law.declaration()?;
+    let holon = law.holon();
+    if holon.loaded_parametron().is_some() || declaration.scheme == Scheme::QuarticKickDrift {
+        return Err(HolonError::Unsupported {
+            what: "the declared conformance of a quartic law",
+            reason: "its energy is the loaded element's own; check_exact_advance reads it",
+        });
+    }
+    let declared = law.declared_advance(state, input)?;
+    let (advance, h) = (&declared.advance, &declaration.step);
+    let port_holon = holon.port_holon();
+    let sigma = port_holon.counts().storage;
+    for (what, found) in [
+        ("starting configuration", state.configuration.len()),
+        ("reached configuration", advance.state.configuration.len()),
+        ("the scheme's storage residual", declared.scheme.len()),
+        ("the chart's storage residual", declared.chart.len()),
+    ] {
+        if found != sigma {
+            return Err(HolonError::Shape {
+                what,
+                expected: sigma,
+                found,
+            });
+        }
+    }
+    if Some(advance.state.commit) != state.commit.checked_add(1) {
+        return Err(failed("a word advances the commit by one"));
+    }
+    let (x, x_next) = (&state.configuration, &advance.state.configuration);
+    let change = holon.momentum(&sub(x_next, x))?;
+    let kinds = port_holon.split(&advance.bond)?;
+    let inverse_step = Rat::one() / h;
+    if kinds.storage.flow() != neg(&scale(&inverse_step, &change)).as_slice() {
+        return Err(failed("the storage flow is the actual change −MΔx/h"));
+    }
+    let storage = holon.storage_at(state.commit);
+    let effort = kinds.storage.effort();
+    let midpoint = form_matrix(storage).apply(&scale(&rat(1, 2), &add(x, x_next)))?;
+    let declared_effort = match declaration.scheme {
+        Scheme::Midpoint | Scheme::Staggered => midpoint.clone(),
+        Scheme::BackwardEuler => form_matrix(storage).apply(x_next)?,
+        Scheme::QuarticKickDrift => unreachable!("refused above"),
+    };
+    if effort != declared_effort.as_slice() {
+        return Err(failed("the storage effort is the declared scheme's"));
+    }
+    if matches!(declaration.scheme, Scheme::Midpoint | Scheme::BackwardEuler)
+        && !is_zero(&declared.scheme)
+    {
+        return Err(failed(
+            "the midpoint and backward Euler carry no residual of their own",
+        ));
+    }
+    if declaration.solve == StepSolve::Exact
+        && (!is_zero(&declared.chart) || !declared.bound.is_zero())
+    {
+        return Err(failed("an exact solve carries no chart residual"));
+    }
+    let correction = scale(&inverse_step, &add(&declared.scheme, &declared.chart));
+    let admitted = port_holon.assemble(&KindBonds {
+        storage: Bond::new(add(kinds.storage.flow(), &correction), effort.to_vec())?,
+        ..kinds.clone()
+    })?;
+    if !port_holon.dirac().contains(&admitted)? {
+        return Err(HolonError::NotAdmitted);
+    }
+    let resistance = port_holon.resistance().resistance();
+    if kinds.resistive.effort() != neg(&resistance.apply(kinds.resistive.flow())?).as_slice()
+        || kinds.active.effort()
+            != holon
+                .active()
+                .relation()
+                .apply(kinds.active.flow())?
+                .as_slice()
+    {
+        return Err(failed(
+            "the resistive and active efforts are their element relations'",
+        ));
+    }
+    let balance = &advance.balance;
+    if balance.dissipated != h * holon.dissipation(kinds.resistive.flow())?
+        || balance.port != h * kinds.external.power()
+        || balance.active != h * kinds.active.power()
+    {
+        return Err(failed(
+            "the dissipated, port and active terms are the bond's powers",
+        ));
+    }
+    let reached = holon.energy_at(advance.state.commit, x_next)?;
+    if balance.stored_change != &reached - holon.energy_at(state.commit, x)?
+        || balance.deposition_work != &reached - holon.energy_in(storage, x_next)?
+    {
+        return Err(failed("the stored change is the Holon's energy"));
+    }
+    if balance.discretization_defect
+        != dot(effort, &declared.scheme) + dot(&sub(&midpoint, effort), &change)
+    {
+        return Err(failed("the defect is the declared scheme's own term"));
+    }
+    if balance.residual != dot(effort, &declared.chart) || balance.residual.abs() > declared.bound {
+        return Err(failed("the residual is the chart's term within its bound"));
+    }
+    Ok(declared)
+}
+
+/// [definition; agent-inferred, October 11] **A declared midpoint (or backward Euler) law with an
+/// exact solve is the reference law's advance**: the reference law on the same Holon, step and
+/// scheme reaches the same point with the same bond and balance. A charted solve is read by
+/// [`check_declared_advance`] instead, and a staggered tick is refused: it is another law of the
+/// same Holon, whose one-neighbour cone the reference law's whole Dirac solve does not keep.
+pub fn check_reference_agreement<L: HolonLaw>(
+    law: &L,
+    state: &HolonState,
+    input: &[Rat],
+) -> Result<Advance, HolonError> {
+    let declaration = law.declaration()?;
+    if !matches!(declaration.scheme, Scheme::Midpoint | Scheme::BackwardEuler)
+        || declaration.solve != StepSolve::Exact
+    {
+        return Err(HolonError::Unsupported {
+            what: "agreement with the reference law",
+            reason: "only a declared midpoint or backward Euler law with an exact solve is the reference law's advance",
+        });
+    }
+    let reference = ReferenceHolon::new(
+        law.holon().clone(),
+        declaration.step.clone(),
+        declaration.scheme,
+    )?;
+    let advance = law.advance(state, input)?;
+    if reference.advance(state, input)? != advance {
+        return Err(failed("the declared law's advance is the reference law's"));
+    }
+    Ok(advance)
 }
 
 #[cfg(test)]
@@ -171,7 +352,9 @@ mod tests {
     use crate::holon::deposition::{
         CommittedEnergyBound, divergent_state, indefinite_block, project_passive,
     };
-    use crate::holon::element::{ActiveRelation, Pump, PumpSchedule, ResistiveRelation};
+    use crate::holon::element::{
+        ActiveRelation, Pump, PumpSchedule, ResistiveRelation, storage_energy,
+    };
     use crate::holon::law::{ReferenceHolon, Scheme, active_receiver};
     use crate::holon::port::Bond;
     use crate::holon::{Holon, PortCounts, PortHolon};
@@ -207,6 +390,10 @@ mod tests {
 
     fn zero(rows: usize, columns: usize) -> ExactRatMatrix {
         ExactRatMatrix::zero(rows, columns).unwrap()
+    }
+
+    fn zero2(rows: usize, columns: usize) -> ExactRatMatrix {
+        zero(rows, columns)
     }
 
     // ---------------------------------------------------------------------------------------
@@ -855,6 +1042,505 @@ mod tests {
                 Err(HolonError::NotUniquelySolvable { nullity: 1 } | HolonError::Inconsistent)
             ));
         }
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Every executing medium, against its declared scheme
+
+    /// `words` declared words from `start` under one input, each read against its declaration
+    /// ([`check_declared_advance`]); returns each word's `(discretization_defect, residual)`.
+    fn declared_words<L: HolonLaw>(
+        law: &L,
+        start: Vec<Rat>,
+        input: &[Rat],
+        words: usize,
+    ) -> Vec<(Rat, Rat)> {
+        let mut state = HolonState::new(start);
+        (0..words)
+            .map(|_| {
+                let declared = check_declared_advance(law, &state, input).unwrap();
+                let balance = &declared.advance.balance;
+                let reading = (
+                    balance.discretization_defect.clone(),
+                    balance.residual.clone(),
+                );
+                state = declared.advance.state;
+                reading
+            })
+            .collect()
+    }
+
+    fn rows(rows: &[&[Rat]]) -> ExactRatMatrix {
+        ExactRatMatrix::shaped(
+            rows.len(),
+            rows.first().map_or(0, |row| row.len()),
+            rows.iter().map(|row| row.to_vec()).collect(),
+        )
+        .unwrap()
+    }
+
+    /// [agent-inferred, October 11] **Every executing medium implements the one Holon law and
+    /// conforms to its declared scheme** (L5, the first part). One generic check reads each word
+    /// against its declaration: the reference law (midpoint; backward Euler; a descriptor mass), the
+    /// HNN's ring element and contact transit (exact; charted; a singular storage), and the
+    /// staggered wave chain. Each word's `(defect, residual)` is read exactly: zero for the exact
+    /// midpoint words (and, by [`check_reference_agreement`], the HNN's exact stages are the
+    /// reference law's advance); `−½⟨Δx, QΔx⟩` for backward Euler; the chart terms `⟨ē, r_c⟩`,
+    /// nonzero and within their bounds, for the charted stages; and `(h/2)(⟨I⁺, DV⁺⟩ − ⟨I, DV⟩)`, the
+    /// staggered cross term's change, for the wave chain, whose residual is zero.
+    #[test]
+    fn every_executing_medium_conforms_to_its_declared_scheme() {
+        use crate::hnn::chart::{ChartKey, WordLattice};
+        use crate::hnn::propagation::{
+            ContactOperands, ContactTransitLaw, ExponentReading, RingElementLaw, RingOperands,
+        };
+        use crate::physics::wave::{Incidence, WaveChain, WaveMaterial, WaveState};
+        let zero = Rat::zero;
+        let mut readings: Vec<(&str, Vec<(Rat, Rat)>)> = Vec::new();
+
+        // The reference law: the midpoint medium, backward Euler, and a descriptor mass.
+        let midpoint = medium_law(
+            &integer_matrix(&[&[0, 2], &[-2, 0]]).unwrap(),
+            &integer_matrix(&[&[1, 0], &[0, 3]]).unwrap(),
+            form(&[vec![2, 1], vec![1, 1]]),
+            &integer_matrix(&[&[1], &[-1]]).unwrap(),
+            rat(1, 2),
+        );
+        readings.push((
+            "reference midpoint",
+            declared_words(&midpoint, ints(&[1, -2]), &ints(&[3]), 3),
+        ));
+        let euler = ReferenceHolon::new(
+            Holon::new(
+                PortHolon::medium(
+                    &zero2(1, 1),
+                    &zero2(1, 1),
+                    diagonal(&[1]),
+                    &integer_matrix(&[&[1]]).unwrap(),
+                    false,
+                )
+                .unwrap(),
+            )
+            .unwrap(),
+            integer(1),
+            Scheme::BackwardEuler,
+        )
+        .unwrap();
+        readings.push((
+            "reference backward Euler",
+            declared_words(&euler, ints(&[0]), &ints(&[1]), 2),
+        ));
+        let descriptor = ReferenceHolon::new(
+            Holon::new(
+                PortHolon::medium(
+                    &integer_matrix(&[&[0, 1], &[-1, 0]]).unwrap(),
+                    &integer_matrix(&[&[0, 0], &[0, 1]]).unwrap(),
+                    diagonal(&[2, 1]),
+                    &integer_matrix(&[&[0], &[1]]).unwrap(),
+                    false,
+                )
+                .unwrap(),
+            )
+            .unwrap()
+            .with_mass(integer_matrix(&[&[1, 0], &[0, 0]]).unwrap())
+            .unwrap(),
+            rat(1, 2),
+            Scheme::Midpoint,
+        )
+        .unwrap();
+        readings.push((
+            "reference descriptor",
+            declared_words(&descriptor, ints(&[1, 2]), &ints(&[1]), 2),
+        ));
+
+        // The HNN's ring element: exact, and on its certified chart.
+        let third = rat(1, 3);
+        let slices = vec![
+            (
+                vec![integer(1), zero(), third.clone()],
+                vec![zero(), integer(1), zero()],
+            ),
+            (
+                vec![zero(), rat(1, 2), integer(1)],
+                vec![integer(1), zero(), rat(-1, 3)],
+            ),
+            (
+                vec![rat(2, 3), zero(), zero()],
+                vec![zero(), zero(), integer(1)],
+            ),
+        ];
+        let passive = rows(&[
+            &[rat(1, 2), zero(), zero()],
+            &[zero(), third.clone(), zero()],
+            &[zero(), zero(), zero()],
+        ]);
+        let port = rows(&[
+            &[rat(1, 4), zero(), zero()],
+            &[zero(), zero(), rat(1, 3)],
+            &[zero(), rat(-1, 5), zero()],
+        ]);
+        let contrast = vec![integer(1), integer(-1), zero()];
+        let exact_ring = RingElementLaw::new(
+            RingOperands::new(integer(2), &contrast, &passive, &port, &slices).unwrap(),
+        )
+        .unwrap();
+        let (wave, drive) = (
+            vec![integer(1), rat(-1, 2), integer(2)],
+            vec![rat(1, 2), zero(), integer(-1)],
+        );
+        check_reference_agreement(&exact_ring, &HolonState::new(wave.clone()), &drive).unwrap();
+        readings.push((
+            "ring element, exact",
+            declared_words(&exact_ring, wave.clone(), &drive, 2),
+        ));
+        let lattice = WordLattice::by_rule(16, 6, 6, 4);
+        let charted_ring = RingElementLaw::new(
+            RingOperands::charted(
+                integer(2),
+                &contrast,
+                &passive,
+                &port,
+                &slices,
+                ChartKey::Ring(0),
+                &lattice,
+                None,
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        readings.push((
+            "ring element, charted",
+            declared_words(&charted_ring, wave, &drive, 1),
+        ));
+
+        // The HNN's contact transit: stored, singular, and on its certified chart.
+        let reading = ExponentReading {
+            quadrance: zero(),
+            exponent: zero(),
+            carry: num_bigint::BigInt::from(0),
+            phase: 0,
+        };
+        let contact = |storage: &ExactRatMatrix, charted: bool| {
+            let stiffness = rows(&[&[integer(1), zero()], &[rat(1, 2), integer(1)]]);
+            let dissipation = rows(&[&[rat(1, 3), zero()], &[zero(), zero()]]);
+            let ends = ((0..2).collect(), (1..=2).collect());
+            if charted {
+                ContactOperands::charted(
+                    (0, 1),
+                    ends,
+                    reading.clone(),
+                    rat(3, 2),
+                    &rat(1, 2),
+                    [storage, &stiffness, &dissipation],
+                    ChartKey::Contact {
+                        contact: 0,
+                        carry: num_bigint::BigInt::from(0),
+                    },
+                    &lattice,
+                    None,
+                )
+                .unwrap()
+            } else {
+                ContactOperands::new(
+                    (0, 1),
+                    ends,
+                    reading.clone(),
+                    rat(3, 2),
+                    &rat(1, 2),
+                    storage,
+                    &stiffness,
+                    &dissipation,
+                )
+                .unwrap()
+            }
+        };
+        let full = rows(&[&[integer(1), zero()], &[rat(1, 3), integer(1)]]);
+        let singular = rows(&[&[integer(1), zero()], &[integer(2), zero()]]);
+        let (start, channel) = (
+            ints(&[1, -1, 2, 1]),
+            vec![integer(1), rat(1, 2), zero(), integer(-1)],
+        );
+        for (name, storage, charted) in [
+            ("contact transit, stored", &full, false),
+            ("contact transit, singular storage", &singular, false),
+            ("contact transit, charted", &full, true),
+        ] {
+            let law = ContactTransitLaw::new(contact(storage, charted), rat(1, 2)).unwrap();
+            if !charted {
+                check_reference_agreement(&law, &HolonState::new(start.clone()), &channel).unwrap();
+            }
+            let words = if charted { 1 } else { 2 };
+            readings.push((name, declared_words(&law, start.clone(), &channel, words)));
+        }
+
+        // The staggered wave chain on a leaky, driven open chain.
+        let chain = WaveChain::new(
+            Incidence::open_chain(3).unwrap(),
+            WaveMaterial::new(
+                vec![integer(2), integer(1), rat(3, 2)],
+                vec![rat(1, 4), zero(), rat(1, 2)],
+                vec![integer(1), rat(1, 2)],
+            )
+            .unwrap(),
+            rat(1, 3),
+        )
+        .unwrap();
+        let start = chain
+            .configuration(&WaveState::new(
+                ints(&[1, -1, 2]),
+                vec![rat(1, 3), integer(-1)],
+            ))
+            .unwrap();
+        readings.push((
+            "wave chain, staggered",
+            declared_words(&chain, start, &[integer(1), zero(), rat(-1, 2)], 2),
+        ));
+
+        // The exact readings, `(defect, residual)` per word. The charts' residuals are
+        // `−7709741539343963/(2⁷⁰·3⁴)` (ring, `7709741539343963 = 7·491·4889·458817791`) and
+        // `−778808023826636875/(2⁷³·3⁴)` (contact, `778808023826636875 = 5⁴·19·47·149·823·11379229`);
+        // the staggered defects are `137/(7²·19)` and `15936078797/(3⁴·7⁵·19³)`
+        // (`15936078797 = 197·80893801`).
+        let exact = |words: usize| vec![(zero(), zero()); words];
+        let pow = |base: i64, exponent: u32| integer(base).pow(exponent as i32);
+        let expected: Vec<(&str, Vec<(Rat, Rat)>)> = vec![
+            ("reference midpoint", exact(3)),
+            ("reference backward Euler", vec![(rat(-1, 2), zero()); 2]),
+            ("reference descriptor", exact(2)),
+            ("ring element, exact", exact(2)),
+            (
+                "ring element, charted",
+                vec![(
+                    zero(),
+                    integer(-7709741539343963) / (pow(2, 70) * pow(3, 4)),
+                )],
+            ),
+            ("contact transit, stored", exact(2)),
+            ("contact transit, singular storage", exact(2)),
+            (
+                "contact transit, charted",
+                vec![(
+                    zero(),
+                    integer(-778808023826636875) / (pow(2, 73) * pow(3, 4)),
+                )],
+            ),
+            (
+                "wave chain, staggered",
+                vec![
+                    (rat(137, 7 * 7 * 19), zero()),
+                    (
+                        integer(15936078797) / (pow(3, 4) * pow(7, 5) * pow(19, 3)),
+                        zero(),
+                    ),
+                ],
+            ),
+        ];
+        assert_eq!(readings, expected);
+    }
+
+    /// [agent-inferred, October 11] **Descriptor Holons interconnect with their masses blockwise**
+    /// (`holon.descriptor-midpoint-balance`): two media with masses `diag(1, 0)` (singular) and
+    /// `diag(1, 3)`, joined at their one port each, form a Holon whose mass is the block of theirs,
+    /// whose energy `½⟨x, QᵀM x⟩` is additive, whose reference word conforms to its declared midpoint
+    /// with zero defect and residual, and whose dissipation is additive. A mass whose energy form
+    /// `QᵀM` is not symmetric is refused, and the joint law refuses a descriptor Holon.
+    #[test]
+    fn descriptor_holons_interconnect_with_their_masses_blockwise() {
+        let descriptor = |storage: &[i64], mass: &[i64]| {
+            let holon = Holon::new(
+                PortHolon::medium(
+                    &integer_matrix(&[&[0, 1], &[-1, 0]]).unwrap(),
+                    &integer_matrix(&[&[0, 0], &[0, 1]]).unwrap(),
+                    diagonal(storage),
+                    &integer_matrix(&[&[0], &[1]]).unwrap(),
+                    false,
+                )
+                .unwrap(),
+            )
+            .unwrap()
+            .with_mass(ExactRatMatrix::from_diagonal(ints(mass)).unwrap())
+            .unwrap();
+            ReferenceHolon::new(holon, rat(1, 2), Scheme::Midpoint).unwrap()
+        };
+        let (a, b) = (descriptor(&[2, 1], &[1, 0]), descriptor(&[1, 1], &[1, 3]));
+        let (composite, advance) = check_interaction(
+            &a,
+            &b,
+            &Gluing::at_ports(vec![(0, 0)]).unwrap(),
+            &ints(&[1, 2]),
+            &ints(&[-1, 1]),
+            &[],
+        )
+        .unwrap();
+        assert_eq!(
+            composite.holon().mass(),
+            Some(&ExactRatMatrix::from_diagonal(ints(&[1, 0, 1, 3])).unwrap())
+        );
+        assert!(advance.balance.is_exact());
+        let declared =
+            check_declared_advance(&composite, &HolonState::new(ints(&[1, 2, -1, 1])), &[])
+                .unwrap();
+        assert_eq!(declared.advance, advance);
+        assert!(advance.balance.dissipated.is_positive());
+        let skew_mass = Holon::new(
+            PortHolon::medium(
+                &zero(2, 2),
+                &zero(2, 2),
+                diagonal(&[1, 2]),
+                &zero(2, 0),
+                false,
+            )
+            .unwrap(),
+        )
+        .unwrap()
+        .with_mass(integer_matrix(&[&[0, 1], &[0, 0]]).unwrap());
+        assert!(matches!(skew_mass, Err(HolonError::Unsupported { .. })));
+        assert!(matches!(
+            crate::receiver::reception::JointLaw::reading(&a, &integer_matrix(&[&[1, 0]]).unwrap()),
+            Err(HolonError::Unsupported { .. })
+        ));
+    }
+
+    /// [agent-inferred, October 11] **A scheme is checked as declared, not as convenient.** The
+    /// staggered wave word declared as a midpoint word is refused (the midpoint carries no residual
+    /// of its own), and with its scheme residual dropped its bond is not admitted: the staggered
+    /// tick's bond is not a midpoint bond. A charted ring element declared exact is refused.
+    #[test]
+    fn a_misdeclared_scheme_is_refused() {
+        use crate::hnn::chart::{ChartKey, WordLattice};
+        use crate::hnn::propagation::{RingElementLaw, RingOperands};
+        use crate::holon::law::{Declaration, StepSolve};
+        use crate::physics::wave::{Incidence, WaveChain, WaveMaterial, WaveState};
+        use crate::receiver::reception::{InteractionReturn, JointStep};
+
+        /// A law that reports another's words under a declaration of its choosing.
+        struct Misdeclared<'a, L: HolonLaw> {
+            law: &'a L,
+            declaration: Declaration,
+            drop_scheme: bool,
+            drop_chart: bool,
+        }
+        impl<L: HolonLaw> HolonLaw for Misdeclared<'_, L> {
+            fn holon(&self) -> &Holon {
+                self.law.holon()
+            }
+            fn advance(&self, state: &HolonState, input: &[Rat]) -> Result<Advance, HolonError> {
+                self.law.advance(state, input)
+            }
+            fn interconnect(&self, _: &Self, _: &Gluing) -> Result<Self, HolonError> {
+                Err(HolonError::Inconsistent)
+            }
+            fn receive(
+                &self,
+                _: &HolonState,
+                _: &[Rat],
+                _: &ExactRatMatrix,
+                _: &ReceiptLaw,
+            ) -> Result<InteractionReturn<JointStep>, HolonError> {
+                Err(HolonError::Inconsistent)
+            }
+            fn declaration(&self) -> Result<Declaration, HolonError> {
+                Ok(self.declaration.clone())
+            }
+            fn declared_advance(
+                &self,
+                state: &HolonState,
+                input: &[Rat],
+            ) -> Result<DeclaredAdvance, HolonError> {
+                let mut declared = self.law.declared_advance(state, input)?;
+                if self.drop_scheme {
+                    declared.scheme = crate::ratio::linear::vector::zeros(declared.scheme.len());
+                }
+                if self.drop_chart {
+                    declared.chart = crate::ratio::linear::vector::zeros(declared.chart.len());
+                    declared.bound = Rat::zero();
+                }
+                Ok(declared)
+            }
+        }
+
+        let chain = WaveChain::new(
+            Incidence::open_chain(3).unwrap(),
+            WaveMaterial::uniform(
+                &Incidence::open_chain(3).unwrap(),
+                &integer(1),
+                &Rat::zero(),
+                &integer(1),
+            )
+            .unwrap(),
+            rat(1, 2),
+        )
+        .unwrap();
+        let state = HolonState::new(
+            chain
+                .configuration(&WaveState::new(ints(&[1, 0, 0]), ints(&[0, 0])))
+                .unwrap(),
+        );
+        let silent = ints(&[0, 0, 0]);
+        let midpoint = Declaration {
+            scheme: Scheme::Midpoint,
+            step: rat(1, 2),
+            solve: StepSolve::Exact,
+        };
+        let declared = |drop_scheme: bool| Misdeclared {
+            law: &chain,
+            declaration: midpoint.clone(),
+            drop_scheme,
+            drop_chart: false,
+        };
+        assert_eq!(
+            check_declared_advance(&declared(false), &state, &silent),
+            Err(HolonError::ConformanceFailed {
+                what: "the midpoint and backward Euler carry no residual of their own"
+            })
+        );
+        assert_eq!(
+            check_declared_advance(&declared(true), &state, &silent),
+            Err(HolonError::NotAdmitted)
+        );
+        let slices: Vec<(Vec<Rat>, Vec<Rat>)> = vec![
+            (vec![integer(1), rat(1, 3)], vec![Rat::zero(), integer(1)]),
+            (vec![rat(1, 2), Rat::zero()], vec![integer(1), rat(-1, 3)]),
+        ];
+        let charted = RingElementLaw::new(
+            RingOperands::charted(
+                integer(2),
+                &ints(&[1, -1]),
+                &zero(2, 2),
+                &zero(2, 2),
+                &slices,
+                ChartKey::Ring(0),
+                &WordLattice::by_rule(16, 6, 6, 4),
+                None,
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        let exact = Misdeclared {
+            law: &charted,
+            declaration: Declaration {
+                scheme: Scheme::Midpoint,
+                step: integer(1),
+                solve: StepSolve::Exact,
+            },
+            drop_scheme: false,
+            drop_chart: false,
+        };
+        let wave = HolonState::new(vec![integer(1), rat(-1, 3)]);
+        assert_eq!(
+            check_declared_advance(&exact, &wave, &ints(&[0, 0])),
+            Err(HolonError::ConformanceFailed {
+                what: "an exact solve carries no chart residual"
+            })
+        );
+        let silent_chart = Misdeclared {
+            drop_chart: true,
+            ..exact
+        };
+        assert_eq!(
+            check_declared_advance(&silent_chart, &wave, &ints(&[0, 0])),
+            Err(HolonError::NotAdmitted)
+        );
     }
 
     /// Power neutrality needs a skew `Ω`: the medium's interconnection refuses one that is not.

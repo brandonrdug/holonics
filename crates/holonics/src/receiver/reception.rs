@@ -73,6 +73,19 @@ use crate::receiver::receipt::{Receipt, ReceiptLaw};
 
 pub mod continuation;
 
+/// [agent-inferred, October 11] A joint law reads each participant's energy from its storage block,
+/// so a descriptor mass (`Holon::with_mass`, whose energy form is `QᵀM`) is refused here until the
+/// joint law carries it.
+fn refuse_mass(holon: &Holon) -> Result<(), HolonError> {
+    if holon.mass().is_some() {
+        return Err(HolonError::Unsupported {
+            what: "a joint law of a descriptor Holon",
+            reason: "the joint law reads each participant's energy from its storage block, not QᵀM",
+        });
+    }
+    Ok(())
+}
+
 /// [definition] **The joint law of a source and a receiver**: a Holon law whose storage splits as
 /// the first `source` coordinates and the rest, with no cross block at any commit.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -86,6 +99,7 @@ impl JointLaw {
     /// the source and the receiver.
     pub fn new(law: ReferenceHolon, source: usize) -> Result<Self, HolonError> {
         let holon = law.holon();
+        refuse_mass(holon)?;
         let sigma = holon.port_holon().counts().storage;
         if source > sigma {
             return Err(HolonError::Shape {
@@ -128,6 +142,7 @@ impl JointLaw {
     /// re-certified Dirac. Named ports, the complex and the navigators stay with the source.
     pub fn reading(source: &ReferenceHolon, reader: &ExactRatMatrix) -> Result<Self, HolonError> {
         let holon = source.holon();
+        refuse_mass(holon)?;
         let port_holon = holon.port_holon();
         let c = port_holon.counts();
         if reader.columns() != c.storage {

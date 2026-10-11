@@ -32,12 +32,23 @@
 //! staggered energy is a norm on the state `(V, I)` (`energy_lower_bound`, `energy_definite`); the
 //! condition is the scheme's stability (CFL) statement.
 //!
-//! **The field is a Holon** ([`WaveChain::holon`], Lean `Holon/Conformance.mediumHolon`): the
+//! **The field is a Holon** ([`WaveChain`]'s, Lean `Holon/Conformance.mediumHolon`): the
 //! port-Hamiltonian medium on the charges and fluxes `(CV, LI)` with storage `diag(1/C, 1/L)`, the
 //! skew interconnection `[[0, Dᵀ], [−D, 0]]` of the supplied incidence, the leakage as its
 //! resistive relation and one source port per node. The staggered tick is a different integrator
 //! of this Holon than the reference law's midpoint: its conserved quantity is the staggered energy,
 //! the midpoint's the storage energy `½ΣCV² + ½ΣLI²`.
+//!
+//! [definition; agent-inferred, October 11] **The field implements the one Holon law with its own
+//! scheme** ([`WaveChain`] as [`crate::holon::law::HolonLaw`], declaring
+//! [`crate::holon::law::Scheme::Staggered`]). Its word on the charges and fluxes is the staggered
+//! tick: the bond at the midpoint effort `ē = (V̄, Ī)` is admitted up to the scheme's own residual
+//! `r_s = (h/2)(Dᵀ ΔI, D ΔV)`, and the storage energy moves by the defect
+//! `⟨ē, r_s⟩ = (h/2)(⟨I⁺, D V⁺⟩ − ⟨I, D V⟩)` besides the leakage and the source, so the staggered
+//! energy `E − (h/2)⟨I, D V⟩` is what it keeps. It is not the midpoint in other coordinates: on the
+//! three-node open chain with unit `C`, `L`, no leakage, `V = e₀`, `I = 0`, `h = 1/2`, the midpoint
+//! reaches the far node (`2/(17·19)`) and the staggered tick does not (`0`), so a midpoint solve
+//! would change the propagation's support.
 //!
 //! | Lean (`lean/Holonics/`) | Rust |
 //! |---|---|
@@ -46,7 +57,8 @@
 //! | `Physics/Wave/Energy.Tick`, `grad`, `div`, `pairing` | [`Incidence::grad`], [`Incidence::div`], [`WaveChain::propagate`] |
 //! | `Physics/Wave/Energy.energy`, `energy_balance`, `energy_nonincreasing` | [`WaveChain::energy`], [`WaveBalance`] |
 //! | `Physics/Wave/Energy.operator_bound_of_rows`, `energy_lower_bound`, `energy_definite`, `chain_beta`, `chain_energy_lower_bound`, `chain_energy_definite` | [`WaveChain::courant_bound`], [`WaveChain::energy_floor`] |
-//! | `Holon/Conformance.mediumHolon`, `medium_rate_agrees` | [`WaveChain::holon`], [`WaveChain::configuration`] |
+//! | `Holon/Conformance.mediumHolon`, `medium_rate_agrees` | [`WaveChain`]'s Holon ([`crate::holon::law::HolonLaw::holon`]), [`WaveChain::configuration`] |
+//! | owed in #62: the staggered scheme's declared defect `⟨ē, r_s⟩ = (h/2)Δ⟨I, D V⟩` | [`WaveChain`] as [`crate::holon::law::HolonLaw`] |
 //! | `Physics/Wave/Telegrapher.step_supported`, `run_cone`, `change_moves_one_cell_per_tick` | [`WaveChain::propagate`] on [`Incidence::open_chain`] |
 //! | `Physics/Wave/Telegrapher.step_front_right`, `impulse_front_damped`, `damping` | [`WaveChain::front_factor`], [`damping`] |
 //! | `Physics/Wave/Radiation.stationary_emits_nothing`, `radiation_is_the_change`, `receiver_reads_the_change` | [`WaveChain::is_stationary`] |

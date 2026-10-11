@@ -459,6 +459,30 @@ pub fn medium_structure(
     })?)
 }
 
+/// [definition; agent-inferred, October 11] **The energy form `QᵀM` of a descriptor storage
+/// relation**, refused unless symmetric: the midpoint balance `⟨Q x̄, M Δx⟩ = E(x⁺) − E(x)` needs
+/// exactly this (the cross terms `½(⟨Qx, Mx⁺⟩ − ⟨Qx⁺, Mx⟩)` cancel).
+pub(crate) fn energy_form(
+    storage: &SymmetricForm,
+    mass: &ExactRatMatrix,
+) -> Result<ExactRatMatrix, HolonError> {
+    if mass.rows() != storage.extent() || mass.columns() != storage.extent() {
+        return Err(HolonError::Shape {
+            what: "descriptor mass extent",
+            expected: storage.extent(),
+            found: mass.rows().max(mass.columns()),
+        });
+    }
+    let form = form_matrix(storage).multiply(mass)?;
+    if form != form.transpose()? {
+        return Err(HolonError::Unsupported {
+            what: "a descriptor mass",
+            reason: "its energy form QᵀM is not symmetric, so the midpoint does not balance it",
+        });
+    }
+    Ok(form)
+}
+
 /// [definition] **The port Holon a Holon stands on: declared, or the join of a Holarchy's two
 /// constituents, assembled on first read.** Lean `Holarchy/Join.Holarchy.whole` is a function of
 /// the retained constituents and the declaration (`joinHolon A.holon B.holon F E`), Dirac by
@@ -522,6 +546,8 @@ pub struct Holon {
     port: PortLaw,
     active: ActiveRelation,
     pump: Option<Pump>,
+    /// The descriptor mass `M` of the storage relation; `None` is the unit mass.
+    mass: Option<ExactRatMatrix>,
     loaded_parametron: Option<parametron::LoadedParametron>,
     ports: Option<Vec<Port>>,
     complex: Option<CellComplex>,
@@ -540,6 +566,7 @@ impl Holon {
             port: PortLaw::Declared(port_holon),
             active: ActiveRelation::new(ExactRatMatrix::zero(alpha, alpha)?)?,
             pump: None,
+            mass: None,
             loaded_parametron: None,
             ports: None,
             complex: None,
@@ -574,6 +601,7 @@ impl Holon {
             },
             active,
             pump: None,
+            mass: None,
             loaded_parametron: None,
             ports: None,
             complex: None,
@@ -615,8 +643,114 @@ impl Holon {
                 found: pump.schedule.extent(),
             });
         }
+        if let Some(mass) = &self.mass {
+            for commit in 0..pump.schedule.period() as u64 {
+                energy_form(pump.schedule.storage_at(commit), mass)?;
+            }
+        }
         self.pump = Some(pump);
         Ok(self)
+    }
+
+    /// [definition; agent-inferred, October 11] **Declare the descriptor mass** `M` of the storage
+    /// relation: the storage port's flow is `−M ẋ` and its effort `Q x`, so the motion is
+    /// `M ẋ = (J − R + L) Q x + B u` and the stored energy is `½⟨x, QᵀM x⟩`. `M` may be singular
+    /// (a descriptor relation, not an infinite compliance): the pair contact's transit stores its
+    /// rate `w` with mass `C_a = c_a c_aᵀ ⪰ 0`, which pure transmission makes zero. The balance needs
+    /// only that the energy form `QᵀM` is symmetric, for the declared storage and every pumped one;
+    /// its sign is the constitution's own claim, certified where it is consumed. The port Holon's
+    /// point-of-motion relations ([`PortHolon::admits`], [`PortHolon::power_balance`]) read the
+    /// storage flow `v = M ẋ`; the stored energy is [`Holon::energy_at`], not
+    /// [`PortHolon::storage_energy`], whenever a mass is declared. The loaded quartic element keeps
+    /// its own capacity relation and refuses a mass.
+    pub fn with_mass(mut self, mass: ExactRatMatrix) -> Result<Self, HolonError> {
+        if self.loaded_parametron.is_some() {
+            return Err(HolonError::Unsupported {
+                what: "a descriptor mass on a loaded quartic element",
+                reason: "the loaded element's capacity is its own mixed kick/drift relation",
+            });
+        }
+        let sigma = self.counts().storage;
+        if mass.rows() != sigma || mass.columns() != sigma {
+            return Err(HolonError::Shape {
+                what: "descriptor mass extent",
+                expected: sigma,
+                found: mass.rows().max(mass.columns()),
+            });
+        }
+        match &self.pump {
+            Some(pump) => {
+                for commit in 0..pump.schedule.period() as u64 {
+                    energy_form(pump.schedule.storage_at(commit), &mass)?;
+                }
+            }
+            None => {
+                energy_form(self.port_holon().storage(), &mass)?;
+            }
+        }
+        self.mass = Some(mass);
+        Ok(self)
+    }
+
+    /// The whole of a join carries its constituents' masses blockwise (the unit mass where one
+    /// declares none). Each block's energy form is symmetric, so the whole's is; nothing dense is
+    /// assembled to read it.
+    pub(crate) fn with_joined_mass(
+        mut self,
+        left: &Holon,
+        right: &Holon,
+    ) -> Result<Self, HolonError> {
+        if left.mass.is_none() && right.mass.is_none() {
+            return Ok(self);
+        }
+        let unit = |holon: &Holon| -> Result<ExactRatMatrix, HolonError> {
+            match &holon.mass {
+                Some(mass) => Ok(mass.clone()),
+                None => Ok(ExactRatMatrix::identity(holon.counts().storage)?),
+            }
+        };
+        self.mass = Some(crate::ratio::linear::vector::block_diagonal(
+            &unit(left)?,
+            &unit(right)?,
+        )?);
+        Ok(self)
+    }
+
+    /// The descriptor mass, when one is declared (`None` is the unit mass).
+    pub fn mass(&self) -> Option<&ExactRatMatrix> {
+        self.mass.as_ref()
+    }
+
+    /// `M x`: the stored quantity whose rate is the storage port's flow (`x` itself at unit mass).
+    pub fn momentum(&self, x: &[Rat]) -> Result<Vec<Rat>, HolonError> {
+        match &self.mass {
+            Some(mass) => Ok(mass.apply(x)?),
+            None => Ok(x.to_vec()),
+        }
+    }
+
+    /// `½⟨Q x, M x⟩ = ½⟨x, QᵀM x⟩` under a storage form `Q`: the stored energy at unit mass is
+    /// `½⟨x, Q x⟩` ([`storage_energy`]). A form whose `QᵀM` is not symmetric is refused.
+    pub fn energy_in(&self, form: &SymmetricForm, x: &[Rat]) -> Result<Rat, HolonError> {
+        match &self.mass {
+            None => storage_energy(form, x),
+            Some(mass) => {
+                energy_form(form, mass)?;
+                if x.len() != form.extent() {
+                    return Err(HolonError::Shape {
+                        what: "stored configuration",
+                        expected: form.extent(),
+                        found: x.len(),
+                    });
+                }
+                Ok(dot(&storage_effort(form, x)?, &mass.apply(x)?) / crate::ratio::integer(2))
+            }
+        }
+    }
+
+    /// The stored energy at a commit: [`Holon::energy_in`] the storage in force.
+    pub fn energy_at(&self, commit: u64, x: &[Rat]) -> Result<Rat, HolonError> {
+        self.energy_in(self.storage_at(commit), x)
     }
 
     /// Name the ports; one per port of `D`.
@@ -776,6 +910,12 @@ impl Holon {
         mut self,
         element: parametron::LoadedParametron,
     ) -> Result<Self, HolonError> {
+        if self.mass.is_some() {
+            return Err(HolonError::Unsupported {
+                what: "a loaded quartic element on a descriptor mass",
+                reason: "the loaded element's capacity is its own mixed kick/drift relation",
+            });
+        }
         let n = element.width();
         if self.counts()
             != (PortCounts {

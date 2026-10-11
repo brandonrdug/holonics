@@ -3,15 +3,20 @@
 use num_traits::{One, Signed, Zero};
 use std::sync::Arc;
 
-use crate::holon::{Holon, HolonError, HolonState, PortHolon};
-use crate::holon::law::{ReferenceHolon, Scheme};
+use crate::holarchy::Gluing;
+use crate::holon::law::{
+    Advance, Declaration, DeclaredAdvance, EnergyBalance, HolonLaw, ReferenceHolon, Scheme,
+    StepSolve,
+};
+use crate::holon::port::Bond;
+use crate::holon::{Holon, HolonError, HolonState, KindBonds, PortHolon};
 use crate::navigator::Clock;
 use crate::ratio::linear::ExactRatMatrix;
 use crate::receiver::receipt::ReceiptLaw;
-use crate::receiver::reception::{InteractionReturn, JointLaw, ReceiverFace};
+use crate::receiver::reception::{InteractionReturn, JointLaw, JointStep, ReceiverFace};
 use crate::receiver::reception::continuation::{BoundJointState, BoundJointStep, JointProducer, StorageReturn};
 use crate::ratio::linear::inertia::SymmetricForm;
-use crate::ratio::linear::vector::matrix;
+use crate::ratio::linear::vector::{dot, matrix, neg, scale, sub};
 use crate::ratio::{Rat, integer};
 
 use super::{WaveError, check_coefficients, half, square};
@@ -263,12 +268,14 @@ pub struct Propagation {
 }
 
 /// [definition] **A wave field**: the supplied incidence (operator and boundary), its material
-/// and its clock tick.
+/// and its clock tick, and the Holon they constitute ([`HolonLaw::holon`]), of which the staggered
+/// tick is the declared law ([`Scheme::Staggered`]).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WaveChain {
     incidence: Incidence,
     material: WaveMaterial,
     tick: Rat,
+    holon: Holon,
 }
 
 /// The native wave's participating receiver, with its current material and admitted reading.
@@ -324,10 +331,12 @@ impl WaveChain {
         if !tick.is_positive() {
             return Err(WaveError::Tick { tick });
         }
+        let holon = telegrapher_holon(&incidence, &material)?;
         Ok(Self {
             incidence,
             material,
             tick,
+            holon,
         })
     }
 
@@ -509,85 +518,6 @@ impl WaveChain {
         )
     }
 
-    /// [definition] **The field as a Holon** (Lean `Holon/Conformance.mediumHolon`): the
-    /// port-Hamiltonian medium on the charges and fluxes `q = (C V, L I)`
-    /// ([`Self::configuration`]), with storage `Q = diag(1/C, 1/L)` (so the storage effort is
-    /// `(V, I)`), the skew interconnection `Ω = [[0, Dᵀ], [−D, 0]]` of the supplied incidence, the
-    /// resistive relation `diag(G, 0)` (the leakage) and one external port per node carrying its
-    /// source current. Its flow is the telegrapher's law `C V̇ = Dᵀ I − G V + s`, `L İ = −D V`, and
-    /// its storage energy is `½ Σ C V² + ½ Σ L I²`.
-    ///
-    /// [definition; agent-inferred] [`Self::propagate`] is the staggered (leapfrog) integrator of
-    /// this Holon, a different integrator from the reference law's implicit midpoint
-    /// ([`crate::holon::law::ReferenceHolon`]): its exact balance is in the **staggered** energy
-    /// `½ Σ C V² + ½ Σ L I⁻ I⁺` ([`Self::energy`]), while the midpoint's is in the storage energy.
-    pub fn holon(&self) -> Result<Holon, WaveError> {
-        let nodes = self.incidence.nodes();
-        let junctions = self.incidence.junctions();
-        let extent = nodes + junctions.len();
-        // `D e i`: `+1` at the junction's `to`, `−1` at its `from`.
-        let incidence = |e: usize, i: usize| {
-            let ends = &junctions[e];
-            if i == ends.to {
-                Rat::one()
-            } else if i == ends.from {
-                -Rat::one()
-            } else {
-                Rat::zero()
-            }
-        };
-        let omega = matrix(extent, extent, |row, column| {
-            match (row < nodes, column < nodes) {
-                (true, false) => incidence(column - nodes, row),
-                (false, true) => -incidence(row - nodes, column),
-                _ => Rat::zero(),
-            }
-        })
-        .map_err(HolonError::from)?;
-        let leakage = matrix(extent, extent, |row, column| {
-            if row == column && row < nodes {
-                self.material.leakage[row].clone()
-            } else {
-                Rat::zero()
-            }
-        })
-        .map_err(HolonError::from)?;
-        let compliance: Vec<Rat> = self
-            .material
-            .capacitance
-            .iter()
-            .chain(&self.material.inductance)
-            .map(Rat::recip)
-            .collect();
-        let storage = SymmetricForm::from_rows(
-            (0..extent)
-                .map(|row| {
-                    (0..extent)
-                        .map(|column| {
-                            if row == column {
-                                compliance[row].clone()
-                            } else {
-                                Rat::zero()
-                            }
-                        })
-                        .collect()
-                })
-                .collect(),
-        )
-        .map_err(HolonError::from)?;
-        let sources = matrix(extent, nodes, |row, column| {
-            if row == column {
-                Rat::one()
-            } else {
-                Rat::zero()
-            }
-        })
-        .map_err(HolonError::from)?;
-        Ok(Holon::new(PortHolon::medium(
-            &omega, &leakage, storage, &sources, false,
-        )?)?)
-    }
-
     /// The state in the Holon's storage coordinates: the node charges `C V` and junction fluxes
     /// `L I` ([`Self::holon`]).
     pub fn configuration(&self, state: &WaveState) -> Result<Vec<Rat>, WaveError> {
@@ -609,7 +539,7 @@ impl WaveChain {
 
     /// Derive the native midpoint joint receiver law from this material and its declared reader.
     fn joint_receiver(&self, reader: &ExactRatMatrix) -> Result<JointLaw, WaveError> {
-        let law = ReferenceHolon::new(self.holon()?, self.tick.clone(), Scheme::Midpoint)?;
+        let law = ReferenceHolon::new(self.holon.clone(), self.tick.clone(), Scheme::Midpoint)?;
         Ok(JointLaw::reading(&law, reader)?)
     }
 
@@ -740,9 +670,242 @@ impl WaveChain {
     }
 }
 
+/// A wave refusal, read as the Holon law's.
+fn holon_error(error: WaveError) -> HolonError {
+    match error {
+        WaveError::Holon(error) => error,
+        WaveError::Shape {
+            what,
+            expected,
+            found,
+        } => HolonError::Shape {
+            what,
+            expected,
+            found,
+        },
+        _ => HolonError::Unsupported {
+            what: "the staggered tick",
+            reason: "the wave field refused the state or its sources",
+        },
+    }
+}
+
+impl WaveChain {
+    /// [proved-derived; implemented-exact] **The staggered tick as a word of its Holon** on the
+    /// charges and fluxes `q = (C V, L I)`, `I` the current of the previous half tick, under the
+    /// node sources `s`. With `ē = (V̄, Ī)` the midpoint effort and `Δ = (ΔV, ΔI)`:
+    /// - the bond is `(−Δq/h, ē; ē, (−G V̄, 0); V̄, s)`, admitted by `D` up to the scheme's own
+    ///   residual `r_s = Δq − h((Ω − R)ē + B s) = (h/2)(Dᵀ ΔI, D ΔV)`: each family is advanced at
+    ///   the other's time midpoint (`C ΔV = h(Dᵀ I⁺ − G V̄ + s)`, `L ΔI = −h D V`), not at `ē`;
+    /// - the balance is `E(q⁺) − E(q) = −h Σ G V̄² + h Σ s V̄ + (h/2)(⟨I⁺, D V⁺⟩ − ⟨I, D V⟩)`,
+    ///   `E = ½ Σ C V² + ½ Σ L I²`, exactly: the defect is `⟨ē, r_s⟩`, the change of the staggered
+    ///   cross term, so `E − (h/2)⟨I, D V⟩ = ½ Σ C V² + ½ Σ L I I⁺`, the staggered energy
+    ///   ([`Self::energy`], Lean `Physics/Wave/Energy.energy_balance`), is what the tick keeps.
+    ///
+    /// Returns the word and `r_s`.
+    fn staggered(
+        &self,
+        state: &HolonState,
+        input: &[Rat],
+    ) -> Result<(Advance, Vec<Rat>), WaveError> {
+        let wave = self.decode_configuration(&state.configuration)?;
+        let Propagation { next, balance } = self.propagate(&wave, input)?;
+        let h = &self.tick;
+        let half = half();
+        let mean = |a: &[Rat], b: &[Rat]| -> Vec<Rat> {
+            a.iter().zip(b).map(|(a, b)| &half * (a + b)).collect()
+        };
+        let voltage = mean(&wave.voltage, &next.voltage);
+        let current = mean(&wave.current, &next.current);
+        let reached = self.configuration(&next)?;
+        let change = sub(&reached, &state.configuration);
+        let flow = neg(&scale(&(Rat::one() / h), &change));
+        let effort: Vec<Rat> = voltage.iter().chain(&current).cloned().collect();
+        let resisted: Vec<Rat> = voltage
+            .iter()
+            .zip(&self.material.leakage)
+            .map(|(voltage, leakage)| -(leakage * voltage))
+            .chain(current.iter().map(|_| Rat::zero()))
+            .collect();
+        let bond = self.holon.port_holon().assemble(&KindBonds {
+            storage: Bond::new(flow, effort.clone())?,
+            resistive: Bond::new(effort, resisted)?,
+            external: Bond::new(voltage, input.to_vec())?,
+            active: Bond::zero(0),
+        })?;
+        let cross = |state: &WaveState| -> Result<Rat, WaveError> {
+            Ok(dot(&state.current, &self.incidence.grad(&state.voltage)?))
+        };
+        let defect = &half * h * (cross(&next)? - cross(&wave)?);
+        let energy = |q: &[Rat]| self.holon.energy_at(0, q);
+        let advance = Advance {
+            state: state
+                .committed(reached.clone())
+                .map_err(|_| HolonError::Unsupported {
+                    what: "a commit past the commit counter",
+                    reason: "the counter's carrier is exhausted",
+                })?,
+            bond,
+            balance: EnergyBalance::closed(
+                energy(&reached)? - energy(&state.configuration)?,
+                balance.dissipated,
+                balance.source_power,
+                Rat::zero(),
+                Rat::zero(),
+                defect,
+            ),
+        };
+        let delta = next.difference(&wave);
+        let scheme: Vec<Rat> = scale(&(&half * h), &self.incidence.div(&delta.current)?)
+            .into_iter()
+            .chain(scale(&(&half * h), &self.incidence.grad(&delta.voltage)?))
+            .collect();
+        Ok((advance, scheme))
+    }
+}
+
+/// [definition; agent-inferred, October 11] **The wave field implements the one Holon law with its
+/// own scheme**: its word is the staggered tick ([`Scheme::Staggered`], exact solve), whose bond
+/// is admitted up to the scheme's residual and whose defect is the staggered cross term's change.
+/// It is not the reference law's midpoint in other coordinates: on the three-node open chain from
+/// `V = e₀` at rest the staggered tick reaches only the neighbour, while the midpoint's global solve
+/// reaches the far node (`physics::wave` tests); the two one-step maps differ in support, so no
+/// change of coordinates conjugates them. Interconnecting two chains at ports is not a chain, and
+/// the field's reception is the midpoint joint law bound in [`WaveReceiver`], a different
+/// integrator, so both are refused here.
+impl HolonLaw for WaveChain {
+    fn holon(&self) -> &Holon {
+        &self.holon
+    }
+
+    fn advance(&self, state: &HolonState, input: &[Rat]) -> Result<Advance, HolonError> {
+        Ok(self.staggered(state, input).map_err(holon_error)?.0)
+    }
+
+    fn interconnect(&self, _other: &Self, _gluing: &Gluing) -> Result<Self, HolonError> {
+        Err(HolonError::Unsupported {
+            what: "interconnecting two staggered chains at ports",
+            reason: "the join is not a chain; its law is the reference law on the joined Holarchy",
+        })
+    }
+
+    fn receive(
+        &self,
+        _state: &HolonState,
+        _input: &[Rat],
+        _reader: &ExactRatMatrix,
+        _receipt: &ReceiptLaw,
+    ) -> Result<InteractionReturn<JointStep>, HolonError> {
+        Err(HolonError::Unsupported {
+            what: "reception at the staggered tick",
+            reason: "the field's reception is the midpoint joint law bound in its WaveReceiver",
+        })
+    }
+
+    fn declaration(&self) -> Result<Declaration, HolonError> {
+        Ok(Declaration {
+            scheme: Scheme::Staggered,
+            step: self.tick.clone(),
+            solve: StepSolve::Exact,
+        })
+    }
+
+    fn declared_advance(
+        &self,
+        state: &HolonState,
+        input: &[Rat],
+    ) -> Result<DeclaredAdvance, HolonError> {
+        let (advance, scheme) = self.staggered(state, input).map_err(holon_error)?;
+        let storage = scheme.len();
+        Ok(DeclaredAdvance {
+            scheme,
+            ..DeclaredAdvance::admitted(advance, storage)
+        })
+    }
+}
+
 /// [definition] **The damping ratio of a front per tick**, `2C/(2C + hG)`: the leakage multiplies
 /// the lossless front by it and never moves the cone (Lean
 /// `Physics/Wave/Telegrapher.frontFactor_eq_damping_mul_lossless`, `damping_eq_one_iff`).
 pub fn damping(capacitance: &Rat, leakage: &Rat, tick: &Rat) -> Rat {
     integer(2) * capacitance / (integer(2) * capacitance + tick * leakage)
+}
+
+/// [definition] **The field as a Holon** (Lean `Holon/Conformance.mediumHolon`): the
+/// port-Hamiltonian medium on the charges and fluxes `q = (C V, L I)`
+/// ([`WaveChain::configuration`]), with storage `Q = diag(1/C, 1/L)` (so the storage effort is
+/// `(V, I)`), the skew interconnection `Ω = [[0, Dᵀ], [−D, 0]]` of the supplied incidence, the
+/// resistive relation `diag(G, 0)` (the leakage) and one external port per node carrying its
+/// source current. Its flow is the telegrapher's law `C V̇ = Dᵀ I − G V + s`, `L İ = −D V`, and
+/// its storage energy is `½ Σ C V² + ½ Σ L I²`.
+///
+/// [definition; agent-inferred] [`WaveChain::propagate`] is the staggered (leapfrog) law of
+/// this Holon ([`Scheme::Staggered`]), a different law from the reference law's implicit
+/// midpoint ([`crate::holon::law::ReferenceHolon`]): its exact balance is in the **staggered**
+/// energy `½ Σ C V² + ½ Σ L I⁻ I⁺` ([`WaveChain::energy`]), while the midpoint's is in the
+/// storage energy.
+fn telegrapher_holon(incidence: &Incidence, material: &WaveMaterial) -> Result<Holon, WaveError> {
+    let nodes = incidence.nodes();
+    let junctions = incidence.junctions();
+    let extent = nodes + junctions.len();
+    // `D e i`: `+1` at the junction's `to`, `−1` at its `from`.
+    let incidence = |e: usize, i: usize| {
+        let ends = &junctions[e];
+        if i == ends.to {
+            Rat::one()
+        } else if i == ends.from {
+            -Rat::one()
+        } else {
+            Rat::zero()
+        }
+    };
+    let omega = matrix(extent, extent, |row, column| {
+        match (row < nodes, column < nodes) {
+            (true, false) => incidence(column - nodes, row),
+            (false, true) => -incidence(row - nodes, column),
+            _ => Rat::zero(),
+        }
+    })
+    .map_err(HolonError::from)?;
+    let leakage = matrix(extent, extent, |row, column| {
+        if row == column && row < nodes {
+            material.leakage[row].clone()
+        } else {
+            Rat::zero()
+        }
+    })
+    .map_err(HolonError::from)?;
+    let compliance: Vec<Rat> = material
+        .capacitance
+        .iter()
+        .chain(&material.inductance)
+        .map(Rat::recip)
+        .collect();
+    let storage = SymmetricForm::from_rows(
+        (0..extent)
+            .map(|row| {
+                (0..extent)
+                    .map(|column| {
+                        if row == column {
+                            compliance[row].clone()
+                        } else {
+                            Rat::zero()
+                        }
+                    })
+                    .collect()
+            })
+            .collect(),
+    )
+    .map_err(HolonError::from)?;
+    let sources = matrix(extent, nodes, |row, column| {
+        if row == column {
+            Rat::one()
+        } else {
+            Rat::zero()
+        }
+    })
+    .map_err(HolonError::from)?;
+    Ok(Holon::new(PortHolon::medium(
+        &omega, &leakage, storage, &sources, false,
+    )?)?)
 }

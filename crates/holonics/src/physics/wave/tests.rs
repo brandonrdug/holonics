@@ -310,7 +310,7 @@ fn the_strict_courant_condition_makes_the_staggered_energy_a_norm() {
 fn the_field_is_a_telegrapher_holon_and_the_staggered_tick_a_different_integrator() {
     use crate::holon::HolonState;
     use crate::holon::conformance::check_exact_advance;
-    use crate::holon::law::{ReferenceHolon, Scheme};
+    use crate::holon::law::{HolonLaw, ReferenceHolon, Scheme};
 
     let incidence = Incidence::ring(4).unwrap();
     let material = WaveMaterial::new(
@@ -320,7 +320,7 @@ fn the_field_is_a_telegrapher_holon_and_the_staggered_tick_a_different_integrato
     )
     .unwrap();
     let chain = WaveChain::new(incidence, material, rat(1, 3)).unwrap();
-    let holon = chain.holon().unwrap();
+    let holon = chain.holon().clone();
     let state = WaveState::new(
         vec![integer(1), rat(-1, 2), Rat::zero(), integer(2)],
         vec![rat(1, 3), integer(-1), Rat::zero(), integer(1)],
@@ -364,7 +364,7 @@ fn the_field_is_a_telegrapher_holon_and_the_staggered_tick_a_different_integrato
     .unwrap();
     let silent = vec![Rat::zero(); 4];
     let midpoint =
-        ReferenceHolon::new(lossless.holon().unwrap(), rat(1, 3), Scheme::Midpoint).unwrap();
+        ReferenceHolon::new(lossless.holon().clone(), rat(1, 3), Scheme::Midpoint).unwrap();
     let kept = check_exact_advance(
         &midpoint,
         &HolonState::new(lossless.configuration(&state).unwrap()),
@@ -375,6 +375,145 @@ fn the_field_is_a_telegrapher_holon_and_the_staggered_tick_a_different_integrato
     let staggered = lossless.propagate(&state, &silent).unwrap();
     assert!(staggered.balance.stored_change.is_zero());
     assert_ne!(storage_energy(&staggered.next), storage_energy(&state));
+}
+
+/// [agent-inferred, October 11] **The staggered tick is its Holon's declared word**
+/// ([`Scheme::Staggered`](crate::holon::law::Scheme::Staggered)): on the leaky, driven ring every
+/// word passes the declared conformance (storage flow `−Δq/h`, midpoint effort, the bond admitted
+/// up to `r_s = (h/2)(Dᵀ ΔI, D ΔV)`, defect `⟨ē, r_s⟩ = (h/2)(⟨I⁺, D V⁺⟩ − ⟨I, D V⟩)`, residual
+/// zero) and reaches what [`WaveChain::propagate`] reaches. Lossless and unforced, the storage
+/// energy moves by exactly that defect each word while `E − (h/2)⟨I, D V⟩`, the staggered energy,
+/// stays fixed. The reference law refuses to be its advance.
+#[test]
+fn the_staggered_tick_is_its_holons_declared_word_and_keeps_the_staggered_energy() {
+    use crate::holon::HolonState;
+    use crate::holon::conformance::{check_declared_advance, check_reference_agreement};
+    use crate::holon::law::HolonLaw;
+    use crate::ratio::linear::vector::dot;
+
+    let material = |leakage: Vec<Rat>| {
+        WaveMaterial::new(
+            vec![integer(2), integer(1), rat(3, 2), integer(1)],
+            leakage,
+            vec![integer(1), integer(2), integer(1), rat(1, 2)],
+        )
+        .unwrap()
+    };
+    let chain = WaveChain::new(
+        Incidence::ring(4).unwrap(),
+        material(vec![rat(1, 4), Rat::zero(), rat(1, 2), Rat::zero()]),
+        rat(1, 3),
+    )
+    .unwrap();
+    let start = WaveState::new(
+        vec![integer(1), rat(-1, 2), Rat::zero(), integer(2)],
+        vec![rat(1, 3), integer(-1), Rat::zero(), integer(1)],
+    );
+    let source = vec![integer(1), Rat::zero(), rat(-1, 2), Rat::zero()];
+    let cross = |chain: &WaveChain, state: &WaveState| {
+        dot(
+            state.current(),
+            &chain.incidence().grad(state.voltage()).unwrap(),
+        )
+    };
+    let mut wave = start.clone();
+    let mut state = HolonState::new(chain.configuration(&wave).unwrap());
+    for _ in 0..3 {
+        let declared = check_declared_advance(&chain, &state, &source).unwrap();
+        let next = chain.propagate(&wave, &source).unwrap().next;
+        assert_eq!(
+            declared.advance.state.configuration,
+            chain.configuration(&next).unwrap()
+        );
+        let balance = &declared.advance.balance;
+        assert!(balance.residual.is_zero());
+        assert_eq!(
+            balance.discretization_defect,
+            rat(1, 6) * (cross(&chain, &next) - cross(&chain, &wave))
+        );
+        assert!(!declared.scheme.iter().all(Zero::is_zero));
+        wave = next;
+        state = declared.advance.state;
+    }
+    assert!(matches!(
+        check_reference_agreement(
+            &chain,
+            &HolonState::new(chain.configuration(&start).unwrap()),
+            &source
+        ),
+        Err(crate::holon::HolonError::Unsupported { .. })
+    ));
+    // Lossless and unforced: the staggered energy is what the word keeps.
+    let lossless = WaveChain::new(
+        Incidence::ring(4).unwrap(),
+        material(vec![Rat::zero(); 4]),
+        rat(1, 3),
+    )
+    .unwrap();
+    let silent = vec![Rat::zero(); 4];
+    let mut wave = start;
+    let mut state = HolonState::new(lossless.configuration(&wave).unwrap());
+    let kept = lossless.energy(&wave).unwrap();
+    for _ in 0..4 {
+        let advance = lossless.advance(&state, &silent).unwrap();
+        let next = lossless
+            .decode_configuration(&advance.state.configuration)
+            .unwrap();
+        let storage = |state: &HolonState| {
+            lossless
+                .holon()
+                .energy_at(state.commit, &state.configuration)
+                .unwrap()
+        };
+        assert_eq!(
+            storage(&advance.state) - storage(&state),
+            advance.balance.discretization_defect
+        );
+        assert_eq!(
+            storage(&advance.state) - rat(1, 6) * cross(&lossless, &next),
+            kept
+        );
+        assert_eq!(lossless.energy(&next).unwrap(), kept);
+        wave = next;
+        state = advance.state;
+    }
+    assert!(!wave.voltage().iter().all(Zero::is_zero));
+}
+
+/// [agent-inferred, October 11; Codex's review of L5a] **The staggered tick and the midpoint are
+/// two laws of one Holon, not one law in two charts.** On the three-node open chain with unit `C`
+/// and `L`, no leakage, `V = e₀`, `I = 0` and `h = 1/2` (`s = h²/4 = 1/16`, node Laplacian
+/// `[[1, −1, 0], [−1, 2, −1], [0, −1, 1]]`), the midpoint reaches
+/// `V′ = (1 + sL)⁻¹(1 − sL)e₀ = (287, 34, 2)/323`, `323 = 17·19`, so its far node reads
+/// `2s²/((1 + s)(1 + 3s)) = 2/(17·19)`; the staggered first tick reaches `V′ = e₀ − h²L e₀ =
+/// (3/4, 1/4, 0)` and the far node reads `0`. A midpoint solve would change the propagation's
+/// support, so no change of coordinates conjugates the two one-step maps.
+#[test]
+fn the_midpoint_reaches_the_far_node_where_the_staggered_tick_does_not() {
+    use crate::holon::HolonState;
+    use crate::holon::law::{HolonLaw, ReferenceHolon, Scheme};
+
+    let chain = open_chain(3, integer(1), Rat::zero(), integer(1), rat(1, 2));
+    let start = HolonState::new(chain.configuration(&impulse(&chain, 0)).unwrap());
+    let silent = vec![Rat::zero(); 3];
+    let staggered = chain.advance(&start, &silent).unwrap();
+    assert_eq!(
+        staggered.state.configuration[..3],
+        [rat(3, 4), rat(1, 4), Rat::zero()]
+    );
+    let midpoint = ReferenceHolon::new(chain.holon().clone(), rat(1, 2), Scheme::Midpoint)
+        .unwrap()
+        .advance(&start, &silent)
+        .unwrap();
+    assert_eq!(
+        midpoint.state.configuration[..3],
+        [rat(287, 323), rat(34, 323), rat(2, 323)]
+    );
+    let s = rat(1, 16);
+    assert_eq!(
+        midpoint.state.configuration[2],
+        integer(2) * &s * &s / ((integer(1) + &s) * (integer(1) + integer(3) * &s))
+    );
 }
 
 /// `Physics/Wave/Energy.energy_negative_beyond_courant`: at `h = 2` on two unit nodes the
