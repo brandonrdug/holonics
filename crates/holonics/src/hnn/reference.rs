@@ -2664,6 +2664,14 @@ impl ExecutionPort for Reference {
         }
         let field = resident.field.clone();
         field.admit(cells)?;
+        // The active address's register reads each class's fixed located digits (`ActiveAddress::receive_at`), so a
+        // unit-affine passage, whose advance depends on the lift, is refused here before anything moves; the
+        // resident path's unit-affine reading is owed (the LibriSpeech record §17, R3.1).
+        if !cells.is_translation() {
+            return Err(HnnError::Unadmitted {
+                reason: "the resident address reads translation moves; its unit-affine reading is owed",
+            });
+        }
         // [definition; agent-inferred, October 6] **The capacity preflight, before anything moves**
         // (`hnn::moment`, "The checked reading"): a nonempty passage's clock family must have a
         // certificate this field admits (`Field::capacity_for`: a located passage on a field whose
