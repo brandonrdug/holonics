@@ -663,7 +663,13 @@ bits are unchanged.
 [definition; Codex's review, 5b5148ae] **Every carry export is guarded.** `Word::change` and `Word::reception_end`
 also call `admit_completed_recording`, so no carry the Word publishes can claim an uncompleted hop. A recorded
 refine that fails leaves the resident's recording, carried change and earlier slot unchanged (test
-`a_failed_recorded_refine_leaves_the_recording_carry_and_slots_unchanged`; authored for Codex's single compile).
+`a_failed_recorded_refine_leaves_the_recording_carry_and_slots_unchanged`).
+- **The scope of the repair** (Codex's source close, 542b6ee0). It quarantines a partially changed Word; it does
+  not roll that Word back. A failed recorded read publishes no new slot, reception carry or recording carry, and
+  the earlier slots stay readable. There is no resident-wide rollback: the handle counter and the chart cache may
+  advance, and chart accounting is updated before the receipt.
+- **Validated natively** at `3a12b42c` (Codex): gate 1, 63 tests; the seven `hnn::tests::recording` selectors.
+  `d9daee39`'s joined trajectory (rings 0 and 12, the ring 23 refusal) was validated natively before it.
 
 [measured, developer evidence] **(d) and (e) on real speech, first reads** (`bank_kernel learn`; receipts
 [`LEARN_DEV_INCOMPLETE.v1.txt`](receipts/2026-10-10-librispeech-n4/LEARN_DEV_INCOMPLETE.v1.txt),
