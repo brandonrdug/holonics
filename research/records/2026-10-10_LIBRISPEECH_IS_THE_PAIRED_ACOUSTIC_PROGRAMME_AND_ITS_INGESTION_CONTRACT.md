@@ -1250,6 +1250,27 @@ pending]
       - the coupling contact's deposition.
     - An annotation lookup establishes no consumer join or encoding square.
 
+[measured, independent native read at `0ba602e0`; mathematical and scoped conformance TRUE; overall resource
+acceptance FAILED] **The projection read** ([receipt](receipts/2026-10-10-librispeech-n4/N4_R1_PROJECTION_NATIVE.v1.json)).
+- **The resource failure is mine.** Codex's validator rejected the full read's aggregate resource acceptance (its
+  controller's exit 125). The trigger was one unowned `rustc` process at 08:20:53 UTC, my `rustc --version` query
+  during its exclusive lease (disclosed). The rejection is kept as is, with no regrade and no replay. The read's
+  mathematics passed every check: 25 tests, gate 63, build, pilot, range, then the full read exiting 0 in
+  `702035968670` ns against `2354000000000` ns.
+- **The readings, in PCM units against silence (the free continuation's release):**
+
+  | read | the learning face | the frozen face | previous-sample foil (exterior) |
+  |---|---|---|---|
+  | (a) `19-198-0000`, later 15440 | `[9596/10000, 9597/10000)` | `[10684/10000, 10685/10000)` | `[2728/10000, 2729/10000)` |
+  | (b) `84-121123-0000`, held at rest, frozen | final `[4382/10000, 4383/10000)` | early `[3175/10000, 3176/10000)` | `[552/10000, 553/10000)` |
+
+  - All four projection gates read `<`. The news gates hold, with mixed segment orderings.
+  - On (b) the final face is above the early face. Both stay far above the exterior previous-sample foil, which
+    reads the actual previous sample and is no predictor of the machine's.
+  - Every independently computed argmin fibre was a singleton at these readings.
+- **Scope.** A teacher-forced read-only projection: no closed loop, emission, transcript or perceptual claim. The
+  held read is an at-rest transfer probe with both faces frozen.
+
 ## 16. R2: a frozen face's projection drives the native port (the closed loop)
 
 [definition; agent-inferred, October 11; Codex's R2 contract 427645916 and the proposal 4e59f14d; source review

@@ -1,0 +1,67 @@
+{
+ "receipt": "N4_R1_PROJECTION_NATIVE.v1",
+ "grade": "independent native read (Codex's validator): mathematical and scoped conformance TRUE; OVERALL RESOURCE ACCEPTANCE FAILED, retained verbatim",
+ "source_pin": "0ba602e053940a352a0c64fa1ecd8039153d04e6",
+ "tree": "baed764992d6a381b721b481bfa2747f340053ea",
+ "resource_rejection": {
+  "controller_exit": 125,
+  "trigger": "compiler_concurrency_triggered from one unowned rustc process at since_start 151322985739 ns (08:20:53 UTC)",
+  "attribution": "Opus's rustc --version query during the validator's exclusive lease, disclosed (4ba74a67); an attributed supplement, not an independently captured command line; no regrade or replay"
+ },
+ "units": {
+  "tests": "news/pressure 7, target 6, map 5, recording 7 = 25 passed",
+  "gate": "63 passed",
+  "build": "passed",
+  "pilot": "passed",
+  "range": "passed",
+  "full": {
+   "start_utc": "2026-10-11T08:18:22Z",
+   "exit": 0,
+   "wall_ns": 702035968670,
+   "projection_ns": 2353367938497,
+   "deadline_ns": 2354000000000,
+   "expected_ns": 633413741691,
+   "cpu_ns": 822740572000,
+   "peak_rss_kib": 40116,
+   "rows": {
+    "news": 31440,
+    "held": 33440
+   },
+   "scored": {
+    "news": 31439,
+    "held": 33439
+   },
+   "pressure_windows": 113757,
+   "note": "every independently computed argmin fibre was a singleton at these readings; the held spoken ticks ran above the silent-prefix range's per-unit estimate (an informational miss)",
+   "stdout_sha256": "82d5b8795ef9f0aa6c84ed52b30ae676c1b9cec78f889b80fbccdf4b952fbeff"
+  }
+ },
+ "readings_pcm_units": {
+  "a_later": {
+   "continuing": 29943136814,
+   "frozen": 33336029252,
+   "silence": 31200821601,
+   "previous_sample_foil": 8513592925,
+   "continuing_over_silence": "[9596/10000, 9597/10000)",
+   "frozen_over_silence": "[10684/10000, 10685/10000)",
+   "foil_over_silence": "[2728/10000, 2729/10000)"
+  },
+  "b_held_at_rest_frozen": {
+   "final": 117779078579,
+   "early": 85348724600,
+   "silence": 268750750224,
+   "previous_sample_foil": 14839670308,
+   "final_over_silence": "[4382/10000, 4383/10000)",
+   "early_over_silence": "[3175/10000, 3176/10000)",
+   "foil_over_silence": "[552/10000, 553/10000)"
+  }
+ },
+ "gates": {
+  "RELEASE-BENEFIT": "<",
+  "RELEASE-CONTINUATION": "<",
+  "HELD-BENEFIT": "<",
+  "HELD-RELEASE": "<",
+  "news BENEFIT and CONTINUATION": "<, mixed segments retained"
+ },
+ "scope": "teacher-forced read-only projection; no closed loop, emission, transcript or perceptual claim; the held read is an at-rest transfer probe with both faces frozen and no deposit; unique pressure recovery only where the zero-cost fibre is a singleton modulo ker G"
+}
