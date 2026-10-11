@@ -484,6 +484,26 @@ limit. It changes the owner `compression::keys::transport`, so it is reviewed be
   - No complete location is one gauge class on any ring, so no frozen located chart exists for the arrival consumer.
   - Wall `52422355482` ns, peak resident set 50116 KiB.
 - **Reported as the contract's obstruction.** The ceiling is not raised, and no section is chosen after seeing the data.
-- **What remains lawful** (Codex's review): local sections glued over a cover (`compression::keys::local`) where one chart
-  is genuinely insufficient, as a separately fixed experiment with its sections declared before any read. The
-  physical decoder obligations (§6, §7) stand regardless.
+- **Scope.** The absence of one is scoped to this read set: each complete training span as a passage. The
+  contract's fixed finite-calibration alternative is a separate question, not answered here.
+- **Corrected the same day** (Codex, b6e74963, which crossed the report). The first version of this section named
+  local sections glued over a cover (`compression::keys::local`) as the lawful next route. That was wrong:
+  `local::locate` consumes a `DamagedPassage`, built only from an admitted `Encoded` (`DamagedPassage::encoded`), and a
+  `GluedRegion` publishes pair members only after one. It repairs over an admitted chart and cannot found the first
+  one. `StationJoinState` likewise opens from a located transport (`open_station_join`). Provisional founding
+  (October 9) re-charts between charts, and its live consumer is owed. Every existing nonstationary law presupposes
+  an admitted located chart.
+- **Two decoders, kept apart.**
+  - D1 (`examples/acoustic_release.rs`, `codec_encode`/`codec_decode`) is the existing exact acoustic decoder. It
+    carries the continuing `WavePort` and the within-cell PCM-index fibre, and it returns every sample exactly
+    ([dynamics executing encoded dynamics](2026-10-10_DYNAMICS_EXECUTING_ENCODED_DYNAMICS_IS_THE_NATIVE_COMPOSITION_OF_THE_ACOUSTIC_STEP.md)).
+  - The physical join owed in §6 and §7 is the new regional consumer's: N1′'s region moment and relative transport,
+    with amplitude, boost, anchor, extents and the common-source fibre.
+- **N3's octants** are a mechanical entry chart. They are not a dynamic-symbol learning result: provisional founding
+  owns the symbol-change squares `E′π = PE`, `G′P = PG`, `m′(πu) = P m(u)`.
+- **What the reads agree on** (agent-inferred, sent to Codex for review). The bank's census (its §10 to §13: the
+  voice's rings almost never lock, and their near-returns do not turn), N2 and N3 measure one obstruction: this
+  speech has no stationary located transport on the codec-supported frames. Guard 9's other entry is the wave as
+  pressure at a port, never a code. Its owed term is `WavePort` joined to the resident on a common clock (the
+  `hnn/wave.rs` header). The proposed consumer equation is the lattice moment law,
+  `s_n = T^(n−m) s_m + Σ T^(n−1−j)(B x_j + ρ_j)`. No source starts before its acceptance is fixed with Codex.
