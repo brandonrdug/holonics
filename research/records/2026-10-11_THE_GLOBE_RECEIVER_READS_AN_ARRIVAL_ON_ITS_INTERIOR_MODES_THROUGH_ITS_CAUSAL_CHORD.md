@@ -2,9 +2,9 @@
 
 Refs #73 #63 #62. October 11. L7's globe receiver in
 [the library endgame](2026-10-11_THE_LIBRARY_ENDGAME_ONE_CATEGORY_OF_HOLONS_ONE_MOTION_AND_NOTHING_FROZEN.md)
-(§3b, §3c, §6 L7), joined to its §3d and §3e as they stand at `4908386d0`. Grades follow
+(§3b, §3c, §6 L7), joined to its §3d, §3e and §3g's C8 as they stand at `ea6644030`. Grades follow
 [the epistemic grades](../../docs/canon/EPISTEMIC_GRADES.md); source on the branch
-`claude/globe-receiver-20261011` from `b4c094aa6`.
+`claude/globe-receiver-20261011`, rebased onto `ea6644030`.
 
 ## 0. Brandon's two messages
 
@@ -122,8 +122,9 @@ boundary, which §3e names the blanket. No new owner is implied, and none is bui
 
 Each test names what it witnesses and what it does not. The owner's tests are in
 `receiver/globe/tests.rs`, the factorization's in `ratio/polynomial/factor.rs`, and the consumer's in
-`hnn/tests/globe_port.rs`. Every fixture is read in a chart where no line sits on its own coordinates
-(a unimodular `T`, `(TAT⁻¹, TB, CT⁻¹)`), so the readings are the current's, not the coordinates'.
+`hnn/tests/globe_port.rs`. The three-line globe is read in a chart where no line sits on its own
+coordinates (a unimodular `T`, `(TAT⁻¹, TB, CT⁻¹)`), so its readings are the current's, not the
+coordinates'; the port's lines are mixed by `V`.
 
 - **(a) A two-mode arrival on a three-mode globe.** Lines `s² + 1`, `s² + 2s + 5`, `s² + 9`, each of
   multiplicity and order one. Placement `(left, axis, right)`: `(0, 2, 0)`, `(2, 0, 0)`, `(0, 2, 0)`. The
@@ -132,9 +133,10 @@ Each test names what it witnesses and what it does not. The owner's tests are in
   `[[s, 0], [1, 0]]`, with residue `[[1/2, 0], [−x/2, 0]] ∈ ℚ[x]/(x² + 1)`. Line 2's block is
   `[[s, −s], [3, −3]]`, with residue `[[1/2, −1/2], [−x/6, x/6]]`. At the executing medium, §2's port
   (`C = I`, `D = 0`, `K = V diag(1, 4, 9, 16) V`, `Y = h = 1`, lines `s² + s + κ`) receives
-  `(15, 10, 11, 0)`, the Cayley image `15z² + 10z + 11` of `s² + s + 9`, from a carried state. Line 2's
-  news is `(−1, 1, −1, 1)`, `0`, `(1, −1, 1, −1)`, `0` on the four ticks, and the arrival leaves it `0` at
-  the section. The other lines keep what the arrival gave them: line `s² + s + 4` holds
+  `(15, 10, 11, 0, 0, 0)`, the Cayley image `15z² + 10z + 11` of `s² + s + 9`, from a carried state. Line 2's
+  news is `(−1, 1, −1, 1)`, `0`, `(1, −1, 1, −1)`, `0` on its first four ticks (zero on the rest), and the
+  arrival leaves it `0` at the section. The other lines keep what the arrival gave them; read once at the
+  section after four ticks (a development read of the same port), line `s² + s + 4` holds
   `u = (−1/5, −1/5, 1/5, 1/5)`, `w = (−4/5, −4/5, 4/5, 4/5)`, and line `s² + s + 1` holds `u = 6016/2401` and
   `w = −4544/2401` on every coordinate (`2401 = 7⁴`). The carried state still rings on line 2: the
   silence is the arrival's, not the line's. *Not witnessed:* an interior with a repeated line, whose order
@@ -164,6 +166,11 @@ Each test names what it witnesses and what it does not. The owner's tests are in
   coordinate (`1/(6 + κ)` up to sign, `d(2/h) = 6 + κ`). Line `s² + s + 9` continues
   `2/45, 58/675, −182/2025` (`675 = 3³·5²`, `2025 = 3⁴·5²`). The port refuses a chord that is not its own,
   and refuses a lattice. *Not witnessed:* a lattice port's news (§7).
+- **C8, faces not lengths** (the endgame record §3g, at `ea6644030`). The three-line globe read in its block
+  chart and in the unimodular chart `(TAT⁻¹, TB, CT⁻¹)` gives identical lines, orders, numerators, residues,
+  arrival readings, kernel and read rank; only the projectors move, by `P′ = T P T⁻¹`
+  (`Foundation/CausalChord.rebase_transfer`). *Not witnessed:* a re-charting that changes the state's extent
+  (`transfer_descend`), which no Rust owner reads.
 - **The factorization.** `s⁶ + 14s⁴ + 49s² + 36` gives three lines. `3(s − 1)²(s² − 2)(s² + s + 1)` keeps its
   leading `3` and its index `2`. `s⁴ + 1` and `s⁴ − 10s² + 1`, reducible mod every prime, stay whole, and
   so does each inside their product.
@@ -173,7 +180,30 @@ Each test names what it witnesses and what it does not. The owner's tests are in
 
 **Receipts** (host, isolated target `.local/target`, `CARGO_BUILD_JOBS=5`, `--test-threads=4`):
 
-RUNS_PLACEHOLDER
+- **build0**, a fresh-target `cargo test -p holonics --lib --no-run` at `b4c094aa6`: unmeasured before
+  launch, deadline `1,800 s`, measured `48.6 s`.
+- **run1**: deadline `300 s`, measured `40,689 ms`, exit 101, 30 passed and 1 failed. The failure was the
+  factorization fixture's own sign: `(1 − s)(s − 1)` leads with `−1`, so the product's leading coefficient is
+  `−3`. The fixture was corrected and the law left unchanged. Every globe and port test passed on this first
+  run.
+- **run2**: deadline `300 s`, measured `5,213 ms`, 14 passed.
+- **gate** on `060eecfec`: deadline `1,200 s`, measured `54,282 ms`. check `13,952 ms`, guard-lints `19,050 ms`,
+  guard-doctests `21,275 ms`.
+- **The rebased tree** (`6b9806adc` on `ea6644030`): its lib-test target does not compile.
+  - The cause is in the base, outside this owner: `physics/fluid/medium/tests.rs:388` calls
+    `chain.holon().unwrap()`, while L5a's `HolonLaw` makes `WaveChain::holon()` return `&Holon`.
+  - The same line stands at the integration tip `8dd989545`.
+  - On the rebased tree the library's guard lints pass (`12,188 ms`), and `cargo check --workspace
+    --all-targets` (`13,630 ms`) fails only at that line.
+- **run3** in a detached verification worktree at `060eecfec`, plus this record's C8 test, fresh target: my
+  owners' source is identical to the rebased commit's. Deadline `900 s`, measured `38,963 ms`, 40 passed
+  (`TESTS_RUN3.txt`). They include the C8 re-charting test and the callers of `characteristic_polynomial`:
+  `Floquet::of` (24 Floquet tests), the minimal-polynomial test and the half-plane/inertia agreement.
+- **gate** in the same worktree: deadline `1,200 s`, measured `68,425 ms`, passed. check `17,880 ms`,
+  guard-lints `24,569 ms`, guard-doctests `25,970 ms`.
+
+Peak resident set: not measured, because the host has no GNU `time`. Each run builds one crate and runs small
+exact tests.
 
 ## 4. Refusals kept
 
@@ -206,19 +236,29 @@ RUNS_PLACEHOLDER
 
 ## 6. Recorded failures checked
 
-- **An authored routine standing in for learning** (lesson 1): the chord is an exact reading of a declared
-  Holon's own law, with no task answer in it; the port's modes are its constitution's, not declared
-  eigenvectors.
-- **Text, or now speech, as the exception** (lesson 3): the owner reads any linear interior; the port is one
-  executing medium among those that can call it.
-- **A concept split from the machine and attached as a feature** (lesson 13): the reading is the port's own
-  executed state split by its own law's projectors, equated with the chord at the same operands.
-- **A known-truth fixture as the goal** (lesson 11): each fixture states what it witnesses; §3 says what
-  each does not.
-- **A sum replacing its series** (lesson 18, CLAUDE.md's exact arithmetic): every reading is a per-line
-  numerator column; no scalar is formed.
-- **An owner reachable only from tests** (G10): `WavePort::{globe, perceive}` call it from library code.
-- **A refusal answered with a larger limit** (lesson 9): no run was relaunched; no limit was raised.
+Numbered as in the [September 29](2026-09-29_LESSONS_THE_FAILURES_THAT_REPEATED_AFTER_THEY_WERE_RECORDED.md)
+and [October 9](2026-10-09_LESSONS_THE_FAILURES_THAT_RECURRED_FROM_SEPTEMBER_30_TO_OCTOBER_9.md) lessons
+records, with the [prototypes'](2026-09-24_LESSONS_FROM_THE_WORKBENCH_AND_ATHENA_PROTOTYPES.md) D-items.
+
+- **An authored routine standing in for learning** (failure 1): the chord is an exact reading of a
+  declared Holon's own law, with no task answer in it; the port's lines are its constitution's, not
+  declared eigenvectors.
+- **Text, or now speech, as the exception** (failure 3): the owner reads any linear interior; the port is
+  one executing medium among those that can call it.
+- **A refusal answered with a larger limit** (failure 9): no run was relaunched with a larger deadline;
+  the one failed run was a fixture's own arithmetic, corrected.
+- **A known-truth fixture as the goal** (failure 11): each fixture states what it witnesses and §3 says
+  what it does not.
+- **A concept split from the machine and attached as a feature** (failure 13): the reading is the port's
+  own executed state split by its own law's projectors, against its own free continuation, equated
+  with the chord at the same operands.
+- **A sum replacing its series** (failure 18): every reading is a per-line numerator column; no scalar is
+  formed, and a separation names its lines.
+- **Retention by archive** (D3): `Perception` is one reception's receipt; the port keeps only its state.
+- **A design thought in the programming language** (lesson 11): the owner is stated in lines, residues,
+  projectors and the Cayley map, and the arrays are their charts.
+- **An owner reachable only from tests** (the endgame's G10): `WavePort::{globe, perceive}` call it from
+  library code; §7 names what still keeps `perceive` from the examples.
 
 ## 7. What remains open
 

@@ -242,3 +242,37 @@ fn a_gain_is_not_a_response() {
     assert_ne!(ratio_one, ratio_two);
     assert_ne!(first.modes()[0].factor(), second.modes()[0].factor());
 }
+
+/// **C8 at this owner: a face-preserving re-charting moves no reading** (the endgame record §3g).
+/// The three-line globe read in its block chart and in the unimodular chart `(TAT⁻¹, TB, CT⁻¹)` has
+/// the same lines, orders, numerators, residues and arrival readings; only the projectors move, by
+/// conjugation `P′ = T P T⁻¹`, as a state-space face must.
+#[test]
+fn a_face_preserving_rechart_moves_no_reading() {
+    let interior = matrix(&[
+        &[0, -1, 0, 0, 0, 0],
+        &[1, 0, 0, 0, 0, 0],
+        &[0, 0, -1, -2, 0, 0],
+        &[0, 0, 2, -1, 0, 0],
+        &[0, 0, 0, 0, 0, -3],
+        &[0, 0, 0, 0, 3, 0],
+    ]);
+    let boundary = matrix(&[&[1, 0], &[0, 0], &[0, 1], &[0, 0], &[1, -1], &[0, 0]]);
+    let read = matrix(&[&[1, 0, 1, 0, 1, 0], &[0, 1, 0, 1, 0, 1]]);
+    let block = CausalChord::new(interior, boundary, read).expect("chord");
+    let (a, b, c) = three_line_globe();
+    let charted = CausalChord::new(a, b, c).expect("chord");
+    let (t, inverse) = chart(6);
+    assert_eq!(block.denominator(), charted.denominator());
+    assert_eq!(block.numerator(), charted.numerator());
+    for (left, right) in block.modes().iter().zip(charted.modes()) {
+        assert_eq!((left.factor(), left.multiplicity(), left.order()), (right.factor(), right.multiplicity(), right.order()));
+        assert_eq!((left.numerator(), left.residue()), (right.numerator(), right.residue()));
+        assert_eq!(&t.multiply(left.projector()).unwrap().multiply(&inverse).unwrap(), right.projector());
+    }
+    for arrival in [ints(&[1, 1]), ints(&[2, -3])] {
+        assert_eq!(block.excite(&arrival).unwrap(), charted.excite(&arrival).unwrap());
+    }
+    assert_eq!(block.kernel().unwrap(), charted.kernel().unwrap());
+    assert_eq!(block.read_rank().unwrap(), charted.read_rank().unwrap());
+}
