@@ -354,8 +354,76 @@ Until both exist, the fixture's cold check is the second publication's own const
   - landing refused, which publishes the certified continuation;
   - comparison refused, which publishes the blind carry with the material unchanged.
 
-## Timing (a projection, not a promise)
+## The dependency-ordered repair plan to the first end-to-end learning loop (Codex 5271a5c4)
 
-Implementation of changes 1–4, the fixture and the gate: a projected 6 to 10 hours of source work, plus one announced
-developer gate-and-test run. The basis is the size of the touched owners: four modules and one fixture modelled on an
-existing one. Nothing starts before the coordinator's go.
+### The first loop: Brandon's intended machine, at declared scopes
+
+1. **Admission.** Both inputs enter immediately, with no alignment needed. The declared correspondence is the pair's
+   own order (agent-inferred): the utterance's recording first, then the transcript's arrivals, so `α(k) = N + k`
+   after the recording's `N` ticks. It is declared and not plural, so M8 is not needed for this loop. An alignment,
+   where present, is optional annotation.
+2. **The readable consequence before each target.** Before each transcript character arrives, the joined field
+   publishes its release (the leaders of `R y`, Released or Hold, as characters).
+3. **The independently reached comparison:** the actual next exterior character at the receiver's face. A Hold still
+   receives and teaches. Generated labels are not targets.
+4. **Material.** The comparison's return reaches the contacts coupling the audio side to the transcript side, through
+   the conditional transpose. A certified publication of their `C`, `K` and `D` changes a later release.
+   - In this loop the receiver `R` and the ring resonators stay fixed, so neither `M5′` nor publication composition is
+     needed.
+   - The recorded resonator's plasticity is outside this loop.
+5. **Frames, clocks and failure.** The three clocks are bound by the declared `α`.
+   - The incidence covers the codec's whole 28-class alphabet, so no undeclared label arrives in this corpus and M6's
+     enlargement is not triggered.
+   - Refusals keep the existing blind-carry semantics, receipted.
+6. **Remount.** A source-detached cold remount of the joined whole reproduces the next releases.
+- **The physical condition this loop exposes:** the audio's influence must persist in the field's interior through the
+  transcript phase. The joined field's declared rings and contacts must retain it, and the fixture measures that rather
+  than assuming it.
+
+### Ordinary engineering (laws established; ranges are projections)
+
+| Step | Owners | Projected |
+|---|---|---|
+| E1 the scoped conditional transpose (change 1) | `port.rs:1299-1834` | 2–4 h |
+| E2 recorded admission, continuation and `RecordingCarry` publication (change 2) | `interaction.rs`, `contact.rs:124-313`, `continuation.rs:388-448`, `ContactCut::prepare`, `publish_reception` | 3–5 h |
+| E3 the J1 role join, at Word level (`admit_recording` beside a native source) and field level (encoded and pressure roles in `Field::admit`, `holding_sources`, `Encoded::identity`'s fold rule, zero `SourceMoment` storage for pressure sources) | `word/recording.rs:287-328`, `field.rs`, `encoding.rs`, `moment.rs` | 6–10 h; the field declaration has many callers |
+| E4 J2, the driven contact consumer: a section admission with the moment decoder (`D = ρ`, `E = I`), its square `D J e_β(u) = ρ B e_β(u)`, the declared `α` clock binding and the power accounting | `prediction.rs:1666` (pattern), `encoding.rs:1250-1291`, `contact.rs:143` | 6–12 h |
+| E5 the loop fixture: the exact-law recording, then the transcript, with every acceptance item asserted | `tests/physical_communication.rs` pattern | 3–6 h |
+| E6 M7a, a `RecordingCarry` serializer, with `continuing_state` admitting a held recording | `recording.rs:103-111`, `passage.rs:25-190`, `state_text` | 3–5 h |
+| E7 M7b, the receiving chart's passage serialization | `passage.rs:27-29`, `interaction.rs:393` | **first unknown**: its contents are not yet read; projected 3–8 h once read |
+
+- **Total, E1–E7:** a projected 26 to 50 hours of source work, plus announced developer runs.
+- **Correction:** my earlier "6–10 hours" covered only E1, E2 and the Word half of E3 with a fixture. It
+  underestimated, and it is withdrawn.
+
+### Unresolved mathematics (no ordinary estimate)
+
+- **M2′ (the first decisive unknown for real speech).** A recorded, charted conditional gain witness, with its forcing
+  and split residuals, or a defined single-candidate a-posteriori proposal.
+  - Without it, the loop runs only on exact-law recordings. The exact law's denominators grow with every tick, which
+    bounds it to short segments, so whole LibriSpeech utterances need M2′.
+  - Owners: `FiniteContactSpans::of` (`finite_gain.rs:120-127`), `first_reach` (`constitution.rs:6672-6685`),
+    `deposited_with_contact_spans_at`, `prepare_admitted` (`continuation.rs:577-586`), `Operands::unsplit`
+    (`propagation.rs:1109`), `source_return_error` (`prediction/charted.rs`), Lean `HNN/LatticeWord`.
+  - Its equation: the whole finite trajectory identity, `Σ g·Δx = λ₀·Δx₀ + Σ λ·z − Σ d·Δx`, with the primal and adjoint
+    split terms, bounding the reached gain of a first-reach candidate. `FiniteDecrease`'s decision is unchanged.
+- **The ordered composition** of publications across owners (being derived): needed once `R`, `E` or pair outputs
+  learn.
+- **M5′, a negative-exponent prior founding,** with its prequential certificate: needed once `R` learns.
+- **M8, a teaching comparison over an unresolved monotone correspondence:** needed for interleaved or streaming
+  correspondence beyond the pair's own order.
+- **M6, lawful enlargement of the incidence and failure-recovery retention:** needed for an open alphabet and for
+  recovery beyond the blind carry.
+- **The recorded resonator's plasticity:** a full boundary transpose with recorded material.
+- **Action-responsive returns:** a participating world. For speech this is outside the present scope.
+
+### The order
+
+1. E1, E2 and E3, then E5 in its exact-law form: the M2 test.
+2. Then E4 and E6.
+3. Then E7, after reading the receiving chart.
+4. Then the loop fixture on short exact-law real segments.
+5. M2′'s mathematics proceeds in parallel and gates the whole-utterance real-speech run.
+
+Fixtures are not counted as capabilities. The first real-speech claim is the loop's acceptance on whole utterances,
+after M2′.
