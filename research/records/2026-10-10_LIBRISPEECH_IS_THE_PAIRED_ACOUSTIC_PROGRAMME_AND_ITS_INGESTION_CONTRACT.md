@@ -1044,7 +1044,9 @@ Lean `TargetFace`, checked exactly per arrival, not formal-checked] (`hnn::wave:
   - **H1 holds**: `Σ continuing < Σ frozen`, the ratio in `[9860/10000, 9861/10000)`. The continuing face is lower in
     six of the eight 2000-tick segments.
   - **The usefulness gate fails**: `Σ continuing > Σ zero`, by less than `1/1000` of zero's sum. By segment, the
-    continuing face is below zero's sum in four and above it in four.
+    continuing face is below zero's sum in five (from 16001, 18001, 24001, 26001 and 28001) and above it in three
+    (from 20001, 22001 and 30001), whose excess outweighs the five; recomputed from the saved log, correcting an
+    earlier "four and four" (Codex, 7b01d90e).
   - **The post-passage in-sample optimum** on the later pairs, an exterior finite linear-fit comparison and not a
     predictor, reaches `[9832/10000, 9833/10000)` of zero's objective.
 - **What this measures** (descriptive; causes not located).
