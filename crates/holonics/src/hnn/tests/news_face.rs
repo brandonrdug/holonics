@@ -5,12 +5,12 @@
 //! keep their complete states.
 
 use num_bigint::BigInt;
-use num_traits::Zero;
+use num_traits::{One, Zero};
 
 use crate::compression::landmark::context::{BaseMeasure, StopPrior};
 use crate::geometry::{RatVec3, screw::ScrewGenerator};
 use crate::hnn::constitution::{Constitution, Lattice};
-use crate::hnn::field::{ContactDeclaration, CribDeclaration, Current, Field, ReceiverDeclaration};
+use crate::hnn::field::{ConstitutionRead, ContactDeclaration, CribDeclaration, Current, Field, ReceiverDeclaration};
 use crate::hnn::port::{ExecutionPort, Handle, PendingId};
 use crate::hnn::propagation::Operands;
 use crate::hnn::receiving::ReceivingPhases;
@@ -580,4 +580,216 @@ fn a_commit_refuses_whole_after_its_staged_tick() {
         assert_eq!(whole(&bench), snapshot);
     }
     let _ = held;
+}
+
+/// The receiving test's binary text field (`receiving.rs`, the receiving map's descent): a period-7 ring feeding a
+/// receiving period-2 ring, alphabet 2, and a located passage `n % 7 == 5` of length 120 through its own key location.
+fn text_field_and_passage() -> (Field, crate::hnn::Encoded) {
+    use crate::compression::keys::frames::FrameFamily;
+    use crate::hnn::{Encoded, Encoding, PassageChart};
+    let ring = |period: u64, lock: Vec<u64>| RingDeclaration {
+        period,
+        screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
+        placements: (0..period).map(|node| FieldDeclaration::quarter_turn(node, period)).collect(),
+        lock,
+        reflector: (0..period).map(|p| ((period - p) % period) as usize).collect(),
+        admittance: integer(2),
+        initial: 0,
+    };
+    let field = Field::declare(
+        FieldDeclaration {
+            rings: vec![ring(7, vec![0]), ring(2, vec![0, 1])],
+            contacts: vec![ContactDeclaration { from: 0, to: 1, channel: vec![(0, 0), (1, 1)], admittance: integer(2), exponent: integer(2) }],
+            loops: Vec::new(),
+            sources: vec![1],
+            offsets: Vec::new(),
+            alphabet: 2,
+            step: Rat::from_integer(1.into()),
+            exponent_grain: 1,
+            receivers: vec![ReceiverDeclaration {
+                ring: 1,
+                aperture: 1,
+                tolerance: rat(1, 16),
+                depth: 2,
+                prior: StopPrior::half(),
+                mass: 1,
+                base: BaseMeasure::Even,
+                receiving_prior: 0,
+            }],
+            crib: CribDeclaration { window: 16, offset: 1 },
+            population: 1 << 24,
+            lattice: Default::default(),
+        }
+        .by_lattice_rule(),
+    )
+    .unwrap();
+    let (tau, length) = (7usize, 120usize);
+    let word: Vec<usize> = (0..length).map(|n| usize::from(n % tau == 5)).collect();
+    let location = FrameFamily::pairs(9).unwrap().locate(2, &[word.clone()]).unwrap();
+    let (_, carrying) = location.carrying().find(|(helix, _)| helix.periods() == [7, 2]).unwrap();
+    let located = PassageChart::located(carrying.location(), &[word.clone()]).unwrap();
+    let encoding = Encoding::found(&located).unwrap();
+    let encoded = Encoded::through(&encoding, &located, &field, &[word]).unwrap().remove(0);
+    (field, encoded)
+}
+
+/// Ingest `part` on `resident`'s moment (closing each aeon the moment carries out of); returns the moment.
+fn feed(reference: &Reference, resident: &mut Resident, moment: Option<crate::hnn::MomentId>, part: &crate::hnn::Encoded) -> crate::hnn::MomentId {
+    let mut moment = moment;
+    let mut rest = part.part(0..part.len()).unwrap();
+    loop {
+        let (id, ingest) = reference.ingest(resident, moment.as_ref(), &rest).unwrap();
+        moment = Some(id);
+        let ingested = ingest.forward.into_present().unwrap();
+        if ingested.carry_out {
+            let admitted = resident.admitted().to_vec();
+            reference.close_aeon(resident, &admitted).unwrap();
+        }
+        if ingested.cells == rest.len() {
+            return moment.unwrap();
+        }
+        rest = rest.part(ingested.cells..rest.len()).unwrap();
+    }
+}
+
+/// **A transcript participant with an acquired receiving map**: the first 7 cells fed, then the native receiving law
+/// (refine, compare with the next cell, deposit, feed it) over cells `7..until`, so `R_T` is learned from reached
+/// observations, never authored. Returns the resident and its moment.
+fn trained_transcript(reference: &Reference, field: &Field, encoded: &crate::hnn::Encoded, until: usize) -> (Resident, crate::hnn::MomentId) {
+    let mut resident = reference.mount(field, &Current::at_rest(field)).unwrap();
+    let moment = feed(reference, &mut resident, None, &encoded.part(0..7).unwrap());
+    let phases = resident.admitted()[0].clone();
+    for n in 7..until {
+        let (pending, _) = reference.refine(&mut resident, &moment, &phases).unwrap();
+        let (staged, _) = reference.compare(&mut resident, pending, &encoded.part(n..n + 1).unwrap()).unwrap();
+        reference.deposit(&mut resident, staged).unwrap();
+        feed(reference, &mut resident, Some(moment), &encoded.part(n..n + 1).unwrap());
+    }
+    (resident, moment)
+}
+
+/// **An endpoint contact binds two producing reads, stages before the transcript's reception, decodes through the
+/// transcript's own receiving map and deposits once at the contact** (the LibriSpeech record §17, R3): the acoustic
+/// terminal carrier is read from its pending read, the prediction is staged before the transcript passage is ingested,
+/// and the transcript's terminal carrier is read after; `R_T y_T` reproduces the read's returned logits exactly and the
+/// prediction is read by the same map; `Φ = ½ rᵀG r` with the reached covectors reported; the deposit is the contact's
+/// cumulative law, and both source constitutions are unchanged. A different pair, a transcript read produced before
+/// the stage, and a metric outside the inertia owner's admission are refused.
+#[test]
+fn an_endpoint_contact_binds_stages_decodes_and_deposits_once() {
+    use crate::hnn::wave::DeclaredMetric;
+    // The acoustic participant: a short recording on the bank's joined field.
+    let (field_a, theta_a) = bank_field();
+    let mut bench = bench_on(&field_a, theta_a, 32);
+    let wave = wave_of(&bench, pressures(12, 1));
+    let mut acoustic = bench.refine(&wave, 0);
+    for from in 1..12 {
+        let next = bench.refine(&wave, from);
+        bench.reference.discard(&mut bench.resident, Handle::Pending(acoustic)).unwrap();
+        acoustic = next;
+    }
+    // The transcript participant, its receiving map acquired by the native receiving law over cells 7..40.
+    let (field_t, encoded) = text_field_and_passage();
+    let reference_t = Reference::new(64, u64::MAX);
+    let (mut transcript, moment_t) = trained_transcript(&reference_t, &field_t, &encoded, 40);
+    assert!(transcript.constitution().receiving_map(1).unwrap().to_rows().iter().flatten().any(|x| !x.is_zero()), "an acquired, nonzero R_T");
+    let width_t = field_t.ring(1).width();
+    // The contact's metric: the text receiving ring's stored wave energy, hY/2 = 1 here; certified by inertia.
+    let metric = DeclaredMetric::certified(ExactRatMatrix::identity(width_t).unwrap()).unwrap();
+    assert!(DeclaredMetric::certified(ExactRatMatrix::shaped(2, 2, vec![vec![Rat::zero(), Rat::one()], vec![Rat::one(), Rat::zero()]]).unwrap()).is_err());
+    assert!(DeclaredMetric::certified(ExactRatMatrix::shaped(2, 2, vec![vec![Rat::one(), rat(1, 2)], vec![Rat::zero(), Rat::one()]]).unwrap()).is_err());
+    let carrier = bench.reference.receiving_carrier(&bench.resident, &acoustic).unwrap();
+    let chart = (bench.phases.ring(), bench.phases.last_epoch());
+    let features = field_a.word_lattice().map(|w| w.transient()).unwrap();
+    let targets = field_t.word_lattice().map(|w| w.transient()).unwrap();
+    let mut contact = crate::hnn::wave::TargetReceiving::founded(&metric, chart, carrier.carriers.last().unwrap().len(), 0, 1 << 15, 4, features, targets).unwrap();
+    let commits = (bench.resident.constitution().commit(), transcript.constitution().commit());
+    // Stage before the transcript's reception.
+    let declared_t = transcript.admitted()[0].clone();
+    let stage = bench.reference.stage_endpoint(&bench.resident, &acoustic, chart.1, &transcript, &declared_t, "pair 1", &contact, &metric).unwrap();
+    // The transcript's reception after the stage: its next cells, then its terminal read.
+    feed(&reference_t, &mut transcript, Some(moment_t), &encoded.part(40..60).unwrap());
+    let pending = reference_t.refine(&mut transcript, &moment_t, &declared_t).unwrap().0;
+    let epoch_t = declared_t.last_epoch();
+    assert!(reference_t.receive_endpoint(&bench.resident, &transcript, &pending, stage.clone(), "pair 2", &mut contact, &metric, true).is_err(), "another pair");
+    let before = contact.clone();
+    let receipt = reference_t.receive_endpoint(&bench.resident, &transcript, &pending, stage.clone(), "pair 1", &mut contact, &metric, true).unwrap();
+    let y = reference_t.receiving_carrier(&transcript, &pending).unwrap();
+    let at = y.epochs.iter().position(|&e| e == epoch_t).unwrap();
+    assert_eq!(receipt.reading, y.carriers[at]);
+    let map = transcript.constitution().receiving_map(1).unwrap().clone();
+    // The decoder guard is not vacuous: the actual terminal logits are nonzero. A second rotation by the read's own
+    // terminal phase of the receiving ring would read otherwise; where that phase is zero, or the carrier lies in the
+    // rotation-invariant fibre, the double-rotation guard is not established at this fixture and is reported, not
+    // claimed.
+    assert!(receipt.actual_logits.iter().any(|x| !x.is_zero()), "nonzero actual terminal logits");
+    let (phase, _) = y.phase[1];
+    let doubled = field_t.ring(1).rotate(&receipt.reading, &BigInt::from(phase));
+    let double_rotation_caught = phase != 0 && map.apply(&doubled).unwrap() != receipt.actual_logits;
+    println!("the terminal phase of the receiving ring is {phase}: a second rotation is caught here: {double_rotation_caught}");
+    assert_eq!(receipt.predicted_logits, map.apply(stage.prediction()).unwrap());
+    let r: Vec<Rat> = stage.prediction().iter().zip(&receipt.reading).map(|(p, y)| p - y).collect();
+    assert_eq!(receipt.residual, r);
+    assert_eq!(receipt.phi, r.iter().map(|x| x * x).sum::<Rat>() / integer(2));
+    for kernel in &receipt.kernel {
+        assert!(map.apply(kernel).unwrap().iter().all(Zero::is_zero));
+    }
+    let mut law = before.clone();
+    assert_eq!(receipt.deposit, Some(law.receive(&metric, stage.carrier(), &receipt.reading)));
+    assert_eq!(contact, law, "the deposit is the contact's cumulative law, once");
+    assert_eq!((bench.resident.constitution().commit(), transcript.constitution().commit()), commits, "both sources stay frozen");
+    // The release over the staged read's action family: one leader releases it, a tie holds and emits nothing.
+    use crate::receiver::release::ReleaseReturn;
+    assert_eq!(receipt.leaders, crate::hnn::prediction::grain_leaders(&receipt.predicted));
+    match receipt.leaders.as_slice() {
+        [only] => {
+            assert!(matches!(receipt.release, ReleaseReturn::Released { .. }));
+            assert_eq!(receipt.emitted, Some(*only));
+        }
+        _ => {
+            assert_eq!(receipt.release, ReleaseReturn::Hold);
+            assert_eq!(receipt.emitted, None);
+        }
+    }
+    // The successor, consumed: a later stage reads the deposited contact, and a new terminal read produced after it
+    // decodes the updated map's prediction `R_T W′ f_A` through the native receipt. The effect is required only from a
+    // moving deposit, and through `R_T`; an update invisible there is reported with its decoder kernel.
+    let moved = matches!(&receipt.deposit, Some(Ok(step)) if step.moved);
+    let successor = bench.reference.stage_endpoint(&bench.resident, &acoustic, chart.1, &transcript, &declared_t, "pair 1", &contact, &metric).unwrap();
+    assert_eq!(successor.prediction(), contact.predict(&metric, successor.carrier()).unwrap().as_slice());
+    assert_eq!(successor.carrier(), stage.carrier());
+    let again = reference_t.refine(&mut transcript, &moment_t, &declared_t).unwrap().0;
+    let frozen = contact.clone();
+    let next = reference_t.receive_endpoint(&bench.resident, &transcript, &again, successor.clone(), "pair 1", &mut contact, &metric, false).unwrap();
+    assert_eq!(contact, frozen, "a receipt without deposit leaves the contact frozen");
+    assert_eq!(next.deposit, None);
+    assert_eq!(next.predicted_logits, map.apply(successor.prediction()).unwrap());
+    assert_eq!(next.residual, successor.prediction().iter().zip(&next.reading).map(|(p, y)| p - y).collect::<Vec<_>>());
+    if moved {
+        let delta: Vec<Rat> = successor.prediction().iter().zip(stage.prediction()).map(|(a, b)| a - b).collect();
+        let through = map.apply(&delta).unwrap();
+        if through.iter().any(|x| !x.is_zero()) {
+            assert_ne!(next.predicted_logits, receipt.predicted_logits, "the moving deposit changes the receiving face");
+        } else {
+            println!("the moving deposit's change of prediction lies in ker R_T (dimension {}): invisible to the endpoint decoder", next.kernel.len());
+        }
+    } else {
+        println!("the first deposit did not move the contact's map: the successor's effect is not established here");
+    }
+    // The retained producing data is bound under the retention quotient, not by its commit: the same constitution with a
+    // changed source transport (no commit) is refused, while its own collapse is admitted.
+    let theta = transcript.constitution().clone();
+    let changed = theta.clone().with_transport(1, rat(1, 2)).unwrap();
+    assert_eq!(changed.commit(), theta.commit());
+    let admitted = transcript.admitted().to_vec();
+    let opens = transcript.opens();
+    assert!(!crate::hnn::reference::retained_equal(&field_t, &admitted, opens, &theta, &changed).unwrap());
+    let mut collapsed = theta.clone();
+    crate::hnn::retention::collapse(&field_t, &mut collapsed, &admitted, opens).unwrap();
+    assert!(crate::hnn::reference::retained_equal(&field_t, &admitted, opens, &theta, &collapsed).unwrap());
+    // A copy of the spent stage is refused: the contact has moved on.
+    assert!(reference_t.receive_endpoint(&bench.resident, &transcript, &pending, stage, "pair 1", &mut contact, &metric, true).is_err(), "deposited once");
+    // A transcript read produced before the stage is refused.
+    let late = bench.reference.stage_endpoint(&bench.resident, &acoustic, chart.1, &transcript, &declared_t, "pair 1", &contact, &metric).unwrap();
+    assert!(reference_t.receive_endpoint(&bench.resident, &transcript, &pending, late, "pair 1", &mut contact, &metric, true).is_err());
 }

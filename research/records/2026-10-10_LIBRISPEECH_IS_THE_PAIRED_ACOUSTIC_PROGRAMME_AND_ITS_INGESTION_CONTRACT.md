@@ -1370,3 +1370,69 @@ accepted at `7661591b` (4e06f401)]
       unique chart.
     - At the first consumer, the transcript endpoint reading's decoder fibre is reported, and no full transcript
       recovery is claimed from the endpoint `Φ` alone.
+
+## 17. R3: the endpoint pair contact, the first paired coupling
+
+[definition; agent-inferred, October 11; Codex's contract review 63f70d4b, 60a72b3f, c0329d5d, 42117d72; source
+review pending at the R3 pin]
+- **The owners reused.**
+  - Provenance and the rotated terminal carrier: `Reference::receiving_carrier`.
+  - The terminal decoder: the field's material receiving map `R_T` applied by `apply_rows` to the already-rotated
+    carrier, read at the receiving grain by `ReceivingRead::of_logits`. It is never `ReceivingPhases::read`, which
+    would rotate twice.
+  - The consumer equation: the pending slot's own returned logits.
+  - The deposit: the target face's cumulative certified law, `TargetReceiving`, now generic over a `ReadingMetric`
+    with its law unchanged.
+  - The metric admission: the inertia owner, `ratio::linear::inertia`, through `hnn::contact::symmetric`, as the
+    resonator's storage admission reads it.
+- **The law** (atlas `hnn.endpoint-pair-contact`).
+  - `Reference::stage_endpoint` reads `f_A` from the acoustic pending read at the contact's chart and stages
+    `ŷ_T = W f_A` before the transcript's reception. It records the transcript resident's handle counter.
+  - `Reference::receive_endpoint` binds the same pair identity and requires the transcript read to have been
+    produced after the stage. It reads `y_T`, checks `R_T y_T` against the read's returned logits, reads
+    `face(ŷ_T)` by the same map and grain, and reports `ker R_T`, `Φ = ½ rᵀ G_T r` and the reached covectors.
+  - With `deposit`, on training material only, the contact takes `(f_A, y_T)`; a refusal is returned in the
+    receipt. Both source constitutions stay frozen. The stage is consumed.
+  - `G_T` is the transcript receiving ring's stored wave energy `hY_r‖x‖²/4`, so `G_T = (hY_r/2)·I`, admitted by
+    inertia.
+- **Guards** (`an_endpoint_contact_binds_stages_decodes_and_deposits_once`):
+  - two participants on their own fields (the bank's recorded field and a binary text field with its located
+    passage);
+  - staging precedes the transcript's ingestion;
+  - the consumer equation, the predicted logits, `Φ` and the kernel are checked;
+  - the deposit equals the cumulative law once, and both sources' commits are unchanged;
+  - another pair, a transcript read produced before the stage, and indefinite or asymmetric metrics are refused.
+- **The release** (the reviewer, e71efed8). The admitted family is the staged read's action family: every leading
+  class of `face(ŷ_T)` at the receiving grain, through the one leaders law `prediction::grain_leaders`, which
+  `StationRead::leaders` now shares.
+  - The width is the discrete class separation: zero for one leader, one attained at the first rival otherwise. It
+    is never a difference of class identifiers, which exterior relabelling would change.
+  - The decision is `receiver::release` at tolerance zero under the holding rule. A tie holds and emits nothing,
+    and an empty family is refused.
+  - It is a grain-reading action family: no learned-material uncertainty, no transcript inverse, no future-truth
+    inclusion. Labels denote classes at this endpoint receiver only. `ker R_T` and the grain cells remain fibres,
+    reported apart.
+- **The successor.** A later stage reads the deposited contact: its prediction is the updated map's `W′ f_A`,
+  exactly, read by the unchanged `R_T`, `G_T` and grain. A second terminal read, produced after that stage,
+  consumes it through the native receipt. In the guard the first deposit moved the map, and the change shows
+  through `R_T` (the receiving face changed). A receipt without a deposit leaves the contact frozen.
+- **The producing bindings** (the reviewer's 788fb3b4, 2332f6fa, 95fb80eb, 21a28ef2, 9c330980):
+  - the stage keeps the producing contact whole;
+  - the founded metric is admitted before any comparison;
+  - the acoustic producer is rechecked: its ring, commit and staged carrier;
+  - the transcript's producing declaration is bound: its field, its whole declared receiving phases (terminal epoch
+    included), its receiving map, its commit, and its admitted future and opening law;
+  - its retained constitution is compared under the staged retention quotient (`retained_equal`). A collapse at an
+    aeon's close is admitted; a changed transport or source law is refused, whatever the commit;
+  - the transcript's current and lift advance freely;
+  - scope: equivalent producer data, no resident identity.
+- **The decoder fixture** (the reviewer's 32476eb4, 479fd41d). The transcript's `R_T` is acquired by the native
+  receiving law (refine, compare, deposit over cells 7 to 40), never authored, and the terminal logits are
+  nonzero.
+  - The double-rotation guard is not established at this fixture: the receiving ring's terminal phase is 0, so a
+    second rotation by it is the identity. The guard reports this and claims nothing.
+- **Owed before a behavioural read.**
+  - The LibriSpeech transcript chart may refuse, unresolved or plural, and is then reported.
+  - The duration-matched mismatch is the exterior grain `2^12` samples at `2^7·5^3` samples per second, a cell
+    width of `2^5/5^3` s, with its within-cell remainder and residual duration confounding in scope. Its population
+    and exclusions are fixed before any behavioural read. A two-utterance pilot fixes cost only.

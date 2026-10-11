@@ -70,6 +70,70 @@
 use num_traits::{One, Zero};
 
 use super::{MapCarrier, ModalReader};
+
+mod sealed {
+    /// Only the crate's certified metrics implement [`super::ReadingMetric`].
+    pub trait Sealed {}
+    impl Sealed for super::ModalReader {}
+    impl Sealed for super::DeclaredMetric {}
+}
+
+/// [definition; agent-inferred, October 11; the LibriSpeech record §17; the reviewer's 63f70d4b, 788fb3b4] **A reading
+/// metric** a target face is founded on: the reading's width and its metric `G v`, with equality binding the face to
+/// it. The target law below uses nothing else of its reader. Sealed: only the modal reader (the storage metric of its
+/// resonator) and a [`DeclaredMetric`] admitted by the inertia owner implement it, so no foreign implementation can
+/// bypass the certificate.
+pub trait ReadingMetric: sealed::Sealed + Clone + PartialEq + std::fmt::Debug {
+    /// The reading's width.
+    fn width(&self) -> usize;
+    /// `G v`.
+    fn metric(&self, v: &[Rat]) -> Result<Vec<Rat>, HnnError>;
+}
+
+impl ReadingMetric for ModalReader {
+    fn width(&self) -> usize {
+        ModalReader::width(self)
+    }
+
+    fn metric(&self, v: &[Rat]) -> Result<Vec<Rat>, HnnError> {
+        ModalReader::metric(self, v)
+    }
+}
+
+/// [definition; agent-inferred, October 11; the LibriSpeech record §17; the reviewer's 63f70d4b] **A declared metric**:
+/// an exact matrix `G` admitted only when it is a symmetric form with no negative inertia, read by the inertia owner
+/// (`ratio::linear::inertia`: exact symmetric pivoting and Schur congruences, the hyperbolic `2 × 2` case included),
+/// as the resonator's storage admission reads it. Anything else is refused.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DeclaredMetric {
+    metric: ExactRatMatrix,
+}
+
+impl DeclaredMetric {
+    /// Admit `metric` by its certificate.
+    pub fn certified(metric: ExactRatMatrix) -> Result<Self, HnnError> {
+        let form = crate::hnn::contact::symmetric(&metric)?;
+        if crate::ratio::linear::inertia::inertia(&form).negative != 0 {
+            return Err(HnnError::Unadmitted { reason: "a declared metric is a symmetric form with no negative inertia" });
+        }
+        Ok(Self { metric })
+    }
+
+    /// The admitted matrix `G`.
+    pub fn matrix(&self) -> &ExactRatMatrix {
+        &self.metric
+    }
+}
+
+impl ReadingMetric for DeclaredMetric {
+    fn width(&self) -> usize {
+        self.metric.rows()
+    }
+
+    fn metric(&self, v: &[Rat]) -> Result<Vec<Rat>, HnnError> {
+        Ok(self.metric.apply(v)?)
+    }
+}
 use crate::hnn::HnnError;
 use crate::hnn::constitution::{BudgetedCarry, Carrier, Lattice};
 use crate::ratio::linear::ExactRatMatrix;
@@ -77,8 +141,8 @@ use crate::ratio::{Rat, integer};
 
 /// [definition] **The physical target face** (module header).
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct TargetReceiving {
-    reader: ModalReader,
+pub struct TargetReceiving<M = ModalReader> {
+    reader: M,
     chart: (usize, usize),
     map: Vec<Vec<Rat>>,
     carrier: MapCarrier,
@@ -144,14 +208,14 @@ fn minus(a: &[Vec<Rat>], b: &[Vec<Rat>]) -> Vec<Vec<Rat>> {
     a.iter().zip(b).map(|(x, y)| x.iter().zip(y).map(|(p, q)| p - q).collect()).collect()
 }
 
-impl TargetReceiving {
+impl<M: ReadingMetric> TargetReceiving<M> {
     /// **The face at its prior** (module header): bound to `reader` (its rows are the reader's width) and to the
     /// carrier chart's declaration `chart = (receiving ring, epoch)`; `W₀ = 0` on the bounded carry declared by
     /// output grain `L_R` and operand bound `X` (as [`super::PhysicalReceiving::carried`]), `H₀ = 2^k I`, `B₀ = 0`,
     /// and the admitted lattices of the carriers `f` and the readings `y`. Refused as the bounded carrier is.
     #[allow(clippy::too_many_arguments)]
     pub fn founded(
-        reader: &ModalReader,
+        reader: &M,
         chart: (usize, usize),
         columns: usize,
         prior: u32,
@@ -206,8 +270,13 @@ impl TargetReceiving {
         self.chart
     }
 
+    /// The reader (metric) the face was founded with.
+    pub fn reader(&self) -> &M {
+        &self.reader
+    }
+
     /// Refused unless `reader` is the one the face was founded with.
-    fn admit_reader(&self, reader: &ModalReader) -> Result<(), HnnError> {
+    fn admit_reader(&self, reader: &M) -> Result<(), HnnError> {
         if *reader != self.reader {
             return Err(HnnError::Unadmitted { reason: "a target face reads under the reader (units, metric) it was founded with" });
         }
@@ -216,7 +285,7 @@ impl TargetReceiving {
 
     /// **The produced reading** `ŷ = W f` under the founding reader; refused for another reader or a carrier of
     /// another width.
-    pub fn predict(&self, reader: &ModalReader, carrier: &[Rat]) -> Result<Vec<Rat>, HnnError> {
+    pub fn predict(&self, reader: &M, carrier: &[Rat]) -> Result<Vec<Rat>, HnnError> {
         self.admit_reader(reader)?;
         if carrier.len() != self.gram.len() {
             return Err(HnnError::Shape { what: "a carrier read by the target face", expected: self.gram.len(), found: carrier.len() });
@@ -225,7 +294,7 @@ impl TargetReceiving {
     }
 
     /// `G` applied to each column of an `m × n` matrix, returned row-major.
-    fn metric_columns(reader: &ModalReader, m: &[Vec<Rat>]) -> Result<Vec<Vec<Rat>>, HnnError> {
+    fn metric_columns(reader: &M, m: &[Vec<Rat>]) -> Result<Vec<Vec<Rat>>, HnnError> {
         let columns = m.first().map_or(0, Vec::len);
         let applied = (0..columns).map(|j| reader.metric(&column(m, j))).collect::<Result<Vec<_>, _>>()?;
         Ok((0..m.len()).map(|i| (0..columns).map(|j| applied[j][i].clone()).collect()).collect())
@@ -233,7 +302,7 @@ impl TargetReceiving {
 
     /// `tr(G M N Pᵀ)` for `m × n` `M`, `P` and `n × n` `N`: `Σ_(j,k) N_jk ⟨P[:,k] … ⟩` read as
     /// `Σ_(j,k) N_jk ⟨M[:,j], G P[:,k]⟩`.
-    fn form(reader: &ModalReader, m: &[Vec<Rat>], n: &[Vec<Rat>], p: &[Vec<Rat>]) -> Result<Rat, HnnError> {
+    fn form(reader: &M, m: &[Vec<Rat>], n: &[Vec<Rat>], p: &[Vec<Rat>]) -> Result<Rat, HnnError> {
         let gp = Self::metric_columns(reader, p)?;
         let columns = n.len();
         let mut total = Rat::zero();
@@ -249,14 +318,14 @@ impl TargetReceiving {
     }
 
     /// `tr(G M Pᵀ) = Σ_j ⟨M[:,j], G P[:,j]⟩`.
-    fn pairing(reader: &ModalReader, m: &[Vec<Rat>], p: &[Vec<Rat>]) -> Result<Rat, HnnError> {
+    fn pairing(reader: &M, m: &[Vec<Rat>], p: &[Vec<Rat>]) -> Result<Rat, HnnError> {
         let gp = Self::metric_columns(reader, p)?;
         let columns = m.first().map_or(0, Vec::len);
         Ok((0..columns).map(|j| dot(&column(m, j), &column(&gp, j))).sum())
     }
 
     /// **The cumulative comparison** `J(W) = ½ tr(G W H Wᵀ) − tr(G W Bᵀ)` at statistics `(H, B)`.
-    fn objective(reader: &ModalReader, w: &[Vec<Rat>], h: &[Vec<Rat>], b: &[Vec<Rat>]) -> Result<Rat, HnnError> {
+    fn objective(reader: &M, w: &[Vec<Rat>], h: &[Vec<Rat>], b: &[Vec<Rat>]) -> Result<Rat, HnnError> {
         Ok(Self::form(reader, w, h, w)? / integer(2) - Self::pairing(reader, w, b)?)
     }
 
@@ -264,7 +333,7 @@ impl TargetReceiving {
     /// the absorbed data alone (`H₀` and `B₀` subtracted); their difference is the prior's contribution
     /// `2^k tr(G W Wᵀ)/2`. Zero's is `0` on both (the target-energy constant omitted). It is over the arrivals the
     /// statistics absorbed: a refused arrival is not in it (Codex's source review 971fafca).
-    pub fn objectives(&self, reader: &ModalReader) -> Result<(Rat, Rat), HnnError> {
+    pub fn objectives(&self, reader: &M) -> Result<(Rat, Rat), HnnError> {
         self.admit_reader(reader)?;
         let total = Self::objective(reader, &self.map, &self.gram, &self.cross)?;
         let scale = Rat::from_integer(num_bigint::BigInt::one() << self.prior as usize);
@@ -275,7 +344,7 @@ impl TargetReceiving {
     /// **Receive one arrival** (module header): the carrier `f` frozen at its pending slot and the reading `y`
     /// of the comparison that reached it. Refused before any change on a shape mismatch, a carrier or reading off
     /// its admitted lattice, a failed exact check, or a candidate that would raise `J`.
-    pub(crate) fn receive(&mut self, reader: &ModalReader, carrier: &[Rat], observed: &[Rat]) -> Result<TargetStep, HnnError> {
+    pub(crate) fn receive(&mut self, reader: &M, carrier: &[Rat], observed: &[Rat]) -> Result<TargetStep, HnnError> {
         self.admit_reader(reader)?;
         let (rows, columns) = (self.map.len(), self.gram.len());
         if carrier.len() != columns || observed.len() != rows || reader.width() != rows {

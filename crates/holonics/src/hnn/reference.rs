@@ -851,6 +851,11 @@ impl Resident {
         crate::hnn::retention::retained(&self.field, &self.admitted, self.opens)
     }
 
+    /// What the resident's admitted future's words open on (its reception's opening law).
+    pub(crate) fn opens(&self) -> Opens {
+        self.opens
+    }
+
     /// The budget refusal that stopped deposition, once it came.
     pub fn stopped(&self) -> Option<&BudgetStop> {
         self.stop.as_ref()
@@ -1353,6 +1358,101 @@ pub struct ProjectionCommit {
     pub pending: Option<PendingId>,
 }
 
+/// [definition; agent-inferred, October 11; the LibriSpeech record §17 (R3); the reviewer's 21a28ef2] **Constitutive
+/// equality under the admitted retention quotient**: both constitutions collapsed by the admitted family's collapse
+/// ([`crate::hnn::retention::collapse`], which keeps every retained locus's value, remainders and clock and releases the
+/// rest whole), then compared whole. A collapse at an aeon's close is admitted; a changed retained value, transport
+/// modulus or source law is not, whatever the commit counter says.
+pub(crate) fn retained_equal(
+    field: &Field,
+    admitted: &[ReceivingPhases],
+    opens: Opens,
+    a: &Constitution,
+    b: &Constitution,
+) -> Result<bool, HnnError> {
+    let quotient = |c: &Constitution| -> Result<Constitution, HnnError> {
+        let mut c = c.clone();
+        crate::hnn::retention::collapse(field, &mut c, admitted, opens)?;
+        Ok(c)
+    };
+    Ok(quotient(a)? == quotient(b)?)
+}
+
+/// [definition; agent-inferred, October 11; the LibriSpeech record §17 (R3); the reviewer's 63f70d4b, c0329d5d] **A
+/// staged endpoint prediction** ([`Reference::stage_endpoint`]): the pair's caller-declared binding identity (exterior
+/// codec information, compared only for equality), the acoustic producing read (pending, commit, chart) and its
+/// rotated terminal carrier `f_A`, the prediction `ŷ_T = W f_A` staged before the transcript's reception, and the
+/// transcript resident's handle counter at staging (its endpoint read must be produced after it).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct EndpointStage {
+    pair: String,
+    pending: PendingId,
+    commit: u64,
+    chart: (usize, usize),
+    carrier: Vec<Rat>,
+    prediction: Vec<Rat>,
+    /// The producing contact whole (its map, statistics, metric, chart and grains): a receipt is admitted only on
+    /// this exact contact, so a deposit in between, or a second deposit from a copy of this stage, is refused.
+    contact: crate::hnn::wave::TargetReceiving<crate::hnn::wave::DeclaredMetric>,
+    /// The transcript's static producing declaration before its reception (the reviewer's 2332f6fa): its constitution's
+    /// receiving map `R_T` itself, the declared receiving phases' ring, terminal epoch and grain, and its handle counter
+    /// (its endpoint read must come after). Its current and lift are not frozen: they advance as the passage is
+    /// ingested, and the read's own rotation carries the terminal transport.
+    transcript_map: ExactRatMatrix,
+    transcript_phases: ReceivingPhases,
+    transcript_field: Field,
+    /// The transcript constitution at staging, bound under the admitted retention quotient
+    /// ([`retained_equal`]): the retention law's collapse at an aeon's close is admitted, while any change of the
+    /// retained producing data (a deposition, a changed transport modulus or source law) is refused, commit or not.
+    transcript_constitution: Constitution,
+    /// The admitted future the retention quotient is read under, fixed at staging (the reviewer's 9c330980): the
+    /// admitted family and the opening law. The recipient may not choose the quotient that certifies it.
+    transcript_admitted: Vec<ReceivingPhases>,
+    transcript_opens: Opens,
+    transcript_commit: u64,
+    staged_before: u64,
+}
+
+impl EndpointStage {
+    /// The acoustic terminal carrier `f_A`.
+    pub fn carrier(&self) -> &[Rat] {
+        &self.carrier
+    }
+
+    /// The staged prediction `ŷ_T`.
+    pub fn prediction(&self) -> &[Rat] {
+        &self.prediction
+    }
+}
+
+/// [definition; agent-inferred, October 11; the LibriSpeech record §17 (R3)] **An endpoint contact's receipt**
+/// ([`Reference::receive_endpoint`]): the transcript's terminal carrier `y_T`; the comparison `r = ŷ_T − y_T` and
+/// `Φ = ½ rᵀ G_T r`; the newly reached comparison covectors (reported, never returned to either source: both
+/// constitutions stay frozen) `g_W = G_T r f_Aᵀ`, `g_A = Wᵀ G_T r`, `g_T = −G_T r`; the terminal decoder's actual and
+/// predicted logits through the transcript's own receiving map `R_T` and the predicted read at the receiving grain;
+/// the exact kernel basis of `R_T` (the linear directions the terminal decoder discards; the class grain cells' fibres
+/// are in the read, separately); and the contact's deposit under its cumulative certified law, when admitted.
+#[derive(Debug, PartialEq)]
+pub struct EndpointReceipt {
+    pub reading: Vec<Rat>,
+    pub residual: Vec<Rat>,
+    pub phi: Rat,
+    pub reached_contact: Vec<Vec<Rat>>,
+    pub reached_acoustic: Vec<Rat>,
+    pub reached_transcript: Vec<Rat>,
+    pub actual_logits: Vec<Rat>,
+    pub predicted_logits: Vec<Rat>,
+    pub predicted: crate::hnn::receiving::ReceivingRead,
+    pub kernel: Vec<Vec<Rat>>,
+    /// The release over the staged read's action family: every leading class of `predicted` at the receiving grain
+    /// (a tie kept plural), decided by `receiver::release` at tolerance zero under the holding rule over the discrete
+    /// class separation; the class emitted only when released. Labels denote classes at this endpoint receiver only.
+    pub leaders: Vec<usize>,
+    pub release: crate::receiver::release::ReleaseReturn,
+    pub emitted: Option<usize>,
+    pub deposit: Option<Result<crate::hnn::wave::TargetStep, HnnError>>,
+}
+
 /// [definition; agent-inferred, October 11; the LibriSpeech record §16 (R2)] **A projection's authority**
 /// ([`RecordedProspect::authorize`]): opaque; every field is private and the only constructor is `authorize`.
 /// [`Reference::refine_released`] borrows it and alone may commit it. A commit advances the held recording, so the
@@ -1840,6 +1940,210 @@ impl Reference {
         };
         let pending = self.refine_expected(resident, phases, &wave, expected)?;
         Ok(ProjectionCommit { decision, incident: Some(incident), step: Some(step), pending: Some(pending) })
+    }
+
+    /// [definition; agent-inferred, October 11; the LibriSpeech record §17 (R3); the reviewer's 63f70d4b, c0329d5d]
+    /// **Stage an endpoint prediction** (read-only): the acoustic resident's terminal carrier `f_A` at `epoch`, read by
+    /// [`Self::receiving_carrier`] from the pending read's own kept Word and lift (its chart the contact's), and
+    /// `ŷ_T = W f_A` under the contact's declared metric, before the transcript is received. The stage keeps the producing
+    /// contact whole and the transcript's producing declaration (its field, its receiving map `R_T`, its declared
+    /// receiving phases, its constitution's commit and its handle counter), so the endpoint read it meets must be that
+    /// producer's terminal read after the stage, with no deposition between (the retention collapse at an aeon's close,
+    /// which commits none, is admitted); its current and lift advance freely. Scope:
+    /// equivalent producer data, no resident identity (handles and commits are resident-local), as R2's.
+    #[allow(clippy::too_many_arguments)]
+    pub fn stage_endpoint(
+        &self,
+        acoustic: &Resident,
+        pending: &PendingId,
+        epoch: usize,
+        transcript: &Resident,
+        transcript_phases: &ReceivingPhases,
+        pair: &str,
+        contact: &crate::hnn::wave::TargetReceiving<crate::hnn::wave::DeclaredMetric>,
+        metric: &crate::hnn::wave::DeclaredMetric,
+    ) -> Result<EndpointStage, HnnError> {
+        let read = self.receiving_carrier(acoustic, pending)?;
+        let ring = acoustic
+            .pending
+            .get(pending)
+            .map(|slot| slot.ratio.phases().ring())
+            .ok_or(HnnError::UnknownHandle { handle: Handle::Pending(*pending) })?;
+        if contact.chart() != (ring, epoch) {
+            return Err(HnnError::Unadmitted { reason: "an endpoint contact reads the acoustic chart it was founded on" });
+        }
+        let at = read
+            .epochs
+            .iter()
+            .position(|&e| e == epoch)
+            .ok_or(HnnError::Unadmitted { reason: "an epoch of the pending ratio's own phases" })?;
+        let carrier = read.carriers[at].clone();
+        let prediction = contact.predict(metric, &carrier)?;
+        let transcript_map = transcript
+            .constitution
+            .receiving_map(transcript_phases.ring())
+            .ok_or(HnnError::MissingReceivingMap { ring: transcript_phases.ring() })?
+            .clone();
+        Ok(EndpointStage {
+            pair: pair.to_owned(),
+            pending: *pending,
+            commit: read.commit,
+            chart: (ring, epoch),
+            carrier,
+            prediction,
+            contact: contact.clone(),
+            transcript_map,
+            transcript_phases: transcript_phases.clone(),
+            transcript_field: transcript.field.clone(),
+            transcript_constitution: transcript.constitution.clone(),
+            transcript_admitted: transcript.admitted.clone(),
+            transcript_opens: transcript.opens,
+            transcript_commit: transcript.constitution.commit(),
+            staged_before: transcript.next,
+        })
+    }
+
+    /// [definition; agent-inferred, October 11; the LibriSpeech record §17 (R3); the reviewer's 63f70d4b, c0329d5d]
+    /// **Receive the transcript endpoint** the stage awaited, binding it by the same pair identity, refused unless the
+    /// contact is exactly the staged producing contact (so nothing deposited in between, and a copy of a spent stage is
+    /// refused), the acoustic producer still yields the staged carrier at its commit, and the transcript read comes under the
+    /// staged static declaration (receiving map, ring, epoch, grain) after the stage. Its terminal carrier `y_T` is
+    /// read by [`Self::receiving_carrier`]. The terminal decoder is the transcript's own receiving map `R_T` on the
+    /// already-rotated carrier (no second rotation): `R_T y_T` must equal the actual pending read's returned logits at
+    /// that epoch exactly (the consumer equation), and the prediction is read by the same map and grain. The
+    /// comparison `r = ŷ_T − y_T` and its reached covectors are reported; with `deposit` (training material only) the
+    /// contact takes `(f_A, y_T)` under its cumulative certified law (`TargetReceiving::receive`), whose refusal is
+    /// returned in the receipt, never hidden. The stage is consumed.
+    #[allow(clippy::too_many_arguments)]
+    pub fn receive_endpoint(
+        &self,
+        acoustic: &Resident,
+        transcript: &Resident,
+        pending: &PendingId,
+        stage: EndpointStage,
+        pair: &str,
+        contact: &mut crate::hnn::wave::TargetReceiving<crate::hnn::wave::DeclaredMetric>,
+        metric: &crate::hnn::wave::DeclaredMetric,
+        deposit: bool,
+    ) -> Result<EndpointReceipt, HnnError> {
+        use crate::hnn::wave::ReadingMetric;
+        if stage.pair != pair {
+            return Err(HnnError::Unadmitted { reason: "an endpoint is received for the pair its prediction was staged for" });
+        }
+        if pending.0 <= stage.staged_before {
+            return Err(HnnError::Unadmitted { reason: "a transcript endpoint is produced after its prediction was staged" });
+        }
+        if *contact != stage.contact {
+            return Err(HnnError::Unadmitted {
+                reason: "an endpoint is received by the exact contact that staged its prediction (no deposit in between, deposited once)",
+            });
+        }
+        // The founded metric, admitted before any comparison (with or without a deposit).
+        if contact.reader() != metric {
+            return Err(HnnError::Unadmitted { reason: "an endpoint comparison reads under the contact's founded metric" });
+        }
+        // The acoustic producer, checked as a bound operand: its ring is the staged chart's, and its read still yields
+        // the staged carrier at its commit.
+        let source_ring = acoustic.pending.get(&stage.pending).map(|slot| slot.ratio.phases().ring());
+        if source_ring != Some(stage.chart.0) {
+            return Err(HnnError::Unadmitted { reason: "an endpoint's acoustic producer reads on the staged chart's ring" });
+        }
+        let source = self.receiving_carrier(acoustic, &stage.pending)?;
+        let staged_at = source.epochs.iter().position(|&e| e == stage.chart.1);
+        if source.commit != stage.commit || staged_at.map(|at| &source.carriers[at]) != Some(&stage.carrier) {
+            return Err(HnnError::Unadmitted { reason: "an endpoint's acoustic producer still yields its staged carrier" });
+        }
+        // The transcript's producing declaration: its commit and declared terminal chart; the read follows the stage.
+        let read = self.receiving_carrier(transcript, pending)?;
+        let slot = transcript
+            .pending
+            .get(pending)
+            .ok_or(HnnError::UnknownHandle { handle: Handle::Pending(*pending) })?;
+        let phases = slot.ratio.phases();
+        let declared = &stage.transcript_phases;
+        let epoch = declared.last_epoch();
+        if transcript.field != stage.transcript_field
+            || transcript.constitution.commit() != stage.transcript_commit
+            || read.commit != stage.transcript_commit
+            || phases != declared
+            || transcript.constitution.receiving_map(phases.ring()) != Some(&stage.transcript_map)
+            || transcript.admitted != stage.transcript_admitted
+            || transcript.opens != stage.transcript_opens
+            || !retained_equal(&transcript.field, &stage.transcript_admitted, stage.transcript_opens, &transcript.constitution, &stage.transcript_constitution)?
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "a transcript endpoint is its declared producer's terminal read: field, commit, admitted future and opening law, retained constitution, receiving map and the whole declared phases",
+            });
+        }
+        let at = read
+            .epochs
+            .iter()
+            .position(|&e| e == epoch)
+            .ok_or(HnnError::Unadmitted { reason: "an epoch of the pending ratio's own phases" })?;
+        let reading = read.carriers[at].clone();
+        let map = &stage.transcript_map;
+        let actual_logits = apply_rows(map, &reading)?;
+        if slot.emitted.get(at) != Some(&actual_logits) {
+            return Err(HnnError::Unadmitted {
+                reason: "the terminal decoder on the rotated carrier reproduces the read's returned logits",
+            });
+        }
+        if stage.prediction.len() != reading.len() {
+            return Err(HnnError::Shape { what: "an endpoint prediction against its transcript reading", expected: reading.len(), found: stage.prediction.len() });
+        }
+        let predicted_logits = apply_rows(map, &stage.prediction)?;
+        let predicted = crate::hnn::receiving::ReceivingRead::of_logits(predicted_logits.clone(), phases.grain());
+        let kernel = map.kernel_basis()?;
+        // The release over the staged read's action family (the reviewer's e71efed8): its complete leaders at the grain,
+        // width zero for one leader and the discrete metric's one at the first rival otherwise, at tolerance zero.
+        let leaders = crate::hnn::prediction::grain_leaders(&predicted);
+        let (diameter, attaining) = match leaders.as_slice() {
+            [] => return Err(HnnError::Unadmitted { reason: "an endpoint release reads a nonempty class family" }),
+            [_] => (Rat::zero(), crate::receiver::face::WidthWitness::Point),
+            // The witness indexes members of the leaders family itself, whose class identities stay in `leaders`.
+            [_, _, ..] => (Rat::one(), crate::receiver::face::WidthWitness::Pair { left: 0, right: 1 }),
+        };
+        let width = crate::receiver::face::ReceiverWidth::declared(
+            "the transcript's endpoint receiver",
+            "the staged prediction's leading classes at the receiving grain (an action family; no learned-material uncertainty)",
+            crate::receiver::face::DiameterNorm::Supremum,
+            diameter,
+            attaining,
+            leaders.len(),
+        )?;
+        let options = crate::receiver::release::LawfulOptions::assemble(&width, Rat::zero(), None, false)?;
+        let rule = crate::receiver::release::DecisionRule::new(
+            "the endpoint's class at tolerance zero, else hold",
+            crate::receiver::release::WithinTolerance::Release,
+            crate::receiver::release::BeyondTolerance::Hold,
+        );
+        let release = crate::receiver::release::release(&rule, &options)?;
+        let emitted = matches!(release, crate::receiver::release::ReleaseReturn::Released { .. }).then(|| leaders[0]);
+        let residual: Vec<Rat> = stage.prediction.iter().zip(&reading).map(|(p, y)| p - y).collect();
+        let gr = metric.metric(&residual)?;
+        let phi = residual.iter().zip(&gr).map(|(a, b)| a * b).sum::<Rat>() / integer(2);
+        let reached_contact = gr.iter().map(|g| stage.carrier.iter().map(|f| g * f).collect()).collect();
+        // Every covector from the producing operands: the staged contact's map.
+        let w = stage.contact.map();
+        let reached_acoustic = (0..stage.carrier.len()).map(|j| w.iter().zip(&gr).map(|(row, g)| &row[j] * g).sum()).collect();
+        let reached_transcript = gr.iter().map(|g| -g.clone()).collect();
+        let deposit = deposit.then(|| contact.receive(metric, &stage.carrier, &reading));
+        Ok(EndpointReceipt {
+            reading,
+            residual,
+            phi,
+            reached_contact,
+            reached_acoustic,
+            reached_transcript,
+            actual_logits,
+            predicted_logits,
+            predicted,
+            kernel,
+            leaders,
+            release,
+            emitted,
+            deposit,
+        })
     }
 
     /// [definition; agent-inferred, October 10; the departure record §17] **One certified step of the port's

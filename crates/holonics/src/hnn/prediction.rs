@@ -1746,17 +1746,24 @@ impl StationRead {
     /// `(carry, phase class)` is the largest. A reading of one executed state, never a fibre: a
     /// point reading does not certify the domain of the coupled drive, so no release reads it.
     pub fn leaders(&self) -> Vec<usize> {
-        let cells = &self.read.cells;
-        let Some(top) = cells.iter().map(|cell| (&cell.carry, cell.phase)).max() else {
-            return Vec::new();
-        };
-        cells
-            .iter()
-            .enumerate()
-            .filter(|(_, cell)| (&cell.carry, cell.phase) == top)
-            .map(|(class, _)| class)
-            .collect()
+        grain_leaders(&self.read)
     }
+}
+
+/// **A receiving read's leading classes at its grain**: every class whose grain cell `(carry, phase class)` is the
+/// largest, all of them (a tie stays plural). The one statement of the leaders' law, shared by a station's point
+/// reading and an endpoint contact's staged read.
+pub(crate) fn grain_leaders(read: &ReceivingRead) -> Vec<usize> {
+    let cells = &read.cells;
+    let Some(top) = cells.iter().map(|cell| (&cell.carry, cell.phase)).max() else {
+        return Vec::new();
+    };
+    cells
+        .iter()
+        .enumerate()
+        .filter(|(_, cell)| (&cell.carry, cell.phase) == top)
+        .map(|(class, _)| class)
+        .collect()
 }
 
 /// [definition] **Why an erased station is held.**
