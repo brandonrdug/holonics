@@ -40,8 +40,10 @@
 //! sufficient for the ring's response to its admitted future (a Kalman realization of its impulse
 //! response), never a record of the samples. The port holds the operands, the driven coordinate,
 //! that state and its clock, and nothing that grows. `hnn::word` drops a loaded ring's mode state
-//! at the word's end; this owner is a continuing port outside any word and is not joined to a
-//! resident (owed). The chunking of a stream changes nothing: `s_((j+1)g) = Tᵍ s_(jg) + Σ_a T^(g−1−a) B x_(jg+a)`.
+//! at the word's end; this owner is a continuing port outside any word. A Word joins the same law at
+//! a loaded source ring by replacement (`hnn::word::recording`, the ideal three-port circulator): the
+//! recording drives that ring alone, so its state, remainders and reflected wave are this port's,
+//! across Words, while the field hears the reflected wave. The chunking of a stream changes nothing: `s_((j+1)g) = Tᵍ s_(jg) + Σ_a T^(g−1−a) B x_(jg+a)`.
 //!
 //! [definition; hypotheses] The ring is **passive**, unpumped and linear, on the exact law
 //! ([`WavePort::at_rest`]) or with its state carried on a declared lattice ([`WavePort::on_lattice`]). Passive: `C ⪰ 0` and `D ⪰ 0` are the owner's (`ResonatorMaterial::new`), and

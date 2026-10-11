@@ -638,7 +638,11 @@ tests can comb through anything valuable").
      pairing: `hnn::wave::MatchedWave` carries the incident-wave amplitudes of a source matched
      to a loaded ring's port, with the port's admittance and step, and a ring's port receives it
      (`WavePort::receive`; the executed tick's balance closes with the wave booked as boundary
-     work), never a field entry. The ring's own dynamics make its symbols
+     work), never a field entry. Inside a Word, a recording replaces a loaded source ring's incident
+     wave (`Word::admit_recording`, `Word::receive_recorded`; `hnn::word::recording`, an ideal
+     three-port circulator booking `W_boundary = hY(‖a‖² − ‖e‖²)/4`): the ring runs `WavePort`'s
+     trajectory exactly and the field hears its reflected wave, still with no `Encoded` and no class.
+     A recorded Word refuses the loaded return its circulator disconnects. The ring's own dynamics make its symbols
      (`hnn::dynamic_section`). The two types do not convert either way (`compile_fail` doctests,
      `E0277` and `E0308`): an `Encoded` is never a wave and a wave is never an `Encoded`.
    - **The located step.** An occurrence of the located route steps ring `g` by its class's located

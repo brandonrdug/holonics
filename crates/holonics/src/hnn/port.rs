@@ -1303,6 +1303,11 @@ fn reverse_core_joined(
     world: Option<&WorldAdjoint>,
 ) -> Result<(WordReturn, ChangeCovector), HnnError> {
     crate::hnn::word::work::reached(crate::hnn::word::work::Event::ReturnAttempt);
+    // A recording's circulator disconnects the loaded drive from the element output that this
+    // return credits; its exact conditional transpose is not built (`word::recording`).
+    word.admit_unrecorded(
+        "the loaded return into the element output, which a recording disconnects (its conditional transpose is owed)",
+    )?;
     let field = word.field();
     let operands = word.operands();
     let records = word.recorded();

@@ -107,6 +107,8 @@ pub mod action;
 mod action_return;
 mod world_boundary;
 pub use world_boundary::SourceWaveReturn;
+mod recording;
+pub use recording::{RecordedTick, RecordingCarry};
 pub use action_return::NativeReceivingReturn;
 
 use std::collections::BTreeSet;
@@ -224,6 +226,9 @@ pub struct Word<'c> {
     /// The refinement clock's ticks at the word's open: zero for a word opened at rest, the ticks
     /// of the refinement's earlier words for a continuing word ([`Word::continuing`]).
     opened_at: usize,
+    /// The recording that replaces a source ring's incident wave, where one is bound
+    /// ([`Word::admit_recording`]); kept and resumed with the Word.
+    recording: Option<recording::Recording>,
 }
 
 /// [definition] **A resonator inside a word**: its state `[u, w]`, its carried remainders, and its
@@ -1671,6 +1676,8 @@ struct Stepped {
     resonance: Option<ResonatorStep>,
     loaded_port: Rat,
     loaded_split: Rat,
+    /// A recorded ring's circulation: the absorbed element output and `W_boundary`.
+    recorded: Option<(Vec<Rat>, Rat)>,
 }
 
 /// One contact's transit at a tick: the carried arrivals, state and solve with their remainders,
@@ -2294,6 +2301,7 @@ impl<'c> Word<'c> {
             partings: Vec::new(),
             source_returns: Vec::new(),
             opened_at,
+            recording: None,
         };
         word.peak_bits = word.state_bits();
         work::reached(work::Event::WordOpen);
@@ -2629,6 +2637,8 @@ impl<'c> Word<'c> {
     /// each carried output split with its remainder. Returns its balance, which closes up to its
     /// reported residual (Lean `HNN/Word.word_tick_balance`; exactly under the exact law).
     pub fn tick(&mut self) -> Result<TickBalance, HnnError> {
+        // A recorded Word ticks only on its staged pressure, taken before anything changes.
+        let recorded = self.take_recorded()?;
         // The previous tick's `after` is this tick's `before`: the change has not moved since.
         let before = match self.settled.take() {
             Some(power) => power,
@@ -2669,13 +2679,28 @@ impl<'c> Word<'c> {
                 element_split,
                 loaded_split,
                 element_bound,
+                circulated,
             ) = match (&operands.resonators()[ring], &resonances[ring]) {
                 (Some(resonator), Some(resonance)) => {
-                    let (drive, drive_remainder) = split(
-                        lattice.as_ref(),
-                        element.next.clone(),
-                        &drive_remainders[ring],
-                    );
+                    // The recording's ring is driven by its pressure alone, exact and unsplit; the
+                    // element output is absorbed exactly, so its drive remainder carries unchanged
+                    // (`word::recording`, the circulator).
+                    let pressure = recorded
+                        .as_ref()
+                        .filter(|(at, _, _)| *at == ring)
+                        .map(|(_, coordinate, incident)| {
+                            let mut drive = zeros(resonator.width());
+                            drive[*coordinate] = incident.clone();
+                            drive
+                        });
+                    let (drive, drive_remainder) = match &pressure {
+                        Some(drive) => (drive.clone(), drive_remainders[ring].clone()),
+                        None => split(
+                            lattice.as_ref(),
+                            element.next.clone(),
+                            &drive_remainders[ring],
+                        ),
+                    };
                     let driven = resonator.step(
                         tick,
                         &drive,
@@ -2693,7 +2718,10 @@ impl<'c> Word<'c> {
                     }
                     let (next, remainder) =
                         split(lattice.as_ref(), driven.output.clone(), &remainders[ring]);
-                    let (element_power, element_bound) = split_energy(&drive, &element.next, &unit);
+                    let (element_power, element_bound) = match &pressure {
+                        Some(_) => (Rat::zero(), Rat::zero()),
+                        None => split_energy(&drive, &element.next, &unit),
+                    };
                     let (loaded_power, loaded_bound) = split_energy(&next, &driven.output, &unit);
                     let admittance = operands.rings()[ring].admittance();
                     let element_split = &quarter * admittance * element_power;
@@ -2701,6 +2729,12 @@ impl<'c> Word<'c> {
                     let element_bound = &quarter * admittance * element_bound
                         + &quarter * admittance * loaded_bound;
                     let loaded_port = -driven.port.clone();
+                    let circulated = pressure.map(|drive| {
+                        let work = &quarter
+                            * admittance
+                            * (dot(&drive, &drive) - dot(&element.next, &element.next));
+                        (element.next.clone(), work)
+                    });
                     (
                         next,
                         remainder,
@@ -2710,6 +2744,7 @@ impl<'c> Word<'c> {
                         element_split,
                         loaded_split,
                         element_bound,
+                        circulated,
                     )
                 }
                 _ => {
@@ -2725,6 +2760,7 @@ impl<'c> Word<'c> {
                         &quarter * operands.rings()[ring].admittance() * split_power,
                         Rat::zero(),
                         &quarter * operands.rings()[ring].admittance() * split_bound,
+                        None,
                     )
                 }
             };
@@ -2742,13 +2778,35 @@ impl<'c> Word<'c> {
                 resonance,
                 loaded_port,
                 loaded_split,
+                recorded: circulated,
             })
         })?;
         let mut midpoints = Vec::with_capacity(steps.len());
         let mut loaded_port = Rat::zero();
         let mut loaded_split = Rat::zero();
+        let mut boundary = Rat::zero();
+        let mut circulation = None;
         let mut resonance_terms: [Rat; 9] = std::array::from_fn(|_| Rat::zero());
         for (ring, step) in steps.into_iter().enumerate() {
+            if let (Some((absorbed, work)), Some((_, coordinate, incident)), Some(driven)) =
+                (step.recorded, &recorded, &step.resonance)
+            {
+                let quarter_y = &quarter * self.operands.rings()[ring].admittance();
+                boundary += &work;
+                circulation = Some(RecordedTick {
+                    tick: self.opened_at + self.passage.len() - 1,
+                    ring,
+                    coordinate: *coordinate,
+                    incident: incident.clone(),
+                    incident_energy: &quarter_y * incident * incident,
+                    absorbed_energy: &quarter_y * dot(&absorbed, &absorbed),
+                    reflected_energy: &quarter_y * dot(&driven.output, &driven.output),
+                    absorbed,
+                    reflected: driven.output.clone(),
+                    work,
+                    port: driven.port.clone(),
+                });
+            }
             resist += step.resist;
             contrast += step.drive;
             element_chart += step.chart;
@@ -2915,7 +2973,7 @@ impl<'c> Word<'c> {
             contrast,
             loaded_port: loaded_port.clone(),
             loaded_split: loaded_split.clone(),
-            boundary: Rat::zero(),
+            boundary: boundary.clone(),
             residual,
             bound,
         };
@@ -2946,7 +3004,7 @@ impl<'c> Word<'c> {
             pump,
             loaded_port: loaded_port.clone(),
             loaded_split: loaded_split.clone(),
-            boundary: Rat::zero(),
+            boundary: boundary.clone(),
             interconnection: &port + &loaded_port,
             port,
             resonator_dissipation,
@@ -2957,6 +3015,9 @@ impl<'c> Word<'c> {
             resonator_bound,
         });
         self.partings.push(partings);
+        if let (Some(recording), Some(circulation)) = (self.recording.as_mut(), circulation) {
+            recording.ticks.push(circulation);
+        }
         self.peak_bits = self.peak_bits.max(self.state_bits());
         self.settled = Some(balance.after.clone());
         self.balances.push(balance.clone());
@@ -3104,6 +3165,7 @@ impl<'c> Word<'c> {
             partings,
             source_returns,
             opened_at,
+            recording,
         } = self;
         KeptWord {
             operands,
@@ -3124,6 +3186,7 @@ impl<'c> Word<'c> {
             partings,
             source_returns,
             opened_at,
+            recording,
         }
     }
 }
@@ -3239,6 +3302,7 @@ pub(crate) struct KeptWord {
     partings: Vec<Vec<Option<BreakReceipt>>>,
     source_returns: Vec<SourceWaveReturn>,
     opened_at: usize,
+    recording: Option<recording::Recording>,
 }
 
 impl KeptWord {
@@ -3271,6 +3335,7 @@ impl KeptWord {
             partings,
             source_returns,
             opened_at,
+            recording,
         } = self;
         Word {
             native_source: None,
@@ -3294,6 +3359,7 @@ impl KeptWord {
             partings,
             source_returns,
             opened_at,
+            recording,
         }
     }
 }

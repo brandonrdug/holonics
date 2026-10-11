@@ -491,8 +491,8 @@ limit. It changes the owner `compression::keys::transport`, so it is reviewed be
   `local::locate` consumes a `DamagedPassage`, built only from an admitted `Encoded` (`DamagedPassage::encoded`), and a
   `GluedRegion` publishes pair members only after one. It repairs over an admitted chart and cannot found the first
   one. `StationJoinState` likewise opens from a located transport (`open_station_join`). Provisional founding
-  (October 9) re-charts between charts, and its live consumer is owed. Every existing nonstationary law presupposes
-  an admitted located chart.
+  (October 9) re-charts between charts, and its live consumer is owed. These three routes, proposed as a symbolic
+  bootstrap, each presuppose an admitted located chart. The generic nonempty-`B` charts and `W_phys` do not.
 - **Two decoders, kept apart.**
   - D1 (`examples/acoustic_release.rs`, `codec_encode`/`codec_decode`) is the existing exact acoustic decoder. It
     carries the continuing `WavePort` and the within-cell PCM-index fibre, and it returns every sample exactly
@@ -507,9 +507,66 @@ limit. It changes the owner `compression::keys::transport`, so it is reviewed be
   This does not generalize to every speech chart. The contract's fixed finite-calibration alternative (a selector
   fixed before a fresh read) is not exercised, and choosing a successful section after the read would be a different
   experiment. Guard 9's other entry is the wave as
-  pressure at a port, never a code. The proposed join is a matched boundary on the producing `Word`'s hop. It is
-  under the reviewer's binding audit: `Word::continuing`, `reception_end` and `ReceptionCarry` already continue a
-  loaded ring's state on an absolute clock, and `W_phys` (`Reference::step_physical_receiving`) already trains on
-  the producing carrier. Only `Word::on_change`'s remainder reset is named as differing from `WavePort`'s
-  uninterrupted lattice state. The `hnn/wave.rs` header overstates the absence. The proposed consumer equation is the lattice moment law,
-  `s_n = T^(n−m) s_m + Σ T^(n−1−j)(B x_j + ρ_j)`. No source starts before its acceptance is fixed with Codex.
+  pressure at a port, never a code. §9 states the accepted join.
+
+## 9. N4: a recording replaces a loaded source ring's incident wave
+
+[definition; agent-inferred, October 10; Codex's review (25256cff, e2b88c45, 9ad83c0e), adopted] **The join.**
+What already exists:
+- `WavePort`: matched-pressure admission, the full reflected vector, lattice remainder continuation and atomic
+  per-tick validation;
+- `Word::continuing`, `EndChange`, `reception_end` and `ReceptionCarry::crossed`: a loaded ring's state, absolute
+  hop clock and canonical momentum, carried across Words;
+- `W_phys` (`Reference::step_physical_receiving`): the producer-, phase- and commit-bound, map-only certified step;
+- D1: the exact decoder over the port.
+
+The accepted new terms:
+1. **The matched three-port boundary.** At the source ring, the recording's pressure `a` replaces the field's
+   incident wave `e`, the ring's reflected wave `b` becomes the ring's storage, and the recording's matched
+   termination absorbs `e`. The scattering is a permutation, so `SᵀS = I` with one `Y`, one `h` and one width, and
+   the interconnection is power-neutral.
+   - `W_boundary = hY(‖a‖² − ‖e‖²)/4` is booked once, as the tick's exterior work.
+   - `W_ring_port = hY(‖a‖² − ‖b‖²)/4` is the ring's existing port term and is never booked again.
+
+   It is an ideal boundary relation; no hardware is claimed. The ring hears only the recording. It runs on the
+   port's exact solve, with its state split at the Word's transients' lattice (`WavePort::on_lattice`'s law), so
+   its trajectory is the standalone port's and D1 applies unchanged.
+2. **The uninterrupted continuation.** The ring's state, its rate and state remainders, its operands, its lattice
+   and its clock are carried across Words (`RecordingCarry`, `Word::continuing_recorded`). Every other locus
+   keeps its release semantics.
+3. **The boundary-driven pending producer.** The pre-arrival carrier `f_n` is frozen with its pending, epoch and
+   commit, `W_phys` predicts `ŷ = W f_n` before arrival `n+1`, and the same carrier is stepped after
+   `y_(n+1) = (T₀ w/U₀, u/U₀)` is read. Only `W_phys` moves.
+4. **The guards.** A recorded Word refuses the loaded return (`port.rs::reverse_core_joined`) and the observed
+   receiving return, because the circulator disconnects the drive from the element output they credit. The
+   boundary is kept and resumed with the Word (`KeptWord`). Unsupported comparisons, views and save/restore refuse
+   typed.
+
+Excluded: returning the comparison into field or ring material, additive or interconnected drive, and N1′'s
+regional or common-PCM decoder (separate debt, §6 and §7).
+
+**Acceptance (fixed before source):**
+- (a) Pressure-only entry, without `Encoded`: one actual arrival and one native loaded hop, departures included.
+- (b) The joined ring's state, remainders and reflected vector equal the standalone `WavePort` across arbitrary
+  chunk boundaries. Mismatches are refused atomically. Every ring and whole-field power receipt closes,
+  `W_boundary` included.
+- (c) The lattice driven-sum identity of M1 and N1 holds with the actual carried remainders. D1 decodes from the
+  joined consumer's operands alone, with whole-PCM equality.
+- (d) The chronology is pre-arrival `f`, then the prediction, then post-arrival `y`, with the same producing
+  pending, epoch and commit. Only `W_phys` moves, by its certified step. A stale or foreign carrier is refused.
+- (e) The reached later-tick residual series on held material is reported apart from the sample-step decrease.
+  No usefulness follows from mechanical entry.
+
+[measured, developer evidence, unit tests; gate 1 passed] **Layer 1, the Word's boundary** (`hnn::word::recording`;
+tests `hnn::tests::recording`), on the chain fixture under its word lattice and on the exact law:
+- every recorded tick's circulation closes (`RecordedTick::closes`), and `TickBalance` and `FieldBalance` close
+  with `boundary = W_boundary` and a zero interconnection;
+- the ring's state, remainders and reflected wave equal the standalone port's at every one of 48 ticks;
+- across Words chunked 7, 1, 19 and 33 ticks, the ring stays on the port's trajectory at every tick;
+- refused before any change: a tick with no pressure (including a reused one), an unmatched wave, a missing
+  amplitude, a ring with no resonator or not a source, a second recording, a recording after a crossing, and a
+  continuation on another state or clock;
+- the loaded return is refused on a recorded Word.
+
+The pressures are exact amplitudes on the PCM grain, a mechanical drive and not a sound. (a) to (e) on real
+speech are not yet measured.

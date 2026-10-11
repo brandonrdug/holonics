@@ -1033,6 +1033,29 @@ impl Operands {
         &mut self.resonators
     }
 
+    /// [definition; agent-inferred, October 10] **A recording's ring on the port's exact solve**
+    /// (`hnn::word::recording`): the declared resonator at `ring` re-cut on the exact law, its state
+    /// still split at the Word's transients' lattice by the step, as `WavePort::on_lattice` runs it.
+    /// Refused where no resonator is declared.
+    pub(crate) fn exact_resonator(&mut self, ring: usize) -> Result<&ResonatorOperands, HnnError> {
+        let declared = self
+            .resonators
+            .get(ring)
+            .and_then(Option::as_ref)
+            .ok_or(HnnError::Unadmitted {
+                reason: "a recording drives a source ring's declared resonator",
+            })?;
+        let exact = ResonatorOperands::at_cut(
+            ring,
+            declared.material(),
+            declared.admittance(),
+            declared.hop(),
+            None,
+        )?;
+        self.resonators[ring] = Some(exact);
+        Ok(self.resonators[ring].as_ref().expect("just set"))
+    }
+
     /// Each contact's declared surface-storage density, where its break law is declared.
     pub fn surfaces(&self) -> &[Option<Rat>] {
         &self.surfaces

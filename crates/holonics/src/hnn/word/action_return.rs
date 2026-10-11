@@ -40,6 +40,7 @@ impl Word<'_> {
         observed: Vec<Option<Face>>,
         world: Option<&WorldPort>,
     ) -> Result<NativeReceivingReturn, HnnError> {
+        self.admit_unrecorded("the observed receiving return through a recording's disconnected loaded drive")?;
         applied.verify_producer(&self)?;
         let (theta, current, source, support) = self
             .native_source
