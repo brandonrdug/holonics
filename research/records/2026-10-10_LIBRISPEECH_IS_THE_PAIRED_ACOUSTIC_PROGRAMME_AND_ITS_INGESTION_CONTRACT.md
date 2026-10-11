@@ -319,7 +319,9 @@ and history at `13f8c734` found that no owner couples an acoustic-driven field w
   - `RegionReceiver::of` and `relative_transport` refuse a storage metric that is not positive. On a degenerate
     metric a nonzero moment could read as rest.
   - `relative` refuses another producer's readings, wrong widths and nonconsecutive regions.
-  - `RegionReading` carries its producer's law and coordinate in private fields, so it cannot be forged.
+  - `RegionReading` carries its producer's law and coordinate in private fields. Its public payload can still be
+    edited after cloning, and equal law and coordinate do not identify one continuing passage, so readings are
+    diagnostic receipts, not native authority. (Corrected on review from "cannot be forged".)
   - A fifth `region_moment` test checks them.
 
 **The owner.** `hnn::ring::RegionReceiver`, with `RegionReading`, `RelativeTransport`, `relative_transport` and
@@ -381,3 +383,34 @@ and history at `13f8c734` found that no owner couples an acoustic-driven field w
   speech structure.
 - That is the next loop: the field's own keys located on this face (guard 9), with the key families fixed from
   training and the held-speaker coverage read on `dev-clean`, at a projection made from these costs.
+
+## 7. Measured: N2, the field's own keys on the relative face (development units)
+
+[measured, developer evidence; incomplete] ([receipt](receipts/2026-10-10-librispeech-n2/N2.v1.json); the gate passed.)
+The design is Codex's reviewed one (e6c7e872).
+- **The training relation.** All training spans are located as one read set per ring and frame: one set of advances
+  and labels, with each span opening its own key fibre.
+- **The held read.** The transport is frozen, and only opening-key fibres are read: whole-span keys, and a prefix-16
+  regeneration.
+- **The rest of the design.** Closure counts only as an observed return in an actual span. Typed breaks stay on the
+  clock, and the station join is not used.
+- **The grain.** The 8 turn octants, on the 9 frames of `FrameFamily::pairs(9)` that hold 8 cells.
+- **Inputs.**
+  - Training: `19-198-0000`.
+  - Held: `84-121123-0000`, the first of the declared held speakers `84`, `174` and `251`. Speaker 1272 is excluded
+    as seen.
+
+**What was read.**
+- **On 18 of 24 rings every frame reads empty** on the training passage: the fibre empties at observation 4 to 13 of
+  196.
+  - No single rigid transport of the family carries more than about a dozen consecutive transitions.
+  - Adding training passages can only remove survivors, so these rings stay empty on the full training set.
+  - This is the October 5 text pattern again, at an alphabet of 8.
+- **Rings 5, 8, 19, 20, 21 and 22 are unresolved.** Location ran past two fixed 180 s deadlines: unit 2, 12 rings on 12
+  threads, and unit 3, these six alone. It branches over every unread advance and label with no visited-work bound.
+- **A projection miss.** Ring 23's span under 12-thread contention was `73256622115` ns, against `64537963483` ns
+  measured alone.
+- **The decision is not yet reached on every ring.** No deadline is raised.
+
+**The next read.** Location with a declared work ceiling that returns a typed unresolved result, rather than a time
+limit. It changes the owner `compression::keys::transport`, so it is reviewed before source.

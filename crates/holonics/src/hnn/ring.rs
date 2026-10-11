@@ -4611,7 +4611,9 @@ pub struct RegionReading {
     pub residual: Vec<Rat>,
     pub raw: Vec<Rat>,
     /// The producing ring's law and driven coordinate: a reading is compared only with readings of its own
-    /// producer, and it cannot be built outside [`RegionReceiver::read`].
+    /// producer. Its public payload fields can still be edited after a reading is cloned, and equal law and
+    /// coordinate do not identify one continuing source passage, so readings are diagnostic receipts, not native
+    /// authority.
     binding: std::sync::Arc<KernelBinding>,
     coordinate: usize,
 }

@@ -35,6 +35,14 @@ const REGION: usize = 160;
 /// The Horner identity `p(A) B = K_R a` is checked on the first region and every 64th after it; the endpoint
 /// identity `x_end − A^R x_start − e_R = K_R a` on every region.
 const HORNER_STRIDE: usize = 64;
+/// N2's grain: the relative transport's turn octant.
+const OCTANTS: usize = 8;
+/// N2's declared frame family: the coprime pairs of periods up to 9 (the family the tone's location used), of which
+/// the frames holding 8 classes are read.
+const KEY_FRAME_BOUND: u64 = 9;
+/// N2's held prefix: opening keys are inferred from a held span's first 16 transitions (160 ms), and the frozen
+/// transport's regeneration is compared with the unseen rest.
+const HELD_PREFIX: usize = 16;
 
 fn declared_ring(t: &Rat) -> ResonatorOperands {
     let a = t / integer(QUALITY);
@@ -215,6 +223,161 @@ fn regions_pass(b: u32, samples: &[i16]) -> String {
     )
 }
 
+/// One utterance's octant passage on one ring (the LibriSpeech record, N2): each region transition read as its
+/// relative transport's turn octant (8 classes, fixed across utterances: `2 × quadrant + [farther from the H axis]`),
+/// or a typed break where no octant exists (rest, start, stop, or the diagonal). Breaks stay on the clock: every
+/// transition is kept with its native sample origin.
+#[derive(Clone, Debug)]
+enum Octant {
+    Class(usize),
+    Break(&'static str),
+}
+
+fn octant_passage(b: u32, samples: &[i16]) -> (Vec<(usize, Octant)>, u128) {
+    let started = Instant::now();
+    let kernel = ScalarLatticeKernel::of(&declared_ring(&ladder(b)), Lattice::new(STATE_LATTICE)).unwrap();
+    let shift = STATE_LATTICE - PCM;
+    let mut receiver = RegionReceiver::of(&kernel, 0).unwrap().with_horner_stride(HORNER_STRIDE).unwrap();
+    let mut state = kernel.at_rest();
+    let drive: Vec<i128> = samples.iter().map(|&s| i128::from(s) << shift).collect();
+    let readings: Vec<_> = drive.chunks(REGION).map(|region| receiver.read(&mut state, region).unwrap()).collect();
+    let passage = readings
+        .windows(2)
+        .map(|w| {
+            let t = receiver.relative(&w[0], &w[1]).unwrap();
+            let octant = match (t.quadrant, t.nearer_axis) {
+                (Some(q), Some(near)) => Octant::Class(2 * q as usize + usize::from(!near)),
+                (Some(_), None) => Octant::Break("diagonal"),
+                _ => Octant::Break(t.kind.label()),
+            };
+            (w[1].origin, octant)
+        })
+        .collect();
+    (passage, started.elapsed().as_nanos())
+}
+
+/// The maximal runs of classes of a passage, with their first transition's sample origin.
+fn spans(passage: &[(usize, Octant)]) -> Vec<(usize, Vec<usize>)> {
+    let mut out = Vec::new();
+    let mut current: Option<(usize, Vec<usize>)> = None;
+    for (origin, octant) in passage {
+        match octant {
+            Octant::Class(c) => current.get_or_insert_with(|| (*origin, Vec::new())).1.push(*c),
+            Octant::Break(_) => out.extend(current.take()),
+        }
+    }
+    out.extend(current);
+    out
+}
+
+/// The keys pass of ring `b` (the LibriSpeech record, N2; Codex's review): on every declared frame holding 8
+/// classes, the training spans of all training utterances are located as ONE read set
+/// (`TransportLocation::locate`: one set of advances and labels, each span opening its own key fibre). The located
+/// transport, where its fibre is one gauge class, is frozen; the held utterances' spans are then read by its key
+/// fibres alone, with no location on held material: whole-span compatibility (`keys`), and the stronger prefix read
+/// (opening keys from the first `HELD_PREFIX` transitions, then `regenerate` compared with the unseen rest). Closure is
+/// read as an observed return of the lift in an actual training span (`lifts` at the cycle's length), not from the model.
+fn keys_pass(b: u32, training: &[(String, Vec<i16>)], held: &[(String, Vec<i16>)]) -> String {
+    use holonics::compression::keys::frames::FrameFamily;
+    use holonics::compression::keys::transport::{TransportFibre, TransportLocation};
+    let started = Instant::now();
+    let train: Vec<_> = training.iter().map(|(id, s)| (id, octant_passage(b, s))).collect();
+    let hold: Vec<_> = held.iter().map(|(id, s)| (id, octant_passage(b, s))).collect();
+    let breaks = |passages: &[(&String, (Vec<(usize, Octant)>, u128))]| {
+        let mut counts: std::collections::BTreeMap<&'static str, u64> = std::collections::BTreeMap::new();
+        for (_, (p, _)) in passages {
+            for (_, o) in p {
+                if let Octant::Break(kind) = o {
+                    *counts.entry(kind).or_default() += 1;
+                }
+            }
+        }
+        counts
+    };
+    let train_spans: Vec<Vec<usize>> = train.iter().flat_map(|(_, (p, _))| spans(p).into_iter().map(|(_, s)| s)).collect();
+    let held_spans: Vec<(String, usize, Vec<usize>)> =
+        hold.iter().flat_map(|(id, (p, _))| spans(p).into_iter().map(move |(o, s)| ((*id).clone(), o, s))).collect();
+    let transitions = |passages: &[(&String, (Vec<(usize, Octant)>, u128))]| passages.iter().map(|(_, (p, _))| p.len()).sum::<usize>();
+    let face_ns: u128 = train.iter().chain(&hold).map(|(_, (_, ns))| ns).sum();
+    let family = FrameFamily::pairs(KEY_FRAME_BOUND).unwrap();
+    let mut frames_out = Vec::new();
+    for helix in family.frames().iter().filter(|h| h.cells() >= OCTANTS as u64) {
+        let located_started = Instant::now();
+        let location = TransportLocation::locate(helix.clone(), OCTANTS, &train_spans).unwrap();
+        let curve = location.curve();
+        let carried = curve.iter().take_while(|c| c.survivors > 0).count();
+        let observations: usize = train_spans.iter().map(Vec::len).sum();
+        let located_ns = located_started.elapsed().as_nanos();
+        let reading = match location.fibre() {
+            TransportFibre::Empty => format!("empty (survivors until observation {carried} of {observations})"),
+            TransportFibre::Plural { classes } => format!("plural ({classes} gauge classes)"),
+            TransportFibre::One(transport) => {
+                // Closure observed in an actual training span: the lift returns at the cycle's length.
+                let mut observed = 0usize;
+                for span in &train_spans {
+                    for key in transport.keys(span) {
+                        if let (Some(cycle), Ok(lifts)) = (transport.cycle(key), transport.lifts(key, span)) {
+                            let n = cycle.length as usize;
+                            if lifts.len() > n && lifts[n] == lifts[0] {
+                                observed += 1;
+                            }
+                        }
+                    }
+                }
+                let (mut empty, mut unique, mut plural, mut covered) = (0usize, 0usize, 0usize, 0usize);
+                let (mut prefix_regenerated, mut prefix_unseen) = (0usize, 0usize);
+                for (_, _, span) in &held_spans {
+                    match transport.keys(span).len() {
+                        0 => empty += 1,
+                        1 => {
+                            unique += 1;
+                            covered += span.len();
+                        }
+                        _ => {
+                            plural += 1;
+                            covered += span.len();
+                        }
+                    }
+                    if span.len() > HELD_PREFIX {
+                        prefix_unseen += span.len() - HELD_PREFIX;
+                        let keys = transport.keys(&span[..HELD_PREFIX]);
+                        // The least regenerated run over the opening fibre: every opening key must agree to count.
+                        let run = keys
+                            .iter()
+                            .map(|&key| {
+                                transport.regenerate(key, span.len()).map_or(0, |r| {
+                                    r[HELD_PREFIX..].iter().zip(&span[HELD_PREFIX..]).take_while(|(a, b)| a == b).count()
+                                })
+                            })
+                            .min()
+                            .unwrap_or(0);
+                        prefix_regenerated += run;
+                    }
+                }
+                format!(
+                    "one: advances {:?}; training closures observed {observed}; held spans {} (whole-span keys: empty {empty}, unique {unique}, plural {plural}; covered {covered} of {} classed transitions); prefix-{HELD_PREFIX} read: {prefix_regenerated} of {prefix_unseen} unseen transitions regenerated before the first disagreement",
+                    transport.advances(),
+                    held_spans.len(),
+                    held_spans.iter().map(|(_, _, s)| s.len()).sum::<usize>()
+                )
+            }
+        };
+        frames_out.push(format!("{:?} {reading}; location {located_ns} ns", helix.periods()));
+    }
+    format!(
+        "§keys ring {b}: training {} transitions, {} spans (longest {}), breaks {:?}; held {} transitions, {} spans, breaks {:?}; face {face_ns} ns; frames: {}; ring span {} ns",
+        transitions(&train),
+        train_spans.len(),
+        train_spans.iter().map(Vec::len).max().unwrap_or(0),
+        breaks(&train),
+        transitions(&hold),
+        held_spans.len(),
+        breaks(&hold),
+        frames_out.join(" | "),
+        started.elapsed().as_nanos()
+    )
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let started = Instant::now();
@@ -247,7 +410,31 @@ fn main() {
             println!("§regions {} ticks at the manifest's {rate} per second, regions of {REGION}, rings {rings:?} on {threads} threads", samples.len());
             run_rings(threads, &rings, |b| regions_pass(b, &samples));
         }
-        _ => panic!("usage: bank_kernel identity <in.wav> [threads] | receive <in.s16le> <rate> <extent> [threads] | regions <in.s16le> <rate> <extent> [threads] [rings]"),
+        Some("keys") => {
+            // keys <train path:extent,...> <held path:extent,...> [threads] [rings]
+            let list = |arg: &str| -> Vec<(String, Vec<i16>)> {
+                arg.split(',')
+                    .map(|item| {
+                        let (path, extent) = item.rsplit_once(':').expect("path:extent");
+                        let samples = read_raw(path);
+                        assert!(!samples.is_empty() && samples.len() == extent.parse::<usize>().unwrap(), "the manifest's native extent of {path}");
+                        (path.rsplit('/').next().unwrap().trim_end_matches(".s16le").to_string(), samples)
+                    })
+                    .collect()
+            };
+            let training = list(&args[2]);
+            let held = list(&args[3]);
+            let threads: u32 = args.get(4).map_or(12, |x| x.parse().unwrap());
+            let rings: Vec<u32> = args.get(5).map_or((0..RINGS).collect(), |x| x.split(',').map(|r| r.parse().unwrap()).collect());
+            assert!(threads > 0, "at least one thread");
+            println!(
+                "§keys training {:?}, held {:?}; regions of {REGION}, octants, frames up to {KEY_FRAME_BOUND} holding {OCTANTS} cells, held prefix {HELD_PREFIX}; rings {rings:?} on {threads} threads",
+                training.iter().map(|(id, s)| (id.clone(), s.len())).collect::<Vec<_>>(),
+                held.iter().map(|(id, s)| (id.clone(), s.len())).collect::<Vec<_>>()
+            );
+            run_rings(threads, &rings, |b| keys_pass(b, &training, &held));
+        }
+        _ => panic!("usage: bank_kernel identity <in.wav> [threads] | receive <in.s16le> <rate> <extent> [threads] | regions <in.s16le> <rate> <extent> [threads] [rings] | keys <train path:extent,...> <held path:extent,...> [threads] [rings]"),
     }
     println!("§done {} ns since launch", started.elapsed().as_nanos());
 }
