@@ -1993,3 +1993,19 @@ review pending at the R3 pin]
     - **The held pair is a comparative transfer reading only.** Its signs and columns are reported, it is never
       substituted for S5's gate, and both contacts can be wrong at once.
     - No Word or occurrence tape is kept for replay. S5's failed gate and history are unchanged.
+  - **S7's interpretation consumer, proposed and not built into the accepted source** (Codex 9e7e5a40; agent-derived
+    exact algebra over existing owners, `hnn.physical-target-face`; to be checked against the source before it is built).
+    - **Shared statistics.** Both arms receive the same target continuation, so after both accepted deposits
+      `H_C = H_S = H₀ + f_1 f_1ᵀ + f_2 f_2ᵀ`, while `B_C − B_S = (y_1 − y_2)(f_1 − f_2)ᵀ` for the actual deposited reads.
+    - **The decomposition.** With `df = f_1 − f_2`, each published contact's normal residual `R_A = W_A H − B_A`, and the
+      fresh reads' difference `dy′`:
+      `Δ_C − Δ_S = (dfᵀ H⁻¹ df)·((y_1 − y_2)ᵀ dy′) + dy′ᵀ (R_C − R_S) H⁻¹ df`.
+      This separates the target-reception overlap from the published-map residual. It is exact for the native
+      published maps, carries included.
+    - **Recovering the deposited difference.** If `df ≠ 0`, the deposited target difference is
+      `dy = (B_C − B_S) df / (dfᵀ df)`, from the retained statistics alone. There is no Word tape. If `df = 0`, the
+      alias fibre is kept and the inversion refused.
+    - **Its use.** If S7's fixed fresh-reception gate fails, that failure is not read as "the deposited comparisons
+      were not learned" until the target shift and the residual are separated this way.
+    - Building it needs the contacts' `H`, `B` and `W` and the carriers `f_i`, printed as exact series. That is a later
+      source change, reviewed before use. S7 at `6b0815a7` runs unchanged.
