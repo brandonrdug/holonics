@@ -77,6 +77,13 @@ the raw read. The raw blocks' labels keep their S7 meaning.
 **Amplitude.** In all eight news corrections, `‖a_i‖² < ‖y°‖²/2³⁰` and `‖a_i‖² < min_j ‖v_j‖²/2³⁰` (the least ratio
 `⌊‖y°‖²/‖a_i‖²⌋` is 2986998984). The favourable ordering is therefore no faithful amplitude fit of the news.
 
+The consequence for Φ (exact, Codex 7c52dbdf):
+- From `‖a‖² < 2⁻³⁰‖v‖²`, Cauchy–Schwarz gives `|aᵀv| < 2⁻¹⁵‖v‖²`.
+- So `Φ(a, v) > (1 − 2⁻¹⁴) Φ(0, v)`: every cell improves on the zero correction by less than one part in `2¹⁴` of
+  zero's quadratic error.
+- Relative columns can therefore pass with no amplitude fit. The decoded space margins, the signed contributions of
+  `R_T y°` and `R_T a`, remain unmeasured.
+
 In `C_news`'s reads, `|b|` is below `Δ/2` (seen: `|b| = 11888636435/2⁵⁹`, `Δ/2 = 437605/2⁴⁴`), so both columns hold. The
 four free reads of the post-training base are one value, `‖y°‖² = 5265001/2²⁶` (asserted equal to the base's
 diagnostic free read).
