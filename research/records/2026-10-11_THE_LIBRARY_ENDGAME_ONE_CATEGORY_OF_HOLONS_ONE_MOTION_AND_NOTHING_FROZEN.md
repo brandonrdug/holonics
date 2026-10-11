@@ -241,6 +241,31 @@ propagation relation and future orientation.
   are reported as one perceived class, with their difference in the kernel, and a spectral gap through a pinhole
   is read as rank one.
 
+## 3d. Sparse binding and the foil, as ontology (Brandon, October 11, 17:20)
+
+[project-postulate] Brandon: "it's ultimately just sparse binding + counter-factuals (foil)". He continues: the
+more powerful techniques "would come from propagating the minor differences that are more important and compound
+into more concentrated information … while simultaneously 'filtering' the irrelevant shit away"; and "the signals
+literally propagate through a network of tubes and diffuse such that they only overlap and superpose with further
+complex propagation when it is literally relevant and physically possible". The two phrases are not to become
+labelled mechanisms. They name what the machine already does ontologically.
+
+[interpretation; agent-inferred; each owner named] They are already laws of the library:
+
+| His words | The law | Owner |
+|---|---|---|
+| signals overlap and superpose only where relevant and physically possible (sparse binding) | a change moves one hop per tick inside its cone, and there is no global solve. A contact's conductance opens only where its rings' phases align, `κ_a = 2^(−β_a Q_a/2)`. A return reaches only the loci in the receiver's reached diamond (the L2 strand's port lay outside it at depth 2), and deposition changes only the loci a covector actually reached | atlas `wave.lattice-cone`; `hnn::propagation` (`path_attenuation`, the junction); the reached `Diamond`; the deposition law |
+| propagating the minor differences (the foil, the counterfactual) | only the change propagates: `run_n x − x = run_n(src − s̄)0`, so a receiver reads nothing until the first change arrives. Learning lives on the news `κ = S ⊖ E`, the arrival against the participant's own free continuation (what would have happened with nothing arriving), and what is already predicted cancels | atlas `wave.radiation-is-the-change`; `hnn::Reference::endpoint_free` and the news face (atlas `hnn.endpoint-news-face`); CLAUDE.md, "The classical loss is the perceived difference" |
+| filtering the irrelevant away | differences no admitted receiver distinguishes are quotiented (the kernel); a neck caps a transfer's rank; a receiver's metamers are its kernel on spectra | the retention contract; atlas `tube.neck-rank-bound`, `wave.metamer-unison` |
+
+[agent-inferred] **What it changes.** It confirms the plan's direction and sharpens one law.
+- **The comparison's law.** The counterfactual is each participant's own free continuation, not an authored
+  baseline. The free read (`endpoint_free`) exists today for a driven endpoint only. L7's globe receiver and
+  L4's ordered publication read arrivals as news against the participant's free continuation, wherever that
+  continuation has an executable owner.
+- **Owners keep the sparsity.** No owner may introduce a dense all-to-all binding: every new coupling is a
+  contact with its phase-opened conductance, inside a cone.
+
 ## 4. Where the source contradicts the ontology
 
 [definition; source-inspected at `62f38ff73`] Each item is a concrete line, not an inference about absent
