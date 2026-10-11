@@ -268,7 +268,8 @@ fn a_return_is_composed_only_under_its_own_comparison() {
 /// once** (G14 §4; Codex's 3454ad18, 4d880915). A loan minted for one target refuses to prepare
 /// another; a comparison no loan prepared (the public `compare_phase`) issues no device return; parts of
 /// the wrong length are refused; the deposit of a loan's comparison is staged by no other resident's
-/// issuer, by its own resident's once, and a second staging of the same request is refused. (A second
+/// issuer, by its own resident's once, and a second staging of the same request is refused; a loan for an
+/// issuer's unpublished preview stages nothing there. (A second
 /// comparison from one loan does not compile: `ReturnCapability`'s `compile_fail,E0382` guard.)
 #[test]
 fn a_loan_prepares_one_comparison_and_only_its_resident_stages_it_once() {
@@ -327,6 +328,28 @@ fn a_loan_prepares_one_comparison_and_only_its_resident_stages_it_once() {
     let (_, deposit) = compose(&field, &back, &phase.comparison).unwrap();
     assert!(matches!(
         Issuer::mounted().unwrap().stage(deposit.clone()),
+        Err(HnnError::ForeignDeposit { .. })
+    ));
+    // A loan for an unpublished preview of an issuer stages nothing there: its number is unissued.
+    let mut fresh = Issuer::mounted().unwrap();
+    let preview: crate::hnn::PendingId = fresh.next().unwrap();
+    let previewed = ReturnCapability::lent(preview, target.clone())
+        .prepare(&field, &theta, &ratio, &rest, against(), &target)
+        .unwrap();
+    let (word, _) = ratio.read(&field, &theta).unwrap();
+    let preview_parts = word
+        .pull_back(
+            &previewed.covector,
+            theta.receiving_map(phases.ring()).unwrap(),
+            &ratio.anchor()[phases.ring()],
+            &phases,
+        )
+        .unwrap()
+        .parts();
+    let preview_back = WordReturn::issued(preview_parts, &previewed.comparison).unwrap();
+    let (_, preview_deposit) = compose(&field, &preview_back, &previewed.comparison).unwrap();
+    assert!(matches!(
+        fresh.stage(preview_deposit),
         Err(HnnError::ForeignDeposit { .. })
     ));
     assert!(a.issuer_mut().stage(deposit.clone()).is_ok());
@@ -576,4 +599,36 @@ fn a_forwarding_port_cannot_omit_what_its_operations_owe() {
     let reference = Reference::campaign_one();
     let (_, refined) = reference.refine(&mut resident, &moment, &phases).unwrap();
     assert!(refined.forward.is_present() && refined.order.is_present() && refined.phases.is_present());
+}
+
+/// **A loan for one pending ratio never consumes another's** (G14 §4; Codex's 544127d0). A forwarding
+/// port that receives the loan its `compare(A, target)` minted and passes it on with another pending
+/// handle B of the same resident and the same target is refused before any slot is read or changed:
+/// both slots stay open, and the Current and the material are untouched; each handle then compares
+/// under its own loan.
+#[test]
+fn a_loan_for_one_pending_ratio_never_consumes_another() {
+    use crate::hnn::port::ReturnCapability;
+    let field = chain();
+    let reference = Reference::campaign_one();
+    let mut resident = reference.mount(&field, &Current::at_rest(&field)).unwrap();
+    let (moment, _) = reference
+        .ingest(&mut resident, None, &encoded(&field, &[1, 2, 0, 3, 1]))
+        .unwrap();
+    let phases = resident.admitted()[0].clone();
+    let (a, _) = reference.refine(&mut resident, &moment, &phases).unwrap();
+    let (b, _) = reference.refine(&mut resident, &moment, &phases).unwrap();
+    let target = encoded(&field, &[1, 0]);
+    let (_, current, handles) = reference.read(&resident).unwrap();
+    let material = resident.constitution().clone();
+    // The forwarding route: A's loan, B's handle.
+    assert!(matches!(
+        reference.compare_issued(&mut resident, b, &target, ReturnCapability::lent(a, target.clone())),
+        Err(HnnError::ForeignHandle { handle: Handle::Pending(h), .. }) if h == b
+    ));
+    let (_, current_after, handles_after) = reference.read(&resident).unwrap();
+    assert_eq!((current_after, handles_after), (current, handles));
+    assert_eq!(resident.constitution(), &material);
+    assert!(reference.compare(&mut resident, b, &target).is_ok());
+    assert!(reference.compare(&mut resident, a, &target).is_ok());
 }

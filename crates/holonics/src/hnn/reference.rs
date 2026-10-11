@@ -3418,6 +3418,8 @@ impl ExecutionPort for Reference {
         target: &Encoded,
         capability: ReturnCapability,
     ) -> Result<(StagedId, CompareReturn), HnnError> {
+        // The loan is for this exact handle, read before any slot is admitted, read or changed.
+        capability.admits(&pending)?;
         resident.admit_exact_current()?;
         resident.issuer.admit(&pending)?;
         // Everything is read from the borrowed pending ratio; it is consumed only once the compare

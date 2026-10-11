@@ -1473,6 +1473,8 @@ impl<'c> ExecutionPort for Resident<'c> {
         target: &Encoded,
         capability: ReturnCapability,
     ) -> Result<(StagedId, CompareReturn), HnnError> {
+        // The loan is for this exact handle, read before any slot is admitted, read or changed.
+        capability.admits(&pending)?;
         resident.issuer.admit(&pending)?;
         let field = resident.field.clone();
         let slot = resident

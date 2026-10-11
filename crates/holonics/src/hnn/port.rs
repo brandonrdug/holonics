@@ -377,16 +377,18 @@ impl Issuer {
     /// ([`HnnError::ForeignDeposit`]). Only a deposit staged here is published by this resident's
     /// constitution ([`Constitution::published`]).
     ///
-    /// [agent-inferred, October 11; Codex's 3454ad18, 4d880915] Only a deposit composed under a
-    /// comparison a loan prepared for a pending handle of this occurrence is staged here, and each
-    /// handle's once: a deposit of another resident's request, of no request, or a second deposit of
-    /// one request is refused.
+    /// [agent-inferred, October 11; Codex's 3454ad18, 4d880915, 9a82d5eb] Only a deposit composed under
+    /// a comparison a loan prepared for a pending handle this occurrence issued (admitted, never a
+    /// preview) is staged here, and each handle's once: a deposit of another resident's request, of an
+    /// unissued number, of no request, or a second deposit of one request is refused.
     pub fn stage(&mut self, mut deposit: Deposit) -> Result<Deposit, HnnError> {
+        // Only a handle this occurrence issued (admitted: its occurrence, and a number its count
+        // reached; never an unpublished preview) stages (Codex's 9a82d5eb).
         let handle = deposit
             .producer
             .request
             .as_ref()
-            .filter(|request| request.pending.resident() == self.occurrence)
+            .filter(|request| self.admit(&request.pending).is_ok())
             .map(|request| request.pending.number());
         let refused = HnnError::ForeignDeposit {
             commit: deposit.commit,
@@ -1554,6 +1556,21 @@ pub struct ReturnCapability {
 }
 
 impl ReturnCapability {
+    /// **Admit the pending handle the owner is about to compare** (Codex's 544127d0): refused unless
+    /// it is the exact handle this loan was minted for. Every backend's `compare_issued` reads it
+    /// before it admits, reads or changes any slot, so a loan for one pending ratio never consumes
+    /// another's.
+    pub fn admits(&self, pending: &PendingId) -> Result<(), HnnError> {
+        if *pending == self.request.pending {
+            Ok(())
+        } else {
+            Err(HnnError::ForeignHandle {
+                handle: Handle::Pending(*pending),
+                resident: self.request.pending.resident(),
+            })
+        }
+    }
+
     /// **The comparison this loan was minted for** (consumed: one loan, one comparison): the
     /// [`crate::hnn::reference::compare_phase`] of the backend's own pending read of the loan's exact
     /// handle against the loan's exact encoded target, refused for any other target or chart. The
