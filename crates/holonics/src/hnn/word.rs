@@ -2685,14 +2685,17 @@ impl<'c> Word<'c> {
                     // The recording's ring is driven by its pressure alone, exact and unsplit; the
                     // element output is absorbed exactly, so its drive remainder carries unchanged
                     // (`word::recording`, the circulator).
-                    let pressure = recorded
-                        .as_ref()
-                        .filter(|(at, _, _)| *at == ring)
-                        .map(|(_, coordinate, incident)| {
-                            let mut drive = zeros(resonator.width());
-                            drive[*coordinate] = incident.clone();
-                            drive
-                        });
+                    let staged = recorded.as_ref().filter(|staged| staged.ring == ring);
+                    let pressure = staged.map(|staged| {
+                        let mut drive = zeros(resonator.width());
+                        drive[staged.coordinate] = staged.incident.clone();
+                        drive
+                    });
+                    // The recorded ring's state is the port's carrier, on the port's own lattice.
+                    let state_lattice = match staged {
+                        Some(staged) => staged.lattice,
+                        None => lattice,
+                    };
                     let (drive, drive_remainder) = match &pressure {
                         Some(drive) => (drive.clone(), drive_remainders[ring].clone()),
                         None => split(
@@ -2706,7 +2709,7 @@ impl<'c> Word<'c> {
                         &drive,
                         [&resonance.state[0], &resonance.state[1]],
                         &resonance.remainders,
-                        lattice.as_ref(),
+                        state_lattice.as_ref(),
                     )?;
                     // Enforce each producing tick's independent numerical certificates before
                     // aggregation; errors at different ticks must not cancel into acceptance.
@@ -2788,9 +2791,10 @@ impl<'c> Word<'c> {
         let mut circulation = None;
         let mut resonance_terms: [Rat; 9] = std::array::from_fn(|_| Rat::zero());
         for (ring, step) in steps.into_iter().enumerate() {
-            if let (Some((absorbed, work)), Some((_, coordinate, incident)), Some(driven)) =
+            if let (Some((absorbed, work)), Some(staged), Some(driven)) =
                 (step.recorded, &recorded, &step.resonance)
             {
+                let (coordinate, incident) = (&staged.coordinate, &staged.incident);
                 let quarter_y = &quarter * self.operands.rings()[ring].admittance();
                 boundary += &work;
                 circulation = Some(RecordedTick {

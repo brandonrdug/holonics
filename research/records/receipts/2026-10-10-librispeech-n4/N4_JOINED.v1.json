@@ -1,0 +1,86 @@
+{
+ "receipt": "N4_JOINED.v1",
+ "record": "research/records/2026-10-10_LIBRISPEECH_IS_THE_PAIRED_ACOUSTIC_PROGRAMME_AND_ITS_INGESTION_CONTRACT.md#9",
+ "grade": "developer evidence; gate 1 passed; not native validation",
+ "command": "bank_kernel joined <utterance.s16le> <extent> <ring> <prefix> 1,7,152,840",
+ "fixture": {
+  "field": "two rings of period 2 joined by one contact (channel (0,0),(1,1), Y=2); the source ring 1 carries the declared ring b as its resonator: C = I, K = 4(a^2+t^2) I, D = 0 on width 4, Y = 1/(4a), h = 1; receiver on ring 0 at tolerance 1/16",
+  "field_transients_lattice_exponent": 11,
+  "recording_port_state_lattice_exponent": 32,
+  "entry": "pressure only (MatchedWave at the PCM grain 2^-15), at rest, no Encoded, no source moment",
+  "words": "recorded Words chunked 1, 7, 152, 840 ticks, cycled; each continuation through Word::continuing_recorded"
+ },
+ "checks": {
+  "per_tick": "the joined ring's state, remainders and reflected wave equal the standalone WavePort's on the same operands and lattice; TickBalance, FieldBalance, RecordedTick (circulation) and ReceivedTick close; the circulation's tick is the actual clock",
+  "per_region": "RegionReceiver::read on the integer kernel of the same operands and lattice (x_end - A^R x_start = K_R a + e_R, refused otherwise) and its closing state and remainders equal the joined ring's, every 160 ticks",
+  "D1": "d1::encode and d1::decode on the joined ring's operands and lattice alone; the decoded PCM equals the input"
+ },
+ "development_unit": {
+  "utterance": "19-198-0000",
+  "ring": 12,
+  "ticks": 1000,
+  "words": 4,
+  "regions": 6,
+  "absorbed_nonzero_ticks": 928,
+  "d1_bytes": 2064,
+  "wall_ns": 3378720535,
+  "peak_rss_kib": 18852,
+  "exit": 0
+ },
+ "first_attempt": {
+  "what": "the field's word lattice was to reach 2^-32 by a receiver tolerance 2^-25",
+  "outcome": "refused at declaration by the landmark tree (derived widths beyond u128: 161 bits); no tick ran",
+  "wall_ns": 1960944,
+  "peak_rss_kib": 13836,
+  "exit": 101,
+  "next_loop": "the read changed, not the limit: the recording port declares its own state lattice"
+ },
+ "projection": {
+  "per_tick_upper_ms": "9/7",
+  "setup_ms": 1677,
+  "d1_per_tick_ms": "806/1000",
+  "per_job_ms": 67440,
+  "deadline_s": 90,
+  "jobs": "rings 0, 12, 23 concurrently, one thread each"
+ },
+ "runs": [
+  {
+   "utterance": "19-198-0000",
+   "ring": 0,
+   "ticks": 31440,
+   "words": 128,
+   "regions": 196,
+   "absorbed_nonzero_ticks": 30308,
+   "d1_bytes": 74244,
+   "d1_ms": 14050,
+   "wall_ns": 43764450273,
+   "peak_rss_kib": 22376,
+   "exit": 0,
+   "measured_over_projected": "43764450273/67440000000"
+  },
+  {
+   "utterance": "19-198-0000",
+   "ring": 12,
+   "ticks": 31440,
+   "words": 128,
+   "regions": 196,
+   "absorbed_nonzero_ticks": 30461,
+   "d1_bytes": 68707,
+   "d1_ms": 25287,
+   "wall_ns": 66390218477,
+   "peak_rss_kib": 26192,
+   "exit": 0,
+   "measured_over_projected": "66390218477/67440000000"
+  },
+  {
+   "utterance": "19-198-0000",
+   "ring": 23,
+   "ticks": 0,
+   "outcome": "refused at declaration before any tick: the field's charted resonator solve at its word lattice, 'the certificate's scale D*2^L_c beyond the 128-bit word' (Operands::at_cut charts every declared resonator before the recording re-cuts its ring exact)",
+   "wall_ns": 2550800,
+   "peak_rss_kib": 13868,
+   "exit": 101
+  }
+ ],
+ "not_claimed": "no learning (W_phys and the pending producer are layer 2), no usefulness, no generation; the pressures are the recording's samples read as pressure"
+}

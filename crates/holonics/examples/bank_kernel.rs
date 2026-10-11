@@ -18,6 +18,9 @@
 
 use std::time::Instant;
 
+#[path = "d1/mod.rs"]
+mod d1;
+
 use holonics::hnn::constitution::Lattice;
 use holonics::hnn::ring::{RegionReceiver, ResonatorMaterial, ResonatorOperands, ScalarLatticeKernel};
 use holonics::hnn::wave::{MatchedWave, WavePort};
@@ -481,6 +484,143 @@ fn calibration_pass(b: u32, training: &[(String, Vec<i16>)], ceiling: u64) -> St
     )
 }
 
+/// **N4's intermediate check on real speech** (the LibriSpeech record §9; Codex's contract, adopted): a
+/// field of two rings of period 2 joined by one contact, its source ring carrying the declared ring `b` as
+/// its resonator (`C = I`, `K = 4(a² + t²) I`, `D = 0` on the ring's realified width 4, so each coordinate
+/// is the declared ring exactly), `Y = 1/(4a)` and `h = 1`; the recording port's state lattice is D1's
+/// `2^(−32)`, and the field's own lattices are its rule's. The samples enter only as pressure (`MatchedWave`), at
+/// rest and with no `Encoded` and no source moment, through recorded Words chunked at the declared
+/// boundaries `chunks` (cycled). Per tick: the joined ring's state, remainders and reflected wave equal
+/// the standalone `WavePort`'s on its operands and lattice, and every tick, field and circulation balance
+/// closes (acceptance (a), (b)). Per region of `REGION` ticks: the integer kernel on the same operands and
+/// lattice reads the region's driven sum, `x_end − A^R x_start = K_R a + e_R` (`RegionReceiver::read`
+/// refuses otherwise), and its closing state and remainders equal the joined ring's (c). Then D1 encodes
+/// and decodes the stream from the joined ring's operands and lattice alone, and the decoded PCM must be
+/// the input's (c). One line per chunk with its elapsed time.
+fn joined_pass(b: u32, samples: &[i16], chunks: &[usize]) -> String {
+    use holonics::compression::landmark::context::{BaseMeasure, StopPrior};
+    use holonics::geometry::{RatVec3, screw::ScrewGenerator};
+    use holonics::hnn::field::{ContactDeclaration, CribDeclaration, Current, ReceiverDeclaration};
+    use holonics::hnn::propagation::Operands;
+    use holonics::hnn::word::{EndChange, Word};
+    use holonics::hnn::{Constitution, Field, FieldDeclaration, RingDeclaration};
+    use num_traits::Zero;
+    let started = Instant::now();
+    let t = ladder(b);
+    let a = &t / integer(QUALITY);
+    let admittance = integer(1) / (integer(4) * &a);
+    let stiffness = integer(4) * (&a * &a + &t * &t);
+    let ring = |period: u64, lock: Vec<u64>, admittance: Rat| RingDeclaration {
+        period,
+        screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
+        placements: (0..period).map(|node| FieldDeclaration::quarter_turn(node, period)).collect(),
+        lock,
+        reflector: (0..period).map(|p| ((period - p) % period) as usize).collect(),
+        admittance,
+        initial: 0,
+    };
+    let field = Field::declare(
+        FieldDeclaration {
+            rings: vec![ring(2, vec![0], integer(2)), ring(2, vec![0, 1], admittance.clone())],
+            contacts: vec![ContactDeclaration { from: 0, to: 1, channel: vec![(0, 0), (1, 1)], admittance: integer(2), exponent: integer(0) }],
+            loops: Vec::new(),
+            sources: vec![1],
+            offsets: Vec::new(),
+            alphabet: 2,
+            step: integer(1),
+            exponent_grain: 1,
+            receivers: vec![ReceiverDeclaration {
+                ring: 0,
+                aperture: 1,
+                tolerance: rat(1, 16),
+                depth: 2,
+                prior: StopPrior::half(),
+                mass: 1,
+                base: BaseMeasure::Even,
+                receiving_prior: 0,
+            }],
+            crib: CribDeclaration { window: 16, offset: 1 },
+            population: 1 << 24,
+            lattice: Default::default(),
+        }
+        .by_lattice_rule(),
+    )
+    .unwrap();
+    let source = 1;
+    let width = field.ring(source).width();
+    let identity = ExactRatMatrix::identity(width).unwrap();
+    let material = ResonatorMaterial::new(identity.clone(), identity.scaled(&stiffness), ExactRatMatrix::zero(width, width).unwrap(), None).unwrap();
+    let theta = Constitution::initial(&field, 1 << 24).unwrap().with_ring_resonator(&field, source, material).unwrap();
+    let current = Current::at_rest(&field);
+    let cut = || Operands::at_cut(&field, &theta, &current).unwrap();
+    let rest = EndChange::rest(&field, &cut());
+    let quiet: Vec<Vec<Rat>> = rest.storage.iter().map(|wave| vec![Rat::zero(); wave.len()]).collect();
+    let mut word = Word::continuing(&field, cut(), &rest, &quiet, 0).unwrap();
+    let lattice = Lattice::new(STATE_LATTICE);
+    word.admit_recording(source, 0, Some(lattice)).unwrap();
+    let joined = word.operands().resonators()[source].clone().unwrap();
+    let field_lattice = word.operands().lattice().map(|w| w.transient().exponent());
+    let exponent = lattice.exponent();
+    let mut port = WavePort::on_lattice(joined.clone(), 0, lattice).unwrap();
+    let kernel = ScalarLatticeKernel::of(&joined, lattice).unwrap();
+    let mut receiver = RegionReceiver::of(&kernel, 0).unwrap().with_horner_stride(HORNER_STRIDE).unwrap();
+    let mut kernel_state = kernel.at_rest();
+    let pcm = Rat::new(BigInt::from(1), BigInt::from(1) << PCM as usize);
+    let stream: Vec<Rat> = samples.iter().map(|&s| Rat::from_integer(s.into()) * &pcm).collect();
+    let shift = exponent - PCM;
+    let drive: Vec<i128> = samples.iter().map(|&s| i128::from(s) << shift).collect();
+    let wave = MatchedWave::new(joined.admittance().clone(), joined.hop().clone(), stream.clone()).unwrap();
+    println!(
+        "§joined ring {b}: the port's state lattice 2^(-{exponent}), the field's transients' lattice exponent {field_lattice:?}, source ring {source} of width {width}, {} ticks, chunks {chunks:?} cycled",
+        samples.len()
+    );
+    let (mut at, mut words, mut absorbed, mut regions) = (0usize, 0usize, 0usize, 0usize);
+    let mut receiving = port.receive(&wave).unwrap();
+    for &chunk in chunks.iter().cycle() {
+        if at == samples.len() {
+            break;
+        }
+        let chunk_started = Instant::now();
+        if at > 0 {
+            let carry = word.recording_carry().unwrap();
+            let change = word.change().unwrap();
+            word = Word::continuing_recorded(&field, cut(), &change, &quiet, &carry).unwrap();
+        }
+        words += 1;
+        let end = (at + chunk).min(samples.len());
+        for n in at..end {
+            let balance = word.receive_recorded(&wave, n).unwrap();
+            let tick = receiving.next().unwrap().unwrap();
+            let circulated = word.recorded_ticks().last().unwrap();
+            let resonance = word.resonances()[source].as_ref().unwrap();
+            assert!(balance.closes() && word.field_balances().last().unwrap().closes(), "ring {b}: tick {n}'s balances close");
+            assert!(circulated.closes() && circulated.tick == n && balance.boundary == circulated.work, "ring {b}: tick {n}'s circulation closes on the actual clock");
+            assert!(tick.closes() && circulated.reflected == tick.reflected && circulated.port == tick.boundary_work, "ring {b}: tick {n}'s reflected wave and port work are the port's");
+            assert!(resonance.state == tick.step.state && &resonance.remainders == tick.step.remainders(), "ring {b}: tick {n}'s ring is the standalone port");
+            absorbed += usize::from(circulated.absorbed.iter().any(|x| !x.is_zero()));
+            if (n + 1) % REGION == 0 {
+                receiver.read(&mut kernel_state, &drive[n + 1 - REGION..=n]).unwrap();
+                let (state, remainders) = kernel.rational(&kernel_state).unwrap();
+                assert!(state == resonance.state && remainders == resonance.remainders, "ring {b}: region ending at tick {n}: the kernel's driven sum closes on the joined ring");
+                regions += 1;
+            }
+        }
+        println!("§joined ring {b} word {words}: ticks [{at}, {end}) in {} ms, total {} ms", chunk_started.elapsed().as_millis(), started.elapsed().as_millis());
+        at = end;
+    }
+    let codec_started = Instant::now();
+    let bytes = d1::encode(&joined, lattice, 0, b as usize, &stream, 16_000, false);
+    let (_, decoded) = d1::decode(&bytes, |_| Some(joined.clone()), lattice, 0).expect("D1 decodes from the joined ring's operands");
+    assert_eq!(decoded, samples, "ring {b}: D1 returns the whole PCM from the joined ring's operands");
+    format!(
+        "§joined ring {b}: {} ticks through {words} recorded Words; every tick equal to the standalone port and closing; {regions} regions' driven sums closing on the joined ring; the field's element output absorbed nonzero at {absorbed} ticks; D1 from the joined operands: {} bytes, whole PCM equal ({} ms); total {} ms",
+        samples.len(),
+        bytes.len(),
+        codec_started.elapsed().as_millis(),
+        started.elapsed().as_millis()
+    )
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let started = Instant::now();
@@ -556,6 +696,17 @@ fn main() {
             assert!(threads > 0, "at least one thread");
             println!("§periodicity: regions of {REGION}, octants, frames up to {KEY_FRAME_BOUND}; rings {rings:?} on {threads} threads");
             run_rings(threads, &rings, |b| periodicity_pass(b, &training, &held));
+        }
+        Some("joined") => {
+            // joined <in.s16le> <extent> <ring> <prefix> <chunk,chunk,...>
+            let samples = read_raw(&args[2]);
+            let extent: usize = args[3].parse().unwrap();
+            let b: u32 = args[4].parse().unwrap();
+            let prefix: usize = args[5].parse().unwrap();
+            let chunks: Vec<usize> = args[6].split(',').map(|c| c.parse().unwrap()).collect();
+            assert!(!samples.is_empty() && samples.len() == extent, "the decoded PCM has the manifest's native extent");
+            assert!(prefix > 0 && prefix <= extent && chunks.iter().all(|&c| c > 0), "a declared prefix and positive chunks");
+            println!("{}", joined_pass(b, &samples[..prefix], &chunks));
         }
         Some("calibrate") => {
             // calibrate <train path:extent,...> <ceiling> [threads] [rings]

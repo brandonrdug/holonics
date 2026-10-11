@@ -568,5 +568,48 @@ tests `hnn::tests::recording`), on the chain fixture under its word lattice and 
   continuation on another state or clock;
 - the loaded return is refused on a recorded Word.
 
-The pressures are exact amplitudes on the PCM grain, a mechanical drive and not a sound. (a) to (e) on real
-speech are not yet measured.
+The pressures are exact amplitudes on the PCM grain, a mechanical drive and not a sound.
+
+[definition; agent-inferred, October 10] **The scattering, named.** The circulator's `S` is a 3-cycle (`S³ = I`,
+`Sᵀ = S⁻¹`), not a half-turn dyad. It is the equal-`Y` specialization of general port-reference transport,
+`Sᵀ Y_out S = Y_in` (Codex, 8a7a1c07). N4's lumped port and Word hop establish no spatial acoustic cone.
+
+[definition; agent-inferred, October 10] **Two carriers.** The recorded ring's state is the recording port's own
+carrier, so its lattice is the port's declaration (`Word::admit_recording(ring, coordinate, lattice)`), carried in
+`RecordingCarry` and checked at each continuation. The field's transients' lattice still splits the reflected
+wave where it enters the ring's storage. Measured reason: on the joined fixture below, the field's word-lattice
+rule gives `2^(−11)`. Reaching D1's `2^(−32)` by the rule needs a receiver grain of `2^(−25)`, which the landmark
+tree refuses at declaration (derived widths of 161 bits against `u128`).
+
+[measured, developer evidence; gate 1 passed] **The intermediate check on real speech: (a), (b) and (c) without
+learning** ([receipt](receipts/2026-10-10-librispeech-n4/N4_JOINED.v1.json); `bank_kernel joined`).
+- **The fixture.**
+  - A field of two rings of period 2 joined by one contact. The source ring carries the declared ring `b` as its
+    resonator (`C = I`, `K = 4(a² + t²) I`, `D = 0` on width 4; `Y = 1/(4a)`, `h = 1`).
+  - The recording port's lattice is `2^(−32)`.
+  - The utterance `19-198-0000` (31440 samples) enters as pressure only, at rest, with no `Encoded` and no source
+    moment.
+  - Recorded Words are chunked at 1, 7, 152 and 840 ticks, cycled.
+- **Rings 0 and 12.** At every one of the 31440 ticks, through 128 Words:
+  - the joined ring's state, remainders and reflected wave equal the standalone `WavePort`'s;
+  - every tick, field and circulation balance closes.
+
+  Every 160 ticks the integer kernel's driven sum (`RegionReceiver::read`) closes on the joined ring's state and
+  remainders: 196 regions each.
+
+  The field's element output, absorbed by the termination, is nonzero at 30308 and 30461 ticks. The field hears
+  the ring and moves.
+
+  D1, run on the joined ring's operands and lattice alone, returns the whole PCM (74244 and 68707 bytes).
+- **Times.** Ring 0: wall `43764450273` ns, peak 22376 KiB. Ring 12: wall `66390218477` ns, peak 26192 KiB.
+  The projection was `67440` ms per job; measured over projected was `43764450273/67440000000` and
+  `66390218477/67440000000`.
+- **Ring 23 is refused at declaration, before any tick.** The field's charted resonator solve at its word
+  lattice exceeds its 128-bit word (`Operands::at_cut` charts every declared resonator before the recording
+  re-cuts its ring exact). The refusal is reported as measured. No limit was changed.
+
+The shared D1 codec now lives once, in `examples/d1/mod.rs`, parameterized by the ring's operands, lattice and
+driven coordinate. `acoustic_release` calls it on its declared ladder at `2^(−32)`, coordinate 0, so its law and
+bits are unchanged.
+
+Not measured yet: (d) and (e), the boundary-driven pending producer and `W_phys`.

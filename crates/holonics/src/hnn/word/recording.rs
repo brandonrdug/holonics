@@ -46,8 +46,18 @@ use crate::hnn::wave::{MatchedWave, WavePort};
 pub(crate) struct Recording {
     pub(crate) ring: usize,
     pub(crate) coordinate: usize,
+    /// The port's own state lattice (`None`: the exact law), the recording's declaration.
+    pub(crate) lattice: Option<Lattice>,
     pub(crate) staged: Option<Rat>,
     pub(crate) ticks: Vec<RecordedTick>,
+}
+
+/// The pressure staged for one tick, with its ring, coordinate and the port's lattice.
+pub(crate) struct Staged {
+    pub(crate) ring: usize,
+    pub(crate) coordinate: usize,
+    pub(crate) lattice: Option<Lattice>,
+    pub(crate) incident: Rat,
 }
 
 /// [definition] **One recorded tick's circulation** (module header): the actual clock, the pressure `a`
@@ -123,15 +133,27 @@ impl RecordingCarry {
 
 impl<'c> Word<'c> {
     /// [definition; agent-inferred] **Bind a recording to this Word** (module header) at source ring
-    /// `ring`, driving its resonator's coordinate `coordinate`. The ring's resonator is re-cut on the
-    /// port's exact solve, its state split at the Word's transients' lattice by each step
-    /// (`WavePort::on_lattice`'s law), so the trajectory is the port's on either law. Refused before any
-    /// change unless the Word
+    /// `ring`, driving its resonator's coordinate `coordinate`, the ring's state carried on the port's
+    /// declared `lattice` (`None`: the exact law). The ring's resonator is re-cut on the port's exact
+    /// solve, its state split at `lattice` by each step (`WavePort::on_lattice`'s law), so its trajectory
+    /// is the standalone port's.
+    ///
+    /// [definition; agent-inferred, October 10] **Two carriers.** The ring's state is the recording
+    /// port's own carrier, so its lattice is the port's declaration, independent of the field's receiver
+    /// grain; the field's transients' lattice still splits the reflected wave where it enters the ring's
+    /// storage (`loaded_split`). (The field's word-lattice rule reaches `2^(−32)` only at a receiver grain
+    /// whose landmark widths exceed `u128`, measured on the LibriSpeech record's joined fixture.) Refused
+    /// before any change unless the Word
     /// has not crossed, carries no other boundary or native source, `ring` is a source with a declared
     /// resonator that a matched wave may drive (unpumped, unscheduled, linear and passive:
     /// [`WavePort::at_rest`]'s admission), and the resonator's reference `Y` and hop `h` are the ring's
     /// and the Word's, the circulator's common reference.
-    pub fn admit_recording(&mut self, ring: usize, coordinate: usize) -> Result<(), HnnError> {
+    pub fn admit_recording(
+        &mut self,
+        ring: usize,
+        coordinate: usize,
+        lattice: Option<Lattice>,
+    ) -> Result<(), HnnError> {
         let refused = |reason| HnnError::Unadmitted { reason };
         if self.recording.is_some()
             || self.ended
@@ -161,6 +183,7 @@ impl<'c> Word<'c> {
         self.recording = Some(Recording {
             ring,
             coordinate,
+            lattice,
             staged: None,
             ticks: Vec::new(),
         });
@@ -229,16 +252,21 @@ impl<'c> Word<'c> {
         Ok(())
     }
 
-    /// The recording's ring and coordinate with the pressure staged for this tick, taken once; refused
-    /// for a recorded Word with nothing staged, before the tick changes anything.
-    pub(crate) fn take_recorded(&mut self) -> Result<Option<(usize, usize, Rat)>, HnnError> {
+    /// The recording's ring, coordinate and port lattice with the pressure staged for this tick, taken
+    /// once; refused for a recorded Word with nothing staged, before the tick changes anything.
+    pub(crate) fn take_recorded(&mut self) -> Result<Option<Staged>, HnnError> {
         match self.recording.as_mut() {
             None => Ok(None),
             Some(recording) => {
                 let incident = recording.staged.take().ok_or(HnnError::Unadmitted {
                     reason: "a recorded Word ticks only on an actual pressure (Word::receive_recorded)",
                 })?;
-                Ok(Some((recording.ring, recording.coordinate, incident)))
+                Ok(Some(Staged {
+                    ring: recording.ring,
+                    coordinate: recording.coordinate,
+                    lattice: recording.lattice,
+                    incident,
+                }))
             }
         }
     }
@@ -262,7 +290,7 @@ impl<'c> Word<'c> {
             ring: recording.ring,
             coordinate: recording.coordinate,
             ticks: self.opened_at + self.passage.len(),
-            lattice: self.transient(),
+            lattice: recording.lattice,
             operands: self.operands.resonators()[recording.ring]
                 .clone()
                 .expect("a bound recording's ring has its resonator"),
@@ -283,9 +311,8 @@ impl<'c> Word<'c> {
         carry: &RecordingCarry,
     ) -> Result<Self, HnnError> {
         let mut word = Self::continuing(field, operands, change, injection, carry.ticks)?;
-        word.admit_recording(carry.ring, carry.coordinate)?;
+        word.admit_recording(carry.ring, carry.coordinate, carry.lattice)?;
         let same = word.operands.resonators()[carry.ring].as_ref() == Some(&carry.operands)
-            && word.transient() == carry.lattice
             && change.resonators.get(carry.ring).and_then(Option::as_ref) == Some(&carry.state);
         if !same {
             return Err(HnnError::Unadmitted {
