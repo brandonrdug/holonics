@@ -1410,7 +1410,7 @@ impl<'f> PhysicalReceiver<'f> {
         let mut loci: Vec<Locus> = steps.iter().map(|s| s.gradient.locus()).collect();
         loci.sort();
         loci.dedup();
-        let deposit = Deposit::new(theta.commit(), vec![], steps, loci).with_reach(reach.clone());
+        let deposit = Deposit::new(&theta, vec![], steps, loci).with_reach(reach.clone());
         let operands = Operands::exact_at_cut(self.field, &theta, self.current())?;
         let spans = FiniteContactSpans::of(&operands, opened_at, &reach)?;
         let declared = match theta.first_reach(&deposit, &spans)? {
@@ -2393,7 +2393,7 @@ fn decide_probe(station: usize, offered: Option<ObservationProbe>) -> Result<Rel
     } else {
         (Rat::zero(), WidthWitness::Point, 1)
     };
-    let width = ReceiverWidth::declared(
+    let width = ReceiverWidth::issued(
         format!("the native station {station}'s phase outcome block"),
         "the compared station's native phase readout over the declared family's image at the admitted source waves, read as its outcome block in the discrete metric on blocks (two distinct blocks at distance one)",
         DiameterNorm::Supremum,

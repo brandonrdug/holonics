@@ -4,7 +4,7 @@
 //! [definition] A Holon whose storage `Q` and learned active relation `L` (entering the flow as
 //! `(J − R + L) Q x`) change between commits. The committed balance is the word balance at `Θ_k`
 //! plus the deposition work `½⟨x⁺, (Q⁺ − Q) x⁺⟩` (`Holon/Deposition.commit_balance`,
-//! `Holon/Deposition.deposition_work`), realized by [`crate::holon::law::ReferenceHolon::commit`]. The
+//! `Holon/Deposition.deposition_work`), realized by [`crate::holon::law::ReferenceHolon::commit_balance`]. The
 //! learned power is the effort form of the rate form, `⟨x, (AᵀQ + QA) x⟩ = 2⟨Qx, L Qx⟩` for
 //! `A = LQ` (`Holon/Deposition.learned_rate_form`).
 //!

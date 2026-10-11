@@ -219,8 +219,12 @@ fn native_contact_return_refuses_another_source_and_stale_deposit_without_cache_
     );
     assert_eq!(charts, before);
     let (cut, deposit) = contact_comparison(&field, &theta, &current, &source, &mut charts);
+    // The same steps computed on the next commit's material (G14: a deposit's commit is its
+    // producing material's), so it is not this cut's actual return.
+    let (successor, _) = theta.deposited(&deposit).unwrap();
+    assert_eq!(successor.commit(), theta.commit() + 1);
     let stale = Deposit::new(
-        theta.commit() + 1,
+        &successor,
         vec![],
         deposit.factors().to_vec(),
         deposit.loci().to_vec(),

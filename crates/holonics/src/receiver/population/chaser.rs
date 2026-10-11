@@ -480,7 +480,7 @@ fn release_among(
         None => None,
     };
     let certified = worths[commit].capture.is_some();
-    let width = ReceiverWidth::declared(
+    let width = ReceiverWidth::issued(
         "capture within the released bound under the commit and the machine's own continuation",
         "the population's selected fibre",
         DiameterNorm::Supremum,

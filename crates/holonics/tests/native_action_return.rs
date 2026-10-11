@@ -381,7 +381,7 @@ fn a_held_preimage_or_foreign_clock_changes_neither_actual_participant() {
             .is_err()
     );
     assert_eq!(receiver.opening(), before);
-    let copied = PhysicalReceiver::from_resident(&field, receiver.resident().clone()).unwrap();
+    let copied = PhysicalReceiver::from_resident(&field, receiver.resident().fork().unwrap()).unwrap();
     let copied_actual = copied.participating_world().unwrap().state().clone();
     let mut copied = copied;
     let prep = PortPreparation::new(&field, 0, ExactRatMatrix::identity(4).unwrap()).unwrap();

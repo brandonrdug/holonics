@@ -566,7 +566,8 @@ fn joined_pass(b: u32, samples: &[i16], chunks: &[usize]) -> String {
     let cut = || Operands::at_cut(&field, &theta, &current).unwrap();
     let rest = EndChange::rest(&field, &cut());
     let quiet: Vec<Vec<Rat>> = rest.storage.iter().map(|wave| vec![Rat::zero(); wave.len()]).collect();
-    let mut word = Word::continuing(&field, cut(), &rest, &quiet, 0).unwrap();
+    let mut word =
+        Word::open_declared(&field, cut(), &holonics::hnn::DeclaredChange::declared(rest), &quiet, 0).unwrap();
     let lattice = Lattice::new(STATE_LATTICE);
     word.admit_recording(source, 0, Some(lattice)).unwrap();
     let joined = word.operands().resonators()[source].clone().unwrap();
@@ -2071,7 +2072,7 @@ fn feed(
     loop {
         let (id, ingest) = reference.ingest(resident, moment.as_ref(), &rest).unwrap();
         moment = Some(id);
-        let ingested = ingest.forward.into_present().unwrap();
+        let ingested = ingest.forward;
         if ingested.carry_out {
             let admitted = resident.admitted().to_vec();
             reference.close_aeon(resident, &admitted).unwrap();
@@ -2313,7 +2314,7 @@ fn swap_pass(
     let contact = contact.expect("a training pair founds the contact");
     let initial = initial.expect("the contact's initial state");
     let frozen = transcript.constitution().commit();
-    // At the fork boundary the base holds no pending or staged read: `Resident::clone` drops a pending slot's kept Word,
+    // At the fork boundary the base holds no pending or staged read: `Resident::fork` drops a pending slot's kept Word,
     // so a base with one would not fork whole (the reviewer's f6844934).
     let (_, _, handles) = reference_t.read(&transcript).unwrap();
     assert!(
@@ -2338,10 +2339,12 @@ fn swap_pass(
         for j in 0..2 {
             let passage = Instant::now();
             let id_i = &held[i].0;
-            let mut fork = transcript.clone();
+            // A fork of the frozen base after the stages (G14: a new occurrence continuing the staged count).
+            let mut fork = transcript.fork().unwrap();
+            let fork_moment = fork.reissued(moment_t).unwrap();
             let encoded = entrance.admit(&field_t, std::slice::from_ref(&held[j].3)).unwrap().remove(0);
-            feed(&reference_t, &mut fork, Some(moment_t), &encoded);
-            let pending = reference_t.refine(&mut fork, &moment_t, &declared_t).unwrap().0;
+            feed(&reference_t, &mut fork, Some(fork_moment), &encoded);
+            let pending = reference_t.refine(&mut fork, &fork_moment, &declared_t).unwrap().0;
             let mut held_contact = contact.clone();
             let receipt = reference_t.receive_endpoint(&recorded[i].resident, &fork, &pending, stages[i].clone(), id_i, &mut held_contact, &metric, false).unwrap();
             assert_eq!(held_contact, contact, "a held arm leaves the contact");
@@ -2451,10 +2454,11 @@ fn square_read(
     for i in 0..2 {
         for j in 0..2 {
             let passage = Instant::now();
-            let mut fork = base.clone();
+            let mut fork = base.fork().unwrap();
+            let fork_moment = fork.reissued(moment_t).unwrap();
             let encoded = entrance.admit(field_t, &[transcripts[j].to_vec()]).unwrap().remove(0);
-            feed(reference_t, &mut fork, Some(moment_t), &encoded);
-            let pending = reference_t.refine(&mut fork, &moment_t, declared_t).unwrap().0;
+            feed(reference_t, &mut fork, Some(fork_moment), &encoded);
+            let pending = reference_t.refine(&mut fork, &fork_moment, declared_t).unwrap().0;
             let mut held = contact.clone();
             let receipt = reference_t
                 .receive_endpoint(&audios[i].resident, &fork, &pending, stages[i].clone(), &format!("{label} audio {i}"), &mut held, metric, false)
@@ -2547,7 +2551,8 @@ fn assign_pass(
         TargetReceiving::founded(&metric, chart, carrier.carriers.last().unwrap().len(), 0, 1 << 15, 4, features, targets).unwrap();
     // One transcript continuation for both arms: at each training step both arms' audios are staged before the single
     // ingress, and the one terminal read is received twice, depositing W_C and W_S. Only the contact differs.
-    let mut transcript = base.clone();
+    let mut transcript = base.fork().unwrap();
+    let moment_t = transcript.reissued(moment_t).unwrap();
     let mut contacts = [initial.clone(), initial.clone()];
     let training_started = Instant::now();
     for k in 0..2 {
@@ -2651,7 +2656,8 @@ fn assign_news_pass(
         (sum, line)
     };
     let one = Rat::from_integer(1.into());
-    let mut transcript = base.clone();
+    let mut transcript = base.fork().unwrap();
+    let moment_t = transcript.reissued(moment_t).unwrap();
     let mut contacts = [initial.clone(), initial.clone(), initial.clone(), initial.clone()];
     let mut deposited_news: Vec<Vec<Rat>> = Vec::new();
     let training_started = Instant::now();

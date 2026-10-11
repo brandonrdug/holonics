@@ -193,7 +193,7 @@ pub mod word;
 pub use chart::{ChartKey, ChartReading, ChartStart, ChartWords, Charts, Remainders, WordLattice};
 pub use constitution::{
     Carrier, CarrierBits, Constitution, Family, Lattice, Locus, NormalLaw, Reach, Forgetting,
-    Forgotten, StepReading,
+    Forgotten, Refounding, StepReading,
 };
 pub use contact::{
     BreakReceipt, ContactLock, ContactReading, KindCensus, LockDeclaration, SiteReading,
@@ -209,7 +209,8 @@ pub use keys::{KeyLocation, RingKeys, locate_keys};
 pub use moment::{Capacity, PairPort, SourceMoment};
 pub use pending::PendingRatio;
 pub use port::{
-    Deposit, ExecutionPort, Handle, MomentId, PendingId, Pullback, StagedId, Transpose,
+    Deposit, ExecutionPort, Handle, Issued, Issuer, MomentId, Occurrence, PendingId, Pullback,
+    StagedId, Transpose,
 };
 pub use ratio::{Faces, HolonRatio, RatioCovector};
 pub use receiving::{ActiveAddress, LetterReader, ReceivingPhases, ReceivingRead};
@@ -217,8 +218,8 @@ pub use reference::{BoundCarrier, Cut, EndpointFree, EndpointReceipt, EndpointSt
 pub use retention::AeonBoundary;
 pub use ring::{Floquet, FloquetReading, PumpDeclaration, PumpSchedule, ResonatorMaterial};
 pub use word::{
-    Absorption, ChainedBalance, ReceptionCarry, Released, ResonatorBalance, SourceOpeningReceipt,
-    Word, WordOpening,
+    Absorption, ChainedBalance, DeclaredCarry, DeclaredChange, ReceptionCarry, Released,
+    ResonatorBalance, SourceOpeningReceipt, Word, WordOpening,
 };
 
 #[cfg(test)]
@@ -459,6 +460,23 @@ pub enum HnnError {
     HandleCounterExhausted,
     #[error("the resident holds no open handle {handle:?}")]
     UnknownHandle { handle: Handle },
+    #[error(
+        "the handle {handle:?} was not issued by the resident occurrence {resident:?} it was presented to (G14)"
+    )]
+    ForeignHandle {
+        handle: Handle,
+        resident: crate::hnn::port::Occurrence,
+    },
+    #[error("the process has drawn every resident occurrence its u64 carrier holds")]
+    OccurrencesExhausted,
+    #[error(
+        "the deposit at commit {commit} was computed on other material, or staged by another resident, than the constitution it is applied to (G14)"
+    )]
+    ForeignDeposit { commit: u64 },
+    #[error(
+        "the locus {locus:?} has learned: a declaration replaces only founding material; learned material changes through publication, a continuation owner or a declared new founding (G14)"
+    )]
+    LearnedMaterial { locus: Locus },
     #[error("the resident's {capacity} pending ratios are all open")]
     PendingCapacity { capacity: usize },
     #[error("the joint clock carried out; the aeon awaits close_aeon before any further cell")]

@@ -716,8 +716,15 @@ tests can comb through anything valuable").
      unlocated chart, a plural fibre, an unread code) are runtime laws, each pinned by a test.
      Supersedes the residue chart's "stated exception" and its September 29
      `[open]` (`hnn::field`, "The port chart").
-10. **No scalar operand.** `Word::pull_back` accepts only a `RatioCovector`, which only a
-    `HolonRatio` constructs (`compile_fail`).
+10. **No scalar operand, and no foreign covector.** `Word::pull_back` accepts only a
+    `RatioCovector`, which only a `HolonRatio` constructs; since October 11 (G14) it is
+    crate-private (`compile_fail,E0624`), so the public comparison return is
+    `ExecutionPort::compare`, whose resident holds the producing Word and read binding, and
+    `compose` composes a return only under the `Comparison` its `compare_phase` issued
+    ([the enforcement record](../research/records/2026-10-11_THE_LIBRARY_ENFORCES_COMPOSITION_HANDLES_DEPOSITS_RETURNS_AND_FOUNDINGS_ARE_BOUND_TO_THEIR_PRODUCERS.md) §4).
+    The same record binds handles to their occurrence (§2), deposits to their producer (§3),
+    declarations to founding material (§5), continuations to their owners (§6) and the native
+    returns' parts (§7).
 11. **Learning is locating keys and depositing covectors,** never "a current changes a later
     current's standing". Keys change only through `locate_keys`. The constitution, the standings
     `q` included, changes only through `deposit` of a `compare` return and through the collapse
@@ -746,7 +753,7 @@ tests can comb through anything valuable").
     open and dropped at its return (`compile_fail` on building a `Current` from a `Word`'s waves).
     [agent-inferred, amended September 29 for U6's native generation] Within one refinement a
     continuing word opens on the change the previous word of the same refinement left
-    (`Word::continuing`), so its waves, contact states and resonator states carry across the word's
+    (`Word::continuing`, crate-private since G14; a declared opening is `Word::open_declared`), so its waves, contact states and resonator states carry across the word's
     boundary. The refinement owns its words until its return consumes them (the linear readout's
     `Section::pull_back`, retired September 30 with the readout, batch H, at
     [`f5fd8f3b`](https://github.com/brandonrdug/holonics/blob/f5fd8f3b/crates/holonics/src/hnn/prediction.rs);

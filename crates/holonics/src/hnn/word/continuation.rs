@@ -66,7 +66,18 @@ use crate::hnn::ratio::{Face, Faces, HolonRatio, RatioCovector, TargetPhases, ta
 use crate::hnn::retention::Diamond;
 use crate::holon::deposition::strictly_better;
 use crate::ratio::algebraic::ExactInterval;
-use crate::receiver::reception::{Component, InteractionReturn};
+use crate::receiver::reception::{Component, InteractionReturn, Requirement, ReturnPart};
+
+/// [definition; agent-inferred, October 11; the enforcement record §7] A contact comparison owes its
+/// cut, its return and its deposit.
+const CONTACT_COMPARISON: Requirement = Requirement::forward_only()
+    .and(ReturnPart::Pullback)
+    .and(ReturnPart::Deposit);
+
+/// The contact return owes its cut, its return and its carried pump phases.
+const CONTACT_RETURN: Requirement = Requirement::forward_only()
+    .and(ReturnPart::Pullback)
+    .and(ReturnPart::Phases);
 
 /// The full-tick source-bound contact cut, promoted from ContactCut's private producer checks.
 /// Only a native source-opened word's actual return issues one. No public state constructor.
@@ -360,7 +371,7 @@ impl<'c> Word<'c> {
                 reached.push(locus);
             }
         }
-        let deposit = Deposit::new(theta.commit(), vec![], steps, reached)
+        let deposit = Deposit::new(&theta, vec![], steps, reached)
             .with_reach(Reach {
                 receiver: phases.ring(), stations: ratio.stations().iter()
                     .map(|&j| (phases.first_epoch() + j) as u64).collect(),
@@ -380,7 +391,7 @@ impl<'c> Word<'c> {
             forward: Component::Present(cut), pullback: Component::Present(back),
             deposit: Component::Present(deposit), order: returned.order,
             phases: returned.phases, receipt: returned.receipt,
-        }, read))
+        }.validated(&CONTACT_COMPARISON).map_err(crate::holon::HolonError::from)?, read))
     }
 
     /// Capture the actual full-tick end before consuming this Word's adjoint. Both ordinary
@@ -472,7 +483,9 @@ impl<'c> Word<'c> {
             order: Component::Absent("a contact cut carries no new source order"),
             phases: Component::Present(phase_carry),
             receipt: released,
-        })
+        }
+        .validated(&CONTACT_RETURN)
+        .map_err(crate::holon::HolonError::from)?)
     }
 }
 
@@ -1078,7 +1091,9 @@ impl<'c> Word<'c> {
                 order,
                 phases,
                 receipt,
-            },
+            }
+            .validated(&CONTACT_COMPARISON)
+            .map_err(crate::holon::HolonError::from)?,
             landing,
         ))
     }

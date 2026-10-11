@@ -596,7 +596,7 @@ fn ingest_whole(
             .ingest(resident, moment.as_ref(), &rest)
             .unwrap_or_else(|e| panic!("the port refuses a part of {} cells: {e}", rest.len()));
         moment = Some(id);
-        let ingested = ingest.forward.into_present().expect("the ingest's forward is present");
+        let ingested = ingest.forward;
         if ingested.carry_out {
             let admitted = resident.admitted().to_vec();
             reference.close_aeon(resident, &admitted).unwrap();
@@ -1440,7 +1440,7 @@ impl ToneContext {
         for n in self.prefix_ordinals.len()..self.length {
             let (pending, _) = reference.refine(&mut resident, &moment, &phases).unwrap();
             let released = reference.release(&mut resident, &pending, &releasing).unwrap();
-            let masses = match released.forward.into_present() {
+            let masses = match released.forward.into_released() {
                 Some(faces) => faces.faces[0].odometer_masses().unwrap(),
                 None => {
                     held += 1;
@@ -1823,7 +1823,7 @@ impl ToneContext {
         for k in 0..count {
             let (pending, _) = run.reference.refine(&mut run.resident, &run.moment, &run.phases).unwrap();
             let released = run.reference.release(&mut run.resident, &pending, &releasing).unwrap();
-            let masses = match released.forward.into_present() {
+            let masses = match released.forward.into_released() {
                 Some(faces) => faces.faces[0].odometer_masses().unwrap(),
                 None => {
                     held += 1;
@@ -3438,7 +3438,7 @@ fn the_departures_read_in_the_landing_chart() {
     let releasing = DecisionRule::new("release at the grain", WithinTolerance::Release, BeyondTolerance::Hold);
     let (pending, _) = w1.run.reference.refine(&mut w1.run.resident, &w1.run.moment, &w1.run.phases).unwrap();
     let released = w1.run.reference.release(&mut w1.run.resident, &pending, &releasing).unwrap();
-    let masses = released.forward.into_present().map(|faces| faces.faces[0].odometer_masses().unwrap());
+    let masses = released.forward.into_released().map(|faces| faces.faces[0].odometer_masses().unwrap());
     let symbol = &symbols[first_departure];
     let landings: Vec<usize> = ordinal_of
         .iter()
@@ -3630,10 +3630,15 @@ fn the_learned_physical_relation_takes_a_certified_step_at_the_first_departure()
     let short_before = short.clone();
     assert!(run.reference.step_physical_receiving(&run.resident, &pending, carrier.epochs[0], PhysicalCarrier::JointResidue, &mut short, &reader, &observed).is_err());
     assert_eq!(short, short_before);
-    // (2) An unknown pending ratio, and a cloned resident whose slots dropped their kept reads, are refused.
-    assert!(run.reference.step_physical_receiving(&run.resident, &holonics::hnn::PendingId(u64::MAX), carrier.epochs[0], PhysicalCarrier::Anchor, &mut learned, &reader, &observed).is_err());
-    let cloned = run.resident.clone();
-    assert!(run.reference.step_physical_receiving(&cloned, &pending, carrier.epochs[0], PhysicalCarrier::Anchor, &mut learned, &reader, &observed).is_err());
+    // (2) A pending ratio of another occurrence, and a fork whose slots dropped their kept reads, are refused (G14:
+    // a fork is a new occurrence; the origin's handle is admitted there only through its re-issue).
+    let cloned = run.resident.fork().unwrap();
+    assert!(matches!(
+        run.reference.step_physical_receiving(&cloned, &pending, carrier.epochs[0], PhysicalCarrier::Anchor, &mut learned, &reader, &observed),
+        Err(holonics::hnn::HnnError::UnknownHandle { .. } | holonics::hnn::HnnError::ForeignHandle { .. })
+    ));
+    let reissued = cloned.reissued(pending).unwrap();
+    assert!(run.reference.step_physical_receiving(&cloned, &reissued, carrier.epochs[0], PhysicalCarrier::Anchor, &mut learned, &reader, &observed).is_err());
     assert_eq!(learned, before);
     let certified = step.step.clone().expect("a nonzero residual descends");
     assert!(step.phi_after <= &step.before.phi - &certified.step * &certified.alignment / integer(2), "K2: the certified decrease");
@@ -3686,9 +3691,10 @@ fn the_physical_relation_read_per_hypothesis_across_the_departures() {
     use holonics::hnn::{ExecutionPort, Handle};
     use holonics::ratio::Rat;
     use holonics::receiver::release::{BeyondTolerance, DecisionRule, WithinTolerance};
-    #[derive(Clone)]
+    // A hypothesis branches by a fork of its resident (G14: a new occurrence, re-issuing the moment it continues).
     struct Hypothesis {
         resident: holonics::hnn::Resident,
+        moment: holonics::hnn::MomentId,
         relation: Option<PhysicalReceiving>,
         series: Vec<(usize, Rat, Rat, Rat)>,
         // The read's own receipt for its exterior analysis (the carrier, the reading and the field's joint phase per
@@ -3758,7 +3764,12 @@ fn the_physical_relation_read_per_hypothesis_across_the_departures() {
         read_tick(t);
     }
     let releasing = DecisionRule::new("release at the grain", WithinTolerance::Release, BeyondTolerance::Hold);
-    let mut hypotheses = vec![Hypothesis { resident, relation: None, series: Vec::new(), dump: Vec::new() }];
+    let fork = |h: &Hypothesis| -> Hypothesis {
+        let resident = h.resident.fork().unwrap();
+        let moment = resident.reissued(h.moment).unwrap();
+        Hypothesis { resident, moment, relation: h.relation.clone(), series: h.series.clone(), dump: h.dump.clone() }
+    };
+    let mut hypotheses = vec![Hypothesis { resident, moment, relation: None, series: Vec::new(), dump: Vec::new() }];
     let dumping = std::env::var("K4_DUMP").ok();
     let joint = |lift: &[num_bigint::BigInt]| -> u64 {
         // The joint phase on [7, 2]: ring 0's phase plus 7 times ring 1's.
@@ -3788,7 +3799,7 @@ fn the_physical_relation_read_per_hypothesis_across_the_departures() {
         let before = join.survivors();
         assert_eq!(before.len(), hypotheses.len(), "one hypothesis per survivor at tick {t}");
         for (i, h) in hypotheses.iter_mut().enumerate() {
-            let (pending, _) = reference.refine(&mut h.resident, &moment, &phases).unwrap();
+            let (pending, _) = reference.refine(&mut h.resident, &h.moment, &phases).unwrap();
             let carrier = reference.receiving_carrier(&h.resident, &pending).unwrap();
             let cells = carrier.joint_phase().expect("the joint ring's cells within u64").1 as usize;
             let relation = h.relation.get_or_insert_with(|| PhysicalReceiving::at_rest(reader.width(), cells));
@@ -3831,8 +3842,8 @@ fn the_physical_relation_read_per_hypothesis_across_the_departures() {
         let mut next = Vec::with_capacity(joined.parents.len());
         for (i, &p) in joined.parents.iter().enumerate() {
             children[p] -= 1;
-            let mut child = if children[p] == 0 { parents[p].take().unwrap() } else { parents[p].clone().unwrap() };
-            let pending = pendings[p];
+            let mut child = if children[p] == 0 { parents[p].take().unwrap() } else { fork(parents[p].as_ref().unwrap()) };
+            let pending = child.resident.reissued(pendings[p]).unwrap();
             if departure {
                 reference.discard(&mut child.resident, Handle::Pending(pending)).unwrap();
                 let advance = after[i].tuple[code - known];
@@ -3849,7 +3860,7 @@ fn the_physical_relation_read_per_hypothesis_across_the_departures() {
                 let join_phase = before[p].digits[0] + 7 * before[p].digits[1];
                 let offset = (join_phase + 14 - joint(child.resident.current().lift())) % 14;
                 assert_eq!(*gauge.get_or_insert(offset), offset, "one joint gauge between the join's clock and the field's at tick {t}");
-                let passed = reference.pass_residual(&mut child.resident, &moment, &digits).unwrap();
+                let passed = reference.pass_residual(&mut child.resident, &child.moment, &digits).unwrap();
                 let increments: Vec<u128> = after[i].ticks.iter().zip(&before[p].ticks).map(|(a, b)| a - b).collect();
                 // Both clocks take the full located advance; each ring's carry follows from that clock's own phase,
                 // so the per-ring ticks agree only where the two phases carry alike.
@@ -3869,7 +3880,7 @@ fn the_physical_relation_read_per_hypothesis_across_the_departures() {
                 reference.release(&mut child.resident, &pending, &releasing).unwrap();
                 let (staged, _) = reference.compare(&mut child.resident, pending, &target).unwrap();
                 reference.deposit(&mut child.resident, staged).unwrap();
-                ingest_whole(&reference, &mut child.resident, Some(moment), &target);
+                ingest_whole(&reference, &mut child.resident, Some(child.moment), &target);
             }
             next.push(child);
         }

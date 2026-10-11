@@ -29,7 +29,7 @@ use crate::hnn::receiving::{
     ActiveAddress, Feature, FeatureFamily, LetterReader, RankScope, ReceivingPhases, ReceivingRead,
     clock_letters, grain_logits, landmark_declaration, tree_code_length,
 };
-use crate::hnn::reference::{Reference, compose};
+use crate::hnn::reference::{Reference, compose_raw};
 use crate::hnn::ring::ResonatorMaterial;
 use crate::hnn::word::Word;
 use crate::ratio::algebraic::{ExactInterval, log2_enclosure};
@@ -417,7 +417,7 @@ fn the_compare_deposits_its_targets_on_their_own_addresses() {
             &phases,
         )
         .unwrap();
-    let (_, deposit) = compose(
+    let (_, deposit) = compose_raw(
         &field,
         &theta,
         &pending,
@@ -494,7 +494,7 @@ fn the_wave_is_inert_when_every_map_opens_at_zero() {
     let (staged, compared) = reference
         .compare(&mut resident, pending, &encoded(&field, &cells[6..8]))
         .unwrap();
-    let pullback = compared.pullback.present().unwrap();
+    let pullback = compared.pullback;
     assert!(
         pullback.rings[0]
             .source
@@ -543,7 +543,7 @@ fn r_opens_at_zero_and_learns_from_the_first_deposit() {
             let (_, ingested) = reference
                 .ingest(resident, Some(&moment_id), &encoded(&field, &cells[fed..]))
                 .unwrap();
-            let ingested = ingested.forward.into_present().unwrap();
+            let ingested = ingested.forward;
             fed += ingested.cells;
             if ingested.carry_out {
                 let family = resident.admitted().to_vec();
@@ -561,8 +561,8 @@ fn r_opens_at_zero_and_learns_from_the_first_deposit() {
             ReceiptDetail::Compare { tree_grain, .. } => tree_grain.clone(),
             _ => panic!("a compare's receipt"),
         };
-        let holon = compared.forward.present().unwrap().clone();
-        let pullback = compared.pullback.present().unwrap().clone();
+        let holon = compared.forward.clone();
+        let pullback = compared.pullback.clone();
         let before = resident.constitution().clone();
         reference.deposit(resident, staged).unwrap();
         feed(resident, &cells[at..at + 2]);
@@ -1460,7 +1460,7 @@ fn cold_v3_initial_state(
     let (moment, ingested) = reference
         .ingest(&mut resident, None, &encoded(&field, &[0]))
         .unwrap();
-    assert!(!ingested.forward.present().unwrap().carry_out);
+    assert!(!ingested.forward.carry_out);
     let state = resident.continuing_state(field.sources()[0]).unwrap();
     (reference, moment, state)
 }
@@ -1542,6 +1542,13 @@ fn cold_restore_preserves_empty_window_zero_cursor_and_rejects_nonzero() {
         restored.continuing_state(field.sources()[0]).unwrap(),
         checked
     );
+    // The remount is a new occurrence (G14; the endgame record §3h): the saved handle is refused,
+    // and the moment it restored is read under its own re-issue.
+    assert!(matches!(
+        reference.ingest(&mut restored, Some(&moment), &encoded(&field, &[0])),
+        Err(crate::hnn::HnnError::ForeignHandle { .. })
+    ));
+    let moment = restored.moments().next().expect("the restored moment");
     let (_, ingested) = reference
         .ingest(
             &mut restored,
@@ -1550,7 +1557,7 @@ fn cold_restore_preserves_empty_window_zero_cursor_and_rejects_nonzero() {
         )
         .unwrap();
     assert_eq!(
-        ingested.forward.present().unwrap().cells,
+        ingested.forward.cells,
         1,
         "the valid empty-window state must execute its actual ingest consumer"
     );
@@ -1600,7 +1607,7 @@ fn cold_restore_handle_exhaustion_is_typed_before_new_ingest_work() {
     let (last, _) = reference
         .ingest(&mut restored, None, &encoded(&field, &[]))
         .unwrap();
-    assert_eq!(last.0, u64::MAX);
+    assert_eq!(last.number(), u64::MAX);
     let (_, before_current, before_handles) = reference.read(&restored).unwrap();
     let before_address = restored.address().clone();
     let before_material = restored.constitution().clone();
@@ -1769,7 +1776,7 @@ fn the_receiving_maps_descent_and_its_priors_move_are_read_apart() {
         loop {
             let (id, ingest) = reference.ingest(resident, moment.as_ref(), &rest).unwrap();
             moment = Some(id);
-            let ingested = ingest.forward.into_present().unwrap();
+            let ingested = ingest.forward;
             if ingested.carry_out {
                 let admitted = resident.admitted().to_vec();
                 reference.close_aeon(resident, &admitted).unwrap();
@@ -1806,10 +1813,10 @@ fn the_receiving_maps_descent_and_its_priors_move_are_read_apart() {
     for n in tau..length {
         let (pending, _) = reference.refine(&mut resident, &moment, &phases).unwrap();
         let (staged, compared) = reference.compare(&mut resident, pending, &encoded.part(n..n + 1).unwrap()).unwrap();
-        let deposit = compared.deposit.into_present().unwrap();
+        let deposit = compared.deposit;
         let before = resident.constitution().clone();
         let retention = resident.retention();
-        let reading = reference.deposit(&mut resident, staged).unwrap().deposit.into_present().unwrap();
+        let reading = reference.deposit(&mut resident, staged).unwrap().deposit;
         let Some(certificate) = reading.prior_certificate.clone() else {
             assert!(!reading.prior_moved(), "a committed move carries its certificate");
             feed(&mut resident, Some(moment), &encoded.part(n..n + 1).unwrap());
@@ -1818,7 +1825,10 @@ fn the_receiving_maps_descent_and_its_priors_move_are_read_apart() {
         let after = resident.constitution();
         let (moving, moving_reading) = before.deposited_within(&deposit, &retention).unwrap();
         let (holding, _) = before.deposited_within_holding_priors(&deposit, &retention).unwrap();
-        let (stepped, stepped_reading) = before.without_prior_pairs().deposited_within(&deposit, &retention).unwrap();
+        // The counterfactual predecessor binds the deposit by name (G14: a deposit is its material's).
+        let counterfactual = before.without_prior_pairs();
+        let (stepped, stepped_reading) =
+            counterfactual.deposited_within(&deposit.counterfactual_on(&counterfactual), &retention).unwrap();
         let prior = moving_reading
             .charts
             .iter()
