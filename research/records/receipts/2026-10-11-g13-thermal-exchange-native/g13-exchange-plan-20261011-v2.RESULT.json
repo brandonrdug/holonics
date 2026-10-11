@@ -1,0 +1,33 @@
+{
+  "label": "g13-exchange-plan-20261011-v2",
+  "argv": [
+    "/usr/bin/env",
+    "-i",
+    "PATH=/home/b/.local/lib/lean-4.33.0/bin:/usr/bin",
+    "HOME=/home/b",
+    "LANG=C",
+    "LC_ALL=C",
+    "LEAN_NUM_THREADS=1",
+    "/home/b/.local/lib/lean-4.33.0/bin/lake",
+    "--dir",
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean",
+    "--no-build",
+    "--offline",
+    "--no-cache",
+    "-v",
+    "build",
+    "+Holonics.Physics.Thermal.Exchange:olean"
+  ],
+  "exit": 3,
+  "command_wall_ns": 7123203630,
+  "expected_command_exit": true,
+  "cached_imports_ready": true,
+  "required_targets": [
+    "Holonics.Physics.Thermal.Exchange"
+  ],
+  "plan_only": true,
+  "native_acceptance": false,
+  "compiler_launched": false,
+  "stdout_SHA256": "78abba88ed4e3aece4da36853eaa2752118cc68f8f59504ae82ce69a72244a96",
+  "stderr_SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

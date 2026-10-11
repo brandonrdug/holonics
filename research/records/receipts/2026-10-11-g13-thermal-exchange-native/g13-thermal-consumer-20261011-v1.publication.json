@@ -1,0 +1,58 @@
+{
+  "lease_still_held": true,
+  "own_group_other_PIDs": [],
+  "outcome": {
+    "provisional_passed": true,
+    "final_acceptance_requires_external_CPU_read": true,
+    "label": "g13-thermal-consumer-20261011-v1",
+    "wall_ns": 8511881947,
+    "peak_child_RSS_KiB": 3829332,
+    "group_memory_peak_bytes": 813264896,
+    "original_coordinates_modified": false,
+    "aggregate_cpu_final_us": 9215921,
+    "aggregate_cpu_limit_us": 180000000,
+    "CPU_kernel_hard_total_limit": false
+  },
+  "outputs": {
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-thermal-consumer-20261011-v1.lease-identity.json": {
+      "sha256": "f2ee9bd0c18b45a2517881e5a04852fb32c98b9f1d77f03219cb4d3b117c252c",
+      "bytes": 564
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-thermal-consumer-20261011-v1.memory-gate.json": {
+      "sha256": "8a06fee6d39db808a484efece9d23d0659588a5764d71570c373bd1244d2200b",
+      "bytes": 120
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-thermal-consumer-20261011-v1.child-identity.json": {
+      "sha256": "88bde49db1540c8698e6765c1e7ef7e8f3d56cd16f2a0929606193d6e551b78b",
+      "bytes": 77
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-thermal-consumer-20261011-v1.system-floor.json": {
+      "sha256": "02c9535bfb7b4eaf28199d82f8c000c4a3927031ced4c40da39ca7be1c56b15e",
+      "bytes": 13193
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-thermal-consumer-20261011-v1.quiescence.json": {
+      "sha256": "d8c2664e1379f7c45c983ec1721f936f298e4198a6ea3e9c0214b78dc0359658",
+      "bytes": 130
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-thermal-consumer-20261011-v1.input_seal.json": {
+      "sha256": "30a37111cb526849542226819a53cbd35e9ef2460bc3c79e95cfac32e01141af",
+      "bytes": 439435
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-thermal-consumer-20261011-v1.output_seal.json": {
+      "sha256": "7a7a12c2588aae29e30c86d7d31d69fe129fefcab7ec914e1b09abdfd363e7d4",
+      "bytes": 14238
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-thermal-consumer-20261011-v1.stdout": {
+      "sha256": "c60ed205e94cb5584104436d36b2f02a1d0e5a8ec17ef8991330501e054a5958",
+      "bytes": 2390921
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-thermal-consumer-20261011-v1.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-thermal-consumer-20261011-v1.RESULT.json": {
+      "sha256": "15877011ac023ca3d0df69011713196e3091d916d1b56beb720c7a145093792c",
+      "bytes": 3534
+    }
+  }
+}

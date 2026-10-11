@@ -1,0 +1,11 @@
+{
+  "label": "g13-exchange-imports-20261011-v1",
+  "read_at_UTC": "2026-10-11T19:18:46.610141+00:00",
+  "monotonic_ns": 86590132818071,
+  "MemAvailable_bytes": 20065116160,
+  "native_processes": [],
+  "active_units": "",
+  "reservation_bytes": 8589934592,
+  "enforced_cap_bytes": 8589934592,
+  "maximum_authorized_bytes": 8589934592
+}

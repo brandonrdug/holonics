@@ -1,0 +1,58 @@
+{
+  "lease_still_held": true,
+  "own_group_other_PIDs": [],
+  "outcome": {
+    "provisional_passed": true,
+    "final_acceptance_requires_external_CPU_read": true,
+    "label": "g13-exchange-imports-20261011-v1",
+    "wall_ns": 9743739682,
+    "peak_child_RSS_KiB": 443336,
+    "group_memory_peak_bytes": 461611008,
+    "original_coordinates_modified": false,
+    "aggregate_cpu_final_us": 10378579,
+    "aggregate_cpu_limit_us": 60000000,
+    "CPU_kernel_hard_total_limit": false
+  },
+  "outputs": {
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-imports-20261011-v1.lease-identity.json": {
+      "sha256": "419a4a8c0f9f8f60ee30a813cbb39935a15906a75102f0b63a522ef89938145f",
+      "bytes": 564
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-imports-20261011-v1.memory-gate.json": {
+      "sha256": "00374939057596cc20b33299cad4c8911941bda7a5c62cea53bd3d58abf831fd",
+      "bytes": 120
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-imports-20261011-v1.child-identity.json": {
+      "sha256": "9d1f49c5e2e584849f965eef99d5ed31052d6bdd926cb2d69195aac3bf4db1ee",
+      "bytes": 77
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-imports-20261011-v1.system-floor.json": {
+      "sha256": "fe3c88dca3af028ae5f61ce4c4ff4a75c681ba34aa913328e1efc5f04fb2fa34",
+      "bytes": 15542
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-imports-20261011-v1.quiescence.json": {
+      "sha256": "d2351f964cf1b9210b2a84b8e289e65d57f59328a55d2d32eda3bd211584b8d9",
+      "bytes": 130
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-imports-20261011-v1.input_seal.json": {
+      "sha256": "9405e46e871673913bf8b40e64bb5c3d56e0b2c878b4f9be3a2ccb08f25b1595",
+      "bytes": 435357
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-imports-20261011-v1.output_seal.json": {
+      "sha256": "b652578daaa33805ef17673870eabe689eb4b4847c214b3f38e291a9f9f130a1",
+      "bytes": 16371
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-imports-20261011-v1.stdout": {
+      "sha256": "810803eeb1e08806f79e925da65b72f1e0d94eeaf771ce6a4c0276554efdc2d7",
+      "bytes": 2077
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-imports-20261011-v1.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange.preparation.v1.json": {
+      "sha256": "cfa863fd02c4c29e470091a508f97b33488386c1279faba8f099ac841ccdd114",
+      "bytes": 1248
+    }
+  }
+}

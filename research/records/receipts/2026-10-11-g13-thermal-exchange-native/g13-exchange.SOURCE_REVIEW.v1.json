@@ -1,0 +1,30 @@
+{
+  "source_sha256": "5c44e3728d63edc56c46fb75b0adc52971b019471a7c1695a47731a1957546bb",
+  "old_source_sha256": "21ab35f17f0f83493cfddfbfbc3c5898b2ae472a59dea747a2011bde6cb1a0b5",
+  "five_added_declarations": [
+    "cell_entropy_lt_reservoir",
+    "drawn_cell_entropy",
+    "finite_bath_destroys_entropy",
+    "finite_bath_fixture",
+    "reservoir_entropy_limit"
+  ],
+  "all_old_declarations_retained": true,
+  "prior_core_byte_identical_excluding_header_and_audit": true,
+  "source_audit_selectors": [
+    "first_law",
+    "productionRate_eq_zero_iff",
+    "hasDerivAt_entropy",
+    "energy_conserved_of_equal_capacity",
+    "exchange_entropy_enclosure",
+    "exchange_entropy_nonneg",
+    "overshoot_destroys_entropy",
+    "cell_entropy_lt_reservoir",
+    "drawn_cell_entropy",
+    "finite_bath_destroys_entropy",
+    "finite_bath_fixture",
+    "reservoir_entropy_limit"
+  ],
+  "new_import": "Mathlib.Analysis.SpecialFunctions.Complex.LogBounds",
+  "source_only_not_native_acceptance": true,
+  "source_scope": "Finite caloric bath algebra under declared positive-capacity/energy and nonzero-heat hypotheses; actual fixture and atTop limit; imported public Thermal caller unmodified."
+}

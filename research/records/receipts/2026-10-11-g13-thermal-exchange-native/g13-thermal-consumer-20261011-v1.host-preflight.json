@@ -1,0 +1,11 @@
+{
+  "label": "g13-thermal-consumer-20261011-v1",
+  "read_at_UTC": "2026-10-11T19:22:19.302536+00:00",
+  "monotonic_ns": 86802825211587,
+  "MemAvailable_bytes": 19647115264,
+  "native_processes": [],
+  "active_units": "",
+  "reservation_bytes": 8589934592,
+  "enforced_cap_bytes": 8589934592,
+  "maximum_authorized_bytes": 8589934592
+}

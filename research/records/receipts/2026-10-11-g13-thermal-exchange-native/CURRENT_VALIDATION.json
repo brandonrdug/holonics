@@ -1,0 +1,276 @@
+{
+  "source_commit": "a10a45110740a00bd55793a6d865d56ce0687abc",
+  "source_pin": {
+    "sha256": "5c44e3728d63edc56c46fb75b0adc52971b019471a7c1695a47731a1957546bb",
+    "bytes": 21278
+  },
+  "accepted_base": "50a4f18d76a1d786a6d6d510eac12f05fca4e212",
+  "stages": {
+    "g13-exchange-plan-20261011-v2": {
+      "passed": true,
+      "released": true,
+      "wall_ns": 7944335237,
+      "projection_ns": 60000000000,
+      "aggregate_CPU_ns": 7694502000,
+      "group_memory_peak_bytes": "1374601216",
+      "peak_child_RSS_KiB": 887500,
+      "outer_error": null,
+      "measured_to_projected": {
+        "numerator": 7944335237,
+        "denominator": 60000000000
+      }
+    },
+    "g13-exchange-imports-20261011-v1": {
+      "passed": true,
+      "released": true,
+      "wall_ns": 10479491013,
+      "projection_ns": 60000000000,
+      "aggregate_CPU_ns": 10389624000,
+      "group_memory_peak_bytes": "461611008",
+      "peak_child_RSS_KiB": 443336,
+      "outer_error": null,
+      "measured_to_projected": {
+        "numerator": 10479491013,
+        "denominator": 60000000000
+      }
+    },
+    "g13-exchange-owner-20261011-v1": {
+      "passed": true,
+      "released": true,
+      "wall_ns": 16053817309,
+      "projection_ns": 180000000000,
+      "aggregate_CPU_ns": 15762710000,
+      "group_memory_peak_bytes": "3931201536",
+      "peak_child_RSS_KiB": 3686236,
+      "outer_error": null,
+      "measured_to_projected": {
+        "numerator": 16053817309,
+        "denominator": 180000000000
+      }
+    },
+    "g13-thermal-consumer-20261011-v1": {
+      "passed": true,
+      "released": true,
+      "wall_ns": 9329569719,
+      "projection_ns": 180000000000,
+      "aggregate_CPU_ns": 9228606000,
+      "group_memory_peak_bytes": "813264896",
+      "peak_child_RSS_KiB": 3829332,
+      "outer_error": null,
+      "measured_to_projected": {
+        "numerator": 9329569719,
+        "denominator": 180000000000
+      }
+    },
+    "g13-thermal-imports-20261011-v1": {
+      "passed": true,
+      "released": true,
+      "wall_ns": 10536245136,
+      "projection_ns": 60000000000,
+      "aggregate_CPU_ns": 10457030000,
+      "group_memory_peak_bytes": "461467648",
+      "peak_child_RSS_KiB": 443232,
+      "outer_error": null,
+      "measured_to_projected": {
+        "numerator": 10536245136,
+        "denominator": 60000000000
+      }
+    }
+  },
+  "owner_kernel": {
+    "kernel_accepted": true,
+    "compiler_exit": 0,
+    "compiler_wall_ns": 12523365926,
+    "axioms": {
+      "Holonics.Physics.Thermal.Exchange.first_law": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Holonics.Physics.Thermal.Exchange.productionRate_eq_zero_iff": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Holonics.Physics.Thermal.Exchange.hasDerivAt_entropy": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Holonics.Physics.Thermal.Exchange.energy_conserved_of_equal_capacity": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Holonics.Physics.Thermal.Exchange.exchange_entropy_enclosure": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Holonics.Physics.Thermal.Exchange.exchange_entropy_nonneg": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Holonics.Physics.Thermal.Exchange.overshoot_destroys_entropy": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Holonics.Physics.Thermal.Exchange.cell_entropy_lt_reservoir": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Holonics.Physics.Thermal.Exchange.drawn_cell_entropy": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Holonics.Physics.Thermal.Exchange.finite_bath_destroys_entropy": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Holonics.Physics.Thermal.Exchange.finite_bath_fixture": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Holonics.Physics.Thermal.Exchange.reservoir_entropy_limit": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "selector_count_matches": true,
+    "standard_axioms_only": true,
+    "metadata_unchanged": true,
+    "broad_library_checked": false,
+    "fresh_target_built": true,
+    "raw_stdout_retained": true,
+    "query_filter": "Exact owner namespace only; cached dependency query logs retained but excluded"
+  },
+  "actual_consumer": {
+    "label": "g13-thermal-consumer-20261011-v1",
+    "argv": [
+      "/usr/bin/env",
+      "-i",
+      "PATH=/home/b/.local/lib/lean-4.33.0/bin:/usr/bin",
+      "HOME=/home/b",
+      "LANG=C",
+      "LC_ALL=C",
+      "LEAN_NUM_THREADS=1",
+      "/home/b/.local/lib/lean-4.33.0/bin/lake",
+      "--dir",
+      "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean",
+      "--offline",
+      "--no-cache",
+      "-v",
+      "build",
+      "+Holonics.Physics.Thermal:olean"
+    ],
+    "exit": 0,
+    "command_wall_ns": 8439610095,
+    "expected_command_exit": true,
+    "kernel_command_passed": true,
+    "native_acceptance": true,
+    "fresh_consumer_built": true,
+    "fresh_targets": {
+      "Holonics.Physics.Thermal.ViscousPort": true,
+      "Holonics.Physics.Thermal": true
+    },
+    "accepted_owner_source_and_parts_unchanged": true,
+    "consumer_sources": {
+      "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/Holonics/Physics/Thermal/ViscousPort.lean": {
+        "sha256": "7b55724fce2bd05e62922f806e1e1229a84792b35102413875b46f9f6e09803a",
+        "bytes": 8226
+      },
+      "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/Holonics/Physics/Thermal.lean": {
+        "sha256": "ab980e28975c588afab8718d16cc06e65b7def4f35b207c572bdb7087414d57d",
+        "bytes": 1824
+      }
+    },
+    "consumer_parts": {
+      "Holonics.Physics.Thermal.ViscousPort": {
+        "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/.lake/build/lib/lean/Holonics/Physics/Thermal/ViscousPort.olean": {
+          "sha256": "f35239972a53a84cb7d8a6aaef149c7d263bb917aa6b4537e128b747e51d1288",
+          "bytes": 232584
+        },
+        "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/.lake/build/lib/lean/Holonics/Physics/Thermal/ViscousPort.ilean": {
+          "sha256": "ba51c86946f4f45801f4fdeb9d414a68d50eeb4813a021c9af4ac0d15643dc90",
+          "bytes": 15970
+        },
+        "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/.lake/build/lib/lean/Holonics/Physics/Thermal/ViscousPort.trace": {
+          "sha256": "456f264b2e8467d867155bcad97c3a6b16bdbfbfc4cd629f700eebd2453c928e",
+          "bytes": 4878
+        }
+      },
+      "Holonics.Physics.Thermal": {
+        "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/.lake/build/lib/lean/Holonics/Physics/Thermal.olean": {
+          "sha256": "632d2f1ab8e21b7190f2e98b0de48b350a1deee973866743bb1c4b89099449cf",
+          "bytes": 4216
+        },
+        "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/.lake/build/lib/lean/Holonics/Physics/Thermal.ilean": {
+          "sha256": "d4b3ddcfaae2b4c1ea0ac690ae2535577f469582a9f3969eacf041d1d0d7e5f4",
+          "bytes": 326
+        },
+        "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/.lake/build/lib/lean/Holonics/Physics/Thermal.trace": {
+          "sha256": "8f5497db739f35ca2c5d7717f933622d46e7aba5f0c506917ce4d880ca821b19",
+          "bytes": 3912
+        }
+      }
+    },
+    "sorry_rejected": false,
+    "stdout_SHA256": "1f6b6a77c9bed9920b8f5a0f3e24f7db0f8b266f3160378c09c0bccfdad3fca4",
+    "stderr_SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "owner_twelve_query_acceptance_reused": true,
+    "completed_Conductive_owner_consumer_not_repeated": true,
+    "claim_scope": "Actual existing Thermal aggregate and ViscousPort consume the newly accepted Exchange module; finite-bath protocol statements retain their conditions."
+  },
+  "complete_post_import_seal": {
+    "target": "Holonics.Physics.Thermal",
+    "wall_ns": 9209189450,
+    "projection_ns": 60000000000,
+    "peak_RSS_KiB": 443232,
+    "module_count": 5139,
+    "bound_path_count": 31477,
+    "source_prefix_inferred_absence_count": 73234,
+    "complete_ordered_import_part_seal": true,
+    "actual_namespace_lookup_verified": true,
+    "compiler_launched": false,
+    "events": [
+      {
+        "phase": "load only reusable source-SHA headers and present-part byte identities",
+        "wall_ns": 1278506144,
+        "upstream_path_rows_not_individually_validated": 65680,
+        "reusable_present_paths": 63712,
+        "reusable_headers": 10819
+      },
+      {
+        "phase": "resolve and seal every consumed source and ordered object part",
+        "wall_ns": 4057522516,
+        "module_count": 5139,
+        "bound_path_count": 31469,
+        "reused_headers": 5138,
+        "freshly_parsed_headers": 1
+      },
+      {
+        "phase": "independent namespace validation and complete selected metadata postcheck",
+        "wall_ns": 2151956851
+      },
+      {
+        "phase": "serialize complete reduced current graph",
+        "wall_ns": 1720750909,
+        "bytes": 57672960
+      }
+    ],
+    "unused_upstream_paths_not_reverified": 65680,
+    "same_source_claims_and_resource_enforcement": true
+  },
+  "terminal_accepted": true,
+  "completed_Conductive_acceptance_not_repeated": true,
+  "private_mailbox_deliveries_exported": false,
+  "private_mailbox_originals_preserved_locally": true,
+  "record_scope": "Exact finite-bath law candidate and actual maintained Thermal aggregate; Rust G13 evidence is independent."
+}

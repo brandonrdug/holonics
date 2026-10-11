@@ -1,0 +1,127 @@
+{
+  "passed": false,
+  "label": "g13-exchange-plan-20261011-v2",
+  "scientific_job": false,
+  "deferred_lock_busy": false,
+  "final_CPU_ns": 7694502000,
+  "CPU_reading_grain_ns": 1000,
+  "aggregate_CPU_limit_us": 60000000,
+  "final_CPU_source": "systemd retained oneshot CPUUsageNSec after all group processes exit",
+  "CPU_kernel_hard_total_limit": false,
+  "sampled_stop_margin_us": 1000000,
+  "aggregate_CPU_within_limit": true,
+  "no_overshoot_accepted": true,
+  "wall_ns": 7944335237,
+  "projection_ns": 60000000000,
+  "wall_source": "external monotonic_ns through final property read",
+  "quiescent": true,
+  "completion_event": "oneshot start job completed; no polling",
+  "unit_properties": {
+    "Description": "Owned holonics admission g13-exchange-plan-20261011-v2 3a1ab2704501461664f64b0bfac4059d",
+    "LoadState": "loaded",
+    "ActiveState": "active",
+    "SubState": "exited",
+    "InvocationID": "746e5d07981446aa9fee07fbaa2b42e2",
+    "Result": "success",
+    "ExecMainStatus": "0",
+    "ControlGroup": "",
+    "MemoryPeak": "1374601216",
+    "CPUUsageNSec": "7694502000",
+    "TasksCurrent": "[not set]"
+  },
+  "outer_error": null,
+  "unit_start_exit": 0,
+  "unit_start_stdout": "",
+  "unit_start_stderr": "",
+  "config": {
+    "sha256": "ec725368ce771deb6bfbeffb857365d4465548c1591a553dd633a3f1faa7ccdc",
+    "bytes": 678283
+  },
+  "receipt_pins": {
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-plan-20261011-v2.REQUEST.json": {
+      "sha256": "ea00091323d0a07d64b21cef02d8a5aec67d2d76a28af95f2c5cacc445f6d882",
+      "bytes": 725
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-plan-20261011-v2.config.json": {
+      "sha256": "ec725368ce771deb6bfbeffb857365d4465548c1591a553dd633a3f1faa7ccdc",
+      "bytes": 678283
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-plan-20261011-v2.host-preflight.json": {
+      "sha256": "9e24fe44632013884fef69d2532ce4db5ba938004b1944711666304cca1c548b",
+      "bytes": 332
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-plan-20261011-v2.external-lease.json": {
+      "sha256": "a6f8dd0e1e14957937b326364e9aff65bd79c5ac2b61228a936c35dc7b837c96",
+      "bytes": 486
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-plan-20261011-v2.lease-identity.json": {
+      "sha256": "bd3869b6b8aa41a1b64514e67eb52fae58a8a6f569b48f980a98b579392751d6",
+      "bytes": 564
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-plan-20261011-v2.host-pressure.ndjson": {
+      "sha256": "190989080daabe133455c48704c3e0637ca668b7cdff13156ce4ed614cb98f2e",
+      "bytes": 125482
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-plan-20261011-v2.input_seal.json": {
+      "sha256": "37302d632606906f898a96395b695b0e629187e1dfcf7861a32beeb0b878c08e",
+      "bytes": 435802
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-plan-20261011-v2.memory-growth.ndjson": {
+      "sha256": "9320d4003263b6678aab19180660900489ef302674050ff9be9a8fd8e2cc2c65",
+      "bytes": 5853
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-plan-20261011-v2.stdout": {
+      "sha256": "c7234cd221cd818aae122b115f4650ad5bcee81fff5d05b24328c42de1956335",
+      "bytes": 832
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-plan-20261011-v2.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-plan-20261011-v2.memory-gate.json": {
+      "sha256": "04419c28a6199c233964bdc3ee1b85e3429627d43692c9e10c6dd18dc2abacda",
+      "bytes": 120
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-plan-20261011-v2.child-identity.json": {
+      "sha256": "6b57b544219fcdf70d1c36a12bf6a43b693c7b4b292eacf949bec0da41b09e1d",
+      "bytes": 77
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-plan-20261011-v2.command.stdout": {
+      "sha256": "78abba88ed4e3aece4da36853eaa2752118cc68f8f59504ae82ce69a72244a96",
+      "bytes": 1949412
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-plan-20261011-v2.command.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-plan-20261011-v2.RESULT.json": {
+      "sha256": "6303fa0d2e50a2122eecea898673305d3b11bb4a072eb53de89e1596f0b323ff",
+      "bytes": 934
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-plan-20261011-v2.system-floor.json": {
+      "sha256": "b89e1eeabeee3e4b83c9f1a70083a41a472cca8f59d5a11e08e3fc6bec043136",
+      "bytes": 14444
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-plan-20261011-v2.quiescence.json": {
+      "sha256": "19fb8d4ccca27e6c6c8f1d9304c94510fcd8c86592d61d463a3ae6b0c640a456",
+      "bytes": 130
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-plan-20261011-v2.output_seal.json": {
+      "sha256": "165720d3292db8e423c6c5ab45488f3ca65dff4132bc632e770556446752ec36",
+      "bytes": 15367
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-plan-20261011-v2.publication.json": {
+      "sha256": "d2118cb145818e633c2b262b9499c109e6e2c716ab1433a2526ea118e2695409",
+      "bytes": 2877
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-plan-20261011-v2.stage-quiescence.json": {
+      "sha256": "ba8ea717cb889bcb94de0424755dca6d2356c655072064fe081241546210e42c",
+      "bytes": 135
+    }
+  },
+  "launcher_outside_native_group": true,
+  "lease_owner_outside_capped_group": true,
+  "lease_held_through_final_CPU_read_and_publication": true,
+  "stage_passed_before_cleanup": true,
+  "requires_cleanup_acceptance": true
+}

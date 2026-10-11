@@ -1,0 +1,17 @@
+{
+  "base_commit": "50a4f18d76a1d786a6d6d510eac12f05fca4e212",
+  "source_path": "lean/Holonics/Physics/Thermal/Exchange.lean",
+  "source_SHA256": "5c44e3728d63edc56c46fb75b0adc52971b019471a7c1695a47731a1957546bb",
+  "source_bytes": 21278,
+  "copied_from_commit": "a10a45110740a00bd55793a6d865d56ce0687abc",
+  "byte_identical_to_accepted_source": true,
+  "retained_tracked_source_and_configuration_pins": {
+    "lean/lakefile.toml": "0b07ad6bd663cf65a8bfbf11fa4998663d5b87d0d3747a4c84442402163f517d",
+    "lean/Holonics/Physics/ConductiveFluidReflection.lean": "a86f383ea2d2c8e229737f329f959c118de8e3fa3eb4aa24772477d198d9cda4",
+    "lean/Holonics/Framework/Physics.lean": "0d5c2a934047c54634a840e9394027e88cd69b4b83cbd5a39a434354e2594b47",
+    "lean/Holonics/Physics/Thermal.lean": "ab980e28975c588afab8718d16cc06e65b7def4f35b207c572bdb7087414d57d",
+    "lean/Holonics/Physics/Thermal/ViscousPort.lean": "7b55724fce2bd05e62922f806e1e1229a84792b35102413875b46f9f6e09803a"
+  },
+  "private_mailbox_envelopes_and_release_bodies_exported": false,
+  "new_compiler_launched_for_export": false
+}

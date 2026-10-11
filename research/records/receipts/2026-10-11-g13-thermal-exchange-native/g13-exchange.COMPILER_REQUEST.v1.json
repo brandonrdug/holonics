@@ -1,0 +1,43 @@
+{
+  "target": "Holonics.Physics.Thermal.Exchange",
+  "source": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/Holonics/Physics/Thermal/Exchange.lean",
+  "metadata_verifier": "/home/b/Workspaces/holonics/.local/lean-rust-pruning/admission-v1/verify_lean_metadata_v1.py",
+  "sealer": "/home/b/Workspaces/holonics/.local/hodge-cut-cartier-20261003/runner-recovery-02/import_sealer.py",
+  "import_seal": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange.imports.v1.json",
+  "compiler_argv": [
+    "/usr/bin/env",
+    "-i",
+    "PATH=/home/b/.local/lib/lean-4.33.0/bin:/usr/bin",
+    "HOME=/home/b",
+    "LANG=C",
+    "LC_ALL=C",
+    "LEAN_NUM_THREADS=1",
+    "/home/b/.local/lib/lean-4.33.0/bin/lake",
+    "--dir",
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean",
+    "--offline",
+    "--no-cache",
+    "-v",
+    "build",
+    "+Holonics.Physics.Thermal.Exchange:olean"
+  ],
+  "compiler_stdout": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange.compiler.v1.stdout",
+  "compiler_stderr": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange.compiler.v1.stderr",
+  "expected_selectors": [
+    "first_law",
+    "productionRate_eq_zero_iff",
+    "hasDerivAt_entropy",
+    "energy_conserved_of_equal_capacity",
+    "exchange_entropy_enclosure",
+    "exchange_entropy_nonneg",
+    "overshoot_destroys_entropy",
+    "cell_entropy_lt_reservoir",
+    "drawn_cell_entropy",
+    "finite_bath_destroys_entropy",
+    "finite_bath_fixture",
+    "reservoir_entropy_limit"
+  ],
+  "kernel_receipt": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange.KERNEL_VALIDATION.v1.json",
+  "corrected_source_commit": "a10a45110740a00bd55793a6d865d56ce0687abc",
+  "corrected_source_sha256": "5c44e3728d63edc56c46fb75b0adc52971b019471a7c1695a47731a1957546bb"
+}

@@ -1,0 +1,21 @@
+{
+  "copies": [
+    {
+      "module": "Holonics.Physics.TwoCellEntropyTransport",
+      "source_pin": {
+        "sha256": "981c2a1b0699ede513d30fe696fa1fceef762b54d0ef74b19b27bc66014dc1f5",
+        "bytes": 2876
+      },
+      "parts": {
+        "main": {
+          "path": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/.lake/build/lib/lean/Holonics/Physics/TwoCellEntropyTransport.olean",
+          "pin": {
+            "sha256": "4d2abdbd5ef7538892a803340025cc85b83f5fb5f635d59a36fa9e1d287636e3",
+            "bytes": 131888
+          }
+        }
+      },
+      "accepted_current_closure": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/framework-physics.preparation.v2.json"
+    }
+  ]
+}

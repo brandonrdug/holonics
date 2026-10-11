@@ -1,0 +1,11 @@
+{
+  "G13_staging_package_restored": true,
+  "canonical_package_pin": {
+    "sha256": "0b07ad6bd663cf65a8bfbf11fa4998663d5b87d0d3747a4c84442402163f517d",
+    "bytes": 629
+  },
+  "prior_controlled_package_SHA256": "26ce0a83dd68ffdfec25aa8110bad964f98348af8c378939d8814ec47535cace",
+  "accepted_Conductive_source_and_parts_unchanged": true,
+  "accepted_Framework_Physics_parts_unchanged": true,
+  "native_cleanup_and_release_passed": true
+}

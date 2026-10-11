@@ -1,0 +1,19 @@
+{
+  "accepted_base": "50a4f18d76a1d786a6d6d510eac12f05fca4e212",
+  "owner_custody_reason": "Keep sealed Conductive integration source/cache unchanged for coordinator verification. Existing owned staging, no worktree.",
+  "source_commit": "a10a45110740a00bd55793a6d865d56ce0687abc",
+  "source_SHA256": "5c44e3728d63edc56c46fb75b0adc52971b019471a7c1695a47731a1957546bb",
+  "source_bytes": 21278,
+  "old_Exchange_SHA256": "21ab35f17f0f83493cfddfbfbc3c5898b2ae472a59dea747a2011bde6cb1a0b5",
+  "cache_clone_wall_ns": 3036503132,
+  "copy_argv": [
+    "cp",
+    "--archive",
+    "--reflink=auto",
+    "/home/b/Workspaces/holonics/.local/wt/complex-ns-integration-20261011/lean",
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean"
+  ],
+  "canonical_package_SHA256": "0b07ad6bd663cf65a8bfbf11fa4998663d5b87d0d3747a4c84442402163f517d",
+  "controlled_package_SHA256": "26ce0a83dd68ffdfec25aa8110bad964f98348af8c378939d8814ec47535cace",
+  "no_compiler_launched": true
+}

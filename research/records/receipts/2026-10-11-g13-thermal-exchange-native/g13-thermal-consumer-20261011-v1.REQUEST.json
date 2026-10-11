@@ -1,0 +1,76 @@
+{
+  "label": "g13-thermal-consumer-20261011-v1",
+  "argv": [
+    "/usr/bin/env",
+    "-i",
+    "PATH=/home/b/.local/lib/lean-4.33.0/bin:/usr/bin",
+    "HOME=/home/b",
+    "LANG=C",
+    "LC_ALL=C",
+    "LEAN_NUM_THREADS=1",
+    "/home/b/.local/lib/lean-4.33.0/bin/lake",
+    "--dir",
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean",
+    "--offline",
+    "--no-cache",
+    "-v",
+    "build",
+    "+Holonics.Physics.Thermal:olean"
+  ],
+  "cwd": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13",
+  "kernel_receipt": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange.KERNEL_VALIDATION.v1.json",
+  "owner_stage_acceptance": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-owner-20261011-v1.acceptance.json",
+  "owner_stage_release": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/native/g13-exchange-owner-20261011-v1.release.json",
+  "owner_source": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/Holonics/Physics/Thermal/Exchange.lean",
+  "owner_source_pin": {
+    "sha256": "5c44e3728d63edc56c46fb75b0adc52971b019471a7c1695a47731a1957546bb",
+    "bytes": 21278
+  },
+  "accepted_owner_parts": {
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/.lake/build/lib/lean/Holonics/Physics/Thermal/Exchange.olean": {
+      "sha256": "84374cb39ae4c98c44ccb9ab33bc20c784b639352bb8e06c06ef38b0dbce6e19",
+      "bytes": 1182144
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/.lake/build/lib/lean/Holonics/Physics/Thermal/Exchange.ilean": {
+      "sha256": "45996218d0ba5e380485b9dc8baf7d8e8563db0c5c6d4bd097b8c2dcb6ff76a2",
+      "bytes": 31933
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/.lake/build/lib/lean/Holonics/Physics/Thermal/Exchange.trace": {
+      "sha256": "ba4a81e3c9d0c154f0b50c5e96df2c78105f6a9197bd625a79b96cce47b72aba",
+      "bytes": 6791
+    }
+  },
+  "accepted_owner_optional_absent": [
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/.lake/build/lib/lean/Holonics/Physics/Thermal/Exchange.olean.private",
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/.lake/build/lib/lean/Holonics/Physics/Thermal/Exchange.olean.server",
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/.lake/build/lib/lean/Holonics/Physics/Thermal/Exchange.ir",
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/.lake/build/lib/lean/Holonics/Physics/Thermal/Exchange.ir.sig"
+  ],
+  "consumer_source": "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/Holonics/Physics/Thermal.lean",
+  "consumer_sources": {
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/Holonics/Physics/Thermal/ViscousPort.lean": {
+      "sha256": "7b55724fce2bd05e62922f806e1e1229a84792b35102413875b46f9f6e09803a",
+      "bytes": 8226
+    },
+    "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/Holonics/Physics/Thermal.lean": {
+      "sha256": "ab980e28975c588afab8718d16cc06e65b7def4f35b207c572bdb7087414d57d",
+      "bytes": 1824
+    }
+  },
+  "required_fresh_targets": [
+    "Holonics.Physics.Thermal.ViscousPort",
+    "Holonics.Physics.Thermal"
+  ],
+  "consumer_parts": {
+    "Holonics.Physics.Thermal.ViscousPort": [
+      "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/.lake/build/lib/lean/Holonics/Physics/Thermal/ViscousPort.olean",
+      "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/.lake/build/lib/lean/Holonics/Physics/Thermal/ViscousPort.ilean",
+      "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/.lake/build/lib/lean/Holonics/Physics/Thermal/ViscousPort.trace"
+    ],
+    "Holonics.Physics.Thermal": [
+      "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/.lake/build/lib/lean/Holonics/Physics/Thermal.olean",
+      "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/.lake/build/lib/lean/Holonics/Physics/Thermal.ilean",
+      "/home/b/Workspaces/holonics/.local/complex-ns-validation-20261011/thermal-g13/lean/.lake/build/lib/lean/Holonics/Physics/Thermal.trace"
+    ]
+  }
+}

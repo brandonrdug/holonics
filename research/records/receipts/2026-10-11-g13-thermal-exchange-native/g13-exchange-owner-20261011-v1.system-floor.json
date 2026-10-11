@@ -1,0 +1,1235 @@
+{
+  "minimum_MemAvailable_KiB": 0,
+  "sampling_period_ns": 10000000,
+  "breached": false,
+  "samples": [
+    {
+      "since_start_ns": 2389188,
+      "MemAvailable_KiB": 19130172
+    },
+    {
+      "since_start_ns": 60441092,
+      "MemAvailable_KiB": 19105348
+    },
+    {
+      "since_start_ns": 115893184,
+      "MemAvailable_KiB": 19008552
+    },
+    {
+      "since_start_ns": 170967608,
+      "MemAvailable_KiB": 19025736
+    },
+    {
+      "since_start_ns": 224957450,
+      "MemAvailable_KiB": 19008480
+    },
+    {
+      "since_start_ns": 278673228,
+      "MemAvailable_KiB": 18984092
+    },
+    {
+      "since_start_ns": 333476143,
+      "MemAvailable_KiB": 18959076
+    },
+    {
+      "since_start_ns": 388107277,
+      "MemAvailable_KiB": 18943060
+    },
+    {
+      "since_start_ns": 441927270,
+      "MemAvailable_KiB": 18918420
+    },
+    {
+      "since_start_ns": 495857570,
+      "MemAvailable_KiB": 18902768
+    },
+    {
+      "since_start_ns": 549343477,
+      "MemAvailable_KiB": 18902768
+    },
+    {
+      "since_start_ns": 603117815,
+      "MemAvailable_KiB": 18900600
+    },
+    {
+      "since_start_ns": 657854566,
+      "MemAvailable_KiB": 18897568
+    },
+    {
+      "since_start_ns": 712675826,
+      "MemAvailable_KiB": 18897328
+    },
+    {
+      "since_start_ns": 766365305,
+      "MemAvailable_KiB": 18896872
+    },
+    {
+      "since_start_ns": 820207700,
+      "MemAvailable_KiB": 18896400
+    },
+    {
+      "since_start_ns": 875035742,
+      "MemAvailable_KiB": 18896400
+    },
+    {
+      "since_start_ns": 928760677,
+      "MemAvailable_KiB": 18896160
+    },
+    {
+      "since_start_ns": 982815651,
+      "MemAvailable_KiB": 18883140
+    },
+    {
+      "since_start_ns": 1037116786,
+      "MemAvailable_KiB": 18883140
+    },
+    {
+      "since_start_ns": 1090874322,
+      "MemAvailable_KiB": 18882884
+    },
+    {
+      "since_start_ns": 1144882689,
+      "MemAvailable_KiB": 18875492
+    },
+    {
+      "since_start_ns": 1198215809,
+      "MemAvailable_KiB": 18875492
+    },
+    {
+      "since_start_ns": 1251577353,
+      "MemAvailable_KiB": 18875252
+    },
+    {
+      "since_start_ns": 1305110008,
+      "MemAvailable_KiB": 18875252
+    },
+    {
+      "since_start_ns": 1358964827,
+      "MemAvailable_KiB": 18968176
+    },
+    {
+      "since_start_ns": 1415946706,
+      "MemAvailable_KiB": 18968176
+    },
+    {
+      "since_start_ns": 1479292090,
+      "MemAvailable_KiB": 18962352
+    },
+    {
+      "since_start_ns": 1534120253,
+      "MemAvailable_KiB": 18947920
+    },
+    {
+      "since_start_ns": 1587758826,
+      "MemAvailable_KiB": 18947536
+    },
+    {
+      "since_start_ns": 1641107767,
+      "MemAvailable_KiB": 18947472
+    },
+    {
+      "since_start_ns": 1694626666,
+      "MemAvailable_KiB": 18947472
+    },
+    {
+      "since_start_ns": 1749458034,
+      "MemAvailable_KiB": 18947472
+    },
+    {
+      "since_start_ns": 1802769435,
+      "MemAvailable_KiB": 18939348
+    },
+    {
+      "since_start_ns": 1855109314,
+      "MemAvailable_KiB": 18939348
+    },
+    {
+      "since_start_ns": 1907126098,
+      "MemAvailable_KiB": 18939348
+    },
+    {
+      "since_start_ns": 1957999168,
+      "MemAvailable_KiB": 18939348
+    },
+    {
+      "since_start_ns": 2015714321,
+      "MemAvailable_KiB": 18937836
+    },
+    {
+      "since_start_ns": 2072781951,
+      "MemAvailable_KiB": 18937612
+    },
+    {
+      "since_start_ns": 2127492193,
+      "MemAvailable_KiB": 18939220
+    },
+    {
+      "since_start_ns": 2203301045,
+      "MemAvailable_KiB": 18934612
+    },
+    {
+      "since_start_ns": 2282691519,
+      "MemAvailable_KiB": 18926740
+    },
+    {
+      "since_start_ns": 2360905860,
+      "MemAvailable_KiB": 18919924
+    },
+    {
+      "since_start_ns": 2440285434,
+      "MemAvailable_KiB": 18919936
+    },
+    {
+      "since_start_ns": 2518215762,
+      "MemAvailable_KiB": 18911744
+    },
+    {
+      "since_start_ns": 2598252718,
+      "MemAvailable_KiB": 18910808
+    },
+    {
+      "since_start_ns": 2681502225,
+      "MemAvailable_KiB": 18906712
+    },
+    {
+      "since_start_ns": 2760961248,
+      "MemAvailable_KiB": 18907092
+    },
+    {
+      "since_start_ns": 2840453603,
+      "MemAvailable_KiB": 18903640
+    },
+    {
+      "since_start_ns": 2919784856,
+      "MemAvailable_KiB": 18899544
+    },
+    {
+      "since_start_ns": 3002055729,
+      "MemAvailable_KiB": 18895448
+    },
+    {
+      "since_start_ns": 3079137757,
+      "MemAvailable_KiB": 18877964
+    },
+    {
+      "since_start_ns": 3159259612,
+      "MemAvailable_KiB": 18867240
+    },
+    {
+      "since_start_ns": 3233873896,
+      "MemAvailable_KiB": 18856828
+    },
+    {
+      "since_start_ns": 3312802024,
+      "MemAvailable_KiB": 18853412
+    },
+    {
+      "since_start_ns": 3357676432,
+      "MemAvailable_KiB": 18836980
+    },
+    {
+      "since_start_ns": 3411257007,
+      "MemAvailable_KiB": 18826772
+    },
+    {
+      "since_start_ns": 3466312365,
+      "MemAvailable_KiB": 18805720
+    },
+    {
+      "since_start_ns": 3520163427,
+      "MemAvailable_KiB": 18797972
+    },
+    {
+      "since_start_ns": 3574743294,
+      "MemAvailable_KiB": 18793872
+    },
+    {
+      "since_start_ns": 3624833648,
+      "MemAvailable_KiB": 18787376
+    },
+    {
+      "since_start_ns": 3658665942,
+      "MemAvailable_KiB": 18802048
+    },
+    {
+      "since_start_ns": 3710760101,
+      "MemAvailable_KiB": 18804404
+    },
+    {
+      "since_start_ns": 3758219715,
+      "MemAvailable_KiB": 18809116
+    },
+    {
+      "since_start_ns": 3797694263,
+      "MemAvailable_KiB": 18817308
+    },
+    {
+      "since_start_ns": 3836674365,
+      "MemAvailable_KiB": 18814200
+    },
+    {
+      "since_start_ns": 3873100220,
+      "MemAvailable_KiB": 18814928
+    },
+    {
+      "since_start_ns": 3911973993,
+      "MemAvailable_KiB": 18814200
+    },
+    {
+      "since_start_ns": 3947527934,
+      "MemAvailable_KiB": 18813152
+    },
+    {
+      "since_start_ns": 3985930394,
+      "MemAvailable_KiB": 18813516
+    },
+    {
+      "since_start_ns": 4023885775,
+      "MemAvailable_KiB": 18812060
+    },
+    {
+      "since_start_ns": 4059906461,
+      "MemAvailable_KiB": 18811696
+    },
+    {
+      "since_start_ns": 4097622945,
+      "MemAvailable_KiB": 18811696
+    },
+    {
+      "since_start_ns": 4135922221,
+      "MemAvailable_KiB": 18808668
+    },
+    {
+      "since_start_ns": 4174749577,
+      "MemAvailable_KiB": 18808700
+    },
+    {
+      "since_start_ns": 4214981855,
+      "MemAvailable_KiB": 18809064
+    },
+    {
+      "since_start_ns": 4252717716,
+      "MemAvailable_KiB": 18808700
+    },
+    {
+      "since_start_ns": 4289869992,
+      "MemAvailable_KiB": 18806424
+    },
+    {
+      "since_start_ns": 4328747232,
+      "MemAvailable_KiB": 18806804
+    },
+    {
+      "since_start_ns": 4367652373,
+      "MemAvailable_KiB": 18805412
+    },
+    {
+      "since_start_ns": 4408164647,
+      "MemAvailable_KiB": 18806868
+    },
+    {
+      "since_start_ns": 4446630615,
+      "MemAvailable_KiB": 18804684
+    },
+    {
+      "since_start_ns": 4485427854,
+      "MemAvailable_KiB": 18799936
+    },
+    {
+      "since_start_ns": 4522904078,
+      "MemAvailable_KiB": 18799208
+    },
+    {
+      "since_start_ns": 4562658812,
+      "MemAvailable_KiB": 18799208
+    },
+    {
+      "since_start_ns": 4598622350,
+      "MemAvailable_KiB": 18795448
+    },
+    {
+      "since_start_ns": 4634073509,
+      "MemAvailable_KiB": 18795812
+    },
+    {
+      "since_start_ns": 4671144994,
+      "MemAvailable_KiB": 18796540
+    },
+    {
+      "since_start_ns": 4708108336,
+      "MemAvailable_KiB": 18797596
+    },
+    {
+      "since_start_ns": 4745638401,
+      "MemAvailable_KiB": 18797960
+    },
+    {
+      "since_start_ns": 4786408017,
+      "MemAvailable_KiB": 18797564
+    },
+    {
+      "since_start_ns": 4829707223,
+      "MemAvailable_KiB": 18795984
+    },
+    {
+      "since_start_ns": 4870812758,
+      "MemAvailable_KiB": 18797440
+    },
+    {
+      "since_start_ns": 4911480092,
+      "MemAvailable_KiB": 18795876
+    },
+    {
+      "since_start_ns": 4950688542,
+      "MemAvailable_KiB": 18792984
+    },
+    {
+      "since_start_ns": 4991226644,
+      "MemAvailable_KiB": 18789412
+    },
+    {
+      "since_start_ns": 5029348127,
+      "MemAvailable_KiB": 18790028
+    },
+    {
+      "since_start_ns": 5070826120,
+      "MemAvailable_KiB": 18785200
+    },
+    {
+      "since_start_ns": 5110664310,
+      "MemAvailable_KiB": 18783380
+    },
+    {
+      "since_start_ns": 5151603854,
+      "MemAvailable_KiB": 18787108
+    },
+    {
+      "since_start_ns": 5188984499,
+      "MemAvailable_KiB": 18783108
+    },
+    {
+      "since_start_ns": 5225835280,
+      "MemAvailable_KiB": 18784200
+    },
+    {
+      "since_start_ns": 5262690310,
+      "MemAvailable_KiB": 18781652
+    },
+    {
+      "since_start_ns": 5300770195,
+      "MemAvailable_KiB": 18783472
+    },
+    {
+      "since_start_ns": 5339709881,
+      "MemAvailable_KiB": 18782064
+    },
+    {
+      "since_start_ns": 5377017909,
+      "MemAvailable_KiB": 18779748
+    },
+    {
+      "since_start_ns": 5414615009,
+      "MemAvailable_KiB": 18779272
+    },
+    {
+      "since_start_ns": 5452820570,
+      "MemAvailable_KiB": 18779464
+    },
+    {
+      "since_start_ns": 5492828418,
+      "MemAvailable_KiB": 18775508
+    },
+    {
+      "since_start_ns": 5531277475,
+      "MemAvailable_KiB": 18773324
+    },
+    {
+      "since_start_ns": 5571008384,
+      "MemAvailable_KiB": 18774108
+    },
+    {
+      "since_start_ns": 5607919318,
+      "MemAvailable_KiB": 18771196
+    },
+    {
+      "since_start_ns": 5646382531,
+      "MemAvailable_KiB": 18771560
+    },
+    {
+      "since_start_ns": 5685933714,
+      "MemAvailable_KiB": 18765240
+    },
+    {
+      "since_start_ns": 5725262750,
+      "MemAvailable_KiB": 18753884
+    },
+    {
+      "since_start_ns": 5763975721,
+      "MemAvailable_KiB": 18754536
+    },
+    {
+      "since_start_ns": 5803576185,
+      "MemAvailable_KiB": 18752016
+    },
+    {
+      "since_start_ns": 5842597705,
+      "MemAvailable_KiB": 18752032
+    },
+    {
+      "since_start_ns": 5882617065,
+      "MemAvailable_KiB": 18762988
+    },
+    {
+      "since_start_ns": 5922700454,
+      "MemAvailable_KiB": 18763828
+    },
+    {
+      "since_start_ns": 5961847149,
+      "MemAvailable_KiB": 18766136
+    },
+    {
+      "since_start_ns": 6000981339,
+      "MemAvailable_KiB": 18754800
+    },
+    {
+      "since_start_ns": 6041969565,
+      "MemAvailable_KiB": 18755072
+    },
+    {
+      "since_start_ns": 6083351077,
+      "MemAvailable_KiB": 18747160
+    },
+    {
+      "since_start_ns": 6126693875,
+      "MemAvailable_KiB": 18753712
+    },
+    {
+      "since_start_ns": 6167108626,
+      "MemAvailable_KiB": 18754160
+    },
+    {
+      "since_start_ns": 6208608410,
+      "MemAvailable_KiB": 18753796
+    },
+    {
+      "since_start_ns": 6247674483,
+      "MemAvailable_KiB": 18751976
+    },
+    {
+      "since_start_ns": 6286655697,
+      "MemAvailable_KiB": 18753796
+    },
+    {
+      "since_start_ns": 6326575701,
+      "MemAvailable_KiB": 18752676
+    },
+    {
+      "since_start_ns": 6366528696,
+      "MemAvailable_KiB": 18746096
+    },
+    {
+      "since_start_ns": 6405228052,
+      "MemAvailable_KiB": 18746220
+    },
+    {
+      "since_start_ns": 6445146853,
+      "MemAvailable_KiB": 18745128
+    },
+    {
+      "since_start_ns": 6484909702,
+      "MemAvailable_KiB": 18746220
+    },
+    {
+      "since_start_ns": 6524062047,
+      "MemAvailable_KiB": 18746584
+    },
+    {
+      "since_start_ns": 6562482239,
+      "MemAvailable_KiB": 18746584
+    },
+    {
+      "since_start_ns": 6601819140,
+      "MemAvailable_KiB": 18743432
+    },
+    {
+      "since_start_ns": 6640730663,
+      "MemAvailable_KiB": 18745616
+    },
+    {
+      "since_start_ns": 6683200405,
+      "MemAvailable_KiB": 18746832
+    },
+    {
+      "since_start_ns": 6726299536,
+      "MemAvailable_KiB": 18747084
+    },
+    {
+      "since_start_ns": 6765782170,
+      "MemAvailable_KiB": 18747596
+    },
+    {
+      "since_start_ns": 6803841036,
+      "MemAvailable_KiB": 18744868
+    },
+    {
+      "since_start_ns": 6845232767,
+      "MemAvailable_KiB": 18745108
+    },
+    {
+      "since_start_ns": 6884041669,
+      "MemAvailable_KiB": 18739604
+    },
+    {
+      "since_start_ns": 6923593963,
+      "MemAvailable_KiB": 18744084
+    },
+    {
+      "since_start_ns": 6964217415,
+      "MemAvailable_KiB": 18744812
+    },
+    {
+      "since_start_ns": 7005198316,
+      "MemAvailable_KiB": 18737236
+    },
+    {
+      "since_start_ns": 7045597327,
+      "MemAvailable_KiB": 18738948
+    },
+    {
+      "since_start_ns": 7086764218,
+      "MemAvailable_KiB": 18737496
+    },
+    {
+      "since_start_ns": 7126712304,
+      "MemAvailable_KiB": 18735676
+    },
+    {
+      "since_start_ns": 7167516544,
+      "MemAvailable_KiB": 18739572
+    },
+    {
+      "since_start_ns": 7205853401,
+      "MemAvailable_KiB": 18739572
+    },
+    {
+      "since_start_ns": 7247623251,
+      "MemAvailable_KiB": 18740972
+    },
+    {
+      "since_start_ns": 7287793032,
+      "MemAvailable_KiB": 18740368
+    },
+    {
+      "since_start_ns": 7327200015,
+      "MemAvailable_KiB": 18738420
+    },
+    {
+      "since_start_ns": 7367720804,
+      "MemAvailable_KiB": 18739656
+    },
+    {
+      "since_start_ns": 7408487053,
+      "MemAvailable_KiB": 18737724
+    },
+    {
+      "since_start_ns": 7447852217,
+      "MemAvailable_KiB": 18738088
+    },
+    {
+      "since_start_ns": 7487819298,
+      "MemAvailable_KiB": 18736132
+    },
+    {
+      "since_start_ns": 7527212855,
+      "MemAvailable_KiB": 18734848
+    },
+    {
+      "since_start_ns": 7568514458,
+      "MemAvailable_KiB": 18736304
+    },
+    {
+      "since_start_ns": 7606930212,
+      "MemAvailable_KiB": 18735236
+    },
+    {
+      "since_start_ns": 7645839832,
+      "MemAvailable_KiB": 18731980
+    },
+    {
+      "since_start_ns": 7683111092,
+      "MemAvailable_KiB": 18732484
+    },
+    {
+      "since_start_ns": 7720690769,
+      "MemAvailable_KiB": 18734392
+    },
+    {
+      "since_start_ns": 7759862981,
+      "MemAvailable_KiB": 18735736
+    },
+    {
+      "since_start_ns": 7799287145,
+      "MemAvailable_KiB": 18740060
+    },
+    {
+      "since_start_ns": 7839094598,
+      "MemAvailable_KiB": 18736600
+    },
+    {
+      "since_start_ns": 7879439998,
+      "MemAvailable_KiB": 18737024
+    },
+    {
+      "since_start_ns": 7920645922,
+      "MemAvailable_KiB": 18734020
+    },
+    {
+      "since_start_ns": 7961833992,
+      "MemAvailable_KiB": 18729640
+    },
+    {
+      "since_start_ns": 8002411317,
+      "MemAvailable_KiB": 18729252
+    },
+    {
+      "since_start_ns": 8042043521,
+      "MemAvailable_KiB": 18729016
+    },
+    {
+      "since_start_ns": 8083221282,
+      "MemAvailable_KiB": 18729080
+    },
+    {
+      "since_start_ns": 8125107309,
+      "MemAvailable_KiB": 18721112
+    },
+    {
+      "since_start_ns": 8165987783,
+      "MemAvailable_KiB": 18720196
+    },
+    {
+      "since_start_ns": 8206262251,
+      "MemAvailable_KiB": 18722848
+    },
+    {
+      "since_start_ns": 8245674543,
+      "MemAvailable_KiB": 18738448
+    },
+    {
+      "since_start_ns": 8287245640,
+      "MemAvailable_KiB": 18739568
+    },
+    {
+      "since_start_ns": 8327932531,
+      "MemAvailable_KiB": 18743832
+    },
+    {
+      "since_start_ns": 8368072637,
+      "MemAvailable_KiB": 18743616
+    },
+    {
+      "since_start_ns": 8409579735,
+      "MemAvailable_KiB": 18747376
+    },
+    {
+      "since_start_ns": 8450594600,
+      "MemAvailable_KiB": 18744820
+    },
+    {
+      "since_start_ns": 8493371367,
+      "MemAvailable_KiB": 18739604
+    },
+    {
+      "since_start_ns": 8535271662,
+      "MemAvailable_KiB": 18739172
+    },
+    {
+      "since_start_ns": 8574240603,
+      "MemAvailable_KiB": 18736960
+    },
+    {
+      "since_start_ns": 8613626726,
+      "MemAvailable_KiB": 18730516
+    },
+    {
+      "since_start_ns": 8659555941,
+      "MemAvailable_KiB": 18726268
+    },
+    {
+      "since_start_ns": 8712444188,
+      "MemAvailable_KiB": 18700756
+    },
+    {
+      "since_start_ns": 8766108890,
+      "MemAvailable_KiB": 18696068
+    },
+    {
+      "since_start_ns": 8820440342,
+      "MemAvailable_KiB": 18685920
+    },
+    {
+      "since_start_ns": 8874196335,
+      "MemAvailable_KiB": 18679196
+    },
+    {
+      "since_start_ns": 8928825064,
+      "MemAvailable_KiB": 18670900
+    },
+    {
+      "since_start_ns": 8982516616,
+      "MemAvailable_KiB": 18657600
+    },
+    {
+      "since_start_ns": 9036948416,
+      "MemAvailable_KiB": 18653232
+    },
+    {
+      "since_start_ns": 9091581212,
+      "MemAvailable_KiB": 18652488
+    },
+    {
+      "since_start_ns": 9147241044,
+      "MemAvailable_KiB": 18689252
+    },
+    {
+      "since_start_ns": 9200189884,
+      "MemAvailable_KiB": 18694360
+    },
+    {
+      "since_start_ns": 9252402355,
+      "MemAvailable_KiB": 18677976
+    },
+    {
+      "since_start_ns": 9307109691,
+      "MemAvailable_KiB": 18662956
+    },
+    {
+      "since_start_ns": 9361502087,
+      "MemAvailable_KiB": 18662716
+    },
+    {
+      "since_start_ns": 9414118304,
+      "MemAvailable_KiB": 18668272
+    },
+    {
+      "since_start_ns": 9468483809,
+      "MemAvailable_KiB": 18682736
+    },
+    {
+      "since_start_ns": 9523378086,
+      "MemAvailable_KiB": 18677280
+    },
+    {
+      "since_start_ns": 9577636029,
+      "MemAvailable_KiB": 18665308
+    },
+    {
+      "since_start_ns": 9632500941,
+      "MemAvailable_KiB": 18661520
+    },
+    {
+      "since_start_ns": 9687115854,
+      "MemAvailable_KiB": 18659600
+    },
+    {
+      "since_start_ns": 9740768203,
+      "MemAvailable_KiB": 18654092
+    },
+    {
+      "since_start_ns": 9794714062,
+      "MemAvailable_KiB": 18652968
+    },
+    {
+      "since_start_ns": 9849110325,
+      "MemAvailable_KiB": 18646360
+    },
+    {
+      "since_start_ns": 9902989309,
+      "MemAvailable_KiB": 18628740
+    },
+    {
+      "since_start_ns": 9956346264,
+      "MemAvailable_KiB": 18609036
+    },
+    {
+      "since_start_ns": 10010107307,
+      "MemAvailable_KiB": 18586360
+    },
+    {
+      "since_start_ns": 10064108129,
+      "MemAvailable_KiB": 18569624
+    },
+    {
+      "since_start_ns": 10117908265,
+      "MemAvailable_KiB": 18564924
+    },
+    {
+      "since_start_ns": 10172091318,
+      "MemAvailable_KiB": 18562404
+    },
+    {
+      "since_start_ns": 10226578993,
+      "MemAvailable_KiB": 18562404
+    },
+    {
+      "since_start_ns": 10280347139,
+      "MemAvailable_KiB": 18560820
+    },
+    {
+      "since_start_ns": 10335899238,
+      "MemAvailable_KiB": 18488304
+    },
+    {
+      "since_start_ns": 10393114835,
+      "MemAvailable_KiB": 18539592
+    },
+    {
+      "since_start_ns": 10447964608,
+      "MemAvailable_KiB": 18539360
+    },
+    {
+      "since_start_ns": 10503743943,
+      "MemAvailable_KiB": 18539360
+    },
+    {
+      "since_start_ns": 10559576708,
+      "MemAvailable_KiB": 18535264
+    },
+    {
+      "since_start_ns": 10616408425,
+      "MemAvailable_KiB": 18532860
+    },
+    {
+      "since_start_ns": 10672510365,
+      "MemAvailable_KiB": 18504068
+    },
+    {
+      "since_start_ns": 10730112616,
+      "MemAvailable_KiB": 18433904
+    },
+    {
+      "since_start_ns": 10788313369,
+      "MemAvailable_KiB": 18452952
+    },
+    {
+      "since_start_ns": 10845097217,
+      "MemAvailable_KiB": 18439684
+    },
+    {
+      "since_start_ns": 10901666392,
+      "MemAvailable_KiB": 18435688
+    },
+    {
+      "since_start_ns": 10957673655,
+      "MemAvailable_KiB": 18423244
+    },
+    {
+      "since_start_ns": 11013326022,
+      "MemAvailable_KiB": 18422020
+    },
+    {
+      "since_start_ns": 11069056926,
+      "MemAvailable_KiB": 18421544
+    },
+    {
+      "since_start_ns": 11125009366,
+      "MemAvailable_KiB": 18419492
+    },
+    {
+      "since_start_ns": 11180750008,
+      "MemAvailable_KiB": 18416772
+    },
+    {
+      "since_start_ns": 11237794564,
+      "MemAvailable_KiB": 18416064
+    },
+    {
+      "since_start_ns": 11294189954,
+      "MemAvailable_KiB": 18460336
+    },
+    {
+      "since_start_ns": 11351007926,
+      "MemAvailable_KiB": 18445060
+    },
+    {
+      "since_start_ns": 11407221635,
+      "MemAvailable_KiB": 18433564
+    },
+    {
+      "since_start_ns": 11463968393,
+      "MemAvailable_KiB": 18431500
+    },
+    {
+      "since_start_ns": 11519109913,
+      "MemAvailable_KiB": 18427524
+    },
+    {
+      "since_start_ns": 11574766027,
+      "MemAvailable_KiB": 18427780
+    },
+    {
+      "since_start_ns": 11630939390,
+      "MemAvailable_KiB": 18428060
+    },
+    {
+      "since_start_ns": 11687988555,
+      "MemAvailable_KiB": 18428012
+    },
+    {
+      "since_start_ns": 11744790146,
+      "MemAvailable_KiB": 18428576
+    },
+    {
+      "since_start_ns": 11801375362,
+      "MemAvailable_KiB": 18428988
+    },
+    {
+      "since_start_ns": 11855901789,
+      "MemAvailable_KiB": 18428580
+    },
+    {
+      "since_start_ns": 11911337670,
+      "MemAvailable_KiB": 18428624
+    },
+    {
+      "since_start_ns": 11967108198,
+      "MemAvailable_KiB": 18426548
+    },
+    {
+      "since_start_ns": 12021195723,
+      "MemAvailable_KiB": 18426344
+    },
+    {
+      "since_start_ns": 12076444073,
+      "MemAvailable_KiB": 18426140
+    },
+    {
+      "since_start_ns": 12131001198,
+      "MemAvailable_KiB": 18430528
+    },
+    {
+      "since_start_ns": 12186067025,
+      "MemAvailable_KiB": 18429704
+    },
+    {
+      "since_start_ns": 12241891395,
+      "MemAvailable_KiB": 18424648
+    },
+    {
+      "since_start_ns": 12298737028,
+      "MemAvailable_KiB": 18424704
+    },
+    {
+      "since_start_ns": 12353631525,
+      "MemAvailable_KiB": 18420780
+    },
+    {
+      "since_start_ns": 12408850961,
+      "MemAvailable_KiB": 18420652
+    },
+    {
+      "since_start_ns": 12463865884,
+      "MemAvailable_KiB": 18420244
+    },
+    {
+      "since_start_ns": 12518678757,
+      "MemAvailable_KiB": 18419216
+    },
+    {
+      "since_start_ns": 12573614231,
+      "MemAvailable_KiB": 18419060
+    },
+    {
+      "since_start_ns": 12628699826,
+      "MemAvailable_KiB": 18422184
+    },
+    {
+      "since_start_ns": 12684116321,
+      "MemAvailable_KiB": 18420788
+    },
+    {
+      "since_start_ns": 12738698963,
+      "MemAvailable_KiB": 18414760
+    },
+    {
+      "since_start_ns": 12796109365,
+      "MemAvailable_KiB": 18415660
+    },
+    {
+      "since_start_ns": 12851397359,
+      "MemAvailable_KiB": 18409928
+    },
+    {
+      "since_start_ns": 12907914557,
+      "MemAvailable_KiB": 18410176
+    },
+    {
+      "since_start_ns": 12965467727,
+      "MemAvailable_KiB": 18409928
+    },
+    {
+      "since_start_ns": 13019719920,
+      "MemAvailable_KiB": 18409512
+    },
+    {
+      "since_start_ns": 13075645379,
+      "MemAvailable_KiB": 18408492
+    },
+    {
+      "since_start_ns": 13131120614,
+      "MemAvailable_KiB": 18408204
+    },
+    {
+      "since_start_ns": 13186319611,
+      "MemAvailable_KiB": 18412044
+    },
+    {
+      "since_start_ns": 13245114167,
+      "MemAvailable_KiB": 18412064
+    },
+    {
+      "since_start_ns": 13302911364,
+      "MemAvailable_KiB": 18411872
+    },
+    {
+      "since_start_ns": 13361119310,
+      "MemAvailable_KiB": 18407872
+    },
+    {
+      "since_start_ns": 13415002201,
+      "MemAvailable_KiB": 18404020
+    },
+    {
+      "since_start_ns": 13470897764,
+      "MemAvailable_KiB": 18393040
+    },
+    {
+      "since_start_ns": 13523988711,
+      "MemAvailable_KiB": 18393072
+    },
+    {
+      "since_start_ns": 13578619564,
+      "MemAvailable_KiB": 18715156
+    },
+    {
+      "since_start_ns": 13632215376,
+      "MemAvailable_KiB": 18713968
+    },
+    {
+      "since_start_ns": 13686740020,
+      "MemAvailable_KiB": 18714000
+    },
+    {
+      "since_start_ns": 13742605406,
+      "MemAvailable_KiB": 18706184
+    },
+    {
+      "since_start_ns": 13800147134,
+      "MemAvailable_KiB": 18706072
+    },
+    {
+      "since_start_ns": 13863771141,
+      "MemAvailable_KiB": 18868660
+    },
+    {
+      "since_start_ns": 13920800599,
+      "MemAvailable_KiB": 18867896
+    },
+    {
+      "since_start_ns": 13974763129,
+      "MemAvailable_KiB": 18761624
+    },
+    {
+      "since_start_ns": 14030005718,
+      "MemAvailable_KiB": 18777808
+    },
+    {
+      "since_start_ns": 14084217095,
+      "MemAvailable_KiB": 18760560
+    },
+    {
+      "since_start_ns": 14139305695,
+      "MemAvailable_KiB": 18702572
+    },
+    {
+      "since_start_ns": 14194117958,
+      "MemAvailable_KiB": 18680484
+    },
+    {
+      "since_start_ns": 14250446132,
+      "MemAvailable_KiB": 18648628
+    },
+    {
+      "since_start_ns": 14304120512,
+      "MemAvailable_KiB": 18626560
+    },
+    {
+      "since_start_ns": 14360458905,
+      "MemAvailable_KiB": 18608344
+    },
+    {
+      "since_start_ns": 14415117680,
+      "MemAvailable_KiB": 18596268
+    },
+    {
+      "since_start_ns": 14469589905,
+      "MemAvailable_KiB": 18585696
+    },
+    {
+      "since_start_ns": 14524752875,
+      "MemAvailable_KiB": 18582236
+    },
+    {
+      "since_start_ns": 14579746137,
+      "MemAvailable_KiB": 18580988
+    },
+    {
+      "since_start_ns": 14634786026,
+      "MemAvailable_KiB": 18576652
+    },
+    {
+      "since_start_ns": 14688791046,
+      "MemAvailable_KiB": 18604024
+    },
+    {
+      "since_start_ns": 14742647618,
+      "MemAvailable_KiB": 18603800
+    },
+    {
+      "since_start_ns": 14797105025,
+      "MemAvailable_KiB": 18611644
+    },
+    {
+      "since_start_ns": 14850492317,
+      "MemAvailable_KiB": 18608844
+    },
+    {
+      "since_start_ns": 14903876383,
+      "MemAvailable_KiB": 18608116
+    },
+    {
+      "since_start_ns": 14957600216,
+      "MemAvailable_KiB": 18607876
+    },
+    {
+      "since_start_ns": 15015171540,
+      "MemAvailable_KiB": 18607552
+    },
+    {
+      "since_start_ns": 15066109792,
+      "MemAvailable_KiB": 18607716
+    },
+    {
+      "since_start_ns": 15120315097,
+      "MemAvailable_KiB": 18606708
+    },
+    {
+      "since_start_ns": 15173737676,
+      "MemAvailable_KiB": 18688376
+    },
+    {
+      "since_start_ns": 15227619565,
+      "MemAvailable_KiB": 18748748
+    }
+  ]
+}

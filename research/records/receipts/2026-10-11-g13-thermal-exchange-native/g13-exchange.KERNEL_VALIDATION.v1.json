@@ -1,0 +1,74 @@
+{
+  "kernel_accepted": true,
+  "compiler_exit": 0,
+  "compiler_wall_ns": 12523365926,
+  "axioms": {
+    "Holonics.Physics.Thermal.Exchange.first_law": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Physics.Thermal.Exchange.productionRate_eq_zero_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Physics.Thermal.Exchange.hasDerivAt_entropy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Physics.Thermal.Exchange.energy_conserved_of_equal_capacity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Physics.Thermal.Exchange.exchange_entropy_enclosure": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Physics.Thermal.Exchange.exchange_entropy_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Physics.Thermal.Exchange.overshoot_destroys_entropy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Physics.Thermal.Exchange.cell_entropy_lt_reservoir": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Physics.Thermal.Exchange.drawn_cell_entropy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Physics.Thermal.Exchange.finite_bath_destroys_entropy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Physics.Thermal.Exchange.finite_bath_fixture": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Physics.Thermal.Exchange.reservoir_entropy_limit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "selector_count_matches": true,
+  "standard_axioms_only": true,
+  "metadata_unchanged": true,
+  "broad_library_checked": false,
+  "fresh_target_built": true,
+  "raw_stdout_retained": true,
+  "query_filter": "Exact owner namespace only; cached dependency query logs retained but excluded"
+}

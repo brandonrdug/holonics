@@ -1,0 +1,40 @@
+{
+  "target": "Holonics.Physics.Thermal",
+  "wall_ns": 9209189450,
+  "projection_ns": 60000000000,
+  "peak_RSS_KiB": 443232,
+  "module_count": 5139,
+  "bound_path_count": 31477,
+  "source_prefix_inferred_absence_count": 73234,
+  "complete_ordered_import_part_seal": true,
+  "actual_namespace_lookup_verified": true,
+  "compiler_launched": false,
+  "events": [
+    {
+      "phase": "load only reusable source-SHA headers and present-part byte identities",
+      "wall_ns": 1278506144,
+      "upstream_path_rows_not_individually_validated": 65680,
+      "reusable_present_paths": 63712,
+      "reusable_headers": 10819
+    },
+    {
+      "phase": "resolve and seal every consumed source and ordered object part",
+      "wall_ns": 4057522516,
+      "module_count": 5139,
+      "bound_path_count": 31469,
+      "reused_headers": 5138,
+      "freshly_parsed_headers": 1
+    },
+    {
+      "phase": "independent namespace validation and complete selected metadata postcheck",
+      "wall_ns": 2151956851
+    },
+    {
+      "phase": "serialize complete reduced current graph",
+      "wall_ns": 1720750909,
+      "bytes": 57672960
+    }
+  ],
+  "unused_upstream_paths_not_reverified": 65680,
+  "same_source_claims_and_resource_enforcement": true
+}
