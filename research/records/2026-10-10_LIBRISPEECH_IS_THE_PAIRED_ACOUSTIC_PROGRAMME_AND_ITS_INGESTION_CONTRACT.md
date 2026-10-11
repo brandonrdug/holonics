@@ -1908,3 +1908,21 @@ review pending at the R3 pin]
         resampling.
     - **The scope.** A first balanced test of paired alignment on two held utterances. There is no generalization or
       decoded-sentence claim. Its workload and deadline come from measured units under the S4 contract before launch.
+- **S6, the execution contract amended for every later launch** (the user's direct steering relayed by Codex
+  c5f4f9d6, 11:28 UTC; recorded before any later launch). Repeated aborts for minor misses in empirical stage-time
+  forecasts were themselves blocking the research.
+  - **Hard limits:**
+    - one fixed whole-command wall deadline, derived from the measured workload and justified with its cost;
+    - the actual shared aggregate memory ceiling, `2³³` bytes (8 GiB) including metadata, with job and metadata
+      allocations taken from the measured full workload.
+    - The deadline stays fixed after launch, and a run that passes it is incomplete. A longer justified run is
+      authorized, with no copied 180 s cap.
+  - **Telemetry, not abort triggers:** per-unit and per-stage time estimates (passages, blocks, acquisition, inner
+    timers). Deviations are logged beside the result, and healthy computation finishes within the whole budget.
+    - A hard per-unit limit needs an explicit hazard or workload rationale, with an allowance derived from the measured
+      timing variability. Never a raw prior maximum or an arbitrary factor.
+  - **What still fails honestly:** native assertions and refusals; the population, producer, freeze, source and logit
+    guards; and the scientific gates (`Δ > 0` and both columns).
+  - **Every earlier label stands:** `d8`'s whole batch INCOMPLETE; S3 functional conformance with its protocol failure;
+    the independent `859bbadc` corpus read INCOMPLETE at its first unit; and the S5 cost read and the full S5 read, both
+    launched under S4 before this steering, keep S4.
