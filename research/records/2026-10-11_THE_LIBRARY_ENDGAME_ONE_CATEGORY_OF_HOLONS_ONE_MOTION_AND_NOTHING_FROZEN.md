@@ -201,6 +201,41 @@ is the modal decomposition of what it reflects.
   form is built.
 - **Not claimed here.** The full globe theorem (#62) and an atomic-spectrum identification.
 
+## 3c. Cones, necks and colour (Brandon, October 11, 17:02)
+
+[project-postulate] Brandon, verbatim:
+
+> relativity comes in with the tubes, the direction you're going in is converging as a cone where you are
+> effectively the coda of the emanating perturbation, you appear as a tail to something you move toward because you
+> are propagating light but you are also experiencing their emanation converge toward you, there are chaining
+> holographic cones like hourglasses/necks where the varying spectral perturbations wind around the cones with
+> characteristic geometries in their frequencies and crossing patterns, I think our color theorems kick-in there and
+> that's where the spectral gaps are actually perceived and measured; whatever the object I'm going for with the
+> friction and toroidal/helical intersecting geometries and waves is here mathematically is the same thing you'd
+> ultimately come to in order to describe consciousness and qualia about intersecting rays/waves of action
+> transport.
+
+[interpretation; agent-inferred; each owner named] Read on owned objects:
+
+| Lens | Object | Owner |
+|---|---|---|
+| relativity comes in with the tubes | the tube's causal cone: every run's change stays within one hop per tick (`supp(run_n x − run_n y) ⊆ [lo − n, hi + n]`). A boost is the Doppler chart `(u, v) ↦ (ku, k⁻¹v)`, and speeds stay below the ladder speed `1/√(L′C′)` | atlas `wave.lattice-cone`, `lorentz.doppler-ratio-chart`, `lorentz.velocity-cone`, `em.light-speed-constitution` |
+| you are the coda of the emanating perturbation | a receiver is the apex of its past cone, where the emanations it receives converge, and the base of its future cone. Reception changes both participants (`I_C(\|H_S⟩, \|H_R⟩)`), so every receiver is at once a coda (the tail of what reaches it) and a prelude (its own emanation) | `receiver::reception`; §3's plural codas |
+| chaining holographic cones like hourglasses and necks | a neck of inner width `r` bounds every transfer through it, `rank(C X B) ≤ r`; a pinhole is rank one. A point focus has transverse extent `0` and angular extent `> 0`, with phase area unchanged: at the waist position turns into angle, and what passes is carried as angular (spectral) content | atlas `tube.neck-rank-bound`, `tube.full-rank-ports-read-neck`, `tube.point-focus-angular-spread`, `tube.closed-neck-silent` |
+| spectral perturbations wind around the cones with crossing patterns | strands on helices crossing at contacts. Crossing changes move the linking number by `±2`, and a duplex passage carries its linking | Lean `Transport/HelicalCode.{sum_crossingChange_eq_pm_two, duplex_passage_linking}` |
+| our colour theorems | two owners: (1) colour as a receiver's projection of a spectrum, where `(1, i)` and `(i, 1)` have equal colour and different timbre (metamers are the receiver's kernel on spectra); (2) quandle colourings of crossing diagrams, where the pivot fixes itself and self-distributivity interchanges crossings | atlas `wave.metamer-unison`, `coupling.holonic-unknotting`; Lean `Geometry/HolonicUnknotting` |
+| where spectral gaps are perceived and measured | at the neck: the neck's rank bound and the receiver's metamer quotient decide which spectral distinctions cross. A gap is perceived where the modes on its two sides map to different colours through the neck | the two rows above; §3b's causal chord |
+| consciousness and qualia | Brandon's intended reading of the same object: intersecting rays and waves of action transport. It is recorded as his ontology, not as a claim of this record | none; no owner is asserted |
+
+[agent-inferred] **What it changes.** It adds two terms to L7's globe receiver.
+- **The neck.** A receiver behind a neck of inner width `r` reports at most `r` independent modal readings
+  (`tube.neck-rank-bound`).
+- **The colour.** Its perceived classes are the metamer classes of the spectra it receives: the receiver's
+  kernel on spectra, reported explicitly, never hidden in a scalar.
+- **Acceptance.** L7's acceptance gains a third observation: two different spectra of equal colour at the receiver
+  are reported as one perceived class, with their difference in the kernel, and a spectral gap through a pinhole
+  is read as rank one.
+
 ## 4. Where the source contradicts the ontology
 
 [definition; source-inspected at `62f38ff73`] Each item is a concrete line, not an inference about absent
@@ -433,6 +468,9 @@ owners. Each criterion is an equation or an executable comparison, never a score
    - **Acceptance:** two receivers of coprime periods on one passage report their own codas, and the joint
      clock's coda is one of them. A globe receiver's reflection of a two-mode arrival reports the two
      excited modes exactly, and nothing on an unexcited mode.
+   - **Neck and colour (§3c):** behind a neck of width `r`, at most `r` independent readings. Two spectra
+     of equal colour are reported as one perceived class, with their difference in the receiver's
+     kernel.
 
 [agent-inferred] **The work is split by owner.**
 - L1 and L6 touch disjoint owners from L2, so they run in parallel with it, each in its own worktree and
