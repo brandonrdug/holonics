@@ -403,7 +403,10 @@ owners. Each criterion is an equation or an executable comparison, never a score
        - The joint read compares and deposits, stepping `ReceivingMap(2)`. Strand A's read alone stepped no
          locus.
      - **Not shown:**
-       - a source-port step on this field (no deposit moved a source port);
+       - a source-port step on this field. No deposit moved a source port, and the cause is located: strand A's
+         port (ring 1) lies outside the receiver's reached diamond at depth 2. Strand A's refine and compare
+         reach `[Junction(2), Conductance(1), SourcePort(2), ReceivingMap(2)]`, with an open path at exponent
+         `0` and a code length of exactly `3` bits. The return is limited by the causal cone, not frozen;
        - the staggered, chunked, reframed and leaky conditions;
        - a cold remount of several strand moments (`reference/passage.rs` saves at most one moment);
        - two strands entering one ring.

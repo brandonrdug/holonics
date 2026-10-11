@@ -178,8 +178,14 @@ fn two_strands_stay_addressed_and_their_joint_read_is_the_union_of_their_moments
 
     // Strand A's own read and the joint read each refine, compare and deposit.
     let phases = resident.admitted()[0].clone();
-    let (pending, _) = reference.refine(&mut resident, &id_a, &phases).unwrap();
-    let (staged, _) = reference.compare(&mut resident, pending, &target_a).unwrap();
+    let (pending, refined) = reference.refine(&mut resident, &id_a, &phases).unwrap();
+    if let crate::hnn::port::ReceiptDetail::Refine { reached, path, .. } = &refined.receipt.detail {
+        println!("L2 strand A refine: reached {reached:?}; path {path:?}");
+    }
+    let (staged, compared) = reference.compare(&mut resident, pending, &target_a).unwrap();
+    if let crate::hnn::port::ReceiptDetail::Compare { reached, code_length, .. } = &compared.receipt.detail {
+        println!("L2 strand A compare: reached {reached:?}; code length {code_length:?}");
+    }
     let alone = reference.deposit(&mut resident, staged).unwrap().deposit.into_present().unwrap();
     println!("L2 strand A alone: steps {:?}; vanished {:?}", alone.steps.iter().map(|(l, _)| *l).collect::<Vec<_>>(), alone.vanished);
 
