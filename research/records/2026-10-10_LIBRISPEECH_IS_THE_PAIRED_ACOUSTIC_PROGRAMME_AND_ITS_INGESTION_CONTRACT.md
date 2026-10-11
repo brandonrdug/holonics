@@ -334,10 +334,15 @@ validation to be requested.)
 
 **The read.** The first utterance of each of the first three training speakers in sorted order (`19-198-0000`,
 `26-495-0000`, `27-123349-0000`), declared before reading, on 24 rings with 12 threads.
-- Walls: `36085224231`, `163741090447` and `209012055602` ns, against projections of 65, 321 and 421 s and deadlines
-  of 90, 360 and 470 s.
-- Peak resident sets: 320276, 1444780 and 1874784 KiB. The projection said under 600 MiB; the column, power and
-  reading caches were not in it. That projection error is recorded.
+- Walls: `36085224231`, `163741090447` and `209012055602` ns, within the launched guards of 90, 360 and 470 s.
+- The exact projections were `2 × regions × 32690590520/197` ns: `65381181040`, `63288983246720/197` and
+  `82968718739760/197` ns. The measured-over-projected ratios are in the receipt.
+- **Two projection misses, recorded.**
+  - Ring 23's full span on the first utterance, `36080861124` ns, exceeds the pilot span `32690590520` ns that was taken
+    as the per-unit upper bound: the pilot ran alone, and the full read ran beside 11 other rings.
+  - Memory was projected under 600 MiB from one ring's pilot peak, but the model omitted the extent-dependent retained
+    state: each ring's forward and flipped readings and transports for the whole utterance, and the column and power
+    caches. The peaks were 320276, 1444780 and 1874784 KiB, growing with the utterance's extent.
 - Every region's identities held. The sign flip negated every corrected moment and every raw lattice moment exactly,
   and left every transport identical.
 - **Decision: not refused.** On no ring of any utterance do near-identity transports (`|turn| < π/4`) reach 9/10. They

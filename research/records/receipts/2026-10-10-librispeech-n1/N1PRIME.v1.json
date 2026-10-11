@@ -31,16 +31,15 @@
  "consumer_equations": "every region: x_end - A^R x_start - e_R = K_R a (e_R streamed on resident A^(R-1-j)V columns from the kernel's integer remainder changes); Horner p(A)B = K_R a on the first and every 64th region; the sign-flipped utterance's corrected moments exactly negated and its transports identical",
  "decision_rule": "refused if on every ring and utterance at least 9/10 of the transports are near-identity (quadrant 0 or 3 nearer the H axis: |turn| < pi/4)",
  "development_units": "units 1-5 incomplete at a fixed 120 s (realization changed each time, no limit raised); unit 6 named the bottleneck (relative transport 16621935064 of ring 12's 19712806570 ns forward read); unit 7 after the integer rewrite (ring 12 span 11138883168 ns, classes identical); unit 8 ring 23 alone 32690590520 ns for 197 regions, peak RSS 42016 KiB",
- "projection": "ring 23's per-region cost (32690590520/197 ns, forward and flip) as every ring's upper bound; 24 rings heaviest first on 12 threads; per-utterance 65/321/421 s, deadlines 90/360/470 s; memory projected under 600 MiB",
+ "projection": "ring 23's pilot per-region cost, 32690590520/197 ns (forward and flip), as every ring's upper bound; 24 rings heaviest first on 12 threads, so each utterance's projection is 2 x regions x 32690590520/197 ns; the guards launched were 90, 360 and 470 s",
  "reads": [
   {
    "utterance": "19-198-0000",
    "exit": 0,
    "wall_ns": 36085224231,
    "peak_rss_kib": 320276,
-   "projection_s": 65,
    "deadline_s": 90,
-   "measured_over_projected": "36085224231/65000000000",
+   "measured_over_projected": "5155032033/9340168720",
    "rings": [
     {
      "ring": 0,
@@ -595,16 +594,16 @@
      "ring_span_ns": 36080861124
     }
    ],
-   "refused_by_rule": false
+   "refused_by_rule": false,
+   "projection_ns": "65381181040"
   },
   {
    "utterance": "26-495-0000",
    "exit": 0,
    "wall_ns": 163741090447,
    "peak_rss_kib": 1444780,
-   "projection_s": 321,
    "deadline_s": 360,
-   "measured_over_projected": "163741090447/321000000000",
+   "measured_over_projected": "2932454074369/5753543931520",
    "rings": [
     {
      "ring": 0,
@@ -1159,16 +1158,16 @@
      "ring_span_ns": 163717392596
     }
    ],
-   "refused_by_rule": false
+   "refused_by_rule": false,
+   "projection_ns": "63288983246720/197"
   },
   {
    "utterance": "27-123349-0000",
    "exit": 0,
    "wall_ns": 209012055602,
    "peak_rss_kib": 1874784,
-   "projection_s": 421,
    "deadline_s": 470,
-   "measured_over_projected": "209012055602/421000000000",
+   "measured_over_projected": "2941098210971/5926337052840",
    "rings": [
     {
      "ring": 0,
@@ -1723,9 +1722,11 @@
      "ring_span_ns": 208984180474
     }
    ],
-   "refused_by_rule": false
+   "refused_by_rule": false,
+   "projection_ns": "82968718739760/197"
   }
  ],
- "memory_projection_miss": "projected under 600 MiB; measured peaks 320276, 1444780 and 1874784 KiB (column and power caches for each extent and the whole utterance's readings, forward and flipped, held per ring, 12 rings concurrent); the projection error is recorded",
- "decision": "not refused: on no ring of any utterance do near-identity transports reach 9/10 (from 30/196 to 348/1268). The face reads movement beyond the bank's free evolution; whether it carries learnable recording structure is the next loop's (the field's own keys on this face)."
+ "memory_projection_miss": "projected under 600 MiB from one ring's pilot peak; the model omitted the extent-dependent retained state (each ring's forward and flipped readings and transports for the whole utterance, and the column and power caches per extent, 12 rings concurrent). Measured peaks 320276, 1444780 and 1874784 KiB grow with the utterance's extent",
+ "decision": "not refused: on no ring of any utterance do near-identity transports reach 9/10 (from 30/196 to 348/1268). The face reads movement beyond the bank's free evolution; whether it carries learnable recording structure is the next loop's (the field's own keys on this face).",
+ "per_unit_projection_miss": "ring 23's full span on 19-198-0000, 36080861124 ns for its 197 regions, exceeds the pilot span 32690590520 ns that was taken as the per-unit upper bound (a 12-thread read beside 11 other rings, against the pilot's one); every utterance still finished within its launched guard"
 }
