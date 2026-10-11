@@ -671,14 +671,16 @@ refine that fails leaves the resident's recording, carried change and earlier sl
 ring 12 of `19-198-0000`, with 1 recorded tick per slot (`e_max − 1 = 1`) and the carrier at epoch 1.
 - **The first development unit is incomplete.** It declared 1000 training and 500 held ticks. It hit its 180 s
   timeout (exit 124) before its first progress line at 1000 slots. No limit was raised.
-- **The timing unit**: 40 training and 20 held ticks, wall `202344940` ns, peak 13816 KiB. Per slot, the refine
-  takes `1708090` to `2007701` ns. The `W_phys` step and read take `2805707` to `3716363` ns, rising with the learned
-  map's exact bits, which grow by about 500 bits per step (18976 bits after 39 steps). **The blocker, by its
+- **The timing unit**: 40 training and 20 held ticks, wall `202344940` ns, peak 13816 KiB. Over the 40 printed slots
+  (the training slots), the refine takes `1491725` to `2071932` ns. The `W_phys` step and read take `4940` ns (the
+  first slot, with no step) to `3716363` ns, rising with the learned map's exact bits, which grow by about 500 bits
+  per step (18976 bits after 39 steps). **The blocker, by its
   measurement:** the learned map is carried exactly, with no lattice, so each step's cost grows with its bits, and
   a stream of thousands of slots does not fit.
-- **What the 40 training steps did.** 38 were certified, and every one strictly decreased its own sample's `Φ`;
-  1 had nothing to descend. The own-sample `Φ` moved from dyadic exponents `−20 … −13` before to `−23 … −14` after.
-- **The 20 held ticks.** The learned relation's `Φ` is below the zero relation's at **2 of 20**. The learned `Φ`
+- **What training did.** 40 training slots give 39 compared transitions. 38 were certified steps, every one
+  strictly decreasing its own sample's `Φ`; 1 had nothing to descend. The own-sample `Φ` moved from dyadic exponents `−20 … −13` before to `−23 … −14` after.
+- **The 20 held ticks.** The learned relation's `Φ` is below the zero relation's at **2 of 20**. The receipt keeps
+  exponent histograms and this count, not the per-observation residual series. The learned `Φ`
   lies in exponents `−16 … −11`; the zero relation's (the reading's own energy) in `−17 … −14`. Forty steps of the
   map, each certified on its own sample, predict the next tick's reading worse than predicting nothing. A
   descent on its own sample is not a prediction of the next.
