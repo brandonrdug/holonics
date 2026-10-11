@@ -2171,16 +2171,19 @@ fn pairs_pass(b: u32, pairs: &[(String, String, Vec<i16>, Vec<usize>)], acquisit
         if !deposit {
             assert_eq!(*contact, before, "{id}: a held pair leaves the contact");
         }
-        let moved = matches!(&receipt.deposit, Some(Ok(step)) if step.moved);
+        let outcome = match &receipt.deposit {
+            None => "held (no deposit)".to_string(),
+            Some(Ok(step)) => format!("accepted (moved {}), absorbed {:?}", step.moved, contact.prior_and_absorbed()),
+            Some(Err(refusal)) => format!("REFUSED by the contact's law: {refusal}"),
+        };
         let line = format!(
-            "§pairs {id} ({role}): {} samples, {} transcript labels; Φ {}, leaders {:?}, release {:?}, emitted {:?}, deposit {} (moved {moved}); {} ns",
+            "§pairs {id} ({role}): {} samples, {} transcript labels; Φ {}, leaders {:?}, release {:?}, emitted {:?}, deposit {outcome}; {} ns",
             samples.len(),
             labels.len(),
             receipt.phi,
             receipt.leaders,
             receipt.release,
             receipt.emitted,
-            receipt.deposit.is_some(),
             pair_started.elapsed().as_nanos()
         );
         println!("{line}");

@@ -860,6 +860,9 @@ fn a_driven_transcript_pairs_at_the_endpoint_with_its_producer_frozen() {
             let mut law = before.clone();
             assert_eq!(receipt.deposit, Some(law.receive(&metric, stage.carrier(), &receipt.reading)));
             assert_eq!(contact, law, "{pair}: the contact's cumulative law, once");
+            // The law's outcome is an accepted arrival, not a refusal: one absorbed arrival more.
+            assert!(matches!(receipt.deposit, Some(Ok(_))), "{pair}: the training deposit is accepted");
+            assert_eq!(contact.prior_and_absorbed().1, before.prior_and_absorbed().1 + 1, "{pair}: one absorbed arrival");
         } else {
             assert_eq!(receipt.deposit, None);
             assert_eq!(contact, before, "{pair}: a held pair leaves the contact as it was");
