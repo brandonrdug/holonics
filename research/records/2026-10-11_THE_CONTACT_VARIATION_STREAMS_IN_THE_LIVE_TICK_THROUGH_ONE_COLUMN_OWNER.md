@@ -1,0 +1,119 @@
+# The contact variation streams in the live tick, through one column owner
+
+**Date.** October 11. **Issues.** #73, #63, #62. **Branch.** `claude/streaming-variation-20261011` from
+`2a427d819`. **Join.** The streaming-variation join of the
+[library endgame](2026-10-11_THE_LIBRARY_ENDGAME_ONE_CATEGORY_OF_HOLONS_ONE_MOTION_AND_NOTHING_FROZEN.md)
+(G10, G14 and the cross-medium passage's join 3). **Grades** follow
+[the epistemic grades](../../docs/canon/EPISTEMIC_GRADES.md); each claim below is marked.
+
+## 0. Codex's finding, and what it asked for
+
+[source-checked] At `2a427d819` the HNN's contact material variation advanced its columns from the
+Word's record after the Word had run: `HeldContactVariation::advance_contact_columns` looped
+`for t in 0..word.ticks()` and, for every coordinate, called `Word::contact_first_variation(t, …)`,
+which read the recorded tick `word.passage[t]` (the contacts' states at the tick's start and the
+transit midpoints). CLAUDE.md forbids a per-occurrence state chain and its adjoint tape, not only a
+state kept past a call. The acoustic passage's `Stream` already advanced its columns with the primal
+and read no record.
+
+[definition] The obligation is one owner of the live columns, `J_(t+1) = T_t J_t + b_t(d)`, with
+each medium keeping its own physical adapter law, the HNN's columns advancing inside the Word's tick
+and the acoustic passage's `Stream` consuming the same owner, with no parallel learner and no
+inverse restriction.
+
+## 1. The owner
+
+[definition; agent-inferred] `holon::variation` ([`TickColumns`](../../crates/holonics/src/holon/variation.rs),
+[`ColumnLaw`](../../crates/holonics/src/holon/variation.rs)) holds the directions `d_k` and the
+current column `J_k` of each, nothing else. It was placed in `holon` because the column is the first
+variation of the Holon's executed tick and both consumers (`hnn`, `physics`) already depend on
+`holon`; `receiver::reception` owns the joint step, not its variation.
+- `ColumnLaw<T>::transport(tick, d, J)` is the executed tick's affine map on one column,
+  `T_t J + b_t(d)`, in the column's own chart. A medium supplies it over the tick it just
+  executed. The owner states no operator itself: the HNN's `T_t` is the full signed tick and `b_t` the
+  contact's transit variation; the acoustic passage's is the executed midpoint solve
+  `S J⁺ = R J + (h/2) G′_d (W + W⁺)` with `S`, never `R⁻¹` (`T = S⁻¹R` can be singular).
+- `TickColumns::advance` and `advance_read` are all or none: the complete next population is staged and
+  published only when every column and every reading of the tick succeeded, so a refused tick leaves
+  the columns and the count as they were and a retry never transports a column twice. The tick count
+  is checked before anything is transported and refused with a typed error on overflow (no clamp). The
+  count is bookkeeping, never a receiver's clock.
+- [open] The staged population is the current columns' successor, not a history: the old population
+  is dropped at the publication.
+
+## 2. The HNN consumer
+
+[definition; agent-inferred] The Word's tick takes an optional live hook (`Word::tick_with`,
+`Word::run_live`). After a full tick's balance is closed and recorded, the hook is handed an
+`ExecutedTick`: the tick's index and its place on the refinement's clock (the pump reads it), the
+Word's field and operands, and, as the execute site holds them locally, each contact's state at the
+tick's start and the midpoint the transit executed. The type offers the hook no route to the Word's
+passage record.
+- `HeldContactVariation::run_live` runs the Word and its columns together. For each tick the
+  observer sees the columns entering it, and then `TickColumns::advance` carries them through it with
+  `ContactColumns`, the HNN's adapter law (the existing full signed tick,
+  `prediction::physical_signed_tick`, then `propagation::transit_variation` at the tick's own state
+  and midpoint with zero state variation). The per-tick exact-bit budget and the column-tick budget are
+  the ones the recorded loop applied; the budget is admitted before the Word runs.
+- The station response (`gain.rs`) reads the columns entering each compared tick inside the same
+  pass (`run_with_station_response`), from the tick's own operands. `communicate_contact` calls it in
+  place of `word.run` followed by the recorded advance. The unused `HeldContactVariation::advanced`
+  is deleted, as are `advance_contact_columns` and `Word::contact_first_variation`.
+- `MaterialTangent::step` shares the same tick law (`ExecutedTick::contact_variation`). It is called
+  by its owners beside the Word, after each tick, and so reads the record of the tick just executed
+  (`Word::last_executed`); it refuses any tick but the last. It is not inside the hook and is named
+  here as the one reader of the record by a variation consumer.
+
+## 3. Live equals recorded
+
+[source-checked; measured] The consumer equation is that the columns advanced in the live tick equal the
+columns advanced from the recorded ticks, exactly, at every tick and at the end.
+- **Before the recorded loop was deleted** (commit `def966c7e`), `run_live` carried the recorded loop and
+  refused unless the two agreed at every entering tick and at the end. It held on all ten Word runs the
+  existing fixtures make: the gain fixture's two Words (12 parameters, 3 ticks; nonzero entries at the
+  end 432 and 432, summed over the entering columns 432 and 1224) and eight Words of the physical
+  communication tests (seven with 12 parameters, one with 108; nonzero at the end 144, 144, 192, 144, 144,
+  192, 192 and 4320, entering 216, 414, 486, 216, 414, 552, 552 and 6696). Receipt `cross1.log`.
+- **After**, the recorded loop is gone from the runtime. The control survives as a test: the gain
+  test `the_live_columns_equal_the_columns_advanced_from_the_recorded_ticks` advances the same opening
+  through the Word's recorded ticks by the same law (`Word::executed_at`, `cfg(test)`) and requires
+  the entering columns at every tick, the end, and the hook's states and midpoints to equal the
+  record's, with the readings `(432, 432)` and `(432, 1224)` asserted.
+- [counterexample, scope] The equation is for the exact, unsplit Words `HeldContactVariation` admits
+  (`admit`): a lattice Word, a charted contact or a saturating resonator is refused, as before.
+
+## 4. What stays recorded, and why
+
+[source-checked] The Word still records its passage (`Word::passage`, `Word::fields`) and the HNN is
+not tape-free.
+- The Word's own **reverse sweep of the comparison return** (`pull_back`, `pull_back_full`,
+  `pull_back_continuing`, and `reference::compose_contact` over them) reads `word.passage[t]` in reverse.
+  Its owner is `hnn::port`. That sweep is not this join, and the variation did not need it: the
+  columns stream without it. It remains the span-local tape, whose replacement by a forward
+  mode is the next step of the same law (the acoustic passage did it for its own return in join 3).
+- `MaterialTangent::step` reads the last tick's record (§2).
+- The reception carry crosses between Words as the field's present motion, not a record.
+
+## 5. Lean obligations for #62
+
+- The shared column law `J_(t+1) = T_t J_t + b_t(d)` as one statement over a clocked Holon law: the
+  columns are the first jet of the executed passage along the directions, and `S J⁺ = R J + f` is the
+  same statement for a midpoint tick; the tape-free reverse telescope is
+  `HNN/Propagation.word_variation_exact`, and `φ`, `g` as contractions of `Σ_t z_t z_tᵀ`,
+  `z = (n, J)` are `Holon/QuadraticMoment.contract_quadraticMoment_eq_enumerateQuadraticReceiver`.
+- The live-equals-recorded equation: columns advanced in the tick equal columns advanced from the
+  recorded ticks (a statement about one tick map applied to the same state, equal by construction in
+  exact arithmetic; the work is to state the hook's data as the tick's own).
+
+## 6. Recorded failures checked
+
+- Lesson 1/5 (an authored routine standing in for learning): the owner states no operator, only the
+  recursion; both adapters are the media's own executed tick maps.
+- Lesson 3 (a located cause carried unrepaired into a new consumer): the Word's recorded passage and
+  its reverse sweep are named as the surviving tape, not hidden.
+- Lesson 9 (a refusal answered with a larger limit): no limit was raised; the budgets are the
+  declared ones, admitted before the run.
+- Lesson 11 (a design thought in the programming language): the columns are stated as the first
+  jet of the executed tick along parameters, not as arrays and offsets.
+- Lesson 19 (a sum replaced its series): the equality readings are kept as counts per Word, not one
+  number.

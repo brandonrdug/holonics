@@ -546,34 +546,12 @@ impl HeldContactVariation {
             field: word.field,
             theta: &self.producing,
         };
-        let mut live = Vec::new();
         word.run_live(ticks, &mut |tick| {
             observe(tick, next.columns.columns())?;
-            live.push(next.columns.columns().to_vec());
             next.columns.advance(&law, tick)?;
             next.read_bits()
         })?;
         next.read_bits()?;
-        // [TEMPORARY, to be deleted with the recorded loop in the next commit] The live columns equal
-        // the columns advanced from the Word's recorded ticks, at every tick and at the end.
-        let mut recorded = opened.to_vec();
-        let mut seen = Vec::new();
-        for t in 0..ticks {
-            seen.push(recorded.clone());
-            let tick = word.executed_at(t);
-            for (coordinate, chi) in self.columns.directions().iter().zip(&mut recorded) {
-                *chi = law.transport(&tick, coordinate, chi)?;
-            }
-        }
-        if seen != live || recorded != next.columns.columns() {
-            return refuse("the live columns equal the columns advanced from the recorded ticks");
-        }
-        println!(
-            "live==recorded: ticks {ticks}, parameters {}, nonzero end entries {}, nonzero entering entries {}",
-            recorded.len(),
-            recorded.iter().flat_map(values).filter(|x| !x.is_zero()).count(),
-            seen.iter().flatten().flat_map(values).filter(|x| !x.is_zero()).count(),
-        );
         Ok(next)
     }
 }

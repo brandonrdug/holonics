@@ -3156,7 +3156,10 @@ impl<'c> Word<'c> {
         Ok(balance)
     }
 
-    /// [TEMPORARY, deleted with the recorded loop] Tick `t` as the record holds it.
+    /// Tick `t` as the Word's record holds it: the recorded-tick control of the equation that the
+    /// live columns equal the columns advanced from the recorded ticks. Tests only; no runtime
+    /// consumer reads a tick of the record by index.
+    #[cfg(test)]
     pub(crate) fn executed_at(&self, t: usize) -> ExecutedTick<'_> {
         let record = &self.passage[t];
         ExecutedTick {

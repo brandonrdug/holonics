@@ -616,4 +616,104 @@ mod tests {
         );
         assert!(response.select(&[true]).is_err());
     }
+    /// **The live columns equal the columns advanced from the recorded ticks, exactly.** Each Word
+    /// runs once with its columns advancing in the live tick ([`HeldContactVariation::run_live`]).
+    /// The control then advances the same opening through the Word's recorded ticks
+    /// (`Word::executed_at`, test only) by the same law, and the columns entering every tick and at
+    /// the end must be equal as exact rationals; the nonzero entries are counted so the equality is
+    /// not between zero columns. The tick the hook is handed is the recorded tick's states and
+    /// midpoints (checked against the record, tick by tick).
+    #[test]
+    fn the_live_columns_equal_the_columns_advanced_from_the_recorded_ticks() {
+        let (field, theta, current) = fixture();
+        let phases =
+            ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+        let source = Arc::new(
+            SourceMoment::open(&field, &current)
+                .continued(&field, &current, 0, &[Some(0)])
+                .unwrap(),
+        );
+        let ops = Operands::exact_at_cut(&field, &theta, &current).unwrap();
+        let parameters = 12;
+        let ticks = phases.junction_steps();
+        let budget = VariationBudget {
+            ratios: parameters * values(&EndChange::rest(&field, &ops)).count(),
+            bits: CAMPAIGN_ONE_BUDGET,
+            column_ticks: parameters * ticks * 2,
+        };
+        let held = HeldContactVariation::begin(&field, &theta, &current, None, budget).unwrap();
+        let nonzero = |columns: &[EndChange]| {
+            columns
+                .iter()
+                .flat_map(values)
+                .filter(|x| !x.is_zero())
+                .count()
+        };
+        let mut readings = Vec::new();
+        let mut held = held;
+        let mut carry = None;
+        for _ in 0..2 {
+            let opening = match carry.take() {
+                None => WordOpening::Rest,
+                Some(carry) => WordOpening::Received {
+                    carry,
+                    absorption: Absorption::Nothing,
+                },
+            };
+            let mut word = Word::open_source_exact_received(
+                &field,
+                &theta,
+                &current,
+                source.clone(),
+                &opening,
+            )
+            .unwrap()
+            .0;
+            let opened = held.opened(&word).unwrap();
+            let mut entering = Vec::new();
+            let mut handed = Vec::new();
+            let next = held
+                .run_live(&mut word, ticks, &opened, |tick, columns| {
+                    entering.push(columns.to_vec());
+                    handed.push((
+                        tick.index,
+                        tick.clock,
+                        tick.contact_states.to_vec(),
+                        tick.contact_midpoints.to_vec(),
+                    ));
+                    Ok(())
+                })
+                .unwrap();
+            // The hook was handed the recorded tick's own states and midpoints.
+            assert_eq!(handed.len(), ticks);
+            for (t, (index, clock, states, midpoints)) in handed.iter().enumerate() {
+                let recorded = word.executed_at(t);
+                assert_eq!((*index, *clock), (recorded.index, recorded.clock));
+                assert_eq!(states.as_slice(), recorded.contact_states);
+                assert_eq!(midpoints.as_slice(), recorded.contact_midpoints);
+            }
+            // The control: the opening advanced through the recorded ticks by the same law.
+            let law = ContactColumns {
+                field: &field,
+                theta: &theta,
+            };
+            let mut recorded = opened.clone();
+            for (t, seen) in entering.iter().enumerate() {
+                assert_eq!(&recorded, seen, "the columns entering tick {t}");
+                let tick = word.executed_at(t);
+                for (coordinate, chi) in held.coordinates().iter().zip(&mut recorded) {
+                    *chi = law.transport(&tick, coordinate, chi).unwrap();
+                }
+            }
+            assert_eq!(recorded.as_slice(), next.columns());
+            readings.push((
+                nonzero(next.columns()),
+                entering.iter().map(|columns| nonzero(columns)).sum::<usize>(),
+            ));
+            carry = Some(word.reception_end().unwrap());
+            held = next;
+        }
+        // Exact readings: (nonzero entries at the end, summed over the columns entering each tick).
+        assert_eq!(readings, vec![(432, 432), (432, 1224)]);
+    }
 }
