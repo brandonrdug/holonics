@@ -1153,7 +1153,9 @@ fn prequential_pass(b: u32, samples: &[i16], train: usize, held: usize) -> Strin
                     "{boundary}; zero's {objective_zero}; the face at the boundary: published {}, held {}, refused {}, absorbed {}, absorbed-data J {total} (on data {data}, the prior's contribution {}), its training-population objective over all arrived pairs {face_population}",
                     face_counts[0][0], face_counts[0][1], face_counts[0][2], face.prior_and_absorbed().1, &total - &data
                 );
-                println!("§prequential ring {b}: boundary before target {from}: {boundary}");
+                // The first later target is `from + 1` (one-based, as the slot lines print it); `from` is the
+                // pressure index the next refine consumes (Codex's source acceptance 78a32dec, item 2).
+                println!("§prequential ring {b}: boundary before target {} (pressure index {from}): {boundary}", from + 1);
             }
             let persistence = reader.read(carry.state()).unwrap();
             let free_step = port_operands.step(carry.ticks(), &zero_drive, carry.state(), carry.remainders(), Some(&lattice)).unwrap();
@@ -1205,6 +1207,8 @@ fn prequential_pass(b: u32, samples: &[i16], train: usize, held: usize) -> Strin
                 readings.push(format!("{} Φ {phi} (½eGe {ee}, cross {cross})", NAMES[n]));
                 phis[n] = Some(phi);
             }
+            // The shared forced term ½vᵀGv of this target, printed once (78a32dec, item 3).
+            readings.insert(0, format!("½vGv {vv}"));
             let zero_phi = phis[3].clone().unwrap();
             counted[phase] += 1;
             quiet[phase] += usize::from(zero_phi.is_zero());
