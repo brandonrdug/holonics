@@ -89,9 +89,15 @@ The qualifications remain binding:
   - `receiver::release` decides over the leaders of `R y` at the grain.
   - A Released class `ĉ` is committed as the transcript ring's next driven arrival, through the entrance's declared
     incidence, with release provenance (decision, fibre, clock and commit). A Hold commits no arrival.
-  - Its returned comparison consumer is the field's next pre-arrival face against the actual next transcript arrival
-    (teaching), or against the continuation's own next arrival (generation). The returned comparison deposits through
-    the same conditional return.
+  - **Its returned-comparison consumer.**
+    - In teaching, it is the field's next pre-arrival face against the actual next transcript arrival.
+    - In generation, a committed release is an admitted action, not new target truth (Codex 9bc6509f). A teaching
+      comparison then uses only an actually returned receiver consequence at its own section, carrying that
+      provenance: an exterior arrival that came back.
+    - Feeding the field's own decoded label back and grading it as independent truth would be self-echo, and is
+      refused.
+    - With no returned exterior consequence, generation deposits nothing. Mutual comparison stays between
+      participants.
   - Reading a character and scoring an exterior edit count is not this join. M8's edit count is only the evaluation
     reading of the emitted sequence.
 
