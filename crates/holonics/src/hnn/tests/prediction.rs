@@ -754,7 +754,7 @@ fn a_native_contact_successor_carries_its_publication_and_reflected_work() {
     let mut first = Word::on_operands(&field,Operands::exact_at_cut(&field,&theta,&current).unwrap(),storage(&field,74)).unwrap();
     first.run(2).unwrap();
     let cut = ContactCut::read(&first,&theta,&current).unwrap();
-    let deposit = Deposit::new(theta.commit(),Vec::new(),vec![FactorStep {
+    let deposit = Deposit::new(&theta,Vec::new(),vec![FactorStep {
         gradient:FactorGradient::Storage {contact:0,
             gradient:ExactRatMatrix::identity(field.contact(0).width()).unwrap()},
         energy:Rat::zero(),covector:Rat::one(),
@@ -2890,7 +2890,8 @@ mod physical_repair {
         foreign_phase.rekey(&field, 0, 4).unwrap();
         assert!(matches!(check(&before, &foreign_phase, opened_at, &back),
             Err(crate::hnn::HnnError::Unadmitted { reason }) if reason.contains("source opening frame")));
-        let wrong_map = before.clone().with_ports(0, None, None,
+        // A counterfactual map on learned material (G14: no public declaration mints it).
+        let wrong_map = before.clone().counterfactual_ports(0, None, None,
             Some(before.receiving_map(0).unwrap().scaled(&integer(-1)))).unwrap();
         assert!(matches!(check(&wrong_map, &current, opened_at, &back),
             Err(crate::hnn::HnnError::Unadmitted { reason }) if reason.contains("same-Word")));

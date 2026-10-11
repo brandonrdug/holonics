@@ -12,6 +12,19 @@
 //! `reopen_apply` holds on every input and nothing is silently repaired. Callers that owe an
 //! extent check ask [`LinearRestriction::check_source`] first.
 //!
+//! [definition; agent-inferred, October 11; G14] **The empty face is intentional, and the raw
+//! [`Transition`] is not a gateway.** `apply`, `residual` and `reopen` of [`LinearRestriction`] are
+//! total so that the Lean `reopen_apply` has no precondition; an out-of-chart source returns
+//! the empty face and itself as residual, which a caller can mistake for a restriction. No library
+//! gateway calls [`LinearRestriction::check_source`] by name. The checked application is
+//! [`LinearTower`]'s: `restrict` refuses a face the chart does not carry (`carries` is the same
+//! extent equality) with `TowerRefusal::FaceNotCarried`, `restriction_residual` restricts first and
+//! so refuses the same face, and `restriction_reopen` refuses a coarse face the chart does not
+//! carry. The residual handed to `restriction_reopen` is not extent-checked there: a residual of
+//! the wrong extent reaches the total `reopen`, which returns it whole. A consumer that takes the
+//! face and its residual takes them as the pair `(restrict, restriction_residual)` of one fine
+//! face; a consumer that calls the raw transition owes the `check_source` call and that pairing.
+//!
 //! [definition] **The linear tube** carries the two-chart tower `Coarse ⊑ Fine` of `π` along one
 //! step whose transports are `A_fine` and `A_coarse`. Its tube square defect at a fine face `x`
 //! (`tube::SquareDefect::route_difference`) is exactly the operator defect

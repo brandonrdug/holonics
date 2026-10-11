@@ -72,12 +72,13 @@ fn gain_step(ring: usize, family: usize, gradient: Rat, energy: Rat) -> FactorSt
     }
 }
 
-fn gain_deposit(commit: u64, ring: usize, steps: Vec<FactorStep>) -> Deposit {
-    Deposit::new(commit, Vec::new(), steps, vec![Locus::Resonator(ring)]).with_reach(chain_reach())
+/// A gain deposit computed on `theta` (G14: a deposit is bound to the material it was computed on).
+fn gain_deposit(theta: &Constitution, ring: usize, steps: Vec<FactorStep>) -> Deposit {
+    Deposit::new(theta, Vec::new(), steps, vec![Locus::Resonator(ring)]).with_reach(chain_reach())
 }
 
-fn one_gain_step(ring: usize, family: usize, gradient: Rat, energy: Rat) -> Deposit {
-    gain_deposit(0, ring, vec![gain_step(ring, family, gradient, energy)])
+fn one_gain_step(theta: &Constitution, ring: usize, family: usize, gradient: Rat, energy: Rat) -> Deposit {
+    gain_deposit(theta, ring, vec![gain_step(ring, family, gradient, energy)])
 }
 
 #[test]
@@ -86,7 +87,7 @@ fn a_reached_capacity_gain_changes_the_next_word_local_solve() {
     let theta = declared(&field, 301);
     let base = theta.resonator(0).unwrap().clone();
     let (next, reading) = theta
-        .deposited(&one_gain_step(0, 0, Rat::one(), Rat::one()))
+        .deposited(&one_gain_step(&theta, 0, 0, Rat::one(), Rat::one()))
         .unwrap();
     assert!(reading.storage_growth >= Rat::from_integer(0.into()));
     let learned = next.resonator(0).unwrap();
@@ -187,7 +188,7 @@ fn all_gain_families_are_certified_as_one_atomic_candidate() {
     // dissipation amplitude to 3 in the same comparison makes the complete successor
     // `1/8 + 9/10 − 1/2 = 21/40 > 0`, and the candidate is certified once, whole.
     let deposit = gain_deposit(
-        0,
+        &theta,
         0,
         vec![
             gain_step(0, 0, rat(-3, 2), Rat::zero()),
@@ -213,7 +214,7 @@ fn a_step_past_zero_backtracks_to_the_midpoint_and_is_named() {
     // The capacity step −1 (gradient −2 at rate 1/2) reaches exactly zero; −2 goes past it.
     for (gradient, candidate) in [(integer(-2), Rat::zero()), (integer(-4), integer(-1))] {
         let (next, reading) = theta
-            .deposited(&one_gain_step(0, 0, gradient, Rat::zero()))
+            .deposited(&one_gain_step(&theta, 0, 0, gradient, Rat::zero()))
             .unwrap();
         assert_eq!(next.resonator(0).unwrap().gains()[0], rat(1, 2));
         assert!(next.on_lattice());
@@ -235,7 +236,7 @@ fn a_step_past_zero_backtracks_to_the_midpoint_and_is_named() {
     while gain > unit {
         let (next, reading) = current
             .deposited(&gain_deposit(
-                current.commit(),
+                &current,
                 0,
                 vec![gain_step(0, 0, integer(-4), Rat::zero())],
             ))
@@ -248,7 +249,7 @@ fn a_step_past_zero_backtracks_to_the_midpoint_and_is_named() {
     }
     let (held, reading) = current
         .deposited(&gain_deposit(
-            current.commit(),
+            &current,
             0,
             vec![gain_step(0, 0, integer(-4), Rat::zero())],
         ))
@@ -287,7 +288,7 @@ fn a_pumped_rings_own_gain_is_held_and_named() {
         .with_ring_resonator(&field, 0, material)
         .unwrap();
     let (next, reading) = theta
-        .deposited(&one_gain_step(0, 3, integer(2), Rat::zero()))
+        .deposited(&one_gain_step(&theta, 0, 3, integer(2), Rat::zero()))
         .unwrap();
     assert_eq!(next.commit(), 1);
     assert!(reading.steps.is_empty());
@@ -318,7 +319,7 @@ fn gain_and_scale_remainders_are_carried_counted_and_read_exactly() {
         .unwrap()
         .1;
     let (next, reading) = theta
-        .deposited(&one_gain_step(0, 0, rat(1, 3), Rat::one()))
+        .deposited(&one_gain_step(&theta, 0, 0, rat(1, 3), Rat::one()))
         .unwrap();
     assert!(next.on_lattice());
     let after = next
@@ -428,7 +429,7 @@ fn an_out_of_range_gain_family_is_a_typed_refusal() {
     let field = chain();
     let theta = declared(&field, 307);
     let error = theta
-        .deposited(&one_gain_step(0, 4, Rat::one(), Rat::one()))
+        .deposited(&one_gain_step(&theta, 0, 4, Rat::one(), Rat::one()))
         .unwrap_err();
     assert!(matches!(error, HnnError::Resonator { ring: 0, .. }));
 }
@@ -462,7 +463,7 @@ fn a_refused_deposit_keeps_the_staged_deposit_and_all_published_state() {
     let (staged, compared) = reference
         .compare(&mut resident, pending, &encoded(&field, &[0, 1]))
         .unwrap();
-    let deposit = compared.deposit.into_present().unwrap();
+    let deposit = compared.deposit;
 
     let constitution_before = resident.constitution().clone();
     let current_before = resident.current().clone();
@@ -508,7 +509,7 @@ fn the_quartic_gain_is_deposited_saved_and_counted_in_its_declared_family() {
     let declaration = opening.describe_physics();
     assert_eq!(opening.locus_entries(&field, Locus::Resonator(0)), 5);
     let (next, reading) = opening
-        .deposited(&one_gain_step(0, 4, Rat::one(), Rat::one()))
+        .deposited(&one_gain_step(&opening, 0, 4, Rat::one(), Rat::one()))
         .unwrap();
     let law = next.resonator(0).unwrap();
     assert_eq!(law.gain_count(), 5);
@@ -542,7 +543,7 @@ fn the_quartic_gain_is_deposited_saved_and_counted_in_its_declared_family() {
     assert!(different.continued(&state).is_err());
     // A declared fifth family is admitted; a sixth is refused by the same owner check.
     assert!(matches!(
-        opening.deposited(&one_gain_step(0, 5, Rat::one(), Rat::one())),
+        opening.deposited(&one_gain_step(&opening, 0, 5, Rat::one(), Rat::one())),
         Err(HnnError::Resonator { ring: 0, .. })
     ));
 }
@@ -560,7 +561,7 @@ fn a_quartic_deposit_accounts_for_same_state_and_held_momentum_work() {
         )
         .unwrap();
     let (new, _) = old
-        .deposited(&one_gain_step(0, 4, Rat::one(), Rat::one()))
+        .deposited(&one_gain_step(&old, 0, 4, Rat::one(), Rat::one()))
         .unwrap();
     let current = Current::at_rest(&field);
     let before = PowerForm::read(&field, &old, &current).unwrap();

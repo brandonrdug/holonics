@@ -43,14 +43,31 @@
 //!   declaration (`holon::conformance::check_declared_advance`), and only a declared midpoint or
 //!   backward Euler law with an exact solve is claimed to be the reference law's advance.
 //!
+//! [definition; agent-inferred, October 11; G14] **What an application may continue from.** The
+//! methods of [`HolonLaw`] are the raw one-step algebra: [`HolonLaw::advance`] and
+//! [`HolonLaw::declared_advance`] return values ([`Advance`], [`DeclaredAdvance`]) whose fields any
+//! implementer, in or out of this crate, can write. They are **candidates**, valid as a law's own
+//! statement of its word and checked by nothing until the scheme-specific checker reads them. A
+//! word an application continues from is the checker's issue, the
+//! [`CheckedAdvance`](crate::holon::conformance::CheckedAdvance) of the free function
+//! [`check_declared_advance`](crate::holon::conformance::check_declared_advance): it has private
+//! fields and no public constructor, it is issued only by that function (the word read against its
+//! declared scheme, step, solve and input), and a composition the checker does not state (no
+//! declaration, a scheme the Holon's constitution does not carry, a charted loaded solve) is refused
+//! with a typed [`HolonError`] before any continuation exists. The entry is a free function, not a
+//! method of [`HolonLaw`]: a trait method can be overridden, and an external implementation could
+//! then return a genuine continuation it holds from another state or input. The trait stays
+//! implementable outside the crate for its candidates; no scheme is forced on a medium, and no
+//! universal midpoint stands in for a scheme the checker does not state.
+//!
 //! | Lean | Rust |
 //! |---|---|
 //! | `advance_law`, `midpoint_balance` | [`ReferenceHolon`] with [`Scheme::Midpoint`] |
 //! | owed in #62: the descriptor midpoint balance beside `advance_law` | [`crate::holon::Holon::with_mass`], [`ReferenceHolon::prepare_commit`] |
-//! | owed in #62: the declared-residual balance (scheme and chart terms) | [`DeclaredAdvance`], [`HolonLaw::declared_advance`] |
+//! | owed in #62: the declared-residual balance (scheme and chart terms) | [`DeclaredAdvance`], [`HolonLaw::declared_advance`], read by [`check_declared_advance`](crate::holon::conformance::check_declared_advance) |
 //! | `Physics/Wave/Energy.energy_balance` (the staggered energy) | [`Scheme::Staggered`] (`physics::wave::WaveChain`) |
 //! | `backwardEuler_balance`, `backwardEuler_defect_witness` | [`Scheme::BackwardEuler`] |
-//! | `commit_balance`, `deposition_work` | [`ReferenceHolon::commit`] |
+//! | `commit_balance`, `deposition_work` | [`ReferenceHolon::commit_balance`] (the balance at explicit material; adoption is [`crate::receiver::reception::continuation::JointProducer::return_storage`]'s) |
 //! | `passive_reading`, `Holarchy/Reception.zero_storage_receiver_is_passive_reading` | [`HolonLaw::receive`] |
 //! | `PortHolon.interconnect`, `Holarchy/Join.joinHolon` | [`HolonLaw::interconnect`] |
 //! | `active_receiver_law` | [`active_receiver`] |
@@ -193,6 +210,12 @@ pub struct Declaration {
 ///   `⟨Q x̄ − ē, M Δx⟩` is the balance's `discretization_defect`;
 /// - `chart`, `r_c = M Δx − h((J − R + L)ē + B u) − r_s`: the executed solve's (zero for an exact
 ///   solve), whose pairing `⟨ē, r_c⟩` is the balance's `residual`, within `bound`.
+///
+/// [definition; agent-inferred, October 11; G14] **A candidate, not a continuation.** The fields are
+/// public so that any implementer, in or out of the crate, states its word; the statement is a claim
+/// until [`check_declared_advance`](crate::holon::conformance::check_declared_advance) reads it against the
+/// law's declaration. Nothing that continues
+/// a word consumes a bare [`DeclaredAdvance`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DeclaredAdvance {
     pub advance: Advance,
@@ -202,7 +225,10 @@ pub struct DeclaredAdvance {
 }
 
 impl DeclaredAdvance {
-    /// An advance whose bond is admitted as it stands: both residuals zero, bound zero.
+    /// An advance whose bond is **claimed** admitted as it stands: both residuals zero, bound zero.
+    /// The claim is the caller's; the checker refuses a bond that `D` does not contain, an exact
+    /// solve that left a chart term, and a scheme that owes a residual of its own
+    /// ([`check_declared_advance`](crate::holon::conformance::check_declared_advance)).
     pub fn admitted(advance: Advance, storage: usize) -> Self {
         Self {
             advance,
@@ -214,6 +240,12 @@ impl DeclaredAdvance {
 }
 
 /// One word of motion: the reached state, the step bond it was admitted with, and its balance.
+///
+/// [definition; agent-inferred, October 11; G14] **The raw word.** Every field is public: a value of
+/// this type is what a law *states*, not what any reader has verified. A balance that closes
+/// ([`EnergyBalance::is_exact`]) says the stated terms sum, not that they are the law's: the reached
+/// state, the commit, the bond and every term are the producer's own. The word an application
+/// continues from is [`CheckedAdvance`](crate::holon::conformance::CheckedAdvance).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Advance {
     pub state: HolonState,
@@ -237,6 +269,15 @@ pub trait HolonLaw {
 
     /// One word of motion from `state` under the declared external input chart, with its balance.
     /// The loaded quartic scheme reads an incoming wave; its bond carries `input−ω/Y`.
+    ///
+    /// [definition; agent-inferred, October 11; G14] **Scope: the raw one-step algebra.** The
+    /// returned [`Advance`] is a candidate: the law's own statement of its word, valid as that and
+    /// checked by nothing here. A caller that continues the word (adopts the reached state, hands it
+    /// to another owner, books its balance) takes it from
+    /// [`check_declared_advance`](crate::holon::conformance::check_declared_advance), which reads it
+    /// against [`HolonLaw::declaration`] and issues a
+    /// [`CheckedAdvance`](crate::holon::conformance::CheckedAdvance), or refuses with a typed
+    /// [`HolonError`].
     fn advance(&self, state: &HolonState, input: &[Rat]) -> Result<Advance, HolonError>;
 
     /// **interconnect**: the law on the whole of the Holarchy that [`Holon::interconnect`] returns
@@ -262,6 +303,14 @@ pub trait HolonLaw {
 
     /// **restrict**: the pushforward of the interconnection along a port map
     /// (`Holon/Restriction.pushforwardD_isDirac`).
+    ///
+    /// [definition; agent-inferred, October 11; G14] **Scope: a static Dirac pushforward.** It maps
+    /// the interconnection's structure at the ports and nothing else: no state, no storage, no clock
+    /// and no residual is carried across, so it is not a coarse-grained continuation. A moving or
+    /// recharted continuation is a restriction square (`holon::restriction::{square_descent,
+    /// tower_square_descent}`, `tube`), whose future and residual obligations are consumed before a
+    /// fibre is discarded: a failed square is a [`Descent::Defect`](crate::holon::restriction::Descent)
+    /// with its fibre, or a typed [`HolonError::Unsupported`].
     fn restrict(&self, map: &PortMap) -> Result<DiracStructure, HolonError> {
         map.pushforward(self.holon().port_holon().dirac())
     }
@@ -278,7 +327,10 @@ pub trait HolonLaw {
     /// [definition; agent-inferred, October 11] **The declared word**: [`HolonLaw::advance`] with
     /// the scheme's and the solve's storage-equation residuals and the solve's certified bound
     /// ([`DeclaredAdvance`]), so the balance's defect and residual are read against what produced
-    /// them (`holon::conformance::check_declared_advance`).
+    /// them (`holon::conformance::check_declared_advance`). Like [`HolonLaw::advance`] it is a
+    /// candidate; [`check_declared_advance`](crate::holon::conformance::check_declared_advance) is the
+    /// reading that issues a continuation, and it is a free function so that no implementation can
+    /// stand in for it.
     fn declared_advance(
         &self,
         state: &HolonState,
@@ -374,7 +426,7 @@ impl ReferenceHolon {
     }
 
     /// Assemble one word's rational coefficients at explicit `(Q, L, Q')`.
-    /// The same shape checks precede assembly as in [`Self::commit`].
+    /// The same shape checks precede assembly as in [`Self::commit_balance`].
     /// No inverse or representative of a plural preimage fibre is chosen here.
     pub fn prepare_commit(
         &self,
@@ -512,10 +564,24 @@ impl ReferenceHolon {
         })
     }
 
-    /// **One word at a declared material** `(Q, L)`, then a deposit `Q → Q'`
+    /// **The balance of one word at explicit material** `(Q, L)` followed by a deposit `Q → Q'`
     /// (`Holon/Deposition.commit_balance`): the returned balance is the word's plus the
     /// deposition work `½⟨x⁺, (Q' − Q) x⁺⟩`, and `stored_change = E(x⁺; Q') − E(x; Q)`.
-    pub fn commit(
+    ///
+    /// [definition; agent-inferred, October 11; G14] **Scope: a one-step balance diagnostic, not an
+    /// adoption.** `(Q, L, Q')` are the caller's supplied material, and `self` is read and left
+    /// unchanged: nothing here installs `Q'` as the material the next word reads. The returned
+    /// [`Advance`]'s state carries `commit + 1`, but a following [`HolonLaw::advance`] reads *this
+    /// Holon's* [`Holon::storage_at`] (its declared form or pump schedule), not the `Q'` supplied
+    /// here, so the state is not evidence that any continuation adopted `Q'`. The word the law
+    /// itself continues is [`HolonLaw::advance`] (its own scheduled next storage, read by
+    /// [`check_declared_advance`](crate::holon::conformance::check_declared_advance)); a deposit that is adopted and bound to its producer, source
+    /// and clock is [`crate::receiver::reception::continuation::JointProducer::return_storage`], and
+    /// a solved joint step is [`crate::receiver::reception::JointStep`] (with
+    /// [`crate::receiver::reception::continuation::JointProducer::interact`]). The Lean statement is
+    /// the balance identity `commit_balance`, which likewise says nothing of which material the
+    /// next word reads.
+    pub fn commit_balance(
         &self,
         state: &HolonState,
         input: &[Rat],
@@ -613,7 +679,7 @@ impl HolonLaw for ReferenceHolon {
         }
         let storage = self.holon.storage_at(state.commit);
         let deposit = self.holon.storage_at(state.commit + 1);
-        self.commit(
+        self.commit_balance(
             state,
             input,
             storage,

@@ -325,7 +325,7 @@ fn a_forgetting_moves_no_present_reading_and_remounts_whole() {
     assert!(next.contrast_law(0).chart().support().is_empty());
     assert!(next.exact_bits() < theta.exact_bits());
     // A deposit staged against the predecessor is stale on the forgotten constitution.
-    let stale = Deposit::new(theta.commit(), Vec::new(), Vec::new(), Vec::new());
+    let stale = Deposit::new(&theta, Vec::new(), Vec::new(), Vec::new());
     assert!(matches!(next.deposited(&stale), Err(HnnError::StaleDeposit { .. })));
     // The next window compares identically at a resident mounted on either.
     let reference = Reference::new(64, OPEN_BUDGET);
@@ -341,7 +341,7 @@ fn a_forgetting_moves_no_present_reading_and_remounts_whole() {
         let (_, compared) = reference
             .compare(&mut resident, pending, &encoded(&field, &[2, 1]))
             .unwrap();
-        (refined.forward, compared.forward)
+        (refined.into_return().forward, compared.forward)
     };
     assert_eq!(compare(next.clone()), compare(theta.clone()));
     // The continuing state carries the forgotten laws, carries, charts and clocks whole.

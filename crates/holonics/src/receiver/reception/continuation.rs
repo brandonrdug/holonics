@@ -194,7 +194,7 @@ impl<S> JointProducer<S> {
                 what: "the solved commit and clock advance together",
             });
         }
-        Ok(InteractionReturn {
+        let bound = InteractionReturn {
             forward: Component::Present(BoundJointStep {
                 step,
                 reached: BoundJointState {
@@ -208,7 +208,9 @@ impl<S> JointProducer<S> {
             order: returned.order,
             phases: returned.phases,
             receipt: returned.receipt,
-        })
+        };
+        // [G14] A bound step returns its forward, with the joint step's declared absences.
+        Ok(bound.validated(&Requirement::joint_step())?)
     }
 
     /// Check a consumer's storage-only successor and return the *same* physical state under it.
@@ -296,7 +298,11 @@ impl<S> JointProducer<S> {
             phases: Component::Absent("a storage return advances no receiving phase"),
             receipt: receipt.receive(x)?,
         };
-        Ok((producer, returned))
+        // [G14] A storage return owes its forward and its deposit.
+        Ok((
+            producer,
+            returned.validated(&Requirement::storage_return())?,
+        ))
     }
 }
 

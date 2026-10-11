@@ -109,10 +109,10 @@ fn two_strands_stay_addressed_and_their_joint_read_is_the_union_of_their_moments
     let reference = Reference::new(64, u64::MAX);
     let mut resident = reference.mount(&field, &Current::at_rest(&field)).unwrap();
     let (id_a, ingest_a) = reference.ingest(&mut resident, None, &strand_a).unwrap();
-    let taken_a = ingest_a.forward.into_present().unwrap();
+    let taken_a = ingest_a.forward;
     assert!(!taken_a.carry_out && taken_a.cells == strand_a.len());
     let (id_b, ingest_b) = reference.ingest(&mut resident, None, &strand_b).unwrap();
-    let taken_b = ingest_b.forward.into_present().unwrap();
+    let taken_b = ingest_b.forward;
     assert!(!taken_b.carry_out && taken_b.cells == strand_b.len());
 
     let (moment_a, moment_b) = (moment_of(&resident, &id_a), moment_of(&resident, &id_b));
@@ -186,13 +186,13 @@ fn two_strands_stay_addressed_and_their_joint_read_is_the_union_of_their_moments
     if let crate::hnn::port::ReceiptDetail::Compare { reached, code_length, .. } = &compared.receipt.detail {
         println!("L2 strand A compare: reached {reached:?}; code length {code_length:?}");
     }
-    let alone = reference.deposit(&mut resident, staged).unwrap().deposit.into_present().unwrap();
+    let alone = reference.deposit(&mut resident, staged).unwrap().deposit;
     println!("L2 strand A alone: steps {:?}; vanished {:?}", alone.steps.iter().map(|(l, _)| *l).collect::<Vec<_>>(), alone.vanished);
 
     // The joint read refines, compares and deposits on both strands' counts.
     let (pending, _) = reference.refine_joint(&mut resident, &[id_a, id_b], &phases).unwrap();
     let (staged, _) = reference.compare(&mut resident, pending, &target_a).unwrap();
-    let joint_deposit = reference.deposit(&mut resident, staged).unwrap().deposit.into_present().unwrap();
+    let joint_deposit = reference.deposit(&mut resident, staged).unwrap().deposit;
     println!("L2 joint: steps {:?}; vanished {:?}", joint_deposit.steps.iter().map(|(l, _)| *l).collect::<Vec<_>>(), joint_deposit.vanished);
     println!("L2 strands: populations A {:?}, B {:?}; joint cells {}", [4, 0], [0, 5], joint.cells());
 }

@@ -71,10 +71,27 @@ pub struct PendingRatio {
 
 /// [definition] **An epoch's faces at compare**: the combined faces (the tree's at each phase's
 /// address plus the wave's) and the tree faces they were formed from.
+///
+/// [definition; agent-inferred, October 11; the enforcement record §4] **Owner-issued** (G14; Codex's
+/// bfc7da55): its fields are crate-private, and it is built only by this pending read, from a wave's
+/// faces and the tree faces by the phases' own combination law ([`PendingRatio::against`],
+/// [`PendingRatio::against_trees`]), so no caller supplies combined faces of its own.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Against {
-    pub faces: Faces,
-    pub trees: Vec<LandmarkFace>,
+    pub(crate) faces: Faces,
+    pub(crate) trees: Vec<LandmarkFace>,
+}
+
+impl Against {
+    /// The combined faces (the tree's at each phase's address plus the wave's).
+    pub fn faces(&self) -> &Faces {
+        &self.faces
+    }
+
+    /// The tree faces they were formed from.
+    pub fn trees(&self) -> &[LandmarkFace] {
+        &self.trees
+    }
 }
 
 impl PendingRatio {
@@ -301,6 +318,16 @@ impl PendingRatio {
         known: &[usize],
     ) -> Result<Against, HnnError> {
         let trees = self.phases.tree_faces(constitution, &self.address, known)?;
+        Ok(Against {
+            faces: self.phases.combine(wave, &trees)?,
+            trees,
+        })
+    }
+
+    /// **The epoch's faces at compare from a device's tree faces**: [`PendingRatio::against`] with
+    /// the tree faces a device read at each phase's causal address, combined with the wave's by the
+    /// phases' own law. Refused unless one tree face per receiving phase.
+    pub fn against_trees(&self, wave: &Faces, trees: Vec<LandmarkFace>) -> Result<Against, HnnError> {
         Ok(Against {
             faces: self.phases.combine(wave, &trees)?,
             trees,

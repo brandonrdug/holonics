@@ -67,8 +67,7 @@ fn window(t: usize, n: usize, a: usize) -> Vec<Sample> {
 fn receiving_deposit(theta: &Constitution, g: usize, t: usize) -> Deposit {
     let map = theta.receiving_law(g).unwrap().map();
     let (rows, n) = (map.rows(), map.columns());
-    Deposit::new(
-        theta.commit(),
+    Deposit::new(&theta,
         vec![LinearStep {
             locus: LinearLocus::Receiving(g),
             samples: window(t, n, rows / 2),
@@ -411,7 +410,7 @@ fn exposed(
                 .unwrap();
             {
                 let returned = reference.deposit(&mut resident, staged).unwrap();
-                let reading = returned.deposit.into_present().expect("a published deposit");
+                let reading = returned.deposit;
                 deposits += 1;
                 for (locus, chart) in &reading.charts {
                     let Some(prior) = &chart.prior else {
@@ -428,7 +427,7 @@ fn exposed(
             let (_, ingested) = reference
                 .ingest(&mut resident, Some(&moment), &encoded(&field, &span[fed..]))
                 .unwrap();
-            let ingested = ingested.forward.into_present().expect("the ingest returns");
+            let ingested = ingested.forward;
             fed += ingested.cells;
             if ingested.carry_out {
                 reference.close_aeon(&mut resident, &family).unwrap();

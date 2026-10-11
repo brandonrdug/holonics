@@ -192,7 +192,7 @@ impl ChartedPhysicalPrediction<'_, '_> {
             }
             if linear.is_empty() { return Err(HnnError::Unadmitted { reason: "the charted comparison reaches no receiving relation" }); }
             let reached = vec![Locus::ReceivingMap(phases.ring())];
-            let deposit = Deposit::new(material.commit(), linear, Vec::new(), reached.clone()).with_reach(Reach {
+            let deposit = Deposit::new(&material, linear, Vec::new(), reached.clone()).with_reach(Reach {
                 receiver: phases.ring(), stations: phases.epochs().zip(compared)
                     .filter_map(|(tick, crossed)| crossed.then_some(tick as u64)).collect(),
                 entries: vec![0], phases: composed.phases, loci: reached.into_iter().collect(),

@@ -318,9 +318,17 @@ fn a_resident_that_forgot_continues_identically_after_a_cold_restore() {
                 .mount_continued(&field, &Current::at_rest(&field), opening, &read)
                 .unwrap();
             assert_eq!(restored.constitution(), resident.constitution());
+            // The cold restore is a new occurrence: the saved handle is refused there, and the
+            // remount's own re-issue of the moment slot is read from it (G14; the endgame §3h).
+            assert!(matches!(
+                reference.refine(&mut restored, &moment, &phases),
+                Err(HnnError::ForeignHandle { .. })
+            ));
+            let restored_moment = restored.moments().next().expect("the restored moment");
+            assert_eq!(restored_moment.number(), moment.number());
             let (whole, refined) = reference.refine(&mut resident, &moment, &phases).unwrap();
             let (cold, restored_refined) =
-                reference.refine(&mut restored, &moment, &phases).unwrap();
+                reference.refine(&mut restored, &restored_moment, &phases).unwrap();
             assert_eq!(restored_refined.forward, refined.forward);
             let target = encoded(&field, window);
             let (staged, compared) = reference.compare(&mut resident, whole, &target).unwrap();
@@ -334,11 +342,7 @@ fn a_resident_that_forgot_continues_identically_after_a_cold_restore() {
             ) {
                 (Ok(warm), Ok(cold)) => {
                     assert_eq!(cold.deposit, warm.deposit);
-                    forgot += usize::from(
-                        warm.deposit
-                            .present()
-                            .is_some_and(|reading| !reading.forgotten.is_empty()),
-                    );
+                    forgot += usize::from(!warm.deposit.forgotten.is_empty());
                 }
                 (Err(warm), Err(cold)) => {
                     assert!(matches!(warm, HnnError::ConstitutionBudget { .. }));
@@ -357,7 +361,7 @@ fn a_resident_that_forgot_continues_identically_after_a_cold_restore() {
             let (_, ingested) = reference
                 .ingest(&mut resident, Some(&moment), &encoded(&field, &window[fed..]))
                 .unwrap();
-            let ingested = ingested.forward.into_present().unwrap();
+            let ingested = ingested.forward;
             fed += ingested.cells;
             if ingested.carry_out {
                 let family = resident.admitted().to_vec();
@@ -467,13 +471,15 @@ fn a_compare_returns_the_same_with_and_without_the_refines_kept_read() {
     let (first, _) = reference.refine(&mut resident, &moment, &phases).unwrap();
     let (second, _) = reference.refine(&mut resident, &moment, &phases).unwrap();
     assert!(resident.holds_kept_read(&first) && resident.holds_kept_read(&second));
-    let mut fresh = resident.clone();
-    assert!(!fresh.holds_kept_read(&first) && !fresh.holds_kept_read(&second));
+    // A fork (G14: a new occurrence) holds the slots under its own re-issue, without the kept reads.
+    let mut fresh = resident.fork().unwrap();
+    let (first_fresh, second_fresh) = (fresh.reissued(first).unwrap(), fresh.reissued(second).unwrap());
+    assert!(!fresh.holds_kept_read(&first_fresh) && !fresh.holds_kept_read(&second_fresh));
     let (staged, kept) = reference
         .compare(&mut resident, first, &encoded(&field, &[1, 0]))
         .unwrap();
     let (_, read) = reference
-        .compare(&mut fresh, first, &encoded(&field, &[1, 0]))
+        .compare(&mut fresh, first_fresh, &encoded(&field, &[1, 0]))
         .unwrap();
     assert_eq!(kept, read);
     assert!(resident.wall().compare_read.is_zero());
@@ -481,12 +487,13 @@ fn a_compare_returns_the_same_with_and_without_the_refines_kept_read() {
     reference.deposit(&mut resident, staged).unwrap();
     assert_eq!(resident.constitution().commit(), before + 1);
     assert!(!resident.holds_kept_read(&second));
-    let mut fresh = resident.clone();
+    let mut fresh = resident.fork().unwrap();
+    let second_fresh = fresh.reissued(second).unwrap();
     let (_, delayed) = reference
         .compare(&mut resident, second, &encoded(&field, &[2, 3]))
         .unwrap();
     let (_, again) = reference
-        .compare(&mut fresh, second, &encoded(&field, &[2, 3]))
+        .compare(&mut fresh, second_fresh, &encoded(&field, &[2, 3]))
         .unwrap();
     assert_eq!(delayed, again);
 }
@@ -592,10 +599,7 @@ fn reached_contacts(
     let phases = resident.admitted()[0].clone();
     let (pending, _) = reference.refine(&mut resident, &moment, &phases).unwrap();
     let (staged, compared) = reference.compare(&mut resident, pending, &encoded(&field, &[1, 0])).unwrap();
-    match compared.deposit {
-        Component::Present(deposit) => (resident, deposit, staged),
-        other => panic!("the compare's deposit: {other:?}"),
-    }
+    (resident, compared.deposit, staged)
 }
 
 /// [definition; agent-inferred, October 2; the
@@ -609,21 +613,19 @@ fn reached_contacts(
 fn a_reached_contact_family_moves_or_is_named_a_rounding_refusal() {
     use crate::hnn::constitution::{Family, Locus};
     use crate::hnn::field::ConstitutionRead;
-    use crate::hnn::port::Deposit;
     let field = super::learning::chain_two();
     let reference = Reference::new(4, 1 << 40);
     let (mut post, deposit, staged) = reached_contacts(&reference, &field);
-    let mut pre = post.clone();
+    // The predecessor continues without the staged deposit, which stays with its comparing occurrence
+    // (G14: a fork with a staged deposit is refused; this fork is named as leaving it).
+    let mut pre = post.fork_unstaged().unwrap();
     let theta = pre.constitution().clone();
     let moved = |a: usize, family: usize, next: &crate::hnn::Constitution| match family {
         0 => theta.contact_storage(a) != next.contact_storage(a),
         1 => theta.contact_stiffness(a) != next.contact_stiffness(a),
         _ => theta.contact_dissipation(a) != next.contact_dissipation(a),
     };
-    let whole = match reference.deposit(&mut post, staged).unwrap().deposit {
-        Component::Present(reading) => reading,
-        other => panic!("the deposit's reading: {other:?}"),
-    };
+    let whole = reference.deposit(&mut post, staged).unwrap().deposit;
     let reach = deposit.reach().unwrap().clone();
     for a in 0..field.contacts().len() {
         for family in 0..3 {
@@ -638,7 +640,7 @@ fn a_reached_contact_family_moves_or_is_named_a_rounding_refusal() {
                 .find(|s| s.gradient.locus() == key.0 && s.gradient.family() == key.1)
                 .unwrap()
                 .clone();
-            let alone = Deposit::new(deposit.commit(), Vec::new(), vec![step], vec![key.0])
+            let alone = deposit.part(Vec::new(), vec![step], vec![key.0])
                 .with_reach(reach.clone());
             let (next, reading) = theta.deposited(&alone).unwrap();
             assert_eq!(moved(a, family, &next), !reading.vanished.contains(&key));
@@ -953,7 +955,7 @@ fn the_carry_passes_each_receptions_end_to_the_next() {
             )
             .unwrap();
             let (pending, refined) = reference.refine(&mut resident, &moment, &phases).unwrap();
-            let faces = refined.forward.into_present().unwrap();
+            let faces = refined.forward.present().cloned().unwrap();
             let theta = resident.constitution().clone();
             let mut charts = kept.clone();
             let (_, on) = ratio.read_on(&field, &theta, &mut charts, &opening).unwrap();
@@ -993,7 +995,7 @@ fn the_carry_passes_each_receptions_end_to_the_next() {
                 .unwrap();
             assert_eq!(resident.carried(), Some(&carry));
             let deposited = reference.deposit(&mut resident, staged).unwrap();
-            let reading = deposited.deposit.present().unwrap();
+            let reading = deposited.deposit;
             // Progress and diagnosis only (no assertion): what each deposit moved, per window.
             eprintln!(
                 "carry-chain window={receptions} separated={separated} stepped={} vanished={:?} unresolved={} loci={:?}",
@@ -1008,7 +1010,7 @@ fn the_carry_passes_each_receptions_end_to_the_next() {
             let (_, ingested) = reference
                 .ingest(&mut resident, Some(&moment), &encoded(&field, &window[fed..]))
                 .unwrap();
-            let ingested = ingested.forward.into_present().unwrap();
+            let ingested = ingested.forward;
             fed += ingested.cells;
             if ingested.carry_out {
                 let family = resident.admitted().to_vec();
@@ -1033,7 +1035,12 @@ fn the_carry_passes_each_receptions_end_to_the_next() {
     // charts; the whole continuation is `mount_continued` on the resident's state (its passage).
     let carry = resident.carried().cloned().expect("the chain carries");
     let mounted = reference
-        .mount_carried(&field, resident.current(), resident.constitution().clone(), carry.clone())
+        .mount_carried(
+            &field,
+            resident.current(),
+            resident.constitution().clone(),
+            crate::hnn::DeclaredCarry::declared(carry.clone()),
+        )
         .unwrap();
     assert_eq!(mounted.carried(), Some(&carry));
     assert!(mounted.charts().is_empty() && !resident.charts().is_empty());
@@ -1044,7 +1051,7 @@ fn the_carry_passes_each_receptions_end_to_the_next() {
                 &field,
                 resident.current(),
                 resident.constitution().clone(),
-                carry
+                crate::hnn::DeclaredCarry::declared(carry)
             ),
         Err(HnnError::ContinuingState { .. })
     ));
@@ -1111,8 +1118,10 @@ fn a_cold_restore_continues_the_carry_chain_where_the_kept_charts_have_moved() {
             let (whole, refined) = reference.refine(&mut resident, &moment, &phases).unwrap();
             // Diagnosis only: whether the kept charts differ from cold ones at all.
             eprintln!("cold-restore charts window={receptions} kept_equals_fresh={}", resident.charts() == &fresh_charts);
+            // The cold restore re-issues the moment under its own occurrence (G14; the endgame §3h).
+            let restored_moment = restored.moments().next().expect("the restored moment");
             let (cold, restored_refined) =
-                reference.refine(&mut restored, &moment, &phases).unwrap();
+                reference.refine(&mut restored, &restored_moment, &phases).unwrap();
             assert_eq!(restored_refined.forward, refined.forward);
             separated += usize::from(refined.forward.present() != Some(&fresh));
             let target = encoded(&field, window);
@@ -1122,7 +1131,7 @@ fn a_cold_restore_continues_the_carry_chain_where_the_kept_charts_have_moved() {
             assert_eq!(restored_compared.forward, compared.forward);
             assert_eq!(restored_compared.deposit, compared.deposit);
             let deposited = reference.deposit(&mut resident, staged).unwrap();
-            let reading = deposited.deposit.present().unwrap();
+            let reading = deposited.deposit;
             // Progress and diagnosis only (no assertion): what each deposit moved, per window.
             eprintln!(
                 "cold-restore window={receptions} separated={separated} stepped={} vanished={:?} unresolved={} loci={:?}",
@@ -1142,7 +1151,7 @@ fn a_cold_restore_continues_the_carry_chain_where_the_kept_charts_have_moved() {
             let (_, ingested) = reference
                 .ingest(&mut resident, Some(&moment), &encoded(&field, &window[fed..]))
                 .unwrap();
-            let ingested = ingested.forward.into_present().unwrap();
+            let ingested = ingested.forward;
             fed += ingested.cells;
             if ingested.carry_out {
                 let family = resident.admitted().to_vec();
@@ -1181,7 +1190,8 @@ fn several_pending_ratios_are_one_chain_in_refine_order_and_the_chained_balance_
     let (moment, _) = reference
         .ingest(&mut resident, None, &encoded(&field, &cells[..phases.aperture()]))
         .unwrap();
-    let serial = resident.clone();
+    let serial = resident.fork().unwrap();
+    let serial_moment = serial.reissued(moment).unwrap();
     // The form at a word's cut and the opening change it reads, before its refine.
     let opening = |resident: &crate::hnn::reference::Resident,
                    carry: &ReceptionCarry|
@@ -1229,7 +1239,7 @@ fn several_pending_ratios_are_one_chain_in_refine_order_and_the_chained_balance_
         }
         forms.push(PowerForm::read(&field, resident.constitution(), resident.current()).unwrap());
         pending.push(id);
-        faces.push(refined.forward.into_present().unwrap());
+        faces.push(refined.forward.present().cloned().unwrap());
         balances.push(word);
         carries.push(carry);
     }
@@ -1237,16 +1247,17 @@ fn several_pending_ratios_are_one_chain_in_refine_order_and_the_chained_balance_
     // The same chain, one reception at a time with no deposit between.
     let mut one = serial;
     for (j, read) in faces.iter().enumerate() {
-        let (id, refined) = reference.refine(&mut one, &moment, &phases).unwrap();
-        assert_eq!(refined.forward.into_present().as_ref(), Some(read));
+        let (id, refined) = reference.refine(&mut one, &serial_moment, &phases).unwrap();
+        assert_eq!(refined.forward.present().cloned().as_ref(), Some(read));
         assert_eq!(one.carried(), Some(&carries[j]));
         reference
             .compare(&mut one, id, &encoded(&field, &cells[..phases.aperture()]))
             .unwrap();
     }
     // Compared in reverse order: every compare succeeds and the carry stands.
-    let mut reversed = resident.clone();
+    let mut reversed = resident.fork().unwrap();
     for &id in pending.iter().rev() {
+        let id = reversed.reissued(id).unwrap();
         reference
             .compare(&mut reversed, id, &encoded(&field, &cells[..phases.aperture()]))
             .unwrap();
