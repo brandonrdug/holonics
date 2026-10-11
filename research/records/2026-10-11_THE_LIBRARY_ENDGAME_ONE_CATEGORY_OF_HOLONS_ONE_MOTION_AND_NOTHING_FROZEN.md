@@ -227,6 +227,11 @@ is the modal decomposition of what it reflects.
 | where spectral gaps are perceived and measured | at the neck: the neck's rank bound and the receiver's metamer quotient decide which spectral distinctions cross. A gap is perceived where the modes on its two sides map to different colours through the neck | the two rows above; §3b's causal chord |
 | consciousness and qualia | Brandon's intended reading of the same object: intersecting rays and waves of action transport. It is recorded as his ontology, not as a claim of this record | none; no owner is asserted |
 
+[definition; Epime's review] The cone in this reading is the propagation's support cone (`wave.lattice-cone`),
+which is a causal relation. Lean's `LightCone` is a coordinate carrier for any displacement: `Boost.lean:332–345`
+admits every ordered event pair, so the type certifies no causal admission. Any physical arrival keeps its
+propagation relation and future orientation.
+
 [agent-inferred] **What it changes.** It adds two terms to L7's globe receiver.
 - **The neck.** A receiver behind a neck of inner width `r` reports at most `r` independent modal readings
   (`tube.neck-rank-bound`).
@@ -485,6 +490,9 @@ owners. Each criterion is an equation or an executable comparison, never a score
    - **Acceptance:** two receivers of coprime periods on one passage report their own codas, and the joint
      clock's coda is one of them. A globe receiver's reflection of a two-mode arrival reports the two
      excited modes exactly, and nothing on an unexcited mode.
+   - **Reuse:** `physics::wave::WaveChain::{bind_receiver, return_material}` (`chain.rs:617, 648`) already
+     derives the native `JointLaw` and crosses a changed storage law at the same charges, fluxes and clock. It
+     is the reuse candidate for the continuing receiver and material composition.
    - **Neck and colour (§3c):** behind a neck of width `r`, at most `r` independent readings. Two spectra
      of equal colour are reported as one perceived class, with their difference in the receiver's
      kernel.
