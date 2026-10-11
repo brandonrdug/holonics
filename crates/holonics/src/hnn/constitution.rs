@@ -9736,12 +9736,17 @@ pub(crate) fn certify_storage_growth(
 /// conductances, the admittances and the hop, the grain, the lock chart, the fixed nodes, each
 /// receiving map's founding member, the tree's law, the population's priors, the resonator's base
 /// forms and pump, the boosts and the surfaces. Its identity ([`Constitution::material_identity`])
-/// is exactly that part, so a state restores onto any opening of the same declared material
-/// whatever its learned founding, and is refused onto another.
+/// is exactly that part: a declared-material compatibility fingerprint, not an occurrence's identity. A
+/// state restores onto any opening of the same declared material whatever its learned founding, and is
+/// refused onto another.
 ///
-/// Its consumer: [`Constitution::continued`] restores it onto the declared opening, and the restored
-/// constitution is the saved one, so one move from it equals the same move continued without a
-/// checkpoint, exactly (the owner's tests over successive receptions). A remount of `E` and `ρ` alone
+/// Its consumer: [`Constitution::continued`] restores it onto the declared opening. The restored
+/// constitution's represented values equal the saved ones, so one move from it equals, in its represented
+/// state and under the declared law and inputs, the same move continued without a checkpoint, exactly (the
+/// owner's tests over successive receptions). [definition; Brandon, October 11: "Never the same, ever"] The
+/// restore is a new occurrence of a construction with equal represented values; it never recovers the
+/// original physical interior, and its saved clock coordinates do not make it the earlier occurrence (the
+/// library endgame record §3h). A remount of `E` and `ρ` alone
 /// ([`Constitution::with_ports`] and [`Constitution::with_transport`]) rebuilds the normal law from
 /// its prior, losing the Gram, the chart, the remainders, the clock and everything else that moved:
 /// it is partial, and every reader of one says so.

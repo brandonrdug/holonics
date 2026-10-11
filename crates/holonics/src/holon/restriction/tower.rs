@@ -756,6 +756,12 @@ pub fn computable_section<C: ComputableTower>(
 ///
 /// Outside the image of `apply`, `reopen` returns whatever the implementation supplies; only
 /// presented pairs `(apply(x), residual(x))` carry the law, exactly as in the Lean docstring.
+///
+/// [definition; Brandon, October 11: "Never the same, ever"] The source is a represented carrier. The
+/// reconstruction is exact on its values, and "every later receiver" means every function of that carrier.
+/// A coordinate the carrier omits (the ecology, the physical occurrence, another constitutive coordinate) is
+/// outside the quantifier, and a reopening is a new occurrence with equal represented values, never the
+/// recovery of an original embodied interior (the library endgame record §3h).
 pub trait Transition {
     /// The chart the transition leaves.
     type Source: Clone + Eq + Debug;
