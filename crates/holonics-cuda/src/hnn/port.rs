@@ -34,8 +34,9 @@
 //!
 //! [definition] **The host's bookkeeping is the reference's** (`holonics::hnn::reference`): the
 //! pending capacity, the kept read at its commit, the arrived operand of the first law, the aeon's
-//! clock law (the carry-out, keys only between `close_aeon` and the next ingest), the budget stop,
-//! each receipt's work, and the state's bits (the kept charts' bits read from the host's mirror of
+//! clock law (the carry-out, keys only between `close_aeon` and the next ingest), the budget's
+//! answer (`Constitution::deposited_within` forgets where a successor exceeds `B_Θ`; a deposit no
+//! forgetting fits is refused and nothing stops), each receipt's work, and the state's bits (the kept charts' bits read from the host's mirror of
 //! the card's store). The exposure is the reference's protocol over this port
 //! (`holonics::hnn::reference::expose`).
 
@@ -65,7 +66,7 @@ use holonics::hnn::propagation::path_attenuation;
 use holonics::hnn::ratio::{HolonRatio, PhaseRatio};
 use holonics::hnn::receiving::faces_of_splits;
 use holonics::hnn::reference::{
-    BudgetStop, ChartTally, ComparePhase, Cut, Declared, ExposedResident, Exposure, Reception,
+    ChartTally, ComparePhase, Cut, Declared, ExposedResident, Exposure, Reception,
     WallTimes, carry_bits, compare_phase, compose, expose, expose_from, window_code_length,
 };
 use holonics::hnn::retention::{Diamond, aeon_readings, collapse, contained, retained, separator};
@@ -281,7 +282,6 @@ pub struct Mounted<'c> {
     ledger: EnclosedLedger,
     arrived: Option<Arrived<'c>>,
     released_bits: u64,
-    stop: Option<BudgetStop>,
     tally: ChartTally,
     wall: WallTimes,
     publication: Rc<Publication<'c>>,
@@ -507,9 +507,6 @@ impl ExposedResident for Mounted<'_> {
     }
     fn constitution(&self) -> &Constitution {
         &self.constitution
-    }
-    fn stopped(&self) -> Option<&BudgetStop> {
-        self.stop.as_ref()
     }
     fn moment(&self, id: &MomentId) -> Option<&SourceMoment> {
         self.moments.get(id).map(|moment| &moment.host)
@@ -765,7 +762,6 @@ impl<'c> Resident<'c> {
             ledger: EnclosedLedger::new(),
             arrived: None,
             released_bits: 0,
-            stop: None,
             tally: ChartTally::new(field),
             wall: WallTimes::default(),
             publication: Rc::new(publication),
@@ -1551,11 +1547,6 @@ impl<'c> ExecutionPort for Resident<'c> {
         InteractionReturn<(), (), DepositReading, Vec<ReceivingPhases>, PortReceipt>,
         HnnError,
     > {
-        if resident.stop.is_some() {
-            return Err(HnnError::DepositsStopped {
-                commit: resident.constitution.commit(),
-            });
-        }
         let slot = resident
             .staged
             .get(&staged)
@@ -1577,20 +1568,6 @@ impl<'c> ExecutionPort for Resident<'c> {
             Ok(published) => published,
             Err(refusal @ HnnError::ConstitutionBudget { .. }) => {
                 resident.staged.remove(&staged);
-                if let HnnError::ConstitutionBudget {
-                    bits,
-                    budget,
-                    commit,
-                    loci,
-                } = &refusal
-                {
-                    resident.stop = Some(BudgetStop {
-                        bits: *bits,
-                        budget: *budget,
-                        commit: *commit,
-                        loci: loci.clone(),
-                    });
-                }
                 return Err(refusal);
             }
             Err(refusal) => return Err(refusal),
@@ -1610,6 +1587,10 @@ impl<'c> ExecutionPort for Resident<'c> {
             for step in slot.linear() {
                 if once[&step.locus] != 1 {
                     tally.repeated += 1;
+                    continue;
+                }
+                if !reading.forgotten.is_empty() {
+                    tally.forgotten += 1;
                     continue;
                 }
                 let locus = step.locus.locus();

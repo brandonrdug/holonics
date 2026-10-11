@@ -9,6 +9,7 @@ mod executed;
 mod field;
 mod finite_decrease;
 mod floquet;
+mod forgetting;
 mod guards;
 mod keys;
 mod lattice_kernel;

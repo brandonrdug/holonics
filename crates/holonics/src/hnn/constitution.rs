@@ -474,14 +474,25 @@
 //! that grow with the readings, and every one is charged among the law's entries in `B_Θ`
 //! ([`Constitution::carrier_bits`]); the Lean counterpart is owed (#62).
 //!
-//! [definition] **The budget and stop rule** (design (d), R3 §5): the successor is computed exactly
+//! [definition] **The budget and its answer** (design (d), R3 §5; amended October 11): the successor is computed exactly
 //! and its exact bits (every numerator and denominator: the lattice entries, the carried remainders,
 //! the statistics and the solved charts at their lattices) are counted before publication, over the
 //! resident's retention: the loci its admitted family's collapse keeps, which are what it holds
 //! after the collapse, or every unreleased locus when no family is declared (record B §8;
 //! [`Constitution::deposited_within`], the lock's half-turn, the re-base and the executed source
-//! move alike). Past `B_Θ` the deposit is refused with [`HnnError::ConstitutionBudget`], naming the loci that grew most; the predecessor
-//! stays published. The lattice bounds the entries' bits (`lattice_bits_bounded`) and the clock the
+//! move alike). [definition; agent-inferred, October 11; the
+//! [forgetting record](../../../../research/records/2026-10-11_A_BUDGET_NEVER_STOPS_DEPOSITION_IT_FORGETS_PRECISION_AND_CONFIDENCE_AT_RETAINED_ADDRESSES.md)]
+//! A certified deposit past `B_Θ` is answered, never stopped: the predecessor forgets its carried
+//! precision below the fine lattice and then the confidence at its least evidenced addresses
+//! ([`Forgetting`], [`NormalLaw::confidence_forgotten`]), the same deposit is retried on it, and the
+//! successor forgets what the deposit added, each forgetting named in the reading with its exact
+//! released parts and probes, and its effect on the deposit's own update read
+//! ([`DepositReading::answer_change`]). No forgetting moves a present reading; each changes future
+//! learning, a declared adaptive action, never retention. Only a successor that every admitted
+//! forgetting leaves past `B_Θ` is refused with [`HnnError::ConstitutionBudget`], naming the loci
+//! that grew most; the predecessor stays published and the next deposit is taken on its own. The
+//! lock's half-turn, a contact's re-base and the executed source move remain single moves refused
+//! past `B_Θ`. The lattice bounds the entries' bits (`lattice_bits_bounded`) and the clock the
 //! bounded carriers' remainders (`remainder_rat_bits_bounded`); exact unresolved contact material
 //! instead pays its actual rational bits. [`Constitution::carrier_bits`] reads the three parts
 //! separately, and [`DepositReading`] the released residuals and their bits, with each chart's
@@ -522,6 +533,7 @@
 //! | `HNN/LatticeDeposit.{rem_bounds, carried_remainder_bounded, remainder_numerator_bounded, remainder_rat_bits_bounded}` | [`Constitution::carried_remainders`], [`CarrierBits::remainders`]; gamma bit bounds exclude exact contact factor/normalization remainders |
 //! | `HNN/LatticeDeposit.{release_bounded, release_bounded_since_founding, within_one_unit_since_founding, remainder_below_grain}` | [`DepositReading::released`] |
 //! | `HNN/LatticeDeposit.{carried_gram_posDef, carried_gram_posDef_rule}` | [`NormalLaw::gram`] (the carried Gram) |
+//! | owed (#62, October 11): (i) the principal block of an exact Gram `⪰ I` beside the prior is `⪰ I`, so the kept carried block stays within one unit of it and `carried_gram_posDef` applies after a confidence forgetting; (ii) a precision forgetting releases at most one fine unit per entry at its own clock value, so the releases since founding stay below one unit and the carried Gram within `3/2` units of its exact statistic, positive definite under the lattice rule `n·u ≤ 1/(2L_R)` | [`NormalLaw::confidence_forgotten`] (certified at each forgetting by exact inertia), [`Forgetting`] |
 //! | `HNN/LatticeDeposit.{lattice_bits_bounded, lattice_rat_bits_bounded}` | [`Constitution::carrier_bits`] |
 //! | `HNN/LatticeDeposit.lattice_deposit_descends` | [`Constitution::deposited`] with `hnn::retention::collapse` |
 //! | `HNN/Ring.gain_backtrack_midpoint` | [`GainBacktrack`], [`DepositReading::backtracks`] |
@@ -553,7 +565,7 @@ use crate::holon::deposition::{
     CertifiedStep, CommittedEnergyBound, JointReading, root_ceiling, schur_norms, significant,
     span_factors, spectral_norm, sqrt_ceiling,
 };
-use crate::ratio::linear::inertia::inertia;
+use crate::ratio::linear::inertia::{SymmetricForm, inertia};
 use crate::ratio::linear::vector::{
     Chart, IntegralMatrix, integer_dot, integral, lcm, matrix_form,
 };
@@ -951,6 +963,46 @@ impl Carry {
     fn bits(&self) -> u64 {
         self.0.values().map(bits).sum()
     }
+
+    /// [definition; agent-inferred, October 11; the
+    /// [forgetting record](../../../../research/records/2026-10-11_A_BUDGET_NEVER_STOPS_DEPOSITION_IT_FORGETS_PRECISION_AND_CONFIDENCE_AT_RETAINED_ADDRESSES.md)
+    /// §2] **The precision below the fine lattice released**: each carried remainder `r` that does
+    /// not lie on the fine lattice `2^(−L−k)ℤ` of the precision `k` is split there,
+    /// `r = P·2^(−L−k) + e` at the nearest point (ties upward), and `P·2^(−L−k)` is carried while `e`
+    /// is released, exactly, by entry. A remainder already on that lattice (every gamma-carried one,
+    /// since `k` only grows with the clock) is left. The remainder lies in `[−u/2, u/2)`, so `P` lies
+    /// in `[−2^(k−1), 2^(k−1)]`; at the upper end the point is taken one below (`|e|` then at most one
+    /// fine unit), so the carried remainder stays in its cell and no lattice entry moves: every
+    /// present reading, which reads the entries, is unchanged. Returns `(entry, e)` for each nonzero
+    /// release. It is the exact remainder of the physical contact carriers (`carried_entry`) that has
+    /// precision below the fine lattice. Under the same next update `Δ` its release changes that
+    /// entry's applied coordinate by at most one lattice unit; it is reported, never a silent
+    /// rounding.
+    fn released_below(&mut self, lattice: &Lattice, precision: u32) -> Vec<(usize, Rat)> {
+        let exponent = lattice.exponent + precision;
+        let fine = Lattice::new(exponent);
+        let edge = BigInt::one() << (precision.max(1) - 1) as usize;
+        let mut released = Vec::new();
+        for (index, remainder) in std::mem::take(&mut self.0) {
+            if dyadic_coordinate(&remainder, exponent).is_some() {
+                self.0.insert(index, remainder);
+                continue;
+            }
+            let (mut point, _) = fine.div_rem(&remainder);
+            if point >= edge {
+                point = &edge - 1;
+            }
+            let kept = Rat::new(point, fine.scale());
+            let release = &remainder - &kept;
+            if !kept.is_zero() {
+                self.0.insert(index, kept);
+            }
+            if !release.is_zero() {
+                released.push((index, release));
+            }
+        }
+        released
+    }
 }
 
 /// An entry's staged residual `e` and applied coordinate `q` within one deposit.
@@ -1192,8 +1244,10 @@ pub(crate) const RESIDUAL_SHIFT: u32 = 125;
 /// and, short of `δ_ℓ` within the rule's count, is refused
 /// ([`ExactLinearError::InverseCertificateFailure`]); no chart above `δ_ℓ` is released. The Gram's
 /// own norm is read at each deposit, as the clock's Elias-gamma length is: the lattice refines as
-/// the Gram grows, and never coarsens (a coarser chart is a finer one's lattice point). Brandon may
-/// override the rule.
+/// the Gram grows, and a deposit never coarsens it (a coarser chart is a finer one's lattice point).
+/// [agent-inferred, October 11] A forgetting of confidence re-reads the norm after the Gram shrank,
+/// and its rebuilt chart takes the rule's lattice for that norm, which may be coarser
+/// ([`SolvedChart::reduced`]). Brandon may override the rule.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ChartRule {
     lattice: Lattice,
@@ -1867,6 +1921,53 @@ impl SolvedChart {
             };
         }
         settled(warm, carried, exponent, scale, n, rule)
+    }
+
+    /// [definition; agent-inferred, October 11; the
+    /// [forgetting record](../../../../research/records/2026-10-11_A_BUDGET_NEVER_STOPS_DEPOSITION_IT_FORGETS_PRECISION_AND_CONFIDENCE_AT_RETAINED_ADDRESSES.md)
+    /// §3] **The chart at a reduced Gram** ([`NormalLaw::confidence_forgotten`]): `gram` is the actual
+    /// carried Gram with its forgotten coordinates returned to the prior `2^k I`, and the chart is rebuilt at
+    /// the rule's lattice for the reduced norm, `L_s = ChartRule::exponent(n, ⌈log₂ ‖H′‖∞⌉)`, at least
+    /// `k`. The norm fell, so the lattice may be coarser than the predecessor's (a deposit re-reads the
+    /// Gram's norm and only refines; a reduction re-reads it after the Gram shrank). A support that
+    /// emptied founds the exact chart `2^(−k) I` (`δ = 0`). Otherwise the predecessor's chart on the
+    /// remaining support, rounded to the lattice (nearest, ties upward), is the warm start, refined and
+    /// certified exactly against `H′` as a deposit's chart is ([`SolvedChart`]), restarting cold where
+    /// it does not contract and refused short of `δ_ℓ`. The rebuilt chart is a new executed chart, not
+    /// a transport of the old one: the future updates it produces are reported, never claimed equal.
+    fn reduced(&self, gram: &[Vec<Rat>], rule: &ChartRule) -> Result<(Self, Refinement), HnnError> {
+        let n = gram.len();
+        let carried = GramBlock::of(gram, &self.prior())?;
+        let s = carried.support.len();
+        if s == 0 {
+            let refinement = Refinement {
+                warm: Some(Rat::zero()),
+                refinements: 0,
+                cold: false,
+                residual_bits: 0,
+            };
+            return Ok((Self::founded(self.scale), refinement));
+        }
+        let exponent = rule.exponent(n, carried.norm).max(self.scale);
+        if exponent + carried.exponent > RESIDUAL_SHIFT {
+            return Err(ExactLinearError::ExtentOverflow.into());
+        }
+        let warm = if exponent >= self.exponent {
+            self.carried_to(&carried.support, exponent)?
+        } else {
+            let shift = self.exponent - exponent;
+            let half = 1i128 << (shift - 1);
+            self.carried_to(&carried.support, self.exponent)?
+                .into_iter()
+                .map(|value| {
+                    value
+                        .checked_add(half)
+                        .map(|value| value >> shift)
+                        .ok_or(ExactLinearError::ExtentOverflow)
+                })
+                .collect::<Result<Vec<i128>, ExactLinearError>>()?
+        };
+        settled(warm, carried, exponent, self.scale, n, rule)
     }
 
     /// [definition; agent-inferred, October 9] **The chart symmetrized by a paired port's pairing**
@@ -2597,6 +2698,121 @@ impl NormalLaw {
                 + self.symmetry.as_ref().map_or(0, PortSymmetry::bits),
             remainders: self.map_carry.bits() + self.gram_carry.bits(),
             solved: self.chart.bits(self.gram.len()),
+        }
+    }
+
+    /// [definition; agent-inferred, October 11; the
+    /// [forgetting record](../../../../research/records/2026-10-11_A_BUDGET_NEVER_STOPS_DEPOSITION_IT_FORGETS_PRECISION_AND_CONFIDENCE_AT_RETAINED_ADDRESSES.md)
+    /// §3] **The law with the confidence at some of its addresses forgotten**, a declared, adaptive
+    /// action. The law's feature coordinates are the addresses of its port (a source class, a
+    /// quadrature of the receiving ring's anchor, a coordinate of the element's state), and the
+    /// evidence that reached an address is its row of the actual carried Gram. Forgetting it returns
+    /// that row and column to the prior `2^k I` exactly and releases what they held, the carried
+    /// entries' excess over the prior with their carried remainders, each exactly
+    /// (`(Carrier::Gram, entry, part)`). Nothing else moves: `W`, its carry, the located pair, the
+    /// phase statistics and the symmetry stay, so every present reading is equal, and the address
+    /// keeps its place in the law's width and its column of `W`. A later return that reaches it builds
+    /// its row again by the ordinary deposit (`ΔH = Σ w f fᵀ`), from that new evidence only: what was
+    /// released is not reconstructed, since no decoder or residual of it is kept.
+    ///
+    /// [proved-derived] **Positivity is certified on the actual Gram.** `H′` is the principal block
+    /// of the actual carried `H` on the kept addresses beside `2^k I` on the forgotten ones, so
+    /// `H ≻ 0` gives `H′ ≻ 0` with no assumption on `H − H₀` and no entrywise rounding (an entrywise
+    /// floor of a halved excess can be singular: `H₀ = I`, excess `ffᵀ`, `f = (1, −1)`, floors to
+    /// `[[1, −1], [−1, 1]]`). It is consumed explicitly: `H′`'s exact inertia must be all positive, or
+    /// the forgetting is refused. The chart is rebuilt and certified on `H′` ([`SolvedChart::reduced`]);
+    /// on a paired port the set is closed under the pairing first, and the rebuilt chart is
+    /// symmetrized and the law re-admitted ([`NormalLaw::admits_symmetry`]).
+    ///
+    /// [definition] **It changes future learning** (Codex's review, October 11): the next unit step
+    /// reads `X̂′ ≈ H′⁻¹`, so it is never a future-sufficient quotient, never a modal
+    /// re-representation, and carries no tolerance claim. The change reaches every address the
+    /// forgotten rows coupled, not only the forgotten ones (the record's §4 counterexample), so its
+    /// diagonal probe ([`NormalLaw::probe`]) is a reading, not a bound. Returns the successor, the
+    /// address set actually forgotten (the requested one closed under a paired port's pairing) and
+    /// the released parts; `None` when every forgotten entry was already at the prior with no
+    /// remainder.
+    pub(crate) fn confidence_forgotten(
+        &self,
+        coordinates: &BTreeSet<usize>,
+        rule: &ChartRule,
+    ) -> Result<Option<(Self, BTreeSet<usize>, Vec<(Carrier, usize, Rat)>)>, HnnError> {
+        let n = self.gram.len();
+        if let Some(&outside) = coordinates.iter().find(|&&i| i >= n) {
+            return Err(HnnError::Shape {
+                what: "a forgotten address against its law's feature width",
+                expected: n,
+                found: outside,
+            });
+        }
+        let mut closed = coordinates.clone();
+        if let Some(symmetry) = &self.symmetry {
+            closed.extend(coordinates.iter().map(|&i| symmetry.column(i)));
+        }
+        let prior = self.chart.prior();
+        let mut next = self.clone();
+        let mut released = Vec::new();
+        for i in 0..n {
+            for j in 0..n {
+                if !closed.contains(&i) && !closed.contains(&j) {
+                    continue;
+                }
+                let index = i * n + j;
+                let base = if i == j { prior.clone() } else { Rat::zero() };
+                let part = &self.gram[i][j] - &base + self.gram_carry.at(index);
+                next.gram[i][j] = base;
+                next.gram_carry.0.remove(&index);
+                if !part.is_zero() {
+                    released.push((Carrier::Gram, index, part));
+                }
+            }
+        }
+        if released.is_empty() {
+            return Ok(None);
+        }
+        let form = SymmetricForm::from_rows(next.gram.clone()).map_err(|_| HnnError::Unadmitted {
+            reason: "a reduced Gram is a symmetric form",
+        })?;
+        if inertia(&form).positive != n {
+            return Err(HnnError::Unadmitted {
+                reason: "a reduced Gram whose exact inertia certifies it positive definite",
+            });
+        }
+        let (chart, _) = self.chart.reduced(&next.gram, rule)?;
+        next.chart = match &self.symmetry {
+            Some(symmetry) => chart.symmetrized(&next.gram, symmetry, rule)?.0,
+            None => chart,
+        };
+        if let Some(symmetry) = &next.symmetry {
+            next.admits_symmetry(symmetry)?;
+        }
+        Ok(Some((next, closed, released)))
+    }
+
+    /// [definition; agent-inferred, October 11; the forgetting record §4] **The diagonal probe of
+    /// the next update at an address**: the unit step's alignment `a = Σ w ⟨g, D f⟩` that
+    /// [`NormalLaw::prepare`] reads for one arrival of unit weight, the unit feature `e_i` and the unit
+    /// covector on the map's first row. It is `(X̂′)_ii`, the executed chart of `H + e_i e_iᵀ` at `i`
+    /// (exact at the chart's lattice, within its certificate of the inverse): how far the next arrival
+    /// at that address moves the map's read at that same address. It does not bound the move at any
+    /// other address (the record's §4 counterexample). `None` on a law with no rows, or where a
+    /// paired port's family does not hold the coordinate.
+    pub(crate) fn probe(&self, coordinate: usize, rule: &ChartRule) -> Result<Option<Rat>, HnnError> {
+        let (m, n) = (self.map.rows(), self.map.columns());
+        if m == 0 || coordinate >= n {
+            return Ok(None);
+        }
+        let sample = Sample {
+            weight: Rat::one(),
+            feature: unit(n, coordinate),
+            covector: unit(m, 0),
+            masses: None,
+        };
+        let mut at = BudgetedCarry::new(rule.lattice(), 1);
+        match self.prepare(&[sample], rule, &mut at) {
+            Ok(prepared) => Ok(prepared.map(|prepared| prepared.alignment)),
+            Err(HnnError::PairedOutside { .. }) => Ok(None),
+            Err(refusal) => Err(refusal),
         }
     }
 
@@ -3845,6 +4061,61 @@ pub struct DepositReading {
     /// The receiving comparison's certificate where a located prior moved and the port read it
     /// ([`PriorCertificate`]); `None` from the constitution alone.
     pub prior_certificate: Option<PriorCertificate>,
+    /// [definition; agent-inferred, October 11] **The forgetting the budget took** in this
+    /// publication, in order ([`Forgetting`]; the module header, "The budget and its answer"):
+    /// empty when the successor fit `B_Θ` as deposited.
+    pub forgotten: Vec<Forgetting>,
+    /// [definition; agent-inferred, October 11] **What the budget's answer changed in this deposit's
+    /// own update**: per normal-law map entry, the published successor's value less the value the
+    /// same deposit reached on the predecessor as it stood (the successor `B_Θ` refused), exactly,
+    /// zeros omitted. The deposit's covectors are the same on both (forgetting moves no present
+    /// reading); its steps, charts and carries are not, so this is `η′ G X̂′ − η G X̂` with the carry
+    /// terms, entry by entry. Empty when nothing was forgotten. Its read through a declared receiver
+    /// is not formed here (the forgetting record §7).
+    pub answer_change: Vec<(Locus, usize, Rat)>,
+}
+
+/// [definition; agent-inferred, October 11; the
+/// [forgetting record](../../../../research/records/2026-10-11_A_BUDGET_NEVER_STOPS_DEPOSITION_IT_FORGETS_PRECISION_AND_CONFIDENCE_AT_RETAINED_ADDRESSES.md)]
+/// **One locus's forgetting**: a declared, adaptive change of the locus's state that moves no
+/// present reading, taken where a successor exceeds `B_Θ` ([`Constitution::deposited_within`]) or by
+/// a caller ([`Constitution::forgotten`]). Its kind, the deposit clock it advanced the locus to (it
+/// crosses the locus's section, so its releases sit at their own clock value, as a deposit's do),
+/// every part it released (exact, by carrier and entry), the locus's exact bits before and after,
+/// and, per forgotten coordinate, the next unit step's alignment there before and after
+/// ([`NormalLaw::probe`]). The probe is the diagonal of the next update only: it does not bound the
+/// move of the map at another address (the record's §4 counterexample), which
+/// [`DepositReading::answer_change`] reads for the deposit that took it. It is never retention, and
+/// never a modal re-representation or a tolerance claim: the next update changes.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Forgetting {
+    pub locus: Locus,
+    pub kind: Forgotten,
+    pub clock: u64,
+    pub released: Vec<(Carrier, usize, Rat)>,
+    pub bits: (u64, u64),
+    pub probes: Vec<(usize, Rat, Rat)>,
+}
+
+/// [definition; agent-inferred, October 11] **What a forgetting released.**
+/// - `Precision`: the carried remainders' precision below the fine lattice of the clock it advances
+///   to ([`Carry`]'s release), at the locus's normal-law map and Gram carries and its factor
+///   families' carries alike. No entry moves, so no present reading moves. The one bound claimed is
+///   at a normal-law map carry under the same update `Δ`: the next applied coordinate of that entry
+///   differs by at most one lattice unit (the carry's floor form, Lean `step_coordinate_eq_floor`).
+///   A released Gram carry changes the next `H′`, `X̂`, unit step and certified `η`, and a released
+///   factor carry its family's next step, so the next update is not bounded by that lemma: the full
+///   change is read on the deposit that took it ([`DepositReading::answer_change`]), its receiving
+///   propagation is uncertified, and the changed-update trajectory bound is open (the
+///   `HNN/LatticeDeposit` header's counterfactual chain, #62).
+/// - `Confidence`: the addresses of the locus's normal law whose confidence is released, as actually
+///   forgotten (the requested set closed under a paired port's pairing;
+///   [`NormalLaw::confidence_forgotten`]), each keeping its place and its column of `W`; a later
+///   return that reaches it builds its row again from that new evidence only.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Forgotten {
+    Precision,
+    Confidence { coordinates: Vec<usize> },
 }
 
 impl DepositReading {
@@ -6613,13 +6884,22 @@ impl Constitution {
     /// ([`crate::hnn::retention::retained`]), since after the collapse those are what the resident
     /// holds. The collapse releases only loci outside `retained`, so it changes no refusal; the
     /// lock's half-turn reads the same set ([`LockProposal`]).
+    ///
+    /// [definition; agent-inferred, October 11; the
+    /// [forgetting record](../../../../research/records/2026-10-11_A_BUDGET_NEVER_STOPS_DEPOSITION_IT_FORGETS_PRECISION_AND_CONFIDENCE_AT_RETAINED_ADDRESSES.md)
+    /// §5] **A successor past `B_Θ` is answered, never stopped** ([`Constitution::within_budget`]):
+    /// the predecessor forgets (carried precision first, then confidence at its least evidenced
+    /// addresses) and the same deposit is retried on it, then the successor forgets what the deposit
+    /// itself added; the reading names every forgetting ([`DepositReading::forgotten`]) and what it
+    /// changed in the deposit's own update ([`DepositReading::answer_change`]). Only a successor that
+    /// every admitted forgetting leaves past `B_Θ` is refused with [`HnnError::ConstitutionBudget`],
+    /// the predecessor published as it was.
     pub fn deposited_within(
         &self,
         deposit: &Deposit,
         retained: &BTreeSet<Locus>,
     ) -> Result<(Self, DepositReading), HnnError> {
-        self.deposited_in(deposit, retained, None, DepositMode::Certified, PriorStep::Move)?
-            .published()
+        self.within_budget(deposit, retained, None, PriorStep::Move)
     }
 
     /// [definition; agent-inferred, October 10; the prior certificate record §2] **The held
@@ -6632,8 +6912,7 @@ impl Constitution {
         deposit: &Deposit,
         retained: &BTreeSet<Locus>,
     ) -> Result<(Self, DepositReading), HnnError> {
-        self.deposited_in(deposit, retained, None, DepositMode::Certified, PriorStep::Hold)?
-            .published()
+        self.within_budget(deposit, retained, None, PriorStep::Hold)
     }
 
     /// Source-private native contact consumer. ContactCut constructs the witness
@@ -6644,8 +6923,366 @@ impl Constitution {
         -> Result<(Self,DepositReading),HnnError>
     {
         Self::contact_only(deposit)?;
-        self.deposited_in(deposit, &self.held(), Some(loaded), DepositMode::Certified, PriorStep::Move)?
-            .published()
+        self.within_budget(deposit, &self.held(), Some(loaded), PriorStep::Move)
+    }
+
+    /// [definition; agent-inferred, October 11; the forgetting record §5] **The certified deposit's
+    /// successor within `B_Θ`.** The deposit is taken as it stands; a successor whose bits over
+    /// `retained` exceed `B_Θ` is answered in this order, each step only while the bits still exceed
+    /// it:
+    /// 1. **The predecessor forgets, the same deposit is retried.** The loci that grew most are named
+    ///    first ([`Constitution::grown`]), and the predecessor forgets
+    ///    ([`Constitution::forgotten_until`]) until its own bits fall by the overflow. No forgetting
+    ///    moves a present reading, so the staged deposit's returns are the forgetting predecessor's
+    ///    own, and it is retried at the same commit; its steps, charts and carries are the new
+    ///    predecessor's, so its update changes ([`DepositReading::answer_change`]). Repeated while a
+    ///    forgetting remains.
+    /// 2. **The successor forgets** what the deposit itself added, the same way.
+    /// 3. Otherwise the typed refusal [`HnnError::ConstitutionBudget`], naming the loci that grew
+    ///    most, with the successor's bits after every forgetting; the predecessor stays published
+    ///    and the next deposit is taken on its own.
+    ///
+    /// The whole is one publication and one commit; `B_Θ` is never raised.
+    fn within_budget(
+        &self,
+        deposit: &Deposit,
+        retained: &BTreeSet<Locus>,
+        loaded: Option<&crate::hnn::word::finite_gain::FiniteContactSpans>,
+        prior: PriorStep,
+    ) -> Result<(Self, DepositReading), HnnError> {
+        let attempt = |base: &Self| {
+            base.deposited_in(deposit, retained, loaded, DepositMode::Certified, prior)?
+                .published()
+        };
+        let (mut next, mut reading) = attempt(self)?;
+        if next.bits_within(retained) <= self.budget {
+            return Ok((next, reading));
+        }
+        let unanswered = next.clone();
+        let named = self.grown(&next, retained);
+        let mut moves = Vec::new();
+        let mut base = self.clone();
+        loop {
+            let overflow = next.bits_within(retained) - self.budget;
+            let target = base.bits_within(retained).saturating_sub(overflow);
+            let (reduced, taken) = base.forgotten_until(retained, &named, target)?;
+            if taken.is_empty() {
+                break;
+            }
+            base = reduced;
+            moves.extend(taken);
+            (next, reading) = attempt(&base)?;
+            if next.bits_within(retained) <= self.budget {
+                return Ok(Self::answered(next, reading, moves, &unanswered));
+            }
+        }
+        let (reduced, taken) = next.forgotten_until(retained, &named, self.budget)?;
+        moves.extend(taken);
+        let bits = reduced.bits_within(retained);
+        if bits <= self.budget {
+            return Ok(Self::answered(reduced, reading, moves, &unanswered));
+        }
+        Err(HnnError::ConstitutionBudget {
+            bits,
+            budget: self.budget,
+            commit: self.commit,
+            loci: named,
+        })
+    }
+
+    /// The successor with the forgetting that answered its budget named in its reading, and the
+    /// change it made in the deposit's own map updates against the unanswered successor.
+    fn answered(
+        next: Self,
+        mut reading: DepositReading,
+        moves: Vec<Forgetting>,
+        unanswered: &Self,
+    ) -> (Self, DepositReading) {
+        let mut change = Vec::new();
+        for (g, (published, plain)) in next.rings.iter().zip(&unanswered.rings).enumerate() {
+            for (locus, now, then) in [
+                (Locus::Element(g), Some(&published.contrast), Some(&plain.contrast)),
+                (Locus::SourcePort(g), published.source.as_ref(), plain.source.as_ref()),
+                (Locus::ReceivingMap(g), published.receiving.as_ref(), plain.receiving.as_ref()),
+            ] {
+                if let (Some(now), Some(then)) = (now, then) {
+                    for (entry, (a, b)) in
+                        now.map.entries().iter().zip(then.map.entries()).enumerate()
+                    {
+                        if a != b {
+                            change.push((locus, entry, a - b));
+                        }
+                    }
+                }
+            }
+        }
+        reading.bits = next.exact_bits();
+        reading.forgotten = moves;
+        reading.answer_change = change;
+        (next, reading)
+    }
+
+    /// **The loci that grew most** from this constitution to `next`, over `retained`: the four with
+    /// the largest growth of exact bits, largest first (the budget refusal's naming).
+    fn grown(&self, next: &Self, retained: &BTreeSet<Locus>) -> Vec<Locus> {
+        let predecessor = self.bits_by_locus();
+        let mut grown: Vec<(Locus, i128)> = next
+            .bits_by_locus()
+            .into_iter()
+            .filter(|(locus, _)| retained.contains(locus))
+            .map(|(locus, after)| {
+                let before = predecessor
+                    .iter()
+                    .find(|(l, _)| *l == locus)
+                    .map_or(0, |(_, bits)| *bits);
+                (locus, i128::from(after) - i128::from(before))
+            })
+            .collect();
+        grown.sort_by(|a, b| b.1.cmp(&a.1));
+        grown.into_iter().take(4).map(|(locus, _)| locus).collect()
+    }
+
+    /// [definition; agent-inferred, October 11; the forgetting record §5] **Forgetting until the bits
+    /// over `retained` reach `target`**, or until nothing is left to forget: first every retained
+    /// locus's carried precision ([`Forgotten::Precision`]), then rounds of confidence
+    /// ([`Constitution::confidence_forgotten_at`]), the named loci in the first round and every
+    /// retained locus after, each round forgetting the less evidenced half of each normal law's
+    /// remaining support. The order is declared, not derived from any receiver: low diagonal
+    /// evidence is not a mode, a spectral gap or a receiver's silence. A round that moves nothing ends
+    /// it. Each step checks the target, so nothing is forgotten past it.
+    pub(crate) fn forgotten_until(
+        &self,
+        retained: &BTreeSet<Locus>,
+        named: &[Locus],
+        target: u64,
+    ) -> Result<(Self, Vec<Forgetting>), HnnError> {
+        let mut theta = self.clone();
+        let mut moves = Vec::new();
+        if theta.bits_within(retained) <= target {
+            return Ok((theta, moves));
+        }
+        for &locus in retained {
+            if let Some(taken) = theta.precision_forgotten_at(locus)? {
+                moves.push(taken);
+                if theta.bits_within(retained) <= target {
+                    return Ok((theta, moves));
+                }
+            }
+        }
+        let first: Vec<Locus> = named
+            .iter()
+            .copied()
+            .filter(|locus| retained.contains(locus))
+            .collect();
+        let every: Vec<Locus> = retained.iter().copied().collect();
+        let mut round = 0usize;
+        loop {
+            let loci = if round == 0 { &first } else { &every };
+            let mut moved = false;
+            for &locus in loci {
+                if let Some(taken) = theta.confidence_forgotten_at(locus)? {
+                    moves.push(taken);
+                    moved = true;
+                    if theta.bits_within(retained) <= target {
+                        return Ok((theta, moves));
+                    }
+                }
+            }
+            if round > 0 && !moved {
+                return Ok((theta, moves));
+            }
+            round += 1;
+        }
+    }
+
+    /// The normal law at a locus: the element's contrast port, the source port, the receiving map.
+    fn law_at(&self, locus: Locus) -> Option<&NormalLaw> {
+        match locus {
+            Locus::Element(g) => self.rings.get(g).map(|material| &material.contrast),
+            Locus::SourcePort(g) => self.rings.get(g).and_then(|material| material.source.as_ref()),
+            Locus::ReceivingMap(g) => self
+                .rings
+                .get(g)
+                .and_then(|material| material.receiving.as_ref()),
+            _ => None,
+        }
+    }
+
+    fn law_at_mut(&mut self, locus: Locus) -> Option<&mut NormalLaw> {
+        match locus {
+            Locus::Element(g) => self.rings.get_mut(g).map(|material| &mut material.contrast),
+            Locus::SourcePort(g) => self
+                .rings
+                .get_mut(g)
+                .and_then(|material| material.source.as_mut()),
+            Locus::ReceivingMap(g) => self
+                .rings
+                .get_mut(g)
+                .and_then(|material| material.receiving.as_mut()),
+            _ => None,
+        }
+    }
+
+    /// A locus's exact bits (zero once released).
+    fn locus_bits(&self, locus: Locus) -> u64 {
+        self.bits_by_locus()
+            .into_iter()
+            .find(|(at, _)| *at == locus)
+            .map_or(0, |(_, bits)| bits)
+    }
+
+    /// [definition; agent-inferred, October 11; the forgetting record §2] **A locus's carried
+    /// precision below its fine lattice released** ([`Forgotten::Precision`]; `Carry`'s release at the
+    /// precision `k_m` of the clock it advances the locus to): every carried remainder of the
+    /// locus's arrays, its normal law's and its factor families' alike. No entry moves. `None` on a
+    /// released locus or where every remainder already lies on its fine lattice.
+    fn precision_forgotten_at(&mut self, locus: Locus) -> Result<Option<Forgetting>, HnnError> {
+        if self.released.contains(&locus) {
+            return Ok(None);
+        }
+        let Ok(lattice) = self.lattice(locus) else {
+            return Ok(None);
+        };
+        let clock = self.clock(locus) + 1;
+        let precision = gamma_length(clock);
+        let before = self.locus_bits(locus);
+        let mut released: Vec<(Carrier, usize, Rat)> = Vec::new();
+        if let Some(law) = self.law_at_mut(locus) {
+            for (carrier, carry) in [
+                (Carrier::Map, &mut law.map_carry),
+                (Carrier::Gram, &mut law.gram_carry),
+            ] {
+                released.extend(
+                    carry
+                        .released_below(&lattice, precision)
+                        .into_iter()
+                        .map(|(entry, part)| (carrier, entry, part)),
+                );
+            }
+        }
+        for ((at, carrier), carry) in self.carries.iter_mut() {
+            if *at == locus {
+                released.extend(
+                    carry
+                        .released_below(&lattice, precision)
+                        .into_iter()
+                        .map(|(entry, part)| (*carrier, entry, part)),
+                );
+            }
+        }
+        self.carries.retain(|_, carry| !carry.0.is_empty());
+        if released.is_empty() {
+            return Ok(None);
+        }
+        self.clocks.insert(locus, clock);
+        Ok(Some(Forgetting {
+            locus,
+            kind: Forgotten::Precision,
+            clock,
+            released,
+            bits: (before, self.locus_bits(locus)),
+            probes: Vec::new(),
+        }))
+    }
+
+    /// [definition; agent-inferred, October 11; the forgetting record §3] **One round of confidence
+    /// forgetting at a locus**: the less evidenced half (rounded up) of its normal law's support
+    /// forgotten ([`NormalLaw::confidence_forgotten`]), least first by the excess `H_ii − 2^k` of the
+    /// actual carried Gram's diagonal (ties by address). A declared order: the budget releases first
+    /// the confidence the least evidence built, and repeated rounds empty the support. `None` off a
+    /// normal law, on an empty support, or where the law's forgetting is refused (an uncertified
+    /// chart or inertia leaves the locus as it was).
+    fn confidence_forgotten_at(&mut self, locus: Locus) -> Result<Option<Forgetting>, HnnError> {
+        let Some(law) = self.law_at(locus) else {
+            return Ok(None);
+        };
+        if self.released.contains(&locus) || law.chart.support.is_empty() {
+            return Ok(None);
+        }
+        let prior = law.chart.prior();
+        let mut order: Vec<(Rat, usize)> = law
+            .chart
+            .support
+            .iter()
+            .map(|&i| (&law.gram[i][i] - &prior, i))
+            .collect();
+        order.sort();
+        let count = order.len().div_ceil(2);
+        let coordinates: BTreeSet<usize> = order.into_iter().take(count).map(|(_, i)| i).collect();
+        match self.forget_confidence(locus, &coordinates) {
+            Ok(taken) => Ok(taken),
+            Err(HnnError::Linear(_) | HnnError::Unadmitted { .. }) => Ok(None),
+            Err(refusal) => Err(refusal),
+        }
+    }
+
+    /// The confidence at the given addresses of a locus's normal law forgotten, with the diagonal
+    /// probes before and after and the clock advanced; `None` when nothing was held there.
+    fn forget_confidence(
+        &mut self,
+        locus: Locus,
+        coordinates: &BTreeSet<usize>,
+    ) -> Result<Option<Forgetting>, HnnError> {
+        let rule = self.chart_rule(locus)?;
+        let Some(law) = self.law_at(locus).cloned() else {
+            return Ok(None);
+        };
+        let Some((next, closed, released)) = law.confidence_forgotten(coordinates, &rule)? else {
+            return Ok(None);
+        };
+        let mut probes = Vec::new();
+        for &coordinate in &closed {
+            if let (Some(before), Some(after)) =
+                (law.probe(coordinate, &rule)?, next.probe(coordinate, &rule)?)
+            {
+                probes.push((coordinate, before, after));
+            }
+        }
+        let before = self.locus_bits(locus);
+        *self.law_at_mut(locus).expect("the law read above") = next;
+        let clock = self.clock(locus) + 1;
+        self.clocks.insert(locus, clock);
+        Ok(Some(Forgetting {
+            locus,
+            kind: Forgotten::Confidence {
+                coordinates: closed.into_iter().collect(),
+            },
+            clock,
+            released,
+            bits: (before, self.locus_bits(locus)),
+            probes,
+        }))
+    }
+
+    /// [definition; agent-inferred, October 11; the forgetting record §3] **A declared forgetting at
+    /// one locus, published as a commit**: its carried precision released, then the confidence at the
+    /// given addresses of its normal law (none when `addresses` is empty). Every present reading is
+    /// unchanged; the next update is not. The commit counter advances when anything moved, so a
+    /// deposit staged against the predecessor is refused ([`HnnError::StaleDeposit`]). Refused on a
+    /// released locus, and where the law's forgetting is refused (its chart or its inertia
+    /// uncertified).
+    pub fn forgotten(
+        &self,
+        locus: Locus,
+        addresses: &BTreeSet<usize>,
+    ) -> Result<(Self, Vec<Forgetting>), HnnError> {
+        if self.released.contains(&locus) {
+            return Err(HnnError::ReleasedLocus { locus });
+        }
+        let mut next = self.clone();
+        let mut moves = Vec::new();
+        if let Some(taken) = next.precision_forgotten_at(locus)? {
+            moves.push(taken);
+        }
+        if !addresses.is_empty()
+            && let Some(taken) = next.forget_confidence(locus, addresses)?
+        {
+            moves.push(taken);
+        }
+        if !moves.is_empty() {
+            next.commit += 1;
+        }
+        Ok((next, moves))
     }
 
     /// The finite contact span's scope: no linear step, and every factor step at a channel.
@@ -7067,28 +7704,15 @@ impl Constitution {
         // The budget reads the bits of the resident's retention (record B §8): the loci the
         // admitted family's collapse keeps, which are what the resident holds after it. The collapse
         // releases only loci outside it, so it changes no refusal.
-        let read = |locus: &Locus| retained.contains(locus);
+        // A certified deposit's budget is answered by its caller ([`Constitution::within_budget`]);
+        // a declared step's candidate is refused here.
         let bits = next.bits_within(retained);
-        if bits > self.budget {
-            let predecessor = self.bits_by_locus();
-            let mut grown: Vec<(Locus, i128)> = next
-                .bits_by_locus()
-                .into_iter()
-                .filter(|(locus, _)| read(locus))
-                .map(|(locus, after)| {
-                    let before = predecessor
-                        .iter()
-                        .find(|(l, _)| *l == locus)
-                        .map_or(0, |(_, bits)| *bits);
-                    (locus, i128::from(after) - i128::from(before))
-                })
-                .collect();
-            grown.sort_by(|a, b| b.1.cmp(&a.1));
+        if bits > self.budget && !matches!(mode, DepositMode::Certified) {
             return Err(HnnError::ConstitutionBudget {
                 bits,
                 budget: self.budget,
                 commit: self.commit,
-                loci: grown.into_iter().take(4).map(|(locus, _)| locus).collect(),
+                loci: self.grown(&next, retained),
             });
         }
         // [definition; agent-inferred, October 9] Proposed reach is not committed reach: each family
@@ -7175,6 +7799,8 @@ impl Constitution {
             pumped,
             loaded,
             prior_certificate: None,
+            forgotten: Vec::new(),
+            answer_change: Vec::new(),
         };
         Ok(DepositOutcome::Published(next, reading, committed))
     }

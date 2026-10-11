@@ -1,7 +1,7 @@
 //! The exposure protocol on small synthetic cuts: a refine and compare per receiving window, each
 //! then deposited, held-out windows included (prequential scoring), aeon boundaries at the
 //! joint clock's carry-out, keys located
-//! on the crib that closed each aeon (past cells only, never a held-out one), the budget stop, the
+//! on the crib that closed each aeon (past cells only, never a held-out one), the budget's answer, the
 //! cut checked against the declared population, and design (f)'s readout with `Kt` charging the
 //! located keys; and the landmark tree's prequential measurement on a cut.
 //!
@@ -13,8 +13,8 @@
 //! exposure's chain (no pair offset, so its capacity and cut are both 28 cells: one aeon, fourteen
 //! receiving windows of aperture 2; the moment's capacity law gives `N(27) ≥ 4^27` and
 //! `N(28) < 4^28` on periods 4, 3 and 2, and [`cut_length`] reads it from the field), declare a budget two deposits pass (read off the unbudgeted run's curve at
-//! its second commit, [`two_deposits`]), which is the stop rule's own case and keeps the exact
-//! deposits few, and the rest of the cut runs on the last published constitution.
+//! its second commit, [`two_deposits`]), where the third deposit stopped deposition until
+//! October 11 and is now answered by forgetting, and keeps the exact deposits few.
 
 use num_bigint::BigInt;
 use num_traits::{One, Zero};
@@ -172,13 +172,9 @@ fn read_out(exposure: &Exposure, cells: u64, held_out: u64) {
     assert!(exposure.work.entries_written > 0u32.into());
 }
 
-/// The stop's shape: its commit is the last published one, every published deposit is on the
-/// curve, and the refused successor exceeds the budget.
-fn stopped(exposure: &Exposure) {
-    assert!(!exposure.complete);
-    let (stop, cell) = exposure.stop.as_ref().unwrap();
-    assert!(stop.bits > stop.budget && !stop.loci.is_empty());
-    assert_eq!(stop.commit, exposure.deposits);
+/// The curve's shape under a budget: one point per commit, every published commit within `B_Θ`,
+/// each point reading its carriers and what it released and stepped.
+fn within(exposure: &Exposure, budget: u64) {
     assert_eq!(
         exposure.constitution_curve.len() as u64,
         exposure.deposits + 1
@@ -191,7 +187,11 @@ fn stopped(exposure: &Exposure) {
             .windows(2)
             .all(|pair| pair[1].commit == pair[0].commit + 1)
     );
-    // Each published deposit's point reads its carriers and what it released and stepped.
+    assert!(
+        exposure.constitution_curve[1..]
+            .iter()
+            .all(|point| point.bits.total() <= budget)
+    );
     assert!(
         exposure.constitution_curve[1..]
             .iter()
@@ -200,9 +200,8 @@ fn stopped(exposure: &Exposure) {
     assert!(
         exposure.constitution_curve[1..]
             .iter()
-            .all(|point| point.bits.entries > 0 && point.bits.solved > 0)
+            .all(|point| point.bits.entries > 0)
     );
-    assert!(*cell < exposure.training.cells + exposure.held_out.cells);
 }
 
 /// The chain's cut length: its capacity `n*`, rounded up to a whole receiving window.
@@ -224,40 +223,151 @@ fn two_deposits(field: &crate::hnn::Field, cut: &Cut) -> u64 {
     curve[2].bits.total()
 }
 
-/// Design (d), campaign 1's exposure protocol at the declared steps under prequential scoring, with a
-/// budget two deposits pass: every window before the stop deposits, the held-out window among them
-/// included; the stop is reported with its commit and cell, no deposit is admitted after it, and
-/// the whole cut (its held-out tail included) is still read, compared and measured on the last
-/// published constitution; the run is reported incomplete, its curve rising, and the first aeon's
-/// first law counts its depositions among its arrivals.
+/// **Learning continues past the old budget stop** (the
+/// [forgetting record](../../../../../research/records/2026-10-11_A_BUDGET_NEVER_STOPS_DEPOSITION_IT_FORGETS_PRECISION_AND_CONFIDENCE_AT_RETAINED_ADDRESSES.md)
+/// §6). Design (d)'s exposure under a budget two deposits pass ([`two_deposits`]). At `8021fbfbb` the
+/// third window's deposit was refused (the stop at cell 4, commit 2, the successor's 3,535 bits
+/// against 2,749) and no deposit was admitted after it. Now that deposit is answered by forgetting
+/// and published within `B_Θ`, its commit naming each forgetting with its released parts; every
+/// later window is still compared and its deposit taken on its own; a deposit that no forgetting
+/// fits is refused and counted, never a stop. The run reads the whole cut. [measured] The commits
+/// and the refusals are printed exactly: the receiving locus's content (its phase statistics and
+/// landmark tree) is what the later refusals still hold past every forgetting.
 #[test]
-fn the_exposure_deposits_every_window_until_its_budget_stop_and_runs_to_the_end() {
+fn the_exposure_answers_its_budget_by_forgetting_and_never_stops() {
     let length = cut_length();
     let field = chain_of(length as u64);
     let cut = Cut {
         cells: encoded(&field, &source(length, 81)),
         held_out: vec![2..4, length - 4..length],
     };
-    let exposure = Reference::new(64, two_deposits(&field, &cut))
-        .expose(&field, &cut)
-        .unwrap();
+    let budget = two_deposits(&field, &cut);
+    assert_eq!(budget, 2749);
+    let exposure = Reference::new(64, budget).expose(&field, &cut).unwrap();
+    for point in &exposure.constitution_curve {
+        eprintln!("commit {}: {} bits ({:?})", point.commit, point.bits.total(), point.bits);
+        for taken in &point.forgotten {
+            eprintln!(
+                "  forgot {:?} {:?} at clock {}: bits {:?}, released {:?}, probes {:?}",
+                taken.locus, taken.kind, taken.clock, taken.bits, taken.released, taken.probes
+            );
+        }
+    }
+    for refused in &exposure.refused {
+        eprintln!("refused at cell {}: {} bits against {}; commit {}; grew most {:?}",
+            refused.cell, refused.bits, refused.budget, refused.commit, refused.loci);
+    }
     read_out(&exposure, length as u64, 6);
-    stopped(&exposure);
-    assert_eq!(exposure.deposits, 2);
-    let (_, stop) = exposure.stop.as_ref().unwrap();
-    // The third window's deposit is refused: windows 0 and 2 (held out) deposited.
-    assert_eq!(*stop, 4);
-    let (first, last) = (
-        exposure.constitution_curve[0].bits.total(),
-        exposure.constitution_curve.last().unwrap().bits.total(),
-    );
-    assert!(last > first);
-    // Every receiving window is read by a refine and reports its path at the cut.
+    within(&exposure, budget);
     assert_eq!(exposure.windows, exposure.compares);
-    assert!(exposure.open_windows <= exposure.windows);
-    assert!(exposure.peak_word_bits > 0);
-    let aeon = &exposure.aeons[0].first_law;
-    assert!(aeon.depositions >= 1 && aeon.arrivals > aeon.depositions);
+    assert_eq!(
+        exposure.deposits + exposure.refused.len() as u64,
+        exposure.compares
+    );
+    // One deposit past the old stop: the third window's, answered by forgetting.
+    assert_eq!(exposure.deposits, 3);
+    let third = &exposure.constitution_curve[3];
+    assert!(third.bits.total() <= budget);
+    assert!(!third.forgotten.is_empty());
+    assert!(
+        third
+            .forgotten
+            .iter()
+            .all(|taken| !taken.released.is_empty() && taken.bits.1 <= taken.bits.0)
+    );
+    // Every later deposit was taken and refused on its own, past every forgetting.
+    assert!(!exposure.refused.is_empty() && !exposure.complete);
+    assert!(
+        exposure
+            .refused
+            .iter()
+            .all(|refused| refused.bits > budget && refused.commit == 3 && refused.cell >= 6)
+    );
+}
+
+/// **A resident that forgot continues identically after a cold restore** (the forgetting record
+/// §6; acceptance (d)). Through every window of the budgeted exposure's cut, the resident's whole
+/// passage is saved before each refine and mounted cold (`Reference::mount_continued`); the restored
+/// resident's refine, compare and deposit return what the uninterrupted one's do, the forgetting
+/// deposits and the refused ones alike, and both leave the same constitution, carry and charts.
+#[test]
+fn a_resident_that_forgot_continues_identically_after_a_cold_restore() {
+    use crate::hnn::constitution::{Constitution, ContinuingState};
+    let length = cut_length();
+    let field = chain_of(length as u64);
+    let cells = source(length, 81);
+    let cut = Cut {
+        cells: encoded(&field, &cells),
+        held_out: vec![2..4, length - 4..length],
+    };
+    let budget = two_deposits(&field, &cut);
+    let reference = Reference::new(64, budget);
+    let mut resident = reference.mount(&field, &Current::at_rest(&field)).unwrap();
+    let phases = resident.admitted()[0].clone();
+    let ring = field.sources()[0];
+    let (moment, _) = reference.ingest(&mut resident, None, &encoded(&field, &[])).unwrap();
+    let (mut windows, mut forgot, mut refused) = (0, 0, 0);
+    for span in phases.windows(cells.len()).unwrap() {
+        let window = &cells[span.clone()];
+        if window.len() == phases.aperture() {
+            let state = resident.continuing_state(ring).unwrap();
+            let read = ContinuingState::from_text(&state.to_text()).unwrap();
+            assert_eq!(read, state);
+            let opening = Constitution::initial(&field, budget).unwrap();
+            let mut restored = reference
+                .mount_continued(&field, &Current::at_rest(&field), opening, &read)
+                .unwrap();
+            assert_eq!(restored.constitution(), resident.constitution());
+            let (whole, refined) = reference.refine(&mut resident, &moment, &phases).unwrap();
+            let (cold, restored_refined) =
+                reference.refine(&mut restored, &moment, &phases).unwrap();
+            assert_eq!(restored_refined.forward, refined.forward);
+            let target = encoded(&field, window);
+            let (staged, compared) = reference.compare(&mut resident, whole, &target).unwrap();
+            let (restored_staged, restored_compared) =
+                reference.compare(&mut restored, cold, &target).unwrap();
+            assert_eq!(restored_compared.forward, compared.forward);
+            assert_eq!(restored_compared.deposit, compared.deposit);
+            match (
+                reference.deposit(&mut resident, staged),
+                reference.deposit(&mut restored, restored_staged),
+            ) {
+                (Ok(warm), Ok(cold)) => {
+                    assert_eq!(cold.deposit, warm.deposit);
+                    forgot += usize::from(
+                        warm.deposit
+                            .present()
+                            .is_some_and(|reading| !reading.forgotten.is_empty()),
+                    );
+                }
+                (Err(warm), Err(cold)) => {
+                    assert!(matches!(warm, HnnError::ConstitutionBudget { .. }));
+                    assert_eq!(cold, warm);
+                    refused += 1;
+                }
+                (warm, cold) => panic!("warm {warm:?} against cold {cold:?}"),
+            }
+            assert_eq!(restored.constitution(), resident.constitution());
+            assert_eq!(restored.carried(), resident.carried());
+            assert_eq!(restored.charts(), resident.charts());
+            windows += 1;
+        }
+        let mut fed = 0;
+        while fed < window.len() {
+            let (_, ingested) = reference
+                .ingest(&mut resident, Some(&moment), &encoded(&field, &window[fed..]))
+                .unwrap();
+            let ingested = ingested.forward.into_present().unwrap();
+            fed += ingested.cells;
+            if ingested.carry_out {
+                let family = resident.admitted().to_vec();
+                reference.close_aeon(&mut resident, &family).unwrap();
+            }
+        }
+    }
+    eprintln!("windows {windows}, deposits that forgot {forgot}, refused {refused}");
+    assert_eq!(windows, 14);
+    assert!(forgot >= 1 && refused >= 1);
 }
 
 /// Design (d): a timeout is an unfinished run at its deadline. Under a deadline of `k` receiving
@@ -282,7 +392,7 @@ fn the_exposure_stops_at_its_deadline_and_changes_nothing_it_read() {
     };
     let (three, two, none) = (run(3), run(2), run(0));
     for (exposure, windows, deposits) in [(&three, 3, 3), (&two, 2, 2), (&none, 0, 0)] {
-        assert!(!exposure.complete && exposure.stop.is_none());
+        assert!(!exposure.complete && exposure.refused.is_empty());
         assert_eq!(exposure.deadline, Some(2 * windows));
         assert_eq!((exposure.windows, exposure.compares), (windows, windows));
         assert_eq!(
