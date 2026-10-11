@@ -1104,7 +1104,9 @@ impl RecordedProspect {
 
 /// [definition; agent-inferred, October 11; Codex's consumer 989b4a18] **A recorded arrival**
 /// ([`Reference::recorded_arrival`]): the reading `y` and the news `v = y − y_free` of the hop its prospect
-/// awaited, read for scoring before any deposit, and deposited at most once.
+/// awaited, read for scoring before any deposit. [`RecordedArrival::deposit`] consumes this value; the consumer
+/// issues and deposits one arrival per hop and retires the pending read. No general at-most-once guarantee is
+/// claimed: [`Reference::recorded_arrival`] is read-only and may issue another value from the same prospect.
 #[derive(Debug, PartialEq, Eq)]
 pub struct RecordedArrival<'p> {
     prospect: &'p RecordedProspect,
@@ -1125,8 +1127,10 @@ impl RecordedArrival<'_> {
 
     /// **Deposit the arrival** under the face's unchanged law: `TargetReceiving::receive(reader, f, v)`, so the
     /// face's `H = H₀ + Σ f fᵀ`, `B = Σ v fᵀ` and its carried certificate are the existing law's on the news.
-    /// The comparison it descends is `Φ(y_free + W f, y) = ½(v − W f)ᵀ G (v − W f)`. Refused whole for a face of
-    /// another chart or reader, or an arrival off the face's lattices or bound.
+    /// Two comparisons, apart: the scored own-arrival news comparison `Φ(y_free + W f, y) = ½(v − W f)ᵀ G (v − W f)`,
+    /// which a published step may raise; and the cumulative prior-weighted `J` over the absorbed `(f, v)`, whose
+    /// nonincrease the step certifies (publish iff `J(W′) ≤ J(W)`). Refused whole for a face of another chart or
+    /// reader, or an arrival off the face's lattices or bound.
     pub fn deposit(self, face: &mut crate::hnn::wave::TargetReceiving) -> Result<crate::hnn::wave::TargetStep, HnnError> {
         if face.chart() != self.prospect.chart {
             return Err(HnnError::Unadmitted {
@@ -1511,7 +1515,9 @@ impl Reference {
     /// face predicting `y_free + W f` reads the family `{s, r} ∪ {f}`, never the receiver's anchor alone.
     ///
     /// Refused unless that carry is the resident's held recording, so a prospect is staged after the pending's
-    /// refine and before the next one. Nothing changes: no live state advances and no tick is recorded.
+    /// refine and before the next one. Nothing changes: no live state advances and no tick is recorded. The binding
+    /// is local to `resident`: pending and commit identifiers carry no portable resident identity, so a foreign
+    /// resident with matching identifiers, declarations and clock is not a certified lineage.
     pub fn recorded_prospect(
         &self,
         resident: &Resident,
@@ -1557,7 +1563,8 @@ impl Reference {
     /// still held at the prospect's commit and the field's commit unchanged, read by the prospect's reader. It
     /// returns the reading `y` and the news `v = y − y_free` for scoring before any deposit. `v` is the difference
     /// of two executed carried steps from the same prior carry, so it carries their differing split residuals;
-    /// it is not the unsplit drive image. Refused otherwise.
+    /// it is not the unsplit drive image. Refused otherwise. Its scope is the prospect's own resident
+    /// ([`Reference::recorded_prospect`]).
     pub fn recorded_arrival<'p>(
         &self,
         resident: &Resident,

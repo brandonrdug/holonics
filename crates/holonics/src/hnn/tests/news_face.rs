@@ -184,7 +184,9 @@ fn a_staged_prospect_is_blind_to_the_next_pressure() {
 }
 
 /// **Every mismatch is refused whole**: a stale prospect (staged after the next refine), an arrival before its hop
-/// or two hops on, after its pending read is discarded, on another resident whose recording runs another lattice;
+/// or two hops on, after its pending read is discarded, on another resident whose recording runs another lattice
+/// (a declaration mismatch; the binding is local to one resident, and a foreign resident with matching identifiers,
+/// declarations and clock is not a certified lineage);
 /// a deposit into a face of another chart, another reader, or whose target lattice the news does not lie on. The
 /// face is unchanged by every refusal.
 #[test]

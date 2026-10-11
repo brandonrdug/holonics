@@ -1091,7 +1091,12 @@ review pending]
   - The arrival is exactly one recorded hop of the same origin (clock `+1`), read for scoring before any deposit,
     with news `v = y − y_free`. `v` is the difference of two executed carried steps from one prior carry, so it
     carries their differing split residuals.
-  - The target face deposits `(f, v)` under its unchanged law, so `Φ(y_free + Wf, y) = ½(v − Wf)ᵀG(v − Wf)`.
+  - The target face deposits `(f, v)` under its unchanged law. The scored own-arrival comparison is
+    `Φ(y_free + Wf, y) = ½(v − Wf)ᵀG(v − Wf)`, which a published step may raise; the step certifies the
+    nonincrease of the cumulative prior-weighted `J` over the absorbed `(f, v)`. The two stay apart.
+  - The deposit consumes its arrival value. The consumer deposits one arrival per hop and retires the pending
+    read; no general at-most-once guarantee is claimed. The binding is local to one resident: a foreign resident
+    with matching identifiers, declarations and clock is not a certified lineage.
   - The family `{s, r} ∪ {f}` is strictly richer than the receiving anchor alone: the source state is newer than
     `f`. It is never presented as the restricted predictor.
   - The translation identity and the read-only prospect's equality with the executed step are owed to #62 as Lean
@@ -1104,8 +1109,8 @@ review pending]
   Nothing is credited against zero.
   - Passing both establishes a learned correction to the forced part beyond the same free baseline on this
     sequentially taught passage, and nothing about the old raw face's cause, unseen speakers or a decoded release.
-  - The remainder centre and release radius are printed apart as an upper enclosure relative to the executed
-    updates, never a floor.
+  - The remainder centre and release radius are staged with the correction, before the refine, at the staged map
+    and its clock. They are printed apart as an upper enclosure relative to the executed updates, never a floor.
 - **Fixture facts.** `v` lies on `2^(−32)`, `f` on `2^(−11)` and the map on `2^(−18)`, so `Wf` lies on its
   containing grid `2^(−29)`. There is no `2^(−15)` prediction floor. This is availability, not adequacy.
 - **Guards** (`hnn/tests/news_face.rs`):

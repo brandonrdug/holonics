@@ -1354,8 +1354,9 @@ fn prequential_pass(b: u32, samples: &[i16], train: usize, held: usize) -> Strin
 /// credited against zero. After the passage, an exterior in-sample fixed linear fit of `v` from `f` on the later
 /// pairs is solved and read beside free: a finite linear-fit comparison, never a predictor. Per slot: the stage
 /// nanoseconds, the series terms, the residual vectors `v − n`, the arrival's outcome, and the continuing face's
-/// remainder centre `r f` and release radius `(u/2)·Σ2^(−k)·‖f‖₁`, apart (an upper enclosure relative to the executed
-/// updates, not a floor).
+/// remainder centre `r f` and release radius `(u/2)·Σ2^(−k)·‖f‖₁` at the staged map, with its clock, apart (an upper
+/// enclosure relative to the executed updates, not a floor). The published step certifies the cumulative `J` over
+/// the absorbed arrivals; the scored own-arrival `Φ` may rise.
 fn news_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
     use holonics::hnn::HnnError;
     use holonics::hnn::field::Current;
@@ -1429,7 +1430,14 @@ fn news_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
             }
             let norm: Rat = prospect.carrier().iter().map(Signed::abs).sum();
             over_bound += usize::from(norm > Rat::from_integer(bound.into()));
-            staged = Some((prospect, corrections, norm));
+            // The continuing face's remainder centre r f and release radius (u/2)·Σ2^(−k)·‖f‖₁ at the staged map,
+            // apart: an upper enclosure relative to the executed updates, never a floor (Codex's review d55288f2).
+            let carrier = face.carrier();
+            let f = prospect.carrier();
+            let centre: Vec<String> = (0..rows).map(|i| (0..f.len()).map(|j| carrier.remainder(i * f.len() + j) * &f[j]).sum::<Rat>().to_string()).collect();
+            let radius = carrier.lattice().unit() / integer(2) * carrier.release_budget() * &norm;
+            let enclosure = format!("staged remainder centre [{}], release radius {radius} (map clock {})", centre.join(", "), carrier.clock());
+            staged = Some((prospect, corrections, norm, enclosure));
         }
         let stage_ns = slot_started.elapsed().as_nanos();
         let refine_started = Instant::now();
@@ -1439,7 +1447,7 @@ fn news_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
         slots += 1;
         let (mut score_ns, mut learn_ns) = (0u128, 0u128);
         let mut note = String::new();
-        if let (Some((prospect, corrections, norm)), Some(held_id)) = (&staged, previous.take()) {
+        if let (Some((prospect, corrections, norm, enclosure)), Some(held_id)) = (&staged, previous.take()) {
             let score_started = Instant::now();
             let phase = usize::from(!training);
             // [2] The arrival: one recorded hop of the prospect's own origin.
@@ -1450,7 +1458,7 @@ fn news_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
             // [3] Score every staged prediction on this arrival.
             let vv = half_quadratic(&reader, &v);
             let gv = reader.metric(&v).unwrap();
-            let mut readings = vec![format!("½vGv {vv}"), format!("‖f‖₁ {norm}, v on 2^(−{STATE_LATTICE}) {on_lattice}")];
+            let mut readings = vec![format!("½vGv {vv}"), format!("‖f‖₁ {norm}, v on 2^(−{STATE_LATTICE}) {on_lattice}"), enclosure.clone()];
             let mut phis: [Option<Rat>; 3] = [None, None, Some(vv.clone())];
             for (n, correction) in corrections.iter().enumerate() {
                 let Some(c) = correction else { continue };
@@ -1526,12 +1534,6 @@ fn news_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
                 Err(other) => panic!("ring {b}: the continuing face: {other:?}"),
             };
             readings.push(outcome);
-            // The continuing face's remainder centre r f and release radius (u/2)·Σ2^(−k)·‖f‖₁, apart.
-            let carrier = face.carrier();
-            let f = prospect.carrier();
-            let centre: Vec<String> = (0..rows).map(|i| (0..f.len()).map(|j| carrier.remainder(i * f.len() + j) * &f[j]).sum::<Rat>().to_string()).collect();
-            let radius = carrier.lattice().unit() / integer(2) * carrier.release_budget() * norm;
-            readings.push(format!("remainder centre [{}], release radius {radius}", centre.join(", ")));
             learn_ns = learn_started.elapsed().as_nanos();
             reference.discard(&mut resident, Handle::Pending(held_id)).unwrap();
             note = readings.join("; ");
