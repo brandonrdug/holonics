@@ -1238,9 +1238,9 @@ impl BoundaryIncidence {
 /// ([`moment_structure`]: each transport the node shift, each injection, opening and form the node-0 unit; the
 /// storage stays quadratic) instead of running the generic closure. Its measured cost on this field family (the receipt
 /// `R32_S3_ENTRANCE_COST`) rose from 12905641 ns at `n = 16` to 16914464257 ns at `n = 144`; any figure at the
-/// transcript codec's `n = 784` is an uncertified developer forecast, not a law. The tests cross-check the theorem
-/// against `Encoding::found` itself (an isomorphism whose squares hold, so the gauge square holds with `Q = E_g⁻¹`)
-/// and assert `D = ρ`, where the generic founding is affordable.
+/// transcript codec's `n = 784` is an uncertified developer forecast, not a law. The tests execute, where the generic
+/// founding is affordable, that `Encoding::found` founds an isomorphism whose squares hold, and that the entrance's
+/// `D = ρ`; the four gauge squares with `Q = E_g⁻¹` are derived from those, not executed.
 ///
 /// [definition] **What it claims and what it does not.** An admitted passage is a stream of arrivals; the field steps
 /// by its declared selective law and `SourceMoment` keeps its complete first and ordered-pair streams (the stream

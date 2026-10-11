@@ -1815,6 +1815,14 @@ review pending at the R3 pin]
       time per unit.
   - **Scope.** A real endpoint comparison of two pairs. There is no decoded sentence, learned symbol, capability or
     discrimination claim: one held pair separates nothing.
+    - The transcript participant continues across the pairs (reviewer 6f53251d). So the held pair's `y_T` carries the
+      acquisition and the training transcript's state. That is acceptable for this fixed two-contact conformance, but
+      it is not a common-initial-state comparison of utterances. A later mismatch control forks the same complete
+      producer, current, moment, pending and contact state before the target's ingress.
+    - A training deposit the contact's law refuses leaves the pilot incomplete. It is reported with the law's own
+      refusal, never as a deposit.
+    - The cross-check executes the generic owner's isomorphism and squares, and the entrance's `D = ρ`. The four gauge
+      squares with `Q = E_g⁻¹` are derived from those, not executed.
   - **The cost units, kept separate; every one enters the pilot's deadline** (Codex df433fab):
     - the transcript field's declaration and the materialized dense moment chart, three `784 × 784` matrices;
     - the structural founding: one scan of `3·784²` entries;
