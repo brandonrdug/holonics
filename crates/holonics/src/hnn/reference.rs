@@ -1102,38 +1102,49 @@ impl RecordedProspect {
     }
 
     /// [definition; agent-inferred, October 11; the LibriSpeech record §15 and §3 (M4, the certified choice);
-    /// Codex's release contract, 989b4a18, and owner placement c87e737c] **Release a face's correction as one
+    /// Codex's release contract, 989b4a18, and owner placement c87e737c] **Project a face's correction onto one
     /// admitted pressure**, read-only, before the next refine, from a caller-declared finite scalar control family:
-    /// the index `s` within `admitted` (inclusive) on the declared `control` lattice, amplitude `s·u_control`, that
-    /// minimizes the ACTUAL carried objective `Φ_c(s) = ½(v_c(s) − n)ᵀG(v_c(s) − n)`, where `n = W f` is the
-    /// face's correction and `v_c(s) = R(F_L(s_k, r_k; s·u_control)) − y_free` the executed carried step's news. The
+    /// the index `s` within `admitted` (inclusive) on the declared `control` lattice, pressure `a = s·u_control`, that
+    /// minimizes the ACTUAL carried objective `Φ_c(a) = ½(v_c(a) − n)ᵀG(v_c(a) − n)`, where `n = W f` is the face's
+    /// correction and `v_c(a) = R(F_L(s_k, r_k; a)) − y_free` the executed carried step's news. The
     /// law is the recorded port's own inverse over the declared family; any modality's codec (its sample format,
     /// endpoints and grain) lives at the exterior caller.
-    /// Certified: with `b` the exact unsplit drive column, `ε` an exact bound of `‖v_c(s) − s·b‖_G`, the difference
-    /// of two executed carried steps from the same prior carry (the driven and the free step, both splits) against
-    /// the unsplit column, carried through the fixed reader and metric ([`crate::hnn::word::RecordingCarry`]'s split
-    /// bounds; not the face's map enclosure), and `Q ≥ ‖v_c(s₀) − n‖_G = √(2Φ_c(s₀))` at the nearest admitted
-    /// index `s₀` to the affine minimizer, any candidate with `Φ_c(s) ≤ Φ_c(s₀)` satisfies `‖s·b − n‖_G ≤ Q + ε`;
-    /// every admitted `s` in that complete interval is evaluated on the executed step, and the least wins, ties to
-    /// the smaller `|s|`, then the smaller `s`. The chosen step read backwards by the ring's exact inverse tick
-    /// returns exactly its drive (the consumer equation). With `n = 0` the release is silence. Refused, never
-    /// truncated, when the interval exceeds `ceiling` evaluations, and for a null drive image (`bᵀGb = 0`).
-    pub fn release(
+    /// Certified: with `b` the exact unsplit drive column per unit pressure, `ε` an exact bound of `‖v_c(a) − a·b‖_G`
+    /// over the declared family, the difference of two executed carried steps from the same prior carry (the driven
+    /// and the free step, both splits) against the unsplit column, carried through the fixed reader and metric
+    /// ([`crate::hnn::word::RecordingCarry`]'s split bounds; not the face's map enclosure), and
+    /// `Q ≥ ‖v_c(a₀) − n‖_G = √(2Φ_c(a₀))` at the nearest admitted index `s₀` to the affine minimizer `a*`, any
+    /// candidate with `Φ_c(a) ≤ Φ_c(a₀)` satisfies the closed inequality `‖a·b − n‖_G ≤ Q + ε`, its orthogonal part
+    /// included. Every admitted index in that complete interval is evaluated on the executed step, the argmin fibre
+    /// is kept whole, and the tie rule (the smaller `|s|`, then the smaller `s`) only chooses within it. The chosen
+    /// step read backwards by the ring's exact inverse tick returns exactly its drive (the consumer equation).
+    /// With `n = 0` the minimum is zero and silence lies in its fibre. With `n` an arrival's actual news the minimum
+    /// is zero, but the actual pressure is recovered only where the carried drive map is injective on the family: a
+    /// control grain fine enough to stay inside the port's rounding cell aliases, and the tie rule then chooses
+    /// silence. It is a certified projection, not the port's unique inverse (the reviewer, 983f574d). Refused, never
+    /// truncated: a ceiling below one, a complete interval of more than `ceiling` unique candidate indices, and a
+    /// null drive image (`bᵀGb = 0`).
+    pub fn project_pressure(
         &self,
         face: &crate::hnn::wave::TargetReceiving,
         control: crate::hnn::constitution::Lattice,
         admitted: (i64, i64),
         ceiling: u64,
-    ) -> Result<Release, HnnError> {
+    ) -> Result<PressureProjection, HnnError> {
         let n = self.correction(face)?;
-        self.release_of(&n, control, admitted, ceiling)
+        self.project_of(&n, control, admitted, ceiling)
     }
 
-    pub(crate) fn release_of(&self, n: &[Rat], control: crate::hnn::constitution::Lattice, admitted: (i64, i64), ceiling: u64) -> Result<Release, HnnError> {
+    pub(crate) fn project_of(&self, n: &[Rat], control: crate::hnn::constitution::Lattice, admitted: (i64, i64), ceiling: u64) -> Result<PressureProjection, HnnError> {
         let (lo, hi) = admitted;
         if lo > 0 || hi < 0 || n.len() != self.base.len() {
-            return Err(HnnError::Unadmitted { reason: "a release's admitted samples contain silence and its correction has the reading's width" });
+            return Err(HnnError::Unadmitted { reason: "a projection's admitted indices contain silence and its correction has the reading's width" });
         }
+        // The ceiling counts the window's unique candidate indices; at least the seed's.
+        if ceiling < 1 {
+            return Err(HnnError::Unadmitted { reason: "a projection's candidate ceiling admits at least its seed" });
+        }
+        let within = |low: i64, high: i64| (i128::from(high) - i128::from(low) + 1) <= i128::from(ceiling);
         let reader = &self.reader;
         let carry = &self.carry;
         let unit = control.unit();
@@ -1149,7 +1160,7 @@ impl RecordedProspect {
         if kappa.is_zero() {
             return Err(HnnError::Unadmitted { reason: "a release through a drive image that moves the reading (bᵀGb > 0)" });
         }
-        let affine = Some(n.iter().zip(&gb).map(|(x, y)| x * y).sum::<Rat>() / &kappa);
+        let affine = n.iter().zip(&gb).map(|(x, y)| x * y).sum::<Rat>() / &kappa;
         // ε: the split bounds carried through the reader and the metric, |·| entrywise.
         let width = carry.operands().width();
         let (bound_u, bound_w) = carry.split_bounds();
@@ -1176,24 +1187,21 @@ impl RecordedProspect {
                 epsilon_squared += g.abs() * &reach[i] * &reach[k];
             }
         }
-        let epsilon = upper_root(&epsilon_squared);
+        let epsilon = crate::ratio::disk::root_upper(&epsilon_squared);
         let evaluate = |s: i64| -> Result<(Vec<Rat>, Rat), HnnError> {
             let next = carry.prospect(&(Rat::from_integer(s.into()) * &unit))?;
             let v: Vec<Rat> = read(&next)?.iter().zip(&self.base).map(|(y, b)| y - b).collect();
             let r: Vec<Rat> = v.iter().zip(n).map(|(x, y)| x - y).collect();
             Ok((v, quadratic(&r)? / integer(2)))
         };
-        let nearest = match &affine {
-            Some(a) => {
-                let x = a / &unit;
-                let floor = x.floor().to_integer();
-                let s = if (&x - Rat::from_integer(floor.clone())) * integer(2) >= Rat::one() { floor + 1 } else { floor };
-                num_traits::ToPrimitive::to_i64(&s).map_or(if x > Rat::zero() { hi } else { lo }, |s| s.clamp(lo, hi))
-            }
-            None => 0,
+        let nearest = {
+            let x = &affine / &unit;
+            let floor = x.floor().to_integer();
+            let s = if (&x - Rat::from_integer(floor.clone())) * integer(2) >= Rat::one() { floor + 1 } else { floor };
+            num_traits::ToPrimitive::to_i64(&s).map_or(if x > Rat::zero() { hi } else { lo }, |s| s.clamp(lo, hi))
         };
         let (_, phi_nearest) = evaluate(nearest)?;
-        let window_radius = &upper_root(&(&phi_nearest * integer(2))) + &epsilon;
+        let window_radius = &crate::ratio::disk::root_upper(&(&phi_nearest * integer(2))) + &epsilon;
         let window_squared = &window_radius * &window_radius;
         let affine_distance = |s: i64| -> Result<Rat, HnnError> {
             let p = Rat::from_integer(s.into()) * &unit;
@@ -1202,29 +1210,27 @@ impl RecordedProspect {
         };
         let (mut low, mut high) = (nearest, nearest);
         while low > lo && affine_distance(low - 1)? <= window_squared {
-            low -= 1;
-            if (high - low) as u64 >= ceiling {
-                return Err(HnnError::Unadmitted { reason: "a release window within its declared candidate ceiling" });
+            if !within(low - 1, high) {
+                return Err(HnnError::Unadmitted { reason: "a projection's complete window within its declared candidate ceiling" });
             }
+            low -= 1;
         }
         while high < hi && affine_distance(high + 1)? <= window_squared {
-            high += 1;
-            if (high - low) as u64 >= ceiling {
-                return Err(HnnError::Unadmitted { reason: "a release window within its declared candidate ceiling" });
+            if !within(low, high + 1) {
+                return Err(HnnError::Unadmitted { reason: "a projection's complete window within its declared candidate ceiling" });
             }
+            high += 1;
         }
-        let mut best: Option<(i64, Vec<Rat>, Rat)> = None;
+        let mut evaluated = Vec::new();
         for s in low..=high {
             let (v, phi) = evaluate(s)?;
-            let better = match &best {
-                None => true,
-                Some((t, _, least)) => phi < *least || (phi == *least && (s.unsigned_abs(), s) < (t.unsigned_abs(), *t)),
-            };
-            if better {
-                best = Some((s, v, phi));
-            }
+            evaluated.push((s, v, phi));
         }
-        let (index, reached, phi) = best.expect("the window holds its nearest index");
+        let least = evaluated.iter().map(|(_, _, phi)| phi).min().expect("the window holds its nearest index").clone();
+        // The physical argmin fibre, kept whole; the declared tie rule only chooses within it.
+        let fibre: Vec<i64> = evaluated.iter().filter(|(_, _, phi)| *phi == least).map(|(s, _, _)| *s).collect();
+        let chosen = *fibre.iter().min_by_key(|s| (s.unsigned_abs(), **s)).expect("a nonempty fibre");
+        let (index, reached, phi) = evaluated.into_iter().find(|(s, _, _)| *s == chosen).expect("the chosen index was evaluated");
         let pressure = Rat::from_integer(index.into()) * &unit;
         // The consumer equation: the executed release step read backwards returns exactly its drive.
         let step = carry.prospect_step(&pressure, carry.lattice().as_ref())?;
@@ -1240,31 +1246,30 @@ impl RecordedProspect {
             return Err(HnnError::Unadmitted { reason: "a released step read backwards returns its own drive" });
         }
         let unreachable = n.iter().zip(&reached).map(|(x, y)| x - y).collect();
-        Ok(Release { index, pressure, reached, unreachable, phi, affine, window: (low, high), epsilon })
+        Ok(PressureProjection { index, pressure, step, clock: carry.ticks() + 1, reached, unreachable, phi, fibre, affine, window: (low, high), epsilon })
     }
 }
 
-/// `⌈√x⌉` on the rationals from above: `(⌊√(N·D)⌋ + 1)/D ≥ √(N/D)` for `x = N/D ≥ 0`; zero at zero.
-fn upper_root(x: &Rat) -> Rat {
-    if x.is_zero() {
-        return Rat::zero();
-    }
-    let product = (x.numer() * x.denom()).to_biguint().expect("a nonnegative square");
-    Rat::new(BigInt::from(product.sqrt()) + 1, x.denom().clone())
-}
-
-/// [definition; agent-inferred, October 11; the LibriSpeech record §15] **A certified release**
-/// ([`RecordedProspect::release`]): the admitted index and its pressure `index·u_control`, the executed carried step's news
-/// `v_c(s)`, the unreachable part `n − v_c(s)`, `Φ_c(s)`, the affine minimizer (pressure units; `None` when the
-/// drive image is null), the evaluated window `[low, high]` and the split bound `ε`.
+/// [definition; agent-inferred, October 11; the LibriSpeech record §15; the reviewer's contract 6dc4c9e0] **A certified
+/// pressure projection** ([`RecordedProspect::project_pressure`]), a read-only receipt: the chosen admitted index and its
+/// pressure `index·u_control`; the selected executed carried step whole (state, rate and every remainder) and the
+/// clock it reaches; the news `v_c(s)` it reaches, the unresolved part `n − v_c(s)` and `Φ_c(s)`; the physical argmin
+/// fibre (every evaluated index at the least `Φ_c`; the declared tie rule only chooses within it, and no
+/// identifiability follows); the affine minimizer `a*` in pressure units; the evaluated window `[low, high]`; the
+/// split bound `ε`. Its fields are diagnostics of a read-only projection, not an authority a consumer may commit. It is a
+/// certified projection with an unresolved residual, not an inverse of a learned state, and not an emission: every
+/// machine emission goes through `receiver::release`'s decision law, which a later consumer must join.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Release {
+pub struct PressureProjection {
     pub index: i64,
     pub pressure: Rat,
+    pub step: crate::hnn::ring::ResonatorStep,
+    pub clock: usize,
     pub reached: Vec<Rat>,
     pub unreachable: Vec<Rat>,
     pub phi: Rat,
-    pub affine: Option<Rat>,
+    pub fibre: Vec<i64>,
+    pub affine: Rat,
     pub window: (i64, i64),
     pub epsilon: Rat,
 }

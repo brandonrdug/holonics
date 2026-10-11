@@ -332,12 +332,13 @@ fn continuing_and_frozen_news_faces_keep_their_complete_states() {
     assert!(frozen.prior_and_absorbed().1 < continuing.prior_and_absorbed().1);
 }
 
-/// **A release is the certified minimum, and releasing the actual news decodes the actual sample**: releasing an
-/// arrival's own news `v` returns exactly the recorded pressure's sample (the executed step reaches it, `Φ_c = 0`);
-/// releasing nothing is silence; for other corrections the certified choice equals the brute-force minimum of the
+/// **A projection is the certified minimum; on this fixture's tested cells the actual news recovers the actual sample**:
+/// projecting an arrival's own news `v` reaches zero, and on these cells its zero-cost fibre is the recorded pressure's
+/// index alone, with the selected executed step equal to the recorded tick (state, remainders, clock); projecting
+/// nothing reaches zero with silence in its fibre; for other corrections the certified choice equals the brute-force minimum of the
 /// executed carried objective over a window wider than the certified one; releasing reads only.
 #[test]
-fn a_release_is_the_certified_minimum_and_decodes_the_actual_news() {
+fn a_projection_is_the_certified_minimum_and_recovers_the_actual_news() {
     let (field, theta) = bank_field();
     let mut bench = bench_on(&field, theta, 32);
     let samples = pressures(12, 7);
@@ -349,20 +350,26 @@ fn a_release_is_the_certified_minimum_and_decodes_the_actual_news() {
         let prospect = bench.stage(&held).unwrap();
         let carried = bench.resident.recording().unwrap().clone();
         let zero = vec![Rat::zero(); prospect.base().len()];
-        let silence = prospect.release_of(&zero, Lattice::new(15), admitted, 1 << 16).unwrap();
+        let silence = prospect.project_of(&zero, Lattice::new(15), admitted, 1 << 16).unwrap();
         assert_eq!((silence.index, silence.phi.clone()), (0, Rat::zero()));
         let next = bench.refine(&wave, from);
         let arrival = bench.reference.recorded_arrival(&bench.resident, &prospect).unwrap();
         let v = arrival.news().to_vec();
-        let decoded = prospect.release_of(&v, Lattice::new(15), admitted, 1 << 16).unwrap();
+        let decoded = prospect.project_of(&v, Lattice::new(15), admitted, 1 << 16).unwrap();
         let actual = (&samples[from] / &unit).to_integer();
         assert_eq!(BigInt::from(decoded.index), actual, "the actual news decodes the actual sample");
         assert!(decoded.phi.is_zero());
+        // The receipt carries the selected executed step whole: the recorded tick's state, remainders and clock.
+        let executed = bench.resident.recording().unwrap();
+        assert_eq!([decoded.step.state[0].as_slice(), decoded.step.state[1].as_slice()], executed.state());
+        assert_eq!(decoded.step.remainders(), executed.remainders());
+        assert_eq!(decoded.clock, executed.ticks());
+        assert_eq!(decoded.fibre, vec![decoded.index]);
         assert!(decoded.window.0 <= decoded.index && decoded.index <= decoded.window.1);
         // Other corrections: the certified choice is the brute-force minimum over a wider window.
         for scale in [rat(3, 2), rat(-1, 3), rat(7, 5)] {
             let n: Vec<Rat> = v.iter().map(|x| x * &scale).collect();
-            let release = prospect.release_of(&n, Lattice::new(15), admitted, 1 << 16).unwrap();
+            let release = prospect.project_of(&n, Lattice::new(15), admitted, 1 << 16).unwrap();
             let centre = release.index;
             let mut best: Option<(i64, Rat)> = None;
             for s in (centre - 48)..=(centre + 48) {
@@ -384,4 +391,44 @@ fn a_release_is_the_certified_minimum_and_decodes_the_actual_news() {
         bench.reference.discard(&mut bench.resident, Handle::Pending(held)).unwrap();
         held = next;
     }
+}
+
+/// **A finer control grain inside the port's rounding cell aliases** (the reviewer, 983f574d): pressures of `2^(−60)`
+/// leave the carried step on the zero-drive step's state, so every admitted index reaches the same news, the argmin
+/// fibre is the whole family and the tie rule chooses silence: a projection is not the port's unique inverse. And on a
+/// small complete family the certified choice equals the brute-force minimum over every admitted index; a ceiling
+/// below one is refused before any evaluation.
+#[test]
+fn a_projection_keeps_its_aliasing_fibre_and_meets_the_complete_family() {
+    let (field, theta) = bank_field();
+    let mut bench = bench_on(&field, theta, 32);
+    let wave = wave_of(&bench, pressures(8, 11));
+    bench.refine(&wave, 0);
+    let second = bench.refine(&wave, 1);
+    let prospect = bench.stage(&second).unwrap();
+    let zero = vec![Rat::zero(); prospect.base().len()];
+    let fine = prospect.project_of(&zero, Lattice::new(60), (-4, 4), 9).unwrap();
+    assert!(fine.phi.is_zero());
+    assert_eq!(fine.fibre, (-4..=4).collect::<Vec<i64>>());
+    assert_eq!(fine.index, 0);
+    assert!(prospect.project_of(&zero, Lattice::new(15), (0, 0), 0).is_err());
+    // A small complete family: every admitted index, brute force.
+    let carried = bench.resident.recording().unwrap().clone();
+    let unit = rat(1, 1 << 15);
+    let n: Vec<Rat> = {
+        let state = carried.prospect(&(integer(5) * &unit)).unwrap();
+        bench.reader.read([&state[0], &state[1]]).unwrap().iter().zip(prospect.base()).map(|(y, b)| (y - b) * rat(7, 3)).collect()
+    };
+    let projection = prospect.project_of(&n, Lattice::new(15), (-8, 8), 17).unwrap();
+    let mut best: Option<(i64, Rat)> = None;
+    for s in -8i64..=8 {
+        let state = carried.prospect(&(Rat::from_integer(s.into()) * &unit)).unwrap();
+        let reached: Vec<Rat> = bench.reader.read([&state[0], &state[1]]).unwrap().iter().zip(prospect.base()).map(|(y, b)| y - b).collect();
+        let r: Vec<Rat> = reached.iter().zip(&n).map(|(a, b)| a - b).collect();
+        let phi = half_quadratic(&bench.reader, &r);
+        if best.as_ref().is_none_or(|(t, least)| phi < *least || (phi == *least && (s.unsigned_abs(), s) < (t.unsigned_abs(), *t))) {
+            best = Some((s, phi));
+        }
+    }
+    assert_eq!(best.unwrap(), (projection.index, projection.phi.clone()));
 }

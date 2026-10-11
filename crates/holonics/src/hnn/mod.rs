@@ -212,7 +212,7 @@ pub use port::{
 };
 pub use ratio::{Faces, HolonRatio, RatioCovector};
 pub use receiving::{ActiveAddress, LetterReader, ReceivingPhases, ReceivingRead};
-pub use reference::{BoundCarrier, Cut, Exposure, RecordedArrival, RecordedProspect, RecordingDeclaration, Release, Reference, Resident};
+pub use reference::{BoundCarrier, Cut, Exposure, PressureProjection, RecordedArrival, RecordedProspect, RecordingDeclaration, Reference, Resident};
 pub use retention::AeonBoundary;
 pub use ring::{Floquet, FloquetReading, PumpDeclaration, PumpSchedule, ResonatorMaterial};
 pub use word::{

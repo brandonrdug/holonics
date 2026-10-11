@@ -1442,9 +1442,9 @@ fn news_pass(b: u32, samples: &[i16], train: usize, held: usize, heldout: Option
             let radius = carrier.lattice().unit() / integer(2) * carrier.release_budget() * &norm;
             let enclosure = format!("staged remainder centre [{}], release radius {radius} (map clock {})", centre.join(", "), carrier.clock());
             // The certified releases of both corrections, staged before the pressure is consumed (record §15).
-            let releases: [Option<holonics::hnn::Release>; 2] = [
-                Some(prospect.release(face, Lattice::new(PCM), (-(1i64 << PCM), (1i64 << PCM) - 1), 1u64 << (PCM + 1)).unwrap()),
-                frozen.as_ref().map(|frozen| prospect.release(frozen, Lattice::new(PCM), (-(1i64 << PCM), (1i64 << PCM) - 1), 1u64 << (PCM + 1)).unwrap()),
+            let releases: [Option<holonics::hnn::PressureProjection>; 2] = [
+                Some(prospect.project_pressure(face, Lattice::new(PCM), (-(1i64 << PCM), (1i64 << PCM) - 1), 1u64 << (PCM + 1)).unwrap()),
+                frozen.as_ref().map(|frozen| prospect.project_pressure(frozen, Lattice::new(PCM), (-(1i64 << PCM), (1i64 << PCM) - 1), 1u64 << (PCM + 1)).unwrap()),
             ];
             staged = Some((prospect, corrections, norm, enclosure, releases));
         }
@@ -1677,8 +1677,8 @@ fn held_pass(b: u32, samples: &[i16], faces: [&holonics::hnn::wave::TargetReceiv
             let prospect = reference.recorded_prospect(&resident, held_id, last, &reader).unwrap();
             let corrections = [prospect.correction(faces[0]).unwrap(), prospect.correction(faces[1]).unwrap()];
             let releases = [
-                prospect.release(faces[0], Lattice::new(PCM), admitted, 1u64 << (PCM + 1)).unwrap(),
-                prospect.release(faces[1], Lattice::new(PCM), admitted, 1u64 << (PCM + 1)).unwrap(),
+                prospect.project_pressure(faces[0], Lattice::new(PCM), admitted, 1u64 << (PCM + 1)).unwrap(),
+                prospect.project_pressure(faces[1], Lattice::new(PCM), admitted, 1u64 << (PCM + 1)).unwrap(),
             ];
             staged = Some((prospect, corrections, releases));
         }

@@ -1152,26 +1152,38 @@ review pending]
 - **Descriptive.** The frozen face, trained on the first 16000, is above free on the later passage. The in-sample fit
   lies well below what the online face attains.
 
-## 15. The certified release: the news face's correction as one admitted pressure
+## 15. The certified pressure projection: the news face's correction onto one admitted pressure
 
 [definition; agent-inferred, October 11; the §3 M4 choice made at one ring; the proposal 77987d6d; source review
 pending]
-- **The law** (atlas `hnn.recorded-release`). Before the refine, a face's correction `n = W f` is released as the
+- **The law** (atlas `hnn.recorded-pressure-projection`, `RecordedProspect::project_pressure`). Before the refine, a
+  face's correction `n = W f` is projected onto the
   admitted index `ŝ` of a caller-declared finite scalar control family (a lattice and an interval; the acoustic caller
   declares the PCM grain `2^(−15)` and `[−2^15, 2^15 − 1]`, and the native law names no modality) that minimizes the
   ACTUAL carried objective
   `Φ_c(s) = ½(v_c(s) − n)ᵀG(v_c(s) − n)`, where `v_c(s)` is the executed carried step's news from the held carry.
   - This is §3's second option, a certified minimization of the carried objective (agent-inferred).
-  - Certificate: the exact unsplit drive column `b`; the bound `ε ≥ ‖v_c(s) − s b‖_G` on the difference of two
+  - Certificate, with `a = s·u_control` in pressure units: the exact unsplit drive column `b` per unit pressure;
+    the bound `ε ≥ ‖v_c(a) − a b‖_G` over the declared family on the difference of two
     executed carried steps from the same prior carry (the driven and the free step, both splits) against that column,
     from `|δ_u| ≤ (|h| + 1)u` and `|δ_w| ≤ 3u` through the fixed reader and metric (not the face's map enclosure);
-    and `Q ≥ ‖v_c(s₀) − n‖_G = √(2Φ_c(s₀))` at the nearest admitted index to the affine minimizer. Any candidate
-    with `Φ_c(s) ≤ Φ_c(s₀)` satisfies `‖s b − n‖_G ≤ Q + ε`, and that complete interval is evaluated.
+    and `Q ≥ ‖v_c(a₀) − n‖_G = √(2Φ_c(a₀))` at the nearest admitted index to the affine minimizer. Any candidate
+    with `Φ_c(a) ≤ Φ_c(a₀)` satisfies the closed `‖a b − n‖_G ≤ Q + ε`, and that complete interval is evaluated.
+    The ceiling counts unique candidate indices, at least one, with overflow-safe differences.
   - Refused, never truncated: a null drive image (`bᵀGb = 0`) and an interval past the declared candidate ceiling.
     The candidate count and time are measured, not assumed small.
+  - The receipt carries the selected executed step whole (state, rate, every remainder, the next clock) and the
+    physical argmin fibre. The tie rule only chooses within that fibre, and no identifiability follows from it
+    (the reviewer's contract 6dc4c9e0).
+  - It is a certified projection with an unresolved residual. It is not an inverse of a learned state, and not an
+    emission: every machine emission goes through `receiver::release`'s decision law, which R2's consumer must join.
   - The chosen step, read backwards by the ring's exact inverse tick (`ResonatorOperands::inverse_step`), returns
     exactly its drive.
-  - Releasing nothing is silence. Releasing an arrival's actual news decodes its actual sample.
+  - Projecting nothing reaches zero, with silence in its fibre. Projecting an arrival's actual news also reaches
+    zero, but the actual pressure is recovered only where the carried drive map is injective on the declared
+    family. A control grain fine enough to stay inside the port's rounding cell aliases, and the tie rule then
+    chooses silence (the reviewer, 983f574d; guarded). It is a certified projection, not the port's unique inverse.
+    On the fixture's tested cells the zero-cost fibre is the actual index alone.
 - **What it is.** Teacher-forced: the field still receives the real recording, so the released stream is the
   machine's causal one-step prediction of each next sample from its retained state. It is not a continuation from a
   prefix (closed loop) and not an emission. Listening quality is not a gate.
@@ -1202,7 +1214,10 @@ pending]
   - R3, the paired transcript, is not a target of `TargetReceiving`. That face is quadratic on physical readings
     under a fixed metric, and a classification's `q − p` is a logit covector of another comparison.
     - The consumer is a categorical receiving law with its own comparison: the existing landing comparison,
-      atlas `hnn.landing-comparison`.
+      atlas `hnn.landing-comparison`. Its descent on `r_j > 0` is `D_jc p_c / r_j − p_c`, not generally `q − p`
+      for an independently authored target distribution. `LandingComparison::compare` has no native library
+      consumer that deposits its return (Codex 510f5e52), and the conditional transpose through a recorded Word
+      stays refused.
     - Per §5, it sits at the transcript's encoded face. The two sources keep their own clocks, joined through a
       learned coupling contact.
     - Still missing:
