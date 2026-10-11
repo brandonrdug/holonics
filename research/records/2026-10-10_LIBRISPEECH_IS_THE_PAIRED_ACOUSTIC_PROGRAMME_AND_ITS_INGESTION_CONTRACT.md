@@ -1695,3 +1695,48 @@ review pending at the R3 pin]
         for them is supplied. The entry decoder `D` is not equated with the producing `R_T`, nor `ker E` with
         `ker R_T`, without that join.
     - If R3.2 is adopted, THE_MACHINE guard 9 is amended in the same change. It is never bypassed.
+- **R3.2 contract, the exact equations** (agent-inferred, October 11, for the reviewer's adoption; Codex 1f77df3d).
+  - **E1, the chart.** For each source ring `g`, `PassageChart::moment(field, g)` is founded once per declared field
+    by `Encoding::found` (`Closure`), with all three squares. It is injective on the reached span
+    (`dimension = d_g·|A|`, as `the_moment_chart_runs_the_reduced_recurrence_of_the_source_moment` asserts). So
+    `ker E_g ∩ R = 0`: the entry is an exact change of coordinates, and no class or direction is merged.
+  - **E2, the gauge condition.** First arrival may fix only a gauge, never conduct. So the entrance is admitted only
+    on a field whose declared class-indexed conduct is invariant under every permutation `σ` of its classes:
+    - every ring's lock fits all classes or none;
+    - the declared source-port prior `E₀` has equal columns;
+    - no declared receiver or tree reads a class index.
+    Today `declared_source_port` gives each class its own declared sign column. So no current field satisfies E2,
+    and the entrance would refuse every one of them.
+    - The owed owner change is a field declaration whose source prior is class-exchangeable. The classes then gain
+      distinct conduct only through deposition.
+  - **E3, the class map.** Exterior codes are partitioned by equality, the only reading location also makes. The
+    partition's gauge is fixed by causal first arrival: `κ(x_k)` is the number of distinct codes before `x_k`'s first
+    arrival. Under E2, two gauges give conduct related by a class permutation: `Conduct(σ·state, κ′∘x) =
+    σ·Conduct(state, κ∘x)`.
+  - **E4.** Distinct codes number at most `|A| ≤ d_g` on every source ring (`Fold` otherwise). A foreign field's chart
+    is refused.
+  - **E5, the consumer.** The class-blind selective step by E2 (lock and carry, `t ≤ 2`), then `SourceMoment::ingest`
+    (first and ordered-pair counts). The injection recurrence `z′ = U_t z + J e_u` is checked at actual ingest with the
+    actual ticks. Then the receivers, `R_T`, `stage_endpoint` and `receive_endpoint`.
+  - **Preservation, the narrower statement.** By E1 nothing is merged, and by E2 every native form (first counts,
+    ordered-pair counts, the `E_g/E_g^(δ)` normalization, selective steps, key probes and deposition) is
+    `σ`-equivariant. So the endpoint's admitted future is preserved exactly. `ker E` is not invoked as the endpoint
+    kernel. The source's inverse, its collisions and its grain fibres stay explicit.
+  - **Declared:** the moment chart, the clock, the class-symmetric locks and prior, the first-arrival gauge convention,
+    and the equality partition (the exterior codec's reading).
+  - **Learned:** `E_g − E₀`, the constitution, `R_T` and the `TargetReceiving` map, all by deposition from the
+    passages.
+  - **The fixed acceptance.**
+    - A1, relabelling: for twelve permutations `π`, the first-arrival cells of `π∘x` equal those of `x`, so the native
+      states are equal.
+    - A2, the gauge: a class transposition `τ` of the encoded cells gives, after ingest, exactly `τ` applied to every
+      class-indexed coordinate.
+    - A3, refusal: an asymmetric lock or prior, a fold or a foreign chart is refused before publication.
+    - A4, injection recurrence: it equals `SourceMoment` per occurrence across carry and aeon boundaries, and split
+      ingests equal whole ones.
+    - A5, entry: a passage that no autonomous `D`-state source reproduces enters.
+    - A6, order: equal counts in a different order give different ordered-pair moments.
+    - A7, the paired fixture: its driven transcript's terminal carrier is consumed by `stage_endpoint`.
+    - None of these claims learned symbols or regeneration.
+  - THE_MACHINE guard 9 is amended in the same change as the adoption: first-arrival placement stays barred wherever
+    class-indexed conduct is declared, and is a gauge only under E2.
