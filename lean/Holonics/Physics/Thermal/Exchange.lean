@@ -1,4 +1,5 @@
 import Holonics.Physics.TwoCellEntropyTransport
+import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 
 /-!
 # Two thermal cells: the first law, and entropy production of certified sign
@@ -35,6 +36,15 @@ caloric law, `−a log a` reads a mass).
    tick condition `hκ(1/C₁ + 1/C₂) ≤ 1` the entropy of the tick is nonnegative**
    (`exchange_entropy_nonneg`). The logarithm enters only as the enclosed value; both bounds are
    rational.
+
+4. **The bath of a protocol at one temperature is an ideal reservoir** (§4; written, Lean check
+   pending, #62). The Clausius upper
+   reading `ΔU · C/U` of the enclosure is, at `U = C T`, the reservoir's `ΔU/T`; a finite cell books
+   strictly less for any `ΔU ≠ 0` (`cell_entropy_lt_reservoir`), so a reversible protocol at the
+   one temperature `T` that draws a heat `Q ≠ 0` (bits, `Q < C`) from a finite cell has the total
+   entropy `Q + C log(1 − Q/C) < 0` (`finite_bath_destroys_entropy`; the audit fixture
+   `finite_bath_fixture`, `1/4 + 2 log(7/8) < 0`), and the reservoir is the limit `C → ∞`
+   (`reservoir_entropy_limit`), where the cell's entropy tends to `−Q`.
 
 [counterexample; formal-checked] **The tick condition is load-bearing**: with `C₁ = C₂ = 1`,
 `U₁ = 3`, `U₂ = 1` and `hκ = 5/4` (`hκ(1/C₁ + 1/C₂) = 5/2`) the explicit tick overshoots to
@@ -268,6 +278,75 @@ theorem overshoot_destroys_entropy :
   rw [e, Real.log_one]
   ring
 
+/-! ## 4. The bath of a protocol at one temperature: the ideal reservoir -/
+
+/-- [proved-derived; Lean check pending, #62] **A finite cell books strictly less entropy than the ideal
+reservoir at its temperature.** For `U' ≠ U`, `C log(U'/U) < (U' − U) · C/U`: the Clausius reading at
+the start, which at `U = C T` is the reservoir's `ΔU/T`, is the upper end of
+`cell_entropy_enclosure` and is never attained by a finite cell. -/
+theorem cell_entropy_lt_reservoir {C U U' : ℝ} (hC : 0 < C) (hU : 0 < U) (hU' : 0 < U')
+    (hne : U' ≠ U) :
+    C * Real.log (U' / U) < (U' - U) * (C / U) := by
+  have hx : 0 < U' / U := div_pos hU' hU
+  have hx1 : U' / U ≠ 1 := fun h => hne ((div_eq_one_iff_eq hU.ne').1 h)
+  have hlog := Real.log_lt_sub_one_of_pos hx hx1
+  have heq : (U' - U) * (C / U) = C * (U' / U - 1) := by field_simp
+  rw [heq]
+  exact mul_lt_mul_of_pos_left hlog hC
+
+/-- [proved-derived; Lean check pending, #62] **The entropy of a cell that gives the heat `T·Q`** at
+`U = C T` (the heat `Q` in the port's unit `k_B T ln 2`, the cell's `C` in `k_B ln 2`) is
+`C log(1 − Q/C)`: the energy and the temperature cancel. -/
+theorem drawn_cell_entropy {C T Q : ℝ} (hC : C ≠ 0) (hT : T ≠ 0) :
+    C * Real.log ((C * T - T * Q) / (C * T)) = C * Real.log (1 - Q / C) := by
+  have e : (C * T - T * Q) / (C * T) = 1 - Q / C := by field_simp <;> ring
+  rw [e]
+
+/-- [counterexample; Lean check pending, #62] **A reversible protocol at one temperature destroys entropy
+against a finite bath.** A matched protocol at the temperature `T` gives the ensemble the entropy
+`Q` (bits) for the heat `Q` it draws, and the bath, a cell of capacity `C` at `U = C T` giving
+`T·Q`, the entropy `C log(1 − Q/C)` (`drawn_cell_entropy`). For any `Q ≠ 0` with `Q < C`
+(whichever way the heat flows) the total `Q + C log(1 − Q/C)` is strictly negative: the cell's
+temperature moved by `Q·T/C` and the protocol's did not. -/
+theorem finite_bath_destroys_entropy {C Q : ℝ} (hC : 0 < C) (hQ : Q ≠ 0) (hQC : Q < C) :
+    Q + C * Real.log (1 - Q / C) < 0 := by
+  have hx : 0 < 1 - Q / C := by
+    have : Q / C < 1 := (div_lt_one hC).2 hQC
+    linarith
+  have hx1 : 1 - Q / C ≠ 1 := by
+    intro h
+    apply hQ
+    have h0 : Q / C = 0 := by linarith
+    rcases div_eq_zero_iff.1 h0 with h1 | h1
+    · exact h1
+    · exact absurd h1 hC.ne'
+  have hlog := Real.log_lt_sub_one_of_pos hx hx1
+  have hmul : C * Real.log (1 - Q / C) < C * ((1 - Q / C) - 1) :=
+    mul_lt_mul_of_pos_left hlog hC
+  have h2 : C * ((1 - Q / C) - 1) = -Q := by field_simp <;> ring
+  linarith
+
+/-- [counterexample; Lean check pending, #62] **The audit fixture** (October 11, G13): capacity `2`, heat
+`Q = 1/4` bit (the ensemble's `H₂(q) − H₂(p) = 2 − 7/4`), the cell going from `6` to `21/4` and its
+temperature from `3` to `21/8`: the total `1/4 + 2 log(7/8)` is negative. -/
+theorem finite_bath_fixture : (1 / 4 : ℝ) + 2 * Real.log (7 / 8) < 0 := by
+  have h := finite_bath_destroys_entropy (C := 2) (Q := 1 / 4) (by norm_num) (by norm_num)
+    (by norm_num)
+  have e : (1 : ℝ) - 1 / 4 / 2 = 7 / 8 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- [proved-derived; Lean check pending, #62] **The ideal reservoir is the infinite-capacity limit**: the
+entropy `C log(1 − Q/C)` of a cell that gives the heat `Q` tends to `−Q`, the reservoir's
+`ΔU/T`, as the capacity grows. -/
+theorem reservoir_entropy_limit (Q : ℝ) :
+    Filter.Tendsto (fun C : ℝ => C * Real.log (1 - Q / C)) Filter.atTop (nhds (-Q)) := by
+  have h := Real.tendsto_mul_log_one_add_div_atTop (-Q)
+  refine h.congr (fun C => ?_)
+  show C * Real.log (1 + -Q / C) = C * Real.log (1 - Q / C)
+  have e : (1 : ℝ) + -Q / C = 1 - Q / C := by ring
+  rw [e]
+
 section Audit
 
 #print axioms first_law
@@ -277,6 +356,11 @@ section Audit
 #print axioms exchange_entropy_enclosure
 #print axioms exchange_entropy_nonneg
 #print axioms overshoot_destroys_entropy
+#print axioms cell_entropy_lt_reservoir
+#print axioms drawn_cell_entropy
+#print axioms finite_bath_destroys_entropy
+#print axioms finite_bath_fixture
+#print axioms reservoir_entropy_limit
 
 end Audit
 
