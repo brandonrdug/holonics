@@ -129,17 +129,19 @@ this states the scope after the `admits` guard and the admitted stage land).
   gradient is the covector's. No check compares a return's complete reverse with the same-context reverse
   (each read's feature, the opening covector, every element, transit and resonator tick, the conductance
   and the released remainder), so a backend's reverse arithmetic is trusted. The card's backend
-  (`holonics-cuda`) is the supported trusted realization; its parity evidence is the exact host and card
-  lockstep of the GPU suite. A checker that verifies a foreign backend's forward, comparison and complete
+  (`holonics-cuda`) is the supported trusted realization, and its parity test is the GPU suite's exact
+  host and card lockstep. That grade fails at the base and at the pin, with the same 13 failures (§9),
+  so trust declares the authority to stage and asserts no correctness. A checker that verifies a foreign backend's forward, comparison and complete
   reverse against the prepared context, or re-runs the same-context host `Word::pull_back` and compares
   every part, is not built.
 - *The authority boundary* (Codex's e742c9f1): implementing `ExecutionPort` gives a backend candidates
   only. Its resident's `Issuer` stages a deposit only when the application declared the backend trusted,
   by name, at mount (`TrustedBackend::declared`, `Issuer::trusted`; on the card, `Resident::trusted` at the
   port's construction); an `Issuer::mounted` issuer stages nothing (`Unadmitted`). The host reference is
-  the library's own trusted backend. Arithmetic inside a declared trusted backend is trusted, not checked;
-  `holonics-cuda` is the supported trusted realization, with the GPU suite's exact host and card lockstep
-  as its parity evidence, and a checked device certificate is future work.
+  the library's own trusted backend. Arithmetic inside a declared trusted backend is trusted, not checked.
+  `holonics-cuda` is the supported trusted realization; its parity test (the GPU suite's exact host and
+  card lockstep) is a failed grade inherited from the base (§9), and a checked device certificate is
+  future work.
 - *What this reaches:* a foreign backend's loans, comparisons and deposits stage only into residents whose
   trusted issuer issued the handle, and the host's resident admits only the handle its own loan names; so
   a foreign backend reaches the host's resident only through the host's own `compare_issued`, which uses
@@ -299,7 +301,7 @@ passive joint step, its pullback and deposit declared absent, passes).
 
 [measured] Tests rewritten by name, each one that exercised a misuse, to the lawful route: the cold
 restores (`tests/reference.rs`, `tests/receiving.rs`, `tests/resident_cold_restore.rs`) read the re-issued
-moment and assert the saved one refused; the forks (`tests/pending.rs`, `tests/reference.rs`, the
+moment and assert the saved one refused (and, at `e834dc8f2`, `acoustic_encoding`'s `restore_run`); the forks (`tests/pending.rs`, `tests/reference.rs`, the
 `acoustic_encoding` hypotheses, `bank_kernel`) re-issue what they continue; the endpoint mismatches
 (`news_face`) are each staged on their own fork, and a stage on another occurrence is `ForeignHandle`;
 synthetic deposits are computed on the constitution they are applied to; forged material for refusal tests
@@ -325,8 +327,78 @@ peak resident set of the largest child):
 - At the pin `56e1986dd` (the comparison occurrence, the loan and the staged handle): gate ok (check 3,729
   ms, guard lints 16,281 ms, guard doctests 5,604 ms; whole 25,617 ms, 2,174,444 KiB); library suite 1308
   passed, 1 failed (the pre-existing one), 440,336 ms, 1,058,456 KiB, projection 520,654 ms, deadline
-  900,000 ms. The tracked receipts and the source manifest are in
-  [`receipts/2026-10-11-api-enforcement/`](receipts/2026-10-11-api-enforcement/).
+  900,000 ms.
+- At `a48b178e3` the integration binary `native_action_return` read 2 passed, 2 failed (774 ms): the
+  attribution diagnostic replaced R on a learned clone through `with_ports`, which the founding guard refuses
+  (`LearnedMaterial`). The pin `db9c7266f` routes it through `attributed_ports` (§5). The `acoustic_encoding`
+  run at `a48b178e3` was stopped without a terminal line, and no grade is taken from it.
+- **At `db9c7266f`, and at the seal's pin `e834dc8f2`**, each run on its own target in this worktree, the lane
+  at 4 test threads and 8 GiB at most. The pin changes only `tests/acoustic_encoding.rs` (below); rebuilt
+  there, every test binary but `acoustic_encoding`'s is byte-identical to its `db9c7266f` build (both SHA256
+  sets are in the manifest), so those binaries' grades at `db9c7266f` are the pin's:
+  - gate at `db9c7266f`: check 290 ms, guard lints 15,653 ms, 77 guard doctests in 30,765 ms; whole 46,713
+    ms, 2,844,188 KiB. Gate at `e834dc8f2`: check 3,579 ms, guard lints 12,178 ms, 77 guard doctests in
+    31,485 ms; whole 47,248 ms, 2,817,524 KiB;
+  - library suite (4 threads): 1309 passed, 1 failed, 499,167 ms, 1,053,320 KiB, projection 520,654 ms
+    (measured over projected 499167/520654), deadline 900,000 ms. The one failure is the inherited
+    `hnn::reference::continuation::reached_contact_storage_reacts_together_and_reenters_on_actual_support`,
+    which fails at the base and is repaired at the integration `9912893ab`, not on this branch;
+  - eight integration binaries whole (4 threads, deadline 900,000 ms each): `acoustic_wave_port` 25 passed
+    (47,794 ms), `native_action_return` 4 (589 ms), `physical_action` 4 (117 ms), `physical_ask` 11
+    (1,157 ms), `ranged_capacity` 12 (409 ms), `resident_cold_restore` 4 (368 ms), `source_entrance` 5
+    (2,582 ms), `world_model` 11 (14,045 ms); none failed;
+  - `acoustic_encoding` and `material_tangent_world`, unmeasured before, ran together at 2 threads each.
+    `acoustic_encoding` reached its 900,000 ms deadline with 24 of 28 passed and none failed;
+    `material_tangent_world` was stopped early on its rate, 12 of 35 passed in 439,633 ms, projecting past
+    its deadline. No limit was raised; the partition changed: each unfinished test ran as its own unit on
+    the same binary, longest first, each under 900,000 ms, the pools under 1,800,000 ms, never more than 4
+    units at once in the lane;
+  - `material_tangent_world` (`material_tangent_world-60ee2bfbd92f2caa`, the same binary at both pins): its
+    grade is the union of the first run's 12 passes and the 23 units:
+    the 23 units all passed, from 3,742 ms (`the_world_sensitive_tangent_is_the_actual_worlds_derivative`) to
+    377,047 ms (`the_schedule_loop_is_read_on_a_second_fixture`), the pool ending inside its deadline; with the
+    first run's 12, **35 of 35 passed**, the union exactly the binary's list;
+  - `acoustic_encoding` at `db9c7266f`: the unit
+    `the_tones_complete_code_matched_and_its_next_window_from_the_retained_field` failed (121,840 ms) with
+    `ForeignHandle { Moment(MomentId { resident: Occurrence(1), number: 1 }), resident: Occurrence(4) }` at
+    its first refine after a cold restore. The test's `restore_run` handed the saved moment to the remounted
+    resident, a new occurrence: a test that exercised the retired alias, missed in the rewrites above. The
+    pin `e834dc8f2` repairs it at the test (the remount's own re-issue at the saved number, refused typed when
+    absent, as `tests/resident_cold_restore.rs` reads it); the failing log is kept. Two other units on that
+    binary were stopped when it was superseded;
+  - `acoustic_encoding` at `e834dc8f2` (its new binary), graded whole, each of the 28 tests its own unit:
+    **28 of 28 passed** (`acoustic_encoding-192004a100a889a0`, the pin's SHA256 in the manifest), from 6 ms
+    (`an_aperiodic_source_is_refused_not_given_a_period`) to 761,132 ms
+    (`the_retained_field_meets_a_shift_in_its_source`, under its 900,000 ms unit deadline; measured over
+    deadline 761132/900000), the repaired test in 179,343 ms (run once more with its output shown, 142,284
+    ms: its K4 line reads the encoder and the decoder, each restored cold, coding `W2` exactly as the warm
+    ones, 8 class bits framed, every sample and the end state equal); peak 224,124 KiB; the pool ran 21:26:20 to
+    21:47:51 UTC, inside its 1,800,000 ms deadline;
+  - the card's parity suite at `db9c7266f` (`flock .local/gpu.lock`, 1 thread, deadline 1,200,000 ms,
+    projection 145,865 ms from the base's run; the same binary at the pin): 31 passed, 13 failed, the tests in
+    123.04 s; the measured wall, 244,596 ms, includes the wait on the card's lock behind another worker's run;
+    peak 999,588 KiB.
+- **The card's parity grade fails, and the failure is inherited.** The same 13 tests fail at the base
+  `d79032b88` (31 passed, 13 failed, 145,865 ms, 2,773,240 KiB) and at `a48b178e3` (31 passed, 13 failed,
+  113,755 ms, 996,868 KiB) as at the pin. All 44 tests carry the same grade at the three pins, and each
+  failure's step and first differing field are the same: seven deposits' `bits` (host/card 17055/17057,
+  17176/17137, 12802/12812, 15272/15264, 15200/15160, 248757/248374, 17885/17846), three `close_aeon`
+  readings' `state_bits` (41301/41294 twice, 10154/10147), and three deposits' `prior_certificate` (host
+  `Some`, card `None`). Read whole, the failures are CUDA device debt (#76): all ten failing deposits omit
+  the prior certificate the host carries; seven of them commit a prior move the host holds (`from = to`,
+  held by the comparison; the card moves 0→1 five times, 1→2 once, and 6→0 at a floor once); and the card's
+  arrived operand (`holonics-cuda` `hnn/port.rs` `Arrived`) lacks the host's target anchors and staged
+  identity (`hnn/reference.rs` `Arrived`). The host's `Arrived::bits` counts those anchors and the card's does
+  not; the three `close_aeon` readings differ by 7 state bits each, and that count is where they differ
+  (agent-inferred from the two `bits` functions; the device repair will show it). This is
+  a failed scientific parity grade. It is kept separate from G14's narrow evidence, which is only that the
+  pin adds no divergence to the base's set. Nothing is blanked, and no parity pass is claimed; the debt is
+  repaired by its own worker, not here.
+- The tracked receipts and the source manifest are in
+  [`receipts/2026-10-11-api-enforcement/`](receipts/2026-10-11-api-enforcement/): the gates at both pins,
+  the runs, the suite at the base and the pin, each integration log and the unit logs at both pins, the three
+  card logs whole with their first-divergence extracts, `gpu-parity-inputs.txt` (each card run's pin, binary
+  SHA256, wall time and peak), and `manifest.txt` (both binary SHA256 sets and every changed source's).
 
 ## 10. Lean obligations for #62
 
@@ -357,5 +429,7 @@ peak resident set of the largest child):
   producers, foundings and declared states (the endgame record §3h), and the types realize them.
 - **Programming words stood in for the physics** (lesson 20). "Handle", "token" and "cut" name provenance
   only; no law reads them.
-- **Limits come from the workload** (lesson 16). Every run had its projection from a measured base run and a
-  fixed deadline; none was raised.
+- **Limits come from the workload** (lesson 16). Every measured run had its projection from a measured run
+  and a fixed deadline. The two integration binaries without a measurement (`acoustic_encoding`,
+  `material_tangent_world`) did not finish within 900,000 ms at 2 threads; neither deadline was raised, and
+  their unfinished tests ran as their own units on the same binaries (§9).

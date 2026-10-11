@@ -1,0 +1,14 @@
+hnn::port_tests::the_card_absorbs_each_reception_as_the_reference	deposit: the card's return differs from the reference's	first divergence in `bits`: host 17055 / card 17057
+hnn::port_tests::the_card_carries_each_reception_as_the_reference	deposit: the card's return differs from the reference's	first divergence in `bits`: host 17176 / card 17137
+hnn::port_tests::the_card_carries_the_pump_as_the_reference	deposit: the card's return differs from the reference's	first divergence in `bits`: host 12802 / card 12812
+hnn::port_tests::the_card_carries_the_reference_on_a_generic_constitution	close_aeon: the card's return differs from the reference's	first divergence in `state_bits`: host 41301 / card 41294
+hnn::port_tests::the_card_holds_a_rate_past_a_words_width_as_the_reference	deposit: the card's return differs from the reference's	first divergence in `bits`: host 15272 / card 15264
+hnn::port_tests::the_card_port_returns_the_reference_across_a_moved_receiving_prior	deposit: the card's return differs from the reference's	first divergence in `bits`: host 15200 / card 15160
+hnn::port_tests::the_card_port_returns_the_reference_on_a_generic_constitution	close_aeon: the card's return differs from the reference's	first divergence in `state_bits`: host 41301 / card 41294
+hnn::port_tests::the_card_port_returns_the_reference_on_campaign_one	deposit: the card's return differs from the reference's	first divergence in `bits`: host 248757 / card 248374
+hnn::port_tests::the_card_port_returns_the_reference_on_deferred_compares	deposit: the card's return differs from the reference's	first divergence in `prior_certificate`: host Some / card None
+hnn::port_tests::the_card_port_returns_the_reference_on_the_chain	deposit: the card's return differs from the reference's	first divergence in `bits`: host 17885 / card 17846
+hnn::port_tests::the_card_port_returns_the_reference_through_a_releasing_collapse	deposit: the card's return differs from the reference's	first divergence in `prior_certificate`: host Some / card None
+hnn::port_tests::the_card_port_returns_the_reference_with_resonators	deposit: the card's return differs from the reference's	first divergence in `prior_certificate`: host Some / card None
+hnn::port_tests::the_loaded_source_matches_with_y4_and_hop_two	close_aeon: the card's return differs from the reference's	first divergence in `state_bits`: host 10154 / card 10147
+test result: FAILED. 31 passed; 13 failed; 0 ignored; 0 measured; 0 filtered out; finished in 123.04s

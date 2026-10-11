@@ -1,0 +1,29 @@
+pin db9c7266f5e40c1f1f528ddbb70844b44688c751 start 21:21:42
+unit acoustic_encoding the_station_and_joint_clocks_across_the_shift measured exit=0 wall_ms=38506 peak_kib=13616 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 38.50s
+unit acoustic_encoding the_tones_complete_code_matched_and_its_next_window_from_the_retained_field measured exit=101 wall_ms=121840 peak_kib=25284 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 27 filtered out; finished in 121.83s
+unit acoustic_encoding the_retained_field_meets_a_shift_in_its_source test the_retained_field_meets_a_shift_in_its_source ... measured exit=-15 wall_ms=235965 peak_kib=24208 
+unit acoustic_encoding the_retained_field_over_consecutive_windows_against_the_per_window_block_code test the_retained_field_over_consecutive_windows_against_the_per_window_block_code ... measured exit=-15 wall_ms=235967 peak_kib=25160 
+unit material_tangent_world the_passage_over_forty_encounters measured exit=0 wall_ms=228085 peak_kib=31068 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 228.08s
+unit material_tangent_world the_per_encounter_loop_is_read_against_its_twin measured exit=0 wall_ms=195263 peak_kib=31928 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 195.25s
+unit material_tangent_world the_per_encounter_loop_is_read_on_a_second_fixture measured exit=0 wall_ms=167157 peak_kib=30768 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 167.15s
+unit material_tangent_world the_prospect_loop_is_read_against_its_twin measured exit=0 wall_ms=218112 peak_kib=38312 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 218.11s
+unit material_tangent_world the_prospect_loop_is_read_on_a_second_fixture measured exit=0 wall_ms=177796 peak_kib=34140 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 177.79s
+unit material_tangent_world the_schedule_loop_is_read_against_its_twin measured exit=0 wall_ms=207299 peak_kib=33508 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 207.30s
+unit material_tangent_world the_schedule_loop_is_read_on_a_second_fixture measured exit=0 wall_ms=377047 peak_kib=39368 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 377.04s
+unit material_tangent_world the_prospect_is_credited_at_its_consumer measured exit=0 wall_ms=9332 peak_kib=22524 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 9.33s
+unit material_tangent_world the_second_passage_over_forty_encounters measured exit=0 wall_ms=235148 peak_kib=28708 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 235.14s
+unit material_tangent_world the_prospect_landed_material_is_read_without_its_history measured exit=0 wall_ms=14029 peak_kib=23400 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 14.03s
+unit material_tangent_world the_prospect_landing_after_one_observation measured exit=0 wall_ms=6784 peak_kib=21824 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 6.78s
+unit material_tangent_world the_receiving_relation_between_encounters measured exit=0 wall_ms=22473 peak_kib=23232 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 22.47s
+unit material_tangent_world the_prospect_landing_reads_both_waves measured exit=0 wall_ms=36625 peak_kib=23508 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 36.62s
+unit material_tangent_world the_schedule_prospect_is_the_actual_schedule measured exit=0 wall_ms=25746 peak_kib=25096 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 25.74s
+unit material_tangent_world the_tangent_continues_into_the_next_encounter measured exit=0 wall_ms=9942 peak_kib=22884 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 9.94s
+unit material_tangent_world the_schedule_is_credited_at_its_consumer measured exit=0 wall_ms=54090 peak_kib=27996 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 54.09s
+unit material_tangent_world the_two_observation_credit_is_read_at_its_consumer measured exit=0 wall_ms=9465 peak_kib=22512 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 9.46s
+unit material_tangent_world the_world_landing_reads_the_next_encounter measured exit=0 wall_ms=4765 peak_kib=21764 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 4.76s
+unit material_tangent_world the_two_observation_landing_reads_both_waves measured exit=0 wall_ms=21574 peak_kib=24540 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 21.57s
+unit material_tangent_world the_world_loop_is_read_against_its_twin_over_encounters measured exit=0 wall_ms=54153 peak_kib=27120 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 54.15s
+unit material_tangent_world the_world_loop_is_read_on_a_second_fixture measured exit=0 wall_ms=43821 peak_kib=26272 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 43.82s
+unit material_tangent_world the_world_sensitive_tangent_is_the_actual_worlds_derivative measured exit=0 wall_ms=3742 peak_kib=21376 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 3.74s
+unit material_tangent_world the_world_return_is_the_tangents_credit measured exit=0 wall_ms=25765 peak_kib=25384 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 25.76s
+pool exit=0 end 21:40:50
