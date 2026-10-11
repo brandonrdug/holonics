@@ -2059,10 +2059,25 @@ review pending at the R3 pin]
       absorption) and the aeon opening.
     - The free read is bound only with its stage, on the same transcript borrow (`Reference::stage_endpoint_news`, run by
       the transcript's own reference). No standalone free read is interchangeable (Codex 1ed286cb).
-    - The arrival pending's own opening is the provenance, including the absorption of the policy that actually produced
-      it. It must equal the free read's opening: exactly within one aeon, and released by the retained collapse when its
-      own feed closed an aeon (`WordOpening::released`, the set fixed by the stage's admitted future and opening law).
-      Otherwise the receive refuses.
+    - **The arrival's provenance is the producer's own record** (Codex 8cbc54ef). Every pending slot records the reception
+      policy and the source moment its refine actually ran under. A news arrival must satisfy three conditions:
+      - it is the first handle issued after the stage, so only ingestion and an aeon's close, which issue none, lie
+        between;
+      - it runs under the free read's recorded policy and moment;
+      - it opens on the free read's opening: exactly within one aeon, and released by the retained collapse when its own
+        feed closed an aeon (`WordOpening::released`, reconstructed under the stage's field, admitted future and opening
+        law).
+
+      Otherwise the receive refuses. A `Rest` opening does not identify the policy; the recorded policy does.
+    - **Scope:** caller-controlled native ingestion of the same target on the same moment, between stage and arrival,
+      with no intervening constitutive change. The reconstruction of an aeon's release is valid only there:
+      `Collapse.released` also depends on the materialized resonators and on loci already released, and the
+      retained-constitution guard alone does not prove the collapse history. No resident identity is claimed.
+    - **Reported:**
+      - each ring's lift advance `λ_a − λ_s`, from the free read's lifts to the arrival's (no free trajectory at `λ_a`);
+      - the free read's partial covector `+G r`;
+      - the deposit norms and D2's midpoint pieces, as coordinate series.
+    - A0 is an external comparison of raw scientific lines, not a gate enforced inside `assign-news`.
     - The no-arrival branch stays at `λ_s`: it is not a free trajectory at `λ_a`, nor a duration match. This is `RecordedProspect`'s executed pattern, here for a driven participant: its cofuture is
       the next refine with nothing arriving. A driven entrance has no blank label and its clock advances only with
       arrivals, so no free clock span is invented.
