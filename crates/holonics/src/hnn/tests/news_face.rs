@@ -172,7 +172,13 @@ fn a_staged_prospect_is_blind_to_the_next_pressure() {
     let (held_one, held_other) = (one.refine(&wave, 1), other.refine(&wave_changed, 1));
     let face = one.face(&held_one);
     let (p_one, p_other) = (one.stage(&held_one).unwrap(), other.stage(&held_other).unwrap());
-    assert_eq!(p_one, p_other);
+    // Each prospect binds its own resident's pending read (G14: two occurrences, never one), and every
+    // represented value it stages is equal.
+    assert_ne!(p_one, p_other);
+    assert_eq!(
+        (p_one.base(), p_one.carrier(), p_one.chart(), p_one.clock()),
+        (p_other.base(), p_other.carrier(), p_other.chart(), p_other.clock())
+    );
     assert_eq!(p_one.predict(&face).unwrap(), p_other.predict(&face).unwrap());
     one.refine(&wave, 2);
     other.refine(&wave_changed, 2);
@@ -194,7 +200,11 @@ fn every_mismatch_is_refused_whole() {
     let (field, theta) = bank_field();
     let mut bench = bench_on(&field, theta.clone(), 32);
     let wave = wave_of(&bench, pressures(8, 0));
-    assert!(matches!(bench.stage(&PendingId(7)), Err(HnnError::UnknownHandle { .. })));
+    // A pending read of another resident on the same declaration (G14: no handle is built from a
+    // number): this resident holds no slot under it.
+    let mut other = bench_on(&field, theta.clone(), 32);
+    let foreign = other.refine(&wave, 0);
+    assert!(matches!(bench.stage(&foreign), Err(HnnError::UnknownHandle { .. })));
     let first = bench.refine(&wave, 0);
     let prospect = bench.stage(&first).unwrap();
     assert!(bench.reference.recorded_arrival(&bench.resident, &prospect).is_err(), "no hop yet");
@@ -645,7 +655,7 @@ fn feed(reference: &Reference, resident: &mut Resident, moment: Option<crate::hn
     loop {
         let (id, ingest) = reference.ingest(resident, moment.as_ref(), &rest).unwrap();
         moment = Some(id);
-        let ingested = ingest.forward.into_present().unwrap();
+        let ingested = ingest.forward;
         if ingested.carry_out {
             let admitted = resident.admitted().to_vec();
             reference.close_aeon(resident, &admitted).unwrap();
@@ -784,7 +794,9 @@ fn an_endpoint_contact_binds_stages_decodes_and_deposits_once() {
     // The retained producing data is bound under the retention quotient, not by its commit: the same constitution with a
     // changed source transport (no commit) is refused, while its own collapse is admitted.
     let theta = transcript.constitution().clone();
-    let changed = theta.clone().with_transport(1, rat(1, 2)).unwrap();
+    // A counterfactual: learned material with its transport replaced and no commit (G14: no public
+    // declaration mints it; the retention binding must still refuse it).
+    let changed = theta.clone().counterfactual_transport(1, rat(1, 2)).unwrap();
     assert_eq!(changed.commit(), theta.commit());
     let admitted = transcript.admitted().to_vec();
     let opens = transcript.opens();
@@ -933,37 +945,68 @@ fn a_driven_transcript_endpoint_reads_its_news_against_the_executed_free_read() 
             .unwrap();
         assert_eq!(stage.free(), Some(free.reading()), "{pair}: the stage binds the executed free read of its own producer");
         if index == 0 {
+            // Each mismatch is staged and arrives on one fork of the transcript, a new occurrence (G14): the stage binds
+            // its own occurrence's handle count, so each refusal below is the named one, within one occurrence.
+            let stage_on = |fork: &Resident, moment: &crate::hnn::MomentId, reference: &Reference| {
+                bench
+                    .reference
+                    .stage_endpoint_news(&bench.resident, &acoustic, chart.1, fork, reference, moment, &declared_t, &pair, &contact, &metric)
+                    .unwrap()
+            };
+            let mut held = contact.clone();
+            // The transcript's stage is refused on another occurrence of the same declaration: its count belongs to the
+            // staging occurrence's lineage (G14).
+            let mut other_occurrence = reference_t.mount(&field_t, transcript.current()).unwrap();
+            let other_moment = feed(&reference_t, &mut other_occurrence, None, &encoded.part(0..from).unwrap());
+            let on_other = reference_t.refine(&mut other_occurrence, &other_moment, &declared_t).unwrap().0;
+            assert!(
+                matches!(
+                    reference_t.receive_endpoint(&bench.resident, &other_occurrence, &on_other, stage.clone(), &pair, &mut held, &metric, false),
+                    Err(HnnError::ForeignHandle { .. })
+                ),
+                "a stage is received only along the occurrence that staged it"
+            );
             // An arrival that opens on another carried change than the free read's (a refine in between, within the
             // same aeon: nothing ingested) is refused.
-            let mut detour = transcript.clone();
-            let (extra, _) = reference_t.refine(&mut detour, &moment_t, &declared_t).unwrap();
+            let mut detour = transcript.fork().unwrap();
+            let moment_d = detour.reissued(moment_t).unwrap();
+            let stage_d = stage_on(&detour, &moment_d, &reference_t);
+            let (extra, _) = reference_t.refine(&mut detour, &moment_d, &declared_t).unwrap();
             reference_t.discard(&mut detour, Handle::Pending(extra)).unwrap();
-            let off = reference_t.refine(&mut detour, &moment_t, &declared_t).unwrap().0;
-            let mut held = contact.clone();
+            let off = reference_t.refine(&mut detour, &moment_d, &declared_t).unwrap().0;
             assert!(
-                reference_t.receive_endpoint(&bench.resident, &detour, &off, stage.clone(), &pair, &mut held, &metric, false).is_err(),
+                matches!(
+                    reference_t.receive_endpoint(&bench.resident, &detour, &off, stage_d, &pair, &mut held, &metric, false),
+                    Err(HnnError::Unadmitted { .. })
+                ),
                 "a news arrival is the first handle after its stage and opens on its free read's opening"
             );
             // An arrival on another source moment of the same resident is refused.
-            let mut other = transcript.clone();
+            let mut other = transcript.fork().unwrap();
+            let moment_o = other.reissued(moment_t).unwrap();
+            let stage_o = stage_on(&other, &moment_o, &reference_t);
             let second = feed(&reference_t, &mut other, None, &encoded.part(from..to).unwrap());
             let elsewhere = reference_t.refine(&mut other, &second, &declared_t).unwrap().0;
             assert!(
-                reference_t.receive_endpoint(&bench.resident, &other, &elsewhere, stage.clone(), &pair, &mut held, &metric, false).is_err(),
+                matches!(
+                    reference_t.receive_endpoint(&bench.resident, &other, &elsewhere, stage_o, &pair, &mut held, &metric, false),
+                    Err(HnnError::Unadmitted { .. })
+                ),
                 "a news arrival runs on its free read's source moment"
             );
             // A free read under Rest and an arrival under the carry: refused (by the producing policy, and here also by
             // the opening, since a carried change exists).
             let rest = Reference::new(64, u64::MAX).with_reception(crate::hnn::reference::Reception::Rest);
-            let at_rest = bench
-                .reference
-                .stage_endpoint_news(&bench.resident, &acoustic, chart.1, &transcript, &rest, &moment_t, &declared_t, &pair, &contact, &metric)
-                .unwrap();
-            let mut carried = transcript.clone();
-            feed(&reference_t, &mut carried, Some(moment_t), &encoded.part(from..to).unwrap());
-            let arrival = reference_t.refine(&mut carried, &moment_t, &declared_t).unwrap().0;
+            let mut carried = transcript.fork().unwrap();
+            let moment_c = carried.reissued(moment_t).unwrap();
+            let at_rest = stage_on(&carried, &moment_c, &rest);
+            feed(&reference_t, &mut carried, Some(moment_c), &encoded.part(from..to).unwrap());
+            let arrival = reference_t.refine(&mut carried, &moment_c, &declared_t).unwrap().0;
             assert!(
-                reference_t.receive_endpoint(&bench.resident, &carried, &arrival, at_rest, &pair, &mut held, &metric, false).is_err(),
+                matches!(
+                    reference_t.receive_endpoint(&bench.resident, &carried, &arrival, at_rest, &pair, &mut held, &metric, false),
+                    Err(HnnError::Unadmitted { .. })
+                ),
                 "a news arrival runs under its free read's reception policy"
             );
             assert_eq!(held, contact, "refused arrivals leave the contact");

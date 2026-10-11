@@ -22,7 +22,7 @@ use crate::hnn::port::{Deposit, ExecutionPort, Handle};
 use crate::hnn::propagation::Operands;
 use crate::hnn::ratio::{HolonRatio, target_phases};
 use crate::hnn::receiving::{ActiveAddress, ReceivingPhases};
-use crate::hnn::reference::{Reception, Reference, compose};
+use crate::hnn::reference::{Reception, Reference, compose_raw};
 use crate::hnn::retention::{Diamond, Opens, collapse, loci, retained, retained_on_motion};
 use crate::hnn::word::Word;
 use crate::ratio::{Rat, integer, rat};
@@ -303,7 +303,7 @@ fn compose_deposit(field: &Field, theta: &Constitution, pending: &PendingRatio) 
             pending.phases(),
         )
         .unwrap();
-    let (_, deposit) = compose(
+    let (_, deposit) = compose_raw(
         field,
         theta,
         pending,
@@ -518,7 +518,7 @@ fn to_the_carry_out(reference: &Reference, resident: &mut crate::hnn::reference:
         let (_, ingested) = reference
             .ingest(resident, Some(&moment), &encoded(&field, &[0]))
             .unwrap();
-        if ingested.forward.present().unwrap().carry_out {
+        if ingested.forward.carry_out {
             return;
         }
     }
@@ -613,7 +613,9 @@ fn the_boundary_reaches_the_pending_ratios_and_refuses_out_of_turn() {
             .unwrap_err(),
         HnnError::AeonAwaitingClose
     );
-    let moment = crate::hnn::port::MomentId(1);
+    // The moment the carry-out opened, read from the resident that issued it (G14: no handle is
+    // built from a number).
+    let moment = resident.moments().next().expect("the open moment");
     let (kept, _) = reference.refine(&mut resident, &moment, &near).unwrap();
     let (lost, _) = reference.refine(&mut resident, &moment, &far).unwrap();
     let (compared, _) = reference.refine(&mut resident, &moment, &far).unwrap();
@@ -646,7 +648,7 @@ fn the_boundary_reaches_the_pending_ratios_and_refuses_out_of_turn() {
         .close_aeon(&mut resident, &[near.clone()])
         .unwrap()
         .forward
-        .into_present()
+        .present().cloned()
         .unwrap();
     assert_eq!(boundary.carried, vec![kept]);
     assert_eq!(boundary.refused.len(), 1);
@@ -757,7 +759,7 @@ fn a_releasing_collapse_releases_the_carried_motion_its_material_held() {
         let (_, ingested) = reference
             .ingest(&mut resident, Some(&moment), &targets)
             .unwrap();
-        let ingested = ingested.forward.into_present().unwrap();
+        let ingested = ingested.forward;
         position += ingested.cells;
         if ingested.carry_out {
             break;
@@ -838,7 +840,7 @@ fn a_collapsed_constitution_remounts_and_reads_alike() {
             &field,
             resident.current(),
             resident.constitution().clone(),
-            carry,
+            crate::hnn::DeclaredCarry::declared(carry),
         )
         .unwrap();
     assert_eq!(remounted.constitution(), resident.constitution());
@@ -851,7 +853,7 @@ fn a_collapsed_constitution_remounts_and_reads_alike() {
         let (_, compared) = reference
             .compare(resident, pending, &encoded(&field, &[2, 1]))
             .unwrap();
-        (refined.forward, compared.forward, compared.deposit)
+        (refined.into_return().forward, compared.forward, compared.deposit)
     };
     assert_eq!(next(&mut remounted), next(&mut resident));
     // Every chart the remount's word read is the resident's kept chart at that key (the resident
@@ -984,9 +986,9 @@ fn a_collapse_releasing_a_standings_neighbours_changes_no_lobe_hold() {
         assert!(reading.released.contains(&locus), "{locus:?} is released");
     }
     assert!(reading.retained.contains(&Locus::Standing(3)));
-    let deposit = |commit: u64| {
+    let deposit = |on: &Constitution| {
         Deposit::new(
-            commit,
+            on,
             Vec::new(),
             vec![FactorStep {
                 gradient: FactorGradient::Standing {
@@ -1007,8 +1009,8 @@ fn a_collapse_releasing_a_standings_neighbours_changes_no_lobe_hold() {
             loci: Diamond::of(&field, &admitted[0]).retained(&field),
         })
     };
-    let (mut first, whole) = theta.deposited(&deposit(theta.commit())).unwrap();
-    let (second, kept) = collapsed.deposited(&deposit(collapsed.commit())).unwrap();
+    let (mut first, whole) = theta.deposited(&deposit(&theta)).unwrap();
+    let (second, kept) = collapsed.deposited(&deposit(&collapsed)).unwrap();
     assert!(
         whole
             .steps

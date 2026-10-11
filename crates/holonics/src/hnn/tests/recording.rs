@@ -230,7 +230,7 @@ fn a_recording_refuses_every_mismatch_before_any_change() {
 // the boundary-driven pending producer (layer 2)
 
 use crate::hnn::constitution::Constitution;
-use crate::hnn::port::{ExecutionPort, Handle, MomentId, PendingId};
+use crate::hnn::port::{ExecutionPort, Handle, PendingId};
 use crate::hnn::BoundCarrier;
 use crate::hnn::receiving::ReceivingPhases;
 use crate::hnn::reference::{Reception, RecordingDeclaration, Reference, Resident};
@@ -277,7 +277,7 @@ fn a_recorded_refine_freezes_its_carrier_and_only_w_phys_learns() {
     let mut learner: Option<PhysicalReceiving> = None;
     let mut previous: Option<(PendingId, BoundCarrier)> = None;
     let (mut steps, mut from) = (0, 0);
-    assert!((0..4).all(|id| resident.moment(&MomentId(id)).is_none()));
+    assert!(resident.moments().next().is_none());
     while from + per_slot <= wave.len() {
         let (id, _) = reference
             .refine_recorded(&mut resident, &phases, &wave, from, (from == 0).then_some(bind))
@@ -321,7 +321,7 @@ fn a_recorded_refine_freezes_its_carrier_and_only_w_phys_learns() {
         }
         previous = Some((id, reference.receiving_carrier(&resident, &id).unwrap()));
         assert_eq!(resident.constitution().commit(), commit);
-        assert!((0..4).all(|id| resident.moment(&MomentId(id)).is_none()));
+        assert!(resident.moments().next().is_none());
     }
     assert!(steps >= 2);
     assert!(learner.unwrap().map().iter().flatten().any(|x| !x.is_zero()));
@@ -352,7 +352,17 @@ fn a_held_recording_refuses_the_consumers_without_its_transport() {
     assert!(resident.recording().is_some());
     // A second binding, the plain refine and the save are refused while it is held.
     assert!(reference.refine_recorded(&mut resident, &phases, &wave, 1, Some(bind)).is_err());
-    let moment = MomentId(0);
+    // A moment of another resident (G14: no handle is built from a number); the held recording's
+    // refusal comes before any handle is admitted.
+    let field = resident.field().clone();
+    let mut other = crate::hnn::port::ExecutionPort::mount(&reference, &field, resident.current()).unwrap();
+    let (moment, _) = crate::hnn::port::ExecutionPort::ingest(
+        &reference,
+        &mut other,
+        None,
+        &crate::hnn::tests::support::encoded(&field, &[]),
+    )
+    .unwrap();
     assert!(matches!(reference.refine(&mut resident, &moment, &phases), Err(HnnError::Unadmitted { .. })));
     assert!(matches!(resident.continuing_state(phases.ring()), Err(HnnError::Unadmitted { .. })));
     // The W_phys read of the slot stays available.

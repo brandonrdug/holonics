@@ -433,7 +433,7 @@ fn the_staggered_tick_is_its_holons_declared_word_and_keeps_the_staggered_energy
         );
         assert!(!declared.scheme.iter().all(Zero::is_zero));
         wave = next;
-        state = declared.advance.state;
+        state = declared.into_state();
     }
     assert!(matches!(
         check_reference_agreement(

@@ -469,7 +469,7 @@ pub(super) fn decide(
             family.len().max(2),
         )
     };
-    let width = ReceiverWidth::declared(
+    let width = ReceiverWidth::issued(
         format!("the repaired cell {t}"),
         "the cell's class over the joint compatible family of the located pair",
         DiameterNorm::Supremum,

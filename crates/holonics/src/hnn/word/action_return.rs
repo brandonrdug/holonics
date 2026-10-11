@@ -184,7 +184,7 @@ impl Word<'_> {
                 });
             }
             Some(
-                Deposit::new(theta.commit(), linear, vec![], vec![locus]).with_reach(Reach {
+                Deposit::new(&theta, linear, vec![], vec![locus]).with_reach(Reach {
                     receiver: phases.ring(),
                     stations: actual_stations,
                     entries: vec![0],

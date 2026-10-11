@@ -371,7 +371,7 @@ fn the_initial_faces_are_uniform_at_the_log_of_the_alphabet() {
         .unwrap();
     let phases = resident.admitted()[0].clone();
     let (_, refined) = reference.refine(&mut resident, &moment, &phases).unwrap();
-    let faces = refined.forward.into_present().unwrap();
+    let faces = refined.forward.present().cloned().unwrap();
     assert_eq!(faces.faces.len(), phases.aperture());
     for face in &faces.faces {
         for class in 0..field.alphabet() {

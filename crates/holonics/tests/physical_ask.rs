@@ -175,10 +175,11 @@ fn perturbed_word<'f>(
         .map(|r| vec![Rat::zero(); r.width()])
         .collect();
     injection[0] = added.to_vec();
-    let mut actual = Word::continuing(
+    // A counterfactual opening, declared as such (G14: no producer binds it).
+    let mut actual = Word::open_declared(
         field,
         word.operands().clone(),
-        &word.change().unwrap(),
+        &holonics::hnn::DeclaredChange::declared(word.change().unwrap()),
         &injection,
         word.opened_at(),
     )

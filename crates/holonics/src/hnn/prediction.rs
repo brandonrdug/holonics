@@ -424,7 +424,7 @@ fn section_release(
         ),
         None => (Rat::zero(), WidthWitness::Point),
     };
-    let width = ReceiverWidth::declared(
+    let width = ReceiverWidth::issued(
         format!("the section on receiving ring {}", declared.ring),
         "every station's top class at the grain, over the grain fibre of its logits",
         DiameterNorm::Supremum,
@@ -3382,8 +3382,7 @@ impl SourceObserverPrediction<'_, '_> {
                 phases: samples.len() as u64,
                 loci: [locus].into_iter().collect(),
             };
-            let deposit = Deposit::new(
-                theta.commit(),
+            let deposit = Deposit::new(&theta,
                 vec![LinearStep {
                     locus: LinearLocus::Receiving(phases.ring()),
                     samples: samples.clone(),
@@ -3936,7 +3935,7 @@ impl PhysicalPrediction<'_, '_> {
                 },
             };
             let deposit =
-                Deposit::new(material.commit(), linear, factors, reached).with_reach(reach);
+                Deposit::new(&material, linear, factors, reached).with_reach(reach);
             let feature_energy = deposit.linear().iter().map(|step| {
                 (step.locus.locus(), step.samples.iter().map(|sample| {
                     &sample.weight * sample.feature.iter().map(|value| value*value).sum::<Rat>()
@@ -4129,7 +4128,7 @@ fn decide_station(
             admitted.len().max(2),
         )
     };
-    let width = ReceiverWidth::declared(
+    let width = ReceiverWidth::issued(
         format!("the physically repaired station {station}"),
         "the station's class over the projection of its word's domain through the decoder",
         DiameterNorm::Supremum,
