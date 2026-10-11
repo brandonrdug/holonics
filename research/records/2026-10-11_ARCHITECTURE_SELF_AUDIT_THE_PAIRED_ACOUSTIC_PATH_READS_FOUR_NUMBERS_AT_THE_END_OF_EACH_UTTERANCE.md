@@ -277,3 +277,16 @@ Codex adds three points, which I adopt.
 Codex's summary, adopted: S8 reconnects the comparison to the target participant's actual dynamics, not the coupled
 learning and action loop. `z + W f` is read through a frozen `R_T` for a class; it is no committed native continuation
 driving a wave release.
+
+Codex's further scope (f1d5b984), adopted:
+- Native `C`, `K` and `D` learning is not barred by exact arithmetic. The October 8 medium-of-joints record and the
+  October 9 second publication are independent counterexamples:
+  - finite decrease and first reach moved `C`, `K` and `D` at rest and at a received opening;
+  - one lattice cell moved in each family, changing the later response in eight realified coordinates, with energy and
+    cold restore closed.
+- Their scope is one fixture, two publications and one observation, and the opening covector `J_open` stays owed. The
+  earlier zero-motion fixture's failed gate stays failed.
+- A reported landing difference is not the resident's `carried_error` enclosure. A nonzero carried error does bar
+  generic compare and deposit until its enclosure transport exists.
+- Ring 0's forgetting is not certified. D-A stays a hypothesis until the coupled transfer is derived or an authorized
+  read decides it.

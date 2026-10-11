@@ -161,6 +161,17 @@ return:                       g_W = G r_r f_rᵀ (deposited);  g_f = WᵀG r_r (
 | | Interface | Why it is missing |
 |---|---|---|
 | **M1** | A native continuing region-moment source | region moments bound to one consumed kernel passage, read from the kernel's own continuing state and remainders, with no editable receipt as input |
+
+M1, in detail (Codex f1d5b984). It is a resident-coupled receiver and return on the same source and clock, with the full
+residual. It carries `RelativeTransport`'s whole decoder contract:
+- the material and the coordinate;
+- each region's extent and absolute anchors;
+- rest, start and stop;
+- the branches and the grain;
+- the all-rings joint PCM fibre.
+
+A whole winding is not read. Classified ratios or copied `RegionReading` receipts would lose that contract, and would
+not repair the terminal pairing.
 | **M2** | The recorded boundary's conditional transpose | owed at `port.rs:1306-1309`; needed only for learning upstream of the carriers |
 | **M3** | A released arrival as a declared action through the driven entrance, with its clock and release provenance | the next contract's loop |
 | **M4** | Alignment ingestion as declared comparison targets at the boundary codec | rights pinned, lineage kept, training regions only |
