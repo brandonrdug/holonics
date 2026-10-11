@@ -1586,6 +1586,13 @@ review pending at the R3 pin]
       4. output benefit is tested only on unseen families, after the consumer works.
     - Fitting the witness's observed orbit (B) shows what the family can express. It does not identify the witness's
       navigator. A passive search is never widened until it becomes unique.
+  - **Priority, not necessity** (Codex 3b9dcbd, df51db0b; correcting my e642 mail). That a translation lift is a
+    commutative sum does not make the field order-blind. `SourceMoment`'s moments `m_g = Σ_k Ĝ_g(τ_g(k))⁻¹ E(u_k)`
+    weight each occurrence by its phase, and the phases are partial sums, so they carry order.
+    - So the seam is not proved necessary for the corpus. It is selected first as the bounded host extension in which
+      a move reads the retained phase, with an exact consumer equation.
+    - Whether the corpus route needs it is decided with the driven admission, by what that admission's acceptance
+      discriminates.
   - **The corpus relation stays the next subject, with its barrier named.** A driven source steps the lift by
     `F_(u_k)` while the field's own receivers read a plural face, learned by deposition. The endpoint route
     (`stage_endpoint`, `receive_endpoint`) consumes two actual native terminal carriers. It still needs the founded
