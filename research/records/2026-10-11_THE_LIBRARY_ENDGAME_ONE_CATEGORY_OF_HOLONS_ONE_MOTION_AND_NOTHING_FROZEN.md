@@ -393,6 +393,31 @@ which we are arcing lightning between". Smith charts and the centre of the tube.
   (`heat.spectral-dimension`). An observer of the small reads gravity as the medium's varying constitution. It is
   recorded as his ontology; no gravitational identification is claimed.
 
+[agent-inferred; each driver at its owner] **What drives the breathing.** A re-expression only represents a
+transition. The transitions are driven by physical events:
+
+| Transition | What drives it | What survives | Who sets tolerance | Where its cost returns |
+|---|---|---|---|---|
+| **fold** (merge, retention collapse, dormancy) | a coda: a receiver's section crossing closes an aeon, and the collapse quotients what no admitted receiver distinguishes (`retention::collapse`, over the union of admitted receivers). Carrier pressure, when the constitution outgrows `B_Θ`, triggers re-representation (L1). A merge is admitted only where the clock is kept and a whole rotation orbit is quotiented (L3) | the address and key with its continued phase (`receiver::population::dormancy`), the fibre `P⁻¹(m)`, species seeds, the restriction residual `r = x − σπx` | the receiver whose section closed, at its declared tolerance and grain, joined over the admitted family | released remainders and the cokernel are reported; the first law's ledger books deposition and release (`aeon::EnclosedLedger`) |
+| **unfold** (split, founding, reopening) | (1) an arrival whose news lands in a folded fibre: the comparison's residual on `P⁻¹(m)`, read as the excess code at the receiver; a population birth from a reached residual (`receiver::population::birth`, Lean `Compression/Landmark/Context/Birth.founding_intertwines`); (2) a constitutive change that reopens a silent mode (`Objects/Parametron.dormant_mode_reopens`): a pump, a source or a deposit | the held fibre becomes the founded chart's initial span; nothing discarded is recovered, and the founding learns from new arrivals | the receiver that distinguished the arrival | the founded chart's description charge (`Field::describe`), and the founding's deposition work |
+| **medium shape**: tube ↔ globe ↔ blanket | contacts opening and closing. Conductance opens with phase alignment (`κ = 2^(−βQ/2)`), locks and breaks fire at their declared bounds (`hnn::contact::{ContactLock, BreakReceipt}`), and flux founds paths where the constitution passes threshold (`heat.leader-breakdown`: `Θ ← Θ + Γ(j)`, growth on frontier cells). A tube becomes a globe when a closing contact bounds an interior; a globe opens into a tube through a new neck | the medium's own state and constitution, continuing; the role is the receiver's reading of the new incidence | the receiver whose declared ports read the new role | the change of stored energy at each commit (`commit_balance`), the pump work `½⟨u, (K_t − K_prev)u⟩`, and the break's parting work |
+
+[agent-inferred] **What is decided by the mathematics.**
+- A retention change happens only at a coda, because retention is re-quotiented there.
+- A chart change happens only between words, because a word's operands are fixed at its cut.
+- An unfold is priced by the population's existing merge and split prices (receiver::population, `Price`; the
+  [landmark-merge record](2026-09-25_THE_COMPRESSION_IS_OF_LANDMARKS_A_TREE_COCYCLE_AND_MERGES_PRICED_BY_THEIR_CODE_LENGTH_PAIR.md)).
+  An unfold stays only while it pays for its own description.
+- "Cheaper to be wrong" is served by founding provisionally and folding back what does not pay.
+
+**The one choice that needs Brandon's lens.** Are the potential paths all declared from the start as dormant
+contacts, a rich lattice whose closed contacts carry no flux until a leader opens them ("they are all potential
+fields")? Or does the field grow new incidence by founding, so that a leader creates a contact that was never
+declared? Both are lawful.
+- The first keeps incidence fixed and every transition a constitutive change. With G11's frontier tick, closed
+  contacts cost no work.
+- The second makes incidence itself a base change, carrying its own transport square.
+
 [agent-inferred] **What it changes.** L3 gains a consumer for the fold: a passage that cannot cross a neck of
 width `r` unfolded crosses folded, with the residual of the unfolded crossing reported. That joins L3's merge to
 L7's neck.
