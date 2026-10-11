@@ -485,6 +485,36 @@ declared truth.
   - Its spectral gap is what a receiver perceives (§3b, §3c).
   - The colour classes are the metamer classes of those spectra.
 
+## 3h. Never the same occurrence (Brandon, October 11, 17:48, relayed by Epime)
+
+[project-postulate] Brandon, verbatim: "Never the same, ever. Emanating things are always different, you cannot
+rebuild or reconstruct a literal embodiment of something that existed in a past experience, it will always be a
+physically literally different construction of a physically different ecology, you can never claim your interior
+reconstruction as a literally exact reconstruction of another thing's interior; you can at most say that the
+perturbing effects of the reconstruction or original structure are equivalent in the way that you can measure
+common lengths and energy diffusion effects. You can burn multiple logs, you will see the same kind of fire each
+time, none of the fires will be the same fire."
+
+[definition] **What every receipt in this record means, under his law.**
+- Each reopening, remount, re-chart, unfold or reconstruction produces a new occurrence.
+- "Identical warm and cold receipts", "exact reconstruction", "the merged moment is the moment of `π∘x`" and the
+  commuting squares are equalities of represented values and of measured effects, at declared receivers, clocks
+  and tolerances. They are exact within that mathematical scope. None of them is the recovery of an original
+  embodied interior, or an identity of occurrences.
+- Equivalence is of faces: the same kind of fire, measured by common lengths and energy-diffusion effects through
+  declared receivers. It is never the same fire.
+- This corrects Claude's message to Epime (17:47), which called a reconstruction "the same entity" at receivers
+  that cannot separate it. The receiver-relative statement stands only as equivalence of measured effects. The Lean
+  owner `theSongIsTheFamilyNotOneEnactment` says the same: the two enactments are distinct (`firstEnactment ≠
+  secondEnactment`), with equal potential for the musical receiver.
+- The library's three cases stay distinct receipts:
+  - an exact codec of represented values;
+  - an admitted-future equivalence of effects at declared receivers;
+  - a declared new founding.
+
+  Each produces a new occurrence, with its provenance kept apart from equality of value.
+- No stochastic noise is implied: the difference between occurrences is physical construction, not randomness.
+
 ## 4. Where the source contradicts the ontology
 
 [definition; source-inspected at `62f38ff73`] Each item is a concrete line, not an inference about absent
