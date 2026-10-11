@@ -716,11 +716,15 @@ ring 12 of `19-198-0000`, with 1 recorded tick per slot (`e_max − 1 = 1`) and 
 `19-198-0000`; the map's lattice is `2^(−18)` at `L_R = 2^15`, `X = 4`, with 1 recorded tick per slot.
 - **The pilot, 40 + 20.** Wall `133038455` ns, peak 13208 KiB. Map bits are at most 340 and remainder bits at most
   268, against 18976 for the exact map at the same step.
-- **The range unit, 2000 + 500.** Wall `5486540499` ns against a projection of 7.25 s. Precisions `k` run 1 to 21,
+- **The range unit, 2000 + 500.** Wall `5486540499` ns against a projection of 7.25 s. It had no per-unit guard,
+  only the outer timeout, and **39 of 2500 units exceeded the pilot's per-unit bound** of `2900972` ns (the first
+  at slot 100, the largest `6485484` ns): a per-unit projection miss, with the total within projection. Precisions `k` run 1 to 21,
   and in every range the bits stay at most 340 (map) and 382 (remainders).
 - **The full read, 16000 + 15440.**
   - The projection was `31440 × 8287679` ns, from the range unit's largest per-unit refine and step, with a
-    deadline of 265 s. Wall `64173342021` ns, measured over projected `64173342021/260564627760`, peak 29984 KiB.
+    deadline of 265 s. **Its watcher checked cumulative pace only**, with a declared, unmeasured 2000 ms setup
+    allowance (the measured first slot was 25 ms), so it did not enforce item 7's per-unit stop. After the fact,
+    0 of 31440 units exceeded the per-unit bound (largest `5627818` ns). Wall `64173342021` ns, measured over projected `64173342021/260564627760`, peak 29984 KiB.
   - Training: 15998 published steps, every one a strict decrease of its own sample's carried `Φ`. 0 were refused
     as raising, 1 had nothing to descend, and the precisions ran to 27. No carrier exceeded `X`, and the commit
     was unchanged.

@@ -51,7 +51,9 @@
    "remainder_bits_max": 382,
    "refine_ns_max": 6363706,
    "step_ns_max": 1923973,
-   "precisions": "1..21 odd"
+   "precisions": "1..21 odd",
+   "guard": "outer timeout only; no per-unit guard",
+   "per_unit_projection_miss": "39 of 2500 units exceeded the pilot per-unit upper bound 2900972 ns (first at slot 100; largest unit 6485484 ns); total within projection (5486540499 < 7252430000 ns)"
   },
   {
    "name": "full",
@@ -68,7 +70,9 @@
    "nothing": 1,
    "precisions": "1..27 odd",
    "carriers_over_X": 0,
-   "commit_unchanged": true
+   "commit_unchanged": true,
+   "guard": "cumulative only: elapsed > slots x 8287679 ns + 2000 ms (declared, not measured; measured first-slot elapsed 25 ms); no per-unit stop, so item 7 as written was not met by the guard",
+   "per_unit_after_the_fact": "0 of 31440 units exceeded 8287679 ns (largest 5627818 ns); largest cumulative excess over slots x 8287679 ns: 17 ms"
   }
  ],
  "held_full": {
