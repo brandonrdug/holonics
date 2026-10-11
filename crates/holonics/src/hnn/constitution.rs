@@ -5460,6 +5460,28 @@ impl Constitution {
         ))
     }
 
+    /// [definition; agent-inferred, October 11; the enforcement record §5] **An exterior attribution
+    /// diagnostic's replacement** on a cloned material (`PhysicalReceiver::plan_action_with_receiving`,
+    /// Codex's note that it stays legitimate): [`Constitution::with_ports`]'s replacement on learned
+    /// material with no commit. Its result is read by the diagnostic and never published or deposited
+    /// on; the crate alone calls it.
+    pub(crate) fn attributed_ports(
+        self,
+        ring: usize,
+        standing: Option<Vec<Rat>>,
+        source: Option<ExactRatMatrix>,
+        receiving: Option<ExactRatMatrix>,
+    ) -> Result<Self, HnnError> {
+        if ring >= self.rings.len() {
+            return Err(HnnError::Shape {
+                what: "a declared ring of the constitution",
+                expected: self.rings.len(),
+                found: ring,
+            });
+        }
+        self.replaced_ports(ring, standing, source, receiving)
+    }
+
     /// **A counterfactual replacement for refusal tests**: [`Constitution::with_ports`]'s replacement
     /// on learned material with no commit, exactly the forged material the declarations refuse to
     /// mint (G14). Built only so the tests show that its consumers refuse it.

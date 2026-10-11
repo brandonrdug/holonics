@@ -163,6 +163,10 @@ and `with_tree` had the same gap.
   returns: each named locus is `at_founding`. Its reading (`Refounding`) names the loci and their exact bits
   before and after. A ring off the constitution is refused before any index (Codex's 5b780eff).
 - A remount restores a saved transport by its own law (`Constitution::continued` → `transported`).
+- The exterior attribution diagnostic `PhysicalReceiver::plan_action_with_receiving`, which reads a later
+  prospect with an earlier R on a cloned learned material, keeps its route through the crate-private
+  `Constitution::attributed_ports`: read there, never published or deposited on (the integration binary
+  `native_action_return` found it refused by `with_ports` at `a48b178e3`).
 - Tests that need forged material to show a consumer refuses it build it through `#[cfg(test)]`
   counterfactuals (`counterfactual_ports`, `counterfactual_transport`, `Deposit::counterfactual_on`), named
   as such and absent from the library.

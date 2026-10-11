@@ -561,7 +561,8 @@ impl<'f> PhysicalReceiver<'f> {
                 reason: "the earlier actual R snapshot keeps this complete chart, field and source frame",
             });
         }
-        let material = self.constitution().clone().with_ports(
+        // The attribution's own replacement on a clone (G14 §5): read here, never published.
+        let material = self.constitution().clone().attributed_ports(
             receiver.ring,
             None,
             None,
