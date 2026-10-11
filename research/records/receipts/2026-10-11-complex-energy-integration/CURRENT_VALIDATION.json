@@ -1,0 +1,236 @@
+{
+  "scope": "Exact complex signed-energy source and actual Physics.Fluid consumer accepted; conductive owner rejected and Framework.Physics integration remains blocked",
+  "base_commit": "337f351e9fb675c5e2498ca6750180542147db29",
+  "source": {
+    "path": "lean/Holonics/Physics/Fluid/ComplexFluid.lean",
+    "sha256": "f35c21b4619987c0f79438bd73a168102cbb495ead8b633534658e805da098f7",
+    "bytes": 16555
+  },
+  "whole_owner": {
+    "kernel": {
+      "kernel_accepted": true,
+      "compiler_exit": 0,
+      "compiler_wall_ns": 11927016019,
+      "axioms": {
+        "Holonics.Physics.Fluid.ComplexFluid.complex_energy_exchange": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.ComplexFluid.complex_bilinear_energy_exchange": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.ComplexFluid.complex_energy_rate_difference": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.ComplexFluid.coupled_phase_rate_real_gradient_absorbed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.ComplexFluid.coupled_phase_rate_positive_energy_le": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.ComplexFluid.mhd_energy_exchange": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.ComplexFluid.skewAdvection_skew": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.ComplexFluid.complex_exchange_witness": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.ComplexFluid.real_iff_hermitian": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.ComplexFluid.bilinear_plancherel": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.ComplexFluid.hermitian_diagonal": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.ComplexFluid.imaginary_state_witness": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "selector_count_matches": true,
+      "standard_axioms_only": true,
+      "metadata_unchanged": true,
+      "broad_library_checked": false,
+      "raw_stdout": {
+        "sha256": "b000cfa36a2e638a413626dd1a25df71ab1a3c0bafa46725ef96bc6a9fdc7a95",
+        "bytes": 1488
+      },
+      "raw_stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    "resource_receipt": {
+      "accepted": true,
+      "whole_wall_ns": 15120461466,
+      "aggregate_CPU_ns": 14856104000,
+      "projection_ns": 60000000000,
+      "measured_to_projected": {
+        "numerator": 15120461466,
+        "denominator": 60000000000
+      },
+      "peak_child_RSS_KiB": 3572720,
+      "group_memory_peak_bytes": 3556937728,
+      "group_memory_cap_bytes": 8589934592,
+      "one_thread": true,
+      "quiescent_release": true,
+      "raw_final_receipt": {
+        "sha256": "8ff8f68039d260f0e767b2313c7a89e2684142252cd57a838cbb079aee2423fe",
+        "bytes": 5565
+      },
+      "raw_output_seal": {
+        "sha256": "53b6c87ec645a6e96a8667039973fcc4cd44cd98c079eafff7d3a49265678be7",
+        "bytes": 25009
+      }
+    },
+    "complete_ordered_import_parts_sealed": true,
+    "pre_and_post_import_metadata_unchanged": true,
+    "complete_import_seal": {
+      "bytes": 53960820,
+      "sha256": "8b1100cba546390427930844c286e886c1e7a6928792dea290f12549677b51f3",
+      "module_count": 4780
+    }
+  },
+  "actual_consumer": {
+    "module": "Holonics.Physics.Fluid",
+    "source": {
+      "sha256": "4b3a1bebd6a5d9744ce9aee3350fa320b8b7ee712860dd76ba5cb8a7d7652c05",
+      "bytes": 1924
+    },
+    "actual_normal_Lake_command": [
+      "lake",
+      "--offline",
+      "--no-cache",
+      "build",
+      "+Holonics.Physics.Fluid:olean"
+    ],
+    "weak_execution_flags": [
+      "-j1",
+      "-M8192"
+    ],
+    "resource_receipt": {
+      "accepted": true,
+      "whole_wall_ns": 166466687553,
+      "aggregate_CPU_ns": 165568032000,
+      "projection_ns": 180000000000,
+      "measured_to_projected": {
+        "numerator": 166466687553,
+        "denominator": 180000000000
+      },
+      "peak_child_RSS_KiB": 3845288,
+      "group_memory_peak_bytes": 932790272,
+      "group_memory_cap_bytes": 8589934592,
+      "one_thread": true,
+      "quiescent_release": true,
+      "raw_final_receipt": {
+        "sha256": "6e63f1c3ab44e3aa71c13a40969f5c7f351307d83b655162ec2cb5c3cccb6262",
+        "bytes": 6571
+      },
+      "raw_output_seal": {
+        "sha256": "4fa2a8910d5dc65949d328606c376a99c8f382c7ec60295621520c4947e2ae29",
+        "bytes": 242790
+      }
+    },
+    "canonical_package_restored_after_execution": true
+  },
+  "current_canonical_object": {
+    "sha256": "ff51f5532f7091d6c8200baf564756c1fbb4ffc567ce141ff47423d8dec5bc30",
+    "bytes": 1294600
+  },
+  "conductive_rejection": {
+    "source_commit": "4cb2b615b0c6454bdd06884efc9a7bc7cd19f696",
+    "source_sha256": "a615d1d55c51a31e4f6c29d9ad1a4646903daee03b0b04651854098c97ccee20",
+    "whole_queries": 10,
+    "compiler_exit": 1,
+    "compiler_wall_ns": 48469144032,
+    "errors": [
+      {
+        "line": 186,
+        "reason": "Norm inequality addition-order mismatch"
+      },
+      {
+        "line": 221,
+        "reason": "Default200000-heartbeat exhaustion at whnf"
+      },
+      {
+        "line": 263,
+        "reason": "Default200000-heartbeat exhaustion at isDefEq"
+      },
+      {
+        "line": 225,
+        "reason": "Default200000-heartbeat exhaustion at whnf"
+      },
+      {
+        "line": 352,
+        "reason": "ProjectedReturn norm inequality addition-order mismatch"
+      },
+      {
+        "line": 337,
+        "reason": "Dependent theorem unavailable after failed producing proof"
+      }
+    ],
+    "sorryAx_rejected": true,
+    "standard_axioms_only": false,
+    "resource_receipt": {
+      "accepted": false,
+      "whole_wall_ns": 51958866645,
+      "aggregate_CPU_ns": 51681274000,
+      "projection_ns": 180000000000,
+      "measured_to_projected": {
+        "numerator": 51958866645,
+        "denominator": 180000000000
+      },
+      "peak_child_RSS_KiB": 3816308,
+      "group_memory_peak_bytes": 686161920,
+      "group_memory_cap_bytes": 8589934592,
+      "one_thread": true,
+      "quiescent_release": true,
+      "raw_final_receipt": {
+        "sha256": "7f6ed4f9e26419ef07faac3aa0d202998be9121f71ad648097880953b2e285f4",
+        "bytes": 5874
+      },
+      "raw_output_seal": {
+        "sha256": "f2309c7d0c639b765f837235ef90db59969236b8824a8aec002b9ba44065cc77",
+        "bytes": 74471
+      }
+    },
+    "full_stdout": {
+      "sha256": "3985c88a1393d96bf60e653aed5a3cf52db4c7ef3d7c5b90035d59e8905165e4",
+      "bytes": 2091406
+    },
+    "full_stderr": {
+      "sha256": "c4a27db198c4d8632369ee6102944ef46e83c20d685f7c17a6aaff9cfcfc710f",
+      "bytes": 20
+    },
+    "same_source_retry": false,
+    "live_rejected_source_not_integrated": true
+  },
+  "limits_unchanged_after_launch": true,
+  "publication_or_push": false
+}

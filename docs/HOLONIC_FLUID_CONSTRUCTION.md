@@ -420,6 +420,25 @@ The indefinite stretching exchange remains. The bilinear complex quantity `∫U�
 is a different receiver and is not a positive physical energy. Thus an imaginary component
 cannot be assigned magnetic-energy conservation merely by calling it a phase.
 
+[proved-derived; formal-checked at the original exact source and bound imports]
+The existing [ComplexFluid](../lean/Holonics/Physics/Fluid/ComplexFluid.lean) owner
+consumes the signed real-minus-imaginary energy return. Its skew-advection law gives
+zero nonlinear signed rate; the viscous rates retain
+`Ea′−Eφ′=−2ν(GA−Gφ)`. If the actual phase rate supplies
+`Eφ′≤−νGφ+(ν/2)GA+R Eφ`, then with `F=3Eφ/4+Ea/4` the local consumer gives
+`F′+(ν/2)Gφ≤R Eφ`. For nonnegative real energy and `R≥0`, it also gives
+`R Eφ≤(4/3)R F`. These are instantaneous algebraic consumers, not a terminal
+strain/source budget or an infinite pressure-cancellation proof. Their physical
+periodic attachment, conserved mean and actual receiving clock must supply the
+rate hypotheses; an open moving region still pays pressure, relative boundary
+current, metric work and unresolved source returns. The
+[exact-source acceptance reuse](../research/records/receipts/2026-10-11-complex-energy-integration/ACCEPTANCE_REUSE.json)
+binds the accepted original owner and twelve standard queries. The current
+[validation receipt](../research/records/receipts/2026-10-11-complex-energy-integration/CURRENT_VALIDATION.json)
+checks the complete contemporary import closure and actual `Physics.Fluid`
+consumer. The broader `Framework.Physics` check awaits separate conductive
+proof repair.
+
 [proved-derived; formal-checked] For constant-density incompressible MHD with magnetic
 velocity `b=B_magnetic/√(μ₀ρ)`, induction instead has
 `ḃ=−B(a,b)+B(b,a)+η_mΔ_Eb`. That opposite stretching sign cancels the physical cross

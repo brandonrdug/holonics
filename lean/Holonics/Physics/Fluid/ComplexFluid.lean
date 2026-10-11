@@ -95,6 +95,29 @@ theorem complex_energy_exchange {pair : V →ₗ[ℚ] V →ₗ[ℚ] ℚ} (h : Sk
   rw [h b a b]
   ring
 
+/-- The real-minus-imaginary energy face has zero nonlinear rate. The
+constitutive skew law is the whole periodic/compatible-boundary attachment;
+an open boundary must retain its flux instead of supplying this hypothesis. -/
+theorem complex_bilinear_energy_exchange
+    {pair : V →ₗ[ℚ] V →ₗ[ℚ] ℚ} (h : SkewIn B pair) (a b : V) :
+    pair a (-(complexAdvection B a b).1) -
+      pair b (-(complexAdvection B a b).2) = 0 := by
+  simp only [complexAdvection, map_neg, map_sub, map_add, h.self_zero]
+  rw [h b a b]
+  ring
+
+/-- Actual complex constitutive rates have this signed viscous difference.
+Both energies are unhalved squares. This does not assert positivity of the
+bilinear difference or identify it with the Hermitian energy. -/
+theorem complex_energy_rate_difference
+    {pair : V →ₗ[ℚ] V →ₗ[ℚ] ℚ} (h : SkewIn B pair)
+    (a b : V) (nu realGradient phaseGradient : ℚ) :
+    (-2 * nu * realGradient + 2 * pair a (-(complexAdvection B a b).1)) -
+      (-2 * nu * phaseGradient + 2 * pair b (-(complexAdvection B a b).2)) =
+      -2 * nu * (realGradient - phaseGradient) := by
+  have he := complex_bilinear_energy_exchange B h a b
+  nlinarith only [he]
+
 /-- [proved-derived; formal-checked] **MHD's opposite stretching sign cancels the exchange.** -/
 theorem mhd_energy_exchange {pair : V →ₗ[ℚ] V →ₗ[ℚ] ℚ} (h : SkewIn B pair) (a b : V) :
     energyExchange pair a b (mhdAdvection B a b) = 0 := by
@@ -103,6 +126,48 @@ theorem mhd_energy_exchange {pair : V →ₗ[ℚ] V →ₗ[ℚ] ℚ} (h : SkewIn
   ring
 
 end Law
+
+/-! ## A phase service consumes the signed energy return
+
+[agent-inferred] The actual phase upper rate already pays an eta times real
+gradient term. At eta=nu/2, the signed constitutive energy difference removes
+that gradient from the coupled rate. No terminal strain, gradient or source
+budget is a hypothesis of these local consumers. Attaching the infinite
+physical derivative and its periodic pressure/transport cancellation to this
+scalar consumer remains the explicit analytical join in #62.
+-/
+section CoupledPhaseService
+
+/-- The stronger coupled rate retains the real-energy term and absorbs the
+separate real-gradient service. The two hypotheses are instantaneous source
+relations, not a terminal estimate or an assumed control of real gradients. -/
+theorem coupled_phase_rate_real_gradient_absorbed
+    (nu realGradient phaseGradient realRate phaseRate phaseEnergy rate : ℝ)
+    (hphase : phaseRate ≤ -nu * phaseGradient + (nu / 2) * realGradient +
+      rate * phaseEnergy)
+    (hsigned : realRate - phaseRate = -2 * nu * (realGradient - phaseGradient)) :
+    (3 / 4 : ℝ) * phaseRate + (1 / 4 : ℝ) * realRate +
+      (nu / 2) * phaseGradient ≤ rate * phaseEnergy := by
+  nlinarith only [hphase, hsigned]
+
+/-- The existing nonnegative receiving energy turns that local source return
+into a positive-energy Gronwall rate. The rate still belongs to the actual
+strain/mean source; its integral is not supplied by this theorem. -/
+theorem coupled_phase_rate_positive_energy_le
+    (nu realGradient phaseGradient realRate phaseRate realEnergy phaseEnergy rate : ℝ)
+    (hphase : phaseRate ≤ -nu * phaseGradient + (nu / 2) * realGradient +
+      rate * phaseEnergy)
+    (hsigned : realRate - phaseRate = -2 * nu * (realGradient - phaseGradient))
+    (hreal : 0 ≤ realEnergy) (hrate : 0 ≤ rate) :
+    (3 / 4 : ℝ) * phaseRate + (1 / 4 : ℝ) * realRate +
+      (nu / 2) * phaseGradient ≤
+      (4 / 3 : ℝ) * rate * ((3 / 4 : ℝ) * phaseEnergy + (1 / 4 : ℝ) * realEnergy) := by
+  have hc := coupled_phase_rate_real_gradient_absorbed nu realGradient phaseGradient
+    realRate phaseRate phaseEnergy rate hphase hsigned
+  have hp := mul_nonneg hrate hreal
+  nlinarith only [hc, hp]
+
+end CoupledPhaseService
 
 /-! ## 2. The skew-symmetrized discrete advection -/
 
@@ -270,6 +335,10 @@ end Fourier
 section Audit
 
 #print axioms complex_energy_exchange
+#print axioms complex_bilinear_energy_exchange
+#print axioms complex_energy_rate_difference
+#print axioms coupled_phase_rate_real_gradient_absorbed
+#print axioms coupled_phase_rate_positive_energy_le
 #print axioms mhd_energy_exchange
 #print axioms skewAdvection_skew
 #print axioms complex_exchange_witness

@@ -1,0 +1,33 @@
+{
+  "scope": "Exact original accepted source rechecked with complete current import seal; actual Physics.Fluid consumer accepted; broader Framework.Physics remains blocked by separate conductive proof errors",
+  "original_receipt": {
+    "commit": "4cb2b615b0c6454bdd06884efc9a7bc7cd19f696",
+    "path": "research/records/receipts/2026-10-06-ns-coupled-complex/native-validation-coupled-energy-v1/VALIDATION.json",
+    "bytes": 18716,
+    "sha256": "61ddeb8b063cccf3266bd7e47eb9c2041238f4546d0628cfd9998b8ab8fa15c3",
+    "kernel_accepted": true,
+    "expected_standard_queries": 12
+  },
+  "native_source": {
+    "path": "lean/Holonics/Physics/Fluid/ComplexFluid.lean",
+    "bytes": 16555,
+    "sha256": "f35c21b4619987c0f79438bd73a168102cbb495ead8b633534658e805da098f7",
+    "matches_original_accepted_source": true
+  },
+  "original_checked_input_scope": "Only the original source and unchanged receipt-bound import inputs carry acceptance; this integration does not claim unchanged contemporary dependencies",
+  "consuming_validation_pending": false,
+  "consumer": "Holonics.Physics.Fluid imports Holonics.Physics.Fluid.ComplexFluid",
+  "claims": {
+    "complex_signed_rate": "SkewIn actual ordered bilinear advection cancels real-minus-imaginary nonlinear energy rate",
+    "coupled_phase_service": "Instantaneous phase inequality and signed rate identity imply weighted energy inequality; positive-energy comparison also requires nonnegative real energy and rate",
+    "not_supplied": [
+      "Terminal strain/source budget",
+      "Continuum trajectory existence or regularity",
+      "Infinite pressure/transport cancellation",
+      "Moving/open-boundary current and metric work"
+    ]
+  },
+  "local_integration_base": "337f351e9fb675c5e2498ca6750180542147db29",
+  "publication_authorized": false,
+  "current_validation": "CURRENT_VALIDATION.json"
+}
