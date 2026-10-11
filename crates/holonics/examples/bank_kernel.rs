@@ -739,9 +739,12 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
     let (mut published, mut refused, mut flat, mut strict) = (0usize, 0usize, 0usize, 0usize);
     let mut sums: [[Rat; 5]; 2] = std::array::from_fn(|_| std::array::from_fn(|_| Rat::zero()));
     let mut below_zero: [[usize; 5]; 2] = [[0; 5]; 2];
+    // Each reading's count of targets it was available on (hindsight only after a nonsingular boundary).
+    let mut available: [[usize; 5]; 2] = [[0; 5]; 2];
+    let mut over_bound = 0usize;
     let mut quiet = [0usize; 2];
     let mut counted = [0usize; 2];
-    let mut segments: Vec<(usize, [Rat; 5], [usize; 5], usize)> = Vec::new();
+    let mut segments: Vec<(usize, [Rat; 5], [usize; 5], usize, [usize; 5])> = Vec::new();
     while from + per_slot <= train + held {
         let slot_started = Instant::now();
         let (id, _) = reference.refine_recorded(&mut resident, &phases, &wave, from, (from == 0).then_some(bind)).unwrap();
@@ -780,7 +783,10 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
                         hindsight = Some(star);
                         format!("W* solved: Gram rank {rank} of {}; W* Z = H checked; training objectives: W* {objective_star}, final online map {objective_online}, zero {objective_zero}; W* bits {bits}; solve {} ns", f.len(), solve_started.elapsed().as_nanos())
                     }
-                    Err(_) => format!("Gram SINGULAR, rank {rank} of {}: W* omitted, the hindsight comparison incomplete; training objectives: final online map {objective_online}, zero {objective_zero}; solve {} ns", f.len(), solve_started.elapsed().as_nanos()),
+                    Err(_) => {
+                        let kernel: Vec<String> = zm.kernel_basis().unwrap().iter().map(|v| format!("{v:?}")).collect();
+                        format!("Gram SINGULAR, rank {rank} of {}, kernel basis [{}]: W* omitted, no extension chosen, the hindsight comparison incomplete; training objectives: final online map {objective_online}, zero {objective_zero}; solve {} ns", f.len(), kernel.join(", "), solve_started.elapsed().as_nanos())
+                    }
                 };
                 println!("§learn ring {b}: boundary at tick {from}: {boundary}");
                 frozen = Some(w.clone());
@@ -807,7 +813,9 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
                 let e: Vec<Rat> = p.iter().zip(&free).map(|(a, c)| a - c).collect();
                 let cross = -dot(&e, &gv);
                 assert_eq!(phi, half_quadratic(&reader, &e) + &vv + &cross, "ring {b}: tick {from}: the {} reading's three-term identity", names[n]);
-                readings.push(format!("{} Φ {phi} (½eGe {}, cross {cross})", names[n], half_quadratic(&reader, &e)));
+                // [B] The whole residual vector p − y, with its quadratic and the three-term series.
+                let residual: Vec<String> = r.iter().map(|x| x.to_string()).collect();
+                readings.push(format!("{} Φ {phi} (½eGe {}, cross {cross}; residual [{}])", names[n], half_quadratic(&reader, &e), residual.join(", ")));
                 phis[n] = Some(phi);
             }
             let zero_phi = phis[1].clone().unwrap();
@@ -817,12 +825,13 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
                 if let Some(phi) = &phis[n] {
                     sums[phase][n] += phi;
                     below_zero[phase][n] += usize::from(*phi < zero_phi);
+                    available[phase][n] += 1;
                 }
             }
             if !training {
                 let index = (from - train - 1) / 2000;
                 if segments.len() <= index {
-                    segments.push((from, std::array::from_fn(|_| Rat::zero()), [0; 5], 0));
+                    segments.push((from, std::array::from_fn(|_| Rat::zero()), [0; 5], 0, [0; 5]));
                 }
                 let segment = &mut segments[index];
                 segment.3 += 1;
@@ -830,6 +839,7 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
                     if let Some(phi) = &phis[n] {
                         segment.1[n] += phi;
                         segment.2[n] += usize::from(*phi < zero_phi);
+                        segment.4[n] += 1;
                     }
                 }
             }
@@ -878,10 +888,12 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
             reference.discard(&mut resident, Handle::Pending(held_id)).unwrap();
             let bits = |m: &[Vec<Rat>]| -> u64 { m.iter().flatten().map(|x| x.numer().bits() + x.denom().bits()).sum() };
             let (phase_anchor, cells) = carrier.joint_phase().unwrap_or((0, 0));
+            let norm: Rat = f.iter().map(Signed::abs).sum();
+            let within = norm <= Rat::from_integer(bound.into());
+            over_bound += usize::from(!within);
             note = format!(
-                "anchor: pending slot epoch {epoch}, joint phase {phase_anchor} of {cells}; carry: next tick {}; ‖f‖₁ {}; map bits {}, remainder bits {}, clock {}; Z bits {}, H bits {}, Q bits {}; {}",
+                "anchor: pending slot epoch {epoch}, joint phase {phase_anchor} of {cells}; carry: next tick {}; ‖f‖₁ {norm} within X {within}; map bits {}, remainder bits {}, clock {}; Z bits {}, H bits {}, Q bits {}; {}",
                 carry.ticks(),
-                f.iter().map(Signed::abs).sum::<Rat>(),
                 w.map_bits(),
                 w.carrier().unwrap().remainder_bits(),
                 w.carrier().unwrap().clock(),
@@ -902,11 +914,13 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
     if let (Some(frozen), Some(w)) = (&frozen, &relation) {
         assert_eq!(frozen, w, "ring {b}: the map, remainders and clock are unchanged across the later ticks");
     }
-    // The hindsight reading exists only after the boundary.
+    // A reading is summarized only where it was available on every target of the phase; an unavailable one
+    // (hindsight in training, or after a singular Gram) is marked so, never scored.
     let order = |phase: usize| -> String {
         let mut parts = vec![format!("zero Σ {}", sums[phase][1])];
         for n in [0usize, 2, 3, 4] {
-            if n == 2 && phase == 0 {
+            if available[phase][n] != counted[phase] {
+                parts.push(format!("{} unavailable ({} of {} targets)", names[n], available[phase][n], counted[phase]));
                 continue;
             }
             let relation = if sums[phase][n] < sums[phase][1] { "<" } else if sums[phase][n] == sums[phase][1] { "=" } else { ">" };
@@ -916,24 +930,32 @@ fn learn_pass(b: u32, samples: &[i16], train: usize, held: usize) -> String {
     };
     let segment_lines: Vec<String> = segments
         .iter()
-        .map(|(start, sum, below, count)| {
+        .map(|(start, sum, below, count, present)| {
             let marks: Vec<String> = (0..5)
                 .filter(|&n| n != 1)
-                .map(|n| format!("{} below zero {}/{count}, Σ {} zero's", names[n], below[n], if sum[n] < sum[1] { "<" } else if sum[n] == sum[1] { "=" } else { ">" }))
+                .map(|n| {
+                    if present[n] != *count {
+                        format!("{} unavailable", names[n])
+                    } else {
+                        format!("{} below zero {}/{count}, Σ {} zero's", names[n], below[n], if sum[n] < sum[1] { "<" } else if sum[n] == sum[1] { "=" } else { ">" })
+                    }
+                })
                 .collect();
             format!("from tick {start}: {}", marks.join(", "))
         })
         .collect();
     format!(
-        "§learn ring {b}: {slots} slots; boundary: {boundary}; training: {published} published ({strict} strict own-sample decreases), {refused} refused, {flat} nothing to descend; training targets {}: quiet (y = 0) {}; {}; below zero per reading {:?}; later targets {}: quiet {}; {}; below zero per reading {:?}; segments: {}; map frozen and checked; commit unchanged; total {} ms",
+        "§learn ring {b}: {slots} slots; boundary: {boundary}; carriers over X: {over_bound}; training: {published} published ({strict} strict own-sample decreases), {refused} refused, {flat} nothing to descend; training targets {}: quiet (y = 0) {}; {}; below zero per reading {:?} of available {:?} ({names:?}); later targets {}: quiet {}; {}; below zero per reading {:?} of available {:?}; segments: {}; map frozen and checked; commit unchanged; total {} ms",
         counted[0],
         quiet[0],
         order(0),
         below_zero[0],
+        available[0],
         counted[1],
         quiet[1],
         order(1),
         below_zero[1],
+        available[1],
         segment_lines.join(" | "),
         started.elapsed().as_millis()
     )
