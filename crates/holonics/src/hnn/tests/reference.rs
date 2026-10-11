@@ -955,7 +955,7 @@ fn the_carry_passes_each_receptions_end_to_the_next() {
             )
             .unwrap();
             let (pending, refined) = reference.refine(&mut resident, &moment, &phases).unwrap();
-            let faces = refined.forward.into_present().unwrap();
+            let faces = refined.forward.present().cloned().unwrap();
             let theta = resident.constitution().clone();
             let mut charts = kept.clone();
             let (_, on) = ratio.read_on(&field, &theta, &mut charts, &opening).unwrap();
@@ -1239,7 +1239,7 @@ fn several_pending_ratios_are_one_chain_in_refine_order_and_the_chained_balance_
         }
         forms.push(PowerForm::read(&field, resident.constitution(), resident.current()).unwrap());
         pending.push(id);
-        faces.push(refined.forward.into_present().unwrap());
+        faces.push(refined.forward.present().cloned().unwrap());
         balances.push(word);
         carries.push(carry);
     }
@@ -1248,7 +1248,7 @@ fn several_pending_ratios_are_one_chain_in_refine_order_and_the_chained_balance_
     let mut one = serial;
     for (j, read) in faces.iter().enumerate() {
         let (id, refined) = reference.refine(&mut one, &serial_moment, &phases).unwrap();
-        assert_eq!(refined.forward.into_present().as_ref(), Some(read));
+        assert_eq!(refined.forward.present().cloned().as_ref(), Some(read));
         assert_eq!(one.carried(), Some(&carries[j]));
         reference
             .compare(&mut one, id, &encoded(&field, &cells[..phases.aperture()]))

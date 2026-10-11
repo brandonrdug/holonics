@@ -648,7 +648,7 @@ fn the_boundary_reaches_the_pending_ratios_and_refuses_out_of_turn() {
         .close_aeon(&mut resident, &[near.clone()])
         .unwrap()
         .forward
-        .into_present()
+        .present().cloned()
         .unwrap();
     assert_eq!(boundary.carried, vec![kept]);
     assert_eq!(boundary.refused.len(), 1);
@@ -853,7 +853,7 @@ fn a_collapsed_constitution_remounts_and_reads_alike() {
         let (_, compared) = reference
             .compare(resident, pending, &encoded(&field, &[2, 1]))
             .unwrap();
-        (refined.forward, compared.forward, compared.deposit)
+        (refined.into_return().forward, compared.forward, compared.deposit)
     };
     assert_eq!(next(&mut remounted), next(&mut resident));
     // Every chart the remount's word read is the resident's kept chart at that key (the resident

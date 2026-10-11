@@ -182,9 +182,13 @@ fn a_deposit_is_published_only_on_its_material_by_its_resident() {
     reference.deposit(&mut a, staged).unwrap();
 }
 
-/// **A return is composed only under its own comparison** (G14 §4): the composition takes the
-/// comparison `compare_phase` issued, and refuses a return whose source covector is another
-/// comparison's on the same pending read, or a comparison read at another commit.
+/// **A return is composed only under its own comparison and producer** (G14 §4; Codex's d8b963a4): the
+/// composition takes the comparison `compare_phase` issued and a return its comparison owner bound to
+/// the material, pending read and opening its word ran on. It refuses an unbound return (the raw
+/// differential tool's, or any authored one), a return whose source covector is another comparison's,
+/// a comparison read at another commit, a genuine return reused for another pending read at the same
+/// commit and anchor (another source moment), the same with its gradients rewritten to that pending
+/// read's own, and a genuine return composed on other material at the same commit.
 #[test]
 fn a_return_is_composed_only_under_its_own_comparison() {
     use super::learning::{generic, moment, phases};
@@ -196,43 +200,85 @@ fn a_return_is_composed_only_under_its_own_comparison() {
     let field = chain();
     let theta = generic(&field, 65);
     let (current, open) = moment(&field, 66, 13);
+    let (_, other_open) = moment(&field, 99, 13);
     let phases = phases(&field, &theta, &current);
-    let pending = PendingRatio::produce(
-        &current,
-        &open,
-        &ActiveAddress::boundary(phases.depth()),
-        &phases,
-        theta.commit(),
-    )
-    .unwrap();
-    let compared = |targets: &[usize]| -> ComparePhase {
-        let (_, faces) = pending.read(&field, &theta).unwrap();
-        let against = pending.against(&theta, &faces, targets).unwrap();
-        compare_phase(&field, &theta, &pending, against, &encoded(&field, targets)).unwrap()
+    let produce = |source| {
+        PendingRatio::produce(
+            &current,
+            source,
+            &ActiveAddress::boundary(phases.depth()),
+            &phases,
+            theta.commit(),
+        )
+        .unwrap()
     };
-    let (a, b) = (compared(&[2, 1]), compared(&[1, 0]));
-    assert_ne!(a.covector, b.covector);
-    let (word, _) = pending.read(&field, &theta).unwrap();
-    let back = word
-        .pull_back(
-            &a.covector,
+    let (pending, other) = (produce(&open), produce(&other_open));
+    assert_eq!(pending.anchor(), other.anchor());
+    assert_ne!(pending, other);
+    let compared = |ratio: &PendingRatio, targets: &[usize]| -> ComparePhase {
+        let (_, faces) = ratio.read(&field, &theta).unwrap();
+        let against = ratio.against(&theta, &faces, targets).unwrap();
+        compare_phase(&field, &theta, ratio, against, &encoded(&field, targets)).unwrap()
+    };
+    let returned = |ratio: &PendingRatio, phase: &ComparePhase| {
+        let (word, _) = ratio.read(&field, &theta).unwrap();
+        word.pull_back(
+            &phase.covector,
             theta.receiving_map(phases.ring()).unwrap(),
-            &pending.anchor()[phases.ring()],
+            &ratio.anchor()[phases.ring()],
             &phases,
         )
-        .unwrap();
-    assert!(compose(&field, &theta, &pending, &WordOpening::Rest, &back, &a.comparison).is_ok());
+        .unwrap()
+    };
+    let rest = WordOpening::Rest;
+    let (a, b) = (compared(&pending, &[2, 1]), compared(&pending, &[1, 0]));
+    assert_ne!(a.covector, b.covector);
+    let raw = returned(&pending, &a);
+    assert!(!raw.is_bound());
     assert!(matches!(
-        compose(&field, &theta, &pending, &WordOpening::Rest, &back, &b.comparison),
+        compose(&field, &theta, &pending, &rest, &raw, &a.comparison),
+        Err(HnnError::Unadmitted { .. })
+    ));
+    let back = raw.bound(&theta, &pending, &rest);
+    assert!(compose(&field, &theta, &pending, &rest, &back, &a.comparison).is_ok());
+    assert!(matches!(
+        compose(&field, &theta, &pending, &rest, &back, &b.comparison),
         Err(HnnError::Unadmitted { .. })
     ));
     // The same comparison against other material at another commit.
     let (moved, _) = theta
-        .deposited(&compose(&field, &theta, &pending, &WordOpening::Rest, &back, &a.comparison).unwrap().1)
+        .deposited(&compose(&field, &theta, &pending, &rest, &back, &a.comparison).unwrap().1)
         .unwrap();
     assert_eq!(moved.commit(), theta.commit() + 1);
     assert!(matches!(
-        compose(&field, &moved, &pending, &WordOpening::Rest, &back, &a.comparison),
+        compose(&field, &moved, &pending, &rest, &back, &a.comparison),
+        Err(HnnError::Unadmitted { .. })
+    ));
+    // Cross-producer reuse at the same commit and anchor: another source moment's pending read.
+    let c = compared(&other, &[2, 1]);
+    assert!(matches!(
+        compose(&field, &theta, &other, &rest, &back, &c.comparison),
+        Err(HnnError::Unadmitted { .. })
+    ));
+    let mut rewritten = back.clone();
+    rewritten.reads = rewritten
+        .reads
+        .iter()
+        .zip(c.covector.logits())
+        .map(|((feature, _), gradient)| (feature.clone(), gradient.clone()))
+        .collect();
+    assert!(matches!(
+        compose(&field, &theta, &other, &rest, &rewritten, &c.comparison),
+        Err(HnnError::Unadmitted { .. })
+    ));
+    // Its own return composes for the other pending read.
+    let own = returned(&other, &c).bound(&theta, &other, &rest);
+    assert!(compose(&field, &theta, &other, &rest, &own, &c.comparison).is_ok());
+    // A genuine return on other material at the same commit.
+    let other_material = generic(&field, 66);
+    assert_eq!(other_material.commit(), theta.commit());
+    assert!(matches!(
+        compose(&field, &other_material, &pending, &rest, &back, &a.comparison),
         Err(HnnError::Unadmitted { .. })
     ));
 }
@@ -327,4 +373,154 @@ fn a_held_release_is_a_typed_non_emission() {
     let release = DecisionRule::new("release", WithinTolerance::Release, BeyondTolerance::Hold);
     let emitted = reference.release(&mut resident, &pending, &release).unwrap();
     assert!(emitted.forward.released().is_some() || matches!(emitted.forward, Emission::Held { .. }));
+}
+
+/// A port forwarding to the host reference that tries to omit what its operations owe (Codex's
+/// 02fa2fa2): it takes the genuine refine and key-location returns apart and blanks their owed parts.
+/// The only way to return them as the port's types is to issue them again, which refuses.
+struct Forwarding(Reference);
+
+impl ExecutionPort for Forwarding {
+    type Resident = crate::hnn::reference::Resident;
+
+    fn census(&self) -> crate::hnn::port::Census {
+        self.0.census()
+    }
+
+    fn mount(&self, field: &crate::hnn::Field, current: &Current) -> Result<Self::Resident, HnnError> {
+        self.0.mount(field, current)
+    }
+
+    fn read(
+        &self,
+        resident: &Self::Resident,
+    ) -> Result<(crate::hnn::Field, Current, Vec<(Handle, u64)>), HnnError> {
+        self.0.read(resident)
+    }
+
+    fn ingest(
+        &self,
+        resident: &mut Self::Resident,
+        moment: Option<&crate::hnn::MomentId>,
+        cells: &crate::hnn::Encoded,
+    ) -> Result<(crate::hnn::MomentId, crate::hnn::port::IngestReturn), HnnError> {
+        self.0.ingest(resident, moment, cells)
+    }
+
+    fn locate_keys(
+        &self,
+        resident: &mut Self::Resident,
+        crib: &crate::hnn::Encoded,
+        offset: usize,
+    ) -> Result<crate::hnn::port::LocateKeysReturn, HnnError> {
+        use crate::receiver::reception::Component;
+        let mut blanked = self.0.locate_keys(resident, crib, offset)?.into_return();
+        blanked.forward = Component::Absent("omitted");
+        blanked.deposit = Component::Absent("omitted");
+        blanked.order = Component::Absent("omitted");
+        Ok(blanked
+            .issued::<crate::hnn::port::LocateKeysOperation>()
+            .map_err(crate::holon::HolonError::from)?)
+    }
+
+    fn refine(
+        &self,
+        resident: &mut Self::Resident,
+        moment: &crate::hnn::MomentId,
+        phases: &crate::hnn::ReceivingPhases,
+    ) -> Result<(crate::hnn::PendingId, crate::hnn::port::RefineReturn), HnnError> {
+        use crate::receiver::reception::Component;
+        let (pending, genuine) = self.0.refine(resident, moment, phases)?;
+        let mut blanked = genuine.into_return();
+        blanked.forward = Component::Absent("omitted");
+        blanked.order = Component::Absent("omitted");
+        blanked.phases = Component::Absent("omitted");
+        Ok((
+            pending,
+            blanked
+                .issued::<crate::hnn::port::RefineOperation>()
+                .map_err(crate::holon::HolonError::from)?,
+        ))
+    }
+
+    fn compare_issued(
+        &self,
+        resident: &mut Self::Resident,
+        pending: crate::hnn::PendingId,
+        target: &crate::hnn::Encoded,
+        capability: &crate::hnn::port::ReturnCapability,
+    ) -> Result<(crate::hnn::StagedId, crate::hnn::port::CompareReturn), HnnError> {
+        self.0.compare_issued(resident, pending, target, capability)
+    }
+
+    fn deposit(
+        &self,
+        resident: &mut Self::Resident,
+        staged: crate::hnn::StagedId,
+    ) -> Result<crate::hnn::port::DepositReturn, HnnError> {
+        self.0.deposit(resident, staged)
+    }
+
+    fn release(
+        &self,
+        resident: &mut Self::Resident,
+        pending: &crate::hnn::PendingId,
+        decision: &crate::receiver::release::DecisionRule,
+    ) -> Result<crate::hnn::port::ReleaseReturnOf, HnnError> {
+        self.0.release(resident, pending, decision)
+    }
+
+    fn close_aeon(
+        &self,
+        resident: &mut Self::Resident,
+        admitted: &[crate::hnn::ReceivingPhases],
+    ) -> Result<crate::hnn::port::CloseAeonReturn, HnnError> {
+        self.0.close_aeon(resident, admitted)
+    }
+
+    fn discard(
+        &self,
+        resident: &mut Self::Resident,
+        handle: Handle,
+    ) -> Result<crate::hnn::port::DiscardReturn, HnnError> {
+        self.0.discard(resident, handle)
+    }
+}
+
+/// **A forwarding port cannot omit what refine and locate_keys owe** (G14 §7; Codex's 02fa2fa2): the
+/// port's types are issued against each operation's fixed requirement, so the blanked refine is
+/// refused at its faces and the blanked key location at its location, typed, while the genuine route
+/// through the same forwarding port passes.
+#[test]
+fn a_forwarding_port_cannot_omit_what_its_operations_owe() {
+    use crate::holon::HolonError;
+    use crate::receiver::reception::{ReturnPart, ReturnRefusal};
+    let field = chain();
+    let port = Forwarding(Reference::campaign_one());
+    let mut resident = port.mount(&field, &Current::at_rest(&field)).unwrap();
+    let stream = [0, 1, 2, 3, 0, 2, 1, 3].repeat(8);
+    let (moment, ingested) = port.ingest(&mut resident, None, &encoded(&field, &stream)).unwrap();
+    assert!(ingested.forward.carry_out);
+    let phases = resident.admitted()[0].clone();
+    assert!(matches!(
+        port.refine(&mut resident, &moment, &phases),
+        Err(HnnError::Holon(HolonError::Return(ReturnRefusal::RequiredAbsent {
+            part: ReturnPart::Forward,
+            ..
+        })))
+    ));
+    let admitted = resident.admitted().to_vec();
+    port.close_aeon(&mut resident, &admitted).unwrap();
+    let crib = &stream[ingested.forward.cells.saturating_sub(8)..ingested.forward.cells];
+    assert!(matches!(
+        port.locate_keys(&mut resident, &encoded(&field, crib), 1),
+        Err(HnnError::Holon(HolonError::Return(ReturnRefusal::RequiredAbsent {
+            part: ReturnPart::Forward,
+            ..
+        })))
+    ));
+    // The genuine host route through the same resident.
+    let reference = Reference::campaign_one();
+    let (_, refined) = reference.refine(&mut resident, &moment, &phases).unwrap();
+    assert!(refined.forward.is_present() && refined.order.is_present() && refined.phases.is_present());
 }

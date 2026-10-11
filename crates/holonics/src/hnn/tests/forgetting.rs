@@ -341,7 +341,7 @@ fn a_forgetting_moves_no_present_reading_and_remounts_whole() {
         let (_, compared) = reference
             .compare(&mut resident, pending, &encoded(&field, &[2, 1]))
             .unwrap();
-        (refined.forward, compared.forward)
+        (refined.into_return().forward, compared.forward)
     };
     assert_eq!(compare(next.clone()), compare(theta.clone()));
     // The continuing state carries the forgotten laws, carries, charts and clocks whole.

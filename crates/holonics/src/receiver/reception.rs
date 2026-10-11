@@ -785,6 +785,59 @@ impl<Fw, Pb, Dp, Ph, Rc> InteractionReturn<Fw, Pb, Dp, Ph, Rc> {
         self.validate(requirement)?;
         Ok(self)
     }
+
+    /// [definition; agent-inferred, October 11; G14, the enforcement record §7] **The return issued
+    /// for its operation** ([`ValidatedReturn`]): validated against `Op`'s fixed requirement, then
+    /// sealed. The only constructor of a [`ValidatedReturn`].
+    pub fn issued<Op: Operation>(self) -> Result<ValidatedReturn<Op, Self>, ReturnRefusal> {
+        self.validate(&Op::REQUIREMENT)?;
+        Ok(ValidatedReturn {
+            inner: self,
+            operation: std::marker::PhantomData,
+        })
+    }
+}
+
+/// [definition; agent-inferred, October 11; G14, the enforcement record §7] **An operation whose
+/// return is issued against a fixed requirement.** The operation is a type, so a consumer that names it
+/// receives only returns validated against its requirement, and no producer can choose a weaker one.
+pub trait Operation {
+    /// What the operation owes.
+    const REQUIREMENT: Requirement;
+}
+
+/// [definition; agent-inferred, October 11; G14, the enforcement record §7] **A return validated
+/// against its operation's requirement**, issued only by [`InteractionReturn::issued`]: its owed parts
+/// are present by construction, its fields are private, and it is read through `Deref`, so a
+/// forwarding producer can neither omit an owed part nor weaken the requirement (Codex's 02fa2fa2).
+/// [`ValidatedReturn::into_return`] gives the parts back as a plain return, which must be issued again
+/// to be returned as this type.
+///
+/// ```compile_fail,E0451
+/// use holonics::receiver::reception::{InteractionReturn, Operation, ValidatedReturn};
+/// fn forged<Op: Operation>(inner: InteractionReturn) -> ValidatedReturn<Op, InteractionReturn> {
+///     ValidatedReturn { inner, operation: std::marker::PhantomData }
+/// }
+/// ```
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ValidatedReturn<Op, R> {
+    inner: R,
+    operation: std::marker::PhantomData<fn() -> Op>,
+}
+
+impl<Op, R> std::ops::Deref for ValidatedReturn<Op, R> {
+    type Target = R;
+
+    fn deref(&self) -> &R {
+        &self.inner
+    }
+}
+
+impl<Op, R> ValidatedReturn<Op, R> {
+    /// The parts, as a plain return.
+    pub fn into_return(self) -> R {
+        self.inner
+    }
 }
 
 #[cfg(test)]

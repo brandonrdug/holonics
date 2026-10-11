@@ -170,14 +170,14 @@ use crate::hnn::constitution::{
 use crate::hnn::contact::{SiteReading, site_readings};
 use crate::hnn::field::{ConstitutionRead, Current, Field};
 use crate::hnn::encoding::Encoded;
-use crate::hnn::keys::{self, KeyLocation};
+use crate::hnn::keys;
 use crate::hnn::moment::{PopulationChart, SourceCapacity, SourceMoment};
 use crate::hnn::pending::{Against, PendingRatio};
 use crate::hnn::port::{
     Census, CompareReturn, ContactPullback, Deposit, DepositReturn, Emission, ExecutionPort,
     Handle, IngestReturn, Issued, Issuer, MomentId, Occurrence, PendingId, PortReceipt, Pullback,
-    ReceiptDetail, ReleaseReturnOf, CLOSE_AEON_RETURN, DISCARD_RETURN, LOCATE_KEYS_RETURN,
-    REFINE_RETURN, ResonatorPullback, RingPullback, StagedId, Transpose, WordReturn,
+    ReceiptDetail, ReleaseReturnOf, CloseAeonOperation, CloseAeonReturn, DiscardOperation, DiscardReturn, LocateKeysOperation,
+    LocateKeysReturn, RefineOperation, RefineReturn, ReturnCapability, ResonatorPullback, RingPullback, StagedId, Transpose, WordReturn,
     port_receipt, release_width, resonance_reading, source_order, wrote_all,
 };
 use crate::hnn::propagation::{Operands, contact_exponent, path_attenuation};
@@ -196,7 +196,6 @@ use crate::hnn::word::{
     WordOpening,
 };
 use crate::holon::contact::FeatureCovector;
-use crate::navigator::Clock;
 use crate::ratio::algebraic::{ExactInterval, interval_difference, interval_sum};
 use crate::ratio::exponentiated::power_of_two;
 use crate::ratio::linear::ExactRatMatrix;
@@ -760,18 +759,18 @@ pub struct ComparePhase {
 /// [definition; agent-inferred, October 11; the enforcement record §4] **A comparison's binding**
 /// (G14), issued by [`compare_phase`] alone (no public constructor): the compared targets, the
 /// receiving face's steps the receiver's population took on them, the ratio's covector, the pending
-/// read it compared (its anchor and its receiving phases' ring and aperture) and the constitution
-/// commit it read. [`compose`] composes a return only under it, on that commit, for that pending
-/// read, and only a return whose source is this covector (each `reads[j]`'s gradient is its
-/// `logits()[j]`), so a deposit is never composed from caller-authored targets, steps or covector.
+/// read it compared (by value: its anchor, source moment, address, receiving phases and commit) and
+/// the constitution commit it read. [`compose`] composes a return only under it, on that commit,
+/// for that pending read, and only a return whose source is this covector (each `reads[j]`'s
+/// gradient is its `logits()[j]`) and which its comparison owner bound to the same material, pending
+/// read and opening ([`WordReturn`]), so a deposit is never composed from caller-authored targets,
+/// steps, covector or return.
 #[derive(Clone, Debug)]
 pub struct Comparison {
     targets: Vec<usize>,
     steps: Vec<ReceivingStep>,
     covector: RatioCovector,
-    anchor: Vec<BigInt>,
-    ring: usize,
-    aperture: usize,
+    ratio: PendingRatio,
     commit: u64,
 }
 
@@ -786,31 +785,31 @@ impl Comparison {
         self.commit
     }
 
-    /// Refused unless this comparison is `ratio`'s at `constitution`'s commit and `back`'s source is
-    /// its covector.
+    /// Refused unless this comparison is `ratio`'s at `constitution`'s commit, `back`'s source is
+    /// its covector, and `back` was bound by its comparison owner to this material (by value), this
+    /// pending read and `opening`. Returns the bound material, which the deposit shares.
     fn binds(
         &self,
         constitution: &Constitution,
         ratio: &PendingRatio,
+        opening: &WordOpening,
         back: &WordReturn,
-    ) -> Result<(), HnnError> {
-        let phases = ratio.phases();
-        let same_read = self.commit == constitution.commit()
-            && self.anchor.as_slice() == ratio.anchor()
-            && self.ring == phases.ring()
-            && self.aperture == phases.aperture();
+    ) -> Result<std::sync::Arc<Constitution>, HnnError> {
+        let same_read = self.commit == constitution.commit() && self.ratio == *ratio;
         let same_source = back.reads.len() == self.covector.logits().len()
             && back
                 .reads
                 .iter()
                 .zip(self.covector.logits())
                 .all(|((_, gradient), logits)| gradient == logits);
-        if same_read && same_source {
-            Ok(())
-        } else {
-            Err(HnnError::Unadmitted {
-                reason: "a return is composed only under its own comparison: its pending read, commit and covector (G14)",
-            })
+        let producer = back.binding.as_ref().filter(|binding| {
+            binding.ratio == *ratio && binding.opening == *opening && *binding.material == *constitution
+        });
+        match producer {
+            Some(binding) if same_read && same_source => Ok(std::sync::Arc::clone(&binding.material)),
+            _ => Err(HnnError::Unadmitted {
+                reason: "a return is composed only under its own comparison and producer: its pending read, commit, covector, opening and material (G14)",
+            }),
         }
     }
 }
@@ -859,9 +858,7 @@ pub fn compare_phase(
         targets: classes.clone(),
         steps: scored.steps.clone(),
         covector: covector.clone(),
-        anchor: ratio.anchor().to_vec(),
-        ring: phases.ring(),
-        aperture: phases.aperture(),
+        ratio: ratio.clone(),
         commit: constitution.commit(),
     };
     Ok(ComparePhase {
@@ -1881,10 +1878,7 @@ impl Reference {
         moments: &[MomentId],
         phases: &ReceivingPhases,
     ) -> Result<
-        (
-            PendingId,
-            InteractionReturn<Faces, (), (), Vec<ReceivingPhases>, PortReceipt>,
-        ),
+        (PendingId, RefineReturn),
         HnnError,
     > {
         resident.admit_exact_current()?;
@@ -1903,10 +1897,7 @@ impl Reference {
         phases: &ReceivingPhases,
         recorded: Option<RecordedRead<'_>>,
     ) -> Result<
-        (
-            PendingId,
-            InteractionReturn<Faces, (), (), Vec<ReceivingPhases>, PortReceipt>,
-        ),
+        (PendingId, RefineReturn),
         HnnError,
     > {
         if resident.pending.len() >= self.pending_capacity {
@@ -2110,7 +2101,7 @@ impl Reference {
                 phases: Component::Present(vec![phases.clone()]),
                 receipt,
             }
-            .validated(&REFINE_RETURN)
+            .issued::<RefineOperation>()
             .map_err(crate::holon::HolonError::from)?,
         ))
     }
@@ -2136,10 +2127,7 @@ impl Reference {
         from: usize,
         bind: Option<RecordingDeclaration>,
     ) -> Result<
-        (
-            PendingId,
-            InteractionReturn<Faces, (), (), Vec<ReceivingPhases>, PortReceipt>,
-        ),
+        (PendingId, RefineReturn),
         HnnError,
     > {
         if !matches!(self.reception, Reception::Carry(Absorption::Nothing)) {
@@ -3284,10 +3272,7 @@ impl ExecutionPort for Reference {
         resident: &mut Resident,
         crib: &Encoded,
         offset: usize,
-    ) -> Result<
-        InteractionReturn<KeyLocation, (), Vec<Option<Clock>>, Vec<ReceivingPhases>, PortReceipt>,
-        HnnError,
-    > {
+    ) -> Result<LocateKeysReturn, HnnError> {
         resident.admit_exact_current()?;
         if !resident.aeon.keys_admitted {
             return Err(HnnError::KeysNotAdmitted);
@@ -3357,7 +3342,7 @@ impl ExecutionPort for Reference {
             phases: Component::Absent("nothing is read when keys are located"),
             receipt: receipt(&field, &zero_ticks, &Rat::one(), work, detail)?,
         }
-        .validated(&LOCATE_KEYS_RETURN)
+        .issued::<LocateKeysOperation>()
         .map_err(crate::holon::HolonError::from)?)
     }
 
@@ -3367,10 +3352,7 @@ impl ExecutionPort for Reference {
         moment: &MomentId,
         phases: &ReceivingPhases,
     ) -> Result<
-        (
-            PendingId,
-            InteractionReturn<Faces, (), (), Vec<ReceivingPhases>, PortReceipt>,
-        ),
+        (PendingId, RefineReturn),
         HnnError,
     > {
         resident.admit_exact_current()?;
@@ -3378,11 +3360,12 @@ impl ExecutionPort for Reference {
         self.refine_read(resident, ReadSource::Moment(moment), phases, None)
     }
 
-    fn compare(
+    fn compare_issued(
         &self,
         resident: &mut Resident,
         pending: PendingId,
         target: &Encoded,
+        _capability: &ReturnCapability,
     ) -> Result<(StagedId, CompareReturn), HnnError> {
         resident.admit_exact_current()?;
         resident.issuer.admit(&pending)?;
@@ -3461,7 +3444,11 @@ impl ExecutionPort for Reference {
             .clone();
         wall.holon = start.elapsed();
         let start = Instant::now();
-        let back = word.pull_back(&covector, &map, &ratio.anchor()[phases.ring()], &phases)?;
+        // The comparison owner binds its return to the material, pending read and opening its word
+        // ran on (G14 §4): compose admits no other.
+        let back = word
+            .pull_back(&covector, &map, &ratio.anchor()[phases.ring()], &phases)?
+            .bound(&resident.constitution, ratio, &slot.opening);
         wall.pull_back = start.elapsed();
         let start = Instant::now();
         let (pullback, deposit) = compose(
@@ -3771,16 +3758,7 @@ impl ExecutionPort for Reference {
         &self,
         resident: &mut Resident,
         admitted: &[ReceivingPhases],
-    ) -> Result<
-        InteractionReturn<
-            AeonBoundary,
-            Vec<(PendingId, Transpose)>,
-            (),
-            Vec<ReceivingPhases>,
-            PortReceipt,
-        >,
-        HnnError,
-    > {
+    ) -> Result<CloseAeonReturn, HnnError> {
         resident.admit_exact_current()?;
         if !resident.aeon.awaiting {
             return Err(HnnError::NotAtCarryOut);
@@ -3963,7 +3941,7 @@ impl ExecutionPort for Reference {
                 ReceiptDetail::Boundary,
             )?,
         }
-        .validated(&CLOSE_AEON_RETURN)
+        .issued::<CloseAeonOperation>()
         .map_err(crate::holon::HolonError::from)?)
     }
 
@@ -3971,7 +3949,7 @@ impl ExecutionPort for Reference {
         &self,
         resident: &mut Resident,
         handle: Handle,
-    ) -> Result<InteractionReturn<(), (), (), Vec<ReceivingPhases>, PortReceipt>, HnnError> {
+    ) -> Result<DiscardReturn, HnnError> {
         match handle {
             Handle::Moment(id) => resident.issuer.admit(&id)?,
             Handle::Pending(id) => resident.issuer.admit(&id)?,
@@ -3999,7 +3977,7 @@ impl ExecutionPort for Reference {
                 ReceiptDetail::Discard { bits },
             )?,
         }
-        .validated(&DISCARD_RETURN)
+        .issued::<DiscardOperation>()
         .map_err(crate::holon::HolonError::from)?)
     }
 }
@@ -4049,10 +4027,10 @@ pub fn compose(
     back: &WordReturn,
     comparison: &Comparison,
 ) -> Result<(Pullback, Deposit), HnnError> {
-    comparison.binds(constitution, ratio, back)?;
-    compose_raw(
+    let material = comparison.binds(constitution, ratio, opening, back)?;
+    compose_on(
         field,
-        constitution,
+        material,
         ratio,
         opening,
         back,
@@ -4072,6 +4050,28 @@ pub(crate) fn compose_raw(
     targets: &[usize],
     steps: &[ReceivingStep],
 ) -> Result<(Pullback, Deposit), HnnError> {
+    compose_on(
+        field,
+        std::sync::Arc::new(constitution.clone()),
+        ratio,
+        opening,
+        back,
+        targets,
+        steps,
+    )
+}
+
+/// The composition on its producing material, shared with the deposit it mints.
+fn compose_on(
+    field: &Field,
+    material: std::sync::Arc<Constitution>,
+    ratio: &PendingRatio,
+    opening: &WordOpening,
+    back: &WordReturn,
+    targets: &[usize],
+    steps: &[ReceivingStep],
+) -> Result<(Pullback, Deposit), HnnError> {
+    let constitution = material.as_ref();
     let phases = ratio.phases();
     // The word's diamond opened on what it opened on (the reception carry §8): under the carry the
     // carried interior moves from tick 0, so its ticks enter each locus's window.
@@ -4123,7 +4123,7 @@ pub(crate) fn compose_raw(
     };
     Ok((
         composed.pullback,
-        Deposit::new(&constitution,
+        Deposit::new_on(std::sync::Arc::clone(&material),
             composed.linear,
             composed.factors,
             composed.reached,
@@ -5662,7 +5662,7 @@ pub fn contact_ablation(
             ReceiptDetail::Refine { word, .. } => word.change.states.clone(),
             _ => Vec::new(),
         };
-        let faces = refined.forward.into_present();
+        let faces = refined.forward.present().cloned();
         let (_, compared) = reference.compare(resident, pending, window)?;
         let holon = compared.forward;
         let mut total = ExactInterval::point(Rat::zero());
@@ -6368,7 +6368,7 @@ where
             let located = port.locate_keys(resident, &cells.part(span)?, crib.offset)?;
             keys.push(KeyReport {
                 cell: at,
-                detail: located.receipt.detail,
+                detail: located.into_return().receipt.detail,
             });
         }
         Ok(())
@@ -6645,7 +6645,7 @@ where
                 let at = position + fed;
                 course.push(leg.close(at as u64, resident.constitution(), phases.ring())?);
                 let closed = port.close_aeon(&mut resident, &family)?;
-                aeons.push(closed.forward.into_present().expect("a boundary"));
+                aeons.push(closed.into_return().forward.into_present().expect("a boundary"));
                 locate(&mut resident, cut.closing_crib(aeon_start, at, crib.window))?;
                 aeon_start = at;
             }

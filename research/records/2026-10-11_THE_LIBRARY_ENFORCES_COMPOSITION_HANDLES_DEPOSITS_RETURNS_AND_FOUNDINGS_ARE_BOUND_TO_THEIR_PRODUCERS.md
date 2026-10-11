@@ -76,12 +76,25 @@ comparison of compatible shape passed. `reference::compose` then minted a deposi
   comparison return is `ExecutionPort::compare`, whose resident holds the producing Word, map, lift and
   phases.
 - `compare_phase` issues a `Comparison` (no public constructor): the targets, the receiving steps, the
-  covector, the pending read's anchor, ring and aperture, and the commit. `compose` takes it and refuses,
-  `Unadmitted`, a return whose source is another covector (each `reads[j]`'s gradient must be
-  `logits()[j]`), another pending read or another commit. `compose_raw` is crate-private.
-- The read-only differential tools stay public and mint nothing: `pull_back_continuing`, `compose_return`.
-- The remaining trust is named: a device backend's reverse sweep is its own; compose checks the return's
-  source against the comparison, and the card's reverse is checked against the host in the GPU suite.
+  covector, the pending read by value (anchor, source moment, address, phases, commit), and the commit it
+  read.
+- `WordReturn` is issued by its producing owner (Codex's d8b963a4): its fields are crate-private and read
+  through accessors; the host's reverse sweep produces it, and the comparison owner binds it to the
+  material its word ran on (by value), the pending read and the opening (`ReturnBinding`). A device backend
+  issues its return with `WordReturn::issued` under a `ReturnCapability` (no constructor outside
+  `hnn::port`, not `Clone`), which only the port's provided `ExecutionPort::compare` builds and lends to the
+  backend's required `compare_issued` for that one call.
+- `compose` refuses, `Unadmitted`, an unbound return (a raw differential tool's), a return bound to another
+  material, pending read or opening, a return whose source is another covector (each `reads[j]`'s
+  gradient must be `logits()[j]`), and a comparison of another pending read or commit. The deposit shares
+  the bound material. `compose_raw` is crate-private.
+- The read-only differential tools stay public and mint nothing: `pull_back_continuing` (an unbound
+  return), `compose_return` (no deposit).
+- The remaining trust is named: a device backend is a crate that implements `ExecutionPort`; inside its
+  `compare_issued` it issues its own reverse sweep's return under the lent capability, and nothing checks
+  that sweep against its word except the GPU suite's lockstep with the host. Any crate may implement the
+  port, so the capability confines return issuance to a backend's comparison; it does not certify a
+  foreign backend's arithmetic.
 
 ## 5. A declaration replaces only founding material; a new founding is named
 
@@ -128,11 +141,15 @@ every required part absent.
 `CompareReturn`, `DepositReturn` and `ReleaseReturnOf`, whose required parts are plain fields
 (`compile_fail,E0063` guard on an omitted deposit). A release emits `Emission::Released(faces)` or the typed
 non-emission `Emission::Held { decision, width, unresolved }`, never a successful empty forward. Each has
-`interaction()`, its six-component reading for #73. The other owners' `InteractionReturn`s are validated
-against their operation's `Requirement` (`receiver::reception`, the holon worker's `cecb32b84`) before they
-return: the port's `REFINE_RETURN`, `LOCATE_KEYS_RETURN`, `CLOSE_AEON_RETURN` and `DISCARD_RETURN` on the
-host and the card, the contact cut's `CONTACT_COMPARISON` and `CONTACT_RETURN`, and the joint step's own
-(the passive joint step, its pullback and deposit declared absent, passes).
+`interaction()`, its six-component reading for #73. The port's other operations return a
+`ValidatedReturn<Op, InteractionReturn<…>>` (`receiver::reception`; Codex's 02fa2fa2): issued only by
+`InteractionReturn::issued::<Op>()` against the operation's fixed `Op::REQUIREMENT`, read through `Deref`,
+fields private (`compile_fail,E0451`), so a forwarding port can neither omit an owed part nor weaken the
+requirement (`RefineOperation`, `LocateKeysOperation`, `CloseAeonOperation`, `DiscardOperation`, owing
+`REFINE_RETURN`, `LOCATE_KEYS_RETURN`, `CLOSE_AEON_RETURN` and `DISCARD_RETURN`). The generic exposure
+(`expose_continuing<P: ExecutionPort>`) therefore reads present parts by type. The contact cut's returns are
+validated against `CONTACT_COMPARISON` and `CONTACT_RETURN`, and the joint step's against its own (the
+passive joint step, its pullback and deposit declared absent, passes).
 
 ## 8. The Holon law, the release width and the port roles (the holon worker's commits)
 
@@ -147,6 +164,32 @@ host and the card, the contact cut's `CONTACT_COMPARISON` and `CONTACT_RETURN`, 
 - Scope notes: `HolonLaw::restrict` (static pushforward), `Holon::with_restriction`, `LinearRestriction`'s
   empty face, `JointLaw::reading` (zero-storage specialization), `Word::release` (a completed word's emitted
   exchange, never a receiver's emission authority).
+
+[measured] The worker's adversarial tests (`holon::conformance`, `receiver::release`, `receiver::reception`,
+`holon::tests`):
+- A plugin ignoring a nonzero input: input `0` passes; input `3` is refused, `ConformanceFailed("the external
+  effort is the requested input")` (the honest law's external effort is `[3]`); the staggered chain alike.
+- The domain: steps `0` and `−1/2` are `NonpositiveStep`; a state of length 1 is `Shape { "state
+  configuration", 2, 1 }`; an input of length 0 is `Shape { "external input efforts", 1, 0 }`; a bond padded
+  to 6 ports is `Shape { "step bond ports", 5, 6 }`; the wrapped law's execution counter stays `0` in each.
+- A cached genuine `CheckedAdvance` stated for every request (an external-style impl): equal for its own
+  request; refused for input `0`, state `(2, −2)` and commit `1`, each at its own term.
+- The loaded quartic read against its own relations at `C = diag(1, 2)`, `K = diag(2, 1)`,
+  `D = diag(1/4, 1/2)`, `β = 1`, `Y = 2`, `h = 1/2`, `(u, w) = ((1, 1/2), (0, 1/3))`, `e = (1/5, −1/7)`:
+  `ω = (−61/55, 11/840)`, `u⁺ = (49/110, 851/1680)`, port effort `e − ω/Y = (83/110, −251/1680)`, energy
+  `937/576 → 18543109137281257/18660696529305600`, defect `−1116399525762839/18660696529305600`, residual
+  `0`; five forgeries and an ignored input each refused at its own term.
+- Release: `declare(0, Point, 2)` and `declare(0, Point, 0)` are `WitnessOutsideReading`; at width `1` and
+  tolerance `1` the claims `(0, 0)`, `(0, 1)` and `(1, 2)` are `ReleasedClaimDiffers`, `(1, 0)` is
+  `ReleasedOutsideTolerance`, and the honest `(1, 1)` releases.
+- Return requirements: the passive joint step passes `joint_step()` and `none()`, fails `all()` at its
+  pullback and `forward_only().and(Deposit)` at its deposit, each with its own declared reason; an all-absent
+  return fails `forward_only()` at its forward; `Absent("")` is `UndeclaredAbsence`.
+- Port kinds: `PortKindMismatch { 2, External, Resistive }`, `{ 0, Storage, Resistive }`,
+  `{ 2, External, Active }`, and `Shape { "named ports", 3, 1 }`.
+- Guards: `CheckedAdvance` forged (`E0451`), an external `checked_advance` override (`E0407`, the trait has no
+  such method), `ReceiverWidth::issued` outside the crate (`E0624`), a `DeclaredWidth` into
+  `LawfulOptions::assemble` (`E0308`).
 
 ## 9. Readings
 
@@ -175,9 +218,19 @@ host and the card, the contact cut's `CONTACT_COMPARISON` and `CONTACT_RETURN`, 
   reads its bits falling, and a ring off the constitution is `Shape`.
 - **Held release.** A holding rule returns `Emission::Held` with decision `Hold` and the receipt's own
   unresolved fibres.
+- **Authored and reused returns** (Codex's d8b963a4). On one pending read, a raw (unbound) return is
+  `Unadmitted` under its own comparison; bound, it composes. A second pending read at the same commit and
+  anchor (another source moment) refuses the first read's bound return, and refuses it again with its
+  gradients rewritten to the second read's own covector; the second read's own bound return composes. The
+  first read's bound return on other material at the same commit (`generic(66)`) is `Unadmitted`.
+- **Forwarding port** (Codex's 02fa2fa2). A port that forwards to the host and blanks the owed parts of
+  `refine` (forward, order, phases) and `locate_keys` (location, published clocks, order) is refused at
+  each, `Holon(Return(RequiredAbsent { part: Forward }))`; the genuine route on the same resident returns
+  every owed part.
 - **Guards** (all run by the gate's doctests): the tuple constructor (`E0423`), the field literal (`E0451`),
   the generic supertrait forge (`E0061`, the token), the raw return (`E0624`), the omitted compare deposit
-  (`E0063`).
+  (`E0063`), an authored `WordReturn` (`E0451`), the return capability (`E0423`), a forged
+  `ValidatedReturn` (`E0451`).
 
 [measured] Tests rewritten by name, each one that exercised a misuse, to the lawful route: the cold
 restores (`tests/reference.rs`, `tests/receiving.rs`, `tests/resident_cold_restore.rs`) read the re-issued
@@ -198,6 +251,9 @@ peak resident set of the largest child):
   the staged count does continue it; rewritten as another occurrence), 448,591 ms, 1,022,188 KiB.
 - Gate on §2–§7: check ok, guard lints ok (21,188 ms), guard doctests ok, 67 passed (23,458 ms); whole
   45,006 ms, 2,803,940 KiB.
+- Merged with the holon worker's commits and the requirement validation (`0ca8c39dc`): gate ok (guard lints
+  22,492 ms, 73 doctests in 21,764 ms; whole 44,657 ms, 3,089,936 KiB); library suite 1306 passed, 1 failed
+  (the pre-existing one), 452,008 ms, 1,021,672 KiB, projection 520,654 ms, deadline 900,000 ms.
 
 ## 10. Lean obligations for #62
 

@@ -112,7 +112,7 @@ use crate::receiver::receipt::{Receipt, RegionChart};
 use crate::receiver::reception::{InteractionReturn, SourceOrder};
 use crate::receiver::release::{DecisionRule, ReleaseReturn};
 
-use crate::receiver::reception::{Component, Requirement, ReturnPart};
+use crate::receiver::reception::{Component, Operation, Requirement, ReturnPart, ValidatedReturn};
 
 // -------------------------------------------------------------------------------------------
 // handles
@@ -845,6 +845,28 @@ impl Deposit {
         }
     }
 
+    /// A deposit computed on the shared producing material (the composition's own).
+    pub(crate) fn new_on(
+        material: std::sync::Arc<Constitution>,
+        linear: Vec<LinearStep>,
+        factors: Vec<FactorStep>,
+        reached: Vec<Locus>,
+    ) -> Self {
+        Self {
+            commit: material.commit(),
+            linear,
+            factors,
+            landmarks: Vec::new(),
+            receiving: Vec::new(),
+            reached,
+            reach: None,
+            producer: Producer {
+                material,
+                cut: None,
+            },
+        }
+    }
+
     /// A part of this deposit's steps on the same producer and cut, with no reach declared.
     pub(crate) fn part(
         &self,
@@ -1168,6 +1190,69 @@ pub const CLOSE_AEON_RETURN: Requirement = Requirement::forward_only()
 /// `discard` owes its forward.
 pub const DISCARD_RETURN: Requirement = Requirement::forward_only();
 
+macro_rules! port_operation {
+    ($(#[$doc:meta])* $name:ident, $requirement:ident) => {
+        $(#[$doc])*
+        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        pub enum $name {}
+
+        impl Operation for $name {
+            const REQUIREMENT: Requirement = $requirement;
+        }
+    };
+}
+
+port_operation!(
+    /// The port's `refine`, owing [`REFINE_RETURN`].
+    RefineOperation,
+    REFINE_RETURN
+);
+port_operation!(
+    /// The port's `locate_keys`, owing [`LOCATE_KEYS_RETURN`].
+    LocateKeysOperation,
+    LOCATE_KEYS_RETURN
+);
+port_operation!(
+    /// The port's `close_aeon`, owing [`CLOSE_AEON_RETURN`].
+    CloseAeonOperation,
+    CLOSE_AEON_RETURN
+);
+port_operation!(
+    /// The port's `discard`, owing [`DISCARD_RETURN`].
+    DiscardOperation,
+    DISCARD_RETURN
+);
+
+/// [definition; agent-inferred, October 11; the enforcement record §7] **A refine's return, issued**
+/// against [`RefineOperation`] (Codex's 02fa2fa2): a generic consumer of the port reads its faces,
+/// source order and receiving phases present by construction.
+pub type RefineReturn = ValidatedReturn<
+    RefineOperation,
+    InteractionReturn<Faces, (), (), Vec<ReceivingPhases>, PortReceipt>,
+>;
+
+/// A key location's return, issued against [`LocateKeysOperation`].
+pub type LocateKeysReturn = ValidatedReturn<
+    LocateKeysOperation,
+    InteractionReturn<KeyLocation, (), Vec<Option<Clock>>, Vec<ReceivingPhases>, PortReceipt>,
+>;
+
+/// A boundary's return, issued against [`CloseAeonOperation`].
+pub type CloseAeonReturn = ValidatedReturn<
+    CloseAeonOperation,
+    InteractionReturn<
+        AeonBoundary,
+        Vec<(PendingId, Transpose)>,
+        (),
+        Vec<ReceivingPhases>,
+        PortReceipt,
+    >,
+>;
+
+/// A discard's return, issued against [`DiscardOperation`].
+pub type DiscardReturn =
+    ValidatedReturn<DiscardOperation, InteractionReturn<(), (), (), Vec<ReceivingPhases>, PortReceipt>>;
+
 // -------------------------------------------------------------------------------------------
 // the port
 
@@ -1238,10 +1323,7 @@ pub trait ExecutionPort {
         resident: &mut Self::Resident,
         crib: &Encoded,
         offset: usize,
-    ) -> Result<
-        InteractionReturn<KeyLocation, (), Vec<Option<Clock>>, Vec<ReceivingPhases>, PortReceipt>,
-        HnnError,
-    >;
+    ) -> Result<LocateKeysReturn, HnnError>;
 
     /// Borrows the moment and publishes only faces; refused beyond the pending capacity.
     fn refine(
@@ -1249,20 +1331,30 @@ pub trait ExecutionPort {
         resident: &mut Self::Resident,
         moment: &MomentId,
         phases: &ReceivingPhases,
-    ) -> Result<
-        (
-            PendingId,
-            InteractionReturn<Faces, (), (), Vec<ReceivingPhases>, PortReceipt>,
-        ),
-        HnnError,
-    >;
+    ) -> Result<(PendingId, RefineReturn), HnnError>;
 
-    /// Consumes the pending ratio once the compare succeeds; a refusal leaves it open.
+    /// Consumes the pending ratio once the compare succeeds; a refusal leaves it open. Provided: it
+    /// lends its backend the [`ReturnCapability`] for this one comparison
+    /// ([`ExecutionPort::compare_issued`]).
     fn compare(
         &self,
         resident: &mut Self::Resident,
         pending: PendingId,
         target: &Encoded,
+    ) -> Result<(StagedId, CompareReturn), HnnError> {
+        self.compare_issued(resident, pending, target, &ReturnCapability(()))
+    }
+
+    /// [definition; agent-inferred, October 11; the enforcement record §4] **The backend's compare**,
+    /// under the capability [`ExecutionPort::compare`] lends it: a device backend issues its word's
+    /// return with it ([`WordReturn::issued`]). Nothing outside this module builds the capability, so
+    /// a caller reaches this only through `compare`.
+    fn compare_issued(
+        &self,
+        resident: &mut Self::Resident,
+        pending: PendingId,
+        target: &Encoded,
+        capability: &ReturnCapability,
     ) -> Result<(StagedId, CompareReturn), HnnError>;
 
     /// Consumes the staged deposit once its successor and the first law's re-read are computed,
@@ -1293,23 +1385,14 @@ pub trait ExecutionPort {
         &self,
         resident: &mut Self::Resident,
         admitted: &[ReceivingPhases],
-    ) -> Result<
-        InteractionReturn<
-            AeonBoundary,
-            Vec<(PendingId, Transpose)>,
-            (),
-            Vec<ReceivingPhases>,
-            PortReceipt,
-        >,
-        HnnError,
-    >;
+    ) -> Result<CloseAeonReturn, HnnError>;
 
     /// Drops an open moment, pending ratio or staged deposit.
     fn discard(
         &self,
         resident: &mut Self::Resident,
         handle: Handle,
-    ) -> Result<InteractionReturn<(), (), (), Vec<ReceivingPhases>, PortReceipt>, HnnError>;
+    ) -> Result<DiscardReturn, HnnError>;
 }
 
 // -------------------------------------------------------------------------------------------
@@ -1344,16 +1427,186 @@ pub struct TransitTick {
 /// [`crate::hnn::propagation::conductance_covector`]), per receiving phase the receiving map's
 /// feature `P_R^(τ_R) v_R(e_j)` with the logit gradient, and the adjoint's carried remainders,
 /// released at the open ([`Remainders`]; none under the exact law).
-#[derive(Clone, Debug, PartialEq, Eq)]
+///
+/// [definition; agent-inferred, October 11; the enforcement record §4] **Issued by its producing
+/// owner** (G14; Codex's d8b963a4). Its fields are crate-private and read through accessors. The host's
+/// reverse sweep issues it; a comparison owner binds it to the material it ran on (by value), the
+/// pending read it compared and the opening the word opened on ([`ReturnBinding`]); a device backend
+/// issues it with [`WordReturn::issued`] under the [`ReturnCapability`] only the port's `compare`
+/// lends. [`crate::hnn::reference::compose`] composes only a return bound to its own material,
+/// pending read and opening, so no caller-authored return (genuine gradients included) mints a
+/// deposit. A return no comparison bound (the read-only differential tools') composes nothing.
+///
+/// ```compile_fail,E0451
+/// use holonics::hnn::port::WordReturn;
+/// use holonics::hnn::chart::Remainders;
+/// fn authored(released: Remainders) -> WordReturn {
+///     WordReturn { opening: Vec::new(), elements: Vec::new(), transits: Vec::new(),
+///         resonators: Vec::new(), conductance: Vec::new(), reads: Vec::new(), released, binding: None }
+/// }
+/// ```
+#[derive(Clone)]
 pub struct WordReturn {
+    pub(crate) opening: Vec<Vec<Rat>>,
+    pub(crate) elements: Vec<Vec<ElementTick>>,
+    pub(crate) transits: Vec<Vec<TransitTick>>,
+    /// Loaded resonator ticks, indexed by ring and ordered chronologically.
+    pub(crate) resonators: Vec<Vec<ResonatorTick>>,
+    pub(crate) conductance: Vec<Rat>,
+    pub(crate) reads: Vec<(Vec<Rat>, Vec<Rat>)>,
+    pub(crate) released: Remainders,
+    pub(crate) binding: Option<ReturnBinding>,
+}
+
+/// The parts of a word's return, for a device backend to assemble from its executed reverse sweep
+/// and hand to [`WordReturn::issued`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WordReturnParts {
     pub opening: Vec<Vec<Rat>>,
     pub elements: Vec<Vec<ElementTick>>,
     pub transits: Vec<Vec<TransitTick>>,
-    /// Loaded resonator ticks, indexed by ring and ordered chronologically.
     pub resonators: Vec<Vec<ResonatorTick>>,
     pub conductance: Vec<Rat>,
     pub reads: Vec<(Vec<Rat>, Vec<Rat>)>,
     pub released: Remainders,
+}
+
+/// [definition; agent-inferred, October 11; the enforcement record §4] **What a return was produced
+/// for**: the material its word ran on, by value, the pending read it compared, and the opening the
+/// word opened on.
+#[derive(Clone)]
+pub(crate) struct ReturnBinding {
+    pub(crate) material: std::sync::Arc<Constitution>,
+    pub(crate) ratio: crate::hnn::PendingRatio,
+    pub(crate) opening: crate::hnn::WordOpening,
+}
+
+/// [definition; agent-inferred, October 11; the enforcement record §4] **The capability to issue a
+/// word's return**: only the port's provided [`ExecutionPort::compare`] builds one, and lends it to its
+/// backend's [`ExecutionPort::compare_issued`] for that call. It is not `Clone`, and nothing outside
+/// this module builds it:
+///
+/// ```compile_fail,E0423
+/// let lent = holonics::hnn::port::ReturnCapability(());
+/// ```
+pub struct ReturnCapability(());
+
+impl std::fmt::Debug for WordReturn {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("WordReturn")
+            .field("opening", &self.opening)
+            .field("elements", &self.elements)
+            .field("transits", &self.transits)
+            .field("resonators", &self.resonators)
+            .field("conductance", &self.conductance)
+            .field("reads", &self.reads)
+            .field("released", &self.released)
+            .field("bound", &self.binding.as_ref().map(|b| b.material.commit()))
+            .finish()
+    }
+}
+
+/// Equality of represented values: the binding is provenance (the endgame record §3h).
+impl PartialEq for WordReturn {
+    fn eq(&self, other: &Self) -> bool {
+        self.opening == other.opening
+            && self.elements == other.elements
+            && self.transits == other.transits
+            && self.resonators == other.resonators
+            && self.conductance == other.conductance
+            && self.reads == other.reads
+            && self.released == other.released
+    }
+}
+
+impl Eq for WordReturn {}
+
+impl WordReturn {
+    /// **A device backend's return**, issued under the capability its port's `compare` lent, bound
+    /// to the material its word ran on, the pending read it compared and the opening it opened on.
+    pub fn issued(
+        _capability: &ReturnCapability,
+        parts: WordReturnParts,
+        material: &Constitution,
+        ratio: &crate::hnn::PendingRatio,
+        opening: &crate::hnn::WordOpening,
+    ) -> Self {
+        let WordReturnParts {
+            opening: storage,
+            elements,
+            transits,
+            resonators,
+            conductance,
+            reads,
+            released,
+        } = parts;
+        Self {
+            opening: storage,
+            elements,
+            transits,
+            resonators,
+            conductance,
+            reads,
+            released,
+            binding: None,
+        }
+        .bound(material, ratio, opening)
+    }
+
+    /// The return bound to its producer (the comparison owner's act).
+    pub(crate) fn bound(
+        mut self,
+        material: &Constitution,
+        ratio: &crate::hnn::PendingRatio,
+        opening: &crate::hnn::WordOpening,
+    ) -> Self {
+        self.binding = Some(ReturnBinding {
+            material: std::sync::Arc::new(material.clone()),
+            ratio: ratio.clone(),
+            opening: opening.clone(),
+        });
+        self
+    }
+
+    /// The covector on every ring's opening storage.
+    pub fn opening(&self) -> &[Vec<Rat>] {
+        &self.opening
+    }
+
+    /// The element ticks per ring.
+    pub fn elements(&self) -> &[Vec<ElementTick>] {
+        &self.elements
+    }
+
+    /// The transit ticks per contact.
+    pub fn transits(&self) -> &[Vec<TransitTick>] {
+        &self.transits
+    }
+
+    /// The loaded resonator ticks per ring.
+    pub fn resonators(&self) -> &[Vec<ResonatorTick>] {
+        &self.resonators
+    }
+
+    /// The conductance covector per contact.
+    pub fn conductance(&self) -> &[Rat] {
+        &self.conductance
+    }
+
+    /// Per receiving phase, the receiving map's feature with the logit gradient.
+    pub fn reads(&self) -> &[(Vec<Rat>, Vec<Rat>)] {
+        &self.reads
+    }
+
+    /// The adjoint's carried remainders, released at the open.
+    pub fn released(&self) -> &Remainders {
+        &self.released
+    }
+
+    /// Whether a comparison owner bound it to its producer.
+    pub fn is_bound(&self) -> bool {
+        self.binding.is_some()
+    }
 }
 
 /// One loaded resonator tick's material-free adjoint operands.
@@ -2401,6 +2654,7 @@ fn reverse_core_joined(
             conductance,
             reads: Vec::new(),
             released: carried.released(),
+            binding: None,
         },
         opening,
     ))

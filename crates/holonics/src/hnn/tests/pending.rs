@@ -131,7 +131,7 @@ fn after_a_deposit_the_compare_returns_the_residual_against_the_emitted_face() {
     )
     .unwrap();
     let (first, emitted) = reference.refine(&mut resident, &moment, &phases).unwrap();
-    let emitted = emitted.forward.into_present().unwrap();
+    let emitted = emitted.forward.present().cloned().unwrap();
     let (second, _) = reference.refine(&mut resident, &moment, &phases).unwrap();
     let (staged, _) = reference
         .compare(&mut resident, second, &encoded(&chain(), &[2, 0]))

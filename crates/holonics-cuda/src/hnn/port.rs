@@ -53,14 +53,16 @@ use holonics::compression::landmark::context::{
 use holonics::hnn::constitution::{
     CAMPAIGN_ONE_BUDGET, Carrier, LandmarkStep, LinearLocus, gamma_length,
 };
-use holonics::hnn::keys::{self, KeyLocation};
+use holonics::hnn::keys;
 use holonics::hnn::encoding::Encoded;
 use holonics::hnn::moment::{Ingested, SourceCapacity};
 use holonics::hnn::pending::Against;
 use holonics::hnn::port::{
     Census, CompareReturn, Deposit, DepositReturn, Emission, ExecutionPort, Handle, IngestReturn,
     Issuer, MomentId, PendingId, PortReceipt, Pullback, ReceiptDetail, ReleaseReturnOf, StagedId,
-    Transpose, CLOSE_AEON_RETURN, DISCARD_RETURN, LOCATE_KEYS_RETURN, REFINE_RETURN, port_receipt, release_width, resonance_reading,
+    Transpose, CloseAeonOperation, CloseAeonReturn, DiscardOperation, DiscardReturn,
+    LocateKeysOperation, LocateKeysReturn, RefineOperation, RefineReturn, ReturnCapability,
+    WordReturn, port_receipt, release_width, resonance_reading,
     source_order, stepped, wrote_all,
 };
 use holonics::hnn::propagation::path_attenuation;
@@ -78,7 +80,6 @@ use holonics::hnn::{
     ConstitutionRead, Current, Faces, Field, HnnError, Locus, PendingRatio, ReceivingPhases,
     ReceptionCarry, SourceMoment,
 };
-use holonics::navigator::Clock;
 use holonics::ratio::Rat;
 use holonics::ratio::algebraic::ExactInterval;
 use holonics::ratio::work::ExactWork;
@@ -847,6 +848,7 @@ impl<'c> Resident<'c> {
         kept: Option<KeptRead<'c>>,
         target: &Encoded,
         field: &Field,
+        capability: &ReturnCapability,
     ) -> Result<Compared<'c>, HnnError> {
         let classes: Vec<usize> = target.classes_read().collect();
         let targets = classes.as_slice();
@@ -931,12 +933,20 @@ impl<'c> Resident<'c> {
             traffic.return_count += 1;
         });
         word.word.octets = 0;
-        let back = readout::word_return(
-            &word.word.plan,
-            &publication.loci,
-            &word.word.record,
-            &reverse,
-            source,
+        // The card's return, issued under the capability its port's compare lent and bound to the
+        // material, pending read and opening the word ran on (G14 §4).
+        let back = WordReturn::issued(
+            capability,
+            readout::word_return(
+                &word.word.plan,
+                &publication.loci,
+                &word.word.record,
+                &reverse,
+                source,
+            ),
+            &resident.constitution,
+            ratio,
+            &slot.opening.host(),
         );
         wall.pull_back = start.elapsed();
         let start = Instant::now();
@@ -955,14 +965,14 @@ impl<'c> Resident<'c> {
         let order = source_order(field, ratio.anchor(), ratio.moment().cells());
         let mut work = ExactWork::nothing();
         wrote_all(&mut work, covector.logits().iter().flatten());
-        wrote_all(&mut work, back.opening.iter().flatten());
+        wrote_all(&mut work, back.opening().iter().flatten());
         let detail = ReceiptDetail::Compare {
             code_length: code_length.clone(),
             excess: holon.excess(),
             windings: holon.phases().iter().map(PhaseRatio::winding).collect(),
             residual,
             reached: deposit.loci(),
-            released: back.released.clone(),
+            released: back.released().clone(),
             tree: scored.tree,
             tree_grain,
             model: scored.model,
@@ -1235,10 +1245,7 @@ impl<'c> ExecutionPort for Resident<'c> {
         resident: &mut Mounted<'c>,
         crib: &Encoded,
         offset: usize,
-    ) -> Result<
-        InteractionReturn<KeyLocation, (), Vec<Option<Clock>>, Vec<ReceivingPhases>, PortReceipt>,
-        HnnError,
-    > {
+    ) -> Result<LocateKeysReturn, HnnError> {
         if !resident.aeon.keys_admitted {
             return Err(HnnError::KeysNotAdmitted);
         }
@@ -1309,7 +1316,7 @@ impl<'c> ExecutionPort for Resident<'c> {
             phases: Component::Absent("nothing is read when keys are located"),
             receipt: port_receipt(&zero_ticks(&field), &Rat::one(), work, detail)?,
         }
-        .validated(&LOCATE_KEYS_RETURN)
+        .issued::<LocateKeysOperation>()
         .map_err(holonics::holon::HolonError::from)?)
     }
 
@@ -1319,10 +1326,7 @@ impl<'c> ExecutionPort for Resident<'c> {
         moment: &MomentId,
         phases: &ReceivingPhases,
     ) -> Result<
-        (
-            PendingId,
-            InteractionReturn<Faces, (), (), Vec<ReceivingPhases>, PortReceipt>,
-        ),
+        (PendingId, RefineReturn),
         HnnError,
     > {
         resident.issuer.admit(moment)?;
@@ -1467,16 +1471,17 @@ impl<'c> ExecutionPort for Resident<'c> {
                 phases: Component::Present(vec![phases.clone()]),
                 receipt,
             }
-            .validated(&REFINE_RETURN)
+            .issued::<RefineOperation>()
             .map_err(holonics::holon::HolonError::from)?,
         ))
     }
 
-    fn compare(
+    fn compare_issued(
         &self,
         resident: &mut Mounted<'c>,
         pending: PendingId,
         target: &Encoded,
+        capability: &ReturnCapability,
     ) -> Result<(StagedId, CompareReturn), HnnError> {
         resident.issuer.admit(&pending)?;
         let field = resident.field.clone();
@@ -1504,7 +1509,7 @@ impl<'c> ExecutionPort for Resident<'c> {
             .remove(&pending)
             .expect("the slot was read");
         let kept = slot.kept.take();
-        match self.compared(resident, &slot, kept, target, &field) {
+        match self.compared(resident, &slot, kept, target, &field, capability) {
             Ok((holon, pullback, deposit, receipt, order, phases, wall, code_length)) => {
                 let PendingSlot {
                     ratio,
@@ -1873,16 +1878,7 @@ impl<'c> ExecutionPort for Resident<'c> {
         &self,
         resident: &mut Mounted<'c>,
         admitted: &[ReceivingPhases],
-    ) -> Result<
-        InteractionReturn<
-            AeonBoundary,
-            Vec<(PendingId, Transpose)>,
-            (),
-            Vec<ReceivingPhases>,
-            PortReceipt,
-        >,
-        HnnError,
-    > {
+    ) -> Result<CloseAeonReturn, HnnError> {
         if !resident.aeon.awaiting {
             return Err(HnnError::NotAtCarryOut);
         }
@@ -2101,7 +2097,7 @@ impl<'c> ExecutionPort for Resident<'c> {
                 ReceiptDetail::Boundary,
             )?,
         }
-        .validated(&CLOSE_AEON_RETURN)
+        .issued::<CloseAeonOperation>()
         .map_err(holonics::holon::HolonError::from)?)
     }
 
@@ -2109,7 +2105,7 @@ impl<'c> ExecutionPort for Resident<'c> {
         &self,
         resident: &mut Mounted<'c>,
         handle: Handle,
-    ) -> Result<InteractionReturn<(), (), (), Vec<ReceivingPhases>, PortReceipt>, HnnError> {
+    ) -> Result<DiscardReturn, HnnError> {
         match handle {
             Handle::Moment(id) => resident.issuer.admit(&id)?,
             Handle::Pending(id) => resident.issuer.admit(&id)?,
@@ -2135,7 +2131,7 @@ impl<'c> ExecutionPort for Resident<'c> {
                 ReceiptDetail::Discard { bits },
             )?,
         }
-        .validated(&DISCARD_RETURN)
+        .issued::<DiscardOperation>()
         .map_err(holonics::holon::HolonError::from)?)
     }
 }
