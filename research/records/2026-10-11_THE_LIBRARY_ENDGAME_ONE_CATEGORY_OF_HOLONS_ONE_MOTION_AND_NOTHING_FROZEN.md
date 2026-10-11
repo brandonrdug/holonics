@@ -407,7 +407,7 @@ transition. The transitions are driven by physical events:
 |---|---|---|---|---|
 | **fold** (merge, retention collapse, dormancy) | a coda: a receiver's section crossing closes an aeon, and the collapse quotients what no admitted receiver distinguishes (`retention::collapse`, over the union of admitted receivers). Carrier pressure, when the constitution outgrows `B_Θ`, triggers re-representation (L1). A merge is admitted only where the clock is kept and a whole rotation orbit is quotiented (L3) | the address and key with its continued phase (`receiver::population::dormancy`), the fibre `P⁻¹(m)`, species seeds, the restriction residual `r = x − σπx` | the receiver whose section closed, at its declared tolerance and grain, joined over the admitted family | released remainders and the cokernel are reported; the first law's ledger books deposition and release (`aeon::EnclosedLedger`) |
 | **unfold** (split, founding, reopening) | (1) an arrival whose news lands in a folded fibre: the comparison's residual on `P⁻¹(m)`, read as the excess code at the receiver; a population birth from a reached residual (`receiver::population::birth`, Lean `Compression/Landmark/Context/Birth.founding_intertwines`); (2) a constitutive change that reopens a silent mode (`Objects/Parametron.dormant_mode_reopens`): a pump, a source or a deposit | the held fibre becomes the founded chart's initial span; nothing discarded is recovered, and the founding learns from new arrivals | the receiver that distinguished the arrival | the founded chart's description charge (`Field::describe`), and the founding's deposition work |
-| **medium shape**: tube ↔ globe ↔ blanket | contacts opening and closing. Conductance opens with phase alignment (`κ = 2^(−βQ/2)`), locks and breaks fire at their declared bounds (`hnn::contact::{ContactLock, BreakReceipt}`), and flux founds paths where the constitution passes threshold (`heat.leader-breakdown`: `Θ ← Θ + Γ(j)`, growth on frontier cells). A tube becomes a globe when a closing contact bounds an interior; a globe opens into a tube through a new neck | the medium's own state and constitution, continuing; the role is the receiver's reading of the new incidence | the receiver whose declared ports read the new role | the change of stored energy at each commit (`commit_balance`), the pump work `½⟨u, (K_t − K_prev)u⟩`, and the break's parting work |
+| **medium shape**: tube ↔ globe ↔ blanket | contacts opening and closing. These are drivers. `BreakReceipt` books a declared parting's energy, work and surface cost, and `heat.leader-breakdown` is a guide-level standard model; neither is yet a native selector or founder of new incidence. Conductance opens with phase alignment (`κ = 2^(−βQ/2)`), locks and breaks fire at their declared bounds (`hnn::contact::{ContactLock, BreakReceipt}`), and flux founds paths where the constitution passes threshold (`heat.leader-breakdown`: `Θ ← Θ + Γ(j)`, growth on frontier cells). A tube becomes a globe when a closing contact bounds an interior; a globe opens into a tube through a new neck | the medium's own state and constitution, continuing; the role is the receiver's reading of the new incidence | the receiver whose declared ports read the new role | the change of stored energy at each commit (`commit_balance`), the pump work `½⟨u, (K_t − K_prev)u⟩`, and the break's parting work |
 
 [definition; Epime's review] **The controller is the open term.** A changing shape is no type obstruction: Lean
 `DependentMachineLearningCarrier` already lets conduct pass between carriers of different shapes (`nextShape`,
@@ -416,9 +416,15 @@ from the current constitution, the receivers' needs and the attained residual, w
 overlap obligations that selection carries. The table above names the drivers, not that law. A forward founding
 does not reconstruct a discarded distinction.
 
-[agent-inferred] **What is decided by the mathematics.**
-- A retention change happens only at a coda, because retention is re-quotiented there.
-- A chart change happens only between words, because a word's operands are fixed at its cut.
+[agent-inferred; corrected by Epime's review] **What is decided, and what is only today's admission rule.**
+- **Today's admission rules, not mathematical necessities.** "A retention change happens only at a coda" and "a
+  chart changes only between words" are the current publication and admission rules. Lean
+  `ChangingReceiver/Defect.moving_receiver_rate` consumes `q̇`, and `changing_history_exact` admits different
+  carrier types at each step. A chart that moves inside a word owes its extra rate, tangent and work terms; it
+  is not banned.
+- **A fold is reversible only while its reopening data evolves.** `Physics/ReflectedBoundaryMemory` gives
+  `z = Kx + r` with `ṙ = (D − KB)r + (C + DK − KA − KBK − K̇)x + g − Kf`. Agreement `r = 0` at one cut is not
+  enough: the passive witness has `ṙ = 1`. This is the consumer equation for breathing without a tape.
 - An unfold is priced by the population's existing merge and split prices (receiver::population, `Price`; the
   [landmark-merge record](2026-09-25_THE_COMPRESSION_IS_OF_LANDMARKS_A_TREE_COCYCLE_AND_MERGES_PRICED_BY_THEIR_CODE_LENGTH_PAIR.md)).
   An unfold stays only while it pays for its own description.
@@ -666,6 +672,8 @@ owners. Each criterion is an equation or an executable comparison, never a score
      - the storage square `s′(0) = P s(0)` on the field's own source port, for 5 → 3, with `P` the projection
        off every ring rotation of `E e₅ − E e₃`: the removed span has rank 6 of the storage's width 12, and the
        square is read on a nonzero storage.
+   - **Not yet a storage saving.** `merged` keeps the alphabet's allocation, consolidating counts onto classes
+     of the same field, so the rank-6 square does not yet realize a smaller transport (Epime's review).
    - **Finding.** A rotation-equivariant merge quotients a difference's whole rotation orbit. On this port the
      two pairs' orbits together span all 12 coordinates, so `P = 0`. Merging is a mode-level compression,
      never a class-level one.
