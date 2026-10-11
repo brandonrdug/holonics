@@ -5,7 +5,7 @@ use super::*;
 use std::sync::Arc;
 use num_traits::{One, Zero};
 use crate::holon::HolonState;
-use crate::holon::law::{ReferenceHolon, Scheme};
+use crate::holon::law::{HolonLaw, ReferenceHolon, Scheme};
 use crate::navigator::Clock;
 use crate::ratio::linear::vector::matrix;
 use crate::ratio::{integer, rat};
@@ -19,7 +19,7 @@ fn reader() -> crate::ratio::linear::ExactRatMatrix {
 }
 
 fn admitted(chain: &WaveChain) -> JointLaw {
-    let native = ReferenceHolon::new(chain.holon().unwrap(), chain.tick().clone(), Scheme::Midpoint)
+    let native = ReferenceHolon::new(chain.holon().clone(), chain.tick().clone(), Scheme::Midpoint)
         .unwrap();
     JointLaw::reading(&native, &reader()).unwrap()
 }

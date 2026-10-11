@@ -14,9 +14,9 @@ use crate::hnn::chart::{ChartKey, WordLattice};
 use crate::hnn::constitution::Lattice;
 use crate::hnn::field::{Current, Field, FieldDeclaration};
 use crate::hnn::propagation::{
-    ContactOperands, ExponentReading, Operands, RingOperands, conductance_covector,
-    contact_exponent, element_step, junction_scattering, junction_weights, participation,
-    path_attenuation, transit,
+    ContactOperands, ContactTransitLaw, ExponentReading, Operands, RingElementLaw, RingOperands,
+    conductance_covector, contact_exponent, element_step, junction_scattering, junction_weights,
+    participation, path_attenuation, transit,
 };
 use crate::hnn::word::Word;
 use crate::ratio::linear::ExactRatMatrix;
@@ -197,60 +197,89 @@ fn the_transit_balances_its_channel_power() {
     );
 }
 
-/// Design (a), "Reception is composed", item 1: the ring element's step is `ReferenceHolon`'s
-/// implicit-midpoint advance (`Holon/Law.advance_law`) of the medium `ẋ = (Ω − R)x + W_c c` with
-/// `Q = I` and `h = 1`, where `Ω = Σ σ_ρ A_ρ` is the element's skew part, `R = −W_s = f fᵀ` its
-/// resistance and the contrast `c` the external effort on the input `W_c`: at the same operands it
-/// reaches the same storage, its dissipation is `−⟨x̄, W_s x̄⟩` and its port power `⟨x̄, W_c c⟩`.
+/// Design (a), "Reception is composed", item 1, as conformance (L5, October 11): the ring element's
+/// step is the advance of its own Holon law ([`RingElementLaw`]), the implicit-midpoint word
+/// (`h = 1`) of the medium `ẋ = (Ω − R)x + W_c c` with `Q = I`, where `Ω = Σ σ_ρ A_ρ` is the
+/// element's skew part, `R = −W_s = f fᵀ` its resistance and the contrast `c` the external effort on
+/// the input `W_c`. Under the exact law the word conforms to its declared midpoint scheme and is the
+/// reference law's advance, bond and balance included: it reaches the step's storage, its
+/// dissipation is `−⟨x̄, W_s x̄⟩` and its port power `⟨x̄, W_c c⟩`.
 #[test]
-fn the_element_step_is_the_reference_holons_midpoint_advance() {
-    use crate::holon::law::{HolonLaw, ReferenceHolon, Scheme};
-    use crate::holon::{Holon, HolonState, PortHolon};
-    use crate::ratio::linear::inertia::SymmetricForm;
+fn the_ring_element_law_is_the_reference_holons_midpoint_advance() {
+    use crate::holon::HolonState;
+    use crate::holon::conformance::{check_declared_advance, check_reference_agreement};
     let mut draw = Draw::new(12);
     let n = 4;
     let ring = ring_operands(&mut draw, n, true, true);
     let (wave, contrast) = (draw.vector(n), draw.vector(n));
     let step = element_step(&ring, &wave, &contrast).unwrap();
-    let skew = ring.element().subtract(ring.passive()).unwrap();
-    let resistance = ring.passive().scaled(&-Rat::one());
-    let identity = (0..n)
-        .map(|i| {
-            (0..n)
-                .map(|j| if i == j { Rat::one() } else { Rat::zero() })
-                .collect()
-        })
-        .collect();
-    let medium = PortHolon::medium(
-        &skew,
-        &resistance,
-        SymmetricForm::from_rows(identity).unwrap(),
-        ring.contrast(),
-        false,
-    )
-    .unwrap();
-    let law =
-        ReferenceHolon::new(Holon::new(medium).unwrap(), integer(1), Scheme::Midpoint).unwrap();
-    let advanced = law
-        .advance(&HolonState::new(wave.clone()), &contrast)
-        .unwrap();
+    let law = RingElementLaw::new(ring).unwrap();
+    let state = HolonState::new(wave);
+    let declared = check_declared_advance(&law, &state, &contrast).unwrap();
+    let advanced = check_reference_agreement(&law, &state, &contrast).unwrap();
+    assert_eq!(declared.advance, advanced);
     assert_eq!(advanced.state.configuration, step.next);
     assert_eq!(advanced.balance.dissipated, -&step.resist);
     assert_eq!(advanced.balance.port, step.drive);
     assert!(advanced.balance.is_exact());
 }
 
-/// Design (a), "Reception is composed", item 1, for the contact where its storage chart exists:
-/// with `C_a ≻ 0` the transit is `ReferenceHolon`'s midpoint advance of the medium on
-/// `(u, p = C_a w)` with storage `(K_a, C_a⁻¹)`, `u̇ = w`, `ṗ = −K_a u − (D_a + (2/G_a)I) w + α_g − α_h`
-/// (the two wave sources seen through their port conductance `G_a`): at the same operands and step
-/// it reaches the same displacement and rate, its port flow is the midpoint rate `ω`, and its
-/// dissipation is the contact's `h ω*D ω` plus the ports' `(2h/G_a)|ω|²`. [agent-inferred] A
-/// singular `C_a` (campaign 1 admits `c_a = 0`, pure transmission) has no such chart: the transit is
-/// then a descriptor midpoint step with mass `C_a`, which the reference law's unit-mass step does
-/// not state, so the tick keeps its own `M_a` solve.
+/// The ring element executed through its certified lattice chart (L5, October 11) is the same law
+/// with a charted solve: its word conforms to its declared midpoint scheme with the chart's
+/// storage-equation residual `r_c = (s′ − b) − K x̄ − W_c c`, whose pairing `⟨x̄, r_c⟩` is the
+/// balance's residual, equal to the step's chart term and within its certified bound; it is not the
+/// reference law's advance, which is refused for a charted solve.
+#[test]
+fn the_charted_ring_element_reports_its_chart_term_as_its_residual() {
+    use crate::holon::conformance::{check_declared_advance, check_reference_agreement};
+    use crate::holon::{HolonError, HolonState};
+    let mut draw = Draw::new(13);
+    let lattice = WordLattice::by_rule(16, 6, 6, 4);
+    let n = 6;
+    let slices: Vec<(Vec<Rat>, Vec<Rat>)> = (0..n)
+        .map(|_| (draw.dyadic_vector(n), draw.dyadic_vector(n)))
+        .collect();
+    let ring = RingOperands::charted(
+        integer(2),
+        &draw.dyadic_vector(n),
+        &draw.dyadic_matrix(n, n),
+        &draw.dyadic_matrix(n, n).scaled(&rat(1, 8)),
+        &slices,
+        ChartKey::Ring(0),
+        &lattice,
+        None,
+    )
+    .unwrap();
+    let (wave, drive) = (draw.dyadic_vector(n), draw.dyadic_vector(n));
+    let step = element_step(&ring, &wave, &drive).unwrap();
+    let law = RingElementLaw::new(ring).unwrap();
+    let state = HolonState::new(wave);
+    let declared = check_declared_advance(&law, &state, &drive).unwrap();
+    let balance = &declared.advance.balance;
+    assert_eq!(balance.residual, step.defect);
+    assert!(
+        !balance.residual.is_zero(),
+        "the chart is not the exact inverse"
+    );
+    assert_eq!(declared.bound, step.bound);
+    assert!(matches!(
+        check_reference_agreement(&law, &state, &drive),
+        Err(HolonError::Unsupported { .. })
+    ));
+}
+
+/// Design (a), "Reception is composed", item 1, for the stored contact, as conformance (L5,
+/// October 11): the transit on its channel is the advance of its own Holon law
+/// ([`ContactTransitLaw`]), the implicit-midpoint word of the descriptor medium on `(u, w)` with
+/// mass `diag(1, C_a)`, storage `diag(K_a, 1)`, resistance `diag(0, D_a + (2/G_a)1)` and the channel
+/// waves as sources. Under the exact law it conforms to its declared midpoint scheme and is the
+/// descriptor reference law's advance: it reaches the transit's displacement and rate, its port
+/// flow is the midpoint rate `ω`, and its dissipation is the contact's `h ω*D ω` plus the ports'
+/// `(2h/G_a)|ω|²`. Where `C_a ≻ 0` the descriptor chart and the momentum chart `(u, p = C_a w)` with
+/// storage `(K_a, C_a⁻¹)` and unit mass are one law: the unit-mass reference reaches `(u⁺, C_a w⁺)`.
 #[test]
 fn a_stored_transit_is_the_reference_holons_midpoint_advance() {
+    use crate::holon::conformance::{check_declared_advance, check_reference_agreement};
     use crate::holon::law::{HolonLaw, ReferenceHolon, Scheme};
     use crate::holon::{Holon, HolonState, PortHolon};
     use crate::ratio::linear::inertia::SymmetricForm;
@@ -276,9 +305,32 @@ fn a_stored_transit_is_the_reference_holons_midpoint_advance() {
     let (from, to) = (draw.vector(3), draw.vector(4));
     let (u, w) = (draw.vector(k), draw.vector(k));
     let passed = transit(&contact, &h, &from, &to, &u, &w).unwrap();
+    let law = ContactTransitLaw::new(contact.clone(), h.clone()).unwrap();
+    let state = HolonState::new(u.iter().chain(&w).cloned().collect());
+    let efforts: Vec<Rat> = passed
+        .channel_in
+        .0
+        .iter()
+        .chain(&passed.channel_in.1)
+        .cloned()
+        .collect();
+    let declared = check_declared_advance(&law, &state, &efforts).unwrap();
+    let advanced = check_reference_agreement(&law, &state, &efforts).unwrap();
+    assert_eq!(declared.advance, advanced);
+    let reached = &advanced.state.configuration;
+    assert_eq!(reached[..k], passed.displacement[..]);
+    assert_eq!(reached[k..], passed.rate[..]);
+    let flows = law.holon().port_holon().split(&advanced.bond).unwrap();
+    assert_eq!(flows.external.flow()[..k], passed.midpoint[..]);
+    let g = contact.conductance().clone();
+    assert_eq!(
+        advanced.balance.dissipated,
+        &passed.dissipation + &h * integer(2) / &g * dot(&passed.midpoint, &passed.midpoint)
+    );
+    assert!(advanced.balance.is_exact());
+    // The momentum chart: storage `(K_a, C_a⁻¹)` on `(u, p)`, unit mass.
     let (storage, stiffness, dissipation) = contact.forms();
     let compliance = storage.inverse().unwrap();
-    let g = contact.conductance().clone();
     let block = |i: usize, j: usize, value: &dyn Fn(usize, usize) -> Rat| {
         (0..2 * k)
             .map(|r| {
@@ -316,28 +368,95 @@ fn a_stored_transit_is_the_reference_holons_midpoint_advance() {
         false,
     )
     .unwrap();
-    let law =
+    let momentum_law =
         ReferenceHolon::new(Holon::new(medium).unwrap(), h.clone(), Scheme::Midpoint).unwrap();
-    let momentum = storage.apply(&w).unwrap();
-    let state: Vec<Rat> = u.iter().chain(&momentum).cloned().collect();
-    let efforts: Vec<Rat> = passed
-        .channel_in
-        .0
+    let momentum: Vec<Rat> = u
         .iter()
-        .chain(&passed.channel_in.1)
+        .chain(&storage.apply(&w).unwrap())
         .cloned()
         .collect();
-    let advanced = law.advance(&HolonState::new(state), &efforts).unwrap();
-    let reached = &advanced.state.configuration;
-    assert_eq!(reached[..k], passed.displacement[..]);
-    assert_eq!(reached[k..], storage.apply(&passed.rate).unwrap()[..]);
-    let flows = law.kinds(&advanced).unwrap();
-    assert_eq!(flows.external.flow()[..k], passed.midpoint[..]);
+    let charted = momentum_law
+        .advance(&HolonState::new(momentum), &efforts)
+        .unwrap();
+    assert_eq!(charted.state.configuration[..k], passed.displacement[..]);
     assert_eq!(
-        advanced.balance.dissipated,
-        &passed.dissipation + &h * integer(2) / &g * dot(&passed.midpoint, &passed.midpoint)
+        charted.state.configuration[k..],
+        storage.apply(&passed.rate).unwrap()[..]
     );
-    assert!(advanced.balance.is_exact());
+    assert_eq!(charted.balance, advanced.balance);
+}
+
+/// [agent-inferred, October 11] **The descriptor case**: a contact whose storage is singular has no
+/// momentum chart (no `C_a⁻¹`), and its transit is the descriptor midpoint word with mass
+/// `diag(1, C_a)`, which the reference law solves uniquely (its matrix on `w⁺` is
+/// `½M_a ⪰ (h/G_a)1`). On a two-wide channel with a rank-one storage factor (`C_a = [[1, 2], [2, 4]]`)
+/// and with no storage, stiffness or dissipation at all (pure transmission, `C_a = 0`), the transit
+/// law conforms to its declared midpoint scheme and is the descriptor reference law's advance, and
+/// the pure transmission's rate is the channel's half-difference `ω = (G/2)(α_g − α_h)`.
+#[test]
+fn a_singular_storage_transit_is_the_descriptor_reference_advance() {
+    use crate::holon::HolonState;
+    use crate::holon::conformance::{check_declared_advance, check_reference_agreement};
+    use crate::holon::law::HolonLaw;
+    let mut draw = Draw::new(14);
+    let (k, h) = (2, rat(1, 3));
+    let reading = ExponentReading {
+        quadrance: Rat::zero(),
+        exponent: Rat::zero(),
+        carry: BigInt::zero(),
+        phase: 0,
+    };
+    let rank_one = ExactRatMatrix::shaped(
+        k,
+        k,
+        vec![vec![integer(1), Rat::zero()], vec![integer(2), Rat::zero()]],
+    )
+    .unwrap();
+    let zero = ExactRatMatrix::zero(k, k).unwrap();
+    let stored = ContactOperands::new(
+        (0, 1),
+        ((0..k).collect(), (1..=k).collect()),
+        reading.clone(),
+        rat(3, 2),
+        &h,
+        &rank_one,
+        &draw.matrix(k, k),
+        &draw.matrix(k, k),
+    )
+    .unwrap();
+    let bare = ContactOperands::new(
+        (0, 1),
+        ((0..k).collect(), (1..=k).collect()),
+        reading,
+        rat(3, 2),
+        &h,
+        &zero,
+        &zero,
+        &zero,
+    )
+    .unwrap();
+    assert_eq!(stored.forms().0.rank().unwrap(), 1);
+    for contact in [stored, bare] {
+        let law = ContactTransitLaw::new(contact.clone(), h.clone()).unwrap();
+        assert!(law.holon().mass().is_some());
+        let state = HolonState::new(draw.vector(2 * k));
+        let input = draw.vector(2 * k);
+        let declared = check_declared_advance(&law, &state, &input).unwrap();
+        let advanced = check_reference_agreement(&law, &state, &input).unwrap();
+        assert_eq!(declared.advance, advanced);
+        assert!(advanced.balance.is_exact());
+        if contact.forms().0.entries().iter().all(Zero::is_zero) {
+            let flows = law.holon().port_holon().split(&advanced.bond).unwrap();
+            assert_eq!(
+                flows.external.flow()[..k],
+                scale(
+                    &(contact.conductance() / integer(2)),
+                    &sub(&input[..k], &input[k..])
+                )[..]
+            );
+            assert!(advanced.balance.stored_change.is_zero());
+        }
+    }
 }
 
 /// With no storage, stiffness or dissipation the contact is pure transmission: the wave from each

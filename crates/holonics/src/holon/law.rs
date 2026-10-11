@@ -28,9 +28,27 @@
 //! neutrality of `D` gives `⟨ē, Δx⟩ = h(−⟨f_R,Rf_R⟩ + ⟨u,f_P⟩ + ⟨f_A,Lf_A⟩)` exactly, and the
 //! balance's residual is computed, not assumed.
 //!
+//! [definition; agent-inferred, October 11] **What an executed medium needs the law to state** (L5,
+//! the first part; the [record](../../../../research/records/2026-10-11_EVERY_EXECUTING_MEDIUM_IMPLEMENTS_THE_ONE_HOLON_LAW_WITH_A_DESCRIPTOR_MASS_A_CHARTED_SOLVE_AND_ITS_DECLARED_SCHEME.md)):
+//! - **a descriptor mass** ([`Holon::with_mass`]): the storage flow is `−M ẋ`, so the step is
+//!   `M Δx = h((J − R + L)ē + B u)`, the energy `½⟨x, QᵀM x⟩` with `QᵀM` symmetric, and the
+//!   midpoint balance `⟨ē, M Δx⟩ = E(x⁺) − E(x) = h(−⟨f_R,Rf_R⟩ + ⟨u,f_P⟩ + ⟨f_A,Lf_A⟩)` holds
+//!   for a singular `M` (the contact's `C_a`), which [`ReferenceHolon`] solves exactly;
+//! - **a declared scheme and solve** ([`HolonLaw::declaration`], [`HolonLaw::declared_advance`]):
+//!   with `ē` the step's effort, the bond is admitted up to the scheme's own storage-equation
+//!   residual `r_s` and the executed chart's `r_c`, and the balance reads
+//!   `discretization_defect = ⟨ē, r_s⟩ + ⟨Q x̄ − ē, M Δx⟩`, `residual = ⟨ē, r_c⟩` within the
+//!   chart's certified bound. Midpoint and backward Euler have `r_s = 0`; the staggered tick has
+//!   `r_s = (h/2)ΣΔē`; an exact solve has `r_c = 0`. Each implementer is checked against its own
+//!   declaration (`holon::conformance::check_declared_advance`), and only a declared midpoint or
+//!   backward Euler law with an exact solve is claimed to be the reference law's advance.
+//!
 //! | Lean | Rust |
 //! |---|---|
 //! | `advance_law`, `midpoint_balance` | [`ReferenceHolon`] with [`Scheme::Midpoint`] |
+//! | owed in #62: the descriptor midpoint balance beside `advance_law` | [`crate::holon::Holon::with_mass`], [`ReferenceHolon::prepare_commit`] |
+//! | owed in #62: the declared-residual balance (scheme and chart terms) | [`DeclaredAdvance`], [`HolonLaw::declared_advance`] |
+//! | `Physics/Wave/Energy.energy_balance` (the staggered energy) | [`Scheme::Staggered`] (`physics::wave::WaveChain`) |
 //! | `backwardEuler_balance`, `backwardEuler_defect_witness` | [`Scheme::BackwardEuler`] |
 //! | `commit_balance`, `deposition_work` | [`ReferenceHolon::commit`] |
 //! | `passive_reading`, `Holarchy/Reception.zero_storage_receiver_is_passive_reading` | [`HolonLaw::receive`] |
@@ -46,7 +64,7 @@ use num_traits::{One, Zero};
 
 use crate::holarchy::Gluing;
 use crate::holon::dirac::DiracStructure;
-use crate::holon::element::{ResistiveRelation, storage_energy};
+use crate::holon::element::ResistiveRelation;
 use crate::holon::port::Bond;
 use crate::holon::restriction::PortMap;
 use crate::holon::{Holon, HolonError, HolonState, KindBonds};
@@ -137,6 +155,62 @@ pub enum Scheme {
     /// `Nω=Cw+he−h(Ku+∇Q(u))`, `(u⁺,w⁺)=(u+hω,ω)`.
     /// This requires the explicit loaded nonlinear element relation, not a quadratic surrogate.
     QuarticKickDrift,
+    /// [definition; agent-inferred, October 11] **The staggered (leapfrog) tick** of a medium whose
+    /// storage is two families exchanging through one incidence `D` (`Ω = [[0, Dᵀ], [−D, 0]]`),
+    /// each family advanced at the other's time midpoint. Its bond, at the midpoint effort `ē`, is
+    /// admitted up to the scheme's own residual `r = (h/2) Σ Δē`, `Σ = [[0, Dᵀ], [D, 0]]`, so its
+    /// defect is `⟨ē, r⟩ = (h/4) Δ⟨e, Σ e⟩`, which telescopes: the conserved form is the staggered
+    /// energy `E − (h/4)⟨e, Σ e⟩`, not `E`. The reference law refuses it; its medium executes it
+    /// (`physics::wave::WaveChain`), and its one-neighbour cone is what the midpoint's global solve
+    /// would lose.
+    Staggered,
+}
+
+/// [definition; agent-inferred, October 11] **How a law executes its step's linear solve**: the
+/// exact inverse, or a certified chart `X̂` whose equation residual the balance reports (the HNN's
+/// lattice word, `hnn::chart`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StepSolve {
+    Exact,
+    Charted,
+}
+
+/// [definition; agent-inferred, October 11] **What a law declares about its word of motion**: the
+/// scheme its advance realizes (whose own defect and conserved form the balance is read against),
+/// its step `h`, and its solve.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Declaration {
+    pub scheme: Scheme,
+    pub step: Rat,
+    pub solve: StepSolve,
+}
+
+/// [definition; agent-inferred, October 11] **A declared word of motion**: the advance, with the
+/// two storage-equation residuals its bond is admitted up to. With `ē` the bond's storage effort,
+/// the storage flow is `−M Δx/h`, and the bond with that flow raised by `(r_s + r_c)/h` lies in `D`:
+/// - `scheme`, `r_s`: the scheme's own (zero for midpoint and backward Euler, `(h/2)ΣΔē` for the
+///   staggered tick), whose pairing `⟨ē, r_s⟩` with the effort's offset from the midpoint
+///   `⟨Q x̄ − ē, M Δx⟩` is the balance's `discretization_defect`;
+/// - `chart`, `r_c = M Δx − h((J − R + L)ē + B u) − r_s`: the executed solve's (zero for an exact
+///   solve), whose pairing `⟨ē, r_c⟩` is the balance's `residual`, within `bound`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DeclaredAdvance {
+    pub advance: Advance,
+    pub scheme: Vec<Rat>,
+    pub chart: Vec<Rat>,
+    pub bound: Rat,
+}
+
+impl DeclaredAdvance {
+    /// An advance whose bond is admitted as it stands: both residuals zero, bound zero.
+    pub fn admitted(advance: Advance, storage: usize) -> Self {
+        Self {
+            advance,
+            scheme: crate::ratio::linear::vector::zeros(storage),
+            chart: crate::ratio::linear::vector::zeros(storage),
+            bound: Rat::zero(),
+        }
+    }
 }
 
 /// One word of motion: the reached state, the step bond it was admitted with, and its balance.
@@ -192,6 +266,31 @@ pub trait HolonLaw {
         map.pushforward(self.holon().port_holon().dirac())
     }
 
+    /// [definition; agent-inferred, October 11] **The declaration**: the scheme, step and solve this
+    /// law's advance realizes. A law that declares none is refused by the declared conformance.
+    fn declaration(&self) -> Result<Declaration, HolonError> {
+        Err(HolonError::Unsupported {
+            what: "a declared scheme",
+            reason: "this law does not declare its scheme, step and solve",
+        })
+    }
+
+    /// [definition; agent-inferred, October 11] **The declared word**: [`HolonLaw::advance`] with
+    /// the scheme's and the solve's storage-equation residuals and the solve's certified bound
+    /// ([`DeclaredAdvance`]), so the balance's defect and residual are read against what produced
+    /// them (`holon::conformance::check_declared_advance`).
+    fn declared_advance(
+        &self,
+        state: &HolonState,
+        input: &[Rat],
+    ) -> Result<DeclaredAdvance, HolonError> {
+        let _ = (state, input);
+        Err(HolonError::Unsupported {
+            what: "a declared advance",
+            reason: "this law does not state its step's residuals",
+        })
+    }
+
     /// **pullback**: a coarse effort (covector) returns to the fine ports by `Pᵀ`
     /// (`Holon/Law.pullback_law`).
     fn pullback(&self, map: &PortMap, effort: &[Rat]) -> Result<Vec<Rat>, HolonError> {
@@ -245,6 +344,12 @@ impl ReferenceHolon {
         let loaded_solve = match (holon.loaded_parametron(), scheme) {
             (Some(element), Scheme::QuarticKickDrift) => Some(element.operator(&step)?.inverse()?),
             (None, Scheme::Midpoint | Scheme::BackwardEuler) => None,
+            (_, Scheme::Staggered) => {
+                return Err(HolonError::Unsupported {
+                    what: "the staggered scheme in the reference law",
+                    reason: "the reference law solves the whole Dirac step; a staggered tick is its medium's own law",
+                });
+            }
             _ => {
                 return Err(HolonError::Unsupported {
                     what: "the constitutive relation and stepping scheme",
@@ -325,16 +430,25 @@ impl ReferenceHolon {
         let weight = match self.scheme {
             Scheme::Midpoint => rat(1, 2),
             Scheme::BackwardEuler => Rat::one(),
-            Scheme::QuarticKickDrift => unreachable!("refused before quadratic assembly"),
+            Scheme::QuarticKickDrift | Scheme::Staggered => {
+                unreachable!("refused before quadratic assembly")
+            }
         };
-        // Unknowns z = (x⁺, f_R, f_P, f_A). Step bond: f = A_f z + c_f, e = A_e z + c_e.
+        // A descriptor mass is checked against both forms: its energy form must be symmetric.
+        if let Some(mass) = self.holon.mass() {
+            crate::holon::energy_form(storage, mass)?;
+            crate::holon::energy_form(deposit, mass)?;
+        }
+        // Unknowns z = (x⁺, f_R, f_P, f_A). Step bond: f = A_f z + c_f, e = A_e z + c_e; the
+        // storage flow is `−M(x⁺ − x)/h` (`M = 1` at unit mass).
         let (xo, ro, po, ao) = (0, sigma, sigma + rho, sigma + rho + pi);
+        let mass = self.holon.mass();
         let flow_coefficient = matrix(n, n, |row, column| {
             if row < sigma {
-                if column == xo + row {
-                    -inverse_step.clone()
-                } else {
-                    Rat::zero()
+                match mass {
+                    Some(mass) if column < xo + sigma => -(at(mass, row, column) * &inverse_step),
+                    None if column == xo + row => -inverse_step.clone(),
+                    _ => Rat::zero(),
                 }
             } else if row == column {
                 Rat::one()
@@ -356,8 +470,9 @@ impl ReferenceHolon {
         let mut flow_constant = crate::ratio::linear::vector::zeros(n);
         let mut effort_constant = crate::ratio::linear::vector::zeros(n);
         let qx = q.apply(x)?;
+        let momentum = self.holon.momentum(x)?;
         for i in 0..sigma {
-            flow_constant[i] = &inverse_step * &x[i];
+            flow_constant[i] = &inverse_step * &momentum[i];
             if self.scheme == Scheme::Midpoint {
                 effort_constant[i] = rat(1, 2) * &qx[i];
             }
@@ -410,7 +525,6 @@ impl ReferenceHolon {
     ) -> Result<Advance, HolonError> {
         let CommitCoefficients {
             counts: c,
-            storage: q,
             flow_coefficient,
             effort_coefficient,
             flow_constant,
@@ -446,14 +560,18 @@ impl ReferenceHolon {
         let external_flow = &z[po..po + pi];
         let active_flow = &z[ao..ao + alpha];
         let delta = sub(&x_next, x);
+        // The energies read the descriptor mass, `½⟨x, QᵀM x⟩` (`½⟨x, Q x⟩` at unit mass).
+        let energy = |form: &SymmetricForm, x: &[Rat]| self.holon.energy_in(form, x);
         let discretization_defect = match self.scheme {
             Scheme::Midpoint => Rat::zero(),
-            Scheme::BackwardEuler => -(rat(1, 2) * quad(&q, &delta)?),
-            Scheme::QuarticKickDrift => unreachable!("refused before quadratic assembly"),
+            Scheme::BackwardEuler => -energy(storage, &delta)?,
+            Scheme::QuarticKickDrift | Scheme::Staggered => {
+                unreachable!("refused before quadratic assembly")
+            }
         };
-        let deposition_work = storage_energy(deposit, &x_next)? - storage_energy(storage, &x_next)?;
+        let deposition_work = energy(deposit, &x_next)? - energy(storage, &x_next)?;
         let balance = EnergyBalance::closed(
-            storage_energy(deposit, &x_next)? - storage_energy(storage, x)?,
+            energy(deposit, &x_next)? - energy(storage, x)?,
             h * quad(r, resistive_flow)?,
             h * dot(input, external_flow),
             h * quad(active, active_flow)?,
@@ -502,6 +620,26 @@ impl HolonLaw for ReferenceHolon {
             self.holon.active().relation(),
             deposit,
         )
+    }
+
+    fn declaration(&self) -> Result<Declaration, HolonError> {
+        Ok(Declaration {
+            scheme: self.scheme,
+            step: self.step.clone(),
+            solve: StepSolve::Exact,
+        })
+    }
+
+    /// The reference law's bond is admitted as it stands: it solves the whole Dirac step exactly.
+    fn declared_advance(
+        &self,
+        state: &HolonState,
+        input: &[Rat],
+    ) -> Result<DeclaredAdvance, HolonError> {
+        Ok(DeclaredAdvance::admitted(
+            self.advance(state, input)?,
+            self.holon.counts().storage,
+        ))
     }
 
     fn interconnect(&self, other: &Self, gluing: &Gluing) -> Result<Self, HolonError> {

@@ -23,7 +23,8 @@
 //!   ports, the kinds merged left before right ([`gluing`], Lean `Holarchy/Join.joinHolon`), and
 //!   the named ports in that order when both constituents name theirs;
 //! - **elements**: block storage, resistance and active relation; the pumps, when either Holon
-//!   pumps, as the block of their storage in force on the declared joint clock;
+//!   pumps, as the block of their storage in force on the declared joint clock; the descriptor
+//!   masses, when either Holon declares one, as their block (the unit mass for the other);
 //! - **cells**: the glued complex (and its connection), which each constituent's own complex
 //!   embeds into, the whole's interior `m_L c_L + m_R c_R` and the faces of the unshared ports;
 //! - **navigators**: both families, the left's first; the retained constituents carry the
@@ -183,6 +184,7 @@ fn join_holons(join: &Arc<Join>) -> Result<Holon, HolonError> {
     if let Some(pump) = gluing::joint_pump(left, right, gluing)? {
         whole = whole.with_pump(pump)?;
     }
+    whole = whole.with_joined_mass(left, right)?;
     if let (Some(left_ports), Some(right_ports)) = (left.ports(), right.ports()) {
         let named = layout
             .provenance
