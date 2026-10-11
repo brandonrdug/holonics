@@ -2030,6 +2030,16 @@ review pending at the R3 pin]
   - **Decoded faces:** in all 16 arms the leaders are a 12- to 16-class tie, the release held, and nothing was emitted.
   - **Not established:** fit to the deposited reads, held discrimination, generalization, matched columns, or decoded
     text. S5's failure stands. No reselection, extra training, threshold or raised limit.
+  - **Independent validation: PASS** (Codex 0df80477, after Brandon's approval of the run at 13:48 UTC).
+    - Same source (6b0815a7), inputs and fixed population; a new consumer check, lints and release build all passed.
+    - The 16 arms, the four 2×2 series and the objectives reproduce exactly, and the scientific lines are byte-identical
+      with timings stripped. The fresh seen assignment gate holds, and the strict held columns are `[false, true]`.
+    - Native wall 156993207689 ns, under 266 s. The shared 8 GiB group's memory.events read zero, and the lease was
+      released.
+    - A first attempt failed before any native command on a harness cache-path typo. It is preserved, and the harness
+      was repaired with no deadline change.
+    - The sealed receipt is outside the repository: `VALIDATION.json`, sha256
+      `e243d6e5f238709004a5800e33ac878ff97ebfbf9147f4d71595cd4342a32b8a`.
 - **R4, the endpoint news face, proposed and revised** (agent-inferred, October 11; fixed before any source or outcome;
   the native lane is the independent validator's meanwhile).
   - **The located evidence** (exact, S7's log alone): the endpoint target depends on the transcript participant's base.
