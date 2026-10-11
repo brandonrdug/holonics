@@ -1121,3 +1121,74 @@ fn an_owner_issued_width_is_structurally_coherent() {
         ReleaseReturn::Released { .. }
     ));
 }
+
+/// **A release reports the owner's width at the requested tolerance, never a stronger one**
+/// (G14). At measured width 1 and tolerance 1 a law that returns `Released { width: 0, tolerance:
+/// 0 }` satisfies both separate inequalities (`1 ≤ 1`, `0 ≤ 0`) and would report a release at
+/// width zero that did not happen. It is refused, typed, with the claim and the owner's own
+/// values; a weaker tolerance than requested is refused the same way; the honest claim
+/// (`Released { 1, 1 }`) passes unchanged.
+#[test]
+fn a_released_claim_is_bound_to_the_owners_width_and_tolerance() {
+    struct Claiming(i64, i64);
+    impl DecisionLaw for Claiming {
+        fn name(&self) -> &str {
+            "claiming"
+        }
+
+        fn decide(&self, _options: &LawfulOptions) -> ReleaseReturn {
+            ReleaseReturn::Released {
+                width: integer(self.0),
+                tolerance: integer(self.1),
+            }
+        }
+    }
+    let width = ReceiverWidth::issued(
+        "an owner",
+        "its own certificate",
+        DiameterNorm::Supremum,
+        integer(1),
+        WidthWitness::Coordinate { coordinate: 0 },
+        2,
+    )
+    .unwrap();
+    let options = LawfulOptions::assemble(&width, integer(1), None, false).unwrap();
+    assert!(options.inside_tolerance());
+    for (claimed_width, claimed_tolerance) in [(0, 0), (0, 1), (1, 0), (1, 2)] {
+        let refusal = release(&Claiming(claimed_width, claimed_tolerance), &options)
+            .expect_err("a claim that is not the owner's");
+        match refusal {
+            WidthRefusal::ReleasedClaimDiffers(mismatch) => assert_eq!(
+                *mismatch,
+                ReleasedMismatch {
+                    law: "claiming".to_owned(),
+                    claimed_width: integer(claimed_width),
+                    claimed_tolerance: integer(claimed_tolerance),
+                    width: integer(1),
+                    tolerance: integer(1),
+                }
+            ),
+            // (1, 0): the claimed width exceeds the claimed tolerance, which the older check names.
+            WidthRefusal::ReleasedOutsideTolerance(claim) => {
+                assert_eq!((claimed_width, claimed_tolerance), (1, 0));
+                assert_eq!((claim.width, claim.tolerance), (integer(1), integer(0)));
+            }
+            other => panic!("unexpected refusal {other:?}"),
+        }
+    }
+    assert_eq!(
+        release(&Claiming(1, 1), &options).expect("the honest claim"),
+        ReleaseReturn::Released {
+            width: integer(1),
+            tolerance: integer(1)
+        }
+    );
+    assert_eq!(
+        release(&HoldingLaw, &options).expect("the holding law"),
+        ReleaseReturn::Released {
+            width: integer(1),
+            tolerance: integer(1)
+        }
+    );
+}
+

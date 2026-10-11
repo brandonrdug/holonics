@@ -1007,6 +1007,22 @@ pub struct ReleasedClaim {
     pub tolerance: Rat,
 }
 
+/// A release whose claimed width or tolerance is not the owner's: the claim and the owner's own
+/// exact width and tolerance. Carried behind a box inside [`WidthRefusal::ReleasedClaimDiffers`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReleasedMismatch {
+    /// The law that claimed it.
+    pub law: String,
+    /// The width the law claimed.
+    pub claimed_width: Rat,
+    /// The tolerance the law claimed.
+    pub claimed_tolerance: Rat,
+    /// The width the owner computed.
+    pub width: Rat,
+    /// The tolerance the owner's options carry.
+    pub tolerance: Rat,
+}
+
 /// A declared widening whose proposed tolerance is smaller than the measured width.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WidenClaim {
@@ -1112,6 +1128,14 @@ pub enum WidthRefusal {
         .0.law, .0.width, .0.tolerance
     )]
     ReleasedOutsideTolerance(Box<ReleasedClaim>),
+    /// A declared law released at a width or a tolerance other than the owner's: the claim, even
+    /// inside the tolerance, must be the owner's exact width at the owner's exact tolerance. A
+    /// stronger claim (a smaller width than was measured) reports a release that did not happen.
+    #[error(
+        "the decision law {:?} released at width {} and tolerance {}, but the owner's width is {} at tolerance {}",
+        .0.law, .0.claimed_width, .0.claimed_tolerance, .0.width, .0.tolerance
+    )]
+    ReleasedClaimDiffers(Box<ReleasedMismatch>),
     /// A declared law proposed a widening tolerance smaller than the measured width.
     #[error(
         "the decision law {law:?} proposed tolerance {tolerance} below measured width {width}",

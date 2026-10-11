@@ -152,6 +152,10 @@ pub enum HolonError {
     NotACellularMap { degree: usize, cell: usize },
     #[error("fine block {block} does not lie inside the coarse block it restricts to")]
     BlockOutside { block: usize },
+    /// An interaction's return that its operation's requirement refuses (a required part absent,
+    /// or an absence with no declared reason).
+    #[error(transparent)]
+    Return(#[from] crate::receiver::reception::ReturnRefusal),
     /// Boxed: a gluing defect carries its witness bond, units or rates.
     #[error(transparent)]
     Gluing(Box<crate::holarchy::GluingDefect>),
