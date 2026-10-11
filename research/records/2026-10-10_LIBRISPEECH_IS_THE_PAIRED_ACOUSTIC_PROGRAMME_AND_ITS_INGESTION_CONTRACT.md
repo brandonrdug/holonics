@@ -1926,3 +1926,11 @@ review pending at the R3 pin]
   - **Every earlier label stands:** `d8`'s whole batch INCOMPLETE; S3 functional conformance with its protocol failure;
     the independent `859bbadc` corpus read INCOMPLETE at its first unit; and the S5 cost read and the full S5 read, both
     launched under S4 before this steering, keep S4.
+- **S5's outcome under S6** (receipt `s5-full-s6/S5_FULL_S6.md`, October 11).
+  - The read completed (exit 0 at 183829086731 ns), and the **fixed acceptance FAILED**.
+  - The swap interaction is positive, `Δ = 21043/2199023255552`. But only one column favours its own audio:
+    transcript 2 is predicted better by audio 1, `Φ_22 − Φ_12 = +7803075357/576460752303423488`.
+  - The `W₀` baseline reads `Δ = 0`, there are no blockers, and the decoded face is a 17-class tie, held, in every arm.
+  - That is a result on this population of two held utterances, with no capability claim either way.
+  - **Memory correction:** the observed process ran in the app scope, with `memory.max = max` up the cgroup tree. My
+    earlier "scope" memory figures were not enforced; the receipt corrects them.
