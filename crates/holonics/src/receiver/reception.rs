@@ -277,8 +277,9 @@ impl JointLaw {
         }
         // [G14] The joint step continues only a word the scheme-specific checker has read: the
         // reference law's candidate is checked against its declared scheme, step and input
-        // (`HolonLaw::checked_advance`) before any of it is published.
-        let checked = self.law.checked_advance(state, input)?;
+        // (`holon::conformance::check_declared_advance`, the free entry no implementation can
+        // stand in for) before any of it is published.
+        let checked = crate::holon::conformance::check_declared_advance(&self.law, state, input)?;
         let advance = &checked.advance;
         if !advance.balance.is_exact() {
             return Err(HolonError::ConformanceFailed {

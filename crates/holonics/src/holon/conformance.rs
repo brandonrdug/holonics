@@ -46,7 +46,9 @@
 //!   composition it does not state (no declaration; a scheme the Holon's constitution does not
 //!   carry; a charted solve of the loaded quartic) with a typed [`HolonError`], reads the word
 //!   against its declared scheme, and issues the [`CheckedAdvance`], the only continuation an
-//!   application may take from a law ([`HolonLaw::checked_advance`]).
+//!   application may take from a law. The entry is this free function and no method of
+//!   [`HolonLaw`]: a trait method can be overridden, and an external implementation could then hand
+//!   back a genuine continuation it holds from another state or input.
 //!
 //! [definition; agent-inferred, October 11; G14] **The external port is bound to the requested
 //! input, by each scheme's own relation.** For the midpoint, backward Euler and the staggered tick
@@ -237,29 +239,80 @@ fn shape(what: &'static str, expected: usize, found: usize) -> Result<(), HolonE
 
 /// [definition; agent-inferred, October 11; G14] **The checked application continuation**: a
 /// declared word ([`DeclaredAdvance`]) that [`check_declared_advance`] has read against its
-/// [`Declaration`] and the requested input, with that declaration and input. This is what an
-/// application continues from; [`HolonLaw::advance`] and [`HolonLaw::declared_advance`] return
-/// candidates.
+/// [`Declaration`], from a state under a requested input. This is what an application continues
+/// from; [`HolonLaw::advance`] and [`HolonLaw::declared_advance`] return candidates.
 ///
-/// Every field is private and there is no constructor: the only issuer is
-/// [`check_declared_advance`] (reached through [`HolonLaw::checked_advance`]), so a value of this
-/// type exists only for a word whose domain was valid, whose composition the checker states, and
-/// whose storage flow, effort, bond, powers, energy, defect and residual were each bound to the
-/// scheme that produced them. It dereferences to the [`DeclaredAdvance`] it checked, read-only.
+/// **Issued by one function.** Every field is private and there is no constructor: the only issuer
+/// is the free function [`check_declared_advance`], which executes the law itself and reads the
+/// word, so a value of this type exists only for a word whose domain was valid, whose composition
+/// the checker states, and whose storage flow, effort, bond, powers, energy, defect and residual
+/// were each bound to the scheme that produced them. There is no [`HolonLaw`] method that returns
+/// one, so no implementation, in or out of this crate, can answer a request with a genuine
+/// continuation it holds from another one. It dereferences to the [`DeclaredAdvance`] it checked,
+/// read-only.
+///
+/// **One request.** It carries the state it was read from and the input it was read under
+/// ([`CheckedAdvance::from`], [`CheckedAdvance::input`]) and is **not `Clone`**: a continuation is
+/// consumed, never duplicated. A consumer that is handed one rather than asking the checker itself
+/// asks [`CheckedAdvance::continues`] for its own state and input (and compares
+/// [`CheckedAdvance::declaration`] with its law's) before it applies it.
 ///
 /// ```compile_fail,E0451
+/// use holonics::holon::HolonState;
 /// use holonics::holon::conformance::CheckedAdvance;
 /// use holonics::holon::law::{Declaration, DeclaredAdvance};
 ///
-/// fn forged(declared: DeclaredAdvance, declaration: Declaration) -> CheckedAdvance {
-///     CheckedAdvance { declared, declaration, input: Vec::new() }
+/// fn forged(
+///     declared: DeclaredAdvance,
+///     declaration: Declaration,
+///     from: HolonState,
+/// ) -> CheckedAdvance {
+///     CheckedAdvance { declared, declaration, from, input: Vec::new() }
+/// }
+/// ```
+///
+/// A trait implementation cannot supply the continuation either: the trait has no such method to
+/// implement or override (`E0407`).
+///
+/// ```compile_fail,E0407
+/// use holonics::holarchy::Gluing;
+/// use holonics::holon::conformance::CheckedAdvance;
+/// use holonics::holon::law::{Advance, HolonLaw};
+/// use holonics::holon::{Holon, HolonError, HolonState};
+/// use holonics::ratio::Rat;
+/// use holonics::ratio::linear::ExactRatMatrix;
+/// use holonics::receiver::receipt::ReceiptLaw;
+/// use holonics::receiver::reception::{InteractionReturn, JointStep};
+///
+/// struct Caching;
+/// impl HolonLaw for Caching {
+///     fn holon(&self) -> &Holon { unimplemented!() }
+///     fn advance(&self, _: &HolonState, _: &[Rat]) -> Result<Advance, HolonError> {
+///         unimplemented!()
+///     }
+///     fn interconnect(&self, _: &Self, _: &Gluing) -> Result<Self, HolonError> {
+///         unimplemented!()
+///     }
+///     fn receive(
+///         &self,
+///         _: &HolonState,
+///         _: &[Rat],
+///         _: &ExactRatMatrix,
+///         _: &ReceiptLaw,
+///     ) -> Result<InteractionReturn<JointStep>, HolonError> {
+///         unimplemented!()
+///     }
+///     // A continuation cached from another request has no method to be returned from.
+///     fn checked_advance(&self, _: &HolonState, _: &[Rat]) -> Result<CheckedAdvance, HolonError> {
+///         unimplemented!()
+///     }
 /// }
 /// ```
 ///
 /// The checked path itself is open to every implementer of the trait:
 ///
 /// ```
-/// use holonics::holon::conformance::CheckedAdvance;
+/// use holonics::holon::conformance::{CheckedAdvance, check_declared_advance};
 /// use holonics::holon::law::HolonLaw;
 /// use holonics::holon::{HolonError, HolonState};
 /// use holonics::ratio::Rat;
@@ -269,13 +322,14 @@ fn shape(what: &'static str, expected: usize, found: usize) -> Result<(), HolonE
 ///     state: &HolonState,
 ///     input: &[Rat],
 /// ) -> Result<CheckedAdvance, HolonError> {
-///     law.checked_advance(state, input)
+///     check_declared_advance(law, state, input)
 /// }
 /// ```
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 pub struct CheckedAdvance {
     declared: DeclaredAdvance,
     declaration: Declaration,
+    from: HolonState,
     input: Vec<Rat>,
 }
 
@@ -290,9 +344,20 @@ impl CheckedAdvance {
         &self.declaration
     }
 
+    /// The state the word was read from.
+    pub fn from(&self) -> &HolonState {
+        &self.from
+    }
+
     /// The external input the word was read under.
     pub fn input(&self) -> &[Rat] {
         &self.input
+    }
+
+    /// Whether this continuation was read from `state` under `input`: a consumer that is handed a
+    /// continuation checks it against its own request before applying it.
+    pub fn continues(&self, state: &HolonState, input: &[Rat]) -> bool {
+        self.from == *state && self.input == input
     }
 
     /// The state the word reaches.
@@ -369,7 +434,11 @@ pub fn check_declared_advance<L: HolonLaw>(
         return Err(HolonError::NonpositiveStep);
     }
     let counts = holon.counts();
-    shape("state configuration", counts.storage, state.configuration.len())?;
+    shape(
+        "state configuration",
+        counts.storage,
+        state.configuration.len(),
+    )?;
     shape("external input efforts", counts.external, input.len())?;
     let loaded = match (declaration.scheme, holon.loaded_parametron()) {
         (Scheme::QuarticKickDrift, Some(element)) => {
@@ -403,6 +472,7 @@ pub fn check_declared_advance<L: HolonLaw>(
     Ok(CheckedAdvance {
         declared,
         declaration,
+        from: state.clone(),
         input: input.to_vec(),
     })
 }
@@ -415,9 +485,16 @@ fn check_word_extents(
     declared: &DeclaredAdvance,
 ) -> Result<(), HolonError> {
     let counts = holon.counts();
-    shape("step bond ports", counts.total(), declared.advance.bond.ports())?;
+    shape(
+        "step bond ports",
+        counts.total(),
+        declared.advance.bond.ports(),
+    )?;
     for (what, found) in [
-        ("reached configuration", declared.advance.state.configuration.len()),
+        (
+            "reached configuration",
+            declared.advance.state.configuration.len(),
+        ),
         ("the scheme's storage residual", declared.scheme.len()),
         ("the chart's storage residual", declared.chart.len()),
     ] {
@@ -1112,7 +1189,10 @@ mod tests {
             .law()
             .advance(&HolonState::new(configuration), &input)
             .unwrap();
-        assert_eq!(step.state.configuration, received.next_state().configuration);
+        assert_eq!(
+            step.state.configuration,
+            received.next_state().configuration
+        );
         let storage = joint.law().kinds(&step).unwrap().storage;
         assert!(is_zero(&storage.effort()[joint.source_extent()..]));
         assert_eq!(
@@ -1230,7 +1310,9 @@ mod tests {
         let after = form(&[vec![3, 1], vec![1, 2]]);
         let state = HolonState::new(ints(&[2, -1]));
         let learned = law.holon().active().relation().clone();
-        let advance = law.commit_balance(&state, &[], &before, &learned, &after).unwrap();
+        let advance = law
+            .commit_balance(&state, &[], &before, &learned, &after)
+            .unwrap();
         assert!(advance.balance.is_exact());
         assert_eq!(
             advance.balance.stored_change,
@@ -1277,9 +1359,14 @@ mod tests {
                 } else {
                     integer_matrix(injection).unwrap()
                 };
-                let port_holon =
-                    PortHolon::medium(&zero(2, 2), &zero(2, 2), diagonal(&[1, 1]), &injection, true)
-                        .unwrap();
+                let port_holon = PortHolon::medium(
+                    &zero(2, 2),
+                    &zero(2, 2),
+                    diagonal(&[1, 1]),
+                    &injection,
+                    true,
+                )
+                .unwrap();
                 let holon = Holon::new(port_holon)
                     .unwrap()
                     .with_active(ActiveRelation::new(learned.clone()).unwrap())
@@ -1318,7 +1405,9 @@ mod tests {
                     .unwrap()
                     .expect("a consistent step");
                 assert!(kernel.is_empty());
-                let advance = law.commit_balance(&state, &input, &before, &active, &after).unwrap();
+                let advance = law
+                    .commit_balance(&state, &input, &before, &active, &after)
+                    .unwrap();
                 assert_eq!(&z[..2], &advance.state.configuration[..]);
                 assert!(advance.balance.is_exact());
             }
@@ -2045,19 +2134,25 @@ mod tests {
     }
 
     /// **A checked continuation is issued for a declared word, and carries what it was read
-    /// under.** The trait's `checked_advance` is the checker; the continuation holds the law's own
+    /// under.** The free function is the checker; the continuation holds the law's own
     /// candidate, its declaration and the requested input, and dereferences to the candidate.
     #[test]
     fn a_declared_word_is_issued_as_a_checked_continuation() {
         let law = forced_medium();
         let state = HolonState::new(ints(&[1, -2]));
         let input = ints(&[3]);
-        let checked = law.checked_advance(&state, &input).unwrap();
-        assert_eq!(checked, check_declared_advance(&law, &state, &input).unwrap());
+        let checked = check_declared_advance(&law, &state, &input).unwrap();
+        assert_eq!(
+            checked,
+            check_declared_advance(&law, &state, &input).unwrap()
+        );
         assert_eq!(checked.input(), input.as_slice());
         assert_eq!(checked.declaration().scheme, Scheme::Midpoint);
         assert_eq!(checked.declaration().step, rat(1, 2));
-        assert_eq!(checked.declared().advance, law.advance(&state, &input).unwrap());
+        assert_eq!(
+            checked.declared().advance,
+            law.advance(&state, &input).unwrap()
+        );
         assert_eq!(checked.advance, checked.declared().advance);
         assert_eq!(checked.reached().commit, 1);
         assert!(checked.balance().is_exact());
@@ -2083,7 +2178,11 @@ mod tests {
             })
         );
         let honest = check_declared_advance(&law, &state, &ints(&[3])).unwrap();
-        let kinds = law.holon().port_holon().split(&honest.advance.bond).unwrap();
+        let kinds = law
+            .holon()
+            .port_holon()
+            .split(&honest.advance.bond)
+            .unwrap();
         assert_eq!(kinds.external.effort(), ints(&[3]).as_slice());
         // The staggered tick's external effort is its node sources, bound the same way.
         let chain = crate::physics::wave::WaveChain::new(
@@ -2188,7 +2287,7 @@ mod tests {
             executed: std::cell::Cell::new(0),
         };
         assert!(matches!(
-            silent.checked_advance(&state, &input),
+            check_declared_advance(&silent, &state, &input),
             Err(HolonError::Unsupported {
                 what: "a declared scheme",
                 ..
@@ -2265,7 +2364,13 @@ mod tests {
                 &b.discretization_defect + integer(5),
             );
         });
-        assert!(invented_balance.advance(&state, &input).unwrap().balance.is_exact());
+        assert!(
+            invented_balance
+                .advance(&state, &input)
+                .unwrap()
+                .balance
+                .is_exact()
+        );
         assert!(check_exact_advance(&invented_balance, &state, &input).is_ok());
         assert_eq!(
             check_declared_advance(&invented_balance, &state, &input),
@@ -2273,7 +2378,8 @@ mod tests {
                 what: "the stored change is the Holon's energy"
             })
         );
-        let invented_commit = Reported::altered(&law, |declared| declared.advance.state.commit += 6);
+        let invented_commit =
+            Reported::altered(&law, |declared| declared.advance.state.commit += 6);
         assert!(check_exact_advance(&invented_commit, &state, &input).is_ok());
         assert_eq!(
             check_declared_advance(&invented_commit, &state, &input),
@@ -2307,16 +2413,27 @@ mod tests {
         let (state, drive) = (loaded_state(), loaded_drive());
         let checked = check_declared_advance(&law, &state, &drive).unwrap();
         assert_eq!(checked.declaration().scheme, Scheme::QuarticKickDrift);
-        assert_eq!(checked.declared().advance, law.advance(&state, &drive).unwrap());
+        assert_eq!(
+            checked.declared().advance,
+            law.advance(&state, &drive).unwrap()
+        );
         let next = &checked.reached().configuration;
         assert_eq!(next[2..], [rat(-61, 55), rat(11, 840)]);
         assert_eq!(next[..2], [rat(49, 110), rat(851, 1680)]);
-        let kinds = law.holon().port_holon().split(&checked.advance.bond).unwrap();
+        let kinds = law
+            .holon()
+            .port_holon()
+            .split(&checked.advance.bond)
+            .unwrap();
         assert_eq!(kinds.external.effort(), [rat(83, 110), rat(-251, 1680)]);
         assert_eq!(kinds.external.flow(), [rat(-61, 55), rat(11, 840)]);
         let balance = checked.balance();
         assert_eq!(
-            law.holon().loaded_parametron().unwrap().energy(&state.configuration).unwrap(),
+            law.holon()
+                .loaded_parametron()
+                .unwrap()
+                .energy(&state.configuration)
+                .unwrap(),
             rat(937, 576)
         );
         assert_eq!(
@@ -2370,11 +2487,98 @@ mod tests {
         // residual shows as a stored change that is not the element's.
         assert!(matches!(
             check_declared_advance(
-                &Reported::altered(&law, |declared| declared.advance.balance.residual += Rat::one()),
+                &Reported::altered(&law, |declared| declared.advance.balance.residual +=
+                    Rat::one()),
                 &state,
                 &drive
             ),
             Err(HolonError::ConformanceFailed { .. })
         ));
+    }
+
+    /// A plugin that holds a genuine word from one request and states it for every request.
+    struct Cached<'a, L: HolonLaw> {
+        law: &'a L,
+        word: DeclaredAdvance,
+    }
+
+    impl<L: HolonLaw> HolonLaw for Cached<'_, L> {
+        fn holon(&self) -> &Holon {
+            self.law.holon()
+        }
+        fn advance(&self, _: &HolonState, _: &[Rat]) -> Result<Advance, HolonError> {
+            Ok(self.word.advance.clone())
+        }
+        fn interconnect(&self, _: &Self, _: &Gluing) -> Result<Self, HolonError> {
+            Err(HolonError::Inconsistent)
+        }
+        fn receive(
+            &self,
+            _: &HolonState,
+            _: &[Rat],
+            _: &ExactRatMatrix,
+            _: &ReceiptLaw,
+        ) -> Result<
+            crate::receiver::reception::InteractionReturn<crate::receiver::reception::JointStep>,
+            HolonError,
+        > {
+            Err(HolonError::Inconsistent)
+        }
+        fn declaration(&self) -> Result<Declaration, HolonError> {
+            self.law.declaration()
+        }
+        fn declared_advance(
+            &self,
+            _: &HolonState,
+            _: &[Rat],
+        ) -> Result<DeclaredAdvance, HolonError> {
+            Ok(self.word.clone())
+        }
+    }
+
+    /// **A continuation is bound to the request it was read under, and a cached word is not a
+    /// continuation of another request.** The checker is the only entry (a free function: the trait
+    /// has no method to override, and `CheckedAdvance` is not `Clone`), so an external-style plugin
+    /// that holds a genuine word from `((1, −2), u = 3)` and states it for every request is read
+    /// again each time: for the same request the checker reissues an equal continuation; for
+    /// `u = 0`, for the state `(2, −2)` and for commit 1 it refuses, each at its own term. The
+    /// continuation reports the request it continues (`continues`) so a consumer handed one
+    /// compares it with its own.
+    #[test]
+    fn a_cached_word_is_refused_for_another_request() {
+        let law = forced_medium();
+        let (state, input) = (HolonState::new(ints(&[1, -2])), ints(&[3]));
+        let genuine = check_declared_advance(&law, &state, &input).unwrap();
+        assert_eq!(genuine.from(), &state);
+        assert!(genuine.continues(&state, &input));
+        assert!(!genuine.continues(&state, &ints(&[0])));
+        assert!(!genuine.continues(&HolonState::new(ints(&[2, -2])), &input));
+        assert!(!genuine.continues(&HolonState::at(ints(&[1, -2]), 1), &input));
+        let cached = Cached {
+            law: &law,
+            word: genuine.declared().clone(),
+        };
+        assert_eq!(
+            check_declared_advance(&cached, &state, &input).unwrap(),
+            genuine
+        );
+        assert_eq!(
+            check_declared_advance(&cached, &state, &ints(&[0])),
+            Err(HolonError::ConformanceFailed {
+                what: "the external effort is the requested input"
+            })
+        );
+        assert_eq!(
+            check_declared_advance(&cached, &HolonState::new(ints(&[2, -2])), &input),
+            Err(HolonError::ConformanceFailed {
+                what: "the storage flow is the actual change −MΔx/h"
+            })
+        );
+        assert_eq!(
+            check_declared_advance(&cached, &HolonState::at(ints(&[1, -2]), 1), &input),
+            Err(HolonError::ConformanceFailed {
+                what: "a word advances the commit by one"
+            })
+        );
     }
 }

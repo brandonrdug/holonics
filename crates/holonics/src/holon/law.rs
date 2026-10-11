@@ -49,20 +49,22 @@
 //! implementer, in or out of this crate, can write. They are **candidates**, valid as a law's own
 //! statement of its word and checked by nothing until the scheme-specific checker reads them. A
 //! word an application continues from is the checker's issue, the
-//! [`CheckedAdvance`](crate::holon::conformance::CheckedAdvance) of
-//! [`HolonLaw::checked_advance`]: it has private fields and no public constructor, it is issued
-//! only by `holon::conformance::check_declared_advance` (the word read against its declared scheme,
-//! step, solve and input), and a composition the checker does not state (no declaration, a scheme
-//! the Holon's constitution does not carry, a charted loaded solve) is refused with a typed
-//! [`HolonError`] before any continuation exists. The trait stays implementable outside the crate;
-//! no scheme is forced on a medium, and no universal midpoint stands in for a scheme the checker
-//! does not state.
+//! [`CheckedAdvance`](crate::holon::conformance::CheckedAdvance) of the free function
+//! [`check_declared_advance`](crate::holon::conformance::check_declared_advance): it has private
+//! fields and no public constructor, it is issued only by that function (the word read against its
+//! declared scheme, step, solve and input), and a composition the checker does not state (no
+//! declaration, a scheme the Holon's constitution does not carry, a charted loaded solve) is refused
+//! with a typed [`HolonError`] before any continuation exists. The entry is a free function, not a
+//! method of [`HolonLaw`]: a trait method can be overridden, and an external implementation could
+//! then return a genuine continuation it holds from another state or input. The trait stays
+//! implementable outside the crate for its candidates; no scheme is forced on a medium, and no
+//! universal midpoint stands in for a scheme the checker does not state.
 //!
 //! | Lean | Rust |
 //! |---|---|
 //! | `advance_law`, `midpoint_balance` | [`ReferenceHolon`] with [`Scheme::Midpoint`] |
 //! | owed in #62: the descriptor midpoint balance beside `advance_law` | [`crate::holon::Holon::with_mass`], [`ReferenceHolon::prepare_commit`] |
-//! | owed in #62: the declared-residual balance (scheme and chart terms) | [`DeclaredAdvance`], [`HolonLaw::declared_advance`], read by [`HolonLaw::checked_advance`] |
+//! | owed in #62: the declared-residual balance (scheme and chart terms) | [`DeclaredAdvance`], [`HolonLaw::declared_advance`], read by [`check_declared_advance`](crate::holon::conformance::check_declared_advance) |
 //! | `Physics/Wave/Energy.energy_balance` (the staggered energy) | [`Scheme::Staggered`] (`physics::wave::WaveChain`) |
 //! | `backwardEuler_balance`, `backwardEuler_defect_witness` | [`Scheme::BackwardEuler`] |
 //! | `commit_balance`, `deposition_work` | [`ReferenceHolon::commit_balance`] (the balance at explicit material; adoption is [`crate::receiver::reception::continuation::JointProducer::return_storage`]'s) |
@@ -78,7 +80,6 @@ use crate::ratio::Rat;
 use num_traits::{One, Zero};
 
 use crate::holarchy::Gluing;
-use crate::holon::conformance::CheckedAdvance;
 use crate::holon::dirac::DiracStructure;
 use crate::holon::element::ResistiveRelation;
 use crate::holon::port::Bond;
@@ -212,7 +213,8 @@ pub struct Declaration {
 ///
 /// [definition; agent-inferred, October 11; G14] **A candidate, not a continuation.** The fields are
 /// public so that any implementer, in or out of the crate, states its word; the statement is a claim
-/// until [`HolonLaw::checked_advance`] reads it against the law's declaration. Nothing that continues
+/// until [`check_declared_advance`](crate::holon::conformance::check_declared_advance) reads it against the
+/// law's declaration. Nothing that continues
 /// a word consumes a bare [`DeclaredAdvance`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DeclaredAdvance {
@@ -226,7 +228,7 @@ impl DeclaredAdvance {
     /// An advance whose bond is **claimed** admitted as it stands: both residuals zero, bound zero.
     /// The claim is the caller's; the checker refuses a bond that `D` does not contain, an exact
     /// solve that left a chart term, and a scheme that owes a residual of its own
-    /// ([`HolonLaw::checked_advance`]).
+    /// ([`check_declared_advance`](crate::holon::conformance::check_declared_advance)).
     pub fn admitted(advance: Advance, storage: usize) -> Self {
         Self {
             advance,
@@ -243,7 +245,7 @@ impl DeclaredAdvance {
 /// this type is what a law *states*, not what any reader has verified. A balance that closes
 /// ([`EnergyBalance::is_exact`]) says the stated terms sum, not that they are the law's: the reached
 /// state, the commit, the bond and every term are the producer's own. The word an application
-/// continues from is [`CheckedAdvance`].
+/// continues from is [`CheckedAdvance`](crate::holon::conformance::CheckedAdvance).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Advance {
     pub state: HolonState,
@@ -271,8 +273,9 @@ pub trait HolonLaw {
     /// [definition; agent-inferred, October 11; G14] **Scope: the raw one-step algebra.** The
     /// returned [`Advance`] is a candidate: the law's own statement of its word, valid as that and
     /// checked by nothing here. A caller that continues the word (adopts the reached state, hands it
-    /// to another owner, books its balance) takes it from [`HolonLaw::checked_advance`], which reads
-    /// it against [`HolonLaw::declaration`] and issues a
+    /// to another owner, books its balance) takes it from
+    /// [`check_declared_advance`](crate::holon::conformance::check_declared_advance), which reads it
+    /// against [`HolonLaw::declaration`] and issues a
     /// [`CheckedAdvance`](crate::holon::conformance::CheckedAdvance), or refuses with a typed
     /// [`HolonError`].
     fn advance(&self, state: &HolonState, input: &[Rat]) -> Result<Advance, HolonError>;
@@ -325,7 +328,9 @@ pub trait HolonLaw {
     /// the scheme's and the solve's storage-equation residuals and the solve's certified bound
     /// ([`DeclaredAdvance`]), so the balance's defect and residual are read against what produced
     /// them (`holon::conformance::check_declared_advance`). Like [`HolonLaw::advance`] it is a
-    /// candidate; [`HolonLaw::checked_advance`] is the reading that issues a continuation.
+    /// candidate; [`check_declared_advance`](crate::holon::conformance::check_declared_advance) is the
+    /// reading that issues a continuation, and it is a free function so that no implementation can
+    /// stand in for it.
     fn declared_advance(
         &self,
         state: &HolonState,
@@ -336,26 +341,6 @@ pub trait HolonLaw {
             what: "a declared advance",
             reason: "this law does not state its step's residuals",
         })
-    }
-
-    /// [definition; agent-inferred, October 11; G14] **The checked continuation**: this law's
-    /// declared word read against its declaration, its input and its Holon's constitution by the
-    /// scheme-specific checker (`holon::conformance::check_declared_advance`), issued as a
-    /// [`CheckedAdvance`] that only that checker can construct. A law that declares nothing, a
-    /// scheme its constitution does not carry, a nonpositive step, an input or state of the wrong
-    /// extent, an external effort that is not the requested input (the loaded quartic's is
-    /// `input − ω/Y`), or a word that does not satisfy its scheme's equations is refused with a typed
-    /// [`HolonError`] before any continuation exists. An implementer cannot forge the result by
-    /// overriding this method: [`CheckedAdvance`] has no public constructor.
-    fn checked_advance(
-        &self,
-        state: &HolonState,
-        input: &[Rat],
-    ) -> Result<CheckedAdvance, HolonError>
-    where
-        Self: Sized,
-    {
-        crate::holon::conformance::check_declared_advance(self, state, input)
     }
 
     /// **pullback**: a coarse effort (covector) returns to the fine ports by `Pᵀ`
@@ -590,7 +575,7 @@ impl ReferenceHolon {
     /// Holon's* [`Holon::storage_at`] (its declared form or pump schedule), not the `Q'` supplied
     /// here, so the state is not evidence that any continuation adopted `Q'`. The word the law
     /// itself continues is [`HolonLaw::advance`] (its own scheduled next storage, read by
-    /// [`HolonLaw::checked_advance`]); a deposit that is adopted and bound to its producer, source
+    /// [`check_declared_advance`](crate::holon::conformance::check_declared_advance)); a deposit that is adopted and bound to its producer, source
     /// and clock is [`crate::receiver::reception::continuation::JointProducer::return_storage`], and
     /// a solved joint step is [`crate::receiver::reception::JointStep`] (with
     /// [`crate::receiver::reception::continuation::JointProducer::interact`]). The Lean statement is
