@@ -728,8 +728,44 @@ pub struct ComparePhase {
 /// this very comparison, from its own material, pending read and opening, never a caller's.
 #[derive(Clone, Debug)]
 pub struct Comparison {
-    core: std::sync::Arc<ComparisonCore>,
+    /// Shared, so a clone is this very comparison (one identity); the issuance is not `Clone`.
+    issuance: std::sync::Arc<ComparisonIssuance>,
 }
+
+/// [definition; agent-inferred, October 11; the common issuance, `receiver::reception::comparison`]
+/// **The HNN comparison's provenance**: the resident occurrence its loan named (none for a comparison
+/// issued without a loan, whose deposits no resident stages) and the commit of the published material
+/// it read. Two are the same producer on the same present law exactly when both are equal: an
+/// occurrence is issued and never constructed outside its owner (G14), and a commit is that resident's
+/// own publication count.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct ComparisonProvenance {
+    pub(crate) occurrence: Option<Occurrence>,
+    pub(crate) commit: u64,
+}
+
+impl crate::receiver::reception::comparison::Provenance for ComparisonProvenance {
+    fn same(&self, other: &Self) -> bool {
+        self == other
+    }
+}
+
+/// The HNN comparison as the common issuance: its provenance, no separate chart (the receiving phases
+/// and targets are the core's, checked by the adapter law), its commit as declaration, and its core.
+pub(crate) type ComparisonIssuance = crate::receiver::reception::comparison::Issuance<
+    ComparisonProvenance,
+    (),
+    u64,
+    ComparisonCore,
+>;
+
+/// The identity witness a return and a deposit carry of the comparison they were composed under.
+pub(crate) type ComparisonWitness = crate::receiver::reception::comparison::IssuanceWitness<
+    ComparisonProvenance,
+    (),
+    u64,
+    ComparisonCore,
+>;
 
 /// The issued comparison's parts and producer.
 #[derive(Debug)]
@@ -751,22 +787,27 @@ pub(crate) struct ComparisonCore {
 impl Comparison {
     /// The compared targets.
     pub fn targets(&self) -> &[usize] {
-        &self.core.targets
+        &self.issuance.payload().targets
     }
 
     /// The constitution commit the comparison read.
     pub fn commit(&self) -> u64 {
-        self.core.material.commit()
+        self.issuance.payload().material.commit()
     }
 
     /// The faces it compared.
     pub fn faces(&self) -> &Faces {
-        &self.core.faces
+        &self.issuance.payload().faces
     }
 
     /// The shared core a return binds to.
-    pub(crate) fn core(&self) -> &std::sync::Arc<ComparisonCore> {
-        &self.core
+    pub(crate) fn core(&self) -> &ComparisonCore {
+        self.issuance.payload()
+    }
+
+    /// The identity witness of this comparison, for the return and deposit composed under it.
+    pub(crate) fn witness(&self) -> ComparisonWitness {
+        self.issuance.witness()
     }
 
     /// Refused unless `back` was bound to this very comparison (its occurrence) and its source is
@@ -775,18 +816,19 @@ impl Comparison {
         &self,
         back: &WordReturn,
     ) -> Result<Option<crate::hnn::port::ReturnRequest>, HnnError> {
-        let same_source = back.reads.len() == self.core.covector.logits().len()
+        let core = self.issuance.payload();
+        let same_source = back.reads.len() == core.covector.logits().len()
             && back
                 .reads
                 .iter()
-                .zip(self.core.covector.logits())
+                .zip(core.covector.logits())
                 .all(|((_, gradient), logits)| gradient == logits);
         let bound = back
             .binding
             .as_ref()
-            .filter(|binding| std::sync::Arc::ptr_eq(&binding.comparison, &self.core));
+            .filter(|binding| binding.comparison.witnesses(&self.issuance));
         match bound {
-            Some(_) if same_source => Ok(self.core.request.clone()),
+            Some(_) if same_source => Ok(core.request.clone()),
             _ => Err(HnnError::Unadmitted {
                 reason: "a return is composed only under the comparison it was bound to, from that comparison's covector (G14)",
             }),
@@ -852,18 +894,28 @@ pub(crate) fn compare_phase_for(
         },
     );
     let (scored, holon, covector) = rest?;
+    let provenance = ComparisonProvenance {
+        occurrence: request.as_ref().map(|request| request.pending.resident()),
+        commit: constitution.commit(),
+    };
     let comparison = Comparison {
-        core: std::sync::Arc::new(ComparisonCore {
-            field: field.clone(),
-            targets: classes.clone(),
-            steps: scored.steps.clone(),
-            covector: covector.clone(),
-            ratio: ratio.clone(),
-            material: std::sync::Arc::new(constitution.clone()),
-            opening: opening.clone(),
-            faces: against.faces.clone(),
-            request,
-        }),
+        issuance: std::sync::Arc::new(ComparisonIssuance::issue(
+            provenance,
+            (),
+            constitution.commit(),
+            num_bigint::BigUint::from(constitution.commit()),
+            ComparisonCore {
+                field: field.clone(),
+                targets: classes.clone(),
+                steps: scored.steps.clone(),
+                covector: covector.clone(),
+                ratio: ratio.clone(),
+                material: std::sync::Arc::new(constitution.clone()),
+                opening: opening.clone(),
+                faces: against.faces.clone(),
+                request,
+            },
+        )),
     };
     Ok(ComparePhase {
         tree_grain: tree_grain?,
@@ -4005,7 +4057,10 @@ pub fn compose(back: &WordReturn, comparison: &Comparison) -> Result<(Pullback, 
         &core.targets,
         &core.steps,
     )?;
-    Ok((pullback, deposit.requested(request)))
+    Ok((
+        pullback,
+        deposit.requested(request).compared_under(comparison.witness()),
+    ))
 }
 
 /// [`compose`]'s law on caller-supplied targets and receiving steps: crate-private, for the owners

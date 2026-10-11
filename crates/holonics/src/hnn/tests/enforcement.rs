@@ -239,12 +239,18 @@ fn a_return_is_composed_only_under_its_own_comparison() {
     assert!(matches!(compose(&raw, &a.comparison), Err(HnnError::Unadmitted { .. })));
     let back = raw.bound_to(&a.comparison);
     let (_, deposit) = compose(&back, &a.comparison).unwrap();
+    // The common issuance (`receiver::reception::comparison`): the deposit carries the witness of
+    // the very comparison it was composed under, which its publication checks; an equal-valued
+    // comparison issued again is another issuance, and the witness does not witness it.
+    let witness = deposit.comparison_witness().expect("composed under a comparison");
+    assert!(witness == &a.comparison.witness());
     assert!(deposit.produced_on(&theta));
     assert!(matches!(compose(&back, &b.comparison), Err(HnnError::Unadmitted { .. })));
     // A second comparison with the same targets on the same read is another occurrence.
     let again = compared(&theta, &pending, &[2, 1]);
     assert_eq!(again.covector, a.covector);
     assert!(matches!(compose(&back, &again.comparison), Err(HnnError::Unadmitted { .. })));
+    assert!(witness != &again.comparison.witness(), "an equal comparison issued again is another issuance");
     // Cross-producer reuse at the same commit and anchor: another source moment's pending read.
     let c = compared(&theta, &other, &[2, 1]);
     assert!(matches!(compose(&back, &c.comparison), Err(HnnError::Unadmitted { .. })));

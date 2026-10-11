@@ -44,11 +44,12 @@
 //! and clock (`Arc` pointers), equality of the receiver chart, equality of the baseline in `answer`,
 //! and, for `recompare`, equality of the declaration, chart and baseline.
 //!
-//! The first and only consumer today is the acoustic cross-medium passage. The HNN keeps its own
-//! `Comparison` (`hnn::reference`), sealed and Field-specific with asynchronous issuer staging; it
-//! shares with the passage only the lobe/grain halving law (`holon::deposition`). The HNN's adoption
-//! of [`IssuedComparison`] is open, and its missing term is named: the provenance core of its
-//! comparison would hold an issued comparison. The comparison deliberately does not bind the
+//! The issuance itself is the common owner [`super::comparison`] (`Issuance`, `IssuanceReturn`,
+//! `check_publication`); [`IssuedComparison`] and [`ComparisonReturn`] are its joint-producer
+//! instance (the producer's law, source and clock as provenance, [`JointChart`] as chart). Its
+//! consumers: the acoustic cross-medium passage here, and the HNN's `Comparison` (`hnn::reference`),
+//! whose provenance is its resident occurrence and published material and whose adapter law keeps
+//! its asynchronous issuer staging and opening checks. The comparison deliberately does not bind the
 //! opening commit that the HNN's `Comparison` binds: a consumer whose motion is linear in state and
 //! source has a news independent of the carried opening, and says so by checking it where it issues.
 //! The reading it was issued at is kept ([`IssuedComparison::opened`]) and is not enforced.
@@ -59,6 +60,7 @@ use std::sync::Arc;
 use num_bigint::BigUint;
 
 use super::*;
+use super::comparison::{Issuance, IssuanceReturn, Provenance, check_publication};
 use crate::holon::deposition::CommittedEnergyBound;
 use crate::holon::element::storage_energy;
 use crate::navigator::Clock;
@@ -352,79 +354,48 @@ impl<S> JointProducer<S> {
 
 /// What a producer issued: the producer's identities, the consumer's declaration of the producing
 /// law, the receiver chart, the clock reading it was issued at, the baseline and the payload.
-#[derive(Debug)]
-struct Issued<S, K, D> {
-    producer: JointProducer<S>,
-    declaration: K,
+/// [definition; agent-inferred, October 11] **The joint producer's chart of a comparison**: the receipt
+/// law that reads it, and the comparison's baseline `φ`, as issued.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct JointChart {
     receipt: ReceiptLaw,
-    opened: BigUint,
     baseline: Rat,
-    payload: D,
 }
 
-/// [definition; agent-inferred, October 11] **A comparison issued by a producer** (module header).
-/// It is neither `Clone` nor `Copy`: a return answers the issued comparison by identity, never an
-/// equal value.
-#[derive(Debug)]
-pub struct IssuedComparison<S, K, D> {
-    issued: Arc<Issued<S, K, D>>,
-}
+/// [definition; agent-inferred, October 11] **A comparison issued by a joint producer**: the common
+/// issuance ([`super::comparison::Issuance`]) under the producer's law, source and clock identities, read
+/// through its [`JointChart`].
+pub type IssuedComparison<S, K, D> = Issuance<JointProducer<S>, JointChart, K, D>;
 
-impl<S, K, D> IssuedComparison<S, K, D> {
-    /// The consumer's declaration of the law the comparison was produced under.
-    pub fn declaration(&self) -> &K {
-        &self.issued.declaration
+/// [definition; agent-inferred, October 11] **A return issued for a joint producer's comparison**
+/// ([`super::comparison::IssuanceReturn`]).
+pub type ComparisonReturn<S, K, D, R> = IssuanceReturn<JointProducer<S>, JointChart, K, D, R>;
+
+impl<S> Provenance for JointProducer<S> {
+    /// The same law, source and clock, by identity.
+    fn same(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.law, &other.law)
+            && Arc::ptr_eq(&self.source, &other.source)
+            && Arc::ptr_eq(&self.clock, &other.clock)
     }
+}
 
+impl<S, K, D> Issuance<JointProducer<S>, JointChart, K, D> {
     /// The comparison's baseline `φ`, as issued.
     pub fn baseline(&self) -> &Rat {
-        &self.issued.baseline
+        &self.chart().baseline
     }
 
-    /// The consumer's differential payload.
-    pub fn payload(&self) -> &D {
-        &self.issued.payload
-    }
-
-    /// The receiver chart that reads the comparison.
+    /// The receipt law that reads the comparison.
     pub fn receipt(&self) -> &ReceiptLaw {
-        &self.issued.receipt
-    }
-
-    /// The bound clock's reading when the comparison was issued (not enforced; module header).
-    pub fn opened(&self) -> &BigUint {
-        &self.issued.opened
+        &self.chart().receipt
     }
 }
 
-/// [definition; agent-inferred, October 11] **A return issued for a comparison** (module header):
-/// the comparison it answers (by identity) and the consumer's return payload. It is neither `Clone`
-/// nor `Copy`, and [`JointProducer::return_storage_under`] consumes it.
-#[derive(Debug)]
-pub struct ComparisonReturn<S, K, D, R> {
-    issued: Arc<Issued<S, K, D>>,
-    payload: R,
-}
-
-impl<S, K, D, R> ComparisonReturn<S, K, D, R> {
-    /// The answered comparison's differential payload.
-    pub fn comparison_payload(&self) -> &D {
-        &self.issued.payload
-    }
-
+impl<S, K, D, R> IssuanceReturn<JointProducer<S>, JointChart, K, D, R> {
     /// The answered comparison's baseline.
     pub fn baseline(&self) -> &Rat {
-        &self.issued.baseline
-    }
-
-    /// The consumer's return payload.
-    pub fn payload(&self) -> &R {
-        &self.payload
-    }
-
-    /// Whether this return answers `comparison` (by identity, never by equal value).
-    pub fn answers(&self, comparison: &IssuedComparison<S, K, D>) -> bool {
-        Arc::ptr_eq(&self.issued, &comparison.issued)
+        &self.comparison_chart().baseline
     }
 }
 
@@ -432,42 +403,25 @@ impl<S> JointProducer<S> {
     /// Whether this producer, on its present law, source and clock, issued `comparison`. A
     /// storage successor is a new law, so a comparison of the predecessor is no longer its.
     pub fn issued<K, D>(&self, comparison: &IssuedComparison<S, K, D>) -> bool {
-        let issuer = &comparison.issued.producer;
-        Arc::ptr_eq(&self.law, &issuer.law)
-            && Arc::ptr_eq(&self.source, &issuer.source)
-            && Arc::ptr_eq(&self.clock, &issuer.clock)
+        comparison.issued_by(self)
     }
 
-    fn check_issued<K, D>(
+    fn check_issued(
         &self,
-        comparison: &IssuedComparison<S, K, D>,
-        reached: &BoundJointState<S>,
-        source: &Arc<S>,
-        clock: &Arc<Clock>,
-        receipt: &ReceiptLaw,
-    ) -> Result<(), HolonError> {
-        self.check_issued_for(&comparison.issued, reached, source, clock, receipt)
-    }
-
-    fn check_issued_for<K, D>(
-        &self,
-        issued: &Arc<Issued<S, K, D>>,
+        issued_by: bool,
+        chart: &JointChart,
         reached: &BoundJointState<S>,
         source: &Arc<S>,
         clock: &Arc<Clock>,
         receipt: &ReceiptLaw,
     ) -> Result<(), HolonError> {
         self.check_reached(reached, source, clock)?;
-        let issuer = &issued.producer;
-        if !(Arc::ptr_eq(&self.law, &issuer.law)
-            && Arc::ptr_eq(&self.source, &issuer.source)
-            && Arc::ptr_eq(&self.clock, &issuer.clock))
-        {
+        if !issued_by {
             return Err(HolonError::ConformanceFailed {
                 what: "the comparison was issued by this producer on its present law",
             });
         }
-        if issued.receipt != *receipt {
+        if chart.receipt != *receipt {
             return Err(HolonError::ConformanceFailed {
                 what: "the comparison is read through the receiver chart that issued it",
             });
@@ -483,16 +437,16 @@ impl<S> JointProducer<S> {
         baseline: Rat,
         payload: D,
     ) -> IssuedComparison<S, K, D> {
-        IssuedComparison {
-            issued: Arc::new(Issued {
-                producer: self.clone(),
-                declaration,
+        Issuance::issue(
+            self.clone(),
+            JointChart {
                 receipt: receipt.clone(),
-                opened: reached.clock.ticks(),
                 baseline,
-                payload,
-            }),
-        }
+            },
+            declaration,
+            reached.clock.ticks(),
+            payload,
+        )
     }
 
     /// **Issue a comparison** at the reached state: bound to this producer's law, source and clock,
@@ -530,17 +484,17 @@ impl<S> JointProducer<S> {
         payload: D,
     ) -> Result<IssuedComparison<S, K, D>, HolonError> {
         self.check_reached(reached, source, clock)?;
-        if foreign.issued.declaration != declaration {
+        if *foreign.declaration() != declaration {
             return Err(HolonError::ConformanceFailed {
                 what: "a current-producer comparison re-issues a comparison of an equal declaration",
             });
         }
-        if foreign.issued.receipt != *receipt {
+        if *foreign.receipt() != *receipt {
             return Err(HolonError::ConformanceFailed {
                 what: "a current-producer comparison is read through the receiver chart that issued the original",
             });
         }
-        if foreign.issued.baseline != baseline {
+        if *foreign.baseline() != baseline {
             return Err(HolonError::ConformanceFailed {
                 what: "a current-producer comparison has the baseline the original issued",
             });
@@ -561,22 +515,27 @@ impl<S> JointProducer<S> {
         baseline: &Rat,
         payload: R,
     ) -> Result<ComparisonReturn<S, K, D, R>, HolonError> {
-        self.check_issued(comparison, reached, source, clock, receipt)?;
-        if comparison.issued.baseline != *baseline {
+        self.check_issued(
+            comparison.issued_by(self),
+            comparison.chart(),
+            reached,
+            source,
+            clock,
+            receipt,
+        )?;
+        if comparison.baseline() != baseline {
             return Err(HolonError::ConformanceFailed {
                 what: "a return reads the baseline its comparison issued",
             });
         }
-        Ok(ComparisonReturn {
-            issued: Arc::clone(&comparison.issued),
-            payload,
-        })
+        Ok(comparison.answering(payload))
     }
 
     /// **The publication check**: refused unless `answered` answers a comparison this producer issued
     /// (its law, source and clock identities) on its present law, through the receiver chart
-    /// `receipt`, with `reached` bound to this producer. A consumer that stages a publication at
-    /// another call calls it where it publishes; [`Self::return_storage_under`] calls it.
+    /// `receipt`, with `reached` bound to this producer. The common law is
+    /// [`super::comparison::check_publication`]; this adds the joint producer's reached-state binding.
+    /// [`Self::return_storage_under`] calls it.
     pub fn check_publication<K, D, R>(
         &self,
         answered: &ComparisonReturn<S, K, D, R>,
@@ -585,7 +544,17 @@ impl<S> JointProducer<S> {
         clock: &Arc<Clock>,
         receipt: &ReceiptLaw,
     ) -> Result<(), HolonError> {
-        self.check_issued_for(&answered.issued, reached, source, clock, receipt)
+        self.check_issued(
+            answered.issued_by(self),
+            answered.comparison_chart(),
+            reached,
+            source,
+            clock,
+            receipt,
+        )?;
+        let chart = answered.comparison_chart().clone();
+        check_publication(answered, self, &chart)
+            .map_err(|what| HolonError::ConformanceFailed { what })
     }
 
     /// **Publish a storage successor under a return** this producer issued, on its present law

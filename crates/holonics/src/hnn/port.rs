@@ -868,6 +868,9 @@ struct Producer {
     material: std::sync::Arc<Constitution>,
     request: Option<ReturnRequest>,
     cut: Option<Occurrence>,
+    /// The witness of the comparison the deposit was composed under (the common issuance), checked by
+    /// the publication ([`Constitution::published`]); none for a deposit no comparison composed.
+    comparison: Option<crate::hnn::reference::ComparisonWitness>,
 }
 
 /// The producer is read by its commit and cut; the material is the constitution's own reading.
@@ -915,6 +918,7 @@ impl Deposit {
                 material: std::sync::Arc::new(producing.clone()),
                 request: None,
                 cut: None,
+                comparison: None,
             },
         }
     }
@@ -938,6 +942,7 @@ impl Deposit {
                 material,
                 request: None,
                 cut: None,
+                comparison: None,
             },
         }
     }
@@ -964,6 +969,17 @@ impl Deposit {
     /// The pending handle whose loan's comparison composed it, when one did.
     pub fn requested_for(&self) -> Option<PendingId> {
         self.producer.request.as_ref().map(|request| request.pending)
+    }
+
+    /// The deposit composed under `comparison` (its witness), checked where it is published.
+    pub(crate) fn compared_under(mut self, comparison: crate::hnn::reference::ComparisonWitness) -> Self {
+        self.producer.comparison = Some(comparison);
+        self
+    }
+
+    /// The witness of the comparison the deposit was composed under, when one composed it.
+    pub(crate) fn comparison_witness(&self) -> Option<&crate::hnn::reference::ComparisonWitness> {
+        self.producer.comparison.as_ref()
     }
 
     /// The deposit with the compare request its return was issued for (the composition's act).
@@ -997,6 +1013,7 @@ impl Deposit {
                 material,
                 request: self.producer.request.clone(),
                 cut: self.producer.cut,
+                comparison: self.producer.comparison.clone(),
             },
             ..self.clone()
         }
@@ -1569,7 +1586,7 @@ pub struct WordReturnParts {
 /// faces and the loan's request).
 #[derive(Clone)]
 pub(crate) struct ReturnBinding {
-    pub(crate) comparison: std::sync::Arc<crate::hnn::reference::ComparisonCore>,
+    pub(crate) comparison: crate::hnn::reference::ComparisonWitness,
 }
 
 /// The compare request a return was issued for: the exact pending ratio's handle (whose occurrence
@@ -1673,7 +1690,7 @@ impl std::fmt::Debug for WordReturn {
             .field("conductance", &self.conductance)
             .field("reads", &self.reads)
             .field("released", &self.released)
-            .field("bound", &self.binding.as_ref().map(|b| b.comparison.material.commit()))
+            .field("bound", &self.binding.as_ref().map(|b| *b.comparison.declaration()))
             .finish()
     }
 }
@@ -1740,7 +1757,7 @@ impl WordReturn {
     /// The return bound to the comparison it returns (the comparison owner's act).
     pub(crate) fn bound_to(mut self, comparison: &crate::hnn::reference::Comparison) -> Self {
         self.binding = Some(ReturnBinding {
-            comparison: std::sync::Arc::clone(comparison.core()),
+            comparison: comparison.witness(),
         });
         self
     }

@@ -7364,6 +7364,19 @@ impl Constitution {
                 commit: deposit.commit(),
             });
         }
+        // [definition; agent-inferred, October 11] The common issuance's publication check
+        // (`receiver::reception::comparison::check_witnessed_publication`): a deposit composed under a
+        // comparison publishes only on the present law of the producer that issued it, this resident's
+        // occurrence at this commit. The adapter law's own checks (the producer's material and commit,
+        // the staged cut) stay beside it.
+        if let Some(witness) = deposit.comparison_witness() {
+            let present = crate::hnn::reference::ComparisonProvenance {
+                occurrence: Some(issuer.occurrence()),
+                commit: self.commit,
+            };
+            crate::receiver::reception::comparison::check_witnessed_publication(witness, &present, &())
+                .map_err(|reason| HnnError::Unadmitted { reason })?;
+        }
         self.deposited_within(deposit, retained)
     }
 

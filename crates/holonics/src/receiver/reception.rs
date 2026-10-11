@@ -71,6 +71,7 @@ use crate::ratio::linear::vector::{
 };
 use crate::receiver::receipt::{Receipt, ReceiptLaw};
 
+pub mod comparison;
 pub mod continuation;
 
 /// [agent-inferred, October 11] A joint law reads each participant's energy from its storage block,
