@@ -242,3 +242,38 @@ D-A and D-B are unlaunched hypotheses. Neither memory nor content-independence i
   carrier's memory, is retracted as a design error. It is mine.
 - **R4's original claim that the base's common part was the located cause** was already retracted on review. The
   accepted R4 law stays a lawful comparison.
+
+## Joined after Codex's independent source audit (4b060542, written before reading this one)
+
+The two audits agree on the pipeline facts:
+- only `TargetReceiving`'s `W`, `H`, `B` and carry change during paired training;
+- the acoustic constitution is fixed;
+- the transcript constitution was genuinely deposited during acquisition, then frozen;
+- the returns are partial covectors, never consumed.
+
+Codex adds three points, which I adopt.
+- **The architecture is not limited to `W`.** The existing `PhysicalReceiving` and contact owners publish receiving,
+  source-port and pair-output deposits, and a full `C`, `K` and `D` with actual current reactions. "Only `W` learns"
+  is a fact of the S3–S8 pipeline, not of the machine. RECONNECT 4's "learnable acoustic receiving relation" therefore
+  names those existing owners, not a new one.
+- **The missing join is the recorded acoustic return.**
+  - `reverse_core_joined` (`hnn/port.rs:1299`, refusal at `:1306-1309`) refuses the loaded return into the element
+    output that a recording's circulator disconnects: "its exact conditional transpose is not built".
+  - Generic compare and deposit (`admit_exact_current`) also exclude recorded, world, held and nonzero-error scopes.
+  - Disabling those guards would give the wrong adjoint. The conditional boundary transpose is the owed owner.
+- **The prior's imbalance, measured.** With `G = I` and `H₀ = I`, the prior part `P = ½‖W‖_F²` and the data quadratic
+  `D = ½ Σ_train ‖W f‖²` are:
+
+  | Contact | `P` | `D` |
+  |---|---|---|
+  | C | `561067851776/2⁵⁹` | `13064067/2⁵⁹` |
+  | S | `570815414272/2⁵⁹` | `13376031/2⁵⁹` |
+
+  - In both executed directions, `2¹⁵ D < P < 2¹⁶ D`.
+  - `TargetReceiving` uses `η = 1` and the exact inverse, so no hidden step size causes the tiny correction.
+  - This locates the correction's size. It does not alone settle the decoder's space margin, whose per-class
+    differences were not logged.
+
+Codex's summary, adopted: S8 reconnects the comparison to the target participant's actual dynamics, not the coupled
+learning and action loop. `z + W f` is read through a frozen `R_T` for a class; it is no committed native continuation
+driving a wave release.
