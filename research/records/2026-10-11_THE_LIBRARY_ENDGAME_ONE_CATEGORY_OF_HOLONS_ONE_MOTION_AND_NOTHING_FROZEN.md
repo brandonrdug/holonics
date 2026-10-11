@@ -413,8 +413,9 @@ transition. The transitions are driven by physical events:
 `DependentMachineLearningCarrier` already lets conduct pass between carriers of different shapes (`nextShape`,
 totalized as a Sigma type). What is not located is the controller law. Nothing yet selects the shape and routes
 from the current constitution, the receivers' needs and the attained residual, with the physical, time, work and
-overlap obligations that selection carries. The table above names the drivers, not that law. A forward founding
-does not reconstruct a discarded distinction.
+overlap obligations that selection carries. The table above names the drivers, not that law; its thermodynamic
+candidate (selection by free energy over admitted configurations) is in §3i. A forward founding does not
+reconstruct a discarded distinction.
 
 [agent-inferred; corrected by Epime's review] **What is decided, and what is only today's admission rule.**
 - **Today's admission rules, not mathematical necessities.** "A retention change happens only at a coda" and "a
@@ -541,6 +542,19 @@ identifications] The library already owns the thermodynamics. It is not yet join
   L1 reports its released parts today but books no heat; that is the join owed.
 - **C9, thermodynamic closure.** Every commit's ledger closes the first law (the energy balance, with its residual
   reported) and the second (entropy production `≥ 0`, erasure heat included), both exactly.
+- **The controller law's candidate is thermodynamic (§3f's open join).** A reconfiguration (fold, unfold, route,
+  shape) is selected among the admitted configurations by its free energy, `F = E − T·S`. Here `E` is the stored
+  and the work cost of reaching the configuration, and `S = log W` its configuration count (the fibre size, the
+  Bose–Einstein count). This is a canonical weighting `∝ W·e^(−E/T)` over configuration families (atlas
+  `heat.gibbs-free-energy`, `info.port-work`), not a scalar reward.
+  - The population's price is its information-side reading: a code length is `−log` of a weight, and
+    minimizing expected description length is minimizing free energy relative to the canonical state
+    (`xent.free-energy-kl`).
+  - Entropy production and dissipation are booked on every selection, so the selector is constrained by the
+    first and second laws, not by power balance alone.
+  - This is the broad sense of navigation Brandon distinguishes from the official P-versus-NP problem: a
+    search over a configuration space by local relaxation, with each step's weight and production exact.
+  - It is a candidate, recorded with its owners. Its consuming law is open.
 - **Perception is coarse graining.** A face is a macrostate, and the growth of its fibre under diffusion is the
   second law read by a receiver. The spectral gap a receiver perceives (§3b, §3c) is the face, and its entropy
   is the log of the interiors that share it.
