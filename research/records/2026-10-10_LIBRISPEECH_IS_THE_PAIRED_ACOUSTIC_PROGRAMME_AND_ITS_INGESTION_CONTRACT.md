@@ -1011,3 +1011,48 @@ Lean `TargetFace`, checked exactly per arrival, not formal-checked] (`hnn::wave:
 - **The later in-sample fixed linear optimum.** Solved only after the passage closes, from the later pairs'
   exterior moments, with rank and singularity marked. It is a finite linear-fit comparison: not a predictor, not a
   bound on the changing learner, and never in the field.
+
+[measured, developer evidence; source accepted (78a32dec) at `4c6990c4`; tests 18/18 and gate 1]
+**The prequential test's reads** ([receipt](receipts/2026-10-10-librispeech-n4/N4_PREQUENTIAL.v1.json)).
+- **The units.**
+  - The pilot, 40 + 20: wall `880234817` ns.
+  - The range unit, 2000 + 500: wall `39539689627` ns against `53251739936`, no events.
+  - The full read, 16000 + 15440:
+    - Projected at `660652702950` ns from the largest comparable measured unit, `20932793` ns, plus the solves,
+      setup and the untimed term rounded up; deadline 661 s. Wall `536310478216` ns, peak 13444 KiB.
+    - Two per-unit events, reported and not stopped: `22648013` ns at the boundary slot, which carries the clones,
+      and `21036743` ns.
+  - The binary was built at records-only `d26bf834`, its crates byte-identical to `4c6990c4`.
+  - This pin's known defects: the boundary log line's off-by-one label (log text only), and the omitted per-arrival
+    residual vectors and full carry telemetry.
+- **Acceptance conditions, all met.**
+  - The branches' first later predictions are equal (`Some(true)`).
+  - All 15440 later targets were counted.
+  - The continuing face, the frozen face and zero were available on every target.
+  - The per-phase accounting closes: training 15974 published + 1 statistics-only + 24 refused = 15999; later
+    15140 + 0 + 300 = 15440.
+- **The later passage, 16001 to 31440, each sum over zero's:**
+
+  | reading | `Σ Φ / Σ Φ_zero` | below zero (of 15440) |
+  |---|---|---|
+  | continuing face | `[1000/1000, 1001/1000)` | 8371 |
+  | frozen face | `[1015/1000, 1016/1000)` | 8148 |
+  | online bounded map | `[159/100, 160/100)` | 3209 |
+  | persistence (richer) | `[12/100, 13/100)` | 15210 |
+  | zero-pressure continuation (richer) | `[0, 1/100)` | 15224 |
+
+  - **H1 holds**: `Σ continuing < Σ frozen`, the ratio in `[9860/10000, 9861/10000)`. The continuing face is lower in
+    six of the eight 2000-tick segments.
+  - **The usefulness gate fails**: `Σ continuing > Σ zero`, by less than `1/1000` of zero's sum. By segment, the
+    continuing face is below zero's sum in four and above it in four.
+  - **The post-passage in-sample optimum** on the later pairs, an exterior finite linear-fit comparison and not a
+    predictor, reaches `[9832/10000, 9833/10000)` of zero's objective.
+- **What this measures** (descriptive; causes not located).
+  - Continuing the same target law through the later passage lowers its total relative to freezing it.
+  - On this recording's later passage, neither the continuing face nor the in-sample fixed linear fit of the
+    delayed anchor comes far below predicting nothing. The in-sample fit's objective is less than `2/100` below
+    zero's.
+  - The readings that observe the source's own recent state stay far below zero.
+  - The prior, the receiving representation, the passage's drift and the update remain open hypotheses. No
+    impossibility is claimed, and no unseen speaker was read. The later passage was taught after each prediction:
+    a continuing prequential passage, not an untouched held-out set.

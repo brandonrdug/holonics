@@ -1,0 +1,159 @@
+{
+ "receipt": "N4_PREQUENTIAL.v1",
+ "grade": "developer evidence; source accepted (78a32dec) at the pin; tests 18/18 and gate 1; not native validation",
+ "source_pin": "4c6990c4382e64ea8e388c6a94672a91d18bdad1",
+ "tree": "431b8fbdca655f92ad0c02178ed1452dba472a78",
+ "built_at": "HEAD d26bf834 (records-only after the pin; crates byte-identical)",
+ "binary_sha256": "1b3d27a8de09f1e86ef53fbedf5199ca53ce13da7fe2b3c64d5de2bc81adf3cb",
+ "input": {
+  "utterance": "train-clean-100 19-198-0000",
+  "sha256": "b37b12ba3b89e5e82f77d4766465fe5a471321c14e8f402fc508e5cbab30ca4d"
+ },
+ "contract": "059a1da8 (accepted), claim f3a5727b; record §13",
+ "known_defects_of_this_pin": [
+  "the boundary log line labels the first later target 'before target 16000' (pressure index) where the first scored target is 16001; log text only",
+  "per-arrival residual vectors and full carry/bit telemetry are not printed; the shared vv is recoverable as the free reading's Phi"
+ ],
+ "units": [
+  {
+   "name": "pilot",
+   "train": 40,
+   "later": 20,
+   "timeout_s": 180,
+   "wall_ns": 880234817,
+   "peak_rss_kib": 13816,
+   "first_later_equal": "Some(true)",
+   "H1": "<",
+   "usefulness": "<"
+  },
+  {
+   "name": "range",
+   "train": 2000,
+   "later": 500,
+   "projection_ns": 53251739936,
+   "deadline_s": 54,
+   "wall_ns": 39539689627,
+   "peak_rss_kib": 13828,
+   "events": 0,
+   "training_unit_max_ns": 19295129,
+   "later_unit_max_ns": 19623665,
+   "first_later_equal": "Some(true)",
+   "H1": "<",
+   "usefulness": "<",
+   "later_below_zero": {
+    "continuing": 272,
+    "frozen": 231
+   }
+  },
+  {
+   "name": "full",
+   "train": 16000,
+   "later": 15440,
+   "projection_ns": 660652702950,
+   "projection_terms": "31440 x 20932793 + 2 x 4342051 + 53000000 + 2464006928 (untimed upper endpoint)",
+   "deadline_s": 661,
+   "guard": "informational events; stop only at the deadline or a resource or source-law failure",
+   "wall_ns": 536310478216,
+   "measured_over_projected": "536310478216/660652702950",
+   "peak_rss_kib": 13444,
+   "exit": 0,
+   "events": [
+    "per-unit 22648013 ns at slot 16001 (the boundary, its clones)",
+    "per-unit 21036743 ns at slot 16706"
+   ],
+   "training_unit_max_ns": 20247454,
+   "later_unit_max_ns": 22648013,
+   "full_log_bytes": 57972409,
+   "full_log_sha256": "98f0ba72147f9a93a0c392de20d6176103475503461ffbde7de8d3fc649ed4e8"
+  }
+ ],
+ "acceptance_conditions": {
+  "first_later_equal": "Some(true)",
+  "later_counted": "15440 = requested",
+  "continuing_frozen_zero_available": "on every later target",
+  "per_phase_accounting": {
+   "training": "15974 published + 1 statistics-only + 24 refused = 15999",
+   "later": "15140 published + 0 statistics-only + 300 refused = 15440"
+  }
+ },
+ "later_sums_over_zero": {
+  "continuing": "[1000/1000, 1001/1000)",
+  "frozen": "[1015/1000, 1016/1000)",
+  "online": "[159/100, 160/100)",
+  "persistence": "[12/100, 13/100)",
+  "free": "[0, 1/100)"
+ },
+ "continuing_over_frozen": "[9860/10000, 9861/10000)",
+ "H1": "holds: Σ_later continuing < Σ_later frozen",
+ "usefulness": "fails: Σ_later continuing > Σ_later zero (the ratio in [1000/1000, 1001/1000))",
+ "later_below_zero": {
+  "continuing": 8371,
+  "frozen": 8148,
+  "online": 3209,
+  "hindsight_training": 8140,
+  "persistence": 15210,
+  "free": 15224,
+  "of": 15440
+ },
+ "segments": [
+  {
+   "from": 16001,
+   "continuing_vs_frozen": "<",
+   "continuing_below_zero": "1057/2000",
+   "continuing_vs_zero": "<"
+  },
+  {
+   "from": 18001,
+   "continuing_vs_frozen": "<",
+   "continuing_below_zero": "1134/2000",
+   "continuing_vs_zero": "<"
+  },
+  {
+   "from": 20001,
+   "continuing_vs_frozen": "<",
+   "continuing_below_zero": "951/2000",
+   "continuing_vs_zero": ">"
+  },
+  {
+   "from": 22001,
+   "continuing_vs_frozen": "<",
+   "continuing_below_zero": "1157/2000",
+   "continuing_vs_zero": ">"
+  },
+  {
+   "from": 24001,
+   "continuing_vs_frozen": ">",
+   "continuing_below_zero": "1225/2000",
+   "continuing_vs_zero": "<"
+  },
+  {
+   "from": 26001,
+   "continuing_vs_frozen": ">",
+   "continuing_below_zero": "1110/2000",
+   "continuing_vs_zero": "<"
+  },
+  {
+   "from": 28001,
+   "continuing_vs_frozen": "<",
+   "continuing_below_zero": "1035/2000",
+   "continuing_vs_zero": "<"
+  },
+  {
+   "from": 30001,
+   "continuing_vs_frozen": "<",
+   "continuing_below_zero": "702/1440",
+   "continuing_vs_zero": ">"
+  }
+ ],
+ "later_in_sample_linear_fit": {
+  "objective_over_zero": "[9832/10000, 9833/10000)",
+  "note": "the post-passage exterior in-sample fixed linear optimum on the later pairs; a finite linear-fit comparison, not a predictor, not a bound on the changing learner"
+ },
+ "claims_kept_apart": {
+  "H1": "continuing the same law lowers the later total relative to freezing it",
+  "usefulness": "not met on this recording's later passage",
+  "the_later_passage": "a continuing prequential passage, taught after each prediction, not untouched held-out",
+  "causes": "not located; prior, representation, drift and the update remain hypotheses",
+  "unseen_speakers": "not read"
+ }
+}
