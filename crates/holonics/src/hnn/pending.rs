@@ -248,6 +248,38 @@ impl PendingRatio {
         Ok((word, Faces::of_reads(&reads, self.phases.grain())?))
     }
 
+    /// [definition; agent-inferred, October 10; the LibriSpeech record §9] **The recorded read on a
+    /// reception's opening**: [`PendingRatio::read_on`] with a recording at the source ring
+    /// ([`Word::open_received_recorded`], [`Word::forward_recorded`]): the Word's ticks consume the wave's
+    /// amplitudes from `from` on, and the faces are read from its anchors as the plain read reads them.
+    #[allow(clippy::too_many_arguments)]
+    pub fn read_recorded_on<'c>(
+        &self,
+        field: &'c Field,
+        constitution: &impl ConstitutionRead,
+        charts: &mut Charts,
+        opening: &WordOpening,
+        recording: crate::hnn::word::RecordingOpening<'_>,
+        wave: &crate::hnn::wave::MatchedWave,
+        from: usize,
+    ) -> Result<(Word<'c>, Faces), HnnError> {
+        let current = self.current(field)?;
+        let mut word = Word::open_received_recorded(
+            field,
+            constitution,
+            &current,
+            &self.moment,
+            charts,
+            opening,
+            recording,
+        )?;
+        let anchors = word.forward_recorded(&self.phases, wave, from)?;
+        let reads = indexed(anchors.len(), |j| {
+            self.phases.read(field, constitution, &current, &anchors[j])
+        })?;
+        Ok((word, Faces::of_reads(&reads, self.phases.grain())?))
+    }
+
     /// The contemporary tree faces at each phase's causal address given the epoch's known targets:
     /// what [`PendingRatio::against`] adds to the wave (read-only).
     pub(crate) fn tree_faces(

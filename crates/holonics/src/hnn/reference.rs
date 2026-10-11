@@ -583,6 +583,11 @@ pub struct Resident {
     /// on** (the port's declared reception, [`Reception::opens`]): the retention a re-base of the
     /// contacts' grain is admitted against ([`Resident::refine_contact_grain`]).
     opens: Opens,
+    /// [definition; agent-inferred, October 10; the LibriSpeech record §9] **The recording's continuing
+    /// point** beside the carried change: the recorded ring's state, remainders, operands, lattice and
+    /// clock, written by each recorded refine ([`Reference::refine_recorded`]). Other consumers have no
+    /// transport for it and refuse while it is held, as for a participating World.
+    recording: Option<crate::hnn::word::RecordingCarry>,
 }
 
 /// [definition] **The executed charts' tally** over a resident's words (the lattice word): the chart
@@ -1007,6 +1012,24 @@ impl Reception {
     }
 }
 
+/// [definition; agent-inferred, October 10; the LibriSpeech record §9] **The recording a first recorded
+/// refine binds** ([`Reference::refine_recorded`]): the source ring whose resonator it drives, the driven
+/// coordinate and the port's state lattice (`None`: the exact law).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RecordingDeclaration {
+    pub ring: usize,
+    pub coordinate: usize,
+    pub lattice: Option<crate::hnn::constitution::Lattice>,
+}
+
+/// The recorded read a recorded refine runs: the wave, the first amplitude its Word consumes, and the
+/// recording it binds, if first.
+struct RecordedRead<'w> {
+    wave: &'w crate::hnn::wave::MatchedWave,
+    from: usize,
+    bind: Option<RecordingDeclaration>,
+}
+
 /// [definition; agent-inferred, October 10; the departure record §17] **The producing carrier bound to its
 /// pending ratio**: the actual Word's carrier `f_j = P^τ v_j` on the receiving ring at each of the slot's own
 /// phases' epochs (the kept word's anchor rotated by the ratio's lift, as `R` reads it), with the commit of
@@ -1083,6 +1106,224 @@ impl Reference {
             })
             .collect::<Result<Vec<_>, _>>()?;
         Ok(BoundCarrier { pending: *pending, commit: kept.commit, epochs, carriers, phase })
+    }
+
+    /// The read shared by [`ExecutionPort::refine`] and [`Reference::refine_recorded`], after each
+    /// one's admission.
+    fn refine_read(
+        &self,
+        resident: &mut Resident,
+        moment: Option<&MomentId>,
+        phases: &ReceivingPhases,
+        recorded: Option<RecordedRead<'_>>,
+    ) -> Result<
+        (
+            PendingId,
+            InteractionReturn<Faces, (), (), Vec<ReceivingPhases>, PortReceipt>,
+        ),
+        HnnError,
+    > {
+        if resident.pending.len() >= self.pending_capacity {
+            return Err(HnnError::PendingCapacity {
+                capacity: self.pending_capacity,
+            });
+        }
+        // One chain in refine order under the carry: the word opens on the end of the last word
+        // read, whether or not that word's comparison is still pending (the reception carry §8).
+        let opening = match self.reception {
+            Reception::Rest => WordOpening::Rest,
+            Reception::Carry(absorption) => match &resident.carried {
+                Some(carry) => WordOpening::Received {
+                    carry: carry.clone(),
+                    absorption,
+                },
+                None => WordOpening::Rest,
+            },
+        };
+        // A recorded refine reads pressure only: its moment is opened empty at the current, with no
+        // `Encoded` passage behind it.
+        let opened;
+        let source = match moment {
+            Some(moment) => resident
+                .moments
+                .get(moment)
+                .ok_or(HnnError::UnknownHandle {
+                    handle: Handle::Moment(*moment),
+                })?,
+            None => {
+                opened = SourceMoment::open(&resident.field, &resident.current);
+                &opened
+            }
+        };
+        let ratio = PendingRatio::produce(
+            &resident.current,
+            source,
+            &resident.address,
+            phases,
+            resident.constitution.commit(),
+        )?;
+        let id = PendingId(resident.next_handle()?);
+        let field = &resident.field;
+        let start = Instant::now();
+        let (word, faces) = match &recorded {
+            None => ratio.read_on(field, &resident.constitution, &mut resident.charts, &opening)?,
+            Some(read) => {
+                let recording = match (&resident.recording, &read.bind) {
+                    (Some(carry), None) => crate::hnn::word::RecordingOpening::Continue(carry),
+                    (None, Some(bind)) => crate::hnn::word::RecordingOpening::Bind {
+                        ring: bind.ring,
+                        coordinate: bind.coordinate,
+                        lattice: bind.lattice,
+                    },
+                    _ => {
+                        return Err(HnnError::Unadmitted {
+                            reason: "a recording binds at its first recorded refine and continues after it",
+                        });
+                    }
+                };
+                ratio.read_recorded_on(
+                    field,
+                    &resident.constitution,
+                    &mut resident.charts,
+                    &opening,
+                    recording,
+                    read.wave,
+                    read.from,
+                )?
+            }
+        };
+        let recording_carry = match &recorded {
+            Some(_) => Some(word.recording_carry()?),
+            None => None,
+        };
+        let read = start.elapsed();
+        let ended = match self.reception {
+            Reception::Rest => None,
+            Reception::Carry(absorption) => Some(word.reception_end()?.absorbed(absorption)),
+        };
+        let start = Instant::now();
+        let released = word.released()?;
+        resident.tally.read(&released.charts);
+        let path = path_attenuation(
+            field,
+            ratio.anchor(),
+            phases.ring(),
+            phases.last_epoch(),
+            phases.grain(),
+        )?;
+        let reached: Vec<Locus> = Diamond::opened(field, phases, &opening.support(field))
+            .retained(field)
+            .into_iter()
+            .filter(|locus| !resident.constitution.released().contains(locus))
+            .collect();
+        let mut work = ExactWork::nothing();
+        wrote_all(&mut work, faces.logits.iter().flatten());
+        for _ in 0..released.ticks {
+            work.stepped();
+        }
+        let ticks = vec![released.ticks as u64; field.rings().len()];
+        let mut receipt = receipt(
+            field,
+            &ticks,
+            field.step(),
+            work,
+            ReceiptDetail::Refine {
+                reached,
+                released_power: released.power.clone(),
+                peak_bits: released.peak_bits,
+                path,
+                charts: released.charts.clone(),
+                remainders: released.remainders.clone(),
+                last: released.last.clone(),
+                resonators: released.resonators.clone(),
+                // Under `A = 0` the word's motion carries from its last crossing (record B §2.4):
+                // its balance is read to that crossing, whose change the carry holds.
+                word: Box::new(match (&ended, &self.reception) {
+                    (Some(carry), Reception::Carry(Absorption::Nothing)) => {
+                        WordBalance::carried(&released, carry.change.clone())
+                    }
+                    _ => WordBalance::of(&released),
+                }),
+            },
+        )?;
+        receipt.balances = released.balances;
+        receipt.unresolved = faces.faces.iter().map(|face| face.fibres()).collect();
+        let order = source_order(field, ratio.anchor(), ratio.moment().cells());
+        let kept = KeptRead {
+            commit: resident.constitution.commit(),
+            word: word.keep(),
+            faces: faces.clone(),
+        };
+        resident.wall.refine_read += read;
+        resident.wall.release += start.elapsed();
+        resident.next = id.0;
+        resident.pending.insert(
+            id,
+            PendingSlot {
+                ratio,
+                emitted: faces.logits.clone(),
+                kept: Some(kept),
+                opening,
+            },
+        );
+        // The word ran: its end is the motion the next refine opens on, and the motion every
+        // commit until then acts on (the reception carry §8).
+        if ended.is_some() {
+            resident.carried = ended;
+            resident.carried_error = None;
+        }
+        if recording_carry.is_some() {
+            resident.recording = recording_carry;
+        }
+        Ok((
+            id,
+            InteractionReturn {
+                forward: Component::Present(faces),
+                pullback: Component::Absent(
+                    "refine is forward only; its word is kept for the compare at its commit",
+                ),
+                deposit: Component::Absent("refine publishes only faces"),
+                order: Component::Present(order),
+                phases: Component::Present(vec![phases.clone()]),
+                receipt,
+            },
+        ))
+    }
+
+    /// [definition; agent-inferred, October 10; the LibriSpeech record §9] **The boundary-driven pending
+    /// producer**: a refine on pressure alone (its moment opened empty at the current, no `Encoded`)
+    /// whose Word a recording drives at a loaded source ring
+    /// ([`crate::hnn::word::Word::open_received_recorded`]): its `e_max − 1` ticks consume the wave's
+    /// amplitudes from `from` on, its anchors are frozen in the pending slot with the commit they were
+    /// read at, the carried change is written as any refine writes it, and the recording's continuing
+    /// point beside it. The first recorded refine binds the recording (`bind`); each later one continues
+    /// it and takes no `bind`. Refused before any change unless the reception carries motion absorbing
+    /// nothing, and on the participating World, a held contact variation or an inexact current, as the
+    /// plain refine is; the slot's carrier is read and `W_phys` stepped through
+    /// [`Reference::receiving_carrier`] and [`Reference::step_physical_receiving`], which need no material
+    /// return. Every consumer without the recording's transport refuses while it is held.
+    #[allow(clippy::too_many_arguments)]
+    pub fn refine_recorded(
+        &self,
+        resident: &mut Resident,
+        phases: &ReceivingPhases,
+        wave: &crate::hnn::wave::MatchedWave,
+        from: usize,
+        bind: Option<RecordingDeclaration>,
+    ) -> Result<
+        (
+            PendingId,
+            InteractionReturn<Faces, (), (), Vec<ReceivingPhases>, PortReceipt>,
+        ),
+        HnnError,
+    > {
+        if !matches!(self.reception, Reception::Carry(Absorption::Nothing)) {
+            return Err(HnnError::Unadmitted {
+                reason: "a recorded refine carries the motion, absorbing nothing",
+            });
+        }
+        resident.admit_recorded_current()?;
+        self.refine_read(resident, None, phases, Some(RecordedRead { wave, from, bind }))
     }
 
     /// [definition; agent-inferred, October 10; the departure record §17] **One certified step of the port's
@@ -1332,6 +1573,7 @@ impl Reference {
             participating_world: None,
             world_model: None,
             opens: self.reception.opens(),
+            recording: None,
         })
     }
 
@@ -1731,134 +1973,7 @@ impl ExecutionPort for Reference {
         HnnError,
     > {
         resident.admit_exact_current()?;
-        if resident.pending.len() >= self.pending_capacity {
-            return Err(HnnError::PendingCapacity {
-                capacity: self.pending_capacity,
-            });
-        }
-        // One chain in refine order under the carry: the word opens on the end of the last word
-        // read, whether or not that word's comparison is still pending (the reception carry §8).
-        let opening = match self.reception {
-            Reception::Rest => WordOpening::Rest,
-            Reception::Carry(absorption) => match &resident.carried {
-                Some(carry) => WordOpening::Received {
-                    carry: carry.clone(),
-                    absorption,
-                },
-                None => WordOpening::Rest,
-            },
-        };
-        let source = resident
-            .moments
-            .get(moment)
-            .ok_or(HnnError::UnknownHandle {
-                handle: Handle::Moment(*moment),
-            })?;
-        let ratio = PendingRatio::produce(
-            &resident.current,
-            source,
-            &resident.address,
-            phases,
-            resident.constitution.commit(),
-        )?;
-        let id = PendingId(resident.next_handle()?);
-        let field = &resident.field;
-        let start = Instant::now();
-        let (word, faces) = ratio.read_on(
-            field,
-            &resident.constitution,
-            &mut resident.charts,
-            &opening,
-        )?;
-        let read = start.elapsed();
-        let ended = match self.reception {
-            Reception::Rest => None,
-            Reception::Carry(absorption) => Some(word.reception_end()?.absorbed(absorption)),
-        };
-        let start = Instant::now();
-        let released = word.released()?;
-        resident.tally.read(&released.charts);
-        let path = path_attenuation(
-            field,
-            ratio.anchor(),
-            phases.ring(),
-            phases.last_epoch(),
-            phases.grain(),
-        )?;
-        let reached: Vec<Locus> = Diamond::opened(field, phases, &opening.support(field))
-            .retained(field)
-            .into_iter()
-            .filter(|locus| !resident.constitution.released().contains(locus))
-            .collect();
-        let mut work = ExactWork::nothing();
-        wrote_all(&mut work, faces.logits.iter().flatten());
-        for _ in 0..released.ticks {
-            work.stepped();
-        }
-        let ticks = vec![released.ticks as u64; field.rings().len()];
-        let mut receipt = receipt(
-            field,
-            &ticks,
-            field.step(),
-            work,
-            ReceiptDetail::Refine {
-                reached,
-                released_power: released.power.clone(),
-                peak_bits: released.peak_bits,
-                path,
-                charts: released.charts.clone(),
-                remainders: released.remainders.clone(),
-                last: released.last.clone(),
-                resonators: released.resonators.clone(),
-                // Under `A = 0` the word's motion carries from its last crossing (record B §2.4):
-                // its balance is read to that crossing, whose change the carry holds.
-                word: Box::new(match (&ended, &self.reception) {
-                    (Some(carry), Reception::Carry(Absorption::Nothing)) => {
-                        WordBalance::carried(&released, carry.change.clone())
-                    }
-                    _ => WordBalance::of(&released),
-                }),
-            },
-        )?;
-        receipt.balances = released.balances;
-        receipt.unresolved = faces.faces.iter().map(|face| face.fibres()).collect();
-        let order = source_order(field, ratio.anchor(), ratio.moment().cells());
-        let kept = KeptRead {
-            commit: resident.constitution.commit(),
-            word: word.keep(),
-            faces: faces.clone(),
-        };
-        resident.wall.refine_read += read;
-        resident.wall.release += start.elapsed();
-        resident.next = id.0;
-        resident.pending.insert(
-            id,
-            PendingSlot {
-                ratio,
-                emitted: faces.logits.clone(),
-                kept: Some(kept),
-                opening,
-            },
-        );
-        // The word ran: its end is the motion the next refine opens on, and the motion every
-        // commit until then acts on (the reception carry §8).
-        if ended.is_some() {
-            resident.carried = ended;
-            resident.carried_error = None;
-        }
-        Ok((
-            id,
-            InteractionReturn {
-                forward: Component::Present(faces),
-                pullback: Component::Absent(
-                    "refine is forward only; its word is kept for the compare at its commit",
-                ),
-                deposit: Component::Absent("refine publishes only faces"),
-                order: Component::Present(order),
-                phases: Component::Present(vec![phases.clone()]),
-                receipt,
-            },
-        ))
+        self.refine_read(resident, Some(moment), phases, None)
     }
 
     fn compare(

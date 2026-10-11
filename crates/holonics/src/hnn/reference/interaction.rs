@@ -34,6 +34,17 @@ impl Resident {
 
     pub(crate) fn admit_exact_current(&self) -> Result<(), HnnError> {
         self.admit_no_participating_world()?;
+        self.admit_recorded_current()
+    }
+
+    /// The exact current admission of the recorded refine: every guard of [`Self::admit_exact_current`]
+    /// but the recording's own.
+    pub(crate) fn admit_recorded_current(&self) -> Result<(), HnnError> {
+        if self.participating_world.is_some() {
+            return Err(HnnError::Unadmitted {
+                reason: "this view has no participating World transport, derivative or passage serialization",
+            });
+        }
         if self.held_contact_variation.is_some() {
             return Err(HnnError::Unadmitted {
                 reason: "this consumer has no transport or rebase for the held contact material variation",
@@ -48,7 +59,18 @@ impl Resident {
                 reason: "this view has no participating World transport, derivative or passage serialization",
             });
         }
+        if self.recording.is_some() {
+            return Err(HnnError::Unadmitted {
+                reason: "this consumer has no transport for the recording's continuing point (the recorded refine continues it)",
+            });
+        }
         Ok(())
+    }
+
+    /// The recording's continuing point, where a recorded refine wrote one
+    /// ([`Reference::refine_recorded`]).
+    pub fn recording(&self) -> Option<&crate::hnn::word::RecordingCarry> {
+        self.recording.as_ref()
     }
 
     pub fn participating_world(&self) -> Option<&crate::hnn::physical::action::BoundJointWorld> {

@@ -38,6 +38,8 @@
 
 use super::*;
 use crate::hnn::ring::ResonatorOperands;
+use crate::hnn::chart::Charts;
+use crate::hnn::field::ConstitutionRead;
 use crate::hnn::wave::{MatchedWave, WavePort};
 
 /// The recording bound to a Word: its ring and coordinate, the pressure staged for the next full tick,
@@ -50,6 +52,10 @@ pub(crate) struct Recording {
     pub(crate) lattice: Option<Lattice>,
     pub(crate) staged: Option<Rat>,
     pub(crate) ticks: Vec<RecordedTick>,
+    /// Set when a recorded tick failed after the Word began to change (Codex's review, c2742a32): the
+    /// Word's clock may then claim a hop the ring did not complete, so receiving, the carry and the
+    /// release refuse.
+    pub(crate) broken: bool,
 }
 
 /// The pressure staged for one tick, with its ring, coordinate and the port's lattice.
@@ -186,6 +192,7 @@ impl<'c> Word<'c> {
             lattice,
             staged: None,
             ticks: Vec::new(),
+            broken: false,
         });
         Ok(())
     }
@@ -223,14 +230,36 @@ impl<'c> Word<'c> {
                 ticks: self.passage.len(),
             });
         }
+        self.admit_completed_recording()?;
         if let Some(recording) = self.recording.as_mut() {
             recording.staged = Some(incident.clone());
         }
         let balance = self.tick();
         if let Some(recording) = self.recording.as_mut() {
             recording.staged = None;
+            // A refusal inside the tick may follow its junction's publication: the Word is broken.
+            recording.broken |= balance.is_err();
         }
         balance
+    }
+
+    /// [definition; Codex's review, c2742a32] **Every recorded tick completed**: refused on a recording
+    /// whose tick failed after the Word began to change, and unless the circulation receipts, the full
+    /// ticks' balances and the crossings agree (one receipt per full tick, one crossing per full tick
+    /// and one for an ended Word's last junction). Nothing otherwise.
+    pub(crate) fn admit_completed_recording(&self) -> Result<(), HnnError> {
+        let Some(recording) = self.recording.as_ref() else {
+            return Ok(());
+        };
+        if recording.broken
+            || recording.ticks.len() != self.balances.len()
+            || self.passage.len() != self.balances.len() + usize::from(self.ended)
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "a recorded Word whose tick failed partway publishes no carry, receipt or release",
+            });
+        }
+        Ok(())
     }
 
     /// The circulation receipts of the ticks the recording drove, in order.
@@ -271,25 +300,22 @@ impl<'c> Word<'c> {
         }
     }
 
-    /// [definition; agent-inferred] **The recording ring's continuing point** after the last full tick:
-    /// refused unless a recording is bound and the Word has not ended at a last junction (its motion
-    /// then stands at a crossing whose hop has not run, which the ring's clock does not split).
+    /// [definition; agent-inferred] **The recording ring's continuing point**: the clock its next hop
+    /// meets, after the last full tick, or, for a Word ended at a last junction, at that crossing,
+    /// whose hop has not run (the reception carry's clock, [`Word::reception_end`]); the ring's state
+    /// is as its last hop left it either way. Refused unless a recording is bound.
     pub fn recording_carry(&self) -> Result<RecordingCarry, HnnError> {
         let recording = self.recording.as_ref().ok_or(HnnError::Unadmitted {
             reason: "a recording's carry is read from a recorded Word",
         })?;
-        if self.ended {
-            return Err(HnnError::WordEnded {
-                ticks: self.passage.len(),
-            });
-        }
+        self.admit_completed_recording()?;
         let resonance = self.resonators[recording.ring]
             .as_ref()
             .expect("a bound recording's ring has its resonance");
         Ok(RecordingCarry {
             ring: recording.ring,
             coordinate: recording.coordinate,
-            ticks: self.opened_at + self.passage.len(),
+            ticks: self.opened_at + self.passage.len() - usize::from(self.ended),
             lattice: recording.lattice,
             operands: self.operands.resonators()[recording.ring]
                 .clone()
@@ -324,6 +350,143 @@ impl<'c> Word<'c> {
             .expect("an admitted recording's ring has its resonance");
         resonance.state = carry.state.clone();
         resonance.remainders = carry.remainders.clone();
+        // The opening energy is the restored state's, at the phase the previous hop left: the
+        // ring's aggregate balance opens where its first step reads (Codex's review, 14df71fe).
+        let resonator = word.operands.resonators()[carry.ring]
+            .as_ref()
+            .expect("an admitted recording's ring has its resonator");
+        resonance.open = resonator.energy_at(
+            resonator.phase_at(carry.ticks.saturating_sub(1)),
+            &carry.state[0],
+            &carry.state[1],
+        )?;
         Ok(word)
+    }
+}
+
+/// [definition; agent-inferred] **How a recorded reception opens** ([`Word::open_received_recorded`]):
+/// binding the recording on this reception's Word, or continuing the one the previous recorded Word
+/// carried.
+#[derive(Clone, Copy, Debug)]
+pub enum RecordingOpening<'r> {
+    Bind {
+        ring: usize,
+        coordinate: usize,
+        lattice: Option<Lattice>,
+    },
+    Continue(&'r RecordingCarry),
+}
+
+impl<'c> Word<'c> {
+    /// [definition; agent-inferred, October 10; the LibriSpeech record §9] **A recorded reception's
+    /// Word** on `opening`, the reception carry's law ([`Word::open_received`]) with the recording:
+    /// - `Bind`: the reception's Word, the recording bound before its first crossing;
+    /// - `Continue`: the carried change crossed into this cut's references under
+    ///   [`Absorption::Nothing`], with `Π_int` on every source ring but the recorded one, whose storage
+    ///   is the ring's own reflected wave, not an imposed moment port; then the recording continued
+    ///   ([`Word::continuing_recorded`]).
+    ///
+    /// Refused before any change when the moment imposes on the recorded ring's port (the recording
+    /// occupies it), and, continuing, unless the opening carries its motion (absorbing nothing) at the
+    /// recording carry's own clock.
+    #[allow(clippy::too_many_arguments)]
+    pub fn open_received_recorded(
+        field: &'c Field,
+        constitution: &impl ConstitutionRead,
+        current: &Current,
+        moment: &SourceMoment,
+        charts: &mut Charts,
+        opening: &WordOpening,
+        recording: RecordingOpening<'_>,
+    ) -> Result<Self, HnnError> {
+        let ring = match recording {
+            RecordingOpening::Bind { ring, .. } => ring,
+            RecordingOpening::Continue(carry) => carry.ring,
+        };
+        let storage = moment.open_storage(field, constitution, current)?;
+        if storage.get(ring).is_none_or(|wave| wave.iter().any(|x| !x.is_zero())) {
+            return Err(HnnError::Unadmitted {
+                reason: "the recording occupies its source port: no moment imposes there",
+            });
+        }
+        match recording {
+            RecordingOpening::Bind {
+                ring,
+                coordinate,
+                lattice,
+            } => {
+                let mut word =
+                    Self::open_received(field, constitution, current, moment, charts, opening)?;
+                word.admit_recording(ring, coordinate, lattice)?;
+                Ok(word)
+            }
+            RecordingOpening::Continue(recorded) => {
+                let WordOpening::Received {
+                    carry,
+                    absorption: Absorption::Nothing,
+                } = opening
+                else {
+                    return Err(HnnError::Unadmitted {
+                        reason: "a recording continues on its carried motion, absorbing nothing",
+                    });
+                };
+                if carry.ticks != recorded.ticks {
+                    return Err(HnnError::Unadmitted {
+                        reason: "a recording continues at its own clock",
+                    });
+                }
+                let operands = Operands::at_cut_charted(field, constitution, current, charts)?;
+                let contacts = operands.contacts();
+                let conductances: Vec<Rat> =
+                    contacts.iter().map(|c| c.conductance().clone()).collect();
+                let forms: Vec<&ExactRatMatrix> = contacts.iter().map(|c| c.forms().0).collect();
+                let resonators: Vec<Option<&ExactRatMatrix>> = operands
+                    .resonators()
+                    .iter()
+                    .map(|r| r.as_ref().map(|r| r.material().forms().0))
+                    .collect();
+                let crossed = carry.crossed(&conductances, &forms, &resonators)?;
+                let mut change = interior_of(field, crossed.clone());
+                change.storage[ring] = crossed.storage[ring].clone();
+                Self::continuing_recorded(field, operands, &change, &storage, recorded)
+            }
+        }
+    }
+
+    /// [definition] **The recorded forward word over one receiving epoch**: `e_max − 1` recorded ticks
+    /// on the wave's amplitudes from `from` on, then the last junction, returning the receiving ring's
+    /// anchors at its epochs ([`Word::forward`]'s read). Refused before any change unless a recording is
+    /// bound, the Word has not crossed, and the wave holds every amplitude the ticks consume.
+    pub fn forward_recorded(
+        &mut self,
+        phases: &ReceivingPhases,
+        wave: &MatchedWave,
+        from: usize,
+    ) -> Result<Vec<Vec<Rat>>, HnnError> {
+        if self.recording.is_none() || !self.passage.is_empty() {
+            return Err(HnnError::Unadmitted {
+                reason: "a recorded forward word runs once, from its open, on a bound recording",
+            });
+        }
+        let steps = phases.junction_steps();
+        if from + steps.saturating_sub(1) > wave.len() {
+            return Err(HnnError::Wave {
+                what: "the amplitudes a recorded forward word consumes",
+            });
+        }
+        for k in 0..steps.saturating_sub(1) {
+            self.receive_recorded(wave, from + k)?;
+        }
+        self.last_junction()?;
+        phases
+            .epochs()
+            .map(|epoch| {
+                self.anchor(epoch, phases.ring())
+                    .map(<[Rat]>::to_vec)
+                    .ok_or(HnnError::WordEnded {
+                        ticks: self.passage.len(),
+                    })
+            })
+            .collect()
     }
 }

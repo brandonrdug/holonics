@@ -108,7 +108,7 @@ mod action_return;
 mod world_boundary;
 pub use world_boundary::SourceWaveReturn;
 mod recording;
-pub use recording::{RecordedTick, RecordingCarry};
+pub use recording::{RecordedTick, RecordingCarry, RecordingOpening};
 pub use action_return::NativeReceivingReturn;
 
 use std::collections::BTreeSet;
@@ -3121,6 +3121,7 @@ impl<'c> Word<'c> {
     /// read without dropping the word, so that the refine that read it can keep the word for its
     /// own return ([`Word::keep`]).
     pub(crate) fn released(&self) -> Result<Released, HnnError> {
+        self.admit_completed_recording()?;
         Ok(Released {
             power: self.power()?,
             ticks: self.passage.len(),

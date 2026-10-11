@@ -612,4 +612,52 @@ The shared D1 codec now lives once, in `examples/d1/mod.rs`, parameterized by th
 driven coordinate. `acoustic_release` calls it on its declared ladder at `2^(−32)`, coordinate 0, so its law and
 bits are unchanged.
 
-Not measured yet: (d) and (e), the boundary-driven pending producer and `W_phys`.
+[definition; agent-inferred, October 10; Codex's review (14df71fe, c2742a32), adopted] **Two repairs to the boundary.**
+- **The opening energy.** `Word::continuing` opens a resonator by splitting its carried state at the field's
+  lattice and reading its opening energy there. `continuing_recorded` then restores the port's finer state and
+  remainders, so it recomputes `Resonance::open` from the restored state at the phase the previous hop left.
+  Otherwise the recorded ring's aggregate `ResonatorBalance` (the release read) would open at a state its steps
+  never read.
+- **A failed recorded tick.** A tick may refuse after its junction has published (an element chart refusing a
+  value outside its carrier). The recording is then broken. Receiving, the carry and the release refuse
+  (`Word::admit_completed_recording`), and they also refuse unless the circulation receipts, the full ticks'
+  balances and the crossings agree. No clock can then claim a hop the ring did not complete.
+
+[definition; agent-inferred, October 10] **Layer 2, the boundary-driven pending producer**
+(`Reference::refine_recorded`).
+- **Pressure only.** A refine whose moment is opened empty at the current: no moment is ingested and no `Encoded`
+  passage is involved.
+- **The Word.** It opens on the reception carry (`Word::open_received_recorded`):
+  - at the first recorded refine, binding the recording;
+  - after it, continuing the recording. The carried change crosses into the cut's references with `Π_int` on
+    every source ring but the recorded one, whose storage is the ring's own reflected wave, not an imposed moment
+    port. A moment imposing on that port is refused.
+- **The ticks and the slot.** The Word runs `e_max − 1` recorded ticks on the wave's next amplitudes and its last
+  junction (`Word::forward_recorded`). The slot keeps the Word with its commit, as any refine's does. The
+  resident writes the carried change and, beside it, the recording's continuing point (`Resident::recording`).
+- **What refuses while a recording is held.** Every consumer with no transport for the continuing point refuses,
+  in the participating World's pattern: the plain refine, compare, deposit, the saved state and the receiving
+  views (`admit_no_participating_world`, `admit_exact_current`).
+- **What stays available.** `Reference::receiving_carrier` and `Reference::step_physical_receiving` read the
+  slot's frozen carrier and step `W_phys` alone.
+- **The chronology.** Slot `k`'s carrier is read before slot `k + 1`'s arrivals. After them, the reading `y` of
+  the ring's state is the observation, and `W_phys` steps on slot `k`'s carrier, which the next arrival left
+  unchanged. A refused recorded read commits no slot, carry or recording.
+
+[measured, developer evidence, unit tests; gate 1 passed] **Layer 2 and the repairs on the chain fixture**
+(`hnn::tests::recording`, 6 of 6):
+- The continuation test now also closes every chunk's release-read aggregate balance of the recorded ring, on the
+  port's `2^(−32)` against the chain's field lattice.
+- A `2^200` pressure on the lattice chain is refused at a recorded tick, after which the carry, the release and
+  receiving all refuse.
+- Over 64 pressures, every slot's ring equals the standalone port, and the clock is `e_max − 1` ticks per slot.
+- Each earlier slot's carrier is unchanged after the next arrival.
+- `W_phys` takes certified steps that never raise their own sample's `Φ`, and its map moves from zero.
+- The constitution's commit is unchanged, and no moment is opened.
+- The plain refine, the saved state, a second binding, an unbound first refine and a reception that rests or
+  absorbs all refuse. The slot's carrier read stays available.
+- The `hnn::` library suite: 512 passed, 1 failed (339980 ms of tests). The failure is the known pre-existing one
+  (`reached_contact_storage_reacts_together_and_reenters_on_actual_support`, recorded in
+  `receipts/2026-10-10-tone-complete/native-220-v1/KNOWN_FAILURE_COMPARISON.json`), with no recording on its path.
+
+Not measured yet: (d) and (e) on real speech (`bank_kernel learn`).
