@@ -1096,10 +1096,15 @@ the next character, and no use. The decisive comparison (J, T, X and I on held u
 **The returned consequence and the self-echo guard** (R6: "feeding the field's own decoded label back and grading it
 as independent truth would be self-echo, and is refused"; "a teaching comparison then uses only an actually returned
 receiver consequence at its own section"). [agent-inferred, October 12] The guard is by the target's provenance.
-- **The deciding slot stays open.** `commit_release` keeps the slot, marked committed.
+- **The deciding slot stays open.** `commit_release` keeps the slot, marked committed. One decision is one action
+  before its consequence (corrected, Epime c7b9d5f5, e81144b6):
+  - a slot commits once;
+  - a slot whose consequence returned commits no release;
+  - the release enters only the slot's own read's strand, or, where the read had none, founds one, bound to the slot.
 - **The returned consequence.** `Reference::return_consequence(resident, slot, cells)` enters the caller's declared
-  exterior return into the slot's own strand, as its next arrival through the existing driven arrival, and binds it
-  to the slot. It is returned once; a slot without a strand or an aeon awaiting its close is refused with nothing
+  exterior return into the slot's own strand (its read's, or the one its emission founded), as its next arrival
+  through the existing driven arrival, and binds to the slot only the prefix that entered: an arrival stopped at a
+  carry-out grades no unconsumed suffix. It is returned once; a slot without a strand or an aeon awaiting its close is refused with nothing
   moved; a refusal before publication restores the strand's moment.
 - **The compare.** On a generating resident (or for a committed slot), `compare` admits a slot only against the
   consequence returned to it. A caller's label is refused, including an earlier slot's and the slot's own emission.
@@ -1141,6 +1146,13 @@ arrival while calling the mutating `ingest`, which discards an existing strand o
   world returned. The deposit reaches the material, and the constitution's commit moves.
 - **The preflight holds.** A strand of another source incidence is refused before the release is read, and the strand
   and the slot are kept.
+- **One action on its own strand, and the admitted prefix**
+  (`a_release_is_one_action_on_its_own_strand_and_its_return_binds_what_entered`).
+  - A pressure-only read's emission (label 3) founds a strand, and its consequence returns there and compares.
+  - A second commit is refused with the strand unchanged, and a commit after a returned consequence is refused.
+  - A release into another compatible strand is refused with that strand unchanged.
+  - A returned six-cell passage enters one cell before the text ring's carry-out. The whole passage is not the slot's
+    target, and the one-cell prefix passes the provenance guard.
 - **The edit fibre's splits** satisfy `M + S + I = |emitted|` and `M + S + D = |transcript|` at the least total.
 
 **The actual output, whole and as it is** (`m3/loop_combined.txt`; the releases read the combined face, and each run's
@@ -1237,7 +1249,14 @@ At pass 7 the text ring's opening storages of same-context regions `k` and `k + 
 their carriers differ by `|Δf|²` of `223467/1048576`, `96879/2097152`, `1625/131072` and `102603/4194304`. The drift
 within a context therefore enters after the open. What persists there across Words is the carried interior at ring
 0 (the reception carry, `Reception::Carry(Absorption::Nothing)`) and the recording's state. Each is a second
-aggregate of history that the source transport does not govern. Which of the two carries it is not yet read.
+aggregate of history that the source transport does not govern.
+- **Read at the same regions** (the separation read, which now prints both). Same-context regions differ in the
+  receiver ring's carried interior at relative binary order `2^0` to `2^3` (founded transport), as large as the
+  interior itself. Their recording states differ at `2^-15` to `2^-16`.
+- **So the within-context drift is the carried interior's, not the recording's.** The reception carry
+  (`Reception::Carry(Absorption::Nothing)`) is the recorded path's required reception, and `Reception::Rest` is
+  refused there ("a recorded refine carries the motion, absorbing nothing"). So it is located by reading, not by
+  removing the carry.
 
 **The owners traced** (read-only, before any contact change). No existing owner carries the last transition into the
 wave path.

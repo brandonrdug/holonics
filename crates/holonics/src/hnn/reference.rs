@@ -224,8 +224,11 @@ struct PendingSlot {
     /// A recorded refine's exterior passage ([`RecordedPassage`]): what a successor reads the same recorded
     /// passage from.
     recorded: Option<RecordedPassage>,
-    /// Whether the slot's release was committed ([`Reference::commit_release`]): its read decided an action.
+    /// Whether the slot's release was committed ([`Reference::commit_release`]): its read decided an action, once.
     committed: bool,
+    /// The strand the slot's committed emission founded, where its read had none: the strand its consequence returns
+    /// to. A read with a strand acts on that strand only.
+    founded: Option<MomentId>,
     /// The exterior consequence returned to this slot ([`Reference::return_consequence`]): an arrival that entered
     /// the slot's own strand after its read, the only target a generating resident compares the slot against.
     returned: Option<crate::hnn::encoding::Encoded>,
@@ -254,6 +257,7 @@ impl Clone for PendingSlot {
             moment: self.moment,
             recorded: self.recorded.clone(),
             committed: self.committed,
+            founded: self.founded,
             returned: self.returned.clone(),
         }
     }
@@ -2347,6 +2351,7 @@ impl Reference {
                 },
                 recorded: recorded_passage,
                 committed: false,
+                founded: None,
                 returned: None,
             },
         );
@@ -2470,9 +2475,10 @@ impl Reference {
 
     /// [definition; agent-inferred, October 12; R6's M3, "a teaching comparison then uses only an actually returned
     /// receiver consequence at its own section"] **Return an exterior consequence to a slot**: `cells`, declared by the
-    /// caller as the world's return after the slot's read (the trusted boundary), enters the slot's own strand as its
-    /// next arrival through the existing driven arrival (`ingest`), and is bound to the slot as the one target it
-    /// compares against while the resident is generating. Refused with nothing moved when the slot is unknown, has no
+    /// caller as the world's return after the slot's read (the trusted boundary), enters the slot's own strand (its
+    /// read's, or the one its committed emission founded) as its next arrival through the existing driven arrival
+    /// (`ingest`), and the prefix that entered is bound to the slot as the one target it compares against while the
+    /// resident is generating: an arrival stopped at a carry-out binds only its admitted prefix. Refused with nothing moved when the slot is unknown, has no
     /// strand, already holds a consequence, or the aeon awaits its close; an arrival refused before publication
     /// restores the strand's moment, as [`Self::commit_release`] does.
     pub fn return_consequence(
@@ -2488,8 +2494,8 @@ impl Reference {
         if slot.returned.is_some() {
             return Err(HnnError::Unadmitted { reason: "a slot's consequence is returned once" });
         }
-        let strand = slot.moment.ok_or(HnnError::Unadmitted {
-            reason: "a consequence returns to the slot's own strand, and the slot read none",
+        let strand = slot.moment.or(slot.founded).ok_or(HnnError::Unadmitted {
+            reason: "a consequence returns to the slot's own strand, and the slot has none",
         })?;
         if resident.aeon.awaiting {
             return Err(HnnError::AeonAwaitingClose);
@@ -2504,8 +2510,14 @@ impl Reference {
                 return Err(error);
             }
         };
+        // Only the admitted prefix is the consequence: an arrival stopped at a carry-out grades no unconsumed suffix.
+        let entered = if ingested.forward.cells == cells.len() {
+            cells.clone()
+        } else {
+            cells.part(0..ingested.forward.cells).map_err(HnnError::from)?
+        };
         if let Some(slot) = resident.pending.get_mut(&pending) {
-            slot.returned = Some(cells.clone());
+            slot.returned = (ingested.forward.cells > 0).then_some(entered);
         }
         Ok(ingested)
     }
@@ -2523,8 +2535,10 @@ impl Reference {
     /// - `Released` with a class no declared label enters: no arrival, and the commit says so.
     /// - `Hold`: no emission and no arrival.
     ///
-    /// **Refusals.** Checked before the release is read, with nothing moved: an unknown slot, a stale or absent kept
-    /// read, an aeon awaiting its close, an unknown strand, and a strand whose source incidence is not the entrance's.
+    /// **Refusals.** Checked before the release is read, with nothing moved: an unknown slot, a slot already committed
+    /// (one decision, one action), a slot whose consequence returned, a strand other than the slot's own read's (a read
+    /// without one founds a strand, bound to the slot), a stale or absent kept read, an aeon awaiting its close, an
+    /// unknown strand, and a strand whose source incidence is not the entrance's.
     /// A refusal from the arrival itself leaves the slot open. Where `ingest` refuses before publishing (the moment's
     /// own refusals, the sibling synchronization, the recorded-lift check), it discards the open and restores the
     /// `Current`, and the strand's moment is restored here, so the resident reads as before. A strand this commit
@@ -2542,6 +2556,20 @@ impl Reference {
         strand: Option<&MomentId>,
     ) -> Result<ReleaseCommit, HnnError> {
         resident.issuer.admit(&pending)?;
+        // One decision, one action, before its consequence: a slot commits once, never after a consequence returned to
+        // it, and acts on its own read's strand (or founds one where its read had none).
+        let own = resident.pending.get(&pending).ok_or(HnnError::UnknownHandle {
+            handle: Handle::Pending(pending),
+        })?;
+        if own.committed {
+            return Err(HnnError::Unadmitted { reason: "a slot's release is committed once" });
+        }
+        if own.returned.is_some() {
+            return Err(HnnError::Unadmitted { reason: "a slot whose consequence returned commits no release" });
+        }
+        if strand != own.moment.as_ref() {
+            return Err(HnnError::Unadmitted { reason: "a release enters its slot's own strand" });
+        }
         if resident.aeon.awaiting {
             return Err(HnnError::AeonAwaitingClose);
         }
@@ -2590,9 +2618,15 @@ impl Reference {
             Some(None) => CommittedArrival::Undeclared,
             None => CommittedArrival::Held,
         };
-        // The slot stays open, committed: it compares only against the consequence returned to it.
+        // The slot stays open, committed: it compares only against the consequence returned to it, on the strand its
+        // emission entered.
+        let founded = match &arrival {
+            CommittedArrival::Entered { moment, .. } if strand.is_none() => Some(*moment),
+            _ => None,
+        };
         if let Some(slot) = resident.pending.get_mut(&pending) {
             slot.committed = true;
+            slot.founded = founded;
         }
         Ok(ReleaseCommit { release, commit, arrival })
     }
