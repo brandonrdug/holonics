@@ -1,0 +1,13 @@
+test hnn::tests::recording::the_first_loop_generates_its_releases_and_reads_their_edit_fibre ... generation after the whole transcript: releases ["4", "3", "1", "2", "4", "3", "1"]; emitted labels [3, 2, 0, 1, 3, 2, 0]; transcript [0, 2, 1, 3, 2, 0, 1]
+generation after the whole transcript: edit fibre least 3 with splits {EditSplit { matches: 5, substitutions: 1, insertions: 1, deletions: 1 }}
+generation after two characters: releases ["4", "4", "4"]; emitted labels [3, 3, 3]
+test hnn::tests::recording::the_first_loop_releases_before_each_character_and_learns_from_it ... first loop, region N+0: leaders [4], Released 4; arrived 0; landed [ReceivingMap(0)]
+first loop, region N+1: leaders [4], Released 4; arrived 2; landed [Element(0), Element(0), Element(0), Channel(0), SourcePort(2), Standing(0), Standing(1), Standing(2), ReceivingMap(0)]
+first loop, region N+2: leaders [4], Released 4; arrived 1; landed [Element(0), Element(0), Element(0), Channel(0), SourcePort(2), Standing(0), Standing(1), Standing(2), ReceivingMap(0)]
+first loop, region N+3: leaders [2], Released 2; arrived 3; landed [Element(0), Element(0), Element(0), Channel(0), Channel(0), SourcePort(2), Standing(0), Standing(1), Standing(2), ReceivingMap(0)]
+first loop, region N+4: leaders [4], Released 4; arrived 2; landed [Element(0), Element(0), Element(0), Channel(0), Channel(0), Channel(1), SourcePort(2), Standing(0), Standing(1), Standing(2), ReceivingMap(0)]
+first loop, region N+5: leaders [4], Released 4; arrived 0; landed [Element(0), Element(0), Element(0), Channel(0), Channel(0), Channel(0), Channel(1), Channel(1), SourcePort(2), Standing(0), Standing(1), Standing(2), ReceivingMap(0)]
+first loop, region N+6: leaders [4], Released 4; arrived 1; landed [Element(0), Element(0), Element(0), Channel(0), Channel(0), Channel(1), Channel(1), SourcePort(2), Standing(0), Standing(1), Standing(2), ReceivingMap(0)]
+first loop: the recording's influence reads in the carrier at 7 of 7 regions; taught, in 6 faces and 0 releases
+first loop: deposits changed 6 faces and 1 releases of 7
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1393 filtered out; finished in 28.52s

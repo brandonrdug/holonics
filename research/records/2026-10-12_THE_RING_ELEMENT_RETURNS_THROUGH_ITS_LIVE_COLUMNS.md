@@ -1015,6 +1015,24 @@ is class `ℓ + 1`; the receiver on ring 0), with `N = 6` and the transcript lab
 - **Remount.** A cold remount between regions `N+2` and `N+3` (M7, with the strand's moment restored) reproduces
   the next face and release exactly.
 
+**Corrected: which face a release reads** (Epime 987eeb8a). The releases this section first reported, and the echo
+measurement below, read the **wave face alone** (the refine's kept faces). A compare reads that face with the
+learned landmark tree at the phase's causal address (`PendingRatio::against`), and so does
+`ExecutionPort::release` with no target known. The release now reads that blind combined face
+(`Reference::release_faces`). Read on the same slot, address and clock (`first_loop/echo_split.txt`):
+- **The wave face alone** never releases the next character: 0 next-hits in each of 16 passes. It releases 4, 3,
+  0, … regions, with one release at pass 10.
+- **The combined face** releases at all 8 regions from pass 1 to pass 15, and every release is the next character
+  (8 next-hits, 0 last-hits). Its spreads reach 32–151 grain cells.
+- So on this fixture the learned context is carried by the landmark tree. The physical receiving map's slow learning
+  (below) is a separate limit, on the wave part only. Neither reading is shown to be the only cause of anything else.
+- Read plainly, the combined face's next-hits are on the **same cycle taught every pass**: seen material. This is
+  the recorded failure "recitation or an index of contexts counted as generation", and it is not prediction of
+  unseen text.
+- With the combined face, the single-pass first loop releases class `4` at six of its seven regions and class `2`
+  at one (`m3/loop_combined.txt`). The text below, of the wave-only reads, is kept as corrected history.
+
+*Corrected history (wave-only reads).*
 **What the releases show, read plainly.** At every released region the released class is the class of the
 character that arrived at the region before (`N+1` releases `1`, the class of label `0`; `N+2` releases `3`, of
 label `2`; and so on through `N+5`). The field releases its last input, not its next one: the strand's latest
@@ -1051,10 +1069,11 @@ explicitly; `first_loop/echo.txt`).**
   - The prior is held at `k ≥ 0` (`NormalLaw::with_scaled_prior`) for the lattice certificate's positivity margin.
   - Campaign 1's replayed prequential code was worse at every prior below `I`.
   - So the founding prior is not the lever.
-- **The next loop's subject**, named by this measurement: the receiving anchors' amplitude against the unit prior on
-  the joined field. That is the field's declared amplitude chain from the strand's moment to the receiver (the
-  moment's normalized counts, the source port, the contact admittances and the ring admittances), read as its
-  series, against the unit-step cap that bounds what each certified deposit can move.
+- **The wave path's own limit** stands as measured, on the wave face alone: the receiving anchors' amplitude against
+  the unit prior, through the field's declared amplitude chain (the moment's normalized counts, the source port, the
+  contact and ring admittances). It bounds how fast the physical path, and so the audio, can enter a release. It is
+  not the cause of the combined face's behaviour, which the tree carries. The statement "every region still ties"
+  was stronger than its own receipt, which shows one release at pass 10.
 
 **What this does not claim.** It is one exact fixture of seven characters. No release is claimed as a prediction of
 the next character, and no use. The decisive comparison (J, T, X and I on held utterances, with the edit fibre of
@@ -1064,8 +1083,10 @@ the next character, and no use. The decisive comparison (J, T, X and I on held u
 
 **What it is** (R6's M3 and M8's exterior evaluation; the order agreed with Epime 60071f61). It is
 `Reference::commit_release(resident, pending, entrance, strand)`.
-- The release is read from the slot's own kept read at the contemporary constitution, by the class-release law of
-  §5n. A slot without that read is refused, and no read is substituted.
+- The release is read from the slot's blind combined face (`Reference::release_faces`): its own kept read at the
+  contemporary constitution, with the landmark tree at the phase's causal address and no target known, by the
+  class-release law of §5n. A slot without that read is refused, and no read is substituted. (Corrected, Epime
+  987eeb8a: the first version, `52605852c`, read the wave face alone.)
 - The slot is consumed, so no comparison grades the read that decided the emission.
 - A released class that the entrance's declared incidence enters (`BoundaryIncidence::label`, the incidence's
   inverse) enters the strand as its next arrival through the existing driven arrival (`ingest`), with the commit
@@ -1073,29 +1094,60 @@ the next character, and no use. The decisive comparison (J, T, X and I on held u
   nothing, and a hold emits nothing.
 
 **The self-echo guard** (R6: "feeding the field's own decoded label back and grading it as independent truth would
-be self-echo, and is refused"). There was no owner. [agent-inferred] The guard is by state, not by value: once a
-release has entered, the resident is generating (`Resident::generated`).
-- A generating resident compares nothing, because no returned exterior consequence is admitted yet, so generation
-  deposits nothing.
-- A generating resident refuses to save, because the guard has no serialized form.
-- A value guard would not suffice: a caller can rebuild an identical target from the same labels.
+be self-echo, and is refused"). There was no owner. [agent-inferred] The guard is by slot, not by value: a slot read
+after the resident's own releases entered its strands (`PendingSlot::after_releases`, from `Resident::generated`)
+compares only a returned exterior consequence. A value guard would not suffice, because a caller can rebuild an
+identical target from the same labels.
+- No route admits a returned consequence yet, so such a slot compares nothing. This is a generation-only output
+  adapter, not a coupled generation-and-learning loop: learning from a failed generated action is unavailable.
+- Slots read before the first release still compare, and comparisons staged before it still deposit (preexisting
+  feedback is not barred).
+- A resident holding a release refuses to save, since the count is not serialized.
+- Corrected (Epime a28fa916, 2a04e277). The first version (`52605852c`) refused every comparison on a generating
+  resident, including independent feedback read before its releases. It also claimed "a generating resident deposits
+  nothing", though an earlier-staged comparison still deposited. Both are withdrawn.
+
+**Refusals** (corrected, Epime a28fa916, 2a04e277: the first version promised an unchanged resident on any refused
+arrival while calling the mutating `ingest`, which discards an existing strand on its refusal).
+- Checked before the release is read, with nothing moved: an unknown slot, a stale or absent kept read, an aeon
+  awaiting its close, an unknown strand, and a strand whose source incidence is not the entrance's.
+- A refusal from the arrival leaves the slot open. Where `ingest` refuses before publishing (the moment's own
+  refusals, the sibling synchronization, the recorded-lift check), it discards the open and restores the `Current`,
+  and `commit_release` restores the strand's moment, so the resident reads as before.
+- A strand the commit would have founded consumes the handle it was issued.
+- A refusal after `ingest` publishes (the address register's clock check, an internal shape) follows `ingest`'s own
+  disposition.
+- The restore inside `ingest`'s refusal is not exercised by a test; the strand-incidence refusal is caught before
+  it.
 
 **Acceptance (asserted; `the_first_loop_generates_its_releases_and_reads_their_edit_fibre`)**, on J1's joined field:
 - **A stale read is refused.** A read kept from before a deposit has its release refused, and the slot stays open.
 - **Every generated region commits.** It yields an arrival of exactly one cell, an undeclared class or a hold.
-- **The guard holds.** After a release has entered, compare and save are refused.
+- **The guard holds.** After a release has entered, a later slot's compare is refused and the save is refused
+  (`the_first_loop_generates_its_releases_and_reads_their_edit_fibre`). A slot read before the release still
+  compares and deposits (`a_committed_release_refuses_before_anything_moves_and_guards_by_slot`).
+- **The preflight holds.** A strand of another source incidence is refused before the release is read, and the strand
+  and the slot are kept (`a_committed_release_refuses_before_anything_moves_and_guards_by_slot`).
 - **The edit fibre's splits** satisfy `M + S + I = |emitted|` and `M + S + D = |transcript|` at the least total.
 
-**The actual output, whole and as it is** (`m3/generation.txt`):
+**The actual output, whole and as it is** (`m3/loop_combined.txt`; the releases read the combined face, and each run's
+pressure is one contiguous schedule whose recorded ring equals the standalone port's).
 - **Taught on the whole transcript** (labels `0, 2, 1, 3, 2, 0, 1`), then a second recording, then seven generation
-  regions: every region holds. Nothing is emitted, and the edit fibre's least total is 7, all deletions.
-- **Taught on the first two characters only**, then the second recording and three generation regions: the releases
-  are classes `3, 3`, then a hold. The emitted labels are `2, 2`. The field releases the last taught character (label
-  `2`, class `3`), then its own emission, then holds: the echo of §5n, now through its own arrivals.
+  regions: the releases are classes `4, 3, 1, 2, 4, 3, 1`, and the emitted labels are `3, 2, 0, 1, 3, 2, 0`. The edit
+  fibre against the transcript has a least total of 3 (5 matches, 1 substitution, 1 insertion, 1 deletion).
+- **Taught on the first two characters**, then the second recording and three generation regions: classes `4, 4, 4`,
+  emitted labels `3, 3, 3`.
+- Read plainly: after the whole transcript the emission continues the taught transcript's own transitions (`… 0, 1`
+  then `3, 2, 0, 1, …`). The landmark tree recites seen contexts, and the emission is not a prediction of unseen
+  text. The audio's part in it is not separated. No emitted arrival reached a carry-out, so generation's aeon close
+  rests on §5k's, not on a case exercised here.
+- Corrected history: with the wave face alone (`m3/generation.txt`) the same runs gave all holds (7 deletions) and
+  `2, 2`.
 
-**What this does not claim.** The output is the mechanism's, on a fixture, and shows no use. The field does not yet
-predict, for the reason §5n's slow-learning read names. Generation teaches nothing, and the edit fibre is an
-exterior count, not a placement or a learner's target.
+**What this does not claim.** It is the mechanism, on a fixture, and shows no use. Generation teaches nothing: a
+slot read after the resident's releases compares nothing until a returned-consequence route exists, so learning
+from a failed generated action is unavailable. The edit fibre is an exterior count, not a placement or a learner's
+target. The class release certifies the singleton action family, not the correctness of the next class.
 
 ## 6. Lessons named
 

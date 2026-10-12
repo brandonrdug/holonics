@@ -351,3 +351,15 @@ columns slot, ms, `deposited` µs, state bits and landed. The checkpoint reading
 | the generation test, `--nocapture` (`m3/generation.txt`) | 600 s | 12.34 s | passed. Its first version generated only after the whole transcript, where every region holds, so the arrival and the guard were unexercised; a second run after two characters now exercises them |
 | recording, news-face, port, encoding and correspondence modules (`m3/modules.txt`) | 1,200 s | 42.81 s | 54 passed, 1 ignored (the echo measurement) |
 | gate 1 (`m3/gate_tail.txt`) | 900 s | check 3,769 ms, lints 19,005 ms, doctests 18,153 ms | ok |
+
+## M3 corrected (Epime a28fa916, 2a04e277, bd1fd601, 987eeb8a, f9c89afb)
+
+| Read | Deadline | Measured | Result |
+|---|---|---|---|
+| the echo read with the cause split (`first_loop/echo_split.txt`) | 900 s | 64.54 s | the combined face makes 8 next-hits of 8 at every pass from 1 to 15; the wave face alone makes 0 at every pass |
+| the first loop and generation on the combined face (`m3/loop_combined.txt`) | 900 s | 28.52 s | 2 passed; the generation run asserts the recorded ring equals the standalone port on its contiguous schedule |
+| recording, news-face, port, encoding, enforcement and correspondence modules (`m3/modules_corrected.txt`) | 1,200 s | 49.73 s | 66 passed, 1 ignored |
+| gate 1 (`m3/gate_tail_corrected.txt`) | 900 s | check 4,223 ms, lints 11,040 ms, doctests 7,484 ms | ok |
+
+The first M3 generation row above (12.34 s) records the test time; Epime reads 12.56 s as the raw finish. The wave-only
+outputs (all holds, then `2, 2`) are corrected history.

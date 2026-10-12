@@ -926,7 +926,8 @@ fn the_first_loop_releases_before_each_character_and_learns_from_it() {
             None => reference.refine_recorded(resident, &phases, wave, from, None).unwrap(),
             Some(m) => reference.refine_recorded_with(resident, m, &phases, wave, from, None).unwrap(),
         };
-        let face = read.forward.present().expect("a recorded refine publishes its faces").faces[0].clone();
+        let _ = read;
+        let face = reference.release_faces(resident, &id).unwrap().faces[0].clone();
         let release = ClassRelease::of_face(&face).unwrap();
         let carrier = reference.receiving_carrier(resident, &id).unwrap().carriers;
         let mut landed = Vec::new();
@@ -1075,6 +1076,7 @@ fn the_first_loop_echo_under_repeated_passes() {
         let (mut released, mut next_hits, mut last_hits) = (0, 0, 0);
         let mut emitted = Vec::new();
         let mut spreads = Vec::new();
+        let (mut wave_released, mut wave_next_hits) = (0, 0);
         for (k, character) in characters.iter().enumerate() {
             let from = start + (regions + k) * per_slot;
             let (id, read) = match &moment {
@@ -1082,7 +1084,14 @@ fn the_first_loop_echo_under_repeated_passes() {
                 Some(m) => reference.refine_recorded_with(&mut resident, m, &phases, &wave, from, None),
             }
             .unwrap();
-            let face = read.forward.present().unwrap().faces[0].clone();
+            // The same slot, address and clock read two ways: the wave face alone, and the blind combined face (with
+            // the landmark tree, no target known) a release reads.
+            let wave_release = ClassRelease::of_face(&read.forward.present().unwrap().faces[0]).unwrap();
+            if wave_release.emitted == Some(transcript[k] + 1) {
+                wave_next_hits += 1;
+            }
+            wave_released += usize::from(wave_release.emitted.is_some());
+            let face = reference.release_faces(&resident, &id).unwrap().faces[0].clone();
             let release = ClassRelease::of_face(&face).unwrap();
             let cell = |c: &crate::receiver::face::GrainCell| &c.carry * num_bigint::BigInt::from(face.grain()) + num_bigint::BigInt::from(c.phase);
             let top = face.cells().iter().map(cell).max().unwrap();
@@ -1123,7 +1132,7 @@ fn the_first_loop_echo_under_repeated_passes() {
             .max()
             .unwrap();
         println!(
-            "echo read, pass {pass}: released {released} of {}; next-hits {next_hits}; last-hits {last_hits}; emitted {emitted:?}; largest |R| {largest}; spreads {spreads:?}",
+            "echo read, pass {pass}: combined face released {released} of {}, next-hits {next_hits}, last-hits {last_hits}, emitted {emitted:?}, spreads {spreads:?}; wave face alone released {wave_released}, next-hits {wave_next_hits}; largest |R| {largest}",
             transcript.len()
         );
     }
@@ -1135,14 +1144,13 @@ fn the_first_loop_echo_under_repeated_passes() {
 /// and generates one region per transcript character: each region's pre-arrival read is released by the class-release
 /// law and committed (`Reference::commit_release`). A released, declared class enters the strand as its next arrival;
 /// a hold emits nothing. The emitted labels are read against the transcript by the exact edit fibre, an exterior
-/// count. Asserted:
-/// - a release reads only its slot's own kept read at the contemporary constitution: once a deposit moves the
-///   constitution, a read kept from before is refused;
+/// count. The pressure is one contiguous schedule per run, each region reading its own segment once. Asserted:
 /// - every generated region commits its release (an arrival, an undeclared class or a hold), and every arrival
 ///   enters exactly one cell;
-/// - once a release has entered, the resident compares nothing (the self-echo guard) and refuses to save;
+/// - the recording's cursor equals the regions read;
 /// - the edit fibre's splits satisfy their identities against the emitted and transcript lengths.
-/// The whole emitted strand is printed as it is.
+/// The whole emitted strand is printed as it is. The refusals and the guard are
+/// `a_committed_release_refuses_before_anything_moves_and_guards_by_slot`'s.
 #[test]
 fn the_first_loop_generates_its_releases_and_reads_their_edit_fibre() {
     use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
@@ -1162,18 +1170,22 @@ fn the_first_loop_generates_its_releases_and_reads_their_edit_fibre() {
     let bind = RecordingDeclaration { ring: audio, coordinate: 0, lattice: Some(Lattice::new(32)) };
     let (regions, transcript) = (6usize, [0usize, 2, 1, 3, 2, 0, 1]);
     let characters: Vec<Encoded> = transcript.iter().map(|&label| entrance.admit(&field, &[vec![label]]).unwrap().remove(0)).collect();
-    // The taught recording and its transcript, then the held recording and the generation regions.
+    // One run's pressure, contiguous: the taught recording, silence over its taught characters, the held recording,
+    // then silence over the generation regions (and one more region's read).
     let audio_samples = |seed: i64| (0..(regions * per_slot) as i64).map(move |n| rat(((n + seed) * 7919 % 4001) - 2000, 1 << 15));
-    let mut samples: Vec<Rat> = audio_samples(0).collect();
-    samples.extend(std::iter::repeat_n(Rat::zero(), transcript.len() * per_slot));
-    samples.extend(audio_samples(1));
-    samples.extend(std::iter::repeat_n(Rat::zero(), (transcript.len() + 1) * per_slot));
+    let schedule = |taught: usize, generate: usize| -> Vec<Rat> {
+        let mut samples: Vec<Rat> = audio_samples(0).collect();
+        samples.extend(std::iter::repeat_n(Rat::zero(), taught * per_slot));
+        samples.extend(audio_samples(1));
+        samples.extend(std::iter::repeat_n(Rat::zero(), (generate + 1) * per_slot));
+        samples
+    };
     // One run: the first loop taught over the transcript's first `taught` characters, the held recording, then
     // `generate` regions of generation. Returns the commits, the emitted labels and the resident.
     let run = |taught: usize, generate: usize| {
         let mut resident = reference.mount_with(&field, &current, theta.clone()).unwrap();
         let operands = carry_operands(&resident, audio);
-        let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), samples.clone()).unwrap();
+        let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), schedule(taught, generate)).unwrap();
         let clock = std::cell::Cell::new(0usize);
         let mut moment: Option<crate::hnn::port::MomentId> = None;
         let refine = |resident: &mut Resident, moment: &Option<crate::hnn::port::MomentId>, bind: Option<RecordingDeclaration>| {
@@ -1194,29 +1206,15 @@ fn the_first_loop_generates_its_releases_and_reads_their_edit_fibre() {
             let (id, _) = refine(&mut resident, &moment, (n == 0).then_some(bind));
             reference.discard(&mut resident, Handle::Pending(id)).unwrap();
         }
-        for (k, character) in characters.iter().enumerate().take(taught) {
+        for character in characters.iter().take(taught) {
             let (id, _) = refine(&mut resident, &moment, None);
-            if k == 1 {
-                // A read kept from before a deposit is stale: its release is refused, and the slot stays open.
-                let (later, _) = refine(&mut resident, &moment, None);
-                let (staged, _) = reference.compare(&mut resident, id, character).unwrap();
-                reference.deposit(&mut resident, staged).unwrap();
-                assert!(matches!(
-                    reference.commit_release(&mut resident, later, &entrance, moment.as_ref()),
-                    Err(HnnError::Unadmitted { reason }) if reason.contains("contemporary constitution")
-                ));
-                reference.discard(&mut resident, Handle::Pending(later)).unwrap();
-                clock.set(clock.get() - 1);
-            } else {
-                let (staged, _) = reference.compare(&mut resident, id, character).unwrap();
-                reference.deposit(&mut resident, staged).unwrap();
-            }
+            let (staged, _) = reference.compare(&mut resident, id, character).unwrap();
+            reference.deposit(&mut resident, staged).unwrap();
             let (m, ingested) = reference.ingest(&mut resident, moment.as_ref(), character).unwrap();
             close(&mut resident, ingested.forward.carry_out);
             moment = Some(m);
         }
-        // The held recording, then generation.
-        clock.set(regions + transcript.len());
+        // The held recording, then generation, each region one contiguous segment of the pressure.
         for _ in 0..regions {
             let (id, _) = refine(&mut resident, &moment, None);
             reference.discard(&mut resident, Handle::Pending(id)).unwrap();
@@ -1238,14 +1236,26 @@ fn the_first_loop_generates_its_releases_and_reads_their_edit_fibre() {
             }
             commits.push(committed);
         }
-        let next = refine(&mut resident, &moment, None).0;
-        (commits, emitted, resident, next)
+        // The recording's clock read every segment once: the cursor equals the regions read, and the recorded ring is
+        // the standalone port driven by the same contiguous pressure for as many ticks.
+        assert_eq!(clock.get(), 2 * regions + taught + generate);
+        let ticks = clock.get() * per_slot;
+        let mut port = WavePort::on_lattice(operands.clone(), 0, Lattice::new(32)).unwrap();
+        let read = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), wave.samples()[..ticks].to_vec())
+            .unwrap();
+        for tick in port.receive(&read).unwrap() {
+            assert!(tick.unwrap().closes());
+        }
+        let carry = resident.recording().unwrap();
+        assert_eq!(carry.ticks(), ticks, "the recording's ticks are the pressure's");
+        assert_eq!((carry.state(), carry.remainders()), (port.state(), port.remainders()), "the standalone port's point");
+        (commits, emitted)
     };
     let shown = |commits: &[crate::hnn::reference::ReleaseCommit]| -> Vec<String> {
         commits.iter().map(|c| c.release.emitted.map_or("Hold".to_string(), |class| format!("{class}"))).collect()
     };
     // The whole taught transcript, then generation over as many regions: the actual output, as it is.
-    let (commits, emitted, _, _) = run(transcript.len(), transcript.len());
+    let (commits, emitted) = run(transcript.len(), transcript.len());
     println!("generation after the whole transcript: releases {:?}; emitted labels {emitted:?}; transcript {transcript:?}", shown(&commits));
     let fibre = edit_fibre(&emitted, &transcript);
     println!("generation after the whole transcript: edit fibre least {} with splits {:?}", fibre.least, fibre.splits);
@@ -1254,14 +1264,114 @@ fn the_first_loop_generates_its_releases_and_reads_their_edit_fibre() {
         assert_eq!(split.matches + split.substitutions + split.insertions, emitted.len());
         assert_eq!(split.matches + split.substitutions + split.deletions, transcript.len());
     }
-    // Generation after the first two taught characters, where the first loop's faces still release.
-    let (commits, emitted, mut resident, next) = run(2, 3);
+    // Generation after the first two taught characters.
+    let (commits, emitted) = run(2, 3);
     println!("generation after two characters: releases {:?}; emitted labels {emitted:?}", shown(&commits));
-    assert!(!emitted.is_empty(), "a release enters the strand as its next arrival");
-    // The self-echo guard: a generating resident compares nothing, and does not save.
+}
+
+/// **A committed release refuses before anything moves, and its guard is by slot** (R6's M3; Epime a28fa916,
+/// 2a04e277). On J1's joined field:
+/// - a strand whose source incidence is not the entrance's is refused before the release is read: the strand and the
+///   slot are kept, and nothing is generated;
+/// - a read kept from before a deposit is stale: its release is refused, and the slot stays open;
+/// - once a release has entered, a slot read before it still compares and deposits (preexisting feedback is not
+///   barred), and a slot read after it is refused;
+/// - at a boundary with nothing open or staged, a resident that has not generated saves, and a generating one is
+///   refused for that reason.
+#[test]
+fn a_committed_release_refuses_before_anything_moves_and_guards_by_slot() {
+    use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
+    use crate::hnn::reference::CommittedArrival;
+    let field = joined_recording_field();
+    let (audio, text) = (1, 2);
+    let current = Current::at_rest(&field);
+    let entrance = DrivenEntrance::found(&field, text, BoundaryIncidence::declared(vec![1, 2, 3, 4]).unwrap()).unwrap();
+    // A strand of another incidence: both sources, on a resident with no recording.
+    let theta = Constitution::initial(&field, 1 << 40).unwrap();
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let reference = Reference::new(64, u64::MAX).with_reception(Reception::Carry(Absorption::Nothing));
+    let mut resident = reference.mount_with(&field, &current, theta).unwrap();
+    let (other, _) = reference.ingest(&mut resident, None, &super::support::encoded(&field, &[1])).unwrap();
+    assert_ne!(resident.moment(&other).unwrap().incidence(), &[text][..]);
+    let (slot, _) = reference.refine(&mut resident, &other, &phases).unwrap();
     assert!(matches!(
-        reference.compare(&mut resident, next, &characters[0]),
-        Err(HnnError::Unadmitted { reason }) if reason.contains("generating resident")
+        reference.commit_release(&mut resident, slot, &entrance, Some(&other)),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("entrance's own strand")
     ));
-    assert!(resident.continuing_state(text).is_err(), "a generating resident's save is refused");
+    assert!(resident.moments().any(|m| m == other), "the strand is kept");
+    reference.discard(&mut resident, Handle::Pending(slot)).expect("the slot is kept open");
+    // The guard by slot, on a recorded resident: teach two characters, read one slot before generating, generate
+    // until a release enters, then compare the earlier slot and a later one.
+    let d = field.ring(audio).period() as usize;
+    let resonator =
+        ResonatorMaterial::of_parametron(&cycle(d, vec![Rat::one(); d], vec![integer(2); d]), &rat(1, 8), None).unwrap();
+    let theta = Constitution::initial(&field, 1 << 40).unwrap().with_ring_resonator(&field, audio, resonator).unwrap();
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let per_slot = phases.junction_steps() - 1;
+    let bind = RecordingDeclaration { ring: audio, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    let characters: Vec<Encoded> = [0usize, 2].iter().map(|&label| entrance.admit(&field, &[vec![label]]).unwrap().remove(0)).collect();
+    let mut samples: Vec<Rat> = (0..(6 * per_slot) as i64).map(|n| rat((n * 7919 % 4001) - 2000, 1 << 15)).collect();
+    samples.extend(std::iter::repeat_n(Rat::zero(), 20 * per_slot));
+    let mut resident = reference.mount_with(&field, &current, theta).unwrap();
+    let operands = carry_operands(&resident, audio);
+    let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), samples).unwrap();
+    let mut from = 0;
+    for n in 0..6 {
+        let (id, _) = reference.refine_recorded(&mut resident, &phases, &wave, from, (n == 0).then_some(bind)).unwrap();
+        from += per_slot;
+        reference.discard(&mut resident, Handle::Pending(id)).unwrap();
+    }
+    let mut moment: Option<crate::hnn::port::MomentId> = None;
+    for character in &characters {
+        let (id, _) = match &moment {
+            None => reference.refine_recorded(&mut resident, &phases, &wave, from, None).unwrap(),
+            Some(m) => reference.refine_recorded_with(&mut resident, m, &phases, &wave, from, None).unwrap(),
+        };
+        from += per_slot;
+        let (staged, _) = reference.compare(&mut resident, id, character).unwrap();
+        reference.deposit(&mut resident, staged).unwrap();
+        moment = Some(reference.ingest(&mut resident, moment.as_ref(), character).unwrap().0);
+    }
+    let strand = moment.unwrap();
+    // At this boundary (no open slot or staged deposit) a resident that has not generated saves.
+    assert!(resident.continuing_state(text).is_ok(), "a resident that has not generated saves");
+    // A read kept from before a deposit is stale: its release is refused, and the slot stays open.
+    let (stale, _) = reference.refine_recorded_with(&mut resident, &strand, &phases, &wave, from, None).unwrap();
+    from += per_slot;
+    let (teaching, _) = reference.refine_recorded_with(&mut resident, &strand, &phases, &wave, from, None).unwrap();
+    from += per_slot;
+    let (staged, _) = reference.compare(&mut resident, teaching, &characters[0]).unwrap();
+    reference.deposit(&mut resident, staged).unwrap();
+    assert!(matches!(
+        reference.commit_release(&mut resident, stale, &entrance, Some(&strand)),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("contemporary constitution")
+    ));
+    reference.discard(&mut resident, Handle::Pending(stale)).expect("the stale slot stays open");
+    let (earlier, _) = reference.refine_recorded_with(&mut resident, &strand, &phases, &wave, from, None).unwrap();
+    from += per_slot;
+    let mut entered = false;
+    for _ in 0..8 {
+        let (id, _) = reference.refine_recorded_with(&mut resident, &strand, &phases, &wave, from, None).unwrap();
+        from += per_slot;
+        if let CommittedArrival::Entered { .. } =
+            reference.commit_release(&mut resident, id, &entrance, Some(&strand)).unwrap().arrival
+        {
+            entered = true;
+            break;
+        }
+    }
+    assert!(entered, "a release enters within eight regions");
+    let (later, _) = reference.refine_recorded_with(&mut resident, &strand, &phases, &wave, from, None).unwrap();
+    assert!(matches!(
+        reference.compare(&mut resident, later, &characters[0]),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("after the resident's own releases")
+    ));
+    let (staged, _) = reference.compare(&mut resident, earlier, &characters[1]).expect("a slot read before the release compares");
+    reference.deposit(&mut resident, staged).expect("and deposits");
+    // At the same boundary as before (nothing open or staged), the generating resident's save is refused for that.
+    reference.discard(&mut resident, Handle::Pending(later)).unwrap();
+    assert!(matches!(
+        resident.continuing_state(text),
+        Err(HnnError::ContinuingState { what }) if what.contains("generating resident")
+    ));
 }
