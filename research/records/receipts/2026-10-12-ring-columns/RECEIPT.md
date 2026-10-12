@@ -318,3 +318,7 @@ A first pair of budget reads passed the budget to the `Reference` only. Its cons
 `2^24`, so neither read forgot anything; that pair is superseded and not kept. The receiver edit fibre's module
 read: 1 passed (14,641 strand pairs against direct enumeration). Gate 1: ok (check 12,005 ms, lints 18,704 ms,
 doctests 14,616 ms).
+
+| Read | Projection | Measured | Result |
+|---|---|---|---|
+| the whole utterance at `B_Θ = 2^16` (`contacts/utterance_65536.txt`, 1,000-slot checkpoints) | 31,439 × [42, 55] ms = [1,320,438, 1,729,145] ms; outer budget 3,600 s | 1,466,006 ms wall; VmHWM 14,788 kB | complete. 2,000-slot block means are 44–47 ms, and their largest slots 51–58 ms. 831 precision forgettings at `Channel(0)`, 0 confidence; 21,651 landed; save 17,569 bytes, restore 3,998 µs. The ratio of measured to projected midpoint is 1,466,006 / 1,524,792 |

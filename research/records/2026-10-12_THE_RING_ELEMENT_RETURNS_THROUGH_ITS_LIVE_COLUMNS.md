@@ -907,6 +907,13 @@ release build; `receipts/.../contacts/*_2048.txt`, every 64th slot kept):
   never. Its state bits stay between 24,333 and 45,989; it lands 4,749 steps, as the unbounded read does. The
   deposit takes 1.8–2.5 ms, the save is 17.7 kB, and each slot takes 42–47 ms. At `2^15` it forgets precision 52
   times, confidence never, and lands 4,747.
+- **The whole utterance at `B_Θ = 2^16`** (`contacts/utterance_65536.txt`, 1,000-slot checkpoints and the census every
+  5,120 slots). The projection was 31,439 × [42, 55] ms = [1,320,438, 1,729,145] ms. It completed in 1,466,006 ms
+  wall (VmHWM 14,788 kB). Each 2,000-slot block's mean is 44–47 ms, and its largest slot is 51–58 ms. The
+  budget forgot `Channel(0)`'s precision 831 times and confidence never. The constitution's bits move in a sawtooth
+  below the budget: `Channel(0)`'s remainders climb to about 51,000 bits, and a forgetting returns them. It landed
+  21,651 steps, and the save is 17,569 bytes. The 24,800 landings of §5l's run are not comparable: that resident
+  returned no contacts or source ports.
 - [agent-inferred] The joined bank's Athena read therefore declares `B_Θ = 2^16`: the least measured power of two
   whose read keeps the unbounded read's landings while forgetting no confidence. It is a declared budget read from
   the workload. The October 7 rule stands; the budget is the bound it named.
