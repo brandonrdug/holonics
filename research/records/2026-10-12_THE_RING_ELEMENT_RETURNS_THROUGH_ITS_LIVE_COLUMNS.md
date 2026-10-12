@@ -892,6 +892,25 @@ passage: nothing is kept across Words, and nothing is replayed.
   contact returns, a channel is reached, and the recorded ring's source port is not. The deposit still publishes
   through the recorded successor, and the recording continues on the standalone port's trajectory.
 
+**Its cost on the bank, and the declared budget** (`examples/bank_kernel.rs -- cost`, 19-198-0000, 2,048 slots,
+release build; `receipts/.../contacts/*_2048.txt`, every 64th slot kept):
+- With the contacts' and source ports' families returned, the recorded resident lands a contact's channel at nearly
+  every deposit, at `2^0`, `2^-11` and `2^4`. The joined field's constitution was founded at `B_Θ = 2^24`, and
+  there its state bits grew: 116,870 at slot 512, 392,144 at slot 2,047. The deposit's time grew from 1.3 to
+  4.4 ms per slot, and the save from 9.5 kB to 125.5 kB.
+- A census by locus (`Constitution::carrier_bits_by_locus`, now printed every 512 slots) places all of it in
+  `Channel(0)`'s carried remainders: 102,236 bits at slot 512, 141,773 at 1,024. Every other locus is flat.
+  The cause is the October 7 rule (`carried_entry`): a contact factor keeps its whole exact coarse remainder,
+  whose bits enter `B_Θ`, and nothing forgets that precision below the budget.
+- The existing answer is the budget law of October 11: past `B_Θ`, a deposit forgets precision first, at the gamma
+  fine lattice. Founded at `B_Θ = 2^16`, the same read forgets `Channel(0)`'s precision 13 times and confidence
+  never. Its state bits stay between 24,333 and 45,989; it lands 4,749 steps, as the unbounded read does. The
+  deposit takes 1.8–2.5 ms, the save is 17.7 kB, and each slot takes 42–47 ms. At `2^15` it forgets precision 52
+  times, confidence never, and lands 4,747.
+- [agent-inferred] The joined bank's Athena read therefore declares `B_Θ = 2^16`: the least measured power of two
+  whose read keeps the unbounded read's landings while forgetting no confidence. It is a declared budget read from
+  the workload. The October 7 rule stands; the budget is the bound it named.
+
 **What this does not claim.**
 - No contact step landed in these fixtures (the chains land element, source-port and receiving-map steps).
   Learning across the join over an utterance is the one-utterance read's measurement, not a claim of this pin.

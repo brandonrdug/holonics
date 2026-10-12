@@ -304,3 +304,17 @@ only; Codex 48eb19d3). No Lean changes in this follow-up.
 | gate 1 (`contacts/gate_tail.txt`) | 1,800 s | check 4,182 ms, lints 19,131 ms, doctests 21,504 ms | ok |
 
 These are development reads, and the full suite was not run at this pin. The sole validator owns the seal.
+
+The cost reads on the bank (19-198-0000, 2,048 slots, release build, `bank_kernel cost <in> 2048 [B_Θ]`; every 64th
+slot line kept). The projection for each was 2,048 × [42, 55] ms = [86,016, 112,640] ms.
+
+| Read | Measured | Result |
+|---|---|---|
+| `contacts/unbounded_2048.txt` (`B_Θ = 2^24`) | 94,235 ms; VmHWM 15,520 kB | 4,749 landed; state bits 392,144 at slot 2,047, growing; save 125,507 bytes |
+| `contacts/budget_65536_2048.txt` | 92,480 ms; VmHWM 14,028 kB | 13 precision forgettings at `Channel(0)`, 0 confidence; 4,749 landed; state bits ≤ 45,989; save 17,670 bytes |
+| `contacts/budget_32768_2048.txt` | 92,976 ms; VmHWM 13,824 kB | 52 precision forgettings, 0 confidence; 4,747 landed; save 17,664 bytes |
+
+A first pair of budget reads passed the budget to the `Reference` only. Its constitution kept the joined field's
+`2^24`, so neither read forgot anything; that pair is superseded and not kept. The receiver edit fibre's module
+read: 1 passed (14,641 strand pairs against direct enumeration). Gate 1: ok (check 12,005 ms, lints 18,704 ms,
+doctests 14,616 ms).
