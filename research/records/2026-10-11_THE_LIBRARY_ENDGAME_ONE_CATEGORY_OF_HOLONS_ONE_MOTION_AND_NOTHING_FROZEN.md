@@ -613,6 +613,62 @@ identifications] The library already owns the thermodynamics. It is not yet join
   second law read by a receiver. The spectral gap a receiver perceives (§3b, §3c) is the face, and its entropy
   is the log of the interiors that share it.
 
+## 3j. The evolving medium and receiver-relative faces (October 12 source join)
+
+[source-inspected at `3346a467784b217ce4160b633a661c8e1c85273b`; agent-inferred for the
+open composition] The continuing Holon owns its interior motion, constitution and participating
+receivers. Configuration-dependent motion, a receiver's face and reached deposition join the
+existing objects below. This qualifies §3i's thermodynamic identifications at their actual
+consumers; it adds no implementation or new native/formal acceptance.
+
+| Existing owner | Source-checked scope and consuming limit |
+|---|---|
+| [`aeon::MarkovChain`](../../crates/holonics/src/aeon/production.rs), [`PositiveLaw`](../../crates/holonics/src/aeon/first_law.rs) | Transition rows are nonnegative and sum to one; admitted edges have positive transition probability. `check_law` admits zero population entries and checks shape/nonnegativity, **not total mass one**. `PositiveLaw` checks total one but requires every mass strictly positive. Neither admission supplies the required normalized population with zero support. |
+| [`thermal::OrientedChain`](../../crates/holonics/src/physics/thermal/axes.rs) | Nearest-neighbour incidence supplies actual `J₊=p_i P_ij`, `J₋=p_j P_ji` and their entropy-production reading; `current` requires stationarity. Sparse topology still uses a dense Markov matrix. Identifying occurrence-rate ratios with physical heat is the local detailed-balance obligation named in [`thermal.rs`](../../crates/holonics/src/physics/thermal.rs), not a consequence of those readings. |
+| [`Holon/Reaction`](../../lean/Holonics/Holon/Reaction.lean), [`hnn::propagation::element_material`](../../crates/holonics/src/hnn/propagation.rs) | `J(c)=Σ_k(Re c_k A_k+Im c_k B_k)` is power-neutral when the slices are skew-Hermitian. Arbitrary complex-bilinear workless reactions are ruled out. HNN propagation selects skew slices through its actual sheet reading at the producing cut; this is no coupled population/motion advance. |
+| [`Holon/Conformance`](../../lean/Holonics/Holon/Conformance.lean), [`JointLaw`](../../crates/holonics/src/receiver/reception.rs) | The collocated `BᵀGx` is a power-port output; a general `Cx` is a reading and needs its own port relation before power can be attributed to it. Dirac joining and `JointLaw::interact` provide reciprocal interaction within their declared storage/port scope. |
+| [`PortHolon.energy_balance`](../../lean/Holonics/Holon/Element.lean), [`element::deposition_work`](../../crates/holonics/src/holon/element.rs) | The balance keeps dissipation, external/active power and changing-storage work `½xᵀQ̇x`; the native finite material change charges `½xᵀ(Q′−Q)x`. Population-dependent storage changes must carry that work at the coupled consumer. |
+| [`ReceiverAtlas`](../../lean/Holonics/Foundation/ReceiverAtlas.lean), [`CausalChord`](../../crates/holonics/src/receiver/globe.rs), [`Objects/Ratio`](../../lean/Holonics/Objects/Ratio.lean) | Atlas distinguishability belongs to the declared charts that read both occurrences. The chord reads source–mode–receiver response and its arrival kernel for a supplied rational linear interior, keeping silent modes reported. `fisher_sqrt_pullback` is on strictly positive finite faces; it does not certify the zero-support boundary. |
+
+[`receiver::Population`](../../crates/holonics/src/receiver/population.rs) compares navigator-family
+candidates. `with_masses` admits positive member masses of total at most one and normalizes their
+conditional priors. Identifying that candidate mixture with physical configuration occupation
+requires a supplied constitutive realization.
+
+[`FluidMedium::tick`](../../crates/holonics/src/physics/fluid/medium.rs) already executes a
+state-dependent advector/vorticity law at each declared cut. `tick_with_port` supplies actual
+reciprocal bank motion on its admitted shear phase. Its pressure/velocity cochains do not supply
+the normalized configuration population or its coupled material change.
+
+[open; joins at these owners, #62/#73] The missing coupled contract has four concrete parts:
+
+1. A nonnegative **normalized** population carrier, including zero masses, with declared support
+   and entropy/ratio conventions at zero. The Markov slice and strictly positive carrier above
+   cannot substitute for that admission.
+2. A constitutive transition law connecting local potentials to actual rates, with kinetic
+   prefactors, units, participating reservoir and local detailed balance. Potential differences
+   alone do not determine the rate magnitudes or physical heat exchange.
+3. One actual coupled population/motion/material advance that owns mass conservation, positivity,
+   configuration-selected skew/dissipation/storage, reciprocal port power and changing-storage
+   work. Separate balances do not certify that composite by numerical agreement.
+4. Configuration modulating the current operator is motion. A reached comparison changing
+   retained element relations is deposition. A claim that one is slower needs a declared clock
+   relation and rate conversion, keeping each participant's clock.
+
+Continuation also has existing constraints. [`ReflectedBoundaryMemory`](../../lean/Holonics/Physics/ReflectedBoundaryMemory.lean)
+keeps initial interior motion, boundary return and the changing-chart term `−K̇x`; an algebraic
+elimination alone is not dynamic closure. [`ModeQuotient`](../../lean/Holonics/HNN/ModeQuotient.lean)
+requires transition and receiving squares, and admitted parameter variations, to descend. A
+population-dependent constitutive change belongs to that admitted future; present silence cannot
+justify release. §3's coda already carries interior and remainder to the next receiver-relative
+prelude. Equal faces alone do not recover an original occurrence (§3h).
+
+The [recorded-medium join](2026-10-12_RECORDED_LATTICE_CONTACT_RESPONSE_PRESERVES_THE_COMMON_MEDIUM.md)
+now has its bounded executed-contact response and unscored native source ingress receipts.
+Those scoped consumers do not close this general coupled contract, active-J cold restoration,
+complete-packet corpus learning or useful output. The open joins remain attached to the owners
+above, with their own consuming equations and acceptance.
+
 ## 4. Where the source contradicts the ontology
 
 [definition; source-inspected at `62f38ff73`] Each item is a concrete line, not an inference about absent
