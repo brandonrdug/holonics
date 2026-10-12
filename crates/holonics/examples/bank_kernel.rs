@@ -661,6 +661,75 @@ fn joined_text_field_with(
 /// committed slot discarded: no consequence returns here). The emitted strand is read against the transcript by the
 /// exterior edit fibre. Releases and emissions are printed whole; they derive from private data and stay out of the
 /// repository. One line per utterance with its elapsed time.
+/// `⌈log₂ |x|⌉` of a nonzero ratio, and 0 at zero: the magnitude part of a lattice entry's bits.
+fn magnitude_bits(x: &Rat) -> u64 {
+    if num_traits::Zero::is_zero(x) {
+        return 0;
+    }
+    let (n, d) = (num_traits::Signed::abs(x.numer()), x.denom().clone());
+    // The least e with |n| ≤ d·2^e, at least 0.
+    let mut e: u64 = 0;
+    while n > (&d << e as usize) {
+        e += 1;
+    }
+    e
+}
+
+/// [agent-inferred, October 12; root's ruling (a), Epime 633cb8d5] **The constitution's capacity at the declared
+/// field and workload**: per normal-law locus (a source port, a receiving map) its map `W` and Gram `H` on the
+/// locus's lattice `2^(−k)ℤ` and its solved chart on `2^(−L_s)ℤ`, each entry bounded by the lattice entry bound
+/// (Lean `HNN/LatticeDeposit.lattice_bits_bounded`: numerator `⌈log₂ M⌉ + k + 1`, denominator `k + 1`) at the
+/// magnitude bound `M = 2^(⌈log₂ max|x|⌉ + headroom)` read from this constitution, the workload's end; every other
+/// part (the fixed element material, the standing, the contacts' channels, the remainders, the pairs, tree and
+/// population) at its measured exact bits. A finite workload bound with a declared headroom: a policy, not a
+/// mathematical necessity. Prints one line per locus and the total.
+fn capacity_report(theta: &holonics::hnn::Constitution, headroom: u64) -> u64 {
+    use holonics::hnn::constitution::Locus;
+    let census = theta.carrier_bits_by_locus();
+    let mut total = 0u64;
+    for (locus, bits) in &census {
+        let law = match locus {
+            Locus::SourcePort(g) => theta.source_law(*g),
+            Locus::ReceivingMap(g) => theta.receiving_law(*g),
+            _ => None,
+        };
+        let measured = bits.total();
+        let Some(law) = law else {
+            println!("§capacity {locus:?}: measured {measured} bits (exact, as measured)");
+            total += measured;
+            continue;
+        };
+        let k = u64::from(theta.lattice(*locus).map(|l| l.exponent()).unwrap_or(0));
+        let bound = |values: &mut dyn Iterator<Item = &Rat>, count: u64, k: u64| -> (u64, u64) {
+            let m = values.map(magnitude_bits).max().unwrap_or(0);
+            (m, count * (m + headroom + 2 * k + 2))
+        };
+        let map = law.map();
+        let (map_m, map_bound) = bound(&mut map.entries().iter(), (map.rows() * map.columns()) as u64, k);
+        let gram = law.gram();
+        let (gram_m, gram_bound) = bound(&mut gram.entries().iter(), (gram.rows() * gram.columns()) as u64, k);
+        let n = gram.rows();
+        let chart = law.chart().dense(n);
+        let ls = u64::from(law.chart().exponent());
+        let (chart_m, chart_bound) = bound(&mut chart.iter().flatten(), (n * n) as u64, ls);
+        // The rest of the locus (its law's phase, symmetry and located parts, the pairs, tree and population, the
+        // carried remainders) at its measured bits: the census less the map's and Gram's entries (the census's own
+        // numerator-plus-denominator bits) and the solved chart's.
+        let exact = |x: &Rat| x.numer().bits() + x.denom().bits();
+        let law_entries: u64 = map.entries().iter().chain(gram.entries().iter()).map(exact).sum();
+        let rest = measured.saturating_sub(law_entries + bits.solved);
+        let locus_bound = map_bound + gram_bound + chart_bound + rest;
+        println!(
+            "§capacity {locus:?}: W {}x{} at 2^-{k} max 2^{map_m} -> {map_bound}; H {n}x{n} max 2^{gram_m} -> {gram_bound}; chart at 2^-{ls} max 2^{chart_m} -> {chart_bound}; rest measured {rest}; bound {locus_bound} (measured now {measured})",
+            map.rows(),
+            map.columns()
+        );
+        total += locus_bound;
+    }
+    println!("§capacity total {total} bits at headroom 2^{headroom} (measured now {})", theta.carrier_bits().total());
+    total
+}
+
 /// Which part of the athena loop a process runs: the whole loop; the training prefix, with the resident's continuing
 /// state saved after it (generation not begun, so the save is admitted); or the held phase from such a saved state on
 /// the same inputs.
@@ -669,6 +738,9 @@ enum AthenaPhase {
     Train(String),
     Held(String),
 }
+
+/// The headroom of the capacity read: one bit of magnitude above the workload's measured largest entry.
+const CAPACITY_HEADROOM: u64 = 1;
 
 fn athena_pass(
     training: &[(String, String, Vec<i16>, Vec<usize>)],
@@ -851,6 +923,7 @@ fn athena_pass(
             resident.constitution().commit(),
             resident.state_bits()
         );
+        capacity_report(resident.constitution(), CAPACITY_HEADROOM);
         println!("§athena run {} ms; {}", opened.elapsed().as_millis(), peak_resident());
         return;
     }
