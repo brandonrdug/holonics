@@ -3,7 +3,7 @@
    Compiling quote v1.0.47
    Compiling syn v3.0.3
    Compiling thiserror-impl v2.0.19
-   Compiling holonics v0.1.0 (/home/b/Workspaces/holonics/.local/wt/source-arc-fixture-20261011/crates/holonics)
+   Compiling holonics v0.1.0 (<worktree>/crates/holonics)
 warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
     --> crates/holonics/src/hnn/ring.rs:4186:5
      |
