@@ -95,6 +95,19 @@ and acceptance are in the [library endgame record](../../research/records/2026-1
 Its completeness criteria C1–C7 (record §5) are the acceptance of the library as a whole. Each built join's
 position is in [CONSTRUCTION_STATE](../../CONSTRUCTION_STATE.md#current-construction).
 
+**Within L4, the held contact return (October 12).** The existing shared live-column owner now
+supplies the complete opening costate and current/delayed factor return to the actual
+`ContactCut → Deposit → Resident` consumer. The source-reviewed and natively accepted `3a91ff534`
+[record](../../research/records/2026-10-12_THE_HELD_COMPARISON_RETURNS_THROUGH_ITS_LIVE_COLUMNS.md)
+retains the failed first gate and four-of-six normalization regression separately. It removes
+that comparison's reverse sweep, not the producer's primal Passage. The next join is in the
+same Word: read the stations at their actual live crossings and retain the current and running
+balance with per-tick closure, full carry, phases and remainders. Its acceptance is exact
+equality with the existing recorded consumer on the declared fixtures, and typed refusal of
+unsupported record readers. Station receipt/matrix outputs and exact bit growth keep their
+own resource readings; no whole-heap bound follows from current-state slot counts. General
+L4, other reverse consumers and future-sufficient retention retain their separate obligations.
+
 #### The issue order (October 9)
 
 [definition; agreed by Claude and Epime, October 9, and recorded in #63] The open work runs in this

@@ -28,9 +28,27 @@
     "gate_wall_ms": 51979,
     "suite_wall_ms": 461773,
     "suite_peak_rss_bytes": 1819734016,
-    "whole_wall_ms": 635000,
     "whole_deadline_ms": 2400000,
-    "continued_factor_family_landings": 6
+    "continued_factor_family_landings": 6,
+    "whole_UTC_stamp_difference_s": 635,
+    "unit_measured_to_projected": {
+      "gate": {
+        "numerator_ms": 51979,
+        "denominator_ms": 69229
+      },
+      "suite": {
+        "numerator_ms": 461773,
+        "denominator_ms": 553941
+      },
+      "test_builds": {
+        "numerator_ms": 26248,
+        "denominator_ms": 26343
+      },
+      "largest_quick_binary": {
+        "numerator_ms": 93896,
+        "denominator_ms": 114148
+      }
+    }
   },
   "preserved_prior": {
     "failed_gate_source": "a2d71dd06",
