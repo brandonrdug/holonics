@@ -874,7 +874,9 @@ opening. Three more readings come from that same pass, each paired with a primal
 - `RingReturns::{opening, transits, conductance}` carry the readings, and `ExecutedTick::arrivals` hands the
   junction's arriving waves.
 - `physical_junctions_transpose` returns the anchor covectors.
-- `port`'s recorded return fills its opening, transits and conductance from the population.
+- `port`'s recorded return fills its opening, transits and conductance from the population. An ordinary Word's
+  return still composes them from its reverse reading. There the population's forward readings run beside it as
+  the test oracle's shadow (`contact_parity`), and no ordinary consumer adopts them.
 - `port::Withheld` and `Pullback::withheld` are retired: nothing is withheld now. The recorded ring's own
   material (its element, resonator and source port) is excluded instead: it composes no step and reaches no locus.
 
@@ -916,8 +918,9 @@ release build; `receipts/.../contacts/*_2048.txt`, every 64th slot kept):
   slot of the full log, the resident's state bits (`Resident::state_bits`) read 3,800–70,162, the largest at slot
   806 (the committed receipt keeps every 64th slot, whose largest is 66,224 at slot 768). Each slot takes 15–54 ms,
   and the `deposited` phase reads 100–6,091 µs, its largest at slot 2,034.
-  The read lands 4,749 steps in aggregate, the unbounded read's count. Equal aggregate counts do not establish equal
-  material, decisions or later output. The save is 17,670 bytes.
+  The read lands 4,749 steps in aggregate. Its landed count equals the unbounded read's at each of the 2,048 slots
+  (Epime e3357b13). Equal counts still do not establish equal families, loci or steps, equal material values or
+  remainders, or equal decisions and later output. Precision forgetting changes the latent remainders by design. The save is 17,670 bytes.
 - At `2^15` it forgets precision 52 times and confidence never. Its state bits read 3,800–37,439, it lands 4,747
   steps, and each slot takes 15–54 ms.
 - Corrected (Epime 661659c9): my first account quoted state bits and slot times from four sampled slots
