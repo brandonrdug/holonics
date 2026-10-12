@@ -25,8 +25,9 @@ tests (one ignored), 77 doctests and all eight quick integration binaries. The c
 lands six factor families over three publications; the earlier four-of-six normalization regression
 and `a2d71dd06` failed gate remain separate. The raw RHS scale remains a conservative ceiling;
 equal updates are not claimed. The producer's primal Passage, other reverse consumers and full
-future retention remain open. The opening-basis allocation precedes its work-admission checks at
-this sealed pin; the narrow ordering repair has separate changed-source acceptance.
+future retention remain open. The [allocation-order child](research/records/receipts/2026-10-12-return-columns/alloc_order/README.md)
+at `2855bfebb` counts and admits the work before constructing the basis; its 38 affected tests
+and 77-doctest gate pass. The earlier whole-source checks remain bound to `3a91ff534`.
 
 **October 12 adjoint-stream formal join, scoped.** The exact `Holon/Deposition.adjoint_stream_gain`
 owner and actual `Framework/HolonObject` consumer at `aec581e99` are accepted with standard axioms

@@ -25,3 +25,14 @@ other reverse consumers, dormant reconstruction, source future retention, couple
 phase and moving charts, and nonlinear fluid return remain open. The basis allocation ordering
 at this pin is explicitly qualified in its native receipt; its narrow correction keeps separate
 changed-source evidence. Existing long/GPU results keep their earlier source pins and scopes.
+
+**Allocation-order child accepted.** Scientific source `2855bfebb` is joined locally at
+`9129005ba`, with the author's receipt-only `df3dc1bf8` preserved at `e43190b0e`.
+[Affected checks](../2026-10-12-return-columns/alloc_order/README.md): 38 tests and 77 doctests
+passed, with gate 66628 / 69229 ms and modules 55241 / 73386 ms measured over projected.
+The native lane ended at 01:14:35 UTC. Peak RSS was not measured by that runner; its declared
+scope was 8589934592 bytes, which is a reservation and not a peak reading. No rerun was made
+to fill that metric. Current compiled inputs match `2855bfebb`; the only difference from the
+whole-tested `3a91ff534` is basis-allocation ordering in `gain.rs`. The admitted numerical
+relation is unchanged and its two exact readings remain the same. `JOIN.json` carries this
+separate scope; the original whole-source seal and earlier failures are unchanged.

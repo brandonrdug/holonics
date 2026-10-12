@@ -198,6 +198,11 @@ The HNN is not tape-free.
 - The station matrices are `rows × P` and `rows × n`.
 - `VariationBudget.column_ticks` and the matrix extent and bits are declared before the run and refused when
   exceeded, never truncated.
+- The [allocation-order child](receipts/2026-10-12-return-columns/alloc_order/README.md) at `2855bfebb`
+  counts the opening coordinates and checks the existing matrix extent and column-tick admission before
+  constructing its unit-column population. Its 38 affected tests and 77-doctest gate pass; the admitted
+  numerical relation is unchanged. This ordering correction does not turn those counters into a bound
+  on intermediate exact bits or total heap use.
 
 **What the update is.**
 - At 2a′ the window energies and the opening dual are exact, and only `c′_a ≥ c_a` is a ceiling (§3).

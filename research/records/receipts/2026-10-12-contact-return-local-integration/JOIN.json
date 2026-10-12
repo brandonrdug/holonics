@@ -58,6 +58,31 @@
   },
   "native_replayed": false,
   "push": false,
-  "allocation_order_repair": "separate changed-source evidence pending",
+  "allocation_order_repair": {
+    "source": "2855bfebb63b7fdd6dc445c0f824052677be1eb4",
+    "source_integration": "9129005ba",
+    "receipt_source": "df3dc1bf804bd856f3d329d3fdfd4b4cac71725e",
+    "receipt_integration": "e43190b0e",
+    "compiled_inputs_equal_to_child": true,
+    "changed_compiled_path": "crates/holonics/src/hnn/word/variation/gain.rs",
+    "changed_blob": "d57a4322d5cc39d561afe68cf9f162abed2e7b3b",
+    "affected_tests_passed": 38,
+    "doctests_passed": 77,
+    "gate_measured_to_projected_ms": [
+      66628,
+      69229
+    ],
+    "affected_measured_to_projected_ms": [
+      55241,
+      73386
+    ],
+    "gate_deadline_ms": 300000,
+    "affected_deadline_ms": 600000,
+    "outer_deadline_ms": 960000,
+    "peak_RSS_bytes": null,
+    "RSS_scope_bytes": 8589934592,
+    "whole_source_tests_replayed": false,
+    "original_whole_source_grade_unchanged": true
+  },
   "primal_Passage_removed": false
 }
