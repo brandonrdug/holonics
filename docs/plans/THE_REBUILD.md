@@ -99,6 +99,13 @@ The immediate order, recovered with Claude from the current acoustic and paired 
    actually reaches; pressure is exogenous and the recorded ring's element output is absorbed.
    The driven ring's own memory cannot learn here: its pressure-only trajectory is kept and its
    material excluded. The reached memory belongs to the coupled free rings.
+   J1's source-role reception is now locally joined at `6a4ffe7bf`: a pre-ingested resident strand and
+   recorded pressure reach one shared Word through `refine_recorded_with`, preserving the actual
+   producing inputs at comparison and successor evaluation. Its [accepted scope and developer
+   evidence](../../research/records/receipts/2026-10-12-j1-local-integration/README.md) do not cover
+   mutable transcript ingress while the recording is held, recorded source/contact deposition,
+   alignment or useful release. Those remain their existing consuming joins, rather than a reason to
+   withhold this accepted preload primitive.
 3. The element-forcing population is replaced by one adjoint-only sweep through the known linear
    producing operators: `λ_t = T_tᵀλ_(t+1) + station_t`, reusing `HNN/TickFamily.sweepAt_pairing`
    and the existing stage transposes. No past primal or inverse is needed because these admitted

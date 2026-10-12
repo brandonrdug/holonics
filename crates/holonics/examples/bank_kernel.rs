@@ -1,6 +1,7 @@
 //! Run with
 //! `cargo run --release -p holonics --example bank_kernel -- identity <in.wav> [threads]` or
-//! `cargo run --release -p holonics --example bank_kernel -- receive <in.s16le> <rate> <extent> [threads]`.
+//! `cargo run --release -p holonics --example bank_kernel -- receive <in.s16le> <rate> <extent> [threads]`, or
+//! `cargo run --release -p holonics --example bank_kernel -- cost <in.s16le> <slots>` (the ring columns record §5j).
 //!
 //! **The bank on the integer lattice kernel** (the
 //! [LibriSpeech programme record](../../../research/records/2026-10-10_LIBRISPEECH_IS_THE_PAIRED_ACOUSTIC_PROGRAMME_AND_ITS_INGESTION_CONTRACT.md)
@@ -2799,10 +2800,176 @@ fn read_pairs(path: &str) -> Vec<(String, String, Vec<i16>, Vec<usize>)> {
         .collect()
 }
 
+/// The process's peak resident set as the kernel reports it (`VmHWM`), or empty where it is not read.
+#[allow(clippy::disallowed_methods, reason = "the exterior boundary reads the process's own peak resident set here (crates/holonics/clippy.toml, guard 7)")]
+fn peak_resident() -> String {
+    std::fs::read_to_string("/proc/self/status")
+        .ok()
+        .and_then(|status| status.lines().find(|line| line.starts_with("VmHWM")).map(str::to_string))
+        .unwrap_or_default()
+}
+
+/// **The cost of one actual utterance on the joined bank** (the ring columns record §5j; Codex 68a9f449): N4's
+/// joined field at band 12 ([`joined_field`]), one recorded tick per slot, the resident's ring population riding
+/// every recorded Word. Slot `k` is refined; slot `k − 1` is compared against the receiver's own perception of slot
+/// `k` (the class of least code length in its face, the lowest at a tie: the stream's next perception, a cost
+/// diagnostic, not transcript supervision), entered through a declared boundary incidence, and deposited. One line
+/// per slot with its elapsed time, split into the refine, the compare and the deposit and the resident's phase
+/// times; then the stream closed (its last slot discarded), a save and cold restore, and the peak resident set. Nothing is learned here beyond what the resident's own deposits do; the classes read are not printed.
+fn cost_pass(samples: &[i16], declared: usize) {
+    use holonics::hnn::constitution::ContinuingState;
+    use holonics::hnn::field::Current;
+    use holonics::hnn::port::ExecutionPort;
+    use holonics::hnn::propagation::Operands;
+    use holonics::hnn::receiving::ReceivingPhases;
+    use holonics::hnn::reference::{RecordingDeclaration, Reference};
+    use holonics::hnn::{BoundaryIncidence, DrivenEntrance};
+    let opened = Instant::now();
+    let (field, theta, source) = joined_field(12);
+    let current = Current::at_rest(&field);
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let per_slot = phases.junction_steps() - 1;
+    let reference = Reference::new(64, u64::MAX);
+    let mut resident = reference.mount_with(&field, &current, theta.clone()).unwrap();
+    let operands = Operands::at_cut(&field, resident.constitution(), resident.current()).unwrap();
+    let port = operands.resonators()[source].clone().unwrap();
+    let pressure: Vec<Rat> = samples.iter().map(|&s| Rat::new(BigInt::from(s), BigInt::from(1i64 << PCM))).collect();
+    let wave = MatchedWave::new(port.admittance().clone(), port.hop().clone(), pressure).unwrap();
+    let bind = RecordingDeclaration { ring: source, coordinate: 0, lattice: Some(Lattice::new(STATE_LATTICE)) };
+    let alphabet = field.alphabet();
+    let entrance = DrivenEntrance::found(&field, source, BoundaryIncidence::declared((0..alphabet).collect()).unwrap()).unwrap();
+    let target = |class: usize| entrance.admit(&field, &[vec![class]]).unwrap().remove(0);
+    let slots = declared.min(samples.len() / per_slot - 1);
+    println!(
+        "§cost setup {} ms; samples {}; slots {slots} of {declared} declared; ticks per slot {per_slot}; alphabet {alphabet}",
+        opened.elapsed().as_millis(),
+        samples.len()
+    );
+    let started = Instant::now();
+    let mut previous = None;
+    let mut landed_total = 0usize;
+    for k in 0..slots {
+        let before = resident.wall().phases();
+        let t0 = Instant::now();
+        let (id, read) =
+            reference.refine_recorded(&mut resident, &phases, &wave, k * per_slot, (k == 0).then_some(bind)).unwrap();
+        let refine = t0.elapsed();
+        let face = &read.forward.present().expect("a refine publishes its faces").faces[0];
+        let lengths: Vec<Rat> = (0..alphabet).map(|class| face.code_length(class).unwrap().upper).collect();
+        let perceived = (0..alphabet).min_by(|a, b| lengths[*a].cmp(&lengths[*b]).then(a.cmp(b))).unwrap();
+        let (mut compare, mut deposit, mut landed) = (Default::default(), Default::default(), 0usize);
+        if let Some(earlier) = previous {
+            let t1 = Instant::now();
+            let (staged, _) = reference.compare(&mut resident, earlier, &target(perceived)).unwrap();
+            compare = t1.elapsed();
+            let t2 = Instant::now();
+            let deposited = reference.deposit(&mut resident, staged).unwrap();
+            deposit = t2.elapsed();
+            landed = deposited
+                .deposit
+                .steps
+                .iter()
+                .filter(|(locus, step)| !deposited.deposit.vanished.contains(&(*locus, step.family)))
+                .count();
+            landed_total += landed;
+            // The deposit's own readings at every 512th slot: what its successor computation carries.
+            if k % 512 == 0 {
+                let reading = &deposited.deposit;
+                let charts: Vec<String> = reading
+                    .charts
+                    .iter()
+                    .map(|(locus, chart)| {
+                        format!(
+                            "{locus:?} exponent {} refinements {} cold {} residual bits {}",
+                            chart.exponent, chart.refinements, chart.cold, chart.residual_bits
+                        )
+                    })
+                    .collect();
+                let steps: Vec<String> = reading
+                    .steps
+                    .iter()
+                    .map(|(locus, step)| {
+                        format!(
+                            "{locus:?}/{:?} 2^{} curvature bits {} alignment bits {}",
+                            step.family,
+                            step.step.exponent,
+                            step.step.curvature.numer().bits() + step.step.curvature.denom().bits(),
+                            step.step.alignment.numer().bits() + step.step.alignment.denom().bits()
+                        )
+                    })
+                    .collect();
+                println!("§cost deposit steps {k}: [{}]", steps.join("; "));
+                println!(
+                    "§cost deposit {k}: steps {}; vanished {}; released {}; forgotten {}; backtracks {}; refined {}; bits {}; charts [{}]",
+                    reading.steps.len(),
+                    reading.vanished.len(),
+                    reading.released.len(),
+                    reading.forgotten.len(),
+                    reading.backtracks.len(),
+                    reading.refined.len(),
+                    reading.bits,
+                    charts.join("; ")
+                );
+            }
+        }
+        previous = Some(id);
+        let after = resident.wall().phases();
+        let split: Vec<String> = before
+            .iter()
+            .zip(&after)
+            .filter(|((_, a), (_, b))| b > a)
+            .map(|((name, a), (_, b))| format!("{name} {}", (*b - *a).as_micros()))
+            .collect();
+        println!(
+            "§cost slot {k}: {} ms (refine {} µs, compare {} µs, deposit {} µs); landed {landed}; phases µs [{}]; state bits {}",
+            t0.elapsed().as_millis(),
+            refine.as_micros(),
+            compare.as_micros(),
+            deposit.as_micros(),
+            split.join(", "),
+            resident.state_bits()
+        );
+    }
+    // The last slot has no next perception: it is discarded, so the state saves with no pending slot.
+    if let Some(last) = previous {
+        reference.discard(&mut resident, holonics::hnn::port::Handle::Pending(last)).unwrap();
+    }
+    let run = started.elapsed();
+    let t3 = Instant::now();
+    let saved = resident.continuing_state(source);
+    let serialized = t3.elapsed();
+    let restored = saved.as_ref().ok().map(|state| {
+        let text = state.to_text();
+        let t4 = Instant::now();
+        let state = ContinuingState::from_text(&text).unwrap();
+        let mounted = reference.mount_continued(&field, &current, theta.clone(), &state).is_ok();
+        (text.len(), t4.elapsed(), mounted)
+    });
+    let peak = peak_resident();
+    println!(
+        "§cost run {} ms over {slots} slots; landed steps {landed_total}; save {} µs ({}); restore {:?}; {peak}",
+        run.as_millis(),
+        serialized.as_micros(),
+        saved.as_ref().map_or_else(|e| format!("refused: {e:?}"), |_| "ok".to_string()),
+        restored.map(|(bytes, time, ok)| format!("{bytes} bytes in {} µs, mounted {ok}", time.as_micros()))
+    );
+    println!(
+        "§cost cumulative phases µs: {:?}",
+        resident.wall().phases().iter().map(|(name, time)| (name, time.as_micros())).collect::<Vec<_>>()
+    );
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let started = Instant::now();
     match args.get(1).map(String::as_str) {
+        Some("cost") => {
+            // cost <in.s16le> <slots>
+            let samples = read_raw(&args[2]);
+            let slots: usize = args[3].parse().unwrap();
+            assert!(!samples.is_empty(), "a nonempty utterance");
+            cost_pass(&samples, slots);
+        }
         Some("identity") => {
             let (rate, samples) = read_wav(&args[2]);
             let threads: u32 = args.get(3).map_or(12, |x| x.parse().unwrap());

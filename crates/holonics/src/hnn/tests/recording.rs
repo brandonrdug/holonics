@@ -683,3 +683,100 @@ fn a_recorded_resident_restores_cold_and_continues_its_recording_exactly() {
     assert_eq!(again.recording(), restored.recording());
     assert_eq!(again.state_bits(), restored.state_bits());
 }
+
+/// A receiving ring joined to two sources: the recorded audio ring (period 2) and a transcript ring (period 5, its
+/// strand's classes `{1, …, 4}`), each through its own contact.
+fn joined_recording_field() -> Field {
+    use crate::compression::landmark::context::{BaseMeasure, StopPrior};
+    use crate::geometry::{RatVec3, screw::ScrewGenerator};
+    use crate::hnn::field::{CribDeclaration, ReceiverDeclaration};
+    use crate::hnn::{FieldDeclaration, RingDeclaration};
+    let ring = |period: u64, lock: Vec<u64>| RingDeclaration {
+        period,
+        screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
+        placements: (0..period).map(|node| FieldDeclaration::quarter_turn(node, period)).collect(),
+        lock,
+        reflector: (0..period).map(|p| ((period - p) % period) as usize).collect(),
+        admittance: integer(2),
+        initial: 0,
+    };
+    Field::declare(
+        FieldDeclaration {
+            rings: vec![ring(2, vec![0]), ring(2, vec![0]), ring(5, vec![1, 2, 3, 4])],
+            contacts: vec![super::support::contact(0, 1, 2, 2), super::support::contact(0, 2, 2, 0)],
+            loops: Vec::new(),
+            sources: vec![1, 2],
+            offsets: Vec::new(),
+            alphabet: 5,
+            step: integer(1),
+            exponent_grain: 1,
+            receivers: vec![ReceiverDeclaration {
+                ring: 0,
+                aperture: 1,
+                tolerance: rat(1, 16),
+                depth: 2,
+                prior: StopPrior::half(),
+                mass: 1,
+                base: BaseMeasure::Even,
+                receiving_prior: 0,
+            }],
+            crib: CribDeclaration { window: 16, offset: 1 },
+            population: 1 << 24,
+            lattice: Default::default(),
+        }
+        .by_lattice_rule(),
+    )
+    .unwrap()
+}
+
+/// **A recorded refine joins a transcript strand and keeps the standalone port** (the R6 contract's J1, the
+/// source-role join): on one field the recording drives the audio ring by pressure alone while a transcript strand
+/// enters its own source ring. The recorded port's trajectory is the standalone `WavePort`'s and the pressure-only
+/// resident's; the receiver hears both sources (the joined read differs from the pressure-only read); the joined
+/// slot compares against the strand's next label and deposits through the recorded successor re-read, which reads
+/// the same pressure with the same strand, and the port's point is unmoved.
+#[test]
+fn a_recorded_refine_joins_a_transcript_strand_and_keeps_the_standalone_port() {
+    use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
+    let field = joined_recording_field();
+    let (audio, text) = (1, 2);
+    let d = field.ring(audio).period() as usize;
+    let resonator =
+        ResonatorMaterial::of_parametron(&cycle(d, vec![Rat::one(); d], vec![integer(2); d]), &rat(1, 8), None).unwrap();
+    let theta = Constitution::initial(&field, 1 << 40).unwrap().with_ring_resonator(&field, audio, resonator).unwrap();
+    let current = Current::at_rest(&field);
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let reference = Reference::new(64, u64::MAX).with_reception(Reception::Carry(Absorption::Nothing));
+    let mut joined = reference.mount_with(&field, &current, theta.clone()).unwrap();
+    let mut pressure_only = reference.mount_with(&field, &current, theta).unwrap();
+    let entrance = DrivenEntrance::found(&field, text, BoundaryIncidence::declared(vec![1, 2, 3, 4]).unwrap()).unwrap();
+    let mut admitted = entrance.admit(&field, &[vec![0, 2, 1, 3], vec![1]]).unwrap();
+    let target = admitted.pop().unwrap();
+    let strand = admitted.pop().unwrap();
+    let (moment, _) = reference.ingest(&mut joined, None, &strand).unwrap();
+    let storage = joined.moment(&moment).unwrap().open_storage(&field, joined.constitution(), joined.current()).unwrap();
+    assert!(storage[text].iter().any(|x| !x.is_zero()), "the strand drives its own source ring");
+    assert!(storage[audio].iter().all(Zero::is_zero), "no moment imposes on the recorded port");
+    let operands = carry_operands(&joined, audio);
+    let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), pressures(64)).unwrap();
+    let bind = RecordingDeclaration { ring: audio, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    let per_slot = phases.junction_steps() - 1;
+    let (id, _) = reference.refine_recorded_with(&mut joined, &moment, &phases, &wave, 0, Some(bind)).unwrap();
+    let (plain_id, _) = reference.refine_recorded(&mut pressure_only, &phases, &wave, 0, Some(bind)).unwrap();
+    let mut port = WavePort::on_lattice(operands.clone(), 0, Lattice::new(32)).unwrap();
+    let slice =
+        MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), wave.samples()[..per_slot].to_vec()).unwrap();
+    for tick in port.receive(&slice).unwrap() {
+        assert!(tick.unwrap().closes());
+    }
+    assert_eq!(joined.recording().unwrap().state(), port.state(), "the strand does not reach the recorded port");
+    assert_eq!(joined.recording(), pressure_only.recording());
+    // The receiving ring's carrier at its station (what the receiving map reads; the map starts at zero, so its
+    // faces read alike): the joined Word's carries the strand through the field's contact.
+    let joined_carrier = reference.receiving_carrier(&joined, &id).unwrap().carriers;
+    let plain_carrier = reference.receiving_carrier(&pressure_only, &plain_id).unwrap().carriers;
+    assert_ne!(joined_carrier, plain_carrier, "the receiver hears both sources");
+    let (staged, _) = reference.compare(&mut joined, id, &target).unwrap();
+    reference.deposit(&mut joined, staged).unwrap();
+    assert_eq!(joined.recording().unwrap().state(), port.state());
+}

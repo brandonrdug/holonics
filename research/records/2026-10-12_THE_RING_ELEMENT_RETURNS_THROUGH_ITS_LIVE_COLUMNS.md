@@ -633,6 +633,109 @@ is mounted from the saved text on a fresh occurrence, and the restored resident:
 **What this does not claim.** The restore keeps the whole admitted state named above. It is not a
 retention quotient, and it says nothing about an open pending slot (refused at save).
 
+## 5j. The cost of one actual utterance on the joined bank (incomplete; the successor grows)
+
+**The read.** It is `examples/bank_kernel.rs -- cost <in.s16le> <slots>`, at the exterior boundary. The
+utterance is private and stays under `.local/`. The reads below first ran as a crate-ignored test in
+`hnn::tests::news_face`. That test read the file inside the machinery, which guard 7 forbids; the gate refused
+`a08b37c1f`, and the read moved to the example on the public API. On 64 slots at 4 rayon threads the example
+reproduces the test's computation: 82 landed steps, final state bits 8,515, 2,543 ms against 2,597 ms. The
+read runs the N4 joined field at band 12 (`joined_field`):
+- one recorded tick per slot, with the ring population riding every recorded Word;
+- slot `k` is refined, and slot `k − 1` is compared and deposited against the receiver's own perception of
+  slot `k`: the class of least code length in its face, the lowest at a tie.
+
+That target is the stream's next perception, a cost diagnostic. It is not transcript supervision (J1, M4)
+and not usefulness. The utterance is train-clean-100 `19-198-0000`: 31,440 samples, so 31,439 compared
+slots. Each slot runs `P = 68` ring coordinates over 68 column-ticks and sweeps 1 tick. Threads: one test
+thread with `RAYON_NUM_THREADS = 4`, in an 8 GiB scope. Release build.
+
+**Development reads.**
+- Debug, 16 slots: 105–122 ms per slot.
+- Release, 64 slots: 2,597 ms; largest slot 52 ms. Save 322 µs (7,572 bytes); cold restore 2,704 µs.
+- Release, 4,096 slots: 198,092 ms against a projection of 212,992 ms. Eighth means 44 to 52 ms per slot;
+  largest slot 61 ms. 5,785 steps landed. Save 376 µs (16,336 bytes); restore 3,744 µs. Peak resident set
+  34,568 kB.
+
+**The whole utterance, incomplete.** The projection was 31,439 × 61 ms = 1,917,779 ms, with the deadline
+fixed at 1,920 s. The read was stopped early, by the waiting standard's rule, at slot 12,415. Its slots had
+overtaken the projection's per-slot bound: the mean of the last 300 was 60 ms, with 84 of them over 61 ms
+and rising. It ran 653,082 ms of slot time (655 s wall), and its peak resident set was 47,376 kB.
+
+Mean per slot by block of 2,000 (µs):
+
+| Slots | Slot (ms) | Refine read | Compare re-read | Holon and covector | pull_back | Successor | Successor re-read | Landed |
+|---|---|---|---|---|---|---|---|---|
+| 0–1,999 | 45 | 8,900 | 8,901 | 6,126 | 949 | 2,466 | 7,403 | 3,588 |
+| 2,000–3,999 | 50 | 9,098 | 9,148 | 6,310 | 1,075 | 6,323 | 7,782 | 2,104 |
+| 4,000–5,999 | 53 | 9,055 | 9,149 | 6,463 | 1,114 | 8,070 | 8,206 | 1,638 |
+| 6,000–7,999 | 53 | 9,059 | 9,165 | 6,517 | 1,137 | 8,806 | 8,318 | 1,220 |
+| 8,000–9,999 | 53 | 9,172 | 9,259 | 6,552 | 1,187 | 9,534 | 7,898 | 1,438 |
+| 10,000–11,999 | 57 | 9,210 | 9,298 | 6,415 | 1,235 | 12,532 | 7,790 | 2,830 |
+| 12,000–12,414 | 62 | 9,397 | 9,531 | 6,509 | 1,261 | 16,485 | 7,927 | 575 |
+
+**The thread budget.** At rayon's default (every core), the example's refine read takes about 29 ms instead of
+9: the field's work per tick is far too small for 24 threads. Every read here declares 4.
+
+**Reading.** Propagation (about 9 ms), the compare's re-read, the Holon ratio and covector, the return and
+the recorded successor re-read are flat over the stream. The state bits level off near 15,000. The ring
+population's work stays constant (68 column-ticks, about 2^15 peak column bits).
+
+The successor computation (`Constitution::deposited`) grows from about 2.5 ms to 16.5 ms per slot. That is
+the blocker this read located: the next loop's subject, named by its measurement. The receiving law keeps
+only fixed-size statistics (a Gram matrix, its chart and carries), so the growth is not a growing record.
+Its owner is read next, from the deposit's own refinement readings.
+
+The compare's re-read is this schedule's: the deposit moves the commit before the pending slot is compared
+(Codex's note). It is not intrinsic to a paired-target schedule.
+
+**The owner, located by measurement** (diagnostic reads of 4,096 and 6,144 slots in the example's `cost` mode;
+temporary stage timers in `Constitution::deposited_in`, every 512th call, uncommitted):
+- Every stage of the successor computation is flat except pass 2 (`deposit_at`), which grows from about 0.7 ms
+  to 7.1 ms.
+- Within pass 2, only the receiving map's locus grows (0.7 to 7.0 ms). The element stays at 0.1 to 0.2 ms and
+  the standings at 0.01 ms.
+- Within the receiving map's linear step, the normal law's succession (`stepped`, about 0.03 ms) and the phase
+  absorption (`absorb_phase`, about 0.05 ms) are flat. The located prior's move (`NormalLaw::moved_prior`) grows
+  from 0.8 to 7.2 ms and carries all of the growth.
+- The deposit readings rule out the alternatives: no growing count, no shrinking step exponent, and one
+  Newton–Schulz refinement per deposit.
+
+The cause: the receiving prior's pair (`LocatedPrior`, Lean `HNN/PriorCarry.Carry.read`, `carried_eq_sum`) adds
+every window's prequential terms into exact rationals, `A₀ += Σ α_t` and `S += Σ σ_t`. The terms carry the faces'
+masses, which are not dyadic, so the sums' bit lengths grow with the stream: `A₀` from 1 to 8,618 bits and `S`
+from 1 to 17,243 bits over 6,144 deposits. `LocatedPrior::member` decides two signs `r + t ln 2` on them at every
+deposit, and its time grows with their bits (0.55 to 6.2 ms). In this regime the decision never changes:
+`j = 0`, `k = 0`, held at the floor at every checkpoint.
+
+The pair is fixed in size, so this is not a record, but fixed size does not bound exact arithmetic. The repair is
+the pair's own carried representation: the sums on a dyadic lattice with their released remainders bounded and
+counted, and the member decided on the enclosure, holding where the enclosure meets zero. It is stated with its
+Lean counterpart before it is built (the next loop).
+
+## 5k. J1: a recorded refine joins a transcript strand (the source-role join)
+
+**The join.** `Reference::refine_recorded_with(resident, moment, …)` is `refine_recorded` with a resident's open
+strand moment read on the same Word (`ReadSource::Moment`, the operand `refine_read` already separated). The
+recording drives its ring by pressure alone. The strand enters its own source ring: strands are addressed (the L2
+owner), so a strand's open storage is zero off its ring. `Word::open_received_recorded` still refuses a moment
+that imposes on the recorded port. The pending slot names the strand and keeps its recorded passage, so a
+successor re-reads the same pressure with the same strand.
+
+**Acceptance (asserted;** `a_recorded_refine_joins_a_transcript_strand_and_keeps_the_standalone_port`**).** The
+field is a receiving ring joined by contacts to two sources: the recorded audio ring (period 2) and a transcript
+ring (period 5, its strand's classes `{1, …, 4}`). On it:
+- the strand's open storage is nonzero on the transcript ring and zero on the recorded ring;
+- the recorded port's trajectory equals the standalone `WavePort`'s and the pressure-only resident's;
+- the receiving ring's carrier at its station differs from the pressure-only resident's: the receiver hears both
+  sources. Its faces read alike only because the receiving map starts at zero;
+- the joined slot compares against the strand's next label and deposits through the recorded successor re-read,
+  and the port's point is unmoved.
+
+**What this does not claim.** J1 is the join, not supervision or usefulness. Which transcript label aligns with
+which acoustic slot is M4's chart. The audio-only held-out comparisons (R6's T, X and I) are separate controls,
+and the presence of a transcript input is not a release result.
+
 ## 6. Lessons named
 
 Recorded failures this work could repeat:

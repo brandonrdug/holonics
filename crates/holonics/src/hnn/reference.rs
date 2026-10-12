@@ -489,10 +489,11 @@ impl Arrived {
                     });
                 }
                 // Test builds read the ordinary (zero-drive) read beside it, on their own charts, so a
-                // test can show the recorded passage is the one the successor certifies.
+                // test can show the recorded passage is the one the successor certifies. The diagnostic
+                // never refuses the re-read: where the ordinary read leaves its carrier, nothing is
+                // recorded.
                 #[cfg(test)]
-                {
-                    let (_, ordinary) = ratio.read_on(field, constitution, &mut charts.clone(), &self.opening)?;
+                if let Ok((_, ordinary)) = ratio.read_on(field, constitution, &mut charts.clone(), &self.opening) {
                     recorded_reread::record(constitution.commit(), wave.clone(), ordinary);
                 }
                 let against = ratio.against(constitution, &wave, self.comparison.targets())?;
@@ -2366,6 +2367,32 @@ impl Reference {
         }
         resident.admit_recorded_current()?;
         self.refine_read(resident, ReadSource::Empty, phases, Some(RecordedRead { wave, from, bind, expected: None }))
+    }
+
+    /// [definition; agent-inferred, October 12; the R6 contract's J1, the source-role join] **A recorded refine joined
+    /// to a source strand**: [`Self::refine_recorded`] with the resident's open strand `moment` read on the same Word
+    /// beside the recording. The recording drives its ring by pressure alone and the strand enters its own source ring
+    /// (`hnn::moment` strands: a strand's open storage is zero off its own ring), so the Word's receiver hears both
+    /// sources through the field's contacts. Refused before any change where the strand imposes on the recorded ring's
+    /// port ([`crate::hnn::word::Word::open_received_recorded`]). The pending slot names its strand and keeps its
+    /// recorded passage, so a successor re-reads the same pressure with the same strand.
+    pub fn refine_recorded_with(
+        &self,
+        resident: &mut Resident,
+        moment: &MomentId,
+        phases: &ReceivingPhases,
+        wave: &crate::hnn::wave::MatchedWave,
+        from: usize,
+        bind: Option<RecordingDeclaration>,
+    ) -> Result<(PendingId, RefineReturn), HnnError> {
+        if !matches!(self.reception, Reception::Carry(Absorption::Nothing)) {
+            return Err(HnnError::Unadmitted {
+                reason: "a recorded refine carries the motion, absorbing nothing",
+            });
+        }
+        resident.admit_recorded_current()?;
+        resident.issuer.admit(moment)?;
+        self.refine_read(resident, ReadSource::Moment(moment), phases, Some(RecordedRead { wave, from, bind, expected: None }))
     }
 
     /// The staged recorded refine with a declared expected tick (crate-private): the transaction

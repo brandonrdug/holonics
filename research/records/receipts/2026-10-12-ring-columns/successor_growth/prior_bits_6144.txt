@@ -1,0 +1,14 @@
+PROBE prior member 0 µs: j 0 k 0 held Some(NoCurvature); bits A0 1 A1 1 S 1
+PROBE prior member 552 µs: j 0 k 0 held Some(Floor); bits A0 1427 A1 1 S 2821
+PROBE prior member 1132 µs: j 0 k 0 held Some(Floor); bits A0 2260 A1 1 S 4509
+PROBE prior member 1747 µs: j 0 k 0 held Some(Floor); bits A0 3102 A1 1 S 6193
+PROBE prior member 2117 µs: j 0 k 0 held Some(Floor); bits A0 3912 A1 1 S 7865
+PROBE prior member 2759 µs: j 0 k 0 held Some(Floor); bits A0 5102 A1 1 S 10232
+PROBE prior member 4851 µs: j 0 k 0 held Some(Floor); bits A0 7055 A1 1 S 14133
+PROBE prior member 5277 µs: j 0 k 0 held Some(Floor); bits A0 7804 A1 1 S 15619
+PROBE prior member 5931 µs: j 0 k 0 held Some(Floor); bits A0 8184 A1 1 S 16377
+PROBE prior member 5820 µs: j 0 k 0 held Some(Floor); bits A0 8301 A1 1 S 16608
+PROBE prior member 6242 µs: j 0 k 0 held Some(Floor); bits A0 8412 A1 1 S 16830
+PROBE prior member 6112 µs: j 0 k 0 held Some(Floor); bits A0 8618 A1 1 S 17243
+§cost run 301750 ms over 6144 slots; landed steps 7439; save 292 µs (ok); restore Some("16950 bytes in 3406 µs, mounted true"); VmHWM:	   14596 kB
+exit 0 wall_ms 362940

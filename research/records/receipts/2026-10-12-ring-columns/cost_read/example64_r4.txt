@@ -1,0 +1,11 @@
+§cost setup 13 ms; samples 31440; slots 64 of 64 declared; ticks per slot 1; alphabet 2
+§cost slot 0: 6 ms (refine 6961 µs, compare 0 µs, deposit 0 µs); landed 0; phases µs [refine read 6873, release 74]; state bits 2116
+§cost slot 1: 15 ms (refine 7180 µs, compare 271 µs, deposit 7623 µs); landed 0; phases µs [refine read 7096, release 75, tree read 16, holon and covector 47, pull_back 142, compose 38, deposited 75, re-read 7500]; state bits 3794
+§cost slot 8: 26 ms (refine 7181 µs, compare 12528 µs, deposit 7033 µs); landed 0; phases µs [refine read 7087, release 85, compare read 6579, tree read 12, holon and covector 5716, pull_back 139, compose 41, deposited 266, re-read 6708]; state bits 5481
+§cost slot 16: 41 ms (refine 8015 µs, compare 13975 µs, deposit 8126 µs); landed 0; phases µs [refine read 7913, release 92, compare read 7664, tree read 15, holon and covector 5860, pull_back 317, compose 54, deposited 893, re-read 7158]; state bits 5841
+§cost slot 32: 42 ms (refine 7970 µs, compare 15123 µs, deposit 8186 µs); landed 1; phases µs [refine read 7868, release 91, compare read 8534, tree read 20, holon and covector 5763, pull_back 686, compose 55, deposited 1274, re-read 6814]; state bits 7479
+§cost slot 48: 48 ms (refine 9922 µs, compare 17688 µs, deposit 9129 µs); landed 0; phases µs [refine read 9812, release 99, compare read 10315, tree read 22, holon and covector 6385, pull_back 789, compose 85, deposited 1398, re-read 7613]; state bits 8079
+§cost slot 63: 43 ms (refine 8367 µs, compare 15211 µs, deposit 8406 µs); landed 2; phases µs [refine read 8264, release 94, compare read 7940, tree read 17, holon and covector 6113, pull_back 1019, compose 62, deposited 1356, re-read 6960]; state bits 8515
+§cost run 2543 ms over 64 slots; landed steps 82; save 298 µs (ok); restore Some("7598 bytes in 3094 µs, mounted true"); VmHWM:	   13224 kB
+§cost cumulative phases µs: [("refine read", 526974), ("release", 6558), ("resonators", 0), ("compare read", 510672), ("tree transfer", 0), ("tree read", 1192), ("holon and covector", 378541), ("pull_back", 41751), ("compose", 4149), ("deposited", 70107), ("tree deposit", 0), ("normal deposit", 0), ("re-read", 441520), ("ingest", 0)]
+exit 0 wall_ms 2691

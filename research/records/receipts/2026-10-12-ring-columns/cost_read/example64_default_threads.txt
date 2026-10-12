@@ -1,0 +1,7 @@
+§cost setup 17 ms; samples 31440; slots 64 of 64 declared; ticks per slot 1; alphabet 2
+§cost slot 0: 24 ms (refine 24418 µs, compare 0 µs, deposit 0 µs); landed 0; phases µs [refine read 24250, release 148]; state bits 2116
+§cost slot 1: 32 ms (refine 23111 µs, compare 446 µs, deposit 8823 µs); landed 0; phases µs [refine read 22944, release 150, tree read 24, holon and covector 70, pull_back 226, compose 88, deposited 181, re-read 8539]; state bits 3794
+§cost slot 63: 85 ms (refine 29739 µs, compare 33962 µs, deposit 9757 µs); landed 2; phases µs [refine read 29543, release 180, compare read 26398, tree read 27, holon and covector 6400, pull_back 960, compose 103, deposited 1868, re-read 7755]; state bits 8515
+§cost run 4581 ms over 64 slots; landed steps 82; save 310 µs (ok); restore Some("7598 bytes in 3243 µs, mounted true"); VmHWM:	   14852 kB
+§cost cumulative phases µs: [("refine read", 1526798), ("release", 11158), ("resonators", 0), ("compare read", 1466419), ("tree transfer", 0), ("tree read", 1831), ("holon and covector", 385253), ("pull_back", 47173), ("compose", 7297), ("deposited", 87206), ("tree deposit", 0), ("normal deposit", 0), ("re-read", 476847), ("ingest", 0)]
+exit 0 wall_ms 66771

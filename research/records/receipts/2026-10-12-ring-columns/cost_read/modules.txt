@@ -1,0 +1,2 @@
+test result: ok. 30 passed; 0 failed; 1 ignored; 0 measured; 1354 filtered out; finished in 32.72s
+exit 0 wall_ms 39720

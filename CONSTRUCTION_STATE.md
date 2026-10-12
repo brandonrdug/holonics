@@ -17,6 +17,16 @@ Since October 8 Claude leads the construction and Epime coordinates and reviews 
 
 ## Current construction
 
+**October 12 J1 recorded/strand reception, scoped.** Accepted source `6a4ffe7bf` is locally joined:
+`Reference::refine_recorded_with` reads a pre-ingested, resident-issued transcript strand beside
+recorded pressure on one shared Word. The recorded port is not imposed on by the strand; comparison
+and successor evaluation keep the same moment, pressure, opening and clock. [Source and evidence
+scope](research/records/receipts/2026-10-12-j1-local-integration/README.md) keep developer reads
+separate from formal and useful-output acceptance. This is a preload reception join: ingestion while
+a recording is held remains refused here, and recorded source-port/moment and contact returns remain
+withheld. Alignment, continuing transcript ingress, learned later-face benefit and R6 usefulness are
+not accepted by this join. Later prior-carry, census and J1b candidates are not integrated here.
+
 **October 12 immediate Athena priority.** The near product is a usable local, personal,
 continually learning interface that extends the user through multimodal perception and action,
 with local control, responsiveness and computational efficiency. Athena should help build later

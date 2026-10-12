@@ -1,0 +1,9 @@
+§cost deposit 512: steps 5; vanished 2; released 75; forgotten 0; backtracks 0; refined 0; bits 8156; charts [Element(0) exponent 16 refinements 1 cold false residual bits 429; ReceivingMap(0) exponent 17 refinements 1 cold false residual bits 430]
+§cost deposit 1024: steps 6; vanished 4; released 79; forgotten 0; backtracks 0; refined 0; bits 8668; charts [Element(0) exponent 16 refinements 0 cold false residual bits 434; ReceivingMap(0) exponent 19 refinements 1 cold false residual bits 524]
+§cost deposit 1536: steps 6; vanished 5; released 79; forgotten 0; backtracks 0; refined 0; bits 9264; charts [Element(0) exponent 16 refinements 0 cold false residual bits 466; ReceivingMap(0) exponent 21 refinements 1 cold false residual bits 622]
+§cost deposit 2048: steps 5; vanished 4; released 75; forgotten 0; backtracks 0; refined 0; bits 9194; charts [Element(0) exponent 16 refinements 0 cold false residual bits 466; ReceivingMap(0) exponent 22 refinements 1 cold false residual bits 672]
+§cost deposit 2560: steps 5; vanished 3; released 79; forgotten 0; backtracks 0; refined 0; bits 9859; charts [Element(0) exponent 16 refinements 0 cold false residual bits 466; ReceivingMap(0) exponent 23 refinements 1 cold false residual bits 732]
+§cost deposit 3072: steps 6; vanished 6; released 79; forgotten 0; backtracks 0; refined 0; bits 9827; charts [Element(0) exponent 16 refinements 0 cold false residual bits 461; ReceivingMap(0) exponent 23 refinements 1 cold false residual bits 652]
+§cost deposit 3584: steps 4; vanished 3; released 76; forgotten 0; backtracks 0; refined 0; bits 9830; charts [Element(0) exponent 16 refinements 0 cold false residual bits 461; ReceivingMap(0) exponent 23 refinements 1 cold false residual bits 631]
+§cost run 194560 ms over 4096 slots; landed steps 5785; save 300 µs (ok); restore Some("16299 bytes in 3352 µs, mounted true"); VmHWM:	   14628 kB
+exit 0 wall_ms 232043
