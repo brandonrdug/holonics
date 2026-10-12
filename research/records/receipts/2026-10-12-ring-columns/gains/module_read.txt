@@ -1,0 +1,97 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+running 16 tests
+test hnn::tests::recording::a_held_recording_refuses_the_consumers_without_its_transport ... ok
+test hnn::tests::recording::a_failed_recorded_refine_leaves_the_recording_carry_and_slots_unchanged ... ok
+recorded compare: landed ["ReceivingMap(2)/Map η=1"]; vanished []
+test hnn::tests::recording::a_recorded_compare_after_a_deposit_reads_its_own_passage_again ... ok
+test hnn::tests::recording::a_recorded_compare_deposits_its_ring_families_through_the_forward_return ... ok
+test hnn::tests::recording::a_recorded_tick_that_fails_partway_publishes_no_carry_receipt_or_release ... ok
+test hnn::tests::recording::a_recorded_ring_runs_the_standalone_port_and_its_circulation_closes ... ok
+test hnn::tests::recording::a_recording_refuses_every_mismatch_before_any_change ... ok
+recorded resident from rest: the free ring's gain gradients Some([Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }])
+recorded resident: the free ring's gain gradients [Ratio { numer: -636646407085394329037519420308698811886249563, denom: 961959555677231609879533150708599830923237368960000 }, Ratio { numer: -43302020134684011457987586681945220571114813703, denom: 49569574527651226273985605189493066971889848320000 }, Ratio { numer: -13445595575022928254869664424454145336737092779563, denom: 30782705781671411516145060822675194589543595806720000 }, Ratio { numer: 7786068995719750750964429599619017739662356547, denom: 1231308231266856460645802432907007783581743832268800 }]
+test hnn::tests::recording::a_recording_continues_across_words_on_the_standalone_trajectory ... ok
+recorded resident: 4 gain steps staged; landed ["Element(1)/Map η=4", "Element(1)/Passive η=2", "Element(1)/Slices η=4", "ReceivingMap(1)/Map η=1"]
+recorded resident: the free ring's gains [Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }] -> [Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }]
+test hnn::word::variation::ring::tests::a_recorded_resident_deposits_a_free_rings_gains ... ok
+cycle 0 ring 0: gains' per-return covector scale 531302473783936/19657395326064375
+cycle 0 ring 1: gains' per-return covector scale 59192/484825
+cycle 0 A population: 144 parameter columns, 2 swept ticks, 288 of 432 admitted column-ticks, peak column bits 220617, station bits 29358
+cycle 0 ring 0: per-return covector scale 798809747801774127088/22101654833093197580625
+cycle 0 ring 1: per-return covector scale 12461488219175178512/74416346239371035625
+recorded Word, RingCoordinate { ring: 1, family: Passive, row: 0, column: 0 }: finite-difference error 576905396795347400829687382287859090505096/8770346857569469868547070307284188287686524375 at 2^-10, 619562552671818682335182223689679767919814283953544/9635180333229926643450633512501994853023886262389330044375 at 2^-20
+recorded Word, RingCoordinate { ring: 1, family: Passive, row: 1, column: 2 }: finite-difference error 7112278687820611417343955472324917860603428/100187903371388174685178748537672399294555353125 at 2^-10, 53449984630862901355296794901691705996888948935548668/770814091345350000599149791479095687309150701720425013871875 at 2^-20
+recorded Word, RingCoordinate { ring: 1, family: Contrast, row: 0, column: 1 }: finite-difference error 2310641771345077/1637159617266162783750 at 2^-10, 2310641771345077/1676451448080550690560000 at 2^-20
+recorded Word, RingCoordinate { ring: 1, family: SliceU, row: 1, column: 0 }: finite-difference error 7018261773201602294616566369210193603526/2026502429910979052020265497257698532364453125 at 2^-10, 4186400167544031596963233058938599909810903824238/1237882243818872237375732584538408153957602515311726740625 at 2^-20
+recorded Word, RingCoordinate { ring: 1, family: SliceV, row: 2, column: 3 }: finite-difference error 733202854755563740592982038415192568696/118747082208500959068581792313344700732421875 at 2^-10, 262462537135831885922882685023235761158584045352/43519300031558722629073235219010669865925443923946540625 at 2^-20
+recorded Word, RingCoordinate { ring: 1, family: Gain, row: 0, column: 0 }: finite-difference error 13481347549476037784462997802246886882094848/102814194335266463458381122559279832276034740625 at 2^-10, 196933458165840346906181299912405763864641729397417038283550976/1536951955319281465284167072593783373736235610565089398742061300909375 at 2^-20
+recorded Word, RingCoordinate { ring: 1, family: Gain, row: 1, column: 0 }: finite-difference error 436653719695590922216514438103887910088518893048/145019660189549661642120917446205585194794042506484375 at 2^-10, 135412150808436966278212747070457753521752891749000663773040644456/46045767229883229800504293547383137988855868435502550994811870096291523125 at 2^-20
+recorded Word, RingCoordinate { ring: 1, family: Gain, row: 2, column: 0 }: finite-difference error 363272156281951118900454025949630311063543793048/145019660189549661642120917446205585194794042506484375 at 2^-10, 112653710713678708576397378627826308118998126838506904786498896456/46045767229883229800504293547383137988855868435502550994811870096291523125 at 2^-20
+recorded Word, RingCoordinate { ring: 1, family: Gain, row: 3, column: 0 }: finite-difference error 31282637691004297986481645243087652812674186872/13181092364768453472631317972574399110840026087353125 at 2^-10, 67905306117452805210226337833523805950456455168742378382579874904/29301846420989512907006671737237734464890076687185048500405799957378125625 at 2^-20
+test hnn::word::variation::ring::tests::a_recorded_words_ring_columns_converge_to_its_finite_differences ... ok
+test hnn::tests::recording::a_recorded_compare_reads_zero_gains_where_its_receiver_cannot_see_them ... ok
+test hnn::word::variation::ring::tests::the_transposed_signed_tick_pairs_with_the_signed_tick ... ok
+cycle 0 A: landed ["Element(1)/Map η=1", "Element(1)/Passive η=1/8", "SourcePort(0)/Map η=1/32", "ReceivingMap(1)/Map η=1"]
+cycle 0 B: landed ["Element(1)/Map η=1", "Element(1)/Passive η=1/8", "SourcePort(0)/Map η=1/32", "ReceivingMap(1)/Map η=1"]
+cycle 0 ring 0: gains' covector scale reverse 111/4096, forward 43875074046229512923/1623313478486440542208; gains moved by the split residual 4
+cycle 0 ring 1: gains' covector scale reverse 125/1024, forward 180252079/1476395008; gains moved by the split residual 4
+cycle 0 A population: 144 parameter columns, 2 swept ticks, 288 of 432 admitted column-ticks, peak column bits 452532, station bits 66646
+cycle 0 ring 0: reverse covector scale 37/1024, forward 3937321741106728136178788075/108938723457113464191122931712; entries moved by the split residual 64
+cycle 0 ring 1: reverse covector scale 687/4096, forward 135917032045610493717/811656739243220271104; entries moved by the split residual 56
+cycle 0 B: landed ["Element(1)/Map η=1", "Element(1)/Passive η=1/8", "SourcePort(0)/Map η=1/32", "ReceivingMap(1)/Map η=1"]
+cycle 0 A: landed ["Element(1)/Map η=1", "Element(1)/Passive η=1/8", "SourcePort(0)/Map η=1/32", "ReceivingMap(1)/Map η=1"]
+cycle 0: staged deposits equal false; deposit readings equal false; constitutions equal true; carried changes equal true
+cycle 0 ring 0: passive equal true; slices equal true; contrast port equal true
+cycle 0 ring 0: contrast law equal true
+cycle 0 ring 1: passive equal true; slices equal true; contrast port equal true
+cycle 0 ring 1: contrast law equal true
+cycle 0: carried remainders differing 0 []
+cycle 1 ring 0: gains' per-return covector scale 63551/5553450
+cycle 1 ring 1: gains' per-return covector scale 108812053359562470851770803443152556920952440638484503289369/1506331226965014579429237918230937964344157316943360000000000
+cycle 1 A population: 144 parameter columns, 2 swept ticks, 288 of 432 admitted column-ticks, peak column bits 672581, station bits 175823
+cycle 1 ring 0: per-return covector scale 1894535827/115629308025
+cycle 1 ring 1: per-return covector scale 2375055481709873570893790428379698409250395085774186577271446107209132579/26679252012517692632626457695441998999415665111507727970182103040000000000
+cycle 1 B: landed ["Element(0)/Map η=32", "Element(1)/Map η=8", "Element(1)/Passive η=2", "Element(1)/Slices η=4", "SourcePort(0)/Map η=1/8", "ReceivingMap(1)/Map η=1"]
+cycle 1 A: landed ["Element(0)/Map η=32", "Element(1)/Map η=8", "Element(1)/Passive η=2", "Element(1)/Slices η=4", "SourcePort(0)/Map η=1/8", "ReceivingMap(1)/Map η=1"]
+cycle 1 ring 0: gains' covector scale reverse 47/4096, forward 23088572654968481/2017612633061982208; gains moved by the split residual 4
+cycle 1 ring 1: gains' covector scale reverse 37/512, forward 500775755118976458423369833049/6932464219998129539435095654400; gains moved by the split residual 4
+cycle 1 A population: 144 parameter columns, 2 swept ticks, 288 of 432 admitted column-ticks, peak column bits 741503, station bits 175916
+cycle 1 ring 0: reverse covector scale 67/4096, forward 8665865576236691001275/528905046081400263933952; entries moved by the split residual 64
+cycle 1 ring 1: reverse covector scale 365/4096, forward 331324484724245442524791162340785841237/3721838388197764444130659768784964812800; entries moved by the split residual 64
+test hnn::word::variation::ring::tests::zero_element_columns_return_the_within_word_ring_pullback_entry_by_entry ... ok
+cycle 1 B: landed ["Element(0)/Map η=32", "Element(1)/Map η=8", "Element(1)/Passive η=2", "Element(1)/Slices η=4", "SourcePort(0)/Map η=1/8", "ReceivingMap(1)/Map η=1"]
+cycle 1 A: landed ["Element(0)/Map η=32", "Element(1)/Map η=8", "Element(1)/Passive η=2", "Element(1)/Slices η=4", "SourcePort(0)/Map η=1/8", "ReceivingMap(1)/Map η=1"]
+cycle 1: staged deposits equal false; deposit readings equal false; constitutions equal false; carried changes equal true
+cycle 1 ring 0: passive equal true; slices equal true; contrast port equal true
+cycle 1 ring 0: contrast law equal false
+cycle 1 ring 1: passive equal true; slices equal true; contrast port equal true
+cycle 1 ring 1: contrast law equal true
+cycle 1: carried remainders differing 0 []
+cycle 2 ring 0: gains' per-return covector scale 1426182677427447982469557075812124718020317692564716497181910078477641382051859120418970669891659/189761203786063211182660087310352498118052772295788256390661562771855389607821520389799936000000000
+cycle 2 ring 1: gains' per-return covector scale 2030865120674758208958364396519394692593848246568859688403490211649164358296315551780776943486502749669394754127/12571093336960816034706795328828416130470681382645072124311196215679309257217706426473402046977163264000000000000
+cycle 2 A population: 144 parameter columns, 2 swept ticks, 288 of 432 admitted column-ticks, peak column bits 1408938, station bits 405600
+cycle 2 ring 0: per-return covector scale 35596962545912690492855576288927469682780647456305111917300857339794474138725909168961381615181936587/3232676987097479834102205917375509981690088002444900841743115052599942489664043510600436809728000000000
+cycle 2 ring 1: per-return covector scale 48787058972958275327800538439376348659275591568038823618611878335631278002900868333452895205183215587285490719627531170311245633/557467709904232893103766345971388112799987251798775368364710441655685993287874888916280570724707147844774997109309440000000000000
+cycle 2 B: landed ["Element(0)/Map η=2", "Element(1)/Map η=8", "Element(1)/Passive η=1/4", "Element(1)/Slices η=1/2", "SourcePort(0)/Map η=1/16", "ReceivingMap(1)/Map η=1"]
+cycle 2 ring 0: gains' covector scale reverse 31/4096, forward 190803432376974040056197/25387442211907212668829696; gains moved by the split residual 4
+cycle 2 ring 1: gains' covector scale reverse 331/2048, forward 4844167609008816437098999148760250177/29985514358038629554763616301246054400; gains moved by the split residual 4
+cycle 2 A population: 144 parameter columns, 2 swept ticks, 288 of 432 admitted column-ticks, peak column bits 782979, station bits 203875
+cycle 2 ring 0: reverse covector scale 45/4096, forward 893365390365742624354561493935/81129638414606681695789005144064; entries moved by the split residual 64
+cycle 2 ring 1: reverse covector scale 179/2048, forward 211328393322872297770966839987435253850309459/2414752566028394037044414494210205394319441920; entries moved by the split residual 67
+cycle 2 A: landed ["Element(0)/Map η=2", "Element(1)/Map η=8", "Element(1)/Passive η=1/4", "Element(1)/Slices η=1/2", "SourcePort(0)/Map η=1/16", "ReceivingMap(1)/Map η=1"]
+cycle 2 A: landed ["Element(0)/Map η=2", "Element(1)/Map η=8", "Element(1)/Passive η=1/4", "Element(1)/Slices η=1/2", "SourcePort(0)/Map η=1/16", "ReceivingMap(1)/Map η=1"]
+cycle 2: staged deposits equal false; deposit readings equal false; constitutions equal false; carried changes equal true
+cycle 2 ring 0: passive equal true; slices equal true; contrast port equal true
+cycle 2 ring 0: contrast law equal false
+cycle 2 ring 1: passive equal true; slices equal true; contrast port equal true
+cycle 2 ring 1: contrast law equal true
+cycle 2: carried remainders differing 1 ["Element(0)/Map/5"]
+lattice: ring factor families landed forward 5 and reverse control 5; entries moved by split residuals 379
+test hnn::word::variation::ring::tests::the_lattice_reference_chain_reads_its_ring_return_beside_the_split_reverse ... ok
+cycle 2 B: landed ["Element(0)/Map η=2", "Element(1)/Map η=8", "Element(1)/Passive η=1/4", "Element(1)/Slices η=1/2", "SourcePort(0)/Map η=1/16", "ReceivingMap(1)/Map η=1"]
+ring factor families landed over three cycles: forward 5 and reverse control 5
+test hnn::word::variation::ring::tests::the_exact_reference_chain_publishes_through_the_ring_columns ... ok
+test hnn::tests::recording::a_recorded_refine_freezes_its_carrier_and_only_w_phys_learns ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 1366 filtered out; finished in 26.53s
+exit 0 wall_ms 26656

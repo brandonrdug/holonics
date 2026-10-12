@@ -533,6 +533,64 @@ claim.
 - The sweep reads only the element covectors. The resonator gains' covector scale, which the next pin
   reads from the same sweep, is not yet consumed.
 
+## 5h. The free rings' resonator gains, read forward
+
+**Why.** The recorded ring's carrier memory is not reachable (§5f): its material is excluded. The memory a
+paired comparison can lengthen is the free rings'. Their element factors are reached already. Their loaded
+resonators' storage, stiffness, dissipation and pump were withheld on a recorded Word, which has no reverse.
+
+**The law.** A loaded ring's declared gain amplitude `g_k` scales an immutable base form by `g_k²`. Its
+variation enters the loaded step's right side as the gain's feature `φ_k(t)`
+(`ResonatorMaterial::gain_features`), read at the tick's executed point: its pump phase, its state `[u, w]`
+and its rate `ω`. The step is linear in its right side, so the column law is the signed tick with
+`(δout, δu′, δw′) = (−(2/Y)S φ, hS φ, 2S φ)` added at that ring's step (`ResonatorOperands::right_response`,
+`prediction::TickForcing::Resonator`). The column pairs with the comparison as `Σ_t ⟨r̄_t, φ_k(t)⟩`, where
+`r̄_t` is the resolvent's right-hand covector (`HNN/Ring.loaded_tick_adjoint_pairing`), the reverse's
+`ResonatorTick::solved`.
+
+**Owners.**
+- `RingFamily::Gain`, one more family of the ring population (row `k`). `RingFactors` carries the ring's
+  resonator material.
+- `ExecutedTick::resonators` hands each loaded ring's own `ResonatorPoint`, captured before the step is
+  kept or folded.
+- `RingRun` reads each gain's window energy `Σ_(t∈W)|φ_k(t)|²` live. Its sweep reads `max_(t∈W)|r̄_t|_∞`
+  from `TickAdjoint::resonators`, the same backward pass that reads `u_t`.
+- `GainReturn` carries the gradients, energies, covector and reach. `reference::compose_return` composes the
+  resonator factor steps from it when a population rode the Word, and from `reference::reverse_gains`
+  (the reverse reading, now one function) otherwise.
+- A recorded Word's return no longer withholds the resonators. `Withheld::Resonators` is retired. The
+  recorded ring's resonator is excluded, as its element is, and reaches no locus.
+
+**Acceptance (asserted).**
+- Pin 1: each gain coordinate's forward entry equals the reverse pullback's gain gradient, with 8 nonzero
+  gain entries at Rest (two loaded rings × 4 gains).
+- Exact chain: A composes every loaded ring's gains forward and B reverse. Gradients, energies, reach and
+  covector scales are equal with no residual (`gain_parity`). A = B at every cycle, and the ring landings
+  are 5 of 12 on both sides, as before.
+- Lattice chain: `reverse_k − forward_k = Σ_t ⟨r̂_t − r̄_t, φ_k(t)⟩` exactly for every gain. All 4 gains of
+  both rings are moved by the split residual at every cycle. Landings, published ring material, carries
+  and faces are unchanged from §5c.
+- Recorded finite differences: for the free ring's four gains, the error falls by at least
+  `⌊e(2^−10)/e(2^−20)⌋ = 1023` (storage, stiffness, dissipation) and `1024` (pump) when the step falls by
+  `2^10`.
+- Where the receiver cannot see the gains, they read zero: on the chain with its receiving ring loaded,
+  a finite change of `1/4` in each of the storage, stiffness and dissipation gains leaves both recorded
+  slots' faces unchanged. The forward return reads each gradient as exactly zero while its window features
+  are nonzero. A variation at the middle ring needs two hops to reach the receiver's stations on that short
+  Word, after its last station.
+- The recorded resident on the element fixture (`a_recorded_resident_deposits_a_free_rings_gains`):
+  - From rest, the first slot's free-ring gains read zero. The free ring's resonator does not move within
+    that Word in time to reach a station.
+  - The second slot opens on the carried motion. All four gains are reached and stage 4 factor steps.
+  - The deposit, read through the recorded successor, lands the free ring's element map, passive factor
+    and slices and the receiving map. No gain step lands in this one deposit: the gains stay at `1`.
+  - The recorded ring's resonator is unmoved, and a gain step lands exactly when the published gains move.
+
+**What this does not claim.** No gain has landed yet on a recorded resident: the steps are staged and
+certified, and their size at this fixture's grain does not land. Lengthened memory is a measurement for the
+one-utterance read, not a claim of this pin. A gain whose modes the receiver does not read returns exactly
+zero, as it must; that is the receiver's kernel, not a defect.
+
 ## 6. Lessons named
 
 Recorded failures this work could repeat:

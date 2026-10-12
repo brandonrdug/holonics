@@ -29,6 +29,9 @@ pub enum RingFamily {
     SliceV,
     /// Slice `ρ`'s sheet gain `σ_ρ` (row `ρ`, column `0`): its class covector `⟨u, A_ρ x̄⟩`.
     Sheet,
+    /// A loaded resonator's declared gain amplitude `g_k` (row `k`, column `0`: `C`, `K`, `D`, pump), whose
+    /// variation enters its step's right side as the gain's feature (record §5h).
+    Gain,
 }
 
 /// A raw ring element-material coordinate.
@@ -43,11 +46,15 @@ pub struct RingCoordinate {
 /// [definition; agent-inferred, October 12] **A ring's raw element factors**, read from its producing
 /// constitution: the passive factor `f` (`W_s = −ffᵀ`), the contrast port's shape and the slices
 /// `(u_ρ, v_ρ)`. The executed operands do not determine them (`f` and `−f` give the same `W_s`).
+///
+/// [agent-inferred, October 12; record §5h] A loaded ring also carries its resonator's material, whose
+/// declared gain amplitudes are the ring's `Gain` coordinates.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct RingFactors {
     pub(crate) passive: ExactRatMatrix,
     pub(crate) port: (usize, usize),
     pub(crate) slices: Vec<(Vec<Rat>, Vec<Rat>)>,
+    pub(crate) resonator: Option<crate::hnn::ring::ResonatorMaterial>,
 }
 
 impl RingFactors {
@@ -57,7 +64,13 @@ impl RingFactors {
             passive: theta.passive_factor(ring).clone(),
             port: (port.rows(), port.columns()),
             slices: theta.slices(ring).to_vec(),
+            resonator: ConstitutionRead::ring_resonator(theta, ring).cloned(),
         }
+    }
+
+    /// The declared gains of the ring's resonator (none for an unloaded ring).
+    pub(crate) fn gains(&self) -> usize {
+        self.resonator.as_ref().map_or(0, crate::hnn::ring::ResonatorMaterial::gain_count)
     }
 }
 
@@ -93,6 +106,7 @@ impl RingCoordinate {
         push(RingFamily::SliceU, slices.len(), width);
         push(RingFamily::SliceV, slices.len(), width);
         push(RingFamily::Sheet, slices.len(), 1);
+        push(RingFamily::Gain, factors.gains(), 1);
         coordinates
     }
 }
@@ -127,6 +141,7 @@ pub(crate) fn element_forcing(
                 row < slices.len() && column < n && slices[row].0.len() == n
             }
             RingFamily::Sheet => row < slices.len() && column == 0 && slices[row].0.len() == n,
+            RingFamily::Gain => false,
         };
     if !admitted {
         return refuse("a ring coordinate names an entry of its ring's element material at its width");
@@ -167,8 +182,32 @@ pub(crate) fn element_forcing(
                 *entry = uk * &vx - vk * &ux;
             }
         }
+        RingFamily::Gain => unreachable!("refused above: a gain is not an element coordinate"),
     }
     Ok(forcing)
+}
+
+/// [definition; agent-inferred, October 12; the ring columns record §5h] **A loaded ring's gain
+/// features at an executed tick**: each declared gain's right-side variation at the tick's executed
+/// point ([`crate::hnn::ring::ResonatorMaterial::gain_features`]), on the hop its step executes.
+pub(crate) fn gain_features(
+    factors: &RingFactors,
+    operands: &Operands,
+    ring: usize,
+    point: Option<&crate::hnn::word::ResonatorPoint>,
+) -> Result<Vec<Vec<Rat>>, HnnError> {
+    let (Some(material), Some(Some(resonator)), Some(point)) =
+        (factors.resonator.as_ref(), operands.resonators().get(ring), point)
+    else {
+        return refuse("a gain coordinate reads its loaded ring's executed resonator point");
+    };
+    material.gain_features(
+        point.phase,
+        resonator.hop(),
+        &point.displacement,
+        &point.velocity,
+        &point.rate,
+    )
 }
 
 /// A raw coordinate's entry in a ring's pullback (passive, contrast, slices, classes). Tests only.
@@ -186,6 +225,7 @@ pub(crate) fn entry_of(
         RingFamily::SliceU => slices[d.row].0[d.column].clone(),
         RingFamily::SliceV => slices[d.row].1[d.column].clone(),
         RingFamily::Sheet => classes[d.row].clone(),
+        RingFamily::Gain => return refuse("a gain is read from the ring's resonator return"),
     })
 }
 
@@ -214,6 +254,23 @@ impl ColumnLaw<ExecutedTick<'_>> for RingColumns<'_> {
     ) -> Result<EndChange, HnnError> {
         let g = coordinate.ring;
         let operands = self.operands.unwrap_or(tick.operands);
+        if coordinate.family == RingFamily::Gain {
+            let factors = self.factors.get(g).ok_or(HnnError::Unadmitted {
+                reason: "a gain coordinate names a ring of the field",
+            })?;
+            let features =
+                gain_features(factors, operands, g, tick.resonators.get(g).and_then(Option::as_ref))?;
+            let feature = features.get(coordinate.row).ok_or(HnnError::Unadmitted {
+                reason: "a gain coordinate names a declared gain of its ring's resonator",
+            })?;
+            return crate::hnn::prediction::physical_signed_tick_driven(
+                operands,
+                chi,
+                tick.clock,
+                Some(crate::hnn::prediction::TickForcing::Resonator(g, feature)),
+                tick.recorded,
+            );
+        }
         let (Some(ring), Some(factors), Some(midpoint), Some(contrast)) = (
             operands.rings().get(g),
             self.factors.get(g),
@@ -248,7 +305,7 @@ fn element_transport(
         operands,
         chi,
         clock,
-        Some((g, &forced)),
+        Some(crate::hnn::prediction::TickForcing::Element(g, &forced)),
         absorbed,
     )
 }
@@ -271,6 +328,21 @@ pub(crate) struct RingReturn {
     /// the feature its junction handed the element, read live, and the exact per-return covector from
     /// the adjoint-only sweep.
     pub(crate) contrast_samples: Vec<crate::hnn::constitution::Sample>,
+    /// A loaded ring's gains, returned forward (record §5h); `None` for an unloaded or excluded ring.
+    pub(crate) resonator: Option<GainReturn>,
+}
+
+/// [definition; agent-inferred, October 12; the ring columns record §5h] **A loaded ring's gains, returned
+/// forward**: per declared gain `A(U)ᵀg = Σ_t ⟨r̄_t, φ_k(t)⟩`, its live window energy `Σ_(t∈W)|φ_k(t)|²`,
+/// the per-return covector `max_(t∈W)|r̄_t|_∞` with `r̄_t` the resolvent's right-hand covector from the
+/// adjoint-only sweep, and whether any window tick reached the ring. What `reference::compose_return`
+/// reads from the reverse sweep's resonator ticks, read forward.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct GainReturn {
+    pub(crate) gradients: Vec<Rat>,
+    pub(crate) energies: Vec<Rat>,
+    pub(crate) covector: Rat,
+    pub(crate) reached: bool,
 }
 
 /// [definition; agent-inferred, October 12; the ring columns record §5] **The rings' forward returns
@@ -295,6 +367,10 @@ pub(crate) struct RingReturns {
     /// identity.
     #[cfg(test)]
     pub(crate) element_covectors: Vec<Vec<(usize, Vec<Rat>)>>,
+    /// Per loaded ring, each window tick before the last station with its resolvent's covector `r̄_t`
+    /// from the sweep. Read by the test oracle's residual identity.
+    #[cfg(test)]
+    pub(crate) resonator_covectors: Vec<Vec<(usize, Vec<Rat>)>>,
 }
 
 impl RingReturns {
@@ -375,6 +451,9 @@ pub(crate) struct RingRun {
     /// Per ring, each element-window tick and the contrast its junction handed the element: the
     /// contrast port's features, read live.
     contrasts: Vec<Vec<(usize, Vec<Rat>)>>,
+    /// Per loaded ring, each declared gain's window energy `Σ_(t∈W)|φ_k(t)|²`, read live (`None` until
+    /// a window tick reaches the ring).
+    gain_energies: Vec<Option<Vec<Rat>>>,
     /// A zero change of the Word's shape: the sweep's covector template.
     zero: EndChange,
     /// The refinement clock at the Word's opening: the sweep's pump phases read `opened_at + t`.
@@ -440,6 +519,7 @@ impl RingRun {
             diamond,
             energies: vec![None; field.rings().len()],
             contrasts: vec![Vec::new(); field.rings().len()],
+            gain_energies: vec![None; field.rings().len()],
             zero,
             opened_at: word.opened_at(),
             operands: word.operands.clone().unsplit()?,
@@ -505,6 +585,19 @@ impl RingRun {
                 };
                 *energy.get_or_insert_with(Rat::zero) += dot(midpoint, midpoint);
                 self.contrasts[g].push((tick.index, contrast.clone()));
+                let gains = self.factors[g].gains();
+                if gains > 0 {
+                    let features = gain_features(
+                        &self.factors[g],
+                        &self.operands,
+                        g,
+                        tick.resonators.get(g).and_then(Option::as_ref),
+                    )?;
+                    let energies = self.gain_energies[g].get_or_insert_with(|| vec![Rat::zero(); gains]);
+                    for (energy, feature) in energies.iter_mut().zip(&features) {
+                        *energy += dot(feature, feature);
+                    }
+                }
             }
         }
         let law = RingColumns {
@@ -594,6 +687,8 @@ impl RingRun {
         };
         let mut scales = vec![Rat::zero(); self.factors.len()];
         let mut element_covectors: Vec<Vec<(usize, Vec<Rat>)>> = vec![Vec::new(); self.factors.len()];
+        let mut gain_scales = vec![Rat::zero(); self.factors.len()];
+        let mut resonator_covectors: Vec<Vec<(usize, Vec<Rat>)>> = vec![Vec::new(); self.factors.len()];
         for t in (0..self.last_epoch).rev() {
             let injected = if t >= self.first_epoch { Some(station(t)?) } else { None };
             let (before, adjoint) = crate::hnn::prediction::physical_signed_tick_transpose(
@@ -603,6 +698,19 @@ impl RingRun {
                 self.excluded,
                 injected.as_deref().map(|covector| (self.receiving, covector)),
             )?;
+            for (g, r) in adjoint.resonators.into_iter().enumerate() {
+                let Some(r) = r else { continue };
+                if self.excluded == Some(g) || self.factors[g].gains() == 0 || !self.diamond.element_window(g, t)
+                {
+                    continue;
+                }
+                for x in &r {
+                    if x.abs() > gain_scales[g] {
+                        gain_scales[g] = x.abs();
+                    }
+                }
+                resonator_covectors[g].push((t, r));
+            }
             for (g, u) in adjoint.elements.into_iter().enumerate() {
                 if self.excluded == Some(g) || !self.diamond.element_window(g, t) {
                     continue;
@@ -616,7 +724,7 @@ impl RingRun {
             }
             after = before;
         }
-        for ticks in &mut element_covectors {
+        for ticks in element_covectors.iter_mut().chain(&mut resonator_covectors) {
             ticks.reverse();
         }
         // The contrast port's samples at every window tick: `(c_t, −u_t)`, the feature read live and the
@@ -664,6 +772,14 @@ impl RingRun {
                     energy: self.energies[g].clone().unwrap_or_else(Rat::zero),
                     covector: scales[g].clone(),
                     contrast_samples: std::mem::take(&mut contrast_samples[g]),
+                    resonator: (self.excluded != Some(g) && f.gains() > 0).then(|| GainReturn {
+                        gradients: vec![Rat::zero(); f.gains()],
+                        energies: self.gain_energies[g]
+                            .clone()
+                            .unwrap_or_else(|| vec![Rat::zero(); f.gains()]),
+                        covector: gain_scales[g].clone(),
+                        reached: self.gain_energies[g].is_some(),
+                    }),
                 })
             })
             .collect::<Result<_, HnnError>>()?;
@@ -685,6 +801,12 @@ impl RingRun {
                 RingFamily::SliceU => part.slices[c.row].0[c.column] = value,
                 RingFamily::SliceV => part.slices[c.row].1[c.column] = value,
                 RingFamily::Sheet => part.classes[c.row] = value,
+                RingFamily::Gain => {
+                    let gains = part.resonator.as_mut().ok_or(HnnError::Unadmitted {
+                        reason: "a gain coordinate's ring returns its gains",
+                    })?;
+                    gains.gradients[c.row] = value;
+                }
             }
         }
         for ((part, p), w) in returns.iter_mut().zip(passive).zip(contrast) {
@@ -711,6 +833,8 @@ impl RingRun {
             rings: returns,
             #[cfg(test)]
             element_covectors,
+            #[cfg(test)]
+            resonator_covectors,
         })
     }
 }
@@ -875,6 +999,12 @@ mod tests {
                     .pullback
                 })
                 .collect::<Vec<_>>();
+            let gains = (0..field.rings().len())
+                .map(|g| {
+                    crate::hnn::reference::reverse_gains(&theta, &back, &diamond, field.step(), g)
+                        .unwrap()
+                })
+                .collect::<Vec<_>>();
             let mut nonzero = std::collections::BTreeMap::<RingFamily, usize>::new();
             for (j, c) in coordinates.iter().enumerate() {
                 let pull = &pulls[c.ring];
@@ -884,6 +1014,7 @@ mod tests {
                     RingFamily::SliceU => &pull.slices[c.row].0[c.column],
                     RingFamily::SliceV => &pull.slices[c.row].1[c.column],
                     RingFamily::Sheet => &pull.classes[c.row],
+                    RingFamily::Gain => &gains[c.ring].as_ref().unwrap().gradients[c.row],
                 };
                 assert_eq!(&forward[j], reverse, "coordinate {c:?} at {opening:?} under {compared:?}");
                 if !forward[j].is_zero() {
@@ -980,11 +1111,26 @@ mod tests {
                 let phases = resident.admitted()[0].clone();
                 let (pending, _) = reference.refine(resident, &moment, &phases).unwrap();
                 ring_parity::take();
+                ring_parity::take_gains();
                 let (staged, compared) = reference
                     .compare(resident, pending, &encoded(&field, target))
                     .unwrap();
                 let parity = ring_parity::take();
+                let gains = ring_parity::take_gains();
                 let work = ring_parity::work();
+                let loaded = (0..field.rings().len())
+                    .filter(|&g| FieldMaterial::ring_resonator(resident.constitution(), g).is_some())
+                    .count();
+                if name == "A" {
+                    assert_eq!(gains.len(), loaded, "every loaded ring's gains compose forward at A");
+                    for (ring, reverse, forward, explained) in &gains {
+                        assert_eq!(forward, reverse);
+                        assert_eq!(*explained, 0, "on an exact Word no residual moves a gain");
+                        println!("cycle {cycle} ring {ring}: gains' per-return covector scale {forward}");
+                    }
+                } else {
+                    assert!(gains.is_empty(), "the reverse control composes no forward gain return");
+                }
                 if name == "A" {
                     assert_eq!(work.len(), 1, "one ring population rode A's compared Word");
                     let w = &work[0];
@@ -1097,12 +1243,27 @@ mod tests {
                 let phases = resident.admitted()[0].clone();
                 let (pending, _) = reference.refine(resident, &moment, &phases).unwrap();
                 ring_parity::take();
+                ring_parity::take_gains();
                 ring_parity::work();
                 let (staged, compared) = reference
                     .compare(resident, pending, &encoded(&field, target))
                     .unwrap();
                 let parity = ring_parity::take();
+                let gains = ring_parity::take_gains();
                 let work = ring_parity::work();
+                let loaded = (0..field.rings().len())
+                    .filter(|&g| FieldMaterial::ring_resonator(resident.constitution(), g).is_some())
+                    .count();
+                if name == "A" {
+                    assert_eq!(gains.len(), loaded, "every loaded ring's gains compose forward at A");
+                    for (ring, reverse, forward, explained) in &gains {
+                        println!(
+                            "cycle {cycle} ring {ring}: gains' covector scale reverse {reverse}, forward {forward}; gains moved by the split residual {explained}"
+                        );
+                    }
+                } else {
+                    assert!(gains.is_empty(), "the reverse control composes no forward gain return");
+                }
                 if name == "A" {
                     assert_eq!(work.len(), 1, "one ring population rode A's compared Word");
                     let w = &work[0];
@@ -1208,6 +1369,87 @@ mod tests {
     /// shrinking the step by `2^10` shrinks the error by at least `2^9`, and the forward column is nonzero.
     /// No recorded-ring coordinate is opened, and perturbing the recorded ring's element material moves no
     /// station read: its output is absorbed.
+    /// **A recorded resident's compare returns and deposits a free loaded ring's gains** (record §5h): on
+    /// the element fixture's exact law, the recorded source ring unpumped, the free ring's storage, stiffness,
+    /// dissipation and pump gains return forward through a recorded compare, stage resonator factor steps,
+    /// and the deposit publishes through the recorded successor re-read with the recorded ring's resonator
+    /// unmoved.
+    #[test]
+    fn a_recorded_resident_deposits_a_free_rings_gains() {
+        use crate::hnn::constitution::{FactorGradient, Locus};
+        use crate::hnn::port::ExecutionPort;
+        use crate::hnn::reference::{Reception, RecordingDeclaration, Reference};
+        use crate::hnn::tests::support::encoded;
+        use crate::hnn::wave::MatchedWave;
+        use crate::hnn::word::Absorption;
+        let (field, theta, current) = element_fixture();
+        let field = field.with_exact_word();
+        let recorded = field.sources()[0];
+        let width = ConstitutionRead::passive_factor(&theta, recorded).rows();
+        let theta = theta
+            .with_ring_resonator(
+                &field,
+                recorded,
+                crate::hnn::ring::ResonatorMaterial::new(
+                    ExactRatMatrix::identity(width).unwrap(),
+                    ExactRatMatrix::identity(width).unwrap().scaled(&rat(1, 8)),
+                    ExactRatMatrix::identity(width).unwrap().scaled(&rat(1, 16)),
+                    None,
+                )
+                .unwrap(),
+            )
+            .unwrap();
+        let free = (0..field.rings().len()).find(|g| *g != recorded).unwrap();
+        let reference = Reference::campaign_one().with_reception(Reception::Carry(Absorption::Nothing));
+        let mut resident = reference.mount_with(&field, &current, theta).unwrap();
+        let phases = resident.admitted()[0].clone();
+        let operands = crate::hnn::propagation::Operands::at_cut(&field, resident.constitution(), &current).unwrap();
+        let port = operands.resonators()[recorded].clone().unwrap();
+        let pressures: Vec<Rat> = (0..64i64).map(|n| rat((n * 7919 % 4001) - 2000, 1 << 12)).collect();
+        let wave = MatchedWave::new(port.admittance().clone(), port.hop().clone(), pressures).unwrap();
+        let bind = RecordingDeclaration { ring: recorded, coordinate: 0, lattice: None };
+        // From rest the free ring's resonator is still at rest within the first Word; the second slot
+        // opens on the carried motion.
+        let per_slot = phases.junction_steps() - 1;
+        let (first, _) = reference.refine_recorded(&mut resident, &phases, &wave, 0, Some(bind)).unwrap();
+        let (id, _) = reference.refine_recorded(&mut resident, &phases, &wave, per_slot, None).unwrap();
+        let (_, at_rest) = reference.compare(&mut resident, first, &encoded(&field, &[1, 0])).unwrap();
+        println!(
+            "recorded resident from rest: the free ring's gain gradients {:?}",
+            at_rest.pullback.resonators.iter().find(|pull| pull.ring == free).map(|pull| &pull.gains)
+        );
+        let (staged, compared) = reference.compare(&mut resident, id, &encoded(&field, &[1, 0])).unwrap();
+        let pulls = &compared.pullback.resonators;
+        assert!(pulls.iter().all(|pull| pull.ring != recorded), "the recorded ring's resonator returns nothing");
+        let gains = &pulls.iter().find(|pull| pull.ring == free).expect("the free ring's gains return").gains;
+        println!("recorded resident: the free ring's gain gradients {gains:?}");
+        assert!(gains.iter().any(|gain| !gain.is_zero()), "the free ring's gains are reached");
+        assert!(!compared.deposit.loci().contains(&Locus::Resonator(recorded)));
+        let staged_gains = compared
+            .deposit
+            .factors()
+            .iter()
+            .filter(|step| matches!(step.gradient, FactorGradient::Resonator { ring, .. } if ring == free))
+            .count();
+        assert!(staged_gains > 0, "the free ring's gains stage factor steps");
+        let recorded_before = FieldMaterial::ring_resonator(resident.constitution(), recorded).cloned();
+        let free_before = FieldMaterial::ring_resonator(resident.constitution(), free).unwrap().gains().clone();
+        let deposited = reference.deposit(&mut resident, staged).unwrap();
+        let landed: Vec<String> = deposited
+            .deposit
+            .steps
+            .iter()
+            .filter(|(locus, step)| !deposited.deposit.vanished.contains(&(*locus, step.family)))
+            .map(|(locus, step)| format!("{locus:?}/{:?} η={}", step.family, step.step.step))
+            .collect();
+        let free_after = FieldMaterial::ring_resonator(resident.constitution(), free).unwrap().gains().clone();
+        println!("recorded resident: {staged_gains} gain steps staged; landed {landed:?}");
+        println!("recorded resident: the free ring's gains {free_before:?} -> {free_after:?}");
+        assert_eq!(FieldMaterial::ring_resonator(resident.constitution(), recorded).cloned(), recorded_before);
+        let gain_landed = landed.iter().any(|step| step.starts_with(&format!("Resonator({free})")));
+        assert_eq!(gain_landed, free_after != free_before, "a landed gain step is the published gain movement");
+    }
+
     #[test]
     fn a_recorded_words_ring_columns_converge_to_its_finite_differences() {
         use crate::hnn::constitution::Constitution;
@@ -1304,6 +1546,15 @@ mod tests {
         };
         let perturbed = |c: &RingCoordinate, eps: &Rat| {
             let g = c.ring;
+            if c.family == RingFamily::Gain {
+                let material = ConstitutionRead::ring_resonator(&theta, g).unwrap();
+                let mut gains = material.gains().clone();
+                gains[c.row] += eps;
+                return theta
+                    .clone()
+                    .with_ring_resonator(&field, g, material.with_gains(gains).unwrap())
+                    .unwrap();
+            }
             let mut passive = ConstitutionRead::passive_factor(&theta, g).clone();
             let mut contrast = ConstitutionRead::contrast_port(&theta, g).clone();
             let mut slices = ConstitutionRead::slices(&theta, g).to_vec();
@@ -1313,6 +1564,7 @@ mod tests {
                 RingFamily::SliceU => slices[c.row].0[c.column] += eps,
                 RingFamily::SliceV => slices[c.row].1[c.column] += eps,
                 RingFamily::Sheet => unreachable!("a sheet gain is a sign, not a material entry"),
+                RingFamily::Gain => unreachable!("returned above"),
             }
             theta.clone().with_element(g, passive, contrast, slices).unwrap()
         };
@@ -1328,6 +1580,11 @@ mod tests {
             RingCoordinate { ring: free, family: RingFamily::Contrast, row: 0, column: 1 },
             RingCoordinate { ring: free, family: RingFamily::SliceU, row: 1, column: 0 },
             RingCoordinate { ring: free, family: RingFamily::SliceV, row: 2, column: 3 },
+            // The free ring's loaded resonator: its storage, stiffness, dissipation and pump amplitudes.
+            RingCoordinate { ring: free, family: RingFamily::Gain, row: 0, column: 0 },
+            RingCoordinate { ring: free, family: RingFamily::Gain, row: 1, column: 0 },
+            RingCoordinate { ring: free, family: RingFamily::Gain, row: 2, column: 0 },
+            RingCoordinate { ring: free, family: RingFamily::Gain, row: 3, column: 0 },
         ];
         let (eps1, eps2) = (rat(1, 1 << 10), rat(1, 1 << 20));
         for c in &checked {

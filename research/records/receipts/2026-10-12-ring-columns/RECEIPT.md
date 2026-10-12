@@ -193,3 +193,15 @@ before the commit (the ring and reference docs, the atlas row, the record). No c
 Changed test families: the M2b recording test's assertions (strengthened, nothing weakened) and one new test.
 At `354924bd5` the `ring_parity` test module had lost its `#[cfg(test)]` to an insertion above it. It compiled
 into non-test builds as unused thread-locals, with no effect on any reading. The gain pin restores it.
+
+## The free rings' resonator gains read forward (record §5h; development reads; filtered excerpts)
+
+| Read | Deadline | Measured wall | Result |
+|---|---|---|---|
+| first module read (`gains/first_read_failed.txt`) | 600 s | 58,082 ms | 11 passed, 3 failed: the element oracle enumerated gain coordinates (repaired: gains are `gain_parity`'s); the M2b test asserted a free loaded ring its fixture does not load (repaired: it asserts none returns) |
+| final module read (`gains/module_read.txt`) | 600 s | 26,656 ms | 16 passed: pin 1 with gain entries; exact gain parity; lattice gain residual identity; recorded finite differences on 4 gains; zero gains where the receiver cannot see them; the recorded resident stages 4 free-ring gain steps, none lands |
+| gate 1 (`gains/gate_tail.txt`) | 900 s | 44,166 ms | ok |
+| full lib suite (`gains/suite.txt`) | 2,700 s | 658,738 ms | 1,381 passed, 0 failed, 1 ignored |
+
+Between the first and final module reads, probes were added and removed and the two new tests took their final
+shape; the suite and the final module read ran on the committed source.

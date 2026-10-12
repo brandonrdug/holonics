@@ -180,6 +180,31 @@ pub(crate) struct ExecutedTick<'a> {
     pub(crate) element_contrasts: &'a [Vec<Rat>],
     /// The ring a recording drove at this tick, whose element output its circulator absorbed.
     pub(crate) recorded: Option<usize>,
+    /// Each loaded ring's resonator as the tick executed it ([`ResonatorPoint`]); `None` for an unloaded
+    /// ring, or where a reading from a folded record no longer holds the tick's own point.
+    pub(crate) resonators: Vec<Option<ResonatorPoint>>,
+}
+
+/// [definition; agent-inferred, October 12; the ring columns record §5h] **A loaded resonator at an
+/// executed tick**: its pump phase, its state `[u, w]` at the tick's start and the executed rate `ω`, the
+/// point a declared gain's feature is read at ([`crate::hnn::ring::ResonatorMaterial::gain_features`]).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct ResonatorPoint {
+    pub(crate) phase: usize,
+    pub(crate) displacement: Vec<Rat>,
+    pub(crate) velocity: Vec<Rat>,
+    pub(crate) rate: Vec<Rat>,
+}
+
+impl ResonatorPoint {
+    pub(crate) fn of(step: &ResonatorStep) -> Self {
+        Self {
+            phase: step.phase,
+            displacement: step.input[0].clone(),
+            velocity: step.input[1].clone(),
+            rate: step.rate.clone(),
+        }
+    }
 }
 
 /// The hook of a live tick: it sees the tick as the word finishes it, before the next tick.
@@ -2988,6 +3013,10 @@ impl<'c> Word<'c> {
         let mut boundary = Rat::zero();
         let mut circulation = None;
         let mut resonance_terms: [Rat; 9] = std::array::from_fn(|_| Rat::zero());
+        // A live consumer is handed each loaded ring's own executed point, read before the step is kept
+        // or folded.
+        let live = hook.is_some() || self.ring_run.is_some();
+        let mut points: Vec<Option<ResonatorPoint>> = Vec::new();
         for (ring, step) in steps.into_iter().enumerate() {
             if let (Some((absorbed, work)), Some(staged), Some(driven)) =
                 (step.recorded, &recorded, &step.resonance)
@@ -3037,12 +3066,18 @@ impl<'c> Word<'c> {
                 }
                 resonance.state = step.state.clone();
                 resonance.remainders = step.remainders().clone();
+                if live {
+                    points.resize(ring, None);
+                    points.push(Some(ResonatorPoint::of(&step)));
+                }
                 resonance.steps.push(step);
             }
         }
+        if live {
+            points.resize(self.field.rings().len(), None);
+        }
         // A live hook is handed the contacts' states at the tick's start (before the transits
         // overwrite them) and the midpoints the transits execute.
-        let live = hook.is_some() || self.ring_run.is_some();
         let hooked_states = live.then(|| self.states.clone());
         // Every contact reads the outgoing waves of its two ends, its own state and its own
         // remainders, and writes only its own arrivals, state and remainders: the contacts run
@@ -3255,6 +3290,7 @@ impl<'c> Word<'c> {
                     .last()
                     .map_or(&[][..], |record| record.contrasts.as_slice()),
                 recorded: recorded.as_ref().map(|staged| staged.ring),
+                resonators: points,
             };
             if let Some(hook) = hook {
                 hook(&executed)?;
@@ -3284,7 +3320,21 @@ impl<'c> Word<'c> {
             element_midpoints: &record.midpoints,
             element_contrasts: &record.contrasts,
             recorded: self.recording.as_ref().map(|recording| recording.ring),
+            resonators: self.resonator_points(t),
         }
+    }
+
+    /// Each loaded ring's executed point at tick `t`, where its resonance keeps every tick.
+    fn resonator_points(&self, t: usize) -> Vec<Option<ResonatorPoint>> {
+        self.resonators
+            .iter()
+            .map(|resonance| {
+                resonance
+                    .as_ref()
+                    .and_then(|resonance| resonance.steps.get(t))
+                    .map(ResonatorPoint::of)
+            })
+            .collect()
     }
 
     /// The record of the full tick just executed as an [`ExecutedTick`], or `None` before a full tick
@@ -3305,6 +3355,7 @@ impl<'c> Word<'c> {
             element_midpoints: &record.midpoints,
             element_contrasts: &record.contrasts,
             recorded: self.recording.as_ref().map(|recording| recording.ring),
+            resonators: self.resonator_points(self.passage.len() - 1),
         })
     }
 
