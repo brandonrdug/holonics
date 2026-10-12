@@ -77,10 +77,6 @@ pub struct LoadedSpanReading {
     pub gamma: Vec<Rat>,
     pub receiving_projection: Rat,
     pub contact_injection: Vec<Rat>,
-    /// [definition; agent-inferred, October 12; the ring columns record §5] Each ring's element-forcing
-    /// injection: `‖X̂_g‖²` of the executed element solve, times the ring's largest loaded phase bound
-    /// where a resonator reads the element output as its drive.
-    pub element_injection: Vec<Rat>,
     /// Denominators of the declared contact and loaded-ring state coordinates.
     pub contact_coordinates: Vec<(Rat, Rat)>,
     pub ring_coordinates: Vec<Option<(Rat, Rat)>>,
@@ -105,7 +101,6 @@ pub(crate) struct FiniteContactSpans {
     stations: Vec<u64>,
     fixed: Vec<Rat>,
     injection: Vec<Rat>,
-    element_injection: Vec<Rat>,
     receiving: Rat,
     h2: Rat,
     contact_g2: Vec<Rat>,
@@ -163,7 +158,6 @@ impl FiniteContactSpans {
         let mut solve_columns = 0usize;
         let mut ring_coordinates = Vec::new();
         let mut loaded_phase_bounds = Vec::new();
-        let mut element_injection = Vec::new();
         for (g, ring) in operands.rings().iter().enumerate() {
             // Junction J=2 1 w^T-I; c=(w-e_storage)^T x is a simultaneous
             // output of the same junction, not a fixed external contrast drive.
@@ -194,10 +188,7 @@ impl FiniteContactSpans {
             let stage = (integer(2) * norm_squared(&element)).max(Rat::one()) * junction
                 + integer(2) * norm_squared(&drive) * contrast_projection;
             junction_element = junction_element.max(stage);
-            // The element forcing `F` enters the element output as `X̂F`.
-            let solved = norm_squared(&solve);
             let Some(resonator) = &operands.resonators()[g] else {
-                element_injection.push(solved);
                 loaded_by_ring.push(None);
                 ring_coordinates.push(None);
                 continue;
@@ -239,9 +230,6 @@ impl FiniteContactSpans {
                 loaded_phase_bounds.push(LoadedPhaseBound { ring: g, phase,
                     triangle, schur, selected });
             }
-            // The resonator reads the element output as its drive: its largest phase bound carries it.
-            let loaded = phases.iter().max().cloned().unwrap_or_else(Rat::one).max(Rat::one());
-            element_injection.push(solved * loaded);
             loaded_by_ring.push(Some(phases));
         }
         let fixed = (0..top)
@@ -279,7 +267,6 @@ impl FiniteContactSpans {
             stations: reach.stations.clone(),
             fixed,
             injection,
-            element_injection,
             receiving: projection,
             h2,
             contact_g2,
@@ -332,7 +319,6 @@ impl FiniteContactSpans {
             gamma,
             receiving_projection: self.receiving.clone(),
             contact_injection: self.injection.clone(),
-            element_injection: self.element_injection.clone(),
             contact_coordinates: self.contact_coordinates.clone(),
             ring_coordinates: self.ring_coordinates.clone(),
             station_sum,
@@ -350,19 +336,6 @@ impl LoadedSpanReading {
         readout_squared
             * &self.receiving_projection
             * &self.contact_injection[contact]
-            * &self.station_sum
-    }
-
-    /// [definition; agent-inferred, October 12; the ring columns record §5] **The loaded finite gain of
-    /// ring `g`'s element-forcing stream** to the stations: the forcing at tick `τ` enters the
-    /// element output through `X̂_g` (and the ring's resonator, where loaded), then follows every later
-    /// tick to a station `j > τ` as a contact's forcing does, so the same station sum carries it.
-    /// Transposed (`Holon/Deposition.adjoint_stream_gain`), `√(κ²_g ‖g‖²)` bounds every tick's
-    /// element covector `u_τ`.
-    pub(crate) fn element_gain(&self, ring: usize, readout_squared: &Rat) -> Rat {
-        readout_squared
-            * &self.receiving_projection
-            * &self.element_injection[ring]
             * &self.station_sum
     }
 }

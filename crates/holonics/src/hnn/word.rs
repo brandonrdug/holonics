@@ -3380,7 +3380,7 @@ impl<'c> Word<'c> {
     ) -> Result<Option<variation::ring::RingReturns>, HnnError> {
         self.ring_run
             .as_ref()
-            .map(|run| run.returns(covector, &self.operands, self.opened_at))
+            .map(|run| run.returns(covector))
             .transpose()
     }
 

@@ -147,6 +147,89 @@ ceiling, with its chart refined from the successor Gram. The same comparison aga
 - the certificate readings either equal or ceilinged, reported;
 - the landings reported.
 
+## 5b. Pin 2a: the exact Reference chain
+
+**Production scope (found before the build).** Every declared field carries the rule's lattices.
+`Field::with_exact_word` is test-only, and `Word::open_received` builds `Operands::at_cut_charted`. The
+Reference chain therefore runs lattice Words in production: charted solves, primal splits with carried
+remainders, and a reverse adjoint that is itself split on its lattice (`port.rs`: `split(lattice, X̂ᵀs̄,
+carried.elements)`). Pin 2a is the exact control. On a lattice Word the forward ring parts are not opened,
+so the composition keeps the reverse ring parts. The join is complete only with the lattice law (pin 2c),
+which must explain every forward-minus-reverse entry by the actual released adjoint remainders and carry
+that certificate through publication.
+
+**The consumer.** The ring population rides the Reference Word:
+1. `PendingRatio::read_riding` opens a `RingRun` on exact unsplit operands at the unrun Word. Both the
+   refine's read and the compare's fresh read use it, and the kept read carries it through `keep` and
+   `resume`.
+2. It advances in every full tick and reads every station, the last junction's included.
+3. `Word::pull_back` transposes it onto the comparison's covector into `RingReturns`. These carry the
+   producing commit, current, receiver, receiving map and every ring's raw factors.
+4. `compose_return` refuses a mismatch (`RingReturns::binds`).
+5. `compose_ring_forward` takes the passive, slice and sheet entries, the live window energy and the
+   per-return covector scale. The contrast samples still come from the reverse element ticks; that is
+   pin 2b.
+
+The deposit is staged by the issuer and published by `ExecutionPort::deposit` (`Successors::of`, the actual
+reread, the ledger), unchanged.
+
+**The first measurement, a failed gate.** The covector scale was first a ceiling,
+`c′_g = ⌈√(κ²_g‖g‖²)⌉`, with `κ²_g` from `FiniteContactSpans` and an element injection
+`‖X̂_g‖² × max loaded phase bound`. Two residents ran three cycles each, through the whole chain: A rode
+the rings, and B was the reverse control.
+- Every forward entry and energy equalled the reverse reading of the same Word.
+- Every ceiling lay in `[2^9, 2^13)` above the reverse scale.
+- The certified steps of the ring factor families fell to `η ∈ {1/128, 1/64}`.
+- **A landed 0 of 12 ring factor family-steps; B landed 5 of 12.** A's standing steps vanished too.
+
+The ceiling froze the ring factor families: the contact four-versus-six regression in a stronger form. The
+cause, read at its owner (the constitution's header, "The factor families' certified step"; the normal
+law's "Why the target"): `c = max_t |g_t|_∞` is the per-return lattice assumption `‖wηg‖∞ ≤ 1` that the
+chart-release bound needs. It is a per-tick maximum, so no aggregate replaces it, and a ceiling over it
+scales `η` down by the same factor.
+
+**The repair: the element-forcing population.** At each tick `t` of a ring's element window before the
+last station, one unit forcing `X̂e_i` per element coordinate enters the element output. This is the ring
+column law's forcing at a unit direction. The later signed ticks carry it to every later station. Paired
+with `g` it is `u_t[i] = ⟨s̄_(t+1), X̂e_i⟩`, the reverse reading's element adjoint exactly. So
+`c_g = max_(t∈W)|u_t|_∞` is read and not bounded.
+- Cost: at most `n·|W|` columns per ring, each replaced at every tick and dropped after the last station,
+  plus their station rows. None is a record of a past state.
+- This can exceed the reverse record's per-tick storage by a factor up to `n`. It is stated, not hidden.
+- The span injection added for the ceiling is retired with it.
+
+**Fixed acceptance (asserted).** At every compare of A, the test oracle composes the reverse reading of
+the same Word beside the forward return. Every entry, every energy and every covector scale must be
+equal. The two residents' staged deposits, deposit readings, published constitutions, carried changes
+and compared faces must be equal at every cycle. The forward ring families must land.
+
+**The repaired measurement.** The acceptance holds at all three cycles: Rest, then two carried openings.
+- The oracle reads equal entries, energies and per-return covector scales for both rings at every compare.
+- The staged deposits, deposit readings, published constitutions, carried changes and compared faces of
+  A and B are equal.
+- The ring factor families land 5 of 12 on both sides: `Element(1)/Passive` at cycle 0, and
+  `Element(1)/{Passive, Slices}` at cycles 1 and 2.
+
+The population's work, read at each compare:
+
+| Cycle | Parameter columns | Forcing columns | Column-ticks (admitted) | Peak column bits | Station bits |
+|---|---|---|---|---|---|
+| 0 | 136 | 8 | 276 (432) | 220,921 | 29,186 |
+| 1 | 136 | 12 | 280 (444) | 659,906 | 172,394 |
+| 2 | 136 | 12 | 280 (444) | 1,362,137 | 392,666 |
+
+The column bits grow with the carried exact values across cycles; they are read and not capped here.
+
+**What this does not claim.**
+- The ring population and the forcing population grow with the parameters and with the Word. They are not
+  a bounded-state realization, a retention quotient, or a memory gain over the reverse record.
+- The other loci still read the reverse sweep, and the contrast samples still come from the reverse element
+  ticks.
+- Every declared field runs lattice Words, which keep the reverse ring parts. The join's completion needs
+  the lattice law (pin 2c) and the contrast's sufficient reading (pin 2b).
+- No existing exact-word Reference test reads ring landings: 173 of them passed under the ceiling that
+  froze the families. The landing comparison here is the only check of that outcome.
+
 ## 6. Lessons named
 
 Recorded failures this work could repeat:

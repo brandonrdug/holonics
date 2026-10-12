@@ -230,10 +230,11 @@ impl ExecutedTick<'_> {
 }
 
 /// [definition; agent-inferred, October 12; the ring columns record §5] **One ring's forward return**:
-/// what `reference::compose_ring` reads from the reverse sweep's element ticks, read from the ring
-/// columns instead. The pullback's passive, contrast, slice and class entries are `A(U)ᵀg`; the
-/// energy is the live sum `Σ_(t∈W)|x̄_t|²` over the element window; the covector is the element
-/// stream's ceiling `c′_g = ⌈√(κ²_g ‖g‖²)⌉ ≥ max_(t∈W)|u_t|_∞` (a ceiling, not the reverse maximum).
+/// what `reference::compose_ring` reads from the reverse sweep's element ticks, read forward instead.
+/// The pullback's passive, contrast, slice and class entries are `A(U)ᵀg`; the energy is the live sum
+/// `Σ_(t∈W)|x̄_t|²` over the element window; the covector is `max_(t∈W)|u_t|_∞`, each `u_t = A(F_t)ᵀg`
+/// read from the element-forcing population ([`RingRun`]): the per-return covector the certified
+/// step's lattice scale reads, exactly.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct RingReturn {
     pub(crate) passive: ExactRatMatrix,
@@ -242,9 +243,6 @@ pub(crate) struct RingReturn {
     pub(crate) classes: Vec<Rat>,
     pub(crate) energy: Rat,
     pub(crate) covector: Rat,
-    /// The stream's gain `κ²_g` and the comparison covector's `‖g‖²`, the ceiling's operands.
-    pub(crate) stream_gain: Rat,
-    pub(crate) covector_squared: Rat,
 }
 
 /// [definition; agent-inferred, October 12; the ring columns record §5] **The rings' forward returns
@@ -254,6 +252,8 @@ pub(crate) struct RingReturn {
 /// do not determine the raw factors (`f` and `−f`), and the map is no operand.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct RingReturns {
+    /// The population's work, read beside its returns.
+    pub(crate) reading: RingReading,
     pub(crate) commit: u64,
     pub(crate) current: Current,
     pub(crate) receiver: usize,
@@ -289,14 +289,55 @@ impl RingReturns {
     }
 }
 
+/// [definition; agent-inferred, October 12; the ring columns record §5] **The ring population's work**:
+/// the parameter columns `P`, the element-forcing columns `F` (`Σ_g n_g |W_g ∩ [0, e_last)|`), the
+/// column-ticks `(P + F) × steps` admitted before the Word advanced, the column-ticks actually followed,
+/// the largest exact bits the live columns held at once, and the station readings' exact bits at the
+/// return. Readings of the population, not of the physical field.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct RingReading {
+    pub(crate) parameters: usize,
+    pub(crate) forcing: usize,
+    pub(crate) admitted_column_ticks: usize,
+    pub(crate) column_ticks: usize,
+    pub(crate) peak_column_bits: u64,
+    pub(crate) station_bits: u64,
+}
+
+/// The exact bits of every value a column holds.
+fn column_bits(chi: &EndChange) -> Result<u64, HnnError> {
+    values(chi).try_fold(0u64, |bits, value| {
+        bits.checked_add(value.numer().bits())
+            .and_then(|n| n.checked_add(value.denom().bits()))
+            .ok_or(HnnError::CountOverflow)
+    })
+}
+
+/// One element-forcing column: the unit forcing `X̂e_i` that entered ring `g`'s element output at one
+/// tick of its element window, carried since by the Word's own signed ticks, and its station rows (zero
+/// at the stations before it entered).
+#[derive(Debug)]
+struct ForcingColumn {
+    ring: usize,
+    /// Dropped after the last station: nothing later reads it.
+    column: Option<EndChange>,
+    rows: Vec<Rat>,
+}
+
 /// [definition; agent-inferred, October 12; the ring columns record §5] **The ring population riding
 /// one Word's run**: every raw element coordinate of every ring with a zero column at the Word's
 /// opening (the within-Word return: the opening is held, and no delayed ring sensitivity is carried),
 /// advanced in the Word's own tick ([`RingColumns`]) and read at every station through the producing
 /// receiving map ([`super::gain::station_read`]), with each ring's element-window energy summed live.
-/// It is opened by the Word's reader on exact unsplit operands only and travels with the Word (kept and
-/// resumed with it); its Word's return transposes it onto the comparison's covector
-/// ([`Self::returns`]). It holds no tick's record: the columns are replaced at every tick.
+/// Beside it, the **element-forcing population**: at each tick of a ring's element window that precedes
+/// the last station, one unit forcing `X̂e_i` per element coordinate enters the element output (the
+/// ring column law's forcing at a unit direction) and is carried by the later signed ticks to every
+/// later station. Paired with the comparison's covector it is `u_t[i] = ⟨s̄_(t+1), X̂e_i⟩`, the
+/// per-return covector the certified step's lattice scale reads, exactly (`ElementTick::adjoint`).
+/// Its cost is `n·|W|` columns per ring at most, each replaced at every tick and dropped after the last
+/// station; none is a record of a past state. The population is opened by the Word's reader on exact
+/// unsplit operands only and travels with the Word (kept and resumed with it); its Word's return
+/// transposes it onto the comparison's covector ([`Self::returns`]).
 #[derive(Debug)]
 pub(crate) struct RingRun {
     factors: Vec<RingFactors>,
@@ -310,10 +351,12 @@ pub(crate) struct RingRun {
     rows: Vec<Vec<Rat>>,
     diamond: Diamond,
     energies: Vec<Option<Rat>>,
-    readout_squared: Rat,
-    forms: Vec<(Rat, Rat)>,
-    stations: Vec<u64>,
+    forcing: Vec<ForcingColumn>,
+    /// The stations read so far (a forcing column opened later reads zero at each of them).
+    stations_read: usize,
+    zero: EndChange,
     producing_commit: u64,
+    reading: RingReading,
 }
 
 impl RingRun {
@@ -343,27 +386,48 @@ impl RingRun {
         let map = FieldMaterial::receiving_map(theta, phases.ring())
             .ok_or(HnnError::MissingReceivingMap { ring: phases.ring() })?
             .clone();
-        let readout = theta.readout_base(phases.ring())?;
         let zero = zeroed(&word.end_change());
         let parameters = coordinates.len();
+        // The whole population is counted before the Word advances: the parameter columns, and one
+        // forcing column per element coordinate at each tick of its ring's window before the last
+        // station, each followed for at most the Word's junction steps.
+        let diamond = Diamond::opened(field, phases, support);
+        let mut forcing = 0usize;
+        for (g, f) in factors.iter().enumerate() {
+            let ticks = (0..phases.last_epoch())
+                .filter(|&t| diamond.element_window(g, t))
+                .count();
+            forcing = ticks
+                .checked_mul(f.passive.rows())
+                .and_then(|n| n.checked_add(forcing))
+                .ok_or(HnnError::CountOverflow)?;
+        }
+        let admitted_column_ticks = parameters
+            .checked_add(forcing)
+            .and_then(|n| n.checked_mul(phases.junction_steps()))
+            .ok_or(HnnError::CountOverflow)?;
         Ok(Self {
             factors,
-            columns: TickColumns::new(coordinates, vec![zero; parameters])?,
+            columns: TickColumns::new(coordinates, vec![zero.clone(); parameters])?,
             receiving: phases.ring(),
             current: current.clone(),
             first_epoch: phases.first_epoch(),
             last_epoch: phases.last_epoch(),
             rows: vec![Vec::new(); parameters],
-            diamond: Diamond::opened(field, phases, support),
+            diamond,
             energies: vec![None; field.rings().len()],
-            readout_squared: &readout * &readout,
-            forms: theta
-                .channel_bases()
-                .iter()
-                .map(|(c, k)| (&c.0 * &c.1, &k.0 * &k.1))
-                .collect(),
-            stations: phases.epochs().map(|t| t as u64).collect(),
+            forcing: Vec::new(),
+            stations_read: 0,
+            zero,
             producing_commit: theta.commit(),
+            reading: RingReading {
+                parameters,
+                forcing,
+                admitted_column_ticks,
+                column_ticks: 0,
+                peak_column_bits: 0,
+                station_bits: 0,
+            },
             map,
         })
     }
@@ -384,16 +448,18 @@ impl RingRun {
         if t < self.first_epoch || t > self.last_epoch {
             return Ok(());
         }
+        let read = |chi: &EndChange| {
+            super::gain::station_read(field, operands, self.receiving, &self.map, &self.current, chi)
+        };
         for (row, chi) in self.rows.iter_mut().zip(self.columns.columns()) {
-            row.extend(super::gain::station_read(
-                field,
-                operands,
-                self.receiving,
-                &self.map,
-                &self.current,
-                chi,
-            )?);
+            row.extend(read(chi)?);
         }
+        for forced in &mut self.forcing {
+            if let Some(column) = &forced.column {
+                forced.rows.extend(read(column)?);
+            }
+        }
+        self.stations_read += 1;
         Ok(())
     }
 
@@ -412,18 +478,76 @@ impl RingRun {
         let law = RingColumns {
             factors: &self.factors,
         };
-        self.columns.advance(&law, tick)
+        let live = self.forcing.iter().filter(|forced| forced.column.is_some()).count();
+        let moved = self
+            .columns
+            .directions()
+            .len()
+            .checked_add(live)
+            .and_then(|n| n.checked_add(self.reading.column_ticks))
+            .ok_or(HnnError::CountOverflow)?;
+        if moved > self.reading.admitted_column_ticks {
+            return refuse("the ring population stays within the column-ticks admitted at its opening");
+        }
+        self.columns.advance(&law, tick)?;
+        self.reading.column_ticks = moved;
+        // The forcing population: past the last station nothing more is read, so nothing moves.
+        let t = tick.index;
+        if t >= self.last_epoch {
+            for forced in &mut self.forcing {
+                forced.column = None;
+            }
+            return self.read_bits();
+        }
+        for forced in &mut self.forcing {
+            if let Some(column) = &forced.column {
+                forced.column = Some(crate::hnn::prediction::physical_signed_tick(
+                    tick.operands,
+                    column,
+                    tick.clock,
+                )?);
+            }
+        }
+        for (g, factors) in self.factors.iter().enumerate() {
+            if !self.diamond.element_window(g, t) {
+                continue;
+            }
+            for i in 0..factors.passive.rows() {
+                let mut unit = vec![Rat::zero(); factors.passive.rows()];
+                unit[i] = integer(1);
+                self.forcing.push(ForcingColumn {
+                    ring: g,
+                    column: Some(tick.element_variation(&self.zero, g, &unit)?),
+                    rows: vec![Rat::zero(); self.stations_read * self.map.rows()],
+                });
+            }
+        }
+        self.read_bits()
     }
 
-    /// **The rings' forward returns** for the comparison's covector `g` on the Word's operands
-    /// opened at `opened_at`: `A(U)ᵀg` by coordinate, gathered per ring, with each ring's live energy
-    /// (zero where no tick lies in its window) and its element stream ceiling. Refused unless every
-    /// station was read.
+    /// The live columns' exact bits, their largest so far kept.
+    fn read_bits(&mut self) -> Result<(), HnnError> {
+        let mut bits = 0u64;
+        for chi in self
+            .columns
+            .columns()
+            .iter()
+            .chain(self.forcing.iter().filter_map(|forced| forced.column.as_ref()))
+        {
+            bits = bits
+                .checked_add(column_bits(chi)?)
+                .ok_or(HnnError::CountOverflow)?;
+        }
+        self.reading.peak_column_bits = self.reading.peak_column_bits.max(bits);
+        Ok(())
+    }
+
+    /// **The rings' forward returns** for the comparison's covector `g`: `A(U)ᵀg` by coordinate,
+    /// gathered per ring, with each ring's live energy (zero where no tick lies in its window) and its
+    /// per-return covector scale from the forcing population. Refused unless every station was read.
     pub(crate) fn returns(
         &self,
         covector: &crate::hnn::ratio::RatioCovector,
-        operands: &Operands,
-        opened_at: usize,
     ) -> Result<RingReturns, HnnError> {
         let logits = covector.logits().concat();
         if self.rows.iter().any(|row| row.len() != logits.len()) {
@@ -434,23 +558,24 @@ impl RingRun {
             .iter()
             .map(|row| row.iter().zip(&logits).map(|(a, g)| a * g).sum())
             .collect();
-        let covector_squared: Rat = logits.iter().map(|x| x * x).sum();
-        let reach = Reach {
-            receiver: self.receiving,
-            stations: self.stations.clone(),
-            entries: vec![0],
-            phases: 0,
-            loci: BTreeSet::new(),
-        };
-        let loaded = super::super::finite_gain::FiniteContactSpans::of(operands, opened_at, &reach)?
-            .read(&self.forms)?;
+        if self.forcing.iter().any(|forced| forced.rows.len() != logits.len()) {
+            return refuse("the element-forcing population read every station its covector reads");
+        }
+        // Each ring's per-return covector scale `max_(t∈W)|u_t|_∞`, `u_t[i] = A(F_(t,i))ᵀg`.
+        let mut scales = vec![Rat::zero(); self.factors.len()];
+        for forced in &self.forcing {
+            let u: Rat = forced.rows.iter().zip(&logits).map(|(a, g)| a * g).sum();
+            let u = u.abs();
+            if u > scales[forced.ring] {
+                scales[forced.ring] = u;
+            }
+        }
         let mut returns: Vec<RingReturn> = self
             .factors
             .iter()
             .enumerate()
             .map(|(g, f)| {
                 let n = f.passive.rows();
-                let stream_gain = loaded.element_gain(g, &self.readout_squared);
                 Ok(RingReturn {
                     passive: ExactRatMatrix::zero(n, f.passive.columns())?,
                     contrast: ExactRatMatrix::zero(f.port.0, f.port.1)?,
@@ -461,13 +586,7 @@ impl RingRun {
                         .collect(),
                     classes: vec![Rat::zero(); f.slices.len()],
                     energy: self.energies[g].clone().unwrap_or_else(Rat::zero),
-                    // No tick in the element window: the reverse reading's scale is zero there too.
-                    covector: match self.energies[g] {
-                        Some(_) => root_ceiling(&(&stream_gain * &covector_squared)),
-                        None => Rat::zero(),
-                    },
-                    stream_gain,
-                    covector_squared: covector_squared.clone(),
+                    covector: scales[g].clone(),
                 })
             })
             .collect::<Result<_, HnnError>>()?;
@@ -495,7 +614,21 @@ impl RingRun {
             part.passive = ExactRatMatrix::shaped(p.len(), p.first().map_or(0, Vec::len), p)?;
             part.contrast = ExactRatMatrix::shaped(w.len(), w.first().map_or(0, Vec::len), w)?;
         }
+        let mut reading = self.reading.clone();
+        for value in self
+            .rows
+            .iter()
+            .chain(self.forcing.iter().map(|forced| &forced.rows))
+            .flatten()
+        {
+            reading.station_bits = reading
+                .station_bits
+                .checked_add(value.numer().bits())
+                .and_then(|n| n.checked_add(value.denom().bits()))
+                .ok_or(HnnError::CountOverflow)?;
+        }
         Ok(RingReturns {
+            reading,
             commit: self.producing_commit,
             current: self.current.clone(),
             receiver: self.receiving,
@@ -723,49 +856,17 @@ mod tests {
         }
     }
 
-    /// One reading of a ring-family step in a deposit: its locus, family, certified step `η` and
-    /// covector scale `c`.
-    fn ring_steps(
-        deposit: &crate::hnn::port::Deposit,
-    ) -> Vec<(crate::hnn::constitution::Locus, String, Rat, Rat, Rat)> {
-        deposit
-            .factors()
-            .iter()
-            .filter(|step| {
-                matches!(
-                    step.gradient,
-                    crate::hnn::constitution::FactorGradient::Passive { .. }
-                        | crate::hnn::constitution::FactorGradient::Slices { .. }
-                )
-            })
-            .map(|step| {
-                let family = match &step.gradient {
-                    crate::hnn::constitution::FactorGradient::Passive { .. } => "passive",
-                    _ => "slices",
-                };
-                (
-                    step.gradient.locus(),
-                    family.to_string(),
-                    step.energy.clone(),
-                    step.covector.clone(),
-                    Rat::zero(),
-                )
-            })
-            .collect()
-    }
-
     /// **The exact Reference chain publishes through the ring columns** (the ring columns record §5,
     /// pin 2a: the exact control). Two residents on the element fixture with its field on the exact
     /// law: `A` lets the ring population ride every read Word, `B` is the reverse control. Each runs
     /// the same three ingest → refine → compare → deposit cycles (the first opens at rest, the later
     /// ones on the carried change), through the library's own chain (issuer, staged deposit,
     /// `Successors`, actual reread, publication). At every compare of `A` the test oracle composes the
-    /// reverse reading of the same Word beside the forward return: every passive, contrast, slice and
-    /// sheet entry and every window energy equal, and the ceiling is at least the reverse covector
-    /// scale (both read as exact ratios). At the first compare the two residents hold equal states, so
-    /// their staged ring steps have equal gradients and energies. The landings, the published element
-    /// material, the carried change and the later faces are read for both and reported, not assumed
-    /// equal: the ceiling certifies a step no larger than the reverse scale's.
+    /// reverse reading of the same Word beside the forward return, and every passive, contrast, slice
+    /// and sheet entry, every window energy and every per-return covector scale equal it exactly. The
+    /// two residents' staged deposits are then equal at every cycle, and so are what each publishes:
+    /// the deposit's reading (its steps, landings and vanished families), the constitution, the carried
+    /// change and the next compare's faces. The landings are printed per cycle.
     #[test]
     fn the_exact_reference_chain_publishes_through_the_ring_columns() {
         use crate::hnn::port::ExecutionPort;
@@ -781,9 +882,9 @@ mod tests {
             .with_reverse_ring_control();
         let sources: [&[usize]; 3] = [&[1, 0, 1, 1], &[0, 1, 1, 0], &[1, 1, 0, 1]];
         let targets: [&[usize]; 3] = [&[1, 0], &[0, 1], &[1, 1]];
+        let mut ring_landings = [0usize; 2];
         for (cycle, (source, target)) in sources.iter().zip(targets).enumerate() {
-            let mut staged_steps = Vec::new();
-            let mut readings = Vec::new();
+            let mut cycles = Vec::new();
             for (name, resident) in [("A", &mut a), ("B", &mut b)] {
                 // A boundary the previous cycle's carry-out left open is closed first.
                 if resident.awaiting_boundary() {
@@ -804,64 +905,71 @@ mod tests {
                     .compare(resident, pending, &encoded(&field, target))
                     .unwrap();
                 let parity = ring_parity::take();
+                let work = ring_parity::work();
                 if name == "A" {
-                    assert!(!parity.is_empty(), "the forward ring return composes at every compare of A");
-                    for (ring, reverse, ceiling) in &parity {
-                        assert!(ceiling >= reverse);
-                        println!(
-                            "cycle {cycle} ring {ring}: reverse covector scale {reverse}, ceiling {ceiling}"
-                        );
+                    assert_eq!(work.len(), 1, "one ring population rode A's compared Word");
+                    let w = &work[0];
+                    assert!(w.column_ticks <= w.admitted_column_ticks);
+                    println!(
+                        "cycle {cycle} A population: {} parameter and {} forcing columns, {} of {} admitted column-ticks, peak column bits {}, station bits {}",
+                        w.parameters,
+                        w.forcing,
+                        w.column_ticks,
+                        w.admitted_column_ticks,
+                        w.peak_column_bits,
+                        w.station_bits
+                    );
+                    assert_eq!(parity.len(), field.rings().len(), "every ring composes forward at A");
+                    for (ring, reverse, forward) in &parity {
+                        assert_eq!(forward, reverse);
+                        println!("cycle {cycle} ring {ring}: per-return covector scale {forward}");
                     }
                 } else {
                     assert!(parity.is_empty(), "the reverse control composes no forward ring return");
                 }
-                staged_steps.push(ring_steps(&compared.deposit));
-                let logits = compared.forward.covector().unwrap().logits().to_vec();
+                let deposit = compared.deposit.clone();
+                let faces = compared.forward.clone();
                 let deposited = reference.deposit(resident, staged).unwrap();
                 let landed: Vec<String> = deposited
                     .deposit
                     .steps
                     .iter()
+                    .filter(|(locus, step)| {
+                        !deposited.deposit.vanished.contains(&(*locus, step.family))
+                    })
                     .map(|(locus, step)| format!("{locus:?}/{:?} η={}", step.family, step.step.step))
                     .collect();
-                let vanished = deposited.deposit.vanished.clone();
-                println!("cycle {cycle} {name}: stepped {landed:?}; vanished {vanished:?}");
-                readings.push((
-                    logits,
-                    deposited.deposit.steps.iter().map(|(l, s)| (*l, s.family)).collect::<Vec<_>>(),
-                    vanished,
-                    (0..field.rings().len())
-                        .map(|g| {
-                            let theta = resident.constitution();
-                            (
-                                ConstitutionRead::passive_factor(theta, g).clone(),
-                                ConstitutionRead::slices(theta, g).to_vec(),
-                                ConstitutionRead::contrast_port(theta, g).clone(),
-                            )
-                        })
-                        .collect::<Vec<_>>(),
+                println!("cycle {cycle} {name}: landed {landed:?}");
+                if name == "A" {
+                    ring_landings[0] += landed
+                        .iter()
+                        .filter(|l| l.contains("/Passive") || l.contains("/Slices"))
+                        .count();
+                } else {
+                    ring_landings[1] += landed
+                        .iter()
+                        .filter(|l| l.contains("/Passive") || l.contains("/Slices"))
+                        .count();
+                }
+                cycles.push((
+                    deposit,
+                    faces,
+                    deposited.deposit,
+                    resident.constitution().clone(),
                     resident.carried().cloned(),
                 ));
             }
-            // The staged ring steps: equal gradients' loci and energies at the first, equal-state
-            // compare; the forward scale at least the reverse.
-            let (fa, fb) = (&staged_steps[0], &staged_steps[1]);
-            if cycle == 0 {
-                assert_eq!(fa.len(), fb.len());
-                for (x, y) in fa.iter().zip(fb) {
-                    assert_eq!((&x.0, &x.1, &x.2), (&y.0, &y.1, &y.2), "equal loci, families and energies");
-                    assert!(x.3 >= y.3, "the ceiling is at least the reverse scale");
-                }
-            }
-            let (ra, rb) = (&readings[0], &readings[1]);
-            println!(
-                "cycle {cycle}: faces' covector equal {}; stepped families equal {}; vanished equal {}; element material equal {}; carried change equal {}",
-                ra.0 == rb.0,
-                ra.1 == rb.1,
-                ra.2 == rb.2,
-                ra.3 == rb.3,
-                ra.4 == rb.4
-            );
+            let (ra, rb) = (&cycles[0], &cycles[1]);
+            assert_eq!(ra.0, rb.0, "cycle {cycle}: the staged deposits are equal");
+            assert_eq!(ra.1, rb.1, "cycle {cycle}: the compared faces are equal");
+            assert_eq!(ra.2, rb.2, "cycle {cycle}: the deposit readings are equal");
+            assert_eq!(ra.3, rb.3, "cycle {cycle}: the published constitutions are equal");
+            assert_eq!(ra.4, rb.4, "cycle {cycle}: the carried changes are equal");
         }
+        println!(
+            "ring factor families landed over three cycles: forward {} and reverse control {}",
+            ring_landings[0], ring_landings[1]
+        );
+        assert!(ring_landings[0] > 0, "the ring factor families land through the forward return");
     }
 }

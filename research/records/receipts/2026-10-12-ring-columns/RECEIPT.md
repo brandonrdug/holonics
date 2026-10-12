@@ -65,3 +65,25 @@ Ring factor-family landings over three cycles, passive and slices on 2 rings (12
 - The published element material differs from cycle 0 on. The faces and carried change differ from cycle 1
   on.
 - Every ceiling over the reverse scale lies in `[2^9, 2^13)`.
+
+## Pin 2a repaired: the element-forcing population (development reads)
+
+The repair replaces the ceiling by the exact per-return covector scale, read from the element-forcing
+population. Reads ran at `-j 5`, with 4 test threads, under an 8 GiB scope (the reservation, not a
+reading).
+
+| Read | Deadline | Measured wall | Result |
+|---|---|---|---|
+| ring tests (`exact_read.log`) | 600 s | 45,804 ms (tests 17.69 s) | pass: A and B equal at every cycle; ring families land 5 of 12 on both sides |
+| exact-word Reference modules and every `variation::` test (`exact_modules_tail.log`) | 900 s | 296,065 ms | 188 passed, 0 failed |
+| gate 1 (`gate_tail.txt`) | 900 s | 44,064 ms | check, guard lints, 77 guard doctests: ok |
+
+The population's work at each compare of A:
+
+| Cycle | Parameter columns | Forcing columns | Column-ticks (admitted) | Peak column bits | Station bits |
+|---|---|---|---|---|---|
+| 0 | 136 | 8 | 276 (432) | 220,921 | 29,186 |
+| 1 | 136 | 12 | 280 (444) | 659,906 | 172,394 |
+| 2 | 136 | 12 | 280 (444) | 1,362,137 | 392,666 |
+
+The exact byte peak of the process is not read here; the seal reads it.

@@ -1569,8 +1569,8 @@ pub struct WordReturn {
     pub(crate) binding: Option<ReturnBinding>,
     /// [definition; agent-inferred, October 12; the ring columns record §5] The rings' forward returns,
     /// where a ring population rode the producing Word ([`crate::hnn::word::Word::with_ring_run`]):
-    /// `reference::compose_ring` reads its passive, slice and sheet entries, energy and covector
-    /// ceiling from them instead of the element ticks. A device's issued return carries none.
+    /// `reference::compose_ring` reads its passive, slice and sheet entries, energy and per-return
+    /// covector scale from them instead of the element ticks. A device's issued return carries none.
     pub(crate) rings: Option<crate::hnn::word::variation::ring::RingReturns>,
 }
 

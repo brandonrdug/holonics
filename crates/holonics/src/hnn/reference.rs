@@ -4271,6 +4271,8 @@ pub fn compose_return(
     // produced them (the ring columns record §5).
     if let Some(returns) = &back.rings {
         returns.binds(constitution, current, receiving)?;
+        #[cfg(test)]
+        ring_parity::read(returns.reading.clone());
     }
     // The rings' element material and class covectors, the rings together.
     let parts = indexed(field.rings().len(), |g| {
@@ -4796,6 +4798,17 @@ pub(crate) mod ring_parity {
 
     thread_local! {
         static READINGS: RefCell<Vec<(usize, Rat, Rat)>> = const { RefCell::new(Vec::new()) };
+        static WORK: RefCell<Vec<crate::hnn::word::variation::ring::RingReading>> =
+            const { RefCell::new(Vec::new()) };
+    }
+
+    pub(crate) fn read(reading: crate::hnn::word::variation::ring::RingReading) {
+        WORK.with(|r| r.borrow_mut().push(reading));
+    }
+
+    /// The population readings since the last take, taken.
+    pub(crate) fn work() -> Vec<crate::hnn::word::variation::ring::RingReading> {
+        WORK.with(|r| std::mem::take(&mut *r.borrow_mut()))
     }
 
     pub(crate) fn record(ring: usize, reverse: Rat, ceiling: Rat) {
@@ -4810,8 +4823,9 @@ pub(crate) mod ring_parity {
 
 /// [definition; agent-inferred, October 12; the ring columns record §5] **Ring `g`'s part from its
 /// forward return** (a ring population rode the producing Word): the passive, slice and sheet entries
-/// are `A(U)ᵀg`, the energy the live window sum and the covector the element stream's ceiling
-/// `c′_g ≥ max_(t∈W)|u_t|_∞`, so the factor steps normalize conservatively. The contrast port's samples
+/// are `A(U)ᵀg`, the energy the live window sum and the covector the per-return scale
+/// `max_(t∈W)|u_t|_∞` read from the element-forcing population, each exactly the reverse reading's.
+/// The contrast port's samples
 /// `(c_t, −u_t)` are still read from the element ticks (the contrast's sufficient reading is its own
 /// join), so this composition still reads the reverse sweep there.
 fn compose_ring_forward(
@@ -4838,8 +4852,8 @@ fn compose_ring_forward(
             found: forward.passive.rows(),
         });
     }
-    // Test builds read the reverse composition of the same Word beside it: the forward entries and
-    // energy equal it, and the ceiling is at least its covector scale (the ring columns record §5).
+    // Test builds read the reverse composition of the same Word beside it: the forward entries,
+    // energy and covector scale equal it (the ring columns record §5).
     #[cfg(test)]
     let parity;
     #[cfg(test)]
@@ -4852,10 +4866,10 @@ fn compose_ring_forward(
             && reverse.pullback.slices == forward.slices
             && reverse.classes == forward.classes
             && reverse.energy == forward.energy
-            && forward.covector >= reverse.covector;
+            && forward.covector == reverse.covector;
         if !same {
             return Err(HnnError::Unadmitted {
-                reason: "(test oracle) a forward ring return equals the reverse reading under its ceiling",
+                reason: "(test oracle) a forward ring return equals the reverse reading of the same Word",
             });
         }
         parity = Some((reverse.covector.clone(), forward.covector.clone()));
