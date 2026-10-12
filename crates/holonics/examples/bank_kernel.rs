@@ -661,7 +661,22 @@ fn joined_text_field_with(
 /// committed slot discarded: no consequence returns here). The emitted strand is read against the transcript by the
 /// exterior edit fibre. Releases and emissions are printed whole; they derive from private data and stay out of the
 /// repository. One line per utterance with its elapsed time.
-fn athena_pass(training: &[(String, String, Vec<i16>, Vec<usize>)], held: &[(String, String, Vec<i16>, Vec<usize>)], passes: usize, budget: u64) {
+/// Which part of the athena loop a process runs: the whole loop; the training prefix, with the resident's continuing
+/// state saved after it (generation not begun, so the save is admitted); or the held phase from such a saved state on
+/// the same inputs.
+enum AthenaPhase {
+    Whole,
+    Train(String),
+    Held(String),
+}
+
+fn athena_pass(
+    training: &[(String, String, Vec<i16>, Vec<usize>)],
+    held: &[(String, String, Vec<i16>, Vec<usize>)],
+    passes: usize,
+    budget: u64,
+    phase: &AthenaPhase,
+) {
     use holonics::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
     use holonics::hnn::field::Current;
     use holonics::hnn::port::{ExecutionPort, Handle, MomentId};
@@ -732,6 +747,28 @@ fn athena_pass(training: &[(String, String, Vec<i16>, Vec<usize>)], held: &[(Str
             _ => '·',
         }
     };
+    // The held phase from a saved state: the same field, constitution and wave, the resident mounted continued, and the
+    // wave cursor, binding and strand where the training prefix left them.
+    if let AthenaPhase::Held(path) = phase {
+        #[allow(clippy::disallowed_methods, reason = "the exterior boundary reads the saved state here (crates/holonics/clippy.toml, guard 7)")]
+        let saved = std::fs::read_to_string(path).expect("the saved state reads");
+        let (header, text) = saved.split_once('\n').expect("a state header line");
+        let field_of = |key: &str| -> usize {
+            header.split(' ').find_map(|part| part.strip_prefix(key)).expect("a header field").parse().unwrap()
+        };
+        let state = holonics::hnn::constitution::ContinuingState::from_text(text).unwrap();
+        resident = reference.mount_continued(&field, &current, theta.clone(), &state).unwrap();
+        from = field_of("from=");
+        bound = true;
+        moment = if field_of("moment=") == 1 { resident.moments().next() } else { None };
+        println!(
+            "§athena restored: commit {}, state bits {}, from {from}, strand {}",
+            resident.constitution().commit(),
+            resident.state_bits(),
+            moment.is_some()
+        );
+    }
+    let passes = if matches!(phase, AthenaPhase::Held(_)) { 0 } else { passes };
     for pass in 0..passes {
         for (id, _, samples, labels) in training {
             let started = Instant::now();
@@ -800,6 +837,22 @@ fn athena_pass(training: &[(String, String, Vec<i16>, Vec<usize>)], held: &[(Str
                 refused.iter().map(|r| format!("; {r}")).collect::<String>()
             );
         }
+    }
+    // The training prefix's continuing state, saved before any release is committed (the save refuses a generating
+    // resident), with the wave cursor and whether the strand is open.
+    if let AthenaPhase::Train(path) = phase {
+        let text = resident.continuing_state(audio).unwrap().to_text();
+        let header = format!("§athena state from={from} moment={}\n", u8::from(moment.is_some()));
+        #[allow(clippy::disallowed_methods, reason = "the exterior boundary writes the saved state here (crates/holonics/clippy.toml, guard 7)")]
+        std::fs::write(path, header + &text).expect("the state writes");
+        println!(
+            "§athena saved: {} bytes of state, commit {}, state bits {}, from {from}",
+            text.len(),
+            resident.constitution().commit(),
+            resident.state_bits()
+        );
+        println!("§athena run {} ms; {}", opened.elapsed().as_millis(), peak_resident());
+        return;
     }
     for (id, _, samples, labels) in held {
         let started = Instant::now();
@@ -3301,7 +3354,23 @@ fn main() {
             let held = read_pairs(&args[3]);
             let passes: usize = args[4].parse().unwrap();
             let budget: u64 = args.get(5).map_or(1 << 16, |b| b.parse().unwrap());
-            athena_pass(&training, &held, passes, budget);
+            athena_pass(&training, &held, passes, budget, &AthenaPhase::Whole);
+        }
+        Some("athena-train") => {
+            // athena-train <training.tsv> <held.tsv> <passes> <state-out> [budget bits B_Θ; 2^16 when absent]
+            let training = read_pairs(&args[2]);
+            let held = read_pairs(&args[3]);
+            let passes: usize = args[4].parse().unwrap();
+            let budget: u64 = args.get(6).map_or(1 << 16, |b| b.parse().unwrap());
+            athena_pass(&training, &held, passes, budget, &AthenaPhase::Train(args[5].clone()));
+        }
+        Some("athena-held") => {
+            // athena-held <state-in> <training.tsv> <held.tsv> <passes> [budget bits B_Θ; 2^16 when absent]
+            let training = read_pairs(&args[3]);
+            let held = read_pairs(&args[4]);
+            let passes: usize = args[5].parse().unwrap();
+            let budget: u64 = args.get(6).map_or(1 << 16, |b| b.parse().unwrap());
+            athena_pass(&training, &held, passes, budget, &AthenaPhase::Held(args[2].clone()));
         }
         Some("cost") => {
             // cost <in.s16le> <slots> [budget bits B_Θ; the joined field's 2^24 when absent]
