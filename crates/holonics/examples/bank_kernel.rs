@@ -755,23 +755,35 @@ fn athena_pass(training: &[(String, String, Vec<i16>, Vec<usize>)], held: &[(Str
             from = from.next_multiple_of(per_slot);
             let heard = started.elapsed();
             let mut releases = String::new();
+            // A deposit refused past every forgetting is consumed and the predecessor stays published (`hnn::port`,
+            // `Constitution::within_budget`): the loop continues, each refusal reported with its named loci.
+            let mut refused: Vec<String> = Vec::new();
             for &l in labels {
                 let (slot, _) = refine(&mut resident, &moment, &mut from, &mut bound);
                 let face = reference.release_faces(&resident, &slot).unwrap().faces[0].clone();
                 releases.push(ClassRelease::of_face(&face).unwrap().emitted.map_or('_', decode));
                 let (staged, _) = reference.compare(&mut resident, slot, &label(l)).unwrap();
-                reference.deposit(&mut resident, staged).unwrap();
+                match reference.deposit(&mut resident, staged) {
+                    Ok(_) => {}
+                    Err(holonics::hnn::HnnError::ConstitutionBudget { bits, budget, commit, loci }) => {
+                        refused.push(format!("commit {commit}: {bits} bits over {budget}, loci {loci:?}"));
+                    }
+                    Err(error) => panic!("a deposit refused: {error:?}"),
+                }
                 let (m, ingested) = reference.ingest(&mut resident, moment.as_ref(), &label(l)).unwrap();
                 close(&mut resident, ingested.forward.carry_out);
                 moment = Some(m);
             }
             let transcript: String = labels.iter().map(|&l| decode(l + 1)).collect();
             println!(
-                "§athena pass {pass} training {id}: heard {} ms ({} regions), taught {} ms; releases before each character \"{releases}\" against \"{transcript}\"; state bits {}",
+                "§athena pass {pass} training {id}: heard {} ms ({} regions), taught {} ms; releases before each character \"{releases}\" against \"{transcript}\"; state bits {}; deposits refused by B_Θ {} of {}{}",
                 heard.as_millis(),
                 samples.len() / per_slot,
                 (started.elapsed() - heard).as_millis(),
-                resident.state_bits()
+                resident.state_bits(),
+                refused.len(),
+                labels.len(),
+                refused.iter().map(|r| format!("; {r}")).collect::<String>()
             );
         }
     }
