@@ -1442,7 +1442,20 @@ T supplies zero pressure; X permutes complete 160-sample blocks by the existing 
 its declared seed reset per utterance and its incomplete final block kept; I hears the same pressure
 and teacher arrivals but omits compare/deposit, requiring the full initial constitution to remain
 unchanged after every arrival. The same recorded refinement and release owners consume all arms.
-Matched performance, split equivalence and useful output remain unmeasured at this source change.
+At `159e4e3ad`, all four arms' whole and split readings (complete census, pre-arrival releases,
+held output and edit fibre) agree on a seen 512-sample development prefix. Wrong passes, input
+contents, arm, cursor and strand are refused before any recorded refine. This measured loop took
+66,848,967,162 ns within its 180,000,000,000 ns guard; cgroup peak 212,029,440 bytes, with no memory
+ceiling or OOM event. The J-prime saved native body is byte-identical after exterior rebinding.
+These are replay checks, not matched product performance or useful output.
+
+The follow-up source binds the actual transformed pressure as well as the arm name. A zero-length
+training prefix leaves recording admission open, since it has no `RecordingCarry`; a later held
+refine must supply its first binding. Each held utterance's declared extra silent section is now
+executed as one recorded Word rather than skipped by advancing the exterior cursor. This closes a
+clock omission shared by the earlier whole and split consumers. I reports zero attempted deposits,
+with full initial-constitution equality; hearing and teacher arrivals are not reported as learning.
+The follow-up native checks and the full matched measurement remain pending.
 
 The choices avoid the recorded failures of an authored learner (no learning law changes), a blind
 resource cap (explicit endpoint forecast), recitation counted as usefulness (whole outputs and

@@ -795,6 +795,9 @@ fn athena_binding(
     use std::hash::{Hash, Hasher};
     let mut h = std::collections::hash_map::DefaultHasher::new();
     (training, held, passes, budget, arm).hash(&mut h);
+    // Bind the actual transformed pressure too, so a revised exterior transform
+    // cannot read an earlier transformed checkpoint under the same arm name.
+    for (_, _, samples, _) in training.iter().chain(held) { arm.pressure(samples).hash(&mut h); }
     format!("{:016x}", h.finish())
 }
 
@@ -894,7 +897,7 @@ fn athena_pass(
         let state = holonics::hnn::constitution::ContinuingState::from_text(text).unwrap();
         resident = reference.mount_continued(&field, &current, theta.clone(), &state).unwrap();
         from = prefix;
-        bound = true;
+        bound = prefix > 0;
         moment = resident.moments().next();
         assert_eq!(moment.is_some(), strand, "the saved strand agrees with the actual resident");
         println!(
@@ -974,7 +977,7 @@ fn athena_pass(
                 (started.elapsed() - heard).as_millis(),
                 resident.state_bits(),
                 refused.len(),
-                labels.len(),
+                if arm == AthenaArm::I { 0 } else { labels.len() },
                 refused.iter().map(|r| format!("; {r}")).collect::<String>()
             );
         }
@@ -1035,7 +1038,10 @@ fn athena_pass(
             }
             reference.discard(&mut resident, Handle::Pending(slot)).unwrap();
         }
-        from += per_slot;
+        // The declared silent section is an actual recorded Word, not a cursor jump.
+        // It advances the carried pressure state and field clock before the next utterance.
+        let (gap, _) = refine(&mut resident, &moment, &mut from, &mut bound);
+        reference.discard(&mut resident, Handle::Pending(gap)).unwrap();
         let fibre = edit_fibre(&emitted, labels);
         let transcript: String = labels.iter().map(|&l| decode(l + 1)).collect();
         println!(
