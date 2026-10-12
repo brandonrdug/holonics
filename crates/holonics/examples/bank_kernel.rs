@@ -560,6 +560,241 @@ fn joined_field_within(b: u32, budget: u64) -> (holonics::hnn::Field, holonics::
     (field, theta, source)
 }
 
+/// [agent-inferred, October 12; R6's joined field, the M2 brief's first loop, record §5n–§5p] **The joined-text field**:
+/// the recorded audio ring of [`joined_field`] (period 2, lock `{0}`, its declared resonator `b`) coupled by one contact
+/// to the transcript ring (period 29, lock `{1, …, 28}`), whose receiver decodes the transcript's next character, the
+/// transcript codec's 28 labels entering classes `1..=28` (class 0 is the audio ring's, so no transcript arrival moves
+/// the recorded ring). The text strand's transport is founded off the lossless boundary by the existing law
+/// (`Constitution::founding_transport`, its period and lattice), so the strand's recency is marked (record §5p). Returns
+/// the field, its constitution, the audio ring and the text ring.
+fn joined_text_field(b: u32, budget: u64) -> (holonics::hnn::Field, holonics::hnn::Constitution, usize, usize) {
+    joined_text_field_with(b, budget, 29, 0, true, true)
+}
+
+/// [`joined_text_field`]'s declaration with its text ring's period, its contact's exponent, whether the audio ring
+/// carries its resonator and whether the text transport is founded: the probe's variants.
+fn joined_text_field_with(
+    b: u32,
+    budget: u64,
+    period: u64,
+    exponent: i64,
+    resonator: bool,
+    founded: bool,
+) -> (holonics::hnn::Field, holonics::hnn::Constitution, usize, usize) {
+    use holonics::compression::landmark::context::{BaseMeasure, StopPrior};
+    use holonics::geometry::{RatVec3, screw::ScrewGenerator};
+    use holonics::hnn::field::{ContactDeclaration, CribDeclaration, ReceiverDeclaration};
+    use holonics::hnn::{Constitution, Field, FieldDeclaration, RingDeclaration};
+    let t = ladder(b);
+    let a = &t / integer(QUALITY);
+    let admittance = integer(1) / (integer(4) * &a);
+    let stiffness = integer(4) * (&a * &a + &t * &t);
+    let ring = |period: u64, lock: Vec<u64>, admittance: Rat| RingDeclaration {
+        period,
+        screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
+        placements: (0..period).map(|node| FieldDeclaration::quarter_turn(node, period)).collect(),
+        lock,
+        reflector: (0..period).map(|p| ((period - p) % period) as usize).collect(),
+        admittance,
+        initial: 0,
+    };
+    let (audio, text) = (0, 1);
+    let field = Field::declare(
+        FieldDeclaration {
+            rings: vec![ring(2, vec![0], admittance.clone()), ring(period, (1..period.min(29)).collect(), integer(2))],
+            contacts: vec![ContactDeclaration { from: audio, to: text, channel: vec![(0, 0), (1, 1)], admittance: integer(2), exponent: integer(exponent) }],
+            loops: Vec::new(),
+            sources: vec![audio, text],
+            offsets: Vec::new(),
+            alphabet: 29,
+            step: integer(1),
+            exponent_grain: 1,
+            receivers: vec![ReceiverDeclaration {
+                ring: text,
+                aperture: 1,
+                tolerance: rat(1, 16),
+                depth: 2,
+                prior: StopPrior::half(),
+                mass: 1,
+                base: BaseMeasure::Even,
+                receiving_prior: 0,
+            }],
+            crib: CribDeclaration { window: 16, offset: 1 },
+            population: 1 << 24,
+            lattice: Default::default(),
+        }
+        .by_lattice_rule(),
+    )
+    .unwrap();
+    let width = field.ring(audio).width();
+    let identity = ExactRatMatrix::identity(width).unwrap();
+    let material = ResonatorMaterial::new(identity.clone(), identity.scaled(&stiffness), ExactRatMatrix::zero(width, width).unwrap(), None).unwrap();
+    let theta = Constitution::initial(&field, budget).unwrap();
+    let theta = if resonator { theta.with_ring_resonator(&field, audio, material).unwrap() } else { theta };
+    let theta = if founded {
+        let modulus = theta.founding_transport(&field, text).unwrap();
+        theta.with_transport(text, modulus).unwrap()
+    } else {
+        theta
+    };
+    (field, theta, audio, text)
+}
+
+/// [agent-inferred, October 12] **The joined-text loop on prepared pairs** (`athena <training.tsv> <held.tsv> <passes>
+/// [B_Θ]`): on one continuing resident, each training utterance is heard (one recorded region per slot, its read
+/// discarded: no target), then its transcript arrives one region per character (`α(k) = N + k`): the region's
+/// pre-arrival face publishes its release, compares against the actual character, deposits, and the character enters
+/// the strand. After the passes, each held utterance is heard and the field generates as many regions as its
+/// transcript has characters, each release committed as the strand's next arrival (`Reference::commit_release`, the
+/// committed slot discarded: no consequence returns here). The emitted strand is read against the transcript by the
+/// exterior edit fibre. Releases and emissions are printed whole; they derive from private data and stay out of the
+/// repository. One line per utterance with its elapsed time.
+fn athena_pass(training: &[(String, String, Vec<i16>, Vec<usize>)], held: &[(String, String, Vec<i16>, Vec<usize>)], passes: usize, budget: u64) {
+    use holonics::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
+    use holonics::hnn::field::Current;
+    use holonics::hnn::port::{ExecutionPort, Handle, MomentId};
+    use holonics::hnn::prediction::ClassRelease;
+    use holonics::hnn::propagation::Operands;
+    use holonics::hnn::receiving::ReceivingPhases;
+    use holonics::hnn::reference::{CommittedArrival, Reception, RecordingDeclaration, Reference, Resident};
+    use holonics::hnn::word::Absorption;
+    use holonics::receiver::correspondence::edit_fibre;
+    let opened = Instant::now();
+    let (field, theta, audio, text) = joined_text_field(12, budget);
+    let current = Current::at_rest(&field);
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let per_slot = phases.junction_steps() - 1;
+    let reference = Reference::new(64, budget).with_reception(Reception::Carry(Absorption::Nothing));
+    let entrance = DrivenEntrance::found(&field, text, BoundaryIncidence::declared((1..29).collect()).unwrap()).unwrap();
+    let label = |l: usize| -> Encoded { entrance.admit(&field, &[vec![l]]).unwrap().remove(0) };
+    let mut resident = reference.mount_with(&field, &current, theta.clone()).unwrap();
+    let operands = Operands::at_cut(&field, resident.constitution(), resident.current()).unwrap();
+    let port = operands.resonators()[audio].clone().unwrap();
+    // One continuing pressure schedule: every utterance's samples, then silence over its transcript's regions.
+    let mut pressure: Vec<Rat> = Vec::new();
+    let mut add = |samples: &[i16], silent: usize| {
+        pressure.extend(samples.iter().map(|&s| Rat::new(BigInt::from(s), BigInt::from(1i64 << PCM))));
+        pressure.extend(std::iter::repeat_n(integer(0), silent * per_slot));
+    };
+    for _ in 0..passes {
+        for (_, _, samples, labels) in training {
+            add(samples, labels.len());
+        }
+    }
+    for (_, _, samples, labels) in held {
+        add(samples, labels.len() + 1);
+    }
+    let wave = MatchedWave::new(port.admittance().clone(), port.hop().clone(), pressure).unwrap();
+    let bind = RecordingDeclaration { ring: audio, coordinate: 0, lattice: Some(Lattice::new(STATE_LATTICE)) };
+    println!(
+        "§athena setup {} ms; field: audio ring {audio} (period 2), text ring {text} (period 29, transport {}); {} training and {} held utterances; {passes} passes; ticks per slot {per_slot}; B_Θ {budget}",
+        opened.elapsed().as_millis(),
+        holonics::hnn::field::ConstitutionRead::transport(&theta, text),
+        training.len(),
+        held.len()
+    );
+    let mut from = 0usize;
+    let mut bound = false;
+    let mut moment: Option<MomentId> = None;
+    let close = |resident: &mut Resident, carry_out: bool| {
+        if carry_out {
+            let admitted = resident.admitted().to_vec();
+            reference.close_aeon(resident, &admitted).unwrap();
+        }
+    };
+    let refine = |resident: &mut Resident, moment: &Option<MomentId>, from: &mut usize, bound: &mut bool| {
+        let at = *from;
+        *from += per_slot;
+        let declared = (!*bound).then_some(bind);
+        *bound = true;
+        match moment {
+            None => reference.refine_recorded(resident, &phases, &wave, at, declared).unwrap(),
+            Some(m) => reference.refine_recorded_with(resident, m, &phases, &wave, at, declared).unwrap(),
+        }
+    };
+    let decode = |c: usize| -> char {
+        match c {
+            1..=26 => (b'A' + (c - 1) as u8) as char,
+            27 => '\'',
+            28 => ' ',
+            _ => '·',
+        }
+    };
+    for pass in 0..passes {
+        for (id, _, samples, labels) in training {
+            let started = Instant::now();
+            for region in 0..samples.len() / per_slot {
+                let (slot, _) = refine(&mut resident, &moment, &mut from, &mut bound);
+                reference.discard(&mut resident, Handle::Pending(slot)).unwrap();
+                if region % 4096 == 4095 {
+                    println!("§athena progress {id}: {} regions heard in {} ms", region + 1, started.elapsed().as_millis());
+                }
+            }
+            from = from.next_multiple_of(per_slot);
+            let heard = started.elapsed();
+            let mut releases = String::new();
+            for &l in labels {
+                let (slot, _) = refine(&mut resident, &moment, &mut from, &mut bound);
+                let face = reference.release_faces(&resident, &slot).unwrap().faces[0].clone();
+                releases.push(ClassRelease::of_face(&face).unwrap().emitted.map_or('_', decode));
+                let (staged, _) = reference.compare(&mut resident, slot, &label(l)).unwrap();
+                reference.deposit(&mut resident, staged).unwrap();
+                let (m, ingested) = reference.ingest(&mut resident, moment.as_ref(), &label(l)).unwrap();
+                close(&mut resident, ingested.forward.carry_out);
+                moment = Some(m);
+            }
+            let transcript: String = labels.iter().map(|&l| decode(l + 1)).collect();
+            println!(
+                "§athena pass {pass} training {id}: heard {} ms ({} regions), taught {} ms; releases before each character \"{releases}\" against \"{transcript}\"; state bits {}",
+                heard.as_millis(),
+                samples.len() / per_slot,
+                (started.elapsed() - heard).as_millis(),
+                resident.state_bits()
+            );
+        }
+    }
+    for (id, _, samples, labels) in held {
+        let started = Instant::now();
+        for region in 0..samples.len() / per_slot {
+            let (slot, _) = refine(&mut resident, &moment, &mut from, &mut bound);
+            reference.discard(&mut resident, Handle::Pending(slot)).unwrap();
+            if region % 4096 == 4095 {
+                println!("§athena progress {id}: {} regions heard in {} ms", region + 1, started.elapsed().as_millis());
+            }
+        }
+        from = from.next_multiple_of(per_slot);
+        let mut emitted: Vec<usize> = Vec::new();
+        let mut shown = String::new();
+        for _ in 0..labels.len() {
+            let (slot, _) = refine(&mut resident, &moment, &mut from, &mut bound);
+            let committed = reference.commit_release(&mut resident, slot, &entrance, moment.as_ref()).unwrap();
+            match &committed.arrival {
+                CommittedArrival::Entered { label: l, moment: m, ingested } => {
+                    emitted.push(*l);
+                    shown.push(decode(l + 1));
+                    moment = Some(*m);
+                    close(&mut resident, ingested.forward.carry_out);
+                }
+                CommittedArrival::Undeclared => shown.push('·'),
+                CommittedArrival::Held => shown.push('_'),
+            }
+            reference.discard(&mut resident, Handle::Pending(slot)).unwrap();
+        }
+        from += per_slot;
+        let fibre = edit_fibre(&emitted, labels);
+        let transcript: String = labels.iter().map(|&l| decode(l + 1)).collect();
+        println!(
+            "§athena held {id}: generated \"{shown}\" against \"{transcript}\"; edit fibre least {} over {} emitted and {} observed, splits {:?}; {} ms",
+            fibre.least,
+            fibre.emitted,
+            fibre.observed,
+            fibre.splits,
+            started.elapsed().as_millis()
+        );
+    }
+    println!("§athena run {} ms; {}", opened.elapsed().as_millis(), peak_resident());
+}
+
 fn joined_pass(b: u32, samples: &[i16], chunks: &[usize]) -> String {
     use holonics::hnn::field::Current;
     use holonics::hnn::propagation::Operands;
@@ -2989,6 +3224,27 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     let started = Instant::now();
     match args.get(1).map(String::as_str) {
+        Some("athena-probe") => {
+            use holonics::hnn::field::Current;
+            use holonics::hnn::propagation::Operands;
+            for (period, exponent, resonator, founded) in
+                [(29, 0, true, true), (29, 0, true, false), (29, 0, false, false), (29, 2, true, true), (5, 0, true, true), (8, 0, true, true), (16, 0, true, true)]
+            {
+                let (field, theta, _, _) = joined_text_field_with(12, 1 << 16, period, exponent, resonator, founded);
+                let current = Current::at_rest(&field);
+                let read = Operands::at_cut(&field, &theta, &current).map(|_| "ok".to_string()).unwrap_or_else(|e| format!("{e:?}"));
+                let lattice = field.word_lattice().map(|w| format!("chart 2^-{} target 2^-{} transient 2^-{}", w.chart_exponent(), w.target_exponent(), w.transient_exponent()));
+                println!("§probe text period {period}, contact exponent {exponent}, resonator {resonator}, founded {founded}: {read}; word lattice {lattice:?}");
+            }
+        }
+        Some("athena") => {
+            // athena <training.tsv> <held.tsv> <passes> [budget bits B_Θ; 2^16 when absent]
+            let training = read_pairs(&args[2]);
+            let held = read_pairs(&args[3]);
+            let passes: usize = args[4].parse().unwrap();
+            let budget: u64 = args.get(5).map_or(1 << 16, |b| b.parse().unwrap());
+            athena_pass(&training, &held, passes, budget);
+        }
         Some("cost") => {
             // cost <in.s16le> <slots> [budget bits B_Θ; the joined field's 2^24 when absent]
             let samples = read_raw(&args[2]);
