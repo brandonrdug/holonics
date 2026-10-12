@@ -17,6 +17,15 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October 12 complex-fluid/computation documentation join.** The authored October 6 and October 9
+NS records are recovered from their preserved history and joined to the
+[current fluid guide](docs/HOLONIC_FLUID_CONSTRUCTION.md#10-forced-fluid-motion-and-its-computation-receiver).
+Existing scalar, signed-energy and conductive owner acceptances retain their exact scopes;
+historical failed/incomplete reads are preserved. Rust fluid time advance exists since October 11.
+The concrete compiled-forcing `DynamicReceiverChart`, spatial return and continuous detector
+remain owed maps; forcing robustness retains its cumulative source, drift and boundary hypotheses.
+This is documentation integration with no source change, native run or new theorem grade.
+
 **October 12 verified non-generating replay and finite capacity policy, scoped.** The reviewed
 application source `6f841208` and sealed evidence `5f631e031` are locally joined. Gate 1 passes
 at that exact changed example: workspace check, guard lints and all 77 doctests. The library,

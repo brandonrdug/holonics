@@ -541,6 +541,80 @@ are distinct mathematical endpoints. The usable synthesis is already stronger th
 of analogies: it gives contact reflection, exact nonlinear unresolved stress, boundary
 memory, coupled material dissipation, and source-specific spectral/transfer identities.
 
+## 10. Forced fluid motion and its computation receiver
+
+[source-inspected; external construction claims, independent verification open]
+The [October 6 record's October 7 source audit](../research/records/2026-10-06_COMPLEX_FLUID_RECEIVERS_RETAIN_HIDDEN_STRETCHING_AND_MOVING_BOUNDARY_WORK.md#october-7-source-recovery-the-circuit-has-a-machine-to-fluid-map)
+recovers the compiled-forcing construction at `openai/math` revision
+`adc7f1241b42e322a6451854ab7e4b4c146bf78a`. Its balanced recorder supplies
+determinant-one whole-box transports, localized divergence-free motion and a
+particle-entry halting receiver. The force program contains all instruction branches;
+particle placement selects a branch without first executing and replaying the machine.
+The distinct stationary construction uses a spatial clock and
+`f = α′W + α²(W·∇)W − ναΔW`. Prescribed motion generally supplies
+`f = ∂ₜU + (U·∇)U − νΔU`; uniqueness additionally needs its actual comparison class,
+pressure cancellation and finite-window gradient control. Source audit is no independent
+verification, general regularity theorem or learned HNN realization. The forcing is a
+declared source/navigator realization; an authored interpreter is never supplied as
+the HNN's learning solution.
+
+[open; existing owners inspected] The concrete join is a receiver chart of that motion.
+For each admitted instruction/return `g`, with actual fluid return map `Φ_g`, it must supply
+`q Φ_g = V_g q` and `ρ_classical q = ρ_fluid`, on every admitted configuration. A continuous
+particle or velocity detector must also exclude false arrivals between return sections.
+The receiver family includes those detector histories; present endpoint agreement alone
+does not certify retention. `Computation/MachineLearningChart.DynamicReceiverChart`
+owns the supplied transition and observation squares and `everyOrderedWordExact`;
+`Computation/CslibExecutionReceiver` consumes them as labelled execution projection and,
+for total deterministic steps, bisimulation. Canonical has no concrete instance binding
+those owners to this NS compiler, spatial return and continuous detector. Rust fluid motion
+and an abstract quotient theorem do not themselves supply the missing maps.
+
+[proved-derived; analytic/source-reviewed, October 9]
+The [smooth forced shear](../research/records/2026-10-09_A_SMOOTH_FORCED_SHEAR_CROSSES_THE_COMPUTATION_RECEIVER_WITHOUT_A_SINGULARITY.md)
+keeps the forcing and receiver separate from singularity. On `ℝ² × 𝕋` with normalized
+period-one measure, `ν > 0`, smooth compactly supported nonnegative symmetric `h` of mass
+one, take `U=(0,0,w)`, pressure zero and `f=εh e₃`, `ε > 0`.
+The heat source gives `M(t)=∫_(X₂>0) w=εt/2`, so the strict section `M>1/2` is crossed
+at `t>1/ε` while the solution is smooth on every finite interval. The spatial source norm
+is small but its cumulative budget grows. No uniformly bounded infinite-time energy,
+independently nonzero complex imaginary field or general three-dimensional regularity
+claim follows. The fixed-force halting construction retains its own hypotheses.
+
+For its actual triangular detector keep the horizontal drift `W` fixed, the original
+scalar and trace/tail hypotheses, and perturb only the vertical source by `k`. The backward
+advection–diffusion face satisfies `0 ≤ ψ_(s,t) ≤ 1` and returns exactly
+`ΔM(t)=∫₀ᵗ ⟨k(s),ψ_(s,t)⟩ ds`. Its directional budgets are
+`−∫₀ᵗ ‖k₋‖₁ ≤ ΔM(t) ≤ ∫₀ᵗ ‖k₊‖₁`.
+With the audited cutoff `δ < 1/24`, margin `m=1/2−δ > 11/24`, an upper budget at most
+`m` excludes a false positive through the declared horizon; a lower budget strictly below
+`m` preserves a halting arrival inside that horizon. Total directional budgets at most
+`11/24` suffice for both all-time outcomes under that fixed-drift attachment. Changed
+horizontal drift additionally pays `−(W−W₀)·∇ρ₀`; a spatial force tolerance alone is
+not its bound. These are analytic receiver returns, not new kernel acceptance of the
+noncompact PDE or arbitrary three-dimensional perturbations.
+
+[formal-checked; exact-source acceptance reused] The canonical
+`Fluid/NavierStokesTransportedScalarMaximumPrinciple` already consumes
+`θₜ+(u·∇)θ ≤ νΔθ+S`, `A′=S`, `θ(·,a)≤M` as `θ≤M+A(t)−A(a)`.
+Its strict-event consumer requires that whole passage budget below the threshold.
+The periodicity, continuous slab, spatial `C²`, temporal differentiability and `ν≥0`
+hypotheses remain; this pointwise periodic theorem is not the infinite half-space `L¹`
+receiver. [Existing source/acceptance](../research/records/receipts/2026-10-09-additive-source-budget/PROVENANCE.json)
+and the twelve-query kernel receipt are reused; the earlier v1/v2 failures remain in
+the recovered dated record.
+
+[implemented; current owner, October 11] `physics::fluid::medium::FluidMedium::tick`
+now advances the real/complex periodic cubical medium through its declared shears,
+transport and face couplings; `tick_with_port` consumes the participating `PressurePort`
+Holarchy. The [executed scheme and its checks](../research/records/2026-10-11_THE_FLUID_MEDIUM_EXECUTES_AS_A_HOLON_ONE_COUPLING_PER_TICK_INSIDE_A_CONE_OF_ONE_HOP.md)
+supersede October 10's absence of Rust fluid time advance. The separate acoustic
+`CrossMediumPassage` retains its declared linear specialization and actual joint return.
+These existing implementations establish neither the compiled-forcing chart above nor
+a full incompressible continuum solver, nonlinear acoustic variation or general stability.
+The source/motion/receiver mapping and its remaining concrete maps are the integration
+obligation, not another subsystem named after an application.
+
 ## Exact library return after the architecture audit
 
 [proved-derived] A finite implicit diffusion step has an additional term beyond the

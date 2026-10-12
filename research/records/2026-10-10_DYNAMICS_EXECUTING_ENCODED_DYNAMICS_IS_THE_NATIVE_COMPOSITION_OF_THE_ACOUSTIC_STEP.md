@@ -18,7 +18,12 @@ emulate other dynamics] What exists, read at the owners:
   - The complex fluid's energy exchange (`Physics/Fluid/ComplexFluid`).
   - The fluid-to-Möbius navigator relation (`Physics/Fluid/Singularity`; Rust `physics::fluid::singularity`,
     which has no consumer outside its owner).
-  - No Rust fluid time advance.
+  - At this October 10 source cut, no Rust fluid time advance. **Superseded October 11:**
+    `physics::fluid::medium::FluidMedium::tick` now executes the periodic cubical medium,
+    and `tick_with_port` consumes the participating pressure-port Holarchy. The
+    [current scheme and scope](2026-10-11_THE_FLUID_MEDIUM_EXECUTES_AS_A_HOLON_ONE_COUPLING_PER_TICK_INSIDE_A_CONE_OF_ONE_HOP.md)
+    and [compiled-forcing receiver mapping](../../docs/HOLONIC_FLUID_CONSTRUCTION.md#10-forced-fluid-motion-and-its-computation-receiver)
+    distinguish that implemented advance from the still-owed concrete NS computation chart.
 - **External, source-inspected only:** the forced-NS universal computation (catalogue family 376) at
   `github.com/openai/math` `fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb`.
 

@@ -1,0 +1,68 @@
+{
+  "source_commit": "53bbaab35c4bb5eb9344d5a479692fb038e62338",
+  "historical_receipt_commit": "4cb2b615b0c6454bdd06884efc9a7bc7cd19f696",
+  "base_main": "8c384db8ed74248bcef658b0c5af25efcb0c66d4",
+  "recovered_authored_records": [
+    {
+      "path": "research/records/2026-10-06_COMPLEX_FLUID_RECEIVERS_RETAIN_HIDDEN_STRETCHING_AND_MOVING_BOUNDARY_WORK.md",
+      "original_blob": "93b98075b81a5fb6b36f02e8147298010340c109",
+      "historical_links_repinned": [
+        {
+          "original": "receipts/2026-10-07-transport-induction/public/SOURCE_MANIFEST.json",
+          "historical_path": "research/records/receipts/2026-10-07-transport-induction/public/SOURCE_MANIFEST.json"
+        }
+      ],
+      "original_date_preserved": true,
+      "unabridged_source_retained_at_history": true,
+      "recovery_mode": "Selected unique source-audit/analytic material; already-canonical law exposition and bulk validation narrative referenced rather than duplicated.",
+      "selected_unique_material": [
+        "October 7 compiled-forcing source audit",
+        "concrete NS quotient/return/continuous detector obligation"
+      ],
+      "recovered_sha256": "de348a22b27027a5dbb7fac30297b6771a96300dfd1d2ceb688b76c1ade3e7b2"
+    },
+    {
+      "path": "research/records/2026-10-09_A_SMOOTH_FORCED_SHEAR_CROSSES_THE_COMPUTATION_RECEIVER_WITHOUT_A_SINGULARITY.md",
+      "original_blob": "7851426a25334dce5431762c9e6736fe3194ee36",
+      "historical_links_repinned": [
+        {
+          "original": "receipts/2026-10-07-transport-induction/public/sources/preprints/Velocity-Field-Detection-of-Computation-in-Forced-Navier-Stokes-Flows-September-27-2026/build/main.tex",
+          "historical_path": "research/records/receipts/2026-10-07-transport-induction/public/sources/preprints/Velocity-Field-Detection-of-Computation-in-Forced-Navier-Stokes-Flows-September-27-2026/build/main.tex"
+        },
+        {
+          "original": "receipts/2026-10-07-transport-induction/public/sources/preprints/Velocity-Field-Detection-of-Computation-in-Forced-Navier-Stokes-Flows-September-27-2026/build/bounded.tex",
+          "historical_path": "research/records/receipts/2026-10-07-transport-induction/public/sources/preprints/Velocity-Field-Detection-of-Computation-in-Forced-Navier-Stokes-Flows-September-27-2026/build/bounded.tex"
+        },
+        {
+          "original": "receipts/2026-10-07-transport-induction/public/sources/preprints/Velocity-Field-Detection-of-Computation-in-Forced-Navier-Stokes-Flows-September-27-2026/build/bounded.tex",
+          "historical_path": "research/records/receipts/2026-10-07-transport-induction/public/sources/preprints/Velocity-Field-Detection-of-Computation-in-Forced-Navier-Stokes-Flows-September-27-2026/build/bounded.tex"
+        }
+      ],
+      "original_date_preserved": true,
+      "unabridged_source_retained_at_history": true,
+      "recovery_mode": "Selected unique source-audit/analytic material; already-canonical law exposition and bulk validation narrative referenced rather than duplicated.",
+      "selected_unique_material": [
+        "original comparison/forcing class and smooth-shear obstruction",
+        "fixed-horizontal-drift cumulative signed-source robustness",
+        "boundary/drift/coercivity hypotheses and historical-to-current scalar validation scope"
+      ],
+      "recovered_sha256": "8e591b17d640fd8b283804c6c250f5690d411c2645e583f931ee6e8f1e061c0a"
+    }
+  ],
+  "already_integrated_scalar_source": "1ddb023e23fb90acb4d117e7537112f3c2c97146",
+  "scientific_source_or_validation_changed": false,
+  "external_manuscript_payloads_copied": 0,
+  "private_conversation_or_harness_logs_copied": 0,
+  "scope": "Authored record recovery and current framework/implementation mapping; original dates, hypotheses and historical validation grades preserved. No native run or new theorem acceptance.",
+  "deduplication": "Existing moving-receiver, complex/MHD and periodic scalar laws stay in canonical owners and guide; full dated source and failed receipts remain in immutable history.",
+  "documentation_checks": {
+    "original_dates_and_unabridged_source_pins_preserved": true,
+    "already_canonical_exposition_deduplicated": true,
+    "local_file_links_resolve": true,
+    "atlas_unique_ids_and_eight_field_schema": true,
+    "related_atlas_targets_present": true,
+    "accepted_scalar_pin_is_ancestor": true,
+    "core_lean_cuda_tools_unchanged": true,
+    "scientific_native_jobs_launched": 0
+  }
+}
