@@ -1,0 +1,23 @@
+{
+  "Framework_consumer_passed": true,
+  "resident_reservation_bytes": 8589934592,
+  "kernel_group_ceiling_bytes": 8589934592,
+  "charged_group_peak_bytes": 8589934592,
+  "peak_child_RSS_KiB": 7004236,
+  "peak_child_RSS_bytes": 7172337664,
+  "charged_peak_reached_ceiling": true,
+  "unconstrained_group_peak_not_measured": true,
+  "memory_events_delta": {
+    "low": 0,
+    "high": 0,
+    "max": 351,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0,
+    "sock_throttled": 0
+  },
+  "max_event_means_reclaim_attempts_not_OOM": true,
+  "OOM_and_kills_zero": true,
+  "no_ceiling_increase_or_replay": true,
+  "whole_native_scope_released": true
+}

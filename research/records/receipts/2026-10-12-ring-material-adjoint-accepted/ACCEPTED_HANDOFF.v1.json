@@ -1,0 +1,56 @@
+{
+  "candidate": "7ba84db1c7e1ffcb98ef0ef70b4e45bb2a9a353b",
+  "base": "95218fb0a1ff5b7c842e6cb4cdc39c4d3230f04c",
+  "new_conditional_selector": "Holonics.HNN.Word.reaction_stage_material_adjoint",
+  "formal_owner_HNN_Framework_join_accepted": true,
+  "named_native_window_released": true,
+  "private_messages_excluded": true,
+  "preserved_failed_preparations": [
+    "framework-v1 missing FrameTransport",
+    "framework-v2 missing Context providers"
+  ],
+  "previous_aec_subset_not_repeated": true,
+  "no_push_integration_cleanup_or_source_worktree_mutation": true,
+  "artifact_pins": {
+    "/home/b/Workspaces/holonics/.local/ring-material-adjoint-validation-20261012/ring-material-adjoint-native-20261012.tar.gz": {
+      "sha256": "e9f1a1f7b244eadbd9d1733d5fb658bd4484e70bb77b5bf55df88f10316f5410",
+      "bytes": 38629396
+    },
+    "/home/b/Workspaces/holonics/.local/ring-material-adjoint-validation-20261012/EXPORT_RECEIPT.v1.json": {
+      "sha256": "7da212d9d85c2ddffe1ae7075541ad443f35ac0b3c0efeeed1f33b728a4e7858",
+      "bytes": 547
+    },
+    "/home/b/Workspaces/holonics/.local/ring-material-adjoint-validation-20261012/EXPORT_CONTROL.v1.json": {
+      "sha256": "42cb6b8c5ca74d429c00a98ce1724d619c2ce50968e29d754d05bd903adbcceb",
+      "bytes": 233
+    },
+    "/home/b/Workspaces/holonics/.local/ring-material-adjoint-validation-20261012/receipts/CURRENT_VALIDATION.json": {
+      "sha256": "dfc9b6737fd86c32139d105f3910359fdac27a833d711a506cc8bd4f9c758377",
+      "bytes": 9502
+    },
+    "/home/b/Workspaces/holonics/.local/ring-material-adjoint-validation-20261012/native/word.KERNEL_VALIDATION.v1.json": {
+      "sha256": "3bfff9f0625aa93b817ce5945373dffc66676460596941963bae3c4e4da162e9",
+      "bytes": 1453
+    },
+    "/home/b/Workspaces/holonics/.local/ring-material-adjoint-validation-20261012/native/hnn.KERNEL_VALIDATION.v1.json": {
+      "sha256": "f91a131555ba090585b94cad26a6825c58e87119ed7fb558cd363da086eec2b4",
+      "bytes": 1601
+    },
+    "/home/b/Workspaces/holonics/.local/ring-material-adjoint-validation-20261012/native/framework.KERNEL_VALIDATION.v3.json": {
+      "sha256": "df91f97bab8a5bbdf5db424256a31d9efdf2325e45e2c9d31d8179a87a2d2492",
+      "bytes": 1676
+    },
+    "/home/b/Workspaces/holonics/.local/ring-material-adjoint-validation-20261012/native/FRAMEWORK_RESOURCE_CLASSIFICATION.v3.json": {
+      "sha256": "1ada83c74517d1ea8b9b24517b1b9bce6cf3d8c0b5104def3ee9c4b7f9528583",
+      "bytes": 651
+    },
+    "/home/b/Workspaces/holonics/.local/ring-material-adjoint-validation-20261012/native/ring-material-framework-20261012-v3.acceptance.json": {
+      "sha256": "8a5340a125f61e40077847971c7b2745dcaf23fe5a7200310d949db17ff6a869",
+      "bytes": 378
+    },
+    "/home/b/Workspaces/holonics/.local/ring-material-adjoint-validation-20261012/native/ring-material-framework-20261012-v3.release.json": {
+      "sha256": "4164068abccbf064812572134b67352261c126bcf9dc62344966dd74b2352165",
+      "bytes": 175
+    }
+  }
+}

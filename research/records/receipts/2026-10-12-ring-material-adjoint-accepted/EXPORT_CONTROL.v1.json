@@ -1,0 +1,10 @@
+{
+  "exit": 0,
+  "wall_ns": 3837639744,
+  "fixed_projection_ns": 60000000000,
+  "one_CPU_affinity": 0,
+  "resident_reservation_bytes": 8589934592,
+  "peak_RSS_bytes": 31051776,
+  "no_Lean_compiler_or_GPU": true,
+  "accepted": true
+}

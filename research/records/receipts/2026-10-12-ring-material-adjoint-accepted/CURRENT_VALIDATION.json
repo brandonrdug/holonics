@@ -1,0 +1,259 @@
+{
+  "candidate": "7ba84db1c7e1ffcb98ef0ef70b4e45bb2a9a353b",
+  "accepted_base": "95218fb0a1ff5b7c842e6cb4cdc39c4d3230f04c",
+  "formal_join_accepted": true,
+  "selector": "Holonics.HNN.Word.reaction_stage_material_adjoint",
+  "owner": {
+    "kernel_accepted": true,
+    "selector": "Holonics.HNN.Word.reaction_stage_material_adjoint",
+    "scoped_selector_count": 1,
+    "standard_axioms_only": true,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "compiler_exit": 0,
+    "audit_exit": null,
+    "precompile_metadata_valid": true,
+    "metadata_unchanged": true,
+    "source_pin": {
+      "sha256": "9e257be4d9220ed4eb5b0692e3af49b4ae6ea684518f7d76aa0a1cc46c511ac9",
+      "bytes": 72882
+    },
+    "fresh_exact_source_compile": true,
+    "accepted_object_parts": {
+      "/home/b/Workspaces/holonics/.local/ring-material-adjoint-validation-20261012/source/lean/.lake/build/lib/lean/Holonics/HNN/Word.olean": {
+        "sha256": "9f9ff30a2fa802e2d4a882c2a9a491b32c7148d3a09f9704ba0a5c9a8d23c1c1",
+        "bytes": 4466744
+      }
+    },
+    "native_reads": [
+      {
+        "read": "source_compile",
+        "wall_ns": 20020610059,
+        "fixed_projection_ns": 96563483158,
+        "exit": 0,
+        "elapsed_ms": 20020
+      }
+    ],
+    "whole_unit_wall_ns": 21652478822,
+    "projection_failure": false,
+    "sorry_found": false,
+    "existing_source_queries_emitted_but_not_new_acceptance": 22,
+    "no_unrelated_extra_queries_requested": true,
+    "whole_F9_not_replayed": true,
+    "claim_scope": "Only new conditional reaction_stage_material_adjoint at exact7ba Holonics.HNN.Word; actual source/import read, unchanged producer/query grades remain separate, no broad library build or Rust publication acceptance."
+  },
+  "actual_HNN_entry_and_import_audit": {
+    "kernel_accepted": true,
+    "selector": "Holonics.HNN.Word.reaction_stage_material_adjoint",
+    "scoped_selector_count": 1,
+    "standard_axioms_only": true,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "compiler_exit": 0,
+    "audit_exit": 0,
+    "precompile_metadata_valid": true,
+    "metadata_unchanged": true,
+    "source_pin": {
+      "sha256": "3d446fe68cf18c81710672ff37d04472a67901106f9adb9023c4f60e3d4f964f",
+      "bytes": 45829
+    },
+    "fresh_exact_source_compile": true,
+    "accepted_object_parts": {
+      "/home/b/Workspaces/holonics/.local/ring-material-adjoint-validation-20261012/source/lean/.lake/build/lib/lean/Holonics/HNN.olean": {
+        "sha256": "539569b55cb5761e73a78080804ba7258fa237467ed5fbafc2274deaaaac8c2e",
+        "bytes": 52672
+      }
+    },
+    "native_reads": [
+      {
+        "read": "source_compile",
+        "wall_ns": 11652732248,
+        "fixed_projection_ns": 21293915284,
+        "exit": 0,
+        "elapsed_ms": 11652
+      },
+      {
+        "read": "scoped_actual_import",
+        "wall_ns": 3387873353,
+        "fixed_projection_ns": 21293915284,
+        "exit": 0,
+        "elapsed_ms": 3387
+      }
+    ],
+    "whole_unit_wall_ns": 18903954888,
+    "projection_failure": false,
+    "sorry_found": false,
+    "existing_source_queries_emitted_but_not_new_acceptance": 0,
+    "no_unrelated_extra_queries_requested": true,
+    "whole_F9_not_replayed": true,
+    "claim_scope": "Only new conditional reaction_stage_material_adjoint at exact7ba Holonics.HNN; actual source/import read, unchanged producer/query grades remain separate, no broad library build or Rust publication acceptance."
+  },
+  "actual_default_Framework_entry_and_import_audit": {
+    "kernel_accepted": true,
+    "selector": "Holonics.HNN.Word.reaction_stage_material_adjoint",
+    "scoped_selector_count": 1,
+    "standard_axioms_only": true,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "compiler_exit": 0,
+    "audit_exit": 0,
+    "precompile_metadata_valid": true,
+    "metadata_unchanged": true,
+    "source_pin": {
+      "sha256": "3b4e5a3ac233e8f19c4d0234d167cc418c22ef915a399b32cab719ed87a3b96a",
+      "bytes": 870
+    },
+    "fresh_exact_source_compile": true,
+    "accepted_object_parts": {
+      "/home/b/Workspaces/holonics/.local/ring-material-adjoint-validation-20261012/source/lean/.lake/build/lib/lean/Holonics/Framework.olean": {
+        "sha256": "87b28c8bba4d3f3bf78ff100f2bae78ed6aaa6da26ca8b0d9ffb3bb5a4a7e44e",
+        "bytes": 3848
+      }
+    },
+    "native_reads": [
+      {
+        "read": "source_compile",
+        "wall_ns": 17687644690,
+        "fixed_projection_ns": 21745242901,
+        "exit": 0,
+        "elapsed_ms": 17687
+      },
+      {
+        "read": "scoped_actual_import",
+        "wall_ns": 4391275168,
+        "fixed_projection_ns": 21745242901,
+        "exit": 0,
+        "elapsed_ms": 4391
+      }
+    ],
+    "whole_unit_wall_ns": 26390381476,
+    "projection_failure": false,
+    "sorry_found": false,
+    "existing_source_queries_emitted_but_not_new_acceptance": 0,
+    "no_unrelated_extra_queries_requested": true,
+    "whole_F9_not_replayed": true,
+    "claim_scope": "Only new conditional reaction_stage_material_adjoint through fresh actual default Framework source/import and sole-selector audit at exact7ba; complete source-driven setup, accepted unchanged producers reused, no old queries or broad library/production Rust publication acceptance."
+  },
+  "accepted_stages": {
+    "ring-material-word-imports-20261012-v1": {
+      "accepted_after_cleanup_and_release": true,
+      "wall_ns": 7900654471,
+      "projection_ns": 60000000000,
+      "aggregate_CPU_ns": 6655739000,
+      "charged_group_peak_bytes": 749543424,
+      "measured_to_projected": {
+        "numerator": 7900654471,
+        "denominator": 60000000000
+      },
+      "resident_reservation_bytes": 8589934592,
+      "one_CPU": true
+    },
+    "ring-material-word-20261012-v1": {
+      "accepted_after_cleanup_and_release": true,
+      "wall_ns": 22421248244,
+      "projection_ns": 128825838880,
+      "aggregate_CPU_ns": 16949077000,
+      "charged_group_peak_bytes": 4726579200,
+      "measured_to_projected": {
+        "numerator": 22421248244,
+        "denominator": 128825838880
+      },
+      "resident_reservation_bytes": 8589934592,
+      "one_CPU": true
+    },
+    "ring-material-hnn-imports-20261012-v1": {
+      "accepted_after_cleanup_and_release": true,
+      "wall_ns": 13385992593,
+      "projection_ns": 60000000000,
+      "aggregate_CPU_ns": 12257673000,
+      "charged_group_peak_bytes": 987795456,
+      "measured_to_projected": {
+        "numerator": 13385992593,
+        "denominator": 60000000000
+      },
+      "resident_reservation_bytes": 8589934592,
+      "one_CPU": true
+    },
+    "ring-material-hnn-20261012-v1": {
+      "accepted_after_cleanup_and_release": true,
+      "wall_ns": 19704961883,
+      "projection_ns": 74850186290,
+      "aggregate_CPU_ns": 12623387000,
+      "charged_group_peak_bytes": 4793253888,
+      "measured_to_projected": {
+        "numerator": 19704961883,
+        "denominator": 74850186290
+      },
+      "resident_reservation_bytes": 8589934592,
+      "one_CPU": true
+    },
+    "ring-material-framework-imports-20261012-v3": {
+      "accepted_after_cleanup_and_release": true,
+      "wall_ns": 14038825269,
+      "projection_ns": 60000000000,
+      "aggregate_CPU_ns": 12665784000,
+      "charged_group_peak_bytes": 1186537472,
+      "measured_to_projected": {
+        "numerator": 14038825269,
+        "denominator": 60000000000
+      },
+      "resident_reservation_bytes": 8589934592,
+      "one_CPU": true
+    },
+    "ring-material-framework-20261012-v3": {
+      "accepted_after_cleanup_and_release": true,
+      "wall_ns": 27333343718,
+      "projection_ns": 75752841524,
+      "aggregate_CPU_ns": 14244057000,
+      "charged_group_peak_bytes": 8589934592,
+      "measured_to_projected": {
+        "numerator": 27333343718,
+        "denominator": 75752841524
+      },
+      "resident_reservation_bytes": 8589934592,
+      "one_CPU": true
+    }
+  },
+  "preserved_failed_preparations": {
+    "ring-material-framework-imports-20261012-v1": {
+      "accepted": false,
+      "released": true,
+      "Lean_compiler_not_launched": true,
+      "reason": "Missing exact current namespace cache: FrameTransport",
+      "raw_failure_preserved": true,
+      "wall_ns": 5425421912,
+      "projection_ns": 60000000000,
+      "CPU_ns": 4900052000,
+      "peak_bytes": 726831104
+    },
+    "ring-material-framework-imports-20261012-v2": {
+      "accepted": false,
+      "released": true,
+      "Lean_compiler_not_launched": true,
+      "reason": "Missing exact current namespace cache: Context.PriorMass",
+      "raw_failure_preserved": true,
+      "wall_ns": 9080376701,
+      "projection_ns": 60000000000,
+      "CPU_ns": 7796923000,
+      "peak_bytes": 960729088
+    }
+  },
+  "conditional_scope": "Implicit material tangent equation and adjoint equation imply pairing equality; no derivative-existence/invertibility, charted lattice equality, Rust publication or full future-retention claim.",
+  "unmodified_owners_reused_without_new_query_grade": true,
+  "aec_adjoint_stream_gain_Framework_HolonObject_accepted_subset_not_repeated": true,
+  "new_Framework_native_projection_frozen_only_after_actual_source_closure_recovery": true,
+  "no_admitted_limits_raised": true,
+  "metadata_output_container_structural_identity_preserved": true,
+  "private_mailbox_envelopes_and_release_bodies_excluded": true,
+  "no_source_worktree_mutation_push_integration_or_cleanup": true,
+  "native_lane_released": true
+}

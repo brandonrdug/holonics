@@ -74,12 +74,52 @@ Its corrections are folded in.
 Each item fixes its owners, its consumer equation, its acceptance and its failure branch before it is
 measured, and keeps every inherited gate below verbatim.
 
+#### The usable local Athena priority (October 12)
+
+[project-postulate; Brandon's latest direct direction] Build a usable local, personal, continually
+learning interface that extends the user and what they do. Athena helps build subsequent capabilities.
+Keep local control, multimodal perception/action, responsiveness and computational efficiency in the
+acceptance. The broader mathematics investigates the underlying phenomena and fuels this intelligence;
+RH, Hodge, complex fluid, BSD, mass gap and a perfected total theory are not blanket prerequisites.
+
+The unified library still owns the machinery. A capability consumes its actual producing interaction,
+clock/phase, residual, learning and publication laws; it does not become a throwaway predictor or demo.
+Keep a lawful existing reverse consumer where it serves the workload. Complete tape elimination and
+other forward returns are improvements unless a demonstrated capability/resource bottleneck requires them.
+
+The immediate order, recovered with Claude from the current acoustic and paired owners:
+1. Seal the current ring return and forward contrast consumption with the intended publication/carry/
+   later-face assertions and proportionate source/native evidence. The old Gram-only sufficient-reading
+   optimization is cancelled: it saves no current population work and changes the chart warm start.
+2. Extend the existing recorded Word's forward population and contrast through its actual circulator
+   boundary, with the recorded comparison and native deposit. Learn only material that comparison
+   actually reaches; pressure is exogenous and the recorded ring's element output is absorbed.
+   Resolve which producer/resonator families govern the bank's learned memory at this consuming seam.
+3. Serialize `RecordingCarry` in the existing continuing state and cold restore the admitted future,
+   preserving the participating current, material, remainders, phase and clock.
+4. Measure one prepared paired utterance on this real path before a larger run: listening and learning
+   time, exact retained/working bits and peak RSS. Initial offline learning and a declared reduced
+   coordinate family keep their own scope; real-time learning needs its measured realization.
+5. Test held-out usefulness, continuing learning and cold restore on the same path. Read the true
+   transcript's code-length series at its receiver and the whole released class string with its fibre;
+   compare the current W-only and prior-only faces. Show private outputs only in the conversation.
+   Paired reception is not gated on autonomous transcript reproduction or an unrelated text milestone.
+
+The integer kernel's split-aware variation/learning throughput is a separate consuming join when the
+measured workload requires it. The other locus returns, dynamic interior elimination, moving charts,
+fluid medium and mathematical research proceed alongside under actual resource ownership. Their
+unfinished general scopes remain recorded, and they do not silently become prerequisites for the next
+usable capability. Listening/paired learning is the next capability to assess, not an already completed
+personal collaborator. The 04:30 UTC checkpoint reports actual scope, results and the next measured
+expectation; it is an organizational checkpoint rather than a run deadline.
+
 #### The library-first order (October 11)
 
 [definition; Brandon, October 11, relayed by Epime: "finish the machinery and architecture abstractions for the
 library before haphazardly implementing the machine for speech … the thing in question is then always the library
-itself and its integration, not the experiment"] The library's joins come before any application consumer. Speech
-is the first application of the finished library, not a driver of its design. The joins, their owners, equations
+itself and its integration, not the experiment"] The October 11 order remains the general-library construction map. The latest October 12 priority
+above narrows the prerequisites of each usable capability to its actual consumed joins; acoustics
+remains an entry to multimodal interaction. The joins, their owners, equations
 and acceptance are in the [library endgame record](../../research/records/2026-10-11_THE_LIBRARY_ENDGAME_ONE_CATEGORY_OF_HOLONS_ONE_MOTION_AND_NOTHING_FROZEN.md)
 §6, in this order:
 1. L1, never-frozen deposition;

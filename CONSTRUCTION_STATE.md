@@ -17,6 +17,21 @@ Since October 8 Claude leads the construction and Epime coordinates and reviews 
 
 ## Current construction
 
+**October 12 immediate Athena priority.** The near product is a usable local, personal,
+continually learning interface that extends the user through multimodal perception and action,
+with local control, responsiveness and computational efficiency. Athena should help build later
+capabilities. The mathematical research fuels this construction alongside it; completing every
+research target or the full library endgame is not a prerequisite for usefulness. Acoustics is
+an entry point, with paired speech/transcript reception admitted without an autonomous transcript
+reproduction gate. The [current order](docs/plans/THE_REBUILD.md#the-usable-local-athena-priority-october-12)
+reuses the existing general-library owners and preserves their actual capability grades.
+
+**October 12 ring material formal join, scoped.** The new conditional
+`HNN/Word.reaction_stage_material_adjoint` and actual HNN/default Framework consumers at `7ba84db1c`
+are accepted with standard axioms only. [Evidence and scope](research/records/2026-10-12_RING_MATERIAL_ADJOINT_ACCEPTED_AT_ITS_ACTUAL_HNN_AND_FRAMEWORK_CONSUMERS.md)
+preserve both incomplete cache preparations and the constrained Framework charged peak.
+The Rust ring candidates remain separate; no production or full-retention grade follows.
+
 **October 12 held-contact live producer and return, scoped.** The accepted source `9ac41be98`
 uses one Word tick law, reads its stations and return through the live tick, and keeps only
 current state and counted running balance readings on the held-contact path. Typed history

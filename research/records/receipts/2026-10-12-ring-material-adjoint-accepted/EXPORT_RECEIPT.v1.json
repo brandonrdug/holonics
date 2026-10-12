@@ -1,0 +1,15 @@
+{
+  "archive": "/home/b/Workspaces/holonics/.local/ring-material-adjoint-validation-20261012/ring-material-adjoint-native-20261012.tar.gz",
+  "archive_pin": {
+    "sha256": "e9f1a1f7b244eadbd9d1733d5fb658bd4484e70bb77b5bf55df88f10316f5410",
+    "bytes": 38629396
+  },
+  "scientific_entries": 265,
+  "formal_join_accepted": true,
+  "wall_ns": 3809517711,
+  "fixed_projection_ns": 60000000000,
+  "peak_RSS_bytes": 31051776,
+  "private_envelopes_excluded": true,
+  "all_archive_entry_hashes_verified": true,
+  "old_F9_aec_archives_unchanged": true
+}

@@ -1,0 +1,45 @@
+{
+  "base": "95218fb0a1ff5b7c842e6cb4cdc39c4d3230f04c",
+  "accepted_source": "7ba84db1c7e1ffcb98ef0ef70b4e45bb2a9a353b",
+  "selector": "Holonics.HNN.Word.reaction_stage_material_adjoint",
+  "integrated_source": {
+    "lean/Holonics/HNN/Word.lean": {
+      "sha256": "9e257be4d9220ed4eb5b0692e3af49b4ae6ea684518f7d76aa0a1cc46c511ac9",
+      "bytes": 72882
+    }
+  },
+  "unchanged_actual_consumers": {
+    "lean/Holonics/HNN.lean": {
+      "sha256": "3d446fe68cf18c81710672ff37d04472a67901106f9adb9023c4f60e3d4f964f",
+      "bytes": 45829
+    },
+    "lean/Holonics/Framework.lean": {
+      "sha256": "3b4e5a3ac233e8f19c4d0234d167cc418c22ef915a399b32cab719ed87a3b96a",
+      "bytes": 870
+    }
+  },
+  "unchanged_protected_formal_owners": {
+    "lean/Holonics/Holon/Deposition.lean": "4d7a7991cb3308ee71c4e882f79bf689e89cb473fb485f47edcd34d269f36a89",
+    "lean/Holonics/Framework/HolonObject.lean": "2808800805b45e394b295396c70762cb4c5d4530d64656a31e65b8bb6356127b",
+    "lean/Holonics/Physics/Thermal/Exchange.lean": "5c44e3728d63edc56c46fb75b0adc52971b019471a7c1695a47731a1957546bb",
+    "lean/Holonics/Physics/ConductiveFluidReflection.lean": "a86f383ea2d2c8e229737f329f959c118de8e3fa3eb4aa24772477d198d9cda4",
+    "lean/Holonics/Physics/Fluid/ComplexFluid.lean": "f35c21b4619987c0f79438bd73a168102cbb495ead8b633534658e805da098f7",
+    "lean/Holonics/HNN/LatticeDeposit/Rebase.lean": "0e2e73fd0f521fb32f00502bef7d5a526670c0d886cd9067c9c9c85dd46e04a9"
+  },
+  "archive": {
+    "sha256": "e9f1a1f7b244eadbd9d1733d5fb658bd4484e70bb77b5bf55df88f10316f5410",
+    "bytes": 38629396
+  },
+  "scientific_entries": 265,
+  "custody_hashes_verified": true,
+  "archive_entry_hashes_reused_from_accepted_export": true,
+  "native_replay": false,
+  "Rust_sources_unchanged": true,
+  "scope": "Conditional implicit material tangent pairing and actual HNN/default Framework visibility only; no Rust ring/production/publication or full future retention grade",
+  "failed_preparations_preserved": [
+    "framework-v1 missing FrameTransport",
+    "framework-v2 missing Context providers"
+  ],
+  "private_messages_excluded": true,
+  "push_or_cleanup": false
+}
