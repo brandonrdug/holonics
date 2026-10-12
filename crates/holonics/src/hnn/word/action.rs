@@ -756,7 +756,7 @@ impl Word<'_> {
         // own junctions. Loaded pump phases read opened_at+k exactly as the controlled Word.
         baseline_word.run(phases.junction_steps())?;
         let prediction_word=WordBalance::of(&baseline_word.released()?);
-        let prediction_balances=baseline_word.field_balances().to_vec();
+        let prediction_balances=baseline_word.field_balances()?.to_vec();
         if !prediction_word.closes() || prediction_balances.iter().any(|b| !b.closes()) {
             return Err(HnnError::Unadmitted {
                 reason:"the native prospective passage exposes its actual closed work receipts",
@@ -905,7 +905,7 @@ impl Word<'_> {
         // own junctions. Loaded pump phases read opened_at+k exactly as the controlled Word.
         baseline_word.run(phases.junction_steps())?;
         let prediction_word = WordBalance::of(&baseline_word.released()?);
-        let prediction_balances = baseline_word.field_balances().to_vec();
+        let prediction_balances = baseline_word.field_balances()?.to_vec();
         if !prediction_word.closes() || prediction_balances.iter().any(|b| !b.closes()) {
             return Err(HnnError::Unadmitted {
                 reason: "the native prospective passage exposes its actual closed work receipts",
@@ -1077,7 +1077,7 @@ impl<'f> Word<'f> {
             waves.push((incident, reflected));
         }
         let prediction = WordBalance::of(&word.released()?);
-        if !prediction.closes() || word.field_balances().iter().any(|b| !b.closes()) {
+        if !prediction.closes() || !word.field_record().closes() {
             return Err(HnnError::Unadmitted {
                 reason: "the coupled prospective passage exposes its actual closed work receipts",
             });

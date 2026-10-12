@@ -2116,7 +2116,7 @@ impl Reference {
                 }),
             },
         )?;
-        receipt.balances = released.balances;
+        receipt.balances = released.balances.whole()?.to_vec();
         receipt.unresolved = faces.faces.iter().map(|face| face.fibres()).collect();
         let order = source_order(field, ratio.anchor(), ratio.moment().cells());
         let kept = KeptRead {

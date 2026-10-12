@@ -824,7 +824,7 @@ impl Word<'_> {
         let cut = self.contact_cut()?;
         let ops = self.operands.clone();
         let opened_at = self.opened_at();
-        let (phases, faces) = self.contact_receiving(receiver)?;
+        let (phases, faces) = self.contact_receiving_on(receiver, Some(run.station_anchors()))?;
         let station_ticks = phases
             .epochs()
             .map(|t| opened_at.checked_add(t).ok_or(HnnError::CountOverflow))

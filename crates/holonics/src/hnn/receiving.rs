@@ -1758,7 +1758,7 @@ impl SourceObserverView {
         if word.field() != &self.field
             || word.operands() != &self.operands
             || !word.is_ended()
-            || word.recorded().len() != 4
+            || word.recorded().map_or(true, |records| records.len() != 4)
         {
             return Err(HnnError::Unadmitted {
                 reason: "the source observer requires its matching completed four-crossing Word",
@@ -2182,7 +2182,7 @@ impl ReceivingPhases {
         let mut rows = Vec::with_capacity(self.aperture * width);
         for epoch in self.epochs() {
             for coordinate in 0..width {
-                let mut anchors = vec![None; word.recorded().len()];
+                let mut anchors = vec![None; word.recorded()?.len()];
                 let mut face = vec![Rat::zero(); width];
                 face[coordinate] = Rat::one();
                 anchors[epoch] = Some(face);

@@ -1,0 +1,70 @@
+{
+  "local_parent": "f562f5880fdb4c0d440e44f94486bdde8a79b5df",
+  "incoming_branch": "b36f06c298d68daeb706cb085de0c928c7c18754",
+  "native_source": "9ac41be989c598c31c6c227cdc07369eeb4e6bfc",
+  "native_tree": "83dea9b541834abc55006b88cd7ea11033078517",
+  "native_manifest_sha256": "2b7c60799f7a255d116632d1f2db419d8b91605204c8f0b6cb19357c2bb18020",
+  "native_manifest_blob_inputs": 364,
+  "all_manifest_inputs_match_merged_source": true,
+  "merge_introduced_executable_change": false,
+  "formal_source_sha256": {
+    "lean/Holonics/Holon/Deposition.lean": "4d7a7991cb3308ee71c4e882f79bf689e89cb473fb485f47edcd34d269f36a89",
+    "lean/Holonics/Framework/HolonObject.lean": "2808800805b45e394b295396c70762cb4c5d4530d64656a31e65b8bb6356127b"
+  },
+  "other_protected_formal_sha256": {
+    "lean/Holonics/Physics/Thermal/Exchange.lean": "5c44e3728d63edc56c46fb75b0adc52971b019471a7c1695a47731a1957546bb",
+    "lean/Holonics/Physics/ConductiveFluidReflection.lean": "a86f383ea2d2c8e229737f329f959c118de8e3fa3eb4aa24772477d198d9cda4",
+    "lean/Holonics/Physics/Fluid/ComplexFluid.lean": "f35c21b4619987c0f79438bd73a168102cbb495ead8b633534658e805da098f7",
+    "lean/Holonics/HNN/LatticeDeposit/Rebase.lean": "0e2e73fd0f521fb32f00502bef7d5a526670c0d886cd9067c9c9c85dd46e04a9"
+  },
+  "review_scope": {
+    "api_source": "9ac41be989c598c31c6c227cdc07369eeb4e6bfc",
+    "physics_equations_source": "29e104d533998639e104b23a2d4c590b6444ab18",
+    "physics_acceptance_retained_over_unchanged_law_reader_migration": true,
+    "direct_full_Constitution_snapshot_equality_asserted": false,
+    "matched_receipt_publication_rebase_later_face_and_ended_controls_accepted": true
+  },
+  "native": {
+    "library_passed": 1372,
+    "library_ignored": 1,
+    "doctests_passed": 77,
+    "quick_binaries_passed": 8,
+    "affected_tests_passed": 40,
+    "suite_peak_RSS_bytes": 1809285120,
+    "RSS_scope_bytes": 8589934592,
+    "build_jobs": 5,
+    "test_threads": 4,
+    "UTC_start": "2026-10-12T01:44:57Z",
+    "UTC_end": "2026-10-12T01:55:36Z",
+    "UTC_stamp_difference_s": 639,
+    "outer_deadline_ms": 2400000,
+    "measured_to_projected_ms": {
+      "gate": [
+        47533,
+        69229
+      ],
+      "suite": [
+        465075,
+        553941
+      ],
+      "test_builds": [
+        25569,
+        26343
+      ],
+      "largest_quick": [
+        99341,
+        114148
+      ]
+    }
+  },
+  "source_withheld_native_passes_preserved": [
+    "5d08c0cdaa34bf777d7d75af972f301141fda4c0",
+    "29e104d533998639e104b23a2d4c590b6444ab18"
+  ],
+  "prior_gate_failure_and_four_family_regression_preserved": true,
+  "native_replayed": false,
+  "push": false,
+  "fresh_GPU_grade": false,
+  "full_HNN_tape_free": false,
+  "full_future_retention_accepted": false
+}

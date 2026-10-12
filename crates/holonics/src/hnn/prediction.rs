@@ -1834,7 +1834,8 @@ pub struct PhysicalRepair {
     /// These receiving receipts are not a retained trajectory or a reusable material certificate.
     pub domains: Vec<Option<PhysicalDomainRead>>,
     pub opening: SourceOpeningReceipt,
-    pub balances: Vec<FieldBalance>,
+    /// Every tick's field balance (a recording Word), or their count and fold (a live Word).
+    pub balances: crate::hnn::word::kept::Kept<FieldBalance>,
     pub word: WordBalance,
     pub carry: ReceptionCarry,
 }
@@ -1912,7 +1913,7 @@ fn physical_forward<'f>(
         // the additional source-completion certificate. Missing stations remain Uncertified.
         (word.forward(phases)?, vec![None; phases.aperture()])
     };
-    let balances = word.field_balances().to_vec();
+    let balances = word.field_record().clone();
     let carry = word.reception_end()?;
     let balance = WordBalance::of(&word.released()?);
     let opened_at = word.opened_at();

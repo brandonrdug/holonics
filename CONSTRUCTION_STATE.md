@@ -17,6 +17,18 @@ Since October 8 Claude leads the construction and Epime coordinates and reviews 
 
 ## Current construction
 
+**October 12 held-contact live producer and return, scoped.** The accepted source `9ac41be98`
+uses one Word tick law, reads its stations and return through the live tick, and keeps only
+current state and counted running balance readings on the held-contact path. Typed history
+readers refuse unavailable earlier ticks. [Native and local-join evidence](research/records/receipts/2026-10-12-live-word-local-integration/README.md)
+passes 1372 library tests (one ignored), 77 doctests and all eight quick integration binaries;
+40 affected tests include matched live/recorded three-publication, rebase, later-face and
+ended-junction controls. The new matched test compares actual receipts and publications,
+not direct full-Constitution snapshots. `5d08c0cda` and `29e104d53` keep their native passes
+and source-withheld reader grades separately. Other reverse consumers, the World boundary
+and recorded pressure refinement still require recorded Words; full HNN tape freedom,
+future-sufficient retention and the coupled physical joins remain open. No new GPU grade.
+
 **October 12 held-contact return, scoped.** The source-reviewed `3a91ff534` removes the held
 comparison's reverse sweep: the shared live columns read its complete opening costate and
 current/delayed factor return, bound to the actual producing constitution, source and clock.
@@ -24,8 +36,9 @@ current/delayed factor return, bound to the actual producing constitution, sourc
 tests (one ignored), 77 doctests and all eight quick integration binaries. The continuing fixture
 lands six factor families over three publications; the earlier four-of-six normalization regression
 and `a2d71dd06` failed gate remain separate. The raw RHS scale remains a conservative ceiling;
-equal updates are not claimed. The producer's primal Passage, other reverse consumers and full
-future retention remain open. The [allocation-order child](research/records/receipts/2026-10-12-return-columns/alloc_order/README.md)
+equal updates are not claimed. At this pin the producer's primal Passage remained; its held-path
+removal is accepted above. Other reverse consumers and full future retention remain open.
+The [allocation-order child](research/records/receipts/2026-10-12-return-columns/alloc_order/README.md)
 at `2855bfebb` counts and admits the work before constructing the basis; its 38 affected tests
 and 77-doctest gate pass. The earlier whole-source checks remain bound to `3a91ff534`.
 

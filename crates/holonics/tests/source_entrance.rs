@@ -200,8 +200,8 @@ fn same_phase_intact_swap_has_one_native_source_moment_and_one_physical_motion()
         left_word.tick().unwrap();
         right_word.tick().unwrap();
         assert_eq!(left_word.change().unwrap(), right_word.change().unwrap());
-        assert!(left_word.field_balances().last().unwrap().closes());
-        assert!(right_word.field_balances().last().unwrap().closes());
+        assert!(left_word.field_balances().unwrap().last().unwrap().closes());
+        assert!(right_word.field_balances().unwrap().last().unwrap().closes());
     }
     assert_eq!(
         left_word.reception_end().unwrap(),
@@ -250,7 +250,7 @@ fn sparse_source_moments_enter_the_actual_loaded_port_with_exact_work() {
     );
     assert_eq!(word.change().unwrap().storage, expected);
     word.tick().unwrap();
-    assert!(word.field_balances().last().unwrap().closes());
+    assert!(word.field_balances().unwrap().last().unwrap().closes());
     let first_crossing = word.change().unwrap();
     let [u, w] = first_crossing.resonators[0].as_ref().unwrap();
     // At this cut Y_source = G_contact: the first scattering transmits the pulse
@@ -266,7 +266,7 @@ fn sparse_source_moments_enter_the_actual_loaded_port_with_exact_work() {
     );
     // The next crossing reads that actual contact return, without resetting the Word.
     word.tick().unwrap();
-    assert!(word.field_balances().last().unwrap().closes());
+    assert!(word.field_balances().unwrap().last().unwrap().closes());
     let change = word.change().unwrap();
     let [u, w] = change.resonators[0].as_ref().unwrap();
     assert!(u.iter().chain(w).any(|x| !x.is_zero()));
@@ -339,7 +339,7 @@ fn exact_source_reentry_preserves_the_entered_interior_and_counts_source_once() 
         form.power(&carry.change).unwrap() + form.resonator_power(&carry.change).unwrap()
     );
     next.tick().unwrap();
-    assert!(next.field_balances().last().unwrap().closes());
+    assert!(next.field_balances().unwrap().last().unwrap().closes());
 }
 
 #[test]
@@ -412,7 +412,7 @@ fn nonzero_offset_moments_drive_the_actual_loaded_port_without_marginal_source()
     assert!(receipt.closes());
     assert!(receipt.imposed > Rat::zero());
     word.tick().unwrap();
-    assert!(word.field_balances().last().unwrap().closes());
+    assert!(word.field_balances().unwrap().last().unwrap().closes());
     let change = word.change().unwrap();
     let [u, w] = change.resonators[0].as_ref().unwrap();
     assert!(u.iter().chain(w).any(|x| !x.is_zero()));
@@ -491,8 +491,8 @@ fn an_observed_pair_deposit_changes_the_later_continuing_loaded_response() {
     );
     before.tick().unwrap();
     after.tick().unwrap();
-    assert!(before.field_balances().last().unwrap().closes());
-    assert!(after.field_balances().last().unwrap().closes());
+    assert!(before.field_balances().unwrap().last().unwrap().closes());
+    assert!(after.field_balances().unwrap().last().unwrap().closes());
     let before_change = before.change().unwrap();
     let after_change = after.change().unwrap();
     let before_state = before_change.resonators[0].as_ref().unwrap();

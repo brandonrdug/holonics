@@ -154,7 +154,7 @@ fn communication_decision(
 pub struct PhysicalCommunication {
     pub boundary: PhysicalBoundary,
     pub opening: SourceOpeningReceipt,
-    pub balances: Vec<FieldBalance>,
+    pub balances: crate::hnn::word::kept::Kept<FieldBalance>,
     pub word: WordBalance,
     pub carry: ReceptionCarry,
     pub comparison: Result<Option<PhysicalPublication>, HnnError>,
@@ -166,7 +166,7 @@ impl PhysicalCommunication {
     pub fn closes(&self) -> bool {
         self.opening.closes()
             && self.word.closes()
-            && self.balances.iter().all(FieldBalance::closes)
+            && self.balances.closes()
     }
 }
 

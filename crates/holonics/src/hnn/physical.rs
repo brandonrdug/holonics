@@ -81,6 +81,9 @@ pub struct PhysicalReceiver<'f> {
     field: &'f Field,
     resident: Resident,
     declaring: DeclaringFace<'f>,
+    /// Keep the recording Word on the held contact path: the control the live Word is checked
+    /// against (tests only set it; [`PhysicalReceiver::recording_held`]).
+    record_held: bool,
 }
 
 impl<'f> PhysicalReceiver<'f> {
@@ -89,9 +92,17 @@ impl<'f> PhysicalReceiver<'f> {
         Self::from_resident(field, Reference::mount_receiving(field, &current, constitution, opening)?)
     }
 
+    /// The control receiver: its held contact path keeps the recording Word, so its comparison,
+    /// deposit and publication can be checked equal to the live Word's. Tests only.
+    #[cfg(test)]
+    pub(crate) fn recording_held(mut self) -> Self {
+        self.record_held = true;
+        self
+    }
+
     pub fn from_resident(field: &'f Field, resident: Resident) -> Result<Self, HnnError> {
         resident.admit_receiving_view(field)?;
-        Ok(Self { field, resident, declaring: DeclaringFace::new(field) })
+        Ok(Self { field, resident, declaring: DeclaringFace::new(field), record_held: false })
     }
 
     pub fn constitution(&self) -> &Constitution { self.resident.constitution() }
@@ -198,7 +209,7 @@ impl<'f> PhysicalReceiver<'f> {
         let blind = pending.prediction();
         if !blind.opening.closes()
             || !blind.word.closes()
-            || blind.balances.iter().any(|balance| !balance.closes())
+            || !blind.balances.closes()
         {
             return Err(HnnError::Unadmitted {
                 reason: "the exact physical passage does not close its declared work receipts",

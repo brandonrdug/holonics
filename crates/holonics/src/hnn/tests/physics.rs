@@ -593,8 +593,8 @@ fn the_loaded_resonator_returns_to_storage_and_closes_at_every_tick() {
         }
         let reads = word.forward(&phases).unwrap();
         assert_ne!(reads, plain_reads);
-        assert_eq!(word.field_balances().len(), word.balances().len());
-        for (field_balance, tick) in word.field_balances().iter().zip(word.balances()) {
+        assert_eq!(word.field_balances().unwrap().len(), word.balances().unwrap().len());
+        for (field_balance, tick) in word.field_balances().unwrap().iter().zip(word.balances().unwrap()) {
             assert!(field_balance.closes(), "{field_balance:?}");
             assert_eq!(
                 field_balance.residual(),
@@ -609,7 +609,7 @@ fn the_loaded_resonator_returns_to_storage_and_closes_at_every_tick() {
             word.resonances()
                 .iter()
                 .flatten()
-                .flat_map(|resonance| &resonance.steps)
+                .flat_map(|resonance| resonance.steps.whole().unwrap())
                 .any(|step| !step.port.is_zero())
         );
         let balance = word.word_balance().unwrap();
@@ -623,7 +623,7 @@ fn the_loaded_resonator_returns_to_storage_and_closes_at_every_tick() {
         assert_eq!(released.resonators.len(), field.rings().len());
         for resonator in &released.resonators {
             assert!(resonator.closes(), "{resonator:?}");
-            assert_eq!(resonator.ticks, word.balances().len());
+            assert_eq!(resonator.ticks, word.balances().unwrap().len());
         }
         let total = |term: fn(&crate::hnn::word::ResonatorBalance) -> &Rat| -> Rat {
             released.resonators.iter().map(term).sum()
@@ -1158,7 +1158,7 @@ fn a_certified_boost_runs_in_the_word_and_reads_as_a_boost() {
         let balance = word.tick().unwrap();
         assert!(balance.closes());
     }
-    for field_balance in word.field_balances() {
+    for field_balance in word.field_balances().unwrap() {
         assert!(field_balance.closes());
     }
     // No storage, D = I, K = diag(−4, 4, …): at the conductance G = 2 the contact takes at rest,
@@ -1329,11 +1329,11 @@ fn the_break_receipt_and_the_parted_face() {
         word.tick().unwrap();
     }
     let receipts: Vec<_> = word
-        .partings()
+        .partings().unwrap()
         .iter()
         .map(|tick| tick[0].clone().unwrap())
         .collect();
-    assert!(word.partings().iter().all(|tick| tick[1].is_none()));
+    assert!(word.partings().unwrap().iter().all(|tick| tick[1].is_none()));
     for receipt in &receipts {
         // Exact law: R = E_a + W − D − E_a′ = E_a(z′) − E_a′(z′), E_a′ = 0 (the whole contact parts).
         assert!(receipt.kept.is_zero());

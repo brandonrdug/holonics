@@ -257,6 +257,17 @@ impl<'c> Word<'c> {
     }
 
     pub(super) fn contact_receiving(&self, receiver: usize) -> Result<(ReceivingPhases, Faces), HnnError> {
+        self.contact_receiving_on(receiver, None)
+    }
+
+    /// [`Word::contact_receiving`] on station anchors read in the live tick (`stations`, one per
+    /// receiving epoch, in order; [`super::variation::gain::HeldRun::station_anchors`]), or, with none,
+    /// on the Word's record. The same participation, rotation, receiving map and grain read both.
+    pub(super) fn contact_receiving_on(
+        &self,
+        receiver: usize,
+        stations: Option<&[Vec<Rat>]>,
+    ) -> Result<(ReceivingPhases, Faces), HnnError> {
         let (theta, current, _, _) = self.native_source.as_ref().ok_or(HnnError::Shape {
             what: "a native reading requires its source producer", expected: 1, found: 0,
         })?;
@@ -264,10 +275,18 @@ impl<'c> Word<'c> {
             what: "the native admitted receiver", expected: self.field.receivers().len(), found: receiver,
         })?;
         let phases = ReceivingPhases::declare(self.field, theta, current, declaration)?;
-        let reads: Vec<_> = phases.epochs().map(|epoch| {
-            let anchor = self.anchor(epoch, phases.ring()).ok_or(HnnError::WordEnded {
-                ticks: self.ticks(),
-            })?;
+        if stations.is_some_and(|stations| stations.len() != phases.epochs().count()) {
+            return Err(HnnError::Unadmitted {
+                reason: "the live station anchors are one per receiving epoch",
+            });
+        }
+        let reads: Vec<_> = phases.epochs().enumerate().map(|(station, epoch)| {
+            let anchor = match stations {
+                Some(stations) => stations[station].as_slice(),
+                None => self.anchor(epoch, phases.ring()).ok_or(HnnError::WordEnded {
+                    ticks: self.ticks(),
+                })?,
+            };
             phases.read(self.field, theta, current, anchor)
         }).collect::<Result<_, _>>()?;
         let faces = Faces::of_reads(&reads, phases.grain())?;
@@ -1854,9 +1873,15 @@ impl MaterialTangent {
         // variation enforces ([`super::variation::admit`]): a charted, split or saturating law owes
         // its own differential and is refused.
         super::variation::admit(word.operands())?;
-        if !word.recorded().is_empty() {
+        if word.ticks() != 0 {
             return Err(HnnError::Unadmitted {
                 reason: "a material tangent opens with its Word, before any junction step",
+            });
+        }
+        // It follows each tick through the Word's record of it, which a live Word does not keep.
+        if !word.keeps_record() {
+            return Err(HnnError::Unadmitted {
+                reason: "a material tangent follows a recording Word; a live Word keeps no tick record",
             });
         }
         let rides = Rides::of(word)?;
@@ -2060,7 +2085,8 @@ impl MaterialTangent {
         super::variation::admit(word.operands())?;
         let rides = Rides::of(word)?;
         if word.opened_at() != self.opened_at
-            || !word.recorded().is_empty()
+            || word.ticks() != 0
+            || !word.keeps_record()
             || [c, k, d] != [&self.forms[0], &self.forms[1], &self.forms[2]]
             || !shaped
             || rides.commit != commit
@@ -2288,7 +2314,7 @@ impl MaterialTangent {
             });
         }
         let k = self.ticks;
-        if word.recorded().get(k).is_none_or(|record| record.rates.is_empty()) {
+        if word.recorded()?.get(k).is_none_or(|record| record.rates.is_empty()) {
             return Err(HnnError::Unadmitted {
                 reason: "a material tangent follows a full tick the Word has executed, not a last junction",
             });

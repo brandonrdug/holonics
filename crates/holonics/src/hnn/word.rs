@@ -100,6 +100,7 @@
 //! ```
 
 pub mod continuation;
+pub mod kept;
 pub mod finite_gain;
 pub mod work;
 pub mod variation;
@@ -168,6 +169,9 @@ pub(crate) struct ExecutedTick<'a> {
     pub(crate) contact_states: &'a [[Vec<Rat>; 2]],
     /// Each contact's midpoint rate `ω_a` as executed.
     pub(crate) contact_midpoints: &'a [Vec<Rat>],
+    /// Each ring's anchor `v_r` as the tick's junction read it: a receiving ring's station reading at
+    /// this tick, for a consumer that reads its stations in the live tick ([`Word::without_record`]).
+    pub(crate) anchors: &'a [Vec<Rat>],
 }
 
 /// The hook of a live tick: it sees the tick as the word finishes it, before the next tick.
@@ -228,8 +232,8 @@ pub struct Word<'c> {
     arrivals: Vec<[Vec<Rat>; 2]>,
     states: Vec<[Vec<Rat>; 2]>,
     carried: Carried,
-    passage: Vec<Passage>,
-    balances: Vec<TickBalance>,
+    passage: kept::Kept<Passage>,
+    balances: kept::Kept<TickBalance>,
     ended: bool,
     peak_bits: u64,
     /// The last junction's residual: the executed anchors' power against the participation mean.
@@ -244,9 +248,9 @@ pub struct Word<'c> {
     /// released with it.
     resonators: Vec<Option<Resonance>>,
     /// Every full tick's field balance with every term stated.
-    fields: Vec<FieldBalance>,
+    fields: kept::Kept<FieldBalance>,
     /// Every full tick's break receipts, per contact where its break law is declared.
-    partings: Vec<Vec<Option<BreakReceipt>>>,
+    partings: kept::Kept<Vec<Option<BreakReceipt>>>,
     source_returns: Vec<SourceWaveReturn>,
     /// The refinement clock's ticks at the word's open: zero for a word opened at rest, the ticks
     /// of the refinement's earlier words for a continuing word ([`Word::continuing`]).
@@ -264,7 +268,7 @@ pub struct Resonance {
     pub open: Rat,
     pub state: [Vec<Rat>; 2],
     pub remainders: ResonatorRemainders,
-    pub steps: Vec<ResonatorStep>,
+    pub steps: kept::Kept<ResonatorStep>,
 }
 
 /// [definition] **A resonator's balance over one word** (campaign 2, `hnn::ring`; Lean
@@ -296,8 +300,11 @@ pub struct ResonatorBalance {
 impl ResonatorBalance {
     /// **The balance of a resonator's executed ticks** in a word.
     pub fn of(ring: usize, resonance: &Resonance) -> Self {
-        let sum =
-            |term: fn(&ResonatorStep) -> &Rat| -> Rat { resonance.steps.iter().map(term).sum() };
+        // The reading of every tick: the whole record folded, or a live Word's running fold.
+        let reading = resonance.steps.reading();
+        let sum = |term: fn(&ResonatorStep) -> &Rat| -> Rat {
+            reading.as_ref().map_or_else(Rat::zero, |step| term(step).clone())
+        };
         Self {
             ring,
             ticks: resonance.steps.len(),
@@ -1390,17 +1397,20 @@ impl WordBalance {
     /// the field's signed loaded-port term is the interconnection's defect).
     pub fn of(released: &Released) -> Self {
         let end = released.power.clone();
-        let open = released
-            .balances
-            .first()
+        // The reading of every tick: a recording Word's history folded, or a live Word's fold. Its
+        // `before` is the first tick's and its terms are summed over every tick.
+        let reading = released.balances.reading();
+        let open = reading
+            .as_ref()
             .map_or_else(|| end.clone(), |tick| tick.before.clone());
-        let sum =
-            |term: fn(&TickBalance) -> &Rat| -> Rat { released.balances.iter().map(term).sum() };
+        let sum = |term: fn(&TickBalance) -> &Rat| -> Rat {
+            reading.as_ref().map_or_else(Rat::zero, |tick| term(tick).clone())
+        };
         let resonators = |term: fn(&ResonatorBalance) -> &Rat| -> Rat {
             released.resonators.iter().map(term).sum()
         };
         let port = resonators(|r| &r.port);
-        let loaded_port: Rat = released.balances.iter().map(|tick| &tick.loaded_port).sum();
+        let loaded_port = sum(|tick| &tick.loaded_port);
         let loaded_split = sum(|tick| &tick.loaded_split);
         let boundary = sum(|tick| &tick.boundary);
         let resonator_bound = resonators(|r| &r.bound);
@@ -1714,7 +1724,9 @@ pub struct Released {
     pub power: Rat,
     pub ticks: usize,
     pub peak_bits: u64,
-    pub balances: Vec<TickBalance>,
+    /// Every tick's balance (a recording Word), or their count and fold (a live Word): explicit about
+    /// which ([`kept::Kept`]).
+    pub balances: kept::Kept<TickBalance>,
     pub last: Rat,
     /// The last junction's certified bound on its residual.
     pub last_bound: Rat,
@@ -2361,7 +2373,7 @@ impl<'c> Word<'c> {
                         open,
                         state,
                         remainders,
-                        steps: Vec::new(),
+                        steps: kept::Kept::default(),
                     }))
                 },
             )
@@ -2382,16 +2394,16 @@ impl<'c> Word<'c> {
             arrivals,
             states,
             carried,
-            passage: Vec::new(),
-            balances: Vec::new(),
+            passage: kept::Kept::default(),
+            balances: kept::Kept::default(),
             ended: false,
             peak_bits: 0,
             last: Rat::zero(),
             last_bound: Rat::zero(),
             settled: None,
             resonators,
-            fields: Vec::new(),
-            partings: Vec::new(),
+            fields: kept::Kept::default(),
+            partings: kept::Kept::default(),
             source_returns: Vec::new(),
             opened_at,
             recording: None,
@@ -2429,6 +2441,63 @@ impl<'c> Word<'c> {
     /// Whether the word has run its last junction and ended.
     pub fn is_ended(&self) -> bool {
         self.ended
+    }
+
+    /// The per-tick records the Word holds in memory: passage, balances, field balances, break
+    /// receipts and resonator steps. A live Word holds at most one of each, however many ticks have
+    /// run. Tests only.
+    #[cfg(test)]
+    pub(crate) fn stored_records(&self) -> usize {
+        self.passage.stored()
+            + self.balances.stored()
+            + self.fields.stored()
+            + self.partings.stored()
+            + self
+                .resonators
+                .iter()
+                .flatten()
+                .map(|resonance| resonance.steps.stored())
+                .sum::<usize>()
+    }
+
+    /// Whether the Word keeps every tick's record (a recording Word), or folds them (a live Word,
+    /// [`Word::without_record`]).
+    pub fn keeps_record(&self) -> bool {
+        self.passage.is_whole()
+    }
+
+    /// [definition; agent-inferred, October 12; the held comparison's live-columns record §5, pin 2b]
+    /// **The Word with no per-tick record**: from its unrun opening, each tick's passage, balance,
+    /// field balance, break receipts and resonator steps are folded into their running readings as
+    /// the tick finishes ([`kept`]). The count, the release's sums, the last tick's state and phases,
+    /// and the next opening are kept exactly. Each tick's field balance closes as it executes, and
+    /// the consumer reads its stations in the live tick ([`ExecutedTick::anchors`]). A reader of an
+    /// earlier tick refuses ([`Word::anchor`] returns none; the reverse sweep, the material tangent and
+    /// the recorded refine refuse a Word that [`Word::keeps_record`] not). Refused once a tick has run.
+    pub(crate) fn without_record(mut self) -> Result<Self, HnnError> {
+        if !self.passage.is_empty() || !self.balances.is_empty() || !self.fields.is_empty() {
+            return Err(HnnError::Unadmitted {
+                reason: "a Word sheds its per-tick record at its unrun opening",
+            });
+        }
+        if self.recording.is_some() {
+            return Err(HnnError::Unadmitted {
+                reason: "a recorded refine keeps its Word's record",
+            });
+        }
+        self.passage = kept::Kept::folded();
+        self.balances = kept::Kept::folded();
+        self.fields = kept::Kept::folded();
+        self.partings = kept::Kept::folded();
+        for resonance in self.resonators.iter_mut().flatten() {
+            if !resonance.steps.is_empty() {
+                return Err(HnnError::Unadmitted {
+                    reason: "a Word sheds its per-tick record at its unrun opening",
+                });
+            }
+            resonance.steps = kept::Kept::folded();
+        }
+        Ok(self)
     }
 
     /// **Run `ticks` full ticks** (junction, element, loaded resonator, contact transit), each
@@ -2554,9 +2623,10 @@ impl<'c> Word<'c> {
         })
     }
 
-    /// Every full tick's balance, in order.
-    pub fn balances(&self) -> &[TickBalance] {
-        &self.balances
+    /// Every full tick's balance, in order: a recording Word's history, refused for a live Word, which
+    /// keeps none ([`Word::without_record`]; its release carries the folded reading with its count).
+    pub fn balances(&self) -> Result<&[TickBalance], HnnError> {
+        self.balances.whole()
     }
 
     /// The anchor `v_r` read by junction step `step`, when it has run: the carried anchor on the
@@ -2571,8 +2641,9 @@ impl<'c> Word<'c> {
     /// The change at the start of each junction step, in order, with its anchors and executed
     /// midpoints: the records the word's return reads in reverse (design R2 H2). They live only in
     /// the word.
-    pub(crate) fn recorded(&self) -> &[Passage] {
-        &self.passage
+    /// Refused for a live Word, which keeps none ([`Word::keeps_record`]).
+    pub(crate) fn recorded(&self) -> Result<&[Passage], HnnError> {
+        self.passage.whole()
     }
 
     /// Each contact's carried transit-solve remainder `r_ζ` (zero under the exact law). Two words
@@ -3109,7 +3180,7 @@ impl<'c> Word<'c> {
             resonator_split,
             resonator_bound,
         ] = resonance_terms;
-        self.fields.push(FieldBalance {
+        let field = FieldBalance {
             before: balance.before.clone(),
             after: balance.after.clone(),
             dissipation: balance.dissipation.clone(),
@@ -3134,7 +3205,14 @@ impl<'c> Word<'c> {
             resonator_split,
             bound: balance.bound.clone(),
             resonator_bound,
-        });
+        };
+        // A live Word keeps no tick's balance to check afterwards, so each closes as it executes.
+        if !self.fields.is_whole() && !field.closes() {
+            return Err(HnnError::Unadmitted {
+                reason: "a live Word's tick closes its field balance as it executes",
+            });
+        }
+        self.fields.push(field);
         self.partings.push(partings);
         if let (Some(recording), Some(circulation)) = (self.recording.as_mut(), circulation) {
             recording.ticks.push(circulation);
@@ -3151,6 +3229,7 @@ impl<'c> Word<'c> {
                 operands: &self.operands,
                 contact_states: &states,
                 contact_midpoints: &midpoints,
+                anchors: self.passage.last().map_or(&[][..], |record| record.anchors.as_slice()),
             })?;
         }
         Ok(balance)
@@ -3161,7 +3240,7 @@ impl<'c> Word<'c> {
     /// consumer reads a tick of the record by index.
     #[cfg(test)]
     pub(crate) fn executed_at(&self, t: usize) -> ExecutedTick<'_> {
-        let record = &self.passage[t];
+        let record = self.passage.get(t).expect("a recording Word keeps tick t");
         ExecutedTick {
             index: t,
             clock: self.opened_at + t,
@@ -3169,6 +3248,7 @@ impl<'c> Word<'c> {
             operands: &self.operands,
             contact_states: &record.states,
             contact_midpoints: &record.rates,
+            anchors: &record.anchors,
         }
     }
 
@@ -3186,19 +3266,30 @@ impl<'c> Word<'c> {
             operands: &self.operands,
             contact_states: &record.states,
             contact_midpoints: &record.rates,
+            anchors: &record.anchors,
         })
     }
 
     /// **Every full tick's break receipts**, per contact where its break law is declared
     /// (`hnn::contact::BreakReceipt`, Lean `HNN/ContactBreak`): the whole contact's parting read at
     /// each transit.
-    pub fn partings(&self) -> &[Vec<Option<BreakReceipt>>] {
-        &self.partings
+    /// A recording Word's history, refused for a live Word, which keeps none.
+    pub fn partings(&self) -> Result<&[Vec<Option<BreakReceipt>>], HnnError> {
+        self.partings.whole()
     }
 
     /// **Every full tick's field balance**, every term stated (Lean
     /// `HNN/Word.field_executed_balance_with_defects`).
-    pub fn field_balances(&self) -> &[FieldBalance] {
+    /// A recording Word's history, refused for a live Word, which keeps none: its reading is
+    /// [`Word::field_record`].
+    pub fn field_balances(&self) -> Result<&[FieldBalance], HnnError> {
+        self.fields.whole()
+    }
+
+    /// **The field balances as the Word keeps them**: every tick's (a recording Word), or their count
+    /// and fold, each tick having closed as it executed (a live Word). Explicit about which: a folded
+    /// reading never reads as one tick, and no tick's history reads as absent.
+    pub fn field_record(&self) -> &kept::Kept<FieldBalance> {
         &self.fields
     }
 
@@ -3248,6 +3339,13 @@ impl<'c> Word<'c> {
     /// `e_0 … e_last`, its ticks, which that one coarser epoch merges. A word runs through those
     /// cells once, from its open.
     pub fn forward(&mut self, phases: &ReceivingPhases) -> Result<Vec<Vec<Rat>>, HnnError> {
+        // It reads its stations from the record afterwards, which a live Word does not keep: refused
+        // before any tick runs.
+        if !self.keeps_record() {
+            return Err(HnnError::Unadmitted {
+                reason: "the forward word reads its stations from its record; a live Word keeps none",
+            });
+        }
         if !self.passage.is_empty() {
             return Err(HnnError::WordEnded {
                 ticks: self.passage.len(),
@@ -3461,16 +3559,16 @@ pub(crate) struct KeptWord {
     arrivals: Vec<[Vec<Rat>; 2]>,
     states: Vec<[Vec<Rat>; 2]>,
     carried: Carried,
-    passage: Vec<Passage>,
-    balances: Vec<TickBalance>,
+    passage: kept::Kept<Passage>,
+    balances: kept::Kept<TickBalance>,
     ended: bool,
     peak_bits: u64,
     last: Rat,
     last_bound: Rat,
     settled: Option<Rat>,
     resonators: Vec<Option<Resonance>>,
-    fields: Vec<FieldBalance>,
-    partings: Vec<Vec<Option<BreakReceipt>>>,
+    fields: kept::Kept<FieldBalance>,
+    partings: kept::Kept<Vec<Option<BreakReceipt>>>,
     source_returns: Vec<SourceWaveReturn>,
     opened_at: usize,
     recording: Option<recording::Recording>,

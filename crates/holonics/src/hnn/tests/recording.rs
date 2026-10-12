@@ -87,7 +87,7 @@ fn a_recorded_ring_runs_the_standalone_port_and_its_circulation_closes() {
             let balance = word.receive_recorded(&wave, n).unwrap();
             let tick = receiving.next().unwrap().unwrap();
             assert!(balance.closes(), "{balance:?}");
-            let field_balance = word.field_balances().last().unwrap();
+            let field_balance = word.field_balances().unwrap().last().unwrap();
             assert!(field_balance.closes(), "{field_balance:?}");
             assert!(field_balance.interconnection.is_zero());
             let circulated = word.recorded_ticks().last().unwrap();
@@ -154,7 +154,7 @@ fn a_recording_continues_across_words_on_the_standalone_trajectory() {
                 assert_eq!(resonance.state, tick.step.state, "tick {n}");
                 assert_eq!(&resonance.remainders, tick.step.remainders(), "tick {n}");
                 assert_eq!(word.recorded_ticks().last().unwrap().tick, n);
-                assert!(word.balances().last().unwrap().closes());
+                assert!(word.balances().unwrap().last().unwrap().closes());
             }
             at_tick += chunk;
         }
@@ -186,13 +186,13 @@ fn a_recording_refuses_every_mismatch_before_any_change() {
     assert!(matches!(word.tick(), Err(HnnError::Unadmitted { .. })));
     assert!(matches!(word.receive_recorded(&unmatched, 0), Err(HnnError::Wave { .. })));
     assert!(matches!(word.receive_recorded(&wave, 4), Err(HnnError::Wave { .. })));
-    assert!(word.balances().is_empty() && word.anchor(0, ring).is_none());
+    assert!(word.balances().unwrap().is_empty() && word.anchor(0, ring).is_none());
     word.receive_recorded(&wave, 0).unwrap();
     word.receive_recorded(&wave, 1).unwrap();
-    assert_eq!(word.balances().len(), 2);
+    assert_eq!(word.balances().unwrap().len(), 2);
     // A tick after a pressure was consumed does not reuse it.
     assert!(matches!(word.tick(), Err(HnnError::Unadmitted { .. })));
-    assert_eq!(word.balances().len(), 2);
+    assert_eq!(word.balances().unwrap().len(), 2);
 
     // A recording binds only before the first crossing.
     let mut late = at_rest(&field, &declared);

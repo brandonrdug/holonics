@@ -605,7 +605,7 @@ fn joined_pass(b: u32, samples: &[i16], chunks: &[usize]) -> String {
             let tick = receiving.next().unwrap().unwrap();
             let circulated = word.recorded_ticks().last().unwrap();
             let resonance = word.resonances()[source].as_ref().unwrap();
-            assert!(balance.closes() && word.field_balances().last().unwrap().closes(), "ring {b}: tick {n}'s balances close");
+            assert!(balance.closes() && word.field_balances().unwrap().last().unwrap().closes(), "ring {b}: tick {n}'s balances close");
             assert!(circulated.closes() && circulated.tick == n && balance.boundary == circulated.work, "ring {b}: tick {n}'s circulation closes on the actual clock");
             assert!(tick.closes() && circulated.reflected == tick.reflected && circulated.port == tick.boundary_work, "ring {b}: tick {n}'s reflected wave and port work are the port's");
             assert!(resonance.state == tick.step.state && &resonance.remainders == tick.step.remainders(), "ring {b}: tick {n}'s ring is the standalone port");

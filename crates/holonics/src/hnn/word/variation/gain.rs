@@ -67,6 +67,8 @@ pub struct HeldRun {
     /// not only its commit), commit, current, the opening it was entered on and its source moment by
     /// identity.
     rides: super::super::continuation::Rides,
+    /// The Word's receiving anchor at each station, read in the live tick (one per receiving epoch).
+    station_anchors: Vec<Vec<Rat>>,
     /// The producing constitution itself: its raw factors and receiving map, which the executed operands
     /// do not determine (a factor `F` and `−F` give the same `C = FFᵀ`, and the receiving map is not an
     /// operand).
@@ -78,6 +80,12 @@ impl HeldRun {
     /// The run's station response, as a reading.
     pub fn response(&self) -> &ContactStationResponse {
         &self.response
+    }
+
+    /// The Word's receiving anchor at each station, read in the live tick, one per receiving epoch:
+    /// the primal station readings of a Word that keeps no record ([`Word::without_record`]).
+    pub fn station_anchors(&self) -> &[Vec<Rat>] {
+        &self.station_anchors
     }
 
     /// Whether this run is the live run of `word` from the held opening `opened`: the Word's execution
@@ -389,6 +397,9 @@ impl HeldContactVariation {
             TickColumns::new((0..coordinates).collect(), unit_columns(&opened[0]))?;
         let mut entries = vec![vec![Rat::zero(); parameters]; rows];
         let mut opening_rows = vec![vec![Rat::zero(); coordinates]; rows];
+        // The Word's own receiving anchor at each station, read in the live tick: what its record
+        // would hold at that tick (`Word::anchor`), and the only station reading a live Word has.
+        let mut station_anchors: Vec<Vec<Rat>> = Vec::with_capacity(phases.aperture());
         // The channel windows are decided at the opening, from its support (never the cut end's).
         let support = word
             .native_source
@@ -443,6 +454,14 @@ impl HeldContactVariation {
                     }
                     Ok(())
                 };
+                station_anchors.push(
+                    tick.anchors
+                        .get(phases.ring())
+                        .cloned()
+                        .ok_or(HnnError::Unadmitted {
+                            reason: "the live tick reads its receiving ring's anchor",
+                        })?,
+                );
                 read_into(columns, &mut entries)?;
                 read_into(opening_state.columns(), &mut opening_rows)?;
             }
@@ -495,6 +514,7 @@ impl HeldContactVariation {
             HeldRun {
                 response,
                 rides,
+                station_anchors,
                 producing: self.producing.clone(),
                 opened: opened.to_vec(),
             },
@@ -649,7 +669,7 @@ mod tests {
                 held.station_response_budget(),
             )
             .unwrap();
-        assert!(first.field_balances().iter().all(|b| b.closes()));
+        assert!(first.field_balances().unwrap().iter().all(|b| b.closes()));
         let carry = first.reception_end().unwrap();
         drop(first);
 
@@ -685,7 +705,7 @@ mod tests {
             )
             .unwrap();
         let response = run.response();
-        assert!(second.field_balances().iter().all(|b| b.closes()));
+        assert!(second.field_balances().unwrap().iter().all(|b| b.closes()));
         assert_eq!(next.reading().column_ticks, budget.column_ticks);
         assert_eq!(
             response.station_ticks,
@@ -1049,6 +1069,191 @@ mod tests {
         let mut moved = opened.clone();
         moved[0].states[0][0][0] = integer(1);
         assert!(!run.binds(&word, &moved), "other opening columns");
+    }
+
+    /// **A live Word reads as the recording Word does, and keeps no record** (pin 2b; the held
+    /// comparison's live-columns record §5). On the gain fixture, at the Rest opening and at its carry
+    /// received with held momentum, the same Word runs twice from the same opening with the same held
+    /// variation: once recording ([`Word::keeps_record`]) and once live ([`Word::without_record`]).
+    /// The live run's station anchors are the recording Word's record at every station. The tick
+    /// count, the change, the carry, the release's word balance, the folded field balance (each tick
+    /// closing), the next columns and the station response are equal, and so is the held comparison:
+    /// total, within, carried, metric and the deposit's factor steps. The live Word holds at most one
+    /// record of each kind after its ticks, and every reader of an earlier tick refuses it: its
+    /// anchors, the reverse sweep, a material tangent, a recording, and a second shedding.
+    #[test]
+    fn a_live_word_reads_as_the_recording_word_and_keeps_no_record() {
+        use crate::hnn::word::kept::Folds;
+        use crate::hnn::word::WordBalance;
+        let (field, theta, current) = fixture();
+        let phases =
+            ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+        let source = Arc::new(
+            SourceMoment::open(&field, &current)
+                .continued(&field, &current, 0, &[Some(0)])
+                .unwrap(),
+        );
+        let ops = Operands::exact_at_cut(&field, &theta, &current).unwrap();
+        let parameters = 12;
+        let coordinates = values(&EndChange::rest(&field, &ops)).count();
+        let steps = phases.junction_steps();
+        // The retained columns (P · n) and the two station matrices (aperture · 2·alphabet rows by
+        // P + n): the workload's own count.
+        let rows = phases.aperture() * 2 * field.alphabet();
+        let budget = VariationBudget {
+            ratios: (parameters * coordinates).max(rows * (parameters + coordinates)),
+            bits: CAMPAIGN_ONE_BUDGET,
+            column_ticks: (parameters + coordinates) * steps,
+        };
+        let targets = crate::hnn::tests::support::encoded(&field, &[0, 1]);
+        let compared = [true, true];
+        let open = |opening: &WordOpening| {
+            Word::open_source_exact_received(&field, &theta, &current, source.clone(), opening)
+                .unwrap()
+                .0
+        };
+        let mut carry = None;
+        for round in 0..2 {
+            let opening = match &carry {
+                None => WordOpening::Rest,
+                Some(carry) => WordOpening::Received {
+                    carry: Clone::clone(carry),
+                    absorption: Absorption::Nothing,
+                },
+            };
+            // Realized factor translations, so that each comparison deposits.
+            let begin = || {
+                HeldContactVariation::begin(&field, &theta, &current, carry.as_ref(), budget)
+                    .unwrap()
+                    .with_realized_translations()
+                    .unwrap()
+            };
+            let (held_r, held_l) = (begin(), begin());
+            let mut recorded = open(&opening);
+            let mut live = open(&opening).without_record().unwrap();
+            assert!(recorded.keeps_record() && !live.keeps_record());
+            let opened_r = held_r.opened(&recorded).unwrap();
+            let opened_l = held_l.opened(&live).unwrap();
+            assert_eq!(opened_r, opened_l);
+            let (next_r, run_r) = held_r
+                .run_with_station_response(&mut recorded, &opened_r, &phases, held_r.station_response_budget())
+                .unwrap();
+            let (next_l, run_l) = held_l
+                .run_with_station_response(&mut live, &opened_l, &phases, held_l.station_response_budget())
+                .unwrap();
+            // The live stations are the record's, and the live Word keeps none of its own.
+            for (station, epoch) in phases.epochs().enumerate() {
+                let recorded_anchor = recorded.anchor(epoch, phases.ring()).unwrap();
+                assert_eq!(run_l.station_anchors()[station], recorded_anchor);
+                assert_eq!(run_r.station_anchors()[station], recorded_anchor);
+                assert!(live.anchor(epoch, phases.ring()).is_none(), "a live Word keeps no anchor");
+            }
+            assert_eq!(live.ticks(), steps);
+            assert_eq!(live.ticks(), recorded.ticks());
+            assert_eq!(live.change().unwrap(), recorded.change().unwrap());
+            let carry_out = recorded.reception_end().unwrap();
+            assert_eq!(live.reception_end().unwrap(), carry_out);
+            assert_eq!(
+                WordBalance::of(&live.released().unwrap()),
+                WordBalance::of(&recorded.released().unwrap())
+            );
+            let ticks = recorded.field_balances().unwrap();
+            assert!(ticks.iter().all(|balance| balance.closes()));
+            let mut folded = ticks[0].clone();
+            for tick in &ticks[1..] {
+                folded.fold(tick);
+            }
+            // The live Word's field balances are read as their count and fold, never as history.
+            assert!(live.field_balances().is_err() && live.balances().is_err() && live.partings().is_err());
+            assert_eq!(
+                live.field_record(),
+                &crate::hnn::word::kept::Kept::Folded { count: steps, fold: Some(folded.clone()) }
+            );
+            // The public record refuses history: no empty slice reads as an absent tick.
+            assert!(live.field_record().whole().is_err() && live.field_record().get(0).is_none());
+            assert!(live.released().unwrap().balances.whole().is_err());
+            assert_eq!(live.released().unwrap().balances.len(), steps);
+            assert!(folded.closes(), "the fold of closing ticks closes");
+            assert_eq!(next_l.columns(), next_r.columns());
+            assert_eq!(next_l.reading(), next_r.reading());
+            assert_eq!(run_l.response(), run_r.response());
+            assert!(recorded.stored_records() >= 4 * steps, "a recording Word keeps every tick");
+            assert!(live.stored_records() <= 4 + field.rings().len(), "a live Word holds one of each");
+            // The held comparison through each.
+            let credit_r = recorded
+                .compare_contacts_held(0, &targets, &compared, &held_r, &opened_r, run_r, next_r.reading().clone())
+                .unwrap();
+            let credit_l = live
+                .compare_contacts_held(0, &targets, &compared, &held_l, &opened_l, run_l, next_l.reading().clone())
+                .unwrap();
+            assert_eq!(credit_l.total, credit_r.total);
+            assert_eq!(credit_l.within_word, credit_r.within_word);
+            assert_eq!(credit_l.carried, credit_r.carried);
+            assert_eq!(credit_l.metric, credit_r.metric);
+            assert_eq!(format!("{:?}", credit_l.ratio), format!("{:?}", credit_r.ratio));
+            assert!(credit_l.total.iter().any(|x| !x.is_zero()));
+            let deposit = |credit: &HeldContactComparison| {
+                credit.reaction.as_ref().map(|(_, deposit)| {
+                    (deposit.factors().to_vec(), format!("{:?}", deposit.reach()))
+                })
+            };
+            assert!(deposit(&credit_l).is_some(), "the comparison deposits");
+            assert_eq!(deposit(&credit_l), deposit(&credit_r));
+            // Every reader of an earlier tick refuses a live Word, before it changes anything.
+            let mut refused = open(&opening).without_record().unwrap();
+            refused.run(steps).unwrap();
+            assert!(refused.recorded().is_err(), "the record is refused, not read as empty");
+            assert!(refused.without_record().is_err(), "a Word sheds its record only unrun");
+            let mut forward = open(&opening).without_record().unwrap();
+            let before = (forward.ticks(), forward.clock().clone(), forward.change().unwrap(), forward.is_ended());
+            assert!(forward.forward(&phases).is_err(), "the forward word reads its record");
+            let after = (forward.ticks(), forward.clock().clone(), forward.change().unwrap(), forward.is_ended());
+            assert_eq!(before, after, "refused before any tick runs: count, clock, change and end unchanged");
+            // The carry of a Word ended at its last junction: the live fold keeps that crossing exactly.
+            let mut ended_recorded = open(&opening);
+            let mut ended_live = open(&opening).without_record().unwrap();
+            for word in [&mut ended_recorded, &mut ended_live] {
+                word.run(steps - 1).unwrap();
+                word.last_junction().unwrap();
+            }
+            assert!(ended_recorded.is_ended() && ended_live.is_ended());
+            assert_eq!(ended_live.reception_end().unwrap(), ended_recorded.reception_end().unwrap());
+            assert_eq!(
+                WordBalance::of(&ended_live.released().unwrap()),
+                WordBalance::of(&ended_recorded.released().unwrap())
+            );
+            let mut refused = open(&opening).without_record().unwrap();
+            assert!(
+                crate::hnn::word::continuation::MaterialTangent::held_opening(
+                    &refused,
+                    theta.commit(),
+                    crate::hnn::word::continuation::MaterialDirection {
+                        contact: 0,
+                        storage: Some(ExactRatMatrix::identity(2).unwrap()),
+                        stiffness: None,
+                        dissipation: None,
+                    },
+                )
+                .is_err(),
+                "a material tangent follows a recording Word"
+            );
+            assert!(refused.admit_recording(0, 0, None).is_err(), "a recording keeps its record");
+            refused.run(steps).unwrap();
+            let covector = credit_l.ratio.covector().unwrap();
+            assert!(
+                refused
+                    .pull_back_full(
+                        &covector,
+                        FieldMaterial::receiving_map(&theta, phases.ring()).unwrap(),
+                        &current.lift()[phases.ring()],
+                        &phases,
+                    )
+                    .is_err(),
+                "the reverse sweep reads a recording Word"
+            );
+            carry = Some(carry_out);
+            let _ = round;
+        }
     }
 
     /// **The live columns equal the columns advanced from the recorded ticks, exactly.** Each Word

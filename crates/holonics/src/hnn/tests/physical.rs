@@ -116,7 +116,7 @@ fn source_observer_full_state_identity_and_joined_adjoint_at_actual_clocks() {
             (2, 1, 11)
         ]
     );
-    assert!(word.field_balances().iter().all(|b| b.closes()));
+    assert!(word.field_balances().unwrap().iter().all(|b| b.closes()));
     for i in 0..8 {
         let mut covector = vec![Rat::zero(); 8];
         covector[i] = integer(1);
@@ -385,7 +385,7 @@ fn source_observer_same_carrier_normal_comparison_preserves_carry_and_withholds_
     );
     assert_eq!(continued.prediction().carry.ticks, 6);
     assert!(continued.prediction().reads.iter().all(|r| r.tick == 6));
-    assert!(continued.prediction().balances.iter().all(|b| b.closes()));
+    assert!(continued.prediction().balances.whole().unwrap().iter().all(|b| b.closes()));
     assert!(continued.prediction().opening.closes() && continued.prediction().word.closes());
     let a = at_rest
         .observe(&taught.material, &later, &[false, false, true, false])
@@ -625,7 +625,7 @@ fn four_station_pair_coordinate_retains_carry_and_has_a_matched_source_dependent
         let received = resident.receive_sparse(&damaged, &receiving, |_, _| None).unwrap();
         println!("four-station current continuing probe {index} whole_role_ns={}", started.elapsed().as_nanos());
         assert!(matches!(received.comparison, Ok(None)));
-        assert!(received.prediction.balances.iter().all(|b| b.closes()));
+        assert!(received.prediction.balances.whole().unwrap().iter().all(|b| b.closes()));
         let before = predict_sparse_by_field(&field, &producing, &current, &damaged, &common, &phases).unwrap().finish();
         let after = predict_sparse_by_field(&field, &learned, &current, &damaged, &common, &phases).unwrap().finish();
         if index == 0 { assert_eq!(received.prediction, after); }
@@ -785,7 +785,7 @@ fn four_station_sparse_pair_return_at_nonzero_source_phase_matches_its_applied_d
     assert_eq!(next.prediction.carry.ticks, received.prediction.carry.ticks + 3);
     assert_eq!(resident.constitution(), &learned);
     assert_eq!(resident.current(), &current);
-    assert!(next.prediction.balances.iter().all(|b| b.closes()));
+    assert!(next.prediction.balances.whole().unwrap().iter().all(|b| b.closes()));
     println!("nonzero-phase current consumer actual later Word role_ns={}", started.elapsed().as_nanos());
     // Exact state receipts are exterior test evidence, not retained event archives in the HNN.
     println!("nonzero-phase current consumer producing={producing:?}; entered={entered:?}; learned={learned:?}; pair={paired:?}; actual_next={:?}; no completion-domain or useful1/16acceptance", next.prediction);
@@ -908,7 +908,7 @@ fn the_resident_retains_the_learned_pair_and_reads_the_correlated_family_on_its_
     assert_eq!(domain.classes, union.into_iter().collect::<Vec<_>>());
     assert_eq!(blind.cells[1], RepairedCell::Released(2));
     assert!(blind.opening.closes() && blind.word.closes());
-    assert!(blind.balances.iter().all(|balance| balance.closes()));
+    assert!(blind.balances.whole().unwrap().iter().all(|balance| balance.closes()));
     println!("retained resident target-free whole output: {blind:?}");
 }
 
@@ -1022,7 +1022,7 @@ fn the_resident_certifies_the_applied_source_return_at_its_carried_clock_and_non
         assert_eq!(paired.receiving, dot(&covector.logits()[2], &delta));
         assert_eq!(paired.crossings[0].logit_move_squared, dot(&delta, &delta));
         assert!(matched.opening.closes() && matched.word.closes());
-        assert!(matched.balances.iter().all(|balance| balance.closes()));
+        assert!(matched.balances.whole().unwrap().iter().all(|balance| balance.closes()));
         // The publication did not install the hypothetical source-perturbed state: the next
         // section enters on the original blind physical end and contemporary learned material.
         let next_entered = resident.opening().clone();
