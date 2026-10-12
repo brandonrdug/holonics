@@ -1,0 +1,15 @@
+   Compiling holonics v0.1.0 (/home/b/Workspaces/holonics/.local/wt/ring-columns-20261012/crates/holonics)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 31.02s
+     Running unittests src/lib.rs (.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+running 8 tests
+test hnn::tests::recording::a_held_recording_refuses_the_consumers_without_its_transport ... ok
+test hnn::tests::recording::a_failed_recorded_refine_leaves_the_recording_carry_and_slots_unchanged ... ok
+test hnn::tests::recording::a_recorded_tick_that_fails_partway_publishes_no_carry_receipt_or_release ... ok
+recorded compare: landed ["ReceivingMap(2)/Map η=1"]; vanished []
+test hnn::tests::recording::a_recorded_ring_runs_the_standalone_port_and_its_circulation_closes ... ok
+test hnn::tests::recording::a_recording_refuses_every_mismatch_before_any_change ... ok
+test hnn::tests::recording::a_recording_continues_across_words_on_the_standalone_trajectory ... ok
+test hnn::tests::recording::a_recorded_compare_deposits_its_ring_families_through_the_forward_return ... ok
+test hnn::tests::recording::a_recorded_refine_freezes_its_carrier_and_only_w_phys_learns ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 1371 filtered out; finished in 23.82s
+exit 0 wall_ms 54934

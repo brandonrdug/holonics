@@ -180,3 +180,16 @@ corrected. No code changed after the reads.
 Changed test families: one new test (the pairing), and the population readings' print lines (`swept ticks` in
 place of `forcing columns`). No assertion was changed. After these reads, documentation-only changes were made
 before the commit (the ring and reference docs, the atlas row, the record). No code changed after the reads.
+
+## M2b repair: the recorded successor re-read (record §5f; development reads at `354924bd5`; filtered excerpts)
+
+| Read | Deadline | Measured wall | Result |
+|---|---|---|---|
+| recording module (`m2b_successor_read/recording_read.txt`) | 600 s | 54,934 ms | 8 passed, the strengthened regression asserted: nonzero pressure; the receiving map moved; the published successor's re-read faces equal a fresh recorded refine of the same opening, recording and pressure on the successor, and differ from the ordinary undriven read; the later recorded face differs from the no-deposit counterfactual at the same recording point |
+| the dropped-kept-read compare (`m2b_successor_read/after_read.txt`) | 600 s | 16,086 ms | pass: a recorded compare after a deposit re-reads its slot's passage and deposits again; the recording point unchanged |
+| gate 1 (`m2b_successor_read/gate_tail.txt`) | 900 s | 43,776 ms | ok |
+| full lib suite (`m2b_successor_read/suite.txt`) | 2,700 s | 663,621 ms | 1,379 passed, 0 failed, 1 ignored |
+
+Changed test families: the M2b recording test's assertions (strengthened, nothing weakened) and one new test.
+At `354924bd5` the `ring_parity` test module had lost its `#[cfg(test)]` to an insertion above it. It compiled
+into non-test builds as unused thread-locals, with no effect on any reading. The gain pin restores it.
