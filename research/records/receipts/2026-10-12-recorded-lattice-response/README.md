@@ -32,7 +32,12 @@ general pressure differential, broad material-family transport, device or new fo
 acceptance follows. Cold continuation is after explicit forgetting of the old receiving
 response future.
 
-Full library regression remains pending in this source seal. Corpus cost/exposure
+Full library regression passed 1,424 tests with zero failures and three ignored at
+the identical science extent. Wall time is 453,694,059,549 ns against the fixed
+540,000 ms forecast/deadline; cgroup peak 1,136,111,616 bytes, child maximum RSS
+1,037,144 KiB, and no memory event. Exact measured/projected ratio:
+453694059549/540000000000. Complete terminal evidence is in `full-v12/` and
+`FULL_ACCEPTANCE.json`. Corpus cost/exposure
 requires the actual full 29-class resident and measured exact-column growth; the
 prefix comparison option is a partial diagnostic with an unobserved suffix.
 

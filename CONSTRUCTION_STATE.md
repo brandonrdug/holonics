@@ -36,7 +36,8 @@ recorded arrival still imposed another source's symbolic unit clock. Its
 corrected caller then passed all seven bounded input tests and 30 recorded
 tests, with check/lints/77 doctests at the same immutable source. The
 [sealed receipt](research/records/receipts/2026-10-12-recorded-lattice-response/README.md)
-preserves the failed snapshots. Full library regression remains pending.
+preserves the failed snapshots. Full library regression passed 1,424 tests,
+zero failures and three ignored at the same science extent.
 The old phased consumer, incident-pressure transfer, arbitrary packet shape,
 active-J cold restoration, content capacity and useful output retain separate
 obligations. No broad training or device acceptance is claimed.

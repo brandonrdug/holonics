@@ -1,0 +1,47 @@
+{
+  "files": [
+    {
+      "file": "CONFIG.json",
+      "raw_sha256": "59ee967c2fd7d9b7a124c6736179a63a4b58b1f0dfa43bad89e2f29934695672",
+      "sanitized_sha256": "59ee967c2fd7d9b7a124c6736179a63a4b58b1f0dfa43bad89e2f29934695672",
+      "raw_bytes": 502,
+      "sanitized_bytes": 502
+    },
+    {
+      "file": "PIN.json",
+      "raw_sha256": "0261e76d792d2369c827276c091951dfdf31faf24b074b70ded8be83b3f8b789",
+      "sanitized_sha256": "0261e76d792d2369c827276c091951dfdf31faf24b074b70ded8be83b3f8b789",
+      "raw_bytes": 47988,
+      "sanitized_bytes": 47988
+    },
+    {
+      "file": "RESULT.json",
+      "raw_sha256": "e8e13ff67fb3f72c8171dc932f737ca5d6befdfc6877e226cfe816c7048250c7",
+      "sanitized_sha256": "e8e13ff67fb3f72c8171dc932f737ca5d6befdfc6877e226cfe816c7048250c7",
+      "raw_bytes": 897,
+      "sanitized_bytes": 897
+    },
+    {
+      "file": "check.log",
+      "raw_sha256": "38b2be3dbcbc67e08f081ce262fba45abca62bbe575478583eb92a206bb8d578",
+      "sanitized_sha256": "8093c33f07e4d421bd7b1b44deef702e0fd08e34193e46a6e22abfc887eda331",
+      "raw_bytes": 136673,
+      "sanitized_bytes": 136624
+    },
+    {
+      "file": "run.py",
+      "raw_sha256": "6d8bc85f6f39afda90e8abfb4759866780859b65cb3092e4a80802f1d8ed490f",
+      "sanitized_sha256": "7f84b8b0fc41278ffb9e9d153558e538a4239b97552e87dd18a3acfba4a69b9a",
+      "raw_bytes": 2201,
+      "sanitized_bytes": 2137
+    },
+    {
+      "file": "commands.py",
+      "raw_sha256": "f2d3803dc33ae2bcf843319fc5e0a24d72c5e4faef26960ea672ae4358a3ce8b",
+      "sanitized_sha256": "f2d3803dc33ae2bcf843319fc5e0a24d72c5e4faef26960ea672ae4358a3ce8b",
+      "raw_bytes": 348,
+      "sanitized_bytes": 348
+    }
+  ],
+  "scope": "synthetic native library regression; checkout paths only sanitized, originals retained"
+}

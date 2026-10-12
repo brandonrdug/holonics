@@ -193,4 +193,7 @@ wall reading is 149,533,664,729 ns against 180,000,000,000 ns, cgroup peak
 4,075,864,064 bytes, and no memory event. The exact source extent and complete
 sanitized wrappers/logs are in the
 [native receipt](receipts/2026-10-12-recorded-lattice-response/README.md).
-Full library regression and whole-packet corpus consumption remain separate.
+Full library regression then passed 1,424 tests, zero failures and three ignored
+at the identical science extent: 453,694,059,549 ns against 540,000,000,000 ns,
+cgroup peak 1,136,111,616 bytes, no memory event. Whole-packet corpus consumption
+remains a separate open join.
