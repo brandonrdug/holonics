@@ -586,10 +586,29 @@ and its rate `ω`. The step is linear in its right side, so the column law is th
     and slices and the receiving map. No gain step lands in this one deposit: the gains stay at `1`.
   - The recorded ring's resonator is unmoved, and a gain step lands exactly when the published gains move.
 
-**What this does not claim.** No gain has landed yet on a recorded resident: the steps are staged and
-certified, and their size at this fixture's grain does not land. Lengthened memory is a measurement for the
-one-utterance read, not a claim of this pin. A gain whose modes the receiver does not read returns exactly
-zero, as it must; that is the receiver's kernel, not a defect.
+**Why the pumped ring's gains did not land.** They were held, not refused for size. The certified step
+holds a pumped ring's gain families: its pumped stiffness has no certified storage growth along a gain's
+ray (the pumped medium's reach, `Constitution::certify_steps`). The deposit reading names them in
+`pumped.held`, and the test now asserts that all four are held.
+
+**A gain lands, and the later perception moves**
+(`a_recorded_resident_lands_an_unpumped_free_rings_gains`, asserted). The setup is the element fixture with
+both rings' resonators unpumped, so they are certified passive and no pumped reach holds their gains.
+- The second recorded slot's compare stages the free ring's gains.
+- The deposit, read through the recorded successor, lands the stiffness gain at `η = 4`, so `g_K` goes from
+  `1` to `129/128`. It also lands the free ring's element map, passive factor and slices and the receiving
+  map.
+- The storage and dissipation steps vanish below the lattice and are kept as exact remainders.
+- The next recorded slot's face differs from the same three slots read without the deposit, at the same
+  recording point.
+
+**What this does not claim.**
+- A pumped ring's gains stay held until the pumped medium's reach is certified along a gain's ray. That
+  certificate is the next law for parametron memory.
+- The landing is one deposit on one fixture. Lengthened memory over an utterance is the one-utterance
+  read's measurement, not a claim of this pin.
+- A gain whose modes the receiver does not read returns exactly zero, as it must: that is the receiver's
+  kernel, not a defect.
 
 ## 6. Lessons named
 

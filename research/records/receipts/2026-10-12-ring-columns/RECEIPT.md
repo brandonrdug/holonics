@@ -205,3 +205,6 @@ into non-test builds as unused thread-locals, with no effect on any reading. The
 
 Between the first and final module reads, probes were added and removed and the two new tests took their final
 shape; the suite and the final module read ran on the committed source.
+| the gain landing (`gains/landing_read.txt`, after `69e01d1ac`; tests only) | 600 s | 27,231 ms | 17 passed: the pumped free ring's 4 gains are asserted held by the pumped reach; the unpumped free ring's stiffness gain lands, `1 → 129/128`, through the recorded successor, and the later recorded face moves against the no-deposit counterfactual at the same recording point |
+
+The landing commit changes tests only (the library source is `69e01d1ac`'s), so its suite is not rerun.

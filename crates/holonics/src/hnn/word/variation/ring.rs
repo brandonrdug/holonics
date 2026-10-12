@@ -1448,6 +1448,94 @@ mod tests {
         assert_eq!(FieldMaterial::ring_resonator(resident.constitution(), recorded).cloned(), recorded_before);
         let gain_landed = landed.iter().any(|step| step.starts_with(&format!("Resonator({free})")));
         assert_eq!(gain_landed, free_after != free_before, "a landed gain step is the published gain movement");
+        // The free ring is pumped: the pumped medium's reach holds its gain families, since its pumped
+        // stiffness has no certified storage growth along a gain's ray (the certificate's own law).
+        let held = &deposited.deposit.pumped.as_ref().expect("a pumped ring's reach is read").held;
+        println!("recorded resident: held {held:?}");
+        assert!(
+            (0..4).all(|k| held.contains(&(Locus::Resonator(free), crate::hnn::constitution::Family::Resonator(k)))),
+            "the pumped ring's gains are held, not stepped"
+        );
+        assert!(!gain_landed);
+    }
+
+    /// **A recorded resident lands an unpumped free ring's gains and its later perception moves** (record
+    /// §5h): the element fixture with both rings' resonators declared unpumped (certified passive, so no
+    /// pumped reach holds them). The second recorded slot's compare stages the free ring's gains; the
+    /// deposit, read through the recorded successor, publishes a gain movement; and the next recorded
+    /// slot's face differs from the same three slots read without the deposit, at the same recording point.
+    #[test]
+    fn a_recorded_resident_lands_an_unpumped_free_rings_gains() {
+        use crate::hnn::constitution::{Constitution, FactorGradient, Locus};
+        use crate::hnn::port::ExecutionPort;
+        use crate::hnn::reference::{Reception, RecordingDeclaration, Reference};
+        use crate::hnn::tests::support::encoded;
+        use crate::hnn::wave::MatchedWave;
+        use crate::hnn::word::Absorption;
+        let (field, theta, current) = element_fixture();
+        let field = field.with_exact_word();
+        let recorded = field.sources()[0];
+        let free = (0..field.rings().len()).find(|g| *g != recorded).unwrap();
+        let unpumped = |width: usize, d: Rat| {
+            crate::hnn::ring::ResonatorMaterial::new(
+                ExactRatMatrix::identity(width).unwrap(),
+                ExactRatMatrix::identity(width).unwrap().scaled(&rat(1, 8)),
+                ExactRatMatrix::identity(width).unwrap().scaled(&d),
+                None,
+            )
+            .unwrap()
+        };
+        let mut theta = theta;
+        for (g, d) in [(recorded, rat(1, 16)), (free, rat(1, 32))] {
+            let width = ConstitutionRead::passive_factor(&theta, g).rows();
+            theta = theta.with_ring_resonator(&field, g, unpumped(width, d)).unwrap();
+        }
+        let reference = Reference::campaign_one().with_reception(Reception::Carry(Absorption::Nothing));
+        let operands = crate::hnn::propagation::Operands::at_cut(&field, &theta, &current).unwrap();
+        let port = operands.resonators()[recorded].clone().unwrap();
+        let pressures: Vec<Rat> = (0..64i64).map(|n| rat((n * 7919 % 4001) - 2000, 1 << 12)).collect();
+        let wave = MatchedWave::new(port.admittance().clone(), port.hop().clone(), pressures).unwrap();
+        let bind = RecordingDeclaration { ring: recorded, coordinate: 0, lattice: None };
+        let mount = |theta: Constitution| reference.mount_with(&field, &current, theta).unwrap();
+        let mut resident = mount(theta.clone());
+        let phases = resident.admitted()[0].clone();
+        let per_slot = phases.junction_steps() - 1;
+        reference.refine_recorded(&mut resident, &phases, &wave, 0, Some(bind)).unwrap();
+        let (id, _) = reference.refine_recorded(&mut resident, &phases, &wave, per_slot, None).unwrap();
+        let (staged, compared) = reference.compare(&mut resident, id, &encoded(&field, &[1, 0])).unwrap();
+        let staged_gains = compared
+            .deposit
+            .factors()
+            .iter()
+            .filter(|step| matches!(step.gradient, FactorGradient::Resonator { ring, .. } if ring == free))
+            .count();
+        assert!(staged_gains > 0, "the free ring's gains stage factor steps");
+        let before = FieldMaterial::ring_resonator(resident.constitution(), free).unwrap().gains().clone();
+        let deposited = reference.deposit(&mut resident, staged).unwrap();
+        let after = FieldMaterial::ring_resonator(resident.constitution(), free).unwrap().gains().clone();
+        let landed: Vec<String> = deposited
+            .deposit
+            .steps
+            .iter()
+            .filter(|(locus, step)| !deposited.deposit.vanished.contains(&(*locus, step.family)))
+            .map(|(locus, step)| format!("{locus:?}/{:?} η={}", step.family, step.step.step))
+            .collect();
+        println!("unpumped free ring: landed {landed:?}; vanished {:?}", deposited.deposit.vanished);
+        println!("unpumped free ring: gains {before:?} -> {after:?}");
+        assert!(
+            landed.iter().any(|step| step.starts_with(&format!("Resonator({free})"))),
+            "a free ring's gain step lands"
+        );
+        assert_ne!(after, before, "the published gains move");
+        assert!(!deposited.deposit.loci.contains(&Locus::Resonator(recorded)));
+        // The later perception: the next recorded slot, against the same three slots without the deposit.
+        let (_, later) = reference.refine_recorded(&mut resident, &phases, &wave, 2 * per_slot, None).unwrap();
+        let mut held = mount(theta);
+        reference.refine_recorded(&mut held, &phases, &wave, 0, Some(bind)).unwrap();
+        reference.refine_recorded(&mut held, &phases, &wave, per_slot, None).unwrap();
+        let (_, held_later) = reference.refine_recorded(&mut held, &phases, &wave, 2 * per_slot, None).unwrap();
+        assert_eq!(held.recording(), resident.recording(), "the same recording point");
+        assert_ne!(later.forward.present(), held_later.forward.present(), "the later recorded face reflects the deposit");
     }
 
     #[test]
