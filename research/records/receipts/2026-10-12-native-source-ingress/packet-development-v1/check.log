@@ -1,0 +1,112 @@
+stage start cargo check --workspace --all-targets
+    Checking thiserror v2.0.19
+   Compiling holonics-cuda v0.1.0 (<producer>/.local/takeover-01a130a8/packet-development-v1/source/crates/holonics-cuda)
+    Checking holonics v0.1.0 (<producer>/.local/takeover-01a130a8/packet-development-v1/source/crates/holonics)
+error[E0282]: type annotations needed
+    --> crates/holonics/src/hnn/reference.rs:1290:13
+     |
+1290 |             Ok(ingress::RecordedSourceBinding {
+     |             ^^ cannot infer type of the type parameter `E` declared on the enum `Result`
+     |
+help: consider specifying the generic arguments
+     |
+1290 |             Ok::<RecordedSourceBinding, E>(ingress::RecordedSourceBinding {
+     |               ++++++++++++++++++++++++++++
+
+error[E0283]: type annotations needed
+    --> crates/holonics/src/hnn/reference.rs:1290:13
+     |
+1290 |             Ok(ingress::RecordedSourceBinding {
+     |             ^^ cannot infer type of the type parameter `E` declared on the enum `Result`
+1291 |                 moment: issuer.reissued(binding.moment)?,
+     |                                                        - type must be known at this point
+     |
+note: multiple `impl`s satisfying `_: From<hnn::HnnError>` found
+    --> crates/holonics/src/hnn/encoding.rs:181:1
+     |
+ 181 | impl From<HnnError> for EncodingError {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: crates/holonics/src/hnn/moment.rs:2789:1
+     |
+2789 | impl From<HnnError> for DyadRefusal {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: crates/holonics/src/hnn/paired.rs:649:1
+     |
+ 649 | impl From<HnnError> for PairedDefect {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: crates/holonics/src/hnn/word/continuation.rs:1659:1
+     |
+1659 | impl From<HnnError> for LandingRefusal {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: crates/holonics/src/holarchy/terrain/mod.rs:139:1
+     |
+ 139 | impl From<HnnError> for TerrainError {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: crates/holonics/src/receiver/population.rs:376:1
+     |
+ 376 | impl From<HnnError> for PopulationError {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: consider specifying the generic arguments
+     |
+1290 |             Ok::<RecordedSourceBinding, E>(ingress::RecordedSourceBinding {
+     |               ++++++++++++++++++++++++++++
+
+error[E0283]: type annotations needed
+    --> crates/holonics/src/hnn/reference.rs:1290:13
+     |
+1290 |             Ok(ingress::RecordedSourceBinding {
+     |             ^^ cannot infer type of the type parameter `E` declared on the enum `Result`
+1291 |                 moment: issuer.reissued(binding.moment)?,
+     |                                                        - type must be known at this point
+     |
+note: multiple `impl`s satisfying `_: From<hnn::HnnError>` found
+    --> crates/holonics/src/hnn/encoding.rs:181:1
+     |
+ 181 | impl From<HnnError> for EncodingError {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: crates/holonics/src/hnn/moment.rs:2789:1
+     |
+2789 | impl From<HnnError> for DyadRefusal {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: crates/holonics/src/hnn/paired.rs:649:1
+     |
+ 649 | impl From<HnnError> for PairedDefect {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: crates/holonics/src/hnn/word/continuation.rs:1659:1
+     |
+1659 | impl From<HnnError> for LandingRefusal {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: crates/holonics/src/hnn/tests/contact_residual.rs:43:1
+     |
+  43 | impl From<HnnError> for Refusal {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: crates/holonics/src/holarchy/terrain/mod.rs:139:1
+     |
+ 139 | impl From<HnnError> for TerrainError {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: crates/holonics/src/receiver/population.rs:376:1
+     |
+ 376 | impl From<HnnError> for PopulationError {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: consider specifying the generic arguments
+     |
+1290 |             Ok::<RecordedSourceBinding, E>(ingress::RecordedSourceBinding {
+     |               ++++++++++++++++++++++++++++
+
+Some errors have detailed explanations: E0282, E0283.
+For more information about an error, try `rustc --explain E0282`.
+error: could not compile `holonics` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `holonics` (lib test) due to 2 previous errors
+stage exit 101 wall_ns 15180604896

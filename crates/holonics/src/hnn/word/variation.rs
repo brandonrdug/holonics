@@ -555,6 +555,14 @@ impl HeldContactVariation {
             .cloned()
             .map(|chi| match word.opened_on.as_ref() {
                 Some(WordOpening::Received { absorption: Absorption::Complete, .. }) => zeroed(&chi),
+                Some(WordOpening::Received { absorption: Absorption::Nothing, .. })
+                    if word.recording.is_some() => {
+                    let ring = word.recording.as_ref().expect("matched above").ring;
+                    let recorded_storage = chi.storage[ring].clone();
+                    let mut interior = interior_of(word.field, chi);
+                    interior.storage[ring] = recorded_storage;
+                    interior
+                }
                 Some(_) => interior_of(word.field, chi),
                 None => chi,
             })

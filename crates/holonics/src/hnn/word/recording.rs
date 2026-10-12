@@ -514,6 +514,48 @@ impl<'c> Word<'c> {
         )?;
         Ok(word)
     }
+
+    /// Continue an already source-admitted recorded point without projecting source storage
+    /// or imposing a moment again. The canonical input regenerates its actual new opening
+    /// splits; the recording restores its own uninterrupted remainders. This is a zero-tick
+    /// opening, separate from the source-imposition entry below.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn continue_recorded_reception_prepared(
+        field: &'c Field,
+        constitution: &dyn crate::hnn::field::FieldMaterial,
+        current: &Current,
+        charts: &mut Charts,
+        carry: &ReceptionCarry,
+        recording: &RecordingCarry,
+        prepared: &mut crate::hnn::propagation::PreparedOperands,
+    ) -> Result<(Self, EndChange), HnnError> {
+        if carry.ticks != recording.ticks() || !carry.fits(field) {
+            return Err(HnnError::Unadmitted {
+                reason: "a recorded pressure continuation keeps its actual full carried point and clock",
+            });
+        }
+        let mut next_charts = charts.clone();
+        let mut next_prepared = prepared.clone();
+        let operands = next_prepared.prepare(field, constitution, current, &mut next_charts,
+            Some(crate::hnn::propagation::PreparedRecording {
+                ring: recording.ring(), coordinate: recording.coordinate(), lattice: recording.lattice(),
+            }))?.0;
+        let conductances: Vec<_> = operands.contacts().iter().map(|c| c.conductance().clone()).collect();
+        let capacities: Vec<_> = operands.contacts().iter().map(|c| c.forms().0).collect();
+        let resonators: Vec<_> = operands.resonators().iter()
+            .map(|r| r.as_ref().map(|r| r.material().forms().0)).collect();
+        let admitted = carry.crossed(&conductances, &capacities, &resonators)?;
+        if admitted != carry.change {
+            return Err(HnnError::Unadmitted {
+                reason: "recorded pressure continuation consumes the already admitted canonical material and references",
+            });
+        }
+        let nothing: Vec<_> = field.rings().iter().map(|ring| vec![Rat::zero(); ring.width()]).collect();
+        let word = Self::continuing_recorded(field, operands, &admitted, &nothing, recording)?;
+        *charts = next_charts;
+        *prepared = next_prepared;
+        Ok((word, admitted))
+    }
 }
 
 /// [definition; agent-inferred] **How a recorded reception opens** ([`Word::open_received_recorded`]):

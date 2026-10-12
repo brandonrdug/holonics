@@ -61,7 +61,7 @@ use num_traits::{One, ToPrimitive, Zero};
 use crate::aeon::Reading;
 use crate::hnn::HnnError;
 use crate::hnn::encoding::Encoded;
-use crate::hnn::field::Field;
+use crate::hnn::field::{Current, Field, ReceiverDeclaration};
 use crate::hnn::realization::indexed;
 use crate::hnn::receiving::ReceivingRead;
 use crate::ratio::algebraic::{
@@ -265,6 +265,159 @@ pub struct TargetPhases {
     pub phases: Vec<Rat>,
 }
 
+/// An actual delivered target occurrence, before expression in a receiving frame. The absolute
+/// turn is the original packet's selectively advanced receiving lift divided by its period.
+/// No target occurrence or phase exists at an absent receiving station.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TargetObservation {
+    class: usize,
+    absolute_turn: Rat,
+}
+
+impl TargetObservation {
+    pub fn class(&self) -> usize { self.class }
+
+    pub fn absolute_turn(&self) -> &Rat { &self.absolute_turn }
+}
+
+/// A delivered packet region expressed in one actual receiver frame. This binds a field,
+/// receiving declaration and Current, not a native Word, pressure passage, recording clock or
+/// producing cut. Those bindings belong to the consuming Word/HeldRun relation.
+///
+/// [definition; agent-inferred] If the original absolute target turn is `a_j` and this frame's
+/// winding is `w_P`, its local target phase is `a_j - w_P`: `w_P + phi_j = a_j` exactly. Re-expression
+/// never restarts the packet's selective clock. There are `A` stations, with `Some` for actual
+/// occurrences and `None` for the tail's absent observations; no class or phase pads the tail.
+#[derive(Debug)]
+pub struct FramedTargetRegion<'f> {
+    field: &'f Field,
+    receiver: ReceiverDeclaration,
+    frame: Current,
+    packet: Encoded,
+    occurrences: std::ops::Range<usize>,
+    branch: BigInt,
+    observations: Vec<Option<TargetObservation>>,
+}
+
+impl FramedTargetRegion<'_> {
+    /// The original packet's actual occurrence range, independent of the comparison mask.
+    pub fn occurrences(&self) -> std::ops::Range<usize> { self.occurrences.clone() }
+
+    /// The actual region, with its original source incidence, chart, decoder and fibre.
+    pub fn packet(&self) -> &Encoded { &self.packet }
+
+    pub fn receiver(&self) -> &ReceiverDeclaration { &self.receiver }
+
+    pub fn frame(&self) -> &Current { &self.frame }
+
+    pub fn branch(&self) -> &BigInt { &self.branch }
+
+    pub fn observations(&self) -> &[Option<TargetObservation>] { &self.observations }
+
+    /// The observed target's phase in this receiving frame; absent stations have none.
+    pub fn relative_phase(&self, station: usize) -> Option<Rat> {
+        self.observations.get(station)?.as_ref()
+            .map(|target| &target.absolute_turn - Rat::from_integer(self.branch.clone()))
+    }
+
+    /// Check the actual receiver-frame triple before a native consumer reads this region. Equal
+    /// Current values alone are no authority for another pressure/clock/Word producer.
+    pub fn admit_receiver_frame(
+        &self, field: &Field, current: &Current, receiver: &ReceiverDeclaration,
+    ) -> Result<(), HnnError> {
+        if field != self.field || current != &self.frame || receiver != &self.receiver {
+            return Err(HnnError::Unadmitted {
+                reason: "the target region keeps its actual field, receiving declaration and Current frame",
+            });
+        }
+        admit_target_frame(field, current, receiver)
+    }
+}
+
+/// The original packet's exact phase projection, bounded by one receiving region in addition to
+/// the borrowed packet. It holds no past native motion, pressure, response column or material.
+///
+/// [definition; agent-inferred] The cursor takes exhaustive receiver windows, including the tail.
+/// Every delivered occurrence advances its original selective clock, whether it will be compared
+/// or masked and whether later score/publication succeeds. Frame/range/occurrence admission is
+/// staged first; a malformed or foreign receiver frame consumes nothing. This projection does
+/// not itself ingest a packet into a resident or govern the medium's delivery timing.
+pub struct PacketPhaseCursor<'f, 'p> {
+    field: &'f Field,
+    packet: &'p Encoded,
+    receiver: ReceiverDeclaration,
+    target_current: Current,
+    offset: usize,
+}
+
+fn admit_target_frame(
+    field: &Field, current: &Current, receiver: &ReceiverDeclaration,
+) -> Result<(), HnnError> {
+    if !field.receivers().contains(receiver) || receiver.aperture == 0 {
+        return Err(HnnError::Unadmitted {
+            reason: "a target frame uses an actual declared receiver with a nonempty aperture",
+        });
+    }
+    Current::at(field, current.lift().to_vec())?;
+    current.winding(field, receiver.ring)?;
+    Ok(())
+}
+
+impl<'f, 'p> PacketPhaseCursor<'f, 'p> {
+    pub fn open(
+        field: &'f Field, packet: &'p Encoded, delivery_frame: &Current,
+        receiver: &ReceiverDeclaration,
+    ) -> Result<Self, HnnError> {
+        admit_target_frame(field, delivery_frame, receiver)?;
+        field.admit(packet)?;
+        Ok(Self { field, packet, receiver: receiver.clone(),
+            target_current: delivery_frame.clone(), offset: 0 })
+    }
+
+    /// Number of actual delivered occurrences projected, never the number compared or landed.
+    pub fn offset(&self) -> usize { self.offset }
+
+    /// The reached original packet clock. A comparison failure never restores an earlier clock.
+    pub fn target_current(&self) -> &Current { &self.target_current }
+
+    /// Project the next receiver window on an explicit actual field/current/declaration frame.
+    /// Its occurrence range is the next span of `receiving_windows(N, A)`; fetching input, native
+    /// Words and publication are separate operations. All fallible checks precede cursor commit.
+    pub fn next_region(
+        &mut self, field: &Field, frame: &Current, receiver: &ReceiverDeclaration,
+    ) -> Result<Option<FramedTargetRegion<'f>>, HnnError> {
+        if field != self.field || receiver != &self.receiver {
+            return Err(HnnError::Unadmitted {
+                reason: "a packet cursor keeps its actual field and receiving partition",
+            });
+        }
+        admit_target_frame(field, frame, receiver)?;
+        if self.offset == self.packet.len() { return Ok(None); }
+        let count = (self.packet.len() - self.offset).min(self.receiver.aperture);
+        let end = self.offset.checked_add(count).ok_or(HnnError::CountOverflow)?;
+        let occurrences = self.offset..end;
+        let packet = self.packet.part(occurrences.clone())?;
+        let branch = frame.winding(field, self.receiver.ring)?;
+        let period = BigInt::from(field.ring(self.receiver.ring).period());
+        let mut reached = self.target_current.clone();
+        let mut observations = vec![None; self.receiver.aperture];
+        for (station, occurrence) in occurrences.clone().enumerate() {
+            // Original packet indices and its original reached lift, not a rephased part.
+            reached.step(field, self.packet, occurrence)?;
+            observations[station] = Some(TargetObservation {
+                class: self.packet.cells()[occurrence].class(),
+                absolute_turn: Rat::new(reached.lift()[self.receiver.ring].clone(), period.clone()),
+            });
+        }
+        let region = FramedTargetRegion { field: self.field, receiver: self.receiver.clone(),
+            frame: frame.clone(), packet, occurrences, branch, observations };
+        region.admit_receiver_frame(field, frame, receiver)?;
+        self.target_current = reached;
+        self.offset = end;
+        Ok(Some(region))
+    }
+}
+
 /// **The target phases** of an epoch: the receiving ring's lift from the anchor `λ`, advanced by
 /// selective stepping over the encoded targets `t_0 … t_j` (with carries, as ingest would, without
 /// ingesting; a located route's digits and its squares at the consumer), read relative to the cut's
@@ -379,11 +532,46 @@ impl HolonRatio {
                 found: targets.len(),
             });
         }
-        let stations: Vec<usize> = (0..targets.len()).filter(|&j| compared[j]).collect();
+        let absolute_branch = Rat::from_integer(branch.clone());
+        let observations: Vec<_> = targets.iter().zip(target_phases).map(|(&class, phase)|
+            Some(TargetObservation { class, absolute_turn: &absolute_branch + phase })).collect();
+        Self::compare_observations(faces, &observations, branch, compared)
+    }
+
+    /// Compare actual observed targets in their bound receiver frame, preserving all `A` native
+    /// faces. `None` carries no target class or phase. A true mask on an absent observation is
+    /// refused; every unobserved or uncompared face has exactly zero covector.
+    ///
+    /// Numerically, selecting `n` station rows by `S` embeds their covector as `g_A = S^T g_n`;
+    /// a native consumer returns it by its actual response `H_A^T g_A`. This ratio constructs
+    /// that zero embedding; the native Word/HeldRun must bind and supply `H_A`.
+    pub fn compare_region(
+        faces: Faces, region: &FramedTargetRegion<'_>, compared: &[bool],
+    ) -> Result<Self, HnnError> {
+        Self::compare_observations(faces, &region.observations, &region.branch, compared)
+    }
+
+    fn compare_observations(
+        faces: Faces, observations: &[Option<TargetObservation>], branch: &BigInt,
+        compared: &[bool],
+    ) -> Result<Self, HnnError> {
+        if observations.len() != faces.faces.len() || compared.len() != faces.faces.len() {
+            return Err(HnnError::Shape { what: "observations per actual receiving phase",
+                expected: faces.faces.len(), found: observations.len() });
+        }
+        if observations.iter().zip(compared).any(|(target, &compare)| compare && target.is_none()) {
+            return Err(HnnError::Unadmitted {
+                reason: "an absent target observation has no compared class or phase",
+            });
+        }
+        let stations: Vec<usize> = (0..observations.len()).filter(|&j| compared[j]).collect();
+        let absolute_branch = Rat::from_integer(branch.clone());
         // Each receiving phase reads only its own face and target: the phases run together.
         let phases = indexed(stations.len(), |i| {
             let j = stations[i];
-            let (face, target, target_phase) = (&faces.faces[j], targets[j], &target_phases[j]);
+            let observed = observations[j].as_ref().expect("a compared observation was admitted");
+            let (face, target) = (&faces.faces[j], observed.class);
+            let target_phase = &observed.absolute_turn - &absolute_branch;
             let produced_phase = face
                 .phases
                 .get(target)
@@ -392,10 +580,10 @@ impl HolonRatio {
                     alphabet: face.phases.len(),
                 })?
                 .clone();
-            let gap = target_phase - &produced_phase;
+            let gap = &target_phase - &produced_phase;
             Ok(PhaseRatio {
                 target,
-                target_phase: target_phase.clone(),
+                target_phase,
                 produced_phase,
                 code_length: face.code_length(target)?,
                 excess: &gap * &gap / integer(2),
@@ -753,5 +941,181 @@ impl RatioCovector {
     /// The descent direction `−R⁻¹dR` at receiving phase `j`: the normal law's covector `g`.
     pub fn descent(&self, phase: usize) -> Vec<Rat> {
         self.logits[phase].iter().map(|x| -x).collect()
+    }
+}
+
+#[cfg(test)]
+mod packet_phase_tests {
+    use super::*;
+    use crate::hnn::receiving::receiving_windows;
+    use crate::hnn::tests::learning::chain;
+    use crate::hnn::tests::support::{encoded, small_field_of};
+
+    fn faces(stations: usize, classes: usize) -> Faces {
+        let reads: Vec<_> = (0..stations).map(|station| {
+            let logits = (0..classes).flat_map(|class| [
+                Rat::new(BigInt::from(class + station), BigInt::from(3)),
+                Rat::new(BigInt::from(class + 1), BigInt::from(5)),
+            ]).collect();
+            ReceivingRead::of_logits(logits, 16)
+        }).collect();
+        Faces::of_reads(&reads, 16).unwrap()
+    }
+
+    #[test]
+    fn packet_phase_regions_keep_original_turns_under_changing_receiving_frames() {
+        let field = chain();
+        let receiver = &field.receivers()[0];
+        let delivery = Current::at(&field, vec![BigInt::from(3), BigInt::from(2), BigInt::from(19)]).unwrap();
+        let packet = encoded(&field, &[0, 2, 1, 0, 3, 2, 0, 0, 2, 1, 3, 0, 2, 0, 1, 2, 0]);
+        let original = target_phases(&field, delivery.lift(), receiver.ring, &packet).unwrap();
+        let absolute: Vec<_> = original.phases.iter()
+            .map(|phase| Rat::from_integer(original.branch.clone()) + phase).collect();
+        assert!(absolute[0] > Rat::new(delivery.lift()[receiver.ring].clone(), BigInt::from(field.ring(receiver.ring).period())),
+            "the fixture must execute a selective carry through both lower rings");
+        let mut cursor = PacketPhaseCursor::open(&field, &packet, &delivery, receiver).unwrap();
+        let mut flattened = Vec::new();
+        let mut region_number = 0;
+        let mut prior_branch = None;
+        loop {
+            let frame = Current::at(&field, vec![BigInt::from(43 + region_number),
+                BigInt::from(37 + region_number), BigInt::from(211 + 7 * region_number)]).unwrap();
+            let Some(region) = cursor.next_region(&field, &frame, receiver).unwrap() else { break };
+            region.admit_receiver_frame(&field, &frame, receiver).unwrap();
+            assert_eq!(region.packet(), &packet.part(region.occurrences()).unwrap());
+            if let Some(branch) = prior_branch { assert_ne!(*region.branch(), branch); }
+            prior_branch = Some(region.branch().clone());
+            let restart = target_phases(&field, frame.lift(), receiver.ring, region.packet()).unwrap();
+            for (station, observed) in region.observations().iter().enumerate() {
+                let Some(observed) = observed else { continue };
+                assert_eq!(Rat::from_integer(region.branch().clone()) + region.relative_phase(station).unwrap(),
+                    *observed.absolute_turn());
+                assert_ne!(*observed.absolute_turn(),
+                    Rat::from_integer(restart.branch.clone()) + &restart.phases[station],
+                    "reslicing at the next producer clock would replace the original target clock");
+                flattened.push(observed.absolute_turn().clone());
+            }
+            region_number += 1;
+        }
+        assert_eq!(flattened, absolute);
+        assert_eq!(cursor.offset(), packet.len());
+        let mut reached = delivery.clone();
+        for occurrence in 0..packet.len() { reached.step(&field, &packet, occurrence).unwrap(); }
+        assert_eq!(cursor.target_current(), &reached);
+    }
+
+    #[test]
+    fn packet_phase_windows_exhaust_each_delivered_occurrence_including_the_tail() {
+        let field = chain();
+        let receiver = &field.receivers()[0];
+        let frame = Current::at(&field, vec![BigInt::from(3), BigInt::from(2), BigInt::from(7)]).unwrap();
+        for length in 0..18 {
+            let classes: Vec<_> = (0..length).map(|at| at % field.alphabet()).collect();
+            let packet = encoded(&field, &classes);
+            let mut cursor = PacketPhaseCursor::open(&field, &packet, &frame, receiver).unwrap();
+            let mut spans = Vec::new();
+            let mut observed = Vec::new();
+            while let Some(region) = cursor.next_region(&field, &frame, receiver).unwrap() {
+                assert_eq!(region.observations().len(), receiver.aperture);
+                assert_eq!(region.observations().iter().filter(|cell| cell.is_some()).count(), region.packet().len());
+                observed.extend(region.observations().iter().flatten().map(TargetObservation::class));
+                spans.push(region.occurrences());
+            }
+            assert_eq!(spans, receiving_windows(length, receiver.aperture).unwrap());
+            assert_eq!(observed, classes);
+            assert_eq!(cursor.offset(), length);
+        }
+    }
+
+    #[test]
+    fn packet_phase_projection_is_not_undone_by_masks_no_score_or_comparison_refusal() {
+        let field = chain();
+        let receiver = &field.receivers()[0];
+        let frame = Current::at_rest(&field);
+        let packet = encoded(&field, &[0, 1, 2, 3, 0, 1, 2]);
+        let mut cursor = PacketPhaseCursor::open(&field, &packet, &frame, receiver).unwrap();
+        let first = cursor.next_region(&field, &frame, receiver).unwrap().unwrap();
+        let masked = HolonRatio::compare_region(faces(receiver.aperture, field.alphabet()), &first,
+            &vec![false; receiver.aperture]).unwrap();
+        assert!(masked.stations().is_empty());
+        assert!(masked.covector().unwrap().logits().iter().flatten().all(Zero::is_zero));
+        assert_eq!(cursor.offset(), 2);
+        let unscored = cursor.next_region(&field, &frame, receiver).unwrap().unwrap();
+        assert_eq!(unscored.occurrences(), 2..4);
+        // This actual delivered projection receives no numerical comparison at all.
+        assert_eq!(cursor.offset(), 4);
+        let refused = cursor.next_region(&field, &frame, receiver).unwrap().unwrap();
+        assert!(HolonRatio::compare_region(faces(1, field.alphabet()), &refused, &[true]).is_err());
+        assert_eq!(cursor.offset(), 6);
+        let tail = cursor.next_region(&field, &frame, receiver).unwrap().unwrap();
+        assert_eq!(tail.occurrences(), 6..7);
+        assert!(HolonRatio::compare_region(faces(receiver.aperture, field.alphabet()), &tail, &[true, true]).is_err());
+        assert_eq!(cursor.offset(), packet.len());
+        assert!(cursor.next_region(&field, &frame, receiver).unwrap().is_none());
+    }
+
+    #[test]
+    fn packet_phase_sparse_tail_preserves_native_faces_and_zeroes_absent_return() {
+        let field = chain();
+        let receiver = &field.receivers()[0];
+        let frame = Current::at_rest(&field);
+        let packet = encoded(&field, &[0, 1, 2]);
+        let mut cursor = PacketPhaseCursor::open(&field, &packet, &frame, receiver).unwrap();
+        cursor.next_region(&field, &frame, receiver).unwrap().unwrap();
+        let tail = cursor.next_region(&field, &frame, receiver).unwrap().unwrap();
+        assert_eq!(tail.observations().iter().map(Option::is_some).collect::<Vec<_>>(), vec![true, false]);
+        assert!(tail.relative_phase(1).is_none());
+        let native = faces(receiver.aperture, field.alphabet());
+        let compared = HolonRatio::compare_region(native.clone(), &tail, &[true, false]).unwrap();
+        assert_eq!(compared.faces(), &native);
+        assert_eq!(compared.stations(), &[0]);
+        assert!(compared.covector().unwrap().logits()[1].iter().all(Zero::is_zero));
+        let actual = tail.observations()[0].as_ref().unwrap();
+        assert_eq!(compared.phases()[0].target, actual.class());
+        assert_eq!(compared.phases()[0].target_phase, tail.relative_phase(0).unwrap());
+        assert!(HolonRatio::compare_region(native, &tail, &[false, true]).is_err());
+    }
+
+    #[test]
+    fn packet_phase_foreign_or_malformed_frame_consumes_no_cursor_state() {
+        let field = chain();
+        let receiver = &field.receivers()[0];
+        let frame = Current::at_rest(&field);
+        let packet = encoded(&field, &[0, 2, 1]);
+        let mut cursor = PacketPhaseCursor::open(&field, &packet, &frame, receiver).unwrap();
+        let original_clock = cursor.target_current().clone();
+        let foreign = small_field_of(&[4], Vec::new(), 0, 4);
+        let foreign_frame = Current::at_rest(&foreign);
+        assert!(cursor.next_region(&foreign, &foreign_frame, &foreign.receivers()[0]).is_err());
+        assert!(cursor.next_region(&field, &foreign_frame, receiver).is_err());
+        let mut changed_receiver = receiver.clone();
+        changed_receiver.aperture += 1;
+        assert!(cursor.next_region(&field, &frame, &changed_receiver).is_err());
+        assert_eq!(cursor.offset(), 0);
+        assert_eq!(cursor.target_current(), &original_clock);
+        let first = cursor.next_region(&field, &frame, receiver).unwrap().unwrap();
+        assert_eq!(first.occurrences(), 0..receiver.aperture);
+        assert!(first.admit_receiver_frame(&foreign, &foreign_frame, &foreign.receivers()[0]).is_err());
+        let later = Current::at(&field, vec![BigInt::from(1), BigInt::from(2), BigInt::from(3)]).unwrap();
+        assert!(first.admit_receiver_frame(&field, &later, receiver).is_err());
+    }
+
+    #[test]
+    fn packet_phase_full_region_and_existing_full_comparison_have_the_same_law() {
+        let field = chain();
+        let receiver = &field.receivers()[0];
+        let frame = Current::at(&field, vec![BigInt::from(3), BigInt::from(2), BigInt::from(11)]).unwrap();
+        let packet = encoded(&field, &[0, 2]);
+        let mut cursor = PacketPhaseCursor::open(&field, &packet, &frame, receiver).unwrap();
+        let region = cursor.next_region(&field, &frame, receiver).unwrap().unwrap();
+        let native = faces(receiver.aperture, field.alphabet());
+        for mask in [[false, false], [true, false], [false, true], [true, true]] {
+            let original = HolonRatio::compare_partition(native.clone(),
+                &packet.classes_read().collect::<Vec<_>>(),
+                &target_phases(&field, frame.lift(), receiver.ring, &packet).unwrap(), &mask).unwrap();
+            let sparse = HolonRatio::compare_region(native.clone(), &region, &mask).unwrap();
+            assert_eq!(sparse, original);
+            assert_eq!(sparse.covector().unwrap(), original.covector().unwrap());
+        }
     }
 }

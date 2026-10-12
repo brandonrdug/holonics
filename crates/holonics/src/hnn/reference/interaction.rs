@@ -23,6 +23,9 @@ pub struct ForgottenReceivingResponse {
     pub variation: Option<crate::hnn::word::variation::VariationReading>,
     pub action: Option<crate::hnn::word::variation::ContactVariationAction>,
     pub linearization: Option<crate::hnn::word::variation::ContactLinearization>,
+    /// The native imposed-source continuation that is ended at the same boundary.
+    /// The source moment itself remains in the ordinary passage owners.
+    pub source: Option<(MomentId, Current)>,
 }
 
 impl Resident {
@@ -59,6 +62,11 @@ impl Resident {
         if self.held_contact_variation.is_some() {
             return Err(HnnError::Unadmitted {
                 reason: "this consumer has no transport or rebase for the held contact material variation",
+            });
+        }
+        if self.recorded_source.is_some() {
+            return Err(HnnError::Unadmitted {
+                reason: "this consumer has no transport for the bound native source continuation",
             });
         }
         self.admit_exact_current_point()
@@ -272,11 +280,13 @@ impl Resident {
             });
         }
         let variation = self.held_contact_variation.take();
+        let source = self.recorded_source.take().map(|binding| (binding.moment, binding.current));
         Ok(ForgottenReceivingResponse {
             chart: self.receiving_chart.take(),
             variation: variation.as_ref().map(|held| held.reading().clone()),
             action: variation.as_ref().map(|held| held.action()),
             linearization: variation.as_ref().map(|held| held.linearization()),
+            source,
         })
     }
 

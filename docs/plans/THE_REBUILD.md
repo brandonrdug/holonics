@@ -241,10 +241,18 @@ transpose, nonzero opening residual, zero-map observer movement, supported
 joint contact/observer publication and actual later lattice response. The
 reviewed science `4a91b59e` passes the exact-source required gate, 30 recorded
 controls, seven bounded-input tests and the full library regression: 1424
-passed, zero failed and three ignored. Complete-packet corpus learning still
-requires the ingress and phase join, actual full-field cost/exposure and its
-own acceptance. Broad corpus execution follows source review and measured
-cost; it does not follow from traversal, changed material or a larger budget.
+passed, zero failed and three ignored.
+
+The separate unscored source ingress checkpoint `8f787165` passes its named
+changed-law checks and exact immutable v3/v4 workspace/lint/77-doctest gate.
+Canonical zero-tick input and its new split residual continue through the bound moment without
+fresh imposition; unsupported
+changing frames/pumps refuse. The next consuming gate is native Word/run Issuance-bound sparse
+packet comparison, then actual complete-packet corpus participation independent of prediction
+or publication success. Every compared face still comes from its actual pressure/section law:
+no inferred phoneme timing, padded pressure or cloned station rows. Broad corpus execution
+requires the actual admitted consuming route and measured full-field time/bit/heap cost;
+finite allocation/constitution policies do not establish sustained all-future capacity.
 
 [definition; agreed by Claude and Epime, October 9, and recorded in #63] The open work runs in this
 dependency order: the helical code #386 with the owed statements it needs in #62, then the HNN's

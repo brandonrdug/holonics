@@ -230,6 +230,20 @@ fn certify_held_momentum_growth(
     crate::hnn::constitution::certify_storage_growth(after, before)
 }
 
+/// The zero-tick recorded source opening, with its canonical admitted input kept separately
+/// from the actual lattice representative. Publishing `canonical` and reopening on zero
+/// injection reproduces `opened` and its new opening remainders; publishing `opened` instead
+/// would discard those remainders. No pressure, physical crossing or material update is issued.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RecordedSourceOpeningReceipt {
+    pub source: ChartedSourceOpeningReceipt,
+    /// The full source-projected, fixed-injection input, including the recording exception.
+    pub admitted: EndChange,
+    pub canonical: ReceptionCarry,
+    pub opened: ReceptionCarry,
+    pub recording: RecordingCarry,
+}
+
 impl<'c> Word<'c> {
     /// Open the existing word on the source's actual encoded moment, recording its native
     /// constitution/current/source binding. Warm charts are the existing certified operands.
@@ -315,6 +329,38 @@ impl<'c> Word<'c> {
         recording: RecordingOpening<'_>,
         prepared: Option<&mut crate::hnn::propagation::PreparedOperands>,
     ) -> Result<(Self, ChartedSourceOpeningReceipt), HnnError> {
+        let (word, point) = Self::open_source_received_recorded_point_on(field, producing,
+            current, source, charts, opening, recording, prepared)?;
+        Ok((word, point.source))
+    }
+
+    /// The native source opening's canonical input and its actual zero-tick lattice point.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn open_source_received_recorded_point_prepared(
+        field: &'c Field,
+        producing: &Constitution,
+        current: &Current,
+        source: Arc<SourceMoment>,
+        charts: &mut Charts,
+        opening: &WordOpening,
+        recording: RecordingOpening<'_>,
+        prepared: &mut crate::hnn::propagation::PreparedOperands,
+    ) -> Result<(Self, RecordedSourceOpeningReceipt), HnnError> {
+        Self::open_source_received_recorded_point_on(field, producing, current, source,
+            charts, opening, recording, Some(prepared))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn open_source_received_recorded_point_on(
+        field: &'c Field,
+        producing: &Constitution,
+        current: &Current,
+        source: Arc<SourceMoment>,
+        charts: &mut Charts,
+        opening: &WordOpening,
+        recording: RecordingOpening<'_>,
+        prepared: Option<&mut crate::hnn::propagation::PreparedOperands>,
+    ) -> Result<(Self, RecordedSourceOpeningReceipt), HnnError> {
         let mut next_charts = charts.clone();
         let mut next_prepared = prepared.as_ref().map(|prepared| (**prepared).clone());
         let mut word = Self::open_received_recorded_prepared(
@@ -386,11 +432,93 @@ impl<'c> Word<'c> {
         support.sort_unstable();
         support.dedup();
         word.native_source = Some((producing.clone(), current.clone(), source, support));
+        let canonical = word.canonical_reception_input(&raw)?;
+        let opened = word.reception_end()?;
+        let recording = word.recording_carry()?;
         *charts = next_charts;
         if let (Some(prepared), Some(next)) = (prepared, next_prepared) {
             *prepared = next;
         }
-        Ok((word, receipt))
+        Ok((word, RecordedSourceOpeningReceipt { source: receipt, admitted: raw,
+            canonical, opened, recording }))
+    }
+
+    /// Read the canonical full input in these executed contact/resonator capacities. Its
+    /// clock and conductances are this unrun Word's; the recording state is checked by its owner.
+    pub(crate) fn canonical_reception_input(&self, input: &EndChange) -> Result<ReceptionCarry, HnnError> {
+        if self.ticks() != 0 || self.ended {
+            return Err(HnnError::Unadmitted {
+                reason: "a canonical source opening belongs to its unrun full-tick Word",
+            });
+        }
+        Ok(ReceptionCarry {
+            ticks: self.opened_at,
+            conductances: self.operands.contacts().iter().map(|c| c.conductance().clone()).collect(),
+            momenta: self.operands.contacts().iter().zip(&input.states)
+                .map(|(c, state)| c.forms().0.apply(&state[1])).collect::<Result<_, _>>()?,
+            resonator_momenta: self.operands.resonators().iter().zip(&input.resonators)
+                .map(|(r, state)| match (r, state) {
+                    (Some(r), Some(state)) => r.material().forms().0.apply(&state[1]).map(Some),
+                    _ => Ok(None),
+                }).collect::<Result<_, _>>()?,
+            change: input.clone(),
+        })
+    }
+
+    /// Continue the present bound native source/current on its full admitted recorded point.
+    /// The moment identifies the producer and later return; its storage is not imposed again.
+    /// No station schedule, source projection, pressure or comparison is added by this opener.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn continue_source_received_recorded_prepared(
+        field: &'c Field,
+        producing: &Constitution,
+        current: &Current,
+        source: Arc<SourceMoment>,
+        charts: &mut Charts,
+        carry: &ReceptionCarry,
+        recording: &RecordingCarry,
+        prepared: &mut crate::hnn::propagation::PreparedOperands,
+    ) -> Result<(Self, RecordedSourceOpeningReceipt), HnnError> {
+        source.capacity(field, current)?;
+        let mut next_charts = charts.clone();
+        let mut next_prepared = prepared.clone();
+        let (mut word, admitted) = Self::continue_recorded_reception_prepared(field, producing,
+            current, &mut next_charts, carry, recording, &mut next_prepared)?;
+        let form = PowerForm::read(field, producing, current)?;
+        let before = form.power(&admitted)? + form.resonator_power(&admitted)?;
+        let actual = word.change()?;
+        let after = form.power(&actual)? + form.resonator_power(&actual)?;
+        let mut error = end_difference(&actual, &admitted)?;
+        for x in error.storage.iter_mut().flatten()
+            .chain(error.arrivals.iter_mut().flatten().flatten())
+            .chain(error.states.iter_mut().flatten().flatten())
+            .chain(error.resonators.iter_mut().flatten().flatten().flatten()) {
+            *x = x.abs();
+        }
+        let receipt = ChartedSourceOpeningReceipt {
+            source: SourceOpeningReceipt { before: before.clone(), after: after.clone(),
+                absorbed: Rat::zero(), imposed: Rat::zero() },
+            split: before - after, error,
+        };
+        if !receipt.closes() {
+            return Err(HnnError::ContinuingState {
+                what: "the recorded pressure continuation closes only its actual opening split",
+            });
+        }
+        let canonical = word.canonical_reception_input(&admitted)?;
+        let opened = word.reception_end()?;
+        let recording = word.recording_carry()?;
+        let mut support = admitted.support(field);
+        support.extend(actual.support(field));
+        support.sort_unstable();
+        support.dedup();
+        // No source imposition occurred. `opened_on=None` makes the existing live column
+        // opener carry the full source-storage direction rather than apply Π_int again.
+        word.opened_on = None;
+        word.native_source = Some((producing.clone(), current.clone(), source, support));
+        *charts = next_charts;
+        *prepared = next_prepared;
+        Ok((word, RecordedSourceOpeningReceipt { source: receipt, admitted, canonical, opened, recording }))
     }
 
     pub(super) fn contact_receiving(&self, receiver: usize) -> Result<(ReceivingPhases, Faces), HnnError> {

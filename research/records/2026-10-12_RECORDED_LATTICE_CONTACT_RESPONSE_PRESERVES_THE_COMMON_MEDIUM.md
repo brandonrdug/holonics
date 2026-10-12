@@ -142,6 +142,48 @@ capacity and sustained capacity-responsive learning remain separate:
 precision/confidence forgetting followed by `ConstitutionBudget` refusal does
 not establish content forgetting or all-future capacity.
 
+## Unscored source ingress at the native crossing
+
+The next consuming join is `PhysicalReceiver::ingest_recorded_contact_source`.
+Prediction, a scored protocol and material publication are not prerequisites for information
+arrival. `PreparedSourceIngress` stages the actual prefix consumed by `SourceMoment::ingest`,
+including carry-out disposition, capacity, sibling clocks, Current, address and aeon. A new
+moment uses `Issuer::next`; its handle is published only with the admitted physical opening.
+A refusal leaves the live handle counter and all these owners unchanged.
+
+The actual opener projects every non-recorded source-storage port, restores continuing
+recording storage and injects the moment. This is its declared all-source imposition law,
+not an inferred sparse packet insertion. At numerically unchanged executed coefficients and
+unpumped, fixed exterior source controls, the contact differential is
+`J_entered = Pi_source J_before`: `dI/dcontact = 0` in this domain. Actual solved matrices,
+weights, sheets, reference and parameter basis are checked; an equal stamp is insufficient.
+
+The zero-tick canonical admitted input is distinct from its opened lattice representative
+and new remainder. Publishing only the representative would lose that remainder at reopening.
+The native source publisher instead retains canonical input; its no-imposition continuation
+regenerates the identical representative and remainders before the next actual pressure.
+Recording state/clock, canonical momenta and J next tick/Words/column work remain unchanged
+at ingress. Subsequent actual full ticks use the bound source/current and `continuing_recorded`,
+not a fresh empty source. Fresh imposition APIs refuse this bound future. Explicit
+`forget_receiving_response` returns and ends the binding as well as the receiving/J future;
+the moment and actual physical current remain. A primal save does not claim restoration of J
+or of the ended no-imposition continuation.
+
+Packet phase projection is a separate owner. `PacketPhaseCursor` steps every original actual
+occurrence, retaining target Current and offset. For target occurrence j and the actual producer
+frame, `a_j = lambda_T,j/d` and `phi_j = a_j - floor(lambda_P/d)`, so `branch + phi_j = a_j`.
+A sparse tail has A produced faces and only n actual target observations; absent slots carry no
+class or phase and contribute zero covector. Malformed frame/region admission is staged; a
+later numerical score/publication refusal does not rewind delivered projection. Receiver-frame
+identity is not native Word/run/pressure identity. That issuance-bound consuming join and the
+complete packet corpus route remain open here.
+
+The [native ingress receipt](receipts/2026-10-12-native-source-ingress/README.md) preserves
+v1 compiler and v2 fixture refusals, v3 actual direct/reopen and input passes, and v4 gate PASS.
+Independent source review accepted only the named fixed-coefficient unpumped executed-ST scope.
+No broad grounding, useful transcription, general source-control derivative or active-J restore
+follows from these checks.
+
 ## Evidence and fixed acceptance
 
 Development source snapshots and complete logs remain preserved locally.
