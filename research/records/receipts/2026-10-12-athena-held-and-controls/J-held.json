@@ -1,0 +1,95 @@
+{
+  "source": "6f841208f09f64a4be5f5aa56c7bfcb0323816a6",
+  "evidence_parent": "5f631e03103a35f3dd16ebec6216007da483a434",
+  "phase": "J held-only recovery",
+  "source_and_inputs_unchanged": true,
+  "exit": 0,
+  "wall_ns": 705725981343,
+  "projection_ms": 739032,
+  "fixed_allowance_ms": 900000,
+  "measured_to_projected": [
+    705725981343,
+    739032000000
+  ],
+  "peak_charged_bytes": 205778944,
+  "children_maxrss_KiB": 193460,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "end_utc": "2026-10-12T17:01:01.057932+00:00",
+  "training_repeated": false,
+  "held": [
+    {
+      "held_ordinal": 1,
+      "least_edit_defect": 23,
+      "emitted_classes": 24,
+      "observed_classes": 24,
+      "utterance_wall_ms": 333074,
+      "optimal_splits": [
+        {
+          "matches": 2,
+          "substitutions": 21,
+          "insertions": 1,
+          "deletions": 1
+        },
+        {
+          "matches": 3,
+          "substitutions": 19,
+          "insertions": 2,
+          "deletions": 2
+        },
+        {
+          "matches": 4,
+          "substitutions": 17,
+          "insertions": 3,
+          "deletions": 3
+        },
+        {
+          "matches": 5,
+          "substitutions": 15,
+          "insertions": 4,
+          "deletions": 4
+        },
+        {
+          "matches": 6,
+          "substitutions": 13,
+          "insertions": 5,
+          "deletions": 5
+        }
+      ],
+      "whole_generated_output_shown_in_human_conversation": true
+    },
+    {
+      "held_ordinal": 2,
+      "least_edit_defect": 24,
+      "emitted_classes": 27,
+      "observed_classes": 27,
+      "utterance_wall_ms": 372102,
+      "optimal_splits": [
+        {
+          "matches": 4,
+          "substitutions": 22,
+          "insertions": 1,
+          "deletions": 1
+        },
+        {
+          "matches": 5,
+          "substitutions": 20,
+          "insertions": 2,
+          "deletions": 2
+        },
+        {
+          "matches": 6,
+          "substitutions": 18,
+          "insertions": 3,
+          "deletions": 3
+        }
+      ],
+      "whole_generated_output_shown_in_human_conversation": true
+    }
+  ],
+  "max_complete256_block_ms": 3222,
+  "native_receipt_sha256": "3e9332d349f47ef52663223846fc0e3bb6ab6f449ad54835a882a205469f7972",
+  "private_output_sha256": "9ae2b8fc90a4ccff91672e27ef23bb84a5230e88ddbaba3410254f40de82cf6a",
+  "scope": "complete acoustic held read with reference-length horizon; actual returned world correction absent; no useful transcription, autonomous horizon or useful continual learning claim",
+  "raw_generated_and_reference_text_omitted": true,
+  "controls": "serial queued under same source/input/exposure/policy; results pending separately"
+}

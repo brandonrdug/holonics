@@ -1478,6 +1478,16 @@ approval review rejected its recovery launch for missing trusted authorization f
 post-stop allowance. A single retry was approved after direct runtime authorization was supplied,
 and is running with a fixed 900,000 ms allowance. Its result is outside this receipt.
 The completed training and partial held evidence are preserved.
+The authorized recovery subsequently completed both held utterances at source 6f841208f, with
+unchanged inputs and no repeated training: 705,725,981,343 ns against the 739,032 ms forecast and
+900,000 ms allowance, cgroup peak 205,778,944 bytes, no memory event. Its actual whole outputs
+were shown only in the human conversation. They repeat a short fragment: edit defects 23 over
+24 emitted/observed classes and 24 over 27. This is not useful transcription. The
+[paired held receipt](receipts/2026-10-12-athena-held-and-controls/README.md) retains the complete
+edit fibres and timing/resource/source evidence without raw text. The matched controls run
+serially on the same source and policy. This evaluation commits releases then discards their
+pending slots and receives no actual world correction; it does not grade the existing library's
+returned-consequence join or useful continual learning.
 
 Independent T training completed all 36 publications without refusal at the same 474,901-bit
 policy: 363,411,523,798 ns, peak 210,055,168 bytes, final constitution 185,107 bits, saved resident

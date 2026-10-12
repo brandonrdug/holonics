@@ -137,9 +137,13 @@ The immediate order, recovered with Claude from the current acoustic and paired 
    the measured J prefix but its endpoint forecast supplies no continual or other-arm bound.
    The wrapper checks declared-prefix agreement, not arbitrary header/body provenance. The example
    still discards deciding slots without returned held feedback, and reference length fixes its
-   horizon. The full matched held comparison, alignment and plural teaching remain ahead of a
-   useful-release claim; the stopped held controller remains incomplete, and seen-context recitation
-   is no grade.
+   horizon. The separately sealed [complete J-held recovery](../../research/records/receipts/2026-10-12-athena-held-and-controls/README.md)
+   reads both utterances with unchanged source/inputs and no repeated training, but repeats a short
+   fragment: least edit defects 23 over `24 = 2^3 * 3` emitted/observed classes and
+   `24 = 2^3 * 3` over `27 = 3^3`. Useful transcription is not established. The old stopped
+   controller keeps its incomplete grade; T held is active and X/I phases remain queued in the
+   producer's sole lane. The full matched held comparison, returned world correction, alignment
+   and plural teaching remain ahead of a useful-release claim; seen-context recitation is no grade.
 3. The element-forcing population is replaced by one adjoint-only sweep through the known linear
    producing operators: `λ_t = T_tᵀλ_(t+1) + station_t`, reusing `HNN/TickFamily.sweepAt_pairing`
    and the existing stage transposes. No past primal or inverse is needed because these admitted

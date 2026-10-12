@@ -1,0 +1,19 @@
+{
+  "base_main": "caef586c5a56334ab2acd4fe6b9fbab29058e0b5",
+  "producer_evidence_pin": "a4a9b02570622d9d023c45c01bc56b7bbc433e8f",
+  "producer_evidence_parent": "5f631e03103a35f3dd16ebec6216007da483a434",
+  "reviewed_source": "6f841208f09f64a4be5f5aa56c7bfcb0323816a6",
+  "evidence_only": true,
+  "source_extent": {
+    "crates": "dbf8edbfeadabba051849329fc05285dc0b7cb6e",
+    "crates/holonics": "e1e7a33ea9093d149da121d664f53a1ac9667e8b",
+    "crates/holonics-cuda": "3636fdaf2e10d821a321557295d51ac184238a6a",
+    "lean": "26984aeb3f56ace16f517bf69248dd47899dd5e5"
+  },
+  "source_equal_previous_canonical_main": true,
+  "complete_edit_fibres_reconstruct_counts": true,
+  "private_text_omitted": true,
+  "no_native_formal_gate_or_training_repeated": true,
+  "active_T_and_queued_X_I_unmodified": true,
+  "scope": "Complete J held-only read at reference-length horizon; outputs do not demonstrate useful transcription and evaluation returns no world correction. Full matched controls and useful continual learning remain unaccepted."
+}

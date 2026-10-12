@@ -35,9 +35,15 @@ arrivals with no publication; reference length still fixes generation horizon.
 The explicit `474901 = 7 * 67843`-bit policy admits the declared J training prefix without
 refusal; the represented diagnostic and J-prime bodies differ only at policy identity and its
 serialization check. Endpoint-conditioned sizing is no continual, candidate or other-arm bound.
-The old fixed-budget failure and stopped held controller remain preserved. The active held
-recovery and remaining full matched controls have no acceptance in this join. Useful transcription,
-autonomous stopping, generating restore and full future retention remain unestablished.
+The old fixed-budget failure and stopped held controller remain preserved. The separately sealed
+J-held recovery at `a4a9b0257` now completes both utterances without repeated training. Its least
+edit defects are 23 over `24 = 2^3 * 3` emitted/observed classes and `24 = 2^3 * 3` over
+`27 = 3^3`; the full edit fibres and unchanged-source/resource receipt are
+[committed without raw text](research/records/receipts/2026-10-12-athena-held-and-controls/README.md).
+The outputs repeat a short fragment and do not demonstrate useful transcription. The evaluation
+discards deciding slots without actual world correction. Full T/X/I held controls remain pending
+under the producer's single native lane. Autonomous stopping, generating restore, useful continual
+learning and full future retention remain unestablished.
 
 **October 12 one-cell feedback, certified chart candidate and swept element returns, scoped.**
 The reviewed chain through `99a79629` is locally joined after its exact-source gate and full
