@@ -1,0 +1,67 @@
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4186:5
+     |
+4186 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4198:1
+     |
+4198 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `anchor_differential_joined` is never used
+    --> crates/holonics/src/hnn/port.rs:1993:19
+     |
+1884 | impl<'c> Word<'c> {
+     | ----------------- method in this implementation
+...
+1993 |     pub(crate) fn anchor_differential_joined(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `seeds` is never used
+    --> crates/holonics/src/hnn/receiving.rs:1793:19
+     |
+1497 | impl SourceObserverView {
+     | ----------------------- method in this implementation
+...
+1793 |     pub(crate) fn seeds(
+     |                   ^^^^^
+
+warning: method `opens` is never used
+   --> crates/holonics/src/hnn/reference.rs:997:19
+    |
+963 | impl Resident {
+    | ------------- method in this implementation
+...
+997 |     pub(crate) fn opens(&self) -> Opens {
+    |                   ^^^^^
+
+warning: function `compose_raw` is never used
+    --> crates/holonics/src/hnn/reference.rs:4068:15
+     |
+4068 | pub(crate) fn compose_raw(
+     |               ^^^^^^^^^^^
+
+warning: `holonics` (lib) generated 5 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/physical_ask.rs (.local/target/debug/deps/physical_ask-18ba83bbd2d5f278)
+
+running 11 tests
+test a_control_of_the_wrong_shape_is_refused_before_either_participant_moves ... ok
+test a_control_outside_its_declaration_is_refused_before_either_participant_moves ... ok
+test a_native_feature_read_compares_exactly_one_declared_station ... ok
+test a_preparation_without_full_column_rank_or_beyond_its_capacity_is_refused ... ok
+test absorbing_the_receipt_contracts_the_leverage_at_the_probed_feature_while_the_frozen_twin_is_unchanged ... ok
+test after_one_deposited_encounter_the_retained_family_separates_waves_and_asks ... ok
+test before_any_reading_the_family_is_one_member_and_the_probe_holds_with_its_reason ... ok
+test successive_probes_run_on_one_receiver_and_one_world_and_each_is_actually_received ... ok
+test the_admitted_waves_are_the_exact_work_sublevel_lattice_in_lexicographic_order ... ok
+test the_asked_wave_executes_one_actual_encounter_and_the_receipt_is_absorbed ... ok
+test the_native_feature_is_what_the_receiving_read_multiplies_and_it_matches_the_request_path_and_a_forward_perturbation ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.94s
+
