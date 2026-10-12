@@ -47,6 +47,15 @@ speedup follows from these equivalence tests; a matched full-field cost read is 
 V13 wall114372802742ns/peak4338708480bytes; V14 wall48992186944ns/peak3998035968bytes. Each
 uses a fixed180000000000ns overall development guard, four threads and8589934592bytes/no swap.
 Wall/guard ratios are114372802742/180000000000 and48992186944/180000000000. Source is unchanged;
-no OOM or estimate-only unit abort occurs. No full new library/Lean/CUDA/device acceptance is added.
+no OOM or estimate-only unit abort occurs. These focused stages alone add no full library/Lean/CUDA/device acceptance.
 Active-J cold equality, changing frames/pumps/source-control derivatives, indefinite content
 capacity, broad exposure and useful output remain unclaimed.
+
+The subsequent whole-library v15 on exactly the same402 compilerinputs completes with
+1445passed/0failed/3ignored. Wall496787946188ns, peak4337053696bytes, noOOM; fixed
+630000000000ns overallguard/8589934592bytes/noSwap/fourthreads. Its forecast was the
+largest prior whole-library491506ms plus changed-law development114373ms =605879ms,
+rounded before launch to630000ms. Measured/guard ratio496787946188/630000000000.
+Complete terminal/source/config/log/commands are preserved below. This closes the new host
+library regression boundary, alongside the precise v13/v14 changed-law/gate receipts. The
+three ignored tests stay ignored: no device/formal acceptance is manufactured by this result.

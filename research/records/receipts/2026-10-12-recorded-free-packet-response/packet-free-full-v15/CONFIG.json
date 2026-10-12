@@ -1,0 +1,9 @@
+{
+  "development_projection_ms": 630000,
+  "deadline_ms": 630000,
+  "basis": "Largest completed prior full-library491506ms plus complete changed-law development114373ms gives605879ms including duplicated build/stages. Fixed upper630000ms overallguard declaredbeforelaunch. Timing forecasts telemetry, no estimate-onlyunitabort. Source exact66b10/v14; unchanged Lean/CUDA/config,4threads. CostC4first; fullrunnernotlaunched.",
+  "compiler_jobs": 4,
+  "test_threads": 4,
+  "ceiling_bytes": 8589934592,
+  "source_commit": "66b10d720fd02770f45f29fe4ec52411de8f7019"
+}

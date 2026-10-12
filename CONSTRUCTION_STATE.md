@@ -23,7 +23,7 @@ checks actual pre-execution Word/run/cut issuance, sparse current+carried return
 native publication. Equal recording output cannot substitute a foreign interior opening.
 Independent whole packet ingress passes backing/packet partition and refused-publication controls;
 55 affected-law tests and required check/lints/77 doctests pass on the same 402 compiler inputs.
-The current example compares one actual pressure-produced region; suffix cells enter as NoScore.
+The earlier packet seal compares one actual pressure-produced region; suffix cells enter as NoScore.
 This is complete information intake at the admitted finite scope, not complete material learning.
 The subsequent [free response receipt](research/records/receipts/2026-10-12-recorded-free-packet-response/README.md)
 accepts actual declared free-port Words, atomic EnteredId/PresentArc source continuation and
@@ -33,13 +33,15 @@ response, projection, comparison or material refusal. Native/J failure and unsup
 remain explicit. Whole comparison coverage is a declared supervised horizon, not all updates
 landing or useful transcription. Independently reviewed v13 production source passes its affected
 laws; v14 changes only the observer-work fixture and passes that control plus the required gate
-and 77 doctests. Exact tangent/radius image sharing preserves the executed operator; the matched cost read below and a new whole-library regression are separate checks.
+and 77 doctests. Exact tangent/radius image sharing preserves the executed operator; the matched cost read below is separate evidence. The new host library regression passes
+1445tests/0failures/3ignored on the same402 inputs.
 The [complete full-field cost read](research/records/receipts/2026-10-12-recorded-full-field-cost/README.md)
 uses accepted8f source: 32 Words/64 samples complete in150657932955ns, peak239222784bytes,
 final J98934518 coordinate bits. The prior estimate-only abort remains incomplete evidence;
 forecasts are telemetry. The matched optimized read completes in100706047395ns/238624768bytes with all32 measured
 J width/work/clock trajectories unchanged. Shared images save49951885560ns on this finite read;
-J growth remains. The changed-source whole-library regression is now on the single native lane. Broad
+J growth remains. The changed-source host library regression passes1445/0failed/3ignored; no ignored/device or
+new Lean theorem grade is added. Broad
 exposure, sustained content capacity and useful output remain open.
 
 **October 12 unscored native recorded source ingress, bounded accepted.** The

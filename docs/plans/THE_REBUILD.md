@@ -124,8 +124,8 @@ with sparse tails and an atomic present-source future. Observer-only refusal com
 J-only passage and publishes NoScore; native/J failure remains separate. The v13 affected-law
 receipts and source-equivalent v14 fixture/gate accept this bounded consuming route, not useful
 transcription or every update landing. The matched32Word shared-image read now completes in100706047395ns/238624768bytes with
-unchanged measured width/work/clock trajectory. The changed-owner whole-library regression is
-now running. ExactJ still grows to98934518coordinatebits; broader exposure must preserve the
+unchanged measured width/work/clock trajectory. The changed-owner host library regression now passes1445/0failed/3ignored on the same402inputs;
+ignored/device and new formal proof remain outside its grade. ExactJ still grows to98934518coordinatebits; broader exposure must preserve the
 admitted returned covector/error through a justified continuing representation.
 The accepted8f baseline completed64 samples in150657932955ns/239222784bytes; its earlier
 estimate-only abort is retained and forecasts are telemetry. Broad corpus execution still requires
