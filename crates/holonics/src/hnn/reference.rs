@@ -638,7 +638,9 @@ pub struct Resident {
     /// and grading it as independent truth would be self-echo, and is refused"). No route admits a returned
     /// consequence yet, so such a slot compares nothing: this is a generation-only output adapter, not a coupled
     /// generation-and-learning loop. Slots read before the first release still compare, and comparisons staged before
-    /// it still deposit. A resident holding a release refuses to save, since the count is not serialized.
+    /// it still deposit. A resident holding a release refuses to save, since the count is not serialized. The guard
+    /// records when a read occurred, not a target's origin: a target's independence from the resident's emissions is a
+    /// trusted caller boundary (a caller can rebuild an emitted label as an earlier slot's target).
     generated: u64,
     /// The reverse control of the ring columns record §5: the rings' parts read from the reverse
     /// sweep even on an exact Word. Tests only.

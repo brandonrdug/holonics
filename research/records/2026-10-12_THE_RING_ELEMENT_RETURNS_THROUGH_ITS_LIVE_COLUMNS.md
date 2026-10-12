@@ -1103,6 +1103,11 @@ identical target from the same labels.
 - Slots read before the first release still compare, and comparisons staged before it still deposit (preexisting
   feedback is not barred).
 - A resident holding a release refuses to save, since the count is not serialized.
+- **The trusted boundary** (Epime 1c59d0d0). The guard records when a read occurred, not where a target came from.
+  It blocks new reads of a strand that holds emissions. It does not refuse a caller who rebuilds an emitted label as
+  the target of a slot read before the release (`entrance.admit(field, &[vec![label]])`), because `Encoded` and
+  `compare` carry no exterior-or-emitted origin. A target's independence is therefore a trusted caller boundary, not
+  a checked one. Not all self-echo is excluded.
 - Corrected (Epime a28fa916, 2a04e277). The first version (`52605852c`) refused every comparison on a generating
   resident, including independent feedback read before its releases. It also claimed "a generating resident deposits
   nothing", though an earlier-staged comparison still deposited. Both are withdrawn.
