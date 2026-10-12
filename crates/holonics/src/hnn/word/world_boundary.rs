@@ -60,6 +60,8 @@ impl Word<'_> {
             || self.opened_at.checked_add(tick) != Some(native_tick)
             || self.balances.len() != tick
             || self.fields.len() != tick
+            || !self.balances.is_whole()
+            || !self.fields.is_whole()
             || self.source_returns.last().is_some_and(|r| r.tick == tick)
             || self.storage[ring] != incident
             || reflected.len() != incident.len()
@@ -84,18 +86,23 @@ impl Word<'_> {
         )?;
         if work != -world_work
             || &after - &before != work
-            || !self.balances[tick - 1].closes()
-            || !self.fields[tick - 1].closes()
+            || !self.balances.last().is_some_and(|b| b.closes())
+            || !self.fields.last().is_some_and(|b| b.closes())
         {
             return Err(HnnError::Unadmitted {
                 reason: "the actual exterior wave exchange closes native storage and World port work",
             });
         }
         self.storage[ring] = reflected.to_vec();
-        self.balances[tick - 1].after = after.clone();
-        self.balances[tick - 1].boundary += &work;
-        self.fields[tick - 1].after = after.clone();
-        self.fields[tick - 1].boundary += &work;
+        // The just-executed tick's record (a recording Word's, checked above).
+        if let Some(balance) = self.balances.last_mut() {
+            balance.after = after.clone();
+            balance.boundary += &work;
+        }
+        if let Some(field) = self.fields.last_mut() {
+            field.after = after.clone();
+            field.boundary += &work;
+        }
         self.settled = Some(after);
         self.source_returns.push(SourceWaveReturn {
             tick,

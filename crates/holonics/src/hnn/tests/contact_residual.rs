@@ -192,7 +192,7 @@ impl ContactCut {
         }
         for (ring, resonance) in word.resonances().iter().enumerate() {
             match (resonance, &self.change.resonators[ring]) {
-                (Some(r), Some(input)) if r.steps[0].input == *input => {
+                (Some(r), Some(input)) if r.steps.as_slice()[0].input == *input => {
                     let declared = word.operands().resonators()[ring].as_ref().unwrap();
                     if self.change.resonator_phases[ring]
                         != Some(declared.phase_at(self.next_tick.saturating_sub(1)))

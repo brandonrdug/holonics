@@ -2344,6 +2344,12 @@ fn reverse_core_joined(
     word.admit_unrecorded(
         "the loaded return into the element output, which a recording disconnects (its conditional transpose is owed)",
     )?;
+    // The reverse sweep reads every tick's passage, which a live Word does not keep.
+    if !word.keeps_record() {
+        return Err(HnnError::Unadmitted {
+            reason: "the reverse sweep reads a recording Word's passage; a live Word keeps none",
+        });
+    }
     let field = word.field();
     let operands = word.operands();
     let records = word.recorded();

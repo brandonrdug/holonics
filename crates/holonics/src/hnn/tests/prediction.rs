@@ -853,7 +853,7 @@ fn inherited_resonator_opening_closes_native_balances() {
     for (ring,resonance) in next.resonances().iter().enumerate() {
         if let Some(resonance)=resonance {
             let b=ResonatorBalance::of(ring,resonance);
-            assert_eq!(b.open,resonance.steps[0].before);
+            assert_eq!(b.open,resonance.steps.as_slice()[0].before);
             assert!(!b.open.is_zero());
             assert!(b.closes());
             opening+=b.open;
@@ -971,8 +971,8 @@ fn native_opening_uses_the_scheduled_previous_phase() {
     assert_eq!(word.resonances()[0].as_ref().unwrap().open,expected);
     word.run(1).unwrap();
     let resonance=word.resonances()[0].as_ref().unwrap();
-    assert_eq!(resonance.steps[0].before,expected);
-    assert!(!resonance.steps[0].pump.is_zero());
+    assert_eq!(resonance.steps.as_slice()[0].before,expected);
+    assert!(!resonance.steps.as_slice()[0].pump.is_zero());
     assert!(ResonatorBalance::of(0,resonance).closes());
     assert!(WordBalance::of(&word.release().unwrap()).closes());
 }

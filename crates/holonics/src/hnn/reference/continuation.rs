@@ -178,7 +178,7 @@ fn native_storage_continuation(exact: bool) {
             next.resonances()
                 .iter()
                 .flatten()
-                .all(|r| r.steps[0].closes())
+                .all(|r| r.steps.as_slice()[0].closes())
         );
         if exact {
             assert_ne!(next.change().unwrap().states[0], predecessor.change().unwrap().states[0]);

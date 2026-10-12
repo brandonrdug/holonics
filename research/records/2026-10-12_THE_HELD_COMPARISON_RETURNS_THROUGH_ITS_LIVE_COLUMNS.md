@@ -204,6 +204,75 @@ The HNN is not tape-free.
 - It reports no equality of the update with the reverse metric, and no finite decrease of the historical
   comparison.
 
+## 5b. Pin 2b: the held contact consumer on a Word that keeps no per-tick record
+
+**One tick law, two retentions.** The Word's per-tick records are a `Kept<T>` (`hnn::word::kept`):
+- **Whole** for a recording Word (as before);
+- **Folded** for a live Word: its count and one running reading, folded as each tick finishes.
+
+The tick code is the same in both: there is no second producer. The choice is made once, at the unrun opening
+(`Word::without_record`), and is refused after a tick or with a recorded refine. The native contact consumer
+(`communicate_contact`) opens a live Word exactly when a held variation is present. Without one, an observed
+comparison still returns through the reverse sweep, which reads the record.
+
+**The folds:**
+- `TickBalance` and `FieldBalance`: the work and defect terms and their bounds sum; the opening powers stay the first
+  tick's; the closing powers become the last tick's. Both `closes` laws telescope, and the bounds sum.
+- `ResonatorStep`: its work terms and bounds sum; `before` stays the first tick's; the state, rate, phase, drive and
+  output become the last tick's.
+- `Passage` and the break receipts: the last tick's.
+
+Per-tick closure is not left to the fold, because summed residuals can cancel. A live Word checks each tick's
+`FieldBalance::closes` as the tick executes and refuses the tick that does not close. Its readings are therefore
+the conjunction of every tick's closure and the count. The released remainders, the last resonator phase, the
+next opening's change and the carry are read exactly. The ended-at-a-last-junction carry reads the last passage,
+which the fold keeps exactly. Nothing is reconstructed.
+
+**The stations are read in the live tick.**
+- `ExecutedTick` carries the tick's junction anchors.
+- The held run keeps the receiving ring's anchor at each station (`HeldRun::station_anchors`).
+- The consumer's station reads and the comparison's faces (`Word::contact_receiving_on`) read those anchors through
+  the same participation, rotation, receiving map, current and grain. The compared partition and targets still
+  arrive only after the blind output.
+
+**Census of the per-tick records and their readers:**
+
+| Record | Readers | Live Word |
+|---|---|---|
+| `passage` (storage, arrivals, states, anchors, midpoints, rates) | `anchor`, `recorded`, the reverse sweep (`port::reverse_core_joined`), `MaterialTangent`, `executed_at`, `last_executed`, `reception_end` (ended), `Word::forward` (count) | folded to the last: `anchor` returns none; the reverse sweep, `MaterialTangent::held_opening`/`rebind` and `admit_recording` refuse before any state change; `last_executed` and the ended carry read the kept last record; counts read the count |
+| `balances` (`TickBalance`) | `released` → `WordBalance::of` (first `before`, sums), `contact_cut` and `opened` (count) | folded; `released` reports the one folded balance; sums and count are equal |
+| `fields` (`FieldBalance`) | `field_balances`, the World boundary, `contact_cut`, `opened` (count) | folded; each tick checked as it executes; the World boundary refuses a live Word |
+| `partings` | `partings` (tests) | folded to the last |
+| resonator `steps` | `ResonatorBalance::of`, `end_change` (last phase), the reverse sweep | folded; sums, last `after` and last phase are kept; the reverse sweep refuses |
+| `source_returns` | the World port return | grows only through the World boundary, which a live Word refuses |
+| `recording.ticks` | the recorded refine | a live Word refuses a recording |
+| `peak_bits`, `settled`, `last`, `last_bound` | release, the next tick | scalars, unchanged |
+
+**Measured** (`a_live_word_reads_as_the_recording_word_and_keeps_no_record`, the gain fixture, at the Rest opening
+and the received carry with held momentum). With the same held variation, the live run is equal to the recording
+run in:
+- the station anchors (equal to the recording Word's record at every station);
+- the tick count, the change, the carry and the release's word balance;
+- the folded field balance (the fold of the recording Word's closing ticks);
+- the next columns and reading, and the station response;
+- the held comparison's total, within, carried and metric.
+
+The recording Word holds at least four records per tick, and the live Word holds at most one of each kind.
+Every reader of an earlier tick refuses the live Word: its anchors, the reverse sweep, a material tangent, a
+recording, and a second shedding. The native held tests, whose consumer now runs live, are unchanged: the
+opening dual is read as 37986385444874/15733084942575, and 6 factor families land.
+
+**Resource wording.**
+- The live Word's per-tick record no longer grows with the ticks.
+- The fixed slots (the Word's state, the `J` and `O` columns) are separate from the station outputs and matrices,
+  which grow with the aperture `A`, not with `T`, and from the material and the exact bit growth of the readings.
+- The whole heap is not claimed independent of `T`: exact rationals grow as they evolve. `O`'s `n²` transient slots
+  and intermediate bits keep their separate declaration.
+
+**What stays.** The non-held observed comparison (`compare_contacts_landing` → `return_contact` → the reverse sweep)
+reads a recording Word. So do every other reverse consumer, the World boundary and the recorded refine. The HNN is
+not tape-free. This consumer, the native held contact return, is.
+
 ## 6. Formal counterpart
 
 - `adjoint_stream_gain` (Lean, `Holon/Deposition`, next to `adjoint_gram_certificate_bound`): if a stacked map

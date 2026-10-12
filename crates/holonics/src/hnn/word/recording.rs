@@ -291,6 +291,9 @@ impl<'c> Word<'c> {
         lattice: Option<Lattice>,
     ) -> Result<(), HnnError> {
         let refused = |reason| HnnError::Unadmitted { reason };
+        if !self.keeps_record() {
+            return Err(refused("a recorded refine keeps its Word's record; a live Word keeps none"));
+        }
         if self.recording.is_some()
             || self.ended
             || !self.passage.is_empty()
