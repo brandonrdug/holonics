@@ -334,3 +334,12 @@ doctests 14,616 ms).
 | the first-loop test, `--nocapture` (`first_loop/first_loop.txt`) | 600 s | 17.05 s | passed. Its first run failed the persistence assertion as written: an untaught face is uniform because the receiving map is founded at zero. Persistence is now read in the receiving carrier |
 | recording, news-face, port and correspondence modules (`first_loop/modules.txt`) | 1,200 s | 40.01 s | 44 passed |
 | gate 1 (`first_loop/gate_tail.txt`) | 900 s | check 3,485 ms, lints 18,813 ms, doctests 19,085 ms | ok |
+
+## Evidence correction for the budget reads (Epime 661659c9, e3357b13, 6967f676)
+
+The earlier rows above for the 2,048-slot budget reads and the whole utterance quoted sampled slots. Record §5m now
+states every range with its sampling. The per-slot tables are extracted unchanged from the full logs:
+`contacts/{cost2048,budget_65536,budget_32768}_per_slot.tsv` and `contacts/utterance_65536_per_slot.tsv.gz`, with
+columns slot, ms, `deposited` µs, state bits and landed. The checkpoint readings are in
+`contacts/*_checkpoints.txt`. The full logs' SHA-256 prefixes are `ce100f6e69ccb517` (`2^24`), `323d1099dfbfc7fa`
+(`2^16`) and `b733acecadb4433d` (`2^15`). This correction changes no Rust; it is not a new read.
