@@ -242,7 +242,9 @@ fn the_exposure_answers_its_budget_by_forgetting_and_never_stops() {
         held_out: vec![2..4, length - 4..length],
     };
     let budget = two_deposits(&field, &cut);
-    assert_eq!(budget, 2749);
+    // The census charges the receiving prior's carried pair (its centres and slacks) since October 12, the ring
+    // columns record §5l: 6 bits more than the 2,749 it read without them.
+    assert_eq!(budget, 2755);
     let exposure = Reference::new(64, budget).expose(&field, &cut).unwrap();
     for point in &exposure.constitution_curve {
         eprintln!("commit {}: {} bits ({:?})", point.commit, point.bits.total(), point.bits);

@@ -2964,7 +2964,7 @@ fn a_moved_prior_keeps_the_phase_statistics_and_the_ridge_is_read_at_its_scale()
     let s = rat(5, 3);
     let law = law
         .with_phase(Some(statistics.clone()))
-        .with_located(Some(LocatedPrior::from_parts(2, Rat::zero(), s.clone(), s)));
+        .with_located(Some(LocatedPrior::from_parts(2, Rat::zero(), s.clone(), s, std::array::from_fn(|_| Rat::zero()))));
     let (moved, read) = law
         .moved_prior(&rule, &mut BudgetedCarry::new(lattice, 2))
         .unwrap()

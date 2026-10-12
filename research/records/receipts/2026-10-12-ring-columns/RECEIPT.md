@@ -259,3 +259,38 @@ The probes were removed before any commit. The probed reads ran 301,750 to 307,3
 | full lib suite (`j1/suite.txt`) | 2,700 s | 670,485 ms | 1,384 passed, 0 failed, 1 ignored |
 
 My first J1 assertion compared the faces, which read alike only because the receiving map starts at zero. The test now compares the receiving ring's carrier at its station.
+
+## The receiving prior's pair carried on its grain (record §5l)
+
+| Read | Deadline | Measured wall | Result |
+|---|---|---|---|
+| the repaired 6,144-slot diagnostic read (`prior_carry/repaired_6144.txt`) | 1,200 s | 333,498 ms; run 274,003 ms | `deposited` flat at 1.4–1.9 ms per slot (it had grown past 7 ms); slot means 42–45 ms; the same 7,439 landings; save 9,197 bytes |
+| prior-carry module (`prior_carry/prior_module.txt`) | 600 s | 108,443 ms | 11 passed, with the carried pair's bounded bits (164 and 169, slacks 93 and 93, against exact sums of 23,476 and 23,551), all 192 decided members exact, and the held case |
+| gate 1 (`prior_carry/gate_tail.txt`) | 900 s | 30,617 ms | ok |
+| full lib suite (`prior_carry/suite.txt`) | 2,700 s | 671,831 ms | 1,385 passed, 0 failed, 1 ignored (before the held-case test, which is test-only and in the module read) |
+| Lean, development (`prior_carry/lean_development_check.txt`) | 900 s | 36,115 ms | `Holonics.HNN.PriorCarry` builds and the new lemmas use the standard axioms. This is a development read; acceptance is the sole validator's. |
+
+Failed drafts, preserved:
+- The first slack added each exact rounding residual. Those residuals carry the terms' denominators, so the slack would have regrown the bits (Codex's catch). A diagnostic read on that draft was stopped before reading anything; the slack now adds dyadic bounds.
+- My first bounded-bits fixture drew from a fixed set of denominators, and its exact sums stayed at 61 bits.
+- My first held-case fixture set `S = 0`, which holds for want of curvature before any sign is read.
+
+A creep of about 3 ms per slot over 6,144 slots remains outside `deposited`. Its owner is not yet located.
+
+## The whole utterance on the repaired source (record §5l; filtered excerpt, 1,000-slot checkpoints)
+
+| Read | Expectation | Measured wall | Peak resident | Result |
+|---|---|---|---|---|
+| `prior_carry/utterance_31439.txt` | 31,439 × [42, 55] ms = [1,320,438, 1,729,145] ms (adaptive; no abort on peaks) | 1,415,130 ms; run 1,415,022 ms | 14,464 kB | complete: 44–45 ms per slot in every block, `deposited` flat at 1.5–1.9 ms, 24,800 landed, save 314 µs (9,538 bytes), restore 3,133 µs |
+
+## The follow-up: the census charge, the unresolved-curvature hold, J1b (records §5k, §5l)
+
+| Read | Deadline | Measured wall | Result |
+|---|---|---|---|
+| prior-carry, recording, constitution and strands modules (`follow_up/modules.txt`) | 900 s | 87,497 ms | 68 passed, J1b and the sub-grain hold among them |
+| gate 1 (`follow_up/gate_tail.txt`) | 900 s | 24,651 ms | ok |
+| full lib suite (`follow_up/suite_failed_pin.txt`) | 2,700 s | 681,020 ms | 1,387 passed, 1 failed, 1 ignored. The failure is the budget test's pinned census, `2749` against `2755`: the census now charges the receiving prior's pair, 6 bits at that point |
+| the budget test with the pin updated (`follow_up/budget_pin_read.txt`) | 600 s | 54,004 ms | passes with every behavioural assertion: three deposits, forgetting at the third, refusals past the budget |
+
+The Lean lemmas of `2af27353d` were formal-checked by the sole validator (owner, HNN and Framework imports, standard axioms
+only; Codex 48eb19d3). No Lean changes in this follow-up.

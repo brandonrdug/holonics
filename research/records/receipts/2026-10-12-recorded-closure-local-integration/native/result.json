@@ -1,0 +1,34 @@
+{
+  "source": "c0215f53a94fb5830025e498d8cff64ba7b63594",
+  "tree": "4d9aea28a05ac861791c23aebe13515c1bfa1394",
+  "commands": [
+    "timeout 600 bash tools/gate.sh",
+    "timeout 1200 cargo test -p holonics --lib -j 5 -- --test-threads=4"
+  ],
+  "CARGO_TARGET_DIR": "isolated checkout target",
+  "RAYON_NUM_THREADS": 4,
+  "source_clean_before_and_after": true,
+  "gate_exit": 0,
+  "gate_wall_ms": 61592,
+  "suite_exit": 0,
+  "suite_wall_ms": 704264,
+  "passed": 1388,
+  "failed": 0,
+  "ignored": 1,
+  "memory_ceiling_bytes": 8589934592,
+  "swap_ceiling_bytes": 0,
+  "exact_peak_memory_bytes": null,
+  "memory_note": "Only the rounded service summary was retained; no exact peak/RSS inferred.",
+  "started_UTC": "2026-10-12T09:27:13Z",
+  "ended_UTC": "2026-10-12T09:39:59Z",
+  "service_result": "success",
+  "service_runtime_ms_at_reported_grain": 765879,
+  "service_CPU_ms_at_reported_grain": 4187428,
+  "service_time_grain": "milliseconds, from the retained service summary; finer reading unavailable",
+  "integer_factorizations": {
+    "passed": "2^2 * 347",
+    "gate_wall_ms": "2^3 * 7699",
+    "suite_wall_ms": "2^3 * 11 * 53 * 151",
+    "memory_ceiling_bytes": "2^33"
+  }
+}

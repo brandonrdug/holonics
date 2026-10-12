@@ -1,0 +1,5 @@
+§cost run 274003 ms over 6144 slots; landed steps 7439; save 310 µs (ok); restore Some("9197 bytes in 3166 µs, mounted true"); VmHWM:	   13808 kB
+exit 0 wall_ms 333498
+slots 6144 max ms 55
+sixth means ms [42, 43, 43, 44, 44, 45]
+sixth means deposited µs [1416, 1516, 1916, 1687, 1477, 1471]

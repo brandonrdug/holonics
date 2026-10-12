@@ -1,0 +1,95 @@
+{
+  "source": "2af27353dd18732653c5a5db24bea830c0011fcb",
+  "reused_at": "c0215f53a94fb5830025e498d8cff64ba7b63594",
+  "identical_lean_tree": "da9220d03d0b48bdc5a3ea490bc8e68c629531f7",
+  "roles": {
+    "prior": {
+      "kernel_accepted": true,
+      "selectors": [
+        "Holonics.HNN.PriorCarry.carried_read_slack",
+        "Holonics.HNN.PriorCarry.enclosed_form_low",
+        "Holonics.HNN.PriorCarry.enclosed_form_high"
+      ],
+      "standard_axioms_only": true,
+      "axioms": {
+        "Holonics.HNN.PriorCarry.carried_read_slack": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.HNN.PriorCarry.enclosed_form_low": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.HNN.PriorCarry.enclosed_form_high": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "compiler_exit": 0,
+      "metadata_unchanged": true
+    },
+    "hnn": {
+      "kernel_accepted": true,
+      "selectors": [
+        "Holonics.HNN.PriorCarry.carried_read_slack",
+        "Holonics.HNN.PriorCarry.enclosed_form_low",
+        "Holonics.HNN.PriorCarry.enclosed_form_high"
+      ],
+      "standard_axioms_only": true,
+      "axioms": {
+        "Holonics.HNN.PriorCarry.carried_read_slack": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.HNN.PriorCarry.enclosed_form_low": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.HNN.PriorCarry.enclosed_form_high": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "compiler_exit": 0,
+      "metadata_unchanged": true
+    },
+    "framework": {
+      "kernel_accepted": true,
+      "selectors": [
+        "Holonics.HNN.PriorCarry.carried_read_slack",
+        "Holonics.HNN.PriorCarry.enclosed_form_low",
+        "Holonics.HNN.PriorCarry.enclosed_form_high"
+      ],
+      "standard_axioms_only": true,
+      "axioms": {
+        "Holonics.HNN.PriorCarry.carried_read_slack": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.HNN.PriorCarry.enclosed_form_low": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.HNN.PriorCarry.enclosed_form_high": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "compiler_exit": 0,
+      "metadata_unchanged": true
+    }
+  },
+  "technical_archive_sha256": "4fc1bbc95aee42476d9fe373c482c5bcdb2546bcb3ce7294610eed9764cdaec5",
+  "technical_archive_bytes": 31009723,
+  "scientific_entries": 199,
+  "scope": "enclosure/slack lemmas and actual import visibility; no native-selector equivalence or future-retention proof"
+}

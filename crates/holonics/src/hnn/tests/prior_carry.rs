@@ -117,14 +117,14 @@ fn the_pair_reads_each_window_through_the_map_before_its_deposit_and_keeps_no_ta
     let run = located_run(6, 8);
     assert_eq!(run[0].1, (Rat::zero(), Rat::zero()));
     assert_eq!(run[0].3.held, Some(PriorHeld::NoCurvature));
-    let mut carried = LocatedPrior::from_parts(6, Rat::zero(), Rat::zero(), Rat::zero());
+    let mut carried = LocatedPrior::from_parts(6, Rat::zero(), Rat::zero(), Rat::zero(), std::array::from_fn(|_| Rat::zero()));
     let (mut moves, mut since) = (0, (Rat::zero(), Rat::zero()));
     for (before, terms, after, read) in &run {
         assert_eq!(read.from, before.chart().scale());
         assert_eq!(read.to, after.chart().scale());
         let mut expected = before.located().unwrap().clone();
-        expected.read(terms);
-        carried.read(terms);
+        expected.read(terms, &before.pair_unit());
+        carried.read(terms, &before.pair_unit());
         since = (&since.0 + &terms.0, &since.1 + &terms.1);
         if read.to != read.from {
             let x = power(i64::from(read.from) - i64::from(read.to));
@@ -133,15 +133,18 @@ fn the_pair_reads_each_window_through_the_map_before_its_deposit_and_keeps_no_ta
             since = (Rat::zero(), Rat::zero());
             moves += 1;
         } else if moves == 0 {
-            let (from, a0, a1, s) = after.located().unwrap().parts();
-            assert_eq!((from, a0, a1, s), (6, &since.0, &Rat::zero(), &since.1));
+            // Between moves the carried pair is the windows' exact sum within its slack (Lean
+            // `HNN/PriorCarry.carried_read_slack`).
+            let (from, a0, a1, s, slack) = after.located().unwrap().parts();
+            assert_eq!((from, a1), (6, &Rat::zero()));
+            assert!(num_traits::Signed::abs(&(&since.0 - a0)) <= slack[0] && num_traits::Signed::abs(&(&since.1 - s)) <= slack[2]);
         }
         assert_eq!(after.located(), Some(&expected));
         assert_eq!(after.located(), Some(&carried));
     }
     assert!(moves >= 1, "the run moves its prior");
     // Moves compose (Lean `rebaseAt_mul`).
-    let pair = LocatedPrior::from_parts(0, rat(3, 7), rat(-2, 5), rat(9, 4));
+    let pair = LocatedPrior::from_parts(0, rat(3, 7), rat(-2, 5), rat(9, 4), std::array::from_fn(|_| Rat::zero()));
     assert_eq!(
         pair.rebased(&rat(1, 2)).rebased(&integer(8)),
         pair.rebased(&integer(4))
@@ -159,7 +162,8 @@ fn the_founding_carries_a_zero_pair_and_the_mount_moves_nothing() {
         let law = theta.receiving_law(2).unwrap();
         assert_eq!(law.receiving_prior(), Some(from));
         let zero = Rat::zero();
-        assert_eq!(law.located().unwrap().parts(), (from, &zero, &zero, &zero));
+        let zeros: [Rat; 3] = std::array::from_fn(|_| Rat::zero());
+        assert_eq!(law.located().unwrap().parts(), (from, &zero, &zero, &zero, &zeros));
         assert_eq!(law.chart().scale(), from);
         assert_eq!(law.chart().certificate(), &Rat::zero());
         let unit = Rat::from_integer(BigInt::one() << from as usize);
@@ -196,7 +200,7 @@ fn moving_law(from: u32, pair: (Rat, Rat, Rat)) -> (NormalLaw, ChartRule, Budget
     let mut at = BudgetedCarry::new(lattice, 1);
     let (law, _) = law.deposited(&samples, &rat(1, 4), &rule, &mut at).unwrap();
     let (a0, a1, s) = pair;
-    let law = law.with_located(Some(LocatedPrior::from_parts(from, a0, a1, s)));
+    let law = law.with_located(Some(LocatedPrior::from_parts(from, a0, a1, s, std::array::from_fn(|_| Rat::zero()))));
     (law, rule, BudgetedCarry::new(lattice, 2))
 }
 
@@ -268,7 +272,7 @@ fn the_prior_moves_to_the_newton_points_cell_with_its_gram_map_chart_and_pair() 
 /// at the carrier's residual shift the law holds `k` and the reading says so, with the law unmoved.
 #[test]
 fn where_no_member_codes_least_the_prior_rises_until_the_carrier_holds_it() {
-    let pair = LocatedPrior::from_parts(5, integer(-10), Rat::zero(), Rat::one());
+    let pair = LocatedPrior::from_parts(5, integer(-10), Rat::zero(), Rat::one(), std::array::from_fn(|_| Rat::zero()));
     assert_eq!(pair.member(5).unwrap(), (-1, None));
     let half = rat(1, 2);
     let mut climbed = pair.clone();
@@ -288,6 +292,7 @@ fn where_no_member_codes_least_the_prior_rises_until_the_carrier_holds_it() {
         integer(-10),
         Rat::zero(),
         Rat::one(),
+        std::array::from_fn(|_| Rat::zero()),
     )));
     let (held, read) = law
         .moved_prior(&ChartRule::new(lattice, 16), &mut BudgetedCarry::new(lattice, 1))
@@ -518,4 +523,98 @@ fn at_rest_a_map_that_never_leaves_zero_holds_its_prior() {
             .all(|read| (read.from, read.to, read.held) == (6, 6, Some(PriorHeld::NoCurvature)))
     );
     assert!(rest_law.map().entries().iter().all(Zero::is_zero));
+}
+
+/// **The carried pair keeps its bits bounded and decides as the exact pair** (the ring columns record §5l): over
+/// 4,096 reads of terms whose denominators are new odd numbers (not dyadic, as the faces' masses are), the exact sums' bits grow
+/// while the carried pair's stay bounded by its grain and magnitude; the exact sums lie within the carried slacks
+/// (`HNN/PriorCarry.carried_read_slack`); and wherever the carried pair decides a member, it is the exact pair's
+/// (`enclosed_form_low`, `enclosed_form_high`), its undecided cases held.
+#[test]
+fn the_carried_pair_keeps_its_bits_bounded_and_decides_as_the_exact_pair() {
+    let unit = Lattice::new(80).unit();
+    let zeros = || -> [Rat; 3] { std::array::from_fn(|_| Rat::zero()) };
+    let mut carried = LocatedPrior::from_parts(3, Rat::zero(), Rat::zero(), Rat::zero(), zeros());
+    let (mut a0, mut s) = (Rat::zero(), Rat::zero());
+    let bits = |x: &Rat| x.numer().bits() + x.denom().bits();
+    let (mut decided, mut held) = (0usize, 0usize);
+    for t in 0..4096i64 {
+        // Each read's denominator is a new odd number, as the faces' masses bring new ones.
+        let alignment = rat((t * 7919) % 201 - 100, 2 * t + 3);
+        let curvature = rat((t * 104_729) % 97 + 1, 2 * t + 5);
+        carried.read(&(alignment.clone(), curvature.clone()), &unit);
+        a0 += &alignment;
+        s += &curvature;
+        let (_, ca0, _, cs, slack) = carried.parts();
+        assert!(num_traits::Signed::abs(&(&a0 - ca0)) <= slack[0]);
+        assert!(num_traits::Signed::abs(&(&s - cs)) <= slack[2]);
+        if t % 64 == 63 {
+            let exact = LocatedPrior::from_parts(3, a0.clone(), Rat::zero(), s.clone(), zeros());
+            for k in [0u32, 3, 9] {
+                let (want, _) = exact.member(k).unwrap();
+                match carried.member(k).unwrap() {
+                    (_, Some(PriorHeld::Undecided)) => held += 1,
+                    (got, _) => {
+                        assert_eq!(got, want, "a decided member is the exact pair's (k = {k}, read {t})");
+                        decided += 1;
+                    }
+                }
+            }
+        }
+    }
+    let (_, ca0, _, cs, slack) = carried.parts();
+    println!(
+        "carried pair after 4096 reads: bits A0 {} S {} slacks {} {} against exact {} and {}; decided {decided}, held {held}",
+        bits(ca0),
+        bits(cs),
+        bits(&slack[0]),
+        bits(&slack[2]),
+        bits(&a0),
+        bits(&s)
+    );
+    assert!(bits(&a0) > 4 * bits(ca0) && bits(&s) > 4 * bits(cs), "the exact sums outgrow the carried pair");
+    assert!(bits(ca0) <= 200 && bits(cs) <= 200, "the carried pair's bits stay bounded");
+    assert!(slack.iter().all(|e| bits(e) <= 200), "the slacks' bits stay bounded: they are dyadic bounds");
+    assert!(decided > 0);
+}
+
+/// **A sign the carried slack does not decide holds the prior** (the ring columns record §5l): the exact pair
+/// `A₀ = 1`, `A₁ = −2`, `S = 1` decides `A₀ + (S + A₁) ln 2 = 1 − ln 2 > 0` and every later sign, and locates; the same
+/// carried values with a slack of `1` on `A₀` put the first sign's enclosure across zero, so the carried member holds
+/// (`PriorHeld::Undecided`) rather than decide a sign the exact pair might not have. With a slack too small to reach
+/// zero it decides as the exact pair.
+#[test]
+fn a_sign_the_carried_slack_does_not_decide_holds_the_prior() {
+    let zeros = || -> [Rat; 3] { std::array::from_fn(|_| Rat::zero()) };
+    let exact = LocatedPrior::from_parts(3, integer(1), integer(-2), integer(1), zeros());
+    let (want, exact_held) = exact.member(3).unwrap();
+    assert!(!matches!(exact_held, Some(PriorHeld::Undecided | PriorHeld::NoCurvature)), "the exact pair decides");
+    let crossing = LocatedPrior::from_parts(3, integer(1), integer(-2), integer(1), [integer(1), Rat::zero(), Rat::zero()]);
+    assert_eq!(crossing.member(3).unwrap(), (0, Some(PriorHeld::Undecided)), "an enclosure across zero holds");
+    let narrow = LocatedPrior::from_parts(3, integer(1), integer(-2), integer(1), [rat(1, 1024), Rat::zero(), Rat::zero()]);
+    assert_eq!(narrow.member(3).unwrap(), (want, exact_held), "a narrow slack decides as the exact pair");
+}
+
+/// **Curvature below the grain is held, not read as none** (Codex's review of `2af27353d`): readings of a quarter and
+/// an eighth of the grain leave the carried `Â₀ = Ŝ = 0` with slacks of one grain per read. The exact pair has
+/// `A₀/S = 2` and would locate a member, so the carried member holds (`Undecided`), and never reads the unresolved
+/// curvature as `NoCurvature`. The declared precision policy: sub-grain mass is bounded by the slack, not recovered.
+#[test]
+fn curvature_below_the_grain_is_held_not_read_as_none() {
+    let unit = Lattice::new(40).unit();
+    let mut carried =
+        LocatedPrior::from_parts(3, Rat::zero(), Rat::zero(), Rat::zero(), std::array::from_fn(|_| Rat::zero()));
+    let (mut a0, mut s) = (Rat::zero(), Rat::zero());
+    for _ in 0..64 {
+        let terms = (&unit / integer(4), &unit / integer(8));
+        a0 += &terms.0;
+        s += &terms.1;
+        carried.read(&terms, &unit);
+    }
+    let (_, ca0, _, cs, slack) = carried.parts();
+    assert!(ca0.is_zero() && cs.is_zero() && !slack[2].is_zero());
+    let exact = LocatedPrior::from_parts(3, a0, Rat::zero(), s, std::array::from_fn(|_| Rat::zero()));
+    let (j, held) = exact.member(3).unwrap();
+    assert!(held.is_none() && j != 0, "the exact pair locates a member");
+    assert_eq!(carried.member(3).unwrap(), (0, Some(PriorHeld::Undecided)), "the unresolved curvature holds");
 }

@@ -344,6 +344,57 @@ theorem campaign_one_open_cell :
 
 end AtMap
 
+section Enclosure
+
+/-! ### The carried pair on a lattice, read through its enclosure
+
+[definition; agent-inferred, October 12; the ring columns record §5l] The exact sums `A` of the readings grow
+without bound in their bits (the faces' masses are not dyadic), so the pair is carried as dyadic values `Â` with
+slacks `e`, `|A − Â| ≤ e`. A read adds its terms and rounds onto the lattice, and its slack grows by the rounding
+(`carried_read_slack`). Every comparison the member reads is the sign of a form `r + t ln 2`. Read through the
+enclosure (`enclosed_form_low`, `enclosed_form_high`), a sign the enclosure decides is the exact pair's; a sign
+it does not decide is held. -/
+
+/-- [proved-derived] **A carried read keeps its slack.** If `|A − Â| ≤ e`, the read of `a` rounded to `q`
+keeps `|(A + a) − q| ≤ e + |(Â + a) − q|`. -/
+theorem carried_read_slack {A Ahat e a q : L} (h : |A - Ahat| ≤ e) :
+    |(A + a) - q| ≤ e + |(Ahat + a) - q| := by
+  calc |(A + a) - q| = |(A - Ahat) + ((Ahat + a) - q)| := by ring_nf
+    _ ≤ |A - Ahat| + |(Ahat + a) - q| := abs_add_le _ _
+    _ ≤ e + |(Ahat + a) - q| := by linarith
+
+/-- [proved-derived] **A form read through its enclosure, from below.** With `|r − r̂| ≤ E_r`, `|t − t̂| ≤ E_t` and
+`0 ≤ lo ≤ l ≤ hi`, `r̂ − E_r − E_t hi + min (t̂ lo) (t̂ hi) ≤ r + t l`. -/
+theorem enclosed_form_low {r t rhat that Er Et l lo hi : L} (hr : |r - rhat| ≤ Er)
+    (ht : |t - that| ≤ Et) (hlo : 0 ≤ lo) (hl : lo ≤ l) (hh : l ≤ hi) :
+    rhat - Er - Et * hi + min (that * lo) (that * hi) ≤ r + t * l := by
+  have hr' := (abs_le.mp hr).1
+  have ht' := abs_le.mp ht
+  have hl0 : 0 ≤ l := le_trans hlo hl
+  have hdev : -(Et * hi) ≤ (t - that) * l := by nlinarith
+  have hmid : min (that * lo) (that * hi) ≤ that * l := by
+    rcases le_total 0 that with h0 | h0
+    · exact le_trans (min_le_left _ _) (by nlinarith)
+    · exact le_trans (min_le_right _ _) (by nlinarith)
+  nlinarith
+
+/-- [proved-derived] **A form read through its enclosure, from above.** Under the same hypotheses,
+`r + t l ≤ r̂ + E_r + E_t hi + max (t̂ lo) (t̂ hi)`. -/
+theorem enclosed_form_high {r t rhat that Er Et l lo hi : L} (hr : |r - rhat| ≤ Er)
+    (ht : |t - that| ≤ Et) (hlo : 0 ≤ lo) (hl : lo ≤ l) (hh : l ≤ hi) :
+    r + t * l ≤ rhat + Er + Et * hi + max (that * lo) (that * hi) := by
+  have hr' := (abs_le.mp hr).2
+  have ht' := abs_le.mp ht
+  have hl0 : 0 ≤ l := le_trans hlo hl
+  have hdev : (t - that) * l ≤ Et * hi := by nlinarith
+  have hmid : that * l ≤ max (that * lo) (that * hi) := by
+    rcases le_total 0 that with h0 | h0
+    · exact le_trans (by nlinarith) (le_max_right _ _)
+    · exact le_trans (by nlinarith) (le_max_left _ _)
+  nlinarith
+
+end Enclosure
+
 /-! ### Audit -/
 
 #print axioms carried_append
@@ -359,5 +410,8 @@ end AtMap
 #print axioms cell_prior_iff
 #print axioms campaign_one_cell
 #print axioms campaign_one_open_cell
+#print axioms carried_read_slack
+#print axioms enclosed_form_low
+#print axioms enclosed_form_high
 
 end Holonics.HNN.PriorCarry

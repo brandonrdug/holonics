@@ -104,8 +104,12 @@ The immediate order, recovered with Claude from the current acoustic and paired 
    producing inputs at comparison and successor evaluation. Its [accepted scope and developer
    evidence](../../research/records/receipts/2026-10-12-j1-local-integration/README.md) do not cover
    mutable transcript ingress while the recording is held, recorded source/contact deposition,
-   alignment or useful release. Those remain their existing consuming joins, rather than a reason to
-   withhold this accepted preload primitive.
+   alignment or useful release. The separate reviewed extension through `c0215f53a` now closes
+   continuing ingress: input stays off the recorded port, the aeon close refuses release of required
+   recorded material, and the complete suffix then enters. Its source-matched gate/full suite and
+   [conservative prior scope](../../research/records/receipts/2026-10-12-recorded-closure-local-integration/README.md)
+   are accepted separately. Source/contact returns, alignment/plural teaching and useful release remain
+   their actual next consumers, not grades inferred from this closure.
 3. The element-forcing population is replaced by one adjoint-only sweep through the known linear
    producing operators: `λ_t = T_tᵀλ_(t+1) + station_t`, reusing `HNN/TickFamily.sweepAt_pairing`
    and the existing stage transposes. No past primal or inverse is needed because these admitted

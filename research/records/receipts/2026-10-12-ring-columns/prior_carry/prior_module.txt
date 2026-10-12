@@ -1,0 +1,17 @@
+     Running unittests src/lib.rs (.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+running 11 tests
+test hnn::tests::prior_carry::a_sign_the_carried_slack_does_not_decide_holds_the_prior ... ok
+test hnn::tests::prior_carry::a_sign_inside_ln_twos_enclosure_holds_the_prior ... ok
+test hnn::tests::prior_carry::a_cell_below_the_unit_prior_moves_to_it ... ok
+test hnn::tests::prior_carry::a_saved_state_restores_across_a_move ... ok
+test hnn::tests::prior_carry::the_founding_carries_a_zero_pair_and_the_mount_moves_nothing ... ok
+test hnn::tests::prior_carry::the_pair_reads_each_window_through_the_map_before_its_deposit_and_keeps_no_tape ... ok
+test hnn::tests::prior_carry::the_prior_moves_to_the_newton_points_cell_with_its_gram_map_chart_and_pair ... ok
+test hnn::tests::prior_carry::where_no_member_codes_least_the_prior_rises_until_the_carrier_holds_it ... ok
+carried pair after 4096 reads: bits A0 164 S 169 slacks 93 93 against exact 23476 and 23551; decided 192, held 0
+test hnn::tests::prior_carry::the_carried_pair_keeps_its_bits_bounded_and_decides_as_the_exact_pair ... ok
+test hnn::tests::prior_carry::at_rest_a_map_that_never_leaves_zero_holds_its_prior ... ok
+test hnn::tests::prior_carry::an_exposed_located_chain_reads_its_pair_where_the_map_is_stepped_and_moves_its_prior has been running for over 60 seconds
+test hnn::tests::prior_carry::an_exposed_located_chain_reads_its_pair_where_the_map_is_stepped_and_moves_its_prior ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 1376 filtered out; finished in 102.27s
+exit 0 wall_ms 108443

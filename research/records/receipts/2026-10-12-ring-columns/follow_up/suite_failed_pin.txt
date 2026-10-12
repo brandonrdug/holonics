@@ -1,0 +1,10 @@
+   Compiling holonics v0.1.0 (/home/b/Workspaces/holonics/.local/wt/ring-columns-20261012/crates/holonics)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.88s
+     Running unittests src/lib.rs (.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+running 1389 tests
+test hnn::tests::reference::the_exposure_answers_its_budget_by_forgetting_and_never_stops ... FAILED
+thread 'hnn::tests::reference::the_exposure_answers_its_budget_by_forgetting_and_never_stops' (3722608) panicked at crates/holonics/src/hnn/tests/reference.rs:245:5:
+  left: 2755
+ right: 2749
+test result: FAILED. 1387 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 674.04s
+exit 101 wall_ms 681020

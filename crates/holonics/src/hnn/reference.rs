@@ -3351,7 +3351,23 @@ impl ExecutionPort for Reference {
         moment: Option<&MomentId>,
         cells: &Encoded,
     ) -> Result<(MomentId, IngestReturn), HnnError> {
-        resident.admit_exact_current()?;
+        // [definition; agent-inferred, October 12; the R6 contract's J1, continuing input] A held recording
+        // admits an ingest that neither enters its ring nor moves that ring's lift: the recording's continuing
+        // point stays in its own frame, and its next Word crosses the carried change into the moved cut
+        // (`Word::open_received_recorded`). Checked before anything moves (the passage's sources) and after the
+        // passage (the lift), with the failed-open disposition.
+        let recorded = resident.recording.as_ref().map(crate::hnn::word::RecordingCarry::ring);
+        match recorded {
+            Some(ring) => {
+                resident.admit_recorded_current()?;
+                if cells.sources().iter().any(|&(source, _)| source == ring) {
+                    return Err(HnnError::Unadmitted {
+                        reason: "an ingest under a held recording enters no recorded ring",
+                    });
+                }
+            }
+            None => resident.admit_exact_current()?,
+        }
         if let Some(moment) = moment {
             resident.issuer.admit(moment)?;
         }
@@ -3460,6 +3476,15 @@ impl ExecutionPort for Reference {
             resident.moments.remove(&id);
             resident.current = found;
             return Err(error);
+        }
+        if let Some(ring) = recorded
+            && resident.current.lift()[ring] != before[ring]
+        {
+            resident.moments.remove(&id);
+            resident.current = found;
+            return Err(HnnError::Unadmitted {
+                reason: "an ingest under a held recording leaves the recorded ring's lift unmoved",
+            });
         }
         // The receiving parametron's active suffix address receives the cells the moment took, each
         // tick's letter read by its register's clock, which stays the lift point's (its windings
@@ -4032,7 +4057,17 @@ impl ExecutionPort for Reference {
         resident: &mut Resident,
         admitted: &[ReceivingPhases],
     ) -> Result<CloseAeonReturn, HnnError> {
-        resident.admit_exact_current()?;
+        // [definition; agent-inferred, October 12; the R6 contract's J1, continuing input across an aeon] A held
+        // recording closes its aeon when the collapse releases none of the recorded ring's material: the recording's
+        // continuing point is that ring's exact trajectory under its own resonator operands and its pressure (its
+        // element output is absorbed), so the close keeps it, and every pending and arrived recorded passage
+        // re-reads to its end carry on the collapsed material. Checked on the collapse's copies, before anything
+        // is published.
+        let recorded = resident.recording.as_ref().map(crate::hnn::word::RecordingCarry::ring);
+        match recorded {
+            Some(_) => resident.admit_recorded_current()?,
+            None => resident.admit_exact_current()?,
+        }
         if !resident.aeon.awaiting {
             return Err(HnnError::NotAtCarryOut);
         }
@@ -4054,6 +4089,17 @@ impl ExecutionPort for Reference {
             self.reception.opens(),
             &staged.iter().map(|(_, deposit)| *deposit).collect::<Vec<_>>(),
         )?;
+        if let Some(ring) = recorded
+            && collapsed
+                .released
+                .iter()
+                .any(|locus| matches!(locus, Locus::Element(g) | Locus::Junction(g) | Locus::SourcePort(g)
+                    | Locus::Standing(g) | Locus::Resonator(g) if *g == ring))
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "an aeon's collapse under a held recording releases none of the recorded ring's material",
+            });
+        }
         let carried_staged: Vec<(StagedId, Deposit)> = staged
             .iter()
             .zip(carried)

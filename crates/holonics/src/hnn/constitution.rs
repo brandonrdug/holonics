@@ -2362,6 +2362,15 @@ impl NormalLaw {
         self.located.as_ref()
     }
 
+    /// [definition; agent-inferred, October 12; the ring columns record §5l] **The grain the carried pair reads
+    /// at**: `2^(−(L_s + 64))`, one carrier word below the chart's lattice `L_s` (the 64-bit word every chart's
+    /// coordinates are carried in, [`crate::hnn::chart::ChartWords`]), so a read's rounding stays a word below
+    /// what the chart itself resolves while the pair's bits stay bounded by the chart's lattice and the sums'
+    /// magnitude.
+    pub fn pair_unit(&self) -> Rat {
+        Lattice::new(self.chart.exponent() + 64).unit()
+    }
+
     /// The exponent `k` of the prior ridge `2^k I` in force (moved by the located prior): the
     /// solved chart's scale ([`SolvedChart::scale`]), which the Gram's diagonal off the chart's
     /// support holds at `2^k` and [`NormalLaw::moved_prior`] moves together with the Gram, the map
@@ -2721,7 +2730,8 @@ impl NormalLaw {
                 .map(bits)
                 .sum::<u64>()
                 + self.phase.as_ref().map_or(0, |phase| phase.bits())
-                + self.symmetry.as_ref().map_or(0, PortSymmetry::bits),
+                + self.symmetry.as_ref().map_or(0, PortSymmetry::bits)
+                + self.located.as_ref().map_or(0, LocatedPrior::bits),
             remainders: self.map_carry.bits() + self.gram_carry.bits(),
             solved: self.chart.bits(self.gram.len()),
         }
@@ -2855,18 +2865,26 @@ impl NormalLaw {
 /// [definition; agent-inferred, October 4; the
 /// [prior carry's design](../../../../research/records/2026-10-04_THE_RECEIVING_PRIOR_IS_CARRIED_BESIDE_ITS_GRAM_AND_MOVES_TO_THE_CODES_CELL.md)
 /// §2] **The receiving prior's carried pair**: the prequential code's alignment `a = A₀ + A₁ ln 2`
-/// and curvature `V = S ln 2` at the map in force, with `A₀`, `A₁` and `S` exact (`ln 2` is
-/// irrational, so the representation is unique and nothing is rounded), and the `k` the
-/// declaration founded the prior at. A window's readings add their terms
-/// ([`prequential_terms`]) to `A₀` and `S`; only a move of the prior changes `A₁`
-/// ([`LocatedPrior::rebased`]). The pair after two windows is read from the pair after the first,
-/// so no reading is kept (Lean `HNN/PriorCarry.{carried_append, carried_eq_sum}`).
+/// and curvature `V = S ln 2` at the map in force, and the `k` the declaration founded the prior at.
+/// A window's readings add their terms ([`prequential_terms`]) to `A₀` and `S`; only a move of the
+/// prior changes `A₁` ([`LocatedPrior::rebased`]). The pair after two windows is read from the pair
+/// after the first, so no reading is kept (Lean `HNN/PriorCarry.{carried_append, carried_eq_sum}`).
+///
+/// [definition; agent-inferred, October 12; the ring columns record §5l] **Carried on its lattice.** The
+/// exact sums grow without bound in their bits (the faces' masses are not dyadic; 17,243 bits of `S`
+/// after 6,144 deposits on the joined bank), so each is carried as a dyadic value with a slack,
+/// `|A − Â| ≤ e`: a read rounds onto the locus's carry lattice and adds the rounding to the slack
+/// (`HNN/PriorCarry.carried_read_slack`), a rebase scales both. The member decides every sign
+/// `r + t ln 2` on the enclosure (`enclosed_form_low`, `enclosed_form_high`) and holds where the
+/// enclosure meets zero, so a decided member is the exact pair's.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LocatedPrior {
     from: u32,
     a0: Rat,
     a1: Rat,
     s: Rat,
+    /// The slacks of `(A₀, A₁, S)`.
+    slack: [Rat; 3],
 }
 
 impl LocatedPrior {
@@ -2877,23 +2895,48 @@ impl LocatedPrior {
             a0: Rat::zero(),
             a1: Rat::zero(),
             s: Rat::zero(),
+            slack: std::array::from_fn(|_| Rat::zero()),
         }
     }
 
-    /// The pair as text's parts and back: `(from, A₀, A₁, S)`.
-    pub fn parts(&self) -> (u32, &Rat, &Rat, &Rat) {
-        (self.from, &self.a0, &self.a1, &self.s)
+    /// The pair as text's parts and back: `(from, Â₀, Â₁, Ŝ, slacks)`.
+    pub fn parts(&self) -> (u32, &Rat, &Rat, &Rat, &[Rat; 3]) {
+        (self.from, &self.a0, &self.a1, &self.s, &self.slack)
     }
 
     /// The pair from its parts (a continuing state's reading).
-    pub fn from_parts(from: u32, a0: Rat, a1: Rat, s: Rat) -> Self {
-        Self { from, a0, a1, s }
+    pub fn from_parts(from: u32, a0: Rat, a1: Rat, s: Rat, slack: [Rat; 3]) -> Self {
+        Self { from, a0, a1, s, slack }
     }
 
-    /// A window's terms `(Σα_t, Σσ_t)` read at the map in force, added.
-    pub(crate) fn read(&mut self, (alignment, curvature): &(Rat, Rat)) {
-        self.a0 += alignment;
-        self.s += curvature;
+    /// [definition; agent-inferred, October 12; Codex's review of `2af27353d`] **The pair's exact bits**: its
+    /// three carried centres and their three slacks, each value by its numerator's and denominator's bits,
+    /// charged to its law's carrier ([`NormalLaw::carrier_bits`]), so the receiving locus's budget and the
+    /// resident's state bits count what its decisions read and its save holds.
+    pub fn bits(&self) -> u64 {
+        [&self.a0, &self.a1, &self.s]
+            .into_iter()
+            .chain(&self.slack)
+            .map(|x| x.numer().bits() + x.denom().bits())
+            .sum()
+    }
+
+    /// A window's terms `(Σα_t, Σσ_t)` read at the map in force, added and carried onto `unit`'s lattice
+    /// (`unit` a positive power of two). Each slack grows by the outward-rounded dyadic bound of its
+    /// rounding, `unit` where the sum left the lattice and `0` where it lands on it: the exact rounding
+    /// carries the terms' own denominators, so summing it would grow the slack's bits as the sums' did.
+    pub(crate) fn read(&mut self, (alignment, curvature): &(Rat, Rat), unit: &Rat) {
+        let carried = |value: Rat| -> (Rat, Rat) {
+            let on = (&value / unit).floor() * unit;
+            let bound = if on == value { Rat::zero() } else { unit.clone() };
+            (on, bound)
+        };
+        let (a0, r0) = carried(&self.a0 + alignment);
+        let (s, rs) = carried(&self.s + curvature);
+        self.a0 = a0;
+        self.s = s;
+        self.slack[0] += r0;
+        self.slack[2] += rs;
     }
 
     /// **The pair rebased to the member `x`** (Lean `HNN/PriorCarry.rebaseAt`, `model_rebase`):
@@ -2901,11 +2944,14 @@ impl LocatedPrior {
     /// `(A₀, A₁, S) ↦ (x A₀, x (A₁ − (x − 1) S), x² S)`.
     pub(crate) fn rebased(&self, x: &Rat) -> Self {
         let one = Rat::one();
+        let (ax, shift) = (x.abs(), (x - &one).abs());
+        let [e0, e1, es] = &self.slack;
         Self {
             from: self.from,
             a0: x * &self.a0,
             a1: x * (&self.a1 - (x - &one) * &self.s),
             s: x * x * &self.s,
+            slack: [&ax * e0, &ax * (e1 + &shift * es), x * x * es],
         }
     }
 
@@ -2920,20 +2966,33 @@ impl LocatedPrior {
     ///   member (Lean `HNN/PriorCarry.grid_member_best_zpow`), with `k − j` floored at `0`: on the
     ///   members the code descends up to the cell, so `2^0` codes least among the admitted ones.
     pub(crate) fn member(&self, k: u32) -> Result<(i64, Option<PriorHeld>), HnnError> {
+        // The read floors onto the grain and a rebase scales by `x² > 0`, so the carried `Ŝ ≤ S`: a zero `Ŝ`
+        // with no slack is no curvature, and a zero `Ŝ` with a slack is curvature the grain did not resolve
+        // (sub-grain readings, bounded by the slack), held rather than read as none.
         if self.s.is_zero() {
-            return Ok((0, Some(PriorHeld::NoCurvature)));
+            let held = if self.slack[2].is_zero() {
+                PriorHeld::NoCurvature
+            } else {
+                PriorHeld::Undecided
+            };
+            return Ok((0, Some(held)));
         }
         let ln2 = crate::hnn::executed::ln_two()?;
-        // Whether `r + t ln 2 ≤ 0`, `None` inside the enclosure.
-        let at_most_zero = |r: Rat, t: Rat| -> Option<bool> {
-            let low = &r + &t * &ln2.lower;
-            let high = &r + &t * &ln2.upper;
+        // Whether `r + t ln 2 ≤ 0` for the exact pair, read on the carried pair's enclosure: `r` and `t`
+        // within `E_r` and `E_t` of their carried values and `ln 2` within its enclosure
+        // (`HNN/PriorCarry.{enclosed_form_low, enclosed_form_high}`); `None` where it meets zero.
+        let at_most_zero = |(r, er): (Rat, Rat), (t, et): (Rat, Rat)| -> Option<bool> {
+            let (at_lower, at_upper) = (&t * &ln2.lower, &t * &ln2.upper);
+            let spread = &et * &ln2.upper;
+            let low = &r - &er - &spread + at_lower.clone().min(at_upper.clone());
+            let high = &r + &er + &spread + at_lower.max(at_upper);
             match (low.is_positive(), high.is_positive()) {
                 (false, false) => Some(true),
                 (true, true) => Some(false),
                 _ => None,
             }
         };
+        let [e0, e1, es] = &self.slack;
         let (a0, a1, s) = (&self.a0, &self.a1, &self.s);
         let two = Rat::from_integer(BigInt::from(2));
         let (three, four) = (
@@ -2941,7 +3000,7 @@ impl LocatedPrior {
             Rat::from_integer(BigInt::from(4)),
         );
         // V + a ≤ 0 is A₀ + (S + A₁) ln 2 ≤ 0.
-        match at_most_zero(a0.clone(), s + a1) {
+        match at_most_zero((a0.clone(), e0.clone()), (s + a1, es + e1)) {
             None => return Ok((0, Some(PriorHeld::Undecided))),
             Some(true) => {
                 // No member codes least here (Lean `HNN/PriorMove.exit_down_iterate`: half the map
@@ -2955,10 +3014,25 @@ impl LocatedPrior {
             Some(false) => {}
         }
         // 2(V + a) ≤ 3xV: the Newton point is at most 3x/2.
-        let below_high = |x: &Rat| at_most_zero(&two * a0, &two * s + &two * a1 - &three * x * s);
+        let below_high = |x: &Rat| {
+            at_most_zero(
+                (&two * a0, &two * e0),
+                (
+                    &two * s + &two * a1 - &three * x * s,
+                    &two * es + &two * e1 + (&three * x).abs() * es,
+                ),
+            )
+        };
         // 3xV ≤ 4(V + a): the Newton point is at least 3x/4.
-        let above_low =
-            |x: &Rat| at_most_zero(-(&four * a0), &three * x * s - &four * s - &four * a1);
+        let above_low = |x: &Rat| {
+            at_most_zero(
+                (-(&four * a0), &four * e0),
+                (
+                    &three * x * s - &four * s - &four * a1,
+                    (&three * x - &four).abs() * es + &four * e1,
+                ),
+            )
+        };
         let power = |j: i64| -> Rat {
             let p = BigInt::one() << j.unsigned_abs() as usize;
             if j >= 0 {
@@ -8866,6 +8940,8 @@ impl Constitution {
                     // certified step (zero when its alignment was zero: the Gram and chart move,
                     // the map does not).
                     if let Some((_, _, Some(prepared))) = linear.take() {
+                        // The carried pair reads at the grain of the law in force.
+                        let unit = law.pair_unit();
                         let (mut next, mut reading) = prepared
                             .stepped(&step_of(Family::Map), at)
                             .map_err(refused)?;
@@ -8884,7 +8960,7 @@ impl Constitution {
                         // locates the member and moves nothing (the prior certificate record §2).
                         match (&mut next.located, &terms) {
                             (Some(pair), Some(Some(window))) => {
-                                pair.read(window);
+                                pair.read(window, &unit);
                                 match prior {
                                     PriorStep::Move => {
                                         let rule = self.chart_rule(locus).map_err(refused)?;
@@ -11755,7 +11831,12 @@ fn write_law(s: &mut String, law: &NormalLaw) {
         }
     }
     match &law.located {
-        Some(pair) => *s += &format!("located {} {} {} {}\n", pair.from, pair.a0, pair.a1, pair.s),
+        Some(pair) => {
+            *s += &format!(
+                "located {} {} {} {} {} {} {}\n",
+                pair.from, pair.a0, pair.a1, pair.s, pair.slack[0], pair.slack[1], pair.slack[2]
+            )
+        }
         None => *s += "located none\n",
     }
     match &law.phase {
@@ -11986,12 +12067,17 @@ fn read_law(lines: &mut std::str::Lines<'_>, map: ExactRatMatrix) -> Result<Norm
     .as_slice()
     {
         [none] if none == "none" => None,
-        [from, a0, a1, s] => {
+        // The carried pair with its slacks (October 12); a pair saved without them is refused.
+        [from, a0, a1, s, e0, e1, es] => {
             let exact = |x: &String| {
                 x.parse::<Rat>().map_err(|_| HnnError::ContinuingState {
                     what: "the located pair",
                 })
             };
+            let slack = [exact(e0)?, exact(e1)?, exact(es)?];
+            if slack.iter().any(Signed::is_negative) {
+                return refuse("the located pair's slacks are not negative");
+            }
             Some(LocatedPrior {
                 from: from.parse().map_err(|_| HnnError::ContinuingState {
                     what: "the located pair's founding",
@@ -11999,6 +12085,7 @@ fn read_law(lines: &mut std::str::Lines<'_>, map: ExactRatMatrix) -> Result<Norm
                 a0: exact(a0)?,
                 a1: exact(a1)?,
                 s: exact(s)?,
+                slack,
             })
         }
         _ => return refuse("the located pair"),

@@ -17,15 +17,29 @@ Since October 8 Claude leads the construction and Epime coordinates and reviews 
 
 ## Current construction
 
+**October 12 counted prior and recorded-ingress closure, scoped.** The reviewed chain through
+`c0215f53a` is locally joined after an isolated source-matched gate and full library suite. The
+receiving prior carries dyadic centres with nonnegative uncertainty, counts all six values in its
+budget, and holds unresolved signs and curvature. This is a conservative selector at its declared
+grain: lost sub-grain distinctions and correlations are not recovered, and exact-selector/future
+quotient equivalence is not claimed. Its three enclosure lemmas have the separate accepted owner,
+HNN and Framework receipt. [Validation and scope](research/records/receipts/2026-10-12-recorded-closure-local-integration/README.md)
+preserve all earlier failures and incomplete reads.
+
+Recorded transcript ingress now consumes the continuing prefix, closes the aeon while retaining
+required recorded material, then consumes the suffix. The recording point remains on its standalone
+trajectory; the fed slot compares and deposits through the same-source successor. Source-port/moment
+and contact deposition remain withheld at this pin. Later contact-return, budget and edit-fibre
+candidates are excluded; alignment/plural teaching and R6 usefulness remain separate.
+
 **October 12 J1 recorded/strand reception, scoped.** Accepted source `6a4ffe7bf` is locally joined:
 `Reference::refine_recorded_with` reads a pre-ingested, resident-issued transcript strand beside
 recorded pressure on one shared Word. The recorded port is not imposed on by the strand; comparison
 and successor evaluation keep the same moment, pressure, opening and clock. [Source and evidence
 scope](research/records/receipts/2026-10-12-j1-local-integration/README.md) keep developer reads
-separate from formal and useful-output acceptance. This is a preload reception join: ingestion while
-a recording is held remains refused here, and recorded source-port/moment and contact returns remain
-withheld. Alignment, continuing transcript ingress, learned later-face benefit and R6 usefulness are
-not accepted by this join. Later prior-carry, census and J1b candidates are not integrated here.
+separate from formal and useful-output acceptance. The original J1 grade covers preload reception; continuing ingress has its separate accepted scope
+above. Recorded source-port/moment and contact returns remain withheld. Alignment, continuing transcript ingress, learned later-face benefit and R6 usefulness are
+not accepted by this join. The later prior-carry, census and closure changes have their separate scope above.
 
 **October 12 immediate Athena priority.** The near product is a usable local, personal,
 continually learning interface that extends the user through multimodal perception and action,
