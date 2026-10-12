@@ -695,6 +695,9 @@ pub struct Resident {
     /// clock, written by each recorded refine ([`Reference::refine_recorded`]). Other consumers have no
     /// transport for it and refuse while it is held, as for a participating World.
     recording: Option<crate::hnn::word::RecordingCarry>,
+    /// The present imposed source moment and its native frame, not a history of arrivals.
+    /// Recorded continuation reads this binding without imposing that source again.
+    recorded_source: Option<ingress::RecordedSourceBinding>,
     /// [definition; agent-inferred, October 12; R6's M3] **The releases this resident committed as arrivals**
     /// ([`Reference::commit_release`]). Once one has entered, the resident is generating, and every slot compares only
     /// against the exterior consequence returned to it ([`Reference::return_consequence`]: an arrival that entered the
@@ -1283,6 +1286,12 @@ impl Resident {
         if let Some(arrived) = arrived.as_mut() {
             arrived.comparison.reissue(&issuer)?;
         }
+        let recorded_source = self.recorded_source.as_ref().map(|binding| -> Result<_, HnnError> {
+            Ok(ingress::RecordedSourceBinding {
+                moment: issuer.reissued(binding.moment)?,
+                current: binding.current.clone(),
+            })
+        }).transpose()?;
         Ok(Self {
             field: self.field.clone(),
             current: self.current.clone(),
@@ -1310,6 +1319,7 @@ impl Resident {
             world_model: self.world_model.clone(),
             opens: self.opens,
             recording: self.recording.clone(),
+            recorded_source,
             generated: self.generated,
             #[cfg(test)]
             reverse_ring_control: self.reverse_ring_control,
@@ -3530,6 +3540,7 @@ impl Reference {
             world_model: None,
             opens: self.reception.opens(),
             recording: None,
+            recorded_source: None,
             generated: 0,
             #[cfg(test)]
             reverse_ring_control: false,
@@ -8051,6 +8062,7 @@ pub fn prequential(
 mod continuation;
 mod passage;
 mod interaction;
+mod ingress;
 pub use interaction::ForgottenReceivingResponse;
 mod arrived;
 

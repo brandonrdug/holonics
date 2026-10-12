@@ -18,7 +18,8 @@ use crate::hnn::moment::SourceMoment;
 use crate::hnn::port::{Deposit, WordReturn};
 use crate::hnn::prediction::{DamagedSection, PhysicalRepair, RepairedCell, StationRead, Unresolved};
 use crate::hnn::ratio::HolonRatio;
-use crate::hnn::word::continuation::{ContinuationReceipt, Landing};
+use crate::hnn::word::continuation::{ContinuationReceipt, Landing, RecordedSourceOpeningReceipt};
+use crate::hnn::port::{IngestReturn, MomentId};
 use crate::hnn::word::{ EndChange, FieldBalance, ReceptionCarry, RecordingCarry, RecordingOpening,
     SourceOpeningReceipt, Word, WordBalance};
 use crate::hnn::reference::RecordingDeclaration;
@@ -197,6 +198,16 @@ pub struct RecordedContactBlindReception {
     pub full_ticks: usize,
 }
 
+/// The actual source intake and its separately named zero-pressure, zero-crossing opening.
+/// The returned source handle names the one present moment; no received passage is retained.
+#[derive(Debug)]
+pub struct RecordedSourceIngressReceipt {
+    pub moment: MomentId,
+    pub ingested: IngestReturn,
+    pub opening: RecordedSourceOpeningReceipt,
+    pub variation: VariationReading,
+}
+
 impl RecordedContactBlindReception {
     pub fn closes(&self) -> bool {
         &self.opening.after - &self.opening.before + &self.opening_split
@@ -252,7 +263,7 @@ impl PhysicalReceiver<'_> {
         receiver: &ReceiverDeclaration,
         observation: impl FnOnce(&PhysicalBoundary) -> Option<ContactObservation>,
     ) -> Result<ContactCommunication, HnnError> {
-        self.communicate_contact_on(source, receiver, None, Some(observation))?.communicated()
+        self.communicate_contact_on(source, receiver, None, false, Some(observation))?.communicated()
     }
 
     /// Continue the common recorded medium through complete full ticks, carrying the executed
@@ -275,7 +286,7 @@ impl PhysicalReceiver<'_> {
         observation: impl FnOnce(&PhysicalBoundary) -> Option<ContactObservation>,
     ) -> Result<ContactCommunication, HnnError> {
         self.communicate_contact_on(source, receiver,
-            Some(RecordedContactInput { wave, from, bind, begin }), Some(observation))?.communicated()
+            Some(RecordedContactInput { wave, from, bind, begin }), false, Some(observation))?.communicated()
     }
 
     /// Receive the same declared full-tick recording and carry J, with no observation of this
@@ -294,11 +305,89 @@ impl PhysicalReceiver<'_> {
     ) -> Result<RecordedContactBlindReception, HnnError> {
         let receipt = self.communicate_contact_on(source, receiver,
             Some(RecordedContactInput { wave, from, bind, begin }),
-            None::<fn(&PhysicalBoundary) -> Option<ContactObservation>>)?;
+            false, None::<fn(&PhysicalBoundary) -> Option<ContactObservation>>)?;
         match receipt {
             ContactPassage::Blind(receipt) => Ok(receipt),
             ContactPassage::Communicated(_) => Err(HnnError::Realization {
                 what: "the named blind recorded return carries no observation",
+            }),
+        }
+    }
+
+    /// Impose the actual consumed source prefix at its reached Current, without a pressure
+    /// tick, comparison or deposit. All source owners, the canonical physical point and its
+    /// projected contact columns are prepared before the one native publication.
+    pub fn ingest_recorded_contact_source(
+        &mut self,
+        moment: Option<&MomentId>,
+        cells: &Encoded,
+    ) -> Result<RecordedSourceIngressReceipt, HnnError> {
+        self.resident.admit_recorded_contact_current()?;
+        let before = self.resident.carried().cloned().ok_or(HnnError::Unadmitted {
+            reason: "native recorded source ingress has an actual carried physical point",
+        })?;
+        let recording = self.resident.recording().cloned().ok_or(HnnError::Unadmitted {
+            reason: "native source ingress preserves an already bound recording",
+        })?;
+        let held = self.resident.held_contact_variation().cloned().ok_or(HnnError::Unadmitted {
+            reason: "native recorded source ingress transports its admitted contact columns",
+        })?;
+        let stage = self.resident.prepare_recorded_source_ingress(moment, cells)?;
+        let mut charts = self.resident.reception_charts();
+        let mut prepared = self.resident.reception_prepared_operands();
+        // Read the actual old coefficient view without imposing a source or advancing it.
+        let old_source = Arc::new(SourceMoment::open_with(self.field, self.resident.current(),
+            self.resident.constitution())?);
+        let (before_word, _) = Word::continue_source_received_recorded_prepared(self.field,
+            self.resident.constitution(), self.resident.current(), old_source, &mut charts,
+            &before, &recording, &mut prepared)?;
+        let before_operands = before_word.operands().clone();
+        let (word, opening) = Word::open_source_received_recorded_point_prepared(self.field,
+            self.resident.constitution(), stage.current(), Arc::new(stage.moment().clone()),
+            &mut charts, &crate::hnn::word::WordOpening::Received {
+                carry: before.clone(), absorption: crate::hnn::word::Absorption::Nothing,
+            }, RecordingOpening::Continue(&recording), &mut prepared)?;
+        let next = held.entered_source_opening(&before, &before_operands, &word,
+            &opening.admitted, &opening.canonical, &recording)?;
+        let receipt = RecordedSourceIngressReceipt {
+            moment: stage.id(), ingested: stage.ingested().clone(),
+            opening, variation: next.reading().clone(),
+        };
+        let chart = cells.part(0..0)?;
+        self.resident.publish_recorded_source_ingress(stage, receipt.opening.canonical.clone(),
+            receipt.opening.recording.clone(), charts, prepared, next, &chart)?;
+        Ok(receipt)
+    }
+
+    /// Continue pressure on the source/current actually published by native ingress. No empty
+    /// moment is opened and no source storage is projected or reimposed between these Words.
+    pub fn communicate_recorded_contact_continuing(
+        &mut self,
+        chart: &Encoded,
+        receiver: &ReceiverDeclaration,
+        wave: &MatchedWave,
+        from: usize,
+        observation: impl FnOnce(&PhysicalBoundary) -> Option<ContactObservation>,
+    ) -> Result<ContactCommunication, HnnError> {
+        self.communicate_contact_on(chart, receiver,
+            Some(RecordedContactInput { wave, from, bind: None, begin: None }), true,
+            Some(observation))?.communicated()
+    }
+
+    /// The same bound-source pressure continuation without observing or comparing this Word.
+    pub fn receive_recorded_contact_continuing_blind(
+        &mut self,
+        chart: &Encoded,
+        receiver: &ReceiverDeclaration,
+        wave: &MatchedWave,
+        from: usize,
+    ) -> Result<RecordedContactBlindReception, HnnError> {
+        match self.communicate_contact_on(chart, receiver,
+            Some(RecordedContactInput { wave, from, bind: None, begin: None }), true,
+            None::<fn(&PhysicalBoundary) -> Option<ContactObservation>>)? {
+            ContactPassage::Blind(receipt) => Ok(receipt),
+            ContactPassage::Communicated(_) => Err(HnnError::Realization {
+                what: "the bound blind recorded return carries no observation",
             }),
         }
     }
@@ -323,6 +412,7 @@ impl PhysicalReceiver<'_> {
         source: &Encoded,
         receiver: &ReceiverDeclaration,
         recorded: Option<RecordedContactInput<'_>>,
+        continuing_source: bool,
         observation: Option<impl FnOnce(&PhysicalBoundary) -> Option<ContactObservation>>,
     ) -> Result<ContactPassage, HnnError> {
         if recorded.is_some() {
@@ -331,7 +421,17 @@ impl PhysicalReceiver<'_> {
             self.resident.admit_no_participating_world()?;
             self.resident.admit_exact_current_point()?;
         }
+        if !continuing_source && self.resident.has_bound_recorded_source() {
+            return Err(HnnError::Unadmitted {
+                reason: "fresh recorded source imposition requires explicit forgetting of the bound source future",
+            });
+        }
         let mut held = self.resident.held_contact_variation().cloned();
+        if continuing_source && (recorded.is_none() || !source.is_empty()) {
+            return Err(HnnError::Unadmitted {
+                reason: "a bound recorded pressure continuation supplies its empty producing chart, not a fresh symbolic imposition",
+            });
+        }
         if let Some(input) = &recorded {
             if input.begin.is_some() == held.is_some() {
                 return Err(HnnError::Unadmitted {
@@ -381,14 +481,17 @@ impl PhysicalReceiver<'_> {
                 });
             }
         }
-        let mut moment = SourceMoment::open_with(
-            self.field, self.resident.current(), self.resident.constitution())?;
+        let mut moment = if continuing_source {
+            self.resident.bound_recorded_source()?.clone()
+        } else {
+            SourceMoment::open_with(self.field, self.resident.current(), self.resident.constitution())?
+        };
         let placed = section.placed();
         // An empty recorded boundary imposes no symbolic station or selective source tick.
         // Keep its fresh moment at the contemporary source lifts. Calling station_section even
         // with all holes would assert a hypothetical class-independent unit clock on every
         // nonrecorded source. Actual occurrences still owe that owner's complete clock guard.
-        if placed.iter().any(Option::is_some) {
+        if !continuing_source && placed.iter().any(Option::is_some) {
             for &g in self.field.sources() {
                 if Some(g) == recorded_ring { continue; }
                 moment = moment.station_section(self.field, self.resident.current(), g, &placed)?;
@@ -403,10 +506,25 @@ impl PhysicalReceiver<'_> {
         let prepared_material = self.resident.constitution().clone();
         let (word, opening, opening_split, opening_error) = match recording {
             Some(recording) => {
-                let (word, opened) = Word::open_source_received_recorded_prepared(self.field,
-                    self.resident.constitution(), self.resident.current(), moment.clone(),
-                    &mut opening_charts, &reception, recording, &mut prepared)?;
-                (word, opened.source, opened.split, Some(opened.error))
+                if continuing_source {
+                    let carry = self.resident.carried().ok_or(HnnError::Unadmitted {
+                        reason: "bound recorded pressure continues its actual native point",
+                    })?;
+                    let RecordingOpening::Continue(recording) = recording else {
+                        return Err(HnnError::Unadmitted {
+                            reason: "bound recorded pressure keeps its already admitted recording",
+                        });
+                    };
+                    let (word, opened) = Word::continue_source_received_recorded_prepared(self.field,
+                        self.resident.constitution(), self.resident.current(), moment.clone(),
+                        &mut opening_charts, carry, recording, &mut prepared)?;
+                    (word, opened.source.source, opened.source.split, Some(opened.source.error))
+                } else {
+                    let (word, opened) = Word::open_source_received_recorded_prepared(self.field,
+                        self.resident.constitution(), self.resident.current(), moment.clone(),
+                        &mut opening_charts, &reception, recording, &mut prepared)?;
+                    (word, opened.source, opened.split, Some(opened.error))
+                }
             },
             None => {
                 let (word, opened) = Word::open_source_exact_received(self.field,
@@ -458,6 +576,7 @@ impl PhysicalReceiver<'_> {
                 HolonState::at(carry, commit), Some(opening_charts), None, section.chart(),
                 recording, Some(next))?;
             self.resident.publish_prepared_operands(prepared);
+            if !continuing_source { self.resident.forget_recorded_source_binding(); }
             return Ok(ContactPassage::Blind(receipt));
         }
         // The held columns advance in the Word's live ticks (`run_with_station_response`); with no
@@ -671,6 +790,7 @@ impl PhysicalReceiver<'_> {
             }
             self.resident.publish_prepared_operands(prepared);
         }
+        if !continuing_source { self.resident.forget_recorded_source_binding(); }
         Ok(ContactPassage::Communicated(ContactCommunication { boundary, opening: blind.opening, opening_split, opening_error,
             balances: blind.balances, blind_recording, recording: self.resident.recording().cloned(),
             word: blind.word, blind_carry: blind.carry,
@@ -997,6 +1117,149 @@ mod recorded_contact_tests {
             before.held_contact_variation().unwrap().columns());
         assert_eq!(medium.resident().held_contact_variation().unwrap().reading(),
             before.held_contact_variation().unwrap().reading());
+    }
+
+    #[test]
+    fn recorded_source_ingress_reopens_the_raw_lattice_point_before_pressure_continuation() {
+        use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
+        use crate::hnn::field::{CribDeclaration, FieldDeclaration, RingDeclaration};
+        use crate::geometry::{RatVec3, screw::ScrewGenerator};
+        let ring = |lock: Vec<u64>| RingDeclaration {
+            period: 2,
+            screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
+            placements: (0..2).map(|node| FieldDeclaration::quarter_turn(node, 2)).collect(),
+            lock, reflector: vec![0, 1], admittance: integer(2), initial: 0,
+        };
+        let field = Field::declare(FieldDeclaration {
+            rings: vec![ring(vec![]), ring(vec![0, 1]), ring(vec![])],
+            contacts: vec![support::contact(0, 2, 1, 0), support::contact(1, 2, 1, 0)],
+            loops: Vec::new(), sources: vec![0, 1], offsets: Vec::new(), alphabet: 2,
+            step: integer(1), exponent_grain: 1,
+            receivers: vec![ReceiverDeclaration {
+                ring: 2, aperture: 2, tolerance: rat(1, 16), depth: 2,
+                prior: crate::compression::landmark::context::StopPrior::half(), mass: 1,
+                base: crate::compression::landmark::context::BaseMeasure::Even,
+                receiving_prior: 0,
+            }],
+            crib: CribDeclaration { window: 16, offset: 1 }, population: 1 << 16,
+            lattice: Default::default(),
+        }.by_lattice_rule()).unwrap();
+        let mut theta = Constitution::initial(&field, CAMPAIGN_ONE_BUDGET).unwrap();
+        for g in 0..field.rings().len() {
+            let n = field.ring(g).width();
+            // The element owner requires one shaped slice per standing coordinate. Null
+            // slices keep this fixed numeric ingress fixture independent of the moved lift.
+            let slices = (0..n).map(|_| (vec![Rat::zero(); n], vec![Rat::zero(); n])).collect();
+            theta = theta.with_element(g, ExactRatMatrix::identity(n).unwrap(),
+                ExactRatMatrix::zero(n, n).unwrap(), slices).unwrap();
+        }
+        for a in 0..field.contacts().len() {
+            let identity = ExactRatMatrix::identity(field.contact(a).width()).unwrap();
+            theta = theta.with_channel(a, identity.clone(), identity.clone(), identity).unwrap();
+        }
+        let width = field.ring(0).width();
+        let identity = ExactRatMatrix::identity(width).unwrap();
+        theta = theta.with_ring_resonator(&field, 0, ResonatorMaterial::new(identity.clone(),
+            identity, ExactRatMatrix::zero(width, width).unwrap(), None).unwrap()).unwrap();
+        // This fixed physical-port fixture is off the transient lattice. It is a split-law
+        // falsifier, not a learned source prior or an authored answer.
+        let source_port = theta.source_port(1).unwrap().scaled(&rat(2, 3));
+        theta = theta.with_ports(1, None, Some(source_port), None).unwrap();
+        let current = Current::at_rest(&field);
+        let receiver = field.receivers()[0].clone();
+        let steps = learning::phases(&field, &theta, &current).junction_steps();
+        let allowance = budget(&field, &theta, &current, 4);
+        let entrance = DrivenEntrance::found(&field, 1,
+            BoundaryIncidence::declared(vec![0, 1]).unwrap()).unwrap();
+        let cells = entrance.admit(&field, &[vec![1]]).unwrap().remove(0);
+        let empty = cells.part(0..0).unwrap();
+        let wave = MatchedWave::new(integer(2), field.step().clone(),
+            (0..4 * steps).map(|tick| rat((tick as i64 % 3) + 1, 7)).collect()).unwrap();
+        let mut medium = PhysicalReceiver::new(&field, theta.clone(), current, WordOpening::Rest).unwrap();
+        medium.receive_recorded_contact_blind(&empty, &receiver, &wave, 0,
+            Some(RecordingDeclaration { ring: 0, coordinate: 0, lattice: Some(Lattice::new(32)) }),
+            Some(allowance)).unwrap();
+        let before = medium.resident().fork().unwrap();
+        let stage = medium.resident().prepare_recorded_source_ingress(None, &cells).unwrap();
+        let staged_current = stage.current().clone();
+        let source = Arc::new(stage.moment().clone());
+        let mut charts = medium.resident().reception_charts();
+        let mut prepared = medium.resident().reception_prepared_operands();
+        let recording = medium.resident().recording().unwrap().clone();
+        let carried = medium.resident().carried().unwrap().clone();
+        let old_moment = Arc::new(SourceMoment::open_with(&field, medium.current(), medium.constitution()).unwrap());
+        let (old_word, _) = Word::continue_source_received_recorded_prepared(&field, &theta,
+            medium.current(), old_moment, &mut charts, &carried, &recording, &mut prepared).unwrap();
+        let (mut direct, point) = Word::open_source_received_recorded_point_prepared(&field,
+            &theta, &staged_current, source.clone(), &mut charts, &WordOpening::Received {
+                carry: carried.clone(), absorption: crate::hnn::word::Absorption::Nothing,
+            }, RecordingOpening::Continue(&recording), &mut prepared).unwrap();
+        let direct_j = medium.resident().held_contact_variation().unwrap()
+            .entered_source_opening(&carried, old_word.operands(), &direct,
+                &point.admitted, &point.canonical, &recording).unwrap();
+        let ingress = medium.ingest_recorded_contact_source(None, &cells).unwrap();
+        assert_eq!(ingress.opening, point);
+        assert!(ingress.opening.source.closes());
+        assert_ne!(point.canonical.change.storage[1], point.opened.change.storage[1],
+            "publishing the rounded source input would omit a nonzero opening remainder");
+        assert!(point.source.error.storage[1].iter().any(|value| !value.is_zero()));
+        assert_eq!(medium.resident().carried(), Some(&point.canonical));
+        assert_eq!(medium.current(), &staged_current);
+        assert_eq!(medium.current().lift()[0], before.current().lift()[0]);
+        assert_ne!(medium.current().lift()[1], before.current().lift()[1]);
+        assert_eq!(medium.constitution(), before.constitution());
+        assert_eq!(medium.resident().recording(), before.recording());
+        assert_eq!(ingress.variation.words, before.held_contact_variation().unwrap().reading().words);
+        assert_eq!(ingress.variation.column_ticks, before.held_contact_variation().unwrap().reading().column_ticks);
+        assert_eq!(ingress.variation.next_tick, before.held_contact_variation().unwrap().reading().next_tick);
+        assert_eq!(medium.resident().held_contact_variation().unwrap().columns(), direct_j.columns());
+        assert_eq!(medium.resident().bound_recorded_source().unwrap(), source.as_ref());
+
+        // The direct zero-tick Word and the published canonical input must run the SAME actual
+        // pressures, solves and nonzero split feedback. No source injection is repeated here.
+        let opened = direct_j.opened(&direct).unwrap();
+        let mut direct_j = direct_j.run_recorded_live(&mut direct, &wave, steps, steps,
+            &opened, |_, _| Ok(())).unwrap();
+        let actual = medium.receive_recorded_contact_continuing_blind(&empty, &receiver,
+            &wave, steps).unwrap();
+        assert!(actual.closes());
+        assert!(actual.opening.imposed.is_zero() && actual.opening.absorbed.is_zero());
+        assert_eq!(actual.carry, direct.reception_end().unwrap());
+        assert_eq!(actual.recording, direct.recording_carry().unwrap());
+        assert_eq!(medium.resident().held_contact_variation().unwrap().columns(), direct_j.columns());
+        assert_eq!(medium.resident().held_contact_variation().unwrap().reading(), direct_j.reading());
+        let direct_carry = direct.reception_end().unwrap();
+        let direct_recording = direct.recording_carry().unwrap();
+        let (mut direct_next, _) = Word::continue_source_received_recorded_prepared(&field,
+            &theta, &staged_current, source, &mut charts, &direct_carry,
+            &direct_recording, &mut prepared).unwrap();
+        let opened = direct_j.opened(&direct_next).unwrap();
+        direct_j = direct_j.run_recorded_live(&mut direct_next, &wave, 2 * steps, steps,
+            &opened, |_, _| Ok(())).unwrap();
+        let later = medium.receive_recorded_contact_continuing_blind(&empty, &receiver,
+            &wave, 2 * steps).unwrap();
+        assert!(later.closes());
+        assert_eq!(later.carry, direct_next.reception_end().unwrap());
+        assert_eq!(later.recording, direct_next.recording_carry().unwrap());
+        assert_eq!(medium.resident().held_contact_variation().unwrap().columns(), direct_j.columns());
+        // An unscored source future is not silently replaced by the pre-existing fresh entry.
+        // Both old communicating and blind impositions refuse before any native publication.
+        let preserved = medium.resident().fork().unwrap();
+        let bound = medium.resident().bound_recorded_source().unwrap().clone();
+        assert!(medium.communicate_recorded_contact(&empty, &receiver, &wave, 3 * steps,
+            None, None, |_| None).is_err());
+        assert!(medium.receive_recorded_contact_blind(&empty, &receiver, &wave, 3 * steps,
+            None, None).is_err());
+        assert_eq!(medium.constitution(), preserved.constitution());
+        assert_eq!(medium.current(), preserved.current());
+        assert_eq!(medium.resident().carried(), preserved.carried());
+        assert_eq!(medium.resident().recording(), preserved.recording());
+        assert_eq!(medium.resident().held_contact_variation().unwrap().columns(),
+            preserved.held_contact_variation().unwrap().columns());
+        assert_eq!(medium.resident().held_contact_variation().unwrap().reading(),
+            preserved.held_contact_variation().unwrap().reading());
+        assert_eq!(medium.resident().bound_recorded_source().unwrap(), &bound);
+        assert_eq!(medium.resident().moment(&ingress.moment), Some(&bound));
     }
 
     #[test]

@@ -1,0 +1,100 @@
+stage start cargo test -p holonics --lib recorded_source_ingress_reopens -- --nocapture --test-threads=4
+   Compiling holonics v0.1.0 (<producer>/.local/takeover-01a130a8/packet-development-v3/source/crates/holonics)
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4253:5
+     |
+4253 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4265:1
+     |
+4265 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: `holonics` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 40.15s
+     Running unittests src/lib.rs (<producer>/.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 1 test
+test hnn::physical::contact::recorded_contact_tests::recorded_source_ingress_reopens_the_raw_lattice_point_before_pressure_continuation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1434 filtered out; finished in 0.65s
+
+stage exit 0 wall_ns 40848031121
+stage start cargo test -p holonics --test recorded_input -- --nocapture --test-threads=4
+   Compiling holonics v0.1.0 (<producer>/.local/takeover-01a130a8/packet-development-v3/source/crates/holonics)
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4253:5
+     |
+4253 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4265:1
+     |
+4265 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `anchor_differential_joined` is never used
+    --> crates/holonics/src/hnn/port.rs:2017:19
+     |
+1902 | impl<'c> Word<'c> {
+     | ----------------- method in this implementation
+...
+2017 |     pub(crate) fn anchor_differential_joined(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `seeds` is never used
+    --> crates/holonics/src/hnn/receiving.rs:1891:19
+     |
+1595 | impl SourceObserverView {
+     | ----------------------- method in this implementation
+...
+1891 |     pub(crate) fn seeds(
+     |                   ^^^^^
+
+warning: method `opens` is never used
+    --> crates/holonics/src/hnn/reference.rs:1168:19
+     |
+1115 | impl Resident {
+     | ------------- method in this implementation
+...
+1168 |     pub(crate) fn opens(&self) -> Opens {
+     |                   ^^^^^
+
+warning: function `compose_raw` is never used
+    --> crates/holonics/src/hnn/reference.rs:4727:15
+     |
+4727 | pub(crate) fn compose_raw(
+     |               ^^^^^^^^^^^
+
+warning: method `run_live` is never used
+   --> crates/holonics/src/hnn/word/variation.rs:601:19
+    |
+272 | impl HeldContactVariation {
+    | ------------------------- method in this implementation
+...
+601 |     pub(crate) fn run_live(
+    |                   ^^^^^^^^
+
+warning: `holonics` (lib) generated 6 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.45s
+     Running tests/recorded_input.rs (<producer>/.local/target/debug/deps/recorded_input-7cf5a04f669c1e27)
+
+running 7 tests
+test exhaustion_and_a_port_refusal_do_not_acknowledge_source_input ... ok
+test a_native_refusal_keeps_the_same_complete_pressure_section_retryable ... ok
+test backing_chunks_preserve_words_publications_and_complete_nongenerating_state ... ok
+test packet_prefix_preserves_its_original_source_frame_and_unobserved_suffix_fibre ... ok
+test full_tick_contact_admission_is_retryable_but_comparison_refusal_advances_the_published_span ... ok
+test blind_backing_chunks_preserve_the_actual_later_observed_response ... ok
+test full_tick_backing_chunks_and_an_explicitly_ended_future_remount_match ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.45s
+
+stage exit 0 wall_ns 44978526934
