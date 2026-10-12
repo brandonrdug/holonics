@@ -1,0 +1,173 @@
+{
+  "candidate": "aec581e9964b8600b13a4e4c633e427a5bd99780",
+  "accepted_base": "f1fa07fbc49bc6a92517e4bb7c1825480a9c0328",
+  "formal_join_accepted": true,
+  "selector": "Holonics.HolonCore.adjoint_stream_gain",
+  "owner": {
+    "kernel_accepted": true,
+    "selector": "Holonics.HolonCore.adjoint_stream_gain",
+    "scoped_selector_count": 1,
+    "standard_axioms_only": true,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "compiler_exit": 0,
+    "audit_exit": 0,
+    "precompile_metadata_valid": true,
+    "metadata_unchanged": true,
+    "source_pin": {
+      "sha256": "4d7a7991cb3308ee71c4e882f79bf689e89cb473fb485f47edcd34d269f36a89",
+      "bytes": 68965
+    },
+    "fresh_exact_source_compile": true,
+    "accepted_object_parts": {
+      "/home/b/Workspaces/holonics/.local/adjoint-stream-validation-20261012/source/lean/.lake/build/lib/lean/Holonics/Holon/Deposition.olean": {
+        "sha256": "b7977b7b6de0de8c76b9aad5dbc4674ddd4010bc5419da851d1e9fda79014ee5",
+        "bytes": 3150328
+      }
+    },
+    "native_reads": [
+      {
+        "read": "source_compile",
+        "wall_ns": 15965161417,
+        "fixed_projection_ns": 28297372649,
+        "exit": 0,
+        "elapsed_ms": 15965
+      },
+      {
+        "read": "scoped_owner_import",
+        "wall_ns": 1618890468,
+        "fixed_projection_ns": 21293915284,
+        "exit": 0,
+        "elapsed_ms": 1618
+      }
+    ],
+    "whole_unit_wall_ns": 19089626277,
+    "projection_failure": false,
+    "sorry_found": false,
+    "existing_source_queries_emitted_but_not_new_acceptance": 0,
+    "no_unrelated_extra_queries_requested": true,
+    "whole_F9_not_replayed": true,
+    "claim_scope": "Only added Holonics.HolonCore.adjoint_stream_gain at exact Holonics.Holon.Deposition source; consumer existing queries are retained raw but not new acceptance scope."
+  },
+  "actual_Framework_consumer": {
+    "kernel_accepted": true,
+    "selector": "Holonics.HolonCore.adjoint_stream_gain",
+    "scoped_selector_count": 1,
+    "standard_axioms_only": true,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "compiler_exit": 0,
+    "audit_exit": null,
+    "precompile_metadata_valid": true,
+    "metadata_unchanged": true,
+    "source_pin": {
+      "sha256": "2808800805b45e394b295396c70762cb4c5d4530d64656a31e65b8bb6356127b",
+      "bytes": 7581
+    },
+    "fresh_exact_source_compile": true,
+    "accepted_object_parts": {
+      "/home/b/Workspaces/holonics/.local/adjoint-stream-validation-20261012/source/lean/.lake/build/lib/lean/Holonics/Framework/HolonObject.olean": {
+        "sha256": "9fadf74bef52942340497a86279670fe3ad4cee3b2f9ec188b05db8ce8eaead1",
+        "bytes": 4720
+      }
+    },
+    "native_reads": [
+      {
+        "read": "source_compile",
+        "wall_ns": 7480519467,
+        "fixed_projection_ns": 8092727016,
+        "exit": 0,
+        "elapsed_ms": 7480
+      }
+    ],
+    "whole_unit_wall_ns": 9130417052,
+    "projection_failure": false,
+    "sorry_found": false,
+    "existing_source_queries_emitted_but_not_new_acceptance": 180,
+    "no_unrelated_extra_queries_requested": true,
+    "whole_F9_not_replayed": true,
+    "claim_scope": "Only added Holonics.HolonCore.adjoint_stream_gain at exact Holonics.Framework.HolonObject source; consumer existing queries are retained raw but not new acceptance scope."
+  },
+  "stages": {
+    "adjoint-stream-owner-imports-20261012-v1": {
+      "passed": true,
+      "released": true,
+      "wall_ns": 7340226751,
+      "projection_ns": 60000000000,
+      "aggregate_CPU_ns": 6533350000,
+      "group_peak_bytes": 728051712,
+      "measured_to_projected": {
+        "numerator": 7340226751,
+        "denominator": 60000000000
+      }
+    },
+    "adjoint-stream-owner-20261012-v1": {
+      "passed": true,
+      "released": true,
+      "wall_ns": 19855963493,
+      "projection_ns": 81853643655,
+      "aggregate_CPU_ns": 14654041000,
+      "group_peak_bytes": 4549087232,
+      "measured_to_projected": {
+        "numerator": 19855963493,
+        "denominator": 81853643655
+      }
+    },
+    "adjoint-stream-consumer-imports-20261012-v1": {
+      "passed": true,
+      "released": true,
+      "wall_ns": 7954530348,
+      "projection_ns": 60000000000,
+      "aggregate_CPU_ns": 7008705000,
+      "group_peak_bytes": 727650304,
+      "measured_to_projected": {
+        "numerator": 7954530348,
+        "denominator": 60000000000
+      }
+    },
+    "adjoint-stream-consumer-20261012-v2": {
+      "passed": true,
+      "released": true,
+      "wall_ns": 9890025953,
+      "projection_ns": 40355082738,
+      "aggregate_CPU_ns": 4877334000,
+      "group_peak_bytes": 4534652928,
+      "measured_to_projected": {
+        "numerator": 9890025953,
+        "denominator": 40355082738
+      }
+    }
+  },
+  "preserved_incomplete_consumer_runtime_v1": {
+    "scope": "Framework.HolonObject consumer INCOMPLETE, concurrent lane custody changed",
+    "old_grade_immutable": true,
+    "failed_label": "adjoint-stream-consumer-20261012-v1",
+    "resource_or_mathematical_projection_failure": false,
+    "reason": "New unadmitted Rust lane .local/wt/return-dual-20261012 cargo/registry children appeared while return-columns was running four test threads",
+    "whole_stage_wall_ns": 8345464403,
+    "frozen_projection_ns": 40355082738,
+    "final_aggregate_CPU_ns_after_cleanup": 3498064000,
+    "early_final_CPU_ns": 3452100000,
+    "accounting_read_changed_to_terminal_cleanup": true,
+    "peak_group_bytes": 3199578112,
+    "actual_release_confirmed": true,
+    "full_guard_diagnostics": ".local/adjoint-stream-validation-20261012/native/adjoint-stream-consumer-20261012-v1.shared-capacity.json",
+    "owner_grade_accepted_and_not_repeated": true,
+    "native_source_pin_unchanged": true,
+    "new_capacity_identity_required_before_admission": true,
+    "no_limit_raise_requested": true
+  },
+  "prior_F9_archive_and_failed_grades_unchanged": true,
+  "protected_source_owners_unchanged": true,
+  "private_envelopes_exported": false,
+  "Rust_contact_return_and_tape_free_claim_not_validated": true,
+  "no_push_or_source_worktree_mutation": true,
+  "Framework_consumer_is_actual_import_and_module_audit_not_new_alias_definition": true,
+  "final_accepted_stage_requires_cleanup_acceptance_and_matching_release": true
+}

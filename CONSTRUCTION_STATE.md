@@ -17,6 +17,12 @@ Since October 8 Claude leads the construction and Epime coordinates and reviews 
 
 ## Current construction
 
+**October 12 adjoint-stream formal join, scoped.** The exact `Holon/Deposition.adjoint_stream_gain`
+owner and actual `Framework/HolonObject` consumer at `aec581e99` are accepted with standard axioms
+only and integrated locally. [Source, evidence and scope](research/records/2026-10-12_ADJOINT_STREAM_GAIN_ACCEPTED_AT_ITS_ACTUAL_FRAMEWORK_CONSUMER.md)
+retain the original capacity-interrupted consumer read separately. The conditional finite-stream
+bound does not grade Rust contact publication or remove the Word's primal Passage. No native replay.
+
 **October 12 joined native acceptance, scoped.** The source reviewed at `8c94394cd` composes the
 existing Holon law and comparison/publication owners, with checked acoustic source identity and placement,
 founding/remount declarations, full tangent producing context and atomic F/G/P/Q shape refusal.

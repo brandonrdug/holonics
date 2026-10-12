@@ -1,0 +1,19 @@
+{
+  "base": "f1fa07fbc49bc6a92517e4bb7c1825480a9c0328",
+  "accepted_source": "aec581e9964b8600b13a4e4c633e427a5bd99780",
+  "formal_integration_commit": "12c3e93abd1b90ea69d50448addfb8c9150fd553",
+  "no_native_replay": true,
+  "remote_push": false,
+  "preserved_incomplete": "Framework consumer runtime-v1",
+  "scientific_source_sha256": {
+    "lean/Holonics/Holon/Deposition.lean": "4d7a7991cb3308ee71c4e882f79bf689e89cb473fb485f47edcd34d269f36a89",
+    "lean/Holonics/Framework/HolonObject.lean": "2808800805b45e394b295396c70762cb4c5d4530d64656a31e65b8bb6356127b"
+  },
+  "receipt_sha256": {
+    "adjoint-stream-native-20261012.tar.gz": "8c9035f73b541a443a6af6a0c4c830e30b751a38b59ef1216350635f41ace477",
+    "CURRENT_VALIDATION.json": "19610948158317fc5c9ee6faa7a426b744327cb1ac6e18ab12e5c6e14042bb2e",
+    "ACCEPTED_HANDOFF.v2.json": "6bcac54a7e50573ff863b1979bda280b8305977d6c5e57ce0b46fd547e68a2d1",
+    "EXPORT_RECEIPT.v2.json": "707a649fd42d63c409e06a257784c5cf01f62a5a9875d357aef4fd3f45e7412a",
+    "EXPORT_CONTROL.v2.json": "08d44de9d639fddd03eea391ba0e13855cce37277fb5a8623e9f197efd60a3f9"
+  }
+}

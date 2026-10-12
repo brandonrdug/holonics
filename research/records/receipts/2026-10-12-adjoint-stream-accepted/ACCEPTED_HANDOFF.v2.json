@@ -1,0 +1,47 @@
+{
+  "candidate": "aec581e9964b8600b13a4e4c633e427a5bd99780",
+  "base": "f1fa07fbc49bc6a92517e4bb7c1825480a9c0328",
+  "formal_join_accepted": true,
+  "selector": "Holonics.HolonCore.adjoint_stream_gain",
+  "owner_grade_reused_once": true,
+  "consumer_grade": "v2 changed-capacity read, same source/projection/caps",
+  "native_lane_released": true,
+  "preserved_incomplete": "runtime-v1",
+  "source_worktrees_untouched": true,
+  "private_envelopes_excluded": true,
+  "archive_entries_verified": 156,
+  "handoff_pins": {
+    "/home/b/Workspaces/holonics/.local/adjoint-stream-validation-20261012/adjoint-stream-native-20261012.tar.gz": {
+      "sha256": "8c9035f73b541a443a6af6a0c4c830e30b751a38b59ef1216350635f41ace477",
+      "bytes": 12844010
+    },
+    "/home/b/Workspaces/holonics/.local/adjoint-stream-validation-20261012/EXPORT_RECEIPT.v2.json": {
+      "sha256": "707a649fd42d63c409e06a257784c5cf01f62a5a9875d357aef4fd3f45e7412a",
+      "bytes": 469
+    },
+    "/home/b/Workspaces/holonics/.local/adjoint-stream-validation-20261012/EXPORT_CONTROL.v2.json": {
+      "sha256": "08d44de9d639fddd03eea391ba0e13855cce37277fb5a8623e9f197efd60a3f9",
+      "bytes": 228
+    },
+    "/home/b/Workspaces/holonics/.local/adjoint-stream-validation-20261012/receipts/CURRENT_VALIDATION.json": {
+      "sha256": "19610948158317fc5c9ee6faa7a426b744327cb1ac6e18ab12e5c6e14042bb2e",
+      "bytes": 6313
+    },
+    "/home/b/Workspaces/holonics/.local/adjoint-stream-validation-20261012/native/owner.KERNEL_VALIDATION.v1.json": {
+      "sha256": "e623d1a234687fb78d4ac41ba0536a8b457ee3ab2c599dd6c158714df3dffa60",
+      "bytes": 1553
+    },
+    "/home/b/Workspaces/holonics/.local/adjoint-stream-validation-20261012/native/consumer.KERNEL_VALIDATION.v2.json": {
+      "sha256": "1150be37b4fd1bf896a142069097ab95d9883d3b55b8530104e4426171804f24",
+      "bytes": 1397
+    },
+    "/home/b/Workspaces/holonics/.local/adjoint-stream-validation-20261012/native/adjoint-stream-consumer-20261012-v2.acceptance.json": {
+      "sha256": "3b9ab467008036564c0d34f86f962788922dea49b55634e8bdde55e7e4bb2a60",
+      "bytes": 378
+    },
+    "/home/b/Workspaces/holonics/.local/adjoint-stream-validation-20261012/native/adjoint-stream-consumer-20261012-v2.release.json": {
+      "sha256": "68e59736a8058787ae1d23c3f2ef2ba78ae9c8b92b36902e24c5b9d7f7c419a3",
+      "bytes": 175
+    }
+  }
+}

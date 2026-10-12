@@ -362,6 +362,7 @@ hypotheses and consumers. Musical names are examples, not computational unit nam
 
 ## Normalization, learning and the paired return
 
+- [Adjoint stream gain accepted at its actual Framework consumer](2026-10-12_ADJOINT_STREAM_GAIN_ACCEPTED_AT_ITS_ACTUAL_FRAMEWORK_CONSUMER.md): exact conditional finite-stream owner and actual Framework import/module audit accepted with standard axioms; original runtime-v1 capacity interruption preserved separately; source and archive integrated without native replay. Rust contact publication and primal Passage removal retain separate acceptance.
 - [Held commit and grain rebase: accepted native scope](2026-10-11_HELD_COMMIT_AND_GRAIN_REBASE_NATIVE_SCOPE_ACCEPTED.md): the held-state owner, actual 180-query HolonObject consumer and twelve-query Rebase owner pass; later Tree102, thirty producers and actual HNN four-selector import pass with complete composite postseal. Original incomplete grades remain preserved; Rust publication/composition and full dormant reconstruction retain separate acceptance.
 
 Read [HNN_FORMULA](../../docs/HNN_FORMULA.md), the elementary objects' "Ratio" (loss as the

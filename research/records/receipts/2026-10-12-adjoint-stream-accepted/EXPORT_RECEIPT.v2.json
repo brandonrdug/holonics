@@ -1,0 +1,14 @@
+{
+  "archive": "/home/b/Workspaces/holonics/.local/adjoint-stream-validation-20261012/adjoint-stream-native-20261012.tar.gz",
+  "archive_pin": {
+    "sha256": "8c9035f73b541a443a6af6a0c4c830e30b751a38b59ef1216350635f41ace477",
+    "bytes": 12844010
+  },
+  "scientific_entries": 156,
+  "formal_join_accepted": true,
+  "wall_ns": 1453758606,
+  "projection_ns": 60000000000,
+  "peak_RSS_KiB": 28596,
+  "prior_F9_not_resealed": true,
+  "private_envelopes_excluded": true
+}
