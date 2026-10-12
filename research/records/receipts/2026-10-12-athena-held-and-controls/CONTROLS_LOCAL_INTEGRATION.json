@@ -1,0 +1,26 @@
+{
+  "base_main": "2ed996fc4ece7d9185e8b3a35d45eee787131d60",
+  "scientific_source": "6f841208f09f64a4be5f5aa56c7bfcb0323816a6",
+  "producer_evidence_base": "a4a9b02570622d9d023c45c01bc56b7bbc433e8f",
+  "evidence_only": true,
+  "receipt_bytes_equal_preserved_producer_artifacts": {
+    "T-control.json": {
+      "sha256": "0554ae03dcdc9bc939c6156d193a819fbc35182ce2c964b28eb7d7172d78dafc",
+      "bytes": 3396
+    },
+    "X-20261012-control.json": {
+      "sha256": "3d499034b5f85324f9b1633b7104ab780b71e83e3765090f15b83e539a8ce19b",
+      "bytes": 3468
+    }
+  },
+  "whole_output_equality_to_J": "Producer-authored exact comparison at the finite class receiver; raw strings remain private. Integration independently verifies complete edit-fibre equality and counts.",
+  "completed_controls": [
+    "T",
+    "X:20261012"
+  ],
+  "I_status": "deferred; I training and held phases never started",
+  "source_unchanged": true,
+  "new_native_core_formal_validation": false,
+  "producer_worktree_unmodified": true,
+  "scope": "Finite matched exposure at reference-length horizon; no useful transcription, all-field equivalence, autonomous horizon or actual-world feedback grade."
+}

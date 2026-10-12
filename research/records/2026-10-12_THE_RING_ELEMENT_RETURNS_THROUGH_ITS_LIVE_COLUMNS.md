@@ -1495,6 +1495,13 @@ policy: 363,411,523,798 ns, peak 210,055,168 bytes, final constitution 185,107 b
 the policy is not a correctness failure: the actual prefix was admitted. T held, X and I full
 controls remain unmeasured; no useful transcription or all-future bound follows.
 
+Subsequently T and seeded X completed training and both held reads. Their whole class outputs and
+complete edit fibres equal J on this finite matched exposure; the
+[sanitized control receipts](receipts/2026-10-12-athena-held-and-controls/README.md) retain exact
+time, resource and exposure readings. I training and held phases are explicitly deferred and were
+never started. This class-receiver comparison establishes neither all-field equivalence nor useful
+transcription, autonomous stopping or actual-world feedback. No scientific source changed.
+
 The choices avoid the recorded failures of an authored learner (no learning law changes), a blind
 resource cap (explicit endpoint forecast), recitation counted as usefulness (whole outputs and
 matched controls still required), and seen material graded as unseen (this is development replay).

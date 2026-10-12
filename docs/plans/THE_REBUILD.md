@@ -141,9 +141,12 @@ The immediate order, recovered with Claude from the current acoustic and paired 
    reads both utterances with unchanged source/inputs and no repeated training, but repeats a short
    fragment: least edit defects 23 over `24 = 2^3 * 3` emitted/observed classes and
    `24 = 2^3 * 3` over `27 = 3^3`. Useful transcription is not established. The old stopped
-   controller keeps its incomplete grade; T held is active and X/I phases remain queued in the
-   producer's sole lane. The full matched held comparison, returned world correction, alignment
-   and plural teaching remain ahead of a useful-release claim; seen-context recitation is no grade.
+   controller keeps its incomplete grade. T and seeded X now complete training and both held reads;
+   their whole class outputs and complete edit fibres equal J on this finite matched exposure.
+   I training/held phases are explicitly deferred and never started. Useful transcription remains
+   unestablished; this receiver reading is no all-field equivalence. Returned world correction,
+   alignment and plural teaching remain ahead of a useful-release claim; seen-context recitation
+   is no grade. The producer's forthcoming implementation is separate from this evidence update.
 3. The element-forcing population is replaced by one adjoint-only sweep through the known linear
    producing operators: `λ_t = T_tᵀλ_(t+1) + station_t`, reusing `HNN/TickFamily.sweepAt_pairing`
    and the existing stage transposes. No past primal or inverse is needed because these admitted

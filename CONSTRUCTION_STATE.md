@@ -41,9 +41,12 @@ edit defects are 23 over `24 = 2^3 * 3` emitted/observed classes and `24 = 2^3 *
 `27 = 3^3`; the full edit fibres and unchanged-source/resource receipt are
 [committed without raw text](research/records/receipts/2026-10-12-athena-held-and-controls/README.md).
 The outputs repeat a short fragment and do not demonstrate useful transcription. The evaluation
-discards deciding slots without actual world correction. Full T/X/I held controls remain pending
-under the producer's single native lane. Autonomous stopping, generating restore, useful continual
-learning and full future retention remain unestablished.
+discards deciding slots without actual world correction. T and seeded X now complete training and
+both held reads; their whole class outputs and edit fibres equal J on this finite matched exposure.
+The exact sanitized receipts are committed. I training and held phases are explicitly deferred,
+never completed or started; its earlier mechanical checks remain separate. This witnesses the
+declared class receiver's insensitivity, not all-field equivalence. Autonomous stopping, generating
+restore, useful continual learning and full future retention remain unestablished.
 
 **October 12 one-cell feedback, certified chart candidate and swept element returns, scoped.**
 The reviewed chain through `99a79629` is locally joined after its exact-source gate and full

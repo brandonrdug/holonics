@@ -13,7 +13,12 @@ demonstrate useful transcription. The horizon is reference length. No actual wor
 returns in this evaluation consumer, which discards its pending slots after release. The existing
 library returned-consequence API remains available; this read does not grade that live join.
 
-Silence held replay, shuffled-pressure training/replay and the same-input/teacher-conditioned
-control without deposition are queued serially. Each phase pins its forecast before launch and
-uses the sole native lane with four Rayon workers plus the main thread and 8 GiB. No raw generated
-text, reference text, PCM or native checkpoint is committed here.
+T (zero imposed pressure) and X (the declared seeded block permutation) completed training and
+both held reads. [T-control.json](T-control.json) and [X-20261012-control.json](X-20261012-control.json)
+preserve exact timing/resource/exposure receipts and the complete edit fibres. Both controls'
+whole outputs and edit fibres equal J at this finite class receiver. This does not establish
+all-field equivalence or useful transcription. I training and held phases are explicitly deferred
+and were never started; the earlier mechanical no-publication/replay checks remain separate.
+[Local integration provenance](CONTROLS_LOCAL_INTEGRATION.json) binds the exact preserved producer
+artifacts. No source, native, core or formal validation was repeated. No raw generated text,
+reference text, PCM or native checkpoint is committed here.
