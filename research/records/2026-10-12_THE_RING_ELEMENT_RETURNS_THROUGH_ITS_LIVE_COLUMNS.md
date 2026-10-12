@@ -1412,6 +1412,42 @@ is not produced by this fixture.
 - A fork reissues the founded strand.
 - A slot with no strand, whose response entered nothing, has its strand founded by its returned consequence.
 
+## 5r. Producer takeover: capacity reception and replay consistency
+
+[measured; source-checked, October 12] J-prime's 36-teaching prefix used the explicitly declared
+474,901-bit constitution policy. All 36 carrier-census rows equal the earlier diagnostic at
+`2fe63b106` exactly; no deposit refused, and the last published constitution reads 181,159 bits.
+The non-generating saved resident is at commit 36, with 238,742 state bits and pressure cursor
+54,036. The saved body and private inputs stay in `.local`; neither is published here.
+This establishes admission on this prefix, not useful learning or a capacity bound for continual use.
+
+[agent-inferred] The sizing report applies the lattice entry bound at each **endpoint** maximum
+plus one magnitude bit, then retains every other part at its measured endpoint size. Its 474,901
+bits are a finite-workload sizing forecast; no intermediate candidate bound, T/X/I bound, or
+all-future bound is inferred. Checked subtraction now requires the carrier census to contain the
+map, Gram and solved-chart entries it removes. The consumer requires an explicit policy argument,
+so the formerly implicit 65,536-bit application default no longer limits this loop.
+
+[agent-inferred, existing API review] Replay must reconstruct the same wave and teacher sections.
+The saved exterior header now binds the loaded samples, classes and identifiers, pass count,
+constitution policy, and matched arm by a deterministic content fingerprint within this executable.
+It verifies the cursor against the declared prefix and the strand against the mounted resident.
+A mismatched header is refused before any recorded refine. This fingerprint is replay consistency,
+not authentication or a new retention owner. The library's existing `ContinuingState` body is unchanged.
+The earlier J-prime body may be re-presented once with its verified declarations; repeating its
+completed training is unnecessary. Source and native replay acceptance remain pending.
+
+The exterior controls retain all source and teacher arrival sections: J uses the paired pressure;
+T supplies zero pressure; X permutes complete 160-sample blocks by the existing exact `Draw`, with
+its declared seed reset per utterance and its incomplete final block kept; I hears the same pressure
+and teacher arrivals but omits compare/deposit, requiring the full initial constitution to remain
+unchanged after every arrival. The same recorded refinement and release owners consume all arms.
+Matched performance, split equivalence and useful output remain unmeasured at this source change.
+
+The choices avoid the recorded failures of an authored learner (no learning law changes), a blind
+resource cap (explicit endpoint forecast), recitation counted as usefulness (whole outputs and
+matched controls still required), and seen material graded as unseen (this is development replay).
+
 ## 6. Lessons named
 
 Recorded failures this work could repeat:

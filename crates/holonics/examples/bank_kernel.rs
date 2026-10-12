@@ -653,7 +653,7 @@ fn joined_text_field_with(
 }
 
 /// [agent-inferred, October 12] **The joined-text loop on prepared pairs** (`athena <training.tsv> <held.tsv> <passes>
-/// [B_Θ]`): on one continuing resident, each training utterance is heard (one recorded region per slot, its read
+/// <B_Θ> [J|T|X:<seed>|I]`): on one continuing resident, each training utterance is heard (one recorded region per slot, its read
 /// discarded: no target), then its transcript arrives one region per character (`α(k) = N + k`): the region's
 /// pre-arrival face publishes its release, compares against the actual character, deposits, and the character enters
 /// the strand. After the passes, each held utterance is heard and the field generates as many regions as its
@@ -681,8 +681,8 @@ fn magnitude_bits(x: &Rat) -> u64 {
 /// (Lean `HNN/LatticeDeposit.lattice_bits_bounded`: numerator `⌈log₂ M⌉ + k + 1`, denominator `k + 1`) at the
 /// magnitude bound `M = 2^(⌈log₂ max|x|⌉ + headroom)` read from this constitution, the workload's end; every other
 /// part (the fixed element material, the standing, the contacts' channels, the remainders, the pairs, tree and
-/// population) at its measured exact bits. A finite workload bound with a declared headroom: a policy, not a
-/// mathematical necessity. Prints one line per locus and the total.
+/// population) at its measured exact bits. An endpoint-derived sizing forecast with declared headroom: a policy,
+/// not a bound on every intermediate candidate, another matched arm, or the admitted continual future. Prints one line per locus and the total.
 fn capacity_report(theta: &holonics::hnn::Constitution, headroom: u64) -> u64 {
     use holonics::hnn::constitution::Locus;
     let census = theta.carrier_bits_by_locus();
@@ -717,7 +717,7 @@ fn capacity_report(theta: &holonics::hnn::Constitution, headroom: u64) -> u64 {
         // numerator-plus-denominator bits) and the solved chart's.
         let exact = |x: &Rat| x.numer().bits() + x.denom().bits();
         let law_entries: u64 = map.entries().iter().chain(gram.entries().iter()).map(exact).sum();
-        let rest = measured.saturating_sub(law_entries + bits.solved);
+        let rest = measured.checked_sub(law_entries + bits.solved).expect("the census includes the map, Gram, and solved chart");
         let locus_bound = map_bound + gram_bound + chart_bound + rest;
         println!(
             "§capacity {locus:?}: W {}x{} at 2^-{k} max 2^{map_m} -> {map_bound}; H {n}x{n} max 2^{gram_m} -> {gram_bound}; chart at 2^-{ls} max 2^{chart_m} -> {chart_bound}; rest measured {rest}; bound {locus_bound} (measured now {measured})",
@@ -739,7 +739,66 @@ enum AthenaPhase {
     Held(String),
 }
 
-/// The headroom of the capacity read: one bit of magnitude above the workload's measured largest entry.
+/// Exterior matched arms change only the supplied pressure or whether teaching publishes.
+/// They retain the same source arrivals, clocks, field, receiver and release law.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+enum AthenaArm {
+    J,
+    T,
+    X(u64),
+    I,
+}
+
+impl AthenaArm {
+    fn read(s: Option<&String>) -> Self {
+        match s.map(String::as_str).unwrap_or("J") {
+            "J" => Self::J,
+            "T" => Self::T,
+            "I" => Self::I,
+            x if x.starts_with("X:") => Self::X(x[2..].parse().expect("X:<declared seed>")),
+            _ => panic!("the matched arm is J, T, X:<seed>, or I"),
+        }
+    }
+
+    fn name(self) -> String {
+        match self { Self::J => "J".into(), Self::T => "T".into(), Self::I => "I".into(), Self::X(seed) => format!("X:{seed}") }
+    }
+
+    fn pressure(self, samples: &[i16]) -> Vec<i16> {
+        if self == Self::T { return vec![0; samples.len()]; }
+        let mut out = samples.to_vec();
+        if let Self::X(seed) = self {
+            // Exterior 160-sample blocks, Fisher–Yates under the existing exact Draw.
+            // The incomplete final block stays at its original section. Reset the declared
+            // seed per utterance; the waveform's length and all teacher sections are preserved.
+            const BLOCK: usize = 160;
+            let mut draw = holonics::holarchy::terrain::Draw::new(seed);
+            for i in (1..samples.len() / BLOCK).rev() {
+                let j = draw.below(i + 1);
+                for k in 0..BLOCK { out.swap(i * BLOCK + k, j * BLOCK + k); }
+            }
+        }
+        out
+    }
+}
+
+/// A deterministic exterior content fingerprint of the loaded inputs and declarations.
+/// This is replay consistency within this executable, not authentication or an HNN retention law.
+/// IDs alone and equal lengths do not bind the actual samples and teacher classes.
+fn athena_binding(
+    training: &[(String, String, Vec<i16>, Vec<usize>)],
+    held: &[(String, String, Vec<i16>, Vec<usize>)],
+    passes: usize,
+    budget: u64,
+    arm: AthenaArm,
+) -> String {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    (training, held, passes, budget, arm).hash(&mut h);
+    format!("{:016x}", h.finish())
+}
+
+/// The headroom of the capacity read: one bit of magnitude above the workload endpoint's measured largest entry.
 const CAPACITY_HEADROOM: u64 = 1;
 
 fn athena_pass(
@@ -748,6 +807,7 @@ fn athena_pass(
     passes: usize,
     budget: u64,
     phase: &AthenaPhase,
+    arm: AthenaArm,
 ) {
     use holonics::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
     use holonics::hnn::field::Current;
@@ -763,6 +823,10 @@ fn athena_pass(
     let current = Current::at_rest(&field);
     let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
     let per_slot = phases.junction_steps() - 1;
+    let binding = athena_binding(training, held, passes, budget, arm);
+    let prefix = passes * training.iter().map(|(_, _, samples, labels)| (samples.len() / per_slot + labels.len()) * per_slot).sum::<usize>();
+    let strand = passes > 0 && training.iter().any(|(_, _, _, labels)| !labels.is_empty());
+    let state_header = format!("§athena state from={prefix} moment={} passes={passes} arm={} binding={binding}", u8::from(strand), arm.name());
     let reference = Reference::new(64, budget).with_reception(Reception::Carry(Absorption::Nothing));
     let entrance = DrivenEntrance::found(&field, text, BoundaryIncidence::declared((1..29).collect()).unwrap()).unwrap();
     let label = |l: usize| -> Encoded { entrance.admit(&field, &[vec![l]]).unwrap().remove(0) };
@@ -772,7 +836,7 @@ fn athena_pass(
     // One continuing pressure schedule: every utterance's samples, then silence over its transcript's regions.
     let mut pressure: Vec<Rat> = Vec::new();
     let mut add = |samples: &[i16], silent: usize| {
-        pressure.extend(samples.iter().map(|&s| Rat::new(BigInt::from(s), BigInt::from(1i64 << PCM))));
+        pressure.extend(arm.pressure(samples).iter().map(|&s| Rat::new(BigInt::from(s), BigInt::from(1i64 << PCM))));
         pressure.extend(std::iter::repeat_n(integer(0), silent * per_slot));
     };
     for _ in 0..passes {
@@ -819,20 +883,20 @@ fn athena_pass(
             _ => '·',
         }
     };
+    println!("§athena arm {}; replay binding {binding}", arm.name());
     // The held phase from a saved state: the same field, constitution and wave, the resident mounted continued, and the
     // wave cursor, binding and strand where the training prefix left them.
     if let AthenaPhase::Held(path) = phase {
         #[allow(clippy::disallowed_methods, reason = "the exterior boundary reads the saved state here (crates/holonics/clippy.toml, guard 7)")]
         let saved = std::fs::read_to_string(path).expect("the saved state reads");
         let (header, text) = saved.split_once('\n').expect("a state header line");
-        let field_of = |key: &str| -> usize {
-            header.split(' ').find_map(|part| part.strip_prefix(key)).expect("a header field").parse().unwrap()
-        };
+        assert_eq!(header, state_header, "checkpoint input/pass/arm/cursor/strand mismatch; required header {state_header}");
         let state = holonics::hnn::constitution::ContinuingState::from_text(text).unwrap();
         resident = reference.mount_continued(&field, &current, theta.clone(), &state).unwrap();
-        from = field_of("from=");
+        from = prefix;
         bound = true;
-        moment = if field_of("moment=") == 1 { resident.moments().next() } else { None };
+        moment = resident.moments().next();
+        assert_eq!(moment.is_some(), strand, "the saved strand agrees with the actual resident");
         println!(
             "§athena restored: commit {}, state bits {}, from {from}, strand {}",
             resident.constitution().commit(),
@@ -871,13 +935,17 @@ fn athena_pass(
                 let (slot, _) = refine(&mut resident, &moment, &mut from, &mut bound);
                 let face = reference.release_faces(&resident, &slot).unwrap().faces[0].clone();
                 releases.push(ClassRelease::of_face(&face).unwrap().emitted.map_or('_', decode));
-                let (staged, _) = reference.compare(&mut resident, slot, &label(l)).unwrap();
-                match reference.deposit(&mut resident, staged) {
-                    Ok(_) => {}
-                    Err(holonics::hnn::HnnError::ConstitutionBudget { bits, budget, commit, loci }) => {
-                        refused.push(format!("commit {commit}: {bits} bits over {budget}, loci {loci:?}"));
+                if arm == AthenaArm::I {
+                    reference.discard(&mut resident, Handle::Pending(slot)).unwrap();
+                } else {
+                    let (staged, _) = reference.compare(&mut resident, slot, &label(l)).unwrap();
+                    match reference.deposit(&mut resident, staged) {
+                        Ok(_) => {}
+                        Err(holonics::hnn::HnnError::ConstitutionBudget { bits, budget, commit, loci }) => {
+                            refused.push(format!("commit {commit}: {bits} bits over {budget}, loci {loci:?}"));
+                        }
+                        Err(error) => panic!("a deposit refused: {error:?}"),
                     }
-                    Err(error) => panic!("a deposit refused: {error:?}"),
                 }
                 // The published constitution's carrier census by locus: where the retained bits live.
                 let census: Vec<String> = resident
@@ -896,6 +964,7 @@ fn athena_pass(
                 let (m, ingested) = reference.ingest(&mut resident, moment.as_ref(), &label(l)).unwrap();
                 close(&mut resident, ingested.forward.carry_out);
                 moment = Some(m);
+                if arm == AthenaArm::I { assert_eq!(resident.constitution(), &theta, "I preserves the initial constitution through every source/teacher arrival"); }
             }
             let transcript: String = labels.iter().map(|&l| decode(l + 1)).collect();
             println!(
@@ -914,7 +983,9 @@ fn athena_pass(
     // resident), with the wave cursor and whether the strand is open.
     if let AthenaPhase::Train(path) = phase {
         let text = resident.continuing_state(audio).unwrap().to_text();
-        let header = format!("§athena state from={from} moment={}\n", u8::from(moment.is_some()));
+        assert_eq!(from, prefix, "the saved cursor is the declared training prefix");
+        assert_eq!(moment.is_some(), strand, "the saved strand is the declared teacher arrival");
+        let header = state_header + "\n";
         #[allow(clippy::disallowed_methods, reason = "the exterior boundary writes the saved state here (crates/holonics/clippy.toml, guard 7)")]
         std::fs::write(path, header + &text).expect("the state writes");
         println!(
@@ -3422,28 +3493,28 @@ fn main() {
             }
         }
         Some("athena") => {
-            // athena <training.tsv> <held.tsv> <passes> [budget bits B_Θ; 2^16 when absent]
+            // athena <training.tsv> <held.tsv> <passes> <budget bits B_Θ> [J|T|X:<seed>|I]
             let training = read_pairs(&args[2]);
             let held = read_pairs(&args[3]);
             let passes: usize = args[4].parse().unwrap();
-            let budget: u64 = args.get(5).map_or(1 << 16, |b| b.parse().unwrap());
-            athena_pass(&training, &held, passes, budget, &AthenaPhase::Whole);
+            let budget: u64 = args.get(5).expect("declare the finite-workload constitution policy in bits").parse().unwrap();
+            athena_pass(&training, &held, passes, budget, &AthenaPhase::Whole, AthenaArm::read(args.get(6)));
         }
         Some("athena-train") => {
-            // athena-train <training.tsv> <held.tsv> <passes> <state-out> [budget bits B_Θ; 2^16 when absent]
+            // athena-train <training.tsv> <held.tsv> <passes> <state-out> <budget bits B_Θ> [J|T|X:<seed>|I]
             let training = read_pairs(&args[2]);
             let held = read_pairs(&args[3]);
             let passes: usize = args[4].parse().unwrap();
-            let budget: u64 = args.get(6).map_or(1 << 16, |b| b.parse().unwrap());
-            athena_pass(&training, &held, passes, budget, &AthenaPhase::Train(args[5].clone()));
+            let budget: u64 = args.get(6).expect("declare the finite-workload constitution policy in bits").parse().unwrap();
+            athena_pass(&training, &held, passes, budget, &AthenaPhase::Train(args[5].clone()), AthenaArm::read(args.get(7)));
         }
         Some("athena-held") => {
-            // athena-held <state-in> <training.tsv> <held.tsv> <passes> [budget bits B_Θ; 2^16 when absent]
+            // athena-held <state-in> <training.tsv> <held.tsv> <passes> <budget bits B_Θ> [J|T|X:<seed>|I]
             let training = read_pairs(&args[3]);
             let held = read_pairs(&args[4]);
             let passes: usize = args[5].parse().unwrap();
-            let budget: u64 = args.get(6).map_or(1 << 16, |b| b.parse().unwrap());
-            athena_pass(&training, &held, passes, budget, &AthenaPhase::Held(args[2].clone()));
+            let budget: u64 = args.get(6).expect("declare the finite-workload constitution policy in bits").parse().unwrap();
+            athena_pass(&training, &held, passes, budget, &AthenaPhase::Held(args[2].clone()), AthenaArm::read(args.get(7)));
         }
         Some("cost") => {
             // cost <in.s16le> <slots> [budget bits B_Θ; the joined field's 2^24 when absent]
