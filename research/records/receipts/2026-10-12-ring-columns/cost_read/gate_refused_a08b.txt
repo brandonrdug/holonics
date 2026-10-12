@@ -1,0 +1,4 @@
+
+all doctests ran in 0.89s; merged doctests compilation took 0.01s
+gate guard-doctests: ok (10600 ms)
+exit 1 wall_ms 25930

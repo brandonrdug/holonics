@@ -233,3 +233,7 @@ admits a held recording); one new test.
 | affected modules (`cost_read/modules.txt`) | — | 600 s | 39,720 ms | — | 30 passed, the cost read ignored as declared |
 
 The projection error is the successor's growth, which the 4,096-slot read under-measured.
+| gate at `a08b37c1f` (`cost_read/gate_refused_a08b.txt`) | — | 900 s | 25,930 ms | — | **refused**: guard 7, `std::fs::read` inside `hnn::tests`; the read moved to the example |
+| the example, 64 slots, rayon default (`cost_read/example64_default_threads.txt`) | — | 1,200 s | 66,771 ms (with build); run 4,581 ms | 14,852 kB | the same 82 landed and state bits as the test; refine about 3× slower at every core |
+| the example, 64 slots, 4 rayon threads (`cost_read/example64_r4.txt`) | — | 600 s | 2,691 ms; run 2,543 ms | 13,224 kB | equal to the test's read (2,597 ms) |
+| gate after the move (`cost_read/gate_tail.txt`) | — | 900 s | 20,767 ms | — | ok |

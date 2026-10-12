@@ -635,9 +635,12 @@ retention quotient, and it says nothing about an open pending slot (refused at s
 
 ## 5j. The cost of one actual utterance on the joined bank (incomplete; the successor grows)
 
-**The read.** `news_face::one_utterance_on_the_joined_bank_costs` (a crate-ignored test; the utterance is private
-and stays under `.local/`) runs the N4 joined field at band 12 (`bank_field`, `examples/bank_kernel.rs`'s
-`joined_field`):
+**The read.** It is `examples/bank_kernel.rs -- cost <in.s16le> <slots>`, at the exterior boundary. The
+utterance is private and stays under `.local/`. The reads below first ran as a crate-ignored test in
+`hnn::tests::news_face`. That test read the file inside the machinery, which guard 7 forbids; the gate refused
+`a08b37c1f`, and the read moved to the example on the public API. On 64 slots at 4 rayon threads the example
+reproduces the test's computation: 82 landed steps, final state bits 8,515, 2,543 ms against 2,597 ms. The
+read runs the N4 joined field at band 12 (`joined_field`):
 - one recorded tick per slot, with the ring population riding every recorded Word;
 - slot `k` is refined, and slot `k − 1` is compared and deposited against the receiver's own perception of
   slot `k`: the class of least code length in its face, the lowest at a tie.
@@ -670,6 +673,9 @@ Mean per slot by block of 2,000 (µs):
 | 8,000–9,999 | 53 | 9,172 | 9,259 | 6,552 | 1,187 | 9,534 | 7,898 | 1,438 |
 | 10,000–11,999 | 57 | 9,210 | 9,298 | 6,415 | 1,235 | 12,532 | 7,790 | 2,830 |
 | 12,000–12,414 | 62 | 9,397 | 9,531 | 6,509 | 1,261 | 16,485 | 7,927 | 575 |
+
+**The thread budget.** At rayon's default (every core), the example's refine read takes about 29 ms instead of
+9: the field's work per tick is far too small for 24 threads. Every read here declares 4.
 
 **Reading.** Propagation (about 9 ms), the compare's re-read, the Holon ratio and covector, the return and
 the recorded successor re-read are flat over the stream. The state bits level off near 15,000. The ring
