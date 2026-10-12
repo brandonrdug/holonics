@@ -1680,6 +1680,96 @@ fn a_failed_action_is_learned_from_through_its_returned_consequence() {
     assert_eq!(closes, 1, "one aeon closed between the actions and their returns");
 }
 
+/// **A held or undeclared first response is corrected by its returned consequence** (R6's M3; root's physics finding
+/// f2827e43, Epime 51a05d13). On J1's joined field, pressure-only reads (no strand) are committed through an exterior
+/// codec that declares a label for class 1 only, until one releases nothing (a hold) or a class with no declared label
+/// (on this fixture the strandless reads lead at class 4 from the first); that committed action enters nothing and
+/// moves neither the strands nor the recording point. It compares against no caller label. The world's return then founds its strand,
+/// a target of another class is refused, and the bound target compares and deposits, moving the receiving map. No
+/// answer is required before the correction.
+#[test]
+fn a_held_first_response_is_corrected_by_its_returned_consequence() {
+    use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
+    use crate::hnn::reference::CommittedArrival;
+    let field = joined_recording_field();
+    let (audio, text) = (1, 2);
+    let d = field.ring(audio).period() as usize;
+    let resonator =
+        ResonatorMaterial::of_parametron(&cycle(d, vec![Rat::one(); d], vec![integer(2); d]), &rat(1, 8), None).unwrap();
+    let theta = Constitution::initial(&field, 1 << 40).unwrap().with_ring_resonator(&field, audio, resonator).unwrap();
+    let current = Current::at_rest(&field);
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let reference = Reference::new(64, u64::MAX).with_reception(Reception::Carry(Absorption::Nothing));
+    let entrance = DrivenEntrance::found(&field, text, BoundaryIncidence::declared(vec![1, 2, 3, 4]).unwrap()).unwrap();
+    // The acting codec declares a label for class 1 only: a release of any other class is undeclared.
+    let narrow = DrivenEntrance::found(&field, text, BoundaryIncidence::declared(vec![1]).unwrap()).unwrap();
+    let per_slot = phases.junction_steps() - 1;
+    let bind = RecordingDeclaration { ring: audio, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    let label = |l: usize| -> Encoded { entrance.admit(&field, &[vec![l]]).unwrap().remove(0) };
+    let close = |resident: &mut Resident, carry_out: bool| {
+        if carry_out {
+            let admitted = resident.admitted().to_vec();
+            reference.close_aeon(resident, &admitted).unwrap();
+        }
+    };
+    let mut samples: Vec<Rat> = (0..(6 * per_slot) as i64).map(|n| rat((n * 7919 % 4001) - 2000, 1 << 15)).collect();
+    samples.extend(std::iter::repeat_n(Rat::zero(), 40 * per_slot));
+    let mut resident = reference.mount_with(&field, &current, theta).unwrap();
+    let operands = carry_operands(&resident, audio);
+    let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), samples).unwrap();
+    let mut from = 0;
+    for n in 0..6 {
+        let (id, _) = reference.refine_recorded(&mut resident, &phases, &wave, from, (n == 0).then_some(bind)).unwrap();
+        from += per_slot;
+        reference.discard(&mut resident, Handle::Pending(id)).unwrap();
+    }
+    // Strandless reads, each committed, until one enters nothing.
+    let mut held = None;
+    for _ in 0..32 {
+        let (slot, _) = reference.refine_recorded(&mut resident, &phases, &wave, from, None).unwrap();
+        from += per_slot;
+        let strands = resident.moments().count();
+        let point = resident.recording().cloned();
+        let committed = reference.commit_release(&mut resident, slot, &narrow, None).unwrap();
+        match committed.arrival {
+            CommittedArrival::Entered { ingested, .. } => {
+                close(&mut resident, ingested.forward.carry_out);
+                reference.discard(&mut resident, Handle::Pending(slot)).unwrap();
+            }
+            arrival => {
+                assert_eq!(resident.moments().count(), strands, "a held or undeclared response founds no strand");
+                assert_eq!(resident.recording().cloned(), point, "and moves no recording point");
+                println!("held control: a strandless commit released {arrival:?}");
+                held = Some(slot);
+                break;
+            }
+        }
+    }
+    let slot = held.expect("a strandless commit holds or releases an undeclared class within thirty-two regions");
+    // Committed, with nothing returned: no caller label is compared.
+    assert!(matches!(
+        reference.compare(&mut resident, slot, &label(2)),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("returned to it")
+    ));
+    // The world's return founds the slot's strand; a target of another class is refused; the bound one compares.
+    let strands = resident.moments().count();
+    let returned = reference.return_consequence(&mut resident, slot, &label(2)).expect("the return founds the strand");
+    assert_eq!(resident.moments().count(), strands + 1, "one strand founded by the return");
+    close(&mut resident, returned.forward.carry_out);
+    assert!(matches!(
+        reference.compare(&mut resident, slot, &label(1)),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("returned to it")
+    ));
+    let (staged, _) = reference.compare(&mut resident, slot, &label(2)).expect("the bound target compares");
+    let map = crate::hnn::field::FieldMaterial::receiving_map(resident.constitution(), phases.ring()).cloned();
+    reference.deposit(&mut resident, staged).unwrap();
+    assert_ne!(
+        crate::hnn::field::FieldMaterial::receiving_map(resident.constitution(), phases.ring()).cloned(),
+        map,
+        "the held response's correction moves the receiving map"
+    );
+}
+
 /// **A release is one action on its slot's own strand, and a returned consequence is its slot's window** (R6's M3; Epime
 /// c7b9d5f5, e81144b6). On J1's joined field:
 /// - a slot's release commits once: a second commit is refused with the strand unchanged;

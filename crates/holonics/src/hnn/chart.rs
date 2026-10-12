@@ -47,8 +47,10 @@
 //! `lattice_read_refinement_residual`), so the certificate after the rounded step is at most
 //! `δ² + ‖A‖∞‖X̂‖∞²‖B − A‖∞ + ‖A‖∞·n·2^(−L_c)/2` with `‖B − A‖∞ ≤ n·2^(−L_c)/2`
 //! (`lattice_read_refinement_certificate`), the rounding's order. The certificate is always computed exactly
-//! against `A`, and every step must still lower it, so the read changes no executed chart's law, only which exact
-//! representation the step's integers take. The exact step is taken whenever it fits (the card's realization,
+//! against `A`; in the certified phase every step must still lower it (the cold phase is bounded by its step count,
+//! not by decrease). The step itself differs from the exact one by `X(A − B)X`, so the chart it accepts may differ
+//! from the one an exact step would have reached: it is the same operator's chart, certified at the same target, not
+//! the same entries. The exact step is taken whenever it fits (the card's realization,
 //! `holonics-cuda::hnn::store`, runs the exact step only, so every word it runs keeps the same charts); an operator no
 //! finer than the lattice has no lattice read, and its refusal stands. The steps taken this way are reported
 //! ([`ChartReading::lattice_steps`]).
