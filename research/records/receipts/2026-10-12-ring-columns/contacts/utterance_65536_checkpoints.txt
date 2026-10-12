@@ -1,0 +1,124 @@
+checkpoint 512: Channel(0) entries 552 remainders 31355
+checkpoint 512: constitution bits 41566
+checkpoint 1024: Channel(0) entries 553 remainders 9107
+checkpoint 1024: constitution bits 19729
+checkpoint 1536: Channel(0) entries 558 remainders 11287
+checkpoint 1536: constitution bits 22222
+checkpoint 2048: Channel(0) entries 532 remainders 18725
+checkpoint 2048: constitution bits 29757
+checkpoint 2560: Channel(0) entries 530 remainders 26689
+checkpoint 2560: constitution bits 38057
+checkpoint 3072: Channel(0) entries 555 remainders 47702
+checkpoint 3072: constitution bits 58915
+checkpoint 3584: Channel(0) entries 550 remainders 41163
+checkpoint 3584: constitution bits 52534
+checkpoint 4096: Channel(0) entries 552 remainders 35752
+checkpoint 4096: constitution bits 47171
+checkpoint 4608: Channel(0) entries 552 remainders 31214
+checkpoint 4608: constitution bits 43045
+checkpoint 5120: Channel(0) entries 548 remainders 24665
+checkpoint 5120: constitution bits 36599
+checkpoint 5632: Channel(0) entries 548 remainders 13596
+checkpoint 5632: constitution bits 25460
+checkpoint 6144: Channel(0) entries 547 remainders 34471
+checkpoint 6144: constitution bits 46395
+checkpoint 6656: Channel(0) entries 554 remainders 43981
+checkpoint 6656: constitution bits 55941
+checkpoint 7168: Channel(0) entries 556 remainders 19496
+checkpoint 7168: constitution bits 31375
+checkpoint 7680: Channel(0) entries 558 remainders 34918
+checkpoint 7680: constitution bits 46865
+checkpoint 8192: Channel(0) entries 554 remainders 49698
+checkpoint 8192: constitution bits 61646
+checkpoint 8704: Channel(0) entries 545 remainders 26032
+checkpoint 8704: constitution bits 38240
+checkpoint 9216: Channel(0) entries 545 remainders 51348
+checkpoint 9216: constitution bits 63606
+checkpoint 9728: Channel(0) entries 545 remainders 50925
+checkpoint 9728: constitution bits 63144
+checkpoint 10240: Channel(0) entries 547 remainders 44219
+checkpoint 10240: constitution bits 56564
+checkpoint 10752: Channel(0) entries 548 remainders 37947
+checkpoint 10752: constitution bits 50280
+checkpoint 11264: Channel(0) entries 541 remainders 24760
+checkpoint 11264: constitution bits 37108
+checkpoint 11776: Channel(0) entries 547 remainders 48185
+checkpoint 11776: constitution bits 60491
+checkpoint 12288: Channel(0) entries 543 remainders 20329
+checkpoint 12288: constitution bits 32722
+checkpoint 12800: Channel(0) entries 544 remainders 15883
+checkpoint 12800: constitution bits 28264
+checkpoint 13312: Channel(0) entries 526 remainders 20349
+checkpoint 13312: constitution bits 32624
+checkpoint 13824: Channel(0) entries 540 remainders 24145
+checkpoint 13824: constitution bits 36546
+checkpoint 14336: Channel(0) entries 542 remainders 28685
+checkpoint 14336: constitution bits 41079
+checkpoint 14848: Channel(0) entries 536 remainders 50878
+checkpoint 14848: constitution bits 63240
+checkpoint 15360: Channel(0) entries 542 remainders 48932
+checkpoint 15360: constitution bits 61393
+checkpoint 15872: Channel(0) entries 543 remainders 9737
+checkpoint 15872: constitution bits 22162
+checkpoint 16384: Channel(0) entries 543 remainders 14390
+checkpoint 16384: constitution bits 26808
+checkpoint 16896: Channel(0) entries 541 remainders 24666
+checkpoint 16896: constitution bits 37400
+checkpoint 17408: Channel(0) entries 537 remainders 51341
+checkpoint 17408: constitution bits 64014
+checkpoint 17920: Channel(0) entries 518 remainders 25381
+checkpoint 17920: constitution bits 38222
+checkpoint 18432: Channel(0) entries 537 remainders 43183
+checkpoint 18432: constitution bits 55898
+checkpoint 18944: Channel(0) entries 529 remainders 38068
+checkpoint 18944: constitution bits 50693
+checkpoint 19456: Channel(0) entries 523 remainders 34093
+checkpoint 19456: constitution bits 46767
+checkpoint 19968: Channel(0) entries 535 remainders 35438
+checkpoint 19968: constitution bits 48183
+checkpoint 20480: Channel(0) entries 536 remainders 48281
+checkpoint 20480: constitution bits 61085
+checkpoint 20992: Channel(0) entries 540 remainders 14898
+checkpoint 20992: constitution bits 27722
+checkpoint 21504: Channel(0) entries 530 remainders 25249
+checkpoint 21504: constitution bits 38036
+checkpoint 22016: Channel(0) entries 528 remainders 12040
+checkpoint 22016: constitution bits 24799
+checkpoint 22528: Channel(0) entries 528 remainders 42503
+checkpoint 22528: constitution bits 55317
+checkpoint 23040: Channel(0) entries 526 remainders 36767
+checkpoint 23040: constitution bits 49662
+checkpoint 23552: Channel(0) entries 528 remainders 25343
+checkpoint 23552: constitution bits 38131
+checkpoint 24064: Channel(0) entries 533 remainders 39077
+checkpoint 24064: constitution bits 51984
+checkpoint 24576: Channel(0) entries 525 remainders 41005
+checkpoint 24576: constitution bits 53892
+checkpoint 25088: Channel(0) entries 544 remainders 23613
+checkpoint 25088: constitution bits 36476
+checkpoint 25600: Channel(0) entries 542 remainders 13431
+checkpoint 25600: constitution bits 26211
+checkpoint 26112: Channel(0) entries 536 remainders 41783
+checkpoint 26112: constitution bits 54621
+checkpoint 26624: Channel(0) entries 530 remainders 35015
+checkpoint 26624: constitution bits 47978
+checkpoint 27136: Channel(0) entries 534 remainders 19768
+checkpoint 27136: constitution bits 32568
+checkpoint 27648: Channel(0) entries 540 remainders 42058
+checkpoint 27648: constitution bits 54869
+checkpoint 28160: Channel(0) entries 551 remainders 33171
+checkpoint 28160: constitution bits 45928
+checkpoint 28672: Channel(0) entries 539 remainders 34787
+checkpoint 28672: constitution bits 47543
+checkpoint 29184: Channel(0) entries 535 remainders 45559
+checkpoint 29184: constitution bits 58478
+checkpoint 29696: Channel(0) entries 533 remainders 33330
+checkpoint 29696: constitution bits 46127
+checkpoint 30208: Channel(0) entries 541 remainders 35913
+checkpoint 30208: constitution bits 48733
+checkpoint 30720: Channel(0) entries 541 remainders 32611
+checkpoint 30720: constitution bits 45423
+checkpoint 31232: Channel(0) entries 535 remainders 24887
+checkpoint 31232: constitution bits 37719
+§cost forgettings (budget 65536): {"Channel(0)/precision": 831}
+§cost run 1465943 ms over 31439 slots; landed steps 21651; save 308 µs (ok); restore Some("17569 bytes in 3998 µs, mounted true"); VmHWM:	   14788 kB

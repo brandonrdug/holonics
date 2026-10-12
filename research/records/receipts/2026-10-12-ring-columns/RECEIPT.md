@@ -322,3 +322,12 @@ doctests 14,616 ms).
 | Read | Projection | Measured | Result |
 |---|---|---|---|
 | the whole utterance at `B_Θ = 2^16` (`contacts/utterance_65536.txt`, 1,000-slot checkpoints) | 31,439 × [42, 55] ms = [1,320,438, 1,729,145] ms; outer budget 3,600 s | 1,466,006 ms wall; VmHWM 14,788 kB | complete. 2,000-slot block means are 44–47 ms, and their largest slots 51–58 ms. 831 precision forgettings at `Channel(0)`, 0 confidence; 21,651 landed; save 17,569 bytes, restore 3,998 µs. The ratio of measured to projected midpoint is 1,466,006 / 1,524,792 |
+
+## Evidence correction for the budget reads (Epime 661659c9, e3357b13, 6967f676)
+
+The earlier rows above for the 2,048-slot budget reads and the whole utterance quoted sampled slots. Record §5m now
+states every range with its sampling. The per-slot tables are extracted unchanged from the full logs:
+`contacts/{cost2048,budget_65536,budget_32768}_per_slot.tsv` and `contacts/utterance_65536_per_slot.tsv.gz`, with
+columns slot, ms, `deposited` µs, state bits and landed. The checkpoint readings are in
+`contacts/*_checkpoints.txt`. The full logs' SHA-256 prefixes are `ce100f6e69ccb517` (`2^24`), `323d1099dfbfc7fa`
+(`2^16`) and `b733acecadb4433d` (`2^15`). This correction changes no Rust; it is not a new read.
