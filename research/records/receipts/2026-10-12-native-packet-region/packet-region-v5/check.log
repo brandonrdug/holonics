@@ -1,0 +1,177 @@
+stage start cargo check --workspace --all-targets
+   Compiling proc-macro2 v1.0.107
+   Compiling thiserror v2.0.19
+   Compiling holonics-cuda v0.1.0 ($PRODUCER/.local/takeover-01a130a8/packet-region-v5/source/crates/holonics-cuda)
+   Compiling quote v1.0.47
+   Compiling syn v3.0.3
+   Compiling thiserror-impl v2.0.19
+    Checking holonics v0.1.0 ($PRODUCER/.local/takeover-01a130a8/packet-region-v5/source/crates/holonics)
+error[E0412]: cannot find type `Arc` in this scope
+  --> crates/holonics/src/hnn/word/variation/region.rs:24:10
+   |
+24 |     run: Arc<gain::HeldRun>,
+   |          ^^^ not found in this scope
+   |
+help: consider importing this struct
+   |
+11 + use std::sync::Arc;
+   |
+
+error[E0433]: failed to resolve: use of undeclared type `Arc`
+  --> crates/holonics/src/hnn/word/variation/region.rs:28:44
+   |
+28 |     fn same(&self, other: &Self) -> bool { Arc::ptr_eq(&self.run, &other.run) }
+   |                                            ^^^ use of undeclared type `Arc`
+   |
+help: consider importing this struct
+   |
+11 + use std::sync::Arc;
+   |
+
+error[E0433]: failed to resolve: use of undeclared type `Arc`
+   --> crates/holonics/src/hnn/word/variation/region.rs:138:53
+    |
+138 |         let producer = NativeContactProducer { run: Arc::new(run) };
+    |                                                     ^^^ use of undeclared type `Arc`
+    |
+help: consider importing this struct
+    |
+ 11 + use std::sync::Arc;
+    |
+
+error[E0412]: cannot find type `Arc` in this scope
+   --> crates/holonics/src/hnn/word/variation/region.rs:215:13
+    |
+215 |     source: Arc<SourceMoment>,
+    |             ^^^ not found in this scope
+    |
+help: consider importing this struct
+    |
+ 11 + use std::sync::Arc;
+    |
+
+error[E0412]: cannot find type `Arc` in this scope
+   --> crates/holonics/src/hnn/word/variation/region.rs:252:13
+    |
+252 |     source: Arc<SourceMoment>,
+    |             ^^^ not found in this scope
+    |
+help: consider importing this struct
+    |
+ 11 + use std::sync::Arc;
+    |
+
+error[E0412]: cannot find type `Arc` in this scope
+  --> crates/holonics/src/hnn/word/variation/region.rs:24:10
+   |
+24 |     run: Arc<gain::HeldRun>,
+   |          ^^^ not found in this scope
+   |
+   = note: struct `crate::receiver::reception::continuation::tests::Arc` exists but is inaccessible
+help: consider importing this struct
+   |
+11 + use std::sync::Arc;
+   |
+
+error[E0433]: failed to resolve: use of undeclared type `Arc`
+  --> crates/holonics/src/hnn/word/variation/region.rs:28:44
+   |
+28 |     fn same(&self, other: &Self) -> bool { Arc::ptr_eq(&self.run, &other.run) }
+   |                                            ^^^ use of undeclared type `Arc`
+   |
+   = note: struct `crate::receiver::reception::continuation::tests::Arc` exists but is inaccessible
+help: consider importing this struct
+   |
+11 + use std::sync::Arc;
+   |
+
+error[E0433]: failed to resolve: use of undeclared type `Arc`
+   --> crates/holonics/src/hnn/word/variation/region.rs:138:53
+    |
+138 |         let producer = NativeContactProducer { run: Arc::new(run) };
+    |                                                     ^^^ use of undeclared type `Arc`
+    |
+    = note: struct `crate::receiver::reception::continuation::tests::Arc` exists but is inaccessible
+help: consider importing this struct
+    |
+ 11 + use std::sync::Arc;
+    |
+
+error[E0412]: cannot find type `Arc` in this scope
+   --> crates/holonics/src/hnn/word/variation/region.rs:215:13
+    |
+215 |     source: Arc<SourceMoment>,
+    |             ^^^ not found in this scope
+    |
+    = note: struct `crate::receiver::reception::continuation::tests::Arc` exists but is inaccessible
+help: consider importing this struct
+    |
+ 11 + use std::sync::Arc;
+    |
+
+error[E0412]: cannot find type `Arc` in this scope
+   --> crates/holonics/src/hnn/word/variation/region.rs:252:13
+    |
+252 |     source: Arc<SourceMoment>,
+    |             ^^^ not found in this scope
+    |
+    = note: struct `crate::receiver::reception::continuation::tests::Arc` exists but is inaccessible
+help: consider importing this struct
+    |
+ 11 + use std::sync::Arc;
+    |
+
+error[E0412]: cannot find type `Arc` in this scope
+   --> crates/holonics/src/hnn/word/variation/region.rs:297:76
+    |
+297 |         field: &'c Field, theta: &Constitution, current: &Current, source: Arc<SourceMoment>, pressure: Rat,
+    |                                                                            ^^^ not found in this scope
+    |
+    = note: struct `crate::receiver::reception::continuation::tests::Arc` exists but is inaccessible
+help: consider importing this struct
+    |
+277 +     use std::sync::Arc;
+    |
+
+error[E0433]: failed to resolve: use of undeclared type `Arc`
+   --> crates/holonics/src/hnn/word/variation/region.rs:415:22
+    |
+415 |         let source = Arc::new(SourceMoment::open(&field, &current));
+    |                      ^^^ use of undeclared type `Arc`
+    |
+    = note: struct `crate::receiver::reception::continuation::tests::Arc` exists but is inaccessible
+help: consider importing this struct
+    |
+277 +     use std::sync::Arc;
+    |
+
+error[E0433]: failed to resolve: use of undeclared type `Arc`
+   --> crates/holonics/src/hnn/word/variation/region.rs:451:22
+    |
+451 |         let source = Arc::new(SourceMoment::open(&field, &current));
+    |                      ^^^ use of undeclared type `Arc`
+    |
+    = note: struct `crate::receiver::reception::continuation::tests::Arc` exists but is inaccessible
+help: consider importing this struct
+    |
+277 +     use std::sync::Arc;
+    |
+
+error[E0433]: failed to resolve: use of undeclared type `Arc`
+   --> crates/holonics/src/hnn/word/variation/region.rs:480:22
+    |
+480 |         let source = Arc::new(SourceMoment::open(&field, &current));
+    |                      ^^^ use of undeclared type `Arc`
+    |
+    = note: struct `crate::receiver::reception::continuation::tests::Arc` exists but is inaccessible
+help: consider importing this struct
+    |
+277 +     use std::sync::Arc;
+    |
+
+Some errors have detailed explanations: E0412, E0433.
+For more information about an error, try `rustc --explain E0412`.
+error: could not compile `holonics` (lib) due to 5 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `holonics` (lib test) due to 9 previous errors
+stage exit 101 wall_ns 15471128773

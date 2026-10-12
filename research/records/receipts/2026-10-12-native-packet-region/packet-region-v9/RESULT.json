@@ -1,0 +1,17 @@
+{
+  "development_projection_ms": 180000,
+  "deadline_ms": 180000,
+  "basis": "Same fixed180000ms affected-law scope asv8, after correcting only lawful isolated-source fixture and unused example import. Foreign interior occurrence witness remains mandatory; no source-reach or production guard weakened.",
+  "compiler_jobs": 4,
+  "test_threads": 4,
+  "ceiling_bytes": 8589934592,
+  "base": "8f787165f503ba4c84ce19a64703ef362a65c48b",
+  "lease_inode": 55954599,
+  "exit": 101,
+  "source_unchanged": true,
+  "wall_ns": 15207228089,
+  "peak_bytes": 2429448192,
+  "children_maxrss_KiB": 1864836,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "bd1b7730cbafba4050f7513aa0694aea3a219f1701e610e587e470ca6e580ba1"
+}

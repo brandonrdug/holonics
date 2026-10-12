@@ -21,6 +21,7 @@
 //! ```text
 //! pressure<TAB>source-id<TAB>train|held<TAB>recording-tick<TAB>s16le-path<TAB>sample-offset<TAB>sample-count
 //! text<TAB>source-id<TAB>train<TAB>recording-tick<TAB>comma-separated-boundary-labels<TAB>comma-separated-comparison-flags[<TAB>prefix]
+//! source<TAB>source-id<TAB>train<TAB>recording-tick<TAB>comma-separated-boundary-labels<TAB>observed|authored|inherited
 //! ```
 //!
 //! Paths are relative to the arrival file. PCM amplitudes use the declared s16le chart `sample /
@@ -32,22 +33,27 @@
 //! supplied varied source, with train/held identities and pressure paths disjoint. Held targets do
 //! not enter it. `text` immediately follows its own pressure arrival and its clock is the actual
 //! ended recording clock. Its flags declare the actual receiver partition, not phoneme positions.
-//! By default the whole packet is compared. Explicit `prefix` compares only region `0..A`,
-//! where `A` is the already declared receiver aperture, after delivery of the whole pressure
-//! utterance and whole counterpart. `Encoded::part` preserves the original prefix's chart,
-//! incidence, decoder and phase origin. The unobserved suffix/fibre is reported; a shorter packet
-//! is refused without padding. Other offsets are unsupported because their omitted-prefix clock
-//! transport is not supplied. This partial objective is not full transcription or autonomous length.
+//! Default text delivery admits the WHOLE packet to native information intake, independently of
+//! prediction/comparison/publication. Flags declare requested comparison occurrences across the
+//! whole packet. Only its first region has the actual last pressure Word available here; remaining
+//! regions are projected as NoScore, with no extra Word/pressure or invented text/audio alignment.
+//! Explicit `prefix` accepts A flags and limits this comparison request to region `0..A`; whole
+//! native packet intake still proceeds. Actual compared and unscored extents are reported.
+//! `source` admits an explicitly declared unscored/authored/inherited packet through the identical
+//! native ingress after a real recording and contact differential exist. Initialization/observed
+//! information is not privileged semantic truth. Held targets never enter either route.
 //!
 //! This consumer declares the ordinary recorded RingWord specialization from its actual field.
 //! Each supplied counterpart issues the actual complete-full-tick contact comparison. Issued,
 //! refused and landed responses are reported separately; traversal alone is not learning. The
-//! native owner currently requires an aperture-sized counterpart in its producing chart. A packet
-//! outside that scope is refused, never padded or aligned. The same comparison may bootstrap an
+//! native sparse owner retains A actual stations; absent tail targets have no class/phase. The same comparison may bootstrap an
 //! initially zero receiving map; actual receiving-map movement and contact-factor movement are
 //! reported separately, never inferred from normalization statistics or a changed commit. Zero supplied
 //! pressure still runs free evolution with the retained medium. No source clock is reset and no
-//! separate ingest is run while its contact differential is active.
+//! ordinary unsupported ingest is run while its contact differential is active. The separately
+//! admitted native source ingress transports its actual point/J at zero pressure ticks, and its
+//! bound continuation never freshly imposes that source. Carry-out/refusal leaves explicit actual
+//! prefix/suffix accounting. Whole packet scoring, useful transcription and autonomous length remain open.
 
 #![allow(clippy::disallowed_types, clippy::disallowed_methods,
     reason = "this exterior corpus boundary owns file input; the HNN machinery owns none")]
@@ -64,18 +70,20 @@ use std::time::Instant;
 use holonics::compression::landmark::context::{BaseMeasure, StopPrior};
 use holonics::geometry::{RatVec3, screw::ScrewGenerator};
 use holonics::hnn::constitution::{ContinuingState, Lattice};
-use holonics::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
+use holonics::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
 use holonics::hnn::field::{ContactDeclaration, CribDeclaration, PassageComposition, ReceiverDeclaration};
 use holonics::hnn::physical::PhysicalReceiver;
-use holonics::hnn::physical::contact::ContactObservation;
+use holonics::hnn::physical::contact::{RecordedRegionAnswer, RecordedRegionBoundary};
+use holonics::hnn::port::MomentId;
+use holonics::hnn::ratio::PacketPhaseCursor;
 use holonics::hnn::propagation::Operands;
 use holonics::hnn::reference::{RecordingDeclaration, Reference};
 use holonics::hnn::ring::ResonatorMaterial;
-use holonics::hnn::wave::input::{ExactChunkSource, MatchedInput};
+use holonics::hnn::wave::input::{ExactChunkSource, MatchedInput, PacketInput};
 use holonics::hnn::word::variation::VariationBudget;
 use holonics::hnn::{Constitution, Current, Field, FieldDeclaration, HnnError, RingDeclaration};
 use holonics::ratio::linear::ExactRatMatrix;
-use holonics::ratio::{Rat, integer};
+use holonics::ratio::Rat;
 use num_bigint::BigInt;
 use num_traits::Zero;
 
@@ -225,6 +233,19 @@ fn provenance(
 
 /// This is external dataset delivery. It is invoked only after the blind boundary exists; it
 /// neither supplies the forward Word's source nor starts another pressure interval.
+struct DeliveredPacket {
+    packet: Encoded,
+    requested: Vec<bool>,
+    prefix: bool,
+    refusal: Option<RequestRefusal>,
+}
+
+#[derive(Clone, Copy)]
+enum RequestRefusal {
+    Shape { what: &'static str, expected: usize, found: usize },
+    Unadmitted(&'static str),
+}
+
 fn counterpart(
     line: &str,
     source: &str,
@@ -232,7 +253,7 @@ fn counterpart(
     field: &Field,
     entrance: &DrivenEntrance,
     aperture: usize,
-) -> Result<ContactObservation, Box<dyn Error>> {
+) -> Result<DeliveredPacket, Box<dyn Error>> {
     let fields: Vec<&str> = line.split('\t').collect();
     if !matches!(fields.len(), 6 | 7) || fields[0] != "text" || fields[1] != source || fields[2] != "train"
         || fields[3].parse::<usize>()? != ended_at
@@ -240,29 +261,101 @@ fn counterpart(
         return Err(invalid("text counterpart must name its actual pressure pair and ended recording clock").into());
     }
     let labels = fields[4].split(',').map(str::parse).collect::<Result<Vec<usize>, _>>()?;
-    let compared = fields[5].split(',').map(|flag| match flag {
-        "0" => Ok(false), "1" => Ok(true), _ => Err(invalid("comparison flags are declared 0 or 1")),
-    }).collect::<Result<Vec<_>, _>>()?;
     // Admit the complete delivered packet before selecting the declared comparison region.
     let packet = entrance.admit(field, &[labels])?.remove(0);
     let packet_length = packet.len();
-    let observed = match fields.get(6).copied() {
-        None => packet,
+    let mut refusal = None;
+    let compared: Vec<_> = fields[5].split(',').map(|flag| match flag {
+        "0" => false, "1" => true, _ => {
+            refusal = Some(RequestRefusal::Unadmitted("comparison flags are declared 0 or 1"));
+            false
+        },
+    }).collect();
+    let prefix = match fields.get(6).copied() {
+        None => false,
         Some("prefix") => {
             if packet_length < aperture {
-                return Err(HnnError::Shape {
+                refusal = Some(RequestRefusal::Shape {
                     what: "a complete delivered text packet containing the declared comparison prefix",
                     expected: aperture, found: packet_length,
-                }.into());
+                });
             }
-            packet.part(0..aperture)?
+            true
         }
-        Some(_) => return Err(invalid("only the explicit prefix restriction is supported; other regions need their omitted-prefix clock transport").into()),
+        Some(_) => {
+            refusal = Some(RequestRefusal::Unadmitted("the exterior comparison policy is whole or explicit prefix"));
+            false
+        },
     };
-    let suffix = packet_length - observed.len();
-    println!("counterpart at recording clock {ended_at}: full packet admitted at boundary {packet_length} cells; actual receiver aperture {aperture}; declared target region 0..{}; suffix {}..{packet_length} ({suffix} cells) unconsumed by this comparison; comparison suffix fibre is all {} boundary-label choices per suffix position; codec fibre dimension {}",
-        observed.len(), observed.len(), entrance.incidence().labels(), observed.fibre().len());
-    Ok(ContactObservation { observed, compared })
+    let expected = if prefix { aperture } else { packet_length };
+    if compared.len() != expected {
+        refusal = Some(RequestRefusal::Shape { what: "declared flags per actual delivered comparison occurrence",
+            expected, found: compared.len() });
+    }
+    let mut requested = vec![false; packet_length];
+    if refusal.is_none() { requested[..expected].copy_from_slice(&compared); }
+    Ok(DeliveredPacket { packet, requested, prefix, refusal })
+}
+
+fn answer_delivery<'f>(
+    boundary: &RecordedRegionBoundary<'_, '_>, field: &'f Field,
+    delivered: &DeliveredPacket,
+) -> Result<Option<RecordedRegionAnswer<'f>>, HnnError> {
+    let receiver = boundary.declaration().receiver();
+    let frame = boundary.scope().current();
+    let mut cursor = PacketPhaseCursor::open(field, &delivered.packet, frame, receiver)?;
+    let Some(region) = cursor.next_region(field, frame, receiver)? else { return Ok(None) };
+    let actual = region.occurrences();
+    let mut mask = vec![false; receiver.aperture];
+    mask[..actual.len()].copy_from_slice(&delivered.requested[actual.clone()]);
+    let selected = mask.iter().filter(|&&flag| flag).count();
+    // Every remaining delivered occurrence keeps its original phase even with NoScore. This
+    // projection creates no receiving Word, pressure or material-training event.
+    while cursor.next_region(field, frame, receiver)?.is_some() {}
+    println!("counterpart at recording clock {}: full packet {} cells; phase projection {}/{} cells; actual receiver aperture {}; actual last-Word region {}..{} selected {} stations; remaining region {}..{} has NoScore (no additional producing Word); request {}; codec fibre dimension {}",
+        boundary.scope().end_tick(), delivered.packet.len(), cursor.offset(), delivered.packet.len(),
+        receiver.aperture, actual.start, actual.end, selected, actual.end, delivered.packet.len(),
+        if delivered.prefix { "explicit partial prefix" } else { "whole packet, actual available regions only" },
+        delivered.packet.fibre().len());
+    if let Some(refusal) = delivered.refusal {
+        return Err(match refusal {
+            RequestRefusal::Shape { what, expected, found } => HnnError::Shape { what, expected, found },
+            RequestRefusal::Unadmitted(reason) => HnnError::Unadmitted { reason },
+        });
+    }
+    boundary.answer(region, mask).map(Some)
+}
+
+/// Actual information intake, called even after a wrong prediction or refused comparison/pub.
+/// Each receipt reports its native consumed prefix; there is no automatic aeon close or rekey.
+fn intake_packet(
+    medium: &mut PhysicalReceiver<'_>, packet: &Encoded, source: &str,
+    moment: &mut Option<MomentId>, fetch: NonZeroUsize,
+) -> Result<(), Box<dyn Error>> {
+    let mut input = PacketInput::new(packet, source.into(), *moment, fetch)?;
+    loop {
+        let received = match input.ingest_next(medium) {
+            Ok(Some(received)) => received,
+            Ok(None) => break,
+            Err(error) => {
+                *moment = input.moment();
+                eprintln!("native packet intake refused: actual consumed {} of {}; unconsumed {}; {error}",
+                    input.offset(), packet.len(), packet.len()-input.offset());
+                return Err(error.into());
+            },
+        };
+        *moment = input.moment();
+        println!("native packet intake: actual cells {}..{} requested {}..{} of {}; source lift {:?}->{:?}; recording tick {}->{}; carry_out {}; material comparisons issued 0 by ingress; J bits {} ratios {}",
+            received.span.cells.start, received.span.cells.end, received.span.requested.start,
+            received.span.requested.end, packet.len(), received.span.before.lift(), received.span.after.lift(),
+            received.span.recording_ticks.start, received.span.recording_ticks.end, received.span.carry_out,
+            received.ingress.variation.retained_bits, received.ingress.variation.retained_ratios);
+        if received.span.carry_out && !input.complete() {
+            return Err(invalid(format!("native packet intake incomplete at actual carry-out: consumed {}, unconsumed {}; no source reset or undeclared aeon close", input.offset(), packet.len()-input.offset())).into());
+        }
+    }
+    println!("whole native packet intake {}/{} actual cells; comparison/publication is a separate operation", input.offset(), packet.len());
+    Ok(())
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -310,6 +403,12 @@ fn main() -> Result<(), Box<dyn Error>> {
         &field, 1, BoundaryIncidence::declared((1..usize::try_from(field.ring(1).period())?).collect())?,
     )?;
     let empty = entrance.admit(&field, &[Vec::new()])?.remove(0);
+    let existing_text: Vec<_> = medium.resident().moments().filter(|moment|
+        medium.resident().moment(moment).is_some_and(|source| source.incidence() == [1])).collect();
+    if existing_text.len() > 1 {
+        return Err(invalid("native initialization contains plural text strands; this exterior declaration needs its actual strand selection").into());
+    }
+    let mut text_moment = existing_text.first().copied();
     let mut roles = BTreeMap::new();
     let mut paths: BTreeMap<PathBuf, String> = BTreeMap::new();
     let arrivals = Path::new(&args[2]);
@@ -338,6 +437,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
         match kind {
             "pressure" if fields.len() == 7 => {
+                let per_word = medium.declared_contact_steps(&receiver)?;
                 let path = parent.join(fields[4]).canonicalize()?;
                 if paths.get(&path).is_some_and(|old| old != role) {
                     return Err(invalid("one pressure source path occurs in both train and held").into());
@@ -363,24 +463,40 @@ fn main() -> Result<(), Box<dyn Error>> {
                     let last = word + 1 == count / per_word;
                     let begin = medium.resident().held_contact_variation().is_none().then_some(variation);
                     let mut delivery_error = None;
+                    let mut delivered_packet = None;
+                    let continuing = input.has_bound_source(&medium);
                     // Only the external event kind is inspected here. The target packet is
                     // admitted inside the post-blind callback and never enters the forward.
                     let observing = last && role == "train" && lines.peek().is_some_and(|(_, line)|
                         line.as_ref().is_ok_and(|line| line.starts_with("text\t")));
                     let branch = if observing { "observed" } else { "blind" };
-                    let received = if observing { input.communicate_recorded_contact(
-                        &mut medium, &empty, &receiver, begin, |_| {
+                    let received = if observing {
+                        let observe = |boundary: &RecordedRegionBoundary<'_, '_>| {
                             // Fetch the supplied counterpart only after the actual blind passage.
                             let (_, line) = lines.next().expect("peeked counterpart");
-                            let observed = line.map_err(|error| Box::new(error) as Box<dyn Error>)
+                            let delivered = line.map_err(|error| Box::new(error) as Box<dyn Error>)
                                 .and_then(|line| counterpart(&line, source, ended_at, &field, &entrance, receiver.aperture));
-                            match observed {
-                                Ok(observed) => { issued += 1; Some(observed) },
-                                Err(error) => { delivery_error = Some(error); None },
+                            match delivered {
+                                Ok(delivered) => {
+                                    if delivered.requested.iter().take(receiver.aperture).any(|&flag| flag) { issued += 1; }
+                                    let answer = answer_delivery(boundary, &field, &delivered);
+                                    delivered_packet = Some(delivered);
+                                    answer
+                                },
+                                Err(error) => { delivery_error = Some(error); Ok(None) },
                             }
-                        },
-                    ).map(|received| (received.span, Some(received.communication))) } else {
-                        input.receive_recorded_contact_blind(&mut medium, &empty, &receiver, begin)
+                        };
+                        if continuing {
+                            input.communicate_recorded_contact_region_continuing(&mut medium, &empty, &receiver, observe)
+                        } else {
+                            input.communicate_recorded_contact_region(&mut medium, &empty, &receiver, begin, observe)
+                        }.map(|received| (received.span, Some(received.communication)))
+                    } else {
+                        if continuing {
+                            input.receive_recorded_contact_continuing_blind(&mut medium, &empty, &receiver)
+                        } else {
+                            input.receive_recorded_contact_blind(&mut medium, &empty, &receiver, begin)
+                        }
                             .map(|received| (received.span, None))
                     };
                     let (span, returned) = match received {
@@ -402,7 +518,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                         eprintln!("counterpart delivery refused after admitted pressure span {:?}; {error}", span);
                         return Err(error);
                     }
-                    let Some(returned) = returned.as_ref() else { continue; };
+                    if let Some(returned) = returned.as_ref() {
                     for outcome in [&returned.comparison.as_ref().map(|_| ()),
                         &returned.held_comparison.as_ref().map(|_| ()),
                         &returned.held_publication.as_ref().map(|_| ())] {
@@ -425,12 +541,27 @@ fn main() -> Result<(), Box<dyn Error>> {
                         }
                         if contacts_moved || receiving_moved { landed += 1; }
                     }
+                    }
+                    // Information intake is a separate lawful operation. A failed score or
+                    // material publication above does not decide whether this actual packet enters.
+                    if let Some(delivered) = delivered_packet {
+                        intake_packet(&mut medium, &delivered.packet, source, &mut text_moment, fetch)?;
+                    }
                 }
                 println!("arrival {} {role} pressure: source samples {offset}..{}, recording ticks {at}..{} at step {}; {words} full Words; comparisons issued {issued}, refused {refused}, landed {landed}; receiving-map moves {receiving_moves}, contact-factor moves {contact_moves}; {} ms; constitution commit {} bits {}",
                     line_number + 1, input.offset(), medium.resident().recording().expect("recorded Word published carry").ticks(),
                     field.step(), started.elapsed().as_millis(), medium.constitution().commit(), medium.constitution().exact_bits());
             }
-            _ => return Err(invalid("arrival is a pressure pair; text is delivered directly after its own blind end; held targets do not enter the medium").into()),
+            "source" if fields.len() == 6 && role == "train"
+                && matches!(fields[5], "observed" | "authored" | "inherited") => {
+                let labels = fields[4].split(',').map(str::parse).collect::<Result<Vec<usize>, _>>()?;
+                let packet = entrance.admit(&field, &[labels])?.remove(0);
+                let mut projection = PacketPhaseCursor::open(&field, &packet, medium.current(), &receiver)?;
+                while projection.next_region(&field, medium.current(), &receiver)?.is_some() {}
+                println!("standalone source {}: {} actual delivered cells; {} NoScore phase projections; material comparisons issued 0; no semantic-truth privilege", fields[5], packet.len(), projection.offset());
+                intake_packet(&mut medium, &packet, source, &mut text_moment, fetch)?;
+            }
+            _ => return Err(invalid("arrival is a pressure pair or declared unscored source; text follows its own blind end; held targets do not enter the medium").into()),
         }
     }
     println!("intake complete: {pressure_ticks} pressure ticks, {words} declared full Words; material comparisons issued {issued}, refused {refused}, landed {landed}; receiving-map moves {receiving_moves}, contact-factor moves {contact_moves}; constitution commit {}; state bits {}; {} ms",

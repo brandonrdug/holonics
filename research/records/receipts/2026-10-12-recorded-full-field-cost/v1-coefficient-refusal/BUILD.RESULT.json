@@ -1,0 +1,13 @@
+{
+  "exit": 0,
+  "wall_ns": 48031405406,
+  "projection_ns": 120000000000,
+  "deadline_ns": 120000000000,
+  "projection_basis": "Largest preceding same-host release build39758ms acrosssource-check/v2/v3 times3coldcompilationunits, rounded beforelaunch",
+  "peak_bytes": 2543337472,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "threads": 4,
+  "reservation_bytes": 8589934592,
+  "log_sha256": "ac462b4685f3659bf187be8c4c260e8064fcf745ea97d3d582c59436653de4c2",
+  "binary_sha256": "d2f4d8db2c207fe16b292ec6303f24618c69803cb749f2d56d46a1f6931a56af"
+}

@@ -1,0 +1,17 @@
+stage start cargo check --workspace --all-targets
+    Checking holonics v0.1.0 ($PRODUCER/.local/takeover-01a130a8/packet-region-v9/source/crates/holonics)
+   Compiling holonics-cuda v0.1.0 ($PRODUCER/.local/takeover-01a130a8/packet-region-v9/source/crates/holonics-cuda)
+error[E0592]: duplicate definitions with name `execution_witness`
+  --> crates/holonics/src/hnn/word/variation/gain.rs:92:5
+   |
+88 |     pub(crate) fn execution_witness(&self) -> &super::super::StationExecutionWitness {
+   |     -------------------------------------------------------------------------------- other definition for `execution_witness`
+...
+92 |     pub(super) fn execution_witness(&self) -> &super::super::StationExecutionWitness {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ duplicate definitions for `execution_witness`
+
+For more information about this error, try `rustc --explain E0592`.
+error: could not compile `holonics` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `holonics` (lib test) due to 1 previous error
+stage exit 101 wall_ns 15063260562

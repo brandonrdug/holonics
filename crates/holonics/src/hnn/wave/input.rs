@@ -17,15 +17,17 @@
 //! comparison/deposition; no filesystem, PCM codec, alignment or substitute learner belongs here.
 
 use std::fmt;
+use std::convert::Infallible;
 use std::num::NonZeroUsize;
 use std::ops::Range;
 
 use crate::hnn::HnnError;
 use crate::hnn::encoding::Encoded;
-use crate::hnn::field::ReceiverDeclaration;
+use crate::hnn::field::{Current, ReceiverDeclaration};
 use crate::hnn::physical::PhysicalReceiver;
 use crate::hnn::physical::communication::PhysicalBoundary;
-use crate::hnn::physical::contact::{ContactCommunication, ContactObservation, RecordedContactBlindReception};
+use crate::hnn::physical::contact::{ContactCommunication, ContactObservation, RecordedContactBlindReception,
+    RecordedRegionAnswer, RecordedRegionBoundary, RecordedSourceIngressReceipt};
 use crate::hnn::port::{MomentId, PendingId, RefineReturn};
 use crate::hnn::receiving::ReceivingPhases;
 use crate::hnn::reference::{RecordingDeclaration, Reference, Resident};
@@ -113,6 +115,84 @@ pub struct BlindContactInputReception {
     pub reception: RecordedContactBlindReception,
 }
 
+/// Actual symbolic information intake, separately from comparison/deposition. Source-lift movement
+/// and the recording's pressure clock are different coordinates; the zero-tick ingress changes no
+/// recording tick. `cells` is the prefix the native owner actually consumed, not the requested span.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AcceptedPacketSpan {
+    pub source: String,
+    pub sources: Vec<(usize, u64)>,
+    pub requested: Range<usize>,
+    pub cells: Range<usize>,
+    pub before: Current,
+    pub after: Current,
+    pub recording_ticks: Range<usize>,
+    pub carry_out: bool,
+}
+
+pub struct PacketInputReception {
+    pub span: AcceptedPacketSpan,
+    pub ingress: RecordedSourceIngressReceipt,
+}
+
+/// A finite actual packet borrowed at an exterior source boundary. Its zero-full-tick native
+/// ingress is independent of prediction, target masks, score or publication success. The present
+/// source moment is continued after every admitted prefix. Fetch partitions create no pressure
+/// Word/comparison/deposit, and an ingress refusal leaves the offset and handle unchanged.
+///
+/// This is the native owner's declared constant-coefficient/source-opening scope, not arbitrary
+/// physical repartition invariance. A joint-clock carry-out is returned explicitly; the caller
+/// cannot silently close/rekey/reset an admitted source or omit the unconsumed suffix.
+pub struct PacketInput<'p> {
+    packet: &'p Encoded,
+    identity: String,
+    moment: Option<MomentId>,
+    fetch: NonZeroUsize,
+    offset: usize,
+}
+
+impl<'p> PacketInput<'p> {
+    pub fn new(
+        packet: &'p Encoded, identity: String, moment: Option<MomentId>, fetch: NonZeroUsize,
+    ) -> Result<Self, InputError<Infallible>> {
+        if identity.is_empty() {
+            return Err(InputError::Interface { what: "actual packet intake declares its exterior source identity" });
+        }
+        Ok(Self { packet, identity, moment, fetch, offset: 0 })
+    }
+
+    pub fn offset(&self) -> usize { self.offset }
+    pub fn moment(&self) -> Option<MomentId> { self.moment }
+    pub fn complete(&self) -> bool { self.offset == self.packet.len() }
+
+    /// Admit at most one bounded symbolic fragment through the existing actual native source
+    /// owner, with no extra pressure, station face, teaching phase, comparison or publication.
+    pub fn ingest_next(
+        &mut self, medium: &mut PhysicalReceiver<'_>,
+    ) -> Result<Option<PacketInputReception>, InputError<Infallible>> {
+        if self.complete() { return Ok(None); }
+        let end = self.offset.checked_add((self.packet.len() - self.offset).min(self.fetch.get()))
+            .ok_or(InputError::CursorOverflow)?;
+        let requested = self.offset..end;
+        let part = self.packet.part(requested.clone()).map_err(HnnError::from)
+            .map_err(InputError::Native)?;
+        let before = medium.current().clone();
+        let tick = medium.resident().recording().map_or(0, |recording| recording.ticks());
+        let ingress = medium.ingest_recorded_contact_source(self.moment.as_ref(), &part)
+            .map_err(InputError::Native)?;
+        let count = ingress.ingested.forward.cells;
+        debug_assert!(count <= requested.len(), "native ingress consumes only its supplied prefix");
+        let next = self.offset + count;
+        let span = AcceptedPacketSpan { source: self.identity.clone(), sources: self.packet.sources().to_vec(),
+            requested, cells: self.offset..next, before, after: medium.current().clone(),
+            recording_ticks: tick..medium.resident().recording().expect("native ingress retains the recording").ticks(),
+            carry_out: ingress.ingested.forward.carry_out };
+        self.offset = next;
+        self.moment = Some(ingress.moment);
+        Ok(Some(PacketInputReception { span, ingress }))
+    }
+}
+
 /// The producing native law, retained beside each span; matching sample/tick counts do not
 /// identify a junction-only phased section with a complete-full-tick physical section.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -171,6 +251,12 @@ impl<S: ExactChunkSource> MatchedInput<S> {
     /// fetch after exhaustion or a backing error. No earlier successful input is retained here.
     pub fn buffered(&self) -> usize {
         self.ready.as_ref().map_or(self.partial.len(), MatchedWave::len)
+    }
+
+    /// Whether this common resident has an actual native source binding to continue. This is a
+    /// read of the native owner, not inferred from a target, handle value or nonzero storage.
+    pub fn has_bound_source(&self, medium: &PhysicalReceiver<'_>) -> bool {
+        medium.resident().has_bound_recorded_source()
     }
 
     fn prepare(&mut self, required: usize, law: RecordedInputLaw) -> Result<(), InputError<S::Error>> {
@@ -310,6 +396,9 @@ impl<S: ExactChunkSource> MatchedInput<S> {
         begin: Option<VariationBudget>,
         observation: impl FnOnce(&PhysicalBoundary) -> Option<ContactObservation>,
     ) -> Result<ContactInputReception, InputError<S::Error>> {
+        if medium.resident().has_bound_recorded_source() {
+            return Err(InputError::Interface { what: "a bound native source continues without fresh source imposition" });
+        }
         let resident = medium.resident();
         let (tick, bind) = self.admission(resident)?;
         let count = medium.declared_contact_steps(receiver).map_err(InputError::Native)?;
@@ -337,6 +426,9 @@ impl<S: ExactChunkSource> MatchedInput<S> {
         receiver: &ReceiverDeclaration,
         begin: Option<VariationBudget>,
     ) -> Result<BlindContactInputReception, InputError<S::Error>> {
+        if medium.resident().has_bound_recorded_source() {
+            return Err(InputError::Interface { what: "a bound native source continues without fresh source imposition" });
+        }
         let (tick, bind) = self.admission(medium.resident())?;
         let count = medium.declared_contact_steps(receiver).map_err(InputError::Native)?;
         let next = self.offset.checked_add(count).ok_or(InputError::CursorOverflow)?;
@@ -345,6 +437,74 @@ impl<S: ExactChunkSource> MatchedInput<S> {
         let reception = medium.receive_recorded_contact_blind(
             source, receiver, self.ready.as_ref().expect("a complete Word is prepared"), 0, bind, begin,
         ).map_err(InputError::Native)?;
+        let span = self.acknowledge(next, tick..reception.recording.ticks(), RecordedInputLaw::CompleteContact);
+        Ok(BlindContactInputReception { span, reception })
+    }
+
+    /// Observe an actual packet region only after this complete pressure Word issues its native
+    /// boundary. Backing fetch/acknowledgment is the same full-tick law, including on a typed
+    /// comparison refusal after admitted pressure. An already bound native source must use the
+    /// separately named continuation; it is never fresh-imposed by this adapter.
+    pub fn communicate_recorded_contact_region<'t>(
+        &mut self, medium: &mut PhysicalReceiver<'_>, chart: &Encoded,
+        receiver: &ReceiverDeclaration, begin: Option<VariationBudget>,
+        observation: impl FnOnce(&RecordedRegionBoundary<'_, '_>)
+            -> Result<Option<RecordedRegionAnswer<'t>>, HnnError>,
+    ) -> Result<ContactInputReception, InputError<S::Error>> {
+        if medium.resident().has_bound_recorded_source() {
+            return Err(InputError::Interface { what: "a bound native source continues without fresh source imposition" });
+        }
+        let (tick, bind) = self.admission(medium.resident())?;
+        let count = medium.declared_contact_steps(receiver).map_err(InputError::Native)?;
+        let next = self.offset.checked_add(count).ok_or(InputError::CursorOverflow)?;
+        tick.checked_add(count).ok_or(InputError::CursorOverflow)?;
+        self.prepare(count, RecordedInputLaw::CompleteContact)?;
+        let communication = medium.communicate_recorded_contact_region(chart, receiver,
+            self.ready.as_ref().expect("a complete Word is prepared"), 0, bind, begin, observation)
+            .map_err(InputError::Native)?;
+        let end = medium.resident().recording().expect("actual recorded region publishes its carry").ticks();
+        let span = self.acknowledge(next, tick..end, RecordedInputLaw::CompleteContact);
+        Ok(ContactInputReception { span, communication })
+    }
+
+    /// The same issued region on the source/current actually published by native packet ingress.
+    /// No source moment, material-column future or clock is reset between real pressure Words.
+    pub fn communicate_recorded_contact_region_continuing<'t>(
+        &mut self, medium: &mut PhysicalReceiver<'_>, chart: &Encoded,
+        receiver: &ReceiverDeclaration,
+        observation: impl FnOnce(&RecordedRegionBoundary<'_, '_>)
+            -> Result<Option<RecordedRegionAnswer<'t>>, HnnError>,
+    ) -> Result<ContactInputReception, InputError<S::Error>> {
+        let (tick, bind) = self.admission(medium.resident())?;
+        if bind.is_some() || !medium.resident().has_bound_recorded_source() {
+            return Err(InputError::Interface { what: "recorded source continuation follows actual admitted native ingress" });
+        }
+        let count = medium.declared_contact_steps(receiver).map_err(InputError::Native)?;
+        let next = self.offset.checked_add(count).ok_or(InputError::CursorOverflow)?;
+        tick.checked_add(count).ok_or(InputError::CursorOverflow)?;
+        self.prepare(count, RecordedInputLaw::CompleteContact)?;
+        let communication = medium.communicate_recorded_contact_region_continuing(chart, receiver,
+            self.ready.as_ref().expect("a complete Word is prepared"), 0, observation)
+            .map_err(InputError::Native)?;
+        let end = medium.resident().recording().expect("actual continuing region publishes its carry").ticks();
+        let span = self.acknowledge(next, tick..end, RecordedInputLaw::CompleteContact);
+        Ok(ContactInputReception { span, communication })
+    }
+
+    /// Consume real pressure without observing it, on the actual source published by ingress.
+    pub fn receive_recorded_contact_continuing_blind(
+        &mut self, medium: &mut PhysicalReceiver<'_>, chart: &Encoded, receiver: &ReceiverDeclaration,
+    ) -> Result<BlindContactInputReception, InputError<S::Error>> {
+        let (tick, bind) = self.admission(medium.resident())?;
+        if bind.is_some() || !medium.resident().has_bound_recorded_source() {
+            return Err(InputError::Interface { what: "blind source continuation follows actual admitted native ingress" });
+        }
+        let count = medium.declared_contact_steps(receiver).map_err(InputError::Native)?;
+        let next = self.offset.checked_add(count).ok_or(InputError::CursorOverflow)?;
+        tick.checked_add(count).ok_or(InputError::CursorOverflow)?;
+        self.prepare(count, RecordedInputLaw::CompleteContact)?;
+        let reception = medium.receive_recorded_contact_continuing_blind(chart, receiver,
+            self.ready.as_ref().expect("a complete Word is prepared"), 0).map_err(InputError::Native)?;
         let span = self.acknowledge(next, tick..reception.recording.ticks(), RecordedInputLaw::CompleteContact);
         Ok(BlindContactInputReception { span, reception })
     }

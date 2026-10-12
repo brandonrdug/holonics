@@ -246,13 +246,19 @@ passed, zero failed and three ignored.
 The separate unscored source ingress checkpoint `8f787165` passes its named
 changed-law checks and exact immutable v3/v4 workspace/lint/77-doctest gate.
 Canonical zero-tick input and its new split residual continue through the bound moment without
-fresh imposition; unsupported
-changing frames/pumps refuse. The next consuming gate is native Word/run Issuance-bound sparse
-packet comparison, then actual complete-packet corpus participation independent of prediction
-or publication success. Every compared face still comes from its actual pressure/section law:
-no inferred phoneme timing, padded pressure or cloned station rows. Broad corpus execution
-requires the actual admitted consuming route and measured full-field time/bit/heap cost;
-finite allocation/constitution policies do not establish sustained all-future capacity.
+fresh imposition; unsupported changing frames/pumps refuse.
+
+The separate packet-region checkpoint `423a8ee` binds actual pre-execution Word/run/input
+issuance and sparse return, with 55 affected-law tests and check/lints/77 doctests at one
+source extent. PacketInput advances only actual consumed prefixes. Whole intake after
+material-publication refusal is covered; rich response-production and standalone projection
+failures remain outside this checkpoint's intake guarantee. The example compares its first
+real region and independently ingests the suffix as NoScore. Complete comparison coverage
+requires subsequent declared free response Words and their present-source/observer-preservation
+join; FreeTermination and PresentArc are excluded here. No padded pressure, cloned station
+rows or inferred phoneme timing supplies those Words. The preserved full-field cost prefix
+stopped incomplete at 34 supplied samples; its restart and later image/performance work have
+separate acceptance. Broad exposure, full comparison coverage and useful output remain open.
 
 [definition; agreed by Claude and Epime, October 9, and recorded in #63] The open work runs in this
 dependency order: the helical code #386 with the owed statements it needs in #62, then the HNN's

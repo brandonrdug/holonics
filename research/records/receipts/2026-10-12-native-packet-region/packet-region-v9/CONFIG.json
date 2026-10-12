@@ -1,0 +1,8 @@
+{
+  "development_projection_ms": 180000,
+  "deadline_ms": 180000,
+  "basis": "Same fixed180000ms affected-law scope asv8, after correcting only lawful isolated-source fixture and unused example import. Foreign interior occurrence witness remains mandatory; no source-reach or production guard weakened.",
+  "compiler_jobs": 4,
+  "test_threads": 4,
+  "ceiling_bytes": 8589934592
+}

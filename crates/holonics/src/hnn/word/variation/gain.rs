@@ -59,10 +59,13 @@ pub struct ContactStationResponse {
 /// outside this module, its response is readable but not writable, and it binds by identity: to the
 /// Word's source moment (the `Arc` the Word was opened on, never an equal one) and to the held
 /// population's opening columns it ran from. An exported [`ContactStationResponse`] is a reading of it,
-/// and confers nothing.
+/// and confers nothing. The common issuance witness also binds the actual Word's execution,
+/// captured on its complete physical opening BEFORE any tick, so equal source/context/input values
+/// cannot substitute a foreign opening in a null receiving mode.
 #[derive(Debug)]
 pub struct HeldRun {
     response: ContactStationResponse,
+    execution: super::super::StationExecutionWitness,
     /// The Word's full producing context: its Field, exact operands (the producing material's values,
     /// not only its commit), commit, current, the opening it was entered on and its source moment by
     /// identity.
@@ -80,6 +83,12 @@ pub struct HeldRun {
 }
 
 impl HeldRun {
+    /// The common witness captured on the actual native Word before its first station tick.
+    /// It only binds provenance; the response matrix remains this owner's numerical law.
+    pub(super) fn execution_witness(&self) -> &super::super::StationExecutionWitness {
+        &self.execution
+    }
+
     /// The run's station response, as a reading.
     pub fn response(&self) -> &ContactStationResponse {
         &self.response
@@ -99,7 +108,9 @@ impl HeldRun {
         let Some((theta, _, _, _)) = &word.native_source else {
             return false;
         };
-        self.rides.binds(word)
+        word.station_execution_issuance().is_some_and(|execution|
+                self.execution.witnesses(execution))
+            && self.rides.binds(word)
             && &self.producing == theta
             && self.response.opened_at == word.opened_at()
             && self.opened == opened
@@ -227,6 +238,10 @@ impl StationResponseReading {
 }
 
 impl ContactStationResponse {
+    /// Independent test reading of the actual opening response, without its costate consumer.
+    #[cfg(test)]
+    pub(super) fn opening_matrix(&self) -> &ExactRatMatrix { &self.opening }
+
     /// Restrict only the observer's actual compared station partition.
     pub fn select(&self, compared: &[bool]) -> Result<StationResponseReading, HnnError> {
         if compared.len() != self.station_ticks.len() {
@@ -478,6 +493,11 @@ impl HeldContactVariation {
         let diamond = Diamond::opened(field, phases, &support);
         let half_h = field.step() / integer(2);
         let mut sums: Vec<Option<[Rat; 3]>> = vec![None; field.contacts().len()];
+        // The common provenance owner captures THIS physical opening before movement. The
+        // native Word installs it lazily, so a blind run does not allocate an observation
+        // issuance. It names the actual opening state/remainders, not an empty ticket or a
+        // context hash; the response's numerical law still comes from the live columns below.
+        let execution = word.issue_station_execution(phases)?;
         let mut next = self.run_live_with(word, steps, opened, |tick, columns| {
             let t = tick.index;
             for (a, sum) in sums.iter_mut().enumerate() {
@@ -572,6 +592,7 @@ impl HeldContactVariation {
             next,
             HeldRun {
                 response,
+                execution,
                 rides,
                 station_anchors,
                 producing: self.producing.clone(),
@@ -726,6 +747,92 @@ pub(super) mod tests {
         assert!(run.rides.binds(&different), "context/declaration identity alone is insufficient");
         assert!(run.binds(&produced, &opened));
         assert!(!run.binds(&different, &opened));
+    }
+
+    #[test]
+    fn station_execution_refuses_an_equal_run_from_another_null_mode_opening() {
+        use crate::hnn::tests::support;
+        let ring = || RingDeclaration {
+            period: 2,
+            screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
+            placements: (0..2).map(|node| FieldDeclaration::quarter_turn(node, 2)).collect(),
+            lock: vec![0], reflector: vec![0, 1], admittance: integer(2), initial: 0,
+        };
+        let field = Field::declare(FieldDeclaration {
+            rings: vec![ring(), ring(), ring()],
+            contacts: vec![support::contact(0, 1, 1, 0)],
+            loops: vec![], sources: vec![0, 2], offsets: vec![1], alphabet: 2,
+            step: integer(1), exponent_grain: 1,
+            receivers: vec![ReceiverDeclaration {
+                ring: 1, aperture: 1, tolerance: rat(1, 16), depth: 2,
+                prior: StopPrior::half(), mass: 1, base: BaseMeasure::Even, receiving_prior: 0,
+            }],
+            crib: CribDeclaration { window: 16, offset: 1 }, population: 1 << 16,
+            lattice: Default::default(),
+        }.by_lattice_rule()).unwrap();
+        let identity = ExactRatMatrix::identity(2).unwrap();
+        let loaded = ExactRatMatrix::identity(field.ring(0).width()).unwrap();
+        let theta = Constitution::initial(&field, CAMPAIGN_ONE_BUDGET).unwrap()
+            .with_channel(0, identity.clone(), identity.clone(), identity).unwrap()
+            .with_ports(1, None, None, Some(ExactRatMatrix::identity(4).unwrap())).unwrap()
+            .with_ring_resonator(&field, 0, ResonatorMaterial::new(loaded.clone(),
+                loaded.scaled(&rat(1, 8)), loaded.scaled(&rat(1, 16)), None).unwrap()).unwrap();
+        let current = Current::at_rest(&field);
+        let source = Arc::new(SourceMoment::open(&field, &current));
+        let make = |amplitude: Rat| {
+            let ops = Operands::at_cut(&field, &theta, &current).unwrap();
+            let mut storage = EndChange::rest(&field, &ops).storage;
+            storage[2][0] = amplitude;
+            let mut word = Word::on_operands(&field, ops, storage).unwrap();
+            word.admit_recording(0, 0, Some(Lattice::new(12))).unwrap();
+            // Ring 2 is a declared source (so every ring has source reach) with no contact
+            // to this receiver. Its moment is empty. Both actual openings have the SAME
+            // support; only its unobserved carried amplitude differs, so the old guards agree.
+            let support = word.change().unwrap().support(&field);
+            word.native_source = Some((theta.clone(), current.clone(), source.clone(), support));
+            assert!(word.opened_on.is_none());
+            assert!(word.station_execution_issuance().is_none());
+            word
+        };
+        let mut actual = make(rat(1, 4));
+        let mut foreign = make(rat(3, 4));
+        assert_ne!(actual.change().unwrap(), foreign.change().unwrap());
+        let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+        let coordinates = values(&actual.change().unwrap()).count();
+        let parameters = 12;
+        let rows = phases.aperture() * 4;
+        let held = HeldContactVariation::begin_on_word(&actual, VariationBudget {
+            ratios: (parameters * coordinates).max((parameters + coordinates) * rows),
+            bits: CAMPAIGN_ONE_BUDGET * phases.junction_steps() as u64,
+            column_ticks: (parameters + coordinates) * phases.junction_steps(),
+        }, ContactVariationAction::RealizedFactorTranslation).unwrap();
+        let opened = held.opened(&actual).unwrap();
+        assert_eq!(opened, held.opened(&foreign).unwrap());
+        let wave = MatchedWave::new(integer(2), integer(1),
+            vec![rat(3, 8); phases.junction_steps()]).unwrap();
+        let (next, run) = held.run_recorded_with_station_response(&mut actual, &opened,
+            &phases, held.station_response_budget(), &wave, 0).unwrap();
+        let (_, foreign_run) = held.run_recorded_with_station_response(&mut foreign, &opened,
+            &phases, held.station_response_budget(), &wave, 0).unwrap();
+        assert!(run.rides.binds(&foreign), "equal producer context does not bind its physical opening");
+        assert_eq!(run.recorded_input, foreign_run.recorded_input);
+        assert_eq!(actual.recording_carry().unwrap(), foreign.recording_carry().unwrap());
+        assert_eq!(run.station_anchors(), foreign_run.station_anchors());
+        assert_eq!(run.response(), foreign_run.response(),
+            "the isolated mode is in the executed receiving kernel");
+        assert!(run.binds(&actual, &opened));
+        assert!(foreign_run.binds(&foreign, &opened));
+        assert!(!run.binds(&foreign, &opened),
+            "the common pre-run execution issuance refuses the substituted Word");
+        assert!(!foreign_run.binds(&actual, &opened));
+        let before_columns = held.columns().to_vec();
+        let targets = support::encoded(&field, &[1]);
+        assert!(matches!(foreign.compare_contacts_held(0, &targets, &[true], &held,
+            &opened, run, next.reading().clone()), Err(HnnError::Unadmitted {
+                reason: "the held comparison consumes the live run of its own Word and held opening",
+            })),
+            "a foreign opening is refused before comparison or material publication");
+        assert_eq!(held.columns(), before_columns);
     }
 
     #[test]

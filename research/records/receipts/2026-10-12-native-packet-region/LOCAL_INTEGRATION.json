@@ -1,0 +1,107 @@
+{
+  "checked_utc": "2026-10-12T22:40:24.639801+00:00",
+  "canonical_premerge": "d530dc9fc4fe7c00334d0ebc155c5fcb9f985725",
+  "checkpoint": "423a8ee806694deff012f84259140f137f2690ca",
+  "merge_base": "8f787165f503ba4c84ce19a64703ef362a65c48b",
+  "source_equivalence": {
+    "compiler_inputs": 402,
+    "v10_v11_and_checkpoint_identical": true,
+    "actual_file_hash_mismatches": [],
+    "complete_tracked_native_source_equals_checkpoint": true,
+    "reference": "VERIFIED_SOURCE.json",
+    "lean_cuda_accelerator_manifests_gate_unchanged": true
+  },
+  "independent_review": {
+    "status": "explicitly accepted exact checkpoint PacketInput and physical sparse-adapter scope",
+    "raw_private_report_published": false,
+    "reviewer_jobs": 0,
+    "scope": "actual native intake and consumed-prefix advancement/carry-out/refusal; actual Word/run/input/Issuance witness through sparse publication; first real region comparison and suffix NoScore; whole intake after material-publication refusal",
+    "not_covered": "rich response-production failure and standalone projection errors can stop before intake; no whole comparison coverage"
+  },
+  "validation": {
+    "v10_affected_passes": 55,
+    "v10_breakdown": {
+      "actual_association": 1,
+      "native_region": 4,
+      "recorded": 34,
+      "packet_phase": 6,
+      "input": 10
+    },
+    "v11_required_gate": "workspace/all-target check, guard lints, 77 doctests PASS",
+    "resources": {
+      "packet-region-v10": {
+        "wall_ns": 106083520809,
+        "peak_bytes": 4103344128,
+        "deadline_ms": 180000,
+        "test_threads": 4,
+        "ceiling_bytes": 8589934592
+      },
+      "packet-gate-v11": {
+        "wall_ns": 49204381047,
+        "peak_bytes": 3753254912,
+        "deadline_ms": 180000,
+        "test_threads": 4,
+        "ceiling_bytes": 8589934592
+      }
+    },
+    "new_native_or_formal_jobs": 0,
+    "new_full_library_or_device_grade": false
+  },
+  "evidence": {
+    "indexed_native_receipts_verified": 44,
+    "indexed_cost_receipts_verified": 29,
+    "v5_v9_failures_and_C1_refusal_C2_incomplete_preserved": true,
+    "prior_canonical_receipts_and_documentation_byte_preserved": [
+      "research/records/2026-10-11_THE_LIBRARY_ENDGAME_ONE_CATEGORY_OF_HOLONS_ONE_MOTION_AND_NOTHING_FROZEN.md",
+      "research/records/README.md",
+      "research/records/receipts/2026-10-12-athena-held-and-controls/CONTROLS_LOCAL_INTEGRATION.json",
+      "research/records/receipts/2026-10-12-athena-held-and-controls/LOCAL_INTEGRATION.json",
+      "research/records/receipts/2026-10-12-athena-held-and-controls/README.md",
+      "research/records/receipts/2026-10-12-checkpoint-local-integration/README.md",
+      "research/records/receipts/2026-10-12-checkpoint-local-integration/source_extent.json",
+      "research/records/receipts/2026-10-12-complex-ns-documentation-integration/PROVENANCE.json",
+      "research/records/receipts/2026-10-12-feedback-chart-local-integration/README.md",
+      "research/records/receipts/2026-10-12-feedback-chart-local-integration/formal/kernel_validation.json",
+      "research/records/receipts/2026-10-12-feedback-chart-local-integration/native/result.json",
+      "research/records/receipts/2026-10-12-feedback-chart-local-integration/native/terminal.txt",
+      "research/records/receipts/2026-10-12-feedback-chart-local-integration/source_extent.json",
+      "research/records/receipts/2026-10-12-j1-local-integration/README.md",
+      "research/records/receipts/2026-10-12-native-source-ingress/LOCAL_INTEGRATION.json",
+      "research/records/receipts/2026-10-12-native-source-ingress/README.md",
+      "research/records/receipts/2026-10-12-recorded-closure-local-integration/README.md",
+      "research/records/receipts/2026-10-12-recorded-closure-local-integration/formal/kernel_validation.json",
+      "research/records/receipts/2026-10-12-recorded-closure-local-integration/native/result.json",
+      "research/records/receipts/2026-10-12-recorded-closure-local-integration/native/terminal.txt",
+      "research/records/receipts/2026-10-12-recorded-lattice-response/LOCAL_INTEGRATION.json",
+      "research/records/receipts/2026-10-12-recorded-lattice-response/README.md",
+      "research/records/receipts/2026-10-12-recorded-successor-local-integration/README.md",
+      "research/records/receipts/2026-10-12-recording-cold-local-integration/README.md",
+      "research/records/receipts/2026-10-12-resonator-gain-local-integration/README.md",
+      "research/records/receipts/2026-10-12-ring-local-integration/README.md",
+      "research/records/receipts/2026-10-12-ring-material-adjoint-accepted/ACCEPTED_HANDOFF.v1.json",
+      "research/records/receipts/2026-10-12-ring-material-adjoint-accepted/CURRENT_VALIDATION.json",
+      "research/records/receipts/2026-10-12-ring-material-adjoint-accepted/EXPORT_CONTROL.v1.json",
+      "research/records/receipts/2026-10-12-ring-material-adjoint-accepted/EXPORT_RECEIPT.v1.json",
+      "research/records/receipts/2026-10-12-ring-material-adjoint-accepted/FRAMEWORK_RESOURCE_CLASSIFICATION.v3.json",
+      "research/records/receipts/2026-10-12-ring-material-adjoint-accepted/JOIN.json",
+      "research/records/receipts/2026-10-12-ring-material-adjoint-accepted/README.md",
+      "research/records/receipts/2026-10-12-ring-material-adjoint-accepted/ring-material-adjoint-native-20261012.tar.gz",
+      "research/records/receipts/2026-10-12-source-contact-local-integration/README.md",
+      "research/records/receipts/2026-10-12-source-contact-local-integration/native/result.json",
+      "research/records/receipts/2026-10-12-source-contact-local-integration/native/terminal.txt"
+    ],
+    "all_prior_construction_scope_headings_retained": true
+  },
+  "exclusions": [
+    "FreeTermination",
+    "PresentArc",
+    "later observer-preservation/response-production handling",
+    "later shared-image arithmetic and C3/full cost read",
+    "v12-v14 working source and evidence",
+    "full comparison coverage/suffix material learning",
+    "broad exposure/useful output",
+    "active-J cold restoration",
+    "general coupled population/motion/material contract"
+  ],
+  "ownership": "canonical local Git/evidence only; producer retains implementation and native lane; no push or cleanup"
+}

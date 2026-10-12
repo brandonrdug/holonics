@@ -22,6 +22,7 @@ use crate::holon::variation::{ColumnError, ColumnLaw, TickColumns};
 mod rebase;
 pub mod gain;
 pub mod ring;
+pub mod region;
 
 /// The parameter family whose first variation the current carries. A realized translation
 /// holds the actually applied factor increments as exterior controls: P = I. It differentiates
@@ -958,7 +959,7 @@ mod recorded_lattice_tests {
     use crate::ratio::rat;
     use std::sync::Arc;
 
-    fn fixture() -> (Field, Constitution, Current) {
+    pub(super) fn fixture() -> (Field, Constitution, Current) {
         let (field, theta, current) = gain::tests::fixture();
         let width = field.ring(0).width();
         let identity = ExactRatMatrix::identity(width).unwrap();
@@ -968,7 +969,7 @@ mod recorded_lattice_tests {
         (field, theta, current)
     }
 
-    fn word<'a>(field: &'a Field, theta: &Constitution, current: &Current) -> Word<'a> {
+    pub(super) fn word<'a>(field: &'a Field, theta: &Constitution, current: &Current) -> Word<'a> {
         let ops = Operands::at_cut(field, theta, current).unwrap();
         let storage = EndChange::rest(field, &ops).storage;
         let mut word = Word::on_operands(field, ops, storage).unwrap();
@@ -1265,6 +1266,22 @@ impl Word<'_> {
         run: gain::HeldRun,
         reading: VariationReading,
     ) -> Result<HeldContactComparison, HnnError> {
+        self.compare_contacts_held_with(receiver, held, opened, &run, reading,
+            |field, current, phases, faces| HolonRatio::compare_partition(faces,
+                &targets.classes_read().collect::<Vec<_>>(),
+                &target_phases(field, current.lift(), phases.ring(), targets)?, compared))
+    }
+
+    /// Common numerical owner for the ordinary full target and an issued sparse target region.
+    /// The caller consumes its run/issuance authority; this body borrows the actual run once and
+    /// sends the same ratio covector through every response, metric and receiving normal sample.
+    #[allow(clippy::too_many_arguments)]
+    fn compare_contacts_held_with(
+        self, receiver: usize, held: &HeldContactVariation, opened: &[EndChange],
+        run: &gain::HeldRun, reading: VariationReading,
+        compare: impl FnOnce(&Field, &Current, &ReceivingPhases, crate::hnn::ratio::Faces)
+            -> Result<HolonRatio, HnnError>,
+    ) -> Result<HeldContactComparison, HnnError> {
         let (theta, current, source, support) = self
             .native_source
             .as_ref()
@@ -1302,12 +1319,7 @@ impl Word<'_> {
                 "the held comparison reads the station response of its own Word's live run",
             );
         }
-        let ratio = HolonRatio::compare_partition(
-            faces,
-            &targets.classes_read().collect::<Vec<_>>(),
-            &target_phases(field, current.lift(), phases.ring(), targets)?,
-            compared,
-        )?;
+        let ratio = compare(field, &current, &phases, faces)?;
         let covector = ratio.covector()?;
         let total = response.pullback(&covector)?;
         // The opening costate read forward; its pairing with each held opening column is the delayed
