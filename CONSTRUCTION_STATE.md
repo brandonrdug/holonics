@@ -26,9 +26,12 @@ an entry point, with paired speech/transcript reception admitted without an auto
 reproduction gate. The [current order](docs/plans/THE_REBUILD.md#the-usable-local-athena-priority-october-12)
 reuses the existing general-library owners and preserves their actual capability grades.
 The recorded source ring's pressure-only trajectory is unchanged by its absorbed element output;
-its own material is excluded. Learning longer memory therefore needs the coupled free rings'
-loaded resonator gains before cold restore, measured utterance cost and the existing R6 useful-release
-gate. Listening/paired learning is an enabling join; the usable interface remains unaccepted.
+its own material is excluded. The generic free-ring gain owner now has a
+[scoped passive publication control](research/records/receipts/2026-10-12-resonator-gain-local-integration/README.md),
+not an established increase in memory span. The next existing N4 cost field has an unpumped source
+and an unloaded receiver, so unused gain adaptation/pumped certification are not prerequisites for
+its cold restore/cost read. Actual paired speech still needs its source-role/alignment consumers
+and the existing R6 useful-release gate. Listening/paired learning is an enabling join; the usable interface remains unaccepted.
 
 **October 12 ring material formal join, scoped.** The new conditional
 `HNN/Word.reaction_stage_material_adjoint` and actual HNN/default Framework consumers at `7ba84db1c`
@@ -42,8 +45,9 @@ are accepted in their consuming scopes: same recorded source at the successor, c
 context, actual receiving-map movement and later changed face. The original zero-drive
 successor failure remains source-withheld. Full-retention and useful-interface
 grades do not follow. The known-operator sweep is joined with its separate development evidence. Only its swept
-costate is state-sized. The separate gain work has passing controls but no actual gain landing
-in the reported positive recorded fixture; that memory effect remains the next gate.
+costate is state-sized. The gain return is now separately accepted through69e01d1ac/2b44476e5. Its exact certified-passive
+fixture asserts gain movement and a later whole-deposit face change; the printed stiffness reading
+is1→129/128. Pumped gain rays remain held, C/D may carry remainders, and longer memory is not established.
 
 **October 12 held-contact live producer and return, scoped.** The accepted source `9ac41be98`
 uses one Word tick law, reads its stations and return through the live tick, and keeps only

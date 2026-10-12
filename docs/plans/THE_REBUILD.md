@@ -105,19 +105,25 @@ The immediate order, recovered with Claude from the current acoustic and paired 
    operators depend only on fixed operands and clock. Keep primal-dependent raw columns and features
    forward. This removes the forcing population's quadratic transport workload before the utterance
    measurement; exact-chain, declared lattice-law and recorded finite-difference controls stay fixed.
-4. Join the free rings' loaded resonator gains (`C`, `K`, `D`, pump) through the existing
-   `HNN/Ring.loaded_tick_material_variation` / `loaded_material_rate_tangent` and the shared
-   forward-column owner. These reached memory families are prerequisites, not an optional
-   optimization after the first usefulness gate. Require an actual recorded deposit landing.
-   The current separate implementation passes its derivative/control gates but stages four gains
-   with no gain movement in its positive recorded fixture. Resolve that normalized-step/remainder/
-   publication outcome before calling learned resonator memory accepted or moving this gate behind
-   cold restore.
+4. The free rings' loaded scalar-gain return is accepted through69e01d1ac/2b44476e5, using
+   `HNN/Ring.loaded_tick_material_variation` / `loaded_material_rate_tangent`, the shared columns
+   and swept covector. The exact certified-passive fixture asserts gain movement and later
+   whole-deposit perception; its printed stiffness reading is1→129/128. It does not isolate that
+   gain's causal contribution or establish longer memory. C/D retain exact remainders. Pumped
+   gain rays remain held until certified growth is consumed; recover Floquet/reach owners alongside.
+   [Scope and evidence](../../research/records/receipts/2026-10-12-resonator-gain-local-integration/README.md).
+   The next actual cost field is existing N4 `joined_field(12)`, with an unpumped recorded source
+   and unloaded receiver. It consumes element/receiving returns, not free-resonator adaptation,
+   so pumped certification is not an automatic serial prerequisite. A loaded declaration enters
+   that path only when its measured capability requires it.
 5. Serialize `RecordingCarry` in the existing continuing state and cold restore the admitted future,
    preserving the participating current, material, remainders, phase and clock.
 6. Measure one prepared paired utterance on this real path before a larger run: listening and learning
    time, exact retained/working bits and peak RSS. Initial offline learning and a declared reduced
    coordinate family keep their own scope; real-time learning needs its measured realization.
+   N4's alphabet is two: its next-perceived-class cost target is a diagnostic, not transcript
+   supervision or useful speech. The actual paired consumer still needs J1/source role and
+   M4/alignment; this cost read does not bypass them.
 7. Test held-out usefulness, continuing learning and cold restore on the same path. Read the true
    transcript's code-length series at its receiver and the whole released class string with its fibre;
    keep the recovered R6 useful-release acceptance and its declared T/X/I controls, with the

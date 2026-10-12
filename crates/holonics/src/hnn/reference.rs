@@ -3639,10 +3639,12 @@ impl ExecutionPort for Reference {
         // "The kept read").
         let kept = slot.kept.take().filter(|kept| kept.commit == commit);
         let slot = &*slot;
-        // A recorded compare carries its recorded passage into its arrival, for its successor's re-read.
-        if recorded && slot.recorded.is_none() {
+        // A compare reads by its slot's own origin: a recorded slot carries its recorded passage into its
+        // arrival, for its successor's re-read, and is compared under the recording it continued; an
+        // ordinary slot is not compared while a recording is held (the delayed mixed mode is refused).
+        if recorded != slot.recorded.is_some() {
             return Err(HnnError::Unadmitted {
-                reason: "a recorded compare's slot carries the recorded passage its successor re-reads",
+                reason: "a compare reads by its slot's origin: a recorded slot under its recording, an ordinary slot without one",
             });
         }
         let ratio = &slot.ratio;
@@ -4706,71 +4708,54 @@ pub fn compose_return(
             found: back.resonators.len(),
         });
     }
+    // [agent-inferred, October 12; the ring columns record §5h] A ring population that rode the Word
+    // returns its free loaded rings' gains forward ([`ring::GainReturn`]); the reverse resonator ticks
+    // are read otherwise. A recorded ring's resonator is excluded from its Word's variation and composes
+    // nothing.
     let mut resonator_pullbacks = Vec::new();
-    let resonators_withheld = back.withheld.contains(&Withheld::Resonators);
-    for (g, ticks) in back
-        .resonators
-        .iter()
-        .enumerate()
-        .filter(|_| !resonators_withheld)
-    {
-        let Some(material) = constitution.ring_resonator(g) else {
-            if !ticks.is_empty() {
-                return Err(HnnError::Resonator {
-                    ring: g,
-                    what: "the return has a resonator tick without a declared material",
-                });
+    for g in 0..back.resonators.len() {
+        let excluded = back.rings.as_ref().is_some_and(|returns| returns.excluded == Some(g));
+        let forward = back
+            .rings
+            .as_ref()
+            .and_then(|returns| returns.rings.get(g))
+            .and_then(|part| part.resonator.as_ref());
+        let read = match forward {
+            Some(forward) => {
+                #[cfg(test)]
+                gain_parity(constitution, back, diamond, &h, g, forward)?;
+                Some(forward.clone())
             }
+            None if excluded => None,
+            None => reverse_gains(constitution, back, diamond, &h, g)?,
+        };
+        let Some(crate::hnn::word::variation::ring::GainReturn {
+            gradients,
+            energies,
+            covector,
+            reached,
+        }) = read
+        else {
             continue;
         };
-        let mut loss_gradients = vec![Rat::zero(); material.gain_count()];
-        let mut energies = vec![Rat::zero(); material.gain_count()];
-        let mut reached = false;
-        // The covector one tick carries at the resolvent's right-hand side, its solved `r̄`.
-        let mut covector = Rat::zero();
-        for tick in ticks {
-            if !diamond.element_window(g, tick.tick) {
-                continue;
-            }
-            reached = true;
-            for value in &tick.solved {
-                if value.abs() > covector {
-                    covector = value.abs();
-                }
-            }
-            let features = material.gain_features(
-                tick.phase,
-                &h,
-                &tick.displacement,
-                &tick.velocity,
-                &tick.rate,
-            )?;
-            for ((gradient, energy), feature) in
-                loss_gradients.iter_mut().zip(&mut energies).zip(&features)
-            {
-                *gradient += dot(&tick.solved, feature);
-                *energy += dot(feature, feature);
-            }
-        }
-        let pullback = ResonatorPullback {
-            ring: g,
-            gains: loss_gradients.clone(),
-            energy: energies.clone(),
-        };
         if retained(Locus::Resonator(g)) && reached {
-            for family in 0..material.gain_count() {
+            for family in 0..gradients.len() {
                 factors.push(FactorStep {
                     gradient: FactorGradient::Resonator {
                         ring: g,
                         family,
-                        gradient: -loss_gradients[family].clone(),
+                        gradient: -gradients[family].clone(),
                     },
                     energy: energies[family].clone(),
                     covector: covector.clone(),
                 });
             }
         }
-        resonator_pullbacks.push(pullback);
+        resonator_pullbacks.push(ResonatorPullback {
+            ring: g,
+            gains: gradients,
+            energy: energies,
+        });
     }
 
     // The contacts: their channel factors, conductance and pair geometry, the contacts together.
@@ -4790,7 +4775,7 @@ pub fn compose_return(
     // A withheld family reached no locus through this return.
     let withheld_locus = |locus: &Locus| match locus {
         Locus::SourcePort(_) => back.withheld.contains(&Withheld::SourcePorts),
-        Locus::Resonator(_) => back.withheld.contains(&Withheld::Resonators),
+        Locus::Resonator(g) => back.rings.as_ref().is_some_and(|returns| returns.excluded == Some(*g)),
         Locus::Channel(_) => back.withheld.contains(&Withheld::Contacts),
         // A recorded ring's element is excluded from its Word's variation.
         Locus::Element(g) => back
@@ -5046,9 +5031,107 @@ pub(crate) fn compose_ring(
     })
 }
 
-/// The test oracle's readings of the forward ring returns: per composed ring, the reverse reading's
-/// covector scale and the forward ceiling, in composition order on this thread. Tests only.
+/// [definition; agent-inferred, October 12; the ring columns record §5h] **Ring `g`'s gains read from the
+/// reverse resonator ticks**: per declared gain `Σ_(t∈W) ⟨r̄_t, φ_k(t)⟩` and `Σ_(t∈W)|φ_k(t)|²`, the
+/// covector `max_(t∈W)|r̄_t|_∞`, and whether a window tick reached the ring; `None` for an unloaded ring.
+pub(crate) fn reverse_gains(
+    constitution: &Constitution,
+    back: &WordReturn,
+    diamond: &Diamond,
+    h: &Rat,
+    g: usize,
+) -> Result<Option<crate::hnn::word::variation::ring::GainReturn>, HnnError> {
+    let ticks = back.resonators.get(g).map_or(&[][..], Vec::as_slice);
+    let Some(material) = constitution.ring_resonator(g) else {
+        if !ticks.is_empty() {
+            return Err(HnnError::Resonator {
+                ring: g,
+                what: "the return has a resonator tick without a declared material",
+            });
+        }
+        return Ok(None);
+    };
+    let mut gradients = vec![Rat::zero(); material.gain_count()];
+    let mut energies = vec![Rat::zero(); material.gain_count()];
+    let mut reached = false;
+    // The covector one tick carries at the resolvent's right-hand side, its solved `r̄`.
+    let mut covector = Rat::zero();
+    for tick in ticks {
+        if !diamond.element_window(g, tick.tick) {
+            continue;
+        }
+        reached = true;
+        for value in &tick.solved {
+            if value.abs() > covector {
+                covector = value.abs();
+            }
+        }
+        let features =
+            material.gain_features(tick.phase, h, &tick.displacement, &tick.velocity, &tick.rate)?;
+        for ((gradient, energy), feature) in gradients.iter_mut().zip(&mut energies).zip(&features) {
+            *gradient += dot(&tick.solved, feature);
+            *energy += dot(feature, feature);
+        }
+    }
+    Ok(Some(crate::hnn::word::variation::ring::GainReturn {
+        gradients,
+        energies,
+        covector,
+        reached,
+    }))
+}
+
+/// Test builds compare a forward gain return with the reverse reading of the same Word where one
+/// exists: `reverse_k − forward_k = Σ_t ⟨r̂_t − r̄_t, φ_k(t)⟩` exactly, `r̂_t` the reverse reading's
+/// covector (split on a lattice Word) and `r̄_t` the sweep's (zero off the window); on an exact Word the
+/// two are equal. The window energies and reach are equal on both.
 #[cfg(test)]
+fn gain_parity(
+    constitution: &Constitution,
+    back: &WordReturn,
+    diamond: &Diamond,
+    h: &Rat,
+    g: usize,
+    forward: &crate::hnn::word::variation::ring::GainReturn,
+) -> Result<(), HnnError> {
+    if !back.withheld.is_empty() || back.resonators.get(g).is_none_or(Vec::is_empty) {
+        return Ok(());
+    }
+    let reverse = reverse_gains(constitution, back, diamond, h, g)?.ok_or(HnnError::Unadmitted {
+        reason: "(test oracle) a forward gain return has a declared resonator",
+    })?;
+    let returns = back.rings.as_ref().ok_or(HnnError::Unadmitted {
+        reason: "(test oracle) a forward gain return has its ring returns",
+    })?;
+    let swept: std::collections::BTreeMap<usize, &Vec<Rat>> =
+        returns.resonator_covectors[g].iter().map(|(t, r)| (*t, r)).collect();
+    let material = constitution.ring_resonator(g).expect("checked above");
+    let mut explained = vec![Rat::zero(); reverse.gradients.len()];
+    for tick in &back.resonators[g] {
+        let zero = vec![Rat::zero(); tick.solved.len()];
+        let r = swept.get(&tick.tick).copied().unwrap_or(&zero);
+        let difference = crate::ratio::linear::vector::sub(&tick.solved, r);
+        let features =
+            material.gain_features(tick.phase, h, &tick.displacement, &tick.velocity, &tick.rate)?;
+        for (sum, feature) in explained.iter_mut().zip(&features) {
+            *sum += dot(&difference, feature);
+        }
+    }
+    let identity = reverse
+        .gradients
+        .iter()
+        .zip(&forward.gradients)
+        .zip(&explained)
+        .all(|((r, f), e)| r - f == *e);
+    if !identity || reverse.energies != forward.energies || reverse.reached != forward.reached {
+        return Err(HnnError::Unadmitted {
+            reason: "(test oracle) a forward gain return differs from the reverse reading by exactly its covectors' residual pairing",
+        });
+    }
+    ring_parity::gains(g, reverse.covector, forward.covector.clone(), explained.iter().filter(|e| !e.is_zero()).count());
+    Ok(())
+}
+
 /// Test builds' readings of a recorded comparison's successor re-reads: per re-read, the constitution's
 /// commit, the recorded passage's faces and the ordinary (zero-drive) read's faces beside them.
 #[cfg(test)]
@@ -5070,6 +5153,9 @@ pub(crate) mod recorded_reread {
     }
 }
 
+/// The test oracle's readings of the forward ring returns: per composed ring, the reverse reading's
+/// covector scale and the forward ceiling, in composition order on this thread. Tests only.
+#[cfg(test)]
 pub(crate) mod ring_parity {
     use crate::ratio::Rat;
     use std::cell::RefCell;
@@ -5078,6 +5164,7 @@ pub(crate) mod ring_parity {
         static READINGS: RefCell<Vec<(usize, Rat, Rat, usize)>> = const { RefCell::new(Vec::new()) };
         static WORK: RefCell<Vec<crate::hnn::word::variation::ring::RingReading>> =
             const { RefCell::new(Vec::new()) };
+        static GAINS: RefCell<Vec<(usize, Rat, Rat, usize)>> = const { RefCell::new(Vec::new()) };
     }
 
     pub(crate) fn read(reading: crate::hnn::word::variation::ring::RingReading) {
@@ -5091,6 +5178,16 @@ pub(crate) mod ring_parity {
 
     pub(crate) fn record(ring: usize, reverse: Rat, forward: Rat, explained: usize) {
         READINGS.with(|r| r.borrow_mut().push((ring, reverse, forward, explained)));
+    }
+
+    /// A gain parity: the ring, the reverse and forward covector scales, and the gains the residual moved.
+    pub(crate) fn gains(ring: usize, reverse: Rat, forward: Rat, explained: usize) {
+        GAINS.with(|r| r.borrow_mut().push((ring, reverse, forward, explained)));
+    }
+
+    /// The gain parities since the last take, taken.
+    pub(crate) fn take_gains() -> Vec<(usize, Rat, Rat, usize)> {
+        GAINS.with(|r| std::mem::take(&mut *r.borrow_mut()))
     }
 
     /// The readings since the last take, taken.
@@ -5159,7 +5256,11 @@ fn compose_ring_forward(
         let sheets = sheet_classes(field, constitution, g)?;
         let zero = vec![Rat::zero(); n];
         let mut explained_nonzero = 0usize;
-        for d in RingCoordinate::of_factors(&factors, g) {
+        // The gains are the resonator's return, checked by `gain_parity`.
+        for d in RingCoordinate::of_factors(&factors, g)
+            .into_iter()
+            .filter(|d| d.family != crate::hnn::word::variation::ring::RingFamily::Gain)
+        {
             let reverse_entry = entry_of(
                 &reverse.pullback.passive,
                 &reverse.pullback.contrast,

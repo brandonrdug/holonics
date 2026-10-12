@@ -453,17 +453,14 @@ fn a_recorded_compare_deposits_its_ring_families_through_the_forward_return() {
     let classes: Vec<usize> = (0..phases.aperture()).map(|k| k % 2).collect();
     let target = super::support::encoded(&field, &classes);
     let (staged, compared) = reference.compare(&mut resident, id, &target).unwrap();
-    assert_eq!(
-        compared.pullback.withheld,
-        vec![Withheld::SourcePorts, Withheld::Resonators, Withheld::Contacts]
-    );
-    assert!(compared.pullback.contacts.is_empty() && compared.pullback.resonators.is_empty());
+    assert_eq!(compared.pullback.withheld, vec![Withheld::SourcePorts, Withheld::Contacts]);
+    assert!(compared.pullback.contacts.is_empty());
+    // Only the recorded ring is loaded here, and its resonator is excluded: no gain returns.
+    assert!(compared.pullback.resonators.is_empty(), "the recorded ring's gains return nothing");
     let loci = compared.deposit.loci();
-    assert!(loci.iter().all(|locus| !matches!(
-        locus,
-        Locus::Resonator(_) | Locus::Channel(_) | Locus::SourcePort(_)
-    )));
+    assert!(loci.iter().all(|locus| !matches!(locus, Locus::Channel(_) | Locus::SourcePort(_))));
     assert!(!loci.contains(&Locus::Element(ring)), "the recorded ring's element is excluded");
+    assert!(!loci.contains(&Locus::Resonator(ring)), "the recorded ring's resonator is excluded");
     let contrast_steps = compared
         .deposit
         .linear()
@@ -565,4 +562,61 @@ fn a_recorded_compare_after_a_deposit_reads_its_own_passage_again() {
     assert_eq!(resident.recording(), Some(&carry), "a compare never moves the recording's point");
     reference.deposit(&mut resident, staged).unwrap();
     assert_eq!(resident.recording(), Some(&carry));
+}
+
+/// **A recorded compare reads a free loaded ring's gains as zero exactly where its receiver cannot see
+/// them** (the ring columns record §5h): on the chain with its receiving ring loaded, the receiving map
+/// does not read the modes the ring's storage, stiffness and dissipation gains move. A finite change of
+/// each gain leaves both recorded slots' faces unchanged, and the forward return reads each gain's
+/// gradient as exactly zero while its window features are nonzero. The recorded ring's resonator returns
+/// nothing.
+#[test]
+fn a_recorded_compare_reads_zero_gains_where_its_receiver_cannot_see_them() {
+    let field = chain();
+    let (declared, ring) = recorded(&field);
+    let free = field.receivers()[0].ring;
+    assert_ne!(free, ring);
+    let d = field.ring(free).period() as usize;
+    let loaded = ResonatorMaterial::of_parametron(
+        &cycle(d, vec![Rat::one(); d], vec![integer(2); d]),
+        &rat(1, 8),
+        None,
+    )
+    .unwrap();
+    let theta = Constitution::initial(&field, 1 << 40)
+        .unwrap()
+        .with_ring_resonator(&field, ring, declared.resonators[ring].clone().unwrap())
+        .unwrap()
+        .with_ring_resonator(&field, free, loaded.clone())
+        .unwrap();
+    let current = Current::at_rest(&field);
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let reference = Reference::new(64, u64::MAX).with_reception(Reception::Carry(Absorption::Nothing));
+    let per_slot = phases.junction_steps() - 1;
+    let bind = RecordingDeclaration { ring, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    // Two recorded slots on `theta`: the second opens on the carried motion.
+    let slots = |theta: Constitution| {
+        let mut resident = reference.mount_with(&field, &current, theta).unwrap();
+        let resonator = carry_operands(&resident, ring);
+        let wave =
+            MatchedWave::new(resonator.admittance().clone(), resonator.hop().clone(), pressures(64)).unwrap();
+        let (first, a) = reference.refine_recorded(&mut resident, &phases, &wave, 0, Some(bind)).unwrap();
+        let (second, b) = reference.refine_recorded(&mut resident, &phases, &wave, per_slot, None).unwrap();
+        (resident, [first, second], [a.forward.present().cloned(), b.forward.present().cloned()])
+    };
+    let (mut resident, [_, second], faces) = slots(theta.clone());
+    for k in 0..3 {
+        let mut gains = loaded.gains().clone();
+        gains[k] += rat(1, 4);
+        let bumped = theta.clone().with_ring_resonator(&field, free, loaded.with_gains(gains).unwrap()).unwrap();
+        assert_eq!(slots(bumped).2, faces, "gain {k} moves no recorded face");
+    }
+    let classes: Vec<usize> = (0..phases.aperture()).map(|k| k % 2).collect();
+    let target = super::support::encoded(&field, &classes);
+    let (_, compared) = reference.compare(&mut resident, second, &target).unwrap();
+    let pulls = &compared.pullback.resonators;
+    assert!(pulls.iter().all(|pull| pull.ring != ring), "the recorded ring's resonator returns nothing");
+    let pull = pulls.iter().find(|pull| pull.ring == free).expect("the free loaded ring's gains return");
+    assert!(pull.gains.iter().all(Zero::is_zero), "an unseen gain's gradient is exactly zero");
+    assert!(pull.energy.iter().take(3).all(|energy| !energy.is_zero()), "its window features are nonzero");
 }

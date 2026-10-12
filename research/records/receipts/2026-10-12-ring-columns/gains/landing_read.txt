@@ -1,0 +1,28 @@
+     Running unittests src/lib.rs (.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+running 17 tests
+test hnn::tests::recording::a_held_recording_refuses_the_consumers_without_its_transport ... ok
+test hnn::tests::recording::a_failed_recorded_refine_leaves_the_recording_carry_and_slots_unchanged ... ok
+test hnn::tests::recording::a_recorded_compare_after_a_deposit_reads_its_own_passage_again ... ok
+test hnn::tests::recording::a_recorded_compare_deposits_its_ring_families_through_the_forward_return ... ok
+test hnn::tests::recording::a_recorded_tick_that_fails_partway_publishes_no_carry_receipt_or_release ... ok
+test hnn::tests::recording::a_recorded_ring_runs_the_standalone_port_and_its_circulation_closes ... ok
+test hnn::tests::recording::a_recording_refuses_every_mismatch_before_any_change ... ok
+recorded resident from rest: the free ring's gain gradients Some([Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }])
+recorded resident: the free ring's gain gradients [Ratio { numer: -636646407085394329037519420308698811886249563, denom: 961959555677231609879533150708599830923237368960000 }, Ratio { numer: -43302020134684011457987586681945220571114813703, denom: 49569574527651226273985605189493066971889848320000 }, Ratio { numer: -13445595575022928254869664424454145336737092779563, denom: 30782705781671411516145060822675194589543595806720000 }, Ratio { numer: 7786068995719750750964429599619017739662356547, denom: 1231308231266856460645802432907007783581743832268800 }]
+test hnn::tests::recording::a_recording_continues_across_words_on_the_standalone_trajectory ... ok
+recorded resident: 4 gain steps staged; landed ["Element(1)/Map η=4", "Element(1)/Passive η=2", "Element(1)/Slices η=4", "ReceivingMap(1)/Map η=1"]
+recorded resident: the free ring's gains [Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }] -> [Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }]
+recorded resident: held [(Resonator(1), Resonator(0)), (Resonator(1), Resonator(1)), (Resonator(1), Resonator(2)), (Resonator(1), Resonator(3))]
+test hnn::word::variation::ring::tests::a_recorded_resident_deposits_a_free_rings_gains ... ok
+unpumped free ring: landed ["Element(1)/Map η=4", "Element(1)/Passive η=4", "Element(1)/Slices η=4", "Resonator(1)/Resonator(1) η=4", "ReceivingMap(1)/Map η=1"]; vanished [(Standing(0), Standing), (Standing(1), Standing), (Resonator(1), Resonator(0)), (Resonator(1), Resonator(2))]
+unpumped free ring: gains [Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }] -> [Ratio { numer: 1, denom: 1 }, Ratio { numer: 129, denom: 128 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }]
+test hnn::word::variation::ring::tests::a_recorded_words_ring_columns_converge_to_its_finite_differences ... ok
+test hnn::word::variation::ring::tests::a_recorded_resident_lands_an_unpumped_free_rings_gains ... ok
+test hnn::tests::recording::a_recorded_compare_reads_zero_gains_where_its_receiver_cannot_see_them ... ok
+test hnn::word::variation::ring::tests::the_transposed_signed_tick_pairs_with_the_signed_tick ... ok
+test hnn::word::variation::ring::tests::zero_element_columns_return_the_within_word_ring_pullback_entry_by_entry ... ok
+test hnn::word::variation::ring::tests::the_lattice_reference_chain_reads_its_ring_return_beside_the_split_reverse ... ok
+test hnn::word::variation::ring::tests::the_exact_reference_chain_publishes_through_the_ring_columns ... ok
+test hnn::tests::recording::a_recorded_refine_freezes_its_carrier_and_only_w_phys_learns ... ok
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 1366 filtered out; finished in 27.11s
+exit 0 wall_ms 27231

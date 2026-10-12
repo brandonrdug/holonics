@@ -1437,6 +1437,28 @@ impl ResonatorOperands {
         Ok([drive, displacement, velocity, right])
     }
 
+    /// [definition; agent-inferred, October 12; the ring columns record §5h] **The linear loaded step's
+    /// response to a right-side forcing** `φ` at `tick`'s pump phase, with no split: the step is linear
+    /// in its right side, so `ω_φ = Sφ` moves the output by `−(2/Y)ω_φ`, the next displacement by `hω_φ`
+    /// and the next velocity by `2ω_φ`. A declared gain's variation enters here as its feature
+    /// ([`ResonatorMaterial::gain_features`]); [`Self::step_transpose`] returns the covector `r̄` it pairs
+    /// with. Refused on a saturating resonator.
+    pub(crate) fn right_response(&self, tick: usize, forcing: &[Rat]) -> Result<[Vec<Rat>; 3], HnnError> {
+        let phase = self.phase_at(tick);
+        if self.material.saturation.is_some() || self.phases[phase].loaded_law.is_some() {
+            return Err(HnnError::Resonator {
+                ring: self.ring,
+                what: "a saturating resonator's step has no linear right-side response",
+            });
+        }
+        let omega = self.phases[phase].solve.apply(forcing)?;
+        Ok([
+            scale(&(-integer(2) / &self.admittance), &omega),
+            scale(&self.step, &omega),
+            scale(&integer(2), &omega),
+        ])
+    }
+
     /// Apply the transpose of the executed phase solve to a covector.
     pub fn solve_transpose(&self, phase: usize, covector: &[Rat]) -> Result<Vec<Rat>, HnnError> {
         self.phases[phase].solve.apply_transpose(covector)

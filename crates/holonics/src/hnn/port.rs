@@ -850,14 +850,13 @@ pub struct Pullback {
 
 /// [definition; agent-inferred, October 12; the ring columns record §5f] **A family a Word's return
 /// does not carry.** A recorded Word has no reverse (its circulator's conditional transpose is not
-/// built), so its return is built forward: the rings' element families from the riding ring population
-/// and the receiving reads from the Word's own stations. The source ports and the moment, the loaded
-/// resonators and the contacts are withheld, typed: their composition takes no step and their pullbacks
-/// are absent, never filled with zeros.
+/// built), so its return is built forward: the rings' element families and the free loaded rings' gains
+/// (record §5h) from the riding ring population, and the receiving reads from the Word's own stations.
+/// The source ports and the moment, and the contacts, are withheld, typed: their composition takes no
+/// step and their pullbacks are absent, never filled with zeros.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Withheld {
     SourcePorts,
-    Resonators,
     Contacts,
 }
 
@@ -2248,7 +2247,9 @@ fn recorded_return(
         released: Remainders::of(std::iter::empty()),
         binding: None,
         rings: Some(rings),
-        withheld: vec![Withheld::SourcePorts, Withheld::Resonators, Withheld::Contacts],
+        // The free loaded rings' gains return forward with the ring population (record §5h); the
+        // recorded ring's resonator is excluded from its Word's variation.
+        withheld: vec![Withheld::SourcePorts, Withheld::Contacts],
     })
 }
 

@@ -2305,6 +2305,16 @@ pub(crate) fn physical_signed_tick(
     physical_signed_tick_driven(operands, state, tick, None, None)
 }
 
+/// [definition; agent-inferred, October 12; the ring columns record §1, §5h] **A material forcing inside
+/// one signed tick**: a ring's element-output variation `δs′`, added where the element output enters its
+/// loaded resonator (or becomes the ring's storage), or a loaded resonator's right-side variation `φ`
+/// (a declared gain's feature), added at its step's right side.
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum TickForcing<'a> {
+    Element(usize, &'a [Rat]),
+    Resonator(usize, &'a [Rat]),
+}
+
 /// [definition; agent-inferred, October 12; the ring columns record §1] **The signed tick with an
 /// element's material forcing**: [`physical_signed_tick`], with `forcing = (r, δs′)` added to ring
 /// `r`'s element output before its loaded resonator reads it as its drive (or, unloaded, before it
@@ -2322,10 +2332,18 @@ pub(crate) fn physical_signed_tick_driven(
     operands: &crate::hnn::propagation::Operands,
     state: &crate::hnn::word::EndChange,
     tick: usize,
-    forcing: Option<(usize, &[Rat])>,
+    forcing: Option<TickForcing<'_>>,
     absorbed: Option<usize>,
 ) -> Result<crate::hnn::word::EndChange, HnnError> {
-    if let Some((ring, drive)) = forcing
+    let element_forcing = match forcing {
+        Some(TickForcing::Element(ring, drive)) => Some((ring, drive)),
+        _ => None,
+    };
+    let resonator_forcing = match forcing {
+        Some(TickForcing::Resonator(ring, right)) => Some((ring, right)),
+        _ => None,
+    };
+    if let Some((ring, drive)) = element_forcing
         && operands
             .rings()
             .get(ring)
@@ -2337,6 +2355,18 @@ pub(crate) fn physical_signed_tick_driven(
             found: ring,
         });
     }
+    if let Some((ring, right)) = resonator_forcing
+        && (absorbed == Some(ring)
+            || operands
+                .resonators()
+                .get(ring)
+                .and_then(Option::as_ref)
+                .is_none_or(|resonator| resonator.width() != right.len()))
+    {
+        return Err(HnnError::Unadmitted {
+            reason: "a resonator forcing names a free loaded ring of the field at its width",
+        });
+    }
     let junctions = physical_signed_junctions(operands, state)?;
     let mut next = state.clone();
     for (ring, junction) in junctions.iter().enumerate() {
@@ -2346,7 +2376,7 @@ pub(crate) fn physical_signed_tick_driven(
             &junction.contrast,
         )?
         .next;
-        if let Some((forced, forcing)) = forcing
+        if let Some((forced, forcing)) = element_forcing
             && forced == ring
         {
             drive = crate::ratio::linear::vector::add(&drive, forcing);
@@ -2372,8 +2402,19 @@ pub(crate) fn physical_signed_tick_driven(
                 &crate::hnn::ring::ResonatorRemainders::default(),
                 None,
             )?;
-            next.storage[ring] = driven.output;
-            next.resonators[ring] = Some(driven.state);
+            let (mut output, mut state) = (driven.output, driven.state);
+            if let Some((forced, right)) = resonator_forcing
+                && forced == ring
+            {
+                let [out, displacement, velocity] = resonator.right_response(tick, right)?;
+                output = crate::ratio::linear::vector::add(&output, &out);
+                state = [
+                    crate::ratio::linear::vector::add(&state[0], &displacement),
+                    crate::ratio::linear::vector::add(&state[1], &velocity),
+                ];
+            }
+            next.storage[ring] = output;
+            next.resonators[ring] = Some(state);
             next.resonator_phases[ring] = Some(resonator.phase_at(tick));
         } else {
             next.storage[ring] = drive;

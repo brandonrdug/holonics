@@ -68,9 +68,11 @@ The known-operator sweep replaces the forcing population with one costate carrie
 transposed ticks. Only that costate is state-sized; parameter columns and chronological
 features still grow. It needs no inverse or past primal, but gives no full-HNN tape-free grade.
 
-The dirty gain implementation is excluded. Its reported controls pass, but its positive
-recorded fixture stages four free-resonator gains without any gain landing. Actual reached-gain
-publication and later perception remain the next memory gate before cold restore, the one
-utterance cost read and useful release. The planned cost read separates propagation, receipt
-reconstruction, return/deposition, setup, allocation and serialization using existing counters.
+At this repair join the then-dirty gain implementation was excluded. Its first pumped fixture
+staged four held gains without movement. The later69e/2b source and passive fixture are accepted
+in the [gain join](../2026-10-12-resonator-gain-local-integration/README.md), with printed stiffness
+movement and whole-deposit later-face change, without a longer-memory claim. The actual N4 cost
+field has no free loaded ring or pump, so cold restore/cost proceed independently of pumped
+certification. The planned cost read separates propagation, receipt reconstruction,
+return/deposition, setup, allocation and serialization using existing counters.
 Main remains local and unpublished; the author worktree and all cited evidence are preserved.

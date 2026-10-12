@@ -1,0 +1,21 @@
+test hnn::tests::recording::a_held_recording_refuses_the_consumers_without_its_transport ... ok
+thread 'hnn::tests::recording::a_recorded_compare_deposits_its_ring_families_through_the_forward_return' (3466115) panicked at crates/holonics/src/hnn/tests/recording.rs:460:5:
+test hnn::tests::recording::a_recorded_compare_deposits_its_ring_families_through_the_forward_return ... FAILED
+test hnn::tests::recording::a_failed_recorded_refine_leaves_the_recording_carry_and_slots_unchanged ... ok
+test hnn::tests::recording::a_recorded_tick_that_fails_partway_publishes_no_carry_receipt_or_release ... ok
+test hnn::tests::recording::a_recorded_ring_runs_the_standalone_port_and_its_circulation_closes ... ok
+test hnn::tests::recording::a_recording_refuses_every_mismatch_before_any_change ... ok
+test hnn::word::variation::ring::tests::a_recorded_words_ring_columns_converge_to_its_finite_differences ... ok
+test hnn::tests::recording::a_recorded_compare_after_a_deposit_reads_its_own_passage_again ... ok
+test hnn::tests::recording::a_recording_continues_across_words_on_the_standalone_trajectory ... ok
+test hnn::word::variation::ring::tests::the_transposed_signed_tick_pairs_with_the_signed_tick ... ok
+thread 'hnn::word::variation::ring::tests::the_exact_reference_chain_publishes_through_the_ring_columns' (3466144) panicked at crates/holonics/src/hnn/word/variation/ring.rs:1117:22:
+called `Result::unwrap()` on an `Err` value: Unadmitted { reason: "a gain is read from the ring's resonator return" }
+test hnn::word::variation::ring::tests::the_exact_reference_chain_publishes_through_the_ring_columns ... FAILED
+thread 'hnn::word::variation::ring::tests::the_lattice_reference_chain_reads_its_ring_return_beside_the_split_reverse' (3466145) panicked at crates/holonics/src/hnn/word/variation/ring.rs:1250:22:
+called `Result::unwrap()` on an `Err` value: Unadmitted { reason: "a gain is read from the ring's resonator return" }
+test hnn::word::variation::ring::tests::the_lattice_reference_chain_reads_its_ring_return_beside_the_split_reverse ... FAILED
+test hnn::word::variation::ring::tests::zero_element_columns_return_the_within_word_ring_pullback_entry_by_entry ... ok
+test hnn::tests::recording::a_recorded_refine_freezes_its_carrier_and_only_w_phys_learns ... ok
+test result: FAILED. 11 passed; 3 failed; 0 ignored; 0 measured; 1366 filtered out; finished in 24.85s
+exit 101 wall_ms 58082
