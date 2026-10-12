@@ -14,6 +14,17 @@ fn coefficients(change: &EndChange) -> impl Iterator<Item = &Rat> {
         .chain(change.resonators.iter().flatten().flatten()).flatten()
 }
 
+/// Explicitly discarded receiving future. The physical constitution, joined current
+/// and immutable recording continue. Subsequent comparisons have a newly declared
+/// prospective origin; none returns through the discarded differential.
+#[derive(Clone, Debug)]
+pub struct ForgottenReceivingResponse {
+    pub chart: Option<Encoded>,
+    pub variation: Option<crate::hnn::word::variation::VariationReading>,
+    pub action: Option<crate::hnn::word::variation::ContactVariationAction>,
+    pub linearization: Option<crate::hnn::word::variation::ContactLinearization>,
+}
+
 impl Resident {
     /// The actual coupled current's enclosure, at the same crossing as `carried()`.
     /// None supplies no counterfactual accuracy claim. It never substitutes a work residual.
@@ -51,6 +62,36 @@ impl Resident {
             });
         }
         self.admit_exact_current_point()
+    }
+
+    /// Admission for the native complete-tick recorded contact passage. This consumer
+    /// transports the recording and the prospective contact columns together. The
+    /// phased recorded reader keeps its narrower admission above.
+    pub(crate) fn admit_recorded_contact_current(&self) -> Result<(), HnnError> {
+        if self.participating_world.is_some() {
+            return Err(HnnError::Unadmitted {
+                reason: "the recorded contact passage has no participating World transport",
+            });
+        }
+        self.admit_exact_current_point()?;
+        if let Some(held) = &self.held_contact_variation {
+            let carry = self.carried.as_ref().ok_or(HnnError::Unadmitted {
+                reason: "recorded contact columns continue on their actual carried point",
+            })?;
+            if !held.matches(&self.constitution, carry) {
+                return Err(HnnError::Unadmitted {
+                    reason: "recorded contact columns keep their producing material and clock",
+                });
+            }
+        }
+        if let Some(recording) = &self.recording {
+            if self.carried.as_ref().is_none_or(|carry| carry.ticks != recording.ticks()) {
+                return Err(HnnError::Unadmitted {
+                    reason: "the recorded contact passage keeps both currents at one crossing",
+                });
+            }
+        }
+        Ok(())
     }
 
     pub(crate) fn admit_no_participating_world(&self) -> Result<(), HnnError> {
@@ -218,6 +259,27 @@ impl Resident {
         self.held_contact_variation.take().map(|held| held.reading().clone())
     }
 
+    /// Lawful irreversible forgetting of the declared receiving chart and its
+    /// prospective material response, at a boundary without outstanding returns.
+    /// Unlike a full-J restart this deliberately ends the earlier comparison future.
+    /// It permits the existing primal/recording cold passage serialization without
+    /// silently omitting columns or weakening that owner's active-J refusal.
+    pub fn forget_receiving_response(&mut self) -> Result<ForgottenReceivingResponse, HnnError> {
+        self.admit_recorded_contact_current()?;
+        if !self.pending.is_empty() || !self.staged.is_empty() {
+            return Err(HnnError::Unadmitted {
+                reason: "receiving response is forgotten only without outstanding comparison returns",
+            });
+        }
+        let variation = self.held_contact_variation.take();
+        Ok(ForgottenReceivingResponse {
+            chart: self.receiving_chart.take(),
+            variation: variation.as_ref().map(|held| held.reading().clone()),
+            action: variation.as_ref().map(|held| held.action()),
+            linearization: variation.as_ref().map(|held| held.linearization()),
+        })
+    }
+
     pub(crate) fn admit_receiving_view(&self, field: &Field) -> Result<(), HnnError> {
         if field != &self.field || self.opens != Opens::OnMotion {
             return Err(HnnError::Unadmitted {
@@ -264,7 +326,7 @@ impl Resident {
             held.rebound_receiving(&self.field,&self.current,&material,&point.configuration)
         ).transpose()?;
         let reading = variation.as_ref().map(|held| held.reading().clone());
-        self.publish_reception_with_variation_kind(Some(material),point,None,None,chart,variation,true)?;
+        self.publish_reception_with_variation_kind(Some(material),point,None,None,chart,variation,true,false)?;
         Ok(reading)
     }
 
@@ -294,7 +356,61 @@ impl Resident {
         chart: &Encoded,
         variation: Option<crate::hnn::word::variation::HeldContactVariation>,
     ) -> Result<(), HnnError> {
-        self.publish_reception_with_variation_kind(material,point,charts,error,chart,variation,false)
+        self.publish_reception_with_variation_kind(material,point,charts,error,chart,variation,false,false)
+    }
+
+    /// Publish the actual complete-tick recorded point, its immutable port law and
+    /// its bounded columns as one transaction. All recording checks precede the
+    /// detached ordinary publication checks; the final recording assignment cannot
+    /// fail. Unsupported material changes therefore leave all three owners intact.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn publish_recorded_reception_with_variation(
+        &mut self,
+        material: Option<Constitution>,
+        point: HolonState<ReceptionCarry>,
+        charts: Option<Charts>,
+        error: Option<EndChange>,
+        chart: &Encoded,
+        recording: crate::hnn::word::RecordingCarry,
+        variation: Option<crate::hnn::word::variation::HeldContactVariation>,
+    ) -> Result<(), HnnError> {
+        self.admit_recorded_contact_current()?;
+        let next = material.as_ref().unwrap_or(&self.constitution);
+        let ring = recording.ring();
+        if recording.ticks() != point.configuration.ticks
+            || !self.field.sources().contains(&ring)
+            || recording.coordinate() >= self.field.ring(ring).width()
+            || next.resonator(ring) != self.constitution.resonator(ring)
+            || next.resonator(ring) != Some(recording.operands().material())
+            || recording.operands().admittance() != self.field.ring(ring).admittance()
+            || recording.operands().hop() != self.field.step()
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "recorded publication keeps its actual crossing and immutable recording law",
+            });
+        }
+        if let Some(old) = &self.recording {
+            if old.ring() != ring || old.coordinate() != recording.coordinate()
+                || old.lattice() != recording.lattice() || old.operands() != recording.operands()
+                || recording.ticks() < old.ticks()
+            {
+                return Err(HnnError::Unadmitted {
+                    reason: "recorded publication keeps the declared port, lattice and operands",
+                });
+            }
+        }
+        let state = recording.state();
+        if point.configuration.change.resonators.get(ring).and_then(Option::as_ref)
+            .is_none_or(|[q,w]| q != state[0] || w != state[1])
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "recorded publication keeps the actual port state in the joined current",
+            });
+        }
+        self.publish_reception_with_variation_kind(material, point, charts, error, chart,
+            variation, false, true)?;
+        self.recording = Some(recording);
+        Ok(())
     }
 
     fn publish_reception_with_variation_kind(
@@ -306,6 +422,7 @@ impl Resident {
         chart: &Encoded,
         variation: Option<crate::hnn::word::variation::HeldContactVariation>,
         receiving_translation:bool,
+        recorded_initialization:bool,
     ) -> Result<(), HnnError> {
         self.admit_receiving_chart(chart)?;
         // The invariant belongs to this owner even when a future caller omits its preflight.
@@ -315,6 +432,10 @@ impl Resident {
         let next = material.unwrap_or_else(|| self.constitution.clone());
         match (&self.held_contact_variation,&variation) {
             (None,None) => {},
+            (None,Some(new)) if recorded_initialization && error.is_none()
+                && new.matches(&next,&point.configuration)
+                && new.action() == crate::hnn::word::variation::ContactVariationAction::RealizedFactorTranslation
+                && new.reading().words == 1 => {},
             (Some(old),Some(new)) if error.is_none()
                 && (receiving_translation || next == self.constitution || old.action()==
                     crate::hnn::word::variation::ContactVariationAction::RealizedFactorTranslation)
@@ -391,6 +512,7 @@ impl Resident {
         self.charts = next_charts;
         self.tally = next_tally;
         self.ledger = next_ledger;
+        if moved { self.prepared_recorded.invalidate(); }
         if moved { self.forget_kept_reads(); }
         Ok(())
     }
@@ -402,6 +524,16 @@ impl Resident {
 
     /// A native receiver stages its chart operations before publication.
     pub(crate) fn reception_charts(&self) -> Charts { self.charts.clone() }
+
+    pub(crate) fn reception_prepared_operands(&self) -> crate::hnn::propagation::PreparedOperands {
+        self.prepared_recorded.clone()
+    }
+
+    /// Only derived coefficients: semantic publication already succeeded. Its next
+    /// use independently compares every actual producing dependency.
+    pub(crate) fn publish_prepared_operands(&mut self, prepared: crate::hnn::propagation::PreparedOperands) {
+        self.prepared_recorded = prepared;
+    }
 }
 
 impl Reference {

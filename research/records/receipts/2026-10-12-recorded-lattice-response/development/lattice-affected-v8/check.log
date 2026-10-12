@@ -1,0 +1,70 @@
+stage start cargo check --workspace --all-targets
+    Checking holonics v0.1.0 (<producer>/.local/takeover-01a130a8/lattice-affected-v8/source/crates/holonics)
+   Compiling holonics-cuda v0.1.0 (<producer>/.local/takeover-01a130a8/lattice-affected-v8/source/crates/holonics-cuda)
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4253:5
+     |
+4253 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4265:1
+     |
+4265 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `anchor_differential_joined` is never used
+    --> crates/holonics/src/hnn/port.rs:2017:19
+     |
+1902 | impl<'c> Word<'c> {
+     | ----------------- method in this implementation
+...
+2017 |     pub(crate) fn anchor_differential_joined(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `seeds` is never used
+    --> crates/holonics/src/hnn/receiving.rs:1891:19
+     |
+1595 | impl SourceObserverView {
+     | ----------------------- method in this implementation
+...
+1891 |     pub(crate) fn seeds(
+     |                   ^^^^^
+
+warning: method `opens` is never used
+    --> crates/holonics/src/hnn/reference.rs:1165:19
+     |
+1112 | impl Resident {
+     | ------------- method in this implementation
+...
+1165 |     pub(crate) fn opens(&self) -> Opens {
+     |                   ^^^^^
+
+warning: function `compose_raw` is never used
+    --> crates/holonics/src/hnn/reference.rs:4716:15
+     |
+4716 | pub(crate) fn compose_raw(
+     |               ^^^^^^^^^^^
+
+warning: methods `run_live` and `run_recorded_live` are never used
+   --> crates/holonics/src/hnn/word/variation.rs:593:19
+    |
+272 | impl HeldContactVariation {
+    | ------------------------- methods in this implementation
+...
+593 |     pub(crate) fn run_live(
+    |                   ^^^^^^^^
+...
+608 |     pub(crate) fn run_recorded_live(
+    |                   ^^^^^^^^^^^^^^^^^
+
+warning: `holonics` (lib) generated 6 warnings
+error: couldn't read `crates/holonics/../../research/notebook/hnn_design/hnn_prediction.rs`: No such file or directory (os error 2)
+
+error: could not compile `holonics` (example "hnn_prediction") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+warning: `holonics` (lib test) generated 1 warning (1 duplicate)
+stage exit 101 wall_ns 14670618319

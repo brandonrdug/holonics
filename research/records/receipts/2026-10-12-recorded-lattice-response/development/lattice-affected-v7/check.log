@@ -1,0 +1,38 @@
+stage start cargo check --workspace --all-targets
+   Compiling holonics-cuda v0.1.0 (<producer>/.local/takeover-01a130a8/lattice-affected-v7/source/crates/holonics-cuda)
+    Checking holonics v0.1.0 (<producer>/.local/takeover-01a130a8/lattice-affected-v7/source/crates/holonics)
+error[E0599]: no method named `state_remainders` found for struct `word::Word<'c>` in the current scope
+    --> crates/holonics/src/hnn/word/continuation.rs:1059:47
+     |
+1059 |         let opening_contact_remainders = word.state_remainders().to_vec();
+     |                                               ^^^^^^^^^^^^^^^^
+     |
+    ::: crates/holonics/src/hnn/word.rs:249:1
+     |
+ 249 | pub struct Word<'c> {
+     | ------------------- method `state_remainders` not found for this struct
+     |
+help: there is a method `state_bits` with a similar name
+     |
+1059 -         let opening_contact_remainders = word.state_remainders().to_vec();
+1059 +         let opening_contact_remainders = word.state_bits().to_vec();
+     |
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `holonics` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4253:5
+     |
+4253 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4265:1
+     |
+4265 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: `holonics` (lib test) generated 1 warning
+stage exit 101 wall_ns 14657457844

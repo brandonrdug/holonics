@@ -33,7 +33,7 @@ fn same_change_shape(a: &EndChange, b: &EndChange) -> bool {
             })
 }
 
-fn values_mut(change: &mut EndChange) -> impl Iterator<Item = &mut Rat> {
+pub(super) fn values_mut(change: &mut EndChange) -> impl Iterator<Item = &mut Rat> {
     change
         .storage
         .iter_mut()
@@ -128,6 +128,83 @@ fn reindex_columns(
 }
 
 impl HeldContactVariation {
+    /// Bind the actual opening after an already checked canonical material crossing.
+    ///
+    /// `admitted_input` is supplied by the native opening owner AFTER its source projection,
+    /// injection and recording-state override. This owner checks the actual split relation,
+    /// representative + NEW opening remainder = input, rather than equality with an unprojected
+    /// old state. The recording ring keeps its own prior remainders, so its installed state is
+    /// checked directly. In the declared straight-through chart the opening split has identity
+    /// differential. `opened` still applies the actual source-storage projection. No canonical
+    /// momentum equality is claimed of the rounded opening representative.
+    pub(crate) fn rebound_opening(
+        &self,
+        word: &Word<'_>,
+        admitted_input: &EndChange,
+    ) -> Result<Self, HnnError> {
+        let (theta, _, _, _) = word.native_source.as_ref().ok_or(HnnError::Unadmitted {
+            reason: "a split opening rebind consumes its actual native material/source owner",
+        })?;
+        let actual = word.change()?;
+        if theta != &self.producing || word.ticks() != 0
+            || word.opened_at() != self.reading.next_tick
+            || !same_change_shape(&actual, admitted_input)
+            || actual.resonator_phases != admitted_input.resonator_phases
+            || word.operands.contacts().iter().map(|contact| contact.conductance())
+                .ne(self.references.iter())
+            || word.operands.lattice().copied().map_or(ContactLinearization::Exact,
+                ContactLinearization::ExecutedStraightThrough) != self.linearization
+        {
+            return refuse("an opening rebind preserves its actual producer, clock, reference and declared differential chart");
+        }
+        let closes = |actual: &[Rat], remainder: &[Rat], input: &[Rat]| {
+            actual.len() == input.len() && remainder.len() == input.len()
+                && actual.iter().zip(remainder).zip(input)
+                    .all(|((value, rest), input)| value + rest == *input)
+        };
+        for (g, input) in admitted_input.storage.iter().enumerate() {
+            let remainder = if word.operands.resonators()[g].is_some() {
+                &word.carried.element_drive[g]
+            } else {
+                &word.carried.storage[g]
+            };
+            if !closes(&actual.storage[g], remainder, input) {
+                return refuse("the actual opened storage and its new split remainder reconstruct the admitted input");
+            }
+        }
+        for (a, input) in admitted_input.arrivals.iter().enumerate() {
+            for end in 0..2 {
+                if !closes(&actual.arrivals[a][end], &word.carried.arrivals[a][end], &input[end])
+                    || !closes(&actual.states[a][end], &word.carried.states[a][end],
+                        &admitted_input.states[a][end])
+                {
+                    return refuse("the actual contact opening and its new split remainders reconstruct the admitted input");
+                }
+            }
+        }
+        for (g, input) in admitted_input.resonators.iter().enumerate() {
+            match (&word.resonators[g], input) {
+                (Some(actual), Some(input)) if word.recording.as_ref()
+                    .is_some_and(|recording| recording.ring == g) => {
+                    if actual.state != *input {
+                        return refuse("the recording-state override is its actual continuing port state");
+                    }
+                }
+                (Some(actual), Some(input)) => {
+                    for side in 0..2 {
+                        if !closes(&actual.state[side], &actual.remainders.state[side], &input[side]) {
+                            return refuse("the loaded opening and its new split remainder reconstruct the admitted input");
+                        }
+                    }
+                }
+                (None, None) => {}
+                _ => return refuse("an opening rebind keeps every admitted loaded-state slot"),
+            }
+        }
+        self.opened(word)?;
+        Ok(self.clone())
+    }
+
     /// Rebind after a declared applied receiving-map translation at the SAME resident current.
     ///
     /// R is absent from the native state transition. With its applied increment held fixed,
@@ -260,6 +337,46 @@ impl HeldContactVariation {
         after: &ReceptionCarry,
         parameter_transport: &ExactRatMatrix,
     ) -> Result<Self, HnnError> {
+        self.rebased_under(field, current, successor, before, after, parameter_transport, None)
+    }
+
+    /// The canonical contact crossing with the SAME comparison's applied observer translation.
+    /// The caller holds the actual applied increment of R fixed as an exterior action, so
+    /// dR_before/dcontact=dR_after/dcontact=0. R is absent from the physical state/power map.
+    /// Thus this transport adds no state term; the next observed derivative uses actual R_after.
+    /// This is neither the derivative of the normal learner nor a finite joint score-decrease
+    /// witness. The native joint deposition certificate belongs to its publication owner.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn rebased_with_receiving_translation(
+        &self,
+        field: &Field,
+        current: &Current,
+        successor: &Constitution,
+        before: &ReceptionCarry,
+        after: &ReceptionCarry,
+        parameter_transport: &ExactRatMatrix,
+        receiving_ring: usize,
+    ) -> Result<Self, HnnError> {
+        if self.action != ContactVariationAction::RealizedFactorTranslation
+            || receiving_ring >= field.rings().len()
+        {
+            return refuse("an applied observer translation names its actual receiving ring and realized contact action");
+        }
+        self.rebased_under(field, current, successor, before, after, parameter_transport,
+            Some(receiving_ring))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn rebased_under(
+        &self,
+        field: &Field,
+        current: &Current,
+        successor: &Constitution,
+        before: &ReceptionCarry,
+        after: &ReceptionCarry,
+        parameter_transport: &ExactRatMatrix,
+        receiving_translation: Option<usize>,
+    ) -> Result<Self, HnnError> {
         let n = self.coordinates().len();
         if n == 0
             || self.columns().len() != n
@@ -282,6 +399,11 @@ impl HeldContactVariation {
             );
         }
         let identity = ExactRatMatrix::identity(n)?;
+        if self.action == ContactVariationAction::RealizedFactorTranslation
+            && parameter_transport != &identity
+        {
+            return refuse("a realized fixed factor translation has identity parameter action, not a learner-policy derivative");
+        }
         let inverse_parameter = match if parameter_transport == &identity {
             Ok(identity.clone())
         } else {
@@ -308,18 +430,33 @@ impl HeldContactVariation {
             );
         }
         for g in 0..field.rings().len() {
+            let same_reader = if receiving_translation == Some(g) {
+                match (self.producing.receiving_map(g), successor.receiving_map(g)) {
+                    (Some(old), Some(new)) => old.rows() == new.rows() && old.columns() == new.columns(),
+                    _ => false,
+                }
+            } else {
+                self.producing.receiving_map(g) == successor.receiving_map(g)
+            };
             if self.producing.standing(g) != successor.standing(g)
                 || self.producing.passive_factor(g) != successor.passive_factor(g)
                 || self.producing.contrast_port(g) != successor.contrast_port(g)
                 || self.producing.slices(g) != successor.slices(g)
                 || self.producing.source_port(g) != successor.source_port(g)
-                || self.producing.receiving_map(g) != successor.receiving_map(g)
+                || self.producing.source_law(g) != successor.source_law(g)
+                || !same_reader
                 || self.producing.receiving_carrier(g) != successor.receiving_carrier(g)
                 || self.producing.transport(g) != successor.transport(g)
             {
                 return refuse(
                     "a changing source or receiving chart supplies its own direct sensitivity term",
                 );
+            }
+            if receiving_translation.is_some() && [Locus::Standing(g), Locus::Element(g),
+                Locus::SourcePort(g), Locus::Resonator(g)]
+                .iter().any(|&locus| self.producing.clock(locus) != successor.clock(locus))
+            {
+                return refuse("an applied observer/contact publication changes no other native material clock");
             }
             for offset in 0..field.offsets().len() {
                 if self.producing.pair_port(g, offset) != successor.pair_port(g, offset) {
@@ -727,5 +864,89 @@ mod tests {
         let mut wrong_clock = carry.clone();
         wrong_clock.ticks += 1;
         assert!(rebound.rebound_receiving(&field, &current, &observer, &wrong_clock).is_err());
+
+        let applied = variation.clone().with_realized_translations().unwrap();
+        let joined = observer.clone().with_channel(0, identity.scaled(&integer(5)),
+            identity.clone(), identity.clone()).unwrap();
+        let joint_held = PowerForm::read(&field, &theta, &current).unwrap()
+            .held(&PowerForm::read(&field, &joined, &current).unwrap(), &carry.change).unwrap();
+        let joint_carry = Word::continuing(&field,
+            Operands::exact_at_cut(&field, &joined, &current).unwrap(), &joint_held.change,
+            &nothing, carry.ticks).unwrap().reception_end().unwrap();
+        assert!(applied.rebased(&field, &current, &joined, &carry, &joint_carry, &transport).is_err());
+        let joint = applied.rebased_with_receiving_translation(&field, &current, &joined,
+            &carry, &joint_carry, &transport, 0).unwrap();
+        assert_eq!(joint.columns()[0].states[0][1][0], rat(8, 125),
+            "the applied observer increment adds no canonical state sensitivity term");
+        assert_eq!(carry.momenta, joint_carry.momenta);
+        assert_eq!(joint.action(), ContactVariationAction::RealizedFactorTranslation);
+        assert!(applied.rebased_with_receiving_translation(&field, &current, &joined,
+            &carry, &joint_carry, &transport, 1).is_err(), "another observer is not the declared receiving locus");
+        let moved_source = joined.clone().with_ports(0, None,
+            Some(ExactRatMatrix::zero(4, 2).unwrap()), None).unwrap();
+        assert!(applied.rebased_with_receiving_translation(&field, &current, &moved_source,
+            &carry, &joint_carry, &transport, 0).is_err());
+        assert_eq!(applied.columns(), variation.columns(), "a refused joint action changed no columns");
+    }
+
+    #[test]
+    fn a_lattice_opening_keeps_its_canonical_input_residual_separate_from_columns() {
+        use std::sync::Arc;
+        let (field, theta, current) = super::super::gain::tests::fixture();
+        let ops = Operands::at_cut(&field, &theta, &current).unwrap();
+        let mut input = EndChange::rest(&field, &ops);
+        input.states[0][1][0] = rat(2, 3);
+        input.storage[1][0] = rat(5, 7);
+        let nothing = input.storage.iter().map(|wave| zeros(wave.len())).collect::<Vec<_>>();
+        let mut word = Word::continuing(&field, ops, &input, &nothing, 0).unwrap();
+        let support = input.support(&field);
+        word.native_source = Some((theta.clone(), current.clone(),
+            Arc::new(SourceMoment::open(&field, &current)), support));
+        let parameters = 12;
+        let mut held = HeldContactVariation::begin_on_word(&word, VariationBudget {
+            ratios: parameters * values(&input).count(),
+            bits: CAMPAIGN_ONE_BUDGET,
+            column_ticks: 0,
+        }, ContactVariationAction::RealizedFactorTranslation).unwrap();
+        let mut columns = held.columns().to_vec();
+        columns[0].states[0][1][0] = rat(1, 7);
+        columns[0].storage[0][0] = rat(3, 11);
+        held.columns.set(columns.clone()).unwrap();
+        held.read_bits().unwrap();
+        let actual = word.change().unwrap();
+        assert_ne!(actual.states[0][1][0], input.states[0][1][0]);
+        assert_ne!(actual.storage[1][0], input.storage[1][0]);
+        let rebound = held.rebound_opening(&word, &input).unwrap();
+        assert_eq!(rebound.columns(), columns);
+        assert_eq!(rebound.reading, held.reading);
+        assert_eq!(rebound.action, held.action);
+        assert_eq!(rebound.opened(&word).unwrap()[0].storage[0][0], rat(3, 11),
+            "a contact continuation has no new source imposition");
+        let mut wrong_input = input.clone();
+        wrong_input.states[0][1][0] += rat(1, 13);
+        assert!(held.rebound_opening(&word, &wrong_input).is_err());
+        assert_eq!(held.columns(), columns);
+    }
+
+    #[test]
+    fn a_realized_factor_translation_refuses_a_nonidentity_parameter_action() {
+        let (field, theta, current) = super::super::gain::tests::fixture();
+        let field = field.with_exact_word();
+        let ops = Operands::exact_at_cut(&field, &theta, &current).unwrap();
+        let seed = EndChange::rest(&field, &ops);
+        let nothing = seed.storage.iter().map(|wave| zeros(wave.len())).collect::<Vec<_>>();
+        let carry = Word::continuing(&field, ops, &seed, &nothing, 0).unwrap()
+            .reception_end().unwrap();
+        let held = HeldContactVariation::begin(&field, &theta, &current, Some(&carry),
+            VariationBudget { ratios: 12 * values(&seed).count(), bits: CAMPAIGN_ONE_BUDGET,
+                column_ticks: 0 }).unwrap().with_realized_translations().unwrap();
+        let mut transport = vec![vec![Rat::zero(); 12]; 12];
+        for (i, row) in transport.iter_mut().enumerate() { row[i] = integer(1); }
+        transport[0][1] = integer(1);
+        let transport = ExactRatMatrix::new(transport).unwrap();
+        let before = held.columns().to_vec();
+        assert!(held.rebased(&field, &current, &theta, &carry, &carry, &transport).is_err());
+        assert_eq!(held.columns(), before);
+        assert_eq!(held.action(), ContactVariationAction::RealizedFactorTranslation);
     }
 }

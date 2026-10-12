@@ -1,0 +1,199 @@
+# Recorded lattice contact response preserves the common medium
+
+This construction consumes the existing ring Word, pair contacts, comparison,
+deposition and continuing resident. It follows the completed J/T/X finding:
+their whole finite class outputs and edit fibres agree, despite different
+constitutions. That is finite output insensitivity, not evidence that all
+acoustic apparatus is frozen. A zero supplied pressure still evolves retained
+waves. The immutable recording trajectory and the adaptable apparatus have
+different roles.
+
+## Producing law and response
+
+[definition; agent-inferred] The recorded full-tick consumer is
+`PhysicalReceiver::communicate_recorded_contact`. Every actual hop receives one
+supplied pressure through the Word's existing staging and `tick_with` law.
+`forward_recorded` ends at a final junction after fewer pressure hops and keeps
+its narrower admission; the two section laws are not interchangeable.
+
+The actual Word's solved matrices and executed junction weights define
+`X_hat`. `Operands::unsplit` removes transient splits without replacing those
+coefficients by ideal inverses. The prospective contact columns obey
+
+`J_next = T_hat J + B_hat(actual executed midpoint)`.
+
+The homogeneous operator is conditional on the immutable recording: its
+element output terminates at the recording boundary, and material directions
+do not inject a pressure variation. This is distinct from differentiating the
+incident pressure. On lattice Words the declared differential reads each
+split as identity at frozen executed coefficients. It differentiates neither
+the quantizer nor solve refinement. Actual primal split remainders remain
+separate and accounted.
+
+The same station response returns
+`g_total = g_current + J_open^T mu_open`. Source openings project source
+storage only where the actual producer imposes it; a contact continuation
+with no source injection preserves carried source columns. Runs bind the
+actual recording declaration and consumed pressure operands. Retained columns
+are contemporary state, not a list of old Words or input occurrences.
+
+`ExecutedContactSpans` bounds this executed linear covector map using its
+actual solved coefficients and absolute junction weights. It gives no native
+finite material-ray certificate. The existing exact finite-ray constructor
+and its exclusions remain distinct. Neither first-order work closure nor a
+joint native proposal proves historical finite decrease.
+
+## Publication and the observer
+
+The cut binds recording, producer, field, current, native point and clock.
+Its continuation distinguishes canonical held state from actual next opening:
+`C_new w_new = pi`, while `w_open + rho_open = w_new` at the unchanged
+contact frame. Canonical columns rebase through that held solve before they
+are checked against the actual opened representative and its new residual.
+No rounded momentum substitutes for canonical work. Recording state,
+operands, lattice, clock and rate remainders remain unchanged by deposition.
+Unsupported changes refuse before the resident transaction.
+
+The initial receiving map is zero. A contact-only return through that map
+cannot bootstrap it. The observer join therefore uses the **same** ratio
+covector and actual station anchors in the existing receiving normal law:
+`f_j = P_R^lift v_R(e_j)`, `sample = (1, f_j, -g_j)` for actual compared,
+nonnull stations. A one-hot comparison retains its existing `masses=None`
+scope; a future soft comparison must carry its actual producing masses.
+The receiving and contact steps compose in one `Constitution::deposited`
+certificate, which includes the moved receiving ray norm. Independent step
+certificates would omit their mixed response.
+
+The named supported observer translation holds its actually applied map
+increment fixed as an exterior control: `dR/dcontact = 0` and contact parameter
+action is identity. It retains source, carrier, physical ring, resonator,
+transport, topology, frame and clock guards. Its instantaneous reading change
+is `(R_after - R_before) f_j`; it is separate from physical material work and
+from the derivative of the learner's selection policy. The strict existing
+contact rebase remains available with its original exclusions.
+
+## Reception, source scope and retention
+
+An empty recorded source imposes no symbolic source ticks. Its admission
+checks the producing chart, decoder, receiving partition and map shape while
+retaining the existing source-clock guards on nonempty symbolic sections.
+Empty contact channels contribute no cross-ring support hop. Their local
+reflected ports, participation and delay remain; they are not deleted contacts.
+Source-relative storage transfer names its storage injection and kernel.
+It explicitly refuses to label that map as incident-pressure sensitivity.
+Dormant and null fibres are valid; no every-source/every-output requirement
+is introduced.
+
+A received class or equal present reading is a face at its receiver and
+grain, not the complete physical interior. A null transfer names its injection,
+clock and horizon. Later coupled motion, changed material or a different
+admitted action can expose a distinction. The explicit forgetting operation
+below changes that admitted future; it does not declare the discarded
+distinctions nonexistent. Rings, contacts, pumps, clocks and carried phase are
+the existing dynamical constituents. The passive sampled recording is their
+external boundary, not a substitute physical computing subsystem.
+
+`MatchedInput` separates bounded file fetches from logical native Words.
+Its receipt names phased versus complete-full-tick law, source-local span,
+recording clock and hop. A native refusal retains unacknowledged input for
+retry; a comparison refusal after published blind reception acknowledges
+those pressures and reports the refusal. Backing fetch changes do not change
+Word openings, receiver sections or publication events. No invariance under
+arbitrary physical repartition is claimed.
+
+The corpus boundary declares pressure-first pair delivery and reads a supplied
+counterpart in the final passage's post-blind callback. This external dataset
+convention does not infer within-utterance phoneme timestamps. Packet/receiver
+shape mismatch is explicit. Traversal, accepted execution and commit counts
+are not material learning or useful transcription.
+
+Prepared operands keep at most one certified coefficient cut, independently
+checking actual field, material, current, recording declaration and consumed
+solved charts. Pressure, trajectories, clocks and remainders are not cached.
+Reused receipts retain the certificate and report zero new solve steps.
+Material publication/rekey invalidates the derived representation. A speed
+benefit requires measurement.
+
+The named `receive_recorded_contact_blind` entry has no observation callback
+or comparison cut. Its common producer advances the same contact columns with
+`run_recorded_live`, then publishes the same primal/recording/column state.
+It omits only the opening-state observation population and station matrices
+that this Word cannot consume. A later observing Word still receives delayed
+columns. Its smaller actual work charge remains cumulative; rebase does not
+reset consumed work. The bounded adapter derives its full-tick count through
+the same cached `DeclaringFace` that native reception consumes.
+
+For the declared three-ring, 29-class shape, storage contributes 66 ratios,
+arrivals 70, contact motion 16 and the recorded resonator 8: one direction has
+160 ratios. Two four-coordinate C/K/D contacts give 96 directions and 15,360
+persistent column entries. A rich observation also materializes 25,600
+opening-state entries and `14,848 A` response entries. These are slot counts,
+not a heap or bit bound. Exact straight-through columns are not split to the
+primal lattice; their numerator/denominator growth requires a measured finite
+workload policy. The earlier 474,901-bit constitution endpoint policy does not
+bound this new held state or a broad corpus. Cost and actual per-Word bit
+growth must be measured before scheduling a full utterance.
+
+`forget_receiving_response` explicitly returns and ends the old chart and
+prospective differential scope while preserving material, physical motion and
+recording. The existing cold passage then saves that narrower future. A new
+prospective origin is not historical-J restoration. Constitution content
+capacity and sustained capacity-responsive learning remain separate:
+precision/confidence forgetting followed by `ConstitutionBudget` refusal does
+not establish content forgetting or all-future capacity.
+
+## Evidence and fixed acceptance
+
+Development source snapshots and complete logs remain preserved locally.
+Before the observer join, the recorded subset passed 23 tests and failed two:
+the restart fixture saved from a receiver without a source port; the contact
+fixture landed material and preserved canonical work but its later actual
+lattice boundary equalled its free control. The latter is an output-sensitivity
+failure and is preserved, not counted as learning. Earlier compile and fixture
+arithmetic failures remain separate receipts.
+
+The independent two-Word conditional executed transpose passed: current and
+carried terms were nonzero, their sum equalled the returned total, and replacing
+the executed chart with ideal inverses failed the witness. The joint observer
+snapshot passed 27 recorded tests. The later immutable affected snapshot passed
+28, including a supplied-pressure intervention against zero new inflow from
+identical bootstrapped material, motion, recording and prospective columns.
+Actual features and logits differ with `delta logits = R delta feature` before
+comparison; returned total covectors and actual receiving/contact translations
+also differ. Phase and amplitude grain readings are reported, but emitted-class
+sensitivity is not an acceptance of that fixture. Its wall time was
+44,571,672,469 ns, cgroup memory peak 4,117,966,848 bytes, with no memory event;
+the affected batch ended at two failed null-interface source admissions after
+the recorded stage. Later prepared/input stages were not reached. Final
+acceptance still requires the corrected null physical-edge/lock-chart join,
+bounded input controls and required gate at the sealed source. No useful transcription,
+general moving chart, active-J cold restore or new device/formal grade follows
+from these development readings.
+
+The subsequent immutable snapshot passed the required workspace/lint/77-doctest
+gate, 29 recorded tests, the nonzero delayed rich/blind publication control,
+the exact post-observation work-bit ceiling, six null/source-scope tests and
+three prepared-cache tests. Its bounded-input binary passed four and failed
+three. Each failure exposed the same caller: an empty recorded section still
+called `SourceMoment::station_section` on another source's all-hole placement,
+requiring a symbolic unit clock although no symbolic occurrence had arrived.
+The next correction keeps `open_with` unchanged for that case and preserves
+all nonempty section guards. This snapshot's batch exit was 101, wall time
+132,481,258,723 ns, cgroup memory peak 4,152,074,240 bytes, and no memory event.
+Its positive gates retain their exact snapshot scope; they do not change the
+failed whole-batch grade. Complete sanitized development receipts and source
+extents are preserved under
+[`receipts/2026-10-12-recorded-lattice-response/development`](receipts/2026-10-12-recorded-lattice-response/development/INDEX.json).
+
+The corrected immutable snapshot passed 30 recorded library tests, all seven
+bounded-input tests, workspace check, guard lints and 77 doctests. The caller
+now creates no symbolic section when no symbolic occurrence arrived; the
+nonempty class-clock guard remains, with an atomic refusal regression. Its
+wall reading is 149,533,664,729 ns against 180,000,000,000 ns, cgroup peak
+4,075,864,064 bytes, and no memory event. The exact source extent and complete
+sanitized wrappers/logs are in the
+[native receipt](receipts/2026-10-12-recorded-lattice-response/README.md).
+Full library regression then passed 1,424 tests, zero failures and three ignored
+at the identical science extent: 453,694,059,549 ns against 540,000,000,000 ns,
+cgroup peak 1,136,111,616 bytes, no memory event. Whole-packet corpus consumption
+remains a separate open join.

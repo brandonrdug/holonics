@@ -10,7 +10,7 @@
 
 use super::continuation::ContactCut;
 use super::*;
-use crate::hnn::constitution::{Constitution, FactorGradient, FactorStep, Family, Locus, Reach};
+use crate::hnn::constitution::{Constitution, FactorGradient, FactorStep, Family, LinearLocus, LinearStep, Locus, Reach};
 use crate::hnn::field::ConstitutionRead;
 use crate::hnn::port::Deposit;
 use crate::hnn::propagation::transit_variation;
@@ -34,6 +34,28 @@ pub enum ContactVariationAction {
     RealizedFactorTranslation,
 }
 
+/// The differential read by the continuing contact columns. On a lattice Word it is the
+/// executed solved coefficients and junction weights, with each transient split read as the
+/// identity. It differentiates neither a quantizer nor the algorithm selecting/refining a solve.
+/// The primal Word still executes and accounts for every chart and split residual.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ContactLinearization {
+    Exact,
+    ExecutedStraightThrough(crate::hnn::chart::WordLattice),
+}
+
+/// What the comparison's stream gain bounds. Neither variant gives a historical finite-decrease
+/// verdict; the executed variant also confers no native material-ray witness.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ContactStreamScope {
+    ExactUnrecorded,
+    ExecutedLinear {
+        word_lattice: Option<crate::hnn::chart::WordLattice>,
+        recorded: Option<usize>,
+        recording_lattice: Option<Lattice>,
+    },
+}
+
 /// The exact metric operands of one reached family. The opening columns use the native wave
 /// coordinates (s,a,u/(hG),w/G,u_R/(hY),w_R/Y); their dual uses the reciprocal units. These are
 /// current first-variation readings, not reconstructed energies of a previous passage or a
@@ -51,6 +73,7 @@ pub struct ReachedContactMetric {
     /// The loaded finite gain `κ²_a` of this contact's solved right-hand-side stream to the compared
     /// stations (`LoadedSpanReading::gain`), whose transpose bounds the covector ceiling.
     pub stream_gain: Rat,
+    pub stream_scope: ContactStreamScope,
     /// `‖g‖²`: the comparison covector's exact squared length.
     pub covector_squared: Rat,
 }
@@ -98,6 +121,7 @@ pub struct HeldContactVariation {
     budget: VariationBudget,
     reading: VariationReading,
     action: ContactVariationAction,
+    linearization: ContactLinearization,
 }
 
 /// The transient comparison through the held material and actual carried current. Both terms
@@ -115,6 +139,9 @@ pub struct HeldContactComparison {
     pub reading: VariationReading,
     pub metric: Vec<ReachedContactMetric>,
     pub action: ContactVariationAction,
+    /// Indices in this same ratio's station partition, in receiving-normal sample order.
+    /// A zero feature/covector is not silently assigned another arrival's clock.
+    pub receiving_stations: Vec<usize>,
     pub(crate) reaction: Option<(ContactCut, Deposit)>,
 }
 
@@ -199,17 +226,13 @@ fn factors(theta: &Constitution, a: usize) -> [&ExactRatMatrix; 3] {
 }
 
 pub(super) fn admit(ops: &Operands) -> Result<(), HnnError> {
-    if ops.lattice().is_some()
-        || ops.rings().iter().any(|r| r.chart().is_some())
-        || ops.contacts().iter().any(|a| a.chart().is_some())
-        || ops
-            .resonators()
+    if ops.resonators()
             .iter()
             .flatten()
-            .any(|r| !r.charts().is_empty() || r.material().saturation().is_some())
+            .any(|r| r.material().saturation().is_some())
     {
         return refuse(
-            "the held contact variation requires exact unsplit quadratic producing solves",
+            "the held contact variation requires a linear tick: a saturating resonator supplies its own tangent",
         );
     }
     Ok(())
@@ -255,7 +278,39 @@ impl HeldContactVariation {
         budget: VariationBudget,
     ) -> Result<Self, HnnError> {
         let ops = Operands::exact_at_cut(field, theta, current)?;
-        admit(&ops)?;
+        Self::begin_on_operands(field, theta, carry, budget, &ops)
+    }
+
+    /// Open zero contact columns at the actual unrun producing Word. This binds the declared
+    /// differential to its executed coefficients and lattice; the exact constructor is an oracle
+    /// specialization and does not substitute exact inverses for a charted producer.
+    pub(crate) fn begin_on_word(
+        word: &Word<'_>,
+        budget: VariationBudget,
+        action: ContactVariationAction,
+    ) -> Result<Self, HnnError> {
+        if word.ticks() != 0 || word.is_ended() {
+            return refuse("contact columns begin at their actual unrun producing Word");
+        }
+        let (theta, _, _, _) = word.native_source.as_ref().ok_or(HnnError::Unadmitted {
+            reason: "contact columns bind the native Word's actual source and material producer",
+        })?;
+        let carry = word.reception_end()?;
+        let mut held = Self::begin_on_operands(word.field, theta, Some(&carry), budget,
+            word.operands())?;
+        held.action = action;
+        held.read_bits()?;
+        Ok(held)
+    }
+
+    fn begin_on_operands(
+        field: &Field,
+        theta: &Constitution,
+        carry: Option<&ReceptionCarry>,
+        budget: VariationBudget,
+        ops: &Operands,
+    ) -> Result<Self, HnnError> {
+        admit(ops)?;
         if (0..field.contacts().len()).any(|a| {
             theta.contact_stiffness_signature(a).is_some()
                 || theta.contact_surface_storage(a).is_some()
@@ -347,6 +402,10 @@ impl HeldContactVariation {
                 next_tick,
             },
             action: ContactVariationAction::FixedMaterial,
+            linearization: ops.lattice().copied().map_or(
+                ContactLinearization::Exact,
+                ContactLinearization::ExecutedStraightThrough,
+            ),
         };
         retained.read_bits()?;
         Ok(retained)
@@ -360,6 +419,9 @@ impl HeldContactVariation {
     }
     pub fn action(&self) -> ContactVariationAction {
         self.action
+    }
+    pub fn linearization(&self) -> ContactLinearization {
+        self.linearization
     }
     pub(crate) fn with_realized_translations(mut self) -> Result<Self, HnnError> {
         self.action = ContactVariationAction::RealizedFactorTranslation;
@@ -432,7 +494,19 @@ impl HeldContactVariation {
                     ContactVariationAction::FixedMaterial => 0,
                     ContactVariationAction::RealizedFactorTranslation => 1,
                 },
+                match self.linearization {
+                    ContactLinearization::Exact => 0,
+                    ContactLinearization::ExecutedStraightThrough(_) => 1,
+                },
             ])
+            .chain(match self.linearization {
+                ContactLinearization::Exact => Vec::new(),
+                ContactLinearization::ExecutedStraightThrough(lattice) => vec![
+                    lattice.chart_exponent() as usize,
+                    lattice.target_exponent() as usize,
+                    lattice.transient_exponent() as usize,
+                ],
+            })
         {
             bits = bits
                 .checked_add(u64::from(usize::BITS - value.leading_zeros()))
@@ -446,14 +520,20 @@ impl HeldContactVariation {
     }
 
     /// At the same material/reference the momentum identity dπ=dC w+C dw makes crossing
-    /// identity on dw, including a compatible singular C. Then the source clamp replaces
-    /// source storage: Pi_int chi, with dI_source=0 for these contact-only coordinates.
+    /// identity on dw, including a compatible singular C. A source-received opening replaces
+    /// source storage: Pi_int chi, with dI_source=0 for these contact-only coordinates. A native
+    /// contact continuation has no new source imposition and preserves those carried columns.
     pub(crate) fn opened(&self, word: &Word<'_>) -> Result<Vec<EndChange>, HnnError> {
         let (theta, _, _, _) = word.native_source.as_ref().ok_or(HnnError::Unadmitted {
             reason: "a held material differential consumes the actual native source producer",
         })?;
         admit(word.operands())?;
+        let linearization = word.operands().lattice().copied().map_or(
+            ContactLinearization::Exact,
+            ContactLinearization::ExecutedStraightThrough,
+        );
         if theta != &self.producing
+            || linearization != self.linearization
             || word.opened_at() != self.reading.next_tick
             || word
                 .operands()
@@ -473,9 +553,19 @@ impl HeldContactVariation {
             .columns()
             .iter()
             .cloned()
-            .map(|chi| interior_of(word.field, chi))
+            .map(|chi| match word.opened_on.as_ref() {
+                Some(WordOpening::Received { absorption: Absorption::Complete, .. }) => zeroed(&chi),
+                Some(_) => interior_of(word.field, chi),
+                None => chi,
+            })
             .collect();
         for chi in &mut columns {
+            if let Some(recording) = &word.recording
+                && chi.resonators[recording.ring]
+                    .iter().flatten().flatten().any(|value| !value.is_zero())
+            {
+                return refuse("the immutable recording trajectory has zero contact-material direction");
+            }
             for (g, resonator) in word.operands.resonators().iter().enumerate() {
                 if let Some(resonator) = resonator {
                     let phase = resonator.phase_at(word.opened_at.saturating_sub(1));
@@ -506,6 +596,46 @@ impl HeldContactVariation {
         ticks: usize,
         opened: &[EndChange],
         mut observe: impl FnMut(&ExecutedTick<'_>, &[EndChange]) -> Result<(), HnnError>,
+    ) -> Result<Self, HnnError> {
+        self.run_live_with(word, ticks, opened, &mut observe, |word, hook| {
+            word.run_live(ticks, hook)
+        })
+    }
+
+    /// Advance beside the same admitted pressure samples, through the recording's own staged
+    /// tick hook. The recording lattice is independent of the Word's transient lattice; neither
+    /// is removed from the primal passage. Only the material differential reads splits as identity.
+    pub(crate) fn run_recorded_live(
+        &self,
+        word: &mut Word<'_>,
+        wave: &crate::hnn::wave::MatchedWave,
+        from: usize,
+        ticks: usize,
+        opened: &[EndChange],
+        observe: impl FnMut(&ExecutedTick<'_>, &[EndChange]) -> Result<(), HnnError>,
+    ) -> Result<Self, HnnError> {
+        let end = from.checked_add(ticks).ok_or(HnnError::CountOverflow)?;
+        if end > wave.samples().len() || word.recording.is_none() {
+            return refuse("recorded contact columns consume a bound recording's declared pressure extent");
+        }
+        self.run_live_with(word, ticks, opened, observe, |word, hook| {
+            for sample in from..end {
+                word.receive_recorded_with(wave, sample, Some(&mut *hook))?;
+            }
+            Ok(())
+        })
+    }
+
+    /// The same column law with the producing Word's own executor. A recorded consumer stages
+    /// each actual pressure and calls its pressure-aware tick hook here; no pressure is synthesized
+    /// by this owner. The executor must finish exactly the predeclared full ticks.
+    pub(crate) fn run_live_with(
+        &self,
+        word: &mut Word<'_>,
+        ticks: usize,
+        opened: &[EndChange],
+        mut observe: impl FnMut(&ExecutedTick<'_>, &[EndChange]) -> Result<(), HnnError>,
+        execute: impl FnOnce(&mut Word<'_>, &mut TickHook<'_>) -> Result<(), HnnError>,
     ) -> Result<Self, HnnError> {
         if opened.len() != self.columns.directions().len() {
             return refuse("the contact column transport preserves its complete parameter population");
@@ -541,12 +671,23 @@ impl HeldContactVariation {
         let law = ContactColumns {
             field: word.field,
             theta: &self.producing,
+            operands: word.operands.clone().unsplit()?,
         };
-        word.run_live(ticks, &mut |tick| {
+        let mut executed = 0usize;
+        execute(word, &mut |tick| {
+            if tick.index != executed || tick.clock != self.reading.next_tick + executed
+                || executed >= ticks
+            {
+                return refuse("the live contact columns follow each declared full tick exactly once");
+            }
             observe(tick, next.columns.columns())?;
             next.columns.advance(&law, tick)?;
+            executed += 1;
             next.read_bits()
         })?;
+        if executed != ticks || word.ticks() != ticks || word.is_ended() {
+            return refuse("the contact column executor completed exactly its declared full-tick passage");
+        }
         next.read_bits()?;
         Ok(next)
     }
@@ -554,16 +695,21 @@ impl HeldContactVariation {
 
 /// [definition; agent-inferred, October 11] **The HNN's adapter of the column law**: the executed
 /// contact tick as the map on one coordinate's column. It is the existing full signed tick (no second
-/// homogeneous state engine; [`crate::hnn::prediction::physical_signed_tick`], which carries every
+/// homogeneous state engine; [`crate::hnn::prediction::physical_signed_tick_driven`], which carries every
 /// ring and contact by the tick's linear operator at the pump's phase), then the contact's transit
 /// variation at the tick's own primal state and midpoint with zero state variation
 /// ([`crate::hnn::propagation::transit_variation`]), its forcing added at that contact's `u`/`w` and
 /// arrival slots; later signed ticks carry it to every ring. This is `J_(t+1) = T_t J_t + b_t(d)`
-/// for the coordinate `d`, with `T_t` the signed tick and `b_t` the transit's forcing. The one law
+/// for the coordinate `d`, with `T_t` the conditional signed tick at the executed solved coefficients
+/// and `b_t` the transit's forcing. A recording terminates its element output and has zero material
+/// pressure direction. On lattices this is the declared split-identity differential; the primal
+/// remainders stay separate. The one law
 /// of the held contact variation's columns and of [`MaterialTangent`](super::continuation::MaterialTangent).
 struct ContactColumns<'a> {
     field: &'a Field,
     theta: &'a Constitution,
+    /// The same executed solves and junction weights, with transient splits read as identity.
+    operands: Operands,
 }
 
 impl ColumnLaw<ExecutedTick<'_>> for ContactColumns<'_> {
@@ -577,7 +723,8 @@ impl ColumnLaw<ExecutedTick<'_>> for ContactColumns<'_> {
         coordinate: &ContactCoordinate,
         chi: &EndChange,
     ) -> Result<EndChange, HnnError> {
-        tick.contact_variation(
+        tick.contact_variation_on(
+            &self.operands,
             chi,
             coordinate.contact,
             &coordinate_forms(self.field, self.theta, coordinate)?,
@@ -653,8 +800,22 @@ impl ExecutedTick<'_> {
         a: usize,
         forms: &[ExactRatMatrix; 3],
     ) -> Result<EndChange, HnnError> {
-        let ops = self.operands;
-        let mut next = crate::hnn::prediction::physical_signed_tick(ops, chi, self.clock)?;
+        let ops = self.operands.clone().unsplit()?;
+        self.contact_variation_on(&ops, chi, a, forms)
+    }
+
+    /// The conditional material tangent on the producing tick's executed coefficients. Exterior
+    /// recording pressure is held fixed; its injection derivative is a different direction.
+    pub(crate) fn contact_variation_on(
+        &self,
+        ops: &Operands,
+        chi: &EndChange,
+        a: usize,
+        forms: &[ExactRatMatrix; 3],
+    ) -> Result<EndChange, HnnError> {
+        let mut next = crate::hnn::prediction::physical_signed_tick_driven(
+            ops, chi, self.clock, None, self.recorded,
+        )?;
         let contact = &ops.contacts()[a];
         let (from, to) = contact.ends();
         let width = contact.width();
@@ -780,6 +941,297 @@ impl Word<'_> {
     }
 }
 
+#[cfg(test)]
+mod recorded_lattice_tests {
+    use super::*;
+    use crate::hnn::constitution::CAMPAIGN_ONE_BUDGET;
+    use crate::hnn::ring::ResonatorMaterial;
+    use crate::hnn::wave::MatchedWave;
+    use crate::ratio::rat;
+    use std::sync::Arc;
+
+    fn fixture() -> (Field, Constitution, Current) {
+        let (field, theta, current) = gain::tests::fixture();
+        let width = field.ring(0).width();
+        let identity = ExactRatMatrix::identity(width).unwrap();
+        let theta = theta.with_ring_resonator(&field, 0,
+            ResonatorMaterial::new(identity.clone(), identity.scaled(&rat(1, 8)),
+                identity.scaled(&rat(1, 16)), None).unwrap()).unwrap();
+        (field, theta, current)
+    }
+
+    fn word<'a>(field: &'a Field, theta: &Constitution, current: &Current) -> Word<'a> {
+        let ops = Operands::at_cut(field, theta, current).unwrap();
+        let storage = EndChange::rest(field, &ops).storage;
+        let mut word = Word::on_operands(field, ops, storage).unwrap();
+        // Test-only native fixture binding; the production entry point supplies these operands.
+        word.admit_recording(0, 0, Some(Lattice::new(12))).unwrap();
+        let support = word.change().unwrap().support(field);
+        word.native_source = Some((theta.clone(), current.clone(),
+            Arc::new(SourceMoment::open(field, current)), support));
+        word
+    }
+
+    fn pair(a: &EndChange, b: &EndChange) -> Rat {
+        values(a).zip(values(b)).map(|(a, b)| a * b).sum()
+    }
+
+    #[test]
+    fn recorded_lattice_contact_columns_pair_with_the_conditional_executed_transpose() {
+        let (field, theta, current) = fixture();
+        let mut word = word(&field, &theta, &current);
+        assert!(word.operands.lattice().is_some());
+        let port = word.operands.resonators()[0].as_ref().unwrap();
+        let wave = MatchedWave::new(port.admittance().clone(), port.hop().clone(),
+            vec![rat(3, 8)]).unwrap();
+        word.receive_recorded(&wave, 0).unwrap();
+        let tick = word.last_executed().unwrap();
+        let ops = tick.operands.clone().unsplit().unwrap();
+        let mut chi = EndChange::rest(&field, &ops);
+        let mut mu = chi.clone();
+        for (i, value) in rebase::values_mut(&mut chi).enumerate() {
+            *value = rat(i as i64 + 1, 7);
+        }
+        for (i, value) in rebase::values_mut(&mut mu).enumerate() {
+            *value = rat(2 * i as i64 - 3, 11);
+        }
+        chi.storage[0].fill(Rat::zero());
+        chi.resonators[0] = chi.resonators[0].as_ref()
+            .map(|[u, w]| [zeros(u.len()), zeros(w.len())]);
+        let (dual, stages) = crate::hnn::prediction::physical_signed_tick_transpose(
+            &ops, &mu, tick.clock, tick.recorded, None).unwrap();
+        let ordinary = crate::hnn::prediction::physical_signed_tick(&ops, &chi, tick.clock).unwrap();
+        let conditional = crate::hnn::prediction::physical_signed_tick_driven(
+            &ops, &chi, tick.clock, None, tick.recorded).unwrap();
+        assert_ne!(ordinary.storage[0], conditional.storage[0],
+            "the terminated recording edge changes the material tangent");
+        for family in 0..3 {
+            let coordinate = ContactCoordinate { contact: 0, family, row: 0, column: 0 };
+            let forms = coordinate_forms(&field, &theta, &coordinate).unwrap();
+            let next = tick.contact_variation(&chi, 0, &forms).unwrap();
+            let [dc, dk, dd] = &forms;
+            let [u, w] = &tick.contact_states[0];
+            let omega = &tick.contact_midpoints[0];
+            let h = ops.step();
+            let forcing = sub(&sub(
+                &dc.apply(&sub(w, omega)).unwrap().iter()
+                    .map(|x| x * integer(2)).collect::<Vec<_>>(),
+                &dd.apply(omega).unwrap().iter().map(|x| h * x).collect::<Vec<_>>()),
+                &dk.apply(&add(u, &omega.iter().map(|x| h * x / integer(2))
+                    .collect::<Vec<_>>())).unwrap().iter().map(|x| h * x).collect::<Vec<_>>());
+            assert_eq!(pair(&mu, &next), pair(&dual, &chi)
+                + dot(&stages.transits[0], &forcing));
+            assert!(next.storage[0].iter().all(Zero::is_zero));
+            assert!(next.resonators[0].as_ref().unwrap().iter().flatten().all(Zero::is_zero));
+        }
+    }
+
+    #[test]
+    fn recorded_lattice_columns_follow_actual_pressure_ticks_and_keep_the_recording_fixed() {
+        let (field, theta, current) = fixture();
+        let mut word = word(&field, &theta, &current);
+        let shape = word.change().unwrap();
+        let parameters: usize = (0..field.contacts().len()).map(|a|
+            factors(&theta, a).iter().map(|factor| factor.rows() * factor.columns())
+                .sum::<usize>()).sum();
+        let budget = VariationBudget {
+            ratios: parameters * values(&shape).count(),
+            bits: CAMPAIGN_ONE_BUDGET,
+            column_ticks: parameters * 4,
+        };
+        let held = HeldContactVariation::begin_on_word(&word, budget,
+            ContactVariationAction::RealizedFactorTranslation).unwrap();
+        assert!(matches!(held.linearization(), ContactLinearization::ExecutedStraightThrough(_)));
+        let opened = held.opened(&word).unwrap();
+        let port = word.operands.resonators()[0].as_ref().unwrap();
+        let wave = MatchedWave::new(port.admittance().clone(), port.hop().clone(),
+            vec![rat(3, 8), rat(-1, 4), rat(1, 2), Rat::zero()]).unwrap();
+        let next = held.run_recorded_live(&mut word, &wave, 0, 4, &opened,
+            |_, _| Ok(())).unwrap();
+        assert_eq!(next.reading.next_tick, 4);
+        assert_eq!(next.reading.column_ticks, parameters * 4);
+        assert!(next.columns().iter().flat_map(values).any(|value| !value.is_zero()));
+        assert!(next.columns().iter().all(|column|
+            column.resonators[0].as_ref().unwrap().iter().flatten().all(Zero::is_zero)));
+        assert!(word.field_balances().unwrap().iter().all(|balance| balance.closes()));
+        let recording = word.recording_carry().unwrap();
+        assert_eq!(recording.ticks(), 4);
+        assert_eq!(recording.lattice(), Some(Lattice::new(12)));
+        assert_eq!(word.recording.as_ref().unwrap().ticks.len(), 4);
+    }
+
+    #[test]
+    fn executed_contact_stream_bound_keeps_actual_chart_solves_out_of_native_ray_authority() {
+        let (field, theta, current) = fixture();
+        let word = word(&field, &theta, &current);
+        let ops = word.operands();
+        let reach = Reach {
+            receiver: 1, stations: vec![1, 2], entries: vec![0], phases: 1,
+            loci: BTreeSet::from([Locus::Channel(0)]),
+        };
+        assert!(super::super::finite_gain::FiniteContactSpans::of(ops, 0, &reach).is_err());
+        let reading = super::super::finite_gain::ExecutedContactSpans::of(
+            ops, 0, &reach, Some(0)).unwrap().read().unwrap();
+        assert_eq!(reading.recorded, Some(0));
+        let actual = ops.clone().unsplit().unwrap();
+        let shape = EndChange::rest(&field, &actual);
+        for coordinate in 0..values(&shape).count() {
+            let mut direction = zeroed(&shape);
+            *rebase::values_mut(&mut direction).nth(coordinate).unwrap() = integer(1);
+            let image = crate::hnn::prediction::physical_signed_tick_driven(
+                &actual, &direction, 0, None, Some(0)).unwrap();
+            assert!(opening_power(&actual, &image).unwrap()
+                <= &reading.reading.gamma[0] * opening_power(&actual, &direction).unwrap());
+        }
+        let inverse = actual.contacts()[0].solve().unwrap();
+        for coordinate in 0..inverse.columns() {
+            let mut right = zeros(inverse.columns());
+            right[coordinate] = integer(1);
+            let solved = inverse.apply(&right).unwrap();
+            let output_squared = rat(13, 4) / (actual.step() * actual.step())
+                * dot(&solved, &solved);
+            assert!(output_squared <= reading.reading.contact_injection[0]);
+        }
+    }
+
+    #[test]
+    fn two_recorded_lattice_words_pair_total_and_carried_columns_with_independent_transposes() {
+        use crate::hnn::tests::support::encoded;
+        let (field, theta, current) = fixture();
+        let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+        let ticks = phases.junction_steps();
+        let mut first = word(&field, &theta, &current);
+        let coordinates = 12;
+        let state_coordinates = values(&first.change().unwrap()).count();
+        let held = HeldContactVariation::begin_on_word(&first, VariationBudget {
+            ratios: (coordinates * state_coordinates)
+                .max((coordinates + state_coordinates) * phases.aperture() * 4),
+            // This fixture admits the finite two-Word column domain before movement; each
+            // declared tick receives the existing one-unit exact-bit allowance.
+            bits: CAMPAIGN_ONE_BUDGET * (2 * ticks) as u64,
+            column_ticks: (coordinates + state_coordinates) * 2 * ticks,
+        }, ContactVariationAction::RealizedFactorTranslation).unwrap();
+        let port = first.operands.resonators()[0].as_ref().unwrap();
+        let wave = MatchedWave::new(port.admittance().clone(), port.hop().clone(),
+            (0..2*ticks).map(|n| rat((3*n as i64)%7 - 3, 8)).collect()).unwrap();
+        let opened_first = held.opened(&first).unwrap();
+        let held = held.run_recorded_live(&mut first, &wave, 0, ticks, &opened_first,
+            |_, _| Ok(())).unwrap();
+        let carry = first.reception_end().unwrap();
+        let recording = first.recording_carry().unwrap();
+        let nothing = carry.change.storage.iter().map(|wave| zeros(wave.len())).collect::<Vec<_>>();
+        let mut second = Word::continuing_recorded(&field, first.operands.clone(),
+            &carry.change, &nothing, &recording).unwrap();
+        second.native_source = first.native_source.clone();
+        let opened_second = held.opened(&second).unwrap();
+        let (_, run) = held.run_recorded_with_station_response(&mut second, &opened_second,
+            &phases, held.station_response_budget(), &wave, ticks).unwrap();
+        let (_, faces) = second.contact_receiving(0).unwrap();
+        let targets = encoded(&field, &[1, 0]);
+        let ratio = HolonRatio::compare_partition(faces, &targets.classes_read().collect::<Vec<_>>(),
+            &target_phases(&field, current.lift(), phases.ring(), &targets).unwrap(),
+            &[true, true]).unwrap();
+        let covector = ratio.covector().unwrap();
+        let total = run.response().pullback(&covector).unwrap();
+        let opening_costate = run.response().opening_costate(&covector).unwrap();
+        let carried: Vec<Rat> = opened_second.iter().map(|column|
+            values(column).zip(&opening_costate).map(|(x, mu)| x * mu).sum()).collect();
+        let within: Vec<_> = total.iter().zip(&carried).map(|(total, carried)| total - carried).collect();
+        let map_t = theta.receiving_map(phases.ring()).unwrap().transpose().unwrap();
+        let station = |t: usize| {
+            let row = &covector.logits()[t - phases.first_epoch()];
+            field.ring(phases.ring()).rotate(&map_t.apply(row).unwrap(),
+                &-current.lift()[phases.ring()].clone())
+        };
+        // A test-only oracle: the actual points are read from the Words' bounded test records,
+        // but homogeneous transposes use only producing coefficients and absolute clocks.
+        // Production columns retain none of these points or Words.
+        let reverse = |word: &Word<'_>, mut dual: EndChange, observed: bool, ideal: bool| {
+            let ops = if ideal { Operands::exact_at_cut(&field, &theta, &current).unwrap() }
+                else { word.operands.clone().unsplit().unwrap() };
+            let mut gradient = vec![Rat::zero(); coordinates];
+            for t in (0..word.ticks()).rev() {
+                let tick = word.executed_at(t);
+                let injection = (observed && t >= phases.first_epoch()
+                    && t <= phases.last_epoch()).then(|| station(t));
+                let (before, stages) = crate::hnn::prediction::physical_signed_tick_transpose(
+                    &ops, &dual, tick.clock, Some(0),
+                    injection.as_deref().map(|injection| (phases.ring(), injection))).unwrap();
+                for (i, coordinate) in held.coordinates().iter().enumerate() {
+                    let [dc, dk, dd] = coordinate_forms(&field, &theta, coordinate).unwrap();
+                    let [u, w] = &tick.contact_states[coordinate.contact];
+                    let omega = &tick.contact_midpoints[coordinate.contact];
+                    let h = ops.step();
+                    let forcing = sub(&sub(
+                        &dc.apply(&sub(w, omega)).unwrap().iter()
+                            .map(|x| x * integer(2)).collect::<Vec<_>>(),
+                        &dd.apply(omega).unwrap().iter().map(|x| h * x).collect::<Vec<_>>()),
+                        &dk.apply(&add(u, &omega.iter().map(|x| h*x/integer(2))
+                            .collect::<Vec<_>>())).unwrap().iter().map(|x| h*x).collect::<Vec<_>>());
+                    gradient[i] += dot(&stages.transits[coordinate.contact], &forcing);
+                }
+                dual = before;
+            }
+            (dual, gradient)
+        };
+        let zero = zeroed(&second.change().unwrap());
+        let (second_opening, second_gradient) = reverse(&second, zero.clone(), true, false);
+        assert_eq!(values(&second_opening).cloned().collect::<Vec<_>>(), opening_costate);
+        assert_eq!(second_gradient, within);
+        let (_, first_gradient) = reverse(&first, second_opening, false, false);
+        assert_eq!(first_gradient, carried);
+        assert_eq!(add(&first_gradient, &second_gradient), total);
+        assert!(first_gradient.iter().any(|value| !value.is_zero()), "the delayed return is reached");
+        assert!(second_gradient.iter().any(|value| !value.is_zero()), "the current return is reached");
+        let (ideal_opening, ideal_second) = reverse(&second, zero, true, true);
+        let (_, ideal_first) = reverse(&first, ideal_opening, false, true);
+        assert_ne!(add(&ideal_first, &ideal_second), total,
+            "an ideal inverse must not replace the executed solved coefficients");
+    }
+
+    #[test]
+    fn the_same_recorded_comparison_returns_receiving_samples_from_zero_map() {
+        use crate::hnn::tests::support::encoded;
+        let (field, theta, current) = fixture();
+        let receiving = field.receivers()[0].ring;
+        let theta = theta.with_ports(receiving, None, None,
+            Some(ExactRatMatrix::zero(2*field.alphabet(), field.ring(receiving).width()).unwrap()))
+            .unwrap();
+        let mut word = word(&field, &theta, &current);
+        let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+        let shape = word.change().unwrap();
+        let coordinates = 12;
+        let states = values(&shape).count();
+        let held = HeldContactVariation::begin_on_word(&word, VariationBudget {
+            ratios: (coordinates*states).max((coordinates+states)*phases.aperture()*4),
+            bits: CAMPAIGN_ONE_BUDGET * phases.junction_steps() as u64,
+            column_ticks: (coordinates+states)*phases.junction_steps(),
+        }, ContactVariationAction::RealizedFactorTranslation).unwrap();
+        let opened = held.opened(&word).unwrap();
+        let port = word.operands.resonators()[0].as_ref().unwrap();
+        let wave = MatchedWave::new(port.admittance().clone(), port.hop().clone(),
+            vec![rat(3, 8); phases.junction_steps()]).unwrap();
+        let (next, run) = held.run_recorded_with_station_response(&mut word, &opened,
+            &phases, held.station_response_budget(), &wave, 0).unwrap();
+        let anchors = run.station_anchors().to_vec();
+        let compared = word.compare_contacts_held(0, &encoded(&field, &[1, 0]),
+            &[true, true], &held, &opened, run, next.reading().clone()).unwrap();
+        assert!(compared.total.iter().all(Zero::is_zero), "R=0 gives no contact return yet");
+        let (_, deposit) = compared.reaction.as_ref().expect("the actual observer return can found R");
+        assert!(deposit.factors().is_empty());
+        assert_eq!(deposit.linear().len(), 1);
+        assert_eq!(deposit.linear()[0].locus, LinearLocus::Receiving(receiving));
+        assert!(!compared.receiving_stations.is_empty());
+        for (&j, sample) in compared.receiving_stations.iter().zip(&deposit.linear()[0].samples) {
+            assert_eq!(sample.feature, field.ring(receiving).rotate(&anchors[j], &current.lift()[receiving]));
+            assert_eq!(sample.covector, compared.ratio.covector().unwrap().logits()[j]
+                .iter().map(|value| -value).collect::<Vec<_>>());
+            assert!(sample.feature.iter().any(|value| !value.is_zero()));
+            assert!(sample.covector.iter().any(|value| !value.is_zero()));
+        }
+    }
+}
+
 
 impl Word<'_> {
     /// [definition; agent-inferred, October 12; the held comparison's live-columns record] **The held
@@ -889,15 +1341,31 @@ impl Word<'_> {
             phases: occupied,
             loci,
         };
-        // The loaded finite gain at the producing cut (the factor rays' start): the certificate this
-        // consumer's step reads, read here for its transposed ceilings.
+        // The exact unrecorded ray bound retains its existing admission. A lattice or conditional
+        // recorded differential instead reads a separately typed point-operator ceiling, with the
+        // actual solved coefficients. It gives no native material-ray/finite-decrease authority.
         let forms: Vec<(Rat, Rat)> = theta
             .channel_bases()
             .iter()
             .map(|(c, k)| (&c.0 * &c.1, &k.0 * &k.1))
             .collect();
-        let loaded = super::finite_gain::FiniteContactSpans::of(&ops, opened_at, &reach(loci.clone()))?
-            .read(&forms)?;
+        let recorded = self.recording.as_ref().map(|recording| recording.ring);
+        let exact = if ops.lattice().is_none() && recorded.is_none() {
+            Some(super::finite_gain::FiniteContactSpans::of(&ops, opened_at, &reach(loci.clone()))?
+                .read(&forms)?)
+        } else { None };
+        let executed = if exact.is_none() {
+            Some(super::finite_gain::ExecutedContactSpans::of(&ops, opened_at,
+                &reach(loci.clone()), recorded)?.read()?)
+        } else { None };
+        let stream_scope = match &executed {
+            Some(reading) => ContactStreamScope::ExecutedLinear {
+                word_lattice: ops.lattice().copied(),
+                recorded: reading.recorded,
+                recording_lattice: self.recording.as_ref().and_then(|recording| recording.lattice),
+            },
+            None => ContactStreamScope::ExactUnrecorded,
+        };
         let readout = {
             let norm = theta.readout_base(phases.ring())?;
             &norm * &norm
@@ -911,11 +1379,50 @@ impl Word<'_> {
             .sum();
         let mut metric = Vec::new();
         let mut steps = Vec::new();
+        // R is a participating linear locus, not a supplied prior. The SAME ratio's receiving
+        // covector can found its normal relation from actual station features even when R=0
+        // makes every contact return zero. These are the ordinary recorded return's reads,
+        // consumed through its common normal-sample owner, at the exact compared partition.
+        let receiving_locus = Locus::ReceivingMap(phases.ring());
+        let mut linear = Vec::new();
+        let mut receiving_stations = Vec::new();
+        // This is the named recorded joint publication extension. The ordinary contact-only
+        // action keeps its existing native certificate/admission and emits no observer step.
+        if recorded.is_some() && loci.contains(&receiving_locus)
+            && !theta.released().contains(&receiving_locus)
+        {
+            let mut reads = Vec::new();
+            for &j in ratio.stations() {
+                let anchor = run.station_anchors().get(j).ok_or(HnnError::Unadmitted {
+                    reason: "the held receiving return keeps its actual compared station anchor",
+                })?;
+                let feature = field.ring(phases.ring()).rotate(anchor, &current.lift()[phases.ring()]);
+                let gradient = covector.logits().get(j).ok_or(HnnError::Unadmitted {
+                    reason: "the held receiving return keeps the same comparison covector partition",
+                })?;
+                if feature.iter().any(|value| !value.is_zero())
+                    && gradient.iter().any(|value| !value.is_zero())
+                {
+                    reads.push((feature, gradient.clone()));
+                    receiving_stations.push(j);
+                }
+            }
+            if !reads.is_empty() {
+                linear.push(LinearStep {
+                    locus: LinearLocus::Receiving(phases.ring()),
+                    samples: crate::hnn::port::receiving_normal_samples(&reads),
+                });
+            }
+        }
         for a in 0..field.contacts().len() {
             if theta.released().contains(&Locus::Channel(a)) {
                 continue;
             }
-            let stream_gain = loaded.gain(a, &readout);
+            let stream_gain = match (&exact, &executed) {
+                (Some(reading), None) => reading.gain(a, &readout),
+                (None, Some(reading)) => reading.gain(a, &readout),
+                _ => unreachable!("one admitted comparison stream scope"),
+            };
             let ceiling = root_ceiling(&(&stream_gain * &covector_squared));
             for (family, factor) in factors(&theta, a).into_iter().enumerate() {
                 let family_tag = crate::hnn::constitution::Family::Factor(family);
@@ -941,6 +1448,7 @@ impl Word<'_> {
                     opening_column_power: column_power.clone(),
                     opening_dual_bound: dual_bound.clone(),
                     stream_gain: stream_gain.clone(),
+                    stream_scope,
                     covector_squared: covector_squared.clone(),
                 };
                 // This declared positive material metric normalizes the reached combined
@@ -973,10 +1481,11 @@ impl Word<'_> {
             }
         }
         let reaction = if held.action == ContactVariationAction::RealizedFactorTranslation
-            && !steps.is_empty()
+            && (!steps.is_empty() || !linear.is_empty())
         {
-            let reached = steps.iter().map(|s| s.gradient.locus()).collect();
-            let deposit = Deposit::new(&theta, vec![], steps, reached).with_reach(reach(loci));
+            let reached = steps.iter().map(|step| step.gradient.locus())
+                .chain(linear.iter().map(|step| step.locus.locus())).collect();
+            let deposit = Deposit::new(&theta, linear, steps, reached).with_reach(reach(loci));
             Some((cut.bind_comparison(deposit.clone()), deposit))
         } else {
             None
@@ -991,6 +1500,7 @@ impl Word<'_> {
             reading,
             metric,
             action: held.action,
+            receiving_stations,
             reaction,
         })
     }

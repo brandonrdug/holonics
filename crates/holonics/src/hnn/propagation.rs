@@ -803,6 +803,210 @@ pub struct Operands {
     lattice: Option<WordLattice>,
 }
 
+/// The recording declaration that selects a prepared cut's exact port solve. It carries
+/// no incident pressure, clock, state or remainder: those remain the actual Word's inputs.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PreparedRecording {
+    pub ring: usize,
+    pub coordinate: usize,
+    pub lattice: Option<Lattice>,
+}
+
+/// The coefficient preparation performed at this use, not a motion or learning receipt.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PreparationRead {
+    /// The ordinary native constructor built and certified this cut's operands.
+    Built,
+    /// The exact producing inputs and solved charts agreed with the one kept cut.
+    Reused,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct PreparedRingMaterial {
+    standing: Vec<Rat>,
+    passive: ExactRatMatrix,
+    contrast: ExactRatMatrix,
+    slices: Vec<(Vec<Rat>, Vec<Rat>)>,
+    resonator: Option<crate::hnn::ring::ResonatorMaterial>,
+    source: Option<ExactRatMatrix>,
+    symmetry: Option<crate::hnn::paired::PortSymmetry>,
+    pairs: Vec<Option<crate::hnn::moment::PairPort>>,
+    receiving: Option<ExactRatMatrix>,
+    carrier: crate::hnn::receiving::ReceivingCarrier,
+    transport: Rat,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct PreparedContactMaterial {
+    storage: ExactRatMatrix,
+    stiffness: ExactRatMatrix,
+    dissipation: ExactRatMatrix,
+    signature: Option<Vec<bool>>,
+    surface: Option<Rat>,
+}
+
+/// Inputs of the native material read, with the source and receiving relations included
+/// conservatively. No publication label stands in for equality. Statistical tree/population
+/// state is absent from `FieldMaterial` and from this operand constructor.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct PreparedMaterial {
+    rings: Vec<PreparedRingMaterial>,
+    contacts: Vec<PreparedContactMaterial>,
+}
+
+impl PreparedMaterial {
+    fn read(field: &Field, material: &dyn FieldMaterial) -> Self {
+        Self {
+            rings: (0..field.rings().len())
+                .map(|g| PreparedRingMaterial {
+                    standing: material.standing(g).to_vec(),
+                    passive: material.passive_factor(g).clone(),
+                    contrast: material.contrast_port(g).clone(),
+                    slices: material.slices(g).to_vec(),
+                    resonator: material.ring_resonator(g).cloned(),
+                    source: material.source_port(g).cloned(),
+                    symmetry: material.source_symmetry(g).cloned(),
+                    pairs: field.offsets().iter().map(|&o| material.pair_port(g, o).cloned()).collect(),
+                    receiving: material.receiving_map(g).cloned(),
+                    carrier: material.receiving_carrier(g),
+                    transport: material.transport(g),
+                })
+                .collect(),
+            contacts: (0..field.contacts().len())
+                .map(|a| PreparedContactMaterial {
+                    storage: material.contact_storage(a).clone(),
+                    stiffness: material.contact_stiffness(a).clone(),
+                    dissipation: material.contact_dissipation(a).clone(),
+                    signature: material.contact_stiffness_signature(a).map(<[bool]>::to_vec),
+                    surface: material.contact_surface_storage(a).cloned(),
+                })
+                .collect(),
+        }
+    }
+
+    fn matches(&self, field: &Field, material: &dyn FieldMaterial) -> bool {
+        self.rings.iter().enumerate().all(|(g, r)| {
+            r.standing == material.standing(g)
+                && r.passive == *material.passive_factor(g)
+                && r.contrast == *material.contrast_port(g)
+                && r.slices == material.slices(g)
+                && r.resonator.as_ref() == material.ring_resonator(g)
+                && r.source.as_ref() == material.source_port(g)
+                && r.symmetry.as_ref() == material.source_symmetry(g)
+                && r.pairs.iter().zip(field.offsets()).all(|(p, &o)| p.as_ref() == material.pair_port(g, o))
+                && r.receiving.as_ref() == material.receiving_map(g)
+                && r.carrier == material.receiving_carrier(g)
+                && r.transport == material.transport(g)
+        }) && self.contacts.iter().enumerate().all(|(a, c)| {
+            c.storage == *material.contact_storage(a)
+                && c.stiffness == *material.contact_stiffness(a)
+                && c.dissipation == *material.contact_dissipation(a)
+                && c.signature.as_deref() == material.contact_stiffness_signature(a)
+                && c.surface.as_ref() == material.contact_surface_storage(a)
+        })
+    }
+}
+
+#[derive(Clone, Debug)]
+struct PreparedCut {
+    field: Field,
+    material: PreparedMaterial,
+    current: Current,
+    recording: Option<PreparedRecording>,
+    // Only the solved entries this cut actually consumed, not every historical key in Charts.
+    solved: Vec<(ChartKey, ChartWords)>,
+    operands: Operands,
+}
+
+/// One prepared, certified native cut. An unchanged cut reuses its actual solved matrices
+/// and rows; a changed field, material, lift, recording declaration or consumed chart evicts
+/// it before the ordinary constructor runs. This is a derived coefficient representation,
+/// not a retained passage, a fixed model, or a collection of previous cuts. It holds at most
+/// one entry and no current, pressure or recording trajectory beyond the producing lift key.
+///
+/// [agent-inferred] `prepare` preserves each logical Word boundary. In particular it does
+/// not keep a Word's transient remainders alive past their existing release, fuse file-fetch
+/// chunks into receiver sections, or select a pump phase: the actual Word reads its clock.
+/// Charted free resonators currently rebuild, because their chart receipt has no reuse arm;
+/// exact recorded ports and cuts without those resonators can reuse the complete operands.
+#[derive(Clone, Debug, Default)]
+pub struct PreparedOperands {
+    cut: Option<PreparedCut>,
+}
+
+impl PreparedOperands {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Release this derived representation at a publication/rekey boundary. Exact input
+    /// comparison is still mandatory even when a caller already invalidated by an event.
+    pub fn invalidate(&mut self) {
+        self.cut = None;
+    }
+
+    /// The number of prepared cuts, bounded by one; this is not a whole-heap byte bound.
+    pub fn len(&self) -> usize {
+        usize::from(self.cut.is_some())
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.cut.is_none()
+    }
+
+    /// The native charted cut, optionally followed by the recording port's exact re-cut.
+    /// On a hit only exact input equality is read: reused chart certificates report
+    /// `ChartStart::Reused` and zero new steps, never the original cold construction.
+    /// On a miss a failed construction leaves no cached cut and publishes no new Charts.
+    pub fn prepare(
+        &mut self,
+        field: &Field,
+        material: &dyn FieldMaterial,
+        current: &Current,
+        charts: &mut Charts,
+        recording: Option<PreparedRecording>,
+    ) -> Result<(Operands, PreparationRead), HnnError> {
+        if let Some(cut) = &self.cut
+            && cut.field == *field
+            && cut.current == *current
+            && cut.recording == recording
+            && cut.material.matches(field, material)
+            && cut.solved.iter().all(|(key, words)| charts.get(key) == Some(words))
+            && cut.operands.resonators.iter().flatten().all(|r| r.charts().is_empty())
+        {
+            let mut operands = cut.operands.clone();
+            for ring in &mut operands.rings {
+                ring.chart = ring.chart.as_ref().map(ChartReading::reused);
+            }
+            for contact in &mut operands.contacts {
+                contact.chart = contact.chart.as_ref().map(ChartReading::reused);
+            }
+            return Ok((operands, PreparationRead::Reused));
+        }
+        self.invalidate();
+        let mut staged = charts.clone();
+        let mut operands = Operands::at_cut_charted(field, material, current, &mut staged)?;
+        if let Some(recording) = recording {
+            operands.exact_resonator(recording.ring)?;
+        }
+        let solved = operands.rings.iter()
+            .filter_map(|r| Some((r.chart.as_ref()?.key.clone(), r.chart_words()?.clone())))
+            .chain(operands.contacts.iter()
+                .filter_map(|c| Some((c.chart.as_ref()?.key.clone(), c.chart_words()?.clone()))))
+            .collect();
+        self.cut = Some(PreparedCut {
+            field: field.clone(),
+            material: PreparedMaterial::read(field, material),
+            current: current.clone(),
+            recording,
+            solved,
+            operands: operands.clone(),
+        });
+        *charts = staged;
+        Ok((operands, PreparationRead::Built))
+    }
+}
+
 /// **One ring's operands from the constitution**: its admittance and element material at the sheet
 /// classes of its standing contrast `Δ_r = Σ_(a∋r) U_(r←a) q_(other end) − q_r`
 /// ([`Field::standing_contrast`], read from the connection incidence's blocks), under the exact law.
@@ -1067,6 +1271,12 @@ impl Operands {
             .ok_or(HnnError::Unadmitted {
                 reason: "a recording drives a source ring's declared resonator",
             })?;
+        // Prepared recorded operands already carry this exact, unscheduled solve. Its
+        // material and all phase operators are unchanged; keep the same executed matrix
+        // instead of calculating its inverse again at the recording's admission.
+        if declared.schedule().is_none() && declared.charts().is_empty() {
+            return Ok(self.resonators[ring].as_ref().expect("admitted above"));
+        }
         let exact = ResonatorOperands::at_cut(
             ring,
             declared.material(),
@@ -1854,4 +2064,173 @@ pub fn gram(factor: &ExactRatMatrix) -> Result<ExactRatMatrix, HnnError> {
         }
     }
     Ok(ExactRatMatrix::shaped(n, n, values)?)
+}
+
+#[cfg(test)]
+mod prepared_tests {
+    use super::*;
+    use crate::hnn::constitution::{CAMPAIGN_ONE_BUDGET, Constitution};
+    use crate::hnn::field::ConstitutionRead;
+    use crate::hnn::ratio::{Faces, HolonRatio, target_phases};
+    use crate::hnn::receiving::ReceivingPhases;
+    use crate::hnn::ring::ResonatorMaterial;
+    use crate::hnn::tests::support::{contact, encoded, small_field};
+    use crate::hnn::wave::MatchedWave;
+    use crate::hnn::word::{ReceptionCarry, RecordingCarry, Word};
+
+    fn recorded_material(field: &Field) -> Constitution {
+        let n = field.ring(0).width();
+        let identity = ExactRatMatrix::identity(n).unwrap();
+        let resonator = ResonatorMaterial::new(
+            identity.clone(),
+            identity.scaled(&rat(3, 2)),
+            ExactRatMatrix::zero(n, n).unwrap(),
+            None,
+        ).unwrap();
+        let width = field.ring(1).width();
+        let map = ExactRatMatrix::shaped(2 * field.alphabet(), width,
+            (0..2 * field.alphabet()).map(|i| (0..width)
+                .map(|j| if i == j { integer(1) } else { integer(0) }).collect()).collect()
+        ).unwrap();
+        Constitution::initial(field, CAMPAIGN_ONE_BUDGET).unwrap()
+            .with_ring_resonator(field, 0, resonator).unwrap()
+            .with_ports(1, None, None, Some(map)).unwrap()
+    }
+
+    fn opened<'f>(
+        field: &'f Field,
+        operands: Operands,
+        declaration: PreparedRecording,
+        previous: Option<&(ReceptionCarry, RecordingCarry)>,
+    ) -> Word<'f> {
+        let imposed = field.rings().iter().map(|r| vec![Rat::zero(); r.width()]).collect::<Vec<_>>();
+        if let Some((carry, recording)) = previous {
+            let conductances = operands.contacts().iter().map(|c| c.conductance().clone()).collect::<Vec<_>>();
+            let forms = operands.contacts().iter().map(|c| c.forms().0).collect::<Vec<_>>();
+            let resonators = operands.resonators().iter().map(|r| r.as_ref().map(|r| r.material().forms().0)).collect::<Vec<_>>();
+            let change = carry.crossed(&conductances, &forms, &resonators).unwrap();
+            Word::continuing_recorded(field, operands, &change, &imposed, recording).unwrap()
+        } else {
+            let mut word = Word::on_operands(field, operands, imposed).unwrap();
+            word.admit_recording(declaration.ring, declaration.coordinate, declaration.lattice).unwrap();
+            word
+        }
+    }
+
+    /// Same logical Words and actual pressure arrivals, including zero-inflow free evolution,
+    /// produce equal whole readings, ratios, ended motion and recording remainders. Only the
+    /// coefficient-work receipt differs: a hit performs no chart refinement.
+    #[test]
+    fn prepared_recorded_words_preserve_the_native_motion_ratio_and_remainders() {
+        let field = small_field(&[2, 3], vec![contact(0, 1, 2, 0)], 1);
+        let material = recorded_material(&field);
+        let current = Current::at_rest(&field);
+        let phases = ReceivingPhases::declare(&field, &material, &current, &field.receivers()[0]).unwrap();
+        let declaration = PreparedRecording { ring: 0, coordinate: 0, lattice: Some(Lattice::new(32)) };
+        let wave = MatchedWave::new(integer(2), integer(1),
+            (0..16).map(|n| if n % 3 == 0 { integer(0) } else { rat(2 * n - 9, 32) }).collect()
+        ).unwrap();
+        let mut cache = PreparedOperands::new();
+        let (mut cached_charts, mut native_charts) = (Charts::new(), Charts::new());
+        let (mut cached_end, mut native_end) = (None, None);
+        let mut nonzero_remainder = false;
+        for n in 0..wave.len() {
+            let (operands, read) = cache.prepare(&field, &material, &current, &mut cached_charts, Some(declaration)).unwrap();
+            assert_eq!(read, if n == 0 { PreparationRead::Built } else { PreparationRead::Reused });
+            assert_eq!(cache.len(), 1);
+            if n > 0 {
+                assert!(operands.charts().iter().all(|r| r.start == crate::hnn::chart::ChartStart::Reused && r.steps == 0 && r.lattice_steps == 0));
+            }
+            let mut native = Operands::at_cut_charted(&field, &material, &current, &mut native_charts).unwrap();
+            native.exact_resonator(0).unwrap();
+            assert_eq!(cached_charts, native_charts);
+            let mut cached = opened(&field, operands, declaration, cached_end.as_ref());
+            let mut fresh = opened(&field, native, declaration, native_end.as_ref());
+            let cached_anchors = cached.forward_recorded(&phases, &wave, n).unwrap();
+            let fresh_anchors = fresh.forward_recorded(&phases, &wave, n).unwrap();
+            assert_eq!(cached_anchors, fresh_anchors);
+            let faces = |anchors: &[Vec<Rat>]| Faces::of_reads(&anchors.iter()
+                .map(|a| phases.read(&field, &material, &current, a).unwrap()).collect::<Vec<_>>(), phases.grain()).unwrap();
+            let targets = vec![0; cached_anchors.len()];
+            let target = target_phases(&field, current.lift(), phases.ring(), &encoded(&field, &targets)).unwrap();
+            assert_eq!(
+                HolonRatio::compare(faces(&cached_anchors), &targets, &target).unwrap(),
+                HolonRatio::compare(faces(&fresh_anchors), &targets, &target).unwrap(),
+            );
+            let (mut cached_release, native_release) = (cached.released().unwrap(), fresh.released().unwrap());
+            // New/reused coefficient readings explicitly differ; every numerical release agrees.
+            cached_release.charts = native_release.charts.clone();
+            assert_eq!(cached_release, native_release);
+            cached_end = Some((cached.reception_end().unwrap(), cached.recording_carry().unwrap()));
+            native_end = Some((fresh.reception_end().unwrap(), fresh.recording_carry().unwrap()));
+            assert_eq!(cached_end, native_end);
+            nonzero_remainder |= cached_end.as_ref().unwrap().1.remainders().rate.iter().any(|r| !r.is_zero());
+        }
+        assert!(nonzero_remainder, "recording remainder equality is not vacuous");
+        assert!(cached_end.unwrap().1.state().into_iter().flatten().any(|x| !x.is_zero()));
+    }
+
+    /// Equal stamps are not coefficient identity. Each actual parameter, lift, field,
+    /// recording declaration and solved-chart change evicts before native reconstruction.
+    #[test]
+    fn prepared_cut_rebuilds_on_actual_dependencies_and_holds_only_one_entry() {
+        let field = small_field(&[2, 3], vec![contact(0, 1, 2, 0)], 1);
+        let material = recorded_material(&field);
+        let current = Current::at_rest(&field);
+        let declaration = PreparedRecording { ring: 0, coordinate: 0, lattice: Some(Lattice::new(32)) };
+        let mut cache = PreparedOperands::new();
+        let mut charts = Charts::new();
+        assert!(cache.is_empty());
+        assert_eq!(cache.prepare(&field, &material, &current, &mut charts, Some(declaration)).unwrap().1, PreparationRead::Built);
+        assert_eq!(cache.prepare(&field, &material, &current, &mut charts, Some(declaration)).unwrap().1, PreparationRead::Reused);
+        let changed = material.clone().with_channel(0,
+            ConstitutionRead::contact_storage(&material, 0).scaled(&integer(2)),
+            ConstitutionRead::contact_stiffness(&material, 0).clone(),
+            ConstitutionRead::contact_dissipation(&material, 0).clone(),
+        ).unwrap();
+        assert_eq!(changed.commit(), material.commit());
+        assert_eq!(cache.prepare(&field, &changed, &current, &mut charts, Some(declaration)).unwrap().1, PreparationRead::Built);
+        let lifted = Current::at(&field, vec![0.into(), 1.into()]).unwrap();
+        assert_eq!(cache.prepare(&field, &changed, &lifted, &mut charts, Some(declaration)).unwrap().1, PreparationRead::Built);
+        let chart = charts.get(&ChartKey::Ring(1)).unwrap();
+        let replacement = ChartWords::of_matrix(&ExactRatMatrix::identity(chart.rows()).unwrap(), chart.exponent()).unwrap();
+        charts.insert(ChartKey::Ring(1), replacement);
+        assert_eq!(cache.prepare(&field, &changed, &lifted, &mut charts, Some(declaration)).unwrap().1, PreparationRead::Built);
+        let source_changed = changed.clone().with_ports(0, None,
+            Some(ConstitutionRead::source_port(&changed, 0).unwrap().scaled(&integer(2))), None).unwrap();
+        assert_eq!(cache.prepare(&field, &source_changed, &lifted, &mut charts, Some(declaration)).unwrap().1, PreparationRead::Built);
+        let receiving_changed = source_changed.clone().with_ports(1, None, None,
+            Some(ConstitutionRead::receiving_map(&source_changed, 1).unwrap().scaled(&integer(2)))).unwrap();
+        assert_eq!(cache.prepare(&field, &receiving_changed, &lifted, &mut charts, Some(declaration)).unwrap().1, PreparationRead::Built);
+        let transported = receiving_changed.with_transport(0, rat(1, 2)).unwrap();
+        assert_eq!(cache.prepare(&field, &transported, &lifted, &mut charts, Some(declaration)).unwrap().1, PreparationRead::Built);
+        let other_declaration = PreparedRecording { coordinate: 1, ..declaration };
+        assert_eq!(cache.prepare(&field, &transported, &lifted, &mut charts, Some(other_declaration)).unwrap().1, PreparationRead::Built);
+        let other_field = small_field(&[2, 3], vec![contact(0, 1, 1, 0)], 1);
+        let other_material = recorded_material(&other_field);
+        let other_current = Current::at_rest(&other_field);
+        assert_eq!(cache.prepare(&other_field, &other_material, &other_current, &mut charts, Some(declaration)).unwrap().1, PreparationRead::Built);
+        assert_eq!(cache.len(), 1);
+        cache.invalidate();
+        assert!(cache.is_empty());
+        assert_eq!(cache.prepare(&field, &material, &current, &mut charts, Some(declaration)).unwrap().1, PreparationRead::Built);
+        let before = charts.clone();
+        let wrong = PreparedRecording { ring: field.rings().len(), ..declaration };
+        assert!(cache.prepare(&field, &material, &current, &mut charts, Some(wrong)).is_err());
+        assert_eq!(charts, before);
+        assert!(cache.is_empty());
+    }
+
+    #[test]
+    fn charted_free_resonators_rebuild_their_own_receipts() {
+        let field = small_field(&[2, 3], vec![contact(0, 1, 2, 0)], 1);
+        let material = recorded_material(&field);
+        let current = Current::at_rest(&field);
+        let mut cache = PreparedOperands::new();
+        let mut charts = Charts::new();
+        for _ in 0..2 {
+            assert_eq!(cache.prepare(&field, &material, &current, &mut charts, None).unwrap().1, PreparationRead::Built);
+        }
+        assert_eq!(cache.len(), 1);
+    }
 }

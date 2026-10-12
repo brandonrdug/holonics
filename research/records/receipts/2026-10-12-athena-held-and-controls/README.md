@@ -22,3 +22,8 @@ and were never started; the earlier mechanical no-publication/replay checks rema
 [Local integration provenance](CONTROLS_LOCAL_INTEGRATION.json) binds the exact preserved producer
 artifacts. No source, native, core or formal validation was repeated. No raw generated text,
 reference text, PCM or native checkpoint is committed here.
+
+Zero imposed acoustic pressure denotes free evolution of the retained medium.
+The finite two-utterance controls do not establish broad speech capability or
+architecture incapability. I was deferred when varied corpus exposure and the
+library audit took priority; the already active X read completed intact.

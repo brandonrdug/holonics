@@ -365,6 +365,18 @@ impl<'c> Word<'c> {
         wave: &MatchedWave,
         sample: usize,
     ) -> Result<TickBalance, HnnError> {
+        self.receive_recorded_with(wave, sample, None)
+    }
+
+    /// Advance a differential beside the same actually staged pressure tick. The hook
+    /// observes the native executed midpoint; it does not issue a second passage or
+    /// replace the recording by an unforced homogeneous tick.
+    pub(crate) fn receive_recorded_with(
+        &mut self,
+        wave: &MatchedWave,
+        sample: usize,
+        hook: Option<&mut super::TickHook<'_>>,
+    ) -> Result<TickBalance, HnnError> {
         let ring = self
             .recording
             .as_ref()
@@ -392,7 +404,7 @@ impl<'c> Word<'c> {
         if let Some(recording) = self.recording.as_mut() {
             recording.staged = Some(incident.clone());
         }
-        let balance = self.tick();
+        let balance = self.tick_with(hook);
         if let Some(recording) = self.recording.as_mut() {
             recording.staged = None;
             // A refusal inside the tick may follow its junction's publication: the Word is broken.
@@ -539,6 +551,23 @@ impl<'c> Word<'c> {
         opening: &WordOpening,
         recording: RecordingOpening<'_>,
     ) -> Result<Self, HnnError> {
+        Self::open_received_recorded_prepared(field, constitution, current, moment,
+            charts, opening, recording, None)
+    }
+
+    /// Recorded reception through one bounded prepared coefficient representation.
+    /// Input, source moments, actual clocks and recording state are still read fresh.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn open_received_recorded_prepared(
+        field: &'c Field,
+        constitution: &impl ConstitutionRead,
+        current: &Current,
+        moment: &SourceMoment,
+        charts: &mut Charts,
+        opening: &WordOpening,
+        recording: RecordingOpening<'_>,
+        prepared: Option<&mut crate::hnn::propagation::PreparedOperands>,
+    ) -> Result<Self, HnnError> {
         let ring = match recording {
             RecordingOpening::Bind { ring, .. } => ring,
             RecordingOpening::Continue(carry) => carry.ring,
@@ -549,6 +578,27 @@ impl<'c> Word<'c> {
                 reason: "the recording occupies its source port: no moment imposes there",
             });
         }
+        if let RecordingOpening::Continue(recorded) = recording {
+            let WordOpening::Received { carry, absorption: Absorption::Nothing } = opening else {
+                return Err(HnnError::Unadmitted {
+                    reason: "a recording continues on its carried motion, absorbing nothing",
+                });
+            };
+            if carry.ticks != recorded.ticks {
+                return Err(HnnError::Unadmitted { reason: "a recording continues at its own clock" });
+            }
+        }
+        let operands = match prepared {
+            Some(prepared) => {
+                let (coordinate, lattice) = match recording {
+                    RecordingOpening::Bind { coordinate, lattice, .. } => (coordinate, lattice),
+                    RecordingOpening::Continue(carry) => (carry.coordinate(), carry.lattice()),
+                };
+                prepared.prepare(field, constitution, current, charts,
+                    Some(crate::hnn::propagation::PreparedRecording { ring, coordinate, lattice }))?.0
+            }
+            None => Operands::at_cut_charted(field, constitution, current, charts)?,
+        };
         match recording {
             RecordingOpening::Bind {
                 ring,
@@ -556,7 +606,7 @@ impl<'c> Word<'c> {
                 lattice,
             } => {
                 let mut word =
-                    Self::open_received(field, constitution, current, moment, charts, opening)?;
+                    Self::open_received_storage(field, storage, operands, opening)?;
                 word.admit_recording(ring, coordinate, lattice)?;
                 Ok(word)
             }
@@ -575,7 +625,6 @@ impl<'c> Word<'c> {
                         reason: "a recording continues at its own clock",
                     });
                 }
-                let operands = Operands::at_cut_charted(field, constitution, current, charts)?;
                 let contacts = operands.contacts();
                 let conductances: Vec<Rat> =
                     contacts.iter().map(|c| c.conductance().clone()).collect();

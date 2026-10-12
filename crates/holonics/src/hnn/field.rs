@@ -947,6 +947,102 @@ pub enum End {
     To,
 }
 
+/// The contact law's declared geometric participation, not a claim that its differential is
+/// nonzero at every lift. A null interface has no cross-ring channel coordinates;
+/// its local reflected ports, participation weights and delay remain in the Word.
+/// It is not a declaration deleting the whole contact. At exponent zero the
+/// attenuation is exactly one and its quadrance return is exactly zero; a nonzero exponent
+/// retains the quadrance in that law, including its possible stationary or dormant fibres.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ContactGeometry {
+    NullInterface,
+    ConstantAttenuation,
+    QuadranceAttenuation,
+}
+
+/// The producing passage owner whose specialization a consumer requests. A ring Word's source
+/// port may carry paired symmetry; that fact alone does not construct a paired carrier or a
+/// cross-medium passage.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PassageComposition {
+    RingWord,
+    PairedCarrier,
+    CrossMedium,
+}
+
+/// A recording boundary read from an actual continuing recording carry. This records its source
+/// identity and clock, not a certificate of a pressure differential or of a material return.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RecordingScope {
+    pub ring: usize,
+    pub coordinate: usize,
+    pub ticks: usize,
+}
+
+/// The specialization selected by the ordinary ring Word consumer. Its contact geometry,
+/// loaded resonators and paired *source ports* are derived from the producing declaration and
+/// material. An optional recording carry identifies the externally driven ring; its trajectory
+/// is the recording boundary's, while the other rings are the free apparatus. This report does
+/// not establish which eligible material directions a particular comparison actually reaches.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RingWordSpecialization {
+    contacts: Vec<ContactGeometry>,
+    resonator_rings: Vec<usize>,
+    free_apparatus_rings: Vec<usize>,
+    paired_source_ports: Vec<usize>,
+    recording: Option<RecordingScope>,
+}
+
+impl RingWordSpecialization {
+    pub fn contacts(&self) -> &[ContactGeometry] {
+        &self.contacts
+    }
+
+    pub fn resonator_rings(&self) -> &[usize] {
+        &self.resonator_rings
+    }
+
+    /// Rings outside the immutable recording boundary, eligible for the ordinary ring Word's
+    /// apparatus variation. Eligibility does not assert a nonzero covector or landed update.
+    pub fn free_apparatus_rings(&self) -> &[usize] {
+        &self.free_apparatus_rings
+    }
+
+    pub fn paired_source_ports(&self) -> &[usize] {
+        &self.paired_source_ports
+    }
+
+    pub fn recording(&self) -> Option<&RecordingScope> {
+        self.recording.as_ref()
+    }
+
+    /// Refuse an application's claimed composition when this producing owner has not joined it.
+    /// Paired source-port symmetry does not satisfy a claim of the whole paired composition.
+    pub fn admit_composition(&self, requested: PassageComposition) -> Result<(), HnnError> {
+        if requested != PassageComposition::RingWord {
+            return Err(HnnError::Unadmitted {
+                reason: "a ring Word specialization does not certify a paired or cross-medium composition",
+            });
+        }
+        Ok(())
+    }
+
+    /// An opt-in geometric requirement, checked against the declared law. Null and constant
+    /// interfaces remain valid specializations; they cannot silently satisfy a different claim.
+    pub fn admit_contact_geometry(
+        &self,
+        contact: usize,
+        requested: ContactGeometry,
+    ) -> Result<(), HnnError> {
+        if self.contacts.get(contact) != Some(&requested) {
+            return Err(HnnError::Unadmitted {
+                reason: "the requested contact geometry is absent from this ring Word specialization",
+            });
+        }
+        Ok(())
+    }
+}
+
 /// [definition] **A pair contact**, checked. See the module header.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Contact {
@@ -1034,6 +1130,16 @@ impl Contact {
         &self.channel
     }
 
+    pub fn geometry(&self) -> ContactGeometry {
+        if self.channel.is_empty() {
+            ContactGeometry::NullInterface
+        } else if self.exponent.is_zero() {
+            ContactGeometry::ConstantAttenuation
+        } else {
+            ContactGeometry::QuadranceAttenuation
+        }
+    }
+
     /// The realified coordinates the matching `ι_(a,end)` selects, in channel order.
     pub fn selection(&self, end: End) -> Vec<usize> {
         self.channel
@@ -1090,6 +1196,9 @@ pub struct Field {
     loops: Vec<Vec<usize>>,
     complex: CellComplex,
     connection: ConnectionIncidence,
+    /// A declared null interface is a contact cell but not a nonzero connection transport.
+    /// Nonempty contacts retain their declaration order in the physical connection.
+    connection_edges: Vec<Option<usize>>,
     sources: Vec<usize>,
     offsets: Vec<usize>,
     alphabet: usize,
@@ -1182,7 +1291,7 @@ impl Field {
             .map(|(index, cycle)| loop_contacts(index, cycle, &contacts))
             .collect::<Result<Vec<_>, _>>()?;
         let complex = build_complex(rings.len(), &contacts, &loop_cells)?;
-        let connection = build_connection(&rings, &contacts)?;
+        let (connection, connection_edges) = build_connection(&rings, &contacts)?;
         let loops = declared.loops.clone();
         if declared.sources.is_empty() {
             return Err(HnnError::NoSource);
@@ -1281,6 +1390,7 @@ impl Field {
             loops,
             complex,
             connection,
+            connection_edges,
             sources,
             offsets,
             alphabet: declared.alphabet,
@@ -1347,6 +1457,48 @@ impl Field {
     /// The receivers' declared letter family ([`Field::with_letter_family`]).
     pub fn letter_family(&self) -> &crate::hnn::receiving::FeatureFamily {
         &self.letters
+    }
+
+    /// Read the selected ring Word's specialization from its actual declaration and material.
+    /// A recording scope, when supplied, comes from an executed recording carry. This checks
+    /// its incidence and coordinate; the Word's own continuation checks its operands and clock.
+    /// Neither check turns a scope report into evidence of a nonzero material response.
+    pub fn ring_word_specialization(
+        &self,
+        material: &impl ConstitutionRead,
+        recording: Option<&crate::hnn::word::RecordingCarry>,
+    ) -> Result<RingWordSpecialization, HnnError> {
+        let recording = recording
+            .map(|carry| {
+                let ring = carry.ring();
+                if !self.sources.contains(&ring)
+                    || self.rings.get(ring).is_none_or(|r| carry.coordinate() >= r.width())
+                    || material.ring_resonator(ring).is_none()
+                {
+                    return Err(HnnError::Unadmitted {
+                        reason: "the recording scope must name a loaded source ring and its coordinate",
+                    });
+                }
+                Ok(RecordingScope {
+                    ring,
+                    coordinate: carry.coordinate(),
+                    ticks: carry.ticks(),
+                })
+            })
+            .transpose()?;
+        Ok(RingWordSpecialization {
+            contacts: self.contacts.iter().map(Contact::geometry).collect(),
+            resonator_rings: (0..self.rings.len())
+                .filter(|&ring| material.ring_resonator(ring).is_some())
+                .collect(),
+            free_apparatus_rings: (0..self.rings.len())
+                .filter(|&ring| recording.as_ref().is_none_or(|scope| scope.ring != ring))
+                .collect(),
+            paired_source_ports: self.sources.iter().copied()
+                .filter(|&ring| material.source_symmetry(ring).is_some())
+                .collect(),
+            recording,
+        })
     }
 
     /// The port chart the rings read.
@@ -1492,12 +1644,14 @@ impl Field {
         Ok(&self.located_capacity)
     }
 
-    /// The contact-hop distance between two rings, when joined.
+    /// The physical channel-hop support distance between two rings, when joined. This is an
+    /// upper support cone, not evidence of a nonzero transfer under the executed material.
     pub fn distance(&self, from: usize, to: usize) -> Option<usize> {
         self.distances[from][to]
     }
 
-    /// The front's first epoch at a ring: `min_(g∈𝒮) dist(g, ring)`.
+    /// The support cone's first epoch at a ring: `min_(g∈𝒮) dist(g, ring)`. The actual source
+    /// transfer, its kernel and its rank belong to the receiving law at its declared cut.
     pub fn first_epoch(&self, ring: usize) -> Option<usize> {
         self.sources
             .iter()
@@ -1759,17 +1913,45 @@ impl Field {
 
     /// [definition] **The field's block connection incidence `d_A`** (design (a), "The one object";
     /// addition 2, review F4), built once at the declaration: ring `g` is a vertex carrying its
-    /// realified nodes `ℚ^(2d_g)`, and contact `a = (g→h)` an edge whose transport is the partial
+    /// realified nodes `ℚ^(2d_g)`, and a nonempty contact `a = (g→h)` an edge whose transport is the partial
     /// isometry `T_a = U_aᵀ = ι_(a,g) ι_(a,h)ᵀ` from ring `h`'s nodes to ring `g`'s, so
     /// `(d_A q)_a = U_aᵀ q_h − q_g` (Lean `Holon/Complex.blockIncidence`). [agent-inferred] The
     /// design writes the block at the contact's `to` end, `U_a q_g − q_h`; the owner's orientation
     /// reads it at the `from` end, which agrees with [`Field::complex`]'s `∂₁` at the identity
-    /// matching. Its underlying complex is the field's 1-skeleton, so `∂∘∂ = 0` is kept; a declared
+    /// matching. Its underlying complex is the physical-channel part of the field's 1-skeleton,
+    /// so `∂∘∂ = 0` is kept. Declared null interfaces remain cells in [`Field::complex`] but have
+    /// no connection edge: [`Self::contact_transport`] returns `None` for them. A declared
     /// loop whose channels carry every node of its base ring is flat, and its covariant face
     /// coboundary composes with `d_A` to zero (`block_flat_closed`). Its consumer is the contrast
     /// map ([`Field::contrast`]), which reads its blocks.
     pub fn connection(&self) -> &ConnectionIncidence {
         &self.connection
+    }
+
+    /// The connection edge of a nonempty declared contact. A null interface has no physical
+    /// edge; its absence is not a zero transport passed to the connection owner's nonzero law.
+    pub fn contact_connection_edge(&self, contact: usize) -> Option<usize> {
+        self.connection_edges.get(contact).copied().flatten()
+    }
+
+    /// A contact's actual nonzero physical connection block, or `None` for a declared null
+    /// interface (and for an index outside this field). Contact indices and physical connection
+    /// edge indices are distinct where the declaration includes a null interface.
+    pub fn contact_transport(&self, contact: usize) -> Option<&ExactRatMatrix> {
+        self.connection.transport(self.contact_connection_edge(contact)?)
+    }
+
+    /// Admit a declared topological circuit as a physical connection circuit. Each returned
+    /// pair is (physical edge, along its orientation). A circuit traversing a null interface
+    /// has no such transport or holonomy; it is refused rather than silently shortened.
+    pub fn connection_circuit(&self, index: usize) -> Result<Vec<(usize, bool)>, HnnError> {
+        let cycle = self.loops.get(index).ok_or(HnnError::Loop { index })?;
+        loop_contacts(index, cycle, &self.contacts)?.into_iter().map(|(contact, along)| {
+            let edge = self.contact_connection_edge(contact).ok_or(HnnError::Unadmitted {
+                reason: "a circuit through a null interface has no physical connection holonomy",
+            })?;
+            Ok((edge, along))
+        }).collect()
     }
 
     /// [definition] **The contrast map at a ring** (design (a), "Sheet classes"), read from the
@@ -1809,17 +1991,20 @@ impl Field {
             }
         }
         let mut contrast: Vec<Rat> = values[ring].iter().map(|x| -x).collect();
-        let (sources, targets) = (self.connection.sources(), self.connection.targets());
         for &a in &self.incident[ring] {
-            let block = self.connection.transport(a).ok_or(HnnError::Shape {
+            if self.contacts[a].channel.is_empty() {
+                continue;
+            }
+            let block = self.contact_transport(a).ok_or(HnnError::Shape {
                 what: "a contact's block of the connection incidence",
                 expected: self.contacts.len(),
                 found: a,
             })?;
-            let carried = if sources[a] == ring {
-                block.apply(values[targets[a]])?
+            let (source, target) = self.contacts[a].ends();
+            let carried = if source == ring {
+                block.apply(values[target])?
             } else {
-                block.transpose()?.apply(values[sources[a]])?
+                block.transpose()?.apply(values[source])?
             };
             for (x, y) in contrast.iter_mut().zip(carried) {
                 *x += y;
@@ -1850,11 +2035,12 @@ impl Field {
             .iter()
             .enumerate()
             .filter_map(|(index, cycle)| {
-                let cells = loop_contacts(index, cycle, &self.contacts).ok()?;
-                cells
-                    .iter()
-                    .all(|(_, along)| *along)
-                    .then(|| (cells.iter().map(|(a, _)| *a).collect(), cycle[0]))
+                let cells = self.connection_circuit(index).ok()?;
+                if cells.iter().any(|(_, along)| !along) {
+                    return None;
+                }
+                let edges = cells.iter().map(|(edge, _)| *edge).collect();
+                Some((edges, cycle[0]))
             })
             .collect()
     }
@@ -2541,11 +2727,26 @@ fn build_complex(
     )?)
 }
 
-/// The block connection incidence of the declared rings and contacts ([`Field::connection`]): each
-/// contact's block the 0/1 matrix of `U_aᵀ = ι_(a,from) ι_(a,to)ᵀ`, `2d_from × 2d_to`.
-fn build_connection(rings: &[Ring], contacts: &[Contact]) -> Result<ConnectionIncidence, HnnError> {
+/// The physical block connection incidence ([`Field::connection`]): each nonempty contact's
+/// block is `U_aᵀ = ι_(a,from) ι_(a,to)ᵀ`, `2d_from × 2d_to`. A null interface is still a declared
+/// contact cell but not a physical connection edge. The partial index map keeps those identities
+/// distinct instead of weakening `ConnectionIncidence::blocks`'s nonzero-transport admission.
+fn build_connection(
+    rings: &[Ring], contacts: &[Contact],
+) -> Result<(ConnectionIncidence, Vec<Option<usize>>), HnnError> {
     let dimensions: Vec<usize> = rings.iter().map(Ring::width).collect();
-    let transports = contacts
+    let physical: Vec<&Contact> = contacts.iter().filter(|contact| !contact.channel.is_empty()).collect();
+    let mut next_edge = 0;
+    let edges = contacts.iter().map(|contact| {
+        if contact.channel.is_empty() {
+            None
+        } else {
+            let edge = next_edge;
+            next_edge += 1;
+            Some(edge)
+        }
+    }).collect();
+    let transports = physical
         .iter()
         .map(|contact| {
             let (rows, columns) = (dimensions[contact.from], dimensions[contact.to]);
@@ -2563,15 +2764,17 @@ fn build_connection(rings: &[Ring], contacts: &[Contact]) -> Result<ConnectionIn
             })
         })
         .collect::<Result<Vec<_>, _>>()?;
-    Ok(ConnectionIncidence::blocks(
+    let connection = ConnectionIncidence::blocks(
         dimensions,
-        contacts.iter().map(|contact| contact.from).collect(),
-        contacts.iter().map(|contact| contact.to).collect(),
+        physical.iter().map(|contact| contact.from).collect(),
+        physical.iter().map(|contact| contact.to).collect(),
         transports,
-    )?)
+    )?;
+    Ok((connection, edges))
 }
 
-/// Breadth-first contact-hop distances between every pair of rings.
+/// Breadth-first physical channel-hop distances between every pair of rings. Declared null
+/// interfaces remain in the complex, but their zero connection block carries no physical hop.
 fn hop_distances(rings: usize, contacts: &[Contact]) -> Vec<Vec<Option<usize>>> {
     (0..rings)
         .map(|start| {
@@ -2584,6 +2787,9 @@ fn hop_distances(rings: usize, contacts: &[Contact]) -> Vec<Vec<Option<usize>>> 
                 let mut next = Vec::new();
                 for &ring in &frontier {
                     for contact in contacts {
+                        if contact.channel.is_empty() {
+                            continue;
+                        }
                         for (here, there) in
                             [(contact.from, contact.to), (contact.to, contact.from)]
                         {

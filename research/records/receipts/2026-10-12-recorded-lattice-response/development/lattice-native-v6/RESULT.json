@@ -1,0 +1,16 @@
+{
+  "base": "51ed2c737c779b8a657e1c4625c830be7c5b3ba5",
+  "development_projection_ms": 180000,
+  "deadline_ms": 180000,
+  "basis": "first changed-join development fixture: fixed180000ms including test compilation; largest prelaunch build116023ms, v1 check13297ms; not a future suite forecast",
+  "compiler_jobs": 4,
+  "ceiling_bytes": 8589934592,
+  "lease_inode": 55954599,
+  "exit": 0,
+  "source_unchanged": true,
+  "wall_ns": 39778923428,
+  "peak_bytes": 4115865600,
+  "children_maxrss_KiB": 3896788,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "bd9d0413b5675b644bd403706780d04796e5d1e746e266947de9d5c022d3e712"
+}

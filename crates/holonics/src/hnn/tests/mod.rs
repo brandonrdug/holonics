@@ -44,3 +44,5 @@ mod strands;
 pub(crate) mod support;
 mod wave_digital;
 mod word;
+mod source_scope;
+mod recorded_restart;

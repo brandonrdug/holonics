@@ -613,6 +613,9 @@ pub(crate) fn newton_schulz_step(
 /// fallback when neither reaches the certified regime).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ChartStart {
+    /// No refinement was executed: a prepared cut reused this exact operator and solved
+    /// chart's existing certificate. This is distinct from re-certifying a warm start.
+    Reused,
     Warm,
     Transpose,
     Exact,
@@ -632,6 +635,20 @@ pub struct ChartReading {
     /// operator on the chart's lattice"); zero wherever the exact step fits.
     pub lattice_steps: u32,
     pub start: ChartStart,
+}
+
+impl ChartReading {
+    /// Read an unchanged prepared coefficient without charging its earlier construction
+    /// again. The certificate and target belong to that identical operator/chart pair;
+    /// no new Newton–Schulz step or warm-start certificate was computed here.
+    pub(crate) fn reused(&self) -> Self {
+        Self {
+            steps: 0,
+            lattice_steps: 0,
+            start: ChartStart::Reused,
+            ..self.clone()
+        }
+    }
 }
 
 /// [definition] **Which operator a chart inverts**: a ring's `I − ½K_r`, or a contact's `m_a` at the

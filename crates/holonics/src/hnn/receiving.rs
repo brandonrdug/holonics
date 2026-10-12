@@ -10,6 +10,10 @@
 //! over the word, and reports that rank (review C7). A nonlinear declaration instead reads the
 //! exact differential at zero motion and publishes `RankScope::TangentAtRest`. This is a local
 //! dimension reading; it certifies neither global nonlinear observability nor a later motion.
+//! The declaring rank is aggregate across source *opening storage*. [`ReceivingPhases::source_transfer`]
+//! reports each source separately with its null fibre and refuses to relabel this entrance as
+//! recorded pressure. A declared graph cone bounds support; a comparison's actual material return
+//! and publication are different readings owned by their producing Word and deposit.
 //!
 //! ```text
 //! a_j = [x_(p+j−1), …, x_p, x_(p−1), …]_D        phase j's address: the epoch's earlier targets, then the active suffix address
@@ -1461,6 +1465,100 @@ pub enum RankScope {
     TangentAtRest,
 }
 
+/// The entrance whose source-relative map is being requested. Opening storage is a basis in
+/// the source ring at the Word's opening. Recorded pressure instead enters the recording
+/// circulator at actual ticks; it is not an opening-storage column. The declaring receiver
+/// implements only the former. A pressure request must use its own executed recording law.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SourceInjection {
+    OpeningStorage,
+    RecordedPressure,
+}
+
+/// A single source's map to the declared receiving ring's anchors, before the receiving map R,
+/// tree or population. For the linear exact law, H_g = stack_e(Π_R Φ_e B_g). For a nonlinear
+/// law this is D F(0) B_g, scoped to rest. It holds the finite read's null fibre explicitly.
+///
+/// These are not the executed lattice Word's pressure columns, a certificate of future
+/// invisibility, or evidence that a comparison changed any material locus. A graph path is
+/// merely an upper support bound; another source's rank cannot supply this source's reading.
+/// The map is one transient cut's reading; a changed material requires a newly produced reading.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SourceAnchorTransfer {
+    source: usize,
+    receiver: usize,
+    current: Current,
+    epochs: Range<usize>,
+    scope: RankScope,
+    map: ExactRatMatrix,
+    rank: usize,
+    kernel: Vec<Vec<Rat>>,
+}
+
+impl SourceAnchorTransfer {
+    pub fn source(&self) -> usize {
+        self.source
+    }
+
+    pub fn receiver(&self) -> usize {
+        self.receiver
+    }
+
+    pub fn injection(&self) -> SourceInjection {
+        SourceInjection::OpeningStorage
+    }
+
+    /// The geometric lift used by the declaring exact operands. The Word's section ticks below
+    /// are relative to its opening; this receipt does not invent an absolute pressure clock.
+    pub fn current(&self) -> &Current {
+        &self.current
+    }
+
+    pub fn epochs(&self) -> Range<usize> {
+        self.epochs.clone()
+    }
+
+    pub fn rank_scope(&self) -> RankScope {
+        self.scope
+    }
+
+    pub fn map(&self) -> &ExactRatMatrix {
+        &self.map
+    }
+
+    pub fn rank(&self) -> usize {
+        self.rank
+    }
+
+    pub fn kernel(&self) -> &[Vec<Rat>] {
+        &self.kernel
+    }
+
+    /// Null only at this read and declared scope. The source can remain dormant and become
+    /// visible to another admitted section, material or future passage.
+    pub fn is_null(&self) -> bool {
+        self.rank == 0
+    }
+
+    /// A consumer may request a source-specific rank; null/dormant sources remain valid when
+    /// it requests zero. This is not a universal requirement that each output depend on each input.
+    pub fn admit_minimum_rank(&self, required: usize) -> Result<(), HnnError> {
+        if self.rank < required {
+            return Err(HnnError::Unadmitted {
+                reason: "the required source-specific anchor rank is not supplied by this injection",
+            });
+        }
+        Ok(())
+    }
+
+    /// Return an anchor covector through this source's declared injection map. A comparison
+    /// on R's face must first use its actual R transpose. This return is to opening storage,
+    /// not to constitutive material and not a publication receipt.
+    pub fn pull_back(&self, anchor_covector: &[Rat]) -> Result<Vec<Rat>, HnnError> {
+        self.map.transpose()?.apply(anchor_covector).map_err(Into::into)
+    }
+}
+
 /// A source-relative receiving view of the stationary three-ring chain. The coefficients are
 /// the contact/element elimination, not fitted receiving rows. Its key includes the producing
 /// field, exact operands and section clocks. It reads after all four crossings have executed.
@@ -2119,6 +2217,71 @@ impl ReceivingPhases {
         constitution: &impl ConstitutionRead,
         current: &Current,
     ) -> Result<usize, HnnError> {
+        Ok(self.storage_anchor_map(field, constitution, current, field.sources())?.rank()?)
+    }
+
+    /// The per-source receiving read at this exact declaring cut, never an aggregate-source
+    /// rank relabeled as pressure sensitivity. Its anchors and section ticks are this receiver's.
+    /// Recorded pressure has a different entrance and is explicitly refused by this owner.
+    pub fn source_transfer(
+        &self,
+        field: &Field,
+        constitution: &impl ConstitutionRead,
+        current: &Current,
+        source: usize,
+        injection: SourceInjection,
+    ) -> Result<SourceAnchorTransfer, HnnError> {
+        if !field.sources().contains(&source) {
+            return Err(HnnError::Unadmitted {
+                reason: "a source-relative transfer names a declared source ring",
+            });
+        }
+        if injection != SourceInjection::OpeningStorage {
+            return Err(HnnError::Unadmitted {
+                reason: "recorded pressure requires its executed recording injection, not opening-storage observability",
+            });
+        }
+        let nonlinear = field.rings().iter().enumerate().any(|(ring, _)| {
+            constitution.ring_resonator(ring).is_some_and(|law| law.saturation().is_some())
+        });
+        let (scope, map) = if nonlinear {
+            let whole = self.tangent_at_rest(field, constitution, current)?;
+            let start: usize = field.sources().iter().take_while(|&&ring| ring != source)
+                .map(|&ring| field.ring(ring).width()).sum();
+            let width = field.ring(source).width();
+            let map = ExactRatMatrix::shaped(
+                whole.rows(), width,
+                (0..whole.rows()).map(|row| {
+                    whole.row(row).expect("a declared tangent row")[start..start + width].to_vec()
+                }).collect(),
+            )?;
+            (RankScope::TangentAtRest, map)
+        } else {
+            (RankScope::Linear, self.storage_anchor_map(field, constitution, current, &[source])?)
+        };
+        let rank = map.rank()?;
+        let kernel = map.kernel_basis()?;
+        Ok(SourceAnchorTransfer {
+            source,
+            receiver: self.ring,
+            current: current.clone(),
+            epochs: self.epochs(),
+            scope,
+            map,
+            rank,
+            kernel,
+        })
+    }
+
+    /// The exact opening-storage basis map, with the requested source blocks in caller order.
+    /// This is the common producer for aggregate and source-relative linear rank readings.
+    fn storage_anchor_map(
+        &self,
+        field: &Field,
+        constitution: &impl ConstitutionRead,
+        current: &Current,
+        sources: &[usize],
+    ) -> Result<ExactRatMatrix, HnnError> {
         if let Some(ring) = (0..field.rings().len()).find(|&ring| {
             constitution
                 .ring_resonator(ring)
@@ -2131,7 +2294,7 @@ impl ReceivingPhases {
         }
         let operands = Operands::exact_at_cut(field, constitution, current)?;
         let mut columns: Vec<Vec<Rat>> = Vec::new();
-        for &source in field.sources() {
+        for &source in sources {
             for coordinate in 0..field.ring(source).width() {
                 let mut storage: Vec<Vec<Rat>> = field
                     .rings()
@@ -2151,7 +2314,7 @@ impl ReceivingPhases {
                 .map(|row| columns.iter().map(|column| column[row].clone()).collect())
                 .collect(),
         )?;
-        Ok(matrix.rank()?)
+        Ok(matrix)
     }
 
     /// The exact differential `D F(0)` of the anchor map from source storage, with every interior

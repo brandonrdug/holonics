@@ -87,7 +87,7 @@ use crate::hnn::HnnError;
 use crate::hnn::encoding::Encoded;
 use crate::hnn::chart::{ChartReading, Remainders, carry};
 use crate::hnn::constitution::{
-    Constitution, DepositReading, FactorStep, LandmarkStep, Lattice, LinearStep, Locus, Reach,
+    Constitution, DepositReading, FactorStep, LandmarkStep, Lattice, LinearStep, Locus, Reach, Sample,
 };
 use crate::hnn::field::{ConstitutionRead, Current, Field, Ring};
 use crate::hnn::keys::KeyLocation;
@@ -2184,6 +2184,19 @@ impl WorldPort {
             extent: self.extent,
         })
     }
+}
+
+/// The receiving normal law's reached samples from its actual producing reads. A read's
+/// covector has the ratio-gradient sign, so the normal sample carries its negative as descent.
+/// One-hot comparisons need no mass reconstruction beyond their existing native face contract.
+/// Soft observed-face consumers attach the actual produced masses before publication.
+pub(crate) fn receiving_normal_samples(reads: &[(Vec<Rat>, Vec<Rat>)]) -> Vec<Sample> {
+    reads.iter().map(|(feature, gradient)| Sample {
+        weight: Rat::one(),
+        feature: feature.clone(),
+        covector: gradient.iter().map(|value| -value).collect(),
+        masses: None,
+    }).collect()
 }
 
 /// [definition; agent-inferred, October 12; the ring columns record §5f, §5h, §5m; R6's M2b] **A recorded

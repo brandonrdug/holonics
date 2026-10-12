@@ -1,0 +1,83 @@
+{
+  "checked_utc": "2026-10-12T20:13:52.008970+00:00",
+  "canonical_premerge": "9e27b5a80683a2f8adf707f2b9b4d7539085b632",
+  "science_commit": "4a91b59e5ade792ab94bd6a4436a9d92f02e7f5a",
+  "development_evidence_commit": "8e9559a0c7573309ebbcd747c15e3298e1ced219",
+  "matching_full_suite_seal": "648c44a2fc6b2c5e0ef6a3c0c775ae7c9ae9a1d5",
+  "merge_base": "a4a9b02570622d9d023c45c01bc56b7bbc433e8f",
+  "source_extent": {
+    "reference": "VERIFIED_SOURCE.json",
+    "reference_sha256": "32c3a2780535133cd99a6809a83e5c6ce4c9e63f15bb6a8c09ef60de2bdb9990",
+    "files": 400,
+    "actual_file_hash_mismatches": [],
+    "complete_tracked_rust_and_native_extent_equals_science": true,
+    "v12_source_equals_v11": true,
+    "lean_cuda_accelerator_configuration_and_gate_equal_premerge": true,
+    "changed_rust_files": 26
+  },
+  "validation": {
+    "required_gate": "v11 workspace/all-target, guard lints, 77 doctests passed",
+    "recorded_tests_passed": 30,
+    "bounded_input_tests_passed": 7,
+    "full_library": {
+      "passed": 1424,
+      "failed": 0,
+      "ignored": 3,
+      "wall_ns": 453694059549,
+      "cgroup_peak_bytes": 1136111616,
+      "child_maxrss_KiB": 1037144,
+      "deadline_ms": 540000,
+      "measured_over_projected": "453694059549/540000000000"
+    },
+    "v11_wall_ns": 149533664729,
+    "v11_peak_bytes": 4075864064,
+    "reused_v10": "source-scope six, prepared-cache three, post-observation exact-budget one at unchanged owner hashes; failed overall v10 preserved",
+    "sanitized_indexed_files_checked": 61,
+    "sanitized_hash_or_size_mismatches": [],
+    "new_native_or_formal_runs": 0
+  },
+  "preservation": {
+    "prior_canonical_receipts_and_fluid_documents_byte_checked": [
+      "docs/HOLONIC_FLUID_CONSTRUCTION.md",
+      "research/records/2026-10-06_COMPLEX_FLUID_RECEIVERS_RETAIN_HIDDEN_STRETCHING_AND_MOVING_BOUNDARY_WORK.md",
+      "research/records/2026-10-09_A_SMOOTH_FORCED_SHEAR_CROSSES_THE_COMPUTATION_RECEIVER_WITHOUT_A_SINGULARITY.md",
+      "research/records/receipts/2026-10-12-athena-held-and-controls/CONTROLS_LOCAL_INTEGRATION.json",
+      "research/records/receipts/2026-10-12-athena-held-and-controls/LOCAL_INTEGRATION.json",
+      "research/records/receipts/2026-10-12-athena-held-and-controls/T-control.json",
+      "research/records/receipts/2026-10-12-athena-held-and-controls/X-20261012-control.json",
+      "research/records/receipts/2026-10-12-checkpoint-local-integration/source_extent.json",
+      "research/records/receipts/2026-10-12-complex-ns-documentation-integration/PROVENANCE.json",
+      "research/records/receipts/2026-10-12-feedback-chart-local-integration/formal/kernel_validation.json",
+      "research/records/receipts/2026-10-12-feedback-chart-local-integration/native/result.json",
+      "research/records/receipts/2026-10-12-feedback-chart-local-integration/native/terminal.txt",
+      "research/records/receipts/2026-10-12-feedback-chart-local-integration/source_extent.json",
+      "research/records/receipts/2026-10-12-recorded-closure-local-integration/formal/kernel_validation.json",
+      "research/records/receipts/2026-10-12-recorded-closure-local-integration/native/result.json",
+      "research/records/receipts/2026-10-12-recorded-closure-local-integration/native/terminal.txt",
+      "research/records/receipts/2026-10-12-ring-material-adjoint-accepted/ACCEPTED_HANDOFF.v1.json",
+      "research/records/receipts/2026-10-12-ring-material-adjoint-accepted/CURRENT_VALIDATION.json",
+      "research/records/receipts/2026-10-12-ring-material-adjoint-accepted/EXPORT_CONTROL.v1.json",
+      "research/records/receipts/2026-10-12-ring-material-adjoint-accepted/EXPORT_RECEIPT.v1.json",
+      "research/records/receipts/2026-10-12-ring-material-adjoint-accepted/FRAMEWORK_RESOURCE_CLASSIFICATION.v3.json",
+      "research/records/receipts/2026-10-12-ring-material-adjoint-accepted/JOIN.json",
+      "research/records/receipts/2026-10-12-ring-material-adjoint-accepted/ring-material-adjoint-native-20261012.tar.gz",
+      "research/records/receipts/2026-10-12-source-contact-local-integration/native/result.json",
+      "research/records/receipts/2026-10-12-source-contact-local-integration/native/terminal.txt"
+    ],
+    "all_prior_current_construction_headings_retained": true,
+    "conflict_resolution": "retain both branches current construction/record routes; preserve completed T/X and deferred I, add free-evolution interpretation without stale queued wording",
+    "historical_failed_and_incomplete_receipts": "retained with original grades"
+  },
+  "accepted_scope": "conditional recorded executed straight-through contact response, current and delayed covectors, joint receiving/contact translation and canonical/rounded opening rebase, callback-free blind continuation, prepared coefficients/DeclaringFace reuse, null physical-edge/LockChart joins, bounded backing input and explicit future forgetting",
+  "outstanding": [
+    "complete-packet ingress and phase join",
+    "complete-packet corpus learning acceptance",
+    "actual full 29-class held-response cost and exposure",
+    "useful transcription",
+    "active-J cold restoration",
+    "general incident-pressure sensitivity",
+    "general other-material-family transport",
+    "new formal or device acceptance"
+  ],
+  "ownership": "canonical local Git/evidence only; producer retains implementation and single native lane; no remote push, destructive cleanup or source changes beyond exact sealed merge"
+}

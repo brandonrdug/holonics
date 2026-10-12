@@ -300,12 +300,11 @@ fn rekeying_moves_only_the_phase_class() {
 #[test]
 fn the_channel_is_a_partial_isometry_with_its_transpose_as_reverse() {
     let field = chorded_field();
-    let connection = field.connection();
     let mut draw = super::support::Draw::new(3);
     for (a, contact) in field.contacts().iter().enumerate() {
         let (g, h) = contact.ends();
         let (wg, wh) = (field.ring(g).width(), field.ring(h).width());
-        let block = connection.transport(a).unwrap();
+        let block = field.contact_transport(a).unwrap();
         assert_eq!((block.rows(), block.columns()), (wg, wh));
         let transpose = block.transpose().unwrap();
         assert_eq!(

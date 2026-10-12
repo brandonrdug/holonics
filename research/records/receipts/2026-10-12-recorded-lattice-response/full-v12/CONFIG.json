@@ -1,0 +1,10 @@
+{
+  "development_projection_ms": 540000,
+  "deadline_ms": 540000,
+  "basis": "accepted unchanged full-suite491506ms plus conservative4threads times measured affected execution4120+680+160+70ms =511626ms; round upper to540000ms once; immutablev11 source reused without rebuilding a second checkout",
+  "compiler_jobs": 4,
+  "test_threads": 4,
+  "ceiling_bytes": 8589934592,
+  "source_commit": "4a91b59e5ade792ab94bd6a4436a9d92f02e7f5a",
+  "evidence_commit": "8e9559a0c7573309ebbcd747c15e3298e1ced219"
+}

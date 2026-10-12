@@ -4480,8 +4480,6 @@ struct LockChart {
 impl LockChart {
     /// The chart read from the field's connection incidence.
     fn of(field: &Field) -> Result<Self, HnnError> {
-        let connection = field.connection();
-        let (sources, targets) = (connection.sources(), connection.targets());
         let mut rows = Vec::with_capacity(field.rings().len());
         for (r, ring) in field.rings().iter().enumerate() {
             let width = ring.width();
@@ -4489,16 +4487,22 @@ impl LockChart {
                 .map(|rho| BTreeMap::from([((r, rho), -Rat::one())]))
                 .collect();
             for &a in field.incident(r) {
-                let block = connection.transport(a).ok_or(HnnError::Shape {
+                // A declared null interface has no physical connection edge or off-diagonal
+                // contrast term. Preserve the ring's own -I/reflected apparatus response.
+                if field.contact(a).width() == 0 {
+                    continue;
+                }
+                let block = field.contact_transport(a).ok_or(HnnError::Shape {
                     what: "a contact's block of the connection incidence",
                     expected: field.contacts().len(),
                     found: a,
                 })?;
                 // `Δ_r += T_a q_(t a)` at the `from` end, `Δ_r += T_aᵀ q_(s a)` at the `to` end.
-                let (forward, other) = if sources[a] == r {
-                    (true, targets[a])
+                let (source, target) = field.contact(a).ends();
+                let (forward, other) = if source == r {
+                    (true, target)
                 } else {
-                    (false, sources[a])
+                    (false, source)
                 };
                 let (extent, reach) = if forward {
                     (block.rows(), block.columns())

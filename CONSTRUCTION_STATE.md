@@ -17,6 +17,37 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October 12 recorded lattice response, bounded native accepted.** The
+[current construction](research/records/2026-10-12_RECORDED_LATTICE_CONTACT_RESPONSE_PRESERVES_THE_COMMON_MEDIUM.md)
+joins actual executed contact columns, immutable recording continuation,
+canonical momentum rebase and the complete-full-tick native consumer. The
+bounded corpus adapter now consumes this path and supplied post-blind
+counterparts. Joint receiving-map bootstrap from zero consumes the same
+comparison and native certificate. The immutable development snapshot passed
+28 recorded controls, including a matched supplied-pressure intervention:
+from identical bootstrapped material and carry, actual receiving features,
+logits, total covectors and applied receiving/contact translations differ.
+This is finite pressure influence in the named synthetic consumer, not emitted
+class usefulness. The earlier contact-only later-section equality remains a
+failed receipt. The corrected null physical-edge/lock-chart join then passed
+six source-scope controls, and the required gate passed check/lints/77 doctests.
+The earlier affected input batch passed four and failed three because an empty
+recorded arrival still imposed another source's symbolic unit clock. Its
+corrected caller then passed all seven bounded input tests and 30 recorded
+tests, with check/lints/77 doctests at the same immutable source. The
+[sealed receipt](research/records/receipts/2026-10-12-recorded-lattice-response/README.md)
+preserves the failed snapshots. Full library regression passed 1,424 tests,
+zero failures and three ignored at the same science extent.
+The old phased consumer, incident-pressure transfer, arbitrary packet shape,
+active-J cold restoration, content capacity and useful output retain separate
+obligations. No broad training or device acceptance is claimed.
+
+The local join binds science `4a91b59e`, complete development evidence `8e9559a0c`
+and full-suite seal `648c44a2f` to the exact checked Rust extent. Lean and CUDA
+remain unchanged. Complete-packet corpus learning is not accepted: the ingress
+and phase join, actual full-field cost/exposure and useful transcription remain
+explicit construction work.
+
 **October 12 complex-fluid/computation documentation join.** The authored October 6 and October 9
 NS records are recovered from their preserved history and joined to the
 [current fluid guide](docs/HOLONIC_FLUID_CONSTRUCTION.md#10-forced-fluid-motion-and-its-computation-receiver).

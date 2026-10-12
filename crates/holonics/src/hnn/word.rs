@@ -1914,11 +1914,22 @@ impl<'c> Word<'c> {
         charts: &mut Charts,
         opening: &WordOpening,
     ) -> Result<Self, HnnError> {
-        let WordOpening::Received { carry, absorption } = opening else {
-            return Self::open_charted(field, constitution, current, moment, charts);
-        };
         let storage = moment.open_storage(field, constitution, current)?;
         let operands = Operands::at_cut_charted(field, constitution, current, charts)?;
+        Self::open_received_storage(field, storage, operands, opening)
+    }
+
+    /// The same reception law on a coefficient cut already constructed and certified
+    /// by its native owner. This never keeps a Word, input, clock or transient remainder.
+    pub(crate) fn open_received_storage(
+        field: &'c Field,
+        storage: Vec<Vec<Rat>>,
+        operands: Operands,
+        opening: &WordOpening,
+    ) -> Result<Self, HnnError> {
+        let WordOpening::Received { carry, absorption } = opening else {
+            return Self::on_operands(field, operands, storage);
+        };
         let change = match absorption {
             Absorption::Complete => {
                 let rings = field.rings().len();
