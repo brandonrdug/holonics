@@ -224,9 +224,11 @@ struct PendingSlot {
     /// A recorded refine's exterior passage ([`RecordedPassage`]): what a successor reads the same recorded
     /// passage from.
     recorded: Option<RecordedPassage>,
-    /// Whether the slot was read after the resident's own releases entered its strands
-    /// ([`Reference::commit_release`]): such a read compares only a returned exterior consequence.
-    after_releases: bool,
+    /// Whether the slot's release was committed ([`Reference::commit_release`]): its read decided an action.
+    committed: bool,
+    /// The exterior consequence returned to this slot ([`Reference::return_consequence`]): an arrival that entered
+    /// the slot's own strand after its read, the only target a generating resident compares the slot against.
+    returned: Option<crate::hnn::encoding::Encoded>,
 }
 
 /// [definition; agent-inferred] **The refine's read, kept for its compare** (module header, "The
@@ -251,7 +253,8 @@ impl Clone for PendingSlot {
             reception: self.reception,
             moment: self.moment,
             recorded: self.recorded.clone(),
-            after_releases: self.after_releases,
+            committed: self.committed,
+            returned: self.returned.clone(),
         }
     }
 }
@@ -633,14 +636,14 @@ pub struct Resident {
     /// transport for it and refuse while it is held, as for a participating World.
     recording: Option<crate::hnn::word::RecordingCarry>,
     /// [definition; agent-inferred, October 12; R6's M3] **The releases this resident committed as arrivals**
-    /// ([`Reference::commit_release`]). A slot read after one entered reads a strand holding the resident's own
-    /// emissions, so it compares only a returned exterior consequence (R6: "feeding the field's own decoded label back
-    /// and grading it as independent truth would be self-echo, and is refused"). No route admits a returned
-    /// consequence yet, so such a slot compares nothing: this is a generation-only output adapter, not a coupled
-    /// generation-and-learning loop. Slots read before the first release still compare, and comparisons staged before
-    /// it still deposit. A resident holding a release refuses to save, since the count is not serialized. The guard
-    /// records when a read occurred, not a target's origin: a target's independence from the resident's emissions is a
-    /// trusted caller boundary (a caller can rebuild an emitted label as an earlier slot's target).
+    /// ([`Reference::commit_release`]). Once one has entered, the resident is generating, and every slot compares only
+    /// against the exterior consequence returned to it ([`Reference::return_consequence`]: an arrival that entered the
+    /// slot's own strand after its read), never against a caller's label, which may be the resident's own emission (R6:
+    /// "feeding the field's own decoded label back and grading it as independent truth would be self-echo, and is
+    /// refused"; "a teaching comparison then uses only an actually returned receiver consequence at its own section").
+    /// Genuine correction after an action stays learnable through that route. Comparisons staged before the first
+    /// release still deposit. That a returned consequence is exterior is the caller's declaration, the trusted boundary
+    /// that remains. A resident holding a release refuses to save, since the count is not serialized.
     generated: u64,
     /// The reverse control of the ring columns record §5: the rings' parts read from the reverse
     /// sweep even on an exact Word. Tests only.
@@ -2343,7 +2346,8 @@ impl Reference {
                     ReadSource::Joint(_) | ReadSource::Empty => None,
                 },
                 recorded: recorded_passage,
-                after_releases: resident.generated > 0,
+                committed: false,
+                returned: None,
             },
         );
         // The word ran: its end is the motion the next refine opens on, and the motion every
@@ -2464,12 +2468,55 @@ impl Reference {
         Ok(slot.ratio.against(&resident.constitution, &kept.faces, &[])?.faces)
     }
 
+    /// [definition; agent-inferred, October 12; R6's M3, "a teaching comparison then uses only an actually returned
+    /// receiver consequence at its own section"] **Return an exterior consequence to a slot**: `cells`, declared by the
+    /// caller as the world's return after the slot's read (the trusted boundary), enters the slot's own strand as its
+    /// next arrival through the existing driven arrival (`ingest`), and is bound to the slot as the one target it
+    /// compares against while the resident is generating. Refused with nothing moved when the slot is unknown, has no
+    /// strand, already holds a consequence, or the aeon awaits its close; an arrival refused before publication
+    /// restores the strand's moment, as [`Self::commit_release`] does.
+    pub fn return_consequence(
+        &self,
+        resident: &mut Resident,
+        pending: PendingId,
+        cells: &crate::hnn::encoding::Encoded,
+    ) -> Result<IngestReturn, HnnError> {
+        resident.issuer.admit(&pending)?;
+        let slot = resident.pending.get(&pending).ok_or(HnnError::UnknownHandle {
+            handle: Handle::Pending(pending),
+        })?;
+        if slot.returned.is_some() {
+            return Err(HnnError::Unadmitted { reason: "a slot's consequence is returned once" });
+        }
+        let strand = slot.moment.ok_or(HnnError::Unadmitted {
+            reason: "a consequence returns to the slot's own strand, and the slot read none",
+        })?;
+        if resident.aeon.awaiting {
+            return Err(HnnError::AeonAwaitingClose);
+        }
+        let kept = resident.moments.get(&strand).cloned();
+        let (_, ingested) = match self.ingest(resident, Some(&strand), cells) {
+            Ok(entered) => entered,
+            Err(error) => {
+                if let Some(moment) = kept {
+                    resident.moments.entry(strand).or_insert(moment);
+                }
+                return Err(error);
+            }
+        };
+        if let Some(slot) = resident.pending.get_mut(&pending) {
+            slot.returned = Some(cells.clone());
+        }
+        Ok(ingested)
+    }
+
     /// [definition; agent-inferred, October 12; R6's M3, "the joined-decoder-to-continuation authority"] **Commit a
     /// region's release as the strand's next driven arrival.** The release is read from the slot's blind combined face
     /// ([`Self::release_faces`]: its own kept read at the contemporary constitution with the landmark tree, no
     /// target known), its one region's face, by the class-release law ([`ClassRelease`]). A slot without that read is
-    /// refused, with no read substituted. The slot is consumed, so no comparison grades the read
-    /// that decided the emission.
+    /// refused, with no read substituted. The slot stays open and committed: no comparison grades it against a caller's
+    /// label, only against the exterior consequence returned to it ([`Self::return_consequence`]), which is how a
+    /// failed action is learned from. A caller that awaits no consequence discards it.
     /// - `Released` with a class the entrance's declared incidence enters: that class's label enters the strand
     ///   `strand` (or founds it) through the existing driven arrival (`ingest`). Slots read afterwards compare only a
     ///   returned exterior consequence (`Resident::generated`).
@@ -2482,7 +2529,8 @@ impl Reference {
     /// own refusals, the sibling synchronization, the recorded-lift check), it discards the open and restores the
     /// `Current`, and the strand's moment is restored here, so the resident reads as before. A strand this commit
     /// would have founded consumes the handle it was issued. A refusal after `ingest` publishes (the address
-    /// register's clock check, an internal shape) follows `ingest`'s own disposition. The caller closes an aeon whose
+    /// register's clock check, an internal shape) follows `ingest`'s own disposition; since the emission then stands in
+    /// the strand, the resident is marked generating all the same. The caller closes an aeon whose
     /// clock the arrival carries out, as for any ingest.
     ///
     /// [`ClassRelease`]: crate::hnn::prediction::ClassRelease
@@ -2517,11 +2565,21 @@ impl Reference {
             Some(Some(label)) => {
                 let encoded = entrance.admit(&resident.field, &[vec![label]]).map_err(HnnError::from)?;
                 let kept = strand.and_then(|id| resident.moments.get(id).cloned().map(|moment| (*id, moment)));
+                let open = resident.moments.len();
                 let (moment, ingested) = match self.ingest(resident, strand, &encoded[0]) {
                     Ok(entered) => entered,
                     Err(error) => {
-                        if let Some((id, moment)) = kept {
-                            resident.moments.entry(id).or_insert(moment);
+                        if let Some((id, moment)) = &kept {
+                            resident.moments.entry(*id).or_insert_with(|| moment.clone());
+                        }
+                        // A refusal after the arrival published leaves the emission in the strand: the resident is
+                        // generating all the same, so input and generation are marked together.
+                        let moved = match &kept {
+                            Some((id, moment)) => resident.moments.get(id) != Some(moment),
+                            None => resident.moments.len() > open,
+                        };
+                        if moved {
+                            resident.generated += 1;
                         }
                         return Err(error);
                     }
@@ -2532,7 +2590,10 @@ impl Reference {
             Some(None) => CommittedArrival::Undeclared,
             None => CommittedArrival::Held,
         };
-        resident.pending.remove(&pending);
+        // The slot stays open, committed: it compares only against the consequence returned to it.
+        if let Some(slot) = resident.pending.get_mut(&pending) {
+            slot.committed = true;
+        }
         Ok(ReleaseCommit { release, commit, arrival })
     }
 
@@ -3784,11 +3845,12 @@ impl ExecutionPort for Reference {
             .ok_or(HnnError::UnknownHandle {
                 handle: Handle::Pending(pending),
             })?;
-        // [agent-inferred, October 12; R6's M3] A read taken after the resident's own releases entered compares only a
-        // returned exterior consequence, and none is admitted.
-        if slot.after_releases {
+        // [agent-inferred, October 12; R6's M3, the returned consequence] A generating resident, or a slot whose release
+        // was committed, compares a slot only against the exterior consequence returned to it
+        // (`Reference::return_consequence`): never against a caller's label, which may be the resident's own emission.
+        if (resident.generated > 0 || slot.committed) && slot.returned.as_ref() != Some(target) {
             return Err(HnnError::Unadmitted {
-                reason: "a slot read after the resident's own releases compares only a returned exterior consequence, and none is admitted",
+                reason: "a generating resident compares a slot only against the exterior consequence returned to it",
             });
         }
         field.admit(target)?;

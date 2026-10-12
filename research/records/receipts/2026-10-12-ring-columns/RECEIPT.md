@@ -369,3 +369,13 @@ outputs (all holds, then `2, 2`) are corrected history.
 | Read | Deadline | Measured | Result |
 |---|---|---|---|
 | `the_first_loop_wave_path_separation`, `--nocapture`, at the lossless boundary and then at the founded transport (`first_loop/separation.txt`, opening storages elided; exact in the full log) | 900 s | 65.09 s (the first, lossless-only read: 33.83 s) | passed; the ratios, contrasts, next-hits and per-region leaders of record §5p at both transports |
+
+## The returned consequence (record §5o) and the drift's placement (record §5p)
+
+| Read | Deadline | Measured | Result |
+|---|---|---|---|
+| the guard, failed-action and generation tests, `--nocapture` (`returned/reads.txt`) | 600 s | 18.26 s | 3 passed. The guard test's first run failed: its second return to a slot met the aeon its first return had carried out. The test now closes it, and the slot's own refusals are checked before the aeon |
+| recording, news-face, port, encoding, enforcement, reference and correspondence modules (`returned/modules.txt`) | 1,200 s | 430.21 s | 85 passed, 2 ignored (the measurements) |
+| gate 1 (`returned/gate_tail.txt`) | 900 s | check 4,685 ms, lints 11,599 ms, doctests 14,304 ms | ok |
+
+The drift's placement in record §5p reads the saved founded-transport log of `383169f2c`; it is not a new run.

@@ -1093,24 +1093,27 @@ the next character, and no use. The decisive comparison (J, T, X and I on held u
   returned as `ReleaseCommit` (release, commit, `CommittedArrival`). A released class with no declared label enters
   nothing, and a hold emits nothing.
 
-**The self-echo guard** (R6: "feeding the field's own decoded label back and grading it as independent truth would
-be self-echo, and is refused"). There was no owner. [agent-inferred] The guard is by slot, not by value: a slot read
-after the resident's own releases entered its strands (`PendingSlot::after_releases`, from `Resident::generated`)
-compares only a returned exterior consequence. A value guard would not suffice, because a caller can rebuild an
-identical target from the same labels.
-- No route admits a returned consequence yet, so such a slot compares nothing. This is a generation-only output
-  adapter, not a coupled generation-and-learning loop: learning from a failed generated action is unavailable.
-- Slots read before the first release still compare, and comparisons staged before it still deposit (preexisting
-  feedback is not barred).
+**The returned consequence and the self-echo guard** (R6: "feeding the field's own decoded label back and grading it
+as independent truth would be self-echo, and is refused"; "a teaching comparison then uses only an actually returned
+receiver consequence at its own section"). [agent-inferred, October 12] The guard is by the target's provenance.
+- **The deciding slot stays open.** `commit_release` keeps the slot, marked committed.
+- **The returned consequence.** `Reference::return_consequence(resident, slot, cells)` enters the caller's declared
+  exterior return into the slot's own strand, as its next arrival through the existing driven arrival, and binds it
+  to the slot. It is returned once; a slot without a strand or an aeon awaiting its close is refused with nothing
+  moved; a refusal before publication restores the strand's moment.
+- **The compare.** On a generating resident (or for a committed slot), `compare` admits a slot only against the
+  consequence returned to it. A caller's label is refused, including an earlier slot's and the slot's own emission.
+  So a failed action is learned from: the slot that decided the emission is graded against what came back and
+  deposits. Comparisons staged before the first release still deposit.
+- **The trusted boundary that remains.** That a returned consequence is exterior is the caller's declaration;
+  `Encoded` carries no origin. What the library enforces is that a target must enter the strand, at the slot's own
+  section, after the slot's read.
+- Corrected history (Epime a28fa916, 2a04e277, 1c59d0d0):
+  - `52605852c` refused every comparison on a generating resident.
+  - `8bc893933` guarded by the slot's read time (`after_releases`). Post-generation slots refused all correction,
+    and an earlier slot's target could be an emission rebuilt by the caller.
+  - Both are superseded. The withdrawn claims were "generation deposits nothing" and "all self-echo excluded".
 - A resident holding a release refuses to save, since the count is not serialized.
-- **The trusted boundary** (Epime 1c59d0d0). The guard records when a read occurred, not where a target came from.
-  It blocks new reads of a strand that holds emissions. It does not refuse a caller who rebuilds an emitted label as
-  the target of a slot read before the release (`entrance.admit(field, &[vec![label]])`), because `Encoded` and
-  `compare` carry no exterior-or-emitted origin. A target's independence is therefore a trusted caller boundary, not
-  a checked one. Not all self-echo is excluded.
-- Corrected (Epime a28fa916, 2a04e277). The first version (`52605852c`) refused every comparison on a generating
-  resident, including independent feedback read before its releases. It also claimed "a generating resident deposits
-  nothing", though an earlier-staged comparison still deposited. Both are withdrawn.
 
 **Refusals** (corrected, Epime a28fa916, 2a04e277: the first version promised an unchanged resident on any refused
 arrival while calling the mutating `ingest`, which discards an existing strand on its refusal).
@@ -1128,11 +1131,16 @@ arrival while calling the mutating `ingest`, which discards an existing strand o
 **Acceptance (asserted; `the_first_loop_generates_its_releases_and_reads_their_edit_fibre`)**, on J1's joined field:
 - **A stale read is refused.** A read kept from before a deposit has its release refused, and the slot stays open.
 - **Every generated region commits.** It yields an arrival of exactly one cell, an undeclared class or a hold.
-- **The guard holds.** After a release has entered, a later slot's compare is refused and the save is refused
-  (`the_first_loop_generates_its_releases_and_reads_their_edit_fibre`). A slot read before the release still
-  compares and deposits (`a_committed_release_refuses_before_anything_moves_and_guards_by_slot`).
+- **The guard holds** (`a_committed_release_refuses_before_anything_moves_and_guards_by_provenance`).
+  - Once a release has entered, no slot compares against a caller's label, an earlier slot included.
+  - A consequence returned to a slot is the one target it compares against and deposits from, and is returned once.
+  - At the boundary with nothing open, a resident that has not generated saves; a generating one is refused for that
+    reason.
+- **A failed action is learned from** (`a_failed_action_is_learned_from_through_its_returned_consequence`). The
+  deciding slot is refused against its own emission, and compares and deposits against the different character the
+  world returned. The deposit reaches the material, and the constitution's commit moves.
 - **The preflight holds.** A strand of another source incidence is refused before the release is read, and the strand
-  and the slot are kept (`a_committed_release_refuses_before_anything_moves_and_guards_by_slot`).
+  and the slot are kept.
 - **The edit fibre's splits** satisfy `M + S + I = |emitted|` and `M + S + D = |transcript|` at the least total.
 
 **The actual output, whole and as it is** (`m3/loop_combined.txt`; the releases read the combined face, and each run's
@@ -1152,9 +1160,8 @@ pressure is one contiguous schedule whose recorded ring equals the standalone po
 - Corrected history: with the wave face alone (`m3/generation.txt`) the same runs gave all holds (7 deletions) and
   `2, 2`.
 
-**What this does not claim.** It is the mechanism, on a fixture, and shows no use. Generation teaches nothing: a
-slot read after the resident's releases compares nothing until a returned-consequence route exists, so learning
-from a failed generated action is unavailable. The edit fibre is an exterior count, not a placement or a learner's
+**What this does not claim.** It is the mechanism, on a fixture, and shows no use. Generation teaches only through
+returned consequences, which the caller declares exterior. The edit fibre is an exterior count, not a placement or a learner's
 target. The class release certifies the singleton action family, not the correctness of the next class.
 
 ## 5p. The wave path's failure is missing context separation, located at the strand's moment
@@ -1223,6 +1230,30 @@ transport; the same receipt, third part). Nothing measurable changes on the wave
 contrasts are of the same order. The cause of contexts 0 and 1's non-separation is not located. That the audio's
 tail holds them apart is not supported by the carrier energies (region 0, `49139/1048576`; region 4,
 `31805/524288`), so it is not claimed.
+
+**Where the remaining drift arises: downstream of the open** (from the same founded read's full log; no new run).
+At pass 7 the text ring's opening storages of same-context regions `k` and `k + 4` agree to relative binary order
+`2^-29`, `2^-28`, `2^-29` and `2^-32` (`|s_k − s_(k+4)|² / |s_k|²`), so the source injects the same context. Yet
+their carriers differ by `|Δf|²` of `223467/1048576`, `96879/2097152`, `1625/131072` and `102603/4194304`. The drift
+within a context therefore enters after the open. What persists there across Words is the carried interior at ring
+0 (the reception carry, `Reception::Carry(Absorption::Nothing)`) and the recording's state. Each is a second
+aggregate of history that the source transport does not govern. Which of the two carries it is not yet read.
+
+**The owners traced** (read-only, before any contact change). No existing owner carries the last transition into the
+wave path.
+- The offset moment is a whole-history (or `ρ`-weighted) aggregate by design. The read indexed at the last raw cell
+  was retired (`hnn::moment`, the window-free open). At the founded `ρ₀` its pair table is about the newest pair, and
+  the cycle's rule depends on the last character alone. So offset 1 cannot add separation here: inferred, and
+  consistent with the read above.
+- The pair outputs are founded at zero (`e_ρ = 0`) and learn only through the receiving map.
+- The helical code's pairing (`σ`, the duplex, the dyad) is consumed by `hnn::paired` and the repair decoders, not on
+  the resident or recorded path. It refuses offsets, leaky counts and transports below one.
+- The text ring keeps no state between Words: each Word imposes the moment, and the ring's clock is class-blind on
+  one prime period.
+- Brandon's September 29 lens places order in residues and relative phases, not in offset tables. It is realized in
+  `hnn::prediction`'s station reads (`P^(1+j+age)` over coprime periods), not in the resident path.
+- The ordered context the combined face reads lives in the landmark tree's address register, which the Word never
+  reads.
 
 **What this does not claim.** It is one fixture, one cycle and one recording, and `ρ₀` is this field's founding
 (period 5, its lattice). The audio's own part is not separated. Changing the joined field's founding is a

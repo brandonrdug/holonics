@@ -1243,6 +1243,8 @@ fn the_first_loop_generates_its_releases_and_reads_their_edit_fibre() {
                 CommittedArrival::Held => assert!(committed.release.emitted.is_none()),
             }
             commits.push(committed);
+            // The committed slot stays open for a returned consequence; this evaluation awaits none.
+            reference.discard(&mut resident, Handle::Pending(id)).unwrap();
         }
         // The recording's clock read every segment once: the cursor equals the regions read, and the recorded ring is
         // the standalone port driven by the same contiguous pressure for as many ticks.
@@ -1281,17 +1283,18 @@ fn the_first_loop_generates_its_releases_and_reads_their_edit_fibre() {
     assert_eq!(closes, vec![2], "the third emitted label crosses lift 5 and the aeon closes");
 }
 
-/// **A committed release refuses before anything moves, and its guard is by slot** (R6's M3; Epime a28fa916,
+/// **A committed release refuses before anything moves, and its guard is by the target's provenance** (R6's M3; Epime a28fa916,
 /// 2a04e277). On J1's joined field:
 /// - a strand whose source incidence is not the entrance's is refused before the release is read: the strand and the
 ///   slot are kept, and nothing is generated;
 /// - a read kept from before a deposit is stale: its release is refused, and the slot stays open;
-/// - once a release has entered, a slot read before it still compares and deposits (preexisting feedback is not
-///   barred), and a slot read after it is refused;
+/// - once a release has entered, no slot compares against a caller's label, an earlier one included; a consequence
+///   returned to a slot enters its strand and is the one target it compares against and deposits from, returned
+///   once;
 /// - at a boundary with nothing open or staged, a resident that has not generated saves, and a generating one is
 ///   refused for that reason.
 #[test]
-fn a_committed_release_refuses_before_anything_moves_and_guards_by_slot() {
+fn a_committed_release_refuses_before_anything_moves_and_guards_by_provenance() {
     use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
     use crate::hnn::reference::CommittedArrival;
     let field = joined_recording_field();
@@ -1362,26 +1365,52 @@ fn a_committed_release_refuses_before_anything_moves_and_guards_by_slot() {
     let (earlier, _) = reference.refine_recorded_with(&mut resident, &strand, &phases, &wave, from, None).unwrap();
     from += per_slot;
     let mut entered = false;
+    let mut committed = Vec::new();
     for _ in 0..8 {
         let (id, _) = reference.refine_recorded_with(&mut resident, &strand, &phases, &wave, from, None).unwrap();
         from += per_slot;
-        if let CommittedArrival::Entered { .. } =
-            reference.commit_release(&mut resident, id, &entrance, Some(&strand)).unwrap().arrival
-        {
+        let arrival = reference.commit_release(&mut resident, id, &entrance, Some(&strand)).unwrap().arrival;
+        committed.push(id);
+        if let CommittedArrival::Entered { .. } = arrival {
             entered = true;
             break;
         }
     }
     assert!(entered, "a release enters within eight regions");
     let (later, _) = reference.refine_recorded_with(&mut resident, &strand, &phases, &wave, from, None).unwrap();
+    // A generating resident compares no slot against a caller's label, an earlier slot included.
+    for slot in [later, earlier] {
+        assert!(matches!(
+            reference.compare(&mut resident, slot, &characters[0]),
+            Err(HnnError::Unadmitted { reason }) if reason.contains("returned to it")
+        ));
+    }
+    // A consequence returned to the earlier slot enters its strand and is the one target it compares against.
+    let returned = reference.return_consequence(&mut resident, earlier, &characters[1]).unwrap();
+    if returned.forward.carry_out {
+        let admitted = resident.admitted().to_vec();
+        reference.close_aeon(&mut resident, &admitted).unwrap();
+    }
     assert!(matches!(
-        reference.compare(&mut resident, later, &characters[0]),
-        Err(HnnError::Unadmitted { reason }) if reason.contains("after the resident's own releases")
+        reference.compare(&mut resident, earlier, &characters[0]),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("returned to it")
     ));
-    let (staged, _) = reference.compare(&mut resident, earlier, &characters[1]).expect("a slot read before the release compares");
+    let (staged, _) = reference.compare(&mut resident, earlier, &characters[1]).expect("the returned consequence compares");
     reference.deposit(&mut resident, staged).expect("and deposits");
+    let returned = reference.return_consequence(&mut resident, later, &characters[0]).unwrap();
+    if returned.forward.carry_out {
+        let admitted = resident.admitted().to_vec();
+        reference.close_aeon(&mut resident, &admitted).unwrap();
+    }
+    assert!(matches!(
+        reference.return_consequence(&mut resident, later, &characters[1]),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("returned once")
+    ));
     // At the same boundary as before (nothing open or staged), the generating resident's save is refused for that.
     reference.discard(&mut resident, Handle::Pending(later)).unwrap();
+    for id in committed {
+        reference.discard(&mut resident, Handle::Pending(id)).unwrap();
+    }
     assert!(matches!(
         resident.continuing_state(text),
         Err(HnnError::ContinuingState { what }) if what.contains("generating resident")
@@ -1533,4 +1562,91 @@ fn separation_read(founded: bool, offsets: Vec<usize>) {
             }
         }
     }
+}
+
+/// **A failed action is learned from through its returned consequence** (R6's M3, "a teaching comparison then uses
+/// only an actually returned receiver consequence at its own section"). On J1's joined field a resident is taught two
+/// characters, then generates one region: its release is committed and the slot stays open. The world returns the
+/// actual next character, which enters the strand, and the slot that decided the emission compares against it and
+/// deposits. Compared against its own emission instead, the slot is refused.
+#[test]
+fn a_failed_action_is_learned_from_through_its_returned_consequence() {
+    use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
+    use crate::hnn::reference::CommittedArrival;
+    let field = joined_recording_field();
+    let (audio, text) = (1, 2);
+    let d = field.ring(audio).period() as usize;
+    let resonator =
+        ResonatorMaterial::of_parametron(&cycle(d, vec![Rat::one(); d], vec![integer(2); d]), &rat(1, 8), None).unwrap();
+    let theta = Constitution::initial(&field, 1 << 40).unwrap().with_ring_resonator(&field, audio, resonator).unwrap();
+    let current = Current::at_rest(&field);
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let reference = Reference::new(64, u64::MAX).with_reception(Reception::Carry(Absorption::Nothing));
+    let entrance = DrivenEntrance::found(&field, text, BoundaryIncidence::declared(vec![1, 2, 3, 4]).unwrap()).unwrap();
+    let per_slot = phases.junction_steps() - 1;
+    let bind = RecordingDeclaration { ring: audio, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    let label = |l: usize| -> Encoded { entrance.admit(&field, &[vec![l]]).unwrap().remove(0) };
+    let mut samples: Vec<Rat> = (0..(6 * per_slot) as i64).map(|n| rat((n * 7919 % 4001) - 2000, 1 << 15)).collect();
+    samples.extend(std::iter::repeat_n(Rat::zero(), 8 * per_slot));
+    let mut resident = reference.mount_with(&field, &current, theta).unwrap();
+    let operands = carry_operands(&resident, audio);
+    let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), samples).unwrap();
+    let mut from = 0;
+    for n in 0..6 {
+        let (id, _) = reference.refine_recorded(&mut resident, &phases, &wave, from, (n == 0).then_some(bind)).unwrap();
+        from += per_slot;
+        reference.discard(&mut resident, Handle::Pending(id)).unwrap();
+    }
+    let mut moment: Option<crate::hnn::port::MomentId> = None;
+    for l in [0usize, 2] {
+        let (id, _) = match &moment {
+            None => reference.refine_recorded(&mut resident, &phases, &wave, from, None).unwrap(),
+            Some(m) => reference.refine_recorded_with(&mut resident, m, &phases, &wave, from, None).unwrap(),
+        };
+        from += per_slot;
+        let (staged, _) = reference.compare(&mut resident, id, &label(l)).unwrap();
+        reference.deposit(&mut resident, staged).unwrap();
+        moment = Some(reference.ingest(&mut resident, moment.as_ref(), &label(l)).unwrap().0);
+    }
+    let strand = moment.unwrap();
+    // Two actions, each returned: the text ring (period 5) carries out on the way, and the aeon closes.
+    let mut closes = 0;
+    let mut close = |resident: &mut Resident, carry_out: bool| {
+        if carry_out {
+            let admitted = resident.admitted().to_vec();
+            reference.close_aeon(resident, &admitted).unwrap();
+            closes += 1;
+        }
+    };
+    for _ in 0..2 {
+        // The action: one generated region, its release committed, the slot kept open.
+        let (action, _) = reference.refine_recorded_with(&mut resident, &strand, &phases, &wave, from, None).unwrap();
+        from += per_slot;
+        let committed = reference.commit_release(&mut resident, action, &entrance, Some(&strand)).unwrap();
+        let emitted = match &committed.arrival {
+            CommittedArrival::Entered { label, ingested, .. } => {
+                close(&mut resident, ingested.forward.carry_out);
+                Some(*label)
+            }
+            _ => None,
+        };
+        // The world returns the actual next character, different from the emission.
+        let actual = (0..4).find(|l| Some(*l) != emitted).unwrap();
+        println!("failed action: emitted {emitted:?}, the world returned {actual}");
+        if let Some(e) = emitted {
+            assert!(matches!(
+                reference.compare(&mut resident, action, &label(e)),
+                Err(HnnError::Unadmitted { reason }) if reason.contains("returned to it")
+            ), "the slot is not graded against its own emission");
+        }
+        let commit = resident.constitution().commit();
+        let returned = reference.return_consequence(&mut resident, action, &label(actual)).unwrap();
+        close(&mut resident, returned.forward.carry_out);
+        let (staged, compared) = reference.compare(&mut resident, action, &label(actual)).unwrap();
+        assert!(!compared.deposit.loci().is_empty(), "the returned consequence reaches the material");
+        reference.deposit(&mut resident, staged).unwrap();
+        assert_ne!(resident.constitution().commit(), commit, "the failed action's comparison is published");
+    }
+    // Lift 2 + four arrivals crosses the text ring's period once; the deposit after the close is the successor's.
+    assert_eq!(closes, 1, "one aeon closed between the actions and their returns");
 }
