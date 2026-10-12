@@ -1202,7 +1202,7 @@ mod tests {
             // Every reader of an earlier tick refuses a live Word, before it changes anything.
             let mut refused = open(&opening).without_record().unwrap();
             refused.run(steps).unwrap();
-            assert!(refused.recorded().unwrap().is_empty());
+            assert!(refused.recorded().is_err(), "the record is refused, not read as empty");
             assert!(refused.without_record().is_err(), "a Word sheds its record only unrun");
             let mut forward = open(&opening).without_record().unwrap();
             let before = (forward.ticks(), forward.clock().clone(), forward.change().unwrap(), forward.is_ended());
