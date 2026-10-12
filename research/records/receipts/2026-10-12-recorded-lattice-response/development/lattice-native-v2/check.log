@@ -1,0 +1,25 @@
+   Compiling thiserror v2.0.19
+   Compiling holonics v0.1.0 (<producer>/.local/takeover-01a130a8/lattice-native-v2/source/crates/holonics)
+error[E0603]: struct import `Charts` is private
+   --> crates/holonics/src/hnn/tests/recorded_restart.rs:16:36
+    |
+ 16 | use crate::hnn::word::{Absorption, Charts, EndChange, WordOpening};
+    |                                    ^^^^^^ private struct import
+    |
+note: the struct import `Charts` is defined here...
+   --> crates/holonics/src/hnn/word.rs:121:39
+    |
+121 | use crate::hnn::chart::{ChartReading, Charts, Remainders, carry};
+    |                                       ^^^^^^
+note: ...and refers to the struct `Charts` which is defined here
+   --> crates/holonics/src/hnn/chart.rs:836:1
+    |
+836 | pub struct Charts {
+    | ^^^^^^^^^^^^^^^^^ you could import this directly
+help: import `Charts` directly
+    |
+ 16 | use crate::hnn::word::{Absorption, hnn::chart::Charts, EndChange, WordOpening};
+    |                                    ++++++++++++
+
+For more information about this error, try `rustc --explain E0603`.
+error: could not compile `holonics` (lib test) due to 1 previous error

@@ -1,0 +1,84 @@
+   Compiling holonics v0.1.0 (<producer>/.local/takeover-01a130a8/lattice-native-v4/source/crates/holonics)
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4253:5
+     |
+4253 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4265:1
+     |
+4265 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: `holonics` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 36.76s
+     Running unittests src/lib.rs (<producer>/.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 24 tests
+test hnn::tests::recording::a_recorded_tick_that_fails_partway_publishes_no_carry_receipt_or_release ... ok
+test hnn::word::variation::recorded_lattice_tests::recorded_lattice_contact_columns_pair_with_the_conditional_executed_transpose ... ok
+test hnn::word::continuation::recorded_cut_tests::a_full_tick_native_contact_cut_keeps_its_recording_and_refuses_a_terminal_junction ... ok
+
+thread 'hnn::tests::recorded_restart::explicit_receiving_forgetting_allows_a_primal_recording_restart_with_new_prospective_columns' (157003) panicked at crates/holonics/src/hnn/tests/recorded_restart.rs:81:7:
+called `Result::unwrap()` on an `Err` value: Unadmitted { reason: "the identity conduct does not certify one source tick per declared station" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test hnn::tests::recorded_restart::explicit_receiving_forgetting_allows_a_primal_recording_restart_with_new_prospective_columns ... FAILED
+
+thread 'hnn::physical::contact::recorded_contact_tests::a_recorded_contact_span_refuses_missing_pressure_and_a_second_initializer_atomically' (157001) panicked at crates/holonics/src/hnn/physical/contact.rs:675:37:
+called `Result::unwrap()` on an `Err` value: Unadmitted { reason: "the identity conduct does not certify one source tick per declared station" }
+test hnn::physical::contact::recorded_contact_tests::a_recorded_contact_span_refuses_missing_pressure_and_a_second_initializer_atomically ... FAILED
+
+thread 'hnn::physical::contact::recorded_contact_tests::a_lattice_recorded_resident_lands_total_contact_return_and_continues_the_same_port' (157000) panicked at crates/holonics/src/hnn/physical/contact.rs:560:37:
+called `Result::unwrap()` on an `Err` value: Unadmitted { reason: "the identity conduct does not certify one source tick per declared station" }
+test hnn::physical::contact::recorded_contact_tests::a_lattice_recorded_resident_lands_total_contact_return_and_continues_the_same_port ... FAILED
+test hnn::word::variation::recorded_lattice_tests::executed_contact_stream_bound_keeps_actual_chart_solves_out_of_native_ray_authority ... ok
+recorded resident from rest: the free ring's gain gradients Some([Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }])
+recorded resident: the free ring's gain gradients [Ratio { numer: -636646407085394329037519420308698811886249563, denom: 961959555677231609879533150708599830923237368960000 }, Ratio { numer: -43302020134684011457987586681945220571114813703, denom: 49569574527651226273985605189493066971889848320000 }, Ratio { numer: -13445595575022928254869664424454145336737092779563, denom: 30782705781671411516145060822675194589543595806720000 }, Ratio { numer: 7786068995719750750964429599619017739662356547, denom: 1231308231266856460645802432907007783581743832268800 }]
+test hnn::word::variation::recorded_lattice_tests::recorded_lattice_columns_follow_actual_pressure_ticks_and_keep_the_recording_fixed ... ok
+recorded Word, RingCoordinate { ring: 1, family: Passive, row: 0, column: 0 }: finite-difference error 1538008541578387060943363550486860711098/53938172555777797469539177781575573725009375 at 2^-10, 447445265475993753169961776421565298613729421266662/16058633888716544405751055854169991421706477103982216740625 at 2^-20
+test hnn::tests::recording::a_failed_recorded_refine_leaves_the_recording_carry_and_slots_unchanged ... ok
+recorded Word, RingCoordinate { ring: 1, family: Passive, row: 1, column: 2 }: finite-difference error 1954402747074865371051590675546153980993688/100187903371388174685178748537672399294555353125 at 2^-10, 14687595443985174726294430362594709911545693030382632/770814091345350000599149791479095687309150701720425013871875 at 2^-20
+unpumped free ring: landed ["Element(1)/Map η=4", "Element(1)/Passive η=4", "Element(1)/Slices η=4", "Channel(0)/Factor(1) η=1", "Resonator(1)/Resonator(1) η=4", "ReceivingMap(1)/Map η=1"]; vanished [(Channel(0), Factor(0)), (Channel(0), Factor(2)), (Standing(0), Standing), (Standing(1), Standing), (Resonator(1), Resonator(0)), (Resonator(1), Resonator(2))]
+unpumped free ring: gains [Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }] -> [Ratio { numer: 1, denom: 1 }, Ratio { numer: 129, denom: 128 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }]
+test hnn::tests::recording::a_recorded_refine_joins_a_transcript_strand_and_keeps_the_standalone_port ... ok
+recorded Word, RingCoordinate { ring: 1, family: Contrast, row: 0, column: 1 }: finite-difference error 2535302540800633/4911478851798488351250 at 2^-10, 2535302540800633/5029354344241652071680000 at 2^-20
+recorded Word, contact family 0 (0, 1): return -2479134935111/1307830544294400; error 13806630551790691/27770040885637128153600 at 2^-10, 14125308909840574819/29118991534905772373286873600 at 2^-20
+recorded Word, contact family 1 (0, 1): return -2479134935111/5231322177177600; error 3093497381847259/11108014784858198108160 at 2^-10, 15836170440019347527/58237983069803697763307980800 at 2^-20
+recorded Word, RingCoordinate { ring: 1, family: SliceU, row: 1, column: 0 }: finite-difference error 73922253483466622651605392178451593240394/91192609345994057340911947376596433956400390625 at 2^-10, 117565784811776389760627278723735104525380015662/148545869258264668485087910144608978474912301837407208875 at 2^-20
+recorded compare: landed ["ReceivingMap(2)/Map η=1"]; vanished []
+recorded Word, contact family 2 (0, 1): return -2479134935111/2615661088588800; error 288305892918623/634743746831801410560 at 2^-10, 7378094703678130247/16639423734230748929983104000 at 2^-20
+test hnn::word::variation::ring::tests::a_recorded_words_opening_and_contacts_return_their_finite_differences ... ok
+recorded Word, RingCoordinate { ring: 1, family: SliceV, row: 2, column: 3 }: finite-difference error 3417647734451548721158439620492048264022/1068723739876508631617236130820102306591796875 at 2^-10, 3668384611431130018400224086457704494684459242838/1175021100852085510984977350913288086379986985946556596875 at 2^-20
+recorded Word, RingCoordinate { ring: 1, family: Gain, row: 0, column: 0 }: finite-difference error 686310643571543340419745894260971587822393088/7094179409133385978628297456590308427046397103125 at 2^-10, 7145099347553734880939154682572163506345722588776434588535552/75587801081276137636926249471825411823093554617955216331576785290625 at 2^-20
+test hnn::word::variation::gain::tests::recorded_station_run_cannot_bind_a_word_with_different_actual_pressure ... ok
+test hnn::word::variation::ring::tests::a_recorded_resident_lands_an_unpumped_free_rings_gains ... ok
+test hnn::tests::recording::a_recorded_compare_after_a_deposit_reads_its_own_passage_again ... ok
+test hnn::tests::recording::a_recorded_compare_deposits_its_ring_families_through_the_forward_return ... ok
+recorded Word, RingCoordinate { ring: 1, family: Gain, row: 1, column: 0 }: finite-difference error 20974094464683169562130068375538916634084599953352/7396002669667032743748166789756484844934496167830703125 at 2^-10, 382612668403821424017801100357374966496996087857624600004025665112/138137301689649689401512880642149413966567605306507652984435610288874569375 at 2^-20
+recorded Word, RingCoordinate { ring: 1, family: Gain, row: 2, column: 0 }: finite-difference error 16345347361437510907698625461208970543394657153352/7396002669667032743748166789756484844934496167830703125 at 2^-10, 298168422254737535136017410277701787432077916965838288683298833112/138137301689649689401512880642149413966567605306507652984435610288874569375 at 2^-20
+test hnn::tests::recording::a_recorded_refine_freezes_its_carrier_and_only_w_phys_learns ... ok
+recorded Word, RingCoordinate { ring: 1, family: Gain, row: 3, column: 0 }: finite-difference error 18358070525930808309222577701352974479468766728408/7394592816635102398146169382614237901181254635005103125 at 2^-10, 2344159851185666970535529400810326965408030088211071245484430695608/966960931892653925931220167328845237341372530677106600513391398593478145625 at 2^-20
+test hnn::word::variation::ring::tests::a_recorded_words_ring_columns_converge_to_its_finite_differences ... ok
+test hnn::word::variation::recorded_lattice_tests::two_recorded_lattice_words_pair_total_and_carried_columns_with_independent_transposes ... ok
+test hnn::word::variation::gain::tests::the_live_columns_equal_the_columns_advanced_from_the_recorded_ticks ... ok
+test hnn::tests::recording::a_recorded_resident_restores_cold_and_continues_its_recording_exactly ... ok
+test hnn::propagation::prepared_tests::prepared_recorded_words_preserve_the_native_motion_ratio_and_remainders ... ok
+test hnn::tests::recording::a_recorded_compare_reads_zero_gains_where_its_receiver_cannot_see_them ... ok
+recorded resident: 4 gain steps staged; landed ["Element(1)/Map η=4", "Element(1)/Passive η=2", "Element(1)/Slices η=4", "ReceivingMap(1)/Map η=1"]
+recorded resident: the free ring's gains [Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }] -> [Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }]
+recorded resident: held [(Resonator(1), Resonator(0)), (Resonator(1), Resonator(1)), (Resonator(1), Resonator(2)), (Resonator(1), Resonator(3))]
+test hnn::word::variation::ring::tests::a_recorded_resident_deposits_a_free_rings_gains ... ok
+test hnn::tests::recording::a_recorded_ring_runs_the_standalone_port_and_its_circulation_closes ... ok
+
+failures:
+
+failures:
+    hnn::physical::contact::recorded_contact_tests::a_lattice_recorded_resident_lands_total_contact_return_and_continues_the_same_port
+    hnn::physical::contact::recorded_contact_tests::a_recorded_contact_span_refuses_missing_pressure_and_a_second_initializer_atomically
+    hnn::tests::recorded_restart::explicit_receiving_forgetting_allows_a_primal_recording_restart_with_new_prospective_columns
+
+test result: FAILED. 21 passed; 3 failed; 0 ignored; 0 measured; 1395 filtered out; finished in 2.66s
+
+error: test failed, to rerun pass `-p holonics --lib`

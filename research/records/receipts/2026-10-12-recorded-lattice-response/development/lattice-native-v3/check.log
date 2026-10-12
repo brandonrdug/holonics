@@ -1,0 +1,35 @@
+   Compiling holonics v0.1.0 (<producer>/.local/takeover-01a130a8/lattice-native-v3/source/crates/holonics)
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4253:5
+     |
+4253 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4265:1
+     |
+4265 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: `holonics` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 36.46s
+     Running unittests src/lib.rs (<producer>/.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 1 test
+
+thread 'hnn::physical::contact::recorded_contact_tests::a_lattice_recorded_resident_lands_total_contact_return_and_continues_the_same_port' (155760) panicked at crates/holonics/src/hnn/physical/contact.rs:552:9:
+assertion `left == right` failed
+  left: ExactRatMatrix { rows: 2, columns: 2, entries: [Ratio { numer: 4, denom: 11 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 4, denom: 11 }] }
+ right: ExactRatMatrix { rows: 2, columns: 2, entries: [Ratio { numer: 2, denom: 11 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 2, denom: 11 }] }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test hnn::physical::contact::recorded_contact_tests::a_lattice_recorded_resident_lands_total_contact_return_and_continues_the_same_port ... FAILED
+
+failures:
+
+failures:
+    hnn::physical::contact::recorded_contact_tests::a_lattice_recorded_resident_lands_total_contact_return_and_continues_the_same_port
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1418 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p holonics --lib`

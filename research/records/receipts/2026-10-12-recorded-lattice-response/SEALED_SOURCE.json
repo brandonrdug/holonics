@@ -1,0 +1,7 @@
+{
+  "source_commit": "4a91b59e5ade792ab94bd6a4436a9d92f02e7f5a",
+  "all_v11_extent_files_tracked": true,
+  "working_source_equals_v11": true,
+  "receipt": "VERIFIED_SOURCE.json",
+  "note": "complete sanitized check.log files explicitly tracked despite generic log ignore; raw originals remain private"
+}

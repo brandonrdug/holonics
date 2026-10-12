@@ -1,0 +1,155 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling thiserror v2.0.19
+   Compiling holonics-cuda v0.1.0 (<producer>/crates/holonics-cuda)
+   Compiling quote v1.0.47
+   Compiling syn v3.0.3
+   Compiling thiserror-impl v2.0.19
+    Checking holonics v0.1.0 (<producer>/crates/holonics)
+error[E0433]: failed to resolve: use of undeclared type `MatchedWave`
+   --> crates/holonics/src/hnn/word/variation/gain.rs:712:39
+    |
+712 |         let matched = |pressure: Rat| MatchedWave::new(port.admittance().clone(),
+    |                                       ^^^^^^^^^^^ use of undeclared type `MatchedWave`
+    |
+help: consider importing this struct
+    |
+583 +     use crate::hnn::wave::MatchedWave;
+    |
+
+error[E0603]: struct import `Charts` is private
+   --> crates/holonics/src/hnn/physical/contact.rs:481:28
+    |
+481 |     use crate::hnn::word::{Charts, WordOpening};
+    |                            ^^^^^^ private struct import
+    |
+note: the struct import `Charts` is defined here...
+   --> crates/holonics/src/hnn/word.rs:121:39
+    |
+121 | use crate::hnn::chart::{ChartReading, Charts, Remainders, carry};
+    |                                       ^^^^^^
+note: ...and refers to the struct `Charts` which is defined here
+   --> crates/holonics/src/hnn/chart.rs:836:1
+    |
+836 | pub struct Charts {
+    | ^^^^^^^^^^^^^^^^^ you could import this directly
+help: import `Charts` directly
+    |
+481 |     use crate::hnn::word::{hnn::chart::Charts, WordOpening};
+    |                            ++++++++++++
+
+error[E0063]: missing field `prepared_recorded` in initializer of `reference::Resident`
+    --> crates/holonics/src/hnn/reference.rs:1286:12
+     |
+1286 |         Ok(Self {
+     |            ^^^^ missing `prepared_recorded`
+
+error[E0599]: no method named `contact_storage` found for reference `&hnn::constitution::Constitution` in the current scope
+   --> crates/holonics/src/hnn/physical/contact.rs:510:20
+    |
+510 |             [theta.contact_storage(a), theta.contact_stiffness(a), theta.contact_dissipation(a)]
+    |                    ^^^^^^^^^^^^^^^
+    |
+    = help: items from traits can only be used if the trait is in scope
+help: the following traits which provide `contact_storage` are implemented but not in scope; perhaps you want to import one of them
+    |
+475 +     use crate::hnn::field::ConstitutionRead;
+    |
+475 +     use crate::hnn::field::FieldMaterial;
+    |
+help: there is a method `contact_scales` with a similar name
+    |
+510 -             [theta.contact_storage(a), theta.contact_stiffness(a), theta.contact_dissipation(a)]
+510 +             [theta.contact_scales(a), theta.contact_stiffness(a), theta.contact_dissipation(a)]
+    |
+
+error[E0599]: no method named `contact_stiffness` found for reference `&hnn::constitution::Constitution` in the current scope
+   --> crates/holonics/src/hnn/physical/contact.rs:510:46
+    |
+510 |             [theta.contact_storage(a), theta.contact_stiffness(a), theta.contact_dissipation(a)]
+    |                                              ^^^^^^^^^^^^^^^^^
+    |
+    = help: items from traits can only be used if the trait is in scope
+help: the following traits which provide `contact_stiffness` are implemented but not in scope; perhaps you want to import one of them
+    |
+475 +     use crate::hnn::field::ConstitutionRead;
+    |
+475 +     use crate::hnn::field::FieldMaterial;
+    |
+help: there is a method `contact_scales` with a similar name
+    |
+510 -             [theta.contact_storage(a), theta.contact_stiffness(a), theta.contact_dissipation(a)]
+510 +             [theta.contact_storage(a), theta.contact_scales(a), theta.contact_dissipation(a)]
+    |
+
+error[E0599]: no method named `contact_dissipation` found for reference `&hnn::constitution::Constitution` in the current scope
+   --> crates/holonics/src/hnn/physical/contact.rs:510:74
+    |
+510 |             [theta.contact_storage(a), theta.contact_stiffness(a), theta.contact_dissipation(a)]
+    |                                                                          ^^^^^^^^^^^^^^^^^^^ method not found in `&hnn::constitution::Constitution`
+    |
+    = help: items from traits can only be used if the trait is in scope
+help: the following traits which provide `contact_dissipation` are implemented but not in scope; perhaps you want to import one of them
+    |
+475 +     use crate::hnn::field::ConstitutionRead;
+    |
+475 +     use crate::hnn::field::FieldMaterial;
+    |
+
+error[E0282]: type annotations needed
+   --> crates/holonics/src/hnn/physical/contact.rs:511:30
+    |
+511 |                 .iter().map(|f| f.rows() * f.columns()).sum::<usize>()).sum();
+    |                              ^  - type must be known at this point
+    |
+help: consider giving this closure parameter an explicit type
+    |
+511 |                 .iter().map(|f: /* Type */| f.rows() * f.columns()).sum::<usize>()).sum();
+    |                               ++++++++++++
+
+error[E0308]: arguments to this function are incorrect
+    --> crates/holonics/src/hnn/propagation.rs:2155:26
+     |
+2155 |             let target = target_phases(&field, phases.ring(), current.lift(), &targets).unwrap();
+     |                          ^^^^^^^^^^^^^         -------------  -------------- expected `usize`, found `&[num_bigint::BigInt]`
+     |                                                |
+     |                                                expected `&[num_bigint::BigInt]`, found `usize`
+     |
+note: expected `&Encoded`, found `&Vec<{integer}>`
+    --> crates/holonics/src/hnn/propagation.rs:2155:79
+     |
+2155 |             let target = target_phases(&field, phases.ring(), current.lift(), &targets).unwrap();
+     |                                                                               ^^^^^^^^
+     = note: expected reference `&hnn::encoding::Encoded`
+                found reference `&Vec<{integer}>`
+note: function defined here
+    --> crates/holonics/src/hnn/ratio.rs:275:8
+     |
+ 275 | pub fn target_phases(
+     |        ^^^^^^^^^^^^^
+...
+ 279 |     targets: &Encoded,
+     |     -----------------
+help: swap these arguments
+     |
+2155 -             let target = target_phases(&field, phases.ring(), current.lift(), &targets).unwrap();
+2155 +             let target = target_phases(&field, current.lift(), phases.ring(), /* &hnn::encoding::Encoded */).unwrap();
+     |
+
+error[E0063]: missing field `prepared_recorded` in initializer of `hnn::reference::Resident`
+    --> crates/holonics/src/hnn/reference.rs:1286:12
+     |
+1286 |         Ok(Self {
+     |            ^^^^ missing `prepared_recorded`
+
+error[E0063]: missing field `operands` in initializer of `hnn::word::variation::ContactColumns<'_>`
+    --> crates/holonics/src/hnn/word/variation/gain.rs:1437:23
+     |
+1437 |             let law = ContactColumns {
+     |                       ^^^^^^^^^^^^^^ missing `operands`
+
+For more information about this error, try `rustc --explain E0063`.
+error: could not compile `holonics` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+Some errors have detailed explanations: E0063, E0282, E0308, E0433, E0599, E0603.
+For more information about an error, try `rustc --explain E0063`.
+error: could not compile `holonics` (lib test) due to 9 previous errors
