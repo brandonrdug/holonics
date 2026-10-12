@@ -1087,7 +1087,8 @@ the next character, and no use. The decisive comparison (J, T, X and I on held u
   contemporary constitution, with the landmark tree at the phase's causal address and no target known, by the
   class-release law of §5n. A slot without that read is refused, and no read is substituted. (Corrected, Epime
   987eeb8a: the first version, `52605852c`, read the wave face alone.)
-- The slot is consumed, so no comparison grades the read that decided the emission.
+- The slot stays open, committed (below): it is graded only against the consequence returned to it. (The first
+  version consumed the slot; that is superseded.)
 - A released class that the entrance's declared incidence enters (`BoundaryIncidence::label`, the incidence's
   inverse) enters the strand as its next arrival through the existing driven arrival (`ingest`), with the commit
   returned as `ReleaseCommit` (release, commit, `CommittedArrival`). A released class with no declared label enters
@@ -1103,8 +1104,9 @@ receiver consequence at its own section"). [agent-inferred, October 12] The guar
   - the release enters only the slot's own read's strand, or, where the read had none, founds one, bound to the slot.
 - **The returned consequence.** `Reference::return_consequence(resident, slot, cells)` enters the caller's declared
   exterior return into the slot's own strand (its read's, or the one its emission founded), as its next arrival
-  through the existing driven arrival, and binds to the slot only the prefix that entered: an arrival stopped at a
-  carry-out grades no unconsumed suffix. It is returned once; a slot without a strand or an aeon awaiting its close is refused with nothing
+  through the existing driven arrival, and binds it to the slot. Its window is the slot's, admitted before anything
+  moves: one cell for the slot's one receiving phase, which always enters whole (a wider span could stop at a carry-out
+  partly unentered; it is refused, Epime cd3d4aeb). The bound cell is counted in the slot's bits. It is returned once; a slot without a strand or an aeon awaiting its close is refused with nothing
   moved; a refusal before publication restores the strand's moment.
 - **The compare.** On a generating resident (or for a committed slot), `compare` admits a slot only against the
   consequence returned to it. A caller's label is refused, including an earlier slot's and the slot's own emission.
@@ -1143,16 +1145,18 @@ arrival while calling the mutating `ingest`, which discards an existing strand o
     reason.
 - **A failed action is learned from** (`a_failed_action_is_learned_from_through_its_returned_consequence`). The
   deciding slot is refused against its own emission, and compares and deposits against the different character the
-  world returned. The deposit reaches the material, and the constitution's commit moves.
+  world returned. Each deposit lands steps: the receiver's element map, passive factor and slices, a contact's
+  channel factors, the text source port, the standings and the receiving map. The receiving map moves. The returned
+  character is chosen to differ from the emission, so this is the plumbing of correction; correctness is not
+  measured.
 - **The preflight holds.** A strand of another source incidence is refused before the release is read, and the strand
   and the slot are kept.
 - **One action on its own strand, and the admitted prefix**
-  (`a_release_is_one_action_on_its_own_strand_and_its_return_binds_what_entered`).
+  (`a_release_is_one_action_on_its_own_strand_and_its_return_is_its_window`).
   - A pressure-only read's emission (label 3) founds a strand, and its consequence returns there and compares.
   - A second commit is refused with the strand unchanged, and a commit after a returned consequence is refused.
   - A release into another compatible strand is refused with that strand unchanged.
-  - A returned six-cell passage enters one cell before the text ring's carry-out. The whole passage is not the slot's
-    target, and the one-cell prefix passes the provenance guard.
+  - A six-cell return is refused before anything moves, and the bound cell raises the resident's state bits.
 - **The edit fibre's splits** satisfy `M + S + I = |emitted|` and `M + S + D = |transcript|` at the least total.
 
 **The actual output, whole and as it is** (`m3/loop_combined.txt`; the releases read the combined face, and each run's

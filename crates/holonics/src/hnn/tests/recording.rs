@@ -1658,23 +1658,38 @@ fn a_failed_action_is_learned_from_through_its_returned_consequence() {
         close(&mut resident, returned.forward.carry_out);
         let (staged, compared) = reference.compare(&mut resident, action, &label(actual)).unwrap();
         assert!(!compared.deposit.loci().is_empty(), "the returned consequence reaches the material");
-        reference.deposit(&mut resident, staged).unwrap();
+        let map = crate::hnn::field::FieldMaterial::receiving_map(resident.constitution(), phases.ring()).cloned();
+        let deposited = reference.deposit(&mut resident, staged).unwrap();
         assert_ne!(resident.constitution().commit(), commit, "the failed action's comparison is published");
+        let landed: Vec<String> = deposited
+            .deposit
+            .steps
+            .iter()
+            .filter(|(locus, step)| !deposited.deposit.vanished.contains(&(*locus, step.family)))
+            .map(|(locus, step)| format!("{locus:?}/{:?}", step.family))
+            .collect();
+        println!("failed action: landed {landed:?}");
+        assert!(!landed.is_empty(), "a step lands");
+        assert_ne!(
+            crate::hnn::field::FieldMaterial::receiving_map(resident.constitution(), phases.ring()).cloned(),
+            map,
+            "the receiving map moves"
+        );
     }
     // Lift 2 + four arrivals crosses the text ring's period once; the deposit after the close is the successor's.
     assert_eq!(closes, 1, "one aeon closed between the actions and their returns");
 }
 
-/// **A release is one action on its slot's own strand, and a returned consequence binds what entered** (R6's M3; Epime
+/// **A release is one action on its slot's own strand, and a returned consequence is its slot's window** (R6's M3; Epime
 /// c7b9d5f5, e81144b6). On J1's joined field:
 /// - a slot's release commits once: a second commit is refused with the strand unchanged;
 /// - a slot whose consequence has returned commits no release;
 /// - a release enters only its slot's own strand: another compatible strand is refused;
 /// - a read with no strand founds one by its emission, bound to the slot, and the consequence returns there;
-/// - a returned passage stopped at a carry-out binds only its admitted prefix: the whole passage is not the slot's
-///   target, and the prefix is.
+/// - a return's window is the slot's one receiving phase: a six-cell passage is refused before anything moves, and the
+///   bound cell is counted in the resident's state bits.
 #[test]
-fn a_release_is_one_action_on_its_own_strand_and_its_return_binds_what_entered() {
+fn a_release_is_one_action_on_its_own_strand_and_its_return_is_its_window() {
     use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
     use crate::hnn::reference::CommittedArrival;
     let field = joined_recording_field();
@@ -1751,21 +1766,16 @@ fn a_release_is_one_action_on_its_own_strand_and_its_return_binds_what_entered()
         Err(HnnError::Unadmitted { reason }) if reason.contains("own strand")
     ));
     assert_eq!(resident.moment(&other).unwrap().cells(), cells, "nothing entered the other strand");
-    // A returned passage stopped at a carry-out binds only its admitted prefix.
+    // A return's window is the slot's one receiving phase: a six-cell passage is refused before anything moves.
     let passage = entrance.admit(&field, &[vec![0, 1, 2, 3, 0, 1]]).unwrap().remove(0);
-    let returned = reference.return_consequence(&mut resident, slot, &passage).unwrap();
-    let entered = returned.forward.cells;
-    assert!(returned.forward.carry_out && entered < passage.len(), "the period-5 text ring carries out inside six cells");
-    close(&mut resident, true);
+    let cells = resident.moment(&strand).unwrap().cells();
     assert!(matches!(
-        reference.compare(&mut resident, slot, &passage),
-        Err(HnnError::Unadmitted { reason }) if reason.contains("returned to it")
-    ), "the unconsumed suffix is not the slot's target");
-    let prefix = passage.part(0..entered).unwrap();
-    // The prefix passes the provenance guard (its shape against the one-phase aperture is the compare's own law).
-    assert!(!matches!(
-        reference.compare(&mut resident, slot, &prefix),
-        Err(HnnError::Unadmitted { reason }) if reason.contains("returned to it")
-    ), "the admitted prefix is the slot's target");
-    println!("lifecycle: the returned six-cell passage entered {entered} cells before its carry-out");
+        reference.return_consequence(&mut resident, slot, &passage),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("one cell")
+    ));
+    assert_eq!(resident.moment(&strand).unwrap().cells(), cells, "nothing entered");
+    let bits = resident.state_bits();
+    let returned = reference.return_consequence(&mut resident, slot, &label(0)).unwrap();
+    close(&mut resident, returned.forward.carry_out);
+    assert!(resident.state_bits() > bits, "the bound consequence is counted");
 }

@@ -385,6 +385,11 @@ impl PendingSlot {
                 .sum::<u64>()
             + opening_bits(&self.opening)
             + self.recorded.as_ref().map_or(0, RecordedPassage::bits)
+            // A returned consequence is an independent comparison operand: each class by its value's bits and its unit
+            // denominator's.
+            + self.returned.as_ref().map_or(0, |cells| {
+                cells.classes_read().map(|class| u64::from(usize::BITS - class.leading_zeros()) + 1).sum::<u64>()
+            })
     }
 }
 
@@ -2477,8 +2482,9 @@ impl Reference {
     /// receiver consequence at its own section"] **Return an exterior consequence to a slot**: `cells`, declared by the
     /// caller as the world's return after the slot's read (the trusted boundary), enters the slot's own strand (its
     /// read's, or the one its committed emission founded) as its next arrival through the existing driven arrival
-    /// (`ingest`), and the prefix that entered is bound to the slot as the one target it compares against while the
-    /// resident is generating: an arrival stopped at a carry-out binds only its admitted prefix. Refused with nothing moved when the slot is unknown, has no
+    /// (`ingest`), and is bound to the slot as the one target it compares against while the resident is generating.
+    /// Its window is the slot's, admitted before anything moves: one cell for the slot's one receiving phase (a wider
+    /// aperture is not admitted here), which always enters whole. The bound cell is counted in the slot's bits. Refused with nothing moved when the slot is unknown, has no
     /// strand, already holds a consequence, or the aeon awaits its close; an arrival refused before publication
     /// restores the strand's moment, as [`Self::commit_release`] does.
     pub fn return_consequence(
@@ -2497,6 +2503,13 @@ impl Reference {
         let strand = slot.moment.or(slot.founded).ok_or(HnnError::Unadmitted {
             reason: "a consequence returns to the slot's own strand, and the slot has none",
         })?;
+        // The return's window is the slot's: one cell for its one receiving phase, admitted before anything moves (a
+        // single cell always enters; a wider span could stop at a carry-out with part of it unentered).
+        if slot.ratio.phases().aperture() != 1 || cells.len() != 1 {
+            return Err(HnnError::Unadmitted {
+                reason: "a returned consequence is one cell, the slot's one receiving phase",
+            });
+        }
         if resident.aeon.awaiting {
             return Err(HnnError::AeonAwaitingClose);
         }
@@ -2510,14 +2523,11 @@ impl Reference {
                 return Err(error);
             }
         };
-        // Only the admitted prefix is the consequence: an arrival stopped at a carry-out grades no unconsumed suffix.
-        let entered = if ingested.forward.cells == cells.len() {
-            cells.clone()
-        } else {
-            cells.part(0..ingested.forward.cells).map_err(HnnError::from)?
-        };
+        if ingested.forward.cells != 1 {
+            return Err(HnnError::Unadmitted { reason: "a returned consequence enters whole before it is bound" });
+        }
         if let Some(slot) = resident.pending.get_mut(&pending) {
-            slot.returned = (ingested.forward.cells > 0).then_some(entered);
+            slot.returned = Some(cells.clone());
         }
         Ok(ingested)
     }
