@@ -111,3 +111,28 @@ They include:
   folded public receipt. 2b″ removes them.
 
 The test builds ran 26,833 / 26,343 of their earlier read, inside their deadline.
+
+## Pin 2b″: no untyped history at the public `Kept` boundary
+
+The evidence pin is `9ac41be98`, with a clean tree. Its source is `abec82524`, with the 2b′ receipt cherry-picked
+(`f6cb4d924`) and the test correction `9ac41be98`. The lane was one 8 GiB scope with 5 build jobs and 4 test threads,
+from 01:44:57 to 01:55:36 UTC.
+
+| Unit | Projection | Deadline | Wall (ms) | Outcome |
+|---|---|---|---|---|
+| gate | ≤ 69,229 | 300 s | 47,533 | exit 0 (`gate_tail.txt`) |
+| lib suite | ≤ 553,941 | 900 s | 465,075 (peak 1,766,880 KiB) | 1372 passed, 0 failed, 1 ignored (`suite.log`) |
+| test builds | ≤ 26,343 | 600 s | 25,569 | exit 0 |
+| 8 quick integration binaries | each ≤ 114,148 | 900 s each | 385 to 99,341 | all exit 0 (`it_*.log`) |
+
+`targeted_readings.log` holds the affected modules at this source: 40 passed, 0 failed, 23,579 ms.
+
+**Review.** Both source lanes accept this pin: physics (carried from 2b′) and API (the public-history residual
+closes).
+
+**Scope.**
+- The native held contact consumer runs on a Word that keeps no per-tick record. Its comparison returns through
+  the live columns, and its stations are read in the live tick.
+- Every reader of an earlier tick refuses a live Word before any state change, and its receipts say what they are.
+- The non-held observed comparison, the World boundary, the recorded refine and the other reverse consumers keep
+  the recording Word. The HNN is not tape-free.
