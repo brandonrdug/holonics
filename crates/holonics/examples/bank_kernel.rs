@@ -2872,6 +2872,45 @@ fn cost_pass(samples: &[i16], declared: usize) {
                 .filter(|(locus, step)| !deposited.deposit.vanished.contains(&(*locus, step.family)))
                 .count();
             landed_total += landed;
+            // The deposit's own readings at every 512th slot: what its successor computation carries.
+            if k % 512 == 0 {
+                let reading = &deposited.deposit;
+                let charts: Vec<String> = reading
+                    .charts
+                    .iter()
+                    .map(|(locus, chart)| {
+                        format!(
+                            "{locus:?} exponent {} refinements {} cold {} residual bits {}",
+                            chart.exponent, chart.refinements, chart.cold, chart.residual_bits
+                        )
+                    })
+                    .collect();
+                let steps: Vec<String> = reading
+                    .steps
+                    .iter()
+                    .map(|(locus, step)| {
+                        format!(
+                            "{locus:?}/{:?} 2^{} curvature bits {} alignment bits {}",
+                            step.family,
+                            step.step.exponent,
+                            step.step.curvature.numer().bits() + step.step.curvature.denom().bits(),
+                            step.step.alignment.numer().bits() + step.step.alignment.denom().bits()
+                        )
+                    })
+                    .collect();
+                println!("§cost deposit steps {k}: [{}]", steps.join("; "));
+                println!(
+                    "§cost deposit {k}: steps {}; vanished {}; released {}; forgotten {}; backtracks {}; refined {}; bits {}; charts [{}]",
+                    reading.steps.len(),
+                    reading.vanished.len(),
+                    reading.released.len(),
+                    reading.forgotten.len(),
+                    reading.backtracks.len(),
+                    reading.refined.len(),
+                    reading.bits,
+                    charts.join("; ")
+                );
+            }
         }
         previous = Some(id);
         let after = resident.wall().phases();

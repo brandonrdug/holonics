@@ -1,0 +1,12 @@
+deposit 0: stepped 18 µs, absorb 26 µs, prior 9 µs
+deposit 512: stepped 34 µs, absorb 34 µs, prior 619 µs
+deposit 1024: stepped 19 µs, absorb 39 µs, prior 1048 µs
+deposit 1536: stepped 21 µs, absorb 41 µs, prior 1564 µs
+deposit 2048: stepped 27 µs, absorb 47 µs, prior 2311 µs
+deposit 2560: stepped 37 µs, absorb 61 µs, prior 3656 µs
+deposit 3072: stepped 30 µs, absorb 40 µs, prior 4949 µs
+deposit 3584: stepped 27 µs, absorb 43 µs, prior 5738 µs
+deposit 4096: stepped 36 µs, absorb 57 µs, prior 6824 µs
+deposit 4608: stepped 20 µs, absorb 36 µs, prior 6338 µs
+deposit 5120: stepped 24 µs, absorb 39 µs, prior 6616 µs
+deposit 5632: stepped 41 µs, absorb 67 µs, prior 6748 µs

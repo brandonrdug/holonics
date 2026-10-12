@@ -237,3 +237,25 @@ The projection error is the successor's growth, which the 4,096-slot read under-
 | the example, 64 slots, rayon default (`cost_read/example64_default_threads.txt`) | — | 1,200 s | 66,771 ms (with build); run 4,581 ms | 14,852 kB | the same 82 landed and state bits as the test; refine about 3× slower at every core |
 | the example, 64 slots, 4 rayon threads (`cost_read/example64_r4.txt`) | — | 600 s | 2,691 ms; run 2,543 ms | 13,224 kB | equal to the test's read (2,597 ms) |
 | gate after the move (`cost_read/gate_tail.txt`) | — | 900 s | 20,767 ms | — | ok |
+
+## The successor's growth located (record §5j; diagnostic reads with temporary, uncommitted probes)
+
+Each read is the example's `cost` mode at 4 rayon threads, in an 8 GiB scope:
+- `successor_growth/deposit_readings_4096.txt`: the deposit's own readings at every 512th slot. Releases, forgettings and backtracks show no growing count; the receiving chart's exponent goes 17 to 23.
+- `successor_growth/step_exponents_4096.txt`: step exponents do not shrink; curvature and alignment bits are flat.
+- `successor_growth/stages_6144.txt`: `deposited_in`'s stages; only pass 2 grows (0.73 to 7.10 ms).
+- `successor_growth/loci_6144.txt`: in pass 2 only `ReceivingMap(0)` grows (0.7 to 7.0 ms).
+- `successor_growth/receiving_steps_6144.txt`: in the receiving map's linear step only the located prior's move grows (0.8 to 7.2 ms).
+- `successor_growth/prior_bits_6144.txt`: the pair's exact sums grow from 1 to 8,618 bits (`A₀`) and to 17,243 bits (`S`); the member is `j = 0`, `k = 0`, held at the floor throughout.
+
+The probes were removed before any commit. The probed reads ran 301,750 to 307,319 ms over 6,144 slots, and 194,560 and 195,448 ms over 4,096.
+
+## J1: the source-role join (record §5k)
+
+| Read | Deadline | Measured wall | Result |
+|---|---|---|---|
+| recording, strands and ring modules (`j1/modules.txt`) | 600 s | 48,060 ms | 20 passed, J1's asserted test among them |
+| gate 1 (`j1/gate_tail.txt`) | 900 s | 22,683 ms | ok |
+| full lib suite (`j1/suite.txt`) | 2,700 s | 670,485 ms | 1,384 passed, 0 failed, 1 ignored |
+
+My first J1 assertion compared the faces, which read alike only because the receiving map starts at zero. The test now compares the receiving ring's carrier at its station.

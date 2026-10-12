@@ -2369,6 +2369,32 @@ impl Reference {
         self.refine_read(resident, ReadSource::Empty, phases, Some(RecordedRead { wave, from, bind, expected: None }))
     }
 
+    /// [definition; agent-inferred, October 12; the R6 contract's J1, the source-role join] **A recorded refine joined
+    /// to a source strand**: [`Self::refine_recorded`] with the resident's open strand `moment` read on the same Word
+    /// beside the recording. The recording drives its ring by pressure alone and the strand enters its own source ring
+    /// (`hnn::moment` strands: a strand's open storage is zero off its own ring), so the Word's receiver hears both
+    /// sources through the field's contacts. Refused before any change where the strand imposes on the recorded ring's
+    /// port ([`crate::hnn::word::Word::open_received_recorded`]). The pending slot names its strand and keeps its
+    /// recorded passage, so a successor re-reads the same pressure with the same strand.
+    pub fn refine_recorded_with(
+        &self,
+        resident: &mut Resident,
+        moment: &MomentId,
+        phases: &ReceivingPhases,
+        wave: &crate::hnn::wave::MatchedWave,
+        from: usize,
+        bind: Option<RecordingDeclaration>,
+    ) -> Result<(PendingId, RefineReturn), HnnError> {
+        if !matches!(self.reception, Reception::Carry(Absorption::Nothing)) {
+            return Err(HnnError::Unadmitted {
+                reason: "a recorded refine carries the motion, absorbing nothing",
+            });
+        }
+        resident.admit_recorded_current()?;
+        resident.issuer.admit(moment)?;
+        self.refine_read(resident, ReadSource::Moment(moment), phases, Some(RecordedRead { wave, from, bind, expected: None }))
+    }
+
     /// The staged recorded refine with a declared expected tick (crate-private): the transaction
     /// [`Self::refine_released`] runs, exposed so a guard can reach its post-tick refusal with a wrong expectation.
     pub(crate) fn refine_expected(
