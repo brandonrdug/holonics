@@ -177,7 +177,7 @@ use crate::hnn::port::{
     Census, CompareReturn, ContactPullback, Deposit, DepositReturn, Emission, ExecutionPort,
     Handle, IngestReturn, Issued, Issuer, MomentId, Occurrence, PendingId, PortReceipt, Pullback,
     ReceiptDetail, ReleaseReturnOf, CloseAeonOperation, CloseAeonReturn, DiscardOperation, DiscardReturn, LocateKeysOperation,
-    LocateKeysReturn, RefineOperation, RefineReturn, ReturnCapability, TrustedBackend, ResonatorPullback, RingPullback, StagedId, Transpose, WordReturn,
+    LocateKeysReturn, RefineOperation, RefineReturn, ReturnCapability, TrustedBackend, ResonatorPullback, RingPullback, StagedId, Transpose, Withheld, WordReturn,
     port_receipt, release_width, resonance_reading, source_order, wrote_all,
 };
 use crate::hnn::propagation::{Operands, contact_exponent, path_attenuation};
@@ -2049,9 +2049,9 @@ impl Reference {
         let mut staged_charts = recorded.as_ref().filter(|read| read.expected.is_some()).map(|_| resident.charts.clone());
         let field = &resident.field;
         let start = Instant::now();
+        let rides = resident.rides_rings();
         let (word, faces) = match &recorded {
             None => {
-                let rides = resident.rides_rings();
                 ratio.read_riding(field, &resident.constitution, &mut resident.charts, &opening, rides)?
             }
             Some(read) => {
@@ -2072,9 +2072,10 @@ impl Reference {
                     Some(staged) => staged,
                     None => &mut resident.charts,
                 };
-                ratio.read_recorded_on(
+                ratio.read_recorded_riding(
                     field,
                     &resident.constitution,
+                    rides.then_some(&resident.constitution),
                     charts,
                     &opening,
                     recording,
@@ -3469,7 +3470,14 @@ impl ExecutionPort for Reference {
     ) -> Result<(StagedId, CompareReturn), HnnError> {
         // The loan is for this exact handle, read before any slot is admitted, read or changed.
         capability.admits(&pending)?;
-        resident.admit_exact_current()?;
+        // [agent-inferred, October 12; the ring columns record §5f; R6's M2b] A resident holding a
+        // recording compares only its contemporary kept recorded Word, whose return is built forward.
+        let recorded = resident.recording.is_some();
+        if recorded {
+            resident.admit_recorded_current()?;
+        } else {
+            resident.admit_exact_current()?;
+        }
         resident.issuer.admit(&pending)?;
         // Everything is read from the borrowed pending ratio; it is consumed only once the compare
         // has succeeded, so a refused target or a refused read leaves it open (review S11).
@@ -3503,6 +3511,11 @@ impl ExecutionPort for Reference {
         let mut wall = WallTimes::default();
         let (word, faces) = match kept {
             Some(KeptRead { word, faces, .. }) => (word.resume(&field), faces),
+            None if recorded => {
+                return Err(HnnError::Unadmitted {
+                    reason: "a recorded compare reads its contemporary kept recorded Word (a recording is not re-read)",
+                });
+            }
             None => {
                 let start = Instant::now();
                 let read = ratio.read_riding(
@@ -3626,7 +3639,12 @@ impl ExecutionPort for Reference {
         resident: &mut Resident,
         staged: StagedId,
     ) -> Result<DepositReturn, HnnError> {
-        resident.admit_exact_current()?;
+        let recorded = resident.recording.as_ref().map(|carry| carry.ring());
+        if recorded.is_some() {
+            resident.admit_recorded_current()?;
+        } else {
+            resident.admit_exact_current()?;
+        }
         resident.issuer.admit(&staged)?;
         let slot = resident
             .staged
@@ -3634,6 +3652,18 @@ impl ExecutionPort for Reference {
             .ok_or(HnnError::UnknownHandle {
                 handle: Handle::Staged(staged),
             })?;
+        // [agent-inferred, October 12; the ring columns record §5f] A held recording's continuing point
+        // stays valid only while its ring's material does not move: a deposit reaching the recorded ring's
+        // element or resonator is refused before any change.
+        if let Some(ring) = recorded
+            && slot.deposit.loci().iter().any(|locus| {
+                matches!(locus, Locus::Element(g) | Locus::Resonator(g) if *g == ring)
+            })
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "a deposit beside a held recording leaves the recorded ring's material unmoved",
+            });
+        }
         let field = resident.field.clone();
         // The deposition step's operand: the arrived targets, re-read at the successor.
         let arrived = resident.arrived.as_ref().ok_or(HnnError::Shape {
@@ -4338,7 +4368,13 @@ pub fn compose_return(
     }
 
     // The source rings: E_g, E_g^(δ) and the moment's covector.
-    for &g in field.sources() {
+    // A recorded Word's forward return withholds the source ports and the moment (typed, never zero).
+    let sources: &[usize] = if back.withheld.contains(&Withheld::SourcePorts) {
+        &[]
+    } else {
+        field.sources()
+    };
+    for &g in sources {
         let ring = field.ring(g);
         let n = ring.width();
         let d = ring.placements().len();
@@ -4503,7 +4539,13 @@ pub fn compose_return(
         });
     }
     let mut resonator_pullbacks = Vec::new();
-    for (g, ticks) in back.resonators.iter().enumerate() {
+    let resonators_withheld = back.withheld.contains(&Withheld::Resonators);
+    for (g, ticks) in back
+        .resonators
+        .iter()
+        .enumerate()
+        .filter(|_| !resonators_withheld)
+    {
         let Some(material) = constitution.ring_resonator(g) else {
             if !ticks.is_empty() {
                 return Err(HnnError::Resonator {
@@ -4564,24 +4606,41 @@ pub fn compose_return(
     }
 
     // The contacts: their channel factors, conductance and pair geometry, the contacts together.
-    let parts = indexed(field.contacts().len(), |a| {
-        compose_contact(field, constitution, back, diamond, &retained, anchor, &h, a)
-    })?;
+    let parts = if back.withheld.contains(&Withheld::Contacts) {
+        Vec::new()
+    } else {
+        indexed(field.contacts().len(), |a| {
+            compose_contact(field, constitution, back, diamond, &retained, anchor, &h, a)
+        })?
+    };
     let mut contact_pullbacks = Vec::with_capacity(parts.len());
     for (steps, pullback) in parts {
         factors.extend(steps);
         contact_pullbacks.push(pullback);
     }
 
+    // A withheld family reached no locus through this return.
+    let withheld_locus = |locus: &Locus| match locus {
+        Locus::SourcePort(_) => back.withheld.contains(&Withheld::SourcePorts),
+        Locus::Resonator(_) => back.withheld.contains(&Withheld::Resonators),
+        Locus::Channel(_) => back.withheld.contains(&Withheld::Contacts),
+        // A recorded ring's element is excluded from its Word's variation.
+        Locus::Element(g) => back
+            .rings
+            .as_ref()
+            .is_some_and(|returns| returns.excluded == Some(*g)),
+        _ => false,
+    };
     let reached: Vec<Locus> = crate::hnn::retention::loci(field)
         .into_iter()
-        .filter(|locus| retained(*locus))
+        .filter(|locus| retained(*locus) && !withheld_locus(locus))
         .collect();
     let pullback = Pullback {
         rings: ring_pullbacks,
         contacts: contact_pullbacks,
         resonators: resonator_pullbacks,
         receiving: (receiving, matrix_of(map_gradient, width_r)?),
+        withheld: back.withheld.clone(),
     };
     Ok(ComposedReturn {
         pullback,
@@ -4892,9 +4951,10 @@ fn compose_ring_forward(
     // exactly. On an exact Word `û_t = u_t` and the two are equal. The window energies are equal on
     // both.
     #[cfg(test)]
-    let parity;
+    let mut parity = None;
+    // A forward-built return (a recorded Word's) has no reverse reading to compare.
     #[cfg(test)]
-    {
+    if back.withheld.is_empty() {
         use crate::hnn::word::variation::ring::{RingCoordinate, RingFactors, element_forcing, entry_of};
         let mut reverse_back = back.clone();
         reverse_back.rings = None;

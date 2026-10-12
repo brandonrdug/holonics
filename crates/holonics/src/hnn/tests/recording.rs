@@ -426,3 +426,77 @@ fn a_failed_recorded_refine_leaves_the_recording_carry_and_slots_unchanged() {
     assert_eq!(resident.carried().cloned(), failed.1);
     assert!(reference.receiving_carrier(&resident, &last).is_ok());
 }
+
+/// **A recorded Word's comparison deposits its ring families through the forward return** (the ring
+/// columns record §5f; R6's M2b). On the recorded resident (the chain field's lattice Words, the port on
+/// its own `2^(−32)` lattice), a recorded refine lets the ring population ride with the recorded ring's
+/// material excluded. Its compare builds the return forward:
+/// - the rings' element families from the population;
+/// - the receiving reads from the Word's own stations;
+/// - the source ports, resonators and contacts withheld, typed.
+/// The deposit publishes through the library's own chain. No step reaches the recorded ring's element or
+/// its resonator, so the recording's continuing point stays valid: the next recorded refine continues the
+/// standalone port's trajectory exactly.
+#[test]
+fn a_recorded_compare_deposits_its_ring_families_through_the_forward_return() {
+    use crate::hnn::constitution::{LinearLocus, Locus};
+    use crate::hnn::port::Withheld;
+    let (reference, mut resident, phases, ring, wave) = recorded_resident(64);
+    let per_slot = phases.junction_steps() - 1;
+    let bind = RecordingDeclaration { ring, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    let operands = carry_operands(&resident, ring);
+    let mut port = WavePort::on_lattice(operands.clone(), 0, Lattice::new(32)).unwrap();
+    let field = resident.field().clone();
+    let (id, _) = reference
+        .refine_recorded(&mut resident, &phases, &wave, 0, Some(bind))
+        .unwrap();
+    let classes: Vec<usize> = (0..phases.aperture()).map(|k| k % 2).collect();
+    let target = super::support::encoded(&field, &classes);
+    let (staged, compared) = reference.compare(&mut resident, id, &target).unwrap();
+    assert_eq!(
+        compared.pullback.withheld,
+        vec![Withheld::SourcePorts, Withheld::Resonators, Withheld::Contacts]
+    );
+    assert!(compared.pullback.contacts.is_empty() && compared.pullback.resonators.is_empty());
+    let loci = compared.deposit.loci();
+    assert!(loci.iter().all(|locus| !matches!(
+        locus,
+        Locus::Resonator(_) | Locus::Channel(_) | Locus::SourcePort(_)
+    )));
+    assert!(!loci.contains(&Locus::Element(ring)), "the recorded ring's element is excluded");
+    let contrast_steps = compared
+        .deposit
+        .linear()
+        .iter()
+        .filter(|step| matches!(step.locus, LinearLocus::Contrast(g) if g != ring))
+        .count();
+    assert!(contrast_steps > 0, "a free ring's contrast port receives the comparison");
+    let resonator_before = crate::hnn::field::FieldMaterial::ring_resonator(resident.constitution(), ring).cloned();
+    let deposited = reference.deposit(&mut resident, staged).unwrap();
+    let landed: Vec<String> = deposited
+        .deposit
+        .steps
+        .iter()
+        .filter(|(locus, step)| !deposited.deposit.vanished.contains(&(*locus, step.family)))
+        .map(|(locus, step)| format!("{locus:?}/{:?} η={}", step.family, step.step.step))
+        .collect();
+    println!("recorded compare: landed {landed:?}; vanished {:?}", deposited.deposit.vanished);
+    assert_eq!(crate::hnn::field::FieldMaterial::ring_resonator(resident.constitution(), ring).cloned(), resonator_before);
+    // The recording continues on the standalone port's trajectory after the deposit.
+    let slice = MatchedWave::new(
+        operands.admittance().clone(),
+        operands.hop().clone(),
+        wave.samples()[..2 * per_slot].to_vec(),
+    )
+    .unwrap();
+    for tick in port.receive(&slice).unwrap() {
+        assert!(tick.unwrap().closes());
+    }
+    reference
+        .refine_recorded(&mut resident, &phases, &wave, per_slot, None)
+        .unwrap();
+    let carry = resident.recording().unwrap().clone();
+    assert_eq!(carry.ticks(), 2 * per_slot);
+    assert_eq!(carry.state(), port.state());
+    assert_eq!(carry.remainders(), port.remainders());
+}

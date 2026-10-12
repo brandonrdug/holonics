@@ -797,6 +797,14 @@ pub struct Census {
 /// (the passive factor, the contrast port, the slices), its sheet-class covector
 /// `g_σρ = Σ_t Re⟨u_t, A_ρ x̄_t⟩`, its standing through the declared lock chart, and on a source
 /// ring its source ports and the covector on its moment `M_g[c]`.
+///
+/// [definition; agent-inferred, October 12; the ring columns record §5c] **The declared chart.** On
+/// a lattice Word these are the gradients of the executed straight-through map: the executed charts,
+/// with every split read as the identity. Where the ring population rode the Word, they are read forward
+/// and exactly; otherwise they come from the reverse reading, which splits its own adjoints. They are not
+/// derivatives of a split or of a recalculated chart, and the certified step built on them certifies
+/// the declared local step, not a finite decrease of the quantized score. On an exact Word they are the
+/// derivatives of the ratio's log.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RingPullback {
     pub ring: usize,
@@ -827,13 +835,30 @@ pub struct ContactPullback {
 
 /// [definition] **The complete geometry and feature pullback** of a compare (design (c),
 /// `Pullback`): per ring, per contact, and the receiving map `R`. Gradients of the ratio's log
-/// (`∂ℓ/∂·`); the key covector is a reading only.
+/// (`∂ℓ/∂·`); the key covector is a reading only. On a lattice Word they are read in the declared
+/// straight-through chart ([`RingPullback`]), not as derivatives of a split. A family the return did not
+/// carry is listed in `withheld`, and its pullback is absent.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Pullback {
     pub rings: Vec<RingPullback>,
     pub contacts: Vec<ContactPullback>,
     pub resonators: Vec<ResonatorPullback>,
     pub receiving: (usize, ExactRatMatrix),
+    /// The families its return did not carry ([`Withheld`]): their pullbacks are absent, not zero.
+    pub withheld: Vec<Withheld>,
+}
+
+/// [definition; agent-inferred, October 12; the ring columns record §5f] **A family a Word's return
+/// does not carry.** A recorded Word has no reverse (its circulator's conditional transpose is not
+/// built), so its return is built forward: the rings' element families from the riding ring population
+/// and the receiving reads from the Word's own stations. The source ports and the moment, the loaded
+/// resonators and the contacts are withheld, typed: their composition takes no step and their pullbacks
+/// are absent, never filled with zeros.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Withheld {
+    SourcePorts,
+    Resonators,
+    Contacts,
 }
 
 /// [definition] **The staged material return** (design (c), `Deposit`): keyed by locus, inside the
@@ -1553,7 +1578,7 @@ pub struct TransitTick {
 /// fn authored(released: Remainders) -> WordReturn {
 ///     WordReturn { opening: Vec::new(), elements: Vec::new(), transits: Vec::new(),
 ///         resonators: Vec::new(), conductance: Vec::new(), reads: Vec::new(), released, binding: None,
-///         rings: None }
+///         rings: None, withheld: Vec::new() }
 /// }
 /// ```
 #[derive(Clone)]
@@ -1572,6 +1597,8 @@ pub struct WordReturn {
     /// `reference::compose_ring` reads its passive, slice and sheet entries, energy and per-return
     /// covector scale from them instead of the element ticks. A device's issued return carries none.
     pub(crate) rings: Option<crate::hnn::word::variation::ring::RingReturns>,
+    /// The families this return withholds (a recorded Word's forward-built return).
+    pub(crate) withheld: Vec<Withheld>,
 }
 
 /// The parts of a word's return, for a device backend to assemble from its executed reverse sweep
@@ -1757,6 +1784,7 @@ impl WordReturn {
             released,
             binding: None,
             rings: None,
+            withheld: Vec::new(),
         }
         .bound_to(comparison))
     }
@@ -1926,6 +1954,9 @@ impl<'c> Word<'c> {
         phases: &ReceivingPhases,
     ) -> Result<WordReturn, HnnError> {
         let rings = self.ring_returns(covector)?;
+        if self.is_recorded() {
+            return recorded_return(&self, covector, lift, phases, rings);
+        }
         let mut back = reverse(&self, covector, map, lift, phases, None)?.0;
         back.rings = rings;
         Ok(back)
@@ -2170,6 +2201,55 @@ impl WorldPort {
             extent: self.extent,
         })
     }
+}
+
+/// [definition; agent-inferred, October 12; the ring columns record §5f; R6's M2b] **A recorded Word's
+/// return, built forward.** A recorded Word has no reverse (its circulator's conditional transpose is
+/// not built), so its return carries what the forward owners give:
+/// - the rings' element families, from the ring population that rode it (the recorded ring's material
+///   excluded, its element output absorbed);
+/// - the receiving reads `(P^τ v_R(e_j), g_j)`, from its own stations.
+/// The source ports and the moment, the loaded resonators and the contacts are withheld ([`Withheld`]).
+/// Refused unless a ring population rode the Word.
+fn recorded_return(
+    word: &Word<'_>,
+    covector: &RatioCovector,
+    lift: &BigInt,
+    phases: &ReceivingPhases,
+    rings: Option<crate::hnn::word::variation::ring::RingReturns>,
+) -> Result<WordReturn, HnnError> {
+    let rings = rings.ok_or(HnnError::Unadmitted {
+        reason: "a recorded Word's return is built forward by the ring population that rode it",
+    })?;
+    let field = word.field();
+    if covector.logits().len() != phases.aperture() {
+        return Err(HnnError::Shape {
+            what: "covector phases against the aperture",
+            expected: phases.aperture(),
+            found: covector.logits().len(),
+        });
+    }
+    let receiving = phases.ring();
+    let receiving_ring = field.ring(receiving);
+    let mut reads = Vec::with_capacity(phases.aperture());
+    for (j, epoch) in phases.epochs().enumerate() {
+        let anchor = word.anchor(epoch, receiving).ok_or(HnnError::WordEnded {
+            ticks: word.recorded()?.len(),
+        })?;
+        reads.push((receiving_ring.rotate(anchor, lift), covector.logits()[j].clone()));
+    }
+    Ok(WordReturn {
+        opening: Vec::new(),
+        elements: vec![Vec::new(); field.rings().len()],
+        transits: vec![Vec::new(); field.contacts().len()],
+        resonators: vec![Vec::new(); field.rings().len()],
+        conductance: Vec::new(),
+        reads,
+        released: Remainders::of(std::iter::empty()),
+        binding: None,
+        rings: Some(rings),
+        withheld: vec![Withheld::SourcePorts, Withheld::Resonators, Withheld::Contacts],
+    })
 }
 
 fn reverse(
@@ -2882,6 +2962,7 @@ fn reverse_core_joined(
             released: carried.released(),
             binding: None,
             rings: None,
+            withheld: Vec::new(),
         },
         opening,
     ))

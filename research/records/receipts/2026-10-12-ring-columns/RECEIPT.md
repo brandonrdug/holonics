@@ -138,9 +138,11 @@ An earlier gate and suite on this pin's working source were stopped once the rev
 `unsplit` consolidation and the asserted lattice acceptance. Their readings are not cited.
 
 **Receipt files.** The repository ignores `*.log`, so pins 1 through 2c committed only their gate tails and
-this file. Every cited read is now committed under a `.txt` name, with its content unchanged. These are
-development outputs. No source or compiler-input seal is claimed (Brandon, October 12: proportionate
-receipts).
+this file. Every cited read is now committed under a `.txt` name. Each file is a filtered excerpt of its
+local log, not a complete copy: the result and exit lines, the build lines, and the scientific outcome lines
+(the cycles, landings, populations and errors). For example, `pin2c_lattice/suite_final.txt` is 276 bytes
+of a 131,499-byte local log. These are development outputs. No source or compiler-input seal is claimed
+(Brandon, October 12: proportionate receipts).
 
 ## M2 read forward: the ring population on a recorded Word (development reads)
 
@@ -153,3 +155,15 @@ receipts).
 No production read rides a recorded Word yet: recorded compare and deposit still refuse (M2b is next). The full
 lib suite was therefore not rerun for this law-only change. Its signed-tick change is covered by the
 affected modules.
+
+## M2b: a recorded Word's compare and deposit (development reads; filtered excerpts)
+
+| Read | Deadline | Measured wall | Result |
+|---|---|---|---|
+| recording module (`m2b_recorded_compare/recording_read.txt`) | 600 s | 62,724 ms | 8 passed: the recorded compare and deposit run through the library's chain; three families withheld, typed; no recorded-ring locus reached; only the receiving map lands in one slot from rest; the recording continues exactly on the standalone port |
+| gate 1 (`m2b_recorded_compare/gate_tail.txt`) | 900 s | 47,322 ms | ok |
+| full lib suite (`m2b_recorded_compare/suite.txt`) | 2,700 s | 672,214 ms | 1,377 passed, 0 failed, 1 ignored |
+
+After these reads, two documentation-only changes were made, applied before the commit: the declared chart
+was carried into the public `Pullback` and `RingPullback` docs, and this receipt's excerpt wording was
+corrected. No code changed after the reads.

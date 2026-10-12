@@ -387,6 +387,43 @@ refuse. The next step builds a recorded Word's return forward: rings, contacts (
 column law), the receiving reads, and the opening costate from the opening-state population, with
 resonator materials withheld and typed.
 
+## 5f. M2b: a recorded Word's compare and deposit through the forward return
+
+**The return, built forward.** A recorded Word has no reverse, so `Word::pull_back` builds its return
+from the forward owners (`port::recorded_return`):
+- the rings' element families, from the ring population that rode it (the recorded ring excluded);
+- the receiving reads `(P^τ v_R(e_j), g_j)`, from its own stations.
+
+The source ports and the moment, the loaded resonators and the contacts are **withheld**, typed
+(`port::Withheld`, on the return and on the `Pullback`). Their composition takes no step, their pullbacks
+are absent rather than zero, and no locus of theirs is reached. Nothing is fabricated.
+
+**The resident.**
+- The recorded read lets the population ride (`PendingRatio::read_recorded_riding`).
+- A resident holding a recording compares only its contemporary kept recorded Word. A recording is never
+  re-read.
+- The resident deposits only when the deposit leaves the recorded ring's element and resonator unmoved.
+  The recording's continuing point is that ring's exact trajectory, so a deposit that moves it is refused
+  before any change.
+
+**Measured** on the recorded resident: the chain field on its lattice Words, the port on its own `2^(−32)`
+lattice, one slot from rest.
+- The compare and the deposit run through the library's own chain.
+- The three families are withheld, typed, and no recorded-ring locus is reached.
+- A free ring's contrast step is staged. Only the receiving map lands: within one slot from rest the free
+  rings' features are too small to move.
+- The next recorded refine continues the standalone port's trajectory exactly.
+
+**What lengthens memory on this path** (Codex's consumer check, October 12). The recorded ring hears
+pressure alone and its material is excluded, so its ~33-sample carrier memory (the self-audit's) is not
+reachable. The memory the comparison can reach is the free rings':
+- their element passive factors (damping) and slices (rotation), reached now;
+- their loaded resonators' `C`, `K`, `D` and pump, still withheld.
+
+The resonator gains are therefore the next prerequisite. Their forward law is the same column law with
+the loaded tick's material forcing `2dC(w − ω) − h dD ω − h dK(u + hω/2)` at the executed tick
+(`HNN/Ring.loaded_tick_material_variation`, formal-checked).
+
 ## 6. Lessons named
 
 Recorded failures this work could repeat:
