@@ -561,10 +561,12 @@ fn joined_field_within(b: u32, budget: u64) -> (holonics::hnn::Field, holonics::
 }
 
 /// [agent-inferred, October 12; R6's joined field, the M2 brief's first loop, record §5n–§5p] **The joined-text field**:
-/// the recorded audio ring of [`joined_field`] (period 2, lock `{0}`, its declared resonator `b`) coupled by one contact
-/// to the transcript ring (period 29, lock `{1, …, 28}`), whose receiver decodes the transcript's next character, the
-/// transcript codec's 28 labels entering classes `1..=28` (class 0 is the audio ring's, so no transcript arrival moves
-/// the recorded ring). The text strand's transport is founded off the lossless boundary by the existing law
+/// the recorded audio ring of [`joined_field`] (period 2, lock `{0}`, its declared resonator `b`) and the transcript
+/// ring (period 29, lock `{1, …, 28}`), each joined by one contact to the receiving ring (period 2), whose receiver
+/// decodes the transcript's next character, the transcript codec's 28 labels entering classes `1..=28` (class 0 is the
+/// audio ring's, so no transcript arrival moves the recorded ring). Both sources reach the receiver at one junction
+/// step, so each region's window holds one tick of pressure (a receiver on the transcript ring read at distance 0,
+/// with no tick of pressure in its window). The text strand's transport is founded off the lossless boundary by the existing law
 /// (`Constitution::founding_transport`, its period and lattice), so the strand's recency is marked (record §5p). Returns
 /// the field, its constitution, the audio ring and the text ring.
 fn joined_text_field(b: u32, budget: u64) -> (holonics::hnn::Field, holonics::hnn::Constitution, usize, usize) {
@@ -598,11 +600,21 @@ fn joined_text_field_with(
         admittance,
         initial: 0,
     };
-    let (audio, text) = (0, 1);
+    // The receiver is its own ring, reached from both sources through one contact each (the first loop's joined
+    // field, `hnn::tests::recording::joined_recording_field_with`): a receiver on a source ring reads at distance 0,
+    // so its window holds no tick of the other source's pressure.
+    let (audio, text, receiver) = (0, 1, 2);
     let field = Field::declare(
         FieldDeclaration {
-            rings: vec![ring(2, vec![0], admittance.clone()), ring(period, (1..period.min(29)).collect(), integer(2))],
-            contacts: vec![ContactDeclaration { from: audio, to: text, channel: vec![(0, 0), (1, 1)], admittance: integer(2), exponent: integer(exponent) }],
+            rings: vec![
+                ring(2, vec![0], admittance.clone()),
+                ring(period, (1..period.min(29)).collect(), integer(2)),
+                ring(2, vec![0], integer(2)),
+            ],
+            contacts: vec![
+                ContactDeclaration { from: audio, to: receiver, channel: vec![(0, 0), (1, 1)], admittance: integer(2), exponent: integer(exponent) },
+                ContactDeclaration { from: text, to: receiver, channel: vec![(0, 0), (1, 1)], admittance: integer(2), exponent: integer(exponent) },
+            ],
             loops: Vec::new(),
             sources: vec![audio, text],
             offsets: Vec::new(),
@@ -610,7 +622,7 @@ fn joined_text_field_with(
             step: integer(1),
             exponent_grain: 1,
             receivers: vec![ReceiverDeclaration {
-                ring: text,
+                ring: receiver,
                 aperture: 1,
                 tolerance: rat(1, 16),
                 depth: 2,
@@ -726,8 +738,18 @@ fn athena_pass(training: &[(String, String, Vec<i16>, Vec<usize>)], held: &[(Str
             for region in 0..samples.len() / per_slot {
                 let (slot, _) = refine(&mut resident, &moment, &mut from, &mut bound);
                 reference.discard(&mut resident, Handle::Pending(slot)).unwrap();
-                if region % 4096 == 4095 {
-                    println!("§athena progress {id}: {} regions heard in {} ms", region + 1, started.elapsed().as_millis());
+                if (region + 1).is_power_of_two() || region % 256 == 255 {
+                    {
+                    let wall = resident.wall();
+                    println!(
+                        "§athena progress {id}: {} regions heard in {} ms (resident: refine read {} ms, release {} ms, ingest {} ms)",
+                        region + 1,
+                        started.elapsed().as_millis(),
+                        wall.refine_read.as_millis(),
+                        wall.release.as_millis(),
+                        wall.ingest.as_millis()
+                    );
+                }
                 }
             }
             from = from.next_multiple_of(per_slot);
@@ -758,8 +780,18 @@ fn athena_pass(training: &[(String, String, Vec<i16>, Vec<usize>)], held: &[(Str
         for region in 0..samples.len() / per_slot {
             let (slot, _) = refine(&mut resident, &moment, &mut from, &mut bound);
             reference.discard(&mut resident, Handle::Pending(slot)).unwrap();
-            if region % 4096 == 4095 {
-                println!("§athena progress {id}: {} regions heard in {} ms", region + 1, started.elapsed().as_millis());
+            if (region + 1).is_power_of_two() || region % 256 == 255 {
+                {
+                    let wall = resident.wall();
+                    println!(
+                        "§athena progress {id}: {} regions heard in {} ms (resident: refine read {} ms, release {} ms, ingest {} ms)",
+                        region + 1,
+                        started.elapsed().as_millis(),
+                        wall.refine_read.as_millis(),
+                        wall.release.as_millis(),
+                        wall.ingest.as_millis()
+                    );
+                }
             }
         }
         from = from.next_multiple_of(per_slot);
