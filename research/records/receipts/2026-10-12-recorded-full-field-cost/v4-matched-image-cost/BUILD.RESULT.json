@@ -1,0 +1,13 @@
+{
+  "exit": 0,
+  "wall_ns": 55906028819,
+  "projection_ns": 120000000000,
+  "deadline_ns": 120000000000,
+  "projection_basis": "Largest preceding measured release build48031405406ns times2changedcompilationunits, rounded beforelaunch to120000000000ns",
+  "peak_bytes": 2535251968,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "threads": 4,
+  "reservation_bytes": 8589934592,
+  "log_sha256": "0689f0ed96afb18a5fa8cef8b16959d27ddb9f6d1c7ed0825f5f0c97c9c66fc8",
+  "binary_sha256": "656b7e271fd0c2b5b511ebb5fe1c36ac82dcb36d29fe8ae8c2eb3a404e21323a"
+}

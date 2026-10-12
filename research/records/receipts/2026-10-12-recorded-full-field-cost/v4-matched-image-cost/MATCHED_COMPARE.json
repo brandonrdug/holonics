@@ -1,0 +1,34 @@
+{
+  "baseline_source": "8f787165f503ba4c84ce19a64703ef362a65c48b",
+  "optimized_source": "66b10d720fd02770f45f29fe4ec52411de8f7019",
+  "same_opaque_input_binding": true,
+  "same_native_harness_except_source_pin_banner": true,
+  "words": 32,
+  "samples": 64,
+  "physical_partition": "32fresh two-full-tick Words, no source-policy or section change",
+  "matched_measurement_keys": [
+    "samples_consumed",
+    "J_ratios",
+    "J_total_bits",
+    "J_coordinate_bits",
+    "J_max_numerator_bits",
+    "J_max_denominator_bits",
+    "J_column_ticks",
+    "recording_ticks",
+    "primal_norm_abs_upper"
+  ],
+  "all32_measured_trajectories_equal": true,
+  "actual_executed_coefficients_preflight_equal": true,
+  "baseline_wall_ns": 150657932955,
+  "optimized_wall_ns": 100706047395,
+  "runtime_difference_ns": 49951885560,
+  "runtime_ratio_baseline_over_optimized": [
+    150657932955,
+    100706047395
+  ],
+  "baseline_peak_bytes": 239222784,
+  "optimized_peak_bytes": 238624768,
+  "baseline_build_wall_ns": 19255815779,
+  "optimized_build_wall_ns": 55906028819,
+  "scope": "finite single matched actual-input cost. Measured metadata/width trajectory is not a complete endpoint-vector equality proof. Independent executed-transpose and balanced-primal-difference controls certify the declared shared image operator at science seal; no broad/usability/capacity claim."
+}

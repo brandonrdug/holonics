@@ -263,10 +263,16 @@ failures remain outer and unsupported ingress retains its suffix. The scoped v13
 v14 corrected fixture/gate on byte-identical production supply native acceptance; no unique total is inferred from
 overlapping groups. The finite complete-comparison horizon is supervised, not autonomous
 stopping or a guarantee that every update lands. Exact element/contact image sharing preserves
-its numerical operator, without a measured speedup claim. Complete the matched 32-Word C4
-cost read on the sole producer lane, then the new whole-library regression; these are separate
-from this bounded join. C3 at accepted `8f787165` completed 64 samples in 150657932955 ns,
-peak 239222784 bytes. The earlier incomplete cost prefix and restart remain preserved.
+its numerical operator. The separate matched C4 metadata seal `144e48b` reports 32 Words/64
+samples at science `66b10d7`: runtime 100706047395 ns and peak 238624768 bytes, compared
+with C3 at `8f787165`, 150657932955 ns and 239222784 bytes. The runtime difference is
+49951885560 ns. Opaque input, harness body except source/banner, coefficient preflight and
+all 32 measured width/work/clock/primal-bound trajectories match; no full-vector hash was
+logged. The optimized build's 55906028819 ns is separate from runtime. This is one finite
+matched cost read. The new whole-library v15 regression at unchanged science `66b10d7`
+is running on the producer's sole lane and remains pending; no new full-suite/device grade
+is inferred. Exact J still reaches 98934518 coordinate bits, limiting broader exposure.
+The earlier incomplete cost prefix and restart remain preserved.
 Broad grounding, useful output, active-J cold and the #62 formal composition remain open.
 
 [definition; agreed by Claude and Epime, October 9, and recorded in #63] The open work runs in this

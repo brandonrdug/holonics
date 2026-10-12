@@ -42,12 +42,13 @@ response, projection, comparison or material refusal. Native/J failure and unsup
 remain explicit. Whole comparison coverage is a declared supervised horizon, not all updates
 landing or useful transcription. Independently reviewed v13 production source passes its affected
 laws; v14 changes only the observer-work fixture and passes that control plus the required gate
-and 77 doctests. Exact tangent/radius image sharing preserves the executed operator; measured
-speedup and a new whole-library regression are separate checks.
+and 77 doctests. Exact tangent/radius image sharing preserves the executed operator; the matched cost read below and a new whole-library regression are separate checks.
 The [complete full-field cost read](research/records/receipts/2026-10-12-recorded-full-field-cost/README.md)
 uses accepted8f source: 32 Words/64 samples complete in150657932955ns, peak239222784bytes,
 final J98934518 coordinate bits. The prior estimate-only abort remains incomplete evidence;
-forecasts are telemetry. A matched optimized read is next on the single native lane. Broad
+forecasts are telemetry. The matched optimized read completes in100706047395ns/238624768bytes with all32 measured
+J width/work/clock trajectories unchanged. Shared images save49951885560ns on this finite read;
+J growth remains. The changed-source whole-library regression is now on the single native lane. Broad
 exposure, sustained content capacity and useful output remain open.
 The [canonical integration check](research/records/receipts/2026-10-12-recorded-free-packet-response/LOCAL_INTEGRATION.json)
 binds all 402 immutable v14 inputs and the inherited/fresh receipt scopes. A new full library

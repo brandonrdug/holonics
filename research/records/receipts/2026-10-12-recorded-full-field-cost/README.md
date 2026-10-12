@@ -66,3 +66,12 @@ inferred projection is150657932955/164565930972. Comparisons/material publicatio
 This measures the current exact-J path's growth; it does not establish an intrinsic representation
 lower bound or a speedup from the later image-only change. A matched optimized read follows on
 its reviewed source; no timing estimate alone terminates that read.
+
+C4 matched image-only read is complete on science66b10/v14: runtime100706047395ns,
+peak238624768bytes/noOOM vsC3 150657932955ns/239222784bytes. All32 measured J widths,
+work/clocks/primal bounds and coefficient preflight match, with identicalopaque input and
+physical harness except sourcebinding/banner. Independent transpose/primal controls supply
+operator evidence; no full endpoint vectors were logged. FinalJcoordinatebits98934518 and
+maxwidths3824/3827 are unchanged. The runtime difference49951885560ns is finite workload
+improvement, not bounded continuing representation or usefullearning. Buildcost remains
+separate. See [C4 matched comparison](v4-matched-image-cost/MATCHED_COMPARE.json).
