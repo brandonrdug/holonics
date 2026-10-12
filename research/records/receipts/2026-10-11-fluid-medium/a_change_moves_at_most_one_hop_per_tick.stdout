@@ -1,0 +1,12 @@
+
+running 1 test
+(c) tick 1 Transport(2): the change covers 2 vertices (reach 1) and 0 edges, all within 1 hops; carrier 3 digits
+(c) tick 2 Transport(3): the change covers 4 vertices (reach 2) and 0 edges, all within 2 hops; carrier 4 digits
+(c) tick 3 Faces(0): the change covers 4 vertices (reach 2) and 0 edges, all within 3 hops; carrier 5 digits
+(c) tick 4 Faces(1): the change covers 4 vertices (reach 2) and 0 edges, all within 4 hops; carrier 40 digits
+(c) tick 5 Shears: the change covers 14 vertices (reach 3) and 13 edges, all within 5 hops; carrier 63 digits
+(c) tick 6 Transport(0): the change covers 20 vertices (reach 4) and 13 edges, all within 6 hops; carrier 127 digits
+test physics::fluid::medium::tests::a_change_moves_at_most_one_hop_per_tick ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1271 filtered out; finished in 1.11s
+

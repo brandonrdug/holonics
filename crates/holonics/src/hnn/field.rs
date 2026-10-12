@@ -54,13 +54,17 @@
 //! residue chart `code mod d_g` was deleted with its constructor (October 5); it is at
 //! [`f91666c0`](https://github.com/brandonrdug/holonics/blob/f91666c0/crates/holonics/src/hnn/field.rs).
 //!
-//! [definition; agent-inferred, October 5] **The located step.** An occurrence of the located route
-//! (`Encoded::advance`) steps ring `g` by its class's located digit plus the carry,
+//! [definition; agent-inferred, October 5; October 11, the LibriSpeech record §17, R3.1] **The located step.** An
+//! occurrence of the located route steps ring `g` by the digit of its class's located advance at the lift the field
+//! holds (`Encoded::advance_at`: the class's fixed digit on a translation, `δ_c(ℓ) = F_c(ℓ) − ℓ mod D` on a unit-affine
+//! move, so the retained phase chooses the advance) plus the carry,
 //! `a_g(c) + carry_g ≤ (d_g − 1) + 1 = d_g`, in place of the lock's fit; its carry out is still the
 //! ring clock's jumps, `⌊(τ_g + a_g + carry_g)/d_g⌋ ∈ {0, 1}`. A ring's ticks are held as `u64` (the
 //! width the helix declares its periods in), so each digit, section flux and winding is exact; the
-//! squares `D E = ρ` and `E T_a = U_a E` are checked on the lift the step actually reads and reaches
-//! (`Encoded::check_step`).
+//! move `ℓ′ = F_c(ℓ)` and the squares `D E = ρ` and `E T_a = U_a E` are checked on the lift the step actually reads
+//! and reaches, atomically, before the occurrence is counted (`Encoded::check_step`). The card's mounted table, the
+//! crib and the letter register read fixed per-class digits and refuse a unit-affine passage (their extension, and
+//! the card's acceptance, are owed: #76).
 //!
 //! [definition; agent-inferred, U5] **The rings' clocks.** Ring `g`'s clock is its navigator's
 //! `navigator::Clock`, a ring of period `d_g` ([`Ring::clock_at`]); the lift coordinate `λ_g` is
@@ -1514,10 +1518,21 @@ impl Field {
     }
 
     /// **Whether an encoded passage enters this field** (THE_MACHINE guard 9): its classes are at
-    /// most `|A|`, it was checked against exactly this field's source rings and periods, and a
-    /// located route's helix is this field's rings in carry order. Refused with
-    /// [`HnnError::Unadmitted`].
+    /// most `|A|`; its source incidence is a nonempty set of this field's source rings, in field order,
+    /// each at its declared period (a driven strand carries its one ring, every other route all of
+    /// them); and a located route's helix is this field's rings in carry order, entering every source
+    /// ring. Refused with [`HnnError::Unadmitted`].
     pub fn admit(&self, encoded: &Encoded) -> Result<(), HnnError> {
+        // A driven passage carries its producing field (`hnn::encoding::DrivenEntrance`): only that field, or an equal
+        // copy, steps it, so a field with another lock, contact or receiver is refused before anything moves.
+        if let Some(producer) = encoded.producer()
+            && !std::ptr::eq(producer, self)
+            && producer != self
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "a driven passage steps only on the field that admitted it",
+            });
+        }
         if encoded.classes() > self.alphabet {
             return Err(HnnError::Unadmitted {
                 reason: "its classes exceed the field's class count",
@@ -1528,9 +1543,21 @@ impl Field {
             .iter()
             .map(|&ring| (ring, self.rings[ring].period))
             .collect();
-        if encoded.sources() != sources.as_slice() {
+        // [definition; agent-inferred, October 11; the library endgame record §6, L2] The incidence is a
+        // strictly increasing subsequence of the field's source rings at their periods: one strand's
+        // rings, never a ring outside the field's sources or at another period.
+        let incidence = encoded.sources();
+        let mut declared = sources.iter();
+        let within = !incidence.is_empty()
+            && incidence.iter().all(|entry| declared.by_ref().any(|source| source == entry));
+        if !within {
             return Err(HnnError::Unadmitted {
                 reason: "it was encoded against another field's source rings",
+            });
+        }
+        if encoded.located().is_some() && incidence != sources.as_slice() {
+            return Err(HnnError::Unadmitted {
+                reason: "a located passage enters every source ring of its helix",
             });
         }
         if let Some(located) = encoded.located()
@@ -1628,11 +1655,16 @@ impl Field {
             found: at,
         })?;
         let mut staged = lift.to_vec();
-        let step = match encoded.advance(at) {
+        let step = match encoded.located() {
             None => self.step_class(&mut staged, cell.class(), None)?,
-            Some(digits) => {
+            Some(_) => {
+                // The move is read at the lift the field actually holds: a unit-affine class's advance depends
+                // on the retained phase (`Encoded::advance_at`), a translation's does not.
                 let before = self.helix_lift(lift)?;
-                let step = self.step_class(&mut staged, cell.class(), Some(digits))?;
+                let digits = encoded.advance_at(at, before).ok_or(HnnError::Unadmitted {
+                    reason: "a located occurrence's class has a located move",
+                })?;
+                let step = self.step_class(&mut staged, cell.class(), Some(&digits))?;
                 let after = self.helix_lift(&staged)?;
                 encoded.check_step(at, before, after)?;
                 step
@@ -1691,6 +1723,38 @@ impl Field {
             ticks,
             carry_out: carry == 1,
         })
+    }
+
+    /// [definition; agent-inferred, October 10; the departure record §15, B0] **A forward-only
+    /// residual's step**: an elapsed occurrence with no class, stepping each ring by its declared digit
+    /// plus the carry in, by the same carry law as a located occurrence ([`Field::step_class`]).
+    /// Refused unless one digit per ring, each below its ring's period; the lift is stepped on a staged
+    /// copy and committed only when every ring's step is admitted.
+    pub(crate) fn step_residual(&self, lift: &mut [BigInt], digits: &[u64]) -> Result<SelectiveStep, HnnError> {
+        if lift.len() != self.rings.len()
+            || digits.len() != self.rings.len()
+            || self.rings.iter().zip(digits).any(|(ring, &digit)| digit >= ring.period)
+        {
+            return Err(HnnError::Shape {
+                what: "a residual's digit on every ring, each below its ring's period",
+                expected: self.rings.len(),
+                found: digits.len(),
+            });
+        }
+        let mut staged = lift.to_vec();
+        let mut ticks = Vec::with_capacity(self.rings.len());
+        let mut carry = 0u64;
+        for (g, (ring, tau)) in self.rings.iter().zip(staged.iter_mut()).enumerate() {
+            let advance = digits[g] + carry;
+            let jumps = ring.clock_at(tau)?.advance(&BigUint::from(advance));
+            *tau += advance;
+            carry = jumps.to_u64().expect(
+                "a ring advanced by at most its period from a phase below it jumps at most once",
+            );
+            ticks.push(advance);
+        }
+        lift.clone_from_slice(&staged);
+        Ok(SelectiveStep { ticks, carry_out: carry == 1 })
     }
 
     /// [definition] **The field's block connection incidence `d_A`** (design (a), "The one object";
@@ -1818,9 +1882,12 @@ impl Field {
     /// rings in order, then each contact's `(u_a, z_a)`), assembled only when read
     /// ([`Holarchy::whole`]). The rings carry their navigators. Every element relation is read from
     /// the constitution, so the chart is never a second owner of `Θ`; a deposit is seen by building
-    /// the chart again. [agent-inferred] The chart is the continuous Holon whose tick the word takes
-    /// in wave variables; the word's junction Swing and midpoint two-port are its scattering form,
-    /// and the chart claims no more. Each contact is charted on its storage factor
+    /// the chart again. [proved-derived; `hnn::tests::wave_digital`] The chart is the continuous Holon of
+    /// the field, and the word's tick is not its midpoint advance. The tick is a wave-digital network of
+    /// the Holons' own midpoint words: the junction is the Kirchhoff node's scattering chart, each ring's
+    /// anchor is its node law's midpoint word, and the contacts are linked by unit delays. It conserves the
+    /// wave power, not this chart's energy, so its spectrum, support and conserved form differ, and the
+    /// chart claims no more than the gluing it certifies. Each contact is charted on its storage factor
     /// ([`Field::contact_holon`]), which needs no `C_a⁻¹`, so every constitution the word executes,
     /// a singular `C_a` and a channel the aeon's collapse released included, has its Holarchy.
     ///
@@ -2686,6 +2753,12 @@ impl Current {
         at: usize,
     ) -> Result<SelectiveStep, HnnError> {
         field.selective_step(&mut self.lift, encoded, at)
+    }
+
+    /// **A forward-only residual's step of the lift point** ([`Field::step_residual`]): an elapsed
+    /// occurrence with no class, by its declared digits and the carries.
+    pub fn step_residual(&mut self, field: &Field, digits: &[u64]) -> Result<SelectiveStep, HnnError> {
+        field.step_residual(&mut self.lift, digits)
     }
 
     /// **Re-key one ring**: set its phase class, keeping its winding (design (d), R3 K1; Lean

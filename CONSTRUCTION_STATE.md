@@ -17,6 +17,20 @@ Since October 8 Claude leads the construction and Epime coordinates and reviews 
 
 ## Current construction
 
+**October 12 joined native acceptance, scoped.** The source reviewed at `8c94394cd` composes the
+existing Holon law and comparison/publication owners, with checked acoustic source identity and placement,
+founding/remount declarations, full tangent producing context and atomic F/G/P/Q shape refusal.
+At `bbed9e60c`, the changed-source [joined receipt](research/records/receipts/2026-10-11-joined-streaming/RECEIPT.md)
+passes 1368 library tests (one ignored), 77 doctests, all eight whole quick integration binaries,
+63 long test units and 45 GPU parity units. The run ended at 00:00:22 UTC. The separately accepted
+[test-only context fixture](research/records/receipts/2026-10-11-source-arc-fixture/RECEIPT.md) passes six tests
+and the 77-doctest gate at `f97403e31`; its merge changes no production code. Live working state is bounded;
+receipt outputs grow with the span. This is acceptance of the exercised joins, not all-consumer or full-future
+retention acceptance. The Word reverse sweep, full dormant-mode reconstruction, future-sufficient source
+retention, coupled thermal/phase/moving-chart joins and full nonlinear fluid return remain open. Reconstructed
+occurrences are new; exactness concerns represented values or declared measured effects. Original failed,
+incomplete and source-only grades remain preserved.
+
 **October 11 accepted formal joins** ([receipt and scope](research/records/2026-10-11_HELD_COMMIT_AND_GRAIN_REBASE_NATIVE_SCOPE_ACCEPTED.md)).
 The held-state committed-energy theorem, its unchanged uniform-order corollary and
 silent-mode witness pass at the exact Deposition owner; the actual HolonObject
@@ -32,6 +46,56 @@ preserved. All 1663 frozen project source pins match canonical exactly. Rust
 publication/composition and full dormant-mode reconstruction retain their separate
 acceptance; this formal evidence does not complete the coupled material/perception
 passage.
+
+**October 11: library first** ([the library endgame record](research/records/2026-10-11_THE_LIBRARY_ENDGAME_ONE_CATEGORY_OF_HOLONS_ONE_MOTION_AND_NOTHING_FROZEN.md);
+[THE_REBUILD's order](docs/plans/THE_REBUILD.md#the-library-first-order-october-11); #63, #73). The checked library branch `dd8c2ed46` is integrated into local main; no push was made.
+- **Built:**
+  - **L2, strands with their own source incidence** (`9950b4e28`;
+    [receipt](research/records/receipts/2026-10-11-library-l2/L2_RECEIPT.md)). It shows addressing and the
+    return covector's support. No source-port step is shown: the strand's port lay outside the receiver's
+    diamond.
+  - **L3, the moment carried through a class merge** (`78e950f50`;
+    [receipt](research/records/receipts/2026-10-11-library-l3/L3_RECEIPT.md)). The counts square and the
+    storage square hold, with the removed rank `6` of `12`.
+  - **L5a, every executing medium implements the Holon law against its declared scheme** (merged `35ad12c83`;
+    [receipts](research/records/receipts/2026-10-11-library-l5a/README.md)).
+  - **L1, a budget never stops deposition** (merged `2a5983db2`). Precision and confidence are forgotten at
+    retained addresses, and every present reading stays exact. **Its gate (a) failed:** past the old stop
+    one deposit lands, then 11 are refused, because the receiving locus's content (phase statistics, tree,
+    population) outgrows `B_Θ`. Folding content into dormant modes is the next loop.
+  - **L6, the fluid medium executes as a Holon** (merged `02d8d43f5`;
+    [record](research/records/2026-10-11_THE_FLUID_MEDIUM_EXECUTES_AS_A_HOLON_ONE_COUPLING_PER_TICK_INSIDE_A_CONE_OF_ONE_HOP.md)).
+    - Each tick runs one coupling inside a one-hop cone: the wave chain's shears, one transport colour, or one
+      face colour.
+    - The balance closes every tick with residual `0`, and the heat reaches the thermal port exactly.
+    - Kelvin's circulation moves by exactly its Lamb flux.
+    - Helicity is read and is not conserved by this scheme.
+    - A linear ring joins through a pressure port.
+    - The whole-complex midpoint is a dense screened Poisson solve, so it is not the executed tick.
+  - **L7, the globe receiver** (merged `047297c48`). An arrival is read on its interior modes through its exact
+    causal chord, as news against the port's free continuation. Its lines are irreducible factors over ℚ.
+  - **L5b, the tick is a wave-digital network of the Holons' midpoint words** (`502579cb6`). It is not the
+    midpoint of `Field::holarchy`: it conserves wave power, not the Holarchy's energy.
+  - **The contact variation streams in the live tick** (`claude/streaming-variation-20261011`;
+    [record](research/records/2026-10-11_THE_CONTACT_VARIATION_STREAMS_IN_THE_LIVE_TICK_THROUGH_ONE_COLUMN_OWNER.md);
+    [receipt](research/records/receipts/2026-10-11-streaming-variation/RECEIPT.md)). One owner of live columns
+    (`holon::variation::TickColumns`) is advanced by the HNN's Word hook and by the acoustic passage's stream, each
+    with its own adapter law; the live columns equalled the recorded-tick columns exactly on ten Word runs before
+    the recorded loop was deleted. The acoustic comparison binds its source by weak identity, `receive` is one
+    pass with a constant current-state workspace, and `MaterialTangent` is bound to its Word's producing context.
+    **The HNN is not tape-free:** the Word's reverse sweep (`pull_back`, `hnn::port`) still reads its record.
+- **Scoped accepted joins:** G13 ideal-reservoir protocol and finite-bath diagnostic
+  ([accepted thermal owners](research/records/2026-10-11_G13_FINITE_BATH_DIAGNOSTIC_AND_THERMAL_CONSUMERS_ACCEPTED.md));
+  G14 issued comparison/publication provenance in the exercised common and HNN consumers. Coupled finite-bath
+  evolution and general thermal/phase/moving-support composition remain open.
+- **Open:**
+  - L3's resident re-chart, pair-port square and split;
+  - L4;
+  - L5b (the wave-digital equality, then loaded rings);
+  - G11.
+- **Preserved historical failure (not a failure of the corrected joined run):**
+  `hnn::reference::continuation::reached_contact_storage_reacts_together_and_reenters_on_actual_support`
+  (`continuation.rs:462`) fails at `8021fbfbb` and at `62f38ff73` alike.
 
 **October 8–9 helical code** ([record](research/records/2026-10-08_THE_HELICAL_CODE_IS_HOW_HOLONS_HOLARCHIES_EPOCHS_AND_AEONS_ENCODE.md); #386).
 The helical code, the encoding every Holon carries, is defined in
@@ -91,7 +155,7 @@ The helical code, the encoding every Holon carries, is defined in
 **October 9: the World teaches the contact material** (#73; the
 [held-carry record](research/records/2026-10-09_THE_ASKED_ENCOUNTER_TEACHES_THE_MATERIAL_THROUGH_ITS_HELD_CARRY.md)).
 - **The tangent:** a contact direction's forward tangent shares the held variation's one tick law
-  (`Word::contact_forms_variation`). It crosses the World port through the one live key, is credited
+  (`ExecutedTick::contact_variation`, advanced in the live tick by `holon::variation::TickColumns`). It crosses the World port through the one live key, is credited
   with the encounter's own comparison through the World's face, and continues into the next
   encounter. Each is checked against the actual World at second order. The queue passed the credit
   (4f248fac).
@@ -140,6 +204,35 @@ developer reads, the first rung at the queue).
 - **Still owed:** narrowing the in-cell index from the ring's own dynamics (a finer section grain, or
   two rings read jointly), and the join to `Encoding::found`'s squares through the recovered
   `ExactPhaseCurrentSection` placement carry and the exact PCM butterfly.
+
+**October 10: the tone's retained field, the prior's certificate, and a frozen key** (#73, #386, #148;
+the [online-learning record](research/records/2026-10-10_ONLINE_LEARNING_OF_A_RINGS_SECTION_WORD_ON_ITS_LOCATED_FIELD.md),
+the [prior certificate record](research/records/2026-10-10_THE_RECEIVING_PRIORS_MOVE_IS_A_CANDIDATE_CERTIFIED_BY_THE_RECEIVING_COMPARISON.md),
+the [tone record](research/records/2026-10-10_THE_TONES_COMPLETE_CODE_MATCHED_AND_ITS_NEXT_WINDOW_FROM_THE_RETAINED_FIELD.md)).
+- **Queue-validated, conditional:**
+  - exact tone reconstruction from a released face, a delimited stream and a supplied context (`e0d0c499`);
+  - the receiving prior's move admitted only by the receiving comparison, with its deposit bound to its own
+    compared window (`393e6096`, host `Reference` only);
+  - the retained field coding the next window of the same periodic tone below a fresh field, with exact cold
+    parity. Each reading belongs to its own source:
+    - at `22042885`: retained 679 against fresh 733, so `54 = 2·3³` bits lower;
+    - at the combined `5a2b02a4` (with the prior's certificate): retained `5 + 3 + 669 = 677` against fresh
+      `27 + 5 + 9 + 25 + 669 = 735`, so `58 = 2·29` bits lower. The cold encoder and decoder equal the warm
+      ones (VALIDATION SHA-256 `d8cfdcc6c85378011f377e537e7d414e36c657bee12f63e8cb6da217c6da9499`,
+      FILE_HASHES `a9d60cf0f226d31db8b76c0ce9c811d5e285c01969ef69c6e68ff7c939159d32`).
+    - At both, the first window's complete code stays above the section word's (735 against 697).
+    - Not claimed: an all-suite pass; strict all-target Clippy and the measured late re-read refusal remain
+      owed. CUDA parity holds since October 11 (`a311b09ab`, #76): the card publishes through the same
+      owners and passes its parity suite 45 of 45
+      ([record §10](research/records/2026-10-10_THE_RECEIVING_PRIORS_MOVE_IS_A_CANDIDATE_CERTIFIED_BY_THE_RECEIVING_COMPARISON.md#10-the-cards-deposit-carries-the-admission-october-11-76)).
+  - These are results on a prefix-located chart. By themselves they do not establish formation or reuse of an
+    interpretation route across unfamiliar presentations or media; within-family location and founding stay
+    recognized.
+- **Open read:** a phase-shifted source stops the frozen key at one window's cokernel. Carrying the live field
+  through it, and then the existing rekey `ExecutionPort::locate_keys`, are the next reads (developer
+  evidence on `claude/tone-complete-20261010`).
+- **Held:** `reached_contact_storage_reacts_together_and_reenters_on_actual_support` fails on these sources, as on
+  `e0d0c499`. Its assertion is diagnosed as stronger than the law and is owed a restatement.
 
 **October 10: learning across two observations lands at both waves** (#73; the
 [held-carry record](research/records/2026-10-09_THE_ASKED_ENCOUNTER_TEACHES_THE_MATERIAL_THROUGH_ITS_HELD_CARRY.md)

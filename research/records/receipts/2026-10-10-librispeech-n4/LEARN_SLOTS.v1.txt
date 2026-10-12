@@ -1,0 +1,45 @@
+§learn ring 12: 1 recorded ticks per slot, carrier at epoch 1, train 40 ticks, held 20 ticks, port lattice 2^(-32)
+§learn ring 12: slot 1, tick 1: refine 1491725 ns, step and read 4940 ns, map bits 0, 12 ms
+§learn ring 12: slot 2, tick 2: refine 1595259 ns, step and read 117931 ns, map bits 32, 13 ms
+§learn ring 12: slot 3, tick 3: refine 1639963 ns, step and read 148589 ns, map bits 208, 15 ms
+§learn ring 12: slot 4, tick 4: refine 1569501 ns, step and read 239669 ns, map bits 1206, 17 ms
+§learn ring 12: slot 5, tick 5: refine 1743086 ns, step and read 324769 ns, map bits 1732, 19 ms
+§learn ring 12: slot 6, tick 6: refine 1686189 ns, step and read 395380 ns, map bits 2112, 21 ms
+§learn ring 12: slot 7, tick 7: refine 1731405 ns, step and read 467937 ns, map bits 2723, 23 ms
+§learn ring 12: slot 8, tick 8: refine 1597814 ns, step and read 505327 ns, map bits 2833, 25 ms
+§learn ring 12: slot 9, tick 9: refine 1638510 ns, step and read 587220 ns, map bits 3217, 28 ms
+§learn ring 12: slot 10, tick 10: refine 1678395 ns, step and read 680124 ns, map bits 3703, 30 ms
+§learn ring 12: slot 11, tick 11: refine 1718671 ns, step and read 748102 ns, map bits 4446, 32 ms
+§learn ring 12: slot 12, tick 12: refine 1701218 ns, step and read 840765 ns, map bits 4692, 35 ms
+§learn ring 12: slot 13, tick 13: refine 1730483 ns, step and read 917379 ns, map bits 5542, 38 ms
+§learn ring 12: slot 14, tick 14: refine 1786077 ns, step and read 1048715 ns, map bits 5939, 40 ms
+§learn ring 12: slot 15, tick 15: refine 1555315 ns, step and read 1085183 ns, map bits 6185, 43 ms
+§learn ring 12: slot 16, tick 16: refine 1639141 ns, step and read 1164422 ns, map bits 6431, 46 ms
+§learn ring 12: slot 17, tick 17: refine 1782591 ns, step and read 1219104 ns, map bits 6674, 49 ms
+§learn ring 12: slot 18, tick 18: refine 1722818 ns, step and read 1477979 ns, map bits 7409, 52 ms
+§learn ring 12: slot 19, tick 19: refine 1738938 ns, step and read 1467259 ns, map bits 7787, 55 ms
+§learn ring 12: slot 20, tick 20: refine 1707850 ns, step and read 1577345 ns, map bits 9137, 59 ms
+§learn ring 12: slot 21, tick 21: refine 2071932 ns, step and read 1652707 ns, map bits 9617, 62 ms
+§learn ring 12: slot 22, tick 22: refine 1719271 ns, step and read 1698553 ns, map bits 10104, 66 ms
+§learn ring 12: slot 23, tick 23: refine 1799552 ns, step and read 1817625 ns, map bits 10637, 69 ms
+§learn ring 12: slot 24, tick 24: refine 1903387 ns, step and read 1885032 ns, map bits 11127, 73 ms
+§learn ring 12: slot 25, tick 25: refine 1664619 ns, step and read 1966094 ns, map bits 11634, 77 ms
+§learn ring 12: slot 26, tick 26: refine 1825220 ns, step and read 2079908 ns, map bits 12151, 81 ms
+§learn ring 12: slot 27, tick 27: refine 1702430 ns, step and read 2191266 ns, map bits 12662, 85 ms
+§learn ring 12: slot 28, tick 28: refine 1833756 ns, step and read 2492610 ns, map bits 13188, 89 ms
+§learn ring 12: slot 29, tick 29: refine 1801415 ns, step and read 2543436 ns, map bits 13708, 93 ms
+§learn ring 12: slot 30, tick 30: refine 1975882 ns, step and read 2648853 ns, map bits 14219, 98 ms
+§learn ring 12: slot 31, tick 31: refine 1691239 ns, step and read 2950268 ns, map bits 14699, 103 ms
+§learn ring 12: slot 32, tick 32: refine 1908225 ns, step and read 2805707 ns, map bits 15223, 107 ms
+§learn ring 12: slot 33, tick 33: refine 2007701 ns, step and read 3087806 ns, map bits 15734, 112 ms
+§learn ring 12: slot 34, tick 34: refine 1849375 ns, step and read 3034817 ns, map bits 16243, 117 ms
+§learn ring 12: slot 35, tick 35: refine 1810102 ns, step and read 3362270 ns, map bits 16755, 123 ms
+§learn ring 12: slot 36, tick 36: refine 1765408 ns, step and read 3246723 ns, map bits 17231, 128 ms
+§learn ring 12: slot 37, tick 37: refine 1805382 ns, step and read 3453771 ns, map bits 17745, 133 ms
+§learn ring 12: slot 38, tick 38: refine 1962066 ns, step and read 3503264 ns, map bits 18210, 138 ms
+§learn ring 12: slot 39, tick 39: refine 1708090 ns, step and read 3513253 ns, map bits 18608, 144 ms
+§learn ring 12: slot 40, tick 40: refine 1797068 ns, step and read 3716363 ns, map bits 18976, 149 ms
+§learn ring 12: 60 slots; training steps: 38 certified, 1 with nothing to descend, 38 strict own-sample decreases; training Φ before by exponent {-20: 1, -18: 2, -17: 5, -16: 14, -15: 12, -14: 3, -13: 2}, after {-23: 1, -21: 1, -20: 2, -19: 5, -18: 5, -17: 10, -16: 8, -15: 5, -14: 2}; held slots 20: learned Φ below the zero relation's at 2; held learned Φ by exponent {-16: 1, -15: 1, -14: 3, -13: 5, -12: 5, -11: 5}, zero relation's {-17: 7, -16: 5, -15: 2, -14: 6}; commit unchanged; total 200 ms
+§done 201123952 ns since launch
+rss-wrapper exit 0 wall_ns 202344940 peak_rss_kib 13816
+exit 0

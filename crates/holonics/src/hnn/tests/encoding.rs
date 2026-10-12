@@ -14,7 +14,7 @@ use super::support::{Draw, contact, encoded, ring};
 use crate::compression::landmark::context::StopPrior;
 use crate::geometry::RatVec3;
 use crate::geometry::screw::ScrewGenerator;
-use crate::hnn::encoding::{Encoded, Encoding, EncodingError, PassageChart};
+use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded, Encoding, EncodingError, PassageChart};
 use crate::hnn::field::{
     CribDeclaration, Current, Field, FieldDeclaration, ReceiverDeclaration, RingDeclaration,
     ring_digit,
@@ -487,6 +487,138 @@ fn through_refuses_an_unfounded_byte_chart() {
     let encoding = Encoding::found(&moment).unwrap();
     assert_eq!(
         Encoded::through(&encoding, &moment, &crib, &[vec![0, 1, 2]]),
+        Err(EncodingError::Unencoded)
+    );
+}
+
+/// Whether a passage is eventually periodic with preperiod `s` and period `p`, `s + p ≤ states`: the only passages a
+/// deterministic autonomous source of `states` states can emit from one key.
+fn autonomously_emitted(passage: &[usize], states: usize) -> bool {
+    (1..=states).any(|p| (0..=states - p).any(|s| (s + p..passage.len()).all(|k| passage[k] == passage[k - p])))
+}
+
+/// [implemented-exact; the LibriSpeech record §17, R3.2 acceptance] **The driven entrance admits a passage no
+/// autonomous source emits, streams it by the field's selective law and merges nothing.** On a field whose one source
+/// ring has period 5, a declared incidence of five labels founds the entrance on the field's own moment chart as an
+/// isomorphism (an empty fibre). A drawn passage of 200 labels, which no autonomous source of the field's 35 joint
+/// states emits, is admitted, and:
+/// - the stream law `S(x ++ u) = I_u(S(x))`: ingesting it whole or split at every 37th cell gives the same moment and
+///   lift point;
+/// - relabelling with the incidence carried (`β∘π⁻¹` on `π∘x`, twelve permutations) gives the same encoded cells and
+///   the same native state;
+/// - two passages with equal counts in different orders give different moments (their ordered pairs differ), with no
+///   claim that every order is separated;
+/// - an undeclared label, a non-injective incidence, an incidence past the field's alphabet and another field are
+///   refused, and the located route still refuses the moment chart.
+#[test]
+fn the_driven_entrance_admits_what_no_autonomous_source_emits_and_merges_nothing() {
+    let field = crib_field();
+    let beta = vec![3usize, 0, 4, 1, 2];
+    let entrance = DrivenEntrance::found(&field, field.sources()[0], BoundaryIncidence::declared(beta.clone()).unwrap()).unwrap();
+    let mut draw = Draw::new(2_026_101_140);
+    let passage: Vec<usize> = (0..200).map(|_| draw.below(5)).collect();
+    assert!(!autonomously_emitted(&passage, 35), "no autonomous source of the field's states emits the passage");
+    let encoded = entrance.admit(&field, std::slice::from_ref(&passage)).unwrap().remove(0);
+    assert!(encoded.fibre().is_empty(), "the entrance merges nothing");
+    assert!(encoded.located().is_none() && encoded.is_translation());
+    for (&label, cell) in passage.iter().zip(encoded.cells()) {
+        assert_eq!(cell.class(), beta[label]);
+        assert_eq!(encoded.label(*cell), Some(label));
+    }
+    let ingest = |encoded: &Encoded, cuts: &[usize]| {
+        let mut current = Current::at_rest(&field);
+        let mut moment = SourceMoment::open(&field, &current);
+        let mut from = 0;
+        for &to in cuts.iter().chain([encoded.len()].iter()) {
+            // An ingest returns at the joint clock's carry-out (an aeon boundary); the rest continues from there.
+            let mut rest = encoded.part(from..to).unwrap();
+            while !rest.is_empty() {
+                let taken = moment.ingest(&field, &mut current, &rest).unwrap().cells;
+                assert!(taken > 0, "an ingest takes at least one cell");
+                rest = rest.part(taken..rest.len()).unwrap();
+            }
+            from = to;
+        }
+        assert_eq!(moment.cells(), encoded.len() as u64);
+        (moment, current)
+    };
+    let whole = ingest(&encoded, &[]);
+    let cuts: Vec<usize> = (37..encoded.len()).step_by(37).collect();
+    assert_eq!(ingest(&encoded, &cuts), whole, "S(x ++ u) = I_u(S(x))");
+    let permutations: Vec<Vec<usize>> = {
+        let mut all = vec![Vec::new()];
+        for n in 0..5 {
+            all = all
+                .into_iter()
+                .flat_map(|p: Vec<usize>| (0..=n).map(move |at| {
+                    let mut q = p.clone();
+                    q.insert(at, n);
+                    q
+                }))
+                .collect();
+        }
+        all
+    };
+    for pi in permutations.iter().step_by(10) {
+        let moved: Vec<usize> = passage.iter().map(|&label| pi[label]).collect();
+        let mut carried = vec![0; 5];
+        for label in 0..5 {
+            carried[pi[label]] = beta[label];
+        }
+        let moved_entrance = DrivenEntrance::found(&field, field.sources()[0], BoundaryIncidence::declared(carried).unwrap()).unwrap();
+        let moved_encoded = moved_entrance.admit(&field, &[moved]).unwrap().remove(0);
+        assert_eq!(moved_encoded.cells(), encoded.cells(), "{pi:?}");
+        assert_eq!(ingest(&moved_encoded, &[]), whole, "{pi:?}");
+    }
+    let alternating: Vec<usize> = (0..40).map(|k| k % 2).collect();
+    let mut sorted = alternating.clone();
+    sorted.sort_unstable();
+    let pair = entrance.admit(&field, &[alternating, sorted]).unwrap();
+    assert_ne!(ingest(&pair[0], &[]).0, ingest(&pair[1], &[]).0, "equal counts, different orders");
+    assert_eq!(entrance.admit(&field, &[vec![0, 5]]), Err(EncodingError::Unencoded));
+    assert!(BoundaryIncidence::declared(vec![0, 1, 1]).is_err());
+    assert!(DrivenEntrance::found(&field, field.sources()[0], BoundaryIncidence::declared(vec![0, 7]).unwrap()).is_err());
+    let other = super::support::small_field(&[5], Vec::new(), 0);
+    assert!(entrance.admit(&other, std::slice::from_ref(&passage)).is_err());
+    // A field with the same alphabet and source ring but another lock is another field.
+    let relocked = Field::declare(
+        FieldDeclaration {
+            rings: vec![ring(5, vec![0, 1]), ring(7, vec![0, 3, 5])],
+            contacts: vec![contact(0, 1, 5, 2)],
+            loops: Vec::new(),
+            sources: vec![0],
+            offsets: vec![1],
+            alphabet: 7,
+            step: integer(1),
+            exponent_grain: 1,
+            receivers: field.receivers().to_vec(),
+            crib: CribDeclaration { window: 16, offset: 1 },
+            population: 1 << 16,
+            lattice: Default::default(),
+        }
+        .by_lattice_rule(),
+    )
+    .unwrap();
+    assert!(entrance.admit(&relocked, std::slice::from_ref(&passage)).is_err());
+    // The passage already admitted on the field is refused by the relocked field's own consumers, and nothing moves.
+    let mut current = Current::at_rest(&relocked);
+    let mut moment = SourceMoment::open(&relocked, &current);
+    let (opened, held) = (current.clone(), moment.clone());
+    assert!(moment.ingest(&relocked, &mut current, &encoded).is_err(), "a driven passage steps only on its producer");
+    assert_eq!((&current, &moment), (&opened, &held));
+    let mut lift = opened.lift().to_vec();
+    assert!(relocked.selective_step(&mut lift, &encoded, 0).is_err());
+    assert_eq!(lift, opened.lift());
+    assert!(BoundaryIncidence::declared(vec![usize::MAX]).is_err());
+    assert_eq!(entrance.admit(&field.clone(), &[vec![0]]).unwrap()[0].cells()[0].class(), beta[0], "an equal copy is the field");
+    let moment = PassageChart::moment(&field, 0).unwrap();
+    let founded = Encoding::found(&moment).unwrap();
+    // The structural founding's theorem, cross-checked by the generic owner: an isomorphism whose squares hold.
+    assert_eq!(founded.dimension(), moment.chart());
+    founded.squares(&moment).unwrap();
+    assert_eq!(encoded.decoder(), &ExactRatMatrix::new(moment.coupling().to_vec()).unwrap());
+    assert_eq!(
+        Encoded::through(&founded, &moment, &field, std::slice::from_ref(&passage)),
         Err(EncodingError::Unencoded)
     );
 }

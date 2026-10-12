@@ -1,0 +1,90 @@
+test cuda::tests::allocation_calibration_keeps_persistent_and_driver_failures ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.00s
+test cuda::tests::allocation_calibration_retries_an_unstable_sample_without_guessing ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.00s
+test cuda::tests::launch_census_attribute_numbers_match_the_cuda_driver_abi ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.00s
+test cuda::tests::virtual_memory_structures_match_the_cuda_driver_abi ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.00s
+test cuda::tests::zero_fill_count_is_measured_in_cuda_dwords ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.00s
+test hnn::physics_tests::the_prox_deposit_on_the_card_equals_the_host_and_is_measured ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 1.29s
+test hnn::port_tests::a_failed_ingest_leaves_no_further_reads ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.65s
+test hnn::port_tests::a_located_capacity_refusal_leaves_both_ports_unchanged ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.39s
+test hnn::port_tests::a_refused_deposit_restores_host_and_card_predecessors ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.44s
+test hnn::port_tests::a_replaced_comparison_is_refused_on_the_card_as_the_reference ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.77s
+test hnn::port_tests::key_relocation_keeps_the_open_capacity_readable ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.25s
+test hnn::port_tests::sibling_moments_keep_their_counts_and_capacity_on_the_shared_clock ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.24s
+test hnn::port_tests::the_card_absorbs_each_reception_as_the_reference ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 161.98s
+test hnn::port_tests::the_card_carries_each_reception_as_the_reference ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 10.84s
+test hnn::port_tests::the_card_carries_the_pump_as_the_reference ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 331.74s
+test hnn::port_tests::the_card_carries_the_reference_on_a_generic_constitution ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 7.57s
+test hnn::port_tests::the_card_holds_a_rate_past_a_words_width_as_the_reference ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 1.88s
+test hnn::port_tests::the_card_holds_a_resonators_momentum_as_the_reference ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 30.81s
+test hnn::port_tests::the_card_port_refuses_as_the_reference ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.40s
+test hnn::port_tests::the_card_port_returns_the_reference_across_a_moved_receiving_prior ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 27.34s
+test hnn::port_tests::the_card_port_returns_the_reference_on_a_generic_constitution ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 9.03s
+test hnn::port_tests::the_card_port_returns_the_reference_on_campaign_one ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 8.43s
+test hnn::port_tests::the_card_port_returns_the_reference_on_deferred_compares ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 1.76s
+test hnn::port_tests::the_card_port_returns_the_reference_on_the_chain ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 29.58s
+test hnn::port_tests::the_card_port_returns_the_reference_through_a_releasing_collapse ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 3.91s
+test hnn::port_tests::the_card_port_returns_the_reference_with_resonators ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 9.32s
+test hnn::port_tests::the_card_saturating_ring_matches_the_reference_with_carry ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 1.25s
+test hnn::port_tests::the_dyadic_readings_are_exact ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.00s
+test hnn::port_tests::the_loaded_source_matches_with_y4_and_hop_two ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 1.74s
+test hnn::port_tests::the_tree_is_read_at_each_phases_address_in_cell_order ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.14s
+test hnn::tests::a_foreign_buffer_is_refused ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.29s
+test hnn::tests::campaign_one_reads_and_ingest_match_the_host ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.73s
+test hnn::tests::ingest_layout_is_derived_from_the_census ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.00s
+test hnn::tests::lattice_coordinates_are_the_lattice_points ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.00s
+test hnn::tests::lattice_read_matches_the_host_on_small_fixtures ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.17s
+test hnn::tests::moment_ingest_matches_the_host_moment ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.18s
+test hnn::tests::read_layout_is_derived_from_the_census ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.00s
+test hnn::tests::the_card_beta_step_is_the_hosts ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.18s
+test hnn::tests::the_card_opens_with_its_census ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.15s
+test hnn::tests::the_card_register_carries_at_its_ceiling_as_the_host ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 10.32s
+test hnn::tests::the_card_split_is_the_hosts ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.77s
+test hnn::tests::the_card_tree_mixes_past_the_single_division_as_the_host_tree ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 33.72s
+test hnn::tests::the_card_tree_reads_and_deposits_as_the_host_tree ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 4.75s
+test hnn::word_tests::the_inverse_ceiling_is_the_carriers ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.00s
+test hnn::word_tests::the_inverse_layouts_are_derived_from_the_census ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.00s

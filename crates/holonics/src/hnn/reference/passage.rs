@@ -1,8 +1,12 @@
-//! [definition; agent-inferred, October 4] The whole resident passage, format version 2.
+//! [definition; agent-inferred, October 4] The whole resident passage, format version 4.
 //!
 //! Retain exactly the operands admitted future actions may read: the lift, optional one open
 //! moment, aeon, first-law balance, charts, address including held contact-site kinds,
-//! admitted declaring phases, handle counter and the one arrived comparison/opening.
+//! admitted declaring phases, handle counter and the one arrived comparison/opening with its
+//! target phases (version 3, October 10: the prior certificate reads its phase excess against
+//! them; a version 2 passage is refused, not upgraded). Version 4 (October 10): the aeon carries
+//! its contiguous encoded suffix since its last forward-only residual (the departure record §15, B0);
+//! a version 3 passage is refused, not upgraded.
 //! Arrived is a bounded contemporary operand, not a history or a frozen material cut.
 //! Immediate close, or ingest then close without another compare, may read it.
 //!
@@ -16,8 +20,7 @@ use crate::hnn::constitution::ContinuingState;
 use crate::hnn::state_text::{Next, counted, keyed, refused, value, values};
 
 impl Resident {
-    /// Save between windows, refusing open pending/staged handles, stopped deposition and
-    /// multiple open moments. A passage is retained even when no moment is open.
+    /// Save between windows, refusing open pending/staged handles and multiple open moments. A passage is retained even when no moment is open.
     pub fn continuing_state(&self, ring: usize) -> Result<ContinuingState, HnnError> {
         self.admit_exact_current()?;
         if self.receiving_chart.is_some() {
@@ -26,17 +29,14 @@ impl Resident {
         if !self.pending.is_empty() || !self.staged.is_empty() {
             return refused("a resident with an open pending ratio or staged deposit");
         }
-        if self.stop.is_some() {
-            return refused("a resident whose deposits have stopped");
-        }
         if self.moments.len() > 1 {
             return refused("a resident with more than one open moment");
         }
-        if self.next == u64::MAX {
+        if self.issuer.count() == u64::MAX {
             return refused("an exhausted resident handle counter");
         }
         let mut s = String::new();
-        line(&mut s, "resident-passage", [2]);
+        line(&mut s, "resident-passage", [4]);
         line(&mut s, "opens", [match self.opens {
             Opens::AtRest => "rest",
             Opens::OnMotion => "motion",
@@ -46,18 +46,18 @@ impl Resident {
             phases.write_saved(&mut s);
         }
         line(&mut s, "lift", self.current.lift());
-        line(&mut s, "handle-counter", [self.next]);
+        line(&mut s, "handle-counter", [self.issuer.count()]);
         line(&mut s, "released-bits", [self.released_bits]);
         match self.moments.iter().next() {
             None => line(&mut s, "moment-slot", ["-".to_string()]),
             Some((id, moment)) => {
-                line(&mut s, "moment-slot", [id.0.to_string()]);
+                line(&mut s, "moment-slot", [id.number().to_string()]);
                 moment.write(&mut s);
             }
         }
-        s += &format!("aeon {} {} {} {}\n",
+        s += &format!("aeon {} {} {} {} {}\n",
             u8::from(self.aeon.awaiting), u8::from(self.aeon.keys_admitted),
-            self.aeon.cells, self.aeon.closed);
+            self.aeon.cells, self.aeon.closed, self.aeon.contiguous);
         line(&mut s, "aeon-opening", &self.aeon.opening);
         write_balance(&mut s, self.ledger.balance());
         self.charts.write(&mut s);
@@ -66,8 +66,11 @@ impl Resident {
             None => line(&mut s, "arrived", ["none"]),
             Some(arrived) => {
                 line(&mut s, "arrived", ["some"]);
-                arrived.ratio.write_saved(&mut s);
-                line(&mut s, "targets", &arrived.targets);
+                let comparison = &arrived.comparison;
+                comparison.ratio().write_saved(&mut s);
+                line(&mut s, "targets", comparison.targets());
+                line(&mut s, "target-branch", [&comparison.anchors().branch]);
+                line(&mut s, "target-phases", &comparison.anchors().phases);
                 write_opening(&mut s, &arrived.opening);
             }
         }
@@ -104,6 +107,12 @@ impl Resident {
         let released: Vec<u64> = counted(next("the released-bit reading")?,
             "released-bits", 1, "the released-bit reading")?;
         let slot = keyed(next("the open moment slot")?, "moment-slot", "the open moment slot")?;
+        // [definition; agent-inferred, October 11; the enforcement record §2] The remount is a new
+        // occurrence (the endgame record §3h): the saved count continues as a count, never as
+        // identity, so no handle issued before the save is admitted here. The remount's own law
+        // re-issues the moment slot it restores ([`Issuer::restored`]); the caller reads it from
+        // [`Resident::moments`] or `ExecutionPort::read`.
+        let issuer = Issuer::remounted(counter[0], self.issuer.trust())?;
         let moment = match slot.as_slice() {
             ["-"] => None,
             [id] => {
@@ -111,11 +120,12 @@ impl Resident {
                 if id == 0 || id > counter[0] {
                     return refused("the open moment handle against the counter");
                 }
-                Some((MomentId(id), SourceMoment::read(&field, next("the moment")?, &mut next)?))
+                let id: MomentId = issuer.restored(id)?;
+                Some((id, SourceMoment::read(&field, next("the moment")?, &mut next)?))
             }
             _ => return refused("the open moment slot"),
         };
-        let aeon: Vec<u64> = counted(next("the aeon")?, "aeon", 4, "the aeon")?;
+        let aeon: Vec<u64> = counted(next("the aeon")?, "aeon", 5, "the aeon")?;
         if aeon[0] > 1 || aeon[1] > 1 {
             return refused("the aeon");
         }
@@ -144,7 +154,23 @@ impl Resident {
                 {
                     return refused("the arrived targets against their aperture and alphabet");
                 }
-                Some(Arrived { ratio, targets, opening: read_word_opening(&field, &mut next)? })
+                let branch: BigInt = value(
+                    keyed(next("the arrived targets' branch")?, "target-branch", "the arrived targets' branch")?
+                        .first(),
+                    "the arrived targets' branch",
+                )?;
+                let phases: Vec<Rat> = values(
+                    &keyed(next("the arrived target phases")?, "target-phases", "the arrived target phases")?,
+                    "the arrived target phases",
+                )?;
+                if phases.len() != targets.len() {
+                    return refused("the arrived target phases against their targets");
+                }
+                let anchors = TargetPhases { branch, phases };
+                Some(Arrived {
+                    comparison: ArrivedComparison::restored(ratio, targets, anchors),
+                    opening: read_word_opening(&field, &mut next)?,
+                })
             }
             _ => return refused("the arrived operand"),
         };
@@ -156,11 +182,11 @@ impl Resident {
         if let Some((id, moment)) = moment {
             self.moments.insert(id, moment);
         }
-        self.next = counter[0];
+        self.issuer = issuer;
         self.released_bits = released[0];
         self.aeon = AeonState {
             awaiting: aeon[0] == 1, keys_admitted: aeon[1] == 1,
-            opening, cells: aeon[2], closed: aeon[3],
+            opening, cells: aeon[2], closed: aeon[3], contiguous: aeon[4],
         };
         self.ledger = EnclosedLedger::resumed(balance);
         self.charts = charts;
@@ -177,8 +203,8 @@ fn read_opening<'a>(
 ) -> Result<(Current, Vec<ReceivingPhases>, Opens), HnnError> {
     let version: Vec<u64> = counted(next("the resident passage version")?,
         "resident-passage", 1, "the resident passage version")?;
-    if version[0] != 2 {
-        return refused("the resident passage version (expected 2)");
+    if version[0] != 4 {
+        return refused("the resident passage version (expected 4)");
     }
     let opens = match keyed(next("the declared opening")?, "opens", "the declared opening")?.as_slice() {
         ["rest"] => Opens::AtRest,

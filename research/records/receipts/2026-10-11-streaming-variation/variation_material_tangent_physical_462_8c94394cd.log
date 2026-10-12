@@ -1,0 +1,92 @@
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4186:5
+     |
+4186 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4198:1
+     |
+4198 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: `holonics` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 69 tests
+test hnn::reference::continuation::a_zero_receiving_map_returns_no_covector_to_the_contact ... ok
+test hnn::reference::continuation::an_uncompared_contact_read_changes_no_material_statistic ... ok
+test hnn::reference::continuation::exact_bound_comparison_storage_return_continues_one_actual_pump ... ok
+test hnn::reference::continuation::lattice_bound_material_return_reports_unresolved_next_contact_response ... ok
+test hnn::reference::continuation::native_contact_return_refuses_another_source_and_stale_deposit_without_cache_writes ... ok
+test hnn::tests::enforcement::a_declaration_on_learned_material_is_refused_and_a_refounding_is_named ... ok
+test hnn::reference::continuation::storage_deposit_at_held_momentum_is_felt_through_the_motion ... ok
+test hnn::reference::continuation::contact_constraint_partition_keeps_blind_free_faces ... ok
+test hnn::tests::enforcement::a_deposit_is_published_only_on_its_material_by_its_resident ... ok
+test hnn::tests::enforcement::a_fork_after_a_compare_is_refused_until_its_staged_deposit_settles ... ok
+test hnn::tests::enforcement::a_forwarding_port_cannot_omit_what_its_operations_owe ... ok
+test hnn::reference::continuation::reached_contact_storage_reacts_together_and_reenters_on_actual_support ... ok
+test hnn::tests::enforcement::a_fork_reissues_only_what_its_origin_issued_before_it ... ok
+test hnn::tests::enforcement::a_held_release_is_a_typed_non_emission ... ok
+test hnn::tests::enforcement::a_remount_reissues_its_moment_and_refuses_the_saved_handle ... ok
+test hnn::tests::enforcement::a_loan_for_one_pending_ratio_never_consumes_another ... ok
+test hnn::tests::enforcement::a_handle_of_one_resident_is_refused_on_another ... ok
+test hnn::tests::finite_decrease::a_carry_crosses_into_its_producing_constitution_unchanged ... ok
+test hnn::tests::enforcement::a_loan_prepares_one_comparison_and_only_its_resident_stages_it_once ... ok
+test hnn::tests::enforcement::a_return_is_composed_only_under_its_own_comparison ... ok
+test hnn::tests::finite_decrease::a_signed_remainder_moves_the_first_reach_off_the_widest_entry ... ok
+test hnn::tests::finite_decrease::a_declared_exponent_past_the_covector_scale_refuses_typed ... ok
+test hnn::tests::finite_decrease::a_post_admission_refusal_keeps_the_cut_for_the_certified_continuation ... ok
+test hnn::tests::finite_decrease::a_received_opening_reads_its_landing_from_the_crossed_carry ... ok
+test hnn::tests::finite_decrease::the_admission_is_an_exact_strict_improvement_and_refuses_typed ... ok
+test hnn::tests::finite_decrease::an_opening_that_is_not_the_words_own_issues_no_candidate ... ok
+test hnn::tests::finite_decrease::an_admission_binds_its_opening_by_value ... ok
+test hnn::tests::finite_decrease::the_first_reach_is_read_from_the_owner_split_entry_by_entry ... ok
+test hnn::tests::finite_decrease::the_certified_exponents_declared_reproduce_the_native_deposit ... ok
+test hnn::tests::finite_decrease::the_reading_identity_reads_gauge_normalized_cells_never_endpoints ... ok
+test hnn::tests::material_tangent::a_port_step_publishes_the_tick_and_the_exchange_together_or_not_at_all ... ok
+test hnn::tests::finite_decrease::the_landing_on_0279_is_a_measured_outcome ... ok
+test hnn::tests::material_tangent::a_raw_word_with_no_declared_producer_is_refused_never_identified_with_another ... ok
+test hnn::tests::finite_decrease::the_first_reach_commits_its_proposed_reach_or_refuses_typed ... ok
+test hnn::tests::material_tangent::a_tangent_refuses_a_same_shape_word_of_changed_material_or_source ... ok
+test hnn::tests::material_tangent::a_tangent_refuses_equal_operands_of_another_commit_or_opening ... ok
+test hnn::tests::material_tangent::the_material_tangent_is_the_exact_derivative_of_its_passage ... ok
+test hnn::tests::material_tangent::the_material_tangent_crosses_into_the_next_opening ... ok
+test hnn::tests::finite_decrease::an_admission_binds_its_own_cut_by_equality ... ok
+test hnn::tests::physical_communication::a_shared_execution_clock_reanchors_the_next_section_without_resetting_its_carry ... ok
+test hnn::tests::physical_communication::communication_deposits_after_the_whole_boundary_and_reuses_material_source_and_carry ... ok
+test hnn::tests::physical_communication::communication_observations_cannot_change_the_earlier_boundary ... ok
+test hnn::tests::physical_communication::communication_refuses_changed_source_or_partition_without_deposition_and_keeps_the_blind_end ... ok
+test hnn::tests::physical_communication::communication_returns_actual_multistation_held_receipts_without_a_joint_certificate ... ok
+test hnn::tests::physical_communication::a_second_learned_publication_is_read_at_its_received_opening ... ok
+test hnn::tests::physical_communication::complete_contact_return_publishes_held_point_before_existing_communication ... ok
+test hnn::tests::physical_communication::finite_loaded_span_carries_the_actual_contact_response_at_its_clock ... ok
+test hnn::tests::physical_communication::finite_signed_contact_reaction_holds_momentum_and_reaches_the_next_tick ... ok
+test hnn::tests::physical_communication::held_contact_variation_refuses_untransported_future_without_clearing_it ... ok
+test hnn::tests::physical_communication::all_reached_contact_families_return_through_the_same_continuing_field ... ok
+test hnn::tests::physical_communication::held_contact_variation_returns_the_delayed_full_state_credit ... ok
+test hnn::tests::physical_communication::continuing_contact_comparison_deposits_and_rebases_without_resetting_delayed_credit ... ok
+test hnn::tests::physical_communication::one_future_communication_carries_one_actual_source_label_through_the_whole_receiving_image ... ok
+test hnn::tests::physical_communication::one_future_communication_keeps_refusal_and_multi_future_admission_honest ... ok
+test hnn::tests::physical_communication::one_future_source_publication_reaches_the_next_contemporary_communication_opening ... ok
+test hnn::tests::physical_communication::native_contact_step_consumes_the_finite_loaded_span_witness ... ok
+test hnn::tests::physical_communication::a_second_observation_is_learned_beside_the_first ... ok
+test hnn::tests::physical_communication::the_fixed_v79_contact_observation_accounts_for_its_actual_material_and_remainders ... ok
+test hnn::tests::physical_communication::the_finite_decrease_landing_is_read_on_the_complete_contact_return ... ok
+test hnn::word::variation::gain::tests::forward_station_rows_match_the_full_current_and_delayed_adjoint ... ok
+test hnn::word::variation::gain::tests::the_live_columns_equal_the_columns_advanced_from_the_recorded_ticks ... ok
+test hnn::word::variation::rebase::tests::fixed_factor_translation_differentiates_the_native_held_rate ... ok
+test hnn::word::variation::rebase::tests::identity_crossing_keeps_a_singular_compatible_rate_tangent ... ok
+test hnn::word::variation::rebase::tests::native_canonical_state_and_current_parameter_columns_survive_two_rebases ... ok
+test hnn::word::variation::rebase::tests::parameter_rechart_refuses_a_truncated_or_mismatched_phase_column ... ok
+test hnn::word::variation::rebase::tests::parameter_rechart_transforms_full_hidden_credit_by_the_inverse_dual ... ok
+test hnn::tests::physical_communication::the_actual_unresolved_contact_return_survives_a_different_physical_passage ... ok
+test hnn::tests::physical_communication::the_learned_change_acceptance_is_read_on_the_complete_contact_return ... ok
+test hnn::tests::physical_communication::the_landing_tangent_is_read_beside_the_uniform_certificate_on_the_complete_contact_return ... ok
+
+test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 1300 filtered out; finished in 15.87s
+
+
+exit 0 wall_ms 15972 max_child_rss_kib 58032

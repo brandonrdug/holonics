@@ -142,9 +142,9 @@ impl HeldContactVariation {
         carry: &ReceptionCarry,
     ) -> Result<Self, HnnError> {
         if !carry.fits(field) || !self.matches(&self.producing, carry)
-            || self.coordinates.is_empty() || self.columns.len() != self.coordinates.len()
+            || self.coordinates().is_empty() || self.columns().len() != self.coordinates().len()
             || self.references.len() != field.contacts().len()
-            || self.columns.iter().any(|chi| !same_change_shape(chi, &carry.change))
+            || self.columns().iter().any(|chi| !same_change_shape(chi, &carry.change))
             || successor.released() != self.producing.released()
         {
             return refuse("an observer rebind preserves the complete admitted current, clock and contact domain");
@@ -225,7 +225,7 @@ impl HeldContactVariation {
                 }
             }
         }
-        if coordinates != self.coordinates {
+        if coordinates != self.coordinates() {
             return refuse("an observer translation keeps the entire raw contact parameter chart");
         }
         let mut next = self.clone();
@@ -260,9 +260,9 @@ impl HeldContactVariation {
         after: &ReceptionCarry,
         parameter_transport: &ExactRatMatrix,
     ) -> Result<Self, HnnError> {
-        let n = self.coordinates.len();
+        let n = self.coordinates().len();
         if n == 0
-            || self.columns.len() != n
+            || self.columns().len() != n
             || parameter_transport.rows() != n
             || parameter_transport.columns() != n
             || !before.fits(field)
@@ -272,7 +272,7 @@ impl HeldContactVariation {
             || after.conductances != before.conductances
             || !same_change_shape(&before.change, &after.change)
             || self
-                .columns
+                .columns()
                 .iter()
                 .any(|chi| !same_change_shape(chi, &before.change))
             || successor.released() != self.producing.released()
@@ -392,9 +392,9 @@ impl HeldContactVariation {
             .iter()
             .map(|contact| contact.forms().0.inverse().ok())
             .collect();
-        let mut raw_columns = self.columns.clone();
+        let mut raw_columns = self.columns().to_vec();
         for (j, chi) in raw_columns.iter_mut().enumerate() {
-            let old_coordinate = &self.coordinates[j];
+            let old_coordinate = &self.coordinates()[j];
             for a in 0..field.contacts().len() {
                 let old_factor = self.producing.contact_storage(a);
                 let new_factor = successor.contact_storage(a);
@@ -407,7 +407,7 @@ impl HeldContactVariation {
                     ExactRatMatrix::shaped(old_factor.rows(), old_factor.columns(), old_entries)?;
                 let mut new_entries =
                     vec![vec![Rat::zero(); new_factor.columns()]; new_factor.rows()];
-                for (i, coordinate) in self.coordinates.iter().enumerate() {
+                for (i, coordinate) in self.coordinates().iter().enumerate() {
                     if coordinate.contact == a && coordinate.family == 0 {
                         let weight = parameter_transport.get(i, j)?;
                         if !weight.is_zero() {
@@ -426,16 +426,17 @@ impl HeldContactVariation {
                     &d_after,
                     &before.change.states[a][1],
                     &after.change.states[a][1],
-                    &self.columns[j].states[a][1],
+                    &self.columns()[j].states[a][1],
                     inverse_storage[a].as_ref(),
                 )?;
             }
         }
         let mut next = self.clone();
-        next.columns = reindex_columns(&raw_columns, &inverse_parameter)?;
+        next.columns
+            .set(reindex_columns(&raw_columns, &inverse_parameter)?)?;
         next.producing = successor.clone();
         // Time has not elapsed at a material crossing. Keep work/tick admissions and all phase
-        // tags; the actual next Word recomputes its forcing at successor factors through advanced().
+        // tags; the actual next Word's live tick recomputes its forcing at successor factors (`run_live`).
         next.read_bits()?;
         if !next.matches(successor, after) {
             return refuse("the rebased full sensitivity is bound to the native successor current");

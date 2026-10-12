@@ -243,7 +243,7 @@ use num_traits::{One, Signed, ToPrimitive, Zero};
 
 use crate::hnn::HnnError;
 use crate::hnn::encoding::Encoded;
-use crate::hnn::field::{Current, Field, FieldMaterial};
+use crate::hnn::field::{Current, Field, FieldMaterial, SelectiveStep};
 use crate::ratio::Rat;
 use crate::ratio::linear::ExactRatMatrix;
 use crate::ratio::linear::vector::integral;
@@ -342,15 +342,20 @@ impl Capacity {
     /// Check the source/clock family before this certificate is consumed. A located
     /// certificate also bounds the identity; an identity certificate cannot admit located digits.
     /// This check does not bind a continuing moment to a narrower chart retroactively.
+    ///
+    /// [proved-derived; agent-inferred, October 11; the library endgame record §6, L2] **A strand is bounded by
+    /// the certificate of its field's sources.** A strand's passage enters a subset `S` of the source rings. Its
+    /// moment keeps every ring outside `S` at zero counts, one state, so its source-state count is the same lift
+    /// and window factor times the histogram factors over `S` alone. Each further source ring multiplies `N(n)`
+    /// by a factor of at least one, so `N_S(n) ≤ N(n)`, and a crossover `N(n) < |A|^n` certifies the strand too.
+    /// The incidence is a strictly increasing list of the certificate's source rings at their periods.
     pub fn admit(&self, encoded: &Encoded) -> Result<(), HnnError> {
-        if encoded.classes() > self.alphabet
-            || encoded.sources().len() != self.sources.len()
-            || encoded
-                .sources()
-                .iter()
-                .zip(&self.sources)
-                .any(|(&(g, d), &source)| g != source || d != self.periods[source])
-        {
+        let mut declared = self.sources.iter();
+        let within = !encoded.sources().is_empty()
+            && encoded.sources().iter().all(|&(g, d)| {
+                declared.by_ref().any(|&source| source == g) && d == self.periods[g]
+            });
+        if encoded.classes() > self.alphabet || !within {
             return Err(HnnError::Unadmitted {
                 reason: "the capacity certificate has another source partition or alphabet",
             });
@@ -762,12 +767,168 @@ impl SourceMoment {
             || self.rings.iter().zip(field.sources()).any(|(counts, &g)| {
                 counts.ring != g || counts.period as u64 != field.ring(g).period()
             })
+            || !self.incidence_within(field)
         {
             return Err(HnnError::Unadmitted {
                 reason: "the moment and capacity reader have different producing partitions",
             });
         }
         Ok(())
+    }
+
+    /// Whether the incidence is a nonempty, strictly increasing list of the field's source rings.
+    fn incidence_within(&self, field: &Field) -> bool {
+        let mut declared = field.sources().iter();
+        !self.incidence.is_empty() && self.incidence.iter().all(|ring| declared.by_ref().any(|source| source == ring))
+    }
+
+    /// [definition; agent-inferred, October 11] **The strand's source incidence** (the library endgame record §6,
+    /// L2): the source rings its passages inject into, in field order.
+    pub fn incidence(&self) -> &[usize] {
+        &self.incidence
+    }
+
+    /// [proved-derived; agent-inferred, October 11; the library endgame record §6, L3; the founding record §5] **The
+    /// moment carried through a class merge** `π: A → A`, each class to the class it merges into. The counts move
+    /// exactly, `M′_g[c][π(u)] = Σ_(π(u′) = π(u)) M_g[c][u′]` on every phase, and every offset pair moves with both its
+    /// classes. So the merged moment is the moment of `π∘x` on the same Current whenever the merge keeps the clock:
+    /// every ring advances on `π(u)` exactly as on `u` (`A′∘π = A` on the identity route). Then, for any port `E′`
+    /// with `E′ e_(π(u)) = P E e_u` and `P` commuting with every ring rotation (`Ĝ′P = PĜ`), the open storage
+    /// carries by `P`: `s′(0) = P s(0)`, the merge square `m′(π∘u) = P m(u)`.
+    ///
+    /// The merged face fixes only the fibre `P⁻¹(m)` of what it merged: a split is a forward founding from later
+    /// passages, never a read of this moment. Refused with [`HnnError::Unadmitted`] for a map that is not a class map
+    /// of the alphabet, a merge that changes any ring's advance on some class, and a located moment (its merge needs
+    /// `A′∘π = A` on its located digits, owed).
+    pub fn merged(&self, field: &Field, merge: &[usize]) -> Result<Self, HnnError> {
+        let refused = |reason: &'static str| HnnError::Unadmitted { reason };
+        self.admit_partition(field)?;
+        let a = self.alphabet;
+        if merge.len() != a || merge.iter().any(|&class| class >= a) {
+            return Err(refused("a merge maps every class of the alphabet to a class of it"));
+        }
+        if self.located {
+            return Err(refused("a located moment's merge needs its located digits kept, owed"));
+        }
+        let keeps_clock = (0..field.rings().len())
+            .all(|g| (0..a).all(|u| field.advance_of(g, u, None) == field.advance_of(g, merge[u], None)));
+        if !keeps_clock {
+            return Err(refused("a merge keeps every ring's advance on each class (the clock unchanged)"));
+        }
+        let mut moved = self.clone();
+        for counts in &mut moved.rings {
+            let d = counts.period;
+            let mut first = vec![0u64; d * a];
+            for phase in 0..d {
+                for u in 0..a {
+                    let slot = &mut first[phase * a + merge[u]];
+                    *slot = slot.checked_add(counts.first[phase * a + u]).ok_or(HnnError::CountOverflow)?;
+                }
+            }
+            counts.first = first;
+            for table in &mut counts.offset {
+                let mut pairs = vec![0u64; d * a * a];
+                for phase in 0..d {
+                    for u in 0..a {
+                        for v in 0..a {
+                            let slot = &mut pairs[phase * a * a + merge[u] * a + merge[v]];
+                            *slot = slot
+                                .checked_add(table[phase * a * a + u * a + v])
+                                .ok_or(HnnError::CountOverflow)?;
+                        }
+                    }
+                }
+                *table = pairs;
+            }
+            if let Some(leaky) = &mut counts.leaky {
+                let carry = |map: &BTreeMap<usize, BigInt>, slot: &dyn Fn(usize) -> usize| {
+                    let mut moved = BTreeMap::new();
+                    for (key, value) in map {
+                        *moved.entry(slot(*key)).or_insert_with(BigInt::zero) += value;
+                    }
+                    moved
+                };
+                leaky.first = carry(&leaky.first, &|key| (key / a) * a + merge[key % a]);
+                for table in &mut leaky.offset {
+                    *table = carry(table, &|key| {
+                        let (phase, rest) = (key / (a * a), key % (a * a));
+                        phase * a * a + merge[rest / a] * a + merge[rest % a]
+                    });
+                }
+            }
+        }
+        for cell in moved.window.iter_mut().flatten() {
+            *cell = merge[*cell];
+        }
+        Ok(moved)
+    }
+
+    /// [definition; agent-inferred, October 11; the library endgame record §6, L2] **The joint moment of sibling
+    /// strands**: the field's source moment at the cut when several strands with disjoint incidence share its
+    /// Current. The phase-carried moment is a sum over arrivals, `m_g = Σ_k Ĝ_g(τ_g(k))⁻¹ E_g(u_k)`, and each
+    /// arrival enters only its own strand's rings, so on every source ring the joint counts are the one incident
+    /// strand's counts (with that strand's opening phase, end and ticks), and zero on a ring no strand enters. The
+    /// joint moment holds no cells: each strand's held cells stay in its own moment, and the open reads counts only.
+    /// Its population is the strands' cells together, its shared clock the earliest strand's (which counted every
+    /// later sibling's arrivals through [`SourceMoment::synchronize_clock`]), and its opening that strand's.
+    ///
+    /// Refused with [`HnnError::Unadmitted`] for no strand, a strand of another field, overlapping incidences (a
+    /// port two strands enter needs its joint opening, owed), a continued section, and strands whose cells exceed
+    /// the earliest one's clock (not siblings on one Current).
+    pub fn joined(field: &Field, strands: &[&SourceMoment]) -> Result<Self, HnnError> {
+        let refused = |reason: &'static str| HnnError::Unadmitted { reason };
+        let base = strands
+            .iter()
+            .copied()
+            .reduce(|kept, next| if next.clock_cells > kept.clock_cells { next } else { kept })
+            .ok_or(refused("a joint moment joins at least one strand"))?;
+        for strand in strands {
+            strand.admit_partition(field)?;
+            if strand.rings.iter().any(|counts| counts.extent != 0) {
+                return Err(refused("a continued section is not joined"));
+            }
+        }
+        let mut incidence: Vec<usize> = strands.iter().flat_map(|strand| strand.incidence.iter().copied()).collect();
+        incidence.sort_unstable();
+        let entering = incidence.len();
+        incidence.dedup();
+        if incidence.len() != entering {
+            return Err(refused("two strands entering one source ring need their joint opening"));
+        }
+        let cells = strands
+            .iter()
+            .try_fold(0u64, |sum, strand| sum.checked_add(strand.cells))
+            .ok_or(HnnError::CountOverflow)?;
+        if cells > base.clock_cells {
+            return Err(refused("joined strands are siblings on one Current, counted by the earliest one's clock"));
+        }
+        let rings = base
+            .rings
+            .iter()
+            .map(|counts| {
+                strands
+                    .iter()
+                    .find(|strand| strand.incidence.contains(&counts.ring))
+                    .and_then(|strand| strand.rings.iter().find(|own| own.ring == counts.ring))
+                    .unwrap_or(counts)
+                    .clone()
+            })
+            .collect();
+        let reach = base.offsets.iter().copied().max().unwrap_or(0);
+        Ok(Self {
+            alphabet: base.alphabet,
+            offsets: base.offsets.clone(),
+            rings,
+            window: vec![None; reach],
+            cursor: 0,
+            cells,
+            opening: base.opening.clone(),
+            clock_cells: base.clock_cells,
+            reframed: base.reframed || strands.len() > 1,
+            located: strands.iter().any(|strand| strand.located),
+            partition: base.partition.clone(),
+            incidence,
+        })
     }
 
     /// The proved ingest carrier: continued station extents have another carrier and refuse.
@@ -803,9 +964,12 @@ impl SourceMoment {
                 return Err(refused());
             }
         }
-        let n = BigUint::from(self.cells);
         let sum = |counts: &[u64]| counts.iter().map(|&x| BigUint::from(x)).sum::<BigUint>();
         for counts in &self.rings {
+            // A ring outside the strand's incidence counts nothing: its population is zero, its clock the
+            // shared Current's (the library endgame record §6, L2).
+            let counted = if self.incidence.contains(&counts.ring) { self.cells } else { 0 };
+            let n = BigUint::from(counted);
             let width = counts
                 .period
                 .checked_mul(self.alphabet)
@@ -823,7 +987,7 @@ impl SourceMoment {
                     .zip(&self.offsets)
                     .any(|(bins, &delta)| {
                         bins.len() != pair_width
-                            || sum(bins) != BigUint::from(self.cells.saturating_sub(delta as u64))
+                            || sum(bins) != BigUint::from(counted.saturating_sub(delta as u64))
                     })
             {
                 return Err(refused());
@@ -1324,11 +1488,31 @@ pub struct SourceMoment {
     located: bool,
     /// The producing source partition of the field the moment was opened on ([`SourcePartition`]).
     partition: SourcePartition,
+    /// [definition; agent-inferred, October 11; the library endgame record §6, L2] **The strand's source
+    /// incidence**: the source rings this moment's passages inject into, in field order, nonempty. Every route
+    /// but a driven strand enters all of the field's source rings; a driven strand enters its one
+    /// (`DrivenEntrance`). The moment keeps counts for every source ring, and a ring outside the incidence keeps
+    /// zero counts while its clock advances with the shared Current: its moment is `m_g = 0`, so its open storage is
+    /// zero and its return reaches nothing.
+    incidence: Vec<usize>,
 }
 
 impl SourceMoment {
-    /// **Open a moment** at the current lift point: every count zero, no cell held.
+    /// **Open a moment** at the current lift point on every source ring: every count zero, no cell held.
     pub fn open(field: &Field, current: &Current) -> Self {
+        Self::open_on(field, current, field.sources()).expect("the field's own source rings are an incidence")
+    }
+
+    /// **Open one strand's moment** at the current lift point, its incidence the source rings `incidence` (a
+    /// nonempty, strictly increasing list of the field's source rings): every count zero, no cell held. Refused
+    /// otherwise with [`HnnError::Unadmitted`].
+    pub fn open_on(field: &Field, current: &Current, incidence: &[usize]) -> Result<Self, HnnError> {
+        let mut declared = field.sources().iter();
+        if incidence.is_empty() || !incidence.iter().all(|ring| declared.by_ref().any(|source| source == ring)) {
+            return Err(HnnError::Unadmitted {
+                reason: "a moment's incidence is a nonempty set of the field's source rings, in field order",
+            });
+        }
         let alphabet = field.alphabet();
         let offsets = field.offsets().to_vec();
         let rings = field
@@ -1356,7 +1540,7 @@ impl SourceMoment {
             })
             .collect();
         let window = vec![None; offsets.iter().copied().max().unwrap_or(0)];
-        Self {
+        Ok(Self {
             alphabet,
             offsets,
             rings,
@@ -1368,7 +1552,8 @@ impl SourceMoment {
             reframed: false,
             located: false,
             partition: SourcePartition::of(field),
-        }
+            incidence: incidence.to_vec(),
+        })
     }
 
     /// [definition; agent-inferred, October 2] **Open a moment at the constitution's transports**:
@@ -1379,7 +1564,18 @@ impl SourceMoment {
         current: &Current,
         constitution: &(impl FieldMaterial + ?Sized),
     ) -> Result<Self, HnnError> {
-        let mut moment = Self::open(field, current);
+        Self::open_with_on(field, current, constitution, field.sources())
+    }
+
+    /// **Open one strand's moment at the constitution's transports**: [`SourceMoment::open_on`], with a
+    /// leaky count on every source ring whose transport has modulus below one.
+    pub fn open_with_on(
+        field: &Field,
+        current: &Current,
+        constitution: &(impl FieldMaterial + ?Sized),
+        incidence: &[usize],
+    ) -> Result<Self, HnnError> {
+        let mut moment = Self::open_on(field, current, incidence)?;
         let chart = PopulationChart::of(field).exponent();
         let offsets = moment.offsets.len();
         for counts in &mut moment.rings {
@@ -1394,7 +1590,9 @@ impl SourceMoment {
     /// **Ingest an encoded passage in order** (THE_MACHINE guard 9: the encoding's classes, never an
     /// exterior code): the lift point's selective step on each occurrence (a located route's digits
     /// and its squares at the consumer, `Field::selective_step`), then the phase-binned and offset
-    /// counts on every source ring at the occurrence's class, then the held cells. Stops after the
+    /// counts on every ring of the moment's source incidence at the occurrence's class (every source
+    /// ring's clock advancing), then the held cells. A passage whose incidence is not the moment's is
+    /// refused: a moment is one strand. Stops after the
     /// occurrence whose step carries the joint clock out, and reports it; the rest of the passage
     /// is its `Encoded::part`. Refused unless the field admits the passage (`Field::admit`).
     ///
@@ -1420,6 +1618,12 @@ impl SourceMoment {
     ) -> Result<Ingested, HnnError> {
         let a = self.alphabet;
         field.admit(cells)?;
+        // A moment is one strand: its passages carry its source incidence (the library endgame record §6, L2).
+        if !cells.sources().iter().map(|&(ring, _)| ring).eq(self.incidence.iter().copied()) {
+            return Err(HnnError::Unadmitted {
+                reason: "a moment is one strand: its passages carry its source incidence",
+            });
+        }
         for (consumed, code) in cells.classes_read().enumerate() {
             let clock_cells = self.clock_cells.checked_add(1).ok_or(HnnError::CountOverflow)?;
             let counted = self.cells.checked_add(1).ok_or(HnnError::CountOverflow)?;
@@ -1429,9 +1633,15 @@ impl SourceMoment {
                 let phase = current.phase(field, counts.ring)? as usize;
                 counts.end = phase as u64;
                 counts.ticks += step.ticks[counts.ring];
-                bump(&mut counts.first[phase * a + code])?;
                 if let Some(leaky) = &mut counts.leaky {
                     leaky.decay(step.ticks[counts.ring]);
+                }
+                // Every ring's clock advances; only the strand's own rings count the occurrence.
+                if !self.incidence.contains(&counts.ring) {
+                    continue;
+                }
+                bump(&mut counts.first[phase * a + code])?;
+                if let Some(leaky) = &mut counts.leaky {
                     let one = BigInt::one() << leaky.unit as usize;
                     *leaky.first.entry(phase * a + code).or_insert_with(BigInt::zero) += &one;
                 }
@@ -1463,6 +1673,35 @@ impl SourceMoment {
             cells: cells.len(),
             carry_out: false,
         })
+    }
+
+    /// [definition; agent-inferred, October 10; the departure record §15, B0] **A forward-only
+    /// residual of this moment's own source**: an occurrence that elapsed with no class (an arrival
+    /// outside the chart), passed by its declared digits. The lift point steps by them
+    /// ([`Current::step_residual`]), and the moment pays the elapsed occurrence as one external cell of
+    /// its clock, by the same law as a sibling's prefix ([`SourceMoment::synchronize_clock`]: Leaky decay
+    /// by the ring's ticks, the shared population counted, the moment reframed).
+    ///
+    /// [definition; agent-inferred] **The declared quotient.** The proved ingest carrier counts every
+    /// occurrence it holds (`clock_cells = cells` unless reframed; the held window's occupancy, cursor
+    /// and offset sums follow `cells`), so a hole in it would leave the proof. The moment's counts are
+    /// therefore declared over the encodable subsequence: no phase bin, offset pair or counted cell, and
+    /// its offset pairs read the encodable subsequence's adjacency. The tick's actual adjacency is kept
+    /// by the address register's unread letter. A carrier whose offsets keep the hole is owed (#62).
+    /// Atomic: checked on a staged lift before anything moves.
+    pub fn pass_residual(
+        &mut self,
+        field: &Field,
+        current: &mut Current,
+        digits: &[u64],
+    ) -> Result<SelectiveStep, HnnError> {
+        self.admit_partition(field)?;
+        let mut staged = current.clone();
+        let step = staged.step_residual(field, digits)?;
+        self.check_clock_synchronization(field, &staged, 1, &step.ticks)?;
+        *current = staged;
+        self.synchronize_clock(field, current, 1, &step.ticks)?;
+        Ok(step)
     }
 
     /// Reframe an ingest source at the contemporary shared clock after a true phase rekey
@@ -1725,7 +1964,8 @@ impl SourceMoment {
     /// [`SourceMoment::capacity`]; an unmarked line is refused), `window` (each held cell's code or
     /// `-`), `opening` (the lift point at the open), the producing partition's four mandatory rows
     /// (October 6: `source-partition |A| rings sources offsets`, `source-periods`, `source-rings`,
-    /// `source-offsets`; [`SourcePartition`]), mandatory `source-clock M plain|reframed`, then
+    /// `source-offsets`; [`SourcePartition`]), mandatory `source-clock M plain|reframed`, mandatory
+    /// `incidence g …` (the strand's source rings, in field order), then
     /// per source ring `counts g d start end ticks extent leaky`, its
     /// phase counts `first`, one `offset` line per declared offset, and, where it counts leakily,
     /// `leaky ρ k s unit` with its maps (`map` lines of `slot value` pairs, the phase map first).
@@ -1750,6 +1990,7 @@ impl SourceMoment {
         self.partition.write(s);
         *s += &format!("source-clock {} {}\n", self.clock_cells,
             if self.reframed { "reframed" } else { "plain" });
+        line(s, "incidence", &self.incidence);
         let map = |s: &mut String, map: &BTreeMap<usize, BigInt>| {
             line(
                 s,
@@ -1849,6 +2090,10 @@ impl SourceMoment {
         if clock_cells < cells || (!reframed && clock_cells != cells) {
             return refused("the moment's shared source clock population");
         }
+        let incidence: Vec<usize> = values(
+            &keyed(next("the moment's source incidence")?, "incidence", "the moment's source incidence")?,
+            "the moment's source incidence",
+        )?;
         let read_map = |next: &mut dyn FnMut(&'static str) -> Result<&'a str, HnnError>| -> Result<BTreeMap<usize, BigInt>, HnnError> {
             let words = keyed(next("a leaky map")?, "map", "a leaky map")?;
             if words.len() % 2 != 0 {
@@ -1910,7 +2155,7 @@ impl SourceMoment {
                 leaky,
             });
         }
-        Ok(Self {
+        let moment = Self {
             alphabet,
             offsets,
             rings,
@@ -1922,7 +2167,12 @@ impl SourceMoment {
             reframed,
             located,
             partition,
-        })
+            incidence,
+        };
+        if !moment.incidence_within(field) {
+            return refused("the moment's source incidence against the field's source rings");
+        }
+        Ok(moment)
     }
 
     /// `|A|`, the exterior chart the moment counts on.
@@ -2668,6 +2918,7 @@ impl SourceMoment {
             reframed: false,
             located: false,
             partition: self.partition.clone(),
+            incidence: vec![ring],
         })
     }
 }

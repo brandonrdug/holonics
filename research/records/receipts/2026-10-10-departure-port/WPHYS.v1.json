@@ -1,0 +1,39 @@
+{
+ "version": 1,
+ "subject": "W_phys at the first departure: K1 exact at every tick; K2 a certified step decreasing Phi",
+ "k1": "K1 held at 368 ticks",
+ "departure_tick": 367,
+ "carrier_width": 4,
+ "phi": {
+  "floor": "55",
+  "enclosure": "[55, 56)",
+  "numerator_bits": 5291,
+  "denominator_bits": 5285
+ },
+ "alignment": {
+  "floor": "710",
+  "enclosure": "[710, 711)",
+  "numerator_bits": 5306,
+  "denominator_bits": 5296
+ },
+ "curvature": {
+  "floor": "5023",
+  "enclosure": "[5023, 5024)",
+  "numerator_bits": 5337,
+  "denominator_bits": 5325
+ },
+ "step_exponent": "-3",
+ "phi_after": {
+  "floor": "5",
+  "enclosure": "[5, 6)",
+  "numerator_bits": 5334,
+  "denominator_bits": 5332
+ },
+ "gate": "ok (gate_10)",
+ "run": {
+  "deadline_s": 240,
+  "threads": 1,
+  "exit": 0
+ },
+ "note": "exact values are rationals of hundreds of bits; enclosures with exact integer endpoints are recorded; peak resident set not measured"
+}

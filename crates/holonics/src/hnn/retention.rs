@@ -500,6 +500,35 @@ pub fn collapse(
     })
 }
 
+/// [definition; agent-inferred, October 11; the enforcement record §3] **The collapse carrying the
+/// staged deposits it admits** ([`collapse`]): a staged deposit computed on the material before the
+/// collapse whose every reached locus the collapse retains is carried, re-bound to the collapsed
+/// material, since the collapse changes no retained locus's value, remainder or clock, so the
+/// deposit's steps descend through it (Lean `HNN/Retention.deposit_descends`). Any other is `None`
+/// (one that reaches a released locus is the boundary's refusal; one computed on other material was
+/// never this resident's). The collapse is performed here, so no caller re-binds a deposit across
+/// material it did not collapse.
+pub fn collapse_carrying(
+    field: &Field,
+    constitution: &mut Constitution,
+    admitted: &[ReceivingPhases],
+    opens: Opens,
+    staged: &[&crate::hnn::port::Deposit],
+) -> Result<(Collapse, Vec<Option<crate::hnn::port::Deposit>>), HnnError> {
+    let before = constitution.clone();
+    let collapsed = collapse(field, constitution, admitted, opens)?;
+    let material = std::sync::Arc::new(constitution.clone());
+    let carried = staged
+        .iter()
+        .map(|deposit| {
+            (deposit.produced_on(&before)
+                && deposit.loci().iter().all(|locus| collapsed.retained.contains(locus)))
+            .then(|| deposit.rebound(std::sync::Arc::clone(&material)))
+        })
+        .collect();
+    Ok((collapsed, carried))
+}
+
 /// **A pending ratio's separator**: the loci its own word's diamond reads (opened on that word's
 /// opening, [`Diamond::opened`]) that the admitted family releases. Empty exactly when its reading
 /// factors through the collapse.

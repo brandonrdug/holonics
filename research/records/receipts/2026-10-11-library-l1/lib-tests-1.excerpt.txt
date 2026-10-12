@@ -1,0 +1,8 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 27.85s
+test hnn::reference::continuation::reached_contact_storage_reacts_together_and_reenters_on_actual_support ... FAILED
+test hnn::tests::constitution::unresolved_contact_material_is_refused_atomically_at_the_existing_budget ... FAILED
+test hnn::tests::retention::the_budget_reads_the_residents_retention ... FAILED
+thread 'hnn::reference::continuation::reached_contact_storage_reacts_together_and_reenters_on_actual_support' (1758024) panicked at crates/holonics/src/hnn/reference/continuation.rs:462:5:
+thread 'hnn::tests::constitution::unresolved_contact_material_is_refused_atomically_at_the_existing_budget' (1758173) panicked at crates/holonics/src/hnn/tests/constitution.rs:1380:5:
+thread 'hnn::tests::retention::the_budget_reads_the_residents_retention' (1780770) panicked at crates/holonics/src/hnn/tests/retention.rs:1115:9:
+test result: FAILED. 1259 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 451.44s

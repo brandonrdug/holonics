@@ -185,6 +185,30 @@ an exact period are separate claims. The
 connects these owners to rotor constraint inference, knot/game navigation and the
 [robotics interface](https://github.com/brandonrdug/holonics/blob/13f8c734/docs/HARDWARE_AND_MODALITY_BOUNDARIES.md#robotics-and-simulation-boundary).
 
+[definition; October 10] **Physical dynamics executing encoded dynamics is the native composition.**
+Fixed laws acting on an evolving constitution and state can carry out a changing effective
+procedure, and the composition is what does it. In the acoustic step, a source's pressure drives a ring's
+port, the ring's own step makes the section word, the located chart executes it in the field
+(`E T = U E`, `D E = ρ`, checked at every consuming step), and the decoder's continuing state
+re-executes it with the within-cell index as the complete residual
+([record](../research/records/2026-10-10_DYNAMICS_EXECUTING_ENCODED_DYNAMICS_IS_THE_NATIVE_COMPOSITION_OF_THE_ACOUSTIC_STEP.md)).
+- **Key location belongs to that composition**
+  ([interpretation routes](ELEMENTARY_OBJECTS.md#keys-locks-and-navigation)).
+- **Kinds of map:** a declared map, a located map and a live rekey are different things.
+- **Kinds of evidence:** a whole participating encounter is not a single-chart developer read. A
+  scoped failure reports its obstructed relation, never a universal inability or a global speed or
+  compression dominance.
+- **Propagation is not carry.** Physical propagation and interference have their own exact owners:
+  `physics::wave::WaveChain` and `interfere`; Lean `Physics/Wave/{Telegrapher,Interference,Radiation}`;
+  atlas `wave.lattice-cone`, `wave.radiation-is-the-change`, `wave.intensity-first-loses-cross`. A
+  carried arithmetic remainder is a representation relation, never a substitute for that phase or
+  its superposition (Brandon, October 7).
+- **Tolerance keeps its conclusion.** It is relative to a declared receiving conclusion and keeps its
+  unresolved fibre (`receiver::release`, Lean `Foundation/ReceiverRelease`).
+- **Reception names its specializations.** Mutual reception is the general contract
+  ([receipt](ELEMENTARY_OBJECTS.md#10-receipt)). `HolonLaw::receive`'s passive zero-storage case and
+  the acoustic fixture's non-participating source are named specializations of it.
+
 [definition] These are compatible parts and declared specializations of one construction. The
 [model formula](HNN_FORMULA.md) supplies the full hypotheses, source maps and variations.
 
@@ -614,7 +638,11 @@ tests can comb through anything valuable").
      pairing: `hnn::wave::MatchedWave` carries the incident-wave amplitudes of a source matched
      to a loaded ring's port, with the port's admittance and step, and a ring's port receives it
      (`WavePort::receive`; the executed tick's balance closes with the wave booked as boundary
-     work), never a field entry. The ring's own dynamics make its symbols
+     work), never a field entry. Inside a Word, a recording replaces a loaded source ring's incident
+     wave (`Word::admit_recording`, `Word::receive_recorded`; `hnn::word::recording`, an ideal
+     three-port circulator booking `W_boundary = hY(‖a‖² − ‖e‖²)/4`): the ring runs `WavePort`'s
+     trajectory exactly and the field hears its reflected wave, still with no `Encoded` and no class.
+     A recorded Word refuses the loaded return its circulator disconnects. The ring's own dynamics make its symbols
      (`hnn::dynamic_section`). The two types do not convert either way (`compile_fail` doctests,
      `E0277` and `E0308`): an `Encoded` is never a wave and a wave is never an `Encoded`.
    - **The located step.** An occurrence of the located route steps ring `g` by its class's located
@@ -632,8 +660,21 @@ tests can comb through anything valuable").
      `codes`): a class is its own port on a source ring (the encoding refuses a fold,
      `EncodingError::Fold`), and on any other ring a class at or past `d_g` reads the port `d_g`,
      which no lock admits, and is no edge of that ring's key menu.
+   - **The driven entrance** (October 11; the LibriSpeech record §17, R3.2, adopted as the reviewer
+     revised it). A passage that no located transport carries (a natural transcript is no orbit of any
+     autonomous `D`-state navigator) may enter a field's one source ring through `DrivenEntrance`. That
+     entrance is built only from the field itself: its own moment chart (`PassageChart::moment`), founded
+     by `Encoding::found` as an isomorphism (`ker E = 0`, nothing merged), and the field's declared
+     selective step. The source declares a boundary incidence (`BoundaryIncidence`): each exterior label
+     with its native class, fixed before any passage, never placed at first arrival. The labels are
+     reported as primitive boundary coordinates, never as learned symbols; their consequences are learned
+     downstream by deposition, and no smaller quotient of the source stream is claimed. Its consumer
+     obligations are the stream law `S(x ++ u) = I_u(S(x))` and the actual receiver chain
+     (`SourceMoment`, the Word's open, `R_T`), kept whole. Every bar below stands: no caller-supplied
+     matrix, no byte, copy or identity chart, no first-arrival placement, no `KnownTruth` cast, and
+     `Encoded::through` still refuses the moment chart.
    - **Exterior data waits for its encoding.** Text, image, acoustic and motor passages enter only
-     through `Encoded::through`. Until the field's own keys and deposition found their encoding,
+     through `Encoded::through` or the driven entrance above. Until the field's own keys and deposition found their encoding,
      `Encoded::through` refuses the exterior chart (`EncodingError::Unencoded`), and a run reports
      that refusal as its result. `Encoding::found` founds any declared chart as mathematics (the
      terrains' moiré, copy, crib and moment charts, the byte chart itself); only a located chart
@@ -675,12 +716,20 @@ tests can comb through anything valuable").
      unlocated chart, a plural fibre, an unread code) are runtime laws, each pinned by a test.
      Supersedes the residue chart's "stated exception" and its September 29
      `[open]` (`hnn::field`, "The port chart").
-10. **No scalar operand.** `Word::pull_back` accepts only a `RatioCovector`, which only a
-    `HolonRatio` constructs (`compile_fail`).
+10. **No scalar operand, and no foreign covector.** `Word::pull_back` accepts only a
+    `RatioCovector`, which only a `HolonRatio` constructs; since October 11 (G14) it is
+    crate-private (`compile_fail,E0624`), so the public comparison return is
+    `ExecutionPort::compare`, whose resident holds the producing Word and read binding, and
+    `compose` composes a return only under the `Comparison` its `compare_phase` issued
+    ([the enforcement record](../research/records/2026-10-11_THE_LIBRARY_ENFORCES_COMPOSITION_HANDLES_DEPOSITS_RETURNS_AND_FOUNDINGS_ARE_BOUND_TO_THEIR_PRODUCERS.md) §4).
+    The same record binds handles to their occurrence (§2), deposits to their producer (§3),
+    declarations to founding material (§5), continuations to their owners (§6) and the native
+    returns' parts (§7).
 11. **Learning is locating keys and depositing covectors,** never "a current changes a later
     current's standing". Keys change only through `locate_keys`. The constitution, the standings
     `q` included, changes only through `deposit` of a `compare` return and through the collapse
-    (design (a), "The light is the change"). `refine` has no path to it.
+    (design (a), "The light is the change"); a budget's forgetting (guard 15) is part of the
+    deposit's one publication, never a port method of its own. `refine` has no path to it.
 12. **No floats.** `#![deny(clippy::float_arithmetic)]`, and `f32`/`f64` are disallowed types.
 13. **No compatibility.** There is one exact code, `Field::describe`; no legacy reader, alias or
     `Legacy` law arm.
@@ -691,14 +740,20 @@ tests can comb through anything valuable").
     takes a free tolerance: `release` reads its receiving phases' grain, and the collapse releases
     only exact complements (R2 §2), never a carried remainder. A deposit's released tail is fixed by
     the locus's deposit count, reported in its receipt, and bounded over every aeon since the locus's founding
-    (`HNN/LatticeDeposit`). A constitution over its bit budget is refused
-    (`ConstitutionBudget`); its declaration is not silently coarsened (R3 §5).
+    (`HNN/LatticeDeposit`). A deposit whose successor exceeds the bit budget is answered by a
+    reported forgetting (carried precision below the fine lattice, then confidence at the least
+    evidenced addresses of a normal law; each release exact in the reading,
+    `hnn::constitution::Forgetting`), never a stop; only a successor past every forgetting is
+    refused (`ConstitutionBudget`), and the next deposit is taken on its own. Nothing is silently
+    coarsened (R3 §5; the
+    [forgetting record](../research/records/2026-10-11_A_BUDGET_NEVER_STOPS_DEPOSITION_IT_FORGETS_PRECISION_AND_CONFIDENCE_AT_RETAINED_ADDRESSES.md),
+    October 11).
 16. **No change outlives its word (R2 C2c, C3), or its refinement.** `Current` has no wave or
     contact-state field. Waves and contact states are fields of `Word` only, created at zero by its
     open and dropped at its return (`compile_fail` on building a `Current` from a `Word`'s waves).
     [agent-inferred, amended September 29 for U6's native generation] Within one refinement a
     continuing word opens on the change the previous word of the same refinement left
-    (`Word::continuing`), so its waves, contact states and resonator states carry across the word's
+    (`Word::continuing`, crate-private since G14; a declared opening is `Word::open_declared`), so its waves, contact states and resonator states carry across the word's
     boundary. The refinement owns its words until its return consumes them (the linear readout's
     `Section::pull_back`, retired September 30 with the readout, batch H, at
     [`f5fd8f3b`](https://github.com/brandonrdug/holonics/blob/f5fd8f3b/crates/holonics/src/hnn/prediction.rs);

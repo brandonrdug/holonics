@@ -26,7 +26,7 @@ use crate::hnn::port::{Deposit, ExecutionPort};
 use crate::hnn::propagation::Operands;
 use crate::hnn::ratio::{HolonRatio, target_phases};
 use crate::hnn::receiving::ActiveAddress;
-use crate::hnn::reference::{Reference, compose};
+use crate::hnn::reference::{Reference, compose_raw};
 use crate::ratio::linear::ExactRatMatrix;
 use crate::ratio::linear::inertia::inertia;
 use crate::ratio::linear::vector::matrix_form;
@@ -330,9 +330,9 @@ fn the_carry_splits_its_ties_upward_at_both_lattices() {
     // At `R = 0` no gain reaches the stations, so the certified step is the covector bound's: at a
     // covector scale `c = 1` it is `η = 1`, and with no feature energy `h_x = 1`, so a gradient `Δ`
     // applies the update `Δ`.
-    let standing = |commit: u64, updates: Vec<Rat>| {
+    let standing = |on: &Constitution, updates: Vec<Rat>| {
         Deposit::new(
-            commit,
+            on,
             Vec::new(),
             vec![FactorStep {
                 gradient: FactorGradient::Standing {
@@ -374,7 +374,7 @@ fn the_carry_splits_its_ties_upward_at_both_lattices() {
     let half = &f / integer(2);
     let mut first = vec![Rat::zero(); n];
     first[..4].clone_from_slice(&[half.clone(), -&half, f.clone(), -&f]);
-    let (once, reading) = theta.deposited(&standing(0, first)).unwrap();
+    let (once, reading) = theta.deposited(&standing(&theta, first)).unwrap();
     check(&once, &theta, &reading, 0, (1, -&f, -&half));
     check(&once, &theta, &reading, 1, (0, Rat::zero(), -&half));
     check(&once, &theta, &reading, 2, (1, -&f, Rat::zero()));
@@ -384,7 +384,7 @@ fn the_carry_splits_its_ties_upward_at_both_lattices() {
     let mut second = vec![Rat::zero(); n];
     second[4] = &f * integer(4);
     second[5] = half.clone();
-    let (twice, reading) = once.deposited(&standing(1, second)).unwrap();
+    let (twice, reading) = once.deposited(&standing(&once, second)).unwrap();
     assert_eq!(twice.clock(Locus::Standing(1)), 2);
     check(
         &twice,
@@ -756,13 +756,11 @@ fn chain_run() -> &'static [Deposited] {
                         &encoded(&field, &targets[k % targets.len()]),
                     )
                     .unwrap();
-                let deposit = compared.deposit.into_present().unwrap();
+                let deposit = compared.deposit;
                 let reading = reference
                     .deposit(&mut resident, staged)
                     .unwrap()
-                    .deposit
-                    .into_present()
-                    .unwrap();
+                    .deposit;
                 let after = resident.constitution().clone();
                 // Every normal law's solved chart is certified against its carried Gram, below its
                 // locus's target, and symmetric.
@@ -777,6 +775,58 @@ fn chain_run() -> &'static [Deposited] {
             })
             .collect()
     })
+}
+
+/// **A staged deposit certifies only on its own compared window, where its prior would move** (the
+/// prior certificate record §4a; Codex's review of `42a2ec92`): on the chain, whose receiving prior is
+/// located, the loop compares and deposits until a staged deposit's moving pass moves the prior. There
+/// a second compare stages another deposit and replaces the arrived window: the first handle's deposit
+/// is refused typed before any candidate is formed, the constitution and the ledger unchanged; the
+/// second, compared on the arrived window, deposits.
+#[test]
+fn a_staged_deposit_is_refused_once_a_later_compare_replaced_its_window() {
+    let field = super::learning::chain_two();
+    let reference = Reference::new(8, OPEN_BUDGET);
+    let mut resident = reference.mount(&field, &Current::at_rest(&field)).unwrap();
+    let (moment_id, _) = reference
+        .ingest(&mut resident, None, &encoded(&field, &[1, 0, 1, 0, 0]))
+        .unwrap();
+    let phases = resident.admitted()[0].clone();
+    let targets = [[0usize, 1], [0, 1], [1, 1], [1, 0], [0, 0], [0, 0], [1, 1]];
+    let mut met = false;
+    for k in 0..targets.len() {
+        let (first, _) = reference.refine(&mut resident, &moment_id, &phases).unwrap();
+        let (a, compared) = reference
+            .compare(&mut resident, first, &encoded(&field, &targets[k]))
+            .unwrap();
+        let deposit = compared.deposit;
+        let moves = resident
+            .constitution()
+            .deposited_within(&deposit, &resident.retention())
+            .unwrap()
+            .1
+            .prior_moved();
+        if !moves {
+            reference.deposit(&mut resident, a).unwrap();
+            continue;
+        }
+        let (second, _) = reference.refine(&mut resident, &moment_id, &phases).unwrap();
+        let (b, _) = reference
+            .compare(&mut resident, second, &encoded(&field, &targets[(k + 1) % targets.len()]))
+            .unwrap();
+        let (before, ledger) = (resident.constitution().clone(), resident.ledger().clone());
+        assert_eq!(
+            reference.deposit(&mut resident, a).unwrap_err(),
+            HnnError::ReplacedComparison { staged: a.number() }
+        );
+        assert_eq!(resident.constitution(), &before, "a refused deposit moves nothing");
+        assert_eq!(resident.ledger(), &ledger);
+        reference.deposit(&mut resident, b).unwrap();
+        assert_ne!(resident.constitution().commit(), before.commit());
+        met = true;
+        break;
+    }
+    assert!(met, "the chain's located prior moves at some staged deposit");
 }
 
 /// One carried array of a locus, flat in the carry's entry order.
@@ -845,9 +895,10 @@ fn updates(
         .map(|(locus, prior)| (locus, prior.from, prior.to))
         .collect();
     let stepped = (!moves.is_empty()).then(|| {
-        before
-            .without_prior_pairs()
-            .deposited(deposit)
+        // The counterfactual predecessor binds the deposit by name (G14: a deposit is its material's).
+        let counterfactual = before.without_prior_pairs();
+        counterfactual
+            .deposited(&deposit.counterfactual_on(&counterfactual))
             .expect("the step deposits without its prior pairs")
             .0
     });
@@ -1103,14 +1154,17 @@ fn the_budgeted_carry_accounts_for_every_update() {
                 .sum::<u64>()
     }));
     assert!(run.iter().any(|(.., reading)| reading.stepped > 0));
-    // The chain's receiving prior is located (from `2^0`) and moves on this run, so the ledger
-    // reads a move's updates as well as the steps'.
-    assert!(run.iter().any(|(.., reading)| {
-        reading
-            .charts
-            .iter()
-            .any(|(_, chart)| chart.prior.as_ref().is_some_and(|prior| prior.to != prior.from))
-    }));
+    // The chain's receiving prior is located (from `2^0`) and its member differs from the prior in
+    // force on this run, so the port reads the move's certificate (the prior certificate record §2)
+    // and the ledger reads the committed successor's updates: a move's where the receiving
+    // comparison admits it, the descent's alone where the prior holds.
+    let certified: Vec<_> = run
+        .iter()
+        .filter_map(|(.., reading)| reading.prior_certificate.as_ref())
+        .map(|certificate| certificate.decision)
+        .collect();
+    println!("the chain's prior certificates: {certified:?}");
+    assert!(!certified.is_empty());
 }
 
 /// Lean `HNN/LatticeDeposit.{gamma_kraft_lt_one, release_bounded_since_founding,
@@ -1164,8 +1218,7 @@ fn the_release_since_the_founding_stays_below_half_a_unit() {
     for m in 1u64..=255 {
         let fine = Lattice::new(lattice.exponent() + gamma_length(m));
         let update = fine.unit() / integer(2) * &shy;
-        let deposit = Deposit::new(
-            theta.commit(),
+        let deposit = Deposit::new(&theta,
             Vec::new(),
             vec![FactorStep {
                 gradient: FactorGradient::Standing {
@@ -1308,23 +1361,47 @@ fn unresolved_contact_direction_and_normalization_accumulate_without_release() {
     }
 }
 
-/// An exact unresolved contact coordinate cannot evade the existing constitution budget.
+/// An exact unresolved contact coordinate cannot evade the existing constitution budget, and is
+/// lost only by a reported forgetting (October 11, the forgetting record §2). One bit above the
+/// founding, a tiny storage gradient leaves the contact's values and keeps its exact remainders, whose
+/// bits pass `B_Θ`; the budget is answered by releasing their precision below the fine lattice of
+/// the clock the forgetting advances to, each release exact in the reading, and no factor entry moves.
 /// This is a synthetic deposition-law control, not an observed physical teaching or a curriculum.
 #[test]
-fn unresolved_contact_material_is_refused_atomically_at_the_existing_budget() {
+fn unresolved_contact_material_is_released_only_by_a_reported_forgetting_at_the_budget() {
     let field=chain();
     let budget=Constitution::initial(&field,OPEN_BUDGET).unwrap().exact_bits()+1;
     let theta=Constitution::initial(&field,budget).unwrap();
     let before=theta.clone();
     let tiny=Rat::new(BigInt::one(),BigInt::from(3)<<31usize);
     let gradient=theta.contact_storage(0).scaled(&tiny);
-    let deposit=Deposit::new(theta.commit(),vec![],vec![FactorStep {
-        gradient:FactorGradient::Storage { contact:0,gradient },
+    // The one storage step, computed on each constitution it is applied to (G14).
+    let on=|c: &Constitution| Deposit::new(c,vec![],vec![FactorStep {
+        gradient:FactorGradient::Storage { contact:0,gradient:gradient.clone() },
         energy:Rat::zero(),covector:Rat::one(),
     }],vec![]).with_reach(chain_reach());
-    assert!(matches!(theta.deposited(&deposit),Err(HnnError::ConstitutionBudget { .. })));
+    let deposit=on(&theta);
+    let open=Constitution::initial(&field,OPEN_BUDGET).unwrap();
+    let (unanswered,_)=open.deposited(&on(&open)).unwrap();
+    assert!(unanswered.exact_bits()>budget);
+    let (next,reading)=theta.deposited(&deposit).unwrap();
     assert_eq!(theta,before);
-    assert!(theta.carried_remainders().is_empty());
+    assert!(next.exact_bits()<=budget);
+    assert_eq!(next.contact_storage(0),theta.contact_storage(0));
+    eprintln!("forgetting {:?}", reading.forgotten);
+    assert!(!reading.forgotten.is_empty());
+    assert!(reading.forgotten.iter().all(|taken| taken.locus==Locus::Channel(0)
+        && taken.kind==crate::hnn::constitution::Forgotten::Precision));
+    let lattice=theta.lattice(Locus::Channel(0)).unwrap();
+    for taken in &reading.forgotten {
+        let fine=Lattice::new(lattice.exponent()+crate::hnn::constitution::gamma_length(taken.clock)).unit();
+        assert!(taken.released.iter().all(|(_,_,part)| part.abs()<=fine));
+    }
+    for (locus,_,_,r) in next.carried_remainders() {
+        if locus==Locus::Channel(0) {
+            assert!(-lattice.unit()/integer(2)<=r && r<lattice.unit()/integer(2));
+        }
+    }
 }
 
 /// Lean `HNN/LatticeDeposit.{carry_zero, carry_entry_zero}`: a deposit whose updates are all zero
@@ -1336,9 +1413,9 @@ fn a_zero_update_advances_nothing() {
     let field = chain();
     let theta = deep(Constitution::initial(&field, OPEN_BUDGET).unwrap(), 256);
     let n = field.ring(1).width();
-    let standing = |commit: u64, gradient: Vec<Rat>| {
+    let standing = |on: &Constitution, gradient: Vec<Rat>| {
         Deposit::new(
-            commit,
+            on,
             Vec::new(),
             vec![FactorStep {
                 gradient: FactorGradient::Standing {
@@ -1353,12 +1430,12 @@ fn a_zero_update_advances_nothing() {
         )
         .with_reach(chain_reach())
     };
-    let (thirds, _) = theta.deposited(&standing(0, vec![rat(1, 3); n])).unwrap();
+    let (thirds, _) = theta.deposited(&standing(&theta, vec![rat(1, 3); n])).unwrap();
     assert_eq!(thirds.clock(Locus::Standing(1)), 1);
     let carried = remainders(&thirds);
     assert_eq!(carried.len(), n);
     let (zero, reading) = thirds
-        .deposited(&standing(1, vec![Rat::zero(); n]))
+        .deposited(&standing(&thirds, vec![Rat::zero(); n]))
         .unwrap();
     assert_eq!(zero.clock(Locus::Standing(1)), 1);
     assert_eq!(zero.standing(1), thirds.standing(1));
@@ -1366,7 +1443,7 @@ fn a_zero_update_advances_nothing() {
     assert!(reading.released.is_empty() && reading.stepped == 0);
     let mut one = vec![Rat::zero(); n];
     one[0] = rat(1, 5);
-    let (moved, reading) = zero.deposited(&standing(2, one)).unwrap();
+    let (moved, reading) = zero.deposited(&standing(&zero, one)).unwrap();
     assert_eq!(moved.clock(Locus::Standing(1)), 2);
     assert!(reading.released.iter().all(|(_, _, entry, _)| *entry == 0));
     for (i, (x, y)) in moved
@@ -1430,7 +1507,7 @@ fn the_factor_carriers_stay_positive_semidefinite_with_no_clamp() {
             covector: Rat::one(),
         },
     ];
-    let deposit = Deposit::new(0, Vec::new(), factors, Vec::new()).with_reach(chain_reach());
+    let deposit = Deposit::new(&theta, Vec::new(), factors, Vec::new()).with_reach(chain_reach());
     let (next, _) = theta.deposited(&deposit).unwrap();
     for a in 0..2 {
         assert!(psd(next.contact_storage(a)));
@@ -1473,14 +1550,12 @@ fn every_family_steps_by_its_certificate() {
         let (staged, compared) = reference
             .compare(&mut resident, pending, &encoded(&field, target))
             .unwrap();
-        let deposit = compared.deposit.into_present().unwrap();
+        let deposit = compared.deposit;
         let before = resident.constitution().clone();
         let reading = reference
             .deposit(&mut resident, staged)
             .unwrap()
-            .deposit
-            .into_present()
-            .unwrap();
+            .deposit;
         // The joint certificate: `½ (Σ η m)² ≤ Σ η a` over every stepping family whose move the
         // realized score reads, `m ≥ √(κ² b)`; a standing held in its lobes moves nothing there
         // (Lean `HNN/Normal.lobe_move_is_null`) and is not in it.
@@ -1559,7 +1634,7 @@ fn a_channel_step_through_an_unbounded_conductance_is_refused() {
     let step = |contact: usize| {
         let k = field.contact(contact).width();
         Deposit::new(
-            0,
+            &theta,
             Vec::new(),
             vec![FactorStep {
                 gradient: FactorGradient::Storage {
@@ -1619,25 +1694,28 @@ fn a_storage_growth_outside_its_range_is_refused() {
             .collect(),
     )
     .unwrap();
-    let deposit = Deposit::new(
-        0,
-        Vec::new(),
-        vec![FactorStep {
-            gradient: FactorGradient::Storage {
-                contact: 0,
-                gradient,
-            },
-            energy: Rat::zero(),
-            covector: Rat::one(),
-        }],
-        Vec::new(),
-    )
-    .with_reach(chain_reach());
+    // The one step, computed on each constitution it is applied to (G14).
+    let on = |c: &Constitution| {
+        Deposit::new(
+            c,
+            Vec::new(),
+            vec![FactorStep {
+                gradient: FactorGradient::Storage {
+                    contact: 0,
+                    gradient: gradient.clone(),
+                },
+                energy: Rat::zero(),
+                covector: Rat::one(),
+            }],
+            Vec::new(),
+        )
+        .with_reach(chain_reach())
+    };
     assert_eq!(
-        rank_one.deposited(&deposit),
+        rank_one.deposited(&on(&rank_one)),
         Err(HnnError::UncertifiedStorage)
     );
-    let (_, certified) = initial.deposited(&deposit).unwrap();
+    let (_, certified) = initial.deposited(&on(&initial)).unwrap();
     assert!(certified.storage_growth.is_positive());
 }
 
@@ -1652,7 +1730,7 @@ fn reaction_deposits_have_zero_storage_growth() {
     let mut draw = Draw::new(10);
     let n = field.ring(1).width();
     let reaction = Deposit::new(
-        0,
+        &theta,
         vec![LinearStep {
             locus: LinearLocus::Contrast(1),
             samples: vec![sample(Rat::one(), draw.vector(n), draw.vector(n))],
@@ -1675,7 +1753,7 @@ fn reaction_deposits_have_zero_storage_growth() {
     let k = field.contact(0).width();
     let initial = Constitution::initial(&field, OPEN_BUDGET).unwrap();
     let storage = Deposit::new(
-        0,
+        &initial,
         Vec::new(),
         vec![FactorStep {
             gradient: FactorGradient::Storage {
@@ -1693,14 +1771,15 @@ fn reaction_deposits_have_zero_storage_growth() {
     assert_eq!(grown.storage_product, Rat::one() + &grown.storage_growth);
 }
 
-/// Design (d), the budget and stop rule: a deposit whose successor exceeds `B_Θ` is refused with
-/// `ConstitutionBudget`, naming the loci that grew most; the predecessor stays published, and no
-/// further deposit is admitted.
+/// Design (d)'s budget and its answer (the forgetting record §6): one bit above the declared
+/// initial constitution, no forgetting fits a deposit's successor (the receiving locus's content
+/// alone grows past that bit), so each deposit is refused with `ConstitutionBudget`, naming the loci
+/// that grew most, and the predecessor stays published. The resident is never stopped: every later
+/// window's deposit is taken on its own and answered the same way.
 #[test]
-fn the_budget_refuses_the_successor_and_keeps_the_predecessor() {
+fn a_deposit_no_forgetting_fits_is_refused_and_the_next_is_taken_on_its_own() {
     let field = chain();
     let (current, _) = moment(&field, 11, 0);
-    // One bit above the declared initial constitution: the first deposit that grows it is refused.
     let budget = Constitution::initial(&field, OPEN_BUDGET)
         .unwrap()
         .exact_bits()
@@ -1713,7 +1792,6 @@ fn the_budget_refuses_the_successor_and_keeps_the_predecessor() {
         .ingest(&mut resident, None, &encoded(&field, &[1, 2, 3, 0, 2, 1, 3]))
         .unwrap();
     let phases = resident.admitted()[0].clone();
-    let mut refused = None;
     for _ in 0..4 {
         let (pending, _) = reference
             .refine(&mut resident, &moment_id, &phases)
@@ -1721,39 +1799,20 @@ fn the_budget_refuses_the_successor_and_keeps_the_predecessor() {
         let (staged, _) = reference
             .compare(&mut resident, pending, &encoded(&field, &[2, 1]))
             .unwrap();
-        match reference.deposit(&mut resident, staged) {
-            Ok(_) => continue,
-            Err(error) => {
-                refused = Some(error);
-                break;
-            }
-        }
-    }
-    let Some(HnnError::ConstitutionBudget {
-        bits,
-        budget: declared,
-        loci,
-        ..
-    }) = refused
-    else {
-        panic!("the budget refuses: {refused:?}");
-    };
-    assert!(bits > declared && !loci.is_empty());
-    let stop = resident.stopped().unwrap().commit;
-    assert_eq!(resident.constitution().commit(), stop);
-    if stop == 0 {
+        let refused = reference.deposit(&mut resident, staged);
+        let Err(HnnError::ConstitutionBudget {
+            bits,
+            budget: declared,
+            commit,
+            loci,
+        }) = refused
+        else {
+            panic!("the budget refuses past every forgetting: {refused:?}");
+        };
+        assert!(bits > declared && !loci.is_empty());
+        assert_eq!(commit, 0);
         assert_eq!(resident.constitution(), &before);
     }
-    let (pending, _) = reference
-        .refine(&mut resident, &moment_id, &phases)
-        .unwrap();
-    let (staged, _) = reference
-        .compare(&mut resident, pending, &encoded(&field, &[0, 0]))
-        .unwrap();
-    assert!(matches!(
-        reference.deposit(&mut resident, staged),
-        Err(HnnError::DepositsStopped { .. })
-    ));
 }
 
 /// Lean `HNN/Normal.standing_deposit`, `sheetClass_locally_constant`, `sheet_fold_witness`: the
@@ -1778,7 +1837,7 @@ fn the_standing_moves_only_by_deposit_and_a_class_only_across_zero() {
     let start = classes(&theta);
     let step = |amount: Rat| {
         Deposit::new(
-            0,
+            &theta,
             Vec::new(),
             vec![FactorStep {
                 gradient: FactorGradient::Standing {
@@ -1940,7 +1999,7 @@ fn a_deposit_reaches_only_the_diamond_and_sums_only_its_window() {
             &phases,
         )
         .unwrap();
-    let (_, deposit) = compose(
+    let (_, deposit) = compose_raw(
         &field,
         &theta,
         &pending,
@@ -2010,7 +2069,7 @@ fn a_stale_deposit_is_refused() {
     let mut draw = Draw::new(16);
     let n = field.ring(1).width();
     let deposit = Deposit::new(
-        0,
+        &theta,
         vec![LinearStep {
             locus: LinearLocus::Contrast(1),
             samples: vec![sample(Rat::one(), draw.vector(n), draw.vector(n))],
@@ -2307,7 +2366,7 @@ fn a_contacts_channel_rebases_with_its_carried_remainders() {
                 &phases,
             )
             .unwrap();
-        compose(
+        compose_raw(
             &field,
             theta,
             &pending,
@@ -2568,8 +2627,7 @@ fn receiving_chain() -> (crate::hnn::field::Field, Constitution, ExactRatMatrix)
 
 /// A hand-built deposit of one receiving window at ring 2's map alone, on the chain's reach.
 fn receiving_window(theta: &Constitution, samples: Vec<Sample>) -> Deposit {
-    Deposit::new(
-        theta.commit(),
+    Deposit::new(&theta,
         vec![LinearStep {
             locus: LinearLocus::Receiving(2),
             samples,

@@ -69,7 +69,16 @@
 //! Encoded::through(E, chart, field, x)  chart = PassageChart::located(location, read set):
 //!                                       the field's own key location, one gauge class;
 //!                                       squares D E = ρ, E T_c = U_c E checked; u ↦ c = λ⁻¹(u)
+//! DrivenEntrance::found(field, g, β)    the field's own moment chart on its source ring g (one strand), founded
+//!   .admit(field, x)                    as an isomorphism (ker E = 0); label ℓ ↦ class β(ℓ), β the
+//!                                       source's declared boundary incidence; the declared selective step
 //! ```
+//!
+//! [definition; agent-inferred, October 11; the LibriSpeech record §17, R3.2] The driven entrance
+//! ([`DrivenEntrance`]) admits passages that no located transport carries (a natural transcript is no
+//! orbit of any autonomous `D`-state navigator). Its labels are primitive boundary coordinates declared by
+//! the source ([`BoundaryIncidence`]), never placed at first arrival, and nothing at the entrance is
+//! learned; it is not a bypass of the located route, whose chart refusals stand.
 //!
 //! The located chart is read in the receiving cells (`LocatedTransport::chart`: `T_c e_ℓ =
 //! e_(ℓ + A(λ(c)))`, `ρ_c` the indicator of cell `c`), so for every permutation `π` of the exterior
@@ -259,10 +268,18 @@ struct LocatedChart {
 /// `⌊(τ_g + a_g(c) + carry_g) / d_g⌋ ∈ {0, 1}` (the odometer, `CarryHelix::step_digits`): its
 /// declared bound is the ring's period, not the selective step's two ticks, so a consumer stepping
 /// rings by these digits keeps each tick count, section flux and winding at least at that width.
+///
+/// [definition; agent-inferred, October 11; the LibriSpeech record §17, R3.1] **The class's move.** Each class also
+/// carries its located move `F_c(ℓ) = a_c ℓ + A(λ(c)) mod D` (`compression::keys::transport::MoveFamily`): on a
+/// translation (`a_c = 1`) the advance is the same at every lift and [`LocatedAdvances::digits`] are its digits; on a
+/// unit-affine class the advance depends on the retained phase, `δ_c(ℓ) = F_c(ℓ) − ℓ mod D` at its least
+/// nonnegative residue, and its digits are read at the actual lift ([`LocatedAdvances::digits_at`]), each still
+/// below its period, so a ring's carry stays a clock jump in `{0, 1}`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LocatedAdvances {
     periods: Vec<u64>,
     digits: Vec<Option<Vec<u64>>>,
+    moves: Vec<Option<(u64, u64)>>,
 }
 
 impl LocatedAdvances {
@@ -271,9 +288,51 @@ impl LocatedAdvances {
         &self.periods
     }
 
-    /// The digits `a_g(c)` of a class's located advance, ring 0 first; `None` at an unlabelled cell.
+    /// The digits `a_g(c)` of a class's located advance `A(λ(c))`, ring 0 first (a translation's whole step, a
+    /// unit-affine move's offset); `None` at an unlabelled cell.
     pub fn digits(&self, cell: PortCell) -> Option<&[u64]> {
         self.digits.get(cell.class).and_then(|digits| digits.as_deref())
+    }
+
+    /// A class's multiplier `a_c`; `None` at an unlabelled cell.
+    pub fn multiplier(&self, cell: PortCell) -> Option<u64> {
+        self.moves.get(cell.class).copied().flatten().map(|(a, _)| a)
+    }
+
+    /// Whether every labelled class moves by a translation (`a_c = 1`).
+    pub fn is_translation(&self) -> bool {
+        self.moves.iter().flatten().all(|&(a, _)| a == 1)
+    }
+
+    /// The joint period `D = ∏ d_g`.
+    fn period(&self) -> u64 {
+        self.periods.iter().product()
+    }
+
+    /// **A class's move at a lift**, `F_c(ℓ) = a_c ℓ + A(λ(c)) mod D`; `None` at an unlabelled cell.
+    pub fn move_at(&self, cell: PortCell, lift: u64) -> Option<u64> {
+        let (a, b) = self.moves.get(cell.class).copied().flatten()?;
+        let period = u128::from(self.period());
+        let image = (u128::from(a) * (u128::from(lift) % period) + u128::from(b)) % period;
+        u64::try_from(image).ok()
+    }
+
+    /// **The digits of a class's advance at the actual lift**: `δ_c(ℓ) = F_c(ℓ) − ℓ mod D` in the odometer chart,
+    /// ring 0 first, each below its period; `None` at an unlabelled cell.
+    pub fn digits_at(&self, cell: PortCell, lift: u64) -> Option<Vec<u64>> {
+        let period = self.period();
+        let lift = lift % period;
+        let mut rest = (self.move_at(cell, lift)? + period - lift) % period;
+        Some(
+            self.periods
+                .iter()
+                .map(|&d| {
+                    let digit = rest % d;
+                    rest /= d;
+                    digit
+                })
+                .collect(),
+        )
     }
 }
 
@@ -359,11 +418,16 @@ impl PassageChart {
             .iter()
             .map(|label| label.map(|class| member.digits(class)))
             .collect();
+        let moves = labels
+            .iter()
+            .map(|label| label.map(|class| (member.multipliers()[class], member.advances()[class])))
+            .collect();
         chart.located = Some(LocatedChart {
             labels,
             advances: LocatedAdvances {
                 periods: helix.periods().to_vec(),
                 digits,
+                moves,
             },
         });
         Ok(chart)
@@ -1010,6 +1074,9 @@ struct EncodedChart {
     labels: Vec<Option<usize>>,
     advances: Option<LocatedAdvances>,
     founded: Option<Founded>,
+    /// The producing field of a driven passage (`DrivenEntrance`): the whole declared field it was admitted on,
+    /// which every consumer's `Field::admit` requires (an equal copy admitted). `None` on the other routes.
+    producer: Option<Field>,
 }
 
 /// [definition; agent-inferred, October 5] **The located route's founded encoding, read at the
@@ -1118,10 +1185,193 @@ pub struct Encoded {
     chart: Arc<EncodedChart>,
 }
 
+/// [definition; agent-inferred, October 11; the LibriSpeech record §17, R3.2, adopted as the reviewer revised it]
+/// **A declared boundary incidence** `β`: the exterior labels a source declares as primitive boundary coordinates,
+/// label `ℓ` entering the native class `β(ℓ)`. It is fixed in the source declaration before any passage, and it
+/// reads no occurrence order: no class is placed at first arrival (THE_MACHINE guard 9). It is reported as boundary
+/// coordinates, never as learned symbols: the native material learns their consequences by deposition.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BoundaryIncidence {
+    classes: Vec<usize>,
+}
+
+impl BoundaryIncidence {
+    /// A declared incidence, label `ℓ` entering class `classes[ℓ]`; refused unless it is injective (two labels never
+    /// share a class: the incidence merges nothing).
+    pub fn declared(classes: Vec<usize>) -> Result<Self, EncodingError> {
+        let mut seen = std::collections::BTreeSet::new();
+        if classes.is_empty() || !classes.iter().all(|&class| class < usize::MAX && seen.insert(class)) {
+            return Err(chart_refusal("a boundary incidence enters each declared label at its own class"));
+        }
+        Ok(Self { classes })
+    }
+
+    /// The class a label enters, `β(ℓ)`; `None` for a label the source did not declare.
+    pub fn class(&self, label: usize) -> Option<usize> {
+        self.classes.get(label).copied()
+    }
+
+    /// The declared labels' count.
+    pub fn labels(&self) -> usize {
+        self.classes.len()
+    }
+
+    /// The classes the incidence spans, `max β + 1`.
+    fn span(&self) -> usize {
+        // Every class lies below `usize::MAX` (refused at the declaration), so the successor exists.
+        self.classes.iter().max().map_or(0, |&class| class + 1)
+    }
+}
+
+/// [definition; agent-inferred, October 11; the LibriSpeech record §17, R3.2, adopted as the reviewer revised it]
+/// **The driven entrance** (THE_MACHINE guard 9, "The driven entrance"): exterior passages enter one declared source
+/// ring of a field as arrivals into its own moment chart, through a declared boundary incidence, with no located
+/// advance.
+///
+/// [definition; agent-inferred, October 11; the library endgame record §6, L2] **A strand.** Each entrance is one
+/// strand: its passages carry the source incidence `{g}`, the one ring they inject into ([`Encoded::sources`]). A field
+/// with several source rings admits one strand per ring, and each strand's moment counts only its own ring
+/// (`SourceMoment::open_with_on`), so two strands stay addressed instead of broadcasting into each other's ports. The
+/// strands share the field's one Current. A sibling strand pays each ingest's actual ticks
+/// (`SourceMoment::synchronize_clock`). Their joint read sums their moments (`SourceMoment::joined`).
+///
+/// [proved-derived; implemented-exact by `hnn::tests::encoding`; Lean owed (#62)] **Founded once per declared field,
+/// structurally.** The chart is the field's own [`PassageChart::moment`] on its source ring `g`: the rotor's advances
+/// `T_t = P^t` (`t ≤ 2`, the selective lock-and-carry clock), the injection `B e_u = e_0 ⊗ e_u` and the node-0 forms.
+/// Then `T_1^j B e_u = e_j ⊗ e_u` is the standard basis of `ℚ^(d_g·|A|)` and `ρ_u T_1^j` its standard dual, so the
+/// minimal realization is an isomorphism (`ker E = {0}`): the entry merges no class and no direction, and every native
+/// future form descends. In the standard coordinates the entrance takes `E = I`, `U_t = T_t`, `J = B`, `D = ρ`; the
+/// generic owner's coordinates differ by the gauge `Q = E_g⁻¹` (`E_s = Q E_g`, `D_s Q = D_g`, `U_s Q = Q U_g`,
+/// `J_s = Q J_g`). The entrance certifies the structure exactly by a scan of the dense chart's `O(n²)` entries
+/// ([`moment_structure`]: each transport the node shift, each injection, opening and form the node-0 unit; the
+/// storage stays quadratic) instead of running the generic closure. Its measured cost on this field family (the receipt
+/// `R32_S3_ENTRANCE_COST`) rose from 12905641 ns at `n = 16` to 16914464257 ns at `n = 144`; any figure at the
+/// transcript codec's `n = 784` is an uncertified developer forecast, not a law. The tests execute, where the generic
+/// founding is affordable, that `Encoding::found` founds an isomorphism whose squares hold, and that the entrance's
+/// `D = ρ`; the four gauge squares with `Q = E_g⁻¹` are derived from those, not executed.
+///
+/// [definition] **What it claims and what it does not.** An admitted passage is a stream of arrivals; the field steps
+/// by its declared selective law and `SourceMoment` keeps its complete first and ordered-pair streams (the stream
+/// law `S(x ++ u) = I_u(S(x))`). Nothing at the entrance is learned: the labels are primitive boundary coordinates,
+/// the classes gain distinct consequences only through deposition, and no smaller quotient of the stream is
+/// claimed. A label outside the incidence, a fold (`|β| > d_g`), a class past the field's alphabet, a ring that is
+/// not a source ring of the field and a foreign field are refused before anything is published.
+#[derive(Debug, PartialEq)]
+pub struct DrivenEntrance {
+    chart: Arc<EncodedChart>,
+    incidence: BoundaryIncidence,
+}
+
+impl DrivenEntrance {
+    /// **Found the entrance** on the field's source ring `ring` under a declared incidence: one strand.
+    pub fn found(field: &Field, ring: usize, incidence: BoundaryIncidence) -> Result<Self, EncodingError> {
+        if !field.is_source(ring) {
+            return Err(chart_refusal("a driven entrance reads one of the field's source rings"));
+        }
+        let classes = incidence.span();
+        if classes > field.alphabet() {
+            return Err(chart_refusal("a boundary incidence enters classes of the field's alphabet"));
+        }
+        let sources = holding_on(field, &[ring], classes)?;
+        let chart = PassageChart::moment(field, ring)?;
+        moment_structure(&chart, field.ring(ring).period() as usize, field.alphabet())?;
+        let mut labels = vec![None; classes];
+        for (label, &class) in incidence.classes.iter().enumerate() {
+            labels[class] = Some(label);
+        }
+        let shared = Arc::new(EncodedChart {
+            classes,
+            sources,
+            // `E = I` on the moment chart, so `D E = ρ` reads `D = ρ`, and nothing is merged.
+            decoder: ExactRatMatrix::new(chart.coupling.clone())?,
+            fibre: Vec::new(),
+            labels,
+            advances: None,
+            founded: None,
+            producer: Some(field.clone()),
+        });
+        Ok(Self {
+            chart: shared,
+            incidence,
+        })
+    }
+
+    /// **Admit exterior passages** of declared labels on the field the entrance was founded on (the whole declared
+    /// field, an equal copy admitted): each label enters its declared class. Refused with
+    /// [`EncodingError::Unencoded`] at an undeclared label, and on any other field, its locks, contacts or receivers
+    /// changed included.
+    pub fn admit(&self, field: &Field, passages: &[Vec<usize>]) -> Result<Vec<Encoded>, EncodingError> {
+        if self.chart.producer.as_ref() != Some(field) {
+            return Err(chart_refusal("a driven entrance admits passages on the field it was founded on"));
+        }
+        passages
+            .iter()
+            .map(|passage| {
+                let cells = passage
+                    .iter()
+                    .map(|&label| {
+                        self.incidence
+                            .class(label)
+                            .map(|class| PortCell { class })
+                            .ok_or(EncodingError::Unencoded)
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+                Ok(Encoded {
+                    cells,
+                    chart: Arc::clone(&self.chart),
+                })
+            })
+            .collect()
+    }
+
+    /// The declared incidence.
+    pub fn incidence(&self) -> &BoundaryIncidence {
+        &self.incidence
+    }
+}
+
+/// [proved-derived] **The moment chart's structure, certified exactly** ([`DrivenEntrance::found`]): `n = d·|A|`
+/// coordinates `(node, cell)`; each admitted transport `T_t` (`t = 0, 1, 2`) sends `e_(j, u)` to `e_(j + t mod d, u)`
+/// and nothing else; each injection, opening and coupling form `u` is the node-0 unit `e_(0, u)`. Refused otherwise.
+fn moment_structure(chart: &PassageChart, d: usize, a: usize) -> Result<(), EncodingError> {
+    let n = d * a;
+    let refused = || chart_refusal("the moment chart is the rotor's node shift with node-0 injections and forms");
+    if chart.chart != n
+        || chart.transports.len() != 3
+        || chart.injection.len() != a
+        || chart.coupling.len() != a
+        || chart.openings.len() != a
+    {
+        return Err(refused());
+    }
+    for (t, transport) in chart.transports.iter().enumerate() {
+        for row in 0..n {
+            let (node, cell) = (row / a, row % a);
+            let source = ((node + d - t % d) % d) * a + cell;
+            let entries = transport.row(row)?;
+            if entries.len() != n || entries.iter().enumerate().any(|(column, value)| *value != if column == source { Rat::one() } else { Rat::zero() }) {
+                return Err(refused());
+            }
+        }
+    }
+    for u in 0..a {
+        let node_zero = unit(n, u);
+        if chart.injection[u] != node_zero || chart.coupling[u] != node_zero || chart.openings[u] != node_zero {
+            return Err(refused());
+        }
+    }
+    Ok(())
+}
+
 /// The source rings of a field with their periods; refused unless `classes ≤ d_g` on each (no fold).
 fn holding_sources(field: &Field, classes: usize) -> Result<Vec<(usize, u64)>, EncodingError> {
-    field
-        .sources()
+    holding_on(field, field.sources(), classes)
+}
+
+/// The source incidence `rings` (source rings of `field`, in field order) with their periods, refused with
+/// [`EncodingError::Fold`] unless `classes` inject into each one's ports.
+fn holding_on(field: &Field, rings: &[usize], classes: usize) -> Result<Vec<(usize, u64)>, EncodingError> {
+    rings
         .iter()
         .map(|&ring| {
             let period = field.ring(ring).period();
@@ -1156,6 +1406,7 @@ impl Encoded {
             labels: (0..classes).map(Some).collect(),
             advances: None,
             founded: None,
+            producer: None,
         });
         Ok(truth
             .passages()
@@ -1221,6 +1472,7 @@ impl Encoded {
                 coupling: chart.coupling.clone(),
                 transport,
             }),
+            producer: None,
         });
         passages
             .iter()
@@ -1284,17 +1536,39 @@ impl Encoded {
 
     /// **The located advance of occurrence `at`**: its class's digits `a_g(c)`, ring 0 first, on
     /// the located route; `None` for an identity (the field's lock fit steps it) or past the
-    /// passage.
+    /// passage. On a unit-affine class these are the move's offset, not its advance: the field steps
+    /// by [`Encoded::advance_at`], and every other reader of this face requires [`Encoded::is_translation`].
     pub fn advance(&self, at: usize) -> Option<&[u64]> {
         let cell = *self.cells.get(at)?;
         self.chart.advances.as_ref()?.digits(cell)
     }
 
+    /// **The located advance of occurrence `at` at the actual lift** `ℓ` the field reads before it:
+    /// `δ_c(ℓ) = F_c(ℓ) − ℓ mod D` in the odometer chart ([`LocatedAdvances::digits_at`]); `None` for an
+    /// identity, an unlabelled class or past the passage.
+    pub fn advance_at(&self, at: usize, lift: u64) -> Option<Vec<u64>> {
+        let cell = *self.cells.get(at)?;
+        self.chart.advances.as_ref()?.digits_at(cell, lift)
+    }
+
+    /// The producing field of a driven passage (its whole declaration); `None` on the other routes.
+    pub fn producer(&self) -> Option<&Field> {
+        self.chart.producer.as_ref()
+    }
+
+    /// Whether every located move is a translation (an identity has none): the readers of the fixed per-class
+    /// digits (the crib, the letter register, the card's mounted table) require it; the unit-affine step is the
+    /// field's own (`Field::step_occurrence`), and those readers' extension is owed.
+    pub fn is_translation(&self) -> bool {
+        self.chart.advances.as_ref().is_none_or(LocatedAdvances::is_translation)
+    }
+
     /// **The squares at the consumer** (module header; the located route only): at the lift `ℓ` the
-    /// field read before occurrence `at` and the lift `ℓ′` its step reached, both on `ℚ^D`,
-    /// `D E e_ℓ = ρ e_ℓ` and `E e_ℓ′ = U_a E e_ℓ` for the occurrence's transport `a`. An identity
+    /// field read before occurrence `at` and the lift `ℓ′` its step reached, both on `ℚ^D`, the move
+    /// `ℓ′ = F_c(ℓ)` (the class's located move at the lift actually read), `D E e_ℓ = ρ e_ℓ` and
+    /// `E e_ℓ′ = U_a E e_ℓ` for the occurrence's transport `a`. An identity
     /// has nothing to check. Refused with [`EncodingError::Square`] (state: the occurrence) when
-    /// either fails, with [`EncodingError::Unreached`] when a lift leaves the reached span, and with
+    /// any fails, with [`EncodingError::Unreached`] when a lift leaves the reached span, and with
     /// [`EncodingError::Unencoded`] at an unlabelled class.
     pub fn check_step(&self, at: usize, before: u64, after: u64) -> Result<(), EncodingError> {
         let Some(founded) = &self.chart.founded else {
@@ -1312,6 +1586,18 @@ impl Encoded {
         );
         if before >= n || after >= n {
             return Err(EncodingError::Unreached);
+        }
+        let moved = self
+            .chart
+            .advances
+            .as_ref()
+            .and_then(|advances| advances.move_at(PortCell { class }, before as u64))
+            .ok_or(EncodingError::Unencoded)?;
+        if moved != after as u64 {
+            return Err(EncodingError::Square {
+                square: "the move ℓ′ = F_c(ℓ) at the consuming step",
+                state: at,
+            });
         }
         let encoded = founded.encoding.encode(&unit(n, before))?;
         let read = founded.encoding.readout().apply(&encoded)?;
@@ -1362,6 +1648,9 @@ impl Encoded {
     }
 
     /// The source rings the classes were checked to inject into, `(ring, d_g)`.
+    /// **The passage's source incidence**: the source rings its classes inject into, with their periods, in field
+    /// order. Every route but the driven entrance carries all of the field's source rings; a driven strand carries
+    /// its one ring ([`DrivenEntrance`]).
     pub fn sources(&self) -> &[(usize, u64)] {
         &self.chart.sources
     }

@@ -719,27 +719,45 @@ pub struct Bundle {
 }
 
 /// [definition] **A typed address letter**: the boundary before the cut's first cell, a cell of
-/// the cell-only family, or a bundle of a declared family.
+/// the cell-only family, a bundle of a declared family, or an unread elapsed tick.
+///
+/// [definition; agent-inferred, October 10; the departure record §15, B0] **`Unread`** marks a tick
+/// that elapsed at the receiver's section with no class read: an arrival outside the chart, passed
+/// as a forward-only residual. It keeps its slot in an address, so its neighbours stay at their
+/// actual distance. It is a distinct variant, so a reader that distinguishes an elapsed tick from the
+/// opening can. Its code is the boundary's, `0`, "no cell at this slot": the code is a reading of
+/// which class sits at the slot, and the two agree that none does; the elapsed tick is held by the
+/// register's reader clocks and by the deeper letters, not by the slot's code. So the code spaces and
+/// every code length stay as declared.
+///
+/// [definition] **Its scope.** The alias proves only that the present class-slot readings agree. The
+/// family's flattening, its bundle codes and the tree's matching and deposition all share that
+/// projection, so a future reader or deposit that distinguishes the opening from an elapsed unread slot
+/// keeps and uses the typed letter (or another sufficient coordinate) and never infers it from code
+/// `0`. `Unread` marks only that no categorical class was read at the tick: it does not mask an
+/// acoustic or phase observation that its own receiving relation admits.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Letter {
     Boundary,
     Cell(usize),
     Bundle(Bundle),
+    Unread,
 }
 
 impl Letter {
-    /// The cell letter's code: `0` for the boundary, `1 + code` for a cell (a bundle's cell).
+    /// The cell letter's code: `0` for the boundary and an unread tick, `1 + code` for a cell (a
+    /// bundle's cell).
     pub fn code(self) -> u64 {
         match self {
-            Letter::Boundary => 0,
+            Letter::Boundary | Letter::Unread => 0,
             Letter::Cell(code) | Letter::Bundle(Bundle { cell: code, .. }) => 1 + code as u64,
         }
     }
 
-    /// The tick's cell, or none at the boundary.
+    /// The tick's cell, or none at the boundary and at an unread tick.
     pub fn cell(self) -> Option<usize> {
         match self {
-            Letter::Boundary => None,
+            Letter::Boundary | Letter::Unread => None,
             Letter::Cell(code) | Letter::Bundle(Bundle { cell: code, .. }) => Some(code),
         }
     }
@@ -856,7 +874,7 @@ impl LetterFamily {
     /// boundary and `1 + x + |A| · f` for a cell `x` with the features' code `f`.
     pub fn bundle_code(&self, letter: Letter, alphabet: usize) -> u64 {
         match letter {
-            Letter::Boundary => 0,
+            Letter::Boundary | Letter::Unread => 0,
             Letter::Cell(cell) => 1 + cell as u64,
             Letter::Bundle(Bundle { cell, features }) => {
                 1 + cell as u64 + alphabet as u64 * u64::from(features)
@@ -873,7 +891,7 @@ impl LetterFamily {
     /// the boundary and `1 + value` otherwise.
     fn flatten_into(&self, letter: Letter, flat: &mut Vec<u32>) {
         match letter {
-            Letter::Boundary => flat.extend(std::iter::repeat_n(0, 1 + self.slots())),
+            Letter::Boundary | Letter::Unread => flat.extend(std::iter::repeat_n(0, 1 + self.slots())),
             Letter::Cell(cell) => flat.push(1 + cell as u32),
             Letter::Bundle(Bundle { cell, features }) => {
                 flat.push(1 + cell as u32);
@@ -2617,7 +2635,7 @@ fn check(
     let family = &declaration.family;
     for letter in address {
         match *letter {
-            Letter::Boundary => {}
+            Letter::Boundary | Letter::Unread => {}
             Letter::Cell(code) | Letter::Bundle(Bundle { cell: code, .. }) if code >= alphabet => {
                 return Err(ContextError::CellOutside { code, alphabet });
             }

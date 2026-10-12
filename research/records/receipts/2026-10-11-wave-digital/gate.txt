@@ -1,0 +1,11 @@
+# gate: bash tools/gate.sh (first run, guard 2400 s; final run, guard 900 s)
+first:
+gate check: ok (13818 ms)
+gate guard-lints: ok (20270 ms)
+gate guard-doctests: ok (22128 ms)
+MEASURE exit=0 wall_ms=56219 peak_rss_kib=2825660
+final:
+gate check: ok (2837 ms)
+gate guard-lints: ok (9221 ms)
+gate guard-doctests: ok (5311 ms)
+MEASURE exit=0 wall_ms=17382 peak_rss_kib=1201872

@@ -1,0 +1,251 @@
+{
+ "version": 1,
+ "subject": "N3, the first step of Codex's located-arrival contract (d3502a34): found only what training locates; the codec-supported frames (receiving period 8) located within a declared work ceiling over the training octant spans",
+ "calibration_declared": "read set: every maximal octant span of the training utterances per ring, as one read set; frames [3,8], [5,8], [7,8], [9,8] in that order; selection: the first complete location whose fibre is one gauge class with all 8 labels and advances; work ceiling 1000000000 units per frame, fixed before the read",
+ "scope_of_this_unit": "rings 5, 8, 19, 20, 21, 22 on utterance 19-198-0000's spans: the other 18 rings read EMPTY on every frame from that utterance alone (N2.v1), and any read set containing it can only lose survivors; an EMPTY here likewise decides the full training set",
+ "run": {
+  "exit": 0,
+  "wall_ns": 52422355482,
+  "peak_rss_kib": 50116,
+  "threads": 6,
+  "deadline_s": 180
+ },
+ "rings": [
+  {
+   "ring": 5,
+   "face_ns": 1951660806,
+   "frames": [
+    {
+     "periods": [
+      3,
+      8
+     ],
+     "reading": "complete empty (first empty observation 12); work charged 20486136, candidates 6597552, popped 824916",
+     "ns": 173854184
+    },
+    {
+     "periods": [
+      5,
+      8
+     ],
+     "reading": "complete empty (first empty observation 12); work charged 396897120, candidates 106520440, popped 13727644",
+     "ns": 2932191074
+    },
+    {
+     "periods": [
+      7,
+      8
+     ],
+     "reading": "UNRESOLVED at ceiling 1000000000: charged 999999998, candidates 234918627, popped 30540985, frontier 162 (peak 271), witnesses 0",
+     "ns": 6632095733
+    },
+    {
+     "periods": [
+      9,
+      8
+     ],
+     "reading": "UNRESOLVED at ceiling 1000000000: charged 999999993, candidates 197566866, popped 25789142, frontier 281 (peak 355), witnesses 0",
+     "ns": 5984773281
+    }
+   ],
+   "ring_span_ns": 17674581049
+  },
+  {
+   "ring": 8,
+   "face_ns": 3276330116,
+   "frames": [
+    {
+     "periods": [
+      3,
+      8
+     ],
+     "reading": "complete empty (first empty observation 12); work charged 3544737, candidates 1239486, popped 153121",
+     "ns": 32110859
+    },
+    {
+     "periods": [
+      5,
+      8
+     ],
+     "reading": "complete empty (first empty observation 12); work charged 223471207, candidates 74334082, popped 9720035",
+     "ns": 1992487044
+    },
+    {
+     "periods": [
+      7,
+      8
+     ],
+     "reading": "UNRESOLVED at ceiling 1000000000: charged 1000000000, candidates 309174347, popped 41711200, frontier 124 (peak 183), witnesses 0",
+     "ns": 8277444346
+    },
+    {
+     "periods": [
+      9,
+      8
+     ],
+     "reading": "UNRESOLVED at ceiling 1000000000: charged 999999999, candidates 284191154, popped 39300479, frontier 184 (peak 242), witnesses 0",
+     "ns": 8087832189
+    }
+   ],
+   "ring_span_ns": 21666211226
+  },
+  {
+   "ring": 19,
+   "face_ns": 12679036085,
+   "frames": [
+    {
+     "periods": [
+      3,
+      8
+     ],
+     "reading": "complete empty (first empty observation 10); work charged 30493464, candidates 10315248, popped 1156404",
+     "ns": 255403501
+    },
+    {
+     "periods": [
+      5,
+      8
+     ],
+     "reading": "complete empty (first empty observation 10); work charged 788366520, candidates 237125920, popped 27227716",
+     "ns": 6166567672
+    },
+    {
+     "periods": [
+      7,
+      8
+     ],
+     "reading": "UNRESOLVED at ceiling 1000000000: charged 999999999, candidates 276628711, popped 32534216, frontier 169 (peak 271), witnesses 0",
+     "ns": 7372120841
+    },
+    {
+     "periods": [
+      9,
+      8
+     ],
+     "reading": "UNRESOLVED at ceiling 1000000000: charged 1000000000, candidates 279123834, popped 32383555, frontier 226 (peak 307), witnesses 0",
+     "ns": 7453668721
+    }
+   ],
+   "ring_span_ns": 33926802722
+  },
+  {
+   "ring": 20,
+   "face_ns": 13560377375,
+   "frames": [
+    {
+     "periods": [
+      3,
+      8
+     ],
+     "reading": "UNRESOLVED at ceiling 1000000000: charged 1000000000, candidates 334049541, popped 39772175, frontier 46 (peak 122), witnesses 0",
+     "ns": 8161015850
+    },
+    {
+     "periods": [
+      5,
+      8
+     ],
+     "reading": "UNRESOLVED at ceiling 1000000000: charged 999999999, candidates 318291330, popped 54187133, frontier 116 (peak 177), witnesses 0",
+     "ns": 8255856887
+    },
+    {
+     "periods": [
+      7,
+      8
+     ],
+     "reading": "UNRESOLVED at ceiling 1000000000: charged 999999999, candidates 339757410, popped 61624716, frontier 171 (peak 232), witnesses 0",
+     "ns": 8702467713
+    },
+    {
+     "periods": [
+      9,
+      8
+     ],
+     "reading": "UNRESOLVED at ceiling 1000000000: charged 1000000000, candidates 338318133, popped 62683407, frontier 241 (peak 302), witnesses 0",
+     "ns": 8737679407
+    }
+   ],
+   "ring_span_ns": 47417404795
+  },
+  {
+   "ring": 21,
+   "face_ns": 14968714890,
+   "frames": [
+    {
+     "periods": [
+      3,
+      8
+     ],
+     "reading": "complete empty (first empty observation 7); work charged 19539624, candidates 6249648, popped 776244",
+     "ns": 152276944
+    },
+    {
+     "periods": [
+      5,
+      8
+     ],
+     "reading": "complete empty (first empty observation 7); work charged 358753320, candidates 93742720, popped 12067876",
+     "ns": 2449603809
+    },
+    {
+     "periods": [
+      7,
+      8
+     ],
+     "reading": "UNRESOLVED at ceiling 1000000000: charged 1000000000, candidates 218088040, popped 28934924, frontier 91 (peak 271), witnesses 0",
+     "ns": 6496832244
+    },
+    {
+     "periods": [
+      9,
+      8
+     ],
+     "reading": "UNRESOLVED at ceiling 1000000000: charged 1000000000, candidates 183932157, popped 29575737, frontier 198 (peak 355), witnesses 0",
+     "ns": 5443848482
+    }
+   ],
+   "ring_span_ns": 29511286097
+  },
+  {
+   "ring": 22,
+   "face_ns": 16106952929,
+   "frames": [
+    {
+     "periods": [
+      3,
+      8
+     ],
+     "reading": "UNRESOLVED at ceiling 1000000000: charged 1000000000, candidates 332969229, popped 56039986, frontier 20 (peak 122), witnesses 0",
+     "ns": 9077615394
+    },
+    {
+     "periods": [
+      5,
+      8
+     ],
+     "reading": "UNRESOLVED at ceiling 1000000000: charged 999999999, candidates 318023547, popped 53880077, frontier 95 (peak 177), witnesses 0",
+     "ns": 8725395006
+    },
+    {
+     "periods": [
+      7,
+      8
+     ],
+     "reading": "UNRESOLVED at ceiling 1000000000: charged 1000000000, candidates 339887797, popped 56109214, frontier 151 (peak 232), witnesses 0",
+     "ns": 9141903747
+    },
+    {
+     "periods": [
+      9,
+      8
+     ],
+     "reading": "UNRESOLVED at ceiling 1000000000: charged 1000000000, candidates 338328981, popped 62093711, frontier 236 (peak 302), witnesses 0",
+     "ns": 9367420890
+    }
+   ],
+   "ring_span_ns": 52419295800
+  }
+ ],
+ "outcome": "no chart: on rings 5, 8, 19 and 21 the frames [3,8] and [5,8] are COMPLETE EMPTY (first empty observation 7 to 12) and [7,8], [9,8] UNRESOLVED at the ceiling; on rings 20 and 22 all four frames are UNRESOLVED; no unresolved search found a single complete witness (0 everywhere), with small remaining frontiers (20 to 281). No complete location is ONE on any ring, so no frozen located chart exists for the arrival consumer. Reported as the contract's obstruction; no limit is raised and no section is chosen after the data.",
+ "rate": "a 10^9-unit ceiling is spent in about 6 to 9 s per frame"
+}

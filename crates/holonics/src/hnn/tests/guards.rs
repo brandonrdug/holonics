@@ -211,7 +211,7 @@ fn guard_four_the_constitution_keeps_no_journal() {
         let mut theta = initial.clone();
         for _ in 0..3 {
             let (linear, factors) = steps();
-            let deposit = Deposit::new(theta.commit(), linear, factors, Vec::new());
+            let deposit = Deposit::new(&theta, linear, factors, Vec::new());
             let (next, reading) = theta.deposited(&deposit).unwrap();
             assert!(reading.released.is_empty() && reading.stepped == 0);
             theta = next;
@@ -271,8 +271,9 @@ fn guard_five_the_collapse_runs_only_at_the_carry_out() {
     );
 }
 
-/// Guard 15: a successor over the budget is a typed refusal that names the loci that grew; the
-/// predecessor is untouched and nothing is rounded to fit.
+/// Guard 15: a successor that every admitted forgetting leaves over the budget (October 11, the
+/// forgetting record: here the contact's storage step itself passes `B_Θ`) is a typed refusal that
+/// names the loci that grew; the predecessor is untouched and nothing is rounded unreported to fit.
 #[test]
 fn guard_fifteen_the_budget_is_refused_never_rounded() {
     let field = chain();
@@ -289,20 +290,25 @@ fn guard_fifteen_the_budget_is_refused_never_rounded() {
         .unwrap();
     let k = field.contact(0).width();
     let mut draw = Draw::new(94);
-    let deposit = Deposit::new(
-        0,
-        Vec::new(),
-        vec![FactorStep {
-            gradient: FactorGradient::Storage {
-                contact: 0,
-                gradient: draw.matrix(k, k).scaled(&rat(1, 997)),
-            },
-            energy: rat(3, 7),
-            covector: Rat::one(),
-        }],
-        Vec::new(),
-    )
-    .with_reach(chain_reach());
+    // One drawn step, computed on each constitution it is applied to (G14: a deposit is bound to
+    // the material it was computed on).
+    let gradient = draw.matrix(k, k).scaled(&rat(1, 997));
+    let deposit_on = |on: &Constitution| {
+        Deposit::new(
+            on,
+            Vec::new(),
+            vec![FactorStep {
+                gradient: FactorGradient::Storage {
+                    contact: 0,
+                    gradient: gradient.clone(),
+                },
+                energy: rat(3, 7),
+                covector: Rat::one(),
+            }],
+            Vec::new(),
+        )
+        .with_reach(chain_reach())
+    };
     let generous = Constitution::initial(&field, OPEN_BUDGET)
         .unwrap()
         .with_channel(
@@ -312,7 +318,7 @@ fn guard_fifteen_the_budget_is_refused_never_rounded() {
             loose.contact_dissipation(0).clone(),
         )
         .unwrap();
-    let (grown, _) = generous.deposited(&deposit).unwrap();
+    let (grown, _) = generous.deposited(&deposit_on(&generous)).unwrap();
     assert!(grown.exact_bits() > theta.exact_bits());
     let tight = Constitution::initial(&field, theta.exact_bits())
         .unwrap()
@@ -324,7 +330,7 @@ fn guard_fifteen_the_budget_is_refused_never_rounded() {
         )
         .unwrap();
     let before = tight.clone();
-    match tight.deposited(&deposit) {
+    match tight.deposited(&deposit_on(&tight)) {
         Err(HnnError::ConstitutionBudget {
             bits,
             budget,

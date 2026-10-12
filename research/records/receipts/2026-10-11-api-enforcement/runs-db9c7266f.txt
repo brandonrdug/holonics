@@ -1,0 +1,15 @@
+pin db9c7266f5e40c1f1f528ddbb70844b44688c751
+unit gate measured exit=0 wall_ms=46713 peak_kib=2844188 gate check: ok (290 ms) gate guard-lints: ok (15653 ms) test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.50s gate guard-doctests: ok (30765 ms) 
+unit build exit=0
+unit suite measured exit=101 wall_ms=499167 peak_kib=1053320 test result: FAILED. 1309 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 499.13s
+unit integration material_tangent_world threads=2 measured exit=-15 wall_ms=439633 peak_kib=50060 
+unit integration acoustic_encoding threads=2 test the_retained_constitution_alone_against_the_whole_retained_field ... ok 
+unit integration acoustic_wave_port threads=4 measured exit=0 wall_ms=47794 peak_kib=24792 test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 47.79s
+unit integration native_action_return threads=4 measured exit=0 wall_ms=589 peak_kib=20500 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+unit integration physical_action threads=4 measured exit=0 wall_ms=117 peak_kib=13776 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+unit integration physical_ask threads=4 measured exit=0 wall_ms=1157 peak_kib=22864 test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s
+unit integration ranged_capacity threads=4 measured exit=0 wall_ms=409 peak_kib=15204 test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+unit integration resident_cold_restore threads=4 measured exit=0 wall_ms=368 peak_kib=18728 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+unit integration source_entrance threads=4 measured exit=0 wall_ms=2582 peak_kib=63452 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.56s
+unit integration world_model threads=4 measured exit=0 wall_ms=14045 peak_kib=27888 test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.03s
+unit gpu-parity measured exit=101 wall_ms=244596 peak_kib=999588 test result: FAILED. 31 passed; 13 failed; 0 ignored; 0 measured; 0 filtered out; finished in 123.04s 

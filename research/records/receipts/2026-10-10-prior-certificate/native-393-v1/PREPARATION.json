@@ -1,0 +1,44 @@
+{
+ "candidate_commit": "393e609660a262075aeb0de6c92dbbe1cbb201cc",
+ "candidate_tree": "b57a73d151c5cb4e028072e37e742cb374da707f",
+ "baseline_commit": "e0d0c499e41ebdbbe9b62ae9d0904c4e1daefe8f",
+ "baseline_tree": "be83839ba96f4b9f47f3cd29b43aa8beb83d73c9",
+ "full_export_files": {
+  "repaired": 10354,
+  "baseline": 10349
+ },
+ "expected_failure_test": "hnn::reference::continuation::reached_contact_storage_reacts_together_and_reenters_on_actual_support",
+ "all_helpers_separate_from_source": true,
+ "plan": {
+  "reservation_bytes": 5368709120,
+  "combined_cap_bytes": 8589934592,
+  "job_reservation_bytes": 4294967296,
+  "job_ceiling_bytes": 4294967296,
+  "metadata_ceiling_bytes": 1073741824,
+  "observation_windows_ns": {
+   "baseline-continuation": 116473991094,
+   "gate": 268174139258,
+   "port": 120318639036,
+   "constitution": 117690097440,
+   "receiving": 140266475475,
+   "prior-carry": 121252849759,
+   "repaired-continuation": 116473991094
+  },
+  "compiler_upper_ns": 116022238203,
+  "actual_prior_compiler_charged_peak_bytes": 3008802816,
+  "actual_own_e0_receiving_peak_RSS_KiB": 2716920,
+  "actual_prior_developer_receiving_upper_RSS_KiB": 2904944,
+  "guard_affinity": [
+   23
+  ],
+  "native_affinity": [
+   21
+  ],
+  "native_thread_budget": 1,
+  "Cargo_jobs": 1,
+  "time_windows_observation_only": true,
+  "no_process_killing_no_bound_raise": true,
+  "allocation_reason": "One native Cargo compile/test command at a time, fresh isolated targets. Two measured4GiB compiler reservations plus1GiB metadata exceed shared8GiB, so independent compile/test units are serial. Each unit is on CPU21, guardCPU23; no competing owner. Native reservation and ceiling are distinct concepts and both explicitly4GiB here, based on measured compiler peaks below4GiB. No cached candidate package or developer binary is reused.",
+  "projection_reason": "Largest prior measured compiler wall116022238203ns plus largest measured affected suite time; gate largest own152151901055ns plus compiler upper for new cold dependency materialization. Windows fixed before launch, observational under direct request to continue healthy justified work."
+ }
+}

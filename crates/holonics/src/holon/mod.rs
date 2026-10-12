@@ -3,7 +3,7 @@
 //! `H = (K, ∂_A; Π; 𝒟; 𝓔; G; π)` ([object](../../../../docs/ELEMENTARY_OBJECTS.md#the-holon-as-one-object)):
 //! the complex with its connection ([`crate::geometry::complex`]), ports ([`port`]), the Dirac
 //! structure ([`dirac`]), element relations ([`element`], with [`deposition`] the only law that
-//! changes them), navigators
+//! changes them, and [`variation`] the live columns of an executed tick), navigators
 //! ([`crate::navigator`]) and restrictions ([`restriction`]). The law is [`law`]; [`conformance`]
 //! holds the checks every Holon implementation passes. The two cells of the field are the helical
 //! pair [`contact`] (slips, dissipates, addresses) and the ring [`parametron`] (stores,
@@ -54,6 +54,7 @@ pub mod law;
 pub mod parametron;
 pub mod port;
 pub mod restriction;
+pub mod variation;
 
 use std::sync::{Arc, OnceLock};
 
@@ -67,7 +68,7 @@ use crate::holon::dirac::DiracStructure;
 use crate::holon::element::{
     ActiveRelation, ElementRelation, Pump, ResistiveRelation, storage_effort, storage_energy,
 };
-use crate::holon::port::{Bond, Port};
+use crate::holon::port::{Bond, Port, PortKind};
 use crate::holon::restriction::PortMap;
 use crate::navigator::Navigator;
 use crate::ratio::linear::inertia::{Inertia, InertiaError, SymmetricForm};
@@ -85,6 +86,13 @@ pub enum HolonError {
     },
     #[error("port {port} lies outside {ports} ports")]
     PortOutside { port: usize, ports: usize },
+    /// A named port declares a kind other than the slot it stands in (`σ ⊕ ρ ⊕ π ⊕ α`).
+    #[error("named port {port} is declared {found:?} but its slot is {expected:?}")]
+    PortKindMismatch {
+        port: usize,
+        expected: PortKind,
+        found: PortKind,
+    },
     #[error("port {port} is joined or listed twice")]
     PortJoinedTwice { port: usize },
     #[error("a port relabelling must be a permutation")]
@@ -145,6 +153,10 @@ pub enum HolonError {
     NotACellularMap { degree: usize, cell: usize },
     #[error("fine block {block} does not lie inside the coarse block it restricts to")]
     BlockOutside { block: usize },
+    /// An interaction's return that its operation's requirement refuses (a required part absent,
+    /// or an absence with no declared reason).
+    #[error(transparent)]
+    Return(#[from] crate::receiver::reception::ReturnRefusal),
     /// Boxed: a gluing defect carries its witness bond, units or rates.
     #[error(transparent)]
     Gluing(Box<crate::holarchy::GluingDefect>),
@@ -459,6 +471,30 @@ pub fn medium_structure(
     })?)
 }
 
+/// [definition; agent-inferred, October 11] **The energy form `QᵀM` of a descriptor storage
+/// relation**, refused unless symmetric: the midpoint balance `⟨Q x̄, M Δx⟩ = E(x⁺) − E(x)` needs
+/// exactly this (the cross terms `½(⟨Qx, Mx⁺⟩ − ⟨Qx⁺, Mx⟩)` cancel).
+pub(crate) fn energy_form(
+    storage: &SymmetricForm,
+    mass: &ExactRatMatrix,
+) -> Result<ExactRatMatrix, HolonError> {
+    if mass.rows() != storage.extent() || mass.columns() != storage.extent() {
+        return Err(HolonError::Shape {
+            what: "descriptor mass extent",
+            expected: storage.extent(),
+            found: mass.rows().max(mass.columns()),
+        });
+    }
+    let form = form_matrix(storage).multiply(mass)?;
+    if form != form.transpose()? {
+        return Err(HolonError::Unsupported {
+            what: "a descriptor mass",
+            reason: "its energy form QᵀM is not symmetric, so the midpoint does not balance it",
+        });
+    }
+    Ok(form)
+}
+
 /// [definition] **The port Holon a Holon stands on: declared, or the join of a Holarchy's two
 /// constituents, assembled on first read.** Lean `Holarchy/Join.Holarchy.whole` is a function of
 /// the retained constituents and the declaration (`joinHolon A.holon B.holon F E`), Dirac by
@@ -522,6 +558,8 @@ pub struct Holon {
     port: PortLaw,
     active: ActiveRelation,
     pump: Option<Pump>,
+    /// The descriptor mass `M` of the storage relation; `None` is the unit mass.
+    mass: Option<ExactRatMatrix>,
     loaded_parametron: Option<parametron::LoadedParametron>,
     ports: Option<Vec<Port>>,
     complex: Option<CellComplex>,
@@ -540,6 +578,7 @@ impl Holon {
             port: PortLaw::Declared(port_holon),
             active: ActiveRelation::new(ExactRatMatrix::zero(alpha, alpha)?)?,
             pump: None,
+            mass: None,
             loaded_parametron: None,
             ports: None,
             complex: None,
@@ -574,6 +613,7 @@ impl Holon {
             },
             active,
             pump: None,
+            mass: None,
             loaded_parametron: None,
             ports: None,
             complex: None,
@@ -615,18 +655,147 @@ impl Holon {
                 found: pump.schedule.extent(),
             });
         }
+        if let Some(mass) = &self.mass {
+            for commit in 0..pump.schedule.period() as u64 {
+                energy_form(pump.schedule.storage_at(commit), mass)?;
+            }
+        }
         self.pump = Some(pump);
         Ok(self)
     }
 
-    /// Name the ports; one per port of `D`.
+    /// [definition; agent-inferred, October 11] **Declare the descriptor mass** `M` of the storage
+    /// relation: the storage port's flow is `−M ẋ` and its effort `Q x`, so the motion is
+    /// `M ẋ = (J − R + L) Q x + B u` and the stored energy is `½⟨x, QᵀM x⟩`. `M` may be singular
+    /// (a descriptor relation, not an infinite compliance): the pair contact's transit stores its
+    /// rate `w` with mass `C_a = c_a c_aᵀ ⪰ 0`, which pure transmission makes zero. The balance needs
+    /// only that the energy form `QᵀM` is symmetric, for the declared storage and every pumped one;
+    /// its sign is the constitution's own claim, certified where it is consumed. The port Holon's
+    /// point-of-motion relations ([`PortHolon::admits`], [`PortHolon::power_balance`]) read the
+    /// storage flow `v = M ẋ`; the stored energy is [`Holon::energy_at`], not
+    /// [`PortHolon::storage_energy`], whenever a mass is declared. The loaded quartic element keeps
+    /// its own capacity relation and refuses a mass.
+    pub fn with_mass(mut self, mass: ExactRatMatrix) -> Result<Self, HolonError> {
+        if self.loaded_parametron.is_some() {
+            return Err(HolonError::Unsupported {
+                what: "a descriptor mass on a loaded quartic element",
+                reason: "the loaded element's capacity is its own mixed kick/drift relation",
+            });
+        }
+        let sigma = self.counts().storage;
+        if mass.rows() != sigma || mass.columns() != sigma {
+            return Err(HolonError::Shape {
+                what: "descriptor mass extent",
+                expected: sigma,
+                found: mass.rows().max(mass.columns()),
+            });
+        }
+        match &self.pump {
+            Some(pump) => {
+                for commit in 0..pump.schedule.period() as u64 {
+                    energy_form(pump.schedule.storage_at(commit), &mass)?;
+                }
+            }
+            None => {
+                energy_form(self.port_holon().storage(), &mass)?;
+            }
+        }
+        self.mass = Some(mass);
+        Ok(self)
+    }
+
+    /// The whole of a join carries its constituents' masses blockwise (the unit mass where one
+    /// declares none). Each block's energy form is symmetric, so the whole's is; nothing dense is
+    /// assembled to read it.
+    pub(crate) fn with_joined_mass(
+        mut self,
+        left: &Holon,
+        right: &Holon,
+    ) -> Result<Self, HolonError> {
+        if left.mass.is_none() && right.mass.is_none() {
+            return Ok(self);
+        }
+        let unit = |holon: &Holon| -> Result<ExactRatMatrix, HolonError> {
+            match &holon.mass {
+                Some(mass) => Ok(mass.clone()),
+                None => Ok(ExactRatMatrix::identity(holon.counts().storage)?),
+            }
+        };
+        self.mass = Some(crate::ratio::linear::vector::block_diagonal(
+            &unit(left)?,
+            &unit(right)?,
+        )?);
+        Ok(self)
+    }
+
+    /// The descriptor mass, when one is declared (`None` is the unit mass).
+    pub fn mass(&self) -> Option<&ExactRatMatrix> {
+        self.mass.as_ref()
+    }
+
+    /// `M x`: the stored quantity whose rate is the storage port's flow (`x` itself at unit mass).
+    pub fn momentum(&self, x: &[Rat]) -> Result<Vec<Rat>, HolonError> {
+        match &self.mass {
+            Some(mass) => Ok(mass.apply(x)?),
+            None => Ok(x.to_vec()),
+        }
+    }
+
+    /// `½⟨Q x, M x⟩ = ½⟨x, QᵀM x⟩` under a storage form `Q`: the stored energy at unit mass is
+    /// `½⟨x, Q x⟩` ([`storage_energy`]). A form whose `QᵀM` is not symmetric is refused.
+    pub fn energy_in(&self, form: &SymmetricForm, x: &[Rat]) -> Result<Rat, HolonError> {
+        match &self.mass {
+            None => storage_energy(form, x),
+            Some(mass) => {
+                energy_form(form, mass)?;
+                if x.len() != form.extent() {
+                    return Err(HolonError::Shape {
+                        what: "stored configuration",
+                        expected: form.extent(),
+                        found: x.len(),
+                    });
+                }
+                Ok(dot(&storage_effort(form, x)?, &mass.apply(x)?) / crate::ratio::integer(2))
+            }
+        }
+    }
+
+    /// The stored energy at a commit: [`Holon::energy_in`] the storage in force.
+    pub fn energy_at(&self, commit: u64, x: &[Rat]) -> Result<Rat, HolonError> {
+        self.energy_in(self.storage_at(commit), x)
+    }
+
+    /// Name the ports; one per port of `D`, each declaring the kind of the slot it stands in: the
+    /// first `σ` are storage, the next `ρ` resistive, the next `π` external and the last `α` active
+    /// (`Holon/Element.Ports`). A name that declares another kind is a
+    /// [`HolonError::PortKindMismatch`]; the units are checked where ports are joined
+    /// ([`Holon::interconnect`]), against the kind each port was declared in.
     pub fn with_ports(mut self, ports: Vec<Port>) -> Result<Self, HolonError> {
-        if ports.len() != self.counts().total() {
+        let counts = self.counts();
+        if ports.len() != counts.total() {
             return Err(HolonError::Shape {
                 what: "named ports",
-                expected: self.counts().total(),
+                expected: counts.total(),
                 found: ports.len(),
             });
+        }
+        for (index, port) in ports.iter().enumerate() {
+            let expected = if index < counts.resistive_offset() {
+                PortKind::Storage
+            } else if index < counts.external_offset() {
+                PortKind::Resistive
+            } else if index < counts.active_offset() {
+                PortKind::External
+            } else {
+                PortKind::Active
+            };
+            if port.kind != expected {
+                return Err(HolonError::PortKindMismatch {
+                    port: index,
+                    expected,
+                    found: port.kind,
+                });
+            }
         }
         self.ports = Some(ports);
         Ok(self)
@@ -634,6 +803,12 @@ impl Holon {
 
     /// Place the Holon on a complex; an interior chain or port faces declared on an earlier
     /// complex are dropped, since they name its cells.
+    ///
+    /// [definition; agent-inferred, October 11; G14] **Scope: placement, not agreement.** The
+    /// complex and its connection are recorded as declared; their incidence is not compared with
+    /// the Holon's ports here, so a Holon can be placed on an unrelated complex. The agreement is
+    /// read where it is consumed: [`Holon::interconnect`] checks the cell shapes, the cells and the
+    /// clocks of a gluing and returns a typed [`crate::holarchy::GluingDefect`] for a mismatch.
     pub fn with_complex(
         mut self,
         complex: CellComplex,
@@ -697,6 +872,15 @@ impl Holon {
     }
 
     /// Declare a restriction; its source must be this Holon's ports.
+    ///
+    /// [definition; agent-inferred, October 11; G14] **Scope: the source width only.** Only the
+    /// map's source extent is checked against the Holon's ports. The map is a static pushforward
+    /// ([`HolonLaw::restrict`](crate::holon::law::HolonLaw::restrict)): declaring it records nothing
+    /// of a square, a future or a residual. A native moving or recharted continuation consumes the
+    /// restriction's existing obligations (`restriction::{square_descent, tower_square_descent}`,
+    /// `tube`) before it discards a fibre, returning the failed square as a
+    /// [`Descent::Defect`](crate::holon::restriction::Descent) with its fibre or a typed
+    /// [`HolonError::Unsupported`]; a declared restriction is not evidence that either held.
     pub fn with_restriction(mut self, map: PortMap) -> Result<Self, HolonError> {
         if map.source_ports() != self.counts().total() {
             return Err(HolonError::Shape {
@@ -776,6 +960,12 @@ impl Holon {
         mut self,
         element: parametron::LoadedParametron,
     ) -> Result<Self, HolonError> {
+        if self.mass.is_some() {
+            return Err(HolonError::Unsupported {
+                what: "a loaded quartic element on a descriptor mass",
+                reason: "the loaded element's capacity is its own mixed kick/drift relation",
+            });
+        }
         let n = element.width();
         if self.counts()
             != (PortCounts {
@@ -942,6 +1132,77 @@ mod tests {
         assert_eq!(
             joined.storage_energy(&ints(&[1, 1])).unwrap(),
             integer(1) + rat(3, 2)
+        );
+    }
+
+    /// **A named port declares the kind of its slot** (`Holon/Element.Ports`: storage, resistive,
+    /// external, active, in that order). `one_medium` has one port of each of the first three
+    /// kinds; a name that declares another kind there, in any position, is refused with its port,
+    /// the kind the slot is and the kind declared; the right names are admitted. The joined whole's
+    /// names, taken from its constituents by provenance, keep passing (`holarchy` tests).
+    #[test]
+    fn named_ports_declare_the_kind_of_their_slot() {
+        use crate::holon::port::{Dimension, PortUnits};
+        let named = |name: &str, kind: PortKind| Port {
+            name: name.to_owned(),
+            kind,
+            units: PortUnits::new(Dimension::base("A"), Dimension::base("V")),
+        };
+        let holon = || Holon::new(one_medium(2)).unwrap();
+        let right = vec![
+            named("q", PortKind::Storage),
+            named("r", PortKind::Resistive),
+            named("u", PortKind::External),
+        ];
+        assert!(holon().with_ports(right).is_ok());
+        for (ports, port, expected, found) in [
+            (
+                vec![
+                    named("q", PortKind::Storage),
+                    named("r", PortKind::Resistive),
+                    named("u", PortKind::Resistive),
+                ],
+                2,
+                PortKind::External,
+                PortKind::Resistive,
+            ),
+            (
+                vec![
+                    named("r", PortKind::Resistive),
+                    named("q", PortKind::Storage),
+                    named("u", PortKind::External),
+                ],
+                0,
+                PortKind::Storage,
+                PortKind::Resistive,
+            ),
+            (
+                vec![
+                    named("q", PortKind::Storage),
+                    named("r", PortKind::Resistive),
+                    named("a", PortKind::Active),
+                ],
+                2,
+                PortKind::External,
+                PortKind::Active,
+            ),
+        ] {
+            assert_eq!(
+                holon().with_ports(ports),
+                Err(HolonError::PortKindMismatch {
+                    port,
+                    expected,
+                    found
+                })
+            );
+        }
+        assert_eq!(
+            holon().with_ports(vec![named("q", PortKind::Storage)]),
+            Err(HolonError::Shape {
+                what: "named ports",
+                expected: 3,
+                found: 1
+            })
         );
     }
 }

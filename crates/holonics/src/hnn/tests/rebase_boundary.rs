@@ -31,8 +31,7 @@ use crate::ratio::{Rat, integer, rat};
 /// return builds genuine carried remainders; the tested consumer is the subsequent native re-base.
 fn stage(theta: &Constitution, width: usize) -> Deposit {
     let gradient = ExactRatMatrix::identity(width).unwrap();
-    Deposit::new(
-        theta.commit(),
+    Deposit::new(&theta,
         Vec::new(),
         vec![
             FactorStep {

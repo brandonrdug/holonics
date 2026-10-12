@@ -371,7 +371,7 @@ fn the_initial_faces_are_uniform_at_the_log_of_the_alphabet() {
         .unwrap();
     let phases = resident.admitted()[0].clone();
     let (_, refined) = reference.refine(&mut resident, &moment, &phases).unwrap();
-    let faces = refined.forward.into_present().unwrap();
+    let faces = refined.forward.present().cloned().unwrap();
     assert_eq!(faces.faces.len(), phases.aperture());
     for face in &faces.faces {
         for class in 0..field.alphabet() {
@@ -381,4 +381,59 @@ fn the_initial_faces_are_uniform_at_the_log_of_the_alphabet() {
             );
         }
     }
+}
+
+/// **The landing comparison** (the departure record §16): a lone class at the observed cell gives
+/// `p_c − 1`; classes sharing the cell give `p_c − p_c / r_j`; the covector sums to zero; an observed
+/// cell no class lands at is the support obstruction, with no covector.
+#[test]
+fn the_landing_comparison_is_finite_only_on_its_support() {
+    use crate::hnn::ratio::LandingComparison;
+    use crate::ratio::rat;
+    let masses = [rat(1, 2), rat(1, 3), rat(1, 6)];
+    // Classes 0 and 1 land at cell 2; class 2 lands at cell 0.
+    let landing = [2usize, 2, 0];
+    match LandingComparison::compare(&masses, &landing, 2).unwrap() {
+        LandingComparison::Finite { mass, covector } => {
+            assert_eq!(mass, rat(5, 6));
+            assert_eq!(covector, vec![rat(1, 2) - rat(3, 5), rat(1, 3) - rat(2, 5), rat(1, 6)]);
+            assert_eq!(covector.iter().cloned().sum::<crate::ratio::Rat>(), rat(0, 1));
+        }
+        other => panic!("a supported landing is finite: {other:?}"),
+    }
+    match LandingComparison::compare(&masses, &landing, 0).unwrap() {
+        LandingComparison::Finite { covector, .. } => assert_eq!(covector[2], rat(1, 6) - rat(1, 1)),
+        other => panic!("a lone class's landing is finite: {other:?}"),
+    }
+    assert_eq!(
+        LandingComparison::compare(&masses, &landing, 3).unwrap(),
+        LandingComparison::SupportObstruction { cell: 3 }
+    );
+    assert!(LandingComparison::compare(&masses, &landing[..2], 2).is_err());
+    // A free mass vector is not one normalized face.
+    assert!(LandingComparison::compare(&[rat(1, 1), rat(1, 1)], &[0, 1], 0).is_err());
+}
+
+/// **The lifted-turn first moment** (the departure record §16): `m = Σ p_c a_c/4` against `o = Δℓ/4`, with
+/// `Φ = (m − o)²/2`, its mass derivative `(m − o) a_c/4`, and its natural-logit covector
+/// `(m − o) p_c (a_c/4 − m)` summing to zero; an observed advance outside the classes' advances is finite and
+/// reported as the support gap.
+#[test]
+fn the_lifted_moment_is_finite_at_every_observed_advance() {
+    use crate::hnn::ratio::LiftedMomentComparison;
+    use crate::ratio::rat;
+    let masses = [rat(3, 4), rat(1, 4)];
+    let advances = [1i64, -2];
+    // m = 3/4 · 1/4 + 1/4 · (−1/2) = 3/16 − 2/16 = 1/16.
+    let reading = LiftedMomentComparison::compare(&masses, &advances, 0).unwrap();
+    assert_eq!(reading.produced, rat(1, 16));
+    assert_eq!(reading.observed, rat(0, 1));
+    assert_eq!(reading.phi, rat(1, 512));
+    assert_eq!(reading.mass_derivative, vec![rat(1, 64), rat(-1, 32)]);
+    assert_eq!(reading.covector, vec![rat(1, 16) * rat(3, 4) * rat(3, 16), rat(1, 16) * rat(1, 4) * rat(-9, 16)]);
+    assert_eq!(reading.covector.iter().cloned().sum::<crate::ratio::Rat>(), rat(0, 1));
+    assert!(reading.support_gap, "advance 0 is outside the classes' advances");
+    let supported = LiftedMomentComparison::compare(&masses, &advances, 1).unwrap();
+    assert!(!supported.support_gap);
+    assert!(LiftedMomentComparison::compare(&[rat(1, 1), rat(1, 1)], &advances, 0).is_err());
 }

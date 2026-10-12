@@ -1,0 +1,50 @@
+{
+  "scope": "Local developer reads by opus under the common lease, not claim-bearing: the shift record section 6. Isolated target directory for the tone worktree. First read at source cc83226a (the fresh W3 arm panicked at its frame expect); second read at source 68749f57 (the fresh arm refuses typed). Projection 20 passes at 25689244157 ns = 513784883140 ns; the second read took 526397289122 ns over 10 field passes and the per-window reads: the per-pass rate after W2 exceeded the projection bound, and the declared early stop checked only the W2 line.",
+  "runs": [
+    {
+      "scope": "first read, source cc83226a",
+      "log_sha256": "f420b7cafef6182d9d7d6ddbab16ebce9cd2f091b890a0fcfaada827a68eaaed",
+      "lines": [
+        "running 1 test",
+        "§shift W1 fresh: D 735; S 697; elapsed 18511373041 ns",
+        "test the_retained_field_meets_a_shift_in_its_source has been running for over 60 seconds",
+        "§shift W2 (ticks 240..360) retained: D 679 = framing 5 + class 5 + indices 669, holds 0; S 697; elapsed 68107365923 ns",
+        "§shift W3 (ticks 360..480) retained: REFUSED, typed: 5 advance(s) outside W1's dictionary [1, -2], first [(367, 2), (373, 0), (374, -1), (380, 0)]; the retained arm stops (H3)",
+        "thread 'the_retained_field_meets_a_shift_in_its_source' (2195435) panicked at crates/holonics/tests/acoustic_encoding.rs:1772:107:",
+        "the frame [7, 2] carries the prefix's cycle",
+        "test the_retained_field_meets_a_shift_in_its_source ... FAILED",
+        "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 93.88s",
+        "BOUNDED start 10:27:30 end 10:29:04 exit 101 wall_ns 93934656025 lease_wait_ns 21170 child_peak_rss_kib 28588  deadline_s 900  cmd: cargo test -p holonics --test acoustic_encoding the_retained_field_meets_a_shift -- --nocapture"
+      ]
+    },
+    {
+      "scope": "second read build, source 68749f57",
+      "log_sha256": "614178af9a2b79986935494d69b64b53bbc3849c5cdf1651b72971e531c38bf9",
+      "lines": [
+        "BOUNDED start 10:29:42 end 10:29:43 exit 0 wall_ns 881414339 lease_wait_ns 18895 child_peak_rss_kib 783344  deadline_s 900  cmd: cargo test -p holonics --test acoustic_encoding --no-run"
+      ]
+    },
+    {
+      "scope": "second read, source 68749f57",
+      "log_sha256": "b2d2a87a651c93ef725374aecffe605cd0cc101f09903faa7e09cedeb4cf0e7a",
+      "lines": [
+        "running 1 test",
+        "§shift W1 fresh: D 735; S 697; elapsed 18688315972 ns",
+        "test the_retained_field_meets_a_shift_in_its_source has been running for over 60 seconds",
+        "§shift W2 (ticks 240..360) retained: D 679 = framing 5 + class 5 + indices 669, holds 0; S 697; elapsed 69286158508 ns",
+        "§shift W3 (ticks 360..480) retained: REFUSED, typed: 5 advance(s) outside W1's dictionary [1, -2], first [(367, 2), (373, 0), (374, -1), (380, 0)]; the retained arm stops (H3)",
+        "§shift W3 (ticks 360..480) departures from W1's dictionary: 5; prefix dictionary [1, 2, 0, -1]; prefix near-return admitted: true; frame [7, 2] carries its prefix: false",
+        "§shift W3 fresh: REFUSED, typed: no frame [7, 2] carries the prefix's cycle; S 840",
+        "§shift W4 (ticks 480..600) departures from W1's dictionary: 0; prefix dictionary [1, -2]; prefix near-return admitted: true; frame [7, 2] carries its prefix: true",
+        "§shift W4 fresh: D 733 = prefix L_tau 27 + frame 5 + framing 9 + class 24 + indices 668, holds 0; S 696; elapsed 197339379789 ns",
+        "§shift W5 (ticks 600..720) departures from W1's dictionary: 0; prefix dictionary [1, -2]; prefix near-return admitted: true; frame [7, 2] carries its prefix: true",
+        "§shift W5 fresh: D 735 = prefix L_tau 27 + frame 5 + framing 9 + class 25 + indices 669, holds 0; S 697; elapsed 337070608107 ns",
+        "§shift W6 (ticks 720..840) departures from W1's dictionary: 0; prefix dictionary [1, -2]; prefix near-return admitted: true; frame [7, 2] carries its prefix: true",
+        "§shift W6 fresh: D 733 = prefix L_tau 27 + frame 5 + framing 9 + class 23 + indices 669, holds 0; S 697; elapsed 526397289122 ns",
+        "test the_retained_field_meets_a_shift_in_its_source ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 526.40s",
+        "BOUNDED start 10:29:43 end 10:38:30 exit 0 wall_ns 526454508742 lease_wait_ns 16350 child_peak_rss_kib 28652  deadline_s 900  cmd: cargo test -p holonics --test acoustic_encoding the_retained_field_meets_a_shift -- --nocapture"
+      ]
+    }
+  ]
+}

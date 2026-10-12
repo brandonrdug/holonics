@@ -1,0 +1,84 @@
+{
+ "actual_native_exit": 101,
+ "failed_test": "hnn::reference::continuation::reached_contact_storage_reacts_together_and_reenters_on_actual_support",
+ "inventory": {
+  "integer": 1208,
+  "factorization": [
+   [
+    2,
+    3
+   ],
+   [
+    151,
+    1
+   ]
+  ]
+ },
+ "filtered": {
+  "integer": 1207,
+  "factorization": [
+   [
+    17,
+    1
+   ],
+   [
+    71,
+    1
+   ]
+  ]
+ },
+ "assertion": "returned.receipt.material.iter().any(|movement| { movement.family == crate::hnn::constitution::Family::Factor(0) && movement.form.entries().iter().any(|x| !x.is_zero()) })",
+ "exact_blind_operand_line": "native coupled blind current_lift=[6, 9, 10] periods=[2, 2, 2] hop_clock=Clock { step: Ratio { numer: 1, denom: 1 }, ticks: Odometer { radices: [], digits: [], overflow_winding: 3 } } change=EndChange { storage: [[Ratio { numer: -10714012904725321031659040707695084901, denom: 65598019905588249353935414789118361600 }, Ratio { numer: -162568719670747831468496365281104747, denom: 379941250044187259851398974546903040 }, Ratio { numer: -3784404147931951035844021836982099877, denom: 13119603981117649870787082957823672320 }, Ratio { numer: 490909539558252591126442961456913503, denom: 1519765000176749039405595898187612160 }], [Ratio { numer: 5652653747858797715301943559761, denom: 448543455108495027220075213357056 }, Ratio { numer: -14354902303846533916303850332031, denom: 467232765738015653354245013913600 }, Ratio { numer: -343088522966347207145528612357, denom: 17799343456686310603971238625280 }, Ratio { numer: -233528474319042978119893698677, denom: 69219668998224541237665927987200 }], [Ratio { numer: 65250968054609, denom: 7718382972518400 }, Ratio { numer: 521345231609, denom: 64860361113600 }, Ratio { numer: 7617619877117, denom: 7718382972518400 }, Ratio { numer: 600925355759, denom: 171519621611520 }]], arrivals: [[[Ratio { numer: 152403612595406218724299634524829500787113, denom: 290881225173548431182842399533785808896000 }, Ratio { numer: 1221133027921950602688325593720718096019, denom: 9090038286673388474463824985430806528000 }, Ratio { numer: 1602011431382229684607039, denom: 2142209023722703750692864 }, Ratio { numer: -1878347187273847644947073, denom: 2739695894284818402246656 }], [Ratio { numer: 1638135150714379237986687357641285842507, denom: 18180076573346776948927649970861613056000 }, Ratio { numer: 8599823858159337131468980636645542367613, denom: 72720306293387107795710599883446452224000 }, Ratio { numer: -363591826613, denom: 33821687070720 }, Ratio { numer: 347555975617, denom: 67643374141440 }]], [[Ratio { numer: -657457422829080230476216437791, denom: 22807155338982541387628199936000 }, Ratio { numer: 163130703936825433940355333289, denom: 11403577669491270693814099968000 }, Ratio { numer: -363591826613, denom: 33821687070720 }, Ratio { numer: 347555975617, denom: 67643374141440 }], [Ratio { numer: -20878494559420752321669534587, denom: 1900596278248545115635683328000 }, Ratio { numer: 49059307569951782311296984583, denom: 5701788834745635346907049984000 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }]]], states: [[[Ratio { numer: -871159361064855744191561410353334510169, denom: 9090038286673388474463824985430806528000 }, Ratio { numer: 15096241323177769413375429171713655720293, denom: 72720306293387107795710599883446452224000 }], [Ratio { numer: 4237547030975883522816675438150115139779, denom: 18180076573346776948927649970861613056000 }, Ratio { numer: 7096955552368321000401870712009544002553, denom: 36360153146693553897855299941723226112000 }]], [[Ratio { numer: -46297822777627479520626228257, denom: 1900596278248545115635683328000 }, Ratio { numer: 61848411087954210125924941663, denom: 5701788834745635346907049984000 }], [Ratio { numer: 4540833658785974877287159083, denom: 950298139124272557817841664000 }, Ratio { numer: 36270204051949354496669027503, denom: 2850894417372817673453524992000 }]]], resonators: [Some([[Ratio { numer: 247988341669884444875406100795347673, denom: 8199752488198531169241926848639795200 }, Ratio { numer: 77367131265662028355014978087988151, denom: 854867812599421334665647692730531840 }, Ratio { numer: 1076264270669778011871577063877034971, denom: 1639950497639706233848385369727959040 }, Ratio { numer: -20023446470033092827385947201310969, denom: 24251569151756633607536104758312960 }], [Ratio { numer: 2432197274113602279843126897213089593, denom: 4099876244099265584620963424319897600 }, Ratio { numer: -119223887040913521034736990177401069, denom: 427433906299710667332823846365265920 }, Ratio { numer: 27556936844664665641777033505501213, denom: 117139321259979016703456097837711360 }, Ratio { numer: 74688280976591251957148086554526327, denom: 569911875066280889777098461820354560 }]]), None, None], resonator_phases: [Some(0), None, None] } faces=Faces { faces: [Face { grain: 16, cells: [GrainCell { carry: -1, phase: 15, fibre: Ratio { numer: 16740229691, denom: 275157811200 } }, GrainCell { carry: 0, phase: 0, fibre: Ratio { numer: 765722781, denom: 91719270400 } }], phases: [Ratio { numer: 920017417, denom: 550315622400 }, Ratio { numer: -765722781, denom: 183438540800 }], top: 0, normalizer: PhaseField { coordinates: [Ratio { numer: 1, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 1, denom: 2 }] } }], logits: [[Ratio { numer: -457133509, denom: 275157811200 }, Ratio { numer: 920017417, denom: 275157811200 }, Ratio { numer: 765722781, denom: 91719270400 }, Ratio { numer: -765722781, denom: 91719270400 }]] }",
+ "binary": {
+  "identity": {
+   "sha256": "0e464abb2fba80f62e7e59f4640aa6e3937579f5db2a1872d6c5dc105e5bce62",
+   "bytes": 299617704
+  },
+  "source_commit": "220428856ce0a89930fd6e5946180fdfb80ee303",
+  "source_tree": "f740081283f6cc8ddf406ca1ac6e8b3a70439bc0",
+  "fresh_candidate_compilation": true
+ },
+ "preserved_independent_exact_e0_baseline": {
+  "native_exit": 101,
+  "library_test_inventory": {
+   "integer": 1208,
+   "factorization": [
+    [
+     2,
+     3
+    ],
+    [
+     151,
+     1
+    ]
+   ]
+  },
+  "filtered_count": 1207,
+  "binary": {
+   "identity": {
+    "sha256": "0943b3fbc3398df3bc88b52e7018eeac554fb987a671ca95a09e92bce3d1741e",
+    "bytes": 299617712
+   },
+   "source_commit": "e0d0c499e41ebdbbe9b62ae9d0904c4e1daefe8f",
+   "source_tree": "be83839ba96f4b9f47f3cd29b43aa8beb83d73c9",
+   "fresh_candidate_compilation": true
+  },
+  "raw_stdout": {
+   "sha256": "96bad0483881814cff5b565cc9cb9aa624b63d71916ce70c5b92dbc209582e74",
+   "bytes": 363
+  },
+  "raw_stderr": {
+   "sha256": "6415d5fa32278577e8e2f34d86e43d5eeeb82f07f40d092e28528ca17525add7",
+   "bytes": 7334
+  },
+  "inventory": {
+   "sha256": "a2fe5f47c53ace8bbb8ecf44a248a5360a83b8a3c0fd2b6c6a8c4e8a6f9a880f",
+   "bytes": 107415
+  },
+  "failure_preserved_not_waived": true
+ },
+ "baseline_source_unchanged_at_failure_owner": true,
+ "same_assertion_and_exact_operands_as_independent_baseline": true,
+ "failure_preserved_not_waived_or_repaired": true,
+ "fresh_current_binary_and_target": true
+}

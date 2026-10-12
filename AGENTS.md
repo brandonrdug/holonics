@@ -107,7 +107,14 @@ menu of contacts. Dormant modes wait for a fitting antecedent. **Learning is loc
 inferring configuration and gauge of relevant navigators from loop-closure constraints, which is
 compression (pruning) and navigation (the route). Resonating drives an existing mode at its
 eigenfrequency (RIDE); emanating founds or drives off-resonance (FOUND). The inference is
-general; no cryptanalytic application is pursued.
+general; no cryptanalytic application is pursued. Retaining a pattern, locating it through the
+presented circumstances (a route), and the medium action that realizes it stay distinct. A fixed
+chart's fixedness is not its provenance: by itself, a fixed-chart fixture does not establish formation
+or reuse of an interpretation route across unfamiliar presentations or media, while within-family
+location and founding remain recognized
+([interpretation routes](docs/ELEMENTARY_OBJECTS.md#keys-locks-and-navigation);
+[the joined account](docs/THE_MACHINE.md#the-operative-equations)). Before saying a chart, physics
+or wave relation is absent, recover its existing owners.
 
 ## The object's governing laws
 
@@ -141,7 +148,11 @@ a per-occurrence state chain, its adjoint tape, frozen cuts, or a fold over an u
 source passage enters as phase-carried moments `m_g=Σ_k Ĝ_g(τ_g(k))⁻¹E_g(u_k)`, whose adjoint needs
 no tape. A comparison observed after an update is read through the contemporary constitution and
 returns its residual. The [retention audit](research/records/2026-09-22_RETENTION_IS_A_QUOTIENT_NOT_A_TAPE_AND_THE_SOURCE_ENTERS_AS_PHASE_CARRIED_MOMENTS.md)
-names the objects this replaces.
+names the objects this replaces. In the current HNN continuation reading, the retained carrier is
+the whole continuing field: the constitution together with its current, moments, address register and
+charts. This does not redefine the future-sufficient quotient. A constitution-only remount at rest keeps
+its changed context, and is not a verdict on what was retained. A complete admitted cold restore keeps
+the whole state.
 
 [definition] **Learning uses the covector of a declared comparison.** With prediction `p` and
 target `q`, `p−q` is the cross-entropy logit gradient and `q−p` its descent covector. The paired
@@ -182,7 +193,10 @@ not a statistic.
 Periodic closure also needs a period/commensurability relation: an exact rational or algebraic
 phase can have nonperiodic transport. When a value outgrows its carrier, it is rebased, factored or
 re-represented with its decoder and residual. The [helical guide](docs/HELICAL_GEOMETRY.md) and the
-[constraint-mode guide](docs/CONSTRAINT_MODES_AND_RECEIVER_FACES.md) supply the cases.
+[constraint-mode guide](docs/CONSTRAINT_MODES_AND_RECEIVER_FACES.md) supply the cases. A carried
+arithmetic remainder is a representation relation. It is not a substitute for a propagating physical
+phase or its superposition, which have their own owners
+([the joined account](docs/THE_MACHINE.md#the-operative-equations); Brandon, October 7).
 
 [definition] **Notation and context** ([Holonic notation](docs/HOLONIC_NOTATION.md)).
 - Notation uses typed kets, bras, faces and frame transports, with upper and lower tensor ports and
@@ -199,7 +213,9 @@ re-represented with its decoder and residual. The [helical guide](docs/HELICAL_G
 relation: the known source family, the admitted controls, the participating receiver, and the
 requested consequence. It refines a joint field and releases its boundary, not a sequence of
 tokens. Text, image, acoustic and motor releases are applications of that relation. Robotics is an
-intended HNN capability, and its motor chart is serial screw words.
+intended HNN capability, and its motor chart is serial screw words. Learning and generation share the
+continuing machinery: a deposit changes the conditions under which later refinement and release
+occur.
 
 [definition] **Languages are applications.** Lean, and every programming or natural language, is
 data to the HNN. No Lean parser, kernel call, theorem emitter, template or verdict enters the HNN.
@@ -289,6 +305,21 @@ Athena text milestone claimed before a test of use was retracted or retired.
 - A failed gate is the next loop's subject. Work on the failure, not past it, and name the blocker
   by its measurement ("the predictor codes above flat on unseen families"), not as a missing part.
 
+[project-postulate] **Evaluation discriminates in context** (Brandon, October 7: "it wouldn't
+objectively become compression faster for everything always"; October 10: "don't be naive and
+assert that there is 'general compression superiority'. Wason selection task.").
+- **Context, not dominance.** A code length or score is a reading of one passage in its context. A
+  contextual ordering of readings is valid. The prohibited jump is to universal dominance or a
+  privileged informant.
+- **Choose the discriminating observation.** Before the run, state the causal or representational
+  hypothesis in its context. Then choose the observations or counterfactuals that discriminate it
+  (the Wason lesson concerns interpretation and relevant evidence in context).
+- **Two jobs, not interchangeable.** Exact decoder equality establishes representation and
+  continuation correctness. The capability observation answers its own declared hypothesis.
+  Neither substitutes for the other.
+- **A fixture is not the definition.** One fixture is never the architecture's definition of
+  learning.
+
 [project-postulate] **Waiting, deadlines and concurrency** (Brandon, September 30: "they're wasting a
 ton of time waiting repeatedly and we need standards for this so that they don't freely keep raising
 the limit"; [the audit](research/records/2026-09-30_AUDIT_WAITING_DEADLINES_AND_CONCURRENCY_THE_WORKERS_BLOCKED_ON_THEIR_OWN_RUNS.md)). Since the reset, 87,780 s of the workers' 194,986 s of
@@ -323,7 +354,11 @@ foreground shell time went to wait loops.
   other workers' declared budgets. Each pin declares its thread budget, and a serial schedule of
   independent runs states its reason.
 - **Isolate scratch.** A worker's run artifacts live in its own worktree's `.local/` or a
-  per-agent directory, never under a shared scratch name. Any artifact a record cites (timing reads, listings,
+  per-agent directory, never under a shared scratch name. Each worktree builds in its own
+  `CARGO_TARGET_DIR`. On October 10 a target shared across worktrees ran another worktree's binary as
+  fresh. A read is therefore bound to its isolated target and to its source and binary identity (the
+  build log or fingerprint); an unchanged checked build is reused. A long read with declared per-unit
+  projections prints one line per unit with its elapsed time, and a watcher enforces its early stop. Any artifact a record cites (timing reads, listings,
   states) is copied into that record's receipts directory and committed before the worktree is
   removed: `.local/` is not tracked, and removing a worktree deletes it. Before a worktree is
   removed, its untracked and ignored files are listed and each is committed, copied or retired by

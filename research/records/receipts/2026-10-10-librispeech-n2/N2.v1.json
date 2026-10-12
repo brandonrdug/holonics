@@ -1,0 +1,2075 @@
+{
+ "version": 1,
+ "subject": "N2 (development units): the field's own key location (TransportLocation by loop closure over the declared frame family) on each ring's N1' relative-transport turn octants",
+ "design": "Codex's e6c7e872 review adopted: training spans of all training utterances located as one read set per ring and frame (one set of advances and labels, each span its own key fibre); the transport frozen for held material, with opening-key fibres only (whole-span keys and a prefix-16 regeneration read); closure only as an observed return in an actual training span; typed breaks (rest, start, stop, diagonal) kept on the clock; no station join",
+ "grain": "8 turn octants (2 x quadrant + [farther from the H axis]), fixed across utterances; frames: FrameFamily::pairs(9) holding at least 8 cells (9 frames)",
+ "inputs": {
+  "training": "19-198-0000 (train-clean-100; 31440 samples)",
+  "held": [
+   {
+    "utterance": "84-121123-0000",
+    "samples": 33440,
+    "flac_streaminfo_md5": "714fc7bff22bfb91d8432665f9959cb3",
+    "pcm_sha256": "a5f0d7a1e08ea58d30c32a4e17d8ed04eb2a19f377a102eb2a3a5a91ce65934f",
+    "split": "dev-clean, the first utterance of each of the first three speakers in sorted order (84, 174, 251), declared before reading; 1272 excluded as seen"
+   },
+   {
+    "utterance": "174-50561-0000",
+    "samples": 64320,
+    "flac_streaminfo_md5": "583eb6c379a6d94baad3738cac5fd8c7",
+    "pcm_sha256": "8e514fdb3fb00bf70100028795bf6bc210783f8dee5b8257f9d51fea681a6cc5",
+    "split": "dev-clean, the first utterance of each of the first three speakers in sorted order (84, 174, 251), declared before reading; 1272 excluded as seen"
+   },
+   {
+    "utterance": "251-118436-0000",
+    "samples": 100160,
+    "flac_streaminfo_md5": "8a2ccd2e3227f0d263cb8ea17664b68b",
+    "pcm_sha256": "4a432997bcdf6b7ad0a6cd6f34a03e43f63481c1283343e09e0ffa6c9dd8c9b1",
+    "split": "dev-clean, the first utterance of each of the first three speakers in sorted order (84, 174, 251), declared before reading; 1272 excluded as seen"
+   }
+  ],
+  "held_read_in_units": "84-121123-0000 only"
+ },
+ "refusal_rule": "if on every ring the longest carried training span is shorter than an observed closure, the face is not carried at this grain and keys are refused as an encoding route here",
+ "units": {
+  "1": {
+   "rings": [
+    {
+     "ring": 0,
+     "frames": [
+      {
+       "periods": [
+        2,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 44223
+      },
+      {
+       "periods": [
+        3,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 101280
+      },
+      {
+       "periods": [
+        4,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 428032
+      },
+      {
+       "periods": [
+        5,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 727182
+      },
+      {
+       "periods": [
+        5,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 940121
+      },
+      {
+       "periods": [
+        7,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 3052159
+      },
+      {
+       "periods": [
+        7,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 3896260
+      },
+      {
+       "periods": [
+        8,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 7120150
+      },
+      {
+       "periods": [
+        9,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 9132922
+      }
+     ],
+     "ring_span_ns": 1484975390
+    },
+    {
+     "ring": 12,
+     "frames": [
+      {
+       "periods": [
+        2,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 132919
+      },
+      {
+       "periods": [
+        3,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 528209
+      },
+      {
+       "periods": [
+        4,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 4952649
+      },
+      {
+       "periods": [
+        5,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 9416673
+      },
+      {
+       "periods": [
+        5,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 15659550
+      },
+      {
+       "periods": [
+        7,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 61540864
+      },
+      {
+       "periods": [
+        7,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 102799979
+      },
+      {
+       "periods": [
+        8,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 211353337
+      },
+      {
+       "periods": [
+        9,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 233344389
+      }
+     ],
+     "ring_span_ns": 10694778308
+    },
+    {
+     "ring": 23,
+     "frames": [
+      {
+       "periods": [
+        2,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 6577063
+      },
+      {
+       "periods": [
+        3,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 26719422
+      },
+      {
+       "periods": [
+        4,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 246462488
+      },
+      {
+       "periods": [
+        5,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 424185733
+      },
+      {
+       "periods": [
+        5,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 806508282
+      },
+      {
+       "periods": [
+        7,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 2842760210
+      },
+      {
+       "periods": [
+        7,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 5602022747
+      },
+      {
+       "periods": [
+        8,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 12454682292
+      },
+      {
+       "periods": [
+        9,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 12598620698
+      }
+     ],
+     "ring_span_ns": 64537963483
+    }
+   ],
+   "exit": 0,
+   "wall_ns": 64540124743,
+   "peak_rss_kib": 19832
+  },
+  "2": {
+   "rings": [
+    {
+     "ring": 0,
+     "frames": [
+      {
+       "periods": [
+        2,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 49993
+      },
+      {
+       "periods": [
+        3,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 109595
+      },
+      {
+       "periods": [
+        4,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 458229
+      },
+      {
+       "periods": [
+        5,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 809477
+      },
+      {
+       "periods": [
+        5,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 1039468
+      },
+      {
+       "periods": [
+        7,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 3388842
+      },
+      {
+       "periods": [
+        7,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 4251219
+      },
+      {
+       "periods": [
+        8,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 7435869
+      },
+      {
+       "periods": [
+        9,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 9478977
+      }
+     ],
+     "ring_span_ns": 1660577129
+    },
+    {
+     "ring": 1,
+     "frames": [
+      {
+       "periods": [
+        2,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 5,
+       "of": 196,
+       "location_ns": 23915
+      },
+      {
+       "periods": [
+        3,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 43521
+      },
+      {
+       "periods": [
+        4,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 11,
+       "of": 196,
+       "location_ns": 233397
+      },
+      {
+       "periods": [
+        5,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 11,
+       "of": 196,
+       "location_ns": 276208
+      },
+      {
+       "periods": [
+        5,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 11,
+       "of": 196,
+       "location_ns": 355256
+      },
+      {
+       "periods": [
+        7,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 11,
+       "of": 196,
+       "location_ns": 2171410
+      },
+      {
+       "periods": [
+        7,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 11,
+       "of": 196,
+       "location_ns": 2892251
+      },
+      {
+       "periods": [
+        8,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 11,
+       "of": 196,
+       "location_ns": 5745079
+      },
+      {
+       "periods": [
+        9,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 11,
+       "of": 196,
+       "location_ns": 7269447
+      }
+     ],
+     "ring_span_ns": 2000161596
+    },
+    {
+     "ring": 2,
+     "frames": [
+      {
+       "periods": [
+        2,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 5,
+       "of": 196,
+       "location_ns": 322715
+      },
+      {
+       "periods": [
+        3,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 905367
+      },
+      {
+       "periods": [
+        4,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 3458322
+      },
+      {
+       "periods": [
+        5,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 10,
+       "of": 196,
+       "location_ns": 4775672
+      },
+      {
+       "periods": [
+        5,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 10,
+       "of": 196,
+       "location_ns": 6571438
+      },
+      {
+       "periods": [
+        7,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 12,
+       "of": 196,
+       "location_ns": 15540239
+      },
+      {
+       "periods": [
+        7,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 12,
+       "of": 196,
+       "location_ns": 20616805
+      },
+      {
+       "periods": [
+        8,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 12,
+       "of": 196,
+       "location_ns": 32973107
+      },
+      {
+       "periods": [
+        9,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 12,
+       "of": 196,
+       "location_ns": 39352164
+      }
+     ],
+     "ring_span_ns": 2404398909
+    },
+    {
+     "ring": 3,
+     "frames": [
+      {
+       "periods": [
+        2,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 238157
+      },
+      {
+       "periods": [
+        3,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 1028608
+      },
+      {
+       "periods": [
+        4,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 5757622
+      },
+      {
+       "periods": [
+        5,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 9674284
+      },
+      {
+       "periods": [
+        5,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 16044866
+      },
+      {
+       "periods": [
+        7,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 41887035
+      },
+      {
+       "periods": [
+        7,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 63630443
+      },
+      {
+       "periods": [
+        8,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 112148418
+      },
+      {
+       "periods": [
+        9,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 129044709
+      }
+     ],
+     "ring_span_ns": 3051859215
+    },
+    {
+     "ring": 4,
+     "frames": [
+      {
+       "periods": [
+        2,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 4853187
+      },
+      {
+       "periods": [
+        3,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 14159491
+      },
+      {
+       "periods": [
+        4,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 86208213
+      },
+      {
+       "periods": [
+        5,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 131018920
+      },
+      {
+       "periods": [
+        5,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 220379712
+      },
+      {
+       "periods": [
+        7,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 556419915
+      },
+      {
+       "periods": [
+        7,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 920990756
+      },
+      {
+       "periods": [
+        8,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 1666258053
+      },
+      {
+       "periods": [
+        9,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 1613666459
+      }
+     ],
+     "ring_span_ns": 8610704748
+    },
+    {
+     "ring": 6,
+     "frames": [
+      {
+       "periods": [
+        2,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 5540446
+      },
+      {
+       "periods": [
+        3,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 10,
+       "of": 196,
+       "location_ns": 23905970
+      },
+      {
+       "periods": [
+        4,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 10,
+       "of": 196,
+       "location_ns": 212085266
+      },
+      {
+       "periods": [
+        5,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 12,
+       "of": 196,
+       "location_ns": 387918829
+      },
+      {
+       "periods": [
+        5,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 12,
+       "of": 196,
+       "location_ns": 721101677
+      },
+      {
+       "periods": [
+        7,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 12,
+       "of": 196,
+       "location_ns": 2636485383
+      },
+      {
+       "periods": [
+        7,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 12,
+       "of": 196,
+       "location_ns": 5446922520
+      },
+      {
+       "periods": [
+        8,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 12,
+       "of": 196,
+       "location_ns": 11546780423
+      },
+      {
+       "periods": [
+        9,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 12,
+       "of": 196,
+       "location_ns": 11790485139
+      }
+     ],
+     "ring_span_ns": 36487255371
+    },
+    {
+     "ring": 7,
+     "frames": [
+      {
+       "periods": [
+        2,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 42931
+      },
+      {
+       "periods": [
+        3,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 120897
+      },
+      {
+       "periods": [
+        4,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 330239
+      },
+      {
+       "periods": [
+        5,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 468038
+      },
+      {
+       "periods": [
+        5,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 556483
+      },
+      {
+       "periods": [
+        7,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 1366761
+      },
+      {
+       "periods": [
+        7,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 1777852
+      },
+      {
+       "periods": [
+        8,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 3218753
+      },
+      {
+       "periods": [
+        9,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 3304634
+      }
+     ],
+     "ring_span_ns": 5719298801
+    },
+    {
+     "ring": 9,
+     "frames": [
+      {
+       "periods": [
+        2,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 4,
+       "of": 196,
+       "location_ns": 4178
+      },
+      {
+       "periods": [
+        3,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 4,
+       "of": 196,
+       "location_ns": 3617
+      },
+      {
+       "periods": [
+        4,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 13,
+       "of": 196,
+       "location_ns": 324769
+      },
+      {
+       "periods": [
+        5,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 13,
+       "of": 196,
+       "location_ns": 470311
+      },
+      {
+       "periods": [
+        5,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 13,
+       "of": 196,
+       "location_ns": 604293
+      },
+      {
+       "periods": [
+        7,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 13,
+       "of": 196,
+       "location_ns": 2861384
+      },
+      {
+       "periods": [
+        7,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 13,
+       "of": 196,
+       "location_ns": 3655062
+      },
+      {
+       "periods": [
+        8,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 13,
+       "of": 196,
+       "location_ns": 8142453
+      },
+      {
+       "periods": [
+        9,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 13,
+       "of": 196,
+       "location_ns": 10789435
+      }
+     ],
+     "ring_span_ns": 7674669725
+    },
+    {
+     "ring": 10,
+     "frames": [
+      {
+       "periods": [
+        2,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 5,
+       "of": 196,
+       "location_ns": 35517
+      },
+      {
+       "periods": [
+        3,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 5,
+       "of": 196,
+       "location_ns": 84568
+      },
+      {
+       "periods": [
+        4,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 5,
+       "of": 196,
+       "location_ns": 255990
+      },
+      {
+       "periods": [
+        5,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 5,
+       "of": 196,
+       "location_ns": 398277
+      },
+      {
+       "periods": [
+        5,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 5,
+       "of": 196,
+       "location_ns": 503193
+      },
+      {
+       "periods": [
+        7,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 5,
+       "of": 196,
+       "location_ns": 1277805
+      },
+      {
+       "periods": [
+        7,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 5,
+       "of": 196,
+       "location_ns": 1472520
+      },
+      {
+       "periods": [
+        8,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 5,
+       "of": 196,
+       "location_ns": 2211164
+      },
+      {
+       "periods": [
+        9,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 5,
+       "of": 196,
+       "location_ns": 2758441
+      }
+     ],
+     "ring_span_ns": 8637355355
+    },
+    {
+     "ring": 11,
+     "frames": [
+      {
+       "periods": [
+        2,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 3695337
+      },
+      {
+       "periods": [
+        3,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 12848604
+      },
+      {
+       "periods": [
+        4,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 76571191
+      },
+      {
+       "periods": [
+        5,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 113722850
+      },
+      {
+       "periods": [
+        5,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 199736098
+      },
+      {
+       "periods": [
+        7,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 502157878
+      },
+      {
+       "periods": [
+        7,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 859628575
+      },
+      {
+       "periods": [
+        8,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 1562630906
+      },
+      {
+       "periods": [
+        9,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 1488033873
+      }
+     ],
+     "ring_span_ns": 15042329964
+    },
+    {
+     "ring": 12,
+     "frames": [
+      {
+       "periods": [
+        2,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 158477
+      },
+      {
+       "periods": [
+        3,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 577362
+      },
+      {
+       "periods": [
+        4,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 5279497
+      },
+      {
+       "periods": [
+        5,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 10785297
+      },
+      {
+       "periods": [
+        5,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 18182704
+      },
+      {
+       "periods": [
+        7,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 70021254
+      },
+      {
+       "periods": [
+        7,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 115713343
+      },
+      {
+       "periods": [
+        8,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 240293817
+      },
+      {
+       "periods": [
+        9,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 8,
+       "of": 196,
+       "location_ns": 295545595
+      }
+     ],
+     "ring_span_ns": 12292821889
+    },
+    {
+     "ring": 13,
+     "frames": [
+      {
+       "periods": [
+        2,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 391845
+      },
+      {
+       "periods": [
+        3,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 1032866
+      },
+      {
+       "periods": [
+        4,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 4333463
+      },
+      {
+       "periods": [
+        5,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 6160979
+      },
+      {
+       "periods": [
+        5,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 9043212
+      },
+      {
+       "periods": [
+        7,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 19456391
+      },
+      {
+       "periods": [
+        7,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 27154861
+      },
+      {
+       "periods": [
+        8,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 35578080
+      },
+      {
+       "periods": [
+        9,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 28273178
+      }
+     ],
+     "ring_span_ns": 14233772355
+    },
+    {
+     "ring": 14,
+     "frames": [
+      {
+       "periods": [
+        2,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 7,
+       "of": 196,
+       "location_ns": 4376523
+      },
+      {
+       "periods": [
+        3,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 7,
+       "of": 196,
+       "location_ns": 14483198
+      },
+      {
+       "periods": [
+        4,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 7,
+       "of": 196,
+       "location_ns": 83538250
+      },
+      {
+       "periods": [
+        5,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 7,
+       "of": 196,
+       "location_ns": 119482828
+      },
+      {
+       "periods": [
+        5,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 7,
+       "of": 196,
+       "location_ns": 213516982
+      },
+      {
+       "periods": [
+        7,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 7,
+       "of": 196,
+       "location_ns": 542912697
+      },
+      {
+       "periods": [
+        7,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 7,
+       "of": 196,
+       "location_ns": 903778982
+      },
+      {
+       "periods": [
+        8,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 7,
+       "of": 196,
+       "location_ns": 1592240934
+      },
+      {
+       "periods": [
+        9,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 7,
+       "of": 196,
+       "location_ns": 1795980755
+      }
+     ],
+     "ring_span_ns": 20827620569
+    },
+    {
+     "ring": 15,
+     "frames": [
+      {
+       "periods": [
+        2,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 1220838
+      },
+      {
+       "periods": [
+        3,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 7910779
+      },
+      {
+       "periods": [
+        4,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 81094450
+      },
+      {
+       "periods": [
+        5,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 144519047
+      },
+      {
+       "periods": [
+        5,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 281714758
+      },
+      {
+       "periods": [
+        7,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 909312394
+      },
+      {
+       "periods": [
+        7,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 1726037523
+      },
+      {
+       "periods": [
+        8,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 4421114216
+      },
+      {
+       "periods": [
+        9,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 3973235888
+      }
+     ],
+     "ring_span_ns": 27308395670
+    },
+    {
+     "ring": 16,
+     "frames": [
+      {
+       "periods": [
+        2,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 4,
+       "of": 196,
+       "location_ns": 6012
+      },
+      {
+       "periods": [
+        3,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 4,
+       "of": 196,
+       "location_ns": 7675
+      },
+      {
+       "periods": [
+        4,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 4,
+       "of": 196,
+       "location_ns": 12574
+      },
+      {
+       "periods": [
+        5,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 4,
+       "of": 196,
+       "location_ns": 18184
+      },
+      {
+       "periods": [
+        5,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 4,
+       "of": 196,
+       "location_ns": 18725
+      },
+      {
+       "periods": [
+        7,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 4,
+       "of": 196,
+       "location_ns": 42550
+      },
+      {
+       "periods": [
+        7,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 4,
+       "of": 196,
+       "location_ns": 37209
+      },
+      {
+       "periods": [
+        8,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 4,
+       "of": 196,
+       "location_ns": 49002
+      },
+      {
+       "periods": [
+        9,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 4,
+       "of": 196,
+       "location_ns": 60914
+      }
+     ],
+     "ring_span_ns": 18508283917
+    },
+    {
+     "ring": 17,
+     "frames": [
+      {
+       "periods": [
+        2,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 5,
+       "of": 196,
+       "location_ns": 460263
+      },
+      {
+       "periods": [
+        3,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 6,
+       "of": 196,
+       "location_ns": 1227831
+      },
+      {
+       "periods": [
+        4,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 4577912
+      },
+      {
+       "periods": [
+        5,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 6617885
+      },
+      {
+       "periods": [
+        5,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 9481573
+      },
+      {
+       "periods": [
+        7,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 20245930
+      },
+      {
+       "periods": [
+        7,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 28630818
+      },
+      {
+       "periods": [
+        8,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 44545830
+      },
+      {
+       "periods": [
+        9,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 48200650
+      }
+     ],
+     "ring_span_ns": 21096588661
+    },
+    {
+     "ring": 18,
+     "frames": [
+      {
+       "periods": [
+        2,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 10,
+       "of": 196,
+       "location_ns": 5797297
+      },
+      {
+       "periods": [
+        3,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 10,
+       "of": 196,
+       "location_ns": 23134194
+      },
+      {
+       "periods": [
+        4,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 10,
+       "of": 196,
+       "location_ns": 190533930
+      },
+      {
+       "periods": [
+        5,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 10,
+       "of": 196,
+       "location_ns": 406674428
+      },
+      {
+       "periods": [
+        5,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 10,
+       "of": 196,
+       "location_ns": 631994252
+      },
+      {
+       "periods": [
+        7,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 10,
+       "of": 196,
+       "location_ns": 1953001141
+      },
+      {
+       "periods": [
+        7,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 10,
+       "of": 196,
+       "location_ns": 3369872974
+      },
+      {
+       "periods": [
+        8,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 10,
+       "of": 196,
+       "location_ns": 7387333301
+      },
+      {
+       "periods": [
+        9,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 10,
+       "of": 196,
+       "location_ns": 7336100584
+      }
+     ],
+     "ring_span_ns": 44114030106
+    },
+    {
+     "ring": 23,
+     "frames": [
+      {
+       "periods": [
+        2,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 7985728
+      },
+      {
+       "periods": [
+        3,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 30825411
+      },
+      {
+       "periods": [
+        4,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 286622490
+      },
+      {
+       "periods": [
+        5,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 471447174
+      },
+      {
+       "periods": [
+        5,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 929982756
+      },
+      {
+       "periods": [
+        7,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 3177351195
+      },
+      {
+       "periods": [
+        7,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 6152816797
+      },
+      {
+       "periods": [
+        8,
+        9
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 13544380933
+      },
+      {
+       "periods": [
+        9,
+        8
+       ],
+       "reading": "empty",
+       "survivors_until_observation": 9,
+       "of": 196,
+       "location_ns": 13919503543
+      }
+     ],
+     "ring_span_ns": 73256622115
+    }
+   ],
+   "projection": "ring 23's unit-1 span 64537963483 ns as every ring's bound, about 130 s; missed: under contention ring 23 took 73256622115 ns",
+   "exit": 124,
+   "wall_ns": 180003943578,
+   "peak_rss_kib": 107484
+  },
+  "3": {
+   "rings": [],
+   "exit": 124,
+   "wall_ns": 180003583126,
+   "peak_rss_kib": 50604
+  }
+ },
+ "finding": "on 18 of 24 rings every frame reads EMPTY on the training passage, the fibre emptying at observation 4 to 13 of 196; adding training passages can only remove survivors, so those rings stay empty on the full training set. Rings 5, 8, 19, 20, 21 and 22 are UNRESOLVED: location ran past two fixed 180 s deadlines (no visited-work bound). The refusal rule is not yet decided on every ring.",
+ "next": "location with a declared work ceiling returning a typed unresolved result, reviewed before source; no deadline raised"
+}

@@ -109,9 +109,26 @@ pub(crate) struct FiniteContactSpans {
     solve_columns: usize,
     loaded_phase_bounds: Vec<LoadedPhaseBound>,
     junction_element_bound: Rat,
+    /// The displacement `u_a` each contact holds across the commit (the cut's change; the
+    /// continuation keeps it exactly), read by the commit's held-state certificate
+    /// (`Constitution::certify_held_growth`); `None` until the cut supplies it.
+    held_displacements: Option<Vec<Vec<Rat>>>,
 }
 
 impl FiniteContactSpans {
+    /// [definition; agent-inferred, October 11; the library endgame record's F9] **The displacements the
+    /// commit holds**, one per contact, from the cut's change (`state[0]`): the state the held-state
+    /// energy certificate reads (Lean `Holon/Deposition.held_committed_energy_bound`).
+    pub(crate) fn holding(mut self, displacements: Vec<Vec<Rat>>) -> Self {
+        self.held_displacements = Some(displacements);
+        self
+    }
+
+    /// The displacements the commit holds, when the cut supplied them.
+    pub(crate) fn held_displacements(&self) -> Option<&[Vec<Rat>]> {
+        self.held_displacements.as_deref()
+    }
+
     pub(crate) fn of(
         operands: &Operands,
         opened_at: usize,
@@ -258,6 +275,7 @@ impl FiniteContactSpans {
             solve_columns,
             loaded_phase_bounds,
             junction_element_bound: junction_element,
+            held_displacements: None,
         })
     }
 

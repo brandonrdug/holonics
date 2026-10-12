@@ -1,0 +1,24 @@
+Globe receiver (L7), host runs. Isolated CARGO_TARGET_DIR in the worktree's .local/target; CARGO_BUILD_JOBS=5;
+--test-threads=4. Peak resident set: not measured (no GNU time on the host); the runs build one crate and
+run 14 to 16 small exact tests.
+
+build0  fresh-target `cargo test -p holonics --lib --no-run` at b4c094aa6: unmeasured before launch,
+        deadline 1800 s, measured 48.6 s wall (71.8 s user).
+run1    build + `globe factor characteristic` filter: deadline 300 s, measured 40,689 ms, exit 101:
+        30 passed, 1 failed (the factorization fixture's own sign: (1 − s)(s − 1) has leading −1, so the
+        product's leading is −3, not 3); every globe and port test passed. The fixture was corrected, the law
+        unchanged.
+run2    same filter after the fixture fix: deadline 300 s, measured 5,213 ms, exit 0, 14 passed in 0.05 s
+        (TESTS_RUN2.txt; the filter also matched one unrelated "characteristic" test).
+gate    `bash tools/gate.sh`: deadline 1200 s, measured 54,282 ms, exit 0:
+        check 13,952 ms; guard-lints 19,050 ms; guard-doctests 21,275 ms.
+rebased tree (6b9806adc on ea6644030): the lib-test target does not compile, for a base cause outside this
+        owner: physics/fluid/medium/tests.rs:388 calls chain.holon().unwrap() while L5a's HolonLaw makes
+        WaveChain::holon() return &Holon (same line at the integration tip 8dd989545). Library guard lints
+        pass (12,188 ms); `cargo check --workspace --all-targets` fails only at that line (13,630 ms).
+run3    detached verification worktree at 060eecfec (my owners' source identical to the rebased commit's)
+        plus the C8 re-charting test, fresh target: deadline 900 s, measured 38,963 ms, exit 0, 40 passed
+        (TESTS_RUN3.txt): globe, port, factorization, C8, and the characteristic_polynomial callers
+        (Floquet::of's 24 Floquet tests, the minimal polynomial, the half-plane/inertia agreement).
+gate    same worktree: deadline 1200 s, measured 68,425 ms, exit 0:
+        check 17,880 ms; guard-lints 24,569 ms; guard-doctests 25,970 ms.

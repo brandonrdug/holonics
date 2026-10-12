@@ -162,10 +162,16 @@ impl PhysicalReceiver<'_> {
             j.admit_ticks(phases.junction_steps())?;
             j.opened(&word)
         }).transpose()?;
-        word.run(phases.junction_steps())?;
-        let held_response = held.as_ref().zip(held_opening.as_ref())
-            .map(|(j,opened)| j.advanced_with_station_response(&word,opened,&phases,
-                j.station_response_budget())).transpose()?;
+        // The held columns advance in the Word's live ticks (`run_with_station_response`); with no
+        // held variation the Word simply runs.
+        let held_response = match held.as_ref().zip(held_opening.as_ref()) {
+            Some((j, opened)) => Some(j.run_with_station_response(&mut word, opened, &phases,
+                j.station_response_budget())?),
+            None => {
+                word.run(phases.junction_steps())?;
+                None
+            }
+        };
         let (next_held, station_response) = match held_response {
             Some((next,response)) => (Some(next),Some(response)),
             None => (None,None),

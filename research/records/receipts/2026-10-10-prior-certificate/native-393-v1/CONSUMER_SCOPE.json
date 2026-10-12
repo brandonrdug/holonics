@@ -1,0 +1,16 @@
+{
+ "scope": "Host Reference atomic producing-comparison identity and prior certificate; isolated continuation baseline obligation.",
+ "expected_failure_test": "hnn::reference::continuation::reached_contact_storage_reacts_together_and_reenters_on_actual_support",
+ "expected_suite_inventory": {
+  "baseline": 1208,
+  "repaired": 1209
+ },
+ "no_baseline_provenance_assumption_from_P5": true,
+ "source_bound_consumer_assertions": [
+  "Port: replaced A refuses before and after B publishes; exact constitution and ledger equality; B deposits; A remains discardable.",
+  "Constitution: a staged prior-moving A is replaced by B; A refuses before forming candidate, constitution and ledger equal; B deposits and advances commit.",
+  "Receiving: each candidate certificate is read from actual compared window; selected successor is exactly moved or held constitution; complete map/carry/released tail identity asserted at each entry.",
+  "Passage: version3 restores target phases with no staged handle; restored identity None does not authorize an old staged handle.",
+  "Exact continuation failing assertion: some material movement is Factor(0) with a nonzero form entry."
+ ]
+}

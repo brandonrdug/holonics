@@ -1,0 +1,20 @@
+build exit 0 wall_ms 7345
+a_change_moves_at_most_one_hop_per_tick exit 0 wall_ms 1109
+a_pulse_from_rest_never_makes_vorticity exit 0 wall_ms 14
+a_pulse_reaches_one_hop_per_turn exit 0 wall_ms 55
+a_tick_beyond_the_courant_bound_is_refused exit 0 wall_ms 5
+helicity_is_read_and_the_shears_keep_it exit 0 wall_ms 451
+ideal_flow_books_its_work_and_kelvin_reads_the_lamb_flux exit 0 wall_ms 84
+the_balance_closes_every_tick_and_the_heat_reaches_the_thermal_port exit 0 wall_ms 107
+the_complex_fibre_keeps_its_signed_exchange exit 0 wall_ms 918
+the_medium_drives_a_ring_through_its_pressure_port exit 0 wall_ms 37
+the_torus_closes_and_its_colours_partition_the_cells exit 0 wall_ms 8
+the_whole_midpoint_reaches_every_vertex_in_one_tick exit 0 wall_ms 91
+physics:: exit 0 wall_ms 1406 test result: ok. 149 passed; 0 failed; 0 ignored; 0 measured; 1123 filtered out; finished in 1.40s
+holon::parametron exit 0 wall_ms 5 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1267 filtered out; finished in 0.00s
+holarchy exit 0 wall_ms 10751 test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 1213 filtered out; finished in 10.72s
+hnn::tests::floquet exit 0 wall_ms 4384 test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 1248 filtered out; finished in 4.38s
+gate exit 0 wall_ms 22836
+gate check: ok (3855 ms)
+gate guard-lints: ok (10258 ms)
+gate guard-doctests: ok (8717 ms)

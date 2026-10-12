@@ -1,0 +1,5 @@
+e730dbd4957a39ba9caa1f13c2a60a994d346755d883352266d5d2e61726170b  -
+c609a5c76a4bc5458e1587429c641f4974a55b43538a1beaa321ac0374cd7be8  crates/holonics/src/hnn/constitution.rs
+704f7b8bb15f3ae17e9115563de6791bcf29aa219694278b10d2f900031a1157  crates/holonics/src/hnn/reference/continuation.rs
+a6364fbc7508ac5fdebfe37d5b3226d73fa991f9396863d158db4a5fe64a0474  crates/holonics/src/hnn/word/continuation.rs
+cdd5b5ce9ae2e819dfa6246e2089a567f1d0773c2e38ffbde06261c6c993d291  crates/holonics/src/hnn/word/finite_gain.rs

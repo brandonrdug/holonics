@@ -34,10 +34,22 @@
 //!
 //! [definition] **The host's bookkeeping is the reference's** (`holonics::hnn::reference`): the
 //! pending capacity, the kept read at its commit, the arrived operand of the first law, the aeon's
-//! clock law (the carry-out, keys only between `close_aeon` and the next ingest), the budget stop,
-//! each receipt's work, and the state's bits (the kept charts' bits read from the host's mirror of
+//! clock law (the carry-out, keys only between `close_aeon` and the next ingest), the budget's
+//! answer (`Constitution::deposited_within` forgets where a successor exceeds `B_Θ`; a deposit no
+//! forgetting fits is refused and nothing stops), each receipt's work, and the state's bits (the kept charts' bits read from the host's mirror of
 //! the card's store). The exposure is the reference's protocol over this port
 //! (`holonics::hnn::reference::expose`).
+//!
+//! [definition; agent-inferred, October 11; device debt #76; the prior certificate record §2] **The
+//! deposit is the reference's law, carried out on the card** (`holonics::hnn::reference::{
+//! ArrivedComparison, Successors}`): the arrived window bound by the staged handle its compare
+//! produced (a replaced window is refused before any successor is formed); the successors through the
+//! checked publication (the moving pass, and the held one where a located receiving prior moved);
+//! the arrived targets re-read on the card at each successor's published loci in the same producing
+//! context (the tree mirror moved once, both successors carrying the same tree, and the predecessor's
+//! kept charts restored before the second read); the reference's admission deciding with the
+//! certificate attached whichever branch wins; and only the admitted successor's words, charts and
+//! reading committed. On any refusal the predecessor's tree and chart mirrors are restored.
 
 use std::cell::Cell;
 use std::collections::BTreeMap;
@@ -50,31 +62,36 @@ use holonics::compression::landmark::context::{
     LandmarkDeclaration, Landmarks, Letter, code_length,
 };
 use holonics::hnn::constitution::{
-    CAMPAIGN_ONE_BUDGET, Carrier, DepositReading, LandmarkStep, LinearLocus, gamma_length,
+    CAMPAIGN_ONE_BUDGET, Carrier, LandmarkStep, LinearLocus, LinearStep, gamma_length,
 };
-use holonics::hnn::keys::{self, KeyLocation};
+use holonics::hnn::keys;
 use holonics::hnn::encoding::Encoded;
 use holonics::hnn::moment::{Ingested, SourceCapacity};
 use holonics::hnn::pending::Against;
 use holonics::hnn::port::{
-    Census, Deposit, ExecutionPort, Handle, MomentId, PendingId, PortReceipt, Pullback,
-    ReceiptDetail, StagedId, Transpose, port_receipt, release_width, resonance_reading,
+    Census, CompareReturn, Deposit, DepositReturn, Emission, ExecutionPort, Handle, IngestReturn,
+    Issuer, MomentId, PendingId, PortReceipt, Pullback, ReceiptDetail, ReleaseReturnOf, StagedId,
+    Transpose, CloseAeonOperation, CloseAeonReturn, DiscardOperation, DiscardReturn,
+    LocateKeysOperation, LocateKeysReturn, RefineOperation, RefineReturn, ReturnCapability,
+    TrustedBackend, WordReturn, port_receipt, release_width, resonance_reading,
     source_order, stepped, wrote_all,
 };
 use holonics::hnn::propagation::path_attenuation;
 use holonics::hnn::ratio::{HolonRatio, PhaseRatio};
 use holonics::hnn::receiving::faces_of_splits;
 use holonics::hnn::reference::{
-    BudgetStop, ChartTally, ComparePhase, Cut, Declared, ExposedResident, Exposure, Reception,
-    WallTimes, carry_bits, compare_phase, compose, expose, expose_from, window_code_length,
+    ArrivedComparison, ArrivedReading, ChartTally, ComparePhase, Cut, Declared, ExposedResident,
+    Exposure, Reception, Successor, Successors, WallTimes, carry_bits, compose, expose,
+    expose_from, window_code_length,
 };
-use holonics::hnn::retention::{Diamond, aeon_readings, collapse, contained, retained, separator};
+use holonics::hnn::retention::{
+    Diamond, aeon_readings, collapse_carrying, contained, retained, separator,
+};
 use holonics::hnn::{
     Absorption, ActiveAddress, AeonBoundary, ChartKey, ChartReading, Constitution,
     ConstitutionRead, Current, Faces, Field, HnnError, Locus, PendingRatio, ReceivingPhases,
     ReceptionCarry, SourceMoment,
 };
-use holonics::navigator::Clock;
 use holonics::ratio::Rat;
 use holonics::ratio::algebraic::ExactInterval;
 use holonics::ratio::work::ExactWork;
@@ -234,24 +251,22 @@ impl PendingSlot<'_> {
     }
 }
 
-/// The first law's arrived operand (the reference's `Arrived`), with its counts on the card.
+/// [definition; agent-inferred, October 11; device debt #76] **The first law's arrived operand**
+/// (the reference's `Arrived`): the compared window the reference's owner keeps
+/// ([`ArrivedComparison`]: the pending ratio, its targets, the target phases its compare read and the
+/// staged handle it produced), with its counts on the card and its opening.
 struct Arrived<'c> {
-    ratio: PendingRatio,
-    targets: Vec<usize>,
+    comparison: ArrivedComparison,
     moment: MomentSnapshot<'c>,
     /// The opening the compared word opened on, so the successor's re-read opens on it too.
     opening: CardOpening<'c>,
 }
 
 impl Arrived<'_> {
+    /// The compared window's bits (its target phases included, as the reference counts them) and
+    /// the opening's.
     fn bits(&self) -> u64 {
-        self.ratio.bits()
-            + self.opening.bits()
-            + self
-                .targets
-                .iter()
-                .map(|target| BigInt::from(*target).bits() + 1)
-                .sum::<u64>()
+        self.comparison.bits() + self.opening.bits()
     }
 }
 
@@ -274,14 +289,15 @@ pub struct Mounted<'c> {
     moments: BTreeMap<MomentId, MomentSlot<'c>>,
     pending: BTreeMap<PendingId, PendingSlot<'c>>,
     staged: BTreeMap<StagedId, Deposit>,
-    next: u64,
+    /// The issuance the host reference shares (`holonics::hnn::port::Issuer`): the card's handles
+    /// carry this occurrence and are admitted on no other resident (G14).
+    issuer: Issuer,
     admitted: Vec<ReceivingPhases>,
     parametric: ClockLift,
     aeon: AeonState,
     ledger: EnclosedLedger,
     arrived: Option<Arrived<'c>>,
     released_bits: u64,
-    stop: Option<BudgetStop>,
     tally: ChartTally,
     wall: WallTimes,
     publication: Rc<Publication<'c>>,
@@ -323,9 +339,8 @@ impl<'c> Mounted<'c> {
         self.traffic.set(traffic);
     }
 
-    fn fresh(&mut self) -> u64 {
-        self.next += 1;
-        self.next
+    fn fresh<H: holonics::hnn::port::Issued>(&mut self) -> Result<H, HnnError> {
+        self.issuer.issue()
     }
 
     /// Share the tree's wall time by part with the port (exterior).
@@ -343,6 +358,13 @@ impl<'c> Mounted<'c> {
 
     /// The exact bits of the resident's state, as the reference counts them (the kept charts' bits
     /// read from the host's mirror of the card's store).
+    ///
+    /// [definition; agent-inferred, October 11; device debt #76] The reference also counts a
+    /// receiving codec chart, a participating World and its model, a charted current's error
+    /// enclosure and a held contact variation (`Resident::state_bits`). Only the reference's own
+    /// methods outside the execution port set them (`Resident`'s World, receiving-view and
+    /// held-variation consumers; a port refine clears the error enclosure), and the card's port
+    /// holds none of them, so at every state the card reaches they are zero on both.
     fn bits(&self) -> u64 {
         let lift: u64 = self
             .current
@@ -464,23 +486,24 @@ impl<'c> Mounted<'c> {
         ))
     }
 
-    /// **The arrived targets' code length at a publication**: a word on the card at the arrived
-    /// ratio's operands, its wave's faces with the tree of the constitution the publication
-    /// publishes (a deposit's successor, or the resident's own) at the targets' addresses, compared
-    /// with the targets; and the charts' readings.
-    fn arrived_code_length(
+    /// **The arrived targets read at a publication**: a word on the card at the arrived ratio's
+    /// operands, its wave's faces with the tree of the constitution the publication publishes (a
+    /// deposit's successor, or the resident's own) at the targets' addresses, read by the
+    /// reference's owner ([`ArrivedComparison::read`]: the population's code and the Holon ratio
+    /// against the stored target phases); and the charts' readings.
+    fn arrived_reading(
         &mut self,
         publication: &Rc<Publication<'c>>,
         successor: Option<&Constitution>,
         card: &'c Card,
-    ) -> Result<(ExactInterval, Vec<ChartReading>), HnnError> {
+    ) -> Result<(ArrivedReading, Vec<ChartReading>), HnnError> {
         let arrived = self.arrived.take().ok_or(HnnError::Shape {
             what: "the arrived targets a staged deposit was compared on",
             expected: 1,
             found: 0,
         })?;
         let read = self.execute(
-            &arrived.ratio,
+            arrived.comparison.ratio(),
             &arrived.moment,
             publication,
             card,
@@ -489,12 +512,15 @@ impl<'c> Mounted<'c> {
         let constitution = successor.unwrap_or(&self.constitution);
         let tree = self.tree.as_mut();
         let result = read.and_then(|(word, wave)| {
-            let (against, _, _) =
-                tree_against(tree, constitution, &arrived.ratio, &wave, &arrived.targets)?;
-            let scored = arrived
-                .ratio
-                .scored(constitution, &against, &arrived.targets)?;
-            Ok((window_code_length(&scored.model)?, word.readings))
+            let comparison = &arrived.comparison;
+            let (against, _, _) = tree_against(
+                tree,
+                constitution,
+                comparison.ratio(),
+                &wave,
+                comparison.targets(),
+            )?;
+            Ok((comparison.read(constitution, against)?, word.readings))
         });
         self.arrived = Some(arrived);
         result
@@ -507,9 +533,6 @@ impl ExposedResident for Mounted<'_> {
     }
     fn constitution(&self) -> &Constitution {
         &self.constitution
-    }
-    fn stopped(&self) -> Option<&BudgetStop> {
-        self.stop.as_ref()
     }
     fn moment(&self, id: &MomentId) -> Option<&SourceMoment> {
         self.moments.get(id).map(|moment| &moment.host)
@@ -554,9 +577,22 @@ pub struct Resident<'c> {
     traffic: Rc<Cell<Traffic>>,
     layouts: Rc<Cell<Option<(Layout, Layout)>>>,
     tree_times: Rc<Cell<TreeTimes>>,
+    /// The application's declaration that this card's arithmetic is trusted (G14 §4).
+    trusted: Option<TrustedBackend>,
 }
 
 impl<'c> Resident<'c> {
+    /// [definition; agent-inferred, October 11; the enforcement record §4] **The application declares
+    /// this card backend trusted**: its residents' issuers stage the deposits of its comparisons. The
+    /// card's arithmetic is trusted, not checked; the GPU suite's exact host and card lockstep is its
+    /// parity evidence.
+    pub fn trusted(self, declaration: TrustedBackend) -> Self {
+        Self {
+            trusted: Some(declaration),
+            ..self
+        }
+    }
+
     /// Campaign 1's declarations on a card: `B_Θ = 2^33` and a pending capacity of 64 (the
     /// reference's), every locus's step certified at its deposit.
     pub fn campaign_one(card: &'c Card) -> Self {
@@ -574,6 +610,7 @@ impl<'c> Resident<'c> {
             traffic: Rc::new(Cell::new(Traffic::default())),
             layouts: Rc::new(Cell::new(None)),
             tree_times: Rc::new(Cell::new(TreeTimes::default())),
+            trusted: None,
         }
     }
 
@@ -638,8 +675,10 @@ impl<'c> Resident<'c> {
         field: &Field,
         current: &Current,
         constitution: Constitution,
-        carry: ReceptionCarry,
+        carry: holonics::hnn::DeclaredCarry,
     ) -> Result<Mounted<'c>, HnnError> {
+        // A declared carried end (G14): this mount binds nothing between current, material and carry.
+        let carry = carry.carry().clone();
         if !matches!(self.reception, Reception::Carry(_)) || !carry.fits(field) {
             return Err(HnnError::ContinuingState {
                 what: "a carried end mounted at rest or of another field's shape",
@@ -752,7 +791,12 @@ impl<'c> Resident<'c> {
             moments: BTreeMap::new(),
             pending: BTreeMap::new(),
             staged: BTreeMap::new(),
-            next: 0,
+            // The application's declaration at the port's construction ([`Resident::trusted`]):
+            // without it the card's comparisons are candidates and stage nothing (G14 §4).
+            issuer: match &self.trusted {
+                Some(declaration) => Issuer::trusted(declaration)?,
+                None => Issuer::mounted()?,
+            },
             admitted,
             parametric,
             aeon: AeonState {
@@ -765,7 +809,6 @@ impl<'c> Resident<'c> {
             ledger: EnclosedLedger::new(),
             arrived: None,
             released_bits: 0,
-            stop: None,
             tally: ChartTally::new(field),
             wall: WallTimes::default(),
             publication: Rc::new(publication),
@@ -808,11 +851,11 @@ fn tree_against(
     let trees = faces_of_splits(declaration, &splits, phases.grain())?;
     let complete = completing.elapsed();
     let combining = Instant::now();
-    let faces = phases.combine(wave, &trees)?;
+    let against = ratio.against_trees(wave, trees)?;
     tree.completed(complete, combining.elapsed());
     let transfer = tree.times().transfer - before;
     Ok((
-        Against { faces, trees },
+        against,
         start.elapsed() - transfer,
         transfer,
     ))
@@ -845,6 +888,7 @@ impl<'c> Resident<'c> {
         kept: Option<KeptRead<'c>>,
         target: &Encoded,
         field: &Field,
+        capability: ReturnCapability,
     ) -> Result<Compared<'c>, HnnError> {
         let classes: Vec<usize> = target.classes_read().collect();
         let targets = classes.as_slice();
@@ -898,7 +942,8 @@ impl<'c> Resident<'c> {
             scored,
             holon,
             covector,
-        } = compare_phase(field, &resident.constitution, ratio, against, target)?;
+            comparison,
+        } = capability.prepare(field, &resident.constitution, ratio, &slot.opening.host(), against, target)?;
         resident.constitution.receiving_map(phases.ring()).ok_or(
             HnnError::MissingReceivingMap {
                 ring: phases.ring(),
@@ -928,37 +973,36 @@ impl<'c> Resident<'c> {
             traffic.return_count += 1;
         });
         word.word.octets = 0;
-        let back = readout::word_return(
-            &word.word.plan,
-            &publication.loci,
-            &word.word.record,
-            &reverse,
-            source,
-        );
+        // The card's return, issued under the capability its port's compare lent and bound to the
+        // material, pending read and opening the word ran on (G14 §4).
+        let back = WordReturn::issued(
+            readout::word_return(
+                &word.word.plan,
+                &publication.loci,
+                &word.word.record,
+                &reverse,
+                source,
+            ),
+            &comparison,
+        )?;
         wall.pull_back = start.elapsed();
         let start = Instant::now();
-        let (pullback, deposit) = compose(
-            field,
-            &resident.constitution,
-            ratio,
-            &slot.opening.host(),
-            &back,
-            targets,
-            &scored.steps,
-        )?;
+        let (pullback, deposit) = compose(&back, &comparison)?;
+        // Staged under the card resident's own occurrence (G14 §3): no other resident publishes it.
+        let deposit = resident.issuer.stage(deposit)?;
         wall.compose = start.elapsed();
         let code_length = window_code_length(&scored.model)?;
         let order = source_order(field, ratio.anchor(), ratio.moment().cells());
         let mut work = ExactWork::nothing();
         wrote_all(&mut work, covector.logits().iter().flatten());
-        wrote_all(&mut work, back.opening.iter().flatten());
+        wrote_all(&mut work, back.opening().iter().flatten());
         let detail = ReceiptDetail::Compare {
             code_length: code_length.clone(),
             excess: holon.excess(),
             windings: holon.phases().iter().map(PhaseRatio::winding).collect(),
             residual,
             reached: deposit.loci(),
-            released: back.released.clone(),
+            released: back.released().clone(),
             tree: scored.tree,
             tree_grain,
             model: scored.model,
@@ -1032,13 +1076,10 @@ impl<'c> ExecutionPort for Resident<'c> {
         resident: &mut Mounted<'c>,
         moment: Option<&MomentId>,
         cells: &Encoded,
-    ) -> Result<
-        (
-            MomentId,
-            InteractionReturn<Ingested, (), (), Vec<ReceivingPhases>, PortReceipt>,
-        ),
-        HnnError,
-    > {
+    ) -> Result<(MomentId, IngestReturn), HnnError> {
+        if let Some(moment) = moment {
+            resident.issuer.admit(moment)?;
+        }
         if resident.aeon.awaiting {
             return Err(HnnError::AeonAwaitingClose);
         }
@@ -1069,7 +1110,7 @@ impl<'c> ExecutionPort for Resident<'c> {
                 });
             }
             None => {
-                let id = MomentId(resident.fresh());
+                let id: MomentId = resident.fresh()?;
                 let card =
                     ResidentMoment::open(self.card, &field, &resident.current).map_err(device)?;
                 resident.moments.insert(
@@ -1221,12 +1262,9 @@ impl<'c> ExecutionPort for Resident<'c> {
         let order = source_order(&field, resident.current.lift(), n);
         Ok((
             id,
-            InteractionReturn {
-                forward: Component::Present(ingested),
-                pullback: Component::Absent("ingestion produces no covector"),
-                deposit: Component::Absent("ingestion deposits nothing"),
-                order: Component::Present(order),
-                phases: Component::Absent("nothing is read at ingest"),
+            IngestReturn {
+                forward: ingested,
+                order,
                 receipt: port_receipt(&ticks, &Rat::one(), work, detail)?,
             },
         ))
@@ -1237,10 +1275,7 @@ impl<'c> ExecutionPort for Resident<'c> {
         resident: &mut Mounted<'c>,
         crib: &Encoded,
         offset: usize,
-    ) -> Result<
-        InteractionReturn<KeyLocation, (), Vec<Option<Clock>>, Vec<ReceivingPhases>, PortReceipt>,
-        HnnError,
-    > {
+    ) -> Result<LocateKeysReturn, HnnError> {
         if !resident.aeon.keys_admitted {
             return Err(HnnError::KeysNotAdmitted);
         }
@@ -1310,7 +1345,9 @@ impl<'c> ExecutionPort for Resident<'c> {
             order: Component::Present(order),
             phases: Component::Absent("nothing is read when keys are located"),
             receipt: port_receipt(&zero_ticks(&field), &Rat::one(), work, detail)?,
-        })
+        }
+        .issued::<LocateKeysOperation>()
+        .map_err(holonics::holon::HolonError::from)?)
     }
 
     fn refine(
@@ -1319,12 +1356,10 @@ impl<'c> ExecutionPort for Resident<'c> {
         moment: &MomentId,
         phases: &ReceivingPhases,
     ) -> Result<
-        (
-            PendingId,
-            InteractionReturn<Faces, (), (), Vec<ReceivingPhases>, PortReceipt>,
-        ),
+        (PendingId, RefineReturn),
         HnnError,
     > {
+        resident.issuer.admit(moment)?;
         if resident.pending.len() >= self.pending_capacity {
             return Err(HnnError::PendingCapacity {
                 capacity: self.pending_capacity,
@@ -1439,7 +1474,7 @@ impl<'c> ExecutionPort for Resident<'c> {
         };
         resident.wall.refine_read += read;
         resident.wall.release += start.elapsed();
-        let id = PendingId(resident.fresh());
+        let id: PendingId = resident.fresh()?;
         resident.pending.insert(
             id,
             PendingSlot {
@@ -1465,22 +1500,22 @@ impl<'c> ExecutionPort for Resident<'c> {
                 order: Component::Present(order),
                 phases: Component::Present(vec![phases.clone()]),
                 receipt,
-            },
+            }
+            .issued::<RefineOperation>()
+            .map_err(holonics::holon::HolonError::from)?,
         ))
     }
 
-    fn compare(
+    fn compare_issued(
         &self,
         resident: &mut Mounted<'c>,
         pending: PendingId,
         target: &Encoded,
-    ) -> Result<
-        (
-            StagedId,
-            InteractionReturn<HolonRatio, Pullback, Deposit, Vec<ReceivingPhases>, PortReceipt>,
-        ),
-        HnnError,
-    > {
+        capability: ReturnCapability,
+    ) -> Result<(StagedId, CompareReturn), HnnError> {
+        // The loan is for this exact handle, read before any slot is admitted, read or changed.
+        capability.admits(&pending)?;
+        resident.issuer.admit(&pending)?;
         let field = resident.field.clone();
         let slot = resident
             .pending
@@ -1506,7 +1541,7 @@ impl<'c> ExecutionPort for Resident<'c> {
             .remove(&pending)
             .expect("the slot was read");
         let kept = slot.kept.take();
-        match self.compared(resident, &slot, kept, target, &field) {
+        match self.compared(resident, &slot, kept, target, &field, capability) {
             Ok((holon, pullback, deposit, receipt, order, phases, wall, code_length)) => {
                 let PendingSlot {
                     ratio,
@@ -1516,22 +1551,23 @@ impl<'c> ExecutionPort for Resident<'c> {
                 } = slot;
                 resident.ledger.arrive(code_length, targets.len() as u64);
                 resident.wall = add(resident.wall, wall);
-                let id = StagedId(resident.fresh());
+                let id: StagedId = resident.fresh()?;
                 resident.staged.insert(id, deposit.clone());
+                // The compared window, its target phases and its staged handle (the reference's
+                // owner), so the deposit re-reads and certifies on its own window only.
                 resident.arrived = Some(Arrived {
-                    ratio,
-                    targets,
+                    comparison: ArrivedComparison::compared(ratio, targets, &holon, id),
                     moment,
                     opening,
                 });
                 Ok((
                     id,
-                    InteractionReturn {
-                        forward: Component::Present(holon),
-                        pullback: Component::Present(pullback),
-                        deposit: Component::Present(deposit),
-                        order: Component::Present(order),
-                        phases: Component::Present(vec![phases]),
+                    CompareReturn {
+                        forward: holon,
+                        pullback,
+                        deposit,
+                        order,
+                        phases: vec![phases],
                         receipt,
                     },
                 ))
@@ -1547,15 +1583,8 @@ impl<'c> ExecutionPort for Resident<'c> {
         &self,
         resident: &mut Mounted<'c>,
         staged: StagedId,
-    ) -> Result<
-        InteractionReturn<(), (), DepositReading, Vec<ReceivingPhases>, PortReceipt>,
-        HnnError,
-    > {
-        if resident.stop.is_some() {
-            return Err(HnnError::DepositsStopped {
-                commit: resident.constitution.commit(),
-            });
-        }
+    ) -> Result<DepositReturn, HnnError> {
+        resident.issuer.admit(&staged)?;
         let slot = resident
             .staged
             .get(&staged)
@@ -1563,105 +1592,31 @@ impl<'c> ExecutionPort for Resident<'c> {
                 handle: Handle::Staged(staged),
             })?;
         let field = resident.field.clone();
-        if resident.arrived.is_none() {
-            return Err(HnnError::Shape {
-                what: "the arrived targets a staged deposit was compared on",
-                expected: 1,
-                found: 0,
-            });
-        }
+        // The deposition step's operand: the arrived targets, re-read at the successor.
+        let arrived = resident.arrived.as_ref().ok_or(HnnError::Shape {
+            what: "the arrived targets a staged deposit was compared on",
+            expected: 1,
+            found: 0,
+        })?;
+        // The deposit's own compared window, bound by identity before any successor is formed (the
+        // reference's): a staged deposit whose window a later compare replaced is refused.
+        arrived.comparison.binds(staged)?;
         let start = Instant::now();
         // The budget reads the resident's retention, as the host's (record B §8).
         let retention = retained(&field, &resident.admitted, self.reception.opens());
-        let (next, reading) = match resident.constitution.deposited_within(slot, &retention) {
-            Ok(published) => published,
-            Err(refusal @ HnnError::ConstitutionBudget { .. }) => {
-                resident.staged.remove(&staged);
-                if let HnnError::ConstitutionBudget {
-                    bits,
-                    budget,
-                    commit,
-                    loci,
-                } = &refusal
-                {
-                    resident.stop = Some(BudgetStop {
-                        bits: *bits,
-                        budget: *budget,
-                        commit: *commit,
-                        loci: loci.clone(),
-                    });
+        // The checked publication's successors, the reference's owner (`Successors::of`): the
+        // moving pass, and the held successor where a located receiving prior moved. A successor no
+        // forgetting fits under `B_Θ` is refused and its staged deposit discarded, as the host's.
+        let successors =
+            match Successors::of(&resident.constitution, slot, &retention, &resident.issuer) {
+                Ok(successors) => successors,
+                Err(refusal @ HnnError::ConstitutionBudget { .. }) => {
+                    resident.staged.remove(&staged);
+                    return Err(refusal);
                 }
-                return Err(refusal);
-            }
-            Err(refusal) => return Err(refusal),
-        };
+                Err(refusal) => return Err(refusal),
+            };
         let deposited = start.elapsed();
-        // The normal laws' prox steps on the card, read against the host's successor (campaign
-        // 2), when the mirror runs (the GPU suite's parity tests; not the exposure's path): each
-        // linear locus the deposit steps once, its first step at the locus (so nothing was staged
-        // before it); a step the card's words cannot carry is declined, and every step is counted.
-        let start = Instant::now();
-        if let Some(mirror) = &self.normal_mirror {
-            let mut tally = mirror.get();
-            let mut once: BTreeMap<LinearLocus, usize> = BTreeMap::new();
-            for step in slot.linear() {
-                *once.entry(step.locus).or_default() += 1;
-            }
-            for step in slot.linear() {
-                if once[&step.locus] != 1 {
-                    tally.repeated += 1;
-                    continue;
-                }
-                let locus = step.locus.locus();
-                let moved = reading.charts.iter().any(|(at, chart)| {
-                    *at == locus
-                        && chart
-                            .prior
-                            .as_ref()
-                            .is_some_and(|read| read.to != read.from)
-                });
-                if moved {
-                    tally.moved += 1;
-                    continue;
-                }
-                let (Some(before), Some(after)) = (
-                    normal_law(&resident.constitution, step.locus),
-                    normal_law(&next, step.locus),
-                ) else {
-                    tally.lawless += 1;
-                    continue;
-                };
-                let released: Vec<(Carrier, usize, Rat)> = reading
-                    .released
-                    .iter()
-                    .filter(|(at, ..)| *at == locus)
-                    .map(|(_, carrier, entry, residual)| (*carrier, *entry, residual.clone()))
-                    .collect();
-                // The normal law's certified step at the locus (zero where its alignment certified
-                // none; the locus's factor families step beside it).
-                let certified = reading.linear_step(locus);
-                // The receiving map steps in its class metric (the host's
-                // `receiving_metric_samples`): the mirror reads the same samples.
-                let metric = match step.locus {
-                    holonics::hnn::constitution::LinearLocus::Receiving(_) => {
-                        holonics::hnn::constitution::receiving_metric_samples(&step.samples)
-                    }
-                    _ => None,
-                };
-                tally.count(normal_deposit_on_card(
-                    self.card,
-                    before,
-                    after,
-                    metric.as_deref().unwrap_or(&step.samples[..]),
-                    &certified,
-                    resident.constitution.lattice(locus)?,
-                    gamma_length(resident.constitution.clock(locus) + 1),
-                    &released,
-                )?);
-            }
-            mirror.set(tally);
-        }
-        let normal_deposit = start.elapsed();
         let tree_steps: Vec<(Vec<Letter>, usize)> =
             resident.tree.as_ref().map_or_else(Vec::new, |(ring, _)| {
                 slot.landmarks()
@@ -1670,6 +1625,12 @@ impl<'c> ExecutionPort for Resident<'c> {
                     .map(|step| (step.address.clone(), step.class))
                     .collect()
             });
+        // The normal-law mirror reads the deposit's linear steps against the admitted successor.
+        let linear: Vec<LinearStep> = if self.normal_mirror.is_some() {
+            slot.linear().to_vec()
+        } else {
+            Vec::new()
+        };
         // The tree and warm charts are physical mirrors. Keep only this call's predecessor until
         // every successor read succeeds; a late carrier refusal must not advance either mirror.
         let chart_before = resident.store.before_trial();
@@ -1690,9 +1651,19 @@ impl<'c> ExecutionPort for Resident<'c> {
                         .ok_or(HnnError::Realization {
                             what: "the host's landmark tree at the predecessor",
                         })?;
-                let host = next.landmarks(*ring).ok_or(HnnError::Realization {
+                let host = successors.moved().landmarks(*ring).ok_or(HnnError::Realization {
                     what: "the host's landmark tree at the successor",
                 })?;
+                // The two successors differ only by the located priors' moves (`Successors`), so
+                // the one mirror holds the tree both are re-read on.
+                if successors
+                    .held()
+                    .is_some_and(|held| held.landmarks(*ring) != Some(host))
+                {
+                    return Err(HnnError::Realization {
+                        what: "the held successor's landmark tree against the moved successor's",
+                    });
+                }
                 let (mut nodes, mut dyadic) = (Vec::new(), Vec::new());
                 for (address, class) in steps {
                     let (touched, cells) = before.touched(address, *class)?;
@@ -1718,17 +1689,113 @@ impl<'c> ExecutionPort for Resident<'c> {
             }
             let tree_deposit = start.elapsed();
             let start = Instant::now();
-            // The successor's loci on the card (the moved words), then the arrived re-read on them.
-            let successor = Rc::new(Publication::publish(
-                self.card,
-                Loci::of(&field, &next)?,
-                Some(&resident.publication),
-            )?);
-            let octets = successor.octets as u64;
-            resident.count(|traffic| traffic.publications += octets);
-            let (reread, readings) =
-                resident.arrived_code_length(&successor, Some(&next), self.card)?;
+            // [definition; agent-inferred, October 11; device debt #76] **The admission on the
+            // card** (the reference's `Successors::admitted`): each successor's loci published on
+            // the card (the moved words), and the arrived targets re-read on them in the same
+            // producing context, the predecessor's kept charts (the store restored to them before
+            // the second read, as the host clones its charts for each). The reference's owner reads
+            // the code and the phase excess, decides and attaches the certificate; the admitted
+            // successor's charts are the store's when it was the last read, and are restored when
+            // it was not.
+            let mut reads = 0usize;
+            let Successor {
+                constitution: next,
+                reading,
+                reread,
+                read: (successor, readings, charts, read),
+            } = successors.admitted(|candidate| {
+                if reads > 0 {
+                    resident.store.restore(chart_before.clone())?;
+                }
+                reads += 1;
+                let publication = Rc::new(Publication::publish(
+                    self.card,
+                    Loci::of(&field, candidate)?,
+                    Some(&resident.publication),
+                )?);
+                let octets = publication.octets as u64;
+                resident.count(|traffic| traffic.publications += octets);
+                let (arrived, readings) =
+                    resident.arrived_reading(&publication, Some(candidate), self.card)?;
+                Ok((
+                    arrived,
+                    (publication, readings, resident.store.before_trial(), reads),
+                ))
+            })?;
+            if read != reads {
+                resident.store.restore(charts)?;
+            }
             let reread_time = start.elapsed();
+            // The normal laws' prox steps on the card, read against the admitted successor (campaign
+            // 2), when the mirror runs (the GPU suite's parity tests; not the exposure's path): each
+            // linear locus the deposit steps once, its first step at the locus (so nothing was staged
+            // before it); a step the card's words cannot carry is declined, and every step is counted.
+            let start = Instant::now();
+            if let Some(mirror) = &self.normal_mirror {
+                let mut tally = mirror.get();
+                let mut once: BTreeMap<LinearLocus, usize> = BTreeMap::new();
+                for step in &linear {
+                    *once.entry(step.locus).or_default() += 1;
+                }
+                for step in &linear {
+                    if once[&step.locus] != 1 {
+                        tally.repeated += 1;
+                        continue;
+                    }
+                    if !reading.forgotten.is_empty() {
+                        tally.forgotten += 1;
+                        continue;
+                    }
+                    let locus = step.locus.locus();
+                    let moved = reading.charts.iter().any(|(at, chart)| {
+                        *at == locus
+                            && chart
+                                .prior
+                                .as_ref()
+                                .is_some_and(|read| read.to != read.from)
+                    });
+                    if moved {
+                        tally.moved += 1;
+                        continue;
+                    }
+                    let (Some(before), Some(after)) = (
+                        normal_law(&resident.constitution, step.locus),
+                        normal_law(&next, step.locus),
+                    ) else {
+                        tally.lawless += 1;
+                        continue;
+                    };
+                    let released: Vec<(Carrier, usize, Rat)> = reading
+                        .released
+                        .iter()
+                        .filter(|(at, ..)| *at == locus)
+                        .map(|(_, carrier, entry, residual)| (*carrier, *entry, residual.clone()))
+                        .collect();
+                    // The normal law's certified step at the locus (zero where its alignment certified
+                    // none; the locus's factor families step beside it).
+                    let certified = reading.linear_step(locus);
+                    // The receiving map steps in its class metric (the host's
+                    // `receiving_metric_samples`): the mirror reads the same samples.
+                    let metric = match step.locus {
+                        LinearLocus::Receiving(_) => {
+                            holonics::hnn::constitution::receiving_metric_samples(&step.samples)
+                        }
+                        _ => None,
+                    };
+                    tally.count(normal_deposit_on_card(
+                        self.card,
+                        before,
+                        after,
+                        metric.as_deref().unwrap_or(&step.samples[..]),
+                        &certified,
+                        resident.constitution.lattice(locus)?,
+                        gamma_length(resident.constitution.clock(locus) + 1),
+                        &released,
+                    )?);
+                }
+                mirror.set(tally);
+            }
+            let normal_deposit = start.elapsed();
             // Every fallible step stays inside the trial, as the host's does
             // (`holonics::hnn::reference`): the receipt, then the first law's ledger step on a
             // copy (`EnclosedLedger::deposit` refuses before it moves); the tally is read only after
@@ -1748,15 +1815,16 @@ impl<'c> ExecutionPort for Resident<'c> {
             let mut ledger = resident.ledger.clone();
             ledger.deposit(reread)?;
             Ok::<_, HnnError>((
+                next,
+                reading,
                 successor,
                 readings,
                 receipt,
                 ledger,
-                tree_deposit,
-                reread_time,
+                [tree_deposit, reread_time, normal_deposit],
             ))
         })();
-        let (successor, readings, receipt, ledger, tree_deposit, reread_time) = match trial {
+        let (next, reading, successor, readings, receipt, ledger, times) = match trial {
             Ok(success) => success,
             Err(refusal) => {
                 let tree_restore = if let Some((ring, tree)) = resident.tree.as_mut() {
@@ -1777,6 +1845,7 @@ impl<'c> ExecutionPort for Resident<'c> {
                 return Err(refusal);
             }
         };
+        let [tree_deposit, reread_time, normal_deposit] = times;
         resident.tally.read(&readings);
         resident.ledger = ledger;
         resident.staged.remove(&staged);
@@ -1788,12 +1857,8 @@ impl<'c> ExecutionPort for Resident<'c> {
         resident.wall.tree_deposit += tree_deposit;
         resident.wall.reread += reread_time;
         resident.publish_tree_times();
-        Ok(InteractionReturn {
-            forward: Component::Present(()),
-            pullback: Component::Absent("a deposit consumes covectors"),
-            deposit: Component::Present(reading),
-            order: Component::Absent("a deposit leaves the source order unchanged"),
-            phases: Component::Absent("nothing is read by a deposit"),
+        Ok(DepositReturn {
+            deposit: reading,
             receipt,
         })
     }
@@ -1803,7 +1868,8 @@ impl<'c> ExecutionPort for Resident<'c> {
         resident: &mut Mounted<'c>,
         pending: &PendingId,
         decision: &DecisionRule,
-    ) -> Result<InteractionReturn<Faces, (), (), Vec<ReceivingPhases>, PortReceipt>, HnnError> {
+    ) -> Result<ReleaseReturnOf, HnnError> {
+        resident.issuer.admit(pending)?;
         let slot = resident
             .pending
             .remove(pending)
@@ -1832,7 +1898,8 @@ impl<'c> ExecutionPort for Resident<'c> {
             &[],
         )?
         .0
-        .faces;
+        .faces()
+        .clone();
         let field = &resident.field;
         let phases = ratio.phases().clone();
         let anchors = readout::anchors(&word.word.plan, &word.word.record);
@@ -1866,23 +1933,27 @@ impl<'c> ExecutionPort for Resident<'c> {
             field.step(),
             ExactWork::nothing(),
             ReceiptDetail::Release {
-                width,
+                width: width.clone(),
                 tolerance,
-                decision: decided,
+                decision: decided.clone(),
                 split,
             },
         )?;
         receipt.unresolved = faces.faces.iter().map(|face| face.fibres()).collect();
-        Ok(InteractionReturn {
-            forward: if released {
-                Component::Present(faces)
-            } else {
-                Component::Absent("the declared rule did not release at this receiver")
-            },
-            pullback: Component::Absent("release is forward only"),
-            deposit: Component::Absent("FOUND is campaign 3's; the RIDE/FOUND split is a reading"),
-            order: Component::Present(order),
-            phases: Component::Present(vec![phases]),
+        // A hold is a typed non-emission with its actual decision, width and fibres (G14 §7).
+        let forward = if released {
+            Emission::Released(faces)
+        } else {
+            Emission::Held {
+                decision: decided,
+                width,
+                unresolved: receipt.unresolved.clone(),
+            }
+        };
+        Ok(ReleaseReturnOf {
+            forward,
+            order,
+            phases: vec![phases],
             receipt,
         })
     }
@@ -1891,16 +1962,7 @@ impl<'c> ExecutionPort for Resident<'c> {
         &self,
         resident: &mut Mounted<'c>,
         admitted: &[ReceivingPhases],
-    ) -> Result<
-        InteractionReturn<
-            AeonBoundary,
-            Vec<(PendingId, Transpose)>,
-            (),
-            Vec<ReceivingPhases>,
-            PortReceipt,
-        >,
-        HnnError,
-    > {
+    ) -> Result<CloseAeonReturn, HnnError> {
         if !resident.aeon.awaiting {
             return Err(HnnError::NotAtCarryOut);
         }
@@ -1911,7 +1973,20 @@ impl<'c> ExecutionPort for Resident<'c> {
         // handles' separators and the first law's re-read are formed before the resident's state
         // moves, so a refusal leaves the aeon awaiting its boundary as it stood.
         let mut constitution = resident.constitution.clone();
-        let collapsed = collapse(&field, &mut constitution, admitted, self.reception.opens())?;
+        // The staged deposits the collapse carries, re-bound to the collapsed material (G14 §3).
+        let staged: Vec<(StagedId, &Deposit)> = resident.staged.iter().map(|(id, d)| (*id, d)).collect();
+        let (collapsed, carried) = collapse_carrying(
+            &field,
+            &mut constitution,
+            admitted,
+            self.reception.opens(),
+            &staged.iter().map(|(_, d)| *d).collect::<Vec<_>>(),
+        )?;
+        let carried_staged: Vec<(StagedId, Deposit)> = staged
+            .iter()
+            .zip(carried)
+            .filter_map(|((id, _), carried)| carried.map(|d| (*id, d)))
+            .collect();
         // The descended constitution published on the card at the same commit.
         let descended = Rc::new(Publication::publish(
             self.card,
@@ -1984,7 +2059,7 @@ impl<'c> ExecutionPort for Resident<'c> {
             // its release.
             let reads = Diamond::opened(
                 &field,
-                arrived.ratio.phases(),
+                arrived.comparison.ratio().phases(),
                 &arrived.opening.host().support(&field),
             )
             .retained(&field);
@@ -1997,9 +2072,9 @@ impl<'c> ExecutionPort for Resident<'c> {
                         arrived_opening.clone().expect("formed above"),
                     )
                 });
-                let read = resident.arrived_code_length(&descended, Some(&constitution), self.card);
+                let read = resident.arrived_reading(&descended, Some(&constitution), self.card);
                 let (reread, readings) = match read {
-                    Ok(read) => read,
+                    Ok((read, readings)) => (read.code, readings),
                     Err(refusal) => {
                         if let (Some(arrived), Some(held)) = (resident.arrived.as_mut(), held) {
                             arrived.opening = held;
@@ -2044,6 +2119,9 @@ impl<'c> ExecutionPort for Resident<'c> {
             if let Some(slot) = resident.pending.get_mut(&id) {
                 slot.opening = opening;
             }
+        }
+        for (id, deposit) in carried_staged {
+            resident.staged.insert(id, deposit);
         }
         for (id, _) in &refused_staged {
             resident.staged.remove(id);
@@ -2102,14 +2180,21 @@ impl<'c> ExecutionPort for Resident<'c> {
                 ExactWork::nothing(),
                 ReceiptDetail::Boundary,
             )?,
-        })
+        }
+        .issued::<CloseAeonOperation>()
+        .map_err(holonics::holon::HolonError::from)?)
     }
 
     fn discard(
         &self,
         resident: &mut Mounted<'c>,
         handle: Handle,
-    ) -> Result<InteractionReturn<(), (), (), Vec<ReceivingPhases>, PortReceipt>, HnnError> {
+    ) -> Result<DiscardReturn, HnnError> {
+        match handle {
+            Handle::Moment(id) => resident.issuer.admit(&id)?,
+            Handle::Pending(id) => resident.issuer.admit(&id)?,
+            Handle::Staged(id) => resident.issuer.admit(&id)?,
+        }
         let bits = match handle {
             Handle::Moment(id) => resident.moments.remove(&id).map(|m| m.host.dense_bits()),
             // The discarded refinement's word ran, and its refine already carried its end.
@@ -2129,7 +2214,9 @@ impl<'c> ExecutionPort for Resident<'c> {
                 ExactWork::nothing(),
                 ReceiptDetail::Discard { bits },
             )?,
-        })
+        }
+        .issued::<DiscardOperation>()
+        .map_err(holonics::holon::HolonError::from)?)
     }
 }
 

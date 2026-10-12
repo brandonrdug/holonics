@@ -151,7 +151,7 @@
 //! handed and enforces its family ceiling: it reads each coordinate's complete support set, the
 //! complete distinct readings of that coordinate (equal states read equal, so duplicates add
 //! nothing and the diameter is unchanged), never a sample. The consumer computes the maximum over
-//! the coordinates and carries that aggregate as `ReceiverWidth::declared`, which checks only the
+//! the coordinates and carries that aggregate as `ReceiverWidth::issued` (the owner's own width), which checks only the
 //! structural coherence of what the caller computed (a non-negative diameter, a witness coherent
 //! with the count read); the aggregate names the coordinate that attains it. It goes to
 //! [`LawfulOptions::assemble`] and [`release`] at tolerance zero, as the repair owner's `decide`
@@ -220,6 +220,18 @@ use crate::receiver::release::{
 };
 
 use super::transport::{CarryHelix, LocatedTransport};
+
+/// The duplex reads translation moves only: its placement, receiver and carried shift read each class's advance as
+/// one cyclic shift (`T_c⁻¹ = T_cᵀ`, `Δ = A(u′) − A(u)`), which a unit-affine move is not; that extension is owed.
+fn translation_only(transport: &LocatedTransport) -> Result<(), CompressionError> {
+    if transport.is_translation() {
+        Ok(())
+    } else {
+        Err(CompressionError::Helix {
+            reason: "the duplex reads translation moves; its unit-affine reading is owed",
+        })
+    }
+}
 
 // -------------------------------------------------------------------------------------------
 // the defects
@@ -498,6 +510,7 @@ impl Duplex {
         key: u64,
         strand: &[usize],
     ) -> Result<Self, DuplexDefect> {
+        translation_only(transport)?;
         if pairing.classes() != transport.classes() {
             return Err(CompressionError::Extent {
                 what: "a pairing over the transport's classes",
@@ -752,6 +765,7 @@ impl Receiver {
         transport: &LocatedTransport,
         development_keys: &[u64],
     ) -> Result<Self, DuplexDefect> {
+        translation_only(transport)?;
         let (chart, transports, coupling, openings) = transport.chart(development_keys)?;
         let passage = PassageChart::new(chart, transports, Vec::new(), coupling, openings)?;
         let encoding = Encoding::found(&passage)?;
@@ -884,6 +898,7 @@ pub fn carried_shift(
     was: usize,
     now: usize,
 ) -> Result<i64, CompressionError> {
+    translation_only(transport)?;
     let signed = |class: usize| -> Result<i64, CompressionError> {
         let advance = *transport
             .advances()
@@ -1107,7 +1122,7 @@ impl<'a> Decoder<'a> {
     /// **Decode an observed duplex** (module header): the slipped contacts, the family of local
     /// factors (collapsed by the template), its supports, the exact width of each coordinate
     /// (`width_over_readings` over that coordinate's complete distinct readings, with its family
-    /// ceiling), the maximum over the coordinates carried as `ReceiverWidth::declared` (structural
+    /// ceiling), the maximum over the coordinates carried as `ReceiverWidth::issued` (structural
     /// coherence only), and the release at tolerance zero. The key is the placement's; the words
     /// are the observed strand and partner, damaged or not. An empty family (only the
     /// fit-constrained variant can be empty) returns [`DuplexDefect::NoCompatibleSource`].
@@ -1161,7 +1176,7 @@ impl<'a> Decoder<'a> {
         }
         receipt.diameter = best.width.diameter().clone();
         // The aggregate: the maximum over the coordinates, which this consumer computed, carried as
-        // a declared width (the owner checks its structural coherence only) and naming the
+        // an owner-issued width (the owner checks its structural coherence only) and naming the
         // coordinate that attains it.
         let attaining = if best.width.is_zero() {
             WidthWitness::Point
@@ -1170,7 +1185,7 @@ impl<'a> Decoder<'a> {
                 coordinate: best.index,
             }
         };
-        let aggregate = ReceiverWidth::declared(
+        let aggregate = ReceiverWidth::issued(
             "the class of the compatible family",
             "the supremum over the coordinates of each coordinate's exact diameter over its complete supported readings",
             DiameterNorm::Supremum,

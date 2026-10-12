@@ -1,0 +1,6 @@
+gate check: ok (3310 ms)
+gate guard-lints: ok (9963 ms)
+test result: FAILED. 75 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+gate guard-doctests: FAILED (6537 ms)
+run: exit 1 wall_ms 19851 largest_child_peak_rss_bytes 1432600576
+22467:test crates/holonics/src/hnn/port.rs - hnn::port::ReturnCapability (line 1489) - compile fail ... FAILED

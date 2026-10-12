@@ -181,19 +181,22 @@ impl HeldContactVariation {
         }
     }
 
-    /// Fused existing column advancement and station observation. One native producing
-    /// Word and exactly the original admitted column-ticks, with a declared transient matrix.
-    /// Current source/preparation and observer coefficients are held fixed; differentiating
-    /// action selection, observation, R updates or incoming remainders needs their own join.
-    pub(crate) fn advanced_with_station_response(
+    /// [definition; agent-inferred, October 11] **The Word runs with the columns and the station
+    /// observation advancing in its live tick** ([`HeldContactVariation::run_live`]): the one
+    /// native producing Word, exactly the original admitted column-ticks and a declared transient
+    /// matrix. At each compared station's tick the observation reads the columns entering that tick
+    /// (the anchor's tangent `δv = ŵ_s δs + Σ_a ŵ_a δa` and its receiving read), before they advance
+    /// through it, from the tick's own operands. Current source/preparation and observer
+    /// coefficients are held fixed; differentiating action selection, observation, R updates or
+    /// incoming remainders needs their own join.
+    pub(crate) fn run_with_station_response(
         &self,
-        word: &Word<'_>,
+        word: &mut Word<'_>,
         opened: &[EndChange],
         phases: &ReceivingPhases,
         budget: StationResponseBudget,
     ) -> Result<(Self, ContactStationResponse), HnnError> {
-        if opened != self.opened(word)?.as_slice()
-            || word.ticks() < phases.junction_steps()
+        if word.ticks() != 0
             || phases.ring() >= word.field.rings().len()
             || word.field.first_epoch(phases.ring()) != Some(phases.first_epoch())
             || !phases.is_declared_restriction(word.field)?
@@ -202,9 +205,14 @@ impl HeldContactVariation {
                 "a station response consumes the actual full opening differential and native crossings",
             );
         }
-        let (theta, current, _, _) = word.native_source.as_ref().ok_or(HnnError::Unadmitted {
+        let field = word.field;
+        let opened_at = word.opened_at();
+        let (_, current, _, _) = word.native_source.as_ref().ok_or(HnnError::Unadmitted {
             reason: "a station response keeps its actual native producing material/current",
         })?;
+        let current = current.clone();
+        // The Word's producing material is this variation's: `run_live` refuses any other.
+        let theta = &self.producing;
         if FieldMaterial::receiving_carrier(theta, phases.ring()) != ReceivingCarrier::Anchor {
             return refuse(
                 "a variable/non-anchor observer supplies its own coefficient differential",
@@ -215,10 +223,9 @@ impl HeldContactVariation {
                 ring: phases.ring(),
             },
         )?;
-        if map.columns() != word.field.ring(phases.ring()).width()
+        if map.columns() != field.ring(phases.ring()).width()
             || map.rows()
-                != word
-                    .field
+                != field
                     .alphabet()
                     .checked_mul(2)
                     .ok_or(HnnError::CountOverflow)?
@@ -230,28 +237,30 @@ impl HeldContactVariation {
             .aperture()
             .checked_mul(rows_per_station)
             .ok_or(HnnError::CountOverflow)?;
+        let parameters = self.coordinates().len();
         let extent = rows
-            .checked_mul(self.coordinates.len())
+            .checked_mul(parameters)
             .ok_or(HnnError::CountOverflow)?;
         if extent > budget.ratios {
             return refuse("the realized response exceeds its predeclared transient matrix extent");
         }
-        let mut entries = vec![vec![Rat::zero(); self.coordinates.len()]; rows];
-        let next = self.advance_contact_columns(word, opened, |t, columns| {
+        let mut entries = vec![vec![Rat::zero(); parameters]; rows];
+        let next = self.run_live(word, phases.junction_steps(), opened, |tick, columns| {
+            let t = tick.index;
             if t >= phases.first_epoch() && t <= phases.last_epoch() {
                 let row_offset = (t - phases.first_epoch()) * rows_per_station;
                 for (j, chi) in columns.iter().enumerate() {
                     let ring = phases.ring();
-                    let incoming: Vec<_> = word
+                    let incoming: Vec<_> = tick
                         .operands
                         .incident(ring)
                         .iter()
-                        .map(|&a| chi.arrivals[a][word.operands.end_slot(a, ring)].as_slice())
+                        .map(|&a| chi.arrivals[a][tick.operands.end_slot(a, ring)].as_slice())
                         .collect();
                     let anchor =
-                        participation(word.operands.weights(ring), &chi.storage[ring], &incoming)?;
+                        participation(tick.operands.weights(ring), &chi.storage[ring], &incoming)?;
                     let read =
-                        map.apply(&word.field.ring(ring).rotate(&anchor, &current.lift()[ring]))?;
+                        map.apply(&tick.field.ring(ring).rotate(&anchor, &current.lift()[ring]))?;
                     for (i, value) in read.into_iter().enumerate() {
                         entries[row_offset + i][j] = value;
                     }
@@ -259,7 +268,7 @@ impl HeldContactVariation {
             }
             Ok(())
         })?;
-        let matrix = ExactRatMatrix::shaped(rows, self.coordinates.len(), entries)?;
+        let matrix = ExactRatMatrix::shaped(rows, parameters, entries)?;
         let mut matrix_bits = 0u64;
         for x in matrix.entries() {
             matrix_bits = matrix_bits
@@ -272,20 +281,16 @@ impl HeldContactVariation {
         }
         let station_ticks = phases
             .epochs()
-            .map(|t| {
-                word.opened_at()
-                    .checked_add(t)
-                    .ok_or(HnnError::CountOverflow)
-            })
+            .map(|t| opened_at.checked_add(t).ok_or(HnnError::CountOverflow))
             .collect::<Result<Vec<_>, _>>()?;
         let response = ContactStationResponse {
             producing_commit: theta.commit(),
-            current: current.clone(),
-            opened_at: word.opened_at(),
+            current,
+            opened_at,
             receiver: phases.ring(),
             grain: phases.grain(),
             station_ticks,
-            coordinates: self.coordinates.clone(),
+            coordinates: self.coordinates().to_vec(),
             matrix,
             matrix_bits,
             rows_per_station,
@@ -430,10 +435,9 @@ mod tests {
         .unwrap()
         .0;
         let opening = held.opened(&first).unwrap();
-        first.run(phases.junction_steps()).unwrap();
         let (held, _) = held
-            .advanced_with_station_response(
-                &first,
+            .run_with_station_response(
+                &mut first,
                 &opening,
                 &phases,
                 held.station_response_budget(),
@@ -466,16 +470,15 @@ mod tests {
                 .flat_map(|c| c.resonators.iter().flatten().flatten().flatten())
                 .any(|x| !x.is_zero())
         );
-        second.run(phases.junction_steps()).unwrap();
-        assert!(second.field_balances().iter().all(|b| b.closes()));
         let (next, response) = held
-            .advanced_with_station_response(
-                &second,
+            .run_with_station_response(
+                &mut second,
                 &opening,
                 &phases,
                 held.station_response_budget(),
             )
             .unwrap();
+        assert!(second.field_balances().iter().all(|b| b.closes()));
         assert_eq!(next.reading().column_ticks, budget.column_ticks);
         assert_eq!(
             response.station_ticks,
@@ -612,5 +615,105 @@ mod tests {
                 .is_err()
         );
         assert!(response.select(&[true]).is_err());
+    }
+    /// **The live columns equal the columns advanced from the recorded ticks, exactly.** Each Word
+    /// runs once with its columns advancing in the live tick ([`HeldContactVariation::run_live`]).
+    /// The control then advances the same opening through the Word's recorded ticks
+    /// (`Word::executed_at`, test only) by the same law, and the columns entering every tick and at
+    /// the end must be equal as exact rationals; the nonzero entries are counted so the equality is
+    /// not between zero columns. The tick the hook is handed is the recorded tick's states and
+    /// midpoints (checked against the record, tick by tick).
+    #[test]
+    fn the_live_columns_equal_the_columns_advanced_from_the_recorded_ticks() {
+        let (field, theta, current) = fixture();
+        let phases =
+            ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+        let source = Arc::new(
+            SourceMoment::open(&field, &current)
+                .continued(&field, &current, 0, &[Some(0)])
+                .unwrap(),
+        );
+        let ops = Operands::exact_at_cut(&field, &theta, &current).unwrap();
+        let parameters = 12;
+        let ticks = phases.junction_steps();
+        let budget = VariationBudget {
+            ratios: parameters * values(&EndChange::rest(&field, &ops)).count(),
+            bits: CAMPAIGN_ONE_BUDGET,
+            column_ticks: parameters * ticks * 2,
+        };
+        let held = HeldContactVariation::begin(&field, &theta, &current, None, budget).unwrap();
+        let nonzero = |columns: &[EndChange]| {
+            columns
+                .iter()
+                .flat_map(values)
+                .filter(|x| !x.is_zero())
+                .count()
+        };
+        let mut readings = Vec::new();
+        let mut held = held;
+        let mut carry = None;
+        for _ in 0..2 {
+            let opening = match carry.take() {
+                None => WordOpening::Rest,
+                Some(carry) => WordOpening::Received {
+                    carry,
+                    absorption: Absorption::Nothing,
+                },
+            };
+            let mut word = Word::open_source_exact_received(
+                &field,
+                &theta,
+                &current,
+                source.clone(),
+                &opening,
+            )
+            .unwrap()
+            .0;
+            let opened = held.opened(&word).unwrap();
+            let mut entering = Vec::new();
+            let mut handed = Vec::new();
+            let next = held
+                .run_live(&mut word, ticks, &opened, |tick, columns| {
+                    entering.push(columns.to_vec());
+                    handed.push((
+                        tick.index,
+                        tick.clock,
+                        tick.contact_states.to_vec(),
+                        tick.contact_midpoints.to_vec(),
+                    ));
+                    Ok(())
+                })
+                .unwrap();
+            // The hook was handed the recorded tick's own states and midpoints.
+            assert_eq!(handed.len(), ticks);
+            for (t, (index, clock, states, midpoints)) in handed.iter().enumerate() {
+                let recorded = word.executed_at(t);
+                assert_eq!((*index, *clock), (recorded.index, recorded.clock));
+                assert_eq!(states.as_slice(), recorded.contact_states);
+                assert_eq!(midpoints.as_slice(), recorded.contact_midpoints);
+            }
+            // The control: the opening advanced through the recorded ticks by the same law.
+            let law = ContactColumns {
+                field: &field,
+                theta: &theta,
+            };
+            let mut recorded = opened.clone();
+            for (t, seen) in entering.iter().enumerate() {
+                assert_eq!(&recorded, seen, "the columns entering tick {t}");
+                let tick = word.executed_at(t);
+                for (coordinate, chi) in held.coordinates().iter().zip(&mut recorded) {
+                    *chi = law.transport(&tick, coordinate, chi).unwrap();
+                }
+            }
+            assert_eq!(recorded.as_slice(), next.columns());
+            readings.push((
+                nonzero(next.columns()),
+                entering.iter().map(|columns| nonzero(columns)).sum::<usize>(),
+            ));
+            carry = Some(word.reception_end().unwrap());
+            held = next;
+        }
+        // Exact readings: (nonzero entries at the end, summed over the columns entering each tick).
+        assert_eq!(readings, vec![(432, 432), (432, 1224)]);
     }
 }

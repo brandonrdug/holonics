@@ -1,0 +1,126 @@
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4186:5
+     |
+4186 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4198:1
+     |
+4198 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `advanced` is never used
+   --> crates/holonics/src/hnn/word/variation.rs:473:19
+    |
+236 | impl HeldContactVariation {
+    | ------------------------- method in this implementation
+...
+473 |     pub(crate) fn advanced(&self, word: &Word<'_>, opened: &[EndChange]) -> Result<Self, HnnError> {
+    |                   ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `holonics` (lib test) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/lib.rs (.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 79 tests
+test holon::conformance::tests::a_cached_word_is_refused_for_another_request ... ok
+test holon::conformance::tests::a_declared_word_is_issued_as_a_checked_continuation ... ok
+test holon::conformance::tests::a_port_restriction_of_the_medium_passes_the_restriction_check ... ok
+test holon::conformance::tests::a_plugin_that_ignores_its_input_is_refused ... ok
+test holon::conformance::tests::a_holon_of_holons_is_a_holon ... ok
+test holon::conformance::tests::an_active_receiver_dissipates_the_interface_power ... ok
+test holon::conformance::tests::a_singular_step_assembles_and_the_commit_refuses ... ok
+test holon::conformance::tests::an_unsupported_composition_is_refused_before_publication ... ok
+test holon::conformance::tests::backward_euler_carries_its_defect ... ok
+test holon::conformance::tests::a_zero_storage_receiver_is_a_passive_reading ... ok
+test holon::conformance::tests::diffusion_dissipates_exactly ... ok
+test holon::conformance::tests::a_misdeclared_scheme_is_refused ... ok
+test holon::conformance::tests::maxwell_on_the_triangle_balances_and_keeps_gauss ... ok
+test holon::conformance::tests::tellegen_holds_on_every_dirac_constructor ... ok
+test holon::conformance::tests::the_commit_balance_is_word_plus_deposition_work ... ok
+test holon::conformance::tests::descriptor_holons_interconnect_with_their_masses_blockwise ... ok
+test holon::conformance::tests::the_domain_is_refused_before_the_law_executes ... ok
+test holon::conformance::tests::the_linear_ssm_output_is_the_port_flow ... ok
+test holon::conformance::tests::the_indefinite_normal_law_grows_ninefold_and_the_projection_restores_the_bound ... ok
+test holon::conformance::tests::the_commits_coefficients_are_the_ones_it_solves ... ok
+test holon::conformance::tests::the_medium_structure_refuses_a_non_skew_omega ... ok
+test holon::conformance::tests::the_medium_balances_exactly ... ok
+test holon::conformance::tests::the_pair_contact_is_a_resistive_element ... ok
+test holon::conformance::tests::the_loaded_quartic_is_read_against_its_own_relations ... ok
+test holon::conformance::tests::the_pumped_lc_loop_changes_energy_by_pump_work_only ... ok
+test holon::deposition::tests::a_deposit_beyond_its_declared_growth_is_refused ... ok
+test holon::deposition::tests::floor_log2_is_the_largest_dyadic_below ... ok
+test holon::conformance::tests::the_narrow_diagnostic_accepts_inventions_the_checker_refuses ... ok
+test holon::deposition::tests::the_certified_step_is_the_largest_dyadic_under_both_bounds ... ok
+test holon::deposition::tests::the_joint_certificate_reads_the_moves_not_the_count ... ok
+test holon::deposition::tests::the_congruence_handles_the_zero_diagonal_branch ... ok
+test holon::deposition::tests::the_projection_is_passive_and_fixes_passive_relations ... ok
+test holon::deposition::tests::the_learned_rate_form_is_twice_the_effort_power ... ok
+test holon::deposition::tests::the_root_ceiling_is_a_close_upper_root ... ok
+test holon::deposition::tests::the_schur_norms_and_the_active_growth ... ok
+test holon::deposition::tests::the_significant_face_encloses_its_value ... ok
+test holon::conformance::tests::the_so3_lie_poisson_witness_balances_and_keeps_its_casimir ... ok
+test holon::deposition::tests::the_square_root_ceiling_is_the_least_dyadic_upper_root ... ok
+test holon::deposition::tests::the_span_factor_is_the_product_of_running_maxima ... ok
+test holon::parametron::tests::generalized_modes_conserve_their_energy_on_the_chain ... ok
+test holon::deposition::tests::the_spectral_norm_is_certified_and_sharpens_the_schur_test ... ok
+test holon::parametron::tests::locked_sheets_are_ising_and_the_threshold_sheet_minimizes ... ok
+test holon::parametron::tests::the_half_turn_negates_carriers_and_only_a_drive_sees_it ... ok
+test holon::parametron::tests::ring_crossings_are_the_odometer_carries ... ok
+test holon::parametron::tests::the_lc_ring_exchanges_storage_and_flow_at_constant_energy ... ok
+test holon::conformance::tests::every_executing_medium_conforms_to_its_declared_scheme ... ok
+test physics::fluid::medium::tests::a_pulse_from_rest_never_makes_vorticity ... ok
+test physics::fluid::medium::tests::a_tick_beyond_the_courant_bound_is_refused ... ok
+test physics::fluid::medium::tests::a_pulse_reaches_one_hop_per_turn ... ok
+test physics::fluid::medium::tests::ideal_flow_books_its_work_and_kelvin_reads_the_lamb_flux ... ok
+test physics::fluid::medium::tests::the_balance_closes_every_tick_and_the_heat_reaches_the_thermal_port ... ok
+test physics::fluid::medium::tests::the_medium_drives_a_ring_through_its_pressure_port ... FAILED
+test physics::fluid::medium::tests::the_torus_closes_and_its_colours_partition_the_cells ... ok
+test physics::fluid::medium::tests::the_whole_midpoint_reaches_every_vertex_in_one_tick ... ok
+test receiver::globe::tests::a_cancelled_line_stays_with_order_zero ... ok
+test receiver::globe::tests::a_face_preserving_rechart_moves_no_reading ... ok
+test receiver::globe::tests::a_gain_is_not_a_response ... ok
+test receiver::globe::tests::a_pinhole_neck_is_read_as_rank_one ... ok
+test receiver::globe::tests::a_two_mode_arrival_on_a_three_mode_globe_reports_its_two_modes_and_nothing_else ... ok
+test receiver::globe::tests::an_irrational_line_carries_its_residue_in_its_own_field ... ok
+test receiver::globe::tests::the_modal_projectors_read_the_chord_partial_fractions ... ok
+test receiver::globe::tests::two_arrivals_of_equal_colour_are_one_class_with_their_difference_in_the_kernel ... ok
+test receiver::reception::continuation::tests::equal_values_do_not_replace_source_clock_or_producer_and_clock_carries ... ok
+test receiver::reception::continuation::tests::material_return_refuses_other_changes_bad_bound_and_wrong_boundary ... ok
+test receiver::reception::continuation::tests::material_work_at_reached_point_and_successor_delegation_agree ... ok
+test receiver::reception::continuation::tests::unresolved_receiver_motion_is_carried_for_a_later_separating_face ... ok
+test receiver::reception::continuation::tests::zero_configuration_fibre_separates_after_reopening_and_selected_law_delegates ... ok
+test receiver::reception::tests::a_face_reading_one_coordinate_leaves_the_fibre_plural ... ok
+test receiver::reception::tests::a_moving_receivers_face_changes_by_three_terms ... ok
+test receiver::reception::tests::a_passive_joint_step_stores_no_more_than_it_is_supplied ... ok
+test receiver::reception::tests::a_return_is_read_against_its_operations_requirement ... ok
+test receiver::reception::tests::a_singular_step_is_refused ... ok
+test receiver::reception::tests::an_active_element_is_not_passive ... ok
+test receiver::reception::tests::continuation_keeps_both_blocks_and_the_producing_commit ... ok
+test receiver::reception::tests::joint_reception_balances_and_splits_the_stored_energy ... ok
+test receiver::reception::tests::reception_changes_both_participants ... ok
+test physics::fluid::medium::tests::helicity_is_read_and_the_shears_keep_it ... ok
+test physics::fluid::medium::tests::the_complex_fibre_keeps_its_signed_exchange ... ok
+test physics::fluid::medium::tests::a_change_moves_at_most_one_hop_per_tick ... ok
+
+failures:
+
+---- physics::fluid::medium::tests::the_medium_drives_a_ring_through_its_pressure_port stdout ----
+
+thread 'physics::fluid::medium::tests::the_medium_drives_a_ring_through_its_pressure_port' (2334792) panicked at crates/holonics/src/physics/fluid/medium/tests.rs:430:18:
+the loaded ring must be refused at the join: Err(Shape { what: "the bank's ports (one per boundary vertex)", expected: 1, found: 2 })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    physics::fluid::medium::tests::the_medium_drives_a_ring_through_its_pressure_port
+
+test result: FAILED. 78 passed; 1 failed; 0 ignored; 0 measured; 1267 filtered out; finished in 4.02s
+
+error: test failed, to rerun pass `-p holonics --lib`
+exit=101 peak_bytes=310886400
+wall_ms=4355

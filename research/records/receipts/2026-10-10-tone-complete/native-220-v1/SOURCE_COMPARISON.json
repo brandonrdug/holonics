@@ -1,0 +1,15 @@
+{
+  "unchanged_library_subtree": "cf1262433d5044ab9e3e1ab9e336f3422c460245",
+  "compared_to": "099b1d22",
+  "different_from_atomic_prior_393": true,
+  "acoustic_test_blob": "d1f479c5bc4f69007f69ab1a2bb421b48755370c",
+  "changed_paths": [
+    "crates/holonics/tests/acoustic_encoding.rs",
+    "research/records/2026-10-10_THE_TONES_COMPLETE_CODE_MATCHED_AND_ITS_NEXT_WINDOW_FROM_THE_RETAINED_FIELD.md"
+  ],
+  "record_successors": {
+    "a3cb208a": [],
+    "85ff84e7": [],
+    "3e50abfa": []
+  }
+}

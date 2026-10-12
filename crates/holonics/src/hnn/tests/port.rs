@@ -24,7 +24,7 @@ use crate::hnn::propagation::{
 };
 use crate::hnn::ratio::{Faces, HolonRatio, RatioCovector, TargetPhases, target_phases};
 use crate::hnn::receiving::ActiveAddress;
-use crate::hnn::reference::{Reference, compose};
+use crate::hnn::reference::{Reference, compose_raw};
 use crate::hnn::ring::ResonatorMaterial;
 use crate::hnn::word::Word;
 use crate::ratio::exponentiated::power_of_two;
@@ -217,7 +217,7 @@ pub(super) fn cut_at(field: Field, theta: Constitution) -> Cut {
             &phases,
         )
         .unwrap();
-    let (pullback, deposit) = compose(
+    let (pullback, deposit) = compose_raw(
         &field,
         &theta,
         &pending,
@@ -294,8 +294,7 @@ fn loaded_comparison_composes_a_certified_gain_deposit() {
     let FactorGradient::Resonator { gradient, .. } = &capacity.gradient else {
         unreachable!()
     };
-    let isolated = Deposit::new(
-        cut.theta.commit(),
+    let isolated = Deposit::new(&cut.theta,
         Vec::new(),
         factors.clone(),
         vec![Locus::Resonator(0)],
@@ -1105,8 +1104,8 @@ fn every_port_method_returns_its_six_components() {
     let (moment, ingested) = reference
         .ingest(&mut resident, None, &encoded(&field, &stream))
         .unwrap();
-    assert_eq!(shape(&ingested), [true, false, false, true, false]);
-    let ingested = ingested.forward.into_present().unwrap();
+    assert_eq!(shape(&ingested.clone().interaction()), [true, false, false, true, false]);
+    let ingested = ingested.forward;
     assert!(ingested.carry_out);
     let admitted = resident.admitted().to_vec();
     let closed = reference.close_aeon(&mut resident, &admitted).unwrap();
@@ -1132,24 +1131,24 @@ fn every_port_method_returns_its_six_components() {
     let (_, ingested) = reference
         .ingest(&mut resident, Some(&moment), &encoded(&field, &[1, 3, 2]))
         .unwrap();
-    assert_eq!(shape(&ingested), [true, false, false, true, false]);
+    assert_eq!(shape(&ingested.clone().interaction()), [true, false, false, true, false]);
     let phases = resident.admitted()[0].clone();
     let (pending, refined) = reference.refine(&mut resident, &moment, &phases).unwrap();
     assert_eq!(shape(&refined), [true, false, false, true, true]);
     let released = reference
         .release(&mut resident, &pending, &releasing())
         .unwrap();
-    assert_eq!(shape(&released), [true, false, false, true, true]);
+    assert_eq!(shape(&released.clone().interaction()), [true, false, false, true, true]);
     let held = reference
         .release(&mut resident, &pending, &holding())
         .unwrap();
-    assert_eq!(shape(&held), [false, false, false, true, true]);
+    assert_eq!(shape(&held.clone().interaction()), [false, false, false, true, true]);
     let (staged, compared) = reference
         .compare(&mut resident, pending, &encoded(&field, &[0, 3]))
         .unwrap();
-    assert_eq!(shape(&compared), [true, true, true, true, true]);
+    assert_eq!(shape(&compared.clone().interaction()), [true, true, true, true, true]);
     let deposited = reference.deposit(&mut resident, staged).unwrap();
-    assert_eq!(shape(&deposited), [true, false, true, false, false]);
+    assert_eq!(shape(&deposited.clone().interaction()), [true, false, true, false, false]);
     let (pending, _) = reference.refine(&mut resident, &moment, &phases).unwrap();
     let discarded = reference
         .discard(&mut resident, Handle::Pending(pending))
@@ -1214,7 +1213,7 @@ fn the_release_reads_its_width_and_the_boundary_returns_the_transpose() {
         &Rat::new(BigInt::from(1), BigInt::from(phases.grain()))
     );
     assert!(width.diameter() < tolerance);
-    assert!(released.forward.is_present());
+    assert!(released.forward.released().is_some());
     assert!(
         split
             .iter()
@@ -1223,7 +1222,7 @@ fn the_release_reads_its_width_and_the_boundary_returns_the_transpose() {
     let (_, ingested) = reference
         .ingest(&mut resident, Some(&moment), &encoded(&field, &stream[4..]))
         .unwrap();
-    assert!(ingested.forward.present().unwrap().carry_out);
+    assert!(ingested.forward.carry_out);
     let admitted = resident.admitted().to_vec();
     let closed = reference.close_aeon(&mut resident, &admitted).unwrap();
     let transposes = closed.pullback.present().unwrap();
@@ -1250,7 +1249,7 @@ fn the_clock_law_of_ingest_and_keys() {
     );
     let zeros = encoded(&field, &vec![0; 64]);
     let (moment, ingested) = reference.ingest(&mut resident, None, &zeros).unwrap();
-    let ingested = ingested.forward.into_present().unwrap();
+    let ingested = ingested.forward;
     assert!(ingested.carry_out && ingested.cells < zeros.len());
     let crib = encoded(&field, &vec![0; ingested.cells]);
     assert_eq!(
@@ -1352,9 +1351,10 @@ fn refine_refuses_beyond_the_pending_capacity() {
 }
 
 /// Design (c)'s handles under refusal (review S11, S12, S14): a compare refused for its target (the
-/// wrong aperture, a cell that is not one-hot) leaves its pending ratio open, and a deposit refused
-/// as stale leaves the published constitution, the first law's ledger and its staged deposit as
-/// they were; a pending handle's bits count its ratio and the logits it emitted.
+/// wrong aperture, a cell that is not one-hot) leaves its pending ratio open; a deposit whose compared
+/// window a later compare replaced is refused typed (the prior certificate record §4a), before and
+/// after the later deposit publishes, leaving the published constitution, the first law's ledger and
+/// its staged deposit as they were; a pending handle's bits count its ratio and the logits it emitted.
 #[test]
 fn a_refused_compare_or_deposit_leaves_its_handle_and_the_resident() {
     let field = chain();
@@ -1404,19 +1404,23 @@ fn a_refused_compare_or_deposit_leaves_its_handle_and_the_resident() {
     let (second, _) = reference
         .compare(&mut resident, again, &encoded(&field, &[2, 3]))
         .unwrap();
-    reference.deposit(&mut resident, first).unwrap();
     let (published, ledger) = (resident.constitution().clone(), resident.ledger().clone());
     assert_eq!(
-        reference.deposit(&mut resident, second).unwrap_err(),
-        HnnError::StaleDeposit {
-            staged: 0,
-            published: 1
-        }
+        reference.deposit(&mut resident, first).unwrap_err(),
+        HnnError::ReplacedComparison { staged: first.number() }
+    );
+    assert_eq!(resident.constitution(), &published);
+    assert_eq!(resident.ledger(), &ledger);
+    reference.deposit(&mut resident, second).unwrap();
+    let (published, ledger) = (resident.constitution().clone(), resident.ledger().clone());
+    assert_eq!(
+        reference.deposit(&mut resident, first).unwrap_err(),
+        HnnError::ReplacedComparison { staged: first.number() }
     );
     assert_eq!(resident.constitution(), &published);
     assert_eq!(resident.ledger(), &ledger);
     reference
-        .discard(&mut resident, Handle::Staged(second))
+        .discard(&mut resident, Handle::Staged(first))
         .unwrap();
 }
 
@@ -1567,7 +1571,7 @@ fn a_quartic_comparison_returns_all_five_reached_gain_features() {
             &phases,
         )
         .unwrap();
-    let (pullback, deposit) = compose(
+    let (pullback, deposit) = compose_raw(
         &field,
         &theta,
         &pending,

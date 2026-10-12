@@ -4,7 +4,7 @@
 //! [definition] A Holon whose storage `Q` and learned active relation `L` (entering the flow as
 //! `(J − R + L) Q x`) change between commits. The committed balance is the word balance at `Θ_k`
 //! plus the deposition work `½⟨x⁺, (Q⁺ − Q) x⁺⟩` (`Holon/Deposition.commit_balance`,
-//! `Holon/Deposition.deposition_work`), realized by [`crate::holon::law::ReferenceHolon::commit`]. The
+//! `Holon/Deposition.deposition_work`), realized by [`crate::holon::law::ReferenceHolon::commit_balance`]. The
 //! learned power is the effort form of the rate form, `⟨x, (AᵀQ + QA) x⟩ = 2⟨Qx, L Qx⟩` for
 //! `A = LQ` (`Holon/Deposition.learned_rate_form`).
 //!
@@ -383,6 +383,22 @@ pub fn dyadic(k: i64) -> Rat {
     }
 }
 
+/// [definition; agent-inferred, October 11; the lobe law and the cross-medium record] **The halving
+/// ends where the step lands nothing.** A step `η` along a direction whose widest entry is `w` moves
+/// each locus by at most `η w`, and a move below half the lattice's unit takes no coordinate there
+/// (`r + δ = q·u + r′` with `q = 0`). Halving a step is a search for one the exact comparison
+/// admits; it ends when the halved step would land nothing at the resolution it is read at: the
+/// halved step `η/2` when `(η/2)·w ≥ u/2`, and `None` otherwise (the step is dropped, as
+/// `hnn::constitution::Constitution::lobe` drops a standing family whose step falls below half its
+/// fine lattice's unit on its widest entry). Each halving halves `η w`, so the search ends within
+/// `⌊log₂(2 η w/u)⌋ + 1` halvings, derived from the step and the lattice and never a literal
+/// (Lean `HNN/Normal.lobe_move_is_null`; the halving's termination is owed in #62). Both consumers,
+/// the HNN's lobe and the cross-medium passage's deposit, call this rule.
+pub fn halved_while_landing(step: &Rat, widest: &Rat, half_unit: &Rat) -> Option<Rat> {
+    let next = step * dyadic(-1);
+    (&next * widest >= *half_unit).then_some(next)
+}
+
 /// [definition; agent-inferred] **The certified step** (module header, "The certified step"): the
 /// unit step's first-order decrease `a = ⟨G, Δ⟩`, its certified curvature `C` along the ray, the
 /// lattice's covector scale `c`, and the largest dyadic `η = 2^k` with `η C ≤ a` and `η c ≤ 1`.
@@ -466,6 +482,14 @@ impl CertifiedStep {
         }
     }
 
+    /// **The step halved while its halved move still lands** ([`halved_while_landing`]): the step
+    /// with `k − 1`, or `None` once its widest move falls below half the lattice's unit and the
+    /// halved step would land nothing.
+    pub fn halved_while_landing(&self, widest: &Rat, half_unit: &Rat) -> Option<Self> {
+        halved_while_landing(&self.step, widest, half_unit)?;
+        Some(self.halved())
+    }
+
     /// Both bounds at the step: `η C ≤ a` and `η c ≤ 1`.
     pub fn holds(&self) -> bool {
         self.admits(&self.curvature) && &self.step * &self.covector <= Rat::one()
@@ -476,6 +500,60 @@ impl CertifiedStep {
     pub fn decrease(&self) -> Rat {
         &self.step * &self.alignment / Rat::from_integer(BigInt::from(2))
     }
+}
+
+/// [definition; agent-inferred, October 11; the cross-medium record] **A move landed on its locus's
+/// grain, the grain following it**: the holon locus's counterpart of the HNN channel's refinement
+/// (`hnn::constitution::GrainRefinement`, atlas `hnn.grain-follows-move`), on the one division law
+/// ([`crate::hnn::constitution::Lattice::div_rem`]) and the one refinement law
+/// ([`crate::hnn::constitution::Lattice::levels_to_land`]). A locus whose value lies on `2^(−L)ℤ`
+/// carries the remainder `r` of its earlier moves; a certified move `δ` lands as
+/// `r + δ = q·2^(−L) + r′`, `r′ ∈ [−2^(−L−1), 2^(−L−1))`. When `δ ≠ 0` takes no coordinate (`q = 0`)
+/// the grain is refined, within the same commit, by the least `j` with `2^(−L−j)/2 < |r + δ|`, and the
+/// move lands there. Lossless: the value plus its carried remainder moves by exactly `δ`
+/// (`value + landed + carried = value + r + δ`). No step, covector or certificate changes.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GrainLanding {
+    /// The grain the move landed at: the locus's, or the refined one.
+    pub lattice: crate::hnn::constitution::Lattice,
+    /// The levels the grain was refined by (`0`: kept).
+    pub levels: u32,
+    /// The coordinate change on that grain, `q·2^(−L−j)`.
+    pub landed: Rat,
+    /// The remainder the locus carries after the landing.
+    pub carried: Rat,
+}
+
+/// **Land a move on a locus's grain** ([`GrainLanding`]): refused only when the refinement would pass
+/// `u32` lattice levels.
+pub fn land_on_grain(
+    lattice: crate::hnn::constitution::Lattice,
+    carried: &Rat,
+    step: &Rat,
+) -> Result<GrainLanding, HolonError> {
+    let total = carried + step;
+    let (quotient, remainder) = lattice.div_rem(&total);
+    if quotient.is_zero() && !step.is_zero() && !total.is_zero() {
+        let refused = HolonError::Unsupported {
+            what: "a grain refinement",
+            reason: "the move needs more lattice levels than a u32 exponent carries",
+        };
+        let levels = lattice.levels_to_land(&total).ok_or(refused.clone())?;
+        let finer = lattice.finer(levels).ok_or(refused)?;
+        let (quotient, remainder) = finer.div_rem(&total);
+        return Ok(GrainLanding {
+            landed: Rat::from_integer(quotient) * finer.unit(),
+            lattice: finer,
+            levels,
+            carried: remainder,
+        });
+    }
+    Ok(GrainLanding {
+        landed: Rat::from_integer(quotient) * lattice.unit(),
+        lattice,
+        levels: 0,
+        carried: remainder,
+    })
 }
 
 /// **The Schur test's two norms** of a matrix: `‖W‖₁` (the largest absolute column sum) and
@@ -904,6 +982,33 @@ mod tests {
         ));
     }
 
+    /// The halving law: a step halves while its halved widest move still reaches half a unit, and
+    /// is dropped at the first halving that lands nothing; the count is `⌊log₂(2 η w/u)⌋ + 1`.
+    #[test]
+    fn the_halving_ends_where_the_step_lands_nothing() {
+        let step = CertifiedStep::certify(&integer(3), &integer(5), &rat(1, 4))
+            .unwrap()
+            .unwrap();
+        assert_eq!(step.step, rat(1, 2));
+        // widest move in units: η·w = 1/2·(3/2) = 3/4; halvings keep 3/8 < 1/2 ⇒ the first is dropped.
+        let widest = rat(3, 2);
+        assert_eq!(halved_while_landing(&step.step, &widest, &rat(1, 2)), None);
+        assert!(step.halved_while_landing(&widest, &rat(1, 2)).is_none());
+        // a wider direction halves while it lands: η w = 1/2·12 = 6, then 3, 3/2, 3/4, 3/8.
+        let widest = integer(12);
+        let mut current = step.clone();
+        let mut count = 0;
+        while let Some(next) = current.halved_while_landing(&widest, &rat(1, 2)) {
+            assert_eq!(next.step, current.step.clone() * rat(1, 2));
+            assert_eq!(next, current.halved());
+            current = next;
+            count += 1;
+        }
+        // ⌊log₂(2·6)⌋ = 3 halvings land; the 4th (3/8 < 1/2) is dropped.
+        assert_eq!(count, 3);
+        assert_eq!(current.exponent, step.exponent - 3);
+    }
+
     /// A dyadic face at a few significant bits encloses its value: `1/3` at 4 bits lies in
     /// `[10/32, 11/32]`, a dyadic value is its own face, and zero stays zero.
     #[test]
@@ -1088,5 +1193,25 @@ mod tests {
         );
         assert!(factors.windows(2).all(|pair| pair[0] <= pair[1]));
         assert_eq!(span_factors(&[growing], 1), vec![integer(2), integer(4)]);
+    }
+
+    /// **A holon locus's move lands on its grain, and the grain follows a move below it** (the
+    /// cross-medium record; atlas `deposition.grain-landing`). At `2⁻⁶` a move `1/1000` takes no
+    /// coordinate, so the grain refines by the least `j` with `2⁻⁶⁻ʲ/2 < 1/1000`, `j = 3`; at `2⁻⁹` it
+    /// lands `1/512` and carries `−61/64000`, within half the finer unit, and the value plus its
+    /// carry moved by exactly the move. A move the grain holds keeps it; a zero move moves nothing.
+    #[test]
+    fn a_move_below_its_grain_refines_the_grain_and_lands() {
+        use crate::hnn::constitution::Lattice;
+        let below = land_on_grain(Lattice::new(6), &Rat::zero(), &rat(1, 1000)).unwrap();
+        assert_eq!((below.levels, below.lattice), (3, Lattice::new(9)));
+        assert_eq!(below.landed, rat(1, 512));
+        assert_eq!(below.carried, rat(-61, 64000));
+        assert!(below.carried.abs() < rat(1, 1024));
+        assert_eq!(&below.landed + &below.carried, rat(1, 1000));
+        let held = land_on_grain(Lattice::new(6), &rat(1, 256), &rat(31, 64)).unwrap();
+        assert_eq!((held.levels, held.landed, held.carried), (0, rat(31, 64), rat(1, 256)));
+        let still = land_on_grain(Lattice::new(6), &rat(1, 256), &Rat::zero()).unwrap();
+        assert_eq!((still.levels, still.landed, still.carried), (0, Rat::zero(), rat(1, 256)));
     }
 }

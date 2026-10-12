@@ -41,15 +41,15 @@ use crate::ratio::{Rat, integer, rat};
 /// A test constitution: [`Medium`] with the campaign-2 declarations the trait's defaults leave
 /// absent (resonators, stiffness signatures, surface densities).
 #[derive(Clone, Debug)]
-struct Declared {
+pub(super) struct Declared {
     medium: Medium,
-    resonators: Vec<Option<ResonatorMaterial>>,
+    pub(super) resonators: Vec<Option<ResonatorMaterial>>,
     signatures: Vec<Option<Vec<bool>>>,
     surfaces: Vec<Option<Rat>>,
 }
 
 impl Declared {
-    fn of(field: &Field, medium: Medium) -> Self {
+    pub(super) fn of(field: &Field, medium: Medium) -> Self {
         Self {
             medium,
             resonators: vec![None; field.rings().len()],
@@ -117,7 +117,7 @@ fn cut(field: &Field) -> (Current, SourceMoment) {
 }
 
 /// A parametron of `d` nodes on the closed cycle with capacity and inverse-inductance weights.
-fn cycle(d: usize, capacity: Vec<Rat>, stiffness: Vec<Rat>) -> Parametron {
+pub(super) fn cycle(d: usize, capacity: Vec<Rat>, stiffness: Vec<Rat>) -> Parametron {
     let incidence = crate::ratio::linear::vector::matrix(d, d, |branch, node| {
         if node == branch {
             -Rat::one()

@@ -1,0 +1,99 @@
+{
+ "version": 2,
+ "subject": "K4 on the joint residue carrier (PhysicalCarrier::JointResidue): the online W_phys per surviving hypothesis over ticks 240..839, against the zero relation on the next unseen tick; the acceptance fixed before source (K4.v1's located cause)",
+ "test": "the_physical_relation_read_per_hypothesis_across_the_departures (acoustic_encoding)",
+ "acceptance": {
+  "fixed_before_source": "below the zero relation at no fewer than nine tenths of the ticks after the last publication (407 of 452)",
+  "measured": "451 of 452",
+  "passed": true
+ },
+ "calibration": "as K4.v1: the join's transport and key are located on cells 0..239 (through tick 359); the read is conditional on that calibration",
+ "projection": {
+  "setup_ms_upper": 43000,
+  "hypothesis_ticks": 625,
+  "per_hypothesis_tick_ms_upper": 400,
+  "projected_s": 293,
+  "deadline_s": 300,
+  "early_stop": "a tick over 400 ms per hypothesis"
+ },
+ "development_read": {
+  "through": 262,
+  "exit": 0,
+  "wall_ns": 66286282217,
+  "peak_rss_kib_wrapper": 807036,
+  "note": "the wrapper's peak for this read is not explained by its workload (the full read below measured 29216 KiB); recorded as measured"
+ },
+ "run": {
+  "exit": 0,
+  "measured_over_projected": "175333642069/293000000000",
+  "peak_rss_kib": 29216,
+  "threads": 1,
+  "ticks": 600,
+  "hypothesis_ticks": 620,
+  "max_ms_per_hypothesis_tick": 294,
+  "wall_ns_log": 175333628012,
+  "wall_ns_stdout": 175333642069
+ },
+ "w_phys_test": {
+  "selector": "the_learned_physical_relation_takes_a_certified_step_at_the_first_departure",
+  "exit": 0,
+  "note": "K1/K2 readings unchanged on the anchor chart; the joint residue chart's width refusal leaves the relation unchanged"
+ },
+ "gate": {
+  "check": "ok",
+  "guard_lints": "ok",
+  "guard_doctests": "ok",
+  "exit": 0
+ },
+ "lines": [
+  "k4 setup through tick 239: 42170 ms",
+  "k4 departure tick 367 hypothesis 0 A 1 digits [1, 0]: field ticks [1, 0] from ring phases [\"2\", \"1\"]; join increments [1, 0] from digits [4, 1]",
+  "k4 departure tick 367 hypothesis 1 A 2 digits [2, 0]: field ticks [2, 0] from ring phases [\"2\", \"1\"]; join increments [2, 0] from digits [4, 1]",
+  "k4 departure tick 367 hypothesis 2 A 3 digits [3, 0]: field ticks [3, 0] from ring phases [\"2\", \"1\"]; join increments [3, 1] from digits [4, 1]",
+  "k4 departure tick 367 hypothesis 3 A 12 digits [5, 1]: field ticks [5, 2] from ring phases [\"2\", \"1\"]; join increments [5, 2] from digits [4, 1]",
+  "k4 tick 367: 4 hypotheses from parents [0, 0, 0, 0], eliminated []",
+  "k4 tick 368: 3 hypotheses from parents [0, 1, 3], eliminated [2]",
+  "k4 tick 369: 2 hypotheses from parents [0, 2], eliminated [1]",
+  "k4 tick 370: 1 hypotheses from parents [1], eliminated [0]",
+  "k4 publication through tick 370: [12]; its lineage's series is the field's",
+  "k4 departure tick 373 hypothesis 0 A 0 digits [0, 0]: field ticks [0, 0] from ring phases [\"5\", \"1\"]; join increments [0, 0] from digits [0, 0]",
+  "k4 departure tick 373 hypothesis 1 A 10 digits [3, 1]: field ticks [3, 2] from ring phases [\"5\", \"1\"]; join increments [3, 1] from digits [0, 0]",
+  "k4 tick 373: 2 hypotheses from parents [0, 0], eliminated []",
+  "k4 departure tick 374 hypothesis 0 A 9 digits [2, 1]: field ticks [2, 2] from ring phases [\"5\", \"1\"]; join increments [2, 1] from digits [0, 0]",
+  "k4 departure tick 374 hypothesis 1 A 9 digits [2, 1]: field ticks [2, 1] from ring phases [\"1\", \"1\"]; join increments [2, 1] from digits [3, 1]",
+  "k4 departure tick 380 hypothesis 0 A 0 digits [0, 0]: field ticks [0, 0] from ring phases [\"5\", \"1\"]; join increments [0, 0] from digits [0, 0]",
+  "k4 departure tick 380 hypothesis 1 A 10 digits [3, 1]: field ticks [3, 1] from ring phases [\"1\", \"1\"]; join increments [3, 1] from digits [3, 1]",
+  "k4 departure tick 381 hypothesis 0 A 9 digits [2, 1]: field ticks [2, 2] from ring phases [\"5\", \"1\"]; join increments [2, 1] from digits [0, 0]",
+  "k4 departure tick 381 hypothesis 1 A 9 digits [2, 1]: field ticks [2, 1] from ring phases [\"4\", \"0\"]; join increments [2, 2] from digits [6, 0]",
+  "k4 tick 387: 1 hypotheses from parents [1], eliminated [0]",
+  "k4 publication through tick 387: [12, 10, 9]; its lineage's series is the field's",
+  "k4 lineage at tick 367: Φ [55, 56) (denominator 5285 bits) against the zero relation's [55, 56) (denominator 5285 bits), Φ_after [14, 15) (denominator 5288 bits)",
+  "k4 lineage at tick 373: Φ [11, 12) (denominator 5371 bits) against the zero relation's [11, 12) (denominator 5371 bits), Φ_after [2, 3) (denominator 5374 bits)",
+  "k4 lineage at tick 374: Φ [87, 88) (denominator 5402 bits) against the zero relation's [16, 17) (denominator 5385 bits), Φ_after [20, 21) (denominator 5414 bits)",
+  "k4 lineage at tick 380: Φ [2, 3) (denominator 5501 bits) against the zero relation's [3, 4) (denominator 5472 bits), Φ_after [0, 1) (denominator 5513 bits)",
+  "k4 lineage at tick 381: Φ [111, 112) (denominator 5671 bits) against the zero relation's [19, 20) (denominator 5486 bits), Φ_after [22, 23) (denominator 5683 bits)",
+  "k4 lineage at tick 839: Φ [0, 1) (denominator 12928 bits) against the zero relation's [57, 58) (denominator 12063 bits), Φ_after [0, 1) (denominator 12938 bits)",
+  "k4 lineage before the first departure: Φ below the zero relation's at 117 ticks, equal at 10, above at 0",
+  "k4 lineage at the departures: Φ below the zero relation's at 1 ticks, equal at 2, above at 2",
+  "k4 lineage between the departures, in-dictionary: Φ below the zero relation's at 6 ticks, equal at 2, above at 2",
+  "k4 lineage after the last departure: Φ below the zero relation's at 456 ticks, equal at 0, above at 2",
+  "k4 acceptance: below the zero relation at 451 of the 452 ticks after the last publication (through tick 387)",
+  "k4 joint gauge, the join's phase minus the field's: Some(2) (mod 14)",
+  "k4 read through tick 839: 1 hypotheses at the end, published Some([12, 10, 9]); elapsed 175329 ms"
+ ],
+ "timing_endpoints": "two endpoints of one wrapper run (k4run.py): wall_ns_log is the line written into the log after the child exits, and wall_ns_stdout is the wrapper's final line after the log is closed; measured_over_projected uses wall_ns_stdout",
+ "early_stop": "enforced by the exterior wrapper k4run.py, not by the test source; early_stop None",
+ "scope": "one epoch: the joint residue chart reads the slot's one phase; a pending ratio with more than one epoch is refused until a multi-epoch clock chart is established",
+ "rerun_after_epoch_guard": {
+  "source": "the one-epoch guard on PhysicalCarrier::JointResidue (after 4921f071)",
+  "gate": "exit 0",
+  "w_phys_test": "exit 0",
+  "exit": 0,
+  "acceptance": "451 of 452",
+  "joint_gauge": "2 (mod 14)",
+  "wall_ns_log": 176103267037,
+  "wall_ns_stdout": 176103285271,
+  "peak_rss_kib": 2749668
+ },
+ "rss_note": "the wrapper's peak (resource.getrusage(RUSAGE_CHILDREN).ru_maxrss of its timeout child) differs across equal reads: 29216 KiB, 2749668 KiB, and 807036 KiB at a 262-tick development read. It is recorded as measured. The workload does not explain the spread; the sole validator's own resident-set measurement governs."
+}

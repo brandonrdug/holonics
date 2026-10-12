@@ -1,0 +1,2 @@
+§learn ring 12: 1 recorded ticks per slot, carrier at epoch 1, train 1000 ticks, held 500 ticks, port lattice 2^(-32)
+exit 124

@@ -59,21 +59,37 @@
 //! the full element (its skew part is the Cayley element's; the passive part and the contrast port
 //! enter through `W_s` and `W_c`, the full element's balance at an executed chart being owed in #62).
 //!
-//! [definition; agent-inferred] **The tick realizes the midpoint scheme directly** (design (a),
-//! "Reception is composed", item 1). The element step is exactly `ReferenceHolon`'s
-//! implicit-midpoint advance (`holon::law`, `Holon/Law.advance_law`) of the medium
-//! `ẋ = (Ω − R)x + W_c c` with `Q = I`, `h = 1`, `Ω = Σ σ_ρ A_ρ`, `R = −W_s`; the transit is exactly
-//! its advance on `(u, p = C_a w)` with storage `(K_a, C_a⁻¹)`, resistance `D_a + (2/G_a)I` and the
-//! channel waves as sources, whenever `C_a ≻ 0`. Two tests equate them at the same operands under
-//! the exact law (`tests/propagation.rs`, `the_element_step_is_the_reference_holons_midpoint_advance`,
-//! `a_stored_transit_is_the_reference_holons_midpoint_advance`). The descriptor forms and
-//! normalized operator now have the library owner `holon::element::ContactConstitution`.
-//! The tick consumes its cached native realization rather than calling `ReferenceHolon`:
-//! (i) `C_a = c_a c_aᵀ` may be singular (campaign 1 admits `c_a = 0`, pure transmission), where the
-//! transit is a descriptor midpoint step with mass `C_a` that the owner's unit-mass step
-//! `q⁺ − q = h((J − R)Q q̄ + B u)` does not state; (ii) a word's operands are fixed at its cut, so
-//! each solve is charted once and applied every tick, and the return reads the executed charts'
-//! transposes, while the owner solves its whole Dirac system (`3σ + μ` unknowns) at every step.
+//! [definition; agent-inferred, October 11] **The tick's stages implement the Holon law**
+//! (design (a), "Reception is composed", item 1; L5, the first part). The element step is the
+//! advance of [`RingElementLaw`], the implicit-midpoint word (`h = 1`) of the medium
+//! `ẋ = (Ω − R)x + W_c c` with `Q = I`, `Ω = Σ σ_ρ A_ρ`, `R = −W_s`; the transit on its channel is the
+//! advance of [`ContactTransitLaw`], the implicit-midpoint word of the descriptor medium on `(u, w)`
+//! with mass `diag(1, C_a)`, storage `diag(K_a, 1)`, resistance `diag(0, D_a + (2/G_a)1)` and the
+//! channel waves as sources, for every `C_a ⪰ 0`, singular included (where `C_a ≻ 0` it is the
+//! momentum chart `(u, p = C_a w)` with storage `(K_a, C_a⁻¹)`). Both declare the midpoint scheme
+//! and their solve, and run through `holon::conformance::check_declared_advance`; under the exact
+//! law each is the reference law's advance (`check_reference_agreement`; `tests/propagation.rs`).
+//! The two reasons the tick once gave for not being a Holon law are now terms of the law: (i) a
+//! singular `C_a` is the descriptor mass the law states ([`crate::holon::Holon::with_mass`]); (ii) a
+//! solve charted once at the cut and applied every tick is the law's charted solve, whose
+//! storage-equation residual the balance reports as its residual within the chart's certified
+//! bound ([`crate::holon::law::DeclaredAdvance`]). The word keeps executing its cached rows and
+//! charts: the laws call the same [`element_step`] and channel transit, so the word's numbers are
+//! unchanged. The descriptor forms and normalized operator have the library owner
+//! `holon::element::ContactConstitution`.
+//!
+//! [definition; agent-inferred, October 11] **The junction is a Holon law too, and the tick is not
+//! the midpoint of the join** (L5, the second part; the
+//! [record](../../../../research/records/2026-10-11_THE_TICK_IS_A_WAVE_DIGITAL_NETWORK_OF_HOLON_WORDS_AND_NOT_THE_MIDPOINT_OF_ITS_HOLARCHY.md)).
+//! [`JunctionLaw`] is the ring's Kirchhoff node: the stub is a capacitor `hY_r/2`, each contact end a
+//! Thevenin port (the arriving wave behind `G_a`), and the scattering `o = 2v − a` is that node's
+//! Dirac structure read in its ports' waves ([`kirchhoff_node`], [`node_bond`]). The tick's next
+//! anchor is the law's midpoint word at the average of the arrivals over the step (Fettweis's
+//! trapezoidal half), and the tick is the ordered composition of the Holons' own midpoint words:
+//! contacts on the held outgoing waves, then the nodes. It is therefore a scheme of its own, whose
+//! links are unit delays and whose conserved form is the wave power `P`; it is not the midpoint of
+//! the field's Holarchy (support one hop per tick, the eigenvalue `−1` of the common channel waves,
+//! a strictly slower oscillation: `hnn::tests::wave_digital`).
 //!
 //! [definition; agent-inferred] **The exponent's carry and phase.** `s_a = n_a + φ_a/L` is read by
 //! floor into its carry `n_a` (an exact shift `2^(n_a)`) and its phase class `φ_a ∈ ℤ/L`
@@ -89,7 +105,8 @@
 //! | `HNN/Word.reaction_stage_isometry`, `reaction_stage_balance`, `contrastPort_active`; `Holon/Cayley.drive_balance`; `HNN/LatticeWord.cayley_chart_energy` | [`element_step`] |
 //! | `HNN/Propagation.partialIsometry_transit`, `transit_balance`, `tick_well_defined` | [`transit`], [`transit_solve`], [`transit_update`], [`ContactOperands`] |
 //! | `HNN/Word.word_tick_balance`; `HNN/LatticeWord.{chart_energy_identity, feedback_tick}` | [`global_power`], [`TickBalance`] |
-//! | `Holon/Law.advance_law` (the midpoint scheme the element and a stored transit realize) | [`element_step`], [`transit`] (equated with `holon::law::ReferenceHolon` in the tests) |
+//! | `Holon/Law.advance_law` (the midpoint scheme the element and the transit realize); the descriptor midpoint balance and the charted balance, owed in #62 | [`RingElementLaw`], [`ContactTransitLaw`] (checked by `holon::conformance::{check_declared_advance, check_reference_agreement}`) |
+//! | the Potter correspondence of the junction with the Kirchhoff node, and the node's midpoint word at the averaged arrivals, owed in #62 beside `HNN/Propagation.junctionScattering_involutive` | [`JunctionLaw`], [`kirchhoff_node`], [`node_bond`] |
 //! | `HNN/Contact.contact_boost_solve_or_singular_direction` (a declared boost's solve, certified at the cut or refused with its direction) | [`ContactOperands`] through `hnn::contact::certify_boost` |
 //! | `HNN/Ring.two_port_reference_balance` | [`Operands::port_scatterings`] |
 //!
@@ -97,6 +114,11 @@
 //! a cut, the least `Σ_a β_a Q_a / 2` over the source-to-receiver walks within the receiver's last
 //! epoch, and calls the path open when `2^(−x)` is at least the receiver's grain `1/L_R`. The refine
 //! receipt reports it, so a shielded receiver is a located cause, not a silent uniform face.
+
+mod law;
+pub use law::{
+    ContactTransitLaw, JunctionLaw, RingElementLaw, kirchhoff_node, node_bond,
+};
 
 use num_bigint::BigInt;
 use num_traits::{One, Signed, ToPrimitive, Zero};
@@ -1033,6 +1055,29 @@ impl Operands {
         &mut self.resonators
     }
 
+    /// [definition; agent-inferred, October 10] **A recording's ring on the port's exact solve**
+    /// (`hnn::word::recording`): the declared resonator at `ring` re-cut on the exact law, its state
+    /// still split at the Word's transients' lattice by the step, as `WavePort::on_lattice` runs it.
+    /// Refused where no resonator is declared.
+    pub(crate) fn exact_resonator(&mut self, ring: usize) -> Result<&ResonatorOperands, HnnError> {
+        let declared = self
+            .resonators
+            .get(ring)
+            .and_then(Option::as_ref)
+            .ok_or(HnnError::Unadmitted {
+                reason: "a recording drives a source ring's declared resonator",
+            })?;
+        let exact = ResonatorOperands::at_cut(
+            ring,
+            declared.material(),
+            declared.admittance(),
+            declared.hop(),
+            None,
+        )?;
+        self.resonators[ring] = Some(exact);
+        Ok(self.resonators[ring].as_ref().expect("just set"))
+    }
+
     /// Each contact's declared surface-storage density, where its break law is declared.
     pub fn surfaces(&self) -> &[Option<Rat>] {
         &self.surfaces
@@ -1352,8 +1397,20 @@ fn transit_right(
     rate: &[Rat],
 ) -> Vec<Rat> {
     let (alpha_from, alpha_to) = channel_waves(contact, outgoing_from, outgoing_to);
+    channel_right(contact, step, &alpha_from, &alpha_to, displacement, rate)
+}
+
+/// The transit's right side on its channel, `h(α_g − α_h) + 2C w − h K u`.
+fn channel_right(
+    contact: &ContactOperands,
+    step: &Rat,
+    alpha_from: &[Rat],
+    alpha_to: &[Rat],
+    displacement: &[Rat],
+    rate: &[Rat],
+) -> Vec<Rat> {
     let h = step;
-    let mut right = scale(h, &sub(&alpha_from, &alpha_to));
+    let mut right = scale(h, &sub(alpha_from, alpha_to));
     let (stored, stiffened) = contact.forms_applied(displacement, rate);
     if contact.storage_rows.is_some() {
         right = add(&right, &scale(&integer(2), &stored));
@@ -1379,6 +1436,41 @@ pub fn transit_update(
 ) -> Transit {
     let (alpha_from, alpha_to) = channel_waves(contact, outgoing_from, outgoing_to);
     let (select_from, select_to) = &contact.selection;
+    let mut passed = channel_update(
+        contact,
+        step,
+        solved,
+        alpha_from,
+        alpha_to,
+        displacement,
+        rate,
+    );
+    let mut arrive_from = outgoing_from.to_vec();
+    for (index, coordinate) in select_from.iter().enumerate() {
+        arrive_from[*coordinate] = passed.channel_out.0[index].clone();
+    }
+    let mut arrive_to = outgoing_to.to_vec();
+    for (index, coordinate) in select_to.iter().enumerate() {
+        arrive_to[*coordinate] = passed.channel_out.1[index].clone();
+    }
+    passed.arrive_from = arrive_from;
+    passed.arrive_to = arrive_to;
+    passed
+}
+
+/// [definition; agent-inferred, October 11] **The transit on its own channel**: the update at a
+/// solved `ζ` from the channel waves `(α_g, α_h)`, the waves arriving back being the channel's own
+/// outgoing ones (the identity selection). The junction's selections `ι` embed it in the rings'
+/// waves ([`transit_update`]); the contact's law ([`ContactTransitLaw`]) is this two-port.
+fn channel_update(
+    contact: &ContactOperands,
+    step: &Rat,
+    solved: &[Rat],
+    alpha_from: Vec<Rat>,
+    alpha_to: Vec<Rat>,
+    displacement: &[Rat],
+    rate: &[Rat],
+) -> Transit {
     let h = step;
     let midpoint = scale(&(&contact.conductance / (integer(2) * h)), solved);
     let next_rate = sub(&scale(&integer(2), &midpoint), rate);
@@ -1386,18 +1478,10 @@ pub fn transit_update(
     let exchange = scale(&h.recip(), solved);
     let out_from = sub(&alpha_from, &exchange);
     let out_to = add(&alpha_to, &exchange);
-    let mut arrive_from = outgoing_from.to_vec();
-    for (index, coordinate) in select_from.iter().enumerate() {
-        arrive_from[*coordinate] = out_from[index].clone();
-    }
-    let mut arrive_to = outgoing_to.to_vec();
-    for (index, coordinate) in select_to.iter().enumerate() {
-        arrive_to[*coordinate] = out_to[index].clone();
-    }
     let dissipation = h * quadratic(&contact.dissipation_rows, &midpoint);
     Transit {
-        arrive_from,
-        arrive_to,
+        arrive_from: out_from.clone(),
+        arrive_to: out_to.clone(),
         displacement: next_displacement,
         rate: next_rate,
         midpoint,

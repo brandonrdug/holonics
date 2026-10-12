@@ -1,0 +1,79 @@
+   Compiling holonics v0.1.0 (<worktree>/crates/holonics)
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4186:5
+     |
+4186 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4198:1
+     |
+4198 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `anchor_differential_joined` is never used
+    --> crates/holonics/src/hnn/port.rs:1993:19
+     |
+1884 | impl<'c> Word<'c> {
+     | ----------------- method in this implementation
+...
+1993 |     pub(crate) fn anchor_differential_joined(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `seeds` is never used
+    --> crates/holonics/src/hnn/receiving.rs:1793:19
+     |
+1497 | impl SourceObserverView {
+     | ----------------------- method in this implementation
+...
+1793 |     pub(crate) fn seeds(
+     |                   ^^^^^
+
+warning: method `opens` is never used
+   --> crates/holonics/src/hnn/reference.rs:997:19
+    |
+963 | impl Resident {
+    | ------------- method in this implementation
+...
+997 |     pub(crate) fn opens(&self) -> Opens {
+    |                   ^^^^^
+
+warning: function `compose_raw` is never used
+    --> crates/holonics/src/hnn/reference.rs:4068:15
+     |
+4068 | pub(crate) fn compose_raw(
+     |               ^^^^^^^^^^^
+
+warning: `holonics` (lib) generated 5 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.27s
+     Running tests/material_tangent_world.rs (.local/target/debug/deps/material_tangent_world-60ee2bfbd92f2caa)
+
+running 20 tests
+test a_teaching_encounter_is_refused_until_the_world_is_located ... ok
+test co_clock_twins_cannot_swap_tangents ... ok
+test a_world_proposal_refuses_another_encounters_tangents ... ok
+test the_encounters_comparison_is_credited_through_the_world ... ok
+test the_landed_material_is_read_without_its_history ... ok
+test the_landed_material_survives_a_cold_restore ... ok
+test a_two_observation_proposal_binds_a_chain ... ok
+test the_prospect_is_credited_at_its_consumer ... ok
+test the_prospect_landing_after_one_observation ... ok
+test the_prospect_landed_material_is_read_without_its_history ... ok
+test the_receiving_relation_between_encounters ... ok
+test the_prospect_landing_reads_both_waves ... ok
+test the_tangent_continues_into_the_next_encounter ... ok
+test the_schedule_prospect_is_the_actual_schedule ... ok
+test the_world_landing_reads_the_next_encounter ... ok
+test the_two_observation_credit_is_read_at_its_consumer ... ok
+test the_world_sensitive_tangent_is_the_actual_worlds_derivative ... ok
+test the_two_observation_landing_reads_both_waves ... ok
+test the_schedule_is_credited_at_its_consumer ... ok
+test the_world_return_is_the_tangents_credit ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 69.43s
+
+
+exit 0 wall_ms 90764 max_child_rss_kib 2901392

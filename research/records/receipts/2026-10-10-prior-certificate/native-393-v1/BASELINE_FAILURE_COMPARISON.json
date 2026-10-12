@@ -1,0 +1,97 @@
+{
+ "pre_existing_on_isolated_exact_e0": true,
+ "same_failing_assertion": true,
+ "same_exact_blind_operands": true,
+ "unchanged_continuation_source": {
+  "sha256": "cc8f40d28b4267f2354ddef171094ea2cbb3d6bafee6f43d1dd5abf9fafd7afa",
+  "bytes": 31299
+ },
+ "fresh_disjoint_targets_and_distinct_binary_hashes": true,
+ "failure_route": "ContactCut::continue_deposited -> contact_only guard -> Constitution::deposited_with_contact_spans; outside Reference::deposit. The assertion asks for a nonzero material movement of Family::Factor(0).",
+ "failures": {
+  "baseline-continuation": {
+   "native_exit": 101,
+   "library_test_inventory": {
+    "integer": 1208,
+    "factorization": [
+     [
+      2,
+      3
+     ],
+     [
+      151,
+      1
+     ]
+    ]
+   },
+   "filtered_count": 1207,
+   "binary": {
+    "identity": {
+     "sha256": "0943b3fbc3398df3bc88b52e7018eeac554fb987a671ca95a09e92bce3d1741e",
+     "bytes": 299617712
+    },
+    "source_commit": "e0d0c499e41ebdbbe9b62ae9d0904c4e1daefe8f",
+    "source_tree": "be83839ba96f4b9f47f3cd29b43aa8beb83d73c9",
+    "fresh_candidate_compilation": true
+   },
+   "raw_stdout": {
+    "sha256": "96bad0483881814cff5b565cc9cb9aa624b63d71916ce70c5b92dbc209582e74",
+    "bytes": 363
+   },
+   "raw_stderr": {
+    "sha256": "6415d5fa32278577e8e2f34d86e43d5eeeb82f07f40d092e28528ca17525add7",
+    "bytes": 7334
+   },
+   "inventory": {
+    "sha256": "a2fe5f47c53ace8bbb8ecf44a248a5360a83b8a3c0fd2b6c6a8c4e8a6f9a880f",
+    "bytes": 107415
+   },
+   "failure_preserved_not_waived": true
+  },
+  "repaired-continuation": {
+   "native_exit": 101,
+   "library_test_inventory": {
+    "integer": 1209,
+    "factorization": [
+     [
+      3,
+      1
+     ],
+     [
+      13,
+      1
+     ],
+     [
+      31,
+      1
+     ]
+    ]
+   },
+   "filtered_count": 1208,
+   "binary": {
+    "identity": {
+     "sha256": "072fd96d1a9dfe663950a7fcfb2d06caf950d91c3641c092ab8b136da685d457",
+     "bytes": 299859952
+    },
+    "source_commit": "393e609660a262075aeb0de6c92dbbe1cbb201cc",
+    "source_tree": "b57a73d151c5cb4e028072e37e742cb374da707f",
+    "fresh_candidate_compilation": true
+   },
+   "raw_stdout": {
+    "sha256": "18b356f5391f0c44873bf0c902e3009d80f956140abfb4dd46990507c623cbd8",
+    "bytes": 363
+   },
+   "raw_stderr": {
+    "sha256": "b7e2eb644a17466591e1c79186111d942ad9a7845927910581107ca5278f0dec",
+    "bytes": 6658
+   },
+   "inventory": {
+    "sha256": "23e57d0447b2819f456b1c6f33b0eeca137a178e3f0246e1941c81aa5dda9037",
+    "bytes": 107517
+   },
+   "failure_preserved_not_waived": true
+  }
+ },
+ "P5_old_baseline_provenance_not_used_to_waive_failure": true,
+ "broader_library_failure_unrepaired": true
+}

@@ -1,0 +1,92 @@
+§pairs unit field: the transcript field declared, 312115 ns
+§pairs unit founding: the moment chart materialized and certified on 784 coordinates, 47033079 ns
+§pairs unit opening: mount, admission and the initial 7-label feed, 164835297 ns
+§pairs acquisition cell 7: 43072261 ns
+§pairs acquisition cell 8: 52871362 ns
+§pairs acquisition cell 9: 59072175 ns
+§pairs acquisition cell 10: 59042729 ns
+§pairs acquisition cell 11: 119201750 ns
+§pairs acquisition cell 12: 122032681 ns
+§pairs acquisition cell 13: 124173590 ns
+§pairs acquisition cell 14: 127168548 ns
+§pairs acquisition cell 15: 132093932 ns
+§pairs acquisition cell 16: 130294844 ns
+§pairs acquisition cell 17: 88127998 ns
+§pairs acquisition cell 18: 76771100 ns
+§pairs acquisition cell 19: 75460866 ns
+§pairs acquisition cell 20: 79527872 ns
+§pairs acquisition cell 21: 153888117 ns
+§pairs acquisition cell 22: 163565359 ns
+§pairs acquisition cell 23: 172729421 ns
+§pairs acquisition cell 24: 172139386 ns
+§pairs acquisition cell 25: 93855223 ns
+§pairs acquisition cell 26: 96459930 ns
+§pairs acquisition cell 27: 97869520 ns
+§pairs acquisition cell 28: 101874100 ns
+§pairs acquisition cell 29: 99656216 ns
+§pairs acquisition cell 30: 104512862 ns
+§pairs acquisition cell 31: 102895483 ns
+§pairs acquisition cell 32: 104112722 ns
+§pairs acquisition cell 33: 110011830 ns
+§pairs acquisition cell 34: 104347482 ns
+§pairs acquisition cell 35: 106916102 ns
+§pairs acquisition cell 36: 110900654 ns
+§pairs acquisition cell 37: 108936485 ns
+§pairs acquisition cell 38: 108609464 ns
+§pairs acquisition cell 39: 110734673 ns
+§pairs acquisition cell 40: 112507744 ns
+§pairs acquisition cell 41: 112323268 ns
+§pairs acquisition cell 42: 117673537 ns
+§pairs acquisition cell 43: 116425590 ns
+§pairs acquisition cell 44: 114119783 ns
+§pairs acquisition cell 45: 114477262 ns
+§pairs acquisition cell 46: 118561421 ns
+§pairs acquisition cell 47: 119923451 ns
+§pairs acquisition cell 48: 118496058 ns
+§pairs acquisition cell 49: 118046577 ns
+§pairs acquisition cell 50: 224087720 ns
+§pairs acquisition cell 51: 223739829 ns
+§pairs acquisition cell 52: 223075625 ns
+§pairs acquisition cell 53: 220199609 ns
+§pairs acquisition cell 54: 227949352 ns
+§pairs acquisition cell 55: 227660771 ns
+§pairs acquisition cell 56: 116282924 ns
+§pairs acquisition cell 57: 117800877 ns
+§pairs acquisition cell 58: 118044212 ns
+§pairs acquisition cell 59: 120207112 ns
+§pairs acquisition cell 60: 118232134 ns
+§pairs acquisition cell 61: 119481514 ns
+§pairs acquisition cell 62: 120237310 ns
+§pairs acquisition cell 63: 119783219 ns
+§pairs 19-198-0000 unit acoustic setup: field, resident, phases, operands and wave, 21272106 ns
+§pairs 19-198-0000 acoustic 4096/31440: 6984136571 ns
+§pairs 19-198-0000 acoustic 8192/31440: 6829406770 ns
+§pairs 19-198-0000 acoustic 12288/31440: 7031243277 ns
+§pairs 19-198-0000 acoustic 16384/31440: 7182793042 ns
+§pairs 19-198-0000 acoustic 20480/31440: 7175144223 ns
+§pairs 19-198-0000 acoustic 24576/31440: 7134053445 ns
+§pairs 19-198-0000 acoustic 28672/31440: 7122035452 ns
+§pairs 19-198-0000 acoustic 31440/31440: 4753774479 ns
+§pairs 19-198-0000 unit stage: carrier, contact and the staged prediction, 1060126 ns
+§pairs 19-198-0000 unit ingress: 16 transcript labels admitted and ingested, 245019 ns
+§pairs 19-198-0000 unit refine: the terminal read, 10818020 ns
+§pairs 19-198-0000 unit receive: the endpoint receipt, 365647023 ns
+§pairs 19-198-0000 (training): 31440 samples, 16 transcript labels; Φ 29654645/536870912, leaders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27], release Hold, emitted None, deposit accepted (moved true), absorbed (0, 1); 54611685398 ns
+§pairs 84-121123-0000 unit acoustic setup: field, resident, phases, operands and wave, 19504608 ns
+§pairs 84-121123-0000 acoustic 4096/33440: 5146985771 ns
+§pairs 84-121123-0000 acoustic 8192/33440: 5613019402 ns
+§pairs 84-121123-0000 acoustic 12288/33440: 7178150367 ns
+§pairs 84-121123-0000 acoustic 16384/33440: 6979617696 ns
+§pairs 84-121123-0000 acoustic 20480/33440: 6871385231 ns
+§pairs 84-121123-0000 acoustic 24576/33440: 7172483837 ns
+§pairs 84-121123-0000 acoustic 28672/33440: 7294508192 ns
+§pairs 84-121123-0000 acoustic 32768/33440: 6725281469 ns
+§pairs 84-121123-0000 acoustic 33440/33440: 1017557537 ns
+§pairs 84-121123-0000 unit stage: carrier, contact and the staged prediction, 1077508 ns
+§pairs 84-121123-0000 unit ingress: 14 transcript labels admitted and ingested, 2235156 ns
+§pairs 84-121123-0000 unit refine: the terminal read, 11519373 ns
+§pairs 84-121123-0000 unit receive: the endpoint receipt, 38598927 ns
+§pairs 84-121123-0000 (held): 33440 samples, 14 transcript labels; Φ 15582158427712247/288230376151711744, leaders [0, 5, 6, 8, 11, 12, 15, 16, 17, 19, 22, 23, 25], release Hold, emitted None, deposit held (no deposit); 54072008178 ns
+§pairs: 2 pairs, acquisition 64 labels, transcript producer frozen at commit 57; total 115868 ms
+§done 115908049260 ns since launch
+pilot exit 0 wall_ns 115928031602 deadline_s 153 peak_child_rss_kib 168576

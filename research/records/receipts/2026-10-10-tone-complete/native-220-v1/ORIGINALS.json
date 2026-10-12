@@ -1,0 +1,69 @@
+{
+ "note": "Allowlisted projection (project_allow.py and a stricter identifier check): a top-level file is published verbatim only when its whole text passes; otherwise each JSON key is kept verbatim where it passes, reduced to booleans, integers, exact rationals, commit/tree ids and SHA-256 bindings where only that passes, or dropped. Private originals stay in local custody, bound here by size and SHA-256.",
+ "originals": {
+  "BASELINE_COMPARISON_ADMISSION.json": {
+   "sha256": "8b2c3767ec30715f073a1bef001cf584c7aa08cde7656c826100ddec6769abe5",
+   "bytes": 399
+  },
+  "CONSUMER_SCOPE.json": {
+   "sha256": "887ae74fd5c55166d4ab35eebafad14d79d4f5899153497218af453e3035be2b",
+   "bytes": 1461
+  },
+  "CONTROLLER_QUIESCENCE.json": {
+   "sha256": "4ac0c57820a0119f060fad98d3b5d7ae442b66faf0661f0db7a2f7642bc34044",
+   "bytes": 596
+  },
+  "CONTROLLER_RELEASE.json": {
+   "sha256": "bb1e445f625cc50965ad5cfe8495ccc3615facc24147783333dddb663b2dac6f",
+   "bytes": 912
+  },
+  "CPU_TOPOLOGY.json": {
+   "sha256": "71b55537c345ae0e9e9238dc4370748df26038cd0cd73801472956a1d3616873",
+   "bytes": 1649
+  },
+  "HANDOFF.md": {
+   "sha256": "716072300300511a59447d019f2eb5045fa1f419b125ff09f1aa287344c39806",
+   "bytes": 2067
+  },
+  "HELPER_PRELAUNCH_CORRECTION.json": {
+   "sha256": "e739fef71e7e01f5e4610db6e0ad10387dc48c18058ffdc229a4703bfa8a40ff",
+   "bytes": 440
+  },
+  "KNOWN_FAILURE_COMPARISON.json": {
+   "sha256": "082547013e31d485fca91afb4c8259ed4c5f9efbb0b2ccd8e81e74d58dd45f24",
+   "bytes": 13798
+  },
+  "PREPARATION.json": {
+   "sha256": "fcd757f1ec21279e919ba91066da38034b2c54e02fb2f252e3fffec3c5f26702",
+   "bytes": 2183
+  },
+  "REVIEW_ADMISSION.json": {
+   "sha256": "6a13ee26d11ced3881e1703d10f8803be487fd21b0b04ff7e8824062ece6c1cd",
+   "bytes": 563
+  },
+  "SOURCE_COMPARISON.json": {
+   "sha256": "e0fe34b9ef021f826a7e242816c1aa6753ec88ad2e64449b69dcfebc8e9a2aa2",
+   "bytes": 496
+  },
+  "SOURCE_PIN.json": {
+   "sha256": "295218e291bc344fa36d4c5436608b4ddd0e2db737bf8939a50e99d1a08edde5",
+   "bytes": 2389919
+  },
+  "SUMMARY.md": {
+   "sha256": "0b99d33212f4d645dfada734863f32bf9cc04025ed990f73a5933d50b443cfca",
+   "bytes": 1763
+  },
+  "VALIDATION.json": {
+   "sha256": "6e6a1781693a616e8f4f5c642647665a9404d1d114060074a5619a0b816643ee",
+   "bytes": 204224
+  },
+  "WORKER_RAW_CUSTODY.json": {
+   "sha256": "7b4f4c30cf99806302216980edf8fd468c828b80a0c7ddb9e75d0157eca165e4",
+   "bytes": 887
+  },
+  "FILE_HASHES.json": {
+   "sha256": "c2816a9c16448724afa849799ae9cc1faf85f401b1d093d4f491e1aedb1436d0",
+   "bytes": 76168
+  }
+ }
+}

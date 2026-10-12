@@ -238,8 +238,33 @@ fn releasing() -> DecisionRule {
 // -------------------------------------------------------------------------------------------
 // the lockstep
 
-/// Assert two results equal, a refusal included, and hand back the host's value.
-fn same<T: PartialEq + std::fmt::Debug>(
+/// [definition; agent-inferred, October 11; the enforcement record §2] **A value read without its
+/// occurrences**: each port's resident is its own occurrence (G14), so the handles and staged deposits
+/// the two ports return carry different occurrences while every represented value is the same. The
+/// lockstep compares the debug reading with each occurrence elided.
+fn reading<T: std::fmt::Debug>(value: &T) -> String {
+    let text = format!("{value:?}");
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text.as_str();
+    while let Some(at) = rest.find("Occurrence(") {
+        out.push_str(&rest[..at]);
+        out.push_str("Occurrence(_)");
+        rest = &rest[at + "Occurrence(".len()..];
+        rest = &rest[rest.find(')').map_or(rest.len(), |close| close + 1)..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// The parity suite's declaration: the card is the supported trusted backend, its arithmetic checked
+/// here by the exact lockstep with the host (G14 §4).
+fn declared_card() -> holonics::hnn::port::TrustedBackend {
+    holonics::hnn::port::TrustedBackend::declared("holonics-cuda, in lockstep with the host reference")
+}
+
+/// Assert two results equal up to their occurrences, a refusal included, and hand back the host's
+/// value.
+fn same<T: std::fmt::Debug>(
     what: &str,
     host: Result<T, HnnError>,
     card: Result<T, HnnError>,
@@ -247,14 +272,16 @@ fn same<T: PartialEq + std::fmt::Debug>(
     match (host, card) {
         (Ok(host), Ok(card)) => {
             assert_eq!(
-                host, card,
+                reading(&host),
+                reading(&card),
                 "{what}: the card's return differs from the reference's"
             );
             Some(host)
         }
         (Err(host), Err(card)) => {
             assert_eq!(
-                host, card,
+                reading(&host),
+                reading(&card),
                 "{what}: the card refused otherwise than the reference"
             );
             None
@@ -266,6 +293,39 @@ fn same<T: PartialEq + std::fmt::Debug>(
             panic!("{what}: the card returned where the reference refused: {host}")
         }
     }
+}
+
+/// The handle each port issued for one lockstep step: the same number, each port's own occurrence.
+#[derive(Clone, Copy, Debug)]
+struct Both<H> {
+    host: H,
+    card: H,
+}
+
+/// [`same`] for a method that issues a handle: the two handles' numbers equal, the returns equal up
+/// to their occurrences; both handles handed back for the ports' next calls.
+fn same_issued<H: holonics::hnn::port::Issued, R: std::fmt::Debug>(
+    what: &str,
+    host: Result<(H, R), HnnError>,
+    card: Result<(H, R), HnnError>,
+) -> Option<(Both<H>, R)> {
+    let numbers = match (&host, &card) {
+        (Ok((h, _)), Ok((c, _))) => Some((h.number(), c.number())),
+        _ => None,
+    };
+    if let Some((h, c)) = numbers {
+        assert_eq!(h, c, "{what}: the card issued another number than the reference");
+    }
+    let card_handle = card.as_ref().ok().map(|(handle, _)| *handle);
+    same(what, host, card).map(|(host, returned)| {
+        (
+            Both {
+                host,
+                card: card_handle.expect("both returned"),
+            },
+            returned,
+        )
+    })
 }
 
 /// [definition] **What a lockstep compared**: the returns asserted equal, by method, and the card
@@ -356,7 +416,7 @@ fn lockstep_receiving(
     let host = Reference::campaign_one().with_reception(reception);
     // The lockstep runs the normal-law mirror (the parity test it moved into, off the exposure's
     // path), and reports its tally.
-    let device = Resident::campaign_one(&card)
+    let device = Resident::campaign_one(&card).trusted(declared_card())
         .with_normal_mirror()
         .with_reception(reception);
     let current = Current::at_rest(field);
@@ -376,7 +436,7 @@ fn lockstep_receiving(
     let aperture = phases.aperture();
     let crib = field.crib();
     let cells = &cut.cells;
-    let (hm, _) = same(
+    let (hm, _) = same_issued(
         "the open",
         host.ingest(&mut h, None, &word(&field, 0, 0)),
         device.ingest(&mut d, None, &word(&field, 0, 0)),
@@ -421,25 +481,25 @@ fn lockstep_receiving(
                         },
                     ));
             }
-            let refined = same(
+            let refined = same_issued(
                 "refine",
-                host.refine(&mut h, &hm, &phases),
-                device.refine(&mut d, &hm, &phases),
+                host.refine(&mut h, &hm.host, &phases),
+                device.refine(&mut d, &hm.card, &phases),
             );
             compared.refines += 1;
             let Some((pending, _)) = refined else { break };
             if release_every > 0 && window.is_multiple_of(release_every) {
                 same(
                     "release",
-                    host.release(&mut h, &pending, &rule),
-                    device.release(&mut d, &pending, &rule),
+                    host.release(&mut h, &pending.host, &rule),
+                    device.release(&mut d, &pending.card, &rule),
                 );
                 compared.releases += 1;
             }
-            let compared_return = same(
+            let compared_return = same_issued(
                 "compare",
-                host.compare(&mut h, pending, span),
-                device.compare(&mut d, pending, span),
+                host.compare(&mut h, pending.host, span),
+                device.compare(&mut d, pending.card, span),
             );
             compared.compares += 1;
             let Some((staged, _)) = compared_return else {
@@ -451,38 +511,32 @@ fn lockstep_receiving(
                 "the carried ends after the compare"
             );
             // Prequential scoring: every compared window is deposited, the held-out tail
-            // included; only the budget stop discards.
-            if h.stopped().is_some() {
-                same(
-                    "discard",
-                    host.discard(&mut h, Handle::Staged(staged)),
-                    device.discard(&mut d, Handle::Staged(staged)),
-                );
-                compared.discards += 1;
-            } else {
+            // included; a deposit the budget refuses past every forgetting is discarded
+            // below, and nothing stops.
+            {
                 let resonators_before: Vec<_> = (0..field.rings().len())
                     .map(|ring| h.constitution().ring_resonator(ring).cloned())
                     .collect();
 
                 let deposited = same(
                     "deposit",
-                    host.deposit(&mut h, staged),
-                    device.deposit(&mut d, staged),
+                    host.deposit(&mut h, staged.host),
+                    device.deposit(&mut d, staged.card),
                 );
                 compared.deposits += 1;
                 if deposited.is_none() {
                     compared.refused += 1;
                     same(
                         "discard a refused deposit",
-                        host.discard(&mut h, Handle::Staged(staged)),
-                        device.discard(&mut d, Handle::Staged(staged)),
+                        host.discard(&mut h, Handle::Staged(staged.host)),
+                        device.discard(&mut d, Handle::Staged(staged.card)),
                     );
                     compared.discards += 1;
                 }
                 // The cells a deposit added to the tree (the landmark tree), and the published
                 // constitutions, the tree among them, equal on both ports.
                 if let Some(reading) =
-                    deposited.and_then(|returned| returned.deposit.into_present())
+                    deposited.map(|returned| returned.deposit)
                 {
                     compared.landmarks += reading.landmarks;
                     compared.stepped_loci += reading.steps.len() as u64;
@@ -509,15 +563,15 @@ fn lockstep_receiving(
         }
         let mut fed = 0;
         while fed < span.len() {
-            let ingested = same(
+            let ingested = same_issued(
                 "ingest",
-                host.ingest(&mut h, Some(&hm), &span.part(fed..span.len()).unwrap()),
-                device.ingest(&mut d, Some(&hm), &span.part(fed..span.len()).unwrap()),
+                host.ingest(&mut h, Some(&hm.host), &span.part(fed..span.len()).unwrap()),
+                device.ingest(&mut d, Some(&hm.card), &span.part(fed..span.len()).unwrap()),
             )
             .expect("the ingest returns");
             compared.ingests += 1;
             assert_eq!(h.address(), d.address(), "the active suffix addresses");
-            let ingested = ingested.1.forward.into_present().expect("ingest returns");
+            let ingested = ingested.1.forward;
             fed += ingested.cells;
             if ingested.carry_out {
                 same(
@@ -562,7 +616,7 @@ fn lockstep_receiving(
         .normal_mirror()
         .expect("the lockstep runs the mirror");
     println!(
-        "the normal-law mirror: {} carried; {} declined (empty {}, off the dyadics {}, past a word {}, the kernel {}, the read {}); {} skipped (a locus stepped again {}, no normal law {}, a moved prior {})",
+        "the normal-law mirror: {} carried; {} declined (empty {}, off the dyadics {}, past a word {}, the kernel {}, the read {}); {} skipped (a locus stepped again {}, no normal law {}, a moved prior {}, a deposit that forgot {})",
         compared.mirror.carried,
         compared.mirror.declined(),
         compared.mirror.empty,
@@ -574,6 +628,7 @@ fn lockstep_receiving(
         compared.mirror.repeated,
         compared.mirror.lawless,
         compared.mirror.moved,
+        compared.mirror.forgotten,
     );
     compared
 }
@@ -634,8 +689,8 @@ fn the_tree_is_read_at_each_phases_address_in_cell_order() {
     let (_, wave) = pending.read(&field, &theta).unwrap();
     let against = pending.against(&theta, &wave, &[1, 2]).unwrap();
     let trees = phases.tree_faces(&theta, &address, &[1, 2]).unwrap();
-    assert_eq!(against.trees, trees);
-    assert_eq!(against.faces, phases.combine(&wave, &trees).unwrap());
+    assert_eq!(against.trees(), trees.as_slice());
+    assert_eq!(against.faces(), &phases.combine(&wave, &trees).unwrap());
     let addresses = pending.addresses(&[1, 2]).unwrap();
     assert_eq!(addresses[1], vec![Letter::Cell(1), Letter::Cell(3)]);
     let mut deposited = tree.clone();
@@ -770,7 +825,7 @@ fn the_card_carries_each_reception_as_the_reference() {
     // The exposure on both ports.
     let card = card();
     let host = Reference::campaign_one().with_reception(carry);
-    let device = Resident::campaign_one(&card).with_reception(carry);
+    let device = Resident::campaign_one(&card).trusted(declared_card()).with_reception(carry);
     let reference = without_wall(host.expose(&field, &cut).unwrap());
     let carried = without_wall(device.expose(&field, &cut).unwrap());
     let chained = &reference.word.chained;
@@ -786,22 +841,22 @@ fn the_card_carries_each_reception_as_the_reference() {
     let mut h = host.mount(&field, &current).unwrap();
     let mut d = device.mount(&field, &current).unwrap();
     let phases = h.admitted()[0].clone();
-    let (hm, _) = same(
+    let (hm, _) = same_issued(
         "the open",
         host.ingest(&mut h, None, &word(&field, 0, 0)),
         device.ingest(&mut d, None, &word(&field, 0, 0)),
     )
     .unwrap();
-    let (pending, _) = same(
+    let (pending, _) = same_issued(
         "refine",
-        host.refine(&mut h, &hm, &phases),
-        device.refine(&mut d, &hm, &phases),
+        host.refine(&mut h, &hm.host, &phases),
+        device.refine(&mut d, &hm.card, &phases),
     )
     .unwrap();
-    same(
+    same_issued(
         "compare",
-        host.compare(&mut h, pending, &cut.cells.part(0..2).unwrap()),
-        device.compare(&mut d, pending, &cut.cells.part(0..2).unwrap()),
+        host.compare(&mut h, pending.host, &cut.cells.part(0..2).unwrap()),
+        device.compare(&mut d, pending.card, &cut.cells.part(0..2).unwrap()),
     );
     let saved = carry_text(h.carried()).expect("the refine writes the carry");
     assert_eq!(
@@ -816,21 +871,21 @@ fn the_card_carries_each_reception_as_the_reference() {
     .unwrap();
     let theta = h.constitution().clone();
     let mut h = host
-        .mount_carried(&field, &current, theta.clone(), restored.clone())
+        .mount_carried(&field, &current, theta.clone(), holonics::hnn::DeclaredCarry::declared(restored.clone()))
         .unwrap();
     let mut d = device
-        .mount_carried(&field, &current, theta, restored)
+        .mount_carried(&field, &current, theta, holonics::hnn::DeclaredCarry::declared(restored))
         .unwrap();
-    let (hm, _) = same(
+    let (hm, _) = same_issued(
         "the open",
         host.ingest(&mut h, None, &word(&field, 0, 0)),
         device.ingest(&mut d, None, &word(&field, 0, 0)),
     )
     .unwrap();
-    same(
+    same_issued(
         "refine on the restored carry",
-        host.refine(&mut h, &hm, &phases),
-        device.refine(&mut d, &hm, &phases),
+        host.refine(&mut h, &hm.host, &phases),
+        device.refine(&mut d, &hm.card, &phases),
     );
 }
 
@@ -908,7 +963,7 @@ fn the_card_carries_the_pump_as_the_reference() {
     );
     let card = card();
     let host = Reference::campaign_one().with_reception(carry);
-    let device = Resident::campaign_one(&card).with_reception(carry);
+    let device = Resident::campaign_one(&card).trusted(declared_card()).with_reception(carry);
     let reference = without_wall(host.expose_with(&field, &cut, theta.clone()).unwrap());
     let carried = without_wall(device.expose_with(&field, &cut, theta).unwrap());
     let chained = &reference.word.chained;
@@ -930,18 +985,18 @@ fn the_card_carries_the_pump_as_the_reference() {
 fn the_card_saturating_ring_matches_the_reference_with_carry() {
     fn reception(both: &mut Pair<'_>, span: &Encoded) -> bool {
         let phases = both.h.admitted()[0].clone();
-        same(
+        same_issued(
             "ingest the source",
             both.host
-                .ingest(&mut both.h, Some(&both.moment), span),
+                .ingest(&mut both.h, Some(&both.moment.host), span),
             both.device
-                .ingest(&mut both.d, Some(&both.moment), span),
+                .ingest(&mut both.d, Some(&both.moment.card), span),
         )
         .unwrap();
-        let (pending, refined) = same(
+        let (pending, refined) = same_issued(
             "the quartic refine",
-            both.host.refine(&mut both.h, &both.moment, &phases),
-            both.device.refine(&mut both.d, &both.moment, &phases),
+            both.host.refine(&mut both.h, &both.moment.host, &phases),
+            both.device.refine(&mut both.d, &both.moment.card, &phases),
         )
         .unwrap();
         let ReceiptDetail::Refine {
@@ -955,10 +1010,10 @@ fn the_card_saturating_ring_matches_the_reference_with_carry() {
         let integration_seen = resonators
             .iter()
             .any(|balance| !balance.integration.is_zero());
-        let (staged, _) = same(
+        let (staged, _) = same_issued(
             "the quartic Hessian return",
-            both.host.compare(&mut both.h, pending, span),
-            both.device.compare(&mut both.d, pending, span),
+            both.host.compare(&mut both.h, pending.host, span),
+            both.device.compare(&mut both.d, pending.card, span),
         )
         .unwrap();
         let host_carry = carry_text(both.h.carried()).expect("comparison retains the carry");
@@ -968,8 +1023,8 @@ fn the_card_saturating_ring_matches_the_reference_with_carry() {
         );
         same(
             "discard the staged variation",
-            both.host.discard(&mut both.h, Handle::Staged(staged)),
-            both.device.discard(&mut both.d, Handle::Staged(staged)),
+            both.host.discard(&mut both.h, Handle::Staged(staged.host)),
+            both.device.discard(&mut both.d, Handle::Staged(staged.card)),
         )
         .unwrap();
         integration_seen
@@ -1031,15 +1086,15 @@ fn the_card_saturating_ring_matches_the_reference_with_carry() {
     );
     let mut h = both
         .host
-        .mount_carried(&field, &current, moved.clone(), restored.clone())
+        .mount_carried(&field, &current, moved.clone(), holonics::hnn::DeclaredCarry::declared(restored.clone()))
         .unwrap();
     let mut d = both
         .device
-        .mount_carried(&field, &current, moved.clone(), restored)
+        .mount_carried(&field, &current, moved.clone(), holonics::hnn::DeclaredCarry::declared(restored))
         .unwrap();
     assert_eq!(h.constitution(), &moved);
     assert_eq!(d.constitution(), &moved);
-    let (moment, _) = same(
+    let (moment, _) = same_issued(
         "the moved publication opens",
         both.host.ingest(&mut h, None, &word(&field, 0, 0)),
         both.device.ingest(&mut d, None, &word(&field, 0, 0)),
@@ -1079,7 +1134,7 @@ fn the_card_holds_a_resonators_momentum_as_the_reference() {
     let carry = Reception::Carry(Absorption::Nothing);
     let card = card();
     let host = Reference::campaign_one().with_reception(carry);
-    let device = Resident::campaign_one(&card).with_reception(carry);
+    let device = Resident::campaign_one(&card).trusted(declared_card()).with_reception(carry);
     let current = Current::at_rest(&field);
     let theta = pumped(&field);
     let mut h = host.mount_with(&field, &current, theta.clone()).unwrap();
@@ -1116,10 +1171,10 @@ fn the_card_holds_a_resonators_momentum_as_the_reference() {
         .count();
     assert!(off_dyadic > 0, "a held resonator rate leaves the dyadics");
     let mut h = host
-        .mount_carried(&field, &current, moved.clone(), restored.clone())
+        .mount_carried(&field, &current, moved.clone(), holonics::hnn::DeclaredCarry::declared(restored.clone()))
         .unwrap();
     let mut d = device
-        .mount_carried(&field, &current, moved, restored)
+        .mount_carried(&field, &current, moved, holonics::hnn::DeclaredCarry::declared(restored))
         .unwrap();
     receive(&host, &device, &mut h, &mut d, &cut.cells, 6, 3);
 }
@@ -1136,7 +1191,7 @@ fn receive<'c>(
     windows: usize,
 ) {
     let phases = h.admitted()[0].clone();
-    let (moment, _) = same(
+    let (moment, _) = same_issued(
         "the open",
         host.ingest(h, None, &cells.part(0..0).unwrap()),
         device.ingest(d, None, &cells.part(0..0).unwrap()),
@@ -1146,16 +1201,16 @@ fn receive<'c>(
         let span = &cells
             .part(from + 2 * window..from + 2 * window + 2)
             .unwrap();
-        let (pending, _) = same(
+        let (pending, _) = same_issued(
             "refine",
-            host.refine(h, &moment, &phases),
-            device.refine(d, &moment, &phases),
+            host.refine(h, &moment.host, &phases),
+            device.refine(d, &moment.card, &phases),
         )
         .unwrap();
-        let (staged, _) = same(
+        let (staged, _) = same_issued(
             "compare",
-            host.compare(h, pending, span),
-            device.compare(d, pending, span),
+            host.compare(h, pending.host, span),
+            device.compare(d, pending.card, span),
         )
         .unwrap();
         assert_eq!(
@@ -1165,13 +1220,13 @@ fn receive<'c>(
         );
         same(
             "deposit",
-            host.deposit(h, staged),
-            device.deposit(d, staged),
+            host.deposit(h, staged.host),
+            device.deposit(d, staged.card),
         );
-        same(
+        same_issued(
             "ingest",
-            host.ingest(h, Some(&moment), span),
-            device.ingest(d, Some(&moment), span),
+            host.ingest(h, Some(&moment.host), span),
+            device.ingest(d, Some(&moment.card), span),
         );
     }
 }
@@ -1193,7 +1248,7 @@ fn the_card_holds_a_rate_past_a_words_width_as_the_reference() {
     let carry = Reception::Carry(Absorption::Nothing);
     let card = card();
     let host = Reference::campaign_one().with_reception(carry);
-    let device = Resident::campaign_one(&card).with_reception(carry);
+    let device = Resident::campaign_one(&card).trusted(declared_card()).with_reception(carry);
     let current = Current::at_rest(&field);
     let mut h = host.mount(&field, &current).unwrap();
     let mut d = device.mount(&field, &current).unwrap();
@@ -1249,10 +1304,10 @@ fn the_card_holds_a_rate_past_a_words_width_as_the_reference() {
         .unwrap();
     assert!(widest > 63, "a held rate's jump past a word: {widest} bits");
     let mut h = host
-        .mount_carried(&field, &current, moved.clone(), restored.clone())
+        .mount_carried(&field, &current, moved.clone(), holonics::hnn::DeclaredCarry::declared(restored.clone()))
         .unwrap();
     let mut d = device
-        .mount_carried(&field, &current, moved, restored)
+        .mount_carried(&field, &current, moved, holonics::hnn::DeclaredCarry::declared(restored))
         .unwrap();
     receive(&host, &device, &mut h, &mut d, &cut.cells, 6, 3);
 }
@@ -1475,34 +1530,31 @@ fn a_refused_deposit_restores_host_and_card_predecessors() {
         .unwrap();
     let host = Reference::new(64, u64::MAX);
     let card = card();
-    let device = Resident::new(&card, 64, u64::MAX);
+    let device = Resident::new(&card, 64, u64::MAX).trusted(declared_card());
     let current = Current::at_rest(&field);
     let mut h = host.mount_with(&field, &current, theta.clone()).unwrap();
     let mut d = device.mount_with(&field, &current, theta).unwrap();
 
-    let (moment, _) = same(
+    let (moment, _) = same_issued(
         "open and ingest a tiny source moment",
         host.ingest(&mut h, None, &word(&field, 1, 101)),
         device.ingest(&mut d, None, &word(&field, 1, 101)),
     )
     .unwrap();
     let phases = h.admitted()[0].clone();
-    let (pending, _) = same(
+    let (pending, _) = same_issued(
         "refine the first window",
-        host.refine(&mut h, &moment, &phases),
-        device.refine(&mut d, &moment, &phases),
+        host.refine(&mut h, &moment.host, &phases),
+        device.refine(&mut d, &moment.card, &phases),
     )
     .unwrap();
-    let (staged, compared) = same(
+    let (staged, compared) = same_issued(
         "stage a valid comparison",
-        host.compare(&mut h, pending, &word(&field, 2, 103)),
-        device.compare(&mut d, pending, &word(&field, 2, 103)),
+        host.compare(&mut h, pending.host, &word(&field, 2, 103)),
+        device.compare(&mut d, pending.card, &word(&field, 2, 103)),
     )
     .unwrap();
-    let deposit = compared
-        .deposit
-        .into_present()
-        .expect("compare staged a deposit");
+    let deposit = compared.deposit;
 
     assert!(!deposit.linear().is_empty());
     assert!(!deposit.landmarks().is_empty());
@@ -1517,15 +1569,15 @@ fn a_refused_deposit_restores_host_and_card_predecessors() {
     let device_bits = d.state_bits();
     let host_handles = host.read(&h).unwrap().2;
     let device_handles = device.read(&d).unwrap().2;
-    assert_eq!(host_handles, device_handles);
+    assert_eq!(reading(&host_handles), reading(&device_handles));
     assert!(
         host_handles
             .iter()
-            .any(|(handle, _)| *handle == Handle::Staged(staged))
+            .any(|(handle, _)| *handle == Handle::Staged(staged.host))
     );
 
-    let host_refusal = host.deposit(&mut h, staged);
-    let device_refusal = device.deposit(&mut d, staged);
+    let host_refusal = host.deposit(&mut h, staged.host);
+    let device_refusal = device.deposit(&mut d, staged.card);
     assert!(matches!(
         host_refusal,
         Err(HnnError::ActiveContact { contact: 0 })
@@ -1542,7 +1594,6 @@ fn a_refused_deposit_restores_host_and_card_predecessors() {
         device_refusal,
         Err(HnnError::ConstitutionBudget { .. })
     ));
-    assert!(h.stopped().is_none() && d.stopped().is_none());
     assert_eq!(h.constitution(), &host_theta);
     assert_eq!(d.constitution(), &device_theta);
     assert_eq!(h.current(), &host_current);
@@ -1558,10 +1609,10 @@ fn a_refused_deposit_restores_host_and_card_predecessors() {
 
     // The card's tree and chart mirrors must now answer the same fresh read as the unchanged host
     // constitution. This exercises the rollback, not just the public handles and state counts.
-    let (host_pending, _) = host.refine(&mut h, &moment, &phases).unwrap();
-    let (device_pending, _) = device.refine(&mut d, &moment, &phases).unwrap();
-    assert_eq!(host_pending, device_pending);
-    let retried = same(
+    let (host_pending, _) = host.refine(&mut h, &moment.host, &phases).unwrap();
+    let (device_pending, _) = device.refine(&mut d, &moment.card, &phases).unwrap();
+    assert_eq!(host_pending.number(), device_pending.number());
+    let retried = same_issued(
         "compare again after the refusal",
         host.compare(&mut h, host_pending, &word(&field, 2, 105)),
         device.compare(&mut d, device_pending, &word(&field, 2, 105)),
@@ -1575,39 +1626,44 @@ fn the_card_port_refuses_as_the_reference() {
     let field = chain();
     let card = card();
     let host = Reference::campaign_one();
-    let device = Resident::campaign_one(&card);
+    let device = Resident::campaign_one(&card).trusted(declared_card());
     let current = Current::at_rest(&field);
     let mut h = host.mount(&field, &current).unwrap();
     let mut d = device.mount(&field, &current).unwrap();
-    let (moment, _) = host.ingest(&mut h, None, &word(&field, 0, 0)).unwrap();
-    device.ingest(&mut d, None, &word(&field, 0, 0)).unwrap();
-    same(
-        "ingest",
-        host.ingest(&mut h, Some(&moment), &word(&field, 4, 107)),
-        device.ingest(&mut d, Some(&moment), &word(&field, 4, 107)),
-    );
-    let phases = h.admitted()[0].clone();
-    let (pending, _) = same(
-        "refine",
-        host.refine(&mut h, &moment, &phases),
-        device.refine(&mut d, &moment, &phases),
+    let (moment, _) = same_issued(
+        "the open",
+        host.ingest(&mut h, None, &word(&field, 0, 0)),
+        device.ingest(&mut d, None, &word(&field, 0, 0)),
     )
     .unwrap();
-    same(
-        "a short target",
-        host.compare(&mut h, pending, &word(&field, 1, 109)),
-        device.compare(&mut d, pending, &word(&field, 1, 109)),
+    same_issued(
+        "ingest",
+        host.ingest(&mut h, Some(&moment.host), &word(&field, 4, 107)),
+        device.ingest(&mut d, Some(&moment.card), &word(&field, 4, 107)),
     );
+    let phases = h.admitted()[0].clone();
+    let (pending, _) = same_issued(
+        "refine",
+        host.refine(&mut h, &moment.host, &phases),
+        device.refine(&mut d, &moment.card, &phases),
+    )
+    .unwrap();
+    same_issued(
+        "a short target",
+        host.compare(&mut h, pending.host, &word(&field, 1, 109)),
+        device.compare(&mut d, pending.card, &word(&field, 1, 109)),
+    );
+    // G14: a handle the other port's resident issued is refused on each, alike, before anything moves.
     same(
-        "an unknown handle",
-        host.discard(&mut h, Handle::Staged(holonics::hnn::port::StagedId(999))),
-        device.discard(&mut d, Handle::Staged(holonics::hnn::port::StagedId(999))),
+        "a foreign handle",
+        host.discard(&mut h, Handle::Pending(pending.card)),
+        device.discard(&mut d, Handle::Pending(pending.host)),
     );
     // The refused compare left the pending ratio open on both: it compares now.
-    let compared = same(
+    let compared = same_issued(
         "compare",
-        host.compare(&mut h, pending, &word(&field, 2, 111)),
-        device.compare(&mut d, pending, &word(&field, 2, 111)),
+        host.compare(&mut h, pending.host, &word(&field, 2, 111)),
+        device.compare(&mut d, pending.card, &word(&field, 2, 111)),
     );
     assert!(compared.is_some());
     let _ = ReceiptDetail::Boundary;
@@ -1619,12 +1675,12 @@ struct Pair<'c> {
     device: Resident<'c>,
     h: holonics::hnn::Resident,
     d: super::Mounted<'c>,
-    moment: holonics::hnn::port::MomentId,
+    moment: Both<holonics::hnn::port::MomentId>,
 }
 
 fn pair<'c>(card: &'c super::Card, field: &Field, theta: Option<Constitution>) -> Pair<'c> {
     let host = Reference::campaign_one();
-    let device = Resident::campaign_one(card);
+    let device = Resident::campaign_one(card).trusted(declared_card());
     let current = Current::at_rest(field);
     let (mut h, mut d) = match theta {
         Some(theta) => (
@@ -1636,7 +1692,7 @@ fn pair<'c>(card: &'c super::Card, field: &Field, theta: Option<Constitution>) -
             device.mount(field, &current).unwrap(),
         ),
     };
-    let (moment, _) = same(
+    let (moment, _) = same_issued(
         "the open",
         host.ingest(&mut h, None, &word(&field, 0, 0)),
         device.ingest(&mut d, None, &word(&field, 0, 0)),
@@ -1657,15 +1713,15 @@ fn feed(pair: &mut Pair<'_>, cells: &Encoded) {
     let family = pair.h.admitted().to_vec();
     let mut fed = 0;
     while fed < cells.len() {
-        let (_, ingested) = same(
+        let (_, ingested) = same_issued(
             "ingest",
             pair.host
-                .ingest(&mut pair.h, Some(&pair.moment), &cells.part(fed..cells.len()).unwrap()),
+                .ingest(&mut pair.h, Some(&pair.moment.host), &cells.part(fed..cells.len()).unwrap()),
             pair.device
-                .ingest(&mut pair.d, Some(&pair.moment), &cells.part(fed..cells.len()).unwrap()),
+                .ingest(&mut pair.d, Some(&pair.moment.card), &cells.part(fed..cells.len()).unwrap()),
         )
         .unwrap();
-        let ingested = ingested.forward.into_present().unwrap();
+        let ingested = ingested.forward;
         fed += ingested.cells;
         if ingested.carry_out {
             same(
@@ -1692,10 +1748,10 @@ fn the_card_port_returns_the_reference_on_deferred_compares() {
     let mut pending = Vec::new();
     for k in 0..5 {
         let chunk = cells.part(4 * k..4 * k + 4).unwrap();
-        let (id, _) = same(
+        let (id, _) = same_issued(
             "refine",
-            both.host.refine(&mut both.h, &both.moment, &phases),
-            both.device.refine(&mut both.d, &both.moment, &phases),
+            both.host.refine(&mut both.h, &both.moment.host, &phases),
+            both.device.refine(&mut both.d, &both.moment.card, &phases),
         )
         .unwrap();
         pending.push((id, chunk.part(0..2).unwrap()));
@@ -1705,30 +1761,101 @@ fn the_card_port_returns_the_reference_on_deferred_compares() {
         if index == 2 {
             same(
                 "discard a pending ratio",
-                both.host.discard(&mut both.h, Handle::Pending(*id)),
-                both.device.discard(&mut both.d, Handle::Pending(*id)),
+                both.host.discard(&mut both.h, Handle::Pending(id.host)),
+                both.device.discard(&mut both.d, Handle::Pending(id.card)),
             );
             continue;
         }
-        let (staged, _) = same(
+        let (staged, _) = same_issued(
             "compare",
-            both.host.compare(&mut both.h, *id, targets),
-            both.device.compare(&mut both.d, *id, targets),
+            both.host.compare(&mut both.h, id.host, targets),
+            both.device.compare(&mut both.d, id.card, targets),
         )
         .unwrap();
         same(
             "deposit",
-            both.host.deposit(&mut both.h, staged),
-            both.device.deposit(&mut both.d, staged),
+            both.host.deposit(&mut both.h, staged.host),
+            both.device.deposit(&mut both.d, staged.card),
         );
     }
     same("read", both.host.read(&both.h), both.device.read(&both.d));
     same(
         "discard the moment",
-        both.host.discard(&mut both.h, Handle::Moment(both.moment)),
+        both.host.discard(&mut both.h, Handle::Moment(both.moment.host)),
         both.device
-            .discard(&mut both.d, Handle::Moment(both.moment)),
+            .discard(&mut both.d, Handle::Moment(both.moment.card)),
     );
+    same("read", both.host.read(&both.h), both.device.read(&both.d));
+}
+
+/// [definition; agent-inferred, October 11; device debt #76; the prior certificate record §4a]
+/// **A deposit is certified only on its own compared window, on the card as on the host.** Compare A,
+/// compare B, deposit A: both ports refuse typed (`HnnError::ReplacedComparison`, naming A) before any
+/// successor is formed, every state and handle as it stood; deposit B then publishes alike on B's
+/// window, and A, still staged, is refused alike again after B published.
+#[test]
+#[ignore = "needs the CUDA card; run alone with --include-ignored --test-threads=1"]
+fn a_replaced_comparison_is_refused_on_the_card_as_the_reference() {
+    let field = chain();
+    let card = card();
+    let mut both = pair(&card, &field, Some(generic(&field, 17)));
+    let phases = both.h.admitted()[0].clone();
+    let cells = source(&field, 8, 17);
+    let mut pending = Vec::new();
+    for k in 0..2 {
+        let chunk = cells.part(4 * k..4 * k + 4).unwrap();
+        let (id, _) = same_issued(
+            "refine",
+            both.host.refine(&mut both.h, &both.moment.host, &phases),
+            both.device.refine(&mut both.d, &both.moment.card, &phases),
+        )
+        .unwrap();
+        pending.push((id, chunk.part(0..2).unwrap()));
+        feed(&mut both, &chunk);
+    }
+    let mut staged = Vec::new();
+    for (id, targets) in &pending {
+        let (handle, _) = same_issued(
+            "compare",
+            both.host.compare(&mut both.h, id.host, targets),
+            both.device.compare(&mut both.d, id.card, targets),
+        )
+        .unwrap();
+        staged.push(handle);
+    }
+    let (a, b) = (staged[0], staged[1]);
+    let replaced = |refusal: &Result<holonics::hnn::port::DepositReturn, HnnError>| {
+        matches!(refusal, Err(HnnError::ReplacedComparison { staged }) if *staged == a.host.number())
+    };
+    let host_theta = both.h.constitution().clone();
+    let device_theta = both.d.constitution().clone();
+    let host_bits = ExposedResident::state_bits(&both.h);
+    let device_bits = ExposedResident::state_bits(&both.d);
+    let host_handles = both.host.read(&both.h).unwrap().2;
+    let device_handles = both.device.read(&both.d).unwrap().2;
+    let host_refusal = both.host.deposit(&mut both.h, a.host);
+    let device_refusal = both.device.deposit(&mut both.d, a.card);
+    assert!(replaced(&host_refusal), "the host certified A on B's window: {host_refusal:?}");
+    assert!(replaced(&device_refusal), "the card certified A on B's window: {device_refusal:?}");
+    same("deposit A on B's window", host_refusal, device_refusal);
+    assert_eq!(both.h.constitution(), &host_theta);
+    assert_eq!(both.d.constitution(), &device_theta);
+    assert_eq!(ExposedResident::state_bits(&both.h), host_bits);
+    assert_eq!(ExposedResident::state_bits(&both.d), device_bits);
+    assert_eq!(both.host.read(&both.h).unwrap().2, host_handles);
+    assert_eq!(both.device.read(&both.d).unwrap().2, device_handles);
+    assert!(
+        same(
+            "deposit B on its own window",
+            both.host.deposit(&mut both.h, b.host),
+            both.device.deposit(&mut both.d, b.card),
+        )
+        .is_some()
+    );
+    let host_refusal = both.host.deposit(&mut both.h, a.host);
+    let device_refusal = both.device.deposit(&mut both.d, a.card);
+    assert!(replaced(&host_refusal) && replaced(&device_refusal));
+    same("deposit A after B published", host_refusal, device_refusal);
     same("read", both.host.read(&both.h), both.device.read(&both.d));
 }
 
@@ -1748,32 +1875,32 @@ fn the_card_port_returns_the_reference_through_a_releasing_collapse() {
     let mut position = 0;
     // Refine, compare and deposit until the joint clock carries out.
     loop {
-        let (id, _) = same(
+        let (id, _) = same_issued(
             "refine",
-            both.host.refine(&mut both.h, &both.moment, &phases),
-            both.device.refine(&mut both.d, &both.moment, &phases),
+            both.host.refine(&mut both.h, &both.moment.host, &phases),
+            both.device.refine(&mut both.d, &both.moment.card, &phases),
         )
         .unwrap();
         let targets = cells.part(position..position + 2).unwrap();
-        let (staged, _) = same(
+        let (staged, _) = same_issued(
             "compare",
-            both.host.compare(&mut both.h, id, &targets),
-            both.device.compare(&mut both.d, id, &targets),
+            both.host.compare(&mut both.h, id.host, &targets),
+            both.device.compare(&mut both.d, id.card, &targets),
         )
         .unwrap();
         same(
             "deposit",
-            both.host.deposit(&mut both.h, staged),
-            both.device.deposit(&mut both.d, staged),
+            both.host.deposit(&mut both.h, staged.host),
+            both.device.deposit(&mut both.d, staged.card),
         );
-        let (_, ingested) = same(
+        let (_, ingested) = same_issued(
             "ingest",
-            both.host.ingest(&mut both.h, Some(&both.moment), &targets),
+            both.host.ingest(&mut both.h, Some(&both.moment.host), &targets),
             both.device
-                .ingest(&mut both.d, Some(&both.moment), &targets),
+                .ingest(&mut both.d, Some(&both.moment.card), &targets),
         )
         .unwrap();
-        let ingested = ingested.forward.into_present().unwrap();
+        let ingested = ingested.forward;
         position += ingested.cells;
         if ingested.carry_out {
             break;
@@ -1784,22 +1911,22 @@ fn the_card_port_returns_the_reference_through_a_releasing_collapse() {
         );
     }
     // A pending ratio and a staged deposit open across the boundary.
-    let (id, _) = same(
+    let (id, _) = same_issued(
         "refine",
-        both.host.refine(&mut both.h, &both.moment, &phases),
-        both.device.refine(&mut both.d, &both.moment, &phases),
+        both.host.refine(&mut both.h, &both.moment.host, &phases),
+        both.device.refine(&mut both.d, &both.moment.card, &phases),
     )
     .unwrap();
-    let (other, _) = same(
+    let (other, _) = same_issued(
         "refine",
-        both.host.refine(&mut both.h, &both.moment, &phases),
-        both.device.refine(&mut both.d, &both.moment, &phases),
+        both.host.refine(&mut both.h, &both.moment.host, &phases),
+        both.device.refine(&mut both.d, &both.moment.card, &phases),
     )
     .unwrap();
-    same(
+    same_issued(
         "compare",
-        both.host.compare(&mut both.h, other, &word(&field, 2, 113)),
-        both.device.compare(&mut both.d, other, &word(&field, 2, 113)),
+        both.host.compare(&mut both.h, other.host, &word(&field, 2, 113)),
+        both.device.compare(&mut both.d, other.card, &word(&field, 2, 113)),
     );
     let boundary = same(
         "close_aeon onto no receiver",
@@ -1809,26 +1936,26 @@ fn the_card_port_returns_the_reference_through_a_releasing_collapse() {
     .unwrap();
     let released = &boundary.forward.present().unwrap().collapse.released;
     assert!(!released.is_empty(), "the collapse releases loci");
-    same(
+    same_issued(
         "compare a refused pending ratio",
-        both.host.compare(&mut both.h, id, &word(&field, 2, 115)),
-        both.device.compare(&mut both.d, id, &word(&field, 2, 115)),
+        both.host.compare(&mut both.h, id.host, &word(&field, 2, 115)),
+        both.device.compare(&mut both.d, id.card, &word(&field, 2, 115)),
     );
-    let (fresh, _) = same(
+    let (fresh, _) = same_issued(
         "refine on the collapsed medium",
-        both.host.refine(&mut both.h, &both.moment, &phases),
-        both.device.refine(&mut both.d, &both.moment, &phases),
+        both.host.refine(&mut both.h, &both.moment.host, &phases),
+        both.device.refine(&mut both.d, &both.moment.card, &phases),
     )
     .unwrap();
     same(
         "release on the collapsed medium",
-        both.host.release(&mut both.h, &fresh, &releasing()),
-        both.device.release(&mut both.d, &fresh, &releasing()),
+        both.host.release(&mut both.h, &fresh.host, &releasing()),
+        both.device.release(&mut both.d, &fresh.card, &releasing()),
     );
-    same(
+    same_issued(
         "compare on the collapsed medium",
-        both.host.compare(&mut both.h, fresh, &word(&field, 2, 117)),
-        both.device.compare(&mut both.d, fresh, &word(&field, 2, 117)),
+        both.host.compare(&mut both.h, fresh.host, &word(&field, 2, 117)),
+        both.device.compare(&mut both.d, fresh.card, &word(&field, 2, 117)),
     );
     same("read", both.host.read(&both.h), both.device.read(&both.d));
 }
@@ -1865,7 +1992,7 @@ fn a_located_capacity_refusal_leaves_both_ports_unchanged() {
     let (located, _) = partial_span(&field);
     let card = card();
     let host = Reference::campaign_one();
-    let device = Resident::campaign_one(&card);
+    let device = Resident::campaign_one(&card).trusted(declared_card());
     let opening = Current::at_rest(&field);
     let mut h = host.mount(&field, &opening).unwrap();
     let mut d = device.mount(&field, &opening).unwrap();
@@ -1893,7 +2020,7 @@ fn a_located_capacity_refusal_leaves_both_ports_unchanged() {
     assert_eq!(d.traffic(), traffic);
 
     let empty = located.part(0..0).unwrap();
-    let (moment, _) = same(
+    let (moment, _) = same_issued(
         "the existing open",
         host.ingest(&mut h, None, &empty),
         device.ingest(&mut d, None, &empty),
@@ -1901,32 +2028,32 @@ fn a_located_capacity_refusal_leaves_both_ports_unchanged() {
     .unwrap();
     let before = same("read the existing open", host.read(&h), device.read(&d)).unwrap();
     assert_eq!(
-        host.ingest(&mut h, Some(&moment), &located).err().as_ref(),
+        host.ingest(&mut h, Some(&moment.host), &located).err().as_ref(),
         Some(&below)
     );
     assert_eq!(
-        device.ingest(&mut d, Some(&moment), &located).err().as_ref(),
+        device.ingest(&mut d, Some(&moment.card), &located).err().as_ref(),
         Some(&below)
     );
     assert_eq!(
         same("read the refused open", host.read(&h), device.read(&d)).unwrap(),
         before
     );
-    assert_eq!(ExposedResident::moment(&h, &moment).unwrap().cells(), 0);
-    assert_eq!(ExposedResident::moment(&d, &moment).unwrap().cells(), 0);
+    assert_eq!(ExposedResident::moment(&h, &moment.host).unwrap().cells(), 0);
+    assert_eq!(ExposedResident::moment(&d, &moment.card).unwrap().cells(), 0);
     assert_eq!(h.address(), &address);
     assert_eq!(d.address(), &address);
     assert_eq!(d.traffic(), traffic);
     let identity = word(&field, 1, 2);
-    let (_, entered) = same(
+    let (_, entered) = same_issued(
         "identity after the capacity refusal",
-        host.ingest(&mut h, Some(&moment), &identity),
-        device.ingest(&mut d, Some(&moment), &identity),
+        host.ingest(&mut h, Some(&moment.host), &identity),
+        device.ingest(&mut d, Some(&moment.card), &identity),
     )
     .unwrap();
-    assert_eq!(entered.forward.present().unwrap().cells, 1);
-    assert_eq!(ExposedResident::moment(&h, &moment).unwrap().cells(), 1);
-    assert_eq!(ExposedResident::moment(&d, &moment).unwrap().cells(), 1);
+    assert_eq!(entered.forward.cells, 1);
+    assert_eq!(ExposedResident::moment(&h, &moment.host).unwrap().cells(), 1);
+    assert_eq!(ExposedResident::moment(&d, &moment.card).unwrap().cells(), 1);
 }
 
 /// Two source moments share the current's clock while retaining their own injected cells. A
@@ -1949,19 +2076,19 @@ fn sibling_moments_keep_their_counts_and_capacity_on_the_shared_clock() {
     .unwrap();
     let card = card();
     let host = Reference::campaign_one();
-    let device = Resident::campaign_one(&card);
+    let device = Resident::campaign_one(&card).trusted(declared_card());
     let mut h = host.mount(&field, &opening).unwrap();
     let mut d = device.mount(&field, &opening).unwrap();
     let passage = word(&field, 32, 21);
     let empty = passage.part(0..0).unwrap();
-    let first = same(
+    let first = same_issued(
         "the first open",
         host.ingest(&mut h, None, &empty),
         device.ingest(&mut d, None, &empty),
     )
     .unwrap()
     .0;
-    let second = same(
+    let second = same_issued(
         "the sibling open",
         host.ingest(&mut h, None, &empty),
         device.ingest(&mut d, None, &empty),
@@ -1998,20 +2125,20 @@ fn sibling_moments_keep_their_counts_and_capacity_on_the_shared_clock() {
         (first, second),
         (second, first),
     ] {
-        let before = ExposedResident::moment(&h, &sibling).unwrap();
+        let before = ExposedResident::moment(&h, &sibling.host).unwrap();
         let kept = (before.cells(), before.window(), counts(before));
-        let (_, ingested) = same(
+        let (_, ingested) = same_issued(
             "ingest beside an open sibling",
-            host.ingest(&mut h, Some(&active), &ticking),
-            device.ingest(&mut d, Some(&active), &ticking),
+            host.ingest(&mut h, Some(&active.host), &ticking),
+            device.ingest(&mut d, Some(&active.card), &ticking),
         )
         .unwrap();
-        assert_eq!(ingested.forward.present().unwrap().cells, 1);
-        let after = ExposedResident::moment(&h, &sibling).unwrap();
+        assert_eq!(ingested.forward.cells, 1);
+        let after = ExposedResident::moment(&h, &sibling.host).unwrap();
         assert_eq!((after.cells(), after.window(), counts(after)), kept);
         for id in [first, second] {
-            let hm = ExposedResident::moment(&h, &id).unwrap();
-            let dm = ExposedResident::moment(&d, &id).unwrap();
+            let hm = ExposedResident::moment(&h, &id.host).unwrap();
+            let dm = ExposedResident::moment(&d, &id.card).unwrap();
             assert_eq!(
                 SourceCapacity::checked_of(hm, &field, ExposedResident::current(&h)).unwrap(),
                 SourceCapacity::checked_of(dm, &field, ExposedResident::current(&d)).unwrap(),
@@ -2022,7 +2149,7 @@ fn sibling_moments_keep_their_counts_and_capacity_on_the_shared_clock() {
             assert_eq!(hs, ds, "the host and card source-clock bindings must agree");
         }
         same("read the sibling clocks", host.read(&h), device.read(&d)).unwrap();
-        if ingested.forward.present().unwrap().carry_out {
+        if ingested.forward.carry_out {
             let family = h.admitted().to_vec();
             same(
                 "close the shared aeon",
@@ -2037,8 +2164,8 @@ fn sibling_moments_keep_their_counts_and_capacity_on_the_shared_clock() {
         &opening,
         "the fixture must advance the clock"
     );
-    assert_eq!(ExposedResident::moment(&h, &first).unwrap().cells(), 2);
-    assert_eq!(ExposedResident::moment(&h, &second).unwrap().cells(), 2);
+    assert_eq!(ExposedResident::moment(&h, &first.host).unwrap().cells(), 2);
+    assert_eq!(ExposedResident::moment(&h, &second.host).unwrap().cells(), 2);
 }
 
 /// Closing and locating keys reframes the open source without adding cells. Its shared-clock
@@ -2051,15 +2178,15 @@ fn key_relocation_keeps_the_open_capacity_readable() {
     let card = card();
     let mut both = pair(&card, &field, None);
     let cells = source(&field, field.population() as usize, 3);
-    let (_, entered) = same(
+    let (_, entered) = same_issued(
         "ingest to the boundary",
-        both.host.ingest(&mut both.h, Some(&both.moment), &cells),
-        both.device.ingest(&mut both.d, Some(&both.moment), &cells),
+        both.host.ingest(&mut both.h, Some(&both.moment.host), &cells),
+        both.device.ingest(&mut both.d, Some(&both.moment.card), &cells),
     )
     .unwrap();
-    let entered = entered.forward.present().unwrap();
+    let entered = &entered.forward;
     assert!(entered.carry_out);
-    let count = ExposedResident::moment(&both.h, &both.moment)
+    let count = ExposedResident::moment(&both.h, &both.moment.host)
         .unwrap()
         .cells();
     let family = both.h.admitted().to_vec();
@@ -2078,8 +2205,8 @@ fn key_relocation_keeps_the_open_capacity_readable() {
         both.device.locate_keys(&mut both.d, &crib, 1),
     )
     .unwrap();
-    let hm = ExposedResident::moment(&both.h, &both.moment).unwrap();
-    let dm = ExposedResident::moment(&both.d, &both.moment).unwrap();
+    let hm = ExposedResident::moment(&both.h, &both.moment.host).unwrap();
+    let dm = ExposedResident::moment(&both.d, &both.moment.card).unwrap();
     assert_eq!(hm.cells(), count);
     assert_eq!(dm.cells(), count);
     let capacity =
@@ -2094,21 +2221,21 @@ fn key_relocation_keeps_the_open_capacity_readable() {
     dm.write(&mut ds);
     assert_eq!(hs, ds);
     let tail = cells.part(entered.cells..entered.cells + 1).unwrap();
-    let (_, continued) = same(
+    let (_, continued) = same_issued(
         "ingest after location",
-        both.host.ingest(&mut both.h, Some(&both.moment), &tail),
-        both.device.ingest(&mut both.d, Some(&both.moment), &tail),
+        both.host.ingest(&mut both.h, Some(&both.moment.host), &tail),
+        both.device.ingest(&mut both.d, Some(&both.moment.card), &tail),
     )
     .unwrap();
-    assert_eq!(continued.forward.present().unwrap().cells, 1);
+    assert_eq!(continued.forward.cells, 1);
     assert_eq!(
-        ExposedResident::moment(&both.h, &both.moment)
+        ExposedResident::moment(&both.h, &both.moment.host)
             .unwrap()
             .cells(),
         count + 1
     );
     assert_eq!(
-        ExposedResident::moment(&both.d, &both.moment)
+        ExposedResident::moment(&both.d, &both.moment.card)
             .unwrap()
             .cells(),
         count + 1
@@ -2157,7 +2284,7 @@ fn a_failed_ingest_leaves_no_further_reads() {
     let (encoded, key) = partial_span(&field);
     let card = card();
     let host = Reference::campaign_one();
-    let device = Resident::campaign_one(&card);
+    let device = Resident::campaign_one(&card).trusted(declared_card());
     let lift = |ell: u64| {
         let ell = ell % 30;
         Current::at(
@@ -2171,42 +2298,42 @@ fn a_failed_ingest_leaves_no_further_reads() {
     let mut d = device.mount(&field, &off).unwrap();
     let phases = h.admitted()[0].clone();
     let empty = encoded.part(0..0).unwrap();
-    let (moment, _) = same(
+    let (moment, _) = same_issued(
         "the open",
         host.ingest(&mut h, None, &empty),
         device.ingest(&mut d, None, &empty),
     )
     .unwrap();
     let refused = (
-        host.ingest(&mut h, Some(&moment), &encoded),
-        device.ingest(&mut d, Some(&moment), &encoded),
+        host.ingest(&mut h, Some(&moment.host), &encoded),
+        device.ingest(&mut d, Some(&moment.card), &encoded),
     );
     let unreached = HnnError::from(holonics::hnn::encoding::EncodingError::Unreached);
     assert_eq!(refused.0.as_ref().err(), Some(&unreached));
     assert_eq!(refused.1.as_ref().err(), Some(&unreached));
-    assert!(ExposedResident::moment(&h, &moment).is_none());
-    assert!(ExposedResident::moment(&d, &moment).is_none());
+    assert!(ExposedResident::moment(&h, &moment.host).is_none());
+    assert!(ExposedResident::moment(&d, &moment.card).is_none());
     assert_eq!(ExposedResident::current(&h), &off);
     assert_eq!(ExposedResident::current(&d), &off);
     let (_, _, handles) = same("read", host.read(&h), device.read(&d)).unwrap();
     assert!(handles.iter().all(|(handle, _)| !matches!(handle, Handle::Moment(_))));
-    let unknown = || HnnError::UnknownHandle {
+    let unknown = |moment| HnnError::UnknownHandle {
         handle: Handle::Moment(moment),
     };
-    assert_eq!(host.ingest(&mut h, Some(&moment), &empty).err(), Some(unknown()));
-    assert_eq!(device.ingest(&mut d, Some(&moment), &empty).err(), Some(unknown()));
-    assert_eq!(host.refine(&mut h, &moment, &phases).err(), Some(unknown()));
-    assert_eq!(device.refine(&mut d, &moment, &phases).err(), Some(unknown()));
+    assert_eq!(host.ingest(&mut h, Some(&moment.host), &empty).err(), Some(unknown(moment.host)));
+    assert_eq!(device.ingest(&mut d, Some(&moment.card), &empty).err(), Some(unknown(moment.card)));
+    assert_eq!(host.refine(&mut h, &moment.host, &phases).err(), Some(unknown(moment.host)));
+    assert_eq!(device.refine(&mut d, &moment.card, &phases).err(), Some(unknown(moment.card)));
     // On the reached coset a fresh open ingests the passage through the card's located route alike.
     let on = lift(key);
     let mut h = host.mount(&field, &on).unwrap();
     let mut d = device.mount(&field, &on).unwrap();
-    let (_, ingested) = same(
+    let (_, ingested) = same_issued(
         "the located ingest",
         host.ingest(&mut h, None, &encoded),
         device.ingest(&mut d, None, &encoded),
     )
     .unwrap();
-    assert!(ingested.forward.present().unwrap().cells > 0);
+    assert!(ingested.forward.cells > 0);
     assert_eq!(ExposedResident::current(&h), ExposedResident::current(&d));
 }

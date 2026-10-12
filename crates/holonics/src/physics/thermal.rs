@@ -19,6 +19,16 @@
 //! breaks the condition overshoots and can destroy entropy (`overshoot_destroys_entropy`), so it is
 //! refused. Entropy is in the chart `S = C log U` (capacities in units of `k_B`, log natural).
 //!
+//! **The bath of a protocol at one temperature** ([`Reservoir`]; Lean statements owed in #62,
+//! see [open]): a cell's entropy over a tick never exceeds the Clausius reading at
+//! its start, `C log(U'/U) ≤ ΔU/T`, and is strictly less for any `ΔU ≠ 0`. The ideal reservoir is
+//! the `C → ∞` limit, whose entropy is that upper reading exactly, `ΔU/T`, with the energy
+//! returned by an external support ([`ReservoirReturn::support_return`]). A reversible protocol at
+//! one temperature booked against a finite cell therefore destroys entropy: the cell's
+//! temperature moved and the protocol's did not. [`EntropyEnclosure::of_cell_sharp`] encloses the
+//! logarithm by [`crate::ratio::algebraic::ln_enclosure`] and decides the sign the Clausius
+//! readings only touch ([`SecondLaw`]).
+//!
 //! **The contact is a Holon** ([`Contact::holon`], Lean `Holon/Conformance.mediumHolon`,
 //! `diffusion_dissipates`): the
 //! diffusion medium on the internal energies, storage `diag(1/C)`, resistance `κ` times the
@@ -55,6 +65,7 @@
 //! |---|---|
 //! | `Physics/Thermal/Exchange.first_law`, `productionRate_eq`, `productionRate_eq_zero_iff`, `hasDerivAt_entropy` | [`exchange`], [`ExchangeReturn`] |
 //! | `Physics/Thermal/Exchange.cell_entropy_enclosure`, `exchange_entropy_enclosure`, `lower_reading_eq`, `exchange_entropy_nonneg`, `overshoot_destroys_entropy` | [`EntropyEnclosure`], [`ThermalError::Overshoot`] |
+//! | owed in #62, written and unchecked: `Physics/Thermal/Exchange.cell_entropy_lt_reservoir`, `drawn_cell_entropy`, `finite_bath_destroys_entropy`, `finite_bath_fixture`, `reservoir_entropy_limit` | [`Reservoir`], [`ReservoirReturn`], [`EntropyEnclosure::of_cell_sharp`], [`SecondLaw`] |
 //! | `Holon/Conformance.mediumHolon`, `medium_rate_agrees`, `diffusion_dissipates`; `Holon/Element.backwardEuler_balance` | [`Contact::holon`] |
 //! | `Physics/Thermal/ViscousPort.ViscousWork.ofFluid`, `cell_port_join`, `port_first_law`, `port_production_eq_zero_iff`, `port_entropy_enclosure`, `withdrawn_work_lowers_entropy` | [`ViscousWork`], [`ViscousWork::received`], [`PortReturn`], [`PortReturn::energy_residual`] |
 //! | `Physics/Thermal/Schnakenberg.certificate_eq`, `neckProduction_eq_edgeCode`, `neckProduction_eq_zero_iff`, `twoCell_is_neck` | [`JunctionFlow`], [`NeckProduction`] |
@@ -85,7 +96,10 @@
 //! physical heat through a local detailed-balance law; and the two statements of the
 //! `ChainAxes` [open] paragraph, Rust-tested only: the lift's `entropyForm` read along a lifted
 //! ring path equals its path log-ratio (`PathReversal.pathLogRatio_split`), and the mean signed
-//! crossings of the carry section over `n` steps from the stationary law are `n · J`.
+//! crossings of the carry section over `n` steps from the stationary law are `n · J`; and the
+//! reservoir statements of `Physics/Thermal/Exchange` (`cell_entropy_lt_reservoir`,
+//! `drawn_cell_entropy`, `finite_bath_destroys_entropy`, `finite_bath_fixture`,
+//! `reservoir_entropy_limit`), written in the source and not yet checked by Lean, Rust-tested only.
 
 use num_traits::Signed;
 use thiserror::Error;
@@ -93,19 +107,24 @@ use thiserror::Error;
 use crate::aeon::AeonError;
 use crate::holon::HolonError;
 use crate::ratio::Rat;
+use crate::ratio::algebraic::ExactValueError;
 use crate::ratio::surprisal::SurprisalError;
 
 mod axes;
 mod exchange;
 mod neck;
 mod port;
+mod reservoir;
 #[cfg(test)]
 mod tests;
 
 pub use axes::{OrientedChain, TwoAxisReading};
-pub use exchange::{Contact, EntropyEnclosure, ExchangeReturn, ThermalCell, exchange};
+pub use exchange::{
+    Contact, EntropyEnclosure, ExchangeReturn, SecondLaw, ThermalCell, exchange,
+};
 pub use neck::{JunctionFlow, NeckProduction, cut_production};
 pub use port::{PortReturn, ViscousWork};
+pub use reservoir::{Reservoir, ReservoirReturn};
 
 /// Every refusal of the thermal instance. Bad input is a typed return, never a panic.
 #[derive(Clone, Debug, PartialEq, Eq, Error)]
@@ -149,6 +168,8 @@ pub enum ThermalError {
     Aeon(Box<AeonError>),
     #[error(transparent)]
     Surprisal(#[from] SurprisalError),
+    #[error(transparent)]
+    Exact(#[from] ExactValueError),
     #[error(transparent)]
     Holon(#[from] HolonError),
 }

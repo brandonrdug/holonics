@@ -490,7 +490,7 @@ fn a_located_passage_below_its_crossover_is_refused_before_the_resident_moves() 
     let (_, entered) = reference
         .ingest(&mut resident, Some(&moment), &identity)
         .unwrap();
-    let cells = entered.forward.present().unwrap().cells;
+    let cells = entered.forward.cells;
     assert!(cells > 0);
     assert_eq!(resident.moment(&moment).unwrap().cells(), cells as u64);
 }

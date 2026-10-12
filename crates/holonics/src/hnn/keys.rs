@@ -161,6 +161,7 @@ pub fn ring_steps(
     configurations: &[u64],
 ) -> Result<Vec<u64>, HnnError> {
     field.admit(crib)?;
+    translation_crib(crib)?;
     if configurations.len() != field.rings().len() {
         return Err(HnnError::Shape {
             what: "ring configurations",
@@ -188,12 +189,25 @@ pub fn crib_ticks(
     configurations: &[u64],
 ) -> Result<u64, HnnError> {
     field.admit(crib)?;
+    translation_crib(crib)?;
     let mut lift: Vec<BigInt> = configurations.iter().map(|c| BigInt::from(*c)).collect();
     let mut taken = 0u64;
     for (at, code) in crib.classes_read().enumerate() {
         taken += field.step_class(&mut lift, code, crib.advance(at))?.ticks[ring];
     }
     Ok(taken)
+}
+
+/// A crib's located moves are translations: the crib reads each class's fixed digits, and a unit-affine crib (whose
+/// advance depends on the lift) is owed.
+fn translation_crib(crib: &Encoded) -> Result<(), HnnError> {
+    if crib.is_translation() {
+        Ok(())
+    } else {
+        Err(HnnError::Unadmitted {
+            reason: "a crib reads translation moves; the unit-affine crib is owed",
+        })
+    }
 }
 
 /// **The lift point at a crib's opening**: the lift `now`, reached by selective stepping over the
@@ -207,6 +221,7 @@ pub fn crib_opening(
     crib: &Encoded,
 ) -> Result<Vec<BigInt>, HnnError> {
     field.admit(crib)?;
+    translation_crib(crib)?;
     if now.len() != field.rings().len() {
         return Err(HnnError::Shape {
             what: "lift point",
@@ -386,6 +401,7 @@ pub fn locate_keys(
     offset: usize,
 ) -> Result<KeyLocation, HnnError> {
     field.admit(crib)?;
+    translation_crib(crib)?;
     let mut configurations: Vec<u64> = (0..field.rings().len())
         .map(|ring| current.phase(field, ring))
         .collect::<Result<_, _>>()?;

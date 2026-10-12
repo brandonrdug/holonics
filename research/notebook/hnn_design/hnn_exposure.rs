@@ -117,7 +117,7 @@
 //! - the state and constitution bits against the source, with and without the collapse;
 //! - the constitution's curve, one point per commit, with the contact-kind census over its commits
 //!   (campaign 2: each contact's kinds, the five proved cases, and its modes by kind);
-//! - the budget stop or deadline, the work counted, and the wall time: the exposure's, and the
+//! - the deposits the budget refused past every forgetting, or the deadline, the work counted, and the wall time: the exposure's, and the
 //!   host's by phase (`Exposure::wall`: refine read, release, compare read, tree read, holon and
 //!   covector, `pull_back`, `compose`, `deposited`, re-read and ingest), with the rest of the
 //!   exposure, and the host's tree read per window against the word's (the refine read, the word
@@ -581,7 +581,10 @@ fn card_exposure(
 ) -> (Exposure, Option<String>) {
     let card =
         holonics_cuda::hnn::Card::open(0).expect("a CUDA card at ordinal 0 with its kernels");
-    let port = holonics_cuda::hnn::Resident::campaign_one(&card);
+    // The application declares the card trusted (G14): its arithmetic is checked by the GPU suite's lockstep.
+    let port = holonics_cuda::hnn::Resident::campaign_one(&card).trusted(
+        holonics::hnn::port::TrustedBackend::declared("holonics-cuda, checked by the GPU suite's lockstep"),
+    );
     let port = match deadline {
         Some(windows) => port.with_deadline(windows),
         None => port,
@@ -724,13 +727,13 @@ fn report(field: &Field, exposure: &Exposure) {
     println!();
     println!("== the run ==");
     let state = if exposure.complete {
-        "complete: the whole cut read, no budget stop".to_string()
+        "complete: the whole cut read, every compared window deposited".to_string()
     } else {
         let mut causes = Vec::new();
-        if let Some((stop, cell)) = &exposure.stop {
+        for refused in &exposure.refused {
             causes.push(format!(
-                "budget stop at cell {cell}: the successor's {} bits exceed B_Theta = {}; commit {} stays published; the loci that grew most: {:?}",
-                stop.bits, stop.budget, stop.commit, stop.loci
+                "deposit refused at cell {}: the successor's {} bits exceed B_Theta = {} after every forgetting; commit {} stays published; the loci that grew most: {:?}",
+                refused.cell, refused.bits, refused.budget, refused.commit, refused.loci
             ));
         }
         if let Some(cell) = exposure.deadline {

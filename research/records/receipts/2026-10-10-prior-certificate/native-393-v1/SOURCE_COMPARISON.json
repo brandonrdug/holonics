@@ -1,0 +1,14 @@
+{
+  "continuation_owner_unchanged": true,
+  "reference_and_support_changed_paths": [
+    "crates/holonics/src/hnn/constitution.rs",
+    "crates/holonics/src/hnn/mod.rs",
+    "crates/holonics/src/hnn/reference.rs",
+    "crates/holonics/src/hnn/reference/passage.rs",
+    "crates/holonics/src/hnn/tests/constitution.rs",
+    "crates/holonics/src/hnn/tests/port.rs",
+    "crates/holonics/src/hnn/tests/receiving.rs"
+  ],
+  "separate_fresh_empty_targets": true,
+  "no_cache_clearing_or_shared_target": true
+}

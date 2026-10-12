@@ -1,0 +1,21 @@
+{
+ "version": 1,
+ "subject": "the departures read in the landing chart: the field's actual prediction at the first departure against the actual landing; the support of every departure",
+ "owner": "hnn::ratio::LandingComparison (unit test the_landing_comparison_is_finite_only_on_its_support)",
+ "run": {
+  "deadline_s": 240,
+  "threads": 1,
+  "exit": 0,
+  "lines": [
+   "§landing first departure at tick 367 (advance 2, from class 2): produced masses [\"1408/1411\", \"3/1411\"] over classes with advances [1, -2]; their landings [3, 0]; observed landing 0; comparison Finite { mass: Ratio { numer: 3, denom: 1411 }, covector: [Ratio { numer: 1408, denom: 1411 }, Ratio { numer: -1408, denom: 1411 }] }",
+   "§landing departure at tick 367 (advance 2, from class 2): observed landing 0; classes landing there [-2]; finite, lifted difference [4] quarter-turns",
+   "§landing departure at tick 373 (advance 0, from class 1): observed landing 1; classes landing there []; support obstruction",
+   "§landing departure at tick 374 (advance -1, from class 1): observed landing 0; classes landing there []; support obstruction",
+   "§landing departure at tick 380 (advance 0, from class 1): observed landing 1; classes landing there []; support obstruction",
+   "§landing departure at tick 381 (advance -1, from class 1): observed landing 0; classes landing there []; support obstruction",
+   "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 54.15s",
+   "landing exit 0"
+  ]
+ },
+ "note": "peak resident set not measured; the comparison is not yet returned through a producing Word or deposited"
+}

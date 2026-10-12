@@ -1,0 +1,65 @@
+{
+ "receipt": "N4_PREQUENTIAL_NATIVE.v1",
+ "grade": "independent native validation (Codex's sole validation queue); scoped to this recording's prequential comparison",
+ "source_pin": "115a52d7956dd3799ec015e77d8c76e760267a88",
+ "tree": "4c363875c315f36e108ffa7a0e6b3adca5f88587",
+ "source_acceptance": "8b13b236 (only the boundary label and the shared ½vGv print differ from 4c6990c4)",
+ "release_binary_sha256": "f5da9e06462274e2f9aec9ee88e9fcb5c66455a0c89cf0187de08d76f5152f0e",
+ "units": {
+  "gate": {
+   "tests": 63,
+   "passed": true,
+   "wall_ns": 111828705057
+  },
+  "release_build": {
+   "passed": true,
+   "wall_ns": 80092058900
+  },
+  "pilot_40_20": {
+   "exit": 0,
+   "wall_ns": 949312245,
+   "note": "the validator's first conformance read raised KeyError('hindsight') from comparing the short pilot with the 16000-boundary e61 baseline; corrected on the saved output without a native replay, then passed"
+  },
+  "full_16000_15440": {
+   "start_utc": "2026-10-11T06:09:19Z",
+   "exit": 0,
+   "wall_ns": 568895909265,
+   "cpu_ns": 577971675000,
+   "peak_rss_kib": 23884,
+   "projection_ns": 2485708075718,
+   "deadline_s": 2486,
+   "expected_wall_ns": 536310478216,
+   "measured_over_projected": "568895909265/2485708075718",
+   "stdout_sha256": "cb1427764698272e0bbf4ae3a109994d1fcfdcb9e14fd44f5bfcb4695a9e42cc"
+  }
+ },
+ "conformance": {
+  "developer_numerical_notes_matched": "31440 of 31440 (every slot's exact readings equal the developer read's, the ½vGv field aside)",
+  "prior_e61_independent_reading_series_matched": 31439,
+  "shared_forced_terms_printed": 31439,
+  "first_later_equal": "Some(true), and the printed series equal",
+  "frozen_face_online_map_and_field_commit_native_assertions": "passed",
+  "phase_accounting": {
+   "training": "15974 + 1 + 24 = 15999",
+   "later": "15140 + 0 + 300 = 15440"
+  },
+  "H1_continuing_below_frozen": true,
+  "usefulness_continuing_below_zero": false,
+  "exact_ratios_reasserted": {
+   "continuing_over_frozen": "[9860/10000, 9861/10000)",
+   "continuing_over_zero": "(1, 1001/1000)",
+   "frozen_over_zero": "[1015/1000, 1016/1000)",
+   "later_in_sample_fit_over_zero": "[9832/10000, 9833/10000)",
+   "below_zero_per_reading": [
+    8371,
+    8148,
+    3209,
+    0,
+    8140,
+    15210,
+    15224
+   ]
+  }
+ },
+ "scope": "the same recording's causal prequential read; no transfer, cause, acquisition or resident-hardware claim"
+}

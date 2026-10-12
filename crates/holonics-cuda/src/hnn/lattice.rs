@@ -729,7 +729,10 @@ pub enum Decline {
 /// than once (its later steps read a residual staged by the earlier), a locus without a normal
 /// law on either side, or a receiving law whose located prior moved at the deposit (its successor
 /// is the prox step and then the host's move, `holonics::hnn::constitution::PriorMove`, which the
-/// card does not form; the next deposit's mirror reads the moved Gram and chart).
+/// card does not form; the next deposit's mirror reads the moved Gram and chart), or a deposit the
+/// budget answered by forgetting (`holonics::hnn::constitution::Forgetting`: the host deposited on
+/// a predecessor that forgot, or the successor forgot, which the card does not form; the next
+/// deposit's mirror reads the law after it).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct NormalMirror {
     pub carried: u64,
@@ -742,6 +745,7 @@ pub struct NormalMirror {
     pub repeated: u64,
     pub lawless: u64,
     pub moved: u64,
+    pub forgotten: u64,
 }
 
 impl NormalMirror {
@@ -765,7 +769,7 @@ impl NormalMirror {
 
     /// The steps skipped.
     pub fn skipped(&self) -> u64 {
-        self.repeated + self.lawless + self.moved
+        self.repeated + self.lawless + self.moved + self.forgotten
     }
 }
 

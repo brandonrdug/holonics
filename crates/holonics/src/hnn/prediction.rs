@@ -424,7 +424,7 @@ fn section_release(
         ),
         None => (Rat::zero(), WidthWitness::Point),
     };
-    let width = ReceiverWidth::declared(
+    let width = ReceiverWidth::issued(
         format!("the section on receiving ring {}", declared.ring),
         "every station's top class at the grain, over the grain fibre of its logits",
         DiameterNorm::Supremum,
@@ -1746,17 +1746,24 @@ impl StationRead {
     /// `(carry, phase class)` is the largest. A reading of one executed state, never a fibre: a
     /// point reading does not certify the domain of the coupled drive, so no release reads it.
     pub fn leaders(&self) -> Vec<usize> {
-        let cells = &self.read.cells;
-        let Some(top) = cells.iter().map(|cell| (&cell.carry, cell.phase)).max() else {
-            return Vec::new();
-        };
-        cells
-            .iter()
-            .enumerate()
-            .filter(|(_, cell)| (&cell.carry, cell.phase) == top)
-            .map(|(class, _)| class)
-            .collect()
+        grain_leaders(&self.read)
     }
+}
+
+/// **A receiving read's leading classes at its grain**: every class whose grain cell `(carry, phase class)` is the
+/// largest, all of them (a tie stays plural). The one statement of the leaders' law, shared by a station's point
+/// reading and an endpoint contact's staged read.
+pub(crate) fn grain_leaders(read: &ReceivingRead) -> Vec<usize> {
+    let cells = &read.cells;
+    let Some(top) = cells.iter().map(|cell| (&cell.carry, cell.phase)).max() else {
+        return Vec::new();
+    };
+    cells
+        .iter()
+        .enumerate()
+        .filter(|(_, cell)| (&cell.carry, cell.phase) == top)
+        .map(|(class, _)| class)
+        .collect()
 }
 
 /// [definition] **Why an erased station is held.**
@@ -3375,8 +3382,7 @@ impl SourceObserverPrediction<'_, '_> {
                 phases: samples.len() as u64,
                 loci: [locus].into_iter().collect(),
             };
-            let deposit = Deposit::new(
-                theta.commit(),
+            let deposit = Deposit::new(&theta,
                 vec![LinearStep {
                     locus: LinearLocus::Receiving(phases.ring()),
                     samples: samples.clone(),
@@ -3929,7 +3935,7 @@ impl PhysicalPrediction<'_, '_> {
                 },
             };
             let deposit =
-                Deposit::new(material.commit(), linear, factors, reached).with_reach(reach);
+                Deposit::new(&material, linear, factors, reached).with_reach(reach);
             let feature_energy = deposit.linear().iter().map(|step| {
                 (step.locus.locus(), step.samples.iter().map(|sample| {
                     &sample.weight * sample.feature.iter().map(|value| value*value).sum::<Rat>()
@@ -4122,7 +4128,7 @@ fn decide_station(
             admitted.len().max(2),
         )
     };
-    let width = ReceiverWidth::declared(
+    let width = ReceiverWidth::issued(
         format!("the physically repaired station {station}"),
         "the station's class over the projection of its word's domain through the decoder",
         DiameterNorm::Supremum,

@@ -1,0 +1,27 @@
+running 25 tests
+test a_key_seated_at_a_lattice_port_books_its_work ... ok
+test a_locks_winding_is_the_closed_loop_owners_the_words_and_the_arrivals ... ok
+test a_near_periodic_window_keeps_its_departure_as_defects ... ok
+test a_rings_symbol_word_is_read_by_the_first_rungs_frames ... ok
+test a_signed_stiffness_is_not_a_passive_port ... ok
+test a_wave_must_be_matched_and_the_ring_must_be_the_unpumped_exact_one ... ok
+test an_aperiodic_wave_and_a_period_over_half_the_window_are_unlocked ... ok
+test every_coordinate_of_the_port_reflects ... ok
+test f1_locks_at_seven_on_the_declared_bank ... ok
+test f3_has_a_lock_without_rotation ... ok
+test f4_has_a_joint_period_of_twelve ... ok
+test rest_is_silent_and_a_ring_that_has_not_settled_is_refused ... ok
+test section_words_concatenate_with_the_carry_cocycle_on_the_declared_bank ... ok
+test the_arrival_word_is_the_observed_placement_not_the_mean_rate ... ok
+test the_dynamic_section_reads_the_replicas_symbol_word_and_arrival_ticks ... ok
+test the_inverse_admits_only_the_canonical_carry_and_a_lattice_rate ... ok
+test the_inverse_refuses_a_charted_solve_and_an_unlawful_carry ... ok
+test the_lattice_port_carries_its_remainders_across_chunks ... ok
+test the_native_ring_steps_the_replicas_exact_states_and_every_tick_closes ... ok
+test the_near_return_decodes_its_window_and_the_exact_lock_is_its_zero_defect_case ... ok
+test the_polarity_of_the_wave_is_the_half_turn_of_the_lift ... ok
+test the_port_on_a_lattice_carries_a_bounded_state_and_every_tick_closes ... ok
+test the_reader_starts_after_the_ring_has_left_rest ... ok
+test the_state_carried_across_chunks_is_the_state_of_the_whole_stream ... ok
+test the_tick_read_backwards_returns_its_drive_exactly ... ok
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 92.83s

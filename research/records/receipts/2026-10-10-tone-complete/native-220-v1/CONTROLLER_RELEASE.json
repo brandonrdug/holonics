@@ -1,0 +1,34 @@
+{
+  "UTC": "2026-10-10T17:16:23.456559+00:00",
+  "unit": "holonics-retained-window-220-controller-20261010-v1.service",
+  "before": {
+    "LoadState": "loaded",
+    "ActiveState": "active",
+    "SubState": "exited",
+    "MainPID": "0",
+    "Result": "success",
+    "ExecMainStatus": "0",
+    "ControlGroup": "",
+    "MemoryCurrent": "[not set]",
+    "MemoryPeak": "668905472",
+    "CPUUsageNSec": "16445578000",
+    "TasksCurrent": "[not set]"
+  },
+  "after": {
+    "LoadState": "not-found",
+    "ActiveState": "inactive",
+    "SubState": "dead",
+    "MainPID": "0",
+    "Result": "success",
+    "ExecMainStatus": "0",
+    "ControlGroup": "",
+    "MemoryCurrent": "[not set]",
+    "MemoryPeak": "[not set]",
+    "CPUUsageNSec": "[not set]",
+    "TasksCurrent": "[not set]"
+  },
+  "stop_exit": 0,
+  "no_active_process_stopped": true,
+  "no_unrelated_unit_touched": true,
+  "all_validator_leases_released": true
+}

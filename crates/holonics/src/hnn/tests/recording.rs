@@ -1,0 +1,428 @@
+//! A recording's matched pressure at a loaded source ring (`hnn::word::recording`, the LibriSpeech
+//! record §9): the circulator's books close every tick, the recorded ring runs the standalone
+//! `WavePort`'s trajectory exactly, across Words, and every mismatch is refused before any change.
+
+use num_traits::{One, Zero};
+
+use super::learning::chain;
+use super::physics::{Declared, cycle};
+use super::support::Medium;
+use crate::hnn::HnnError;
+use crate::hnn::constitution::Lattice;
+use crate::hnn::field::{Current, Field};
+use crate::hnn::propagation::Operands;
+use crate::hnn::ring::ResonatorMaterial;
+use crate::hnn::wave::{MatchedWave, WavePort};
+use crate::hnn::word::{EndChange, Word};
+use crate::ratio::{Rat, integer, rat};
+
+/// The chain with an unpumped, linear, passive resonator declared at its first source ring.
+fn recorded(field: &Field) -> (Declared, usize) {
+    let source = field.sources()[0];
+    let d = field.ring(source).period() as usize;
+    let mut declared = Declared::of(field, Medium::encoding(field, 41));
+    declared.resonators[source] = Some(
+        ResonatorMaterial::of_parametron(
+            &cycle(d, vec![Rat::one(); d], vec![integer(2); d]),
+            &rat(1, 8),
+            None,
+        )
+        .unwrap(),
+    );
+    (declared, source)
+}
+
+/// A pressure-only Word: opened at rest, with no source moment and no `Encoded` passage.
+fn at_rest<'c>(field: &'c Field, declared: &Declared) -> Word<'c> {
+    let storage = field
+        .rings()
+        .iter()
+        .map(|ring| vec![Rat::zero(); ring.width()])
+        .collect();
+    Word::open_on(field, declared, &Current::at_rest(field), storage).unwrap()
+}
+
+/// The port lattices a recording is declared on: the Word's transients' lattice (or the exact law)
+/// and the port's own `2^(−32)`, independent of the field's.
+fn port_lattices(word: &Word<'_>) -> [Option<Lattice>; 2] {
+    [word.operands().lattice().map(|lattice| lattice.transient()), Some(Lattice::new(32))]
+}
+
+/// The standalone port on the recorded ring's own operands and the declared port lattice.
+fn standalone(word: &Word<'_>, ring: usize, coordinate: usize, lattice: Option<Lattice>) -> WavePort {
+    let operands = word.operands().resonators()[ring].clone().unwrap();
+    match lattice {
+        Some(lattice) => WavePort::on_lattice(operands, coordinate, lattice).unwrap(),
+        None => WavePort::at_rest(operands, coordinate).unwrap(),
+    }
+}
+
+/// Exact amplitudes on the 16-bit PCM grain `2^(−15)`: a mechanical drive, not a sound.
+fn pressures(ticks: usize) -> Vec<Rat> {
+    (0..ticks as i64)
+        .map(|n| rat((n * 7919 % 4001) - 2000, 1 << 15))
+        .collect()
+}
+
+/// **The recorded ring is the standalone port, and the circulation closes every tick** (module
+/// header): on the exact law and on the chain's lattice, each tick's ring state, remainders and
+/// reflected wave are the `WavePort`'s, `W_ring_port` is the port's booked work, `W_boundary` is
+/// `hY(‖a‖² − ‖e‖²)/4` in both balances, and both balances close.
+#[test]
+fn a_recorded_ring_runs_the_standalone_port_and_its_circulation_closes() {
+    for field in [chain(), chain().with_exact_word()] {
+      for at in 0..2 {
+        let (declared, ring) = recorded(&field);
+        let mut word = at_rest(&field, &declared);
+        let port_lattice = port_lattices(&word)[at];
+        word.admit_recording(ring, 0, port_lattice).unwrap();
+        let mut port = standalone(&word, ring, 0, port_lattice);
+        let operands = port.operands().clone();
+        let wave =
+            MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), pressures(48))
+                .unwrap();
+        let mut receiving = port.receive(&wave).unwrap();
+        let mut absorbed_any = false;
+        for n in 0..wave.len() {
+            let balance = word.receive_recorded(&wave, n).unwrap();
+            let tick = receiving.next().unwrap().unwrap();
+            assert!(balance.closes(), "{balance:?}");
+            let field_balance = word.field_balances().last().unwrap();
+            assert!(field_balance.closes(), "{field_balance:?}");
+            assert!(field_balance.interconnection.is_zero());
+            let circulated = word.recorded_ticks().last().unwrap();
+            assert!(circulated.closes());
+            assert_eq!(circulated.tick, n);
+            assert_eq!(circulated.reflected, tick.reflected);
+            assert_eq!(circulated.port, tick.boundary_work);
+            assert_eq!(balance.boundary, circulated.work);
+            assert_eq!(field_balance.boundary, circulated.work);
+            absorbed_any |= circulated.absorbed.iter().any(|x| !x.is_zero());
+            let resonance = word.resonances()[ring].as_ref().unwrap();
+            assert_eq!(resonance.state, tick.step.state);
+            assert_eq!(&resonance.remainders, tick.step.remainders());
+        }
+        // The field heard the ring and returned motion that the termination absorbed.
+        assert!(absorbed_any);
+        assert_eq!(word.recorded_ticks().len(), wave.len());
+      }
+    }
+}
+
+/// **A stream chunked into Words runs the one continuous law** (module header, "The continuation"):
+/// the carry keeps the ring's state, rate and state remainders and clock, so every chunk boundary
+/// leaves the recorded ring on the standalone port's trajectory, and each Word's release read closes the
+/// recorded ring's aggregate balance from the restored state's opening energy, on a port lattice that is
+/// not the field's.
+#[test]
+fn a_recording_continues_across_words_on_the_standalone_trajectory() {
+    for field in [chain(), chain().with_exact_word()] {
+      for at in 0..2 {
+        let (declared, ring) = recorded(&field);
+        let mut word = at_rest(&field, &declared);
+        let port_lattice = port_lattices(&word)[at];
+        word.admit_recording(ring, 0, port_lattice).unwrap();
+        let mut port = standalone(&word, ring, 0, port_lattice);
+        let operands = port.operands().clone();
+        let wave =
+            MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), pressures(60))
+                .unwrap();
+        let mut receiving = port.receive(&wave).unwrap();
+        let current = Current::at_rest(&field);
+        let mut at_tick = 0;
+        for chunk in [7usize, 1, 19, 33] {
+            if at_tick > 0 {
+                // The release read's aggregate balance of the recorded ring closes at every chunk,
+                // its opening energy the restored port state's (Codex's review, 14df71fe).
+                let released = word.released().unwrap();
+                assert!(released.resonators.iter().all(|r| r.closes()), "{:?}", released.resonators);
+                let carry = word.recording_carry().unwrap();
+                assert_eq!(carry.ticks(), at_tick);
+                let change = word.change().unwrap();
+                let injection: Vec<Vec<Rat>> = change
+                    .storage
+                    .iter()
+                    .map(|wave| vec![Rat::zero(); wave.len()])
+                    .collect();
+                let cut = Operands::at_cut(&field, &declared, &current).unwrap();
+                word = Word::continuing_recorded(&field, cut, &change, &injection, &carry).unwrap();
+            }
+            for n in at_tick..at_tick + chunk {
+                word.receive_recorded(&wave, n).unwrap();
+                let tick = receiving.next().unwrap().unwrap();
+                let resonance = word.resonances()[ring].as_ref().unwrap();
+                assert_eq!(resonance.state, tick.step.state, "tick {n}");
+                assert_eq!(&resonance.remainders, tick.step.remainders(), "tick {n}");
+                assert_eq!(word.recorded_ticks().last().unwrap().tick, n);
+                assert!(word.balances().last().unwrap().closes());
+            }
+            at_tick += chunk;
+        }
+        assert_eq!(at_tick, wave.len());
+        let released = word.released().unwrap();
+        assert!(released.resonators.iter().all(|r| r.closes()), "{:?}", released.resonators);
+      }
+    }
+}
+
+/// **Every mismatch is refused before any change** (module header): a recorded Word does not tick
+/// without a pressure; an unmatched wave, a missing amplitude, a ring with no resonator or not a
+/// source, a second recording and a recording after a crossing are refused; a continuation on another
+/// clock or state is refused; and the loaded return the circulator disconnects is refused.
+#[test]
+fn a_recording_refuses_every_mismatch_before_any_change() {
+    let field = chain();
+    let (declared, ring) = recorded(&field);
+    let mut word = at_rest(&field, &declared);
+    assert!(word.admit_recording(ring + 1, 0, None).is_err());
+    word.admit_recording(ring, 0, None).unwrap();
+    assert!(word.admit_recording(ring, 0, None).is_err());
+    let operands = word.operands().resonators()[ring].clone().unwrap();
+    let wave =
+        MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), pressures(4)).unwrap();
+    let unmatched =
+        MatchedWave::new(operands.admittance() + integer(1), operands.hop().clone(), pressures(4))
+            .unwrap();
+    assert!(matches!(word.tick(), Err(HnnError::Unadmitted { .. })));
+    assert!(matches!(word.receive_recorded(&unmatched, 0), Err(HnnError::Wave { .. })));
+    assert!(matches!(word.receive_recorded(&wave, 4), Err(HnnError::Wave { .. })));
+    assert!(word.balances().is_empty() && word.anchor(0, ring).is_none());
+    word.receive_recorded(&wave, 0).unwrap();
+    word.receive_recorded(&wave, 1).unwrap();
+    assert_eq!(word.balances().len(), 2);
+    // A tick after a pressure was consumed does not reuse it.
+    assert!(matches!(word.tick(), Err(HnnError::Unadmitted { .. })));
+    assert_eq!(word.balances().len(), 2);
+
+    // A recording binds only before the first crossing.
+    let mut late = at_rest(&field, &declared);
+    late.run(1).unwrap();
+    assert!(late.admit_recording(ring, 0, None).is_err());
+    // A ring with no declared resonator.
+    let plain = Declared::of(&field, Medium::encoding(&field, 41));
+    assert!(at_rest(&field, &plain).admit_recording(ring, 0, None).is_err());
+
+    // A continuation on another clock or state is refused.
+    let carry = word.recording_carry().unwrap();
+    let change = word.change().unwrap();
+    let injection: Vec<Vec<Rat>> =
+        change.storage.iter().map(|wave| vec![Rat::zero(); wave.len()]).collect();
+    let current = Current::at_rest(&field);
+    let cut = || Operands::at_cut(&field, &declared, &current).unwrap();
+    let mut moved = change.clone();
+    moved.resonators[ring] = Some([
+        vec![Rat::zero(); operands.width()],
+        vec![Rat::zero(); operands.width()],
+    ]);
+    assert!(Word::continuing_recorded(&field, cut(), &moved, &injection, &carry).is_err());
+    let rest = EndChange::rest(&field, &cut());
+    assert!(Word::continuing_recorded(&field, cut(), &rest, &injection, &carry).is_err());
+
+    // The loaded return into the element output is disconnected by the circulator.
+    let anchors = vec![vec![None; field.rings().len()]; 2];
+    assert!(matches!(
+        word.pull_back_joined(anchors),
+        Err(HnnError::Unadmitted { .. })
+    ));
+}
+
+// -------------------------------------------------------------------------------------------
+// the boundary-driven pending producer (layer 2)
+
+use crate::hnn::constitution::Constitution;
+use crate::hnn::port::{ExecutionPort, Handle, PendingId};
+use crate::hnn::BoundCarrier;
+use crate::hnn::receiving::ReceivingPhases;
+use crate::hnn::reference::{Reception, RecordingDeclaration, Reference, Resident};
+use crate::hnn::wave::{ModalReader, PhysicalCarrier, PhysicalReceiving};
+use crate::hnn::word::Absorption;
+
+/// A resident of the chain whose first source ring carries the unpumped resonator, under a reception
+/// that carries its motion, with the receiver's phases and a matched wave of `ticks` pressures.
+fn recorded_resident(ticks: usize) -> (Reference, Resident, ReceivingPhases, usize, MatchedWave) {
+    let field = chain();
+    let (declared, ring) = recorded(&field);
+    let theta = Constitution::initial(&field, 1 << 40)
+        .unwrap()
+        .with_ring_resonator(&field, ring, declared.resonators[ring].clone().unwrap())
+        .unwrap();
+    let current = Current::at_rest(&field);
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let reference = Reference::new(64, u64::MAX).with_reception(Reception::Carry(Absorption::Nothing));
+    let resident = reference.mount_with(&field, &current, theta).unwrap();
+    let operands = Operands::at_cut(&field, resident.constitution(), &current).unwrap();
+    let resonator = operands.resonators()[ring].clone().unwrap();
+    let wave =
+        MatchedWave::new(resonator.admittance().clone(), resonator.hop().clone(), pressures(ticks))
+            .unwrap();
+    (reference, resident, phases, ring, wave)
+}
+
+/// **The pending producer's chronology and its one learner** (the LibriSpeech record §9, (a), (b),
+/// (d)): on pressure alone (no moment ingested, no `Encoded`), each recorded refine runs `e_max − 1`
+/// recorded ticks and freezes its carrier with its commit; the carrier is unchanged after the next
+/// arrival; the next slot's ring state is read as the observation, and `W_phys` alone takes its
+/// certified step on the earlier slot's frozen carrier, decreasing its own sample's `Φ`, with no
+/// constitution moved. The ring stays the standalone port's across slots.
+#[test]
+fn a_recorded_refine_freezes_its_carrier_and_only_w_phys_learns() {
+    let (reference, mut resident, phases, ring, wave) = recorded_resident(64);
+    let per_slot = phases.junction_steps() - 1;
+    assert!(per_slot >= 1);
+    let commit = resident.constitution().commit();
+    let bind = RecordingDeclaration { ring, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    let operands = carry_operands(&resident, ring);
+    let mut port = WavePort::on_lattice(operands.clone(), 0, Lattice::new(32)).unwrap();
+    let reader = ModalReader::identity(&port, integer(1), integer(1), integer(1)).unwrap();
+    let mut learner: Option<PhysicalReceiving> = None;
+    let mut previous: Option<(PendingId, BoundCarrier)> = None;
+    let (mut steps, mut from) = (0, 0);
+    assert!(resident.moments().next().is_none());
+    while from + per_slot <= wave.len() {
+        let (id, _) = reference
+            .refine_recorded(&mut resident, &phases, &wave, from, (from == 0).then_some(bind))
+            .unwrap();
+        // The standalone port takes the same amplitudes; the ring is its, after every slot.
+        let slice = MatchedWave::new(
+            operands.admittance().clone(),
+            operands.hop().clone(),
+            wave.samples()[from..from + per_slot].to_vec(),
+        )
+        .unwrap();
+        for tick in port.receive(&slice).unwrap() {
+            assert!(tick.unwrap().closes());
+        }
+        from += per_slot;
+        let carry = resident.recording().unwrap().clone();
+        assert_eq!(carry.ticks(), from);
+        assert_eq!(carry.state(), port.state());
+        assert_eq!(carry.remainders(), port.remainders());
+        let observed = reader.read(carry.state()).unwrap();
+        if let Some((held, frozen)) = previous.take() {
+            // The earlier slot's carrier is unchanged after the next arrival.
+            assert_eq!(reference.receiving_carrier(&resident, &held).unwrap(), frozen);
+            let relation = learner.get_or_insert_with(|| {
+                PhysicalReceiving::at_rest(reader.width(), frozen.carriers[0].len())
+            });
+            let step = reference
+                .step_physical_receiving(
+                    &resident,
+                    &held,
+                    frozen.epochs[0],
+                    PhysicalCarrier::Anchor,
+                    relation,
+                    &reader,
+                    &observed,
+                )
+                .unwrap();
+            assert!(step.phi_after <= step.before.phi);
+            steps += 1;
+            reference.discard(&mut resident, Handle::Pending(held)).unwrap();
+        }
+        previous = Some((id, reference.receiving_carrier(&resident, &id).unwrap()));
+        assert_eq!(resident.constitution().commit(), commit);
+        assert!(resident.moments().next().is_none());
+    }
+    assert!(steps >= 2);
+    assert!(learner.unwrap().map().iter().flatten().any(|x| !x.is_zero()));
+}
+
+/// The recorded ring's operands, re-cut exact as the recording binds them.
+fn carry_operands(resident: &Resident, ring: usize) -> crate::hnn::ring::ResonatorOperands {
+    let field = resident.field();
+    let mut operands = Operands::at_cut(field, resident.constitution(), resident.current()).unwrap();
+    operands.exact_resonator(ring).unwrap().clone()
+}
+
+/// **Every consumer without the recording's transport refuses while it is held** (the LibriSpeech
+/// record §9): the plain refine, the state's save and a second binding; a recorded refine that does
+/// not bind first, or under a reception that absorbs, is refused before any change.
+#[test]
+fn a_held_recording_refuses_the_consumers_without_its_transport() {
+    let (reference, mut resident, phases, ring, wave) = recorded_resident(8);
+    let bind = RecordingDeclaration { ring, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    // A first recorded refine must bind; a reception at rest is refused.
+    assert!(reference.refine_recorded(&mut resident, &phases, &wave, 0, None).is_err());
+    for reception in [Reception::Rest, Reception::Carry(Absorption::Complete)] {
+        let other = Reference::new(64, u64::MAX).with_reception(reception);
+        assert!(other.refine_recorded(&mut resident, &phases, &wave, 0, Some(bind)).is_err());
+    }
+    assert!(resident.recording().is_none());
+    let (id, _) = reference.refine_recorded(&mut resident, &phases, &wave, 0, Some(bind)).unwrap();
+    assert!(resident.recording().is_some());
+    // A second binding, the plain refine and the save are refused while it is held.
+    assert!(reference.refine_recorded(&mut resident, &phases, &wave, 1, Some(bind)).is_err());
+    // A moment of another resident (G14: no handle is built from a number); the held recording's
+    // refusal comes before any handle is admitted.
+    let field = resident.field().clone();
+    let mut other = crate::hnn::port::ExecutionPort::mount(&reference, &field, resident.current()).unwrap();
+    let (moment, _) = crate::hnn::port::ExecutionPort::ingest(
+        &reference,
+        &mut other,
+        None,
+        &crate::hnn::tests::support::encoded(&field, &[]),
+    )
+    .unwrap();
+    assert!(matches!(reference.refine(&mut resident, &moment, &phases), Err(HnnError::Unadmitted { .. })));
+    assert!(matches!(resident.continuing_state(phases.ring()), Err(HnnError::Unadmitted { .. })));
+    // The W_phys read of the slot stays available.
+    assert!(reference.receiving_carrier(&resident, &id).is_ok());
+}
+
+/// **A recorded tick that fails partway publishes nothing after it** (Codex's review, c2742a32): a
+/// pressure beyond the field's chart carrier makes a later stage of a recorded tick refuse after its
+/// junction published; the recording is then broken, and receiving, the carry and the release refuse,
+/// so no clock claims a hop the ring did not complete.
+#[test]
+fn a_recorded_tick_that_fails_partway_publishes_no_carry_receipt_or_release() {
+    let field = chain();
+    let (declared, ring) = recorded(&field);
+    let mut word = at_rest(&field, &declared);
+    word.admit_recording(ring, 0, Some(Lattice::new(32))).unwrap();
+    let operands = word.operands().resonators()[ring].clone().unwrap();
+    let huge = Rat::from_integer(num_bigint::BigInt::from(1) << 200usize);
+    let wave = MatchedWave::new(
+        operands.admittance().clone(),
+        operands.hop().clone(),
+        vec![huge.clone(), huge.clone(), huge.clone(), huge],
+    )
+    .unwrap();
+    let failed = (0..wave.len()).find(|&n| word.receive_recorded(&wave, n).is_err());
+    assert!(failed.is_some(), "a pressure beyond the chart carrier is refused at some recorded tick");
+    assert!(word.recording_carry().is_err());
+    assert!(word.change().is_err());
+    assert!(word.reception_end().is_err());
+    assert!(word.released().is_err());
+    assert!(word.receive_recorded(&wave, wave.len() - 1).is_err());
+}
+
+/// **A recorded refine that fails commits nothing** (Codex's review, 5b5148ae): a pressure beyond the
+/// field's chart carrier makes a recorded refine refuse; the resident's recording, carried change and
+/// earlier pending slot are as the last successful refine left them.
+#[test]
+fn a_failed_recorded_refine_leaves_the_recording_carry_and_slots_unchanged() {
+    let (reference, mut resident, phases, ring, wave) = recorded_resident(4);
+    let per_slot = phases.junction_steps() - 1;
+    let bind = RecordingDeclaration { ring, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    let mut samples = wave.samples()[..per_slot].to_vec();
+    let huge = Rat::from_integer(num_bigint::BigInt::from(1) << 200usize);
+    samples.extend(std::iter::repeat_n(huge, 8 * per_slot));
+    let wave = MatchedWave::new(wave.admittance().clone(), wave.hop().clone(), samples).unwrap();
+    let (first, _) = reference.refine_recorded(&mut resident, &phases, &wave, 0, Some(bind)).unwrap();
+    let mut from = per_slot;
+    let mut last = first;
+    let failed = loop {
+        let (recording, carried) = (resident.recording().cloned(), resident.carried().cloned());
+        assert!(from + per_slot <= wave.len(), "a pressure beyond the chart carrier is refused at some slot");
+        match reference.refine_recorded(&mut resident, &phases, &wave, from, None) {
+            Ok((id, _)) => {
+                last = id;
+                from += per_slot;
+            }
+            Err(_) => break (recording, carried),
+        }
+    };
+    assert_eq!(resident.recording().cloned(), failed.0);
+    assert_eq!(resident.carried().cloned(), failed.1);
+    assert!(reference.receiving_carrier(&resident, &last).is_ok());
+}

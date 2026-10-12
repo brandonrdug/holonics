@@ -50,6 +50,7 @@ use thiserror::Error;
 
 use crate::geometry::rational_circle;
 use crate::geometry::screw::RationalPhase;
+use crate::holon::{Holon, HolonError};
 use crate::ratio::linear::{ExactLinearError, ExactRatMatrix};
 use crate::ratio::{GaussianRat, Rat, integer};
 
@@ -224,6 +225,54 @@ impl Parametron {
 
     pub fn inverse_inductance(&self) -> &[Rat] {
         &self.stiffness
+    }
+
+    /// [definition] **The linear ring as a Holon**: the port Holon on the node displacements and
+    /// rates `(x, ẋ)` with storage `½⟨x, K x⟩ + ½⟨ẋ, C ẋ⟩`, the declared node `dissipation` on the
+    /// rate, and one force/velocity port per node ([`loaded::ring_port_holon`], the loaded element's
+    /// quadratic facet with no quartic relation). A port takes the force on its node and returns
+    /// the node's rate, so a pressure joined to it drives the ring and the ring's rate is the flux it
+    /// draws. It carries no loaded relation, so [`Holon::interconnect`] admits it; the loaded element
+    /// stays refused there (`holarchy`, "joining loaded quartic elements").
+    pub fn holon(&self, dissipation: &ExactRatMatrix) -> Result<Holon, HolonError> {
+        self.holon_behind(dissipation, &ExactRatMatrix::identity(self.nodes())?)
+    }
+
+    /// [definition; agent-inferred, October 11; the cross-medium record] **The ring behind a
+    /// boundary** `P` (nodes × ports): port `j`'s force reaches node `i` as `P_ij e_j` and the port
+    /// returns the rate `(Pᵀ ẋ)_j` ([`loaded::ring_port_holon`]). A bank of rings that meets a medium
+    /// only at its boundary is this Holon; [`Self::holon`] is `P = I`. With
+    /// `C ẍ + D ẋ + K x = P e`, its globe is `receiver::globe::CausalChord::second_order(C, K, D, P)`.
+    pub fn holon_behind(
+        &self,
+        dissipation: &ExactRatMatrix,
+        boundary: &ExactRatMatrix,
+    ) -> Result<Holon, HolonError> {
+        // `C` and `K` are products of exact matrices of agreeing shapes: only a linear refusal.
+        let linear = |error: ParametronError| match error {
+            ParametronError::Linear(error) => HolonError::Linear(error),
+            _ => HolonError::ConformanceFailed {
+                what: "the ring's weighted incidence",
+            },
+        };
+        Holon::new(loaded::ring_port_holon(
+            &self.capacitance().map_err(linear)?,
+            &self.stiffness().map_err(linear)?,
+            dissipation,
+            boundary,
+        )?)
+    }
+
+    /// [definition; agent-inferred, October 11] **The same ring with its inverse-inductance weights
+    /// replaced** (a deposit's successor on the stiffness branch weights), refused for a weight count
+    /// that is not the branch count or a negative weight.
+    pub fn with_stiffness(&self, stiffness: Vec<Rat>) -> Result<Self, ParametronError> {
+        Self::new(self.incidence.clone(), self.capacity.clone(), stiffness)
+    }
+
+    /// The oriented incidence `B` (branches × nodes): `∂K/∂w_b = b_bᵀ b_b` for branch `b`'s row.
+    pub fn incidence(&self) -> &ExactRatMatrix {
+        &self.incidence
     }
 }
 

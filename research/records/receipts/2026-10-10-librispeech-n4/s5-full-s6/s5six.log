@@ -1,0 +1,101 @@
+§pairs unit field: the transcript field declared, 324498 ns
+§pairs unit founding: the moment chart materialized and certified on 784 coordinates, 47716331 ns
+§pairs unit opening: mount, admission and the initial 7-label feed, 167465464 ns
+§pairs acquisition cell 7: 41139449 ns
+§pairs acquisition cell 8: 52885206 ns
+§pairs acquisition cell 9: 58587921 ns
+§pairs acquisition cell 10: 58397544 ns
+§pairs acquisition cell 11: 117745889 ns
+§pairs acquisition cell 12: 119508602 ns
+§pairs acquisition cell 13: 122090358 ns
+§pairs acquisition cell 14: 130405458 ns
+§pairs acquisition cell 15: 130931493 ns
+§pairs acquisition cell 16: 130020457 ns
+§pairs acquisition cell 17: 86709930 ns
+§pairs acquisition cell 18: 75483406 ns
+§pairs acquisition cell 19: 74882309 ns
+§pairs acquisition cell 20: 79193969 ns
+§pairs acquisition cell 21: 156014379 ns
+§pairs acquisition cell 22: 165899059 ns
+§pairs acquisition cell 23: 171209608 ns
+§pairs acquisition cell 24: 170144393 ns
+§pairs acquisition cell 25: 97232315 ns
+§pairs acquisition cell 26: 100173465 ns
+§pairs acquisition cell 27: 99452394 ns
+§pairs acquisition cell 28: 100332023 ns
+§pairs acquisition cell 29: 102092761 ns
+§pairs acquisition cell 30: 104557058 ns
+§pairs acquisition cell 31: 109829447 ns
+§pairs acquisition cell 32: 107079164 ns
+§pairs acquisition cell 33: 108927396 ns
+§pairs acquisition cell 34: 106691568 ns
+§pairs acquisition cell 35: 108009927 ns
+§pairs acquisition cell 36: 108315560 ns
+§pairs acquisition cell 37: 107409833 ns
+§pairs acquisition cell 38: 108096189 ns
+§pairs acquisition cell 39: 114299151 ns
+§pairs acquisition cell 40: 111882734 ns
+§pairs acquisition cell 41: 109265991 ns
+§pairs acquisition cell 42: 116633194 ns
+§pairs acquisition cell 43: 115405754 ns
+§pairs acquisition cell 44: 114729016 ns
+§pairs acquisition cell 45: 118067331 ns
+§pairs acquisition cell 46: 117191340 ns
+§pairs acquisition cell 47: 115282864 ns
+§pairs acquisition cell 48: 117131809 ns
+§pairs acquisition cell 49: 118242329 ns
+§pairs acquisition cell 50: 219098843 ns
+§pairs acquisition cell 51: 218089193 ns
+§pairs acquisition cell 52: 222133911 ns
+§pairs acquisition cell 53: 222194504 ns
+§pairs acquisition cell 54: 224081920 ns
+§pairs acquisition cell 55: 222832199 ns
+§pairs acquisition cell 56: 119975737 ns
+§pairs acquisition cell 57: 118781930 ns
+§pairs acquisition cell 58: 118642969 ns
+§pairs acquisition cell 59: 116965798 ns
+§pairs acquisition cell 60: 119811369 ns
+§pairs acquisition cell 61: 118756612 ns
+§pairs acquisition cell 62: 120478258 ns
+§pairs acquisition cell 63: 125892733 ns
+§swap hard unit acquisition passage: 7181926168 ns
+§pairs 1183-124566-0005 unit acoustic setup: field, resident, phases, operands and wave, 17693371 ns
+§pairs 1183-124566-0005 acoustic 4096/22560: 6980623889 ns
+§pairs 1183-124566-0005 acoustic 8192/22560: 6796695172 ns
+§pairs 1183-124566-0005 acoustic 12288/22560: 6952208914 ns
+§pairs 1183-124566-0005 acoustic 16384/22560: 7116080885 ns
+§pairs 1183-124566-0005 acoustic 20480/22560: 7000852336 ns
+§pairs 1183-124566-0005 acoustic 22560/22560: 3474541794 ns
+§swap hard unit endpoint passage 1183-124566-0005 (training): Φ 26738859/536870912, deposit accepted (moved true), absorbed (0, 1); 388780885 ns
+§pairs 3374-298026-0040 unit acoustic setup: field, resident, phases, operands and wave, 17857437 ns
+§pairs 3374-298026-0040 acoustic 4096/24400: 6503881432 ns
+§pairs 3374-298026-0040 acoustic 8192/24400: 6438933992 ns
+§pairs 3374-298026-0040 acoustic 12288/24400: 7019494554 ns
+§pairs 3374-298026-0040 acoustic 16384/24400: 7006199608 ns
+§pairs 3374-298026-0040 acoustic 20480/24400: 7096376194 ns
+§pairs 3374-298026-0040 acoustic 24400/24400: 6444138723 ns
+§swap hard unit endpoint passage 3374-298026-0040 (training): Φ 12537190834394719/288230376151711744, deposit accepted (moved true), absorbed (0, 2); 649406389 ns
+§pairs 3081-166546-0018 unit acoustic setup: field, resident, phases, operands and wave, 19945509 ns
+§pairs 3081-166546-0018 acoustic 4096/28400: 7017475324 ns
+§pairs 3081-166546-0018 acoustic 8192/28400: 6957132772 ns
+§pairs 3081-166546-0018 acoustic 12288/28400: 7043214395 ns
+§pairs 3081-166546-0018 acoustic 16384/28400: 7088008114 ns
+§pairs 3081-166546-0018 acoustic 20480/28400: 7132357690 ns
+§pairs 3081-166546-0018 acoustic 24576/28400: 7054279409 ns
+§pairs 3081-166546-0018 acoustic 28400/28400: 6492174701 ns
+§pairs 8297-275155-0021 unit acoustic setup: field, resident, phases, operands and wave, 18422065 ns
+§pairs 8297-275155-0021 acoustic 4096/28400: 6727751833 ns
+§pairs 8297-275155-0021 acoustic 8192/28400: 6584198465 ns
+§pairs 8297-275155-0021 acoustic 12288/28400: 7098774386 ns
+§pairs 8297-275155-0021 acoustic 16384/28400: 7122403924 ns
+§pairs 8297-275155-0021 acoustic 20480/28400: 7020039944 ns
+§pairs 8297-275155-0021 acoustic 24576/28400: 6707396790 ns
+§pairs 8297-275155-0021 acoustic 28400/28400: 6233335805 ns
+§swap hard unit held staging passage: both audios under W and W₀, 3516098 ns
+§swap hard unit endpoint passage arm (audio 3081-166546-0018, transcript 3081-166546-0018): Φ 2561192327637039/144115188075855872 (W₀: 9541119/536870912); decoded face: leaders [1, 3, 4, 7, 9, 10, 13, 14, 16, 18, 20, 21, 22, 23, 24, 25, 26], release Hold, emitted None; 95494673 ns
+§swap hard unit endpoint passage arm (audio 3081-166546-0018, transcript 8297-275155-0021): Φ 1862866655701039/144115188075855872 (W₀: 6939657/536870912); decoded face: leaders [1, 3, 4, 7, 9, 10, 13, 14, 16, 18, 20, 21, 22, 23, 24, 25, 26], release Hold, emitted None; 93268152 ns
+§swap hard unit endpoint passage arm (audio 8297-275155-0021, transcript 3081-166546-0018): Φ 10244782629919705/576460752303423488 (W₀: 9541119/536870912); decoded face: leaders [1, 3, 4, 7, 9, 10, 13, 14, 16, 18, 20, 21, 22, 23, 24, 25, 26], release Hold, emitted None; 91887265 ns
+§swap hard unit endpoint passage arm (audio 8297-275155-0021, transcript 8297-275155-0021): Φ 7451474425879513/576460752303423488 (W₀: 6939657/536870912); decoded face: leaders [1, 3, 4, 7, 9, 10, 13, 14, 16, 18, 20, 21, 22, 23, 24, 25, 26], release Hold, emitted None; 90729696 ns
+§swap: Φ_11 2561192327637039/144115188075855872 Φ_12 1862866655701039/144115188075855872 Φ_21 10244782629919705/576460752303423488 Φ_22 7451474425879513/576460752303423488; columns (Φ_11 − Φ_21, Φ_22 − Φ_12) (-13319371549/576460752303423488, 7803075357/576460752303423488) matched-better [true, false]; rows (Φ_11 − Φ_12, Φ_22 − Φ_21) (10655604125/2199023255552, -665976573/137438953472) [false, true]; Δ 21043/2199023255552 = Σ [16891/4398046511104, -7761/2199023255552, -1527/8796093022208, -6867/4398046511104, -493/4398046511104, 13625/8796093022208, -1683/4398046511104, 161/1099511627776, 2727/549755813888, 363/1099511627776, 247/34359738368, 355/549755813888, -301/2199023255552, 34263/8796093022208, -15561/8796093022208, 2849/4398046511104, -485/1099511627776, -251/8796093022208, -12183/2199023255552, 2451/4398046511104, -3835/2199023255552, -5753/8796093022208, -735/2199023255552, -4771/1099511627776, -105/4398046511104, -6441/2199023255552, -591/2199023255552, 3723/8796093022208, 12987/4398046511104, 5627/4398046511104, -1165/4398046511104, 9477/8796093022208, 1649/1099511627776, 2025/2199023255552, 2499/4398046511104, 0, 1275/4398046511104, 299/274877906944, -89079/8796093022208, 6391/4398046511104, 3321/4398046511104, 7975/4398046511104, 2079/549755813888, 0, -30877/4398046511104, 3861/4398046511104, -2199/549755813888, 99/34359738368, -347/1099511627776, 799/2199023255552, 423/4398046511104, -183/1099511627776, 1893/549755813888, -637/8796093022208, 4753/1099511627776, 255/137438953472]; W₀ baseline Δ 0 (zero true); blockers []; acceptance (Δ > 0 and both columns) false; transcript frozen at commit 57; total 183780 ms
+§done 183808974007 ns since launch
+s5six exit 0 wall_ns 183829086731 deadline_s 230 peak_child_rss_kib 170720

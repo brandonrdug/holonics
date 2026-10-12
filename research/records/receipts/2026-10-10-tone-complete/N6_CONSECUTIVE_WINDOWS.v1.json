@@ -1,0 +1,28 @@
+{
+  "scope": "Local developer read by opus under the common lease, not claim-bearing until queue validation: the tone record section 9, the n = 6 consecutive-window reading, on the source of this commit. Isolated target directory for this worktree alone; the build log shows the tone worktree crate compiling and the test binary under that directory. Projection 12 field passes at 10554352625 ns = 126652231500 ns; measured 308270929877 ns (ratio 308270929877/126652231500): a projection error, the passes grew with the retained resident; deadline 600 s held.",
+  "runs": [
+    {
+      "scope": "test build",
+      "log_sha256": "aebf6f111eda6283db349def79328acd90d4564ba029faa20a7d249db7d28c4e",
+      "lines": [
+        "BOUNDED start 09:57:06 end 09:57:07 exit 0 wall_ns 994779455 lease_wait_ns 20598 child_peak_rss_kib 779688  deadline_s 900  cmd: cargo test -p holonics --test acoustic_encoding --no-run"
+      ]
+    },
+    {
+      "scope": "the n = 6 test with --nocapture",
+      "log_sha256": "1ef2c00b22d5626cef2ac0a62308d087d8090da81f93fe681a37663a3adcdaf7",
+      "lines": [
+        "running 1 test",
+        "§8 W1 (ticks 120..240): D 735 = prefix L_tau 27 + frame 5 + framing 9 + class 25 + indices 669, holds 0; S 697 (L_tau Some((27, 360))); R 720; cumulative D 735, S 697",
+        "§8 W2 (ticks 240..360): D 679 = framing 5 + class 5 + indices 669, holds 0; S 697 (L_tau Some((27, 360))); R 720; cumulative D 1414, S 1394",
+        "§8 W3 (ticks 360..480): D 674 = framing 3 + class 2 + indices 669, holds 0; S 697 (L_tau Some((27, 360))); R 720; cumulative D 2088, S 2091",
+        "§8 W4 (ticks 480..600): D 673 = framing 3 + class 2 + indices 668, holds 0; S 696 (L_tau Some((27, 360))); R 720; cumulative D 2761, S 2787",
+        "§8 W5 (ticks 600..720): D 673 = framing 3 + class 1 + indices 669, holds 0; S 697 (L_tau Some((27, 360))); R 720; cumulative D 3434, S 3484",
+        "§8 W6 (ticks 720..840): D 672 = framing 3 + class 1 + indices 668, holds 0; S 696 (L_tau Some((27, 360))); R 720; cumulative D 4106, S 4180",
+        "§8 over 6 windows (720 ticks): cumulative D 4106; per-window S 4180; whole-stream near-return Some(4040) (L_tau Some((27, 2160))); R 4320",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 308.22s",
+        "BOUNDED start 09:57:07 end 10:02:16 exit 0 wall_ns 308270929877 lease_wait_ns 16261 child_peak_rss_kib 28624  deadline_s 600  cmd: cargo test -p holonics --test acoustic_encoding the_retained_field_over_consecutive -- --nocapture"
+      ]
+    }
+  ]
+}

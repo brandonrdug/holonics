@@ -232,6 +232,21 @@ impl<'c> ResidentMoment<'c> {
     ) -> Result<(Ingested, Layout), DeviceError> {
         self.ensure_valid()?;
         self.field.admit(encoded)?;
+        // [definition; agent-inferred, October 11; the library endgame record §6, L2] The card counts every source
+        // ring at each occurrence: it realizes only passages whose incidence is all of the field's source rings. A
+        // strand's passage (a subset incidence, `hnn::encoding::DrivenEntrance`) is refused here, before any card
+        // state moves, until the kernels count by incidence.
+        let all_sources: Vec<(usize, u64)> = self
+            .field
+            .sources()
+            .iter()
+            .map(|&ring| (ring, self.field.ring(ring).period()))
+            .collect();
+        if encoded.sources() != all_sources.as_slice() {
+            return Err(DeviceError::Hnn(HnnError::Unadmitted {
+                reason: "the card realizes passages that enter every source ring; a strand's incidence is host-only",
+            }));
+        }
         let codes: Vec<usize> = encoded.classes_read().collect();
         if let Some(&code) = codes.iter().find(|code| **code >= self.alphabet) {
             return Err(DeviceError::Hnn(HnnError::CellOutside {
@@ -279,6 +294,11 @@ impl<'c> ResidentMoment<'c> {
         // after the first stopping cell. Only the admitted prefix is counted and committed.
         // A mounted value is an encoding's actual resident transport face, not an inferred or
         // authored table of answers.
+        if !encoded.is_translation() {
+            return Err(DeviceError::Hnn(HnnError::Unadmitted {
+                reason: "the card mounts translation digits; the unit-affine step is the host's (card acceptance owed, #76)",
+            }));
+        }
         let located = if encoded.located().is_some() {
             let mut advances = vec![0u64; rings * self.alphabet];
             for at in 0..encoded.len() {

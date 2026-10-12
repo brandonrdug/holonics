@@ -1,0 +1,11 @@
+{
+ "cgroup": "/user.slice/user-1000.slice/user@1000.service/holonics.slice/holonics-dev.slice/holonics-dev-opus.slice/holonics-opus-s8read-4f366ce8.service",
+ "unit_memory_max": "1073741824",
+ "unit_swap_max": "0",
+ "parent": "/user.slice/user-1000.slice/user@1000.service/holonics.slice/holonics-dev.slice/holonics-dev-opus.slice",
+ "parent_memory_max": "8589934592",
+ "parent_swap_max": "0",
+ "parent_is_slice": true,
+ "pid": 1367920,
+ "admitted": true
+}

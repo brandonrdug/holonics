@@ -1,0 +1,23 @@
+{
+ "version": 1,
+ "subject": "B0: a forward-only residual passes the clock without a class",
+ "first_draft": "refused at the next ingest: the moment is outside its proved ingest-only source carrier (an empty window slot breaks the carrier proof); repaired by declaring the counts over the encodable subsequence",
+ "gate": {
+  "check": "ok 2514 ms",
+  "guard_lints": "ok 9879 ms",
+  "guard_doctests": "ok 18078 ms",
+  "exit": 0
+ },
+ "receiving_tests": "38 passed",
+ "run": {
+  "deadline_s": 180,
+  "threads": 1,
+  "exit": 0,
+  "lines": [
+   "§b0 digits [5, 1]; step ticks [5, 1], carry out false; register address u f0.1; next cell met: class [0], held 0",
+   "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 40.38s",
+   "b0 exit 0"
+  ]
+ },
+ "note": "peak resident set not measured"
+}

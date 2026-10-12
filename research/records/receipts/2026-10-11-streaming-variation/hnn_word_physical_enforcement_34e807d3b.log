@@ -1,0 +1,88 @@
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4186:5
+     |
+4186 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4198:1
+     |
+4198 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: `holonics` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/lib.rs (.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 64 tests
+test hnn::tests::enforcement::a_fork_after_a_compare_is_refused_until_its_staged_deposit_settles ... ok
+test hnn::tests::enforcement::a_declaration_on_learned_material_is_refused_and_a_refounding_is_named ... ok
+test hnn::tests::enforcement::a_deposit_is_published_only_on_its_material_by_its_resident ... ok
+test hnn::tests::enforcement::a_fork_reissues_only_what_its_origin_issued_before_it ... ok
+test hnn::tests::enforcement::a_forwarding_port_cannot_omit_what_its_operations_owe ... ok
+test hnn::tests::enforcement::a_held_release_is_a_typed_non_emission ... ok
+test hnn::tests::enforcement::a_remount_reissues_its_moment_and_refuses_the_saved_handle ... ok
+test hnn::tests::enforcement::a_loan_for_one_pending_ratio_never_consumes_another ... ok
+test hnn::tests::enforcement::a_handle_of_one_resident_is_refused_on_another ... ok
+test hnn::tests::enforcement::a_loan_prepares_one_comparison_and_only_its_resident_stages_it_once ... ok
+test hnn::tests::physical::a_refused_resident_observation_keeps_material_and_carries_into_the_next_native_read ... ok
+test hnn::tests::enforcement::a_return_is_composed_only_under_its_own_comparison ... ok
+test hnn::tests::physical::four_station_sparse_pair_return_at_nonzero_source_phase_matches_its_applied_direction ... ok
+test hnn::tests::physical::four_station_pair_coordinate_retains_carry_and_has_a_matched_source_dependent_consequence ... ok
+test hnn::tests::material_tangent::the_material_tangent_is_the_exact_derivative_of_its_passage ... ok
+test hnn::tests::physical::source_observer_full_state_identity_and_joined_adjoint_at_actual_clocks ... ok
+test hnn::tests::physical::source_observer_refuses_foreign_stale_future_and_ignored_observations ... ok
+test hnn::tests::physical::source_observer_carry_family_affine_witness_separates_the_omitted_source ... ok
+test hnn::tests::physical::source_observer_same_carrier_normal_comparison_preserves_carry_and_withholds_release ... ok
+test hnn::tests::physical_charted::a_shared_charted_enclosure_survives_view_changes_and_bars_unsupported_futures ... ok
+test hnn::tests::physical::the_resident_retains_the_learned_pair_and_reads_the_correlated_family_on_its_carried_state ... ok
+test hnn::tests::physical_charted::charted_loaded_pump_error_keeps_the_absolute_clock_across_the_carry ... ok
+test hnn::tests::physical_charted::charted_physical_balance_consumes_its_actual_opening_split ... ok
+test hnn::tests::physical_charted::charted_source_and_carry_error_enclose_the_same_exact_physical_passage ... ok
+test hnn::tests::material_tangent::the_material_tangent_crosses_into_the_next_opening ... ok
+test hnn::tests::physical_charted::exact_sparse_comparison_keeps_the_complete_forward_and_receiving_return ... ok
+test hnn::tests::physical_charted::charted_zero_tolerance_refuses_the_actual_opening_error_and_retains_the_blind_end ... ok
+test hnn::tests::physical_charted::charted_receiving_learning_charges_both_covectors_and_keeps_its_physical_carry ... ok
+test hnn::tests::physical_communication::a_shared_execution_clock_reanchors_the_next_section_without_resetting_its_carry ... ok
+test hnn::tests::physical_communication::all_reached_contact_families_return_through_the_same_continuing_field ... ok
+test hnn::tests::physical_communication::communication_deposits_after_the_whole_boundary_and_reuses_material_source_and_carry ... ok
+test hnn::tests::physical_communication::communication_observations_cannot_change_the_earlier_boundary ... ok
+test hnn::tests::physical_communication::communication_refuses_changed_source_or_partition_without_deposition_and_keeps_the_blind_end ... ok
+test hnn::tests::physical_communication::communication_returns_actual_multistation_held_receipts_without_a_joint_certificate ... ok
+test hnn::tests::physical_communication::a_second_learned_publication_is_read_at_its_received_opening ... ok
+test hnn::tests::physical_communication::a_second_observation_is_learned_beside_the_first ... ok
+test hnn::tests::physical_communication::finite_loaded_span_carries_the_actual_contact_response_at_its_clock ... ok
+test hnn::tests::physical_communication::complete_contact_return_publishes_held_point_before_existing_communication ... ok
+test hnn::tests::physical_communication::held_contact_variation_refuses_untransported_future_without_clearing_it ... ok
+test hnn::tests::physical_communication::finite_signed_contact_reaction_holds_momentum_and_reaches_the_next_tick ... ok
+test hnn::tests::physical_communication::held_contact_variation_returns_the_delayed_full_state_credit ... ok
+test hnn::tests::physical_communication::continuing_contact_comparison_deposits_and_rebases_without_resetting_delayed_credit ... ok
+test hnn::tests::physical_communication::one_future_communication_carries_one_actual_source_label_through_the_whole_receiving_image ... ok
+test hnn::tests::physical_communication::one_future_communication_keeps_refusal_and_multi_future_admission_honest ... ok
+test hnn::tests::physical_communication::one_future_source_publication_reaches_the_next_contemporary_communication_opening ... ok
+test hnn::tests::physical_communication::native_contact_step_consumes_the_finite_loaded_span_witness ... ok
+test hnn::tests::physical_communication::the_fixed_v79_contact_observation_accounts_for_its_actual_material_and_remainders ... ok
+test hnn::tests::physical_communication::the_finite_decrease_landing_is_read_on_the_complete_contact_return ... ok
+test hnn::tests::physical_communication::the_actual_unresolved_contact_return_survives_a_different_physical_passage ... ok
+test hnn::word::finite_gain::tests::the_full_loaded_block_matches_actual_ticks_at_nonunit_wave_scales_and_all_phases ... ok
+test hnn::word::variation::gain::tests::forward_station_rows_match_the_full_current_and_delayed_adjoint ... ok
+test hnn::word::variation::gain::tests::the_live_columns_equal_the_columns_advanced_from_the_recorded_ticks ... ok
+test hnn::word::variation::rebase::tests::fixed_factor_translation_differentiates_the_native_held_rate ... ok
+test hnn::word::variation::rebase::tests::identity_crossing_keeps_a_singular_compatible_rate_tangent ... ok
+test hnn::word::variation::rebase::tests::native_canonical_state_and_current_parameter_columns_survive_two_rebases ... ok
+test hnn::word::variation::rebase::tests::parameter_rechart_refuses_a_truncated_or_mismatched_phase_column ... ok
+test hnn::word::variation::rebase::tests::parameter_rechart_transforms_full_hidden_credit_by_the_inverse_dual ... ok
+test hnn::word::work::tests::work_read_includes_the_actual_declaring_basis_words_and_typed_failed_open ... ok
+test holon::variation::tests::a_column_population_is_one_per_direction ... ok
+test holon::variation::tests::a_refused_tick_changes_no_column_and_no_count ... ok
+test holon::variation::tests::the_columns_follow_the_executed_ticks_and_keep_no_history ... ok
+test hnn::tests::physical_communication::the_learned_change_acceptance_is_read_on_the_complete_contact_return ... ok
+test hnn::tests::physical_communication::the_landing_tangent_is_read_beside_the_uniform_certificate_on_the_complete_contact_return ... ok
+test hnn::tests::physical::the_resident_certifies_the_applied_source_return_at_its_carried_clock_and_nonzero_phase has been running for over 60 seconds
+test hnn::tests::physical::the_resident_certifies_the_applied_source_return_at_its_carried_clock_and_nonzero_phase ... ok
+
+test result: ok. 64 passed; 0 failed; 0 ignored; 0 measured; 1298 filtered out; finished in 277.00s
+
+
+exit 0 wall_ms 277156 max_child_rss_kib 230948

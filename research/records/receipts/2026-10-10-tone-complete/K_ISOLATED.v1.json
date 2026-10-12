@@ -1,0 +1,24 @@
+{
+  "scope": "Local developer read by opus under the common lease, not claim-bearing until queue validation: the tone record section 7, at source 22042885 (record-only successor a3cb208a). Isolated: one target directory for this worktree alone (a reflink copy with every holonics-package fingerprint, artifact and incremental state removed); the build log shows the tone worktree crate compiling and the test binary under that directory.",
+  "runs": [
+    {
+      "scope": "test build: lib and acoustic_encoding",
+      "log_sha256": "c3f761515a0e9f53901080e25a0b797c6d0ba3582d2f5772adb887f308ba7ee9",
+      "lines": [
+        "BOUNDED start 09:52:53 end 09:53:29 exit 0 wall_ns 35800302107 lease_wait_ns 16661 child_peak_rss_kib 2764672  deadline_s 900  cmd: cargo test -p holonics --lib --test acoustic_encoding --no-run"
+      ]
+    },
+    {
+      "scope": "the K1-K4 test with --nocapture",
+      "log_sha256": "94e640bd268fc509288c9451464690e60d8ae35c5daf66e1ad820ccfaff3ed60",
+      "lines": [
+        "running 1 test",
+        "K2 W1 (ticks 120..240): R 720 = 120 x 6; C 1029 = cells 360 + indices 669; S 697 = flag 1 + L_tau Some((27, 360)) + indices 669; D 735 = prefix L_tau 27 + frame 5 + framing 9 + class 25 + indices 669; holds 0",
+        "K4: the encoder and the decoder, each saved and restored cold, encode and decode W2 exactly as the warm ones (10 class bits framed; every sample and the end state equal)",
+        "K3 W2 (ticks 240..360): retained D(W2 | Theta_W1) 679 = framing 5 + class 5 (120 cells) + indices 669, holds 0; fresh D(W2 | rest) 733 = prefix L_tau 27 + frame 5 + framing 9 + class 23 + indices 669, holds 0",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 84.34s",
+        "BOUNDED start 09:53:29 end 09:54:53 exit 0 wall_ns 84434821005 lease_wait_ns 37751 child_peak_rss_kib 28492  deadline_s 600  cmd: cargo test -p holonics --test acoustic_encoding the_tones_complete_code -- --nocapture"
+      ]
+    }
+  ]
+}

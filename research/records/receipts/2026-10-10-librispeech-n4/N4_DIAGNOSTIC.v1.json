@@ -1,0 +1,327 @@
+{
+ "receipt": "N4_DIAGNOSTIC.v1",
+ "grade": "developer evidence; gate 1 and map_carry 5/5, recording 7/7 passed at the source pin; not native validation",
+ "source_pin": "3b85ddb4eabaaa7ac32241b879e7f01ca99534e4",
+ "tree": "d3945d4b67bbc8f5d05b43a38a9abef0a5fea0fa",
+ "acceptance": "Codex 4d477a48 (A–G), 93228b3b (the anchor's delay), 37cfc449 (reference, not bound)",
+ "input": {
+  "utterance": "train-clean-100 19-198-0000",
+  "sha256": "b37b12ba3b89e5e82f77d4766465fe5a471321c14e8f402fc508e5cbab30ca4d"
+ },
+ "declaration": "joined fixture ring 12; bounded W_phys at L_R 2^15, X 4, lattice 2^-18; reader T0 = U0 = E0 = 1; carrier the receiver anchor at epoch 1 (reaches pressures through a_(k-1)); target y_(k+1) after arrival k+1; 1 recorded tick per slot; train by target arrival",
+ "units": [
+  {
+   "name": "pilot",
+   "train": 40,
+   "held": 20,
+   "timeout_s": 180,
+   "wall_ns": 179035453,
+   "peak_rss_kib": 13596,
+   "first_slot_ms": 13,
+   "refine_ns_max": 2501791,
+   "step_ns_max": 459532,
+   "diagnostic_ns_max": 917460,
+   "solve_ns": 2774423,
+   "gram_rank": "4 of 4",
+   "held_below_zero": {
+    "online": 2,
+    "hindsight": 11,
+    "persistence": 20,
+    "free": 20
+   }
+  },
+  {
+   "name": "range",
+   "train": 2000,
+   "held": 500,
+   "per_unit_bound_ns": 9205139,
+   "projection_ns": "2500 x 9205139 + 2774423",
+   "deadline_s": 30,
+   "guard": "per-unit and cumulative (25 ms setup)",
+   "wall_ns": 7221869220,
+   "peak_rss_kib": 13204,
+   "overruns": 0,
+   "gram_rank": "4 of 4",
+   "held_below_zero": {
+    "online": 141,
+    "hindsight": 270,
+    "persistence": 495,
+    "free": 497
+   },
+   "held_sums_vs_zero": {
+    "online": ">",
+    "hindsight": "<",
+    "persistence": "<",
+    "free": "<"
+   }
+  },
+  {
+   "name": "full",
+   "train": 16000,
+   "held": 15440,
+   "per_unit_bound_ns": 10043280,
+   "projection_ns": 315778070256,
+   "deadline_s": 316,
+   "guard": "per-unit and cumulative (25 ms setup)",
+   "wall_ns": 93927901273,
+   "measured_over_projected": "93927901273/315778070256",
+   "peak_rss_kib": 13452,
+   "overruns": 0,
+   "solve_ns": 4342051,
+   "gram_rank": "4 of 4",
+   "W_star_bits": 1861,
+   "component_misses": {
+    "solve": "4342051 ns against the prelaunch projection's 3347056 ns",
+    "diagnostic_stage": "2181259 ns against the prior measured 1755601 ns",
+    "whole_units": "every unit below the 10043280 ns bound (largest 7321988 ns)"
+   },
+   "setup": {
+    "projection_nominal_ms": 14,
+    "cumulative_guard_allowance_ms": 25,
+    "observed_first_slot_ms": 26
+   },
+   "stage_maxima_ns": {
+    "refine": 5997735,
+    "step_and_read": 1998888,
+    "diagnostic": 2181259
+   },
+   "timed_units_sum_ns": 92026776328
+  }
+ ],
+ "full_training": {
+  "published": 15998,
+  "strict_own_sample_decreases": 15998,
+  "refused": 0,
+  "nothing_to_descend": 1,
+  "objectives_on_training_population": "W* < zero < final online map (exact, W* Z = H checked); final online map's objective exceeds zero's",
+  "per_tick_sums_vs_zero": {
+   "online (before each step)": "<",
+   "persistence": "<",
+   "free": "<"
+  },
+  "below_zero": {
+   "online": 12279,
+   "persistence": 15640,
+   "free": 15700,
+   "of": 15999
+  }
+ },
+ "full_held": {
+  "count": 15440,
+  "quiet_y_zero": 0,
+  "below_zero": {
+   "online": 3209,
+   "hindsight": 8140,
+   "persistence": 15210,
+   "free": 15224
+  },
+  "sum_over_zero_sum": {
+   "online": "[159/100, 160/100)",
+   "zero": "[100/100, 101/100)",
+   "hindsight": "[102/100, 103/100)",
+   "persistence": "[12/100, 13/100)",
+   "free": "[0/100, 1/100)"
+  },
+  "three_term_series_over_zero_sum": {
+   "online": {
+    "half_eGe": "[153/100, 154/100)",
+    "half_vGv": "[0/100, 1/100)",
+    "cross": "[4/100, 5/100)"
+   },
+   "zero": {
+    "half_eGe": "[97/100, 98/100)",
+    "half_vGv": "[0/100, 1/100)",
+    "cross": "[1/100, 2/100)"
+   },
+   "hindsight": {
+    "half_eGe": "[100/100, 101/100)",
+    "half_vGv": "[0/100, 1/100)",
+    "cross": "[0/100, 1/100)"
+   },
+   "persistence": {
+    "half_eGe": "[12/100, 13/100)",
+    "half_vGv": "[0/100, 1/100)",
+    "cross": "−[0/100, 1/100)"
+   },
+   "free": {
+    "half_eGe": "[0/100, 1/100)",
+    "half_vGv": "[0/100, 1/100)",
+    "cross": "[0/100, 1/100)"
+   }
+  },
+  "identity": "Phi = 1/2 e^T G e + 1/2 v^T G v - e^T G v certified exactly at every tick for every reading (e = p - y_free, v = y - y_free)",
+  "segments": [
+   {
+    "from": 16001,
+    "count": 2000,
+    "online": [
+     473,
+     ">"
+    ],
+    "hindsight": [
+     1004,
+     "<"
+    ],
+    "persistence": [
+     1952,
+     "<"
+    ],
+    "free": [
+     1963,
+     "<"
+    ]
+   },
+   {
+    "from": 18001,
+    "count": 2000,
+    "online": [
+     416,
+     ">"
+    ],
+    "hindsight": [
+     1138,
+     "<"
+    ],
+    "persistence": [
+     1992,
+     "<"
+    ],
+    "free": [
+     1991,
+     "<"
+    ]
+   },
+   {
+    "from": 20001,
+    "count": 2000,
+    "online": [
+     621,
+     ">"
+    ],
+    "hindsight": [
+     925,
+     ">"
+    ],
+    "persistence": [
+     1981,
+     "<"
+    ],
+    "free": [
+     1986,
+     "<"
+    ]
+   },
+   {
+    "from": 22001,
+    "count": 2000,
+    "online": [
+     748,
+     ">"
+    ],
+    "hindsight": [
+     1128,
+     ">"
+    ],
+    "persistence": [
+     1995,
+     "<"
+    ],
+    "free": [
+     1995,
+     "<"
+    ]
+   },
+   {
+    "from": 24001,
+    "count": 2000,
+    "online": [
+     381,
+     ">"
+    ],
+    "hindsight": [
+     1236,
+     "<"
+    ],
+    "persistence": [
+     1970,
+     "<"
+    ],
+    "free": [
+     1972,
+     "<"
+    ]
+   },
+   {
+    "from": 26001,
+    "count": 2000,
+    "online": [
+     298,
+     ">"
+    ],
+    "hindsight": [
+     1029,
+     "<"
+    ],
+    "persistence": [
+     1950,
+     "<"
+    ],
+    "free": [
+     1950,
+     "<"
+    ]
+   },
+   {
+    "from": 28001,
+    "count": 2000,
+    "online": [
+     169,
+     ">"
+    ],
+    "hindsight": [
+     997,
+     ">"
+    ],
+    "persistence": [
+     1960,
+     "<"
+    ],
+    "free": [
+     1958,
+     "<"
+    ]
+   },
+   {
+    "from": 30001,
+    "count": 1440,
+    "online": [
+     103,
+     ">"
+    ],
+    "hindsight": [
+     683,
+     ">"
+    ],
+    "persistence": [
+     1410,
+     "<"
+    ],
+    "free": [
+     1409,
+     "<"
+    ]
+   }
+  ],
+  "map_frozen": "map, remainders and clock equal at the end of the later ticks",
+  "commit_unchanged": true,
+  "full_log_sha256": "fde8a5774caaac35fec40d84f4fac443fa5d87ca4a7a3aef3cd403edb621700f",
+  "full_log": "private worktree .local/n4/diag-full.log"
+ },
+ "claims_kept_apart": {
+  "stable_arithmetic": "met",
+  "own_sample_decrease": "met, 15998 of 15998",
+  "later_prediction_same_information": "not met by the measured predictors: online Σ above zero's; this particular hindsight W* slightly above zero's in sum, its segment order varying; another fixed map not excluded",
+  "richer_observation_references": "persistence and zero-drive continuation far below zero's (reference diagnostics, not matched-information learners)",
+  "unseen_speakers": "not read"
+ }
+}

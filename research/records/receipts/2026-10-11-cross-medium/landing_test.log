@@ -1,0 +1,54 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling thiserror v2.0.19
+   Compiling quote v1.0.47
+   Compiling syn v3.0.3
+   Compiling thiserror-impl v2.0.19
+   Compiling holonics v0.1.0 (<worktree>/crates/holonics)
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4186:5
+     |
+4186 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4198:1
+     |
+4198 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `advanced` is never used
+   --> crates/holonics/src/hnn/word/variation.rs:473:19
+    |
+236 | impl HeldContactVariation {
+    | ------------------------- method in this implementation
+...
+473 |     pub(crate) fn advanced(&self, word: &Word<'_>, opened: &[EndChange]) -> Result<Self, HnnError> {
+    |                   ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `holonics` (lib test) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.18s
+     Running unittests src/lib.rs (.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 14 tests
+test holon::deposition::tests::floor_log2_is_the_largest_dyadic_below ... ok
+test holon::deposition::tests::a_move_below_its_grain_refines_the_grain_and_lands ... ok
+test holon::deposition::tests::the_certified_step_is_the_largest_dyadic_under_both_bounds ... ok
+test holon::deposition::tests::the_joint_certificate_reads_the_moves_not_the_count ... ok
+test holon::deposition::tests::the_congruence_handles_the_zero_diagonal_branch ... ok
+test holon::deposition::tests::the_learned_rate_form_is_twice_the_effort_power ... ok
+test holon::deposition::tests::a_deposit_beyond_its_declared_growth_is_refused ... ok
+test holon::deposition::tests::the_schur_norms_and_the_active_growth ... ok
+test holon::deposition::tests::the_root_ceiling_is_a_close_upper_root ... ok
+test holon::deposition::tests::the_significant_face_encloses_its_value ... ok
+test holon::deposition::tests::the_projection_is_passive_and_fixes_passive_relations ... ok
+test holon::deposition::tests::the_span_factor_is_the_product_of_running_maxima ... ok
+test holon::deposition::tests::the_square_root_ceiling_is_the_least_dyadic_upper_root ... ok
+test holon::deposition::tests::the_spectral_norm_is_certified_and_sharpens_the_schur_test ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 1333 filtered out; finished in 0.00s
+
+exit=0 peak_bytes=2796204032
+wall_ms=12242

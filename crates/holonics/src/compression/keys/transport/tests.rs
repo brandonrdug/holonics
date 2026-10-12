@@ -64,11 +64,11 @@ fn residue_code_length(
                 .iter()
                 .map(|passage| {
                     (0..helix.period())
-                        .min_by_key(|&key| driven_patches(helix, &advances, &labels, passage, key).len())
+                        .min_by_key(|&key| driven_patches(helix, &vec![1; advances.len()], &advances, &labels, passage, key).len())
                         .unwrap()
                 })
                 .collect();
-            residual_code(helix, &advances, &labels, &keys, passages).unwrap().len()
+            residual_code(helix, &vec![1; advances.len()], &advances, &labels, &keys, passages).unwrap().len()
         })
         .min()
         .unwrap()
@@ -235,11 +235,12 @@ fn location_equals_the_brute_force_fibre() {
         survivors.sort();
         assert_eq!(survivors, brute_fibre(&helix, 3, &passages), "trial {trial}");
         let pairs = location.survivors();
-        for (advances, labels) in &pairs {
-            let reflected: (Vec<Option<u64>>, Vec<Option<usize>>) = (
-                advances.iter().map(|a| a.map(|a| (6 - a) % 6)).collect(),
-                (0..3).map(|c| labels[(3 - c) % 3]).collect(),
-            );
+        for pair in &pairs {
+            let reflected = Coordinates {
+                advances: pair.advances.iter().map(|a| a.map(|a| (6 - a) % 6)).collect(),
+                labels: (0..3).map(|c| pair.labels[(3 - c) % 3]).collect(),
+                multipliers: pair.multipliers.clone(),
+            };
             assert!(pairs.contains(&reflected), "trial {trial}");
         }
         if matches!(location.fibre(), TransportFibre::One(_)) {
@@ -378,9 +379,9 @@ fn the_located_code_reopens_its_read_set() {
     let advances = residue_advances(&helix, 5);
     let labels: Vec<Option<usize>> = (0..5).map(Some).collect();
     let keys = vec![0; 16];
-    let residual = residual_code(&helix, &advances, &labels, &keys, &passages).unwrap();
+    let residual = residual_code(&helix, &vec![1; advances.len()], &advances, &labels, &keys, &passages).unwrap();
     assert_eq!(
-        read_residual(&helix, &advances, &mut residual.iter().copied(), &lengths).unwrap(),
+        read_residual(&helix, &vec![1; advances.len()], &advances, &mut residual.iter().copied(), &lengths).unwrap(),
         passages
     );
     assert!(residual.len() > code.len());
@@ -568,3 +569,231 @@ fn the_repair_restores_through_the_located_navigator() {
     }
 }
 
+
+/// **The station join refuses without corrupting its carrier** (the departure record §14; review of
+/// `b6bfbcdb`): a new class past the declared bound is refused and the state reads as before; a zero bound
+/// is refused at opening; a station period near the carrier's width opens without forming `lcm(D, q)` and
+/// every later step is either admitted exactly or refused, never wrapped.
+#[test]
+fn the_station_join_refuses_without_corrupting_its_carrier() {
+    let helix = helix(&[7, 2]);
+    // A seven-emission cycle of two classes, six of class 0 and one of class 1, read four times.
+    let cycle = [0usize, 0, 0, 0, 0, 0, 1];
+    let passage: Vec<usize> = cycle.iter().cycle().take(28).copied().collect();
+    let location = locate(&helix, 2, &[passage.clone()]);
+    let TransportFibre::One(transport) = location.fibre() else { panic!("the cycle is carried") };
+    let key = transport.keys(&passage)[0];
+    assert!(transport.open_station_join(key, 4, 0).is_err(), "a zero bound admits no opening survivor");
+    let mut state = transport.open_station_join(key, 4, helix.period() - 1).unwrap();
+    state.push(0, 1).unwrap();
+    let before = state.reading();
+    assert!(state.push(2, 2).is_err(), "a new class past the bound is refused");
+    assert_eq!(state.reading(), before, "the refused step leaves the carrier as it was");
+    assert!(state.push(0, 2).is_err(), "a class keeps one station advance");
+    assert_eq!(state.reading(), before, "the refused step leaves the carrier as it was");
+    let mut wide = transport.open_station_join(key, u64::MAX, 1 << 20).unwrap();
+    for (k, &code) in passage.iter().enumerate() {
+        match wide.push(code, if code == 0 { 1 } else { -2 }) {
+            Ok(_) => {}
+            Err(_) => {
+                // A refusal is typed and leaves a readable carrier.
+                let _ = wide.reading();
+                assert!(k < passage.len());
+                break;
+            }
+        }
+    }
+}
+
+/// The survivors of a location as sorted `(advances, labels, lifts)`.
+fn sorted_survivors(location: &TransportLocation) -> Vec<(Vec<Option<u64>>, Vec<Option<usize>>, Vec<u64>)> {
+    let mut survivors: Vec<_> = location.survivors.iter().map(|s| (s.advances.clone(), s.labels.clone(), s.lifts.clone())).collect();
+    survivors.sort();
+    survivors
+}
+
+/// **A complete bounded location is the unbounded one** (Codex's bounded-location contract): on drawn read sets
+/// of a small helix, with a ceiling no search reaches, the bounded entry completes with the same survivors, curve,
+/// gauge classes and fibre as `locate`, and both equal the brute-force fibre. Then, at the complete run's exact
+/// charge the entry still completes, and one unit below it, it does not.
+#[test]
+fn a_complete_bounded_location_is_the_unbounded_one_and_stops_exactly_at_its_ceiling() {
+    let helix = helix(&[2, 3]);
+    let mut draw = Draw::new(2_026_101_111);
+    for trial in 0..16 {
+        let terrain = SteppedTerrain::draw(helix.clone(), &mut draw);
+        let passages = read_set(&terrain, &mut draw, 1 + trial % 3, 3 + trial % 5);
+        let unbounded = locate(&helix, 3, &passages);
+        let BoundedLocation::Complete { location, work } = TransportLocation::locate_bounded(helix.clone(), 3, &passages, u64::MAX).unwrap() else {
+            panic!("trial {trial}: an unreached ceiling completes");
+        };
+        assert_eq!(sorted_survivors(&location), sorted_survivors(&unbounded), "trial {trial}: the survivors");
+        assert_eq!(sorted_survivors(&location), brute_fibre(&helix, 3, &passages), "trial {trial}: the brute-force fibre");
+        assert_eq!(location.curve(), unbounded.curve(), "trial {trial}: the curve");
+        assert_eq!(location.survivors(), unbounded.survivors(), "trial {trial}: the gauge classes");
+        assert_eq!(format!("{:?}", location.fibre()), format!("{:?}", unbounded.fibre()), "trial {trial}: the fibre");
+        assert_eq!(work.remaining_frontier, 0);
+        assert!(!work.stopped_inside_parent);
+        assert!(matches!(
+            TransportLocation::locate_bounded(helix.clone(), 3, &passages, work.charged).unwrap(),
+            BoundedLocation::Complete { .. }
+        ), "trial {trial}: exhausted exactly at the ceiling is complete");
+        if work.charged > 0 {
+            assert!(matches!(
+                TransportLocation::locate_bounded(helix.clone(), 3, &passages, work.charged - 1).unwrap(),
+                BoundedLocation::Unresolved { .. }
+            ), "trial {trial}: one unit below the exact charge is unresolved");
+        }
+    }
+}
+
+/// **A stopped location's witnesses are in the exhaustive fibre, its counts are lower bounds, and a stop can fall
+/// inside a parent's candidates.** At every ceiling up to the complete run's charge, each witness of an unresolved
+/// result is a member of the exhaustive fibre, and each partial count is at most the exhaustive one. A zero ceiling
+/// on a read that needs a candidate is unresolved, inside the first parent's candidates.
+#[test]
+fn a_stopped_location_keeps_sound_witnesses_and_lower_bounds() {
+    let helix = helix(&[2, 3]);
+    let mut draw = Draw::new(2_026_101_112);
+    let mut stopped_with_witness = 0usize;
+    for trial in 0..8 {
+        let terrain = SteppedTerrain::draw(helix.clone(), &mut draw);
+        let passages = read_set(&terrain, &mut draw, 2, 4 + trial % 3);
+        let exhaustive = locate(&helix, 3, &passages);
+        let members: Vec<_> = exhaustive.survivors();
+        let BoundedLocation::Complete { work: complete, .. } = TransportLocation::locate_bounded(helix.clone(), 3, &passages, u64::MAX).unwrap() else {
+            panic!("trial {trial}: completes");
+        };
+        let step = (complete.charged / 40).max(1);
+        let mut ceiling = 0;
+        while ceiling < complete.charged {
+            if let BoundedLocation::Unresolved { work, partial, witnesses } = TransportLocation::locate_bounded(helix.clone(), 3, &passages, ceiling).unwrap() {
+                for witness in &witnesses {
+                    assert!(members.contains(witness), "trial {trial}, ceiling {ceiling}: a witness is in the exhaustive fibre");
+                }
+                for (bounded, full) in partial.iter().zip(exhaustive.curve()) {
+                    assert!(bounded.survivors <= full.survivors, "trial {trial}, ceiling {ceiling}: a lower bound");
+                }
+                if !witnesses.is_empty() && work.remaining_frontier > 0 {
+                    stopped_with_witness += 1;
+                }
+                assert!(work.charged <= ceiling);
+            }
+            ceiling += step;
+        }
+        let BoundedLocation::Unresolved { work, .. } = TransportLocation::locate_bounded(helix.clone(), 3, &passages, 0).unwrap() else {
+            panic!("trial {trial}: a zero ceiling on a read needing candidates is unresolved");
+        };
+        assert!(work.stopped_inside_parent && work.charged == 0);
+    }
+    assert!(stopped_with_witness > 0, "an early witness with unvisited alternatives occurs");
+}
+
+/// **A complete empty location stays empty, and a single emission completes under a zero ceiling.**
+#[test]
+fn a_complete_empty_location_and_a_single_emission() {
+    let helix = helix(&[2, 3]);
+    // Twelve emissions with no eventual period p and preperiod s, s + p ≤ 6 = D: no map of Z/6 regenerates it
+    // (the N2 periodicity certificate), so the fibre is empty, and the bounded entry reads it complete and empty.
+    let passages = vec![vec![0, 1, 0, 2, 0, 1, 2, 2, 1, 0, 0, 2]];
+    assert!(brute_fibre(&helix, 3, &passages).is_empty());
+    let BoundedLocation::Complete { location, .. } = TransportLocation::locate_bounded(helix.clone(), 3, &passages, u64::MAX).unwrap() else {
+        panic!("an unreached ceiling completes");
+    };
+    assert!(matches!(location.fibre(), TransportFibre::Empty));
+    assert!(matches!(
+        TransportLocation::locate_bounded(helix.clone(), 3, &[vec![1]], 0).unwrap(),
+        BoundedLocation::Complete { .. }
+    ));
+}
+
+/// [implemented-exact; the LibriSpeech record §17, R3.1, acceptance B; Codex 063537fd, eda3d2e5] **The unit-affine
+/// witness escapes the two-successor obstruction, by membership, not identification.** On `CarryHelix(5, 7)` with
+/// classes `u … z` at cells `0 … 5` (cell 6 unlabelled), `F_u(ℓ) = 6ℓ + 5` (the identity modulo 5, a reflection
+/// modulo 7) and translations for the other classes, the orbit from key 0 is the lifts `0, 5, 1, 11, 2, 17, 3, 23,
+/// 4, 29, 0`: `u` is followed by five distinct classes in one passage.
+/// - Membership: the witness regenerates the passage from key 0, and its reflection (`R F R`) regenerates it from the
+///   reflected key.
+/// - The translation family's location is complete and empty: a translation gives a class at most two successor
+///   cells.
+/// - The unit-affine fibre is not claimed complete: each of `v … z` is seen at one lift, and every one of the 24 units
+///   `a` with `b = y − a x` reproduces its transition, so the complete fibre has at least `24⁵ = 2¹⁵·3⁵` members. The
+///   enumerating location is not run on it.
+#[test]
+fn the_unit_affine_witness_escapes_the_two_successor_obstruction() {
+    let helix = helix(&[5, 7]);
+    let labels: Vec<Option<usize>> = (0..6).map(Some).chain([None]).collect();
+    let witness = LocatedTransport::affine(
+        helix.clone(),
+        vec![6, 1, 1, 1, 1, 1],
+        vec![5, 31, 26, 21, 16, 6],
+        labels.clone(),
+    )
+    .unwrap();
+    let passage = witness.regenerate(0, 11).unwrap();
+    assert_eq!(passage, vec![0, 1, 0, 2, 0, 3, 0, 4, 0, 5, 0]);
+    let lifts: Vec<u64> = witness.lifts(0, &passage[..10]).unwrap().iter().map(|l| l % 35).collect();
+    assert_eq!(lifts, vec![0, 5, 1, 11, 2, 17, 3, 23, 4, 29, 0]);
+    assert!(witness.keys(&passage).contains(&0));
+    let reflected = witness.reflected();
+    assert_eq!(reflected.regenerate(witness.reflect_key(0), 11), Some(passage.clone()));
+    let translations = TransportLocation::locate(helix.clone(), 6, std::slice::from_ref(&passage)).unwrap();
+    assert_eq!(translations.fibre(), TransportFibre::Empty);
+    let units = MoveFamily::UnitAffine.multipliers(35);
+    assert_eq!(units.len(), 24);
+    for class in 1..6 {
+        let (x, y) = (lifts[2 * class - 1], lifts[2 * class]);
+        let reproducing = units
+            .iter()
+            .filter(|&&a| {
+                let mut multipliers = witness.multipliers().to_vec();
+                let mut advances = witness.advances().to_vec();
+                multipliers[class] = a;
+                advances[class] = (y + 35 - a * x % 35) % 35;
+                LocatedTransport::affine(helix.clone(), multipliers, advances, labels.clone())
+                    .unwrap()
+                    .regenerate(0, 11)
+                    == Some(passage.clone())
+            })
+            .count();
+        assert_eq!(reproducing, 24, "class {class}: every unit reproduces its one transition");
+    }
+}
+
+/// [implemented-exact] **The translation family is the unit-affine family's subfamily, candidate for candidate**: on
+/// drawn translation terrains the two entries agree where every multiplier is one, the unit-affine move steps a
+/// translation as before, and a unit-affine located code reads back its read set.
+#[test]
+fn the_translation_family_is_the_unit_affine_subfamily() {
+    let helix = helix(&[2, 3]);
+    let mut draw = Draw::new(2_026_101_180);
+    for trial in 0..6 {
+        let terrain = SteppedTerrain::draw(helix.clone(), &mut draw);
+        let passages = read_set(&terrain, &mut draw, 2, 5 + trial % 3);
+        let translations = locate(&helix, 3, &passages);
+        let affine = TransportLocation::locate_in(helix.clone(), MoveFamily::UnitAffine, 3, &passages).unwrap();
+        let ones: Vec<Coordinates> = affine
+            .survivors()
+            .into_iter()
+            .filter(|s| s.multipliers.iter().all(|m| m.is_none_or(|m| m == 1)))
+            .collect();
+        let mut expected = translations.survivors();
+        expected.sort();
+        let mut ones = ones;
+        ones.sort();
+        assert_eq!(ones, expected, "trial {trial}");
+        let truth = LocatedTransport::of_terrain(&terrain);
+        for class in 0..3 {
+            for lift in 0..6 {
+                assert_eq!(truth.move_at(class, lift), (lift + truth.advances()[class]) % 6);
+                assert_eq!(truth.advance_at(class, lift), truth.advances()[class]);
+            }
+        }
+    }
+    let terrain = SteppedTerrain::draw_in(helix.clone(), MoveFamily::UnitAffine, &mut draw);
+    let truth = LocatedTransport::of_terrain(&terrain);
+    let passages = vec![terrain.passage(1, 9), terrain.passage(4, 7)];
+    let code = located_code_in(&truth, MoveFamily::UnitAffine, &passages).unwrap();
+    let lengths: Vec<usize> = passages.iter().map(Vec::len).collect();
+    assert_eq!(read_located_in(&helix, MoveFamily::UnitAffine, 3, &code, &lengths).unwrap(), passages);
+}

@@ -1,0 +1,126 @@
+test a_departed_section_word_enters_as_its_runs_in_the_cycles_chart_with_its_departures_the_residual ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 10.89s
+test a_forward_only_residual_passes_the_clock_without_a_class ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 44.07s
+test an_aperiodic_source_is_refused_not_given_a_period ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.00s
+test a_periodic_tone_is_held_or_located_never_given_a_wrong_period ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.75s
+test a_residual_respects_the_aeon_and_never_enters_a_closing_crib ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 17.35s
+test a_rings_departed_section_word_enters_the_field_on_its_located_helix_and_decodes_whole ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 12.53s
+test a_sawtooth_of_undeclared_period_seven_is_located_and_admitted ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+test a_sawtooth_of_undeclared_period_twelve_is_located_and_admitted ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.03s
+test relabelling_the_sample_alphabet_moves_no_reading ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.01s
+test several_frames_read_one_cycle_for_the_same_tone ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.22s
+test the_departures_located_by_the_station_join ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 26.44s
+test the_departures_on_the_covering_frames ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 385.43s
+test the_departures_read_in_the_landing_chart ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 60.28s
+test the_field_decodes_the_tone_from_its_released_face ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 31.73s
+test the_field_learns_a_rings_section_word_online ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 88.18s
+test the_frozen_key_carried_through_its_cokernel ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 348.70s
+test the_key_change_located_at_the_shift ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 27.61s
+test the_learned_physical_relation_takes_a_certified_step_at_the_first_departure ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 64.64s
+test the_located_tone_enters_a_field_declared_on_its_rings ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.01s
+test the_location_continued_over_the_departures ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 27.08s
+test the_physical_relation_read_per_hypothesis_across_the_departures ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 195.95s
+test the_port_books_its_power_through_the_shift ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 62.25s
+test the_producing_carrier_is_read_at_its_pending_ratio_and_refused_when_stale ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 16.55s
+test the_retained_constitution_alone_against_the_whole_retained_field ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 158.08s
+test the_retained_field_meets_a_shift_in_its_source ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 707.74s
+test the_retained_field_over_consecutive_windows_against_the_per_window_block_code ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 488.99s
+test the_station_and_joint_clocks_across_the_shift ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 28.28s
+test the_tones_complete_code_matched_and_its_next_window_from_the_retained_field ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 160.17s
+test a_teaching_encounter_is_refused_until_the_world_is_located ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 0.11s
+test a_two_observation_proposal_binds_a_chain ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 7.96s
+test a_world_proposal_refuses_another_encounters_tangents ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 2.87s
+test co_clock_twins_cannot_swap_tangents ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 2.24s
+test the_cycle_blocker_is_classified ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 30.43s
+test the_cycle_closes_and_is_credited_at_its_consumer ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 161.62s
+test the_cycle_is_where_the_passage_goes ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 178.48s
+test the_cycle_landing_is_read_over_a_second_trajectory ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 196.62s
+test the_cycle_landing_is_read_over_the_trajectory ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 167.54s
+test the_encounters_comparison_is_credited_through_the_world ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 3.47s
+test the_landed_material_is_read_without_its_history ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 7.51s
+test the_landed_material_survives_a_cold_restore ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 4.05s
+test the_passage_over_forty_encounters ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 148.68s
+test the_per_encounter_loop_is_read_against_its_twin ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 122.35s
+test the_per_encounter_loop_is_read_on_a_second_fixture ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 119.41s
+test the_prospect_is_credited_at_its_consumer ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 7.73s
+test the_prospect_landed_material_is_read_without_its_history ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 11.68s
+test the_prospect_landing_after_one_observation ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 5.60s
+test the_prospect_landing_reads_both_waves ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 30.61s
+test the_prospect_loop_is_read_against_its_twin ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 176.98s
+test the_prospect_loop_is_read_on_a_second_fixture ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 151.39s
+test the_receiving_relation_between_encounters ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 18.59s
+test the_schedule_is_credited_at_its_consumer ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 45.82s
+test the_schedule_loop_is_read_against_its_twin ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 181.58s
+test the_schedule_loop_is_read_on_a_second_fixture ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 330.07s
+test the_schedule_prospect_is_the_actual_schedule ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 21.90s
+test the_second_passage_over_forty_encounters ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 206.68s
+test the_tangent_continues_into_the_next_encounter ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 8.68s
+test the_two_observation_credit_is_read_at_its_consumer ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 8.27s
+test the_two_observation_landing_reads_both_waves ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 18.43s
+test the_world_landing_reads_the_next_encounter ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 3.98s
+test the_world_loop_is_read_against_its_twin_over_encounters ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 44.56s
+test the_world_loop_is_read_on_a_second_fixture ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 36.77s
+test the_world_return_is_the_tangents_credit ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 21.65s
+test the_world_sensitive_tangent_is_the_actual_worlds_derivative ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 3.40s

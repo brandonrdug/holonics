@@ -1,0 +1,152 @@
+{
+ "receipt": "N4_TARGET_FACE.v1",
+ "grade": "developer evidence; target_face 4/4, map_carry 5/5, recording 7/7 and gate 1 at the pin; not native validation",
+ "source_pin": "dcae7c2a6de2cec4517bf59f89f508ec3edaee8a",
+ "tree": "349a69f5e914048e406a321f84d4ebcafef08fe3",
+ "law": "record §12; Codex's law review e7e2a61d, 78fe3f01, 4c04a704",
+ "input": {
+  "utterance": "train-clean-100 19-198-0000",
+  "sha256": "b37b12ba3b89e5e82f77d4766465fe5a471321c14e8f402fc508e5cbab30ca4d"
+ },
+ "declaration": "joined fixture ring 12; face prior H0 = I (k = 0) declared and held; carrier lattice the Word's transients' 2^-11, reading lattice the port's 2^-32, admitted per arrival; map on the bounded carry L_R 2^15, X 4; exact host inverse per arrival (its cost inside the step timing, not isolated)",
+ "units": [
+  {
+   "name": "pilot",
+   "train": 40,
+   "held": 20,
+   "timeout_s": 180,
+   "wall_ns": 629505220,
+   "peak_rss_kib": 13724,
+   "face": {
+    "moved": 38,
+    "held": 1,
+    "refused": 0
+   },
+   "held_below_zero": {
+    "target": 12,
+    "of": 20
+   }
+  },
+  {
+   "name": "range",
+   "train": 2000,
+   "held": 500,
+   "projection_ns": 55372249551,
+   "deadline_s": 56,
+   "wall_ns": 33254966173,
+   "peak_rss_kib": 13432,
+   "events": 0,
+   "training_unit_max_ns": 19170742,
+   "later_unit_max_ns": 3909786,
+   "solve_ns": 3077647,
+   "face": {
+    "moved": 1995,
+    "held": 1,
+    "refused": 3
+   },
+   "held_below_zero": {
+    "target": 231,
+    "of": 500
+   },
+   "held_sum_vs_zero": "<"
+  },
+  {
+   "name": "full",
+   "train": 16000,
+   "held": 15440,
+   "projection_ns": 369837591088,
+   "projection_terms": "16000 x 19170742 + 15440 x 3909786 + 4342051 + 53000000 + 2681281197 (untimed exactly 335160149544/125 ns, upper endpoint)",
+   "deadline_s": 370,
+   "guard": "informational per-unit (phase bound) and cumulative events; stop only at the deadline or a resource or source-law failure",
+   "wall_ns": 315693493365,
+   "measured_over_projected": "315693493365/369837591088",
+   "peak_rss_kib": 13584,
+   "exit": 0,
+   "events": 193,
+   "training_unit_max_ns": 20932793,
+   "later_unit_max_ns": 7199280,
+   "face_bits": {
+    "statistics_at_1000_8000_end": [
+     1209,
+     1268,
+     1444
+    ],
+    "chart_at_1000_8000_end": [
+     2592,
+     2776,
+     2956
+    ]
+   },
+   "full_log_bytes": 83875986,
+   "full_log_sha256": "f2a8923b76fa2c90c925e45c5b43159cbb245cefdb067dea435139346621eb78"
+  }
+ ],
+ "full_face": {
+  "moved": 15974,
+  "held": 1,
+  "refused_atomic": 24,
+  "absorbed": 15975,
+  "arrived_training_pairs": 15999,
+  "J_with_prior": "-186650360749789564660309528618133382623/858993459200000000000000000000000000",
+  "J_on_data": "-198776364715508744780648819192074102239/858993459200000000000000000000000000",
+  "training_population_objective_over_zero": "[7614/10000, 7615/10000)",
+  "training_objectives_ordered": "W* < target face < zero < final online map",
+  "held_sum_over_zero": "[1015/1000, 1016/1000)",
+  "held_below_zero": 8148,
+  "held_count": 15440,
+  "segments": [
+   {
+    "below": 1047,
+    "count": 2000,
+    "sum_vs_zero": "<"
+   },
+   {
+    "below": 1132,
+    "count": 2000,
+    "sum_vs_zero": "<"
+   },
+   {
+    "below": 942,
+    "count": 2000,
+    "sum_vs_zero": ">"
+   },
+   {
+    "below": 1135,
+    "count": 2000,
+    "sum_vs_zero": ">"
+   },
+   {
+    "below": 1261,
+    "count": 2000,
+    "sum_vs_zero": "<"
+   },
+   {
+    "below": 1075,
+    "count": 2000,
+    "sum_vs_zero": "<"
+   },
+   {
+    "below": 922,
+    "count": 2000,
+    "sum_vs_zero": ">"
+   },
+   {
+    "below": 634,
+    "count": 1440,
+    "sum_vs_zero": ">"
+   }
+  ]
+ },
+ "other_readings_held_sum_over_zero": {
+  "online": "[159/100, 160/100)",
+  "hindsight": "[102/100, 103/100)",
+  "persistence": "[12/100, 13/100)",
+  "free": "[0, 1/100)"
+ },
+ "claims_kept_apart": {
+  "cumulative_certificate": "every published step nonincreasing J; 24 raising candidates refused whole",
+  "training_population": "the face fits its training pairs below zero's objective",
+  "later_ticks_same_recording": "the face's held sum slightly above zero's; below zero at 8148 of 15440; prior-weighted law, not acquisition",
+  "unseen_speakers": "not read"
+ }
+}

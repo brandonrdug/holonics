@@ -107,6 +107,8 @@ pub mod action;
 mod action_return;
 mod world_boundary;
 pub use world_boundary::SourceWaveReturn;
+mod recording;
+pub use recording::{RecordedTick, RecordingCarry, RecordingOpening};
 pub use action_return::NativeReceivingReturn;
 
 use std::collections::BTreeSet;
@@ -145,6 +147,31 @@ pub(crate) struct Passage {
     pub(crate) midpoints: Vec<Vec<Rat>>,
     pub(crate) rates: Vec<Vec<Rat>>,
 }
+
+/// [definition; agent-inferred, October 11] **The tick a word has just executed, as a live hook sees
+/// it** ([`Word::tick_with`], [`Word::run_live`]): the tick's index in the word and on the refinement's
+/// clock (the pump reads it), the word's field and fixed operands, and, for each contact, its
+/// displacement and rate at the tick's start and the midpoint rate `ω_a` the transit executed. It is
+/// the tick being executed, handed over at the execute site with its own local states and midpoints:
+/// a consumer that advances a differential column in this hook
+/// ([`crate::holon::variation::TickColumns`]) reads no earlier tick and no later one, and the type
+/// gives it no route to the word's passage record (which the word still keeps, for its reverse
+/// sweep).
+pub(crate) struct ExecutedTick<'a> {
+    /// The tick's index in the word (`t`).
+    pub(crate) index: usize,
+    /// The tick on the refinement's clock (`opened_at + t`): the pump's phase reads it.
+    pub(crate) clock: usize,
+    pub(crate) field: &'a Field,
+    pub(crate) operands: &'a Operands,
+    /// Each contact's `[displacement, rate]` at the tick's start.
+    pub(crate) contact_states: &'a [[Vec<Rat>; 2]],
+    /// Each contact's midpoint rate `ω_a` as executed.
+    pub(crate) contact_midpoints: &'a [Vec<Rat>],
+}
+
+/// The hook of a live tick: it sees the tick as the word finishes it, before the next tick.
+pub(crate) type TickHook<'a> = dyn FnMut(&ExecutedTick<'_>) -> Result<(), HnnError> + 'a;
 
 /// [definition] **The word's carried remainders**: one per carried transient's coordinate (the
 /// opening storage's included in the storage's), each in the half-open cell of the transients'
@@ -224,6 +251,9 @@ pub struct Word<'c> {
     /// The refinement clock's ticks at the word's open: zero for a word opened at rest, the ticks
     /// of the refinement's earlier words for a continuing word ([`Word::continuing`]).
     opened_at: usize,
+    /// The recording that replaces a source ring's incident wave, where one is bound
+    /// ([`Word::admit_recording`]); kept and resumed with the Word.
+    recording: Option<recording::Recording>,
 }
 
 /// [definition] **A resonator inside a word**: its state `[u, w]`, its carried remainders, and its
@@ -377,6 +407,55 @@ impl FieldBalance {
                 + &self.interconnection
                 + &self.boundary
             && executed.abs() <= &self.bound + &self.resonator_bound
+    }
+}
+
+/// [definition; agent-inferred, October 11; the enforcement record §6] **A declared opening change**
+/// (G14): an initial state, a counterfactual or a diagnostic the caller declares, opened by
+/// [`Word::open_declared`]. Its type names its scope: it binds no producer, no material and no clock,
+/// so it is never a reached continuation, and no owner of a reached continuation accepts it. A
+/// reached continuation is opened by its owner, which binds them: a refine's reception carry
+/// (`hnn::reference`), `ContactCut::continue_deposited` / `continue_admitted`, a recorded refine's
+/// `RecordingCarry`, a saved state's `Reference::mount_continued`. The change's own values are plain
+/// readings and stay public.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DeclaredChange(EndChange);
+
+impl DeclaredChange {
+    /// A change declared as an opening, named as such.
+    pub fn declared(change: EndChange) -> Self {
+        Self(change)
+    }
+
+    /// The declared change.
+    pub fn change(&self) -> &EndChange {
+        &self.0
+    }
+}
+
+/// [definition; agent-inferred, October 11; the enforcement record §6] **A declared carried end**
+/// (G14): a reception's carried end the caller declares for a mount ([`crate::hnn::Reference::mount_carried`]),
+/// beside a constitution and a current it does not bind. It is a declared initial state, never the
+/// continuation of the occurrence that carried it (the endgame record §3h). The reached route is a
+/// saved state, whose constitution, carry and passage the owner wrote together
+/// (`Resident::continuing_state`, `Reference::mount_continued`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DeclaredCarry(ReceptionCarry);
+
+impl DeclaredCarry {
+    /// A carried end declared for a mount, named as such.
+    pub fn declared(carry: ReceptionCarry) -> Self {
+        Self(carry)
+    }
+
+    /// The declared carried end.
+    pub fn carry(&self) -> &ReceptionCarry {
+        &self.0
+    }
+
+    /// The carried end, consumed by the mount that declares it.
+    pub(crate) fn into_carry(self) -> ReceptionCarry {
+        self.0
     }
 }
 
@@ -1671,6 +1750,8 @@ struct Stepped {
     resonance: Option<ResonatorStep>,
     loaded_port: Rat,
     loaded_split: Rat,
+    /// A recorded ring's circulation: the absorbed element output and `W_boundary`.
+    recorded: Option<(Vec<Rat>, Rat)>,
 }
 
 /// One contact's transit at a tick: the carried arrivals, state and solve with their remainders,
@@ -2056,7 +2137,11 @@ impl<'c> Word<'c> {
     /// remainder opens at zero: the previous word released its own at its end, and the opening
     /// storage is split once at the transients' lattice, as at rest. Refused on a change or an
     /// injection not of the field's shape, or on resonator states where none is declared.
-    pub fn continuing(
+    ///
+    /// [agent-inferred, October 11; the enforcement record §6] Crate-private (G14): it takes the
+    /// change, the operands and the clock index independently, so only the owners that bind them
+    /// call it. A declared opening is [`Word::open_declared`].
+    pub(crate) fn continuing(
         field: &'c Field,
         operands: Operands,
         change: &EndChange,
@@ -2090,6 +2175,21 @@ impl<'c> Word<'c> {
             },
             opened_at,
         )
+    }
+
+    /// [definition; agent-inferred, October 11; the enforcement record §6] **Open on a declared
+    /// change** ([`DeclaredChange`]): an initial state, a counterfactual or a diagnostic at the
+    /// declared tick `opened_at`, with `injection` added at the storage ports, by the law of
+    /// [`Word::continuing`]. Every check is the continuing word's; nothing binds the change to a
+    /// producer, so the word is a declared opening, never a reached continuation.
+    pub fn open_declared(
+        field: &'c Field,
+        operands: Operands,
+        declared: &DeclaredChange,
+        injection: &[Vec<Rat>],
+        opened_at: usize,
+    ) -> Result<Self, HnnError> {
+        Self::continuing(field, operands, declared.change(), injection, opened_at)
     }
 
     /// Open on a change at the refinement clock's tick `opened_at`: every shape checked, the
@@ -2294,6 +2394,7 @@ impl<'c> Word<'c> {
             partings: Vec::new(),
             source_returns: Vec::new(),
             opened_at,
+            recording: None,
         };
         word.peak_bits = word.state_bits();
         work::reached(work::Event::WordOpen);
@@ -2339,11 +2440,22 @@ impl<'c> Word<'c> {
         Ok(())
     }
 
+    /// **Run `ticks` full ticks with a live hook**: each tick is handed to `hook` as it finishes
+    /// ([`Word::tick_with`]), so a consumer's differential columns advance in the tick, beside the
+    /// primal, and read no recorded tick afterwards.
+    pub(crate) fn run_live(&mut self, ticks: usize, hook: &mut TickHook<'_>) -> Result<(), HnnError> {
+        for _ in 0..ticks {
+            self.tick_with(Some(&mut *hook))?;
+        }
+        Ok(())
+    }
+
     /// **The change now** (module header, "Continuing motion within a refinement"): the storage
     /// waves, the arriving waves, the contact states and the resonator states as the last full
     /// tick left them, with the pump phase of each resonator's form, which a continuing word opens
     /// on. Refused once the word has ended at a last junction, whose arriving waves are outgoing.
     pub fn change(&self) -> Result<EndChange, HnnError> {
+        self.admit_completed_recording()?;
         if self.ended {
             return Err(HnnError::WordEnded {
                 ticks: self.passage.len(),
@@ -2403,6 +2515,7 @@ impl<'c> Word<'c> {
     /// medium the reception leaves, and its first hop is `T`, at pump phase `T`. A word not ended at
     /// a junction carries its full-tick change at `opened_at + ticks`, the within-refinement cut.
     pub fn reception_end(&self) -> Result<ReceptionCarry, HnnError> {
+        self.admit_completed_recording()?;
         let mut change = self.end_change();
         let mut ticks = self.opened_at + self.passage.len();
         if self.ended {
@@ -2629,6 +2742,16 @@ impl<'c> Word<'c> {
     /// each carried output split with its remainder. Returns its balance, which closes up to its
     /// reported residual (Lean `HNN/Word.word_tick_balance`; exactly under the exact law).
     pub fn tick(&mut self) -> Result<TickBalance, HnnError> {
+        self.tick_with(None)
+    }
+
+    /// **One full tick, with an optional live hook**: the tick of [`Word::tick`], and then, once the
+    /// tick's balance is closed and recorded, `hook` sees the tick just executed ([`ExecutedTick`]).
+    /// A refused hook leaves the word complete at this tick; the consumer that owns the hook drops
+    /// its working population with the error.
+    pub(crate) fn tick_with(&mut self, hook: Option<&mut TickHook<'_>>) -> Result<TickBalance, HnnError> {
+        // A recorded Word ticks only on its staged pressure, taken before anything changes.
+        let recorded = self.take_recorded()?;
         // The previous tick's `after` is this tick's `before`: the change has not moved since.
         let before = match self.settled.take() {
             Some(power) => power,
@@ -2669,19 +2792,37 @@ impl<'c> Word<'c> {
                 element_split,
                 loaded_split,
                 element_bound,
+                circulated,
             ) = match (&operands.resonators()[ring], &resonances[ring]) {
                 (Some(resonator), Some(resonance)) => {
-                    let (drive, drive_remainder) = split(
-                        lattice.as_ref(),
-                        element.next.clone(),
-                        &drive_remainders[ring],
-                    );
+                    // The recording's ring is driven by its pressure alone, exact and unsplit; the
+                    // element output is absorbed exactly, so its drive remainder carries unchanged
+                    // (`word::recording`, the circulator).
+                    let staged = recorded.as_ref().filter(|staged| staged.ring == ring);
+                    let pressure = staged.map(|staged| {
+                        let mut drive = zeros(resonator.width());
+                        drive[staged.coordinate] = staged.incident.clone();
+                        drive
+                    });
+                    // The recorded ring's state is the port's carrier, on the port's own lattice.
+                    let state_lattice = match staged {
+                        Some(staged) => staged.lattice,
+                        None => lattice,
+                    };
+                    let (drive, drive_remainder) = match &pressure {
+                        Some(drive) => (drive.clone(), drive_remainders[ring].clone()),
+                        None => split(
+                            lattice.as_ref(),
+                            element.next.clone(),
+                            &drive_remainders[ring],
+                        ),
+                    };
                     let driven = resonator.step(
                         tick,
                         &drive,
                         [&resonance.state[0], &resonance.state[1]],
                         &resonance.remainders,
-                        lattice.as_ref(),
+                        state_lattice.as_ref(),
                     )?;
                     // Enforce each producing tick's independent numerical certificates before
                     // aggregation; errors at different ticks must not cancel into acceptance.
@@ -2693,7 +2834,10 @@ impl<'c> Word<'c> {
                     }
                     let (next, remainder) =
                         split(lattice.as_ref(), driven.output.clone(), &remainders[ring]);
-                    let (element_power, element_bound) = split_energy(&drive, &element.next, &unit);
+                    let (element_power, element_bound) = match &pressure {
+                        Some(_) => (Rat::zero(), Rat::zero()),
+                        None => split_energy(&drive, &element.next, &unit),
+                    };
                     let (loaded_power, loaded_bound) = split_energy(&next, &driven.output, &unit);
                     let admittance = operands.rings()[ring].admittance();
                     let element_split = &quarter * admittance * element_power;
@@ -2701,6 +2845,12 @@ impl<'c> Word<'c> {
                     let element_bound = &quarter * admittance * element_bound
                         + &quarter * admittance * loaded_bound;
                     let loaded_port = -driven.port.clone();
+                    let circulated = pressure.map(|drive| {
+                        let work = &quarter
+                            * admittance
+                            * (dot(&drive, &drive) - dot(&element.next, &element.next));
+                        (element.next.clone(), work)
+                    });
                     (
                         next,
                         remainder,
@@ -2710,6 +2860,7 @@ impl<'c> Word<'c> {
                         element_split,
                         loaded_split,
                         element_bound,
+                        circulated,
                     )
                 }
                 _ => {
@@ -2725,6 +2876,7 @@ impl<'c> Word<'c> {
                         &quarter * operands.rings()[ring].admittance() * split_power,
                         Rat::zero(),
                         &quarter * operands.rings()[ring].admittance() * split_bound,
+                        None,
                     )
                 }
             };
@@ -2742,13 +2894,36 @@ impl<'c> Word<'c> {
                 resonance,
                 loaded_port,
                 loaded_split,
+                recorded: circulated,
             })
         })?;
         let mut midpoints = Vec::with_capacity(steps.len());
         let mut loaded_port = Rat::zero();
         let mut loaded_split = Rat::zero();
+        let mut boundary = Rat::zero();
+        let mut circulation = None;
         let mut resonance_terms: [Rat; 9] = std::array::from_fn(|_| Rat::zero());
         for (ring, step) in steps.into_iter().enumerate() {
+            if let (Some((absorbed, work)), Some(staged), Some(driven)) =
+                (step.recorded, &recorded, &step.resonance)
+            {
+                let (coordinate, incident) = (&staged.coordinate, &staged.incident);
+                let quarter_y = &quarter * self.operands.rings()[ring].admittance();
+                boundary += &work;
+                circulation = Some(RecordedTick {
+                    tick: self.opened_at + self.passage.len() - 1,
+                    ring,
+                    coordinate: *coordinate,
+                    incident: incident.clone(),
+                    incident_energy: &quarter_y * incident * incident,
+                    absorbed_energy: &quarter_y * dot(&absorbed, &absorbed),
+                    reflected_energy: &quarter_y * dot(&driven.output, &driven.output),
+                    absorbed,
+                    reflected: driven.output.clone(),
+                    work,
+                    port: driven.port.clone(),
+                });
+            }
             resist += step.resist;
             contrast += step.drive;
             element_chart += step.chart;
@@ -2780,6 +2955,9 @@ impl<'c> Word<'c> {
                 resonance.steps.push(step);
             }
         }
+        // A live hook is handed the contacts' states at the tick's start (before the transits
+        // overwrite them) and the midpoints the transits execute.
+        let hooked_states = hook.as_ref().map(|_| self.states.clone());
         // Every contact reads the outgoing waves of its two ends, its own state and its own
         // remainders, and writes only its own arrivals, state and remainders: the contacts run
         // together.
@@ -2901,6 +3079,7 @@ impl<'c> Word<'c> {
             self.carried.solves[a] = solve;
             rates.push(passed.midpoint);
         }
+        let hooked_midpoints = hook.as_ref().map(|_| rates.clone());
         if let Some(record) = self.passage.last_mut() {
             record.midpoints = midpoints;
             record.rates = rates;
@@ -2915,7 +3094,7 @@ impl<'c> Word<'c> {
             contrast,
             loaded_port: loaded_port.clone(),
             loaded_split: loaded_split.clone(),
-            boundary: Rat::zero(),
+            boundary: boundary.clone(),
             residual,
             bound,
         };
@@ -2946,7 +3125,7 @@ impl<'c> Word<'c> {
             pump,
             loaded_port: loaded_port.clone(),
             loaded_split: loaded_split.clone(),
-            boundary: Rat::zero(),
+            boundary: boundary.clone(),
             interconnection: &port + &loaded_port,
             port,
             resonator_dissipation,
@@ -2957,11 +3136,57 @@ impl<'c> Word<'c> {
             resonator_bound,
         });
         self.partings.push(partings);
+        if let (Some(recording), Some(circulation)) = (self.recording.as_mut(), circulation) {
+            recording.ticks.push(circulation);
+        }
         self.peak_bits = self.peak_bits.max(self.state_bits());
         self.settled = Some(balance.after.clone());
         self.balances.push(balance.clone());
         work::reached(work::Event::FullTick);
+        if let (Some(hook), Some(states), Some(midpoints)) = (hook, hooked_states, hooked_midpoints) {
+            hook(&ExecutedTick {
+                index: self.passage.len() - 1,
+                clock: self.opened_at + self.passage.len() - 1,
+                field: self.field,
+                operands: &self.operands,
+                contact_states: &states,
+                contact_midpoints: &midpoints,
+            })?;
+        }
         Ok(balance)
+    }
+
+    /// Tick `t` as the Word's record holds it: the recorded-tick control of the equation that the
+    /// live columns equal the columns advanced from the recorded ticks. Tests only; no runtime
+    /// consumer reads a tick of the record by index.
+    #[cfg(test)]
+    pub(crate) fn executed_at(&self, t: usize) -> ExecutedTick<'_> {
+        let record = &self.passage[t];
+        ExecutedTick {
+            index: t,
+            clock: self.opened_at + t,
+            field: self.field,
+            operands: &self.operands,
+            contact_states: &record.states,
+            contact_midpoints: &record.rates,
+        }
+    }
+
+    /// The record of the full tick just executed as an [`ExecutedTick`], or `None` before a full tick
+    /// (or at a last junction, whose hop has not run). This is the reading of a consumer beside the
+    /// Word that follows each tick from outside it ([`continuation::MaterialTangent::step`], called
+    /// after the tick); a consumer inside the tick takes the hook ([`Word::tick_with`]), which is
+    /// handed the tick's own states and midpoints.
+    pub(crate) fn last_executed(&self) -> Option<ExecutedTick<'_>> {
+        let record = self.passage.last()?;
+        (self.fields.len() == self.passage.len()).then(|| ExecutedTick {
+            index: self.passage.len() - 1,
+            clock: self.opened_at + self.passage.len() - 1,
+            field: self.field,
+            operands: &self.operands,
+            contact_states: &record.states,
+            contact_midpoints: &record.rates,
+        })
     }
 
     /// **Every full tick's break receipts**, per contact where its break law is declared
@@ -3048,6 +3273,12 @@ impl<'c> Word<'c> {
     /// **Release the change** at the word's end: its power leaves as the word's emitted exchange,
     /// every carried remainder is released with it, and the word, its waves and its per-tick record
     /// are dropped.
+    ///
+    /// [definition; October 11; the enforcement record §8] Scope: this is a completed word's emitted
+    /// exchange (the word's [`Released`]), not the receiver's decision path
+    /// (`receiver::release::DecisionRule`, `ExecutionPort::release`). Its `Released` never
+    /// authorizes a receiver's emission; the receiver's release reads its own width from its
+    /// receiving phases' fibres.
     pub fn release(self) -> Result<Released, HnnError> {
         self.released()
     }
@@ -3056,6 +3287,7 @@ impl<'c> Word<'c> {
     /// read without dropping the word, so that the refine that read it can keep the word for its
     /// own return ([`Word::keep`]).
     pub(crate) fn released(&self) -> Result<Released, HnnError> {
+        self.admit_completed_recording()?;
         Ok(Released {
             power: self.power()?,
             ticks: self.passage.len(),
@@ -3104,6 +3336,7 @@ impl<'c> Word<'c> {
             partings,
             source_returns,
             opened_at,
+            recording,
         } = self;
         KeptWord {
             operands,
@@ -3124,6 +3357,7 @@ impl<'c> Word<'c> {
             partings,
             source_returns,
             opened_at,
+            recording,
         }
     }
 }
@@ -3239,6 +3473,7 @@ pub(crate) struct KeptWord {
     partings: Vec<Vec<Option<BreakReceipt>>>,
     source_returns: Vec<SourceWaveReturn>,
     opened_at: usize,
+    recording: Option<recording::Recording>,
 }
 
 impl KeptWord {
@@ -3271,6 +3506,7 @@ impl KeptWord {
             partings,
             source_returns,
             opened_at,
+            recording,
         } = self;
         Word {
             native_source: None,
@@ -3294,6 +3530,7 @@ impl KeptWord {
             partings,
             source_returns,
             opened_at,
+            recording,
         }
     }
 }

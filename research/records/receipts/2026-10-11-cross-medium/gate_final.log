@@ -1,0 +1,13 @@
+gate check: ok (3874 ms)
+gate guard-lints: ok (11359 ms)
+test crates/holonics/src/hnn/port.rs - hnn::port::ReturnCapability (line 1489) - compile fail ... FAILED
+failures:
+error[E0603]: tuple struct constructor `ReturnCapability` is private
+For more information about this error, try `rustc --explain E0603`.
+Some expected error codes were not found: ["E0423"]
+failures:
+    crates/holonics/src/hnn/port.rs - hnn::port::ReturnCapability (line 1489)
+test result: FAILED. 75 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s
+gate guard-doctests: FAILED (7189 ms)
+exit=1 peak_bytes=4702314496
+wall_ms=22453

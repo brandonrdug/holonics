@@ -1,0 +1,57 @@
+{
+ "receipt": "N4_R2_CLOSED_NATIVE.v1",
+ "grade": "independent native read (Codex's validator): mechanism, conformance and resources PASS; the scientific continuation gate FAILS",
+ "source_pin": "7661591b69c72eccd52d0fb7228fec89be67cb6a",
+ "tree": "7dd1361f70c2ab51a7071361255175f0382193b8",
+ "harness_attempts": "v1 failed its metadata admission (an omitted interpreter input) before any native command; v2 failed its gate invocation (a nonexistent tools/gate.py) after the 27 guards passed; v3 ran the real tools/gate.sh and completed. All preserved; no replay of the passed guards.",
+ "units": {
+  "guards": "27 passed (news 9, target 6, map 5, recording 7)",
+  "gate": "63 passed",
+  "build": "passed",
+  "pilot_40_20": "exit 0, '=' (every release zero)",
+  "changed_tail_contrast": "identical generated semantics and prefix teaching",
+  "range_2000_500": "exit 0, '=' (500 released zeros)",
+  "full_16000_15440": {
+   "start_utc": "2026-10-11T09:06:11Z",
+   "exit": 0,
+   "wall_ns": 333211233581,
+   "projection_ns": 1269211277840,
+   "deadline_ns": 1270000000000,
+   "cpu_ns": 377569388000,
+   "peak_rss_kib": 24388,
+   "charged_group_peak_bytes": 36102144
+  }
+ },
+ "full_read": {
+  "committed": 15440,
+  "released": 15440,
+  "held": 0,
+  "other": 0,
+  "nonzero_emitted": 15440,
+  "face": "frozen and checked",
+  "error_series": "Σ(ŝ − s)² = 31325498798",
+  "silence": "Σ s² = 31200821601",
+  "excess": 124677197,
+  "error_over_silence": "[10039/10000, 10040/10000)",
+  "R2-CONTINUATION": "> (fails)",
+  "segments_post_hoc": {
+   "first_1197_ticks_through_the_last_non95": {
+    "sum_s_hat_sq": 76335980,
+    "sum_s_hat_s": 44345719,
+    "silence": 4829005489,
+    "error": 4816650031,
+    "excess_series": "[76335980, -88691438] → -12355458"
+   },
+   "terminal_14243_ticks_constant_95": {
+    "sum_s_hat_sq": 128543075,
+    "sum_s_hat_s": -4244790,
+    "silence": 26371816112,
+    "error": 26508848767,
+    "excess_series": "[128543075, 8489580] → 137032655",
+    "actual_mean": "-44682/14243"
+   }
+  },
+  "plateau": "index 95 at 14262 ticks; from clock 17197 to 31439 every tick emits 95 (the last non-95 at clock 17196, index 108); the selected objective still varies in the suffix"
+ },
+ "scope": "the same utterance's held future only; no unseen family, listening or useful-generation claim; the post-hoc segments carry no acceptance"
+}

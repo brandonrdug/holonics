@@ -1,0 +1,29 @@
+{
+  "canonical_parent": "4bbc706c4a2ec66890eb91862cbb4d127115e899",
+  "library_parent": "dd8c2ed46d0445257386d962d73e6fc77385aefe",
+  "native_pin": "bbed9e60c3020d01a12ae33e0a1965ec2bd2169a",
+  "fixture_pin": "f97403e315f19b9f4a29871533664de358a536f3",
+  "native_to_integrated_crate_changes": [
+    "crates/holonics/src/hnn/tests/material_tangent.rs"
+  ],
+  "protected_formal_sha256": {
+    "lean/Holonics/Physics/Thermal/Exchange.lean": "5c44e3728d63edc56c46fb75b0adc52971b019471a7c1695a47731a1957546bb",
+    "lean/Holonics/Physics/ConductiveFluidReflection.lean": "a86f383ea2d2c8e229737f329f959c118de8e3fa3eb4aa24772477d198d9cda4",
+    "lean/Holonics/Physics/Fluid/ComplexFluid.lean": "f35c21b4619987c0f79438bd73a168102cbb495ead8b633534658e805da098f7",
+    "lean/Holonics/Holon/Deposition.lean": "6108e03623301973cd194c99b50bc3672a6f02dbff850ac32a3c7d8a246fb481",
+    "lean/Holonics/Framework/HolonObject.lean": "16db68c92c40c7ceede106b33a21d935151af52dd96350a157c82fb2e263088d",
+    "lean/Holonics/HNN/LatticeDeposit/Rebase.lean": "0e2e73fd0f521fb32f00502bef7d5a526670c0d886cd9067c9c9c85dd46e04a9"
+  },
+  "semantic_atlas_row_counts": {
+    "docs/atlas/objects.tsv": 1214,
+    "docs/atlas/physics.tsv": 257
+  },
+  "library_passed": 1368,
+  "library_ignored": 1,
+  "doctests_passed": 77,
+  "quick_binaries_passed": 8,
+  "long_units_passed": 63,
+  "gpu_units_passed": 45,
+  "fixture_tests_passed": 6,
+  "push": false
+}

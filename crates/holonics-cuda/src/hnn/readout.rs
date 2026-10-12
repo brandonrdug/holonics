@@ -28,7 +28,7 @@
 //!   record; the host contracts it with the declared material gain family.
 
 use holonics::hnn::chart::carry;
-use holonics::hnn::port::{ElementTick, ResonatorTick, TransitTick, WordReturn};
+use holonics::hnn::port::{ElementTick, ResonatorTick, TransitTick, WordReturnParts};
 use holonics::hnn::propagation::TickBalance;
 use holonics::hnn::ratio::Faces;
 use holonics::hnn::receiving::ReceivingRead;
@@ -1123,7 +1123,7 @@ pub(crate) fn word_return(
     record: &ForwardRecord,
     reverse: &ReverseRecord,
     source: Source,
-) -> WordReturn {
+) -> WordReturnParts {
     let _ = loci;
     let (n, k, lc, lw, steps) = (plan.n, plan.k, plan.lc, plan.lw, plan.steps);
     let full = steps.saturating_sub(1);
@@ -1329,7 +1329,7 @@ pub(crate) fn word_return(
             ));
         }
     }
-    WordReturn {
+    WordReturnParts {
         opening,
         elements,
         transits,

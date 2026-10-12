@@ -1,0 +1,24 @@
+{
+  "UTC": "2026-10-10T17:16:23.447983+00:00",
+  "properties": {
+    "LoadState": "loaded",
+    "ActiveState": "active",
+    "SubState": "exited",
+    "MainPID": "0",
+    "Result": "success",
+    "ExecMainStatus": "0",
+    "ControlGroup": "",
+    "MemoryCurrent": "[not set]",
+    "MemoryPeak": "668905472",
+    "CPUUsageNSec": "16445578000",
+    "TasksCurrent": "[not set]"
+  },
+  "native_release": {
+    "released": true,
+    "quiescence_confirmed": true,
+    "device": 55,
+    "inode": 55954599,
+    "UTC": "2026-10-10T17:16:10.391031+00:00"
+  },
+  "no_active_process_will_be_stopped": true
+}

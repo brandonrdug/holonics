@@ -192,14 +192,15 @@ pub mod word;
 
 pub use chart::{ChartKey, ChartReading, ChartStart, ChartWords, Charts, Remainders, WordLattice};
 pub use constitution::{
-    Carrier, CarrierBits, Constitution, Family, Lattice, Locus, NormalLaw, Reach, StepReading,
+    Carrier, CarrierBits, Constitution, Family, Lattice, Locus, NormalLaw, Reach, Forgetting,
+    Forgotten, Refounding, StepReading,
 };
 pub use contact::{
     BreakReceipt, ContactLock, ContactReading, KindCensus, LockDeclaration, SiteReading,
     contact_readings, site_kinds, site_readings,
 };
 
-pub use encoding::{Encoded, Encoding, EncodingError, PassageChart, PortCell};
+pub use encoding::{BoundaryIncidence, DrivenEntrance, Encoded, Encoding, EncodingError, PassageChart, PortCell};
 pub use field::{
     ConstitutionRead, Contact, FieldMaterial, ContactDeclaration, Current, Field, FieldDeclaration, Ring,
     RingDeclaration,
@@ -208,16 +209,17 @@ pub use keys::{KeyLocation, RingKeys, locate_keys};
 pub use moment::{Capacity, PairPort, SourceMoment};
 pub use pending::PendingRatio;
 pub use port::{
-    Deposit, ExecutionPort, Handle, MomentId, PendingId, Pullback, StagedId, Transpose,
+    Deposit, ExecutionPort, Handle, Issued, Issuer, MomentId, Occurrence, PendingId, Pullback,
+    StagedId, Transpose,
 };
 pub use ratio::{Faces, HolonRatio, RatioCovector};
 pub use receiving::{ActiveAddress, LetterReader, ReceivingPhases, ReceivingRead};
-pub use reference::{Cut, Exposure, Reference, Resident};
+pub use reference::{BoundCarrier, Cut, EndpointFree, EndpointReceipt, EndpointStage, Exposure, PressureProjection, ProjectionAuthority, ProjectionCommit, RecordedArrival, RecordedProspect, RecordingDeclaration, Reference, Resident};
 pub use retention::AeonBoundary;
 pub use ring::{Floquet, FloquetReading, PumpDeclaration, PumpSchedule, ResonatorMaterial};
 pub use word::{
-    Absorption, ChainedBalance, ReceptionCarry, Released, ResonatorBalance, SourceOpeningReceipt,
-    Word, WordOpening,
+    Absorption, ChainedBalance, DeclaredCarry, DeclaredChange, ReceptionCarry, Released,
+    ResonatorBalance, SourceOpeningReceipt, Word, WordOpening,
 };
 
 #[cfg(test)]
@@ -360,7 +362,7 @@ pub enum HnnError {
     #[error("the crib of {cells} cells has no pair at offset {offset}")]
     Crib { cells: usize, offset: usize },
     #[error(
-        "the successor constitution's {bits} exact bits exceed its budget of {budget} at commit {commit}; the loci that grew most: {loci:?}"
+        "the successor constitution's {bits} exact bits exceed its budget of {budget} at commit {commit}, after every admitted forgetting; the loci that grew most: {loci:?}"
     )]
     ConstitutionBudget {
         bits: u64,
@@ -440,12 +442,14 @@ pub enum HnnError {
         "the deposit's storage growth is not certified: no dyadic ε in the declared search makes Q_(k+1) ⪯ (1 + ε) Q_k on the contacts' and resonators' storage forms"
     )]
     UncertifiedStorage,
-    #[error("deposits stopped at commit {commit}, when the constitution reached its budget")]
-    DepositsStopped { commit: u64 },
     #[error(
         "the deposit was staged at commit {staged}; the published constitution is at {published}"
     )]
     StaleDeposit { staged: u64, published: u64 },
+    #[error(
+        "the staged deposit {staged} was not compared on the arrived window, which a later compare replaced"
+    )]
+    ReplacedComparison { staged: u64 },
     #[error("the locus {locus:?} is released; no deposit reaches it")]
     ReleasedLocus { locus: Locus },
     #[error("the continuing state refused: {what}")]
@@ -456,6 +460,23 @@ pub enum HnnError {
     HandleCounterExhausted,
     #[error("the resident holds no open handle {handle:?}")]
     UnknownHandle { handle: Handle },
+    #[error(
+        "the handle {handle:?} was not issued by the resident occurrence {resident:?} it was presented to (G14)"
+    )]
+    ForeignHandle {
+        handle: Handle,
+        resident: crate::hnn::port::Occurrence,
+    },
+    #[error("the process has drawn every resident occurrence its u64 carrier holds")]
+    OccurrencesExhausted,
+    #[error(
+        "the deposit at commit {commit} was computed on other material, or staged by another resident, than the constitution it is applied to (G14)"
+    )]
+    ForeignDeposit { commit: u64 },
+    #[error(
+        "the locus {locus:?} has learned: a declaration replaces only founding material; learned material changes through publication, a continuation owner or a declared new founding (G14)"
+    )]
+    LearnedMaterial { locus: Locus },
     #[error("the resident's {capacity} pending ratios are all open")]
     PendingCapacity { capacity: usize },
     #[error("the joint clock carried out; the aeon awaits close_aeon before any further cell")]
@@ -498,6 +519,11 @@ pub enum HnnError {
     /// (`hnn::wave`): not matched to the port, or a tick whose balance does not close.
     #[error("the matched wave refused: {what}")]
     Wave { what: &'static str },
+    /// [definition; agent-inferred, October 10] A learned physical relation's carried candidate would
+    /// raise its own sample's `Φ` (`hnn::wave::PhysicalReceiving`, the bounded map): nothing is
+    /// published, and the exact readings are returned.
+    #[error("the carried map's step raises its own sample's Φ: before {before}, ideal {ideal}, carried {carried}")]
+    CarriedStepRaises { before: Rat, ideal: Rat, carried: Rat },
     #[error("ring {ring}'s Floquet certificate is refused: {refusal:?}")]
     UncertifiedFloquet {
         ring: usize,
@@ -505,6 +531,10 @@ pub enum HnnError {
     },
     #[error(transparent)]
     Polynomial(Box<ExactPolynomialError>),
+    /// [definition; agent-inferred, October 11] A globe reading refused (`receiver::globe`, read by
+    /// `hnn::wave::WavePort::globe`).
+    #[error(transparent)]
+    Globe(Box<crate::receiver::globe::GlobeError>),
     #[error(
         "the chart {chart:?} did not refine below its certificate {certificate}: the target is {target}"
     )]
@@ -553,4 +583,5 @@ boxed_from!(
     Compression(CompressionError),
     Aeon(AeonError),
     Polynomial(ExactPolynomialError),
+    Globe(crate::receiver::globe::GlobeError),
 );

@@ -29,7 +29,7 @@ use crate::hnn::receiving::{
     ActiveAddress, Feature, FeatureFamily, LetterReader, RankScope, ReceivingPhases, ReceivingRead,
     clock_letters, grain_logits, landmark_declaration, tree_code_length,
 };
-use crate::hnn::reference::{Reference, compose};
+use crate::hnn::reference::{Reference, compose_raw};
 use crate::hnn::ring::ResonatorMaterial;
 use crate::hnn::word::Word;
 use crate::ratio::algebraic::{ExactInterval, log2_enclosure};
@@ -417,7 +417,7 @@ fn the_compare_deposits_its_targets_on_their_own_addresses() {
             &phases,
         )
         .unwrap();
-    let (_, deposit) = compose(
+    let (_, deposit) = compose_raw(
         &field,
         &theta,
         &pending,
@@ -494,7 +494,7 @@ fn the_wave_is_inert_when_every_map_opens_at_zero() {
     let (staged, compared) = reference
         .compare(&mut resident, pending, &encoded(&field, &cells[6..8]))
         .unwrap();
-    let pullback = compared.pullback.present().unwrap();
+    let pullback = compared.pullback;
     assert!(
         pullback.rings[0]
             .source
@@ -543,7 +543,7 @@ fn r_opens_at_zero_and_learns_from_the_first_deposit() {
             let (_, ingested) = reference
                 .ingest(resident, Some(&moment_id), &encoded(&field, &cells[fed..]))
                 .unwrap();
-            let ingested = ingested.forward.into_present().unwrap();
+            let ingested = ingested.forward;
             fed += ingested.cells;
             if ingested.carry_out {
                 let family = resident.admitted().to_vec();
@@ -561,8 +561,8 @@ fn r_opens_at_zero_and_learns_from_the_first_deposit() {
             ReceiptDetail::Compare { tree_grain, .. } => tree_grain.clone(),
             _ => panic!("a compare's receipt"),
         };
-        let holon = compared.forward.present().unwrap().clone();
-        let pullback = compared.pullback.present().unwrap().clone();
+        let holon = compared.forward.clone();
+        let pullback = compared.pullback.clone();
         let before = resident.constitution().clone();
         reference.deposit(resident, staged).unwrap();
         feed(resident, &cells[at..at + 2]);
@@ -1402,7 +1402,7 @@ fn cold_restore_refuses_unversioned_or_unknown_passages() {
     let reference = Reference::new(64, u64::MAX);
     let current = crate::hnn::Current::at_rest(&field);
     let source = field.sources()[0];
-    for payload in ["lift 0 0 0\n", "resident-passage 3\n"] {
+    for payload in ["lift 0 0 0\n", "resident-passage 2\n", "resident-passage 3\n", "resident-passage 5\n"] {
         let opening = crate::hnn::Constitution::initial(&field, u64::MAX).unwrap();
         let state = opening
             .continuing_state(source)
@@ -1460,7 +1460,7 @@ fn cold_v3_initial_state(
     let (moment, ingested) = reference
         .ingest(&mut resident, None, &encoded(&field, &[0]))
         .unwrap();
-    assert!(!ingested.forward.present().unwrap().carry_out);
+    assert!(!ingested.forward.carry_out);
     let state = resident.continuing_state(field.sources()[0]).unwrap();
     (reference, moment, state)
 }
@@ -1542,6 +1542,13 @@ fn cold_restore_preserves_empty_window_zero_cursor_and_rejects_nonzero() {
         restored.continuing_state(field.sources()[0]).unwrap(),
         checked
     );
+    // The remount is a new occurrence (G14; the endgame record §3h): the saved handle is refused,
+    // and the moment it restored is read under its own re-issue.
+    assert!(matches!(
+        reference.ingest(&mut restored, Some(&moment), &encoded(&field, &[0])),
+        Err(crate::hnn::HnnError::ForeignHandle { .. })
+    ));
+    let moment = restored.moments().next().expect("the restored moment");
     let (_, ingested) = reference
         .ingest(
             &mut restored,
@@ -1550,7 +1557,7 @@ fn cold_restore_preserves_empty_window_zero_cursor_and_rejects_nonzero() {
         )
         .unwrap();
     assert_eq!(
-        ingested.forward.present().unwrap().cells,
+        ingested.forward.cells,
         1,
         "the valid empty-window state must execute its actual ingest consumer"
     );
@@ -1600,7 +1607,7 @@ fn cold_restore_handle_exhaustion_is_typed_before_new_ingest_work() {
     let (last, _) = reference
         .ingest(&mut restored, None, &encoded(&field, &[]))
         .unwrap();
-    assert_eq!(last.0, u64::MAX);
+    assert_eq!(last.number(), u64::MAX);
     let (_, before_current, before_handles) = reference.read(&restored).unwrap();
     let before_address = restored.address().clone();
     let before_material = restored.constitution().clone();
@@ -1688,15 +1695,20 @@ fn a_located_register_retains_its_advance_law_warm_and_cold() {
     assert_eq!(warm.reader(), &before, "a refused occurrence moves nothing");
 }
 
-/// **The receiving map's stages separated at a prior's move** (the online-learning record §11;
-/// Codex's review of `25eeac97`): on the field of the acoustic online consumer (frame `[7, 2]`, the
-/// cell-only receiver on the last ring) and the clean section word's ordinals (its `−2` at
-/// `n ≡ 5 (mod 7)`), the loop of §1 deposits each compared cell; at every deposit whose receiving
-/// prior moved, the same deposit on the predecessor without its prior pairs
-/// (`Constitution::without_prior_pairs`) gives the stepped map before the move. Reports, per map
-/// entry, `W_0` (before), `W_s + r_s` with the stepped tail `e_s` (after the certified descent and
-/// its carry), and `W_f + r_f` with the tail `e_f` (after the move by `x = 2^(from − to)`), and checks
-/// the move's ledger exactly: `W_f + r_f + e_f = x (W_s + r_s) + e_s`.
+/// **The receiving map's stages separated at a prior's move, and the move's certificate** (the
+/// online-learning record §11; the prior certificate record §3, P2 and P4): on the field of the
+/// acoustic online consumer (frame `[7, 2]`, the cell-only receiver on the last ring) and the clean
+/// section word's ordinals (its `−2` at `n ≡ 5 (mod 7)`), the loop of §1 deposits each compared
+/// cell. At every deposit whose located member differs from the prior in force the port re-reads the
+/// arrived targets at the moved candidate and the held successor and commits one of them whole:
+/// - the published constitution is exactly the moving pass's where the admission admitted the move,
+///   and exactly the holding pass's otherwise (atomicity);
+/// - the same deposit on the predecessor without its prior pairs (`Constitution::without_prior_pairs`)
+///   gives the stepped map `W_s + r_s` with its tail `e_s`; a held successor's map, carry and tail
+///   are exactly the stepped ones (the descent's ledger), and a moved one's satisfy the move's ledger
+///   `W_f + r_f + e_f = x (W_s + r_s) + e_s` with `x = 2^(from − to)`.
+/// Reports, per such deposit, the decision, both re-reads (the population code's endpoints and the
+/// exact phase excess) and the nonzero entries of `W_0`, `W_s` and the committed `W`.
 #[test]
 fn the_receiving_maps_descent_and_its_priors_move_are_read_apart() {
     use crate::compression::keys::frames::FrameFamily;
@@ -1764,7 +1776,7 @@ fn the_receiving_maps_descent_and_its_priors_move_are_read_apart() {
         loop {
             let (id, ingest) = reference.ingest(resident, moment.as_ref(), &rest).unwrap();
             moment = Some(id);
-            let ingested = ingest.forward.into_present().unwrap();
+            let ingested = ingest.forward;
             if ingested.carry_out {
                 let admitted = resident.admitted().to_vec();
                 reference.close_aeon(resident, &admitted).unwrap();
@@ -1797,55 +1809,76 @@ fn the_receiving_maps_descent_and_its_priors_move_are_read_apart() {
             .map(|(.., e)| e.clone())
             .unwrap_or_else(Rat::zero)
     };
-    let mut moves = 0;
+    let (mut certified, mut held) = (0, 0);
     for n in tau..length {
         let (pending, _) = reference.refine(&mut resident, &moment, &phases).unwrap();
         let (staged, compared) = reference.compare(&mut resident, pending, &encoded.part(n..n + 1).unwrap()).unwrap();
-        let deposit = compared.deposit.into_present().unwrap();
+        let deposit = compared.deposit;
         let before = resident.constitution().clone();
-        let reading = reference.deposit(&mut resident, staged).unwrap().deposit.into_present().unwrap();
-        let moved = reading.charts.iter().find_map(|(locus, chart)| match (locus, &chart.prior) {
-            (Locus::ReceivingMap(1), Some(prior)) if prior.to != prior.from => Some(prior.clone()),
-            _ => None,
-        });
-        if let Some(prior) = moved {
-            moves += 1;
-            let (stepped, stepped_reading) = before.without_prior_pairs().deposited(&deposit).unwrap();
-            let after = resident.constitution();
+        let retention = resident.retention();
+        let reading = reference.deposit(&mut resident, staged).unwrap().deposit;
+        let Some(certificate) = reading.prior_certificate.clone() else {
+            assert!(!reading.prior_moved(), "a committed move carries its certificate");
+            feed(&mut resident, Some(moment), &encoded.part(n..n + 1).unwrap());
+            continue;
+        };
+        let after = resident.constitution();
+        let (moving, moving_reading) = before.deposited_within(&deposit, &retention).unwrap();
+        let (holding, _) = before.deposited_within_holding_priors(&deposit, &retention).unwrap();
+        // The counterfactual predecessor binds the deposit by name (G14: a deposit is its material's).
+        let counterfactual = before.without_prior_pairs();
+        let (stepped, stepped_reading) =
+            counterfactual.deposited_within(&deposit.counterfactual_on(&counterfactual), &retention).unwrap();
+        let prior = moving_reading
+            .charts
+            .iter()
+            .find_map(|(locus, chart)| match (locus, &chart.prior) {
+                (Locus::ReceivingMap(1), Some(prior)) if prior.to != prior.from => Some(prior.clone()),
+                _ => None,
+            })
+            .expect("the certificate is read only where a prior moved");
+        let (w0, ws, rs, wf, rf) = (map_of(&before), map_of(&stepped), carry_of(&stepped), map_of(after), carry_of(after));
+        let nonzero = |v: &[Rat]| v.iter().filter(|e| !e.is_zero()).count();
+        let ends = |(code, excess): &(crate::ratio::algebraic::ExactInterval, Rat)| format!("L [{}, {}], X {excess}", code.lower, code.upper);
+        println!(
+            "§15 cell {n} commit {}: prior {} -> {}; decision {:?}; held {}; moved {}; W_0 nonzero {}, W_s nonzero {}, committed W nonzero {}",
+            after.commit(),
+            prior.from,
+            prior.to,
+            certificate.decision,
+            ends(&certificate.held),
+            ends(&certificate.moved),
+            nonzero(&w0),
+            nonzero(&ws),
+            nonzero(&wf),
+        );
+        if certificate.decision.is_ok() {
+            certified += 1;
+            assert_eq!(after, &moving, "an admitted move commits the moving pass whole");
             let power = |e: u32| Rat::from_integer(BigInt::one() << e as usize);
             let x = power(prior.from) / power(prior.to);
-            let (w0, ws, rs, wf, rf) = (map_of(&before), map_of(&stepped), carry_of(&stepped), map_of(after), carry_of(after));
-            let mut ledger = true;
             for i in 0..wf.len() {
                 let (es, ef) = (tail_of(&stepped_reading.released, i), tail_of(&reading.released, i));
-                ledger &= &wf[i] + &rf[i] + &ef == &x * (&ws[i] + &rs[i]) + &es;
+                assert_eq!(&wf[i] + &rf[i] + &ef, &x * (&ws[i] + &rs[i]) + &es, "the move's ledger, entry {i}");
             }
-            let nonzero = |v: &[Rat]| v.iter().filter(|e| !e.is_zero()).count();
-            println!(
-                "§11 cell {n} commit {}: prior {} -> {} (x = {x}); W_0 nonzero {}, W_s nonzero {}, W_f nonzero {}; the move's ledger holds: {ledger}; W_0 {:?}; W_s {:?}; W_f {:?}",
-                after.commit(),
-                prior.from,
-                prior.to,
-                nonzero(&w0),
-                nonzero(&ws),
-                nonzero(&wf),
-                w0.iter().map(ToString::to_string).collect::<Vec<_>>(),
-                ws.iter().map(ToString::to_string).collect::<Vec<_>>(),
-                wf.iter().map(ToString::to_string).collect::<Vec<_>>()
+        } else {
+            held += 1;
+            assert_eq!(after, &holding, "a refused move commits the holding pass whole");
+            assert_eq!((&wf, &rf), (&ws, &rs), "the held map is the descent's");
+            for i in 0..wf.len() {
+                assert_eq!(tail_of(&reading.released, i), tail_of(&stepped_reading.released, i), "the held tail, entry {i}");
+            }
+            let read = reading.charts.iter().find_map(|(locus, chart)| match locus {
+                Locus::ReceivingMap(1) => chart.prior.clone(),
+                _ => None,
+            });
+            assert_eq!(
+                read.map(|read| (read.from, read.to, read.held)),
+                Some((prior.from, prior.from, Some(crate::hnn::constitution::PriorHeld::Comparison)))
             );
-            let stage = |v: &[Rat]| v.iter().map(ToString::to_string).collect::<Vec<_>>();
-            let tails = |released: &[(Locus, Carrier, usize, Rat)]| (0..wf.len()).map(|i| tail_of(released, i).to_string()).collect::<Vec<_>>();
-            println!(
-                "§11 commit {}: retained r_s {:?}; released e_s {:?}; retained r_f {:?}; released e_f {:?}",
-                after.commit(),
-                stage(&rs),
-                tails(&stepped_reading.released),
-                stage(&rf),
-                tails(&reading.released)
-            );
-            assert!(ledger, "the move's ledger at commit {}", after.commit());
         }
         feed(&mut resident, Some(moment), &encoded.part(n..n + 1).unwrap());
     }
-    assert!(moves > 0);
+    println!("§15 certified moves {certified}, held {held}");
+    assert!(certified + held > 0);
 }

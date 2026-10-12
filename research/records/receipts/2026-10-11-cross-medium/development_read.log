@@ -1,0 +1,74 @@
+   Compiling holonics v0.1.0 (<worktree>/crates/holonics)
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4186:5
+     |
+4186 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4198:1
+     |
+4198 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `advanced` is never used
+   --> crates/holonics/src/hnn/word/variation.rs:473:19
+    |
+236 | impl HeldContactVariation {
+    | ------------------------- method in this implementation
+...
+473 |     pub(crate) fn advanced(&self, word: &Word<'_>, opened: &[EndChange]) -> Result<Self, HnnError> {
+    |                   ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `holonics` (lib test) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.73s
+     Running unittests src/lib.rs (.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 1 test
+(dev) founding 96 ms
+(dev) tick 0: 8 ms, bank denominator 1 bits
+(dev) tick 1: 4 ms, bank denominator 1 bits
+(dev) tick 2: 5 ms, bank denominator 1 bits
+(dev) tick 3: 8 ms, bank denominator 1 bits
+(dev) tick 4: 14 ms, bank denominator 1 bits
+(dev) tick 5: 23 ms, bank denominator 22 bits
+(dev) tick 6: 41 ms, bank denominator 52 bits
+(dev) tick 7: 55 ms, bank denominator 86 bits
+(dev) tick 8: 75 ms, bank denominator 116 bits
+(dev) tick 9: 97 ms, bank denominator 154 bits
+(dev) tick 10: 117 ms, bank denominator 182 bits
+(dev) tick 11: 139 ms, bank denominator 219 bits
+(dev) tick 12: 169 ms, bank denominator 249 bits
+(dev) tick 13: 203 ms, bank denominator 286 bits
+(dev) tick 14: 207 ms, bank denominator 315 bits
+(dev) tick 15: 228 ms, bank denominator 349 bits
+(dev) tick 16: 258 ms, bank denominator 379 bits
+(dev) tick 17: 272 ms, bank denominator 418 bits
+(dev) tick 18: 291 ms, bank denominator 446 bits
+(dev) tick 19: 313 ms, bank denominator 483 bits
+(dev) tick 20: 319 ms, bank denominator 513 bits
+(dev) tick 21: 334 ms, bank denominator 540 bits
+(dev) tick 22: 365 ms, bank denominator 559 bits
+(dev) tick 23: 368 ms, bank denominator 583 bits
+(dev) tick 24: 377 ms, bank denominator 603 bits
+(dev) tick 25: 380 ms, bank denominator 631 bits
+(dev) tick 26: 395 ms, bank denominator 648 bits
+(dev) tick 27: 409 ms, bank denominator 675 bits
+(dev) tick 28: 424 ms, bank denominator 695 bits
+(dev) tick 29: 440 ms, bank denominator 722 bits
+(dev) tick 30: 442 ms, bank denominator 740 bits
+(dev) tick 31: 448 ms, bank denominator 761 bits
+(dev) tick 32: 467 ms, bank denominator 782 bits
+(dev) tick 33: 507 ms, bank denominator 813 bits
+(dev) tick 34: 505 ms, bank denominator 830 bits
+(dev) tick 35: 531 ms, bank denominator 857 bits
+(dev) one reception 18676 ms
+test physics::fluid::medium::passage::tests::development_read_of_the_passage_unit_costs ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1345 filtered out; finished in 28.03s
+
+exit=0 peak_bytes=3363102720
+wall_ms=39848

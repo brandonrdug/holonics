@@ -1,0 +1,2 @@
+thread 'hnn::reference::continuation::reached_contact_storage_reacts_together_and_reenters_on_actual_support' (1742463) panicked at crates/holonics/src/hnn/reference/continuation.rs:462:5:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1260 filtered out; finished in 0.18s
