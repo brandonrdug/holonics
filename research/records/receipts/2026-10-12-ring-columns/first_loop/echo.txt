@@ -1,0 +1,17 @@
+test hnn::tests::recording::the_first_loop_echo_under_repeated_passes ... echo read, pass 0 region 0: cells [carry:phase] ["0:0", "0:0", "0:0", "0:0", "0:0"]; carrier [[Ratio { numer: 1, denom: 2048 }, Ratio { numer: -3, denom: 1024 }, Ratio { numer: -13, deno
+echo read, pass 0 region 1: cells [carry:phase] ["0:0", "-1:15", "0:0", "0:0", "0:0"]; carrier [[Ratio { numer: 25, denom: 512 }, Ratio { numer: -115, denom: 2048 }, Ratio { numer: 77, denom: 2048 }, Ratio { numer: 115, denom: 2048 }]]
+echo read, pass 0 region 2: cells [carry:phase] ["-1:15", "-1:15", "0:0", "-1:15", "-1:15"]; carrier [[Ratio { numer: 63, denom: 1024 }, Ratio { numer: -243, denom: 2048 }, Ratio { numer: 171, denom: 1024 }, Ratio { numer: 47, denom: 2048 }]]
+echo read, pass 0 region 3: cells [carry:phase] ["-1:15", "-1:15", "-1:15", "0:2", "-1:15"]; carrier [[Ratio { numer: 7, denom: 128 }, Ratio { numer: -151, denom: 2048 }, Ratio { numer: 231, denom: 1024 }, Ratio { numer: -139, denom: 1024 }]]
+echo read, pass 0: released 4 of 8; next-hits 0; last-hits 4; emitted [None, None, Some(2), Some(3), Some(4), Some(1), None, None]
+echo read, pass 1: released 3 of 8; next-hits 0; last-hits 2; emitted [None, Some(3), None, None, Some(4), None, None, Some(3)]
+echo read, pass 2: released 0 of 8; next-hits 0; last-hits 0; emitted [None, None, None, None, None, None, None, None]
+echo read, pass 3: released 0 of 8; next-hits 0; last-hits 0; emitted [None, None, None, None, None, None, None, None]
+echo read, pass 4: released 0 of 8; next-hits 0; last-hits 0; emitted [None, None, None, None, None, None, None, None]
+echo read, pass 5: released 0 of 8; next-hits 0; last-hits 0; emitted [None, None, None, None, None, None, None, None]
+echo read, pass 6: released 0 of 8; next-hits 0; last-hits 0; emitted [None, None, None, None, None, None, None, None]
+echo read, pass 7 region 0: cells [carry:phase] ["-1:15", "0:0", "0:0", "0:0", "-1:15"]; carrier [[Ratio { numer: 91, denom: 2048 }, Ratio { numer: -7, denom: 1024 }, Ratio { numer: 11, denom: 1024 }, Ratio { numer: 57, denom: 2048 }]]
+echo read, pass 7 region 1: cells [carry:phase] ["-1:15", "0:0", "0:0", "0:0", "-1:15"]; carrier [[Ratio { numer: 47, denom: 1024 }, Ratio { numer: -25, denom: 2048 }, Ratio { numer: 35, denom: 2048 }, Ratio { numer: 71, denom: 2048 }]]
+echo read, pass 7 region 2: cells [carry:phase] ["-1:15", "-1:15", "0:0", "0:0", "-1:15"]; carrier [[Ratio { numer: 93, denom: 2048 }, Ratio { numer: -23, denom: 2048 }, Ratio { numer: 77, denom: 2048 }, Ratio { numer: 69, denom: 2048 }]]
+echo read, pass 7 region 3: cells [carry:phase] ["-1:15", "-1:15", "0:0", "0:0", "-1:15"]; carrier [[Ratio { numer: 11, denom: 256 }, Ratio { numer: -19, denom: 2048 }, Ratio { numer: 101, denom: 2048 }, Ratio { numer: 55, denom: 2048 }]]
+echo read, pass 7: released 0 of 8; next-hits 0; last-hits 0; emitted [None, None, None, None, None, None, None, None]
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1392 filtered out; finished in 33.83s

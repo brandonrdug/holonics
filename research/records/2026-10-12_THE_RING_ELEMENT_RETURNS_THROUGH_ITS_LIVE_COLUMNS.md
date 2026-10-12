@@ -993,6 +993,27 @@ simplest form, so it is not reported as prediction. The audio changes the faces 
 transcript decides the emitted class, which is the R6 hypothesis *H_geometry*'s shape (J's counts equal T's), read
 on one fixture and not tested.
 
+**The echo under repeated passes (a measurement; `the_first_loop_echo_under_repeated_passes`, ignored, run
+explicitly; `first_loop/echo.txt`).**
+- **Hypothesis, fixed before the read.** One recording (`N = 4`) is followed by a transcript whose characters follow
+  a deterministic cycle `0 → 1 → 2 → 3 → 0` (8 characters per pass, 8 passes, every region taught). Under these
+  repeated passes the released class should come to equal the arriving character's (a next-hit) rather than the
+  class that arrived the region before (a last-hit).
+- **The read refutes it on this fixture.**
+  - Pass 0 releases 4 of 8 regions: 0 next-hits, 4 last-hits.
+  - Pass 1 releases 3: 0 next-hits, 2 last-hits.
+  - From pass 2 through pass 7 every region holds on a tie. No release ever hits the next character.
+- **Why, read from the faces.** The faces never leave the grain's first cell. At grain 16 every class's cell is `0:0`
+  or `−1:15` (one sixteenth of a carry below the top), at pass 0 and at pass 7 alike. A release turns on one grain
+  step, and a tie on none.
+  - The receiving carriers are small: their coordinates lie between `1/2048` and `231/1024`.
+  - Over 64 deposits the receiving map does not separate the four contexts beyond one grain step.
+- The founding prior is not the lever. `receiving_prior` is a non-negative exponent `k` (`H₀ = 2^k I`), and the
+  located prior moves it by law.
+- **The next loop's subject**, named by this measurement: the amplitude chain from the strand's moment to the
+  receiver's face, read as its series (the moment's normalized counts, the source port, the contact and the
+  receiving map), and why 64 certified steps leave the face within one grain step of uniform.
+
 **What this does not claim.** It is one exact fixture of seven characters. No release is claimed as a prediction of
 the next character, and no use. The decisive comparison (J, T, X and I on held utterances, with the edit fibre of
 §M8's evaluation) is not run.

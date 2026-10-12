@@ -1080,6 +1080,11 @@ fn the_first_loop_echo_under_repeated_passes() {
             .unwrap();
             let face = read.forward.present().unwrap().faces[0].clone();
             let release = ClassRelease::of_face(&face).unwrap();
+            if k < 4 && [0, 7].contains(&pass) {
+                let cells: Vec<String> = face.cells().iter().map(|c| format!("{}:{}", c.carry, c.phase)).collect();
+                let carrier = reference.receiving_carrier(&resident, &id).unwrap().carriers;
+                println!("echo read, pass {pass} region {k}: cells [carry:phase] {cells:?}; carrier {carrier:?}");
+            }
             let next = transcript[k] + 1;
             let last = transcript[(k + transcript.len() - 1) % transcript.len()] + 1;
             if let Some(class) = release.emitted {
