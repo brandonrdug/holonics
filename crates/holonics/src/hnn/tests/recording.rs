@@ -817,12 +817,13 @@ fn a_transcript_continues_to_enter_while_the_recording_is_held() {
         if feed {
             // The whole continuing passage enters, crossing the aeon's boundary where the joint clock carries out:
             // the close keeps the recording (its collapse releases none of the recorded ring's material).
-            let (mut taken, mut closed_at) = (0, None);
+            let (mut taken, mut entries) = (0, Vec::new());
             while taken < continued.len() {
                 let (_, ingested) = reference
                     .ingest(&mut resident, Some(&moment), &continued.part(taken..continued.len()).unwrap())
                     .unwrap();
                 taken += ingested.forward.cells;
+                entries.push((ingested.forward.cells, ingested.forward.carry_out));
                 if ingested.forward.carry_out {
                     let admitted = resident.admitted().to_vec();
                     let carried = resident.recording().cloned();
@@ -837,10 +838,11 @@ fn a_transcript_continues_to_enter_while_the_recording_is_held() {
                     assert_eq!(resident.recording().cloned(), carried);
                     reference.close_aeon(&mut resident, &admitted).unwrap();
                     assert_eq!(resident.recording().cloned(), carried, "the close keeps the recording");
-                    closed_at = Some(taken);
                 }
             }
-            assert!(closed_at.is_some_and(|at| at < taken), "the passage crosses an aeon's close and enters after it");
+            // The first label carries the text ring's clock out (lift 4 → 5 on its period 5): one cell enters, the
+            // aeon closes, and the remaining two labels enter after the close.
+            assert_eq!(entries, vec![(1, true), (2, false)], "one label, the close, then the suffix of two");
             assert_eq!(resident.current().lift()[audio], lift, "the recorded ring's lift is unmoved");
         }
         let (id, _) = reference.refine_recorded_with(&mut resident, &moment, &phases, &wave, per_slot, None).unwrap();

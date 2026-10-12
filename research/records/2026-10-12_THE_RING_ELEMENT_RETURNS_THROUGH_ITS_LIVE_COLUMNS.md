@@ -750,10 +750,11 @@ retains that ring's material leaves the point exact, and the close keeps `reside
 and arrived passages, recorded ones included, carry or re-read through the close's existing separator law.
 
 Asserted in `a_transcript_continues_to_enter_while_the_recording_is_held`:
-- after the recording binds, a second transcript passage enters whole, consuming every `ingest` return. The
-  passage crosses the joint clock's carry-out, and the close keeps the recording. A close whose admitted family is
-  empty would release the recorded ring: it is refused first, with the `Current` and the recording unchanged. Input
-  enters after the close;
+- after the recording binds, a second transcript passage of three labels enters whole, consuming every `ingest`
+  return. The first label carries the text ring's clock out (lift `4 → 5` on its period 5), so the first `ingest`
+  enters one cell and reports the carry-out. The aeon closes and keeps the recording, and the suffix of two labels
+  enters after the close: the returns read exactly `(1, carry-out), (2, none)`. A close whose admitted family is
+  empty would release the recorded ring; it is refused first, with the `Current` and the recording unchanged;
 - the next recorded slot reads the strand;
 - the recording continues on the standalone port's trajectory across the ingest and the close, and the recorded
   ring's lift is unmoved;
