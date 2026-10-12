@@ -1060,6 +1060,43 @@ explicitly; `first_loop/echo.txt`).**
 the next character, and no use. The decisive comparison (J, T, X and I on held utterances, with the edit fibre of
 §M8's evaluation) is not run.
 
+## 5o. M3: a region's release is committed as the strand's next arrival, and the emitted strand is read
+
+**What it is** (R6's M3 and M8's exterior evaluation; the order agreed with Epime 60071f61). It is
+`Reference::commit_release(resident, pending, entrance, strand)`.
+- The release is read from the slot's own kept read at the contemporary constitution, by the class-release law of
+  §5n. A slot without that read is refused, and no read is substituted.
+- The slot is consumed, so no comparison grades the read that decided the emission.
+- A released class that the entrance's declared incidence enters (`BoundaryIncidence::label`, the incidence's
+  inverse) enters the strand as its next arrival through the existing driven arrival (`ingest`), with the commit
+  returned as `ReleaseCommit` (release, commit, `CommittedArrival`). A released class with no declared label enters
+  nothing, and a hold emits nothing.
+
+**The self-echo guard** (R6: "feeding the field's own decoded label back and grading it as independent truth would
+be self-echo, and is refused"). There was no owner. [agent-inferred] The guard is by state, not by value: once a
+release has entered, the resident is generating (`Resident::generated`).
+- A generating resident compares nothing, because no returned exterior consequence is admitted yet, so generation
+  deposits nothing.
+- A generating resident refuses to save, because the guard has no serialized form.
+- A value guard would not suffice: a caller can rebuild an identical target from the same labels.
+
+**Acceptance (asserted; `the_first_loop_generates_its_releases_and_reads_their_edit_fibre`)**, on J1's joined field:
+- **A stale read is refused.** A read kept from before a deposit has its release refused, and the slot stays open.
+- **Every generated region commits.** It yields an arrival of exactly one cell, an undeclared class or a hold.
+- **The guard holds.** After a release has entered, compare and save are refused.
+- **The edit fibre's splits** satisfy `M + S + I = |emitted|` and `M + S + D = |transcript|` at the least total.
+
+**The actual output, whole and as it is** (`m3/generation.txt`):
+- **Taught on the whole transcript** (labels `0, 2, 1, 3, 2, 0, 1`), then a second recording, then seven generation
+  regions: every region holds. Nothing is emitted, and the edit fibre's least total is 7, all deletions.
+- **Taught on the first two characters only**, then the second recording and three generation regions: the releases
+  are classes `3, 3`, then a hold. The emitted labels are `2, 2`. The field releases the last taught character (label
+  `2`, class `3`), then its own emission, then holds: the echo of §5n, now through its own arrivals.
+
+**What this does not claim.** The output is the mechanism's, on a fixture, and shows no use. The field does not yet
+predict, for the reason §5n's slow-learning read names. Generation teaches nothing, and the edit fibre is an
+exterior count, not a placement or a learner's target.
+
 ## 6. Lessons named
 
 Recorded failures this work could repeat:

@@ -551,6 +551,26 @@ struct AeonState {
     contiguous: u64,
 }
 
+/// [definition; agent-inferred, October 12; R6's M3] **A region's committed release**: the class release its face
+/// read, the constitution's commit it was read at, and what entered the strand.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReleaseCommit {
+    pub release: crate::hnn::prediction::ClassRelease,
+    pub commit: u64,
+    pub arrival: CommittedArrival,
+}
+
+/// What a committed release entered.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum CommittedArrival {
+    /// The released class's label entered the strand through the driven arrival.
+    Entered { label: usize, moment: MomentId, ingested: IngestReturn },
+    /// The released class has no declared label: nothing entered.
+    Undeclared,
+    /// The region held: no emission.
+    Held,
+}
+
 /// [definition] **The resident of the host reference**: the field, the lift point, the receiving
 /// parametron's active suffix address, the constitution, the open moments, pending ratios and
 /// staged deposits, the admitted family of the
@@ -608,6 +628,12 @@ pub struct Resident {
     /// clock, written by each recorded refine ([`Reference::refine_recorded`]). Other consumers have no
     /// transport for it and refuse while it is held, as for a participating World.
     recording: Option<crate::hnn::word::RecordingCarry>,
+    /// [definition; agent-inferred, October 12; R6's M3] **The releases this resident committed as arrivals**
+    /// ([`Reference::commit_release`]). A resident that has committed one is generating: its later arrivals include
+    /// its own emissions, so it compares nothing until a returned exterior consequence is admitted (R6: "feeding the
+    /// field's own decoded label back and grading it as independent truth would be self-echo, and is refused"). No
+    /// consumer of a returned consequence exists yet, so a generating resident deposits nothing.
+    generated: u64,
     /// The reverse control of the ring columns record §5: the rings' parts read from the reverse
     /// sweep even on an exact Word. Tests only.
     #[cfg(test)]
@@ -1205,6 +1231,7 @@ impl Resident {
             world_model: self.world_model.clone(),
             opens: self.opens,
             recording: self.recording.clone(),
+            generated: self.generated,
             #[cfg(test)]
             reverse_ring_control: self.reverse_ring_control,
         })
@@ -2411,6 +2438,55 @@ impl Reference {
         Ok(self.refine_read(resident, ReadSource::Empty, phases, Some(RecordedRead { wave, from: 0, bind: None, expected: Some(expected) }))?.0)
     }
 
+    /// [definition; agent-inferred, October 12; R6's M3, "the joined-decoder-to-continuation authority"] **Commit a
+    /// region's release as the strand's next driven arrival.** The release is read from the slot's own kept read at
+    /// the contemporary constitution: its one region's face, by the class-release law ([`ClassRelease`]). A slot
+    /// without that read is refused, with no read substituted. The slot is consumed, so no comparison grades the read
+    /// that decided the emission.
+    /// - `Released` with a class the entrance's declared incidence enters: that class's label enters the strand
+    ///   `strand` (or founds it) through the existing driven arrival (`ingest`). The resident is then generating
+    ///   (`Resident::generated`): it compares nothing until a returned exterior consequence is admitted.
+    /// - `Released` with a class no declared label enters: no arrival, and the commit says so.
+    /// - `Hold`: no emission and no arrival.
+    ///
+    /// A refused arrival leaves the slot and the resident unchanged. The caller closes an aeon whose clock the arrival
+    /// carries out, as for any ingest.
+    ///
+    /// [`ClassRelease`]: crate::hnn::prediction::ClassRelease
+    pub fn commit_release(
+        &self,
+        resident: &mut Resident,
+        pending: PendingId,
+        entrance: &crate::hnn::encoding::DrivenEntrance,
+        strand: Option<&MomentId>,
+    ) -> Result<ReleaseCommit, HnnError> {
+        resident.issuer.admit(&pending)?;
+        let commit = resident.constitution.commit();
+        let slot = resident.pending.get(&pending).ok_or(HnnError::UnknownHandle {
+            handle: Handle::Pending(pending),
+        })?;
+        let kept = slot.kept.as_ref().filter(|kept| kept.commit == commit).ok_or(HnnError::Unadmitted {
+            reason: "a release reads its slot's own kept read at the contemporary constitution",
+        })?;
+        let [face] = kept.faces.faces.as_slice() else {
+            return Err(HnnError::Unadmitted { reason: "a committed release reads one region per slot" });
+        };
+        let release = crate::hnn::prediction::ClassRelease::of_face(face)?;
+        let label = release.emitted.map(|class| entrance.incidence().label(class));
+        let arrival = match label {
+            Some(Some(label)) => {
+                let encoded = entrance.admit(&resident.field, &[vec![label]]).map_err(HnnError::from)?;
+                let (moment, ingested) = self.ingest(resident, strand, &encoded[0])?;
+                resident.generated += 1;
+                CommittedArrival::Entered { label, moment, ingested }
+            }
+            Some(None) => CommittedArrival::Undeclared,
+            None => CommittedArrival::Held,
+        };
+        resident.pending.remove(&pending);
+        Ok(ReleaseCommit { release, commit, arrival })
+    }
+
     /// [definition; agent-inferred, October 11; the LibriSpeech record §16 (R2); Codex's R2 contract 427645916 and the
     /// reviewer's 4b2c7b59] **Commit a projection to the native port** (host `Reference` only), the closed loop's one
     /// step. The emission is decided by `receiver::release`'s one decision law: the options are assembled from the
@@ -3188,6 +3264,7 @@ impl Reference {
             world_model: None,
             opens: self.reception.opens(),
             recording: None,
+            generated: 0,
             #[cfg(test)]
             reverse_ring_control: false,
         })
@@ -3637,6 +3714,12 @@ impl ExecutionPort for Reference {
     ) -> Result<(StagedId, CompareReturn), HnnError> {
         // The loan is for this exact handle, read before any slot is admitted, read or changed.
         capability.admits(&pending)?;
+        // [agent-inferred, October 12; R6's M3] A generating resident's arrivals include its own emissions.
+        if resident.generated > 0 {
+            return Err(HnnError::Unadmitted {
+                reason: "a generating resident compares only a returned exterior consequence, and none is admitted",
+            });
+        }
         // [agent-inferred, October 12; the ring columns record §5f; R6's M2b] A resident holding a
         // recording compares only its contemporary kept recorded Word, whose return is built forward.
         let recorded = resident.recording.is_some();

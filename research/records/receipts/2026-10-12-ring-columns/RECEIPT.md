@@ -343,3 +343,11 @@ states every range with its sampling. The per-slot tables are extracted unchange
 columns slot, ms, `deposited` µs, state bits and landed. The checkpoint readings are in
 `contacts/*_checkpoints.txt`. The full logs' SHA-256 prefixes are `ce100f6e69ccb517` (`2^24`), `323d1099dfbfc7fa`
 (`2^16`) and `b733acecadb4433d` (`2^15`). This correction changes no Rust; it is not a new read.
+
+## M3: the release commit and generation (record §5o)
+
+| Read | Deadline | Measured | Result |
+|---|---|---|---|
+| the generation test, `--nocapture` (`m3/generation.txt`) | 600 s | 12.34 s | passed. Its first version generated only after the whole transcript, where every region holds, so the arrival and the guard were unexercised; a second run after two characters now exercises them |
+| recording, news-face, port, encoding and correspondence modules (`m3/modules.txt`) | 1,200 s | 42.81 s | 54 passed, 1 ignored (the echo measurement) |
+| gate 1 (`m3/gate_tail.txt`) | 900 s | check 3,769 ms, lints 19,005 ms, doctests 18,153 ms | ok |

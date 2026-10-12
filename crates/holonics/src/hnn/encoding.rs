@@ -1211,6 +1211,12 @@ impl BoundaryIncidence {
         self.classes.get(label).copied()
     }
 
+    /// The label a class receives, `β⁻¹(c)`; `None` for a class no declared label enters (the incidence is injective,
+    /// so at most one label enters each class).
+    pub fn label(&self, class: usize) -> Option<usize> {
+        self.classes.iter().position(|&entered| entered == class)
+    }
+
     /// The declared labels' count.
     pub fn labels(&self) -> usize {
         self.classes.len()
