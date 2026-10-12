@@ -265,6 +265,39 @@ impl PendingRatio {
         Ok((word, Faces::of_reads(&reads, self.phases.grain())?))
     }
 
+    /// [definition; agent-inferred, October 12; the ring columns record §5] **The contemporary read with
+    /// the ring population riding its Word** ([`crate::hnn::word::variation::ring::RingRun`]): what
+    /// [`PendingRatio::read_on`] returns, and, where `rings` and the Word's operands are exact and
+    /// unsplit, the ring population opened on `constitution` at the unrun Word, so that its return
+    /// carries the rings' forward returns. On a lattice Word it is exactly [`PendingRatio::read_on`]:
+    /// the straight-through lattice return is its own scope.
+    pub(crate) fn read_riding<'c>(
+        &self,
+        field: &'c Field,
+        constitution: &crate::hnn::constitution::Constitution,
+        charts: &mut Charts,
+        opening: &WordOpening,
+        rings: bool,
+    ) -> Result<(Word<'c>, Faces), HnnError> {
+        let current = self.current(field)?;
+        let mut word = self.open_on(field, constitution, charts, opening)?;
+        if rings && crate::hnn::word::variation::ring::RingRun::admits(&word) {
+            let run = crate::hnn::word::variation::ring::RingRun::open(
+                &word,
+                constitution,
+                &self.phases,
+                &current,
+                &opening.support(field),
+            )?;
+            word.with_ring_run(run)?;
+        }
+        let anchors = word.forward(&self.phases)?;
+        let reads = indexed(anchors.len(), |j| {
+            self.phases.read(field, constitution, &current, &anchors[j])
+        })?;
+        Ok((word, Faces::of_reads(&reads, self.phases.grain())?))
+    }
+
     /// [definition; agent-inferred, October 10; the LibriSpeech record §9] **The recorded read on a
     /// reception's opening**: [`PendingRatio::read_on`] with a recording at the source ring
     /// ([`Word::open_received_recorded`], [`Word::forward_recorded`]): the Word's ticks consume the wave's

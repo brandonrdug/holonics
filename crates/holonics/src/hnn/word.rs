@@ -264,6 +264,10 @@ pub struct Word<'c> {
     /// The recording that replaces a source ring's incident wave, where one is bound
     /// ([`Word::admit_recording`]); kept and resumed with the Word.
     recording: Option<recording::Recording>,
+    /// [definition; agent-inferred, October 12; the ring columns record §5] The ring population riding
+    /// this Word's run, where its reader opened one ([`Word::with_ring_run`]): advanced in every full
+    /// tick, read at every station, kept and resumed with the Word, and transposed by its return.
+    ring_run: Option<Box<variation::ring::RingRun>>,
 }
 
 /// [definition] **A resonator inside a word**: its state `[u, w]`, its carried remainders, and its
@@ -2413,6 +2417,7 @@ impl<'c> Word<'c> {
             source_returns: Vec::new(),
             opened_at,
             recording: None,
+            ring_run: None,
         };
         word.peak_bits = word.state_bits();
         work::reached(work::Event::WordOpen);
@@ -3035,7 +3040,8 @@ impl<'c> Word<'c> {
         }
         // A live hook is handed the contacts' states at the tick's start (before the transits
         // overwrite them) and the midpoints the transits execute.
-        let hooked_states = hook.as_ref().map(|_| self.states.clone());
+        let live = hook.is_some() || self.ring_run.is_some();
+        let hooked_states = live.then(|| self.states.clone());
         // Every contact reads the outgoing waves of its two ends, its own state and its own
         // remainders, and writes only its own arrivals, state and remainders: the contacts run
         // together.
@@ -3157,7 +3163,7 @@ impl<'c> Word<'c> {
             self.carried.solves[a] = solve;
             rates.push(passed.midpoint);
         }
-        let hooked_midpoints = hook.as_ref().map(|_| rates.clone());
+        let hooked_midpoints = live.then(|| rates.clone());
         if let Some(record) = self.passage.last_mut() {
             record.midpoints = midpoints;
             record.rates = rates;
@@ -3228,8 +3234,9 @@ impl<'c> Word<'c> {
         self.settled = Some(balance.after.clone());
         self.balances.push(balance.clone());
         work::reached(work::Event::FullTick);
-        if let (Some(hook), Some(states), Some(midpoints)) = (hook, hooked_states, hooked_midpoints) {
-            hook(&ExecutedTick {
+        if let (Some(states), Some(midpoints)) = (hooked_states, hooked_midpoints) {
+            let mut ring_run = self.ring_run.take();
+            let executed = ExecutedTick {
                 index: self.passage.len() - 1,
                 clock: self.opened_at + self.passage.len() - 1,
                 field: self.field,
@@ -3245,7 +3252,14 @@ impl<'c> Word<'c> {
                     .passage
                     .last()
                     .map_or(&[][..], |record| record.contrasts.as_slice()),
-            })?;
+            };
+            if let Some(hook) = hook {
+                hook(&executed)?;
+            }
+            if let Some(run) = ring_run.as_mut() {
+                run.advance(&executed)?;
+            }
+            self.ring_run = ring_run;
         }
         Ok(balance)
     }
@@ -3350,6 +3364,36 @@ impl<'c> Word<'c> {
         self.last = residual;
         self.last_bound = bound;
         self.ended = true;
+        // The ring population's last station reads the columns entering this last junction.
+        if let Some(run) = self.ring_run.as_mut() {
+            run.station(self.field, &self.operands, self.passage.len() - 1)?;
+        }
+        Ok(())
+    }
+
+    /// [definition; agent-inferred, October 12; the ring columns record §5] **The rings' forward
+    /// returns** for the comparison's covector, where a ring population rode this Word; `None`
+    /// otherwise.
+    pub(crate) fn ring_returns(
+        &self,
+        covector: &crate::hnn::ratio::RatioCovector,
+    ) -> Result<Option<variation::ring::RingReturns>, HnnError> {
+        self.ring_run
+            .as_ref()
+            .map(|run| run.returns(covector, &self.operands, self.opened_at))
+            .transpose()
+    }
+
+    /// [definition; agent-inferred, October 12; the ring columns record §5] **Let the ring population
+    /// ride this Word's run** ([`variation::ring::RingRun`]), opened at the unrun Word: it advances in
+    /// every full tick, reads every station, and its Word's return ([`Word::pull_back`]) transposes it.
+    pub(crate) fn with_ring_run(&mut self, run: variation::ring::RingRun) -> Result<(), HnnError> {
+        if !self.passage.is_empty() || self.ring_run.is_some() {
+            return Err(HnnError::Unadmitted {
+                reason: "one ring population rides a Word from its unrun opening",
+            });
+        }
+        self.ring_run = Some(Box::new(run));
         Ok(())
     }
 
@@ -3454,6 +3498,7 @@ impl<'c> Word<'c> {
             source_returns,
             opened_at,
             recording,
+            ring_run,
         } = self;
         KeptWord {
             operands,
@@ -3475,6 +3520,7 @@ impl<'c> Word<'c> {
             source_returns,
             opened_at,
             recording,
+            ring_run,
         }
     }
 }
@@ -3591,6 +3637,7 @@ pub(crate) struct KeptWord {
     source_returns: Vec<SourceWaveReturn>,
     opened_at: usize,
     recording: Option<recording::Recording>,
+    ring_run: Option<Box<variation::ring::RingRun>>,
 }
 
 impl KeptWord {
@@ -3624,6 +3671,7 @@ impl KeptWord {
             source_returns,
             opened_at,
             recording,
+            ring_run,
         } = self;
         Word {
             native_source: None,
@@ -3648,6 +3696,7 @@ impl KeptWord {
             source_returns,
             opened_at,
             recording,
+            ring_run,
         }
     }
 }

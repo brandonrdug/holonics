@@ -564,6 +564,10 @@ pub struct Resident {
     /// clock, written by each recorded refine ([`Reference::refine_recorded`]). Other consumers have no
     /// transport for it and refuse while it is held, as for a participating World.
     recording: Option<crate::hnn::word::RecordingCarry>,
+    /// The reverse control of the ring columns record §5: the rings' parts read from the reverse
+    /// sweep even on an exact Word. Tests only.
+    #[cfg(test)]
+    reverse_ring_control: bool,
 }
 
 /// [definition] **The executed charts' tally** over a resident's words (the lattice word): the chart
@@ -961,6 +965,25 @@ impl BudgetRefusal {
 }
 
 impl Resident {
+    /// [definition; agent-inferred, October 12; the ring columns record §5] **Whether this resident's
+    /// Word reads let the ring population ride**: always, where the Word's operands are exact and
+    /// unsplit ([`crate::hnn::pending::PendingRatio::read_riding`]); the test-only reverse control
+    /// reads the rings from the reverse sweep.
+    pub(crate) fn rides_rings(&self) -> bool {
+        #[cfg(test)]
+        if self.reverse_ring_control {
+            return false;
+        }
+        true
+    }
+
+    /// The reverse control of the ring columns record §5. Tests only.
+    #[cfg(test)]
+    pub(crate) fn with_reverse_ring_control(mut self) -> Self {
+        self.reverse_ring_control = true;
+        self
+    }
+
     pub fn field(&self) -> &Field {
         &self.field
     }
@@ -1138,6 +1161,8 @@ impl Resident {
             world_model: self.world_model.clone(),
             opens: self.opens,
             recording: self.recording.clone(),
+            #[cfg(test)]
+            reverse_ring_control: self.reverse_ring_control,
         })
     }
 
@@ -2025,7 +2050,10 @@ impl Reference {
         let field = &resident.field;
         let start = Instant::now();
         let (word, faces) = match &recorded {
-            None => ratio.read_on(field, &resident.constitution, &mut resident.charts, &opening)?,
+            None => {
+                let rides = resident.rides_rings();
+                ratio.read_riding(field, &resident.constitution, &mut resident.charts, &opening, rides)?
+            }
             Some(read) => {
                 let recording = match (&resident.recording, &read.bind) {
                     (Some(carry), None) => crate::hnn::word::RecordingOpening::Continue(carry),
@@ -3017,6 +3045,8 @@ impl Reference {
             world_model: None,
             opens: self.reception.opens(),
             recording: None,
+            #[cfg(test)]
+            reverse_ring_control: false,
         })
     }
 
@@ -3445,6 +3475,7 @@ impl ExecutionPort for Reference {
         // has succeeded, so a refused target or a refused read leaves it open (review S11).
         let field = resident.field.clone();
         let commit = resident.constitution.commit();
+        let rides = resident.rides_rings();
         let slot = resident
             .pending
             .get(&pending)
@@ -3474,11 +3505,12 @@ impl ExecutionPort for Reference {
             Some(KeptRead { word, faces, .. }) => (word.resume(&field), faces),
             None => {
                 let start = Instant::now();
-                let read = ratio.read_on(
+                let read = ratio.read_riding(
                     &field,
                     &resident.constitution,
                     &mut resident.charts,
                     &slot.opening,
+                    rides,
                 )?;
                 resident.tally.read(&read.0.operands().charts());
                 wall.compare_read = start.elapsed();
@@ -4235,6 +4267,11 @@ pub fn compose_return(
         });
     }
 
+    // A ring population's returns compose only on the material, current and receiving map that
+    // produced them (the ring columns record §5).
+    if let Some(returns) = &back.rings {
+        returns.binds(constitution, current, receiving)?;
+    }
     // The rings' element material and class covectors, the rings together.
     let parts = indexed(field.rings().len(), |g| {
         compose_ring(field, constitution, back, diamond, &retained, g)
@@ -4243,7 +4280,14 @@ pub fn compose_return(
     let mut classes_all: Vec<Vec<Rat>> = Vec::with_capacity(parts.len());
     let mut midpoint_energy: Vec<Rat> = Vec::with_capacity(parts.len());
     let mut element_covector: Vec<Rat> = Vec::with_capacity(parts.len());
-    for part in parts {
+    for (g, part) in parts.into_iter().enumerate() {
+        // The test oracle's readings, recorded on the composing thread.
+        #[cfg(test)]
+        if let Some((reverse, ceiling)) = &part.parity {
+            ring_parity::record(g, reverse.clone(), ceiling.clone());
+        }
+        #[cfg(not(test))]
+        let _ = g;
         linear.extend(part.contrast);
         factors.extend(part.factors);
         ring_pullbacks.push(part.pullback);
@@ -4557,6 +4601,9 @@ pub(crate) struct RingPart {
     pub(crate) pullback: RingPullback,
     pub(crate) classes: Vec<Rat>,
     pub(crate) energy: Rat,
+    /// The test oracle's reading of a forward part: the reverse covector scale and the ceiling.
+    #[cfg(test)]
+    pub(crate) parity: Option<(Rat, Rat)>,
 }
 
 /// **Ring `g`'s part of the composition** (see [`compose`]): its ticks' vectors read once in the
@@ -4571,6 +4618,9 @@ pub(crate) fn compose_ring(
     g: usize,
 ) -> Result<RingPart, HnnError> {
     use crate::ratio::linear::vector::{Chart, IntegralMatrix, integer_dot, integral, lcm};
+    if let Some(forward) = back.rings.as_ref().and_then(|returns| returns.rings.get(g)) {
+        return compose_ring_forward(field, constitution, back, diamond, retained, g, forward);
+    }
     let one = Rat::one();
     let n = field.ring(g).width();
     let passive = constitution.passive_factor(g);
@@ -4732,6 +4782,152 @@ pub(crate) fn compose_ring(
         },
         classes,
         energy,
+        #[cfg(test)]
+        parity: None,
+    })
+}
+
+/// The test oracle's readings of the forward ring returns: per composed ring, the reverse reading's
+/// covector scale and the forward ceiling, in composition order on this thread. Tests only.
+#[cfg(test)]
+pub(crate) mod ring_parity {
+    use crate::ratio::Rat;
+    use std::cell::RefCell;
+
+    thread_local! {
+        static READINGS: RefCell<Vec<(usize, Rat, Rat)>> = const { RefCell::new(Vec::new()) };
+    }
+
+    pub(crate) fn record(ring: usize, reverse: Rat, ceiling: Rat) {
+        READINGS.with(|r| r.borrow_mut().push((ring, reverse, ceiling)));
+    }
+
+    /// The readings since the last take, taken.
+    pub(crate) fn take() -> Vec<(usize, Rat, Rat)> {
+        READINGS.with(|r| std::mem::take(&mut *r.borrow_mut()))
+    }
+}
+
+/// [definition; agent-inferred, October 12; the ring columns record §5] **Ring `g`'s part from its
+/// forward return** (a ring population rode the producing Word): the passive, slice and sheet entries
+/// are `A(U)ᵀg`, the energy the live window sum and the covector the element stream's ceiling
+/// `c′_g ≥ max_(t∈W)|u_t|_∞`, so the factor steps normalize conservatively. The contrast port's samples
+/// `(c_t, −u_t)` are still read from the element ticks (the contrast's sufficient reading is its own
+/// join), so this composition still reads the reverse sweep there.
+fn compose_ring_forward(
+    field: &Field,
+    constitution: &Constitution,
+    back: &WordReturn,
+    diamond: &Diamond,
+    retained: &(impl Fn(Locus) -> bool + Sync),
+    g: usize,
+    forward: &crate::hnn::word::variation::ring::RingReturn,
+) -> Result<RingPart, HnnError> {
+    let n = field.ring(g).width();
+    let passive = constitution.passive_factor(g);
+    let slices = constitution.slices(g);
+    if forward.passive.rows() != passive.rows()
+        || forward.passive.columns() != passive.columns()
+        || forward.contrast.rows() != n
+        || forward.slices.len() != slices.len()
+        || forward.classes.len() != slices.len()
+    {
+        return Err(HnnError::Shape {
+            what: "a ring's forward return against its producing element material",
+            expected: n,
+            found: forward.passive.rows(),
+        });
+    }
+    // Test builds read the reverse composition of the same Word beside it: the forward entries and
+    // energy equal it, and the ceiling is at least its covector scale (the ring columns record §5).
+    #[cfg(test)]
+    let parity;
+    #[cfg(test)]
+    {
+        let mut reverse_back = back.clone();
+        reverse_back.rings = None;
+        let reverse = compose_ring(field, constitution, &reverse_back, diamond, retained, g)?;
+        let same = reverse.pullback.passive == forward.passive
+            && reverse.pullback.contrast == forward.contrast
+            && reverse.pullback.slices == forward.slices
+            && reverse.classes == forward.classes
+            && reverse.energy == forward.energy
+            && forward.covector >= reverse.covector;
+        if !same {
+            return Err(HnnError::Unadmitted {
+                reason: "(test oracle) a forward ring return equals the reverse reading under its ceiling",
+            });
+        }
+        parity = Some((reverse.covector.clone(), forward.covector.clone()));
+    }
+    let ticks = &back.elements[g];
+    let one = Rat::one();
+    let contrast_samples: Vec<Sample> = ticks
+        .iter()
+        .filter(|tick| diamond.element_window(g, tick.tick))
+        .map(|tick| Sample {
+            weight: one.clone(),
+            feature: tick.contrast.clone(),
+            covector: negated(&tick.adjoint),
+            masses: None,
+        })
+        .collect();
+    let window = ticks
+        .iter()
+        .any(|tick| diamond.element_window(g, tick.tick));
+    let (mut contrast, mut factors) = (None, Vec::new());
+    if retained(Locus::Element(g)) && window {
+        contrast = Some(LinearStep {
+            locus: LinearLocus::Contrast(g),
+            samples: contrast_samples,
+        });
+        let descent = (0..forward.passive.rows())
+            .map(|i| {
+                (0..forward.passive.columns())
+                    .map(|j| Ok(-forward.passive.get(i, j)?.clone()))
+                    .collect::<Result<Vec<Rat>, HnnError>>()
+            })
+            .collect::<Result<Vec<_>, HnnError>>()?;
+        factors.push(FactorStep {
+            gradient: FactorGradient::Passive {
+                ring: g,
+                gradient: matrix_of(descent, passive.columns())?,
+            },
+            energy: forward.energy.clone(),
+            covector: forward.covector.clone(),
+        });
+        factors.push(FactorStep {
+            gradient: FactorGradient::Slices {
+                ring: g,
+                gradient: forward
+                    .slices
+                    .iter()
+                    .map(|(du, dv)| (negated(du), negated(dv)))
+                    .collect(),
+            },
+            energy: forward.energy.clone(),
+            covector: forward.covector.clone(),
+        });
+    }
+    Ok(RingPart {
+        contrast,
+        factors,
+        covector: forward.covector.clone(),
+        pullback: RingPullback {
+            ring: g,
+            passive: forward.passive.clone(),
+            contrast: forward.contrast.clone(),
+            slices: forward.slices.clone(),
+            classes: forward.classes.clone(),
+            standing: Vec::new(),
+            source: None,
+            pair: Vec::new(),
+            moment: None,
+        },
+        classes: forward.classes.clone(),
+        energy: forward.energy.clone(),
+        #[cfg(test)]
+        parity,
     })
 }
 

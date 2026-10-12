@@ -151,20 +151,20 @@ fn unit_columns(shape: &EndChange) -> Vec<EndChange> {
 /// rotated by the current's lift and read through the producing receiving map. The one station
 /// read of every population (held, opening-state and element columns).
 pub(super) fn station_read(
-    tick: &ExecutedTick<'_>,
+    field: &Field,
+    operands: &Operands,
     ring: usize,
     map: &ExactRatMatrix,
     current: &Current,
     chi: &EndChange,
 ) -> Result<Vec<Rat>, HnnError> {
-    let incoming: Vec<_> = tick
-        .operands
+    let incoming: Vec<_> = operands
         .incident(ring)
         .iter()
-        .map(|&a| chi.arrivals[a][tick.operands.end_slot(a, ring)].as_slice())
+        .map(|&a| chi.arrivals[a][operands.end_slot(a, ring)].as_slice())
         .collect();
-    let anchor = participation(tick.operands.weights(ring), &chi.storage[ring], &incoming)?;
-    Ok(map.apply(&tick.field.ring(ring).rotate(&anchor, &current.lift()[ring]))?)
+    let anchor = participation(operands.weights(ring), &chi.storage[ring], &incoming)?;
+    Ok(map.apply(&field.ring(ring).rotate(&anchor, &current.lift()[ring]))?)
 }
 
 /// Exact sufficient enclosure of the squared norm in the declared coordinate metrics.
@@ -456,7 +456,8 @@ impl HeldContactVariation {
                                      rows: &mut Vec<Vec<Rat>>|
                  -> Result<(), HnnError> {
                     for (j, chi) in columns.iter().enumerate() {
-                        let read = station_read(tick, phases.ring(), map, &current, chi)?;
+                        let read =
+                            station_read(tick.field, tick.operands, phases.ring(), map, &current, chi)?;
                         for (i, value) in read.into_iter().enumerate() {
                             rows[row_offset + i][j] = value;
                         }

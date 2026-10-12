@@ -41,3 +41,27 @@ Clippy's notes on the changed lines are the crate-wide `result_large_err` on `Hn
 
 The Lean counterpart `HNN/Word.reaction_stage_material_adjoint` is not checked here; its check is the sole
 Lean validator's.
+
+## Pin 2a with the covector ceiling: a failed consumer gate (development reads)
+
+This source is preserved as it failed. Its ring covector scale is the element stream's ceiling
+`c′_g = ⌈√(κ²_g‖g‖²)⌉` (`FiniteContactSpans` with an element injection).
+
+The source was first edited past the failure, then reconstructed by inverse edits. The reconstruction
+reproduces every printed line of the first read identically (`first_read.log` against
+`reconstructed_read.log`: all ratios and every stepped and vanished family). Reads ran at `-j 5`, with 4 test
+threads, under an 8 GiB scope.
+
+| Read | Deadline | Measured wall | Result |
+|---|---|---|---|
+| ring tests, first full read (`first_read.log`) | 600 s | 25,531 ms (tests 17.21 s) | pass: oracle parity at all 6 ring compositions; landings below |
+| the same, reconstructed (`reconstructed_read.log`) | 600 s | 23,548 ms (tests 17.16 s) | identical output |
+| exact-word Reference modules (`exact_modules_tail.log`) | 900 s | 300,453 ms | 173 passed, 0 failed: no existing test reads ring landings, so none caught the freeze |
+| two earlier reads (`earlier_reads.log`) | 600 s | 41,202 and 22,106 ms | the oracle's readings were recorded on rayon workers (fixed: recorded on the composing thread); an aeon awaiting its close stopped cycle 1 (fixed: closed between cycles) |
+
+Ring factor-family landings over three cycles, passive and slices on 2 rings (12 family-steps):
+- **A (forward, ceiling): 0 of 12.** Every ring step is certified at `η ∈ {1/128, 1/64}` and vanishes.
+- **B (reverse control): 5 of 12.**
+- The published element material differs from cycle 0 on. The faces and carried change differ from cycle 1
+  on.
+- Every ceiling over the reverse scale lies in `[2^9, 2^13)`.

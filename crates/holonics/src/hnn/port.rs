@@ -1552,7 +1552,8 @@ pub struct TransitTick {
 /// use holonics::hnn::chart::Remainders;
 /// fn authored(released: Remainders) -> WordReturn {
 ///     WordReturn { opening: Vec::new(), elements: Vec::new(), transits: Vec::new(),
-///         resonators: Vec::new(), conductance: Vec::new(), reads: Vec::new(), released, binding: None }
+///         resonators: Vec::new(), conductance: Vec::new(), reads: Vec::new(), released, binding: None,
+///         rings: None }
 /// }
 /// ```
 #[derive(Clone)]
@@ -1566,6 +1567,11 @@ pub struct WordReturn {
     pub(crate) reads: Vec<(Vec<Rat>, Vec<Rat>)>,
     pub(crate) released: Remainders,
     pub(crate) binding: Option<ReturnBinding>,
+    /// [definition; agent-inferred, October 12; the ring columns record §5] The rings' forward returns,
+    /// where a ring population rode the producing Word ([`crate::hnn::word::Word::with_ring_run`]):
+    /// `reference::compose_ring` reads its passive, slice and sheet entries, energy and covector
+    /// ceiling from them instead of the element ticks. A device's issued return carries none.
+    pub(crate) rings: Option<crate::hnn::word::variation::ring::RingReturns>,
 }
 
 /// The parts of a word's return, for a device backend to assemble from its executed reverse sweep
@@ -1750,6 +1756,7 @@ impl WordReturn {
             reads,
             released,
             binding: None,
+            rings: None,
         }
         .bound_to(comparison))
     }
@@ -1918,7 +1925,10 @@ impl<'c> Word<'c> {
         lift: &BigInt,
         phases: &ReceivingPhases,
     ) -> Result<WordReturn, HnnError> {
-        Ok(reverse(&self, covector, map, lift, phases, None)?.0)
+        let rings = self.ring_returns(covector)?;
+        let mut back = reverse(&self, covector, map, lift, phases, None)?.0;
+        back.rings = rings;
+        Ok(back)
     }
 
     /// The same receiving return, retaining its complete opening dual. A held-material
@@ -2871,6 +2881,7 @@ fn reverse_core_joined(
             reads: Vec::new(),
             released: carried.released(),
             binding: None,
+            rings: None,
         },
         opening,
     ))
