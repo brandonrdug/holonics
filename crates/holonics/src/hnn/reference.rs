@@ -3351,7 +3351,23 @@ impl ExecutionPort for Reference {
         moment: Option<&MomentId>,
         cells: &Encoded,
     ) -> Result<(MomentId, IngestReturn), HnnError> {
-        resident.admit_exact_current()?;
+        // [definition; agent-inferred, October 12; the R6 contract's J1, continuing input] A held recording
+        // admits an ingest that neither enters its ring nor moves that ring's lift: the recording's continuing
+        // point stays in its own frame, and its next Word crosses the carried change into the moved cut
+        // (`Word::open_received_recorded`). Checked before anything moves (the passage's sources) and after the
+        // passage (the lift), with the failed-open disposition.
+        let recorded = resident.recording.as_ref().map(crate::hnn::word::RecordingCarry::ring);
+        match recorded {
+            Some(ring) => {
+                resident.admit_recorded_current()?;
+                if cells.sources().iter().any(|&(source, _)| source == ring) {
+                    return Err(HnnError::Unadmitted {
+                        reason: "an ingest under a held recording enters no recorded ring",
+                    });
+                }
+            }
+            None => resident.admit_exact_current()?,
+        }
         if let Some(moment) = moment {
             resident.issuer.admit(moment)?;
         }
@@ -3460,6 +3476,15 @@ impl ExecutionPort for Reference {
             resident.moments.remove(&id);
             resident.current = found;
             return Err(error);
+        }
+        if let Some(ring) = recorded
+            && resident.current.lift()[ring] != before[ring]
+        {
+            resident.moments.remove(&id);
+            resident.current = found;
+            return Err(HnnError::Unadmitted {
+                reason: "an ingest under a held recording leaves the recorded ring's lift unmoved",
+            });
         }
         // The receiving parametron's active suffix address receives the cells the moment took, each
         // tick's letter read by its register's clock, which stays the lift point's (its windings

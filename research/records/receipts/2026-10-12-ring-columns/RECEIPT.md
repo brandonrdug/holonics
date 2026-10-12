@@ -276,3 +276,21 @@ Failed drafts, preserved:
 - My first held-case fixture set `S = 0`, which holds for want of curvature before any sign is read.
 
 A creep of about 3 ms per slot over 6,144 slots remains outside `deposited`. Its owner is not yet located.
+
+## The whole utterance on the repaired source (record §5l; filtered excerpt, 1,000-slot checkpoints)
+
+| Read | Expectation | Measured wall | Peak resident | Result |
+|---|---|---|---|---|
+| `prior_carry/utterance_31439.txt` | 31,439 × [42, 55] ms = [1,320,438, 1,729,145] ms (adaptive; no abort on peaks) | 1,415,130 ms; run 1,415,022 ms | 14,464 kB | complete: 44–45 ms per slot in every block, `deposited` flat at 1.5–1.9 ms, 24,800 landed, save 314 µs (9,538 bytes), restore 3,133 µs |
+
+## The follow-up: the census charge, the unresolved-curvature hold, J1b (records §5k, §5l)
+
+| Read | Deadline | Measured wall | Result |
+|---|---|---|---|
+| prior-carry, recording, constitution and strands modules (`follow_up/modules.txt`) | 900 s | 87,497 ms | 68 passed, J1b and the sub-grain hold among them |
+| gate 1 (`follow_up/gate_tail.txt`) | 900 s | 24,651 ms | ok |
+| full lib suite (`follow_up/suite_failed_pin.txt`) | 2,700 s | 681,020 ms | 1,387 passed, 1 failed, 1 ignored. The failure is the budget test's pinned census, `2749` against `2755`: the census now charges the receiving prior's pair, 6 bits at that point |
+| the budget test with the pin updated (`follow_up/budget_pin_read.txt`) | 600 s | 54,004 ms | passes with every behavioural assertion: three deposits, forgetting at the third, refusals past the budget |
+
+The Lean lemmas of `2af27353d` were formal-checked by the sole validator (owner, HNN and Framework imports, standard axioms
+only; Codex 48eb19d3). No Lean changes in this follow-up.

@@ -732,6 +732,20 @@ ring (period 5, its strand's classes `{1, …, 4}`). On it:
 - the joined slot compares against the strand's next label and deposits through the recorded successor re-read,
   and the port's point is unmoved.
 
+**Continuing input under a held recording** (J1b; the reviewers' first scope limit on `6a4ffe7bf`). `ingest` admits a
+held recording when its passage enters no recorded ring and leaves the recorded ring's lift unmoved. The source
+check runs before anything moves; the lift check runs after the passage and uses the failed-open disposition (the
+open discarded, the `Current` restored). The recording's continuing point stays in its own frame, and its next Word
+crosses the carried change into the moved cut. Asserted in
+`a_transcript_continues_to_enter_while_the_recording_is_held`:
+- after the recording binds, a second transcript passage enters the strand, and the next recorded slot reads it;
+- the recording continues on the standalone port's trajectory across the ingest, and the recorded ring's lift is
+  unmoved;
+- the receiving ring's carrier differs from that of a resident whose strand did not continue;
+- a passage into the recorded ring is refused, with the lift unchanged.
+
+The second limit stands: recorded returns still withhold the source ports and the contacts.
+
 **What this does not claim.** J1 is the join, not supervision or usefulness. Which transcript label aligns with
 which acoustic slot is M4's chart. The audio-only held-out comparisons (R6's T, X and I) are separate controls,
 and the presence of a transcript input is not a release result.
@@ -754,6 +768,42 @@ and the presence of a transcript input is not a release result.
   does not decide is held (`PriorHeld::Undecided`).
 - The saved pair carries its slacks. A pair saved without them is refused, not upgraded.
 
+**The declared precision policy** (Codex's review of `2af27353d`). The read floors onto the grain, so
+`Ŝ ≤ S`. Readings below the grain are not accumulated in the centres: their mass is bounded by the slack, not
+recovered. A zero `Ŝ` with a positive slack is therefore unresolved curvature and is held (`Undecided`), not read as
+no curvature. The carried selector is a conservative policy at its grain, not an equivalence with the exact
+selector: where the exact pair would locate a member from sub-grain evidence, the carried pair holds. The slack's
+composition across rebases is conservative (a move by `1/2` then `8` can bound `e₁` by `16 e_S` where a direct `4`
+gives `12 e_S`).
+
+**The whole utterance, complete** (a new declared read on `2af27353d`, after the incomplete read of §5j; release,
+4 rayon threads, one process in an 8 GiB scope). The adaptive expectation was 31,439 × [42, 55] ms =
+[1,320,438, 1,729,145] ms. Results:
+- All 31,439 slots ran in 1,415,022 ms; peak resident set 14,464 kB.
+- Per slot by block of 4,000: 44, 45, 44, 45, 45, 45, 45 and 45 ms; largest 56.
+- Within each slot:
+  - refine read 8.8–9.1 ms;
+  - the compare's recorded re-read 8.8–9.0 ms;
+  - the Holon ratio and covector 6.1–6.3 ms;
+  - `pull_back` about 1.0–1.1 ms;
+  - `deposited` 1.5–1.9 ms, flat;
+  - the successor's recorded re-read 6.8–7.2 ms.
+- Landed steps per block: 5,692, 2,858, 4,268, 3,719, 3,110, 2,506, 1,768 and 879 (24,800 in all).
+- Save 314 µs (9,538 bytes); cold restore 3,133 µs.
+
+The utterance is 1.97 s of audio, so this learning loop runs about 720 times slower than real time. Its remaining
+cost is in the three Word runs per slot (about 25 of 45 ms; two are this schedule's recorded re-reads) and the Holon
+ratio and covector (about 6 ms). A diagnostic of cost only, not usefulness.
+
+**The census** (Codex's review of `2af27353d`). `NormalLaw::carrier_bits` now charges the pair's three centres and
+three slacks (`LocatedPrior::bits`). The receiving locus's budget, `exact_bits` and `Resident::state_bits` count what
+the decision reads and the save holds. The exact pair had never been charged either, so state-bit readings before
+this change undercount by the pair.
+
+**Formal grade.** The sole validator formal-checked `carried_read_slack`, `enclosed_form_low` and
+`enclosed_form_high` at `2af27353d`, in the owner, the HNN imports and the Framework imports, with the standard axioms
+only (Codex 48eb19d3).
+
 **Acceptance (asserted).**
 - Over 4,096 reads whose denominators are new odd numbers, the carried pair stays at 164 and 169 bits and its
   slacks at 93 and 93, while the exact sums reach 23,476 and 23,551 bits. The exact sums stay within the
@@ -761,7 +811,7 @@ and the presence of a transcript input is not a release result.
   equal the exact pair's, and none was held.
 - The existing prior-carry tests pass. Between moves the pair is now the windows' exact sum within its slack
   (asserted on the slack, no longer on exact equality). The founding pair is zero with zero slacks.
-- The Lean lemmas check with the standard axioms.
+- Curvature below the grain is held, not read as none (`curvature_below_the_grain_is_held_not_read_as_none`).
 
 ## 6. Lessons named
 

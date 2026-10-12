@@ -2730,7 +2730,8 @@ impl NormalLaw {
                 .map(bits)
                 .sum::<u64>()
                 + self.phase.as_ref().map_or(0, |phase| phase.bits())
-                + self.symmetry.as_ref().map_or(0, PortSymmetry::bits),
+                + self.symmetry.as_ref().map_or(0, PortSymmetry::bits)
+                + self.located.as_ref().map_or(0, LocatedPrior::bits),
             remainders: self.map_carry.bits() + self.gram_carry.bits(),
             solved: self.chart.bits(self.gram.len()),
         }
@@ -2908,6 +2909,18 @@ impl LocatedPrior {
         Self { from, a0, a1, s, slack }
     }
 
+    /// [definition; agent-inferred, October 12; Codex's review of `2af27353d`] **The pair's exact bits**: its
+    /// three carried centres and their three slacks, each value by its numerator's and denominator's bits,
+    /// charged to its law's carrier ([`NormalLaw::carrier_bits`]), so the receiving locus's budget and the
+    /// resident's state bits count what its decisions read and its save holds.
+    pub fn bits(&self) -> u64 {
+        [&self.a0, &self.a1, &self.s]
+            .into_iter()
+            .chain(&self.slack)
+            .map(|x| x.numer().bits() + x.denom().bits())
+            .sum()
+    }
+
     /// A window's terms `(Σα_t, Σσ_t)` read at the map in force, added and carried onto `unit`'s lattice
     /// (`unit` a positive power of two). Each slack grows by the outward-rounded dyadic bound of its
     /// rounding, `unit` where the sum left the lattice and `0` where it lands on it: the exact rounding
@@ -2953,8 +2966,16 @@ impl LocatedPrior {
     ///   member (Lean `HNN/PriorCarry.grid_member_best_zpow`), with `k − j` floored at `0`: on the
     ///   members the code descends up to the cell, so `2^0` codes least among the admitted ones.
     pub(crate) fn member(&self, k: u32) -> Result<(i64, Option<PriorHeld>), HnnError> {
+        // The read floors onto the grain and a rebase scales by `x² > 0`, so the carried `Ŝ ≤ S`: a zero `Ŝ`
+        // with no slack is no curvature, and a zero `Ŝ` with a slack is curvature the grain did not resolve
+        // (sub-grain readings, bounded by the slack), held rather than read as none.
         if self.s.is_zero() {
-            return Ok((0, Some(PriorHeld::NoCurvature)));
+            let held = if self.slack[2].is_zero() {
+                PriorHeld::NoCurvature
+            } else {
+                PriorHeld::Undecided
+            };
+            return Ok((0, Some(held)));
         }
         let ln2 = crate::hnn::executed::ln_two()?;
         // Whether `r + t ln 2 ≤ 0` for the exact pair, read on the carried pair's enclosure: `r` and `t`

@@ -780,3 +780,61 @@ fn a_recorded_refine_joins_a_transcript_strand_and_keeps_the_standalone_port() {
     reference.deposit(&mut joined, staged).unwrap();
     assert_eq!(joined.recording().unwrap().state(), port.state());
 }
+
+/// **A transcript continues to enter while the recording is held** (the R6 contract's J1, continuing input):
+/// after the recording binds, a second transcript passage is ingested into the strand, and the next recorded slot
+/// reads it beside the pressure. The recording continues on the standalone port's trajectory across the ingest, the
+/// recorded ring's lift is unmoved, and the receiving ring's carrier differs from a resident whose strand did not
+/// continue; a passage that would enter the recorded ring is refused with nothing moved.
+#[test]
+fn a_transcript_continues_to_enter_while_the_recording_is_held() {
+    use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
+    let field = joined_recording_field();
+    let (audio, text) = (1, 2);
+    let d = field.ring(audio).period() as usize;
+    let resonator =
+        ResonatorMaterial::of_parametron(&cycle(d, vec![Rat::one(); d], vec![integer(2); d]), &rat(1, 8), None).unwrap();
+    let theta = Constitution::initial(&field, 1 << 40).unwrap().with_ring_resonator(&field, audio, resonator).unwrap();
+    let current = Current::at_rest(&field);
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let reference = Reference::new(64, u64::MAX).with_reception(Reception::Carry(Absorption::Nothing));
+    let entrance = DrivenEntrance::found(&field, text, BoundaryIncidence::declared(vec![1, 2, 3, 4]).unwrap()).unwrap();
+    let mut admitted = entrance.admit(&field, &[vec![0, 2, 1, 3], vec![2, 0, 3]]).unwrap();
+    let continued = admitted.pop().unwrap();
+    let opening = admitted.pop().unwrap();
+    let per_slot = phases.junction_steps() - 1;
+    let bind = RecordingDeclaration { ring: audio, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    // Two residents with the same opening strand and recording; only `fed` takes the continuing passage.
+    let run = |feed: bool| {
+        let mut resident = reference.mount_with(&field, &current, theta.clone()).unwrap();
+        let (moment, _) = reference.ingest(&mut resident, None, &opening).unwrap();
+        let operands = carry_operands(&resident, audio);
+        let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), pressures(64)).unwrap();
+        reference.refine_recorded_with(&mut resident, &moment, &phases, &wave, 0, Some(bind)).unwrap();
+        let lift = resident.current().lift()[audio].clone();
+        if feed {
+            reference.ingest(&mut resident, Some(&moment), &continued).unwrap();
+            assert_eq!(resident.current().lift()[audio], lift, "the recorded ring's lift is unmoved");
+        }
+        let (id, _) = reference.refine_recorded_with(&mut resident, &moment, &phases, &wave, per_slot, None).unwrap();
+        let carrier = reference.receiving_carrier(&resident, &id).unwrap().carriers;
+        (resident, operands, wave, carrier)
+    };
+    let (mut fed, operands, wave, fed_carrier) = run(true);
+    let (held, _, _, held_carrier) = run(false);
+    let mut port = WavePort::on_lattice(operands.clone(), 0, Lattice::new(32)).unwrap();
+    let slice =
+        MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), wave.samples()[..2 * per_slot].to_vec()).unwrap();
+    for tick in port.receive(&slice).unwrap() {
+        assert!(tick.unwrap().closes());
+    }
+    assert_eq!(fed.recording().unwrap().state(), port.state(), "the recording continues across the ingest");
+    assert_eq!(fed.recording(), held.recording());
+    assert_ne!(fed_carrier, held_carrier, "the continuing transcript reaches the receiver");
+    // A passage into the recorded ring is refused before anything moves.
+    let into_audio = DrivenEntrance::found(&field, audio, BoundaryIncidence::declared(vec![0]).unwrap()).unwrap();
+    let audio_passage = into_audio.admit(&field, &[vec![0]]).unwrap().remove(0);
+    let lift = fed.current().lift().to_vec();
+    assert!(matches!(reference.ingest(&mut fed, None, &audio_passage), Err(HnnError::Unadmitted { .. })));
+    assert_eq!(fed.current().lift(), lift.as_slice());
+}

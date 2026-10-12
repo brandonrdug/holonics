@@ -594,3 +594,27 @@ fn a_sign_the_carried_slack_does_not_decide_holds_the_prior() {
     let narrow = LocatedPrior::from_parts(3, integer(1), integer(-2), integer(1), [rat(1, 1024), Rat::zero(), Rat::zero()]);
     assert_eq!(narrow.member(3).unwrap(), (want, exact_held), "a narrow slack decides as the exact pair");
 }
+
+/// **Curvature below the grain is held, not read as none** (Codex's review of `2af27353d`): readings of a quarter and
+/// an eighth of the grain leave the carried `Â₀ = Ŝ = 0` with slacks of one grain per read. The exact pair has
+/// `A₀/S = 2` and would locate a member, so the carried member holds (`Undecided`), and never reads the unresolved
+/// curvature as `NoCurvature`. The declared precision policy: sub-grain mass is bounded by the slack, not recovered.
+#[test]
+fn curvature_below_the_grain_is_held_not_read_as_none() {
+    let unit = Lattice::new(40).unit();
+    let mut carried =
+        LocatedPrior::from_parts(3, Rat::zero(), Rat::zero(), Rat::zero(), std::array::from_fn(|_| Rat::zero()));
+    let (mut a0, mut s) = (Rat::zero(), Rat::zero());
+    for _ in 0..64 {
+        let terms = (&unit / integer(4), &unit / integer(8));
+        a0 += &terms.0;
+        s += &terms.1;
+        carried.read(&terms, &unit);
+    }
+    let (_, ca0, _, cs, slack) = carried.parts();
+    assert!(ca0.is_zero() && cs.is_zero() && !slack[2].is_zero());
+    let exact = LocatedPrior::from_parts(3, a0, Rat::zero(), s, std::array::from_fn(|_| Rat::zero()));
+    let (j, held) = exact.member(3).unwrap();
+    assert!(held.is_none() && j != 0, "the exact pair locates a member");
+    assert_eq!(carried.member(3).unwrap(), (0, Some(PriorHeld::Undecided)), "the unresolved curvature holds");
+}
