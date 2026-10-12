@@ -6,7 +6,12 @@
 //! target phases (version 3, October 10: the prior certificate reads its phase excess against
 //! them; a version 2 passage is refused, not upgraded). Version 4 (October 10): the aeon carries
 //! its contiguous encoded suffix since its last forward-only residual (the departure record §15, B0);
-//! a version 3 passage is refused, not upgraded.
+//! a version 3 passage is refused, not upgraded. Version 5 (October 12, M7): a resident holding a
+//! recording saves its continuing point (the recording carry's ring, coordinate, clock, port lattice,
+//! state and remainders) and its arrival's recorded passage (the recording opening, the pressure one
+//! Word consumed and the producing end carry); the carries' resonator operands are not saved but rebuilt
+//! at the restored constitution, current and charts, as the next recorded Word builds them. A version 4
+//! passage is refused, not upgraded.
 //! Arrived is a bounded contemporary operand, not a history or a frozen material cut.
 //! Immediate close, or ingest then close without another compare, may read it.
 //!
@@ -16,13 +21,14 @@
 
 use super::*;
 use crate::aeon::EnclosedBalance;
-use crate::hnn::constitution::ContinuingState;
+use crate::hnn::constitution::{ContinuingState, Lattice};
 use crate::hnn::state_text::{Next, counted, keyed, refused, value, values};
 
 impl Resident {
     /// Save between windows, refusing open pending/staged handles and multiple open moments. A passage is retained even when no moment is open.
     pub fn continuing_state(&self, ring: usize) -> Result<ContinuingState, HnnError> {
-        self.admit_exact_current()?;
+        // A held recording saves its continuing point (version 5).
+        self.admit_recorded_current()?;
         if self.receiving_chart.is_some() {
             return refused("a receiving codec chart whose passage serialization is not admitted");
         }
@@ -36,7 +42,7 @@ impl Resident {
             return refused("an exhausted resident handle counter");
         }
         let mut s = String::new();
-        line(&mut s, "resident-passage", [4]);
+        line(&mut s, "resident-passage", [5]);
         line(&mut s, "opens", [match self.opens {
             Opens::AtRest => "rest",
             Opens::OnMotion => "motion",
@@ -72,8 +78,10 @@ impl Resident {
                 line(&mut s, "target-branch", [&comparison.anchors().branch]);
                 line(&mut s, "target-phases", &comparison.anchors().phases);
                 write_opening(&mut s, &arrived.opening);
+                write_recorded_passage(&mut s, arrived.recorded.as_ref());
             }
         }
+        write_recording(&mut s, "recording", self.recording.as_ref());
         Ok(self.constitution.continuing_state(ring)?
             .with_carry(self.carried.clone()).with_passage(Some(s)))
     }
@@ -138,6 +146,20 @@ impl Resident {
         let charts = Charts::read(next("the charts")?, &mut next)?;
         let address = self.address.clone()
             .continued(next("the address register")?, &mut next)?;
+        // A restored recording carry's resonator operands: the ones the next recorded Word opens with at
+        // the restored constitution, current and charts, its recorded ring on the exact law as a bound
+        // recording runs it (`Word::open_received_recorded`, `Operands::exact_resonator`).
+        let restored_current = current.clone();
+        let operands_for = |ring: usize| -> Result<crate::hnn::ring::ResonatorOperands, HnnError> {
+            crate::hnn::propagation::Operands::at_cut_charted(
+                &field,
+                &self.constitution,
+                &restored_current,
+                &mut charts.clone(),
+            )?
+            .exact_resonator(ring)
+            .cloned()
+        };
         let arrived = match keyed(next("the arrived operand")?, "arrived", "the arrived operand")?.as_slice() {
             ["none"] => None,
             ["some"] => {
@@ -167,16 +189,20 @@ impl Resident {
                     return refused("the arrived target phases against their targets");
                 }
                 let anchors = TargetPhases { branch, phases };
-                // A resident holding a recording is refused at save (its continuing point has no
-                // serialization yet), so a restored arrival is an unrecorded one.
+                let opening = read_word_opening(&field, &mut next)?;
+                let recorded = read_recorded_passage(&mut next, &operands_for)?;
                 Some(Arrived {
                     comparison: ArrivedComparison::restored(ratio, targets, anchors),
-                    opening: read_word_opening(&field, &mut next)?,
-                    recorded: None,
+                    opening,
+                    recorded,
                 })
             }
             _ => return refused("the arrived operand"),
         };
+        let recording = read_recording(&mut next, "recording", &operands_for)?;
+        if arrived.as_ref().is_some_and(|arrived| arrived.recorded.is_some()) && recording.is_none() {
+            return refused("a recorded arrival without the recording it continued");
+        }
         if next("the passage's end").is_ok() {
             return refused("the passage's end");
         }
@@ -196,6 +222,7 @@ impl Resident {
         self.address = address;
         self.admitted = admitted;
         self.arrived = arrived;
+        self.recording = recording;
         Ok(self)
     }
 }
@@ -206,8 +233,8 @@ fn read_opening<'a>(
 ) -> Result<(Current, Vec<ReceivingPhases>, Opens), HnnError> {
     let version: Vec<u64> = counted(next("the resident passage version")?,
         "resident-passage", 1, "the resident passage version")?;
-    if version[0] != 4 {
-        return refused("the resident passage version (expected 4)");
+    if version[0] != 5 {
+        return refused("the resident passage version (expected 5)");
     }
     let opens = match keyed(next("the declared opening")?, "opens", "the declared opening")?.as_slice() {
         ["rest"] => Opens::AtRest,
@@ -256,6 +283,124 @@ fn read_word_opening<'a>(field: &Field, next: Next<'_, 'a>) -> Result<WordOpenin
         return refused("the arrived carry against the field's shape");
     }
     Ok(WordOpening::Received { carry, absorption })
+}
+
+/// A recording carry's saved lines under `key`: `none`, or its ring, coordinate, clock and port lattice
+/// (`-`: the exact law), then its state and its remainders.
+fn write_recording(s: &mut String, key: &str, carry: Option<&crate::hnn::word::RecordingCarry>) {
+    let Some(carry) = carry else {
+        line(s, key, ["none"]);
+        return;
+    };
+    line(s, key, [
+        carry.ring().to_string(),
+        carry.coordinate().to_string(),
+        carry.ticks().to_string(),
+        carry.lattice().map_or_else(|| "-".to_string(), |lattice| lattice.exponent().to_string()),
+    ]);
+    let [u, w] = carry.state();
+    line(s, "recording-displacement", u);
+    line(s, "recording-velocity", w);
+    let remainders = carry.remainders();
+    line(s, "recording-rate-remainder", &remainders.rate);
+    line(s, "recording-displacement-remainder", &remainders.state[0]);
+    line(s, "recording-velocity-remainder", &remainders.state[1]);
+}
+
+fn read_recording<'a>(
+    next: Next<'_, 'a>,
+    key: &'static str,
+    operands_for: &dyn Fn(usize) -> Result<crate::hnn::ring::ResonatorOperands, HnnError>,
+) -> Result<Option<crate::hnn::word::RecordingCarry>, HnnError> {
+    let what = "a saved recording carry";
+    let words = keyed(next(what)?, key, what)?;
+    let (ring, coordinate, ticks, lattice) = match words.as_slice() {
+        ["none"] => return Ok(None),
+        [ring, coordinate, ticks, lattice] => (
+            value::<usize>(Some(ring), what)?,
+            value::<usize>(Some(coordinate), what)?,
+            value::<usize>(Some(ticks), what)?,
+            match *lattice {
+                "-" => None,
+                exponent => Some(Lattice::new(value::<u32>(Some(&exponent), what)?)),
+            },
+        ),
+        _ => return refused(what),
+    };
+    let mut row = |key: &'static str| -> Result<Vec<Rat>, HnnError> {
+        values(&keyed(next(what)?, key, what)?, what)
+    };
+    let state = [row("recording-displacement")?, row("recording-velocity")?];
+    let remainders = crate::hnn::ring::ResonatorRemainders {
+        rate: row("recording-rate-remainder")?,
+        state: [row("recording-displacement-remainder")?, row("recording-velocity-remainder")?],
+    };
+    let operands = operands_for(ring)?;
+    let width = operands.width();
+    if coordinate >= width
+        || state.iter().chain(&remainders.state).chain([&remainders.rate]).any(|v| v.len() != width)
+    {
+        return refused("a saved recording carry against its ring's width");
+    }
+    Ok(Some(crate::hnn::word::RecordingCarry::restored(
+        ring, coordinate, ticks, lattice, operands, state, remainders,
+    )))
+}
+
+/// An arrival's recorded passage: `none`, or its opening (`bind` with its declaration, or `continue`
+/// followed by the carry it continued), the pressure one Word consumed with its port's admittance and
+/// hop, and the producing end carry.
+fn write_recorded_passage(s: &mut String, passage: Option<&RecordedPassage>) {
+    let Some(passage) = passage else {
+        line(s, "arrived-recorded", ["none"]);
+        return;
+    };
+    match &passage.opening {
+        RecordedOpening::Bind(bind) => line(s, "arrived-recorded", [
+            "bind".to_string(),
+            bind.ring.to_string(),
+            bind.coordinate.to_string(),
+            bind.lattice.map_or_else(|| "-".to_string(), |lattice| lattice.exponent().to_string()),
+        ]),
+        RecordedOpening::Continue(carry) => {
+            line(s, "arrived-recorded", ["continue"]);
+            write_recording(s, "arrived-recording-opening", Some(carry));
+        }
+    }
+    line(s, "arrived-pressure", [passage.pressure.admittance(), passage.pressure.hop()]);
+    line(s, "arrived-pressure-samples", passage.pressure.samples());
+    write_recording(s, "arrived-recording-end", Some(&passage.end));
+}
+
+fn read_recorded_passage<'a>(
+    next: Next<'_, 'a>,
+    operands_for: &dyn Fn(usize) -> Result<crate::hnn::ring::ResonatorOperands, HnnError>,
+) -> Result<Option<RecordedPassage>, HnnError> {
+    let what = "an arrival's recorded passage";
+    let words = keyed(next(what)?, "arrived-recorded", what)?;
+    let opening = match words.as_slice() {
+        ["none"] => return Ok(None),
+        ["bind", ring, coordinate, lattice] => RecordedOpening::Bind(RecordingDeclaration {
+            ring: value(Some(ring), what)?,
+            coordinate: value(Some(coordinate), what)?,
+            lattice: match *lattice {
+                "-" => None,
+                exponent => Some(Lattice::new(value::<u32>(Some(&exponent), what)?)),
+            },
+        }),
+        ["continue"] => RecordedOpening::Continue(
+            read_recording(next, "arrived-recording-opening", operands_for)?
+                .ok_or(HnnError::ContinuingState { what })?,
+        ),
+        _ => return refused(what),
+    };
+    let port: Vec<Rat> = values(&keyed(next(what)?, "arrived-pressure", what)?, what)?;
+    let [admittance, hop] = <[Rat; 2]>::try_from(port).map_err(|_| HnnError::ContinuingState { what })?;
+    let samples: Vec<Rat> = values(&keyed(next(what)?, "arrived-pressure-samples", what)?, what)?;
+    let pressure = crate::hnn::wave::MatchedWave::new(admittance, hop, samples)?;
+    let end = read_recording(next, "arrived-recording-end", operands_for)?
+        .ok_or(HnnError::ContinuingState { what })?;
+    Ok(Some(RecordedPassage { opening, pressure, end }))
 }
 
 fn line<T: ToString>(s: &mut String, key: &str, values: impl IntoIterator<Item = T>) {

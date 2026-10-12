@@ -208,3 +208,16 @@ shape; the suite and the final module read ran on the committed source.
 | the gain landing (`gains/landing_read.txt`, after `69e01d1ac`; tests only) | 600 s | 27,231 ms | 17 passed: the pumped free ring's 4 gains are asserted held by the pumped reach; the unpumped free ring's stiffness gain lands, `1 → 129/128`, through the recorded successor, and the later recorded face moves against the no-deposit counterfactual at the same recording point |
 
 The landing commit changes tests only (the library source is `69e01d1ac`'s), so its suite is not rerun.
+
+## M7: the recorded resident's cold restore (record §5i; development reads; filtered excerpts)
+
+| Read | Deadline | Measured wall | Result |
+|---|---|---|---|
+| recording, enforcement, executed and passage modules (`m7_cold_restore/modules_read.txt`) | 600 s | 44,169 ms | 33 passed, with the cold restore asserted (recording point, exact state bits, next faces, deposit, second save) |
+| gate 1 (`m7_cold_restore/gate_tail.txt`) | 900 s | 25,616 ms | ok |
+| full lib suite (`m7_cold_restore/suite.txt`) | 2,700 s | 671,387 ms | 1,383 passed, 0 failed, 1 ignored |
+
+A first restore rebuilt the carry's operands on the charted solve. The asserted equality refused it, because a
+bound recording runs its ring exact. The restore now rebuilds through `exact_resonator`, as binding does.
+Changed test families: the held-recording test now asserts that save refuses an open pending slot (save
+admits a held recording); one new test.

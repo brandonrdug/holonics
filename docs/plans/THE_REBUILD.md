@@ -116,8 +116,12 @@ The immediate order, recovered with Claude from the current acoustic and paired 
    and unloaded receiver. It consumes element/receiving returns, not free-resonator adaptation,
    so pumped certification is not an automatic serial prerequisite. A loaded declaration enters
    that path only when its measured capability requires it.
-5. Serialize `RecordingCarry` in the existing continuing state and cold restore the admitted future,
-   preserving the participating current, material, remainders, phase and clock.
+5. RecordingCarry numeric cold continuation is accepted at e72911316 on a matched supplied Field
+   and owner-produced supported checkpoints: fresh occurrence, restored point/bits, next faces and
+   receiving-map publication. Full Field is supplied externally; this is not physical identity,
+   arbitrary packet authentication, full Constitution equality or an all-future quotient.
+   [Scope and evidence](../../research/records/receipts/2026-10-12-recording-cold-local-integration/README.md).
+   Broader participating World/held variation and unsupported states remain refused.
 6. Measure one prepared paired utterance on this real path before a larger run: listening and learning
    time, exact retained/working bits and peak RSS. Initial offline learning and a declared reduced
    coordinate family keep their own scope; real-time learning needs its measured realization.

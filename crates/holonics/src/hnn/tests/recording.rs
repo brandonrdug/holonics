@@ -364,7 +364,8 @@ fn a_held_recording_refuses_the_consumers_without_its_transport() {
     )
     .unwrap();
     assert!(matches!(reference.refine(&mut resident, &moment, &phases), Err(HnnError::Unadmitted { .. })));
-    assert!(matches!(resident.continuing_state(phases.ring()), Err(HnnError::Unadmitted { .. })));
+    // A held recording is saved (M7), but not with an open pending slot.
+    assert!(resident.continuing_state(phases.ring()).is_err(), "an open pending slot is not saved");
     // The W_phys read of the slot stays available.
     assert!(reference.receiving_carrier(&resident, &id).is_ok());
 }
@@ -619,4 +620,66 @@ fn a_recorded_compare_reads_zero_gains_where_its_receiver_cannot_see_them() {
     let pull = pulls.iter().find(|pull| pull.ring == free).expect("the free loaded ring's gains return");
     assert!(pull.gains.iter().all(Zero::is_zero), "an unseen gain's gradient is exactly zero");
     assert!(pull.energy.iter().take(3).all(|energy| !energy.is_zero()), "its window features are nonzero");
+}
+
+/// **A recorded resident restores cold and continues its recording exactly** (the ring columns record §5i,
+/// M7): saved after a recorded compare and deposit, its passage carries the recording's continuing point and
+/// the arrival's recorded passage. Mounted from the saved text on a fresh occurrence, it holds the same
+/// recording point and exact state bits, and its next recorded slot reads the same faces, continues to the
+/// same recording point, and compares and deposits to the same constitution as the uninterrupted resident.
+#[test]
+fn a_recorded_resident_restores_cold_and_continues_its_recording_exactly() {
+    use crate::hnn::constitution::ContinuingState;
+    let field = chain();
+    let (declared, ring) = recorded(&field);
+    let theta = Constitution::initial(&field, 1 << 40)
+        .unwrap()
+        .with_ring_resonator(&field, ring, declared.resonators[ring].clone().unwrap())
+        .unwrap();
+    let current = Current::at_rest(&field);
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let reference = Reference::new(64, u64::MAX).with_reception(Reception::Carry(Absorption::Nothing));
+    let mut resident = reference.mount_with(&field, &current, theta.clone()).unwrap();
+    let resonator = carry_operands(&resident, ring);
+    let wave = MatchedWave::new(resonator.admittance().clone(), resonator.hop().clone(), pressures(64)).unwrap();
+    let bind = RecordingDeclaration { ring, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    let per_slot = phases.junction_steps() - 1;
+    let classes: Vec<usize> = (0..phases.aperture()).map(|k| k % 2).collect();
+    let target = super::support::encoded(&field, &classes);
+    let (id, _) = reference.refine_recorded(&mut resident, &phases, &wave, 0, Some(bind)).unwrap();
+    let (staged, _) = reference.compare(&mut resident, id, &target).unwrap();
+    reference.deposit(&mut resident, staged).unwrap();
+    let text = resident.continuing_state(field.sources()[0]).unwrap().to_text();
+    let state = ContinuingState::from_text(&text).unwrap();
+    let mut restored = reference.mount_continued(&field, &current, theta, &state).unwrap();
+    assert_ne!(restored.occurrence(), resident.occurrence());
+    assert_eq!(restored.recording(), resident.recording(), "the recording's continuing point is restored");
+    assert_eq!(restored.state_bits(), resident.state_bits(), "the restored state's exact bits");
+    assert_eq!(restored.constitution().commit(), resident.constitution().commit());
+    // Both continue the recording: the same faces and the same recording point.
+    let (next, read) = reference.refine_recorded(&mut resident, &phases, &wave, per_slot, None).unwrap();
+    let (restored_next, restored_read) =
+        reference.refine_recorded(&mut restored, &phases, &wave, per_slot, None).unwrap();
+    assert_eq!(read.forward.present(), restored_read.forward.present(), "the next recorded slot's faces");
+    assert_eq!(restored.recording(), resident.recording());
+    // And the comparison and deposit continue alike.
+    let (staged, _) = reference.compare(&mut resident, next, &target).unwrap();
+    reference.deposit(&mut resident, staged).unwrap();
+    let (staged, _) = reference.compare(&mut restored, restored_next, &target).unwrap();
+    reference.deposit(&mut restored, staged).unwrap();
+    assert_eq!(
+        crate::hnn::field::FieldMaterial::receiving_map(restored.constitution(), phases.ring()),
+        crate::hnn::field::FieldMaterial::receiving_map(resident.constitution(), phases.ring()),
+        "the same published receiving map"
+    );
+    assert_eq!(restored.recording(), resident.recording());
+    // A second save: its arrival continued a carry (the `continue` opening), and the restore keeps it.
+    let state = ContinuingState::from_text(&restored.continuing_state(field.sources()[0]).unwrap().to_text()).unwrap();
+    let opening = Constitution::initial(&field, 1 << 40)
+        .unwrap()
+        .with_ring_resonator(&field, ring, declared.resonators[ring].clone().unwrap())
+        .unwrap();
+    let again = reference.mount_continued(&field, &current, opening, &state).unwrap();
+    assert_eq!(again.recording(), restored.recording());
+    assert_eq!(again.state_bits(), restored.state_bits());
 }

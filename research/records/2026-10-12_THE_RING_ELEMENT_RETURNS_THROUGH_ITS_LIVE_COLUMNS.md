@@ -610,6 +610,29 @@ both rings' resonators unpumped, so they are certified passive and no pumped rea
 - A gain whose modes the receiver does not read returns exactly zero, as it must: that is the receiver's
   kernel, not a defect.
 
+## 5i. M7: a recorded resident restores cold and continues its recording
+
+**The law.** The resident passage's version 5 saves a held recording's continuing point. That is the
+recording carry's ring, coordinate, clock, port lattice, state and remainders. The passage also saves the
+arrival's recorded passage: the recording opening (a bind declaration, or the carry it continued), the
+pressure one Word consumed, and the producing end carry. The carries' resonator operands are not saved:
+the restore rebuilds them at the restored constitution, current and charts. The recorded ring runs on the
+exact law, as a bound recording runs it (`Operands::at_cut_charted`, then `exact_resonator`). A version 4
+passage is refused, not upgraded. Save admits a held recording (`admit_recorded_current`); it still refuses
+an open pending slot or staged deposit.
+
+**Acceptance (asserted;** `a_recorded_resident_restores_cold_and_continues_its_recording_exactly`**).** The
+resident is saved after a recorded compare and deposit, so its arrival carries a bound recorded passage. It
+is mounted from the saved text on a fresh occurrence, and the restored resident:
+- holds the same recording point and the same exact state bits and commit;
+- reads the next recorded slot's faces equal to the uninterrupted resident's, at the same recording point;
+- compares and deposits that slot to the same published receiving map;
+- saves again with an arrival whose opening continued a carry, and restores to the same recording point
+  and state bits.
+
+**What this does not claim.** The restore keeps the whole admitted state named above. It is not a
+retention quotient, and it says nothing about an open pending slot (refused at save).
+
 ## 6. Lessons named
 
 Recorded failures this work could repeat:

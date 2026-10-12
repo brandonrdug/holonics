@@ -45,7 +45,11 @@ are accepted in their consuming scopes: same recorded source at the successor, c
 context, actual receiving-map movement and later changed face. The original zero-drive
 successor failure remains source-withheld. Full-retention and useful-interface
 grades do not follow. The known-operator sweep is joined with its separate development evidence. Only its swept
-costate is state-sized. The gain return is now separately accepted through69e01d1ac/2b44476e5. Its exact certified-passive
+costate is state-sized. [Recording cold continuation at e72911316](research/records/receipts/2026-10-12-recording-cold-local-integration/README.md)
+is accepted for authentic saves on a matched supplied Field/material, with fresh occurrence,
+numeric point/bits, next faces and receiving-map continuation asserted. Full physical identity,
+all-future retention and broad World serialization do not follow.
+The gain return is now separately accepted through69e01d1ac/2b44476e5. Its exact certified-passive
 fixture asserts gain movement and a later whole-deposit face change; the printed stiffness reading
 is1→129/128. Pumped gain rays remain held, C/D may carry remainders, and longer memory is not established.
 
