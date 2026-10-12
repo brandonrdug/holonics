@@ -85,3 +85,29 @@ gives the tree hash and blobs. The lane was one 8 GiB scope with 5 build jobs an
 - The resource counters bound the retained columns and final matrices. They do not bound the opening basis's
   intermediate exact bits, and the declared ratio extent is not a whole transient-memory cap (review note).
 - The opening basis is allocated before the extent and column-tick checks; the next pin moves it after them.
+
+## Pin 2b′: the live Word's typed readers and explicit receipts; the control reaches publication
+
+The evidence pin is `29e104d53` (parent `5d08c0cda`), with a clean tree. The lane was one 8 GiB scope with 5 build jobs
+and 4 test threads, from 01:31:57 to 01:42:37 UTC.
+
+| Unit | Projection | Deadline | Wall (ms) | Outcome |
+|---|---|---|---|---|
+| gate | ≤ 69,229 | 300 s | 46,853 | exit 0 (`gate_tail.txt`) |
+| lib suite | ≤ 553,941 | 900 s | 470,733 (peak 1,762,128 KiB) | 1372 passed, 0 failed, 1 ignored (`suite.log`) |
+| test builds | ≤ 26,343 | 600 s | 26,833 | exit 0 |
+| 8 quick integration binaries | each ≤ 114,148 | 900 s each | 311 to 93,947 | all exit 0 (`it_*.log`) |
+
+`targeted_readings.log` holds the affected modules at this source: 40 passed, 0 failed, 56,834 ms with the build.
+They include:
+- `a_live_word_reads_as_the_recording_word_and_keeps_no_record`, which covers the deposit, the ended carry, and
+  `forward`'s refusal with count, clock, change and end compared before and after;
+- `the_live_word_publishes_as_the_recording_word`, which runs the native continuing consumer live and recording through
+  three publications and a later blind face, with every reading equal.
+
+**Review.**
+- The physics review accepted this source.
+- The API review withheld it on one residual: `Kept::as_slice` and `as_mut_slice` returned empty history for a
+  folded public receipt. 2b″ removes them.
+
+The test builds ran 26,833 / 26,343 of their earlier read, inside their deadline.
