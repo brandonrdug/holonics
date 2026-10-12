@@ -1,0 +1,18 @@
+{
+  "development_projection_ms": 630000,
+  "deadline_ms": 630000,
+  "basis": "Largest completed prior full-library491506ms plus complete changed-law development114373ms gives605879ms including duplicated build/stages. Fixed upper630000ms overallguard declaredbeforelaunch. Timing forecasts telemetry, no estimate-onlyunitabort. Source exact66b10/v14; unchanged Lean/CUDA/config,4threads. CostC4first; fullrunnernotlaunched.",
+  "compiler_jobs": 4,
+  "test_threads": 4,
+  "ceiling_bytes": 8589934592,
+  "source_commit": "66b10d720fd02770f45f29fe4ec52411de8f7019",
+  "base": "66b10d720fd02770f45f29fe4ec52411de8f7019",
+  "lease_inode": 55954599,
+  "exit": 0,
+  "source_unchanged": true,
+  "wall_ns": 496787946188,
+  "peak_bytes": 4337053696,
+  "children_maxrss_KiB": 3932528,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "6973f3e7c4cb862269c15091137f7cfd833d18a12612b476de07a375eb8996f9"
+}

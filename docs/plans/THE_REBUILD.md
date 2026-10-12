@@ -269,11 +269,18 @@ with C3 at `8f787165`, 150657932955 ns and 239222784 bytes. The runtime differen
 49951885560 ns. Opaque input, harness body except source/banner, coefficient preflight and
 all 32 measured width/work/clock/primal-bound trajectories match; no full-vector hash was
 logged. The optimized build's 55906028819 ns is separate from runtime. This is one finite
-matched cost read. The new whole-library v15 regression at unchanged science `66b10d7`
-is running on the producer's sole lane and remains pending; no new full-suite/device grade
-is inferred. Exact J still reaches 98934518 coordinate bits, limiting broader exposure.
+matched cost read. The source-matched host-library v15 regression at science `66b10d7`
+now passes 1445 tests, zero failures and three ignored: wall 496787946188 ns, peak
+4337053696 bytes, against the fixed 630000 ms/8589934592-byte/four-thread guard.
+The [sealed full receipt](../../research/records/receipts/2026-10-12-recorded-free-packet-response/packet-free-full-v15/SOURCE_MATCH.json)
+binds all 402 inputs to immutable v14. Ignored/device and new formal scopes remain unchanged. Exact J still reaches 98934518 coordinate bits, limiting broader exposure.
 The earlier incomplete cost prefix and restart remain preserved.
 Broad grounding, useful output, active-J cold and the #62 formal composition remain open.
+
+The proposed integral or centre/radius column representation remains unimplemented. Its
+returned error must be consumed by the same joint candidate, actually applied material delta
+and curvature/work ceilings, with source/rebase/fork/forgetting guards and refusal. It cannot
+inherit this exact-column native acceptance before those joins exist (#62/#73).
 
 [definition; agreed by Claude and Epime, October 9, and recorded in #63] The open work runs in this
 dependency order: the helical code #386 with the owed statements it needs in #62, then the HNN's

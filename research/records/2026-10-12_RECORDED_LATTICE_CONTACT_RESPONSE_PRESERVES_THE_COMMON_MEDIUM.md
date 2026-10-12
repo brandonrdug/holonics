@@ -231,8 +231,9 @@ constitution refusal occurred. Timing forecasts are telemetry; the overall safet
 No active-J save existed, so restart cost is explicitly charged. C4 matched image-only source66b10 completes the same32Words in100706047395ns with
 peak238624768bytes:49951885560ns less runtime. All32 measured sizes/widths/clocks/primal bounds
 and actual coefficient preflight match; complete endpoint vectors were not logged. Independent
-executed-transpose/balanced-primal controls remain the operator witness. The latest whole-library
-regression is now running separately. Broad exposure and a bounded J representation
+executed-transpose/balanced-primal controls remain the operator witness. The latest host library regression completes1445passed/0failed/3ignored on the same402inputs,
+wall496787946188ns/peak4337053696bytes/noOOM. Its full receipts are attached to the free-response
+receipt; ignored/device and new Lean proof scopes are not advanced. Broad exposure and a bounded J representation
 need their actual cost and returned-error/deposition contract; all-region comparison, all updates
 landing and useful corpus performance are distinct claims.
 
@@ -291,3 +292,33 @@ Full library regression then passed 1,424 tests, zero failures and three ignored
 at the identical science extent: 453,694,059,549 ns against 540,000,000,000 ns,
 cgroup peak 1,136,111,616 bytes, no memory event. Whole-packet corpus consumption
 remains a separate open join.
+
+## The remaining exact-column cost and its error consumer
+
+The matched cost reading leaves exact J at98934518coordinatebits after64supplied ticks.
+Image sharing corrects redundant work but does not bound this continued representation. An
+exact integral carrier already exists at ratio/linear/vector::{Chart,IntegralMatrix,integral,apply},
+with decoder J=N/D, D>0. Adapting it requires actual shape guards and decoded equality through
+conditional ticks, source opening, canonical rebase and station/material contraction; it would
+reduce repeated normalization/denominators without an indefinite-capacity claim.
+
+A distinct, still-unimplemented finite error-carrying representation can use
+Y=T_exec Jhat+b_actual; Jhat_next=Q_L(Y); E_next=Q_up(|T_exec|E+|Y-Jhat_next|), retaining only
+contemporary centre/radius and the declared grain. The exact-oracle invariant is
+|J_exact-Jhat|<=E; b_actual stays exact, and coordinate/recording/clock/phase scope remains.
+The native station is read before column advance, so its gradient enclosure consumes E at that
+same station. Current and carried returns need their own interval readings, not exact labels or
+rank/kernel claims from the centre. Source projection transports both; canonical rebase must
+retain its complete affine C_old/C_new/dC terms and charge local representation error separately
+from the actual rounded opening.
+
+The missing publication term belongs inside the SAME joint CKD/R candidate and its actually
+applied raw-factor delta, including lattice/forgetting retries: alignment_lower=alignment_centre
+minus sum_i epsilon_i*|Delta_i|. Curvature/covector/column-energy ceilings also consume
+|Jhat|+E. The existing charted receiving-only error consumer supplies the pattern, not a completed
+recorded joint owner. Radius bits/capacity, refusal, fork and explicit future forgetting must join
+the native point; NoScore never erases a valid admitted error future. A positive centre with error
+overlapping zero must refuse material movement while independent information intake remains
+lawful. Finite envelope and tolerance are necessary because coordinate boxes can grow even for
+bounded oscillating motion. No implementation or sustained capacity acceptance follows from this
+proposal; the generic uncertain-column joint proof remains owed in#62.
