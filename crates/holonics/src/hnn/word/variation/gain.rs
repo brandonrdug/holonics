@@ -616,6 +616,126 @@ mod tests {
         );
         assert!(response.select(&[true]).is_err());
     }
+    /// **The within-Word return is the forward response from zero columns, entry by entry** (the
+    /// return-columns record, pin 1). At each actual opening of the fixture (the Rest opening, then
+    /// the first Word's carry received under no absorption, which holds its momentum, and under
+    /// complete absorption, with the pumped resonators at their carried phases), a held variation
+    /// begun there has zero columns ([`HeldContactVariation::begin`]). Its live station response,
+    /// transposed onto the comparison's covector, must equal the reverse law's factor pullback
+    /// ([`crate::hnn::reference::compose_contact`] over [`Word::pull_back_full`]) at every raw C/K/D
+    /// coordinate of every unreleased contact, as exact rationals, with the same compared partition,
+    /// target phases, current and clock, under each nonempty compared partition of the stations. The
+    /// nonzero entries are counted so that the equality is not between zero returns. Equality at the
+    /// factor coordinates does not recover a form covector on a rank-deficient factor, and is not
+    /// claimed to.
+    #[test]
+    fn zero_columns_return_the_within_word_factor_pullback_entry_by_entry() {
+        let (field, theta, current) = fixture();
+        let phases =
+            ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+        let source = Arc::new(
+            SourceMoment::open(&field, &current)
+                .continued(&field, &current, 0, &[Some(0)])
+                .unwrap(),
+        );
+        let ops = Operands::exact_at_cut(&field, &theta, &current).unwrap();
+        let parameters = 12;
+        let budget = VariationBudget {
+            ratios: parameters * values(&EndChange::rest(&field, &ops)).count(),
+            bits: CAMPAIGN_ONE_BUDGET,
+            column_ticks: parameters * phases.junction_steps(),
+        };
+        let map = FieldMaterial::receiving_map(&theta, phases.ring()).unwrap();
+        // One Word from zero columns at `opening`: its forward pullback against the reverse law's,
+        // every coordinate; returns the Word's carry and the count of nonzero returned entries.
+        let check = |opening: WordOpening, carry: Option<&ReceptionCarry>, compared: [bool; 2]| {
+            let zero = HeldContactVariation::begin(&field, &theta, &current, carry, budget).unwrap();
+            let mut word =
+                Word::open_source_exact_received(&field, &theta, &current, source.clone(), &opening)
+                    .unwrap()
+                    .0;
+            let opened = zero.opened(&word).unwrap();
+            assert!(opened.iter().flat_map(values).all(Zero::is_zero), "zero columns at the opening");
+            let (_, response) = zero
+                .run_with_station_response(&mut word, &opened, &phases, zero.station_response_budget())
+                .unwrap();
+            let reads = phases
+                .epochs()
+                .map(|t| {
+                    phases
+                        .read(&field, &theta, &current, word.anchor(t, phases.ring()).unwrap())
+                        .unwrap()
+                })
+                .collect::<Vec<_>>();
+            let ratio = HolonRatio::compare_partition(
+                Faces::of_reads(&reads, phases.grain()).unwrap(),
+                &[0, 1],
+                &TargetPhases {
+                    branch: BigInt::from(0),
+                    phases: vec![Rat::zero(), rat(1, 2)],
+                },
+                &compared,
+            )
+            .unwrap();
+            let covector = ratio.covector().unwrap();
+            let forward = response.pullback(&covector).unwrap();
+            let support = word.native_source.as_ref().unwrap().3.clone();
+            let diamond = Diamond::opened(&field, &phases, &support);
+            let carry_out = word.reception_end().unwrap();
+            let (back, _) = word
+                .pull_back_full(&covector, map, &current.lift()[phases.ring()], &phases)
+                .unwrap();
+            let pulls = (0..field.contacts().len())
+                .map(|a| {
+                    crate::hnn::reference::compose_contact(
+                        &field,
+                        &theta,
+                        &back,
+                        &diamond,
+                        &|locus| diamond.retains(&field, locus),
+                        current.lift(),
+                        field.step(),
+                        a,
+                    )
+                    .unwrap()
+                    .1
+                })
+                .collect::<Vec<_>>();
+            assert_eq!(response.coordinates.len(), parameters);
+            for (j, coordinate) in response.coordinates.iter().enumerate() {
+                let pull = &pulls[coordinate.contact];
+                let factor = [&pull.storage, &pull.stiffness, &pull.dissipation][coordinate.family];
+                assert_eq!(
+                    &forward[j],
+                    factor.get(coordinate.row, coordinate.column).unwrap(),
+                    "coordinate {coordinate:?} at {opening:?} under {compared:?}"
+                );
+            }
+            let nonzero = forward.iter().filter(|x| !x.is_zero()).count();
+            let kind = match &opening {
+                WordOpening::Rest => "Rest".to_string(),
+                WordOpening::Received { absorption, .. } => format!("Received ({absorption:?})"),
+            };
+            println!("within-Word return at {kind} under {compared:?}: {nonzero} of {parameters} entries nonzero");
+            (carry_out, nonzero)
+        };
+        // Every nonempty compared partition of the two stations, at every opening.
+        let masks = [[true, false], [false, true], [true, true]];
+        let carry = check(WordOpening::Rest, None, [true, true]).0;
+        for compared in masks {
+            let (_, rest) = check(WordOpening::Rest, None, compared);
+            assert!(rest > 0, "the Rest opening returns a nonzero within-Word covector");
+            for absorption in [Absorption::Nothing, Absorption::Complete] {
+                let opening = WordOpening::Received {
+                    carry: carry.clone(),
+                    absorption,
+                };
+                let (_, received) = check(opening, Some(&carry), compared);
+                assert!(received > 0, "the received opening returns a nonzero within-Word covector");
+            }
+        }
+    }
+
     /// **The live columns equal the columns advanced from the recorded ticks, exactly.** Each Word
     /// runs once with its columns advancing in the live tick ([`HeldContactVariation::run_live`]).
     /// The control then advances the same opening through the Word's recorded ticks

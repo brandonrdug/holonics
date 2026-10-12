@@ -1,0 +1,36 @@
+   Compiling holonics v0.1.0 (<worktree>/crates/holonics)
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4186:5
+     |
+4186 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4198:1
+     |
+4198 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: `holonics` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.07s
+     Running unittests src/lib.rs (.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 3 tests
+within-Word return at Rest under [true, true]: 12 of 12 entries nonzero
+within-Word return at Rest under [true, false]: 9 of 12 entries nonzero
+within-Word return at Received (Nothing) under [true, false]: 9 of 12 entries nonzero
+test hnn::word::variation::gain::tests::forward_station_rows_match_the_full_current_and_delayed_adjoint ... ok
+within-Word return at Received (Complete) under [true, false]: 9 of 12 entries nonzero
+test hnn::word::variation::gain::tests::the_live_columns_equal_the_columns_advanced_from_the_recorded_ticks ... ok
+within-Word return at Rest under [false, true]: 12 of 12 entries nonzero
+within-Word return at Received (Nothing) under [false, true]: 12 of 12 entries nonzero
+within-Word return at Received (Complete) under [false, true]: 12 of 12 entries nonzero
+within-Word return at Rest under [true, true]: 12 of 12 entries nonzero
+within-Word return at Received (Nothing) under [true, true]: 12 of 12 entries nonzero
+within-Word return at Received (Complete) under [true, true]: 12 of 12 entries nonzero
+test hnn::word::variation::gain::tests::zero_columns_return_the_within_word_factor_pullback_entry_by_entry ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1367 filtered out; finished in 1.15s
+
+exit 0 wall_ms 12295
