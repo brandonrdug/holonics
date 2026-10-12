@@ -57,3 +57,31 @@ threads, from 00:39:32 to 00:49:59 UTC.
 
 **Scope.** The pin's exercised tests pass. Its normalization is sound but more conservative, which is a failed
 improvement: it lost two landings. Pin 2a′ is the repair. The producer's `Passage` stays (pin 2b).
+
+## Pin 2a′: the opening costate read forward, and the run bound to its producing constitution
+
+The evidence pin is `3a91ff534` (parents `dc64618ba`, then `892b7bd2a`), with a clean tree. `pin2a_prime/manifest.txt`
+gives the tree hash and blobs. The lane was one 8 GiB scope with 5 build jobs and 4 test threads, from 00:55:28 to
+01:06:03 UTC. The projections are the 892 run's measured walls.
+
+| Unit | Projection | Deadline | Wall (ms) | Outcome |
+|---|---|---|---|---|
+| gate | ≤ 69,229 | 300 s | 51,979 | exit 0 (`gate_tail.txt`) |
+| lib suite | ≤ 553,941 | 900 s | 461,773 (peak 1,777,084 KiB) | 1370 passed, 0 failed, 1 ignored (`suite.log`) |
+| test builds | ≤ 26,343 | 600 s | 26,248 | exit 0 |
+| 8 quick integration binaries | each ≤ 114,148 | 900 s each | 398 to 93,896 | all exit 0 (`it_*.log`) |
+
+**Readings** (`targeted_readings.log`: the targeted modules at this source, 38 passed, 0 failed, 23,953 ms):
+- the opening dual is read as 37986385444874/15733084942575, equal to the reverse law's; the opening costate
+  equals the reverse law's entry by entry (gain test);
+- the stream ceiling is 8279030235/67108864 against the reverse maximum 38/297, the only remaining ceiling;
+- the continuing test lands **6** factor families over three publications, as under the reverse metric at
+  `f1fa07fbc`. This closes 2a's 4-of-6 regression;
+- the run refuses a Word on another material at the same commit, on `−F` with equal operands, on another receiving
+  map with equal operands, on an equal separately opened source, and on other opening columns.
+
+**Scope.** The pin's exercised tests pass. The held contact consumer reads no reverse sweep. The producer's
+`Passage` stays (pin 2b). Open:
+- The resource counters bound the retained columns and final matrices. They do not bound the opening basis's
+  intermediate exact bits, and the declared ratio extent is not a whole transient-memory cap (review note).
+- The opening basis is allocated before the extent and column-tick checks; the next pin moves it after them.
