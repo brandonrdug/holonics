@@ -17,6 +17,23 @@ Since October 8 Claude leads the construction and Epime coordinates and reviews 
 
 ## Current construction
 
+**October 12 native packet regions and independent whole intake, bounded accepted.**
+The [source-matched receipt](research/records/receipts/2026-10-12-native-packet-region/README.md)
+checks actual pre-execution Word/run/cut issuance, sparse current+carried returns and atomic
+native publication. Equal recording output cannot substitute a foreign interior opening.
+Independent whole packet ingress passes backing/packet partition and refused-publication controls;
+55 affected-law tests and required check/lints/77 doctests pass on the same 402 compiler inputs.
+The current example compares one actual pressure-produced region; suffix cells enter as NoScore.
+This is complete information intake at the admitted finite scope, not complete material learning.
+Declared later free response regions, post-observer-refusal publication and their present-source
+future remain outside this seal. The [real full-field cost read](research/records/receipts/2026-10-12-recorded-full-field-cost/README.md)
+stopped incomplete at 34 supplied samples when its two-sample Word exceeded the frozen five-second
+unit forecast. Exact J then held 49,746,898 coordinate bits; no memory or constitution refusal
+occurred. That estimate-only abort is a harness policy defect; timing forecasts are telemetry.
+The full requested read will restart under a justified overall budget because active J was not
+checkpointed. Broad exposure and useful output remain open; exact image-only arithmetic is a
+separate pending correction.
+
 **October 12 unscored native recorded source ingress, bounded accepted.** The
 [native receipt](research/records/receipts/2026-10-12-native-source-ingress/README.md)
 checks actual consumed source/current/address/aeon and issuer publication, canonical zero-tick
@@ -25,8 +42,8 @@ continuation. Fresh imposition refuses that bound future; explicit forgetting en
 receipt. Fixed executed coefficients, unpumped material and exterior translation controls are
 required. Six packet-phase/sparse tests, actual direct/reopen fixture, bounded input seven and
 check/lints/77 doctests pass; earlier compiler/fixture refusals remain. Receiver-frame phase
-projection is not native Word identity. Issuance-bound sparse Word comparison, complete-packet
-corpus learning, measured full-field cost/exposure and useful output remain open.
+projection is not native Word identity. Issuance-bound sparse Word comparison and independent whole intake now have the bounded acceptance
+above. Complete comparison coverage, practical full-field exposure and useful output remain open.
 
 **October 12 recorded lattice response, focused native accepted.** The
 [current construction](research/records/2026-10-12_RECORDED_LATTICE_CONTACT_RESPONSE_PRESERVES_THE_COMMON_MEDIUM.md)

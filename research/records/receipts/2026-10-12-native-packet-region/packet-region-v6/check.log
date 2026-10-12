@@ -1,0 +1,112 @@
+stage start cargo check --workspace --all-targets
+    Checking holonics v0.1.0 ($PRODUCER/.local/takeover-01a130a8/packet-region-v6/source/crates/holonics)
+   Compiling holonics-cuda v0.1.0 ($PRODUCER/.local/takeover-01a130a8/packet-region-v6/source/crates/holonics-cuda)
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4253:5
+     |
+4253 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4265:1
+     |
+4265 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `anchor_differential_joined` is never used
+    --> crates/holonics/src/hnn/port.rs:2017:19
+     |
+1902 | impl<'c> Word<'c> {
+     | ----------------- method in this implementation
+...
+2017 |     pub(crate) fn anchor_differential_joined(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `seeds` is never used
+    --> crates/holonics/src/hnn/receiving.rs:1891:19
+     |
+1595 | impl SourceObserverView {
+     | ----------------------- method in this implementation
+...
+1891 |     pub(crate) fn seeds(
+     |                   ^^^^^
+
+warning: method `opens` is never used
+    --> crates/holonics/src/hnn/reference.rs:1168:19
+     |
+1115 | impl Resident {
+     | ------------- method in this implementation
+...
+1168 |     pub(crate) fn opens(&self) -> Opens {
+     |                   ^^^^^
+
+warning: function `compose_raw` is never used
+    --> crates/holonics/src/hnn/reference.rs:4727:15
+     |
+4727 | pub(crate) fn compose_raw(
+     |               ^^^^^^^^^^^
+
+warning: method `run_live` is never used
+   --> crates/holonics/src/hnn/word/variation.rs:602:19
+    |
+273 | impl HeldContactVariation {
+    | ------------------------- method in this implementation
+...
+602 |     pub(crate) fn run_live(
+    |                   ^^^^^^^^
+
+warning: `holonics` (lib) generated 6 warnings
+warning: unused import: `integer`
+  --> crates/holonics/examples/athena_corpus.rs:78:28
+   |
+78 | use holonics::ratio::{Rat, integer};
+   |                            ^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `holonics` (example "athena_corpus") generated 1 warning (run `cargo fix --example "athena_corpus" -p holonics` to apply 1 suggestion)
+warning: `holonics` (lib test) generated 1 warning (1 duplicate)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.80s
+stage exit 0 wall_ns 14843778191
+stage start cargo test -p holonics --lib native_region_ -- --nocapture --test-threads=4
+   Compiling thiserror v2.0.19
+   Compiling holonics v0.1.0 ($PRODUCER/.local/takeover-01a130a8/packet-region-v6/source/crates/holonics)
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4253:5
+     |
+4253 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4265:1
+     |
+4265 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: `holonics` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 36.43s
+     Running unittests src/lib.rs ($PRODUCER/.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 4 tests
+
+thread 'hnn::word::variation::region::tests::native_region_answer_and_publication_keep_frame_chart_and_exact_witness' (313646) panicked at crates/holonics/src/hnn/word/variation/region.rs:468:53:
+an actual observer return
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test hnn::word::variation::region::tests::native_region_answer_and_publication_keep_frame_chart_and_exact_witness ... FAILED
+test hnn::word::variation::region::tests::native_region_full_comparison_equals_the_existing_full_native_return ... ok
+test hnn::word::variation::region::tests::native_region_sparse_tail_returns_the_independent_two_word_transpose ... ok
+test hnn::word::variation::region::tests::native_region_issuance_refuses_equal_replacement_and_foreign_actual_pressure ... ok
+
+failures:
+
+failures:
+    hnn::word::variation::region::tests::native_region_answer_and_publication_keep_frame_chart_and_exact_witness
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 1437 filtered out; finished in 0.49s
+
+error: test failed, to rerun pass `-p holonics --lib`
+stage exit 101 wall_ns 36973409800

@@ -184,6 +184,44 @@ Independent source review accepted only the named fixed-coefficient unpumped exe
 No broad grounding, useful transcription, general source-control derivative or active-J restore
 follows from these checks.
 
+## Actual native packet regions and independent information
+
+The [v10/v11 receipt](receipts/2026-10-12-native-packet-region/README.md) accepts a bounded
+consuming join. The common Issuance is captured on the actual Word's complete opening before
+movement; HeldRun witnesses that occurrence, keeping/resuming moves it, and ContactCut retains
+it. The sparse reaction verifies the cut/run witness at publication. A separate null-mode fixture
+holds source Arc, frame, clock, pressure, recording trajectory, station anchors and response equal
+while changing an isolated nonrecorded opening; the foreign Word/run comparison refuses. A token
+is provenance, not a replacement for the executed column/independent-transpose witness.
+
+An original sparse target region answers the actual producing run. The full A faces and full
+matrix remain; Some target cells and one common mask select the ratio, transposes, reached
+receiving samples and material return. Absent tail cells have no invented phase or class.
+PacketInput then admits actual information independently, acknowledges only native consumed
+prefixes and preserves carry-out/refused suffixes. Partition controls compare native source,
+current/address, primal/recording/J and later material response, not traversal counts.
+
+The example's current policy scores the first region on the final actual pressure Word and
+projects the remaining original cells NoScore before independent intake. Complete intake is not
+complete comparison coverage or suffix material learning. Subsequent actual free-port response
+regions and completed-passage observer-refusal publication remain outside this source seal.
+The 55 affected-law tests and gate/check/lints/77 doctests pass on the same compiler extent;
+all earlier compiler/fixture failures are preserved. No full-library/device/formal or useful-output
+claim is added by this bounded check.
+
+The [actual full-field cost receipt](receipts/2026-10-12-recorded-full-field-cost/README.md) uses
+accepted8f source and a real finite pressure fragment. Its first preflight incorrectly placed
+junction weights on transient exponent11 instead of their native chart32; the corrected harness
+checks actual weights/solves and preserves the refusal. The subsequent run stopped incomplete
+on Word17: two samples consumed 5,205,328,886 ns against the frozen 5,000,000,000 ns unit bound.
+At 34 supplied samples J has 49,746,898 coordinate bits with maximum numerator/denominator widths
+1,992/1,997 bits. Cgroup peak235,544,576 bytes and no OOM show that this stop is an arithmetic
+representation reading, not a memory or constitution refusal. The estimate-only stop was an
+incorrect harness policy: forecasts are telemetry, not per-unit deadlines. No active-J save exists
+to resume, so the full read needs a labeled restart and justified overall budget. A separate exact
+loop may share native image/update without computing unconsumed balance
+quadratics; a bounded J representation needs its own returned-error/deposition contract.
+
 ## Evidence and fixed acceptance
 
 Development source snapshots and complete logs remain preserved locally.

@@ -294,6 +294,7 @@ pub struct FramedTargetRegion<'f> {
     receiver: ReceiverDeclaration,
     frame: Current,
     packet: Encoded,
+    delivered_extent: usize,
     occurrences: std::ops::Range<usize>,
     branch: BigInt,
     observations: Vec<Option<TargetObservation>>,
@@ -305,6 +306,9 @@ impl FramedTargetRegion<'_> {
 
     /// The actual region, with its original source incidence, chart, decoder and fibre.
     pub fn packet(&self) -> &Encoded { &self.packet }
+
+    /// The full actual packet extent supplied to the cursor, not a caller-authored region bound.
+    pub fn delivered_extent(&self) -> usize { self.delivered_extent }
 
     pub fn receiver(&self) -> &ReceiverDeclaration { &self.receiver }
 
@@ -410,7 +414,7 @@ impl<'f, 'p> PacketPhaseCursor<'f, 'p> {
             });
         }
         let region = FramedTargetRegion { field: self.field, receiver: self.receiver.clone(),
-            frame: frame.clone(), packet, occurrences, branch, observations };
+            frame: frame.clone(), packet, delivered_extent: self.packet.len(), occurrences, branch, observations };
         region.admit_receiver_frame(field, frame, receiver)?;
         self.target_current = reached;
         self.offset = end;
@@ -1017,6 +1021,7 @@ mod packet_phase_tests {
             let mut observed = Vec::new();
             while let Some(region) = cursor.next_region(&field, &frame, receiver).unwrap() {
                 assert_eq!(region.observations().len(), receiver.aperture);
+                assert_eq!(region.delivered_extent(), length);
                 assert_eq!(region.observations().iter().filter(|cell| cell.is_some()).count(), region.packet().len());
                 observed.extend(region.observations().iter().flatten().map(TargetObservation::class));
                 spans.push(region.occurrences());

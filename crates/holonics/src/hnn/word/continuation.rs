@@ -83,6 +83,9 @@ const CONTACT_RETURN: Requirement = Requirement::forward_only()
 /// Only a native source-opened word's actual return issues one. No public state constructor.
 #[derive(Debug)]
 pub struct ContactCut {
+    /// The actual station execution issued before this Word's first tick, when observed.
+    /// This witness persists only through its one compared cut/publication, never a next Word.
+    execution: Option<StationExecutionWitness>,
     field: Field,
     producing: Constitution,
     current: Current,
@@ -731,6 +734,7 @@ impl<'c> Word<'c> {
                 reading.join(&Remainders::of(resonance.remainders.all()))
             });
         Ok(ContactCut {
+            execution: self.station_execution_issuance().map(|issued| issued.witness()),
             released,
             recording,
             deposit: None,
@@ -781,6 +785,9 @@ impl<'c> Word<'c> {
 }
 
 impl ContactCut {
+    pub(super) fn matches_station_execution(&self, witness: &StationExecutionWitness) -> bool {
+        self.execution.as_ref() == Some(witness)
+    }
     /// Source-private binding by the actual comparison consumer. A caller cannot replace the
     /// covector once the native cut has been issued.
     pub(super) fn bind_comparison(mut self, deposit:Deposit) -> Self {

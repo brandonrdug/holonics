@@ -113,6 +113,7 @@ pub use recording::{RecordedTick, RecordingCarry, RecordingOpening};
 pub use action_return::NativeReceivingReturn;
 
 use std::collections::BTreeSet;
+use std::sync::Arc;
 
 use num_bigint::BigUint;
 use num_traits::{Signed, Zero};
@@ -135,6 +136,7 @@ use crate::ratio::exponentiated::power_of_two;
 use crate::ratio::linear::ExactRatMatrix;
 use crate::ratio::linear::vector::{add, dot, sub};
 use crate::ratio::{Rat, integer};
+use crate::receiver::reception::comparison::{Issuance, IssuanceWitness, Provenance};
 
 /// One junction step's record: the change at the step's start, every ring's carried anchor, and
 /// for a full tick every ring element's midpoint `x̄_r` and every contact's midpoint rate `ω_a` as
@@ -242,11 +244,41 @@ impl Carried {
     }
 }
 
+/// One actual station execution's initial operand, captured before its first crossing.
+/// Its bounded value is held by the common issuance; its identity, not value equality,
+/// connects this Word to its live run. Context/operator/pressure guards remain separate.
+#[derive(Debug)]
+pub(crate) struct StationExecutionOpening {
+    pub(crate) change: EndChange,
+    carried: Carried,
+    resonator_remainders: Vec<Option<ResonatorRemainders>>,
+    recording: Option<RecordingCarry>,
+    opened_at: usize,
+}
+
+/// The actual immutable initial operand is also the native producer's occurrence identity.
+#[derive(Clone, Debug)]
+pub(crate) struct StationExecutionProducer {
+    opening: Arc<StationExecutionOpening>,
+}
+
+impl Provenance for StationExecutionProducer {
+    fn same(&self, other: &Self) -> bool { Arc::ptr_eq(&self.opening, &other.opening) }
+}
+
+pub(crate) type StationExecutionIssuance = Issuance<StationExecutionProducer,
+    Arc<SourceMoment>, ReceivingPhases, Arc<StationExecutionOpening>>;
+pub(crate) type StationExecutionWitness = IssuanceWitness<StationExecutionProducer,
+    Arc<SourceMoment>, ReceivingPhases, Arc<StationExecutionOpening>>;
+
 /// [definition] **A word** over a borrowed field. It owns its operands, its hop clock and the
 /// change: the storage waves, the arriving waves, the contact states, their per-tick values and
 /// the carried remainders.
 #[derive(Debug)]
 pub struct Word<'c> {
+    /// Issued lazily only by an observed station execution, BEFORE its first tick. Blind
+    /// reception allocates none; keeping/resuming this Word moves the same issuance.
+    execution: Option<StationExecutionIssuance>,
     /// The native source/material producer of a source-bound continuing word.
     native_source: Option<(
         crate::hnn::constitution::Constitution,
@@ -2435,6 +2467,7 @@ impl<'c> Word<'c> {
             clock.advance(&BigUint::from(opened_at));
         }
         let mut word = Self {
+            execution: None,
             native_source: None,
             opened_on: None,
             field,
@@ -2472,6 +2505,54 @@ impl<'c> Word<'c> {
     /// The operands fixed at the cut.
     pub fn operands(&self) -> &Operands {
         &self.operands
+    }
+
+    /// Issue the actual initial station execution exactly once, before movement. The shared
+    /// initial operand includes every new opening split and loaded/recording remainder. A
+    /// numerically equal replacement Word cannot supply this common issuance's identity.
+    pub(crate) fn issue_station_execution(
+        &mut self, phases: &ReceivingPhases,
+    ) -> Result<StationExecutionWitness, HnnError> {
+        if self.execution.is_some() || self.ticks() != 0 || self.ended
+            || self.clock.ticks() != BigUint::from(self.opened_at)
+            || !phases.is_declared_restriction(self.field)?
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "a station execution issues once from its actual unrun native opening",
+            });
+        }
+        let (_, _, source, _) = self.native_source.as_ref().ok_or(HnnError::Unadmitted {
+            reason: "an initial station issuance binds the actual native source producer",
+        })?;
+        let opening = Arc::new(StationExecutionOpening {
+            change: self.change()?, carried: self.carried.clone(),
+            resonator_remainders: self.resonators.iter()
+                .map(|r| r.as_ref().map(|r| r.remainders.clone())).collect(),
+            recording: self.is_recorded().then(|| self.recording_carry()).transpose()?,
+            opened_at: self.opened_at,
+        });
+        // Reading this operand verifies that the issuance describes this exact initial opening,
+        // including its split streams; the immutable producer/payload then share one allocation.
+        if opening.change != self.change()? || opening.carried != self.carried
+            || opening.resonator_remainders.iter().zip(&self.resonators).any(|(remainders, resonance)|
+                remainders.as_ref() != resonance.as_ref().map(|r| &r.remainders))
+            || opening.recording.as_ref().map(RecordingCarry::ticks)
+                .is_some_and(|tick| tick != opening.opened_at)
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "the common station issuance retains its actual initial state and remainder operand",
+            });
+        }
+        let producer = StationExecutionProducer { opening: opening.clone() };
+        let issuance = Issuance::issue(producer, source.clone(), phases.clone(),
+            BigUint::from(self.opened_at), opening);
+        let witness = issuance.witness();
+        self.execution = Some(issuance);
+        Ok(witness)
+    }
+
+    pub(crate) fn station_execution_issuance(&self) -> Option<&StationExecutionIssuance> {
+        self.execution.as_ref()
     }
 
     /// The word's own hop clock.
@@ -3559,6 +3640,7 @@ impl<'c> Word<'c> {
     /// (`KeptWord`).
     pub(crate) fn keep(self) -> KeptWord {
         let Word {
+            execution,
             native_source: _,
             opened_on: _,
             field: _,
@@ -3584,6 +3666,7 @@ impl<'c> Word<'c> {
             ring_run,
         } = self;
         KeptWord {
+            execution,
             operands,
             clock,
             storage,
@@ -3701,6 +3784,7 @@ fn admittance_total(operands: &Operands, ring: usize) -> Rat {
 /// outlives its return). It is not `Clone`: a clone of the slot drops it and reads again.
 #[derive(Debug)]
 pub(crate) struct KeptWord {
+    execution: Option<StationExecutionIssuance>,
     operands: Operands,
     clock: Clock,
     storage: Vec<Vec<Rat>>,
@@ -3735,6 +3819,7 @@ impl KeptWord {
     /// **Resume the word on its field**: the field it was read on, which the resident owns.
     pub(crate) fn resume(self, field: &Field) -> Word<'_> {
         let KeptWord {
+            execution,
             operands,
             clock,
             storage,
@@ -3757,6 +3842,7 @@ impl KeptWord {
             ring_run,
         } = self;
         Word {
+            execution,
             native_source: None,
             opened_on: None,
             field,
