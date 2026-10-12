@@ -973,7 +973,7 @@ mod tests {
     }
 
     /// **A held run binds only its own Word's producing context** (the API review's case, and the math
-    /// review's `F` against `−F`). A run issued
+    /// review's `F` against `−F` and the receiving map alone). A run issued
     /// on one Word binds that Word and its opening columns. It does not bind a Word on another founding
     /// material with the same commit, equal coordinates and zero columns, where `A(θ₀)ᵀg(θ₁)` would not
     /// be the derivative. It does not bind a Word on an equal, separately opened source, or other
@@ -1032,6 +1032,16 @@ mod tests {
         assert_eq!(mirrored.operands(), word.operands(), "equal executed operands");
         mirrored.run(phases.junction_steps()).unwrap();
         assert!(!run.binds(&mirrored, &opened), "another raw factor with the same operands");
+        // Another receiving map at the same commit: the observer is not an executed operand.
+        let observer = theta
+            .clone()
+            .with_ports(1, None, None, Some(ExactRatMatrix::identity(4).unwrap().scaled(&integer(2))))
+            .unwrap();
+        assert_eq!(observer.commit(), theta.commit());
+        let mut observed = open(&observer, &source);
+        assert_eq!(observed.operands(), word.operands(), "equal executed operands");
+        observed.run(phases.junction_steps()).unwrap();
+        assert!(!run.binds(&observed, &opened), "another receiving map with the same operands");
         let mut twin = open(&theta, &moment());
         twin.run(phases.junction_steps()).unwrap();
         assert!(!run.binds(&twin, &opened), "an equal, separately opened source");
