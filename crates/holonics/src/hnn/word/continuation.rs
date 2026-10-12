@@ -1751,7 +1751,7 @@ pub struct MaterialTangent {
 /// commit, current, opening, field or source is another one. A tangent never advances along a
 /// context it was not opened on.
 #[derive(Clone, Debug)]
-struct Rides {
+pub(crate) struct Rides {
     field: Field,
     operands: Operands,
     commit: u64,
@@ -1775,7 +1775,7 @@ impl Eq for Rides {}
 
 impl Rides {
     /// The context of `word`, refused when it declares no producer and source.
-    fn of(word: &Word<'_>) -> Result<Self, HnnError> {
+    pub(crate) fn of(word: &Word<'_>) -> Result<Self, HnnError> {
         let (theta, current, moment, _) =
             word.native_source.as_ref().ok_or(HnnError::Unadmitted {
                 reason: "a material tangent follows a Word with a declared producer and source: its material commit, current and source moment",
@@ -1790,7 +1790,7 @@ impl Rides {
         })
     }
 
-    fn binds(&self, word: &Word<'_>) -> bool {
+    pub(crate) fn binds(&self, word: &Word<'_>) -> bool {
         let Some((theta, current, moment, _)) = &word.native_source else {
             return false;
         };

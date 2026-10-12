@@ -172,10 +172,12 @@ impl PhysicalReceiver<'_> {
                 None
             }
         };
-        let (next_held, station_response) = match held_response {
-            Some((next,response)) => (Some(next),Some(response)),
+        let (next_held, mut held_run) = match held_response {
+            Some((next,run)) => (Some(next),Some(run)),
             None => (None,None),
         };
+        // The exported station response is a reading of the run; the run itself stays in custody.
+        let station_response = held_run.as_ref().map(|run| run.response().clone());
         let mut compared_response = None;
         let reads = phases.epochs().enumerate().map(|(station, crossing)| {
             Ok(StationRead { station, crossing, tick: opened_at + crossing,
@@ -213,12 +215,12 @@ impl PhysicalReceiver<'_> {
                             reason:"the held observation keeps its producing chart/source and actual partition",
                         });
                     }
+                    // The comparison returns through this Word's own live run, which it consumes.
+                    let run = held_run.take().expect("the admitted live run");
+                    compared_response = Some(run.response().select(&observed.compared)?);
                     let credit = word.compare_contacts_held(receiver_index,&observed.observed,&observed.compared,
-                        held,held_opening.as_ref().expect("the admitted held opening"),
+                        held,held_opening.as_ref().expect("the admitted held opening"),run,
                         next_held.as_ref().expect("the admitted next differential").reading().clone())?;
-                    let response = station_response.as_ref().expect("the admitted station response");
-                    response.check_pullback(&credit.ratio.covector()?,&credit.total)?;
-                    compared_response = Some(response.select(&observed.compared)?);
                     Ok(credit)
                 })();
                 held_comparison = match joined {

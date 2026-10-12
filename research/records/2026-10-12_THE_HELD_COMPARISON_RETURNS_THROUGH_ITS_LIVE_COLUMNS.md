@@ -114,44 +114,81 @@ checked above the reverse values on the fixtures, and the deposit read through i
 consumer, admitted or refused by it. No authored metric enters: every factor is an existing certified reading
 of the producing cut.
 
-## 4. The condensed return
+## 4. The condensed return, and its custody (pin 2a)
 
-`HeldContactComparison` loses `pullback: WordReturn` (per-tick histories) and `opening: ChangeCovector`. It
-keeps:
+`HeldContactComparison` loses `pullback: WordReturn` (per-tick histories) and `opening: ChangeCovector`. It keeps:
 - the coordinates;
 - the ratio;
-- `total = A(J)ᵀ g`;
+- `within_word`, `carried` and `total`;
 - the reading;
-- the metric with its ceilings' inputs (`κ²_a`, the opening sum, `‖g‖²`, `n`);
-- the action and the reaction.
+- the metric, with the ceilings' inputs: `stream_gain` (`κ²_a`), `opening_gain`, `covector_squared` (`‖g‖²`)
+  and `opening_coordinates` (`n`);
+- the action and the private reaction.
 
-`within_word` and `carried` are a reading of the split, not an input of the deposit, which descends `−total`.
-Natively only `J` is advanced (one population, `P` columns), and the split is checked in tests with the two
-populations `U` and `J`. The deposit, the `ContactCut` binding, `continue_deposited`,
-`publish_reception_with_variation` and the rebase are unchanged consumers of the same `total`, metric and
-reach.
+**The current/delayed split is a live reading, not a test artefact** (Codex's construction).
+- The run advances two populations in the same live tick by the same column law: the held `J` (retained) and a
+  current-only `U`, from zero columns at this opening and released with the run.
+- `within_word = A(U)ᵀg`, `total = A(J)ᵀg` and `carried = total − within_word`, exactly.
+- Both populations' column-ticks are counted against the declared budget, and so are both response matrices'
+  extents and bits. Declared workloads double: the held fixtures' 72, 180 and 324 column-ticks become 144, 360
+  and 648. Old receipts keep their one-population scope.
 
-## 5. What pin 2 removes, and what stays
+**Custody.** The run issues a `HeldRun`:
+- It is neither `Clone` nor constructible outside its module. Its response is readable, not writable.
+- It binds by identity to the Word's source moment (the `Arc` the Word opened on, `Weak::ptr_eq`) and to the
+  held opening columns it ran from, as well as to commit, current and clock.
+- `Word::compare_contacts_held` consumes it, and refuses a run of another Word or another held opening.
+- The exported `ContactStationResponse` is a reading of the run and confers nothing. An edited copy cannot reach
+  the private `ContactCut` reaction.
+- `ContactStationResponse::check_pullback` stays a test control. In production the total is the response's own
+  pullback, so the check would compare it with itself.
+
+**The independent reverse controls are test-only.**
+- `Word::held_opening_dual` (`cfg(test)`) gives `μ_open` through the reverse sweep, for the native held test's
+  `carried = ⟨μ_open, J_open⟩` and its two-Word chain.
+- The gain test checks `A(U)ᵀg` and `A(J)ᵀg − A(U)ᵀg` against `compose_contact` and the reverse pairing.
+
+The deposit, the `ContactCut` binding, `continue_deposited`, `publish_reception_with_variation` and the rebase
+are unchanged consumers of the same `total`, metric and reach.
+
+## 5. What pin 2a removes, and what stays
 
 **Removed from the held-contact consumer:**
-- `pull_back_full`;
-- `compose_contact`;
-- `same_shape(&opening, …)`, replaced by the run's own opening equality;
-- `opening_dual_bound`'s reverse input.
+- the reverse sweep: `pull_back_full` and `compose_contact`;
+- the per-tick `WordReturn` it exposed;
+- the reverse opening covector, with its `same_shape` check and `opening_dual_bound`, both deleted.
+
+**The producer's primal record stays this consumer's tape**, and pin 2b removes it:
+- The Word still keeps its `Passage` (storage, arrivals, states, anchors, midpoints, rates), its balances and
+  its fields per tick.
+- The consumer reads the station anchors from that record (`word.anchor(crossing, …)`, `contact_receiving`).
+- Pin 2a removes one reverse-return path. It does not make the native contact producer free of primal history.
+
+**Pin 2b** reads the station faces in the live tick and runs this path on a Word that keeps a tick count and
+running balances but no `Passage`. Every Word reader that needs the record refuses there instead of
+fabricating it. The acceptance is exact equality of the station reads, balances, carry and publication with
+the recording Word.
 
 **Still on their present owners, with their scope stated:**
 - `Word::pull_back_full` and `reference::compose_contact` for every other consumer: the reference deposit,
   `port::pull_back` and the World port return;
-- the ring parts: passive, contrast, slices and factor steps;
+- the ring parts;
 - the source, pair and moment pullbacks;
-- `E`, `R` and transport;
-- opening and delayed returns beyond this consumer.
+- `E`, `R` and transport.
 
-The HNN is not tape-free after pin 2. The tape leaves one consumer, the native continuing contact return.
+The HNN is not tape-free.
 
-**Cost law.** One execution. `P` columns of `N` exact state slots, advanced at `O(P · cost(T_t))` per tick,
-against the tape's `T` ticks of transits. `VariationBudget.column_ticks` and the station matrix extent are
-declared before the run and refused when exceeded, never truncated.
+**Cost law.**
+- One execution, with `2P` columns of `N` exact state slots (`J` retained, `U` transient), advanced at
+  `O(2P · cost(T_t))` per tick, against the tape's `T` ticks of transits.
+- The station matrices are two of `rows × P`.
+- `VariationBudget.column_ticks` and the matrix extent and bits are declared before the run and refused when
+  exceeded, never truncated.
+
+**What the update is.** `c′_a ≥ c_a` and `d′ ≥ d`, so the certified step is taken on a changed, more conservative
+normalization. Pin 2a's acceptance reports the step and the material that actually landed on the fixtures,
+admitted or refused by the certificate. It reports no equality of the update with the reverse metric, and no
+finite decrease of the historical comparison.
 
 ## 6. Formal counterpart
 

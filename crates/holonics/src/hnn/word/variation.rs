@@ -12,10 +12,11 @@ use super::continuation::ContactCut;
 use super::*;
 use crate::hnn::constitution::{Constitution, FactorGradient, FactorStep, Family, Locus, Reach};
 use crate::hnn::field::ConstitutionRead;
-use crate::hnn::port::{ChangeCovector, Deposit, WordReturn};
+use crate::hnn::port::Deposit;
 use crate::hnn::propagation::transit_variation;
 use crate::hnn::ratio::{HolonRatio, target_phases};
 use crate::hnn::retention::Diamond;
+use crate::holon::deposition::root_ceiling;
 use crate::holon::variation::{ColumnError, ColumnLaw, TickColumns};
 
 mod rebase;
@@ -46,6 +47,15 @@ pub struct ReachedContactMetric {
     pub within_word_covector: Rat,
     pub opening_column_power: Rat,
     pub opening_dual_bound: Rat,
+    /// The loaded finite gain `κ²_a` of this contact's solved right-hand-side stream to the compared
+    /// stations (`LoadedSpanReading::gain`), whose transpose bounds the covector ceiling.
+    pub stream_gain: Rat,
+    /// `‖R‖² Σw² Σ_j Π_(k<T_j) γ_k`: the opening state's gain to the compared stations.
+    pub opening_gain: Rat,
+    /// `‖g‖²`: the comparison covector's exact squared length.
+    pub covector_squared: Rat,
+    /// `n`: the opening's state coordinates, the `ℓ1`/`ℓ2` factor of the opening dual.
+    pub opening_coordinates: usize,
 }
 
 /// Exact resource admission, supplied before the first passage. Counts concern ratios and
@@ -102,8 +112,6 @@ pub struct HeldContactComparison {
     pub producing_commit: u64,
     pub coordinates: Vec<ContactCoordinate>,
     pub ratio: HolonRatio,
-    pub pullback: WordReturn,
-    pub opening: ChangeCovector,
     pub within_word: Vec<Rat>,
     pub carried: Vec<Rat>,
     pub total: Vec<Rat>,
@@ -143,6 +151,20 @@ fn values(change: &EndChange) -> impl Iterator<Item = &Rat> {
         .flatten()
 }
 
+/// The column of the same shape and pump frame with every value zero: the current-only population's
+/// opening (the held comparison's live-columns record §2).
+fn zeroed(column: &EndChange) -> EndChange {
+    let zero = |v: &Vec<Rat>| vec![Rat::zero(); v.len()];
+    let pair = |[a, b]: &[Vec<Rat>; 2]| [zero(a), zero(b)];
+    EndChange {
+        storage: column.storage.iter().map(zero).collect(),
+        arrivals: column.arrivals.iter().map(pair).collect(),
+        states: column.states.iter().map(pair).collect(),
+        resonators: column.resonators.iter().map(|r| r.as_ref().map(pair)).collect(),
+        resonator_phases: column.resonator_phases.clone(),
+    }
+}
+
 fn factors(theta: &Constitution, a: usize) -> [&ExactRatMatrix; 3] {
     [
         theta.contact_storage(a),
@@ -168,32 +190,9 @@ pub(super) fn admit(ops: &Operands) -> Result<(), HnnError> {
     Ok(())
 }
 
-/// Validate the whole dual topology before pairing; the legacy zip-based pairing alone does
-/// not reject truncated storage/arrival/state/loaded arrays.
-fn same_shape(dual: &ChangeCovector, column: &EndChange) -> bool {
-    let vectors = |a: &[Vec<Rat>], b: &[Vec<Rat>]| {
-        a.len() == b.len() && a.iter().zip(b).all(|(x, y)| x.len() == y.len())
-    };
-    let pairs = |a: &[[Vec<Rat>; 2]], b: &[[Vec<Rat>; 2]]| {
-        a.len() == b.len() && a.iter().zip(b).all(|(x, y)| vectors(x, y))
-    };
-    vectors(&dual.storage, &column.storage)
-        && pairs(&dual.arrivals, &column.arrivals)
-        && pairs(&dual.states, &column.states)
-        && dual.resonators.len() == column.resonators.len()
-        && dual
-            .resonators
-            .iter()
-            .zip(&column.resonators)
-            .all(|(x, y)| match (x, y) {
-                (Some(x), Some(y)) => vectors(x, y),
-                (None, None) => true,
-                _ => false,
-            })
-}
-
-/// Positive coordinate norm and its dual in the same wave chart used by the native loaded
-/// certificate. The discrete pump tags carry the frame; they are not squared state entries.
+/// Positive coordinate norm in the same wave chart used by the native loaded certificate (its dual
+/// chart is where the opening dual's ceiling is read). The discrete pump tags carry the frame; they
+/// are not squared state entries.
 fn opening_power(ops: &Operands, column: &EndChange) -> Result<Rat, HnnError> {
     let mut power: Rat = column
         .storage
@@ -220,34 +219,6 @@ fn opening_power(ops: &Operands, column: &EndChange) -> Result<Rat, HnnError> {
         }
     }
     Ok(power)
-}
-
-fn opening_dual_bound(ops: &Operands, dual: &ChangeCovector) -> Rat {
-    let mut bound: Rat = dual
-        .storage
-        .iter()
-        .flatten()
-        .chain(dual.arrivals.iter().flatten().flatten())
-        .map(Signed::abs)
-        .sum();
-    for (state, contact) in dual.states.iter().zip(ops.contacts()) {
-        let scales = [
-            ops.step() * contact.conductance(),
-            contact.conductance().clone(),
-        ];
-        for (xs, scale) in state.iter().zip(scales) {
-            bound += xs.iter().map(|x| (x * &scale).abs()).sum::<Rat>();
-        }
-    }
-    for (state, law) in dual.resonators.iter().zip(ops.resonators()) {
-        if let (Some(state), Some(law)) = (state, law) {
-            let scales = [ops.step() * law.admittance(), law.admittance().clone()];
-            for (xs, scale) in state.iter().zip(scales) {
-                bound += xs.iter().map(|x| (x * &scale).abs()).sum::<Rat>();
-            }
-        }
-    }
-    bound
 }
 
 impl HeldContactVariation {
@@ -689,7 +660,117 @@ impl ExecutedTick<'_> {
     }
 }
 
+/// Test-only reverse reading of a held comparison (the held comparison's live-columns record §3): what
+/// the reverse sweep the production comparison no longer reads gives, for the live reading's controls.
+#[cfg(test)]
+pub(crate) struct ReverseReading {
+    /// The opening covector `μ_open`.
+    pub(crate) opening: crate::hnn::port::ChangeCovector,
+    /// Per contact, its factor families' within-window energies and `max |r̄|_∞`, where it carries steps.
+    pub(crate) contacts: Vec<Option<([Rat; 3], Rat)>>,
+    /// The opening dual's scaled `ℓ1` norm, in the wave chart's dual.
+    pub(crate) dual_bound: Rat,
+}
+
+#[cfg(test)]
 impl Word<'_> {
+    /// Test-only reverse oracle: the held comparison read through the reverse sweep the production
+    /// comparison no longer reads. It checks `carried = ⟨μ_open, J_open⟩`, the two-Word chain, the live
+    /// energies (equal) and the live ceilings (at least these) independently of the live columns.
+    pub(crate) fn held_reverse_reading(
+        self,
+        receiver: usize,
+        targets: &crate::hnn::encoding::Encoded,
+        compared: &[bool],
+    ) -> Result<ReverseReading, HnnError> {
+        let (theta, current, _, support) = self
+            .native_source
+            .as_ref()
+            .ok_or(HnnError::Unadmitted {
+                reason: "the oracle reads a source-bound Word",
+            })?
+            .clone();
+        let field = self.field;
+        let ops = self.operands.clone();
+        let (phases, faces) = self.contact_receiving(receiver)?;
+        let ratio = HolonRatio::compare_partition(
+            faces,
+            &targets.classes_read().collect::<Vec<_>>(),
+            &target_phases(field, current.lift(), phases.ring(), targets)?,
+            compared,
+        )?;
+        let map = theta
+            .receiving_map(phases.ring())
+            .ok_or(HnnError::MissingReceivingMap { ring: phases.ring() })?;
+        let (back, opening) =
+            self.pull_back_full(&ratio.covector()?, map, &current.lift()[phases.ring()], &phases)?;
+        let diamond = Diamond::opened(field, &phases, &support);
+        let contacts = (0..field.contacts().len())
+            .map(|a| {
+                let (steps, _) = crate::hnn::reference::compose_contact(
+                    field,
+                    &theta,
+                    &back,
+                    &diamond,
+                    &|locus| diamond.retains(field, locus),
+                    current.lift(),
+                    field.step(),
+                    a,
+                )?;
+                Ok((steps.len() == 3).then(|| {
+                    (
+                        [steps[0].energy.clone(), steps[1].energy.clone(), steps[2].energy.clone()],
+                        steps[0].covector.clone(),
+                    )
+                }))
+            })
+            .collect::<Result<Vec<_>, HnnError>>()?;
+        // The scaled ℓ1 norm the reverse metric read: contact and loaded rates by hG, G and hY, Y.
+        let mut dual_bound: Rat = opening
+            .storage
+            .iter()
+            .flatten()
+            .chain(opening.arrivals.iter().flatten().flatten())
+            .map(Signed::abs)
+            .sum();
+        for (state, contact) in opening.states.iter().zip(ops.contacts()) {
+            let scales = [ops.step() * contact.conductance(), contact.conductance().clone()];
+            for (xs, scale) in state.iter().zip(scales) {
+                dual_bound += xs.iter().map(|x| (x * &scale).abs()).sum::<Rat>();
+            }
+        }
+        for (state, law) in opening.resonators.iter().zip(ops.resonators()) {
+            if let (Some(state), Some(law)) = (state, law) {
+                let scales = [ops.step() * law.admittance(), law.admittance().clone()];
+                for (xs, scale) in state.iter().zip(scales) {
+                    dual_bound += xs.iter().map(|x| (x * &scale).abs()).sum::<Rat>();
+                }
+            }
+        }
+        Ok(ReverseReading {
+            opening,
+            contacts,
+            dual_bound,
+        })
+    }
+}
+
+
+impl Word<'_> {
+    /// [definition; agent-inferred, October 12; the held comparison's live-columns record] **The held
+    /// comparison, read through the live columns.** The Word ran once with the held population `J` and
+    /// the current-only population `U` advancing in its live tick
+    /// ([`HeldContactVariation::run_with_station_response`]); `response` is that run's station
+    /// response. The ratio is compared at the Word's receiving faces, and its covector `g` returns
+    /// through the columns: `total = A(J)ᵀg`, `within_word = A(U)ᵀg`, `carried = total − within_word`.
+    /// No reverse sweep is read. The metric's energies are the run's window sums. Its covector
+    /// ceilings are the loaded finite gain this consumer's certified step reads, transposed (Lean
+    /// `Holon/Deposition.adjoint_stream_gain`): `c′_a = ⌈√(κ²_a ‖g‖²)⌉` for each contact's solved
+    /// right-hand side, and `d′ = ⌈√(n ‖R‖² Σw² Σ_j Π_(k<T_j) γ_k ‖g‖²)⌉` for the opening's dual. Both are
+    /// at least the reverse values, so a step certified on them is certified on those. The Word's
+    /// receiving faces are still read from its recorded passage: the producer's primal record remains
+    /// this consumer's tape (record §5).
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn compare_contacts_held(
         self,
         receiver: usize,
@@ -697,6 +778,7 @@ impl Word<'_> {
         compared: &[bool],
         held: &HeldContactVariation,
         opened: &[EndChange],
+        run: gain::HeldRun,
         reading: VariationReading,
     ) -> Result<HeldContactComparison, HnnError> {
         let (theta, current, source, support) = self
@@ -706,79 +788,119 @@ impl Word<'_> {
                 reason: "a held comparison consumes its actual source-bound Word",
             })?
             .clone();
-        if theta != held.producing || opened.len() != held.coordinates().len() {
+        if theta != held.producing || opened.len() != held.coordinates().len() || opened.is_empty() {
             return refuse(
                 "the held comparison and every column keep their producing material identity",
             );
         }
+        if !run.binds(&self, opened) {
+            return refuse("the held comparison consumes the live run of its own Word and held opening");
+        }
+        let response = run.response();
         let field = self.field;
         let cut = self.contact_cut()?;
         let ops = self.operands.clone();
+        let opened_at = self.opened_at();
         let (phases, faces) = self.contact_receiving(receiver)?;
+        let station_ticks = phases
+            .epochs()
+            .map(|t| opened_at.checked_add(t).ok_or(HnnError::CountOverflow))
+            .collect::<Result<Vec<_>, _>>()?;
+        if response.producing_commit != theta.commit()
+            || response.opened_at != opened_at
+            || response.current != current
+            || response.receiver != phases.ring()
+            || response.station_ticks != station_ticks
+            || response.coordinates != held.coordinates()
+            || response.window_energies.len() != field.contacts().len()
+        {
+            return refuse(
+                "the held comparison reads the station response of its own Word's live run",
+            );
+        }
         let ratio = HolonRatio::compare_partition(
             faces,
             &targets.classes_read().collect::<Vec<_>>(),
             &target_phases(field, current.lift(), phases.ring(), targets)?,
             compared,
         )?;
-        let (back, opening) = self.pull_back_full(
-            &ratio.covector()?,
-            theta
-                .receiving_map(phases.ring())
-                .ok_or(HnnError::Unadmitted {
-                    reason: "the held comparison has its producing receiving map",
-                })?,
-            &current.lift()[phases.ring()],
-            &phases,
-        )?;
-        if opened.iter().any(|chi| !same_shape(&opening, chi)) {
-            return refuse(
-                "the complete held opening covector and tangent have equal topology and shape",
-            );
-        }
+        let covector = ratio.covector()?;
+        let total = response.pullback(&covector)?;
+        let within_word = response.pullback_within(&covector)?;
+        let carried: Vec<Rat> = total.iter().zip(&within_word).map(|(t, w)| t - w).collect();
+        let covector_squared: Rat = covector.logits().iter().flatten().map(|x| x * x).sum();
+        let occupied = field
+            .sources()
+            .iter()
+            .map(|&g| {
+                let mut n = 0u64;
+                for class in 0..field.ring(g).placements().len() {
+                    if source.phase_counts(g, class)?.iter().any(|x| *x != 0) {
+                        n = n.checked_add(1).ok_or(HnnError::CountOverflow)?;
+                    }
+                }
+                Ok(n)
+            })
+            .collect::<Result<Vec<_>, HnnError>>()?
+            .into_iter()
+            .max()
+            .unwrap_or(0);
         let diamond = Diamond::opened(field, &phases, &support);
-        let contact_returns = (0..field.contacts().len())
-            .map(|a| {
-                crate::hnn::reference::compose_contact(
-                    field,
-                    &theta,
-                    &back,
-                    &diamond,
-                    &|locus| diamond.retains(field, locus),
-                    current.lift(),
-                    field.step(),
-                    a,
-                )
-            })
-            .collect::<Result<Vec<_>, _>>()?;
-        let within_word = held
-            .coordinates()
+        let stations: Vec<u64> = ratio
+            .stations()
             .iter()
-            .map(|coordinate| {
-                let pull = &contact_returns[coordinate.contact].1;
-                let form = [&pull.storage, &pull.stiffness, &pull.dissipation][coordinate.family];
-                Ok(form.get(coordinate.row, coordinate.column)?.clone())
-            })
-            .collect::<Result<Vec<_>, HnnError>>()?;
-        let carried: Vec<_> = opened.iter().map(|chi| opening.pairing(chi)).collect();
-        let total: Vec<Rat> = within_word
-            .iter()
-            .zip(&carried)
-            .map(|(a, b)| a + b)
+            .map(|&j| (phases.first_epoch() + j) as u64)
             .collect();
-        let dual_bound = opening_dual_bound(&ops, &opening);
+        let mut loci = diamond.retained(field);
+        let reach = |loci: BTreeSet<Locus>| Reach {
+            receiver: phases.ring(),
+            stations: stations.clone(),
+            entries: vec![0],
+            phases: occupied,
+            loci,
+        };
+        // The loaded finite gain at the producing cut (the factor rays' start): the certificate this
+        // consumer's step reads, read here for its transposed ceilings.
+        let forms: Vec<(Rat, Rat)> = theta
+            .channel_bases()
+            .iter()
+            .map(|(c, k)| (&c.0 * &c.1, &k.0 * &k.1))
+            .collect();
+        let loaded = super::finite_gain::FiniteContactSpans::of(&ops, opened_at, &reach(loci.clone()))?
+            .read(&forms)?;
+        let readout = {
+            let norm = theta.readout_base(phases.ring())?;
+            &norm * &norm
+        };
+        let opening_sum: Rat = stations
+            .iter()
+            .map(|&j| {
+                loaded
+                    .gamma
+                    .iter()
+                    .take(j as usize)
+                    .fold(integer(1), |product, gamma| product * gamma)
+            })
+            .sum();
+        let coordinates = values(&opened[0]).count();
+        let opening_gain = &readout * &loaded.receiving_projection * &opening_sum;
+        let dual_bound = root_ceiling(&(Rat::from_integer(coordinates.into()) * &opening_gain * &covector_squared));
         let mut metric = Vec::new();
         let mut steps = Vec::new();
-        let mut loci = diamond.retained(field);
-        for (a, (current_steps, _)) in contact_returns.iter().enumerate() {
+        for a in 0..field.contacts().len() {
             if theta.released().contains(&Locus::Channel(a)) {
                 continue;
             }
+            let stream_gain = loaded.gain(a, &readout);
+            let ceiling = root_ceiling(&(&stream_gain * &covector_squared));
             for (family, factor) in factors(&theta, a).into_iter().enumerate() {
                 let family_tag = crate::hnn::constitution::Family::Factor(family);
-                let now = current_steps
-                    .iter()
-                    .find(|s| s.gradient.family() == family_tag);
+                // Within the channel's window (and retained), its energies and ceiling; zero where the
+                // reverse reading carried no factor step either.
+                let (energy, covector) = match &response.window_energies[a] {
+                    Some(energies) => (energies[family].clone(), ceiling.clone()),
+                    None => (Rat::zero(), Rat::zero()),
+                };
                 let mut descent = vec![vec![Rat::zero(); factor.columns()]; factor.rows()];
                 let mut column_power = Rat::zero();
                 for (i, coordinate) in held.coordinates().iter().enumerate() {
@@ -787,8 +909,6 @@ impl Word<'_> {
                         column_power += opening_power(&ops, &opened[i])?;
                     }
                 }
-                let energy = now.map_or_else(Rat::zero, |s| s.energy.clone());
-                let covector = now.map_or_else(Rat::zero, |s| s.covector.clone());
                 let reading = ReachedContactMetric {
                     contact: a,
                     family: family_tag,
@@ -796,6 +916,10 @@ impl Word<'_> {
                     within_word_covector: covector.clone(),
                     opening_column_power: column_power.clone(),
                     opening_dual_bound: dual_bound.clone(),
+                    stream_gain: stream_gain.clone(),
+                    opening_gain: opening_gain.clone(),
+                    covector_squared: covector_squared.clone(),
+                    opening_coordinates: coordinates,
                 };
                 // This declared positive material metric normalizes the reached combined
                 // covector. It is not an estimate of missing historical feature energies.
@@ -829,34 +953,8 @@ impl Word<'_> {
         let reaction = if held.action == ContactVariationAction::RealizedFactorTranslation
             && !steps.is_empty()
         {
-            let occupied = field
-                .sources()
-                .iter()
-                .map(|&g| {
-                    let mut n = 0u64;
-                    for class in 0..field.ring(g).placements().len() {
-                        if source.phase_counts(g, class)?.iter().any(|x| *x != 0) {
-                            n = n.checked_add(1).ok_or(HnnError::CountOverflow)?;
-                        }
-                    }
-                    Ok(n)
-                })
-                .collect::<Result<Vec<_>, HnnError>>()?
-                .into_iter()
-                .max()
-                .unwrap_or(0);
             let reached = steps.iter().map(|s| s.gradient.locus()).collect();
-            let deposit = Deposit::new(&theta, vec![], steps, reached).with_reach(Reach {
-                receiver: phases.ring(),
-                stations: ratio
-                    .stations()
-                    .iter()
-                    .map(|&j| (phases.first_epoch() + j) as u64)
-                    .collect(),
-                entries: vec![0],
-                phases: occupied,
-                loci,
-            });
+            let deposit = Deposit::new(&theta, vec![], steps, reached).with_reach(reach(loci));
             Some((cut.bind_comparison(deposit.clone()), deposit))
         } else {
             None
@@ -865,8 +963,6 @@ impl Word<'_> {
             producing_commit: theta.commit(),
             coordinates: held.coordinates().to_vec(),
             ratio,
-            pullback: back,
-            opening,
             within_word,
             carried,
             total,

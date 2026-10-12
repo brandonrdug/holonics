@@ -450,6 +450,7 @@ mod tests {
     use super::*;
     use crate::geometry::{RatVec3, screw::ScrewGenerator};
     use crate::hnn::constitution::CAMPAIGN_ONE_BUDGET;
+    use crate::hnn::port::ChangeCovector;
     use crate::hnn::field::{
         ContactDeclaration, CribDeclaration, FieldDeclaration, RingDeclaration,
     };
