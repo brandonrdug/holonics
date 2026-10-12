@@ -903,20 +903,34 @@ release build; `receipts/.../contacts/*_2048.txt`, every 64th slot kept):
   The cause is the October 7 rule (`carried_entry`): a contact factor keeps its whole exact coarse remainder,
   whose bits enter `B_Θ`, and nothing forgets that precision below the budget.
 - The existing answer is the budget law of October 11: past `B_Θ`, a deposit forgets precision first, at the gamma
-  fine lattice. Founded at `B_Θ = 2^16`, the same read forgets `Channel(0)`'s precision 13 times and confidence
-  never. Its state bits stay between 24,333 and 45,989; it lands 4,749 steps, as the unbounded read does. The
-  deposit takes 1.8–2.5 ms, the save is 17.7 kB, and each slot takes 42–47 ms. At `2^15` it forgets precision 52
-  times, confidence never, and lands 4,747.
+  fine lattice. `B_Θ` bounds the **constitution's** bits, not the whole resident's.
+- Founded at `B_Θ = 2^16`, the same read forgets `Channel(0)`'s precision 13 times and confidence never. Over every
+  slot of the full log, the resident's state bits (`Resident::state_bits`) read 3,800–70,162, the largest at slot
+  806 (the committed receipt keeps every 64th slot, whose largest is 66,224 at slot 768). Each slot takes 15–54 ms.
+  The read lands 4,749 steps in aggregate, the unbounded read's count. Equal aggregate counts do not establish equal
+  material, decisions or later output. The save is 17,670 bytes.
+- At `2^15` it forgets precision 52 times and confidence never. Its state bits read 3,800–37,439, it lands 4,747
+  steps, and each slot takes 15–54 ms.
+- Corrected (Epime 661659c9): my first account quoted state bits and slot times from four sampled slots
+  ("24,333 to 45,989", "42–47 ms") and is withdrawn.
+- **The scope of this evidence.** The cost read is ordinary recorded audio. Its teacher is the receiver's next
+  perceived class, compared at the previous slot (`bank_kernel.rs`'s `cost_pass`), and it ingests no transcript
+  strand. It is evidence of cost and material behaviour, not of speech or transcript acquisition.
 - **The whole utterance at `B_Θ = 2^16`** (`contacts/utterance_65536.txt`, 1,000-slot checkpoints and the census every
   5,120 slots). The projection was 31,439 × [42, 55] ms = [1,320,438, 1,729,145] ms. It completed in 1,466,006 ms
-  wall (VmHWM 14,788 kB). Each 2,000-slot block's mean is 44–47 ms, and its largest slot is 51–58 ms. The
-  budget forgot `Channel(0)`'s precision 831 times and confidence never. The constitution's bits move in a sawtooth
-  below the budget: `Channel(0)`'s remainders climb to about 51,000 bits, and a forgetting returns them. It landed
-  21,651 steps, and the save is 17,569 bytes. The 24,800 landings of §5l's run are not comparable: that resident
-  returned no contacts or source ports.
-- [agent-inferred] The joined bank's Athena read therefore declares `B_Θ = 2^16`: the least measured power of two
-  whose read keeps the unbounded read's landings while forgetting no confidence. It is a declared budget read from
-  the workload. The October 7 rule stands; the budget is the bound it named.
+  wall (VmHWM 14,788 kB).
+  - Each 2,000-slot block's mean is 44–47 ms, and over every slot the times read 16–58 ms.
+  - The budget forgot `Channel(0)`'s precision 831 times and confidence never.
+  - The constitution's bits stay below the budget. Their largest at the 512-slot readings is 64,014, and
+    `Channel(0)`'s remainders reach 51,348 there before a forgetting returns them.
+  - Over every slot of the full log the resident's state bits read 3,800–70,567.
+  - It landed 21,651 steps, and the save is 17,569 bytes. The 24,800 landings of §5l's run are not comparable:
+    that resident returned no contacts or source ports.
+- [agent-inferred] The budgeted cost read declares `B_Θ = 2^16` explicitly (`bank_kernel cost <in> <slots> 65536`,
+  through `joined_field_within`). It is the least measured power of two whose read keeps the unbounded read's
+  aggregate landing count while forgetting no confidence. `joined_field` and the cost read's omitted-budget default
+  remain `2^24`; this is not a default throughout Athena. The October 7 rule stands, and the budget is the bound it
+  named.
 
 **What this does not claim.**
 - No contact step landed in these fixtures (the chains land element, source-port and receiving-map steps).
@@ -924,6 +938,54 @@ release build; `receipts/.../contacts/*_2048.txt`, every 64th slot kept):
 - The conductance is a declared locus: its covector is a pullback reading, and no deposit consumes it.
 - The opening covector is the within-Word return. Delayed sensitivity across the carried opening (§5f's held
   opening) is not added.
+
+## 5n. The first loop: the recording, then its transcript, a release before each character
+
+**What it is.** This is the M2 brief's first loop (E5), with R6's M3 release reading. The declared correspondence is
+the pair's own order, `α(k) = N + k`. `N` recorded regions run on pressure alone, then one region runs per transcript
+character, at zero pressure. M8's plural placement is not needed for this loop.
+- An audio region has no target. Its read is discarded (`ExecutionPort::discard`).
+- Before each character arrives, the region's pre-arrival face publishes its class release. The slot then compares
+  against the actual character and deposits, and the character enters the strand: it founds the strand, or continues
+  it across any aeon's close (§5k).
+
+**The release (one owner).** `prediction::ClassRelease` reads the leaders of a face at its grain: every class whose
+grain cell is the largest.
+- The width is zero for one leader and the discrete metric's one for a tie. At tolerance zero the rule releases the
+  lone leader and holds a tie, whose leaders stay plural.
+- The transcript's endpoint receipt (`receive_endpoint`) now reads the same owner, and
+  `ClassRelease::of_face` reads a recorded region's face.
+- The width certifies the action family. It is not an uncertainty about learned material or the drive's domain.
+
+**Acceptance (asserted; `the_first_loop_releases_before_each_character_and_learns_from_it`).** The fixture is J1's
+joined field (audio ring 1 recorded, text ring 2 entered through the declared incidence `[1, 2, 3, 4]`, so label `ℓ`
+is class `ℓ + 1`; the receiver on ring 0), with `N = 6` and the transcript labels `0, 2, 1, 3, 2, 0, 1`.
+- **A release before every character.** The first transcript region holds on the uniform face, all five classes
+  tied. Regions `N+1` to `N+5` release classes `1, 3, 2, 4, 3` against the arriving classes `3, 2, 4, 3, 1`.
+  Region `N+6` holds on the tie `[1, 3]`, and the class `2` arrives.
+- **The return reaches the join.** From the second region on, every deposit lands the receiving map, the receiver's
+  element, the standings and the text ring's source port. The contacts land too: the receiver–audio contact
+  `Channel(0)` from region `N+1`, and the receiver–text contact `Channel(1)` from `N+4`.
+- **The audio persists into the transcript phase.** Untaught residents that heard two different recordings carry
+  different receiving carriers at all 7 transcript regions. An untaught face cannot show this, because the receiving
+  map is founded at zero, so every untaught face is uniform. Taught, the two recordings give different faces at 6
+  of 7 regions and **the same release at all 7**.
+- **The deposits change the later readings.** Against an untaught twin (the same recording and arrivals, no deposit)
+  the taught resident's faces differ at 6 of 7 regions, and its releases at 6 of 7.
+- **Remount.** A cold remount between regions `N+2` and `N+3` (M7, with the strand's moment restored) reproduces
+  the next face and release exactly.
+
+**What the releases show, read plainly.** At every released region the released class is the class of the
+character that arrived at the region before (`N+1` releases `1`, the class of label `0`; `N+2` releases `3`, of
+label `2`; and so on through `N+5`). The field releases its last input, not its next one: the strand's latest
+arrival dominates the receiver's face. This is the recorded failure "recitation counted as generation" in its
+simplest form, so it is not reported as prediction. The audio changes the faces but no release. On this fixture the
+transcript decides the emitted class, which is the R6 hypothesis *H_geometry*'s shape (J's counts equal T's), read
+on one fixture and not tested.
+
+**What this does not claim.** It is one exact fixture of seven characters. No release is claimed as a prediction of
+the next character, and no use. The decisive comparison (J, T, X and I on held utterances, with the edit fibre of
+§M8's evaluation) is not run.
 
 ## 6. Lessons named
 

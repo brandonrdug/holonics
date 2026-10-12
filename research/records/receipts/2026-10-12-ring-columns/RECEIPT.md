@@ -311,8 +311,12 @@ slot line kept). The projection for each was 2,048 × [42, 55] ms = [86,016, 112
 | Read | Measured | Result |
 |---|---|---|
 | `contacts/unbounded_2048.txt` (`B_Θ = 2^24`) | 94,235 ms; VmHWM 15,520 kB | 4,749 landed; state bits 392,144 at slot 2,047, growing; save 125,507 bytes |
-| `contacts/budget_65536_2048.txt` | 92,480 ms; VmHWM 14,028 kB | 13 precision forgettings at `Channel(0)`, 0 confidence; 4,749 landed; state bits ≤ 45,989; save 17,670 bytes |
-| `contacts/budget_32768_2048.txt` | 92,976 ms; VmHWM 13,824 kB | 52 precision forgettings, 0 confidence; 4,747 landed; save 17,664 bytes |
+| `contacts/budget_65536_2048.txt` | 92,480 ms; VmHWM 14,028 kB | 13 precision forgettings at `Channel(0)`, 0 confidence; 4,749 landed. The full log's state bits read 3,800–70,162 (largest at slot 806; the kept 64th-slot lines' largest is 66,224 at slot 768) and its slot times 15–54 ms. Save 17,670 bytes |
+| `contacts/budget_32768_2048.txt` | 92,976 ms; VmHWM 13,824 kB | 52 precision forgettings, 0 confidence; 4,747 landed. The full log's state bits read 3,800–37,439 and its slot times 15–54 ms. Save 17,664 bytes |
+
+Correction (Epime 661659c9): the first version of this table and of record §5m read state bits from four sampled
+slots ("≤ 45,989") and is withdrawn. `B_Θ` bounds the constitution's bits; `Resident::state_bits` counts the whole
+resident.
 
 A first pair of budget reads passed the budget to the `Reference` only. Its constitution kept the joined field's
 `2^24`, so neither read forgot anything; that pair is superseded and not kept. The receiver edit fibre's module
@@ -321,4 +325,12 @@ doctests 14,616 ms).
 
 | Read | Projection | Measured | Result |
 |---|---|---|---|
-| the whole utterance at `B_Θ = 2^16` (`contacts/utterance_65536.txt`, 1,000-slot checkpoints) | 31,439 × [42, 55] ms = [1,320,438, 1,729,145] ms; outer budget 3,600 s | 1,466,006 ms wall; VmHWM 14,788 kB | complete. 2,000-slot block means are 44–47 ms, and their largest slots 51–58 ms. 831 precision forgettings at `Channel(0)`, 0 confidence; 21,651 landed; save 17,569 bytes, restore 3,998 µs. The ratio of measured to projected midpoint is 1,466,006 / 1,524,792 |
+| the whole utterance at `B_Θ = 2^16` (`contacts/utterance_65536.txt`, 1,000-slot checkpoints) | 31,439 × [42, 55] ms = [1,320,438, 1,729,145] ms; outer budget 3,600 s | 1,466,006 ms wall; VmHWM 14,788 kB | complete. 2,000-slot block means are 44–47 ms, and over every slot the times read 16–58 ms. The full log's state bits read 3,800–70,567; the constitution's largest bits at a 512-slot reading are 64,014. 831 precision forgettings at `Channel(0)`, 0 confidence; 21,651 landed; save 17,569 bytes, restore 3,998 µs. The ratio of measured to projected midpoint is 1,466,006 / 1,524,792 |
+
+## The first loop (record §5n)
+
+| Read | Deadline | Measured | Result |
+|---|---|---|---|
+| the first-loop test, `--nocapture` (`first_loop/first_loop.txt`) | 600 s | 17.05 s | passed. Its first run failed the persistence assertion as written: an untaught face is uniform because the receiving map is founded at zero. Persistence is now read in the receiving carrier |
+| recording, news-face, port and correspondence modules (`first_loop/modules.txt`) | 1,200 s | 40.01 s | 44 passed |
+| gate 1 (`first_loop/gate_tail.txt`) | 900 s | check 3,485 ms, lints 18,813 ms, doctests 19,085 ms | ok |

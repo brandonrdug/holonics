@@ -871,3 +871,153 @@ fn a_transcript_continues_to_enter_while_the_recording_is_held() {
     assert!(matches!(reference.ingest(&mut fed, None, &audio_passage), Err(HnnError::Unadmitted { .. })));
     assert_eq!(fed.current().lift(), lift.as_slice());
 }
+
+/// **The first loop: the recording, then its transcript, a release before each character, and learning from it**
+/// (the M2 brief's first loop, E5; R6's M3 release reading; Refs #73). On the joined field (an audio ring recorded, a
+/// text ring entered by the transcript, the receiver on ring 0), the declared correspondence is the pair's own order,
+/// `α(k) = N + k`: `N` recorded regions on pressure alone, then one region per transcript character, its pressure
+/// zero. Each audio region's read has no target and is discarded. Before each character arrives, the region's
+/// pre-arrival face publishes its class release (the leaders at the grain, Released or Hold); the slot then compares
+/// against the actual character, deposits, and the character enters the strand. Asserted:
+/// - every transcript region publishes its release before its arrival, Released with one leader or Hold with a tie;
+/// - the audio's influence persists into the transcript phase: a resident that heard a different recording carries a
+///   different receiving carrier (the receiving ring's read before its map) at every transcript region. An untaught
+///   face cannot show it: the receiving map is founded at zero, so every untaught face is uniform until a deposit
+///   moves it;
+/// - the deposits change the field's later reading: the taught resident's pre-arrival faces differ from an untaught
+///   twin's (same recording, same arrivals, no deposit) at a later region;
+/// - a cold remount between two transcript regions reproduces the next release exactly.
+#[test]
+fn the_first_loop_releases_before_each_character_and_learns_from_it() {
+    use crate::hnn::constitution::{ContinuingState, Locus};
+    use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
+    use crate::hnn::prediction::ClassRelease;
+    use crate::hnn::ratio::Face;
+    let field = joined_recording_field();
+    let (audio, text) = (1, 2);
+    let d = field.ring(audio).period() as usize;
+    let resonator =
+        ResonatorMaterial::of_parametron(&cycle(d, vec![Rat::one(); d], vec![integer(2); d]), &rat(1, 8), None).unwrap();
+    let theta = Constitution::initial(&field, 1 << 40).unwrap().with_ring_resonator(&field, audio, resonator).unwrap();
+    let current = Current::at_rest(&field);
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let reference = Reference::new(64, u64::MAX).with_reception(Reception::Carry(Absorption::Nothing));
+    let entrance = DrivenEntrance::found(&field, text, BoundaryIncidence::declared(vec![1, 2, 3, 4]).unwrap()).unwrap();
+    let per_slot = phases.junction_steps() - 1;
+    let bind = RecordingDeclaration { ring: audio, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    // N recorded regions, then the transcript's K characters (labels of the declared incidence).
+    let (regions, transcript) = (6usize, [0usize, 2, 1, 3, 2, 0, 1]);
+    let characters: Vec<Encoded> = transcript.iter().map(|&label| entrance.admit(&field, &[vec![label]]).unwrap().remove(0)).collect();
+    // The recording: its amplitudes over the audio regions, then silence over the transcript's.
+    let recording = |seed: i64| -> Vec<Rat> {
+        let mut samples: Vec<Rat> = (0..(regions * per_slot) as i64)
+            .map(|n| rat(((n + seed) * 7919 % 4001) - 2000, 1 << 15))
+            .collect();
+        samples.extend(std::iter::repeat_n(Rat::zero(), (transcript.len() + 1) * per_slot));
+        samples
+    };
+    // One region of the transcript phase: the pre-arrival read and its release, then (taught) the comparison and
+    // deposit, then the character's arrival. Returns the face, the release, the loci the deposit landed and the
+    // receiving carrier the face was read from.
+    type Region = (Face, ClassRelease, Vec<Locus>, Vec<Vec<Rat>>);
+    let region = |resident: &mut Resident, moment: &mut Option<crate::hnn::port::MomentId>, wave: &MatchedWave, k: usize, taught: bool| -> Region {
+        let from = (regions + k) * per_slot;
+        let (id, read) = match moment {
+            None => reference.refine_recorded(resident, &phases, wave, from, None).unwrap(),
+            Some(m) => reference.refine_recorded_with(resident, m, &phases, wave, from, None).unwrap(),
+        };
+        let face = read.forward.present().expect("a recorded refine publishes its faces").faces[0].clone();
+        let release = ClassRelease::of_face(&face).unwrap();
+        let carrier = reference.receiving_carrier(resident, &id).unwrap().carriers;
+        let mut landed = Vec::new();
+        if taught {
+            let (staged, _) = reference.compare(resident, id, &characters[k]).unwrap();
+            let deposited = reference.deposit(resident, staged).unwrap();
+            landed = deposited
+                .deposit
+                .steps
+                .iter()
+                .filter(|(locus, step)| !deposited.deposit.vanished.contains(&(*locus, step.family)))
+                .map(|(locus, _)| *locus)
+                .collect();
+        } else {
+            reference.discard(resident, Handle::Pending(id)).unwrap();
+        }
+        // The character arrives: it founds the strand, or continues it across any aeon's close.
+        match moment {
+            None => *moment = Some(reference.ingest(resident, None, &characters[k]).unwrap().0),
+            Some(m) => {
+                let (_, ingested) = reference.ingest(resident, Some(m), &characters[k]).unwrap();
+                if ingested.forward.carry_out {
+                    let admitted = resident.admitted().to_vec();
+                    reference.close_aeon(resident, &admitted).unwrap();
+                }
+                assert_eq!(ingested.forward.cells, 1, "one character enters per region");
+            }
+        }
+        (face, release, landed, carrier)
+    };
+    // The recording phase: every audio region's read is discarded (it has no target).
+    let hear = |seed: i64| -> (Resident, MatchedWave) {
+        let mut resident = reference.mount_with(&field, &current, theta.clone()).unwrap();
+        let operands = carry_operands(&resident, audio);
+        let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), recording(seed)).unwrap();
+        for n in 0..regions {
+            let (id, _) = reference
+                .refine_recorded(&mut resident, &phases, &wave, n * per_slot, (n == 0).then_some(bind))
+                .unwrap();
+            reference.discard(&mut resident, Handle::Pending(id)).unwrap();
+        }
+        (resident, wave)
+    };
+    let run = |seed: i64, taught: bool| -> Vec<Region> {
+        let (mut resident, wave) = hear(seed);
+        let mut moment = None;
+        (0..transcript.len()).map(|k| region(&mut resident, &mut moment, &wave, k, taught)).collect()
+    };
+    let taught = run(0, true);
+    for (k, (_, release, landed, _)) in taught.iter().enumerate() {
+        println!(
+            "first loop, region N+{k}: leaders {:?}, {}; arrived {}; landed {landed:?}",
+            release.leaders,
+            release.emitted.map_or("Hold".to_string(), |c| format!("Released {c}")),
+            transcript[k]
+        );
+        match release.emitted {
+            Some(class) => assert_eq!(release.leaders, vec![class], "a release is its lone leader"),
+            None => assert!(release.leaders.len() > 1, "a hold keeps its plural leaders"),
+        }
+    }
+    // The audio persists into the transcript phase: in the receiving carrier at every region, untaught; and, taught,
+    // in the faces and releases once the receiving map has moved.
+    let other = run(1, false);
+    let untaught = run(0, false);
+    let persisting = other.iter().zip(&untaught).filter(|(a, b)| a.3 != b.3).count();
+    assert_eq!(persisting, transcript.len(), "a different recording carries a different receiving carrier at every region");
+    let other_taught = run(1, true);
+    let faces_apart = other_taught.iter().zip(&taught).filter(|(a, b)| a.0 != b.0).count();
+    let releases_apart = other_taught.iter().zip(&taught).filter(|(a, b)| a.1 != b.1).count();
+    println!(
+        "first loop: the recording's influence reads in the carrier at {persisting} of {} regions; taught, in {faces_apart} faces and {releases_apart} releases",
+        transcript.len()
+    );
+    // The deposits change a later reading.
+    assert_eq!(taught[0].0, untaught[0].0, "before any deposit the taught and untaught faces agree");
+    let changed = taught.iter().zip(&untaught).filter(|(a, b)| a.0 != b.0).count();
+    assert!(changed > 0, "a deposit changes a later pre-arrival face");
+    let releases_changed = taught.iter().zip(&untaught).filter(|(a, b)| a.1 != b.1).count();
+    println!("first loop: deposits changed {changed} faces and {releases_changed} releases of {}", transcript.len());
+    // A cold remount between regions 2 and 3 reproduces the next release.
+    let (mut resident, wave) = hear(0);
+    let mut moment = None;
+    for k in 0..3 {
+        region(&mut resident, &mut moment, &wave, k, true);
+    }
+    let state = ContinuingState::from_text(&resident.continuing_state(text).unwrap().to_text()).unwrap();
+    let mut restored = reference.mount_continued(&field, &current, theta.clone(), &state).unwrap();
+    let mut restored_moment = restored.moments().next();
+    assert!(restored_moment.is_some(), "the strand's moment is restored");
+    let next = region(&mut resident, &mut moment, &wave, 3, true);
+    let restored_next = region(&mut restored, &mut restored_moment, &wave, 3, true);
+    assert_eq!((&restored_next.0, &restored_next.1), (&next.0, &next.1), "the remount reproduces the next release");
+}

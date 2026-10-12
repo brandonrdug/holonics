@@ -1754,7 +1754,11 @@ impl StationRead {
 /// largest, all of them (a tie stays plural). The one statement of the leaders' law, shared by a station's point
 /// reading and an endpoint contact's staged read.
 pub(crate) fn grain_leaders(read: &ReceivingRead) -> Vec<usize> {
-    let cells = &read.cells;
+    cell_leaders(&read.cells)
+}
+
+/// The leaders' law on grain cells ([`grain_leaders`]).
+pub(crate) fn cell_leaders(cells: &[crate::receiver::face::GrainCell]) -> Vec<usize> {
     let Some(top) = cells.iter().map(|cell| (&cell.carry, cell.phase)).max() else {
         return Vec::new();
     };
@@ -1764,6 +1768,60 @@ pub(crate) fn grain_leaders(read: &ReceivingRead) -> Vec<usize> {
         .filter(|(_, cell)| (&cell.carry, cell.phase) == top)
         .map(|(class, _)| class)
         .collect()
+}
+
+/// [definition; agent-inferred, October 12; R6's M3 and the first loop (the M2 brief, "The readable consequence
+/// before each target")] **A receiver's class release over its leaders at the grain**: the action family is the
+/// leaders ([`grain_leaders`]), its width zero for one leader and the discrete metric's one at the first rival
+/// otherwise, attained at the first two leaders; at tolerance zero the declared rule releases the lone leader and
+/// holds a tie, whose leaders stay plural. The width certifies the action family, not an uncertainty about learned
+/// material or the coupled drive's domain. One law for the transcript's endpoint receipt
+/// (`reference::Reference::receive_endpoint`) and for a recorded region's pre-arrival face ([`ClassRelease::of_face`]).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ClassRelease {
+    /// Every class whose grain cell is the largest: one, or a plural tie.
+    pub leaders: Vec<usize>,
+    /// The declared rule's decision on the leaders' width.
+    pub decision: ReleaseReturn,
+    /// The released class, `None` when held.
+    pub emitted: Option<usize>,
+}
+
+impl ClassRelease {
+    /// The release over `leaders`, read by the receiver named `receiver` from the reading `lineage`. Refused on an
+    /// empty family.
+    pub(crate) fn of_leaders(
+        leaders: Vec<usize>,
+        receiver: impl Into<String>,
+        lineage: impl Into<String>,
+    ) -> Result<Self, HnnError> {
+        let (diameter, attaining) = match leaders.as_slice() {
+            [] => return Err(HnnError::Unadmitted { reason: "a class release reads a nonempty class family" }),
+            [_] => (Rat::zero(), WidthWitness::Point),
+            // The witness indexes members of the leaders family itself, whose class identities stay in `leaders`.
+            [_, _, ..] => (Rat::one(), WidthWitness::Pair { left: 0, right: 1 }),
+        };
+        let width = ReceiverWidth::issued(receiver, lineage, DiameterNorm::Supremum, diameter, attaining, leaders.len())?;
+        let options = LawfulOptions::assemble(&width, Rat::zero(), None, false)?;
+        let rule = DecisionRule::new(
+            "the receiver's class at tolerance zero, else hold",
+            WithinTolerance::Release,
+            BeyondTolerance::Hold,
+        );
+        let decision = release(&rule, &options)?;
+        let emitted = matches!(decision, ReleaseReturn::Released { .. }).then(|| leaders[0]);
+        Ok(Self { leaders, decision, emitted })
+    }
+
+    /// **A face's class release** (R6's M3): the leaders of the receiving face at its grain. A recorded region's
+    /// pre-arrival face publishes it before the transcript's next character arrives.
+    pub fn of_face(face: &crate::hnn::ratio::Face) -> Result<Self, HnnError> {
+        Self::of_leaders(
+            cell_leaders(face.cells()),
+            "the receiving face",
+            "the face's leading classes at its grain (an action family; no learned-material uncertainty)",
+        )
+    }
 }
 
 /// [definition] **Why an erased station is held.**

@@ -2773,29 +2773,12 @@ impl Reference {
         let kernel = map.kernel_basis()?;
         // The release over the staged read's action family (the reviewer's e71efed8): its complete leaders at the grain,
         // width zero for one leader and the discrete metric's one at the first rival otherwise, at tolerance zero.
-        let leaders = crate::hnn::prediction::grain_leaders(&predicted);
-        let (diameter, attaining) = match leaders.as_slice() {
-            [] => return Err(HnnError::Unadmitted { reason: "an endpoint release reads a nonempty class family" }),
-            [_] => (Rat::zero(), crate::receiver::face::WidthWitness::Point),
-            // The witness indexes members of the leaders family itself, whose class identities stay in `leaders`.
-            [_, _, ..] => (Rat::one(), crate::receiver::face::WidthWitness::Pair { left: 0, right: 1 }),
-        };
-        let width = crate::receiver::face::ReceiverWidth::issued(
-            "the transcript's endpoint receiver",
-            "the staged prediction's leading classes at the receiving grain (an action family; no learned-material uncertainty)",
-            crate::receiver::face::DiameterNorm::Supremum,
-            diameter,
-            attaining,
-            leaders.len(),
-        )?;
-        let options = crate::receiver::release::LawfulOptions::assemble(&width, Rat::zero(), None, false)?;
-        let rule = crate::receiver::release::DecisionRule::new(
-            "the endpoint's class at tolerance zero, else hold",
-            crate::receiver::release::WithinTolerance::Release,
-            crate::receiver::release::BeyondTolerance::Hold,
-        );
-        let release = crate::receiver::release::release(&rule, &options)?;
-        let emitted = matches!(release, crate::receiver::release::ReleaseReturn::Released { .. }).then(|| leaders[0]);
+        let crate::hnn::prediction::ClassRelease { leaders, decision: release, emitted } =
+            crate::hnn::prediction::ClassRelease::of_leaders(
+                crate::hnn::prediction::grain_leaders(&predicted),
+                "the transcript's endpoint receiver",
+                "the staged prediction's leading classes at the receiving grain (an action family; no learned-material uncertainty)",
+            )?;
         let residual: Vec<Rat> = predicted_read.iter().zip(&reading).map(|(p, y)| p - y).collect();
         let gr = metric.metric(&residual)?;
         let phi = residual.iter().zip(&gr).map(|(a, b)| a * b).sum::<Rat>() / integer(2);

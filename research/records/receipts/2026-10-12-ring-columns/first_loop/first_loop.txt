@@ -1,0 +1,10 @@
+test hnn::tests::recording::the_first_loop_releases_before_each_character_and_learns_from_it ... first loop, region N+0: leaders [0, 1, 2, 3, 4], Hold; arrived 0; landed [ReceivingMap(0)]
+first loop, region N+1: leaders [1], Released 1; arrived 2; landed [Element(0), Element(0), Element(0), Channel(0), SourcePort(2), Standing(0), Standing(1), Standing(2), ReceivingMap(0)]
+first loop, region N+2: leaders [3], Released 3; arrived 1; landed [Element(0), Element(0), Element(0), Channel(0), SourcePort(2), Standing(0), Standing(1), Standing(2), ReceivingMap(0)]
+first loop, region N+3: leaders [2], Released 2; arrived 3; landed [Element(0), Element(0), Element(0), Channel(0), Channel(0), SourcePort(2), Standing(0), Standing(1), Standing(2), ReceivingMap(0)]
+first loop, region N+4: leaders [4], Released 4; arrived 2; landed [Element(0), Element(0), Element(0), Channel(0), Channel(0), Channel(1), SourcePort(2), Standing(0), Standing(1), Standing(2), ReceivingMap(0)]
+first loop, region N+5: leaders [3], Released 3; arrived 0; landed [Element(0), Element(0), Element(0), Channel(0), Channel(0), Channel(0), Channel(1), Channel(1), SourcePort(2), Standing(0), Standing(1), Standing(2), ReceivingMap(0)]
+first loop, region N+6: leaders [1, 3], Hold; arrived 1; landed [Element(0), Element(0), Element(0), Channel(0), Channel(0), Channel(1), Channel(1), SourcePort(2), Standing(0), Standing(1), Standing(2), ReceivingMap(0)]
+first loop: the recording's influence reads in the carrier at 7 of 7 regions; taught, in 6 faces and 0 releases
+first loop: deposits changed 6 faces and 6 releases of 7
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1391 filtered out; finished in 17.05s
