@@ -228,8 +228,11 @@ uses accepted8f and the same real finite pressure fragment. C1's native-weight p
 and C2's estimate-only stop remain; C3 completes32Words/64samples in150657932955ns, peak239222784bytes,
 with J98934518 coordinate bits and maximum numerator/denominator3824/3827bits. No memory or
 constitution refusal occurred. Timing forecasts are telemetry; the overall safety guard remains.
-No active-J save existed, so restart cost is explicitly charged. A matched image-optimized read
-and latest whole-library regression remain separate. Broad exposure and a bounded J representation
+No active-J save existed, so restart cost is explicitly charged. C4 matched image-only source66b10 completes the same32Words in100706047395ns with
+peak238624768bytes:49951885560ns less runtime. All32 measured sizes/widths/clocks/primal bounds
+and actual coefficient preflight match; complete endpoint vectors were not logged. Independent
+executed-transpose/balanced-primal controls remain the operator witness. The latest whole-library
+regression is now running separately. Broad exposure and a bounded J representation
 need their actual cost and returned-error/deposition contract; all-region comparison, all updates
 landing and useful corpus performance are distinct claims.
 

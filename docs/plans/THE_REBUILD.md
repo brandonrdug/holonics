@@ -123,8 +123,10 @@ FreeTermination Words on the still-bound recording port now carry distinct origi
 with sparse tails and an atomic present-source future. Observer-only refusal completes one admitted
 J-only passage and publishes NoScore; native/J failure remains separate. The v13 affected-law
 receipts and source-equivalent v14 fixture/gate accept this bounded consuming route, not useful
-transcription or every update landing. Complete the matched32Word cost comparison of shared
-image-only arithmetic on the same actual workload, then the changed-owner whole-library regression.
+transcription or every update landing. The matched32Word shared-image read now completes in100706047395ns/238624768bytes with
+unchanged measured width/work/clock trajectory. The changed-owner whole-library regression is
+now running. ExactJ still grows to98934518coordinatebits; broader exposure must preserve the
+admitted returned covector/error through a justified continuing representation.
 The accepted8f baseline completed64 samples in150657932955ns/239222784bytes; its earlier
 estimate-only abort is retained and forecasts are telemetry. Broad corpus execution still requires
 measured exposure cost; finite policies do not establish sustained all-future capacity.

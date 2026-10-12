@@ -1,0 +1,19 @@
+{
+  "source_pin": "66b10d720fd02770f45f29fe4ec52411de8f7019",
+  "accepted_library_manifest_sha256": "9d1bd33244a1d4bf47a0873d10f526266001214512318573a212a801c7e1a013",
+  "harness_source_sha256": "b019b3913cd5a63851ef33b17030acca4e29cda948a80d883f502ebbf87b73a7",
+  "binary_sha256": "656b7e271fd0c2b5b511ebb5fe1c36ac82dcb36d29fe8ae8c2eb3a404e21323a",
+  "cargo_lock_sha256": "e9af720035a73c131a60e52cf643c915a4ac8c365678d52cecf0fe42fffc3540",
+  "deadline_ms": 300000,
+  "reservation_bytes": 8589934592,
+  "reservation_scope": "Parent must reserve/enforce in the shared native lane; this wrapper does not create a cgroup.",
+  "allocation_model_extra_bytes": 307606528,
+  "samples_requested": 64,
+  "fragment_offset_samples": 9781,
+  "threads": 4,
+  "exit": 0,
+  "wall_ns": 100706047395,
+  "status": "complete",
+  "log_sha256": "9647d2e8c4a179d66b97b545686947b405217ba0b022bc6c3eecae9ef2591548",
+  "scope": "Finite blind apparatus cost; no observed counterpart, comparison, material publication, or useful-learning claim."
+}
