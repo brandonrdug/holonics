@@ -221,3 +221,15 @@ A first restore rebuilt the carry's operands on the charted solve. The asserted 
 bound recording runs its ring exact. The restore now rebuilds through `exact_resonator`, as binding does.
 Changed test families: the held-recording test now asserts that save refuses an open pending slot (save
 admits a held recording); one new test.
+
+## The cost of one utterance on the joined bank (record §5j; filtered excerpts, no per-slot class sequence)
+
+| Read | Projection | Deadline | Measured wall | Peak resident | Result |
+|---|---|---|---|---|---|
+| debug, 16 slots (`cost_read/dev16.txt`) | unmeasured, 1–3 min | 600 s | 18,194 ms | not read | 105–122 ms per slot |
+| release, 64 slots (`cost_read/rel64.txt`) | unmeasured, 1–3 min | 1,200 s | 174,205 ms (build 2m51s); run 2,597 ms | 24,108 kB | largest slot 52 ms; save 322 µs, restore 2,704 µs |
+| release, 4,096 slots (`cost_read/rel4096.txt`) | 4,096 × 52 ms = 212,992 ms | 300 s | 198,256 ms (ratio about 0.93) | 34,568 kB | largest slot 61 ms; 5,785 landed |
+| release, the whole utterance (`cost_read/utterance.txt`, 500-slot checkpoints) | 31,439 × 61 ms = 1,917,779 ms | 1,920 s | stopped early at 655 s, slot 12,415 | 47,376 kB (read from the live process) | **incomplete**: the per-slot time overtook the bound (last 300 slots mean 60 ms, 84 over 61 ms); the successor grew from about 2.5 to 16.5 ms per slot |
+| affected modules (`cost_read/modules.txt`) | — | 600 s | 39,720 ms | — | 30 passed, the cost read ignored as declared |
+
+The projection error is the successor's growth, which the 4,096-slot read under-measured.

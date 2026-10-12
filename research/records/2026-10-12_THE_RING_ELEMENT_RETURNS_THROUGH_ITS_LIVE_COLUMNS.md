@@ -633,6 +633,56 @@ is mounted from the saved text on a fresh occurrence, and the restored resident:
 **What this does not claim.** The restore keeps the whole admitted state named above. It is not a
 retention quotient, and it says nothing about an open pending slot (refused at save).
 
+## 5j. The cost of one actual utterance on the joined bank (incomplete; the successor grows)
+
+**The read.** `news_face::one_utterance_on_the_joined_bank_costs` (a crate-ignored test; the utterance is private
+and stays under `.local/`) runs the N4 joined field at band 12 (`bank_field`, `examples/bank_kernel.rs`'s
+`joined_field`):
+- one recorded tick per slot, with the ring population riding every recorded Word;
+- slot `k` is refined, and slot `k − 1` is compared and deposited against the receiver's own perception of
+  slot `k`: the class of least code length in its face, the lowest at a tie.
+
+That target is the stream's next perception, a cost diagnostic. It is not transcript supervision (J1, M4)
+and not usefulness. The utterance is train-clean-100 `19-198-0000`: 31,440 samples, so 31,439 compared
+slots. Each slot runs `P = 68` ring coordinates over 68 column-ticks and sweeps 1 tick. Threads: one test
+thread with `RAYON_NUM_THREADS = 4`, in an 8 GiB scope. Release build.
+
+**Development reads.**
+- Debug, 16 slots: 105–122 ms per slot.
+- Release, 64 slots: 2,597 ms; largest slot 52 ms. Save 322 µs (7,572 bytes); cold restore 2,704 µs.
+- Release, 4,096 slots: 198,092 ms against a projection of 212,992 ms. Eighth means 44 to 52 ms per slot;
+  largest slot 61 ms. 5,785 steps landed. Save 376 µs (16,336 bytes); restore 3,744 µs. Peak resident set
+  34,568 kB.
+
+**The whole utterance, incomplete.** The projection was 31,439 × 61 ms = 1,917,779 ms, with the deadline
+fixed at 1,920 s. The read was stopped early, by the waiting standard's rule, at slot 12,415. Its slots had
+overtaken the projection's per-slot bound: the mean of the last 300 was 60 ms, with 84 of them over 61 ms
+and rising. It ran 653,082 ms of slot time (655 s wall), and its peak resident set was 47,376 kB.
+
+Mean per slot by block of 2,000 (µs):
+
+| Slots | Slot (ms) | Refine read | Compare re-read | Holon and covector | pull_back | Successor | Successor re-read | Landed |
+|---|---|---|---|---|---|---|---|---|
+| 0–1,999 | 45 | 8,900 | 8,901 | 6,126 | 949 | 2,466 | 7,403 | 3,588 |
+| 2,000–3,999 | 50 | 9,098 | 9,148 | 6,310 | 1,075 | 6,323 | 7,782 | 2,104 |
+| 4,000–5,999 | 53 | 9,055 | 9,149 | 6,463 | 1,114 | 8,070 | 8,206 | 1,638 |
+| 6,000–7,999 | 53 | 9,059 | 9,165 | 6,517 | 1,137 | 8,806 | 8,318 | 1,220 |
+| 8,000–9,999 | 53 | 9,172 | 9,259 | 6,552 | 1,187 | 9,534 | 7,898 | 1,438 |
+| 10,000–11,999 | 57 | 9,210 | 9,298 | 6,415 | 1,235 | 12,532 | 7,790 | 2,830 |
+| 12,000–12,414 | 62 | 9,397 | 9,531 | 6,509 | 1,261 | 16,485 | 7,927 | 575 |
+
+**Reading.** Propagation (about 9 ms), the compare's re-read, the Holon ratio and covector, the return and
+the recorded successor re-read are flat over the stream. The state bits level off near 15,000. The ring
+population's work stays constant (68 column-ticks, about 2^15 peak column bits).
+
+The successor computation (`Constitution::deposited`) grows from about 2.5 ms to 16.5 ms per slot. That is
+the blocker this read located: the next loop's subject, named by its measurement. The receiving law keeps
+only fixed-size statistics (a Gram matrix, its chart and carries), so the growth is not a growing record.
+Its owner is read next, from the deposit's own refinement readings.
+
+The compare's re-read is this schedule's: the deposit moves the commit before the pending slot is compared
+(Codex's note). It is not intrinsic to a paired-target schedule.
+
 ## 6. Lessons named
 
 Recorded failures this work could repeat:

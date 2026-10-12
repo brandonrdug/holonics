@@ -688,6 +688,7 @@ impl RingRun {
         let mut scales = vec![Rat::zero(); self.factors.len()];
         let mut element_covectors: Vec<Vec<(usize, Vec<Rat>)>> = vec![Vec::new(); self.factors.len()];
         let mut gain_scales = vec![Rat::zero(); self.factors.len()];
+        #[cfg(test)]
         let mut resonator_covectors: Vec<Vec<(usize, Vec<Rat>)>> = vec![Vec::new(); self.factors.len()];
         for t in (0..self.last_epoch).rev() {
             let injected = if t >= self.first_epoch { Some(station(t)?) } else { None };
@@ -709,6 +710,8 @@ impl RingRun {
                         gain_scales[g] = x.abs();
                     }
                 }
+                // Only the test oracle reads the per-tick covectors; production keeps their scale alone.
+                #[cfg(test)]
                 resonator_covectors[g].push((t, r));
             }
             for (g, u) in adjoint.elements.into_iter().enumerate() {
@@ -724,7 +727,11 @@ impl RingRun {
             }
             after = before;
         }
-        for ticks in element_covectors.iter_mut().chain(&mut resonator_covectors) {
+        for ticks in &mut element_covectors {
+            ticks.reverse();
+        }
+        #[cfg(test)]
+        for ticks in &mut resonator_covectors {
             ticks.reverse();
         }
         // The contrast port's samples at every window tick: `(c_t, −u_t)`, the feature read live and the

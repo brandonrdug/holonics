@@ -489,10 +489,11 @@ impl Arrived {
                     });
                 }
                 // Test builds read the ordinary (zero-drive) read beside it, on their own charts, so a
-                // test can show the recorded passage is the one the successor certifies.
+                // test can show the recorded passage is the one the successor certifies. The diagnostic
+                // never refuses the re-read: where the ordinary read leaves its carrier, nothing is
+                // recorded.
                 #[cfg(test)]
-                {
-                    let (_, ordinary) = ratio.read_on(field, constitution, &mut charts.clone(), &self.opening)?;
+                if let Ok((_, ordinary)) = ratio.read_on(field, constitution, &mut charts.clone(), &self.opening) {
                     recorded_reread::record(constitution.commit(), wave.clone(), ordinary);
                 }
                 let against = ratio.against(constitution, &wave, self.comparison.targets())?;

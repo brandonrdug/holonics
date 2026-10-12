@@ -1043,3 +1043,130 @@ fn a_driven_transcript_endpoint_reads_its_news_against_the_executed_free_read() 
     }
     assert!(closes >= 1, "an arrival crossed an aeon close and was admitted on the released opening");
 }
+
+/// **The cost of one actual utterance on the joined bank** (the ring columns record §5j; Codex 68a9f449): the N4
+/// joined field at band 12 (`bank_field`, `examples/bank_kernel.rs::joined_field`), one recorded tick per slot, the
+/// ring population riding every recorded Word. Slot `k` is refined; slot `k − 1` is compared against the
+/// receiver's own perception of slot `k` (the class of least code length in its face, the lowest at a tie: the
+/// stream's next perception, no authored target) and deposited. One line per slot with its elapsed time, split
+/// into the refine (propagation and receipt), the compare (read, holon, return, composition) and the deposit
+/// (successor and its recorded re-read), with the ring population's work; then a save and cold restore
+/// (serialization) and the process's peak resident set. A cost reading, not usefulness. The utterance is
+/// private (`HOLONICS_UTTERANCE`, raw s16le), the slot count declared (`HOLONICS_SLOTS`).
+#[test]
+#[ignore = "a declared cost read of a private utterance (HOLONICS_UTTERANCE, HOLONICS_SLOTS)"]
+fn one_utterance_on_the_joined_bank_costs() {
+    use crate::hnn::reference::ring_parity;
+    use std::time::Instant;
+    let path = std::env::var("HOLONICS_UTTERANCE").expect("HOLONICS_UTTERANCE names a raw s16le utterance");
+    let declared: usize = std::env::var("HOLONICS_SLOTS").ok().and_then(|n| n.parse().ok()).expect("HOLONICS_SLOTS");
+    let bytes = std::fs::read(&path).unwrap();
+    let samples: Vec<Rat> =
+        bytes.chunks_exact(2).map(|b| rat(i64::from(i16::from_le_bytes([b[0], b[1]])), 1 << 15)).collect();
+    let opened = Instant::now();
+    let (field, theta) = bank_field();
+    let mut bench = bench_on(&field, theta.clone(), 32);
+    let wave = wave_of(&bench, samples.clone());
+    let per_slot = bench.phases.junction_steps() - 1;
+    let slots = declared.min(samples.len() / per_slot - 1);
+    let alphabet = field.alphabet();
+    println!(
+        "setup {} ms; samples {}; slots {slots} of {} declared; ticks per slot {per_slot}; alphabet {alphabet}",
+        opened.elapsed().as_millis(),
+        samples.len(),
+        declared
+    );
+    let started = Instant::now();
+    let mut previous: Option<PendingId> = None;
+    let mut landed_total = 0usize;
+    for k in 0..slots {
+        let before = bench.resident.wall().phases();
+        let t0 = Instant::now();
+        let bind = (k == 0).then_some(bench.bind);
+        let (id, read) =
+            bench.reference.refine_recorded(&mut bench.resident, &bench.phases, &wave, k * per_slot, bind).unwrap();
+        let refine = t0.elapsed();
+        let face = &read.forward.present().expect("a refine publishes its faces").faces[0];
+        let lengths: Vec<_> = (0..alphabet).map(|class| face.code_length(class).unwrap().upper).collect();
+        let perceived = (0..alphabet).min_by(|a, b| lengths[*a].cmp(&lengths[*b]).then(a.cmp(b))).unwrap();
+        let (mut compare, mut deposit, mut work, mut landed) = (Default::default(), Default::default(), None, 0usize);
+        if let Some(earlier) = previous {
+            ring_parity::work();
+            let t1 = Instant::now();
+            let (staged, _) = bench
+                .reference
+                .compare(&mut bench.resident, earlier, &crate::hnn::tests::support::encoded(&field, &[perceived]))
+                .unwrap();
+            compare = t1.elapsed();
+            work = ring_parity::work().pop();
+            let t2 = Instant::now();
+            let deposited = bench.reference.deposit(&mut bench.resident, staged).unwrap();
+            deposit = t2.elapsed();
+            landed = deposited
+                .deposit
+                .steps
+                .iter()
+                .filter(|(locus, step)| !deposited.deposit.vanished.contains(&(*locus, step.family)))
+                .count();
+            landed_total += landed;
+        }
+        previous = Some(id);
+        let after = bench.resident.wall().phases();
+        let split: Vec<String> = before
+            .iter()
+            .zip(&after)
+            .filter(|((_, a), (_, b))| b > a)
+            .map(|((name, a), (_, b))| format!("{name} {}", (*b - *a).as_micros()))
+            .collect();
+        let work = work.map_or_else(String::new, |w| {
+            format!(
+                "; population P {} swept {} column-ticks {} peak bits {} station bits {}",
+                w.parameters, w.swept_ticks, w.column_ticks, w.peak_column_bits, w.station_bits
+            )
+        });
+        println!(
+            "slot {k}: {} ms (refine {} µs, compare {} µs, deposit {} µs); perceived {perceived}; landed {landed}; phases µs [{}]; state bits {}{work}",
+            t0.elapsed().as_millis(),
+            refine.as_micros(),
+            compare.as_micros(),
+            deposit.as_micros(),
+            split.join(", "),
+            bench.resident.state_bits()
+        );
+    }
+    // The last slot has no next perception: it closes the stream against its own, so the state saves with no
+    // pending slot (stated; one comparison of the whole read).
+    if let Some(last) = previous {
+        let face = bench.reference.compare(
+            &mut bench.resident,
+            last,
+            &crate::hnn::tests::support::encoded(&field, &[0]),
+        );
+        if let Ok((staged, _)) = face {
+            bench.reference.deposit(&mut bench.resident, staged).unwrap();
+        }
+    }
+    let run = started.elapsed();
+    let t3 = Instant::now();
+    let saved = bench.resident.continuing_state(SOURCE);
+    let serialized = t3.elapsed();
+    let restored = saved.as_ref().ok().map(|state| {
+        let text = state.to_text();
+        let t4 = Instant::now();
+        let state = crate::hnn::constitution::ContinuingState::from_text(&text).unwrap();
+        let mounted = bench.reference.mount_continued(&field, &Current::at_rest(&field), theta.clone(), &state);
+        (text.len(), t4.elapsed(), mounted.is_ok())
+    });
+    let peak = std::fs::read_to_string("/proc/self/status")
+        .ok()
+        .and_then(|status| status.lines().find(|line| line.starts_with("VmHWM")).map(str::to_string))
+        .unwrap_or_default();
+    println!(
+        "run {} ms over {slots} slots; landed steps {landed_total}; save {} µs ({}); restore {:?}; {peak}",
+        run.as_millis(),
+        serialized.as_micros(),
+        saved.as_ref().map_or_else(|e| format!("refused: {e:?}"), |_| "ok".to_string()),
+        restored.map(|(bytes, time, ok)| format!("{bytes} bytes in {} µs, mounted {ok}", time.as_micros()))
+    );
+    println!("cumulative phases µs: {:?}", bench.resident.wall().phases().iter().map(|(n, d)| (n, d.as_micros())).collect::<Vec<_>>());
+}
