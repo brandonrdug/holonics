@@ -2402,6 +2402,184 @@ pub(crate) fn physical_signed_tick_driven(
     Ok(next)
 }
 
+/// [definition; agent-inferred, October 12; the ring columns record §5g] **The covectors one
+/// transposed tick returns at its interior stages**, per ring the covector on the element output `s̄`
+/// and the element's adjoint `u = X̂ᵀs̄` (the per-return covector the certified step's lattice scale
+/// reads), per loaded ring its resolvent's right-hand covector `r̄`, and per contact its transit's `r̄`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct TickAdjoint {
+    pub(crate) element_outputs: Vec<Vec<Rat>>,
+    pub(crate) elements: Vec<Vec<Rat>>,
+    pub(crate) resonators: Vec<Option<Vec<Rat>>>,
+    pub(crate) transits: Vec<Vec<Rat>>,
+}
+
+/// [definition; agent-inferred, October 12; the ring columns record §5g] **The transposed junctions**:
+/// from the covectors on each ring's storage wave `b̄`, contrast `c̄` and outgoing waves `ō_k`, and an
+/// optional covector `v̄₀` injected on one ring's anchor (a station's read), the covectors on the
+/// storage and the arriving waves the junctions read. With `v = w₀s + Σ w_k a_k`, `b = 2v − s`,
+/// `c = v − s`, `o_k = 2v − a_k`: `v̄ = 2b̄ + c̄ + 2Σō_k + v̄₀`, `s̄ = w₀v̄ − b̄ − c̄`, `ā_k = w_k v̄ − ō_k`.
+#[allow(clippy::type_complexity)]
+pub(crate) fn physical_junctions_transpose(
+    operands: &crate::hnn::propagation::Operands,
+    storage_waves: &[Vec<Rat>],
+    contrasts: &[Vec<Rat>],
+    outgoing: &[Vec<Vec<Rat>>],
+    injection: Option<(usize, &[Rat])>,
+) -> Result<(Vec<Vec<Rat>>, Vec<[Vec<Rat>; 2]>), HnnError> {
+    use crate::ratio::linear::vector::{add, scale, sub};
+    let rings = operands.rings().len();
+    let mut storage = Vec::with_capacity(rings);
+    let mut arrivals: Vec<[Vec<Rat>; 2]> = operands
+        .contacts()
+        .iter()
+        .map(|contact| {
+            let (from, to) = contact.ends();
+            [
+                vec![Rat::zero(); operands.rings()[from].width()],
+                vec![Rat::zero(); operands.rings()[to].width()],
+            ]
+        })
+        .collect();
+    for ring in 0..rings {
+        let weights = operands.weights(ring);
+        let mut anchor = add(
+            &add(&scale(&Rat::from_integer(2.into()), &storage_waves[ring]), &contrasts[ring]),
+            &vec![Rat::zero(); storage_waves[ring].len()],
+        );
+        for wave in &outgoing[ring] {
+            anchor = add(&anchor, &scale(&Rat::from_integer(2.into()), wave));
+        }
+        if let Some((at, covector)) = injection
+            && at == ring
+        {
+            anchor = add(&anchor, covector);
+        }
+        storage.push(sub(
+            &sub(&scale(&weights[0], &anchor), &storage_waves[ring]),
+            &contrasts[ring],
+        ));
+        for (position, &a) in operands.incident(ring).iter().enumerate() {
+            let slot = operands.end_slot(a, ring);
+            arrivals[a][slot] = sub(&scale(&weights[position + 1], &anchor), &outgoing[ring][position]);
+        }
+    }
+    Ok((storage, arrivals))
+}
+
+/// [definition; agent-inferred, October 12; the ring columns record §5g] **The transposed signed tick**
+/// `T_tᵀ`, with no split, at the clock's pump phase: from a covector on the change after the tick, the
+/// covector on the change before it, and the interior covectors ([`TickAdjoint`]). It transposes
+/// [`physical_signed_tick_driven`] stage by stage (the transits, the loaded resonators, the elements,
+/// the junctions), with `absorbed`'s element output terminated (its drive is exterior data). `injection`
+/// adds a station's covector on one ring's anchor at this tick's junction. The operator depends on the
+/// operands and the clock only, never on the past primal: a sweep of one covector through it returns
+/// every tick's covectors with no record of the passage.
+pub(crate) fn physical_signed_tick_transpose(
+    operands: &crate::hnn::propagation::Operands,
+    after: &crate::hnn::word::EndChange,
+    tick: usize,
+    absorbed: Option<usize>,
+    injection: Option<(usize, &[Rat])>,
+) -> Result<(crate::hnn::word::EndChange, TickAdjoint), HnnError> {
+    use crate::ratio::linear::vector::{scale, sub};
+    let rings = operands.rings();
+    let contacts = operands.contacts();
+    // The transits: their covectors on the outgoing waves, by ring and incident position.
+    let mut outgoing: Vec<Vec<Vec<Rat>>> = (0..rings.len())
+        .map(|ring| {
+            operands
+                .incident(ring)
+                .iter()
+                .map(|_| vec![Rat::zero(); rings[ring].width()])
+                .collect()
+        })
+        .collect();
+    let mut states = Vec::with_capacity(contacts.len());
+    let mut transits = Vec::with_capacity(contacts.len());
+    for (a, contact) in contacts.iter().enumerate() {
+        let (from, to) = contact.ends();
+        let back = crate::hnn::propagation::transit_transpose(
+            contact,
+            operands.step(),
+            &after.arrivals[a][0],
+            &after.arrivals[a][1],
+            &after.states[a][0],
+            &after.states[a][1],
+        )?;
+        let at = |ring: usize| {
+            operands
+                .incident(ring)
+                .iter()
+                .position(|&b| b == a)
+                .expect("a contact is incident to its ends")
+        };
+        let (pf, pt) = (at(from), at(to));
+        outgoing[from][pf] = crate::ratio::linear::vector::add(&outgoing[from][pf], &back.outgoing_from);
+        outgoing[to][pt] = crate::ratio::linear::vector::add(&outgoing[to][pt], &back.outgoing_to);
+        states.push([back.displacement, back.rate]);
+        transits.push(back.right);
+    }
+    // The loaded resonators and the elements, ring by ring.
+    let mut resonators = Vec::with_capacity(rings.len());
+    let mut resonator_rights = Vec::with_capacity(rings.len());
+    let mut element_outputs = Vec::with_capacity(rings.len());
+    let mut elements = Vec::with_capacity(rings.len());
+    let mut storage_waves = Vec::with_capacity(rings.len());
+    let mut contrasts = Vec::with_capacity(rings.len());
+    for (ring, element) in rings.iter().enumerate() {
+        let out = &after.storage[ring];
+        let drive = match &operands.resonators()[ring] {
+            Some(resonator) => {
+                let [Some(next)] = [after.resonators[ring].as_ref()] else {
+                    return Err(HnnError::ContinuingState {
+                        what: "a transposed loaded tick reads the covector on its resonator's state",
+                    });
+                };
+                let [drive, displacement, velocity, right] =
+                    resonator.step_transpose(tick, out, &next[0], &next[1])?;
+                resonators.push(Some([displacement, velocity]));
+                resonator_rights.push(Some(right));
+                drive
+            }
+            None => {
+                resonators.push(None);
+                resonator_rights.push(None);
+                out.clone()
+            }
+        };
+        // A recorded ring's element output is terminated: nothing returns into its element.
+        let drive = if absorbed == Some(ring) {
+            vec![Rat::zero(); drive.len()]
+        } else {
+            drive
+        };
+        let adjoint = element.solve_transpose(&drive)?;
+        storage_waves.push(sub(&scale(&Rat::from_integer(2.into()), &adjoint), &drive));
+        contrasts.push(element.contrast_transpose(&adjoint));
+        element_outputs.push(drive);
+        elements.push(adjoint);
+    }
+    let (storage, arrivals) =
+        physical_junctions_transpose(operands, &storage_waves, &contrasts, &outgoing, injection)?;
+    let before = crate::hnn::word::EndChange {
+        storage,
+        arrivals,
+        states,
+        resonators,
+        resonator_phases: after.resonator_phases.clone(),
+    };
+    Ok((
+        before,
+        TickAdjoint {
+            element_outputs,
+            elements,
+            resonators: resonator_rights,
+            transits,
+        },
+    ))
+}
+
 fn physical_completion_read(
     field: &Field,
     material: &dyn FieldMaterial,

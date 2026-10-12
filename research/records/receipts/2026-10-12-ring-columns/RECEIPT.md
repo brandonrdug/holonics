@@ -139,9 +139,10 @@ An earlier gate and suite on this pin's working source were stopped once the rev
 
 **Receipt files.** The repository ignores `*.log`, so pins 1 through 2c committed only their gate tails and
 this file. Every cited read is now committed under a `.txt` name. Each file is a filtered excerpt of its
-local log, preserving scientific outcomes and result/exit lines rather than complete byte-identical
-logs. For example, `pin2c_lattice/suite_final.txt` is 276 bytes of a 131,499-byte local log. These are
-development outputs with author-reported source continuity, not a source or compiler-input seal.
+local log, not a complete copy: the result and exit lines, the build lines, and the scientific outcome lines
+(the cycles, landings, populations and errors). For example, `pin2c_lattice/suite_final.txt` is 276 bytes
+of a 131,499-byte local log. These are development outputs. No source or compiler-input seal is claimed
+(Brandon, October 12: proportionate receipts).
 
 ## M2 read forward: the ring population on a recorded Word (development reads)
 
@@ -154,3 +155,41 @@ development outputs with author-reported source continuity, not a source or comp
 No production read rides a recorded Word yet: recorded compare and deposit still refuse (M2b is next). The full
 lib suite was therefore not rerun for this law-only change. Its signed-tick change is covered by the
 affected modules.
+
+## M2b: a recorded Word's compare and deposit (development reads; filtered excerpts)
+
+| Read | Deadline | Measured wall | Result |
+|---|---|---|---|
+| recording module (`m2b_recorded_compare/recording_read.txt`) | 600 s | 62,724 ms | 8 passed: the recorded compare and deposit run through the library's chain; three families withheld, typed; no recorded-ring locus reached; only the receiving map lands in one slot from rest; the recording continues exactly on the standalone port |
+| gate 1 (`m2b_recorded_compare/gate_tail.txt`) | 900 s | 47,322 ms | ok |
+| full lib suite (`m2b_recorded_compare/suite.txt`) | 2,700 s | 672,214 ms | 1,377 passed, 0 failed, 1 ignored |
+
+After these reads, two documentation-only changes were made, applied before the commit: the declared chart
+was carried into the public `Pullback` and `RingPullback` docs, and this receipt's excerpt wording was
+corrected. No code changed after the reads.
+
+## The adjoint-only sweep (record §5g; development reads; filtered excerpts)
+
+| Read | Deadline | Measured wall | Result |
+|---|---|---|---|
+| pairing test (`sweep/pair_read.txt`) | 600 s | 29,601 ms (build included) | pass: `⟨λ, T_tχ⟩ + ⟨v̄₀, v_R(χ)⟩ = ⟨T_tᵀλ, χ⟩` in 8 cases |
+| ring and recording modules (`sweep/ring_read.txt`) | 600 s | 49,092 ms (tests 25.76 s) | 13 passed: exact A = B at every cycle; the lattice residual identity on every entry (379 split-moved entries), equal landings, published ring material, carries and faces; recorded finite differences; recorded compare and deposit; pin 1's equality |
+| gate 1 (`sweep/gate_tail.txt`) | 900 s | 40,024 ms | ok |
+| full lib suite (`sweep/suite.txt`) | 2,700 s | 661,262 ms | 1,378 passed, 0 failed, 1 ignored |
+
+Changed test families: one new test (the pairing), and the population readings' print lines (`swept ticks` in
+place of `forcing columns`). No assertion was changed. After these reads, documentation-only changes were made
+before the commit (the ring and reference docs, the atlas row, the record). No code changed after the reads.
+
+## M2b repair: the recorded successor re-read (record §5f; development reads at `354924bd5`; filtered excerpts)
+
+| Read | Deadline | Measured wall | Result |
+|---|---|---|---|
+| recording module (`m2b_successor_read/recording_read.txt`) | 600 s | 54,934 ms | 8 passed, the strengthened regression asserted: nonzero pressure; the receiving map moved; the published successor's re-read faces equal a fresh recorded refine of the same opening, recording and pressure on the successor, and differ from the ordinary undriven read; the later recorded face differs from the no-deposit counterfactual at the same recording point |
+| the dropped-kept-read compare (`m2b_successor_read/after_read.txt`) | 600 s | 16,086 ms | pass: a recorded compare after a deposit re-reads its slot's passage and deposits again; the recording point unchanged |
+| gate 1 (`m2b_successor_read/gate_tail.txt`) | 900 s | 43,776 ms | ok |
+| full lib suite (`m2b_successor_read/suite.txt`) | 2,700 s | 663,621 ms | 1,379 passed, 0 failed, 1 ignored |
+
+Changed test families: the M2b recording test's assertions (strengthened, nothing weakened) and one new test.
+At `354924bd5` the `ring_parity` test module had lost its `#[cfg(test)]` to an insertion above it. It compiled
+into non-test builds as unused thread-locals, with no effect on any reading. The gain pin restores it.

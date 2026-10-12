@@ -92,12 +92,14 @@ The immediate order, recovered with Claude from the current acoustic and paired 
    intended publication/carry/later-face controls at their exact/lattice scopes and
    [proportionate evidence](../../research/records/receipts/2026-10-12-ring-local-integration/README.md). The old Gram-only sufficient-reading
    optimization is cancelled: it saves no current population work and changes the chart warm start.
-2. Extend the existing recorded Word's forward population and contrast through its actual circulator
-   boundary, with the recorded comparison and native deposit. Learn only material that comparison
+2. The recorded Word's population/contrast and
+   [same-source comparison/publication repair](../../research/records/receipts/2026-10-12-recorded-successor-local-integration/README.md)
+   are accepted through354924bd5/27d17deac: the successor consumes the actual input/opening/clock,
+   with receiving-map movement and a later changed face asserted. Learn only material that comparison
    actually reaches; pressure is exogenous and the recorded ring's element output is absorbed.
    The driven ring's own memory cannot learn here: its pressure-only trajectory is kept and its
    material excluded. The reached memory belongs to the coupled free rings.
-3. Replace the element-forcing population with one adjoint-only sweep through the known linear
+3. The element-forcing population is replaced by one adjoint-only sweep through the known linear
    producing operators: `λ_t = T_tᵀλ_(t+1) + station_t`, reusing `HNN/TickFamily.sweepAt_pairing`
    and the existing stage transposes. No past primal or inverse is needed because these admitted
    operators depend only on fixed operands and clock. Keep primal-dependent raw columns and features
@@ -107,6 +109,10 @@ The immediate order, recovered with Claude from the current acoustic and paired 
    `HNN/Ring.loaded_tick_material_variation` / `loaded_material_rate_tangent` and the shared
    forward-column owner. These reached memory families are prerequisites, not an optional
    optimization after the first usefulness gate. Require an actual recorded deposit landing.
+   The current separate implementation passes its derivative/control gates but stages four gains
+   with no gain movement in its positive recorded fixture. Resolve that normalized-step/remainder/
+   publication outcome before calling learned resonator memory accepted or moving this gate behind
+   cold restore.
 5. Serialize `RecordingCarry` in the existing continuing state and cold restore the admitted future,
    preserving the participating current, material, remainders, phase and clock.
 6. Measure one prepared paired utterance on this real path before a larger run: listening and learning
@@ -124,7 +130,7 @@ measured workload requires it. The other locus returns, dynamic interior elimina
 fluid medium and mathematical research proceed alongside under actual resource ownership. Their
 unfinished general scopes remain recorded, and they do not silently become prerequisites for the next
 usable capability. Listening/paired learning is the next capability to assess, not an already completed
-personal collaborator. The next organizational checkpoint is 05:30 UTC, with Claude's actual
+personal collaborator. The next organizational checkpoint is 06:30 UTC, with Claude's actual
 scope, results and measured expectation; it is not a run deadline.
 
 #### The library-first order (October 11)

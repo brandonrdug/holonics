@@ -313,6 +313,26 @@ impl PendingRatio {
         wave: &crate::hnn::wave::MatchedWave,
         from: usize,
     ) -> Result<(Word<'c>, Faces), HnnError> {
+        self.read_recorded_riding(field, constitution, None, charts, opening, recording, wave, from)
+    }
+
+    /// [definition; agent-inferred, October 12; the ring columns record §5f] **The recorded read with the
+    /// ring population riding its Word** where `riding` names the producing constitution
+    /// ([`crate::hnn::word::variation::ring::RingRun`], the recorded ring's material excluded): what
+    /// [`PendingRatio::read_recorded_on`] returns, and its Word's return is built forward
+    /// ([`crate::hnn::port`]'s recorded return), since a recorded Word has no reverse.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn read_recorded_riding<'c>(
+        &self,
+        field: &'c Field,
+        constitution: &impl ConstitutionRead,
+        riding: Option<&crate::hnn::constitution::Constitution>,
+        charts: &mut Charts,
+        opening: &WordOpening,
+        recording: crate::hnn::word::RecordingOpening<'_>,
+        wave: &crate::hnn::wave::MatchedWave,
+        from: usize,
+    ) -> Result<(Word<'c>, Faces), HnnError> {
         let current = self.current(field)?;
         let mut word = Word::open_received_recorded(
             field,
@@ -323,6 +343,18 @@ impl PendingRatio {
             opening,
             recording,
         )?;
+        if let Some(theta) = riding
+            && crate::hnn::word::variation::ring::RingRun::admits(&word)
+        {
+            let run = crate::hnn::word::variation::ring::RingRun::open(
+                &word,
+                theta,
+                &self.phases,
+                &current,
+                &opening.support(field),
+            )?;
+            word.with_ring_run(run)?;
+        }
         let anchors = word.forward_recorded(&self.phases, wave, from)?;
         let reads = indexed(anchors.len(), |j| {
             self.phases.read(field, constitution, &current, &anchors[j])

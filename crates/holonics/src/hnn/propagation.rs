@@ -1544,6 +1544,77 @@ pub(crate) fn transit_variation(
     Ok(transit_update(contact, step, &solved, outgoing_from, outgoing_to, displacement, rate))
 }
 
+/// [definition; agent-inferred, October 12; the ring columns record §5g] **The covectors a transit
+/// returns**: on the two ends' outgoing waves, on its state `(u, w)`, and on its solve's right side
+/// (`r̄ = m̂⁻ᵀ ζ̄`, the covector one return carries at the transit's right-hand side).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct TransitAdjoint {
+    pub(crate) outgoing_from: Vec<Rat>,
+    pub(crate) outgoing_to: Vec<Rat>,
+    pub(crate) displacement: Vec<Rat>,
+    pub(crate) rate: Vec<Rat>,
+    pub(crate) right: Vec<Rat>,
+}
+
+/// [definition; agent-inferred, October 12; the ring columns record §5g] **The transit's transpose**,
+/// with no split: the transpose of [`transit_solve`] then [`transit_update`] on the executed solve, from
+/// the covectors on its outputs, the waves arriving back at the two ends (`ā_g`, `ā_h`) and the next
+/// state (`ū′`, `w̄′`). With `ω̄ = hū′ + 2w̄′`:
+/// - off the channel, the arriving covector passes straight to the outgoing wave;
+/// - `ζ̄ = (G/2h)ω̄ − ā_g[ι]/h + ā_h[ι]/h` and `r̄ = m̂⁻ᵀζ̄`;
+/// - `ᾱ_g = ā_g[ι] + h r̄`, `ᾱ_h = ā_h[ι] − h r̄`, `ū = ū′ − hKᵀr̄`, `w̄ = −w̄′ + 2Cᵀr̄`.
+pub(crate) fn transit_transpose(
+    contact: &ContactOperands,
+    step: &Rat,
+    arrive_from: &[Rat],
+    arrive_to: &[Rat],
+    displacement_next: &[Rat],
+    rate_next: &[Rat],
+) -> Result<TransitAdjoint, HnnError> {
+    let h = step;
+    let (select_from, select_to) = &contact.selection;
+    let out_from: Vec<Rat> = select_from.iter().map(|i| arrive_from[*i].clone()).collect();
+    let out_to: Vec<Rat> = select_to.iter().map(|i| arrive_to[*i].clone()).collect();
+    let mut outgoing_from = arrive_from.to_vec();
+    for i in select_from {
+        outgoing_from[*i] = Rat::zero();
+    }
+    let mut outgoing_to = arrive_to.to_vec();
+    for i in select_to {
+        outgoing_to[*i] = Rat::zero();
+    }
+    let omega = add(&scale(h, displacement_next), &scale(&integer(2), rate_next));
+    let zeta = add(
+        &scale(&(&contact.conductance / (integer(2) * h)), &omega),
+        &scale(&h.recip(), &sub(&out_to, &out_from)),
+    );
+    let right = contact.solve.apply_transpose(&zeta)?;
+    let alpha_from = add(&out_from, &scale(h, &right));
+    let alpha_to = sub(&out_to, &scale(h, &right));
+    let (storage, stiffness, _) = contact.forms();
+    let mut displacement = displacement_next.to_vec();
+    let mut rate: Vec<Rat> = rate_next.iter().map(|x| -x.clone()).collect();
+    if contact.storage_rows.is_some() {
+        rate = add(&rate, &scale(&integer(2), &storage.transpose()?.apply(&right)?));
+    }
+    if contact.stiffness_rows.is_some() {
+        displacement = sub(&displacement, &scale(h, &stiffness.transpose()?.apply(&right)?));
+    }
+    for (index, i) in select_from.iter().enumerate() {
+        outgoing_from[*i] += &alpha_from[index];
+    }
+    for (index, i) in select_to.iter().enumerate() {
+        outgoing_to[*i] += &alpha_to[index];
+    }
+    Ok(TransitAdjoint {
+        outgoing_from,
+        outgoing_to,
+        displacement,
+        rate,
+        right,
+    })
+}
+
 /// **The transit's chart term** `⟨ω, m ζ − right⟩` at the solved `ζ` the word carried (the chart's
 /// residual `−R·right` and the split's `m(ζ − ζ̂)`), with its certified bound
 /// `‖ω‖₁(δ‖right‖∞ + ‖m‖∞ u)`, `u` the unit of the split; both zero under the exact law.

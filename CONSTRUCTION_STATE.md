@@ -36,10 +36,14 @@ are accepted with standard axioms only. [Evidence and scope](research/records/20
 preserve both incomplete cache preparations and the constrained Framework charged peak.
 The [Rust ring/contrast join through `416f7adde`](research/records/receipts/2026-10-12-ring-local-integration/README.md)
 is accepted separately: its production chain consumes the declared executed-chart tangent, with exact
-and lattice controls at their distinct scopes. Its recorded-read law is accepted; recorded
-comparison/deposition remains pending changed-source review. Full-retention and useful-interface
-grades do not follow. The next cost repair replaces the Word-sized element-forcing population with
-one adjoint sweep through known producing operators, before reached free-ring resonator gains.
+and lattice controls at their distinct scopes. Its recorded-read law and the
+[repaired recorded comparison/publication at354924bd5](research/records/receipts/2026-10-12-recorded-successor-local-integration/README.md)
+are accepted in their consuming scopes: same recorded source at the successor, counted input
+context, actual receiving-map movement and later changed face. The original zero-drive
+successor failure remains source-withheld. Full-retention and useful-interface
+grades do not follow. The known-operator sweep is joined with its separate development evidence. Only its swept
+costate is state-sized. The separate gain work has passing controls but no actual gain landing
+in the reported positive recorded fixture; that memory effect remains the next gate.
 
 **October 12 held-contact live producer and return, scoped.** The accepted source `9ac41be98`
 uses one Word tick law, reads its stations and return through the live tick, and keeps only

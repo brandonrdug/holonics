@@ -1,0 +1,5 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 35.37s
+     Running unittests src/lib.rs (.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+recorded compare: landed ["ReceivingMap(2)/Map η=1"]; vanished []
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 1370 filtered out; finished in 27.24s
+exit 0 62724 ms
