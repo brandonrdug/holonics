@@ -1,0 +1,7 @@
+source 99a79629f6c0fc39d401962d1baba7f2db6692d5
+start 2026-10-12T14:44:45Z
+gate exit 0 wall 63072 ms
+suite exit 0 wall 491506 ms
+test result: ok. 1397 passed; 0 failed; 3 ignored
+end 2026-10-12T14:54:00Z
+This integer excerpt reuses the immutable full receipt; the original remains preserved.

@@ -1,0 +1,3 @@
+gate check: ok (3485 ms)
+gate guard-lints: ok (18813 ms)
+gate guard-doctests: ok (19085 ms)

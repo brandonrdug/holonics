@@ -1,0 +1,88 @@
+{
+  "grade": "PASS: reused exact-source gate and full library suite",
+  "source_commit": "99a79629f6c0fc39d401962d1baba7f2db6692d5",
+  "source_tree": "18a3349f9a9aafd5c3640ec47a115c7ae5bd92f5",
+  "source_extent": {
+    "crates": "e78eb3ff4d402a4f0bc95503f43660b50db6ea1f",
+    "crates/holonics": "7ac3169254b0251a9e38dbad554e48069c7dc48b",
+    "crates/holonics-cuda": "3636fdaf2e10d821a321557295d51ac184238a6a",
+    "lean": "26984aeb3f56ace16f517bf69248dd47899dd5e5"
+  },
+  "commands": [
+    "timeout 600 bash tools/gate.sh",
+    "timeout 1200 cargo test -p holonics --lib -j 5 -- --test-threads=4"
+  ],
+  "build_jobs": 5,
+  "test_threads": 4,
+  "rayon_threads": 4,
+  "start_utc": "2026-10-12T14:44:45Z",
+  "end_utc": "2026-10-12T14:54:00Z",
+  "gate_exit": 0,
+  "gate_wall_ms": 63072,
+  "suite_exit": 0,
+  "suite_wall_ms": 491506,
+  "passed": 1397,
+  "failed": 0,
+  "ignored": 3,
+  "stage_wall_ms": 554578,
+  "projection_ms": 770032,
+  "measured_to_projected": {
+    "numerator": 554578,
+    "denominator": 770032,
+    "quotient": 0,
+    "remainder_ms": 554578
+  },
+  "fixed_gate_guard_ms": 600000,
+  "fixed_suite_guard_ms": 1200000,
+  "limits_raised": false,
+  "service_runtime_ms_at_reported_grain": 554612,
+  "service_cpu_ms_at_reported_grain": 2911572,
+  "last_active_sample": {
+    "utc": "2026-10-12T14:53:58Z",
+    "memory_peak_so_far_bytes": 4221702144,
+    "cpu_ns_so_far": 2909591131000
+  },
+  "terminal_exact_peak_RSS_bytes": null,
+  "resource_scope": "The collected service has only a rounded final memory summary; the exact last active cgroup sample is a lower bound, not terminal process RSS. No new run was launched.",
+  "native_lease_released": true,
+  "full_receipt_forward_preserved_once": true,
+  "private_raw_receipt_files": {
+    "COMMAND_SHA256": {
+      "sha256": "f899019c85ecbd485929f9e75fba3b3f6ec002d8b3ff3180618aaf407a25cc5c",
+      "bytes": 89
+    },
+    "SHA256SUMS": {
+      "sha256": "758be6e2153c8bbf5f75edd1a7f0a388d6e5e661f5e2276a8bba029daf24f368",
+      "bytes": 648
+    },
+    "gate.log": {
+      "sha256": "c98a8e2350fa81f47354715710fb625d74b5615c81168044f0616e32b440765d",
+      "bytes": 1274614
+    },
+    "run.err": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "run.out": {
+      "sha256": "fa6a2d01007448775d8216f16e4c3165af2449e698f016202b0faa031f70f571",
+      "bytes": 482
+    },
+    "run.sh": {
+      "sha256": "90436373fe7ad3210423b7840fa41640ff5d4c8eefcb3346b21a9bf0afa533d5",
+      "bytes": 759
+    },
+    "service.txt": {
+      "sha256": "ac0d85493763cdf1c7c65fef4b2b4e8edbcb8594486413a269bac4d803490d53",
+      "bytes": 297
+    },
+    "suite.log": {
+      "sha256": "957756063de3b925eef2febc950c95cb8b746a62ca9a2006a301b96b7222832f",
+      "bytes": 133475
+    },
+    "unit_properties.txt": {
+      "sha256": "a0ad5c5563dc43b304b108a91f00142e324076d8d9d8c53cb407001c6f82b48d",
+      "bytes": 31707
+    }
+  },
+  "scope": "Bounded host feedback, chart candidate and swept element returns only. No forced Hold/late fault, whole-state atomicity, cold generation, improved later correctness, CUDA fallback or full future-retention grade."
+}

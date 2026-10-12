@@ -1,0 +1,7 @@
+test hnn::tests::recording::a_failed_action_is_learned_from_through_its_returned_consequence ... failed action: emitted Some(3), the world returned 0
+failed action: emitted Some(2), the world returned 0
+test hnn::tests::recording::the_first_loop_generates_its_releases_and_reads_their_edit_fibre ... generation after the whole transcript: emitted arrivals carried out at generation regions [2]
+generation after the whole transcript: releases ["4", "3", "1", "2", "4", "3", "1"]; emitted labels [3, 2, 0, 1, 3, 2, 0]; transcript [0, 2, 1, 3, 2, 0, 1]
+generation after the whole transcript: edit fibre least 3 with splits {EditSplit { matches: 5, substitutions: 1, insertions: 1, deletions: 1 }}
+generation after two characters: releases ["4", "4", "4"]; emitted labels [3, 3, 3]; carried out at [2]
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1394 filtered out; finished in 18.26s

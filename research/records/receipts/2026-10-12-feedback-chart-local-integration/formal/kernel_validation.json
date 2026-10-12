@@ -1,0 +1,188 @@
+{
+  "source_commit": "fff7a4b497d75eab6ff4374c45b615f060cb9b52",
+  "reused_at": "99a79629f6c0fc39d401962d1baba7f2db6692d5",
+  "identical_lean_tree": "26984aeb3f56ace16f517bf69248dd47899dd5e5",
+  "roles": {
+    "chart": {
+      "kernel_accepted": true,
+      "selectors": [
+        "Holonics.HNN.LatticeWord.lattice_read_refinement_residual",
+        "Holonics.HNN.LatticeWord.lattice_read_refinement_certificate"
+      ],
+      "scoped_selector_count": 2,
+      "standard_axioms_only": true,
+      "axioms": {
+        "Holonics.HNN.LatticeWord.lattice_read_refinement_residual": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.HNN.LatticeWord.lattice_read_refinement_certificate": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "compiler_exit": 0,
+      "audit_exit": 0,
+      "source_pin": {
+        "sha256": "65833680bb105489a48a853641a7f0ad7c6905b668f58c042b699011d5698121",
+        "bytes": 95563
+      },
+      "fresh_exact_source_compile": true,
+      "metadata_unchanged": true,
+      "native_reads": [
+        {
+          "read": "source_compile",
+          "wall_ns": 14599278330,
+          "fixed_projection_ns": 78598536145,
+          "exit": 0,
+          "elapsed_ms": 14599
+        },
+        {
+          "read": "scoped_actual_import",
+          "wall_ns": 1516772101,
+          "fixed_projection_ns": 21293915284,
+          "exit": 0,
+          "elapsed_ms": 1516
+        }
+      ],
+      "whole_unit_wall_ns": 17710242591,
+      "projection_failure": false,
+      "sorry_found": false,
+      "claim_scope": "Only two new lattice-read refinement lemmas at immutablefff7 Holonics.HNN.LatticeWord; actual source/import read, unchanged producer/query grades remain separate, no broad library build or Rust publication acceptance."
+    },
+    "hnn": {
+      "kernel_accepted": true,
+      "selectors": [
+        "Holonics.HNN.LatticeWord.lattice_read_refinement_residual",
+        "Holonics.HNN.LatticeWord.lattice_read_refinement_certificate"
+      ],
+      "scoped_selector_count": 2,
+      "standard_axioms_only": true,
+      "axioms": {
+        "Holonics.HNN.LatticeWord.lattice_read_refinement_residual": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.HNN.LatticeWord.lattice_read_refinement_certificate": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "compiler_exit": 0,
+      "audit_exit": 0,
+      "source_pin": {
+        "sha256": "3d446fe68cf18c81710672ff37d04472a67901106f9adb9023c4f60e3d4f964f",
+        "bytes": 45829
+      },
+      "fresh_exact_source_compile": true,
+      "metadata_unchanged": true,
+      "native_reads": [
+        {
+          "read": "source_compile",
+          "wall_ns": 7385875718,
+          "fixed_projection_ns": 21293915284,
+          "exit": 0,
+          "elapsed_ms": 7385
+        },
+        {
+          "read": "scoped_actual_import",
+          "wall_ns": 2870177688,
+          "fixed_projection_ns": 21293915284,
+          "exit": 0,
+          "elapsed_ms": 2870
+        }
+      ],
+      "whole_unit_wall_ns": 13952773604,
+      "projection_failure": false,
+      "sorry_found": false,
+      "claim_scope": "Only two new lattice-read refinement lemmas at immutablefff7 Holonics.HNN; actual source/import read, unchanged producer/query grades remain separate, no broad library build or Rust publication acceptance."
+    },
+    "framework": {
+      "kernel_accepted": true,
+      "selectors": [
+        "Holonics.HNN.LatticeWord.lattice_read_refinement_residual",
+        "Holonics.HNN.LatticeWord.lattice_read_refinement_certificate"
+      ],
+      "scoped_selector_count": 2,
+      "standard_axioms_only": true,
+      "axioms": {
+        "Holonics.HNN.LatticeWord.lattice_read_refinement_residual": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.HNN.LatticeWord.lattice_read_refinement_certificate": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "compiler_exit": 0,
+      "audit_exit": 0,
+      "source_pin": {
+        "sha256": "3b4e5a3ac233e8f19c4d0234d167cc418c22ef915a399b32cab719ed87a3b96a",
+        "bytes": 870
+      },
+      "fresh_exact_source_compile": true,
+      "metadata_unchanged": true,
+      "native_reads": [
+        {
+          "read": "source_compile",
+          "wall_ns": 2271512304,
+          "fixed_projection_ns": 21745242901,
+          "exit": 0,
+          "elapsed_ms": 2271
+        },
+        {
+          "read": "scoped_actual_import",
+          "wall_ns": 3034289306,
+          "fixed_projection_ns": 21745242901,
+          "exit": 0,
+          "elapsed_ms": 3034
+        }
+      ],
+      "whole_unit_wall_ns": 9048339537,
+      "projection_failure": false,
+      "sorry_found": false,
+      "claim_scope": "Only two new lattice-read refinement lemmas at immutablefff7 Holonics.Framework; actual source/import read, unchanged producer/query grades remain separate, no broad library build or Rust publication acceptance."
+    }
+  },
+  "full_preserved_receipt_manifest": {
+    "source_commit": "fff7a4b497d75eab6ff4374c45b615f060cb9b52",
+    "copied_once": true,
+    "files": [
+      {
+        "file": "lattice-read-chart-native-20261012.tar.gz",
+        "sha256": "6a31393687a57132ce281a267932070806df2b2c788f6b06545a5b5373c9ee99",
+        "bytes": 31775140
+      },
+      {
+        "file": "receipts/CURRENT_VALIDATION.json",
+        "sha256": "8eed69abd4740b3d158c5d0422f3917db35870adf303248ad03aa281bb1d150e",
+        "bytes": 10314
+      },
+      {
+        "file": "native/chart.KERNEL_VALIDATION.v1.json",
+        "sha256": "bef0fe35ca1849e31bd49a457441235942991c2c0347dc6b1fb23ccd178e5c08",
+        "bytes": 1900
+      },
+      {
+        "file": "native/hnn.KERNEL_VALIDATION.v1.json",
+        "sha256": "7eebcd431686ca71221202e336469c4e9b80a27e0c9cabcf869dc9d6f8ff7343",
+        "bytes": 1871
+      },
+      {
+        "file": "native/framework.KERNEL_VALIDATION.v1.json",
+        "sha256": "ff2ea2a89e2fc6a3fad487a85300077271a82b391eb2540c6c637f60e4c1f00e",
+        "bytes": 1879
+      },
+      {
+        "file": "EXPORT_CONTROL.v1.json",
+        "sha256": "76c2dde616f9c0f20fe1e73fa9b5d6244620cfd5970766fcbcc3fa7d2e04436c",
+        "bytes": 251
+      }
+    ]
+  },
+  "scope": "Only the two LatticeWord refinement lemmas at the full owner and actual HNN/default Framework consumers. No new Rust/CUDA/convergence/output grade."
+}

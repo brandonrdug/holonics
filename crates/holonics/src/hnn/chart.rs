@@ -38,6 +38,23 @@
 //! in the certified regime that does not lower the certificate is refused
 //! ([`HnnError::ChartCertificate`]), never rounded.
 //!
+//! [definition; agent-inferred, October 12] **The step reads the operator on the chart's lattice when its exact step
+//! outgrows the carrier** ([`refine`]). The step's integers live at scale `D·2^(2L_c)`, so an operator whose own
+//! denominator `D` is finer than the chart's lattice (`D > 2^L_c`) can refuse the rounded step `N = Q(2S·1 − ĀQ)` while
+//! its certificate `S·1 − ĀQ` still fits (the joined text field's audio resonator: a 61-bit `D` against `L_c = 38`,
+//! measured October 12). The step is then taken with `B`, the operator's nearest point of `2^(−L_c)ℤ` (ties upward),
+//! whose scale is `2^(2L_c) < D·2^L_c`: `1 − A·X(2 − BX) = (1 − AX)² + AX(B − A)X` (Lean
+//! `lattice_read_refinement_residual`), so the certificate after the rounded step is at most
+//! `δ² + ‖A‖∞‖X̂‖∞²‖B − A‖∞ + ‖A‖∞·n·2^(−L_c)/2` with `‖B − A‖∞ ≤ n·2^(−L_c)/2`
+//! (`lattice_read_refinement_certificate`), the rounding's order. The certificate is always computed exactly
+//! against `A`; in the certified phase every step must still lower it (the cold phase is bounded by its step count,
+//! not by decrease). The step itself differs from the exact one by `X(A − B)X`, so the chart it accepts may differ
+//! from the one an exact step would have reached: it is the same operator's chart, certified at the same target, not
+//! the same entries. The exact step is taken whenever it fits (the card's realization,
+//! `holonics-cuda::hnn::store`, runs the exact step only, so every word it runs keeps the same charts); an operator no
+//! finer than the lattice has no lattice read, and its refusal stands. The steps taken this way are reported
+//! ([`ChartReading::lattice_steps`]).
+//!
 //! [definition] **Integer products under the ℓ1 certificate** (the device's carrier,
 //! `holonics-cuda::hnn::lattice`): a chart's coordinates are signed 64-bit words; each product
 //! entry is a sum of 128-bit products, admitted only when its bound `Σ_j |q_ij x_j|` stays below
@@ -91,6 +108,7 @@
 //! | Lean (`HNN/LatticeWord`) | Rust |
 //! |---|---|
 //! | `nsStep`, `rounded_refinement_certificate`, `roundedIter_certificate`, `latticeChart` | [`refine`], [`newton_schulz_step`], [`ChartWords`] |
+//! | `lattice_read_refinement_residual`, `lattice_read_refinement_certificate` | the lattice-read step in [`refine`] |
 //! | `rowNorm` (the certificate), `warm_start_certificate`, `inverse_chart_deviation` | [`certificate`], [`Charts`] (the warm start), [`WordLattice::by_rule`] |
 //! | `feedback_tick`, `feedback_accounting_zero`, `carried_word_accounting` | [`carry`], [`Remainders`] |
 //! | `executed_adjoint_pairing`, `executed_adjoint_unique` | [`ChartWords::apply_transpose`] |
@@ -418,6 +436,40 @@ impl Operator {
         })
     }
 
+    /// **The operator read on the chart's lattice** `2^(−L_c)ℤ` (module header, "The step reads the operator on the
+    /// chart's lattice"): each coordinate at its nearest lattice point, ties upward, over `2^L_c`. `None` when the
+    /// operator is no finer than the lattice (`D ≤ 2^L_c`): its own step's scale is then no larger.
+    fn on_lattice(&self, exponent: u32) -> Result<Option<Self>, HnnError> {
+        let unit = BigInt::one() << exponent as usize;
+        let denominator = BigInt::from(self.denominator);
+        if denominator <= unit {
+            return Ok(None);
+        }
+        let entries = self
+            .entries
+            .iter()
+            .map(|&entry| {
+                // ⌊(2t + D)/(2D)⌋, D > 0: the nearest integer to t/D, ties upward.
+                let twice = (BigInt::from(entry) << (exponent as usize + 1)) + &denominator;
+                let divisor = &denominator << 1usize;
+                let mut rounded = &twice / &divisor;
+                if (&twice % &divisor).is_negative() {
+                    rounded -= 1;
+                }
+                rounded
+                    .to_i128()
+                    .ok_or_else(|| carrier("an operator's lattice coordinate beyond the 128-bit word"))
+            })
+            .collect::<Result<_, _>>()?;
+        Ok(Some(Self {
+            n: self.n,
+            entries,
+            denominator: unit
+                .to_i128()
+                .ok_or_else(|| carrier("the chart's lattice unit beyond the 128-bit word"))?,
+        }))
+    }
+
     /// `S = D·2^L`, the scale of `A X̂`.
     fn scale(&self, exponent: u32) -> Result<i128, HnnError> {
         1i128
@@ -527,6 +579,24 @@ fn newton_schulz(operator: &Operator, chart: &ChartWords) -> Result<ChartWords, 
     })
 }
 
+/// **The refinement's step** (module header, "The step reads the operator on the chart's lattice"): the exact rounded
+/// step, or, when the carrier refuses it and the operator has a lattice read, the rounded step through that read,
+/// counted in `taken`. Any other refusal stands.
+fn refinement_step(
+    operator: &Operator,
+    on_lattice: Option<&Operator>,
+    chart: &ChartWords,
+    taken: &mut u32,
+) -> Result<ChartWords, HnnError> {
+    match (newton_schulz(operator, chart), on_lattice) {
+        (Err(HnnError::Carrier { .. }), Some(read)) => {
+            *taken += 1;
+            newton_schulz(read, chart)
+        }
+        (stepped, _) => stepped,
+    }
+}
+
 /// **One rounded Newton–Schulz step** of a chart of `A⁻¹` (Lean `nsStep`, then `latticeChart`):
 /// `X(2 − AX)` in integers, rounded to the chart's lattice, ties upward. The host's value of the
 /// step a device kernel computes.
@@ -558,6 +628,9 @@ pub struct ChartReading {
     pub certificate: Rat,
     pub target: Rat,
     pub steps: u32,
+    /// Of those steps, the ones taken through the operator's lattice read (module header, "The step reads the
+    /// operator on the chart's lattice"); zero wherever the exact step fits.
+    pub lattice_steps: u32,
     pub start: ChartStart,
 }
 
@@ -675,6 +748,8 @@ pub fn refine(
     let n = matrix.rows();
     let exponent = lattice.chart_exponent();
     let operator = Operator::of(matrix)?;
+    let on_lattice = operator.on_lattice(exponent)?;
+    let mut lattice_steps = 0u32;
     let target = lattice.target();
     let half = Rat::new(BigInt::one(), BigInt::from(2));
     let warm = start
@@ -689,7 +764,7 @@ pub fn refine(
             let (mut chart, bound) = operator.transpose_start(exponent)?;
             let mut delta = certificate_of(&operator, &chart)?;
             while delta > half && steps < bound {
-                chart = newton_schulz(&operator, &chart)?;
+                chart = refinement_step(&operator, on_lattice.as_ref(), &chart, &mut lattice_steps)?;
                 delta = certificate_of(&operator, &chart)?;
                 steps += 1;
             }
@@ -703,7 +778,7 @@ pub fn refine(
         }
     };
     while delta > target {
-        let next = newton_schulz(&operator, &chart)?;
+        let next = refinement_step(&operator, on_lattice.as_ref(), &chart, &mut lattice_steps)?;
         let next_delta = certificate_of(&operator, &next)?;
         if next_delta >= delta {
             return Err(HnnError::ChartCertificate {
@@ -724,6 +799,7 @@ pub fn refine(
             certificate: delta,
             target,
             steps,
+            lattice_steps,
             start: begun,
         },
     ))

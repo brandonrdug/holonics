@@ -12,10 +12,35 @@ The October 4 [HNN/Athena foundation supplement](docs/plans/HNN_ATHENA_FOUNDATIO
 the common equations, accepted isolated geometry joins and exact dimensional/decoder checks.
 Its pinned public-source update credits whole-material and resident-passage host continuation,
 while keeping card restore, adaptive retention and useful autonomous output under their actual gates.
-Since October 8 Claude leads the construction and Epime coordinates and reviews (CLAUDE.md,
-"Working with Epime"); the product acceptance below is unchanged.
+Since October 12 Codex carries implementation after Claude’s authored handoff, and Epime
+coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
+
+**October 12 one-cell feedback, certified chart candidate and swept element returns, scoped.**
+The reviewed chain through `99a79629` is locally joined after its exact-source gate and full
+library suite: 1397 passed, zero failed and three ignored. A deciding slot commits once; its
+actual continuation survives founding and fork. An admitted one-cell exterior return keeps its
+class, winding branch and lifted target phases at the producing anchor, through the existing
+comparison and deposition owners. The regression forces an Undeclared first response and then
+correction with receiving-map movement; Hold and late fault branches remain unforced. Exterior
+independence is caller-declared, and cold generation is still refused.
+
+The lattice-read chart candidate retains the original operator and certificate target but may
+choose different executed chart entries. Its two residual/bound lemmas have accepted owner,
+HNN and Framework receipts. CUDA retains its exact-step scope. The separate receiving ring now
+admits one actual pressure tick; raw element coordinates contract the existing adjoint sweep
+with stored per-tick primal features, while loaded gains keep live columns. Production uses the
+declared straight-through covector; exact-Word finite differences do not prove derivatives of
+splits or recalculated charts. [Validation and scope](research/records/receipts/2026-10-12-feedback-chart-local-integration/README.md)
+keep these grades separate from useful or autonomous-length output and future retention.
+
+The paired development run remains incomplete. Its fixed 65536-bit constitution policy stopped
+publication at commit 13 and 65508 bits: 23 of 36 teaching deposits were refused. Fixed founded
+material and adaptive map entries dominate; continued observation was not continued constitution
+learning. Capacity derived from this declared field and workload, legal saved-state replay and
+the missing J/T/X/I controls are the current consumer work, not an intelligence failure inferred
+from a blind resource cap. Later snapshot/capacity examples are outside this integration.
 
 **October 12 recorded source/contact returns and exterior edit fibre, scoped.** The reviewed chain
 through `c0b76b186` is locally joined after its exact-source gate and full library suite: 1390 passed,

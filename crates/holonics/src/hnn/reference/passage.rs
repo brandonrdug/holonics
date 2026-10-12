@@ -38,6 +38,10 @@ impl Resident {
         if self.moments.len() > 1 {
             return refused("a resident with more than one open moment");
         }
+        // A generating resident's guard (`Reference::commit_release`) has no serialized form: a restore would forget it.
+        if self.generated > 0 {
+            return refused("a generating resident (its committed releases' guard is not serialized)");
+        }
         if self.issuer.count() == u64::MAX {
             return refused("an exhausted resident handle counter");
         }

@@ -116,9 +116,20 @@ The immediate order, recovered with Claude from the current acoustic and paired 
    landing. The [accepted scope and corrected budget evidence](../../research/records/receipts/2026-10-12-source-contact-local-integration/README.md)
    keep the constitution budget separate from whole-state and RSS readings. The exterior edit fibre
    preserves every least split, with formal minimality owed in #62; it performs no teaching placement.
-   M3 generation and returned-consequence learning are outside this integration. Keep actual independent
-   feedback and the paired field's existing transport/pairing consumers ahead of a useful-release claim;
-   the seen-cycle diagnostics are not held-out prediction. Alignment/plural teaching remain separate.
+   The separate reviewed chain through `99a79629` now joins one-cell host feedback, its actual
+   continuation/fork/once guards and retained class plus winding/phase transport. An Undeclared
+   first response is corrected with material movement; Hold and late fault paths remain unforced.
+   The chart fallback keeps the exact operator/certificate target but may change executed entries;
+   its residual and row-norm lemmas have separate accepted owner/HNN/Framework evidence. Raw element
+   coordinates use the same adjoint sweep with stored reachable primal features; gains keep columns,
+   and the production lattice covector is straight-through. The actual receiver now admits pressure.
+   [Cumulative evidence and scope](../../research/records/receipts/2026-10-12-feedback-chart-local-integration/README.md)
+   exclude useful prediction, cold generation, autonomous-length release and full future retention.
+   The paired run's old capacity policy froze publication at commit 13; derive the budget from fixed
+   and adaptive field/workload state before reading that as a learning failure. Preserve the incomplete
+   run, use legal nongenerating checkpoints where available, and measure stage costs before replay.
+   The example lacks returned held feedback and J/T/X/I controls. Those actual consumers, alignment
+   and plural teaching remain ahead of a useful-release claim; seen-context recitation is no grade.
 3. The element-forcing population is replaced by one adjoint-only sweep through the known linear
    producing operators: `λ_t = T_tᵀλ_(t+1) + station_t`, reusing `HNN/TickFamily.sweepAt_pairing`
    and the existing stage transposes. No past primal or inverse is needed because these admitted

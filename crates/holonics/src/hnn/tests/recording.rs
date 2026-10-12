@@ -686,6 +686,11 @@ fn a_recorded_resident_restores_cold_and_continues_its_recording_exactly() {
 /// A receiving ring joined to two sources: the recorded audio ring (period 2) and a transcript ring (period 5, its
 /// strand's classes `{1, …, 4}`), each through its own contact.
 fn joined_recording_field() -> Field {
+    joined_recording_field_with(Vec::new())
+}
+
+/// [`joined_recording_field`] with the declared pair-port offsets `offsets` (the transition moments `C_δ`).
+fn joined_recording_field_with(offsets: Vec<usize>) -> Field {
     use crate::compression::landmark::context::{BaseMeasure, StopPrior};
     use crate::geometry::{RatVec3, screw::ScrewGenerator};
     use crate::hnn::field::{CribDeclaration, ReceiverDeclaration};
@@ -705,7 +710,7 @@ fn joined_recording_field() -> Field {
             contacts: vec![super::support::contact(0, 1, 2, 2), super::support::contact(0, 2, 2, 0)],
             loops: Vec::new(),
             sources: vec![1, 2],
-            offsets: Vec::new(),
+            offsets,
             alphabet: 5,
             step: integer(1),
             exponent_grain: 1,
@@ -870,4 +875,1058 @@ fn a_transcript_continues_to_enter_while_the_recording_is_held() {
     let lift = fed.current().lift().to_vec();
     assert!(matches!(reference.ingest(&mut fed, None, &audio_passage), Err(HnnError::Unadmitted { .. })));
     assert_eq!(fed.current().lift(), lift.as_slice());
+}
+
+/// **The first loop: the recording, then its transcript, a release before each character, and learning from it**
+/// (the M2 brief's first loop, E5; R6's M3 release reading; Refs #73). On the joined field (an audio ring recorded, a
+/// text ring entered by the transcript, the receiver on ring 0), the declared correspondence is the pair's own order,
+/// `α(k) = N + k`: `N` recorded regions on pressure alone, then one region per transcript character, its pressure
+/// zero. Each audio region's read has no target and is discarded. Before each character arrives, the region's
+/// pre-arrival face publishes its class release (the leaders at the grain, Released or Hold); the slot then compares
+/// against the actual character, deposits, and the character enters the strand. Asserted:
+/// - every transcript region publishes its release before its arrival, Released with one leader or Hold with a tie;
+/// - the audio's influence persists into the transcript phase: a resident that heard a different recording carries a
+///   different receiving carrier (the receiving ring's read before its map) at every transcript region. An untaught
+///   face cannot show it: the receiving map is founded at zero, so every untaught face is uniform until a deposit
+///   moves it;
+/// - the deposits change the field's later reading: the taught resident's pre-arrival faces differ from an untaught
+///   twin's (same recording, same arrivals, no deposit) at a later region;
+/// - a cold remount between two transcript regions reproduces the next release exactly.
+#[test]
+fn the_first_loop_releases_before_each_character_and_learns_from_it() {
+    use crate::hnn::constitution::{ContinuingState, Locus};
+    use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
+    use crate::hnn::prediction::ClassRelease;
+    use crate::hnn::ratio::Face;
+    let field = joined_recording_field();
+    let (audio, text) = (1, 2);
+    let d = field.ring(audio).period() as usize;
+    let resonator =
+        ResonatorMaterial::of_parametron(&cycle(d, vec![Rat::one(); d], vec![integer(2); d]), &rat(1, 8), None).unwrap();
+    let theta = Constitution::initial(&field, 1 << 40).unwrap().with_ring_resonator(&field, audio, resonator).unwrap();
+    let current = Current::at_rest(&field);
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let reference = Reference::new(64, u64::MAX).with_reception(Reception::Carry(Absorption::Nothing));
+    let entrance = DrivenEntrance::found(&field, text, BoundaryIncidence::declared(vec![1, 2, 3, 4]).unwrap()).unwrap();
+    let per_slot = phases.junction_steps() - 1;
+    let bind = RecordingDeclaration { ring: audio, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    // N recorded regions, then the transcript's K characters (labels of the declared incidence).
+    let (regions, transcript) = (6usize, [0usize, 2, 1, 3, 2, 0, 1]);
+    let characters: Vec<Encoded> = transcript.iter().map(|&label| entrance.admit(&field, &[vec![label]]).unwrap().remove(0)).collect();
+    // The recording: its amplitudes over the audio regions, then silence over the transcript's.
+    let recording = |seed: i64| -> Vec<Rat> {
+        let mut samples: Vec<Rat> = (0..(regions * per_slot) as i64)
+            .map(|n| rat(((n + seed) * 7919 % 4001) - 2000, 1 << 15))
+            .collect();
+        samples.extend(std::iter::repeat_n(Rat::zero(), (transcript.len() + 1) * per_slot));
+        samples
+    };
+    // One region of the transcript phase: the pre-arrival read and its release, then (taught) the comparison and
+    // deposit, then the character's arrival. Returns the face, the release, the loci the deposit landed and the
+    // receiving carrier the face was read from.
+    type Region = (Face, ClassRelease, Vec<Locus>, Vec<Vec<Rat>>);
+    let region = |resident: &mut Resident, moment: &mut Option<crate::hnn::port::MomentId>, wave: &MatchedWave, k: usize, taught: bool| -> Region {
+        let from = (regions + k) * per_slot;
+        let (id, read) = match moment {
+            None => reference.refine_recorded(resident, &phases, wave, from, None).unwrap(),
+            Some(m) => reference.refine_recorded_with(resident, m, &phases, wave, from, None).unwrap(),
+        };
+        let _ = read;
+        let face = reference.release_faces(resident, &id).unwrap().faces[0].clone();
+        let release = ClassRelease::of_face(&face).unwrap();
+        let carrier = reference.receiving_carrier(resident, &id).unwrap().carriers;
+        let mut landed = Vec::new();
+        if taught {
+            let (staged, _) = reference.compare(resident, id, &characters[k]).unwrap();
+            let deposited = reference.deposit(resident, staged).unwrap();
+            landed = deposited
+                .deposit
+                .steps
+                .iter()
+                .filter(|(locus, step)| !deposited.deposit.vanished.contains(&(*locus, step.family)))
+                .map(|(locus, _)| *locus)
+                .collect();
+        } else {
+            reference.discard(resident, Handle::Pending(id)).unwrap();
+        }
+        // The character arrives: it founds the strand, or continues it across any aeon's close.
+        match moment {
+            None => *moment = Some(reference.ingest(resident, None, &characters[k]).unwrap().0),
+            Some(m) => {
+                let (_, ingested) = reference.ingest(resident, Some(m), &characters[k]).unwrap();
+                if ingested.forward.carry_out {
+                    let admitted = resident.admitted().to_vec();
+                    reference.close_aeon(resident, &admitted).unwrap();
+                }
+                assert_eq!(ingested.forward.cells, 1, "one character enters per region");
+            }
+        }
+        (face, release, landed, carrier)
+    };
+    // The recording phase: every audio region's read is discarded (it has no target).
+    let hear = |seed: i64| -> (Resident, MatchedWave) {
+        let mut resident = reference.mount_with(&field, &current, theta.clone()).unwrap();
+        let operands = carry_operands(&resident, audio);
+        let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), recording(seed)).unwrap();
+        for n in 0..regions {
+            let (id, _) = reference
+                .refine_recorded(&mut resident, &phases, &wave, n * per_slot, (n == 0).then_some(bind))
+                .unwrap();
+            reference.discard(&mut resident, Handle::Pending(id)).unwrap();
+        }
+        (resident, wave)
+    };
+    let run = |seed: i64, taught: bool| -> Vec<Region> {
+        let (mut resident, wave) = hear(seed);
+        let mut moment = None;
+        (0..transcript.len()).map(|k| region(&mut resident, &mut moment, &wave, k, taught)).collect()
+    };
+    let taught = run(0, true);
+    for (k, (_, release, landed, _)) in taught.iter().enumerate() {
+        println!(
+            "first loop, region N+{k}: leaders {:?}, {}; arrived {}; landed {landed:?}",
+            release.leaders,
+            release.emitted.map_or("Hold".to_string(), |c| format!("Released {c}")),
+            transcript[k]
+        );
+        match release.emitted {
+            Some(class) => assert_eq!(release.leaders, vec![class], "a release is its lone leader"),
+            None => assert!(release.leaders.len() > 1, "a hold keeps its plural leaders"),
+        }
+    }
+    // The return reaches the join: the transcript's own source port and a contact land.
+    assert!(taught.iter().any(|r| r.2.contains(&Locus::SourcePort(text))), "the text ring's source port lands");
+    assert!(taught.iter().any(|r| r.2.iter().any(|l| matches!(l, Locus::Channel(_)))), "a contact lands");
+    // The audio persists into the transcript phase: in the receiving carrier at every region, untaught; and, taught,
+    // in the faces and releases once the receiving map has moved.
+    let other = run(1, false);
+    let untaught = run(0, false);
+    let persisting = other.iter().zip(&untaught).filter(|(a, b)| a.3 != b.3).count();
+    assert_eq!(persisting, transcript.len(), "a different recording carries a different receiving carrier at every region");
+    let other_taught = run(1, true);
+    let faces_apart = other_taught.iter().zip(&taught).filter(|(a, b)| a.0 != b.0).count();
+    let releases_apart = other_taught.iter().zip(&taught).filter(|(a, b)| a.1 != b.1).count();
+    println!(
+        "first loop: the recording's influence reads in the carrier at {persisting} of {} regions; taught, in {faces_apart} faces and {releases_apart} releases",
+        transcript.len()
+    );
+    // The deposits change a later reading.
+    assert_eq!(taught[0].0, untaught[0].0, "before any deposit the taught and untaught faces agree");
+    let changed = taught.iter().zip(&untaught).filter(|(a, b)| a.0 != b.0).count();
+    assert!(changed > 0, "a deposit changes a later pre-arrival face");
+    let releases_changed = taught.iter().zip(&untaught).filter(|(a, b)| a.1 != b.1).count();
+    println!("first loop: deposits changed {changed} faces and {releases_changed} releases of {}", transcript.len());
+    // A cold remount between regions 2 and 3 reproduces the next release.
+    let (mut resident, wave) = hear(0);
+    let mut moment = None;
+    for k in 0..3 {
+        region(&mut resident, &mut moment, &wave, k, true);
+    }
+    let state = ContinuingState::from_text(&resident.continuing_state(text).unwrap().to_text()).unwrap();
+    let mut restored = reference.mount_continued(&field, &current, theta.clone(), &state).unwrap();
+    let mut restored_moment = restored.moments().next();
+    assert!(restored_moment.is_some(), "the strand's moment is restored");
+    let next = region(&mut resident, &mut moment, &wave, 3, true);
+    let restored_next = region(&mut restored, &mut restored_moment, &wave, 3, true);
+    assert_eq!((&restored_next.0, &restored_next.1), (&next.0, &next.1), "the remount reproduces the next release");
+}
+
+/// **A measurement, not an acceptance: does the first loop learn the next character or echo the last?** (record
+/// §5n's echo). The hypothesis, fixed before the read: under repeated passes of one recording followed by a
+/// transcript whose characters follow a deterministic cycle (`0 → 1 → 2 → 3 → 0`), the released class at a
+/// transcript region comes to equal the arriving character's class (the next) rather than the class that arrived the
+/// region before (the last). Per pass it prints the released regions, the next-hits and the last-hits.
+#[test]
+#[ignore = "a measurement read of the first loop's echo, run explicitly"]
+fn the_first_loop_echo_under_repeated_passes() {
+    use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
+    use crate::hnn::prediction::ClassRelease;
+    let field = joined_recording_field();
+    let (audio, text) = (1, 2);
+    let d = field.ring(audio).period() as usize;
+    let resonator =
+        ResonatorMaterial::of_parametron(&cycle(d, vec![Rat::one(); d], vec![integer(2); d]), &rat(1, 8), None).unwrap();
+    let theta = Constitution::initial(&field, 1 << 40).unwrap().with_ring_resonator(&field, audio, resonator).unwrap();
+    let current = Current::at_rest(&field);
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let reference = Reference::new(64, u64::MAX).with_reception(Reception::Carry(Absorption::Nothing));
+    let entrance = DrivenEntrance::found(&field, text, BoundaryIncidence::declared(vec![1, 2, 3, 4]).unwrap()).unwrap();
+    let per_slot = phases.junction_steps() - 1;
+    let bind = RecordingDeclaration { ring: audio, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    let (regions, transcript, passes) = (4usize, [0usize, 1, 2, 3, 0, 1, 2, 3], 16usize);
+    let characters: Vec<Encoded> = transcript.iter().map(|&label| entrance.admit(&field, &[vec![label]]).unwrap().remove(0)).collect();
+    let pass_ticks = (regions + transcript.len()) * per_slot;
+    let mut samples = Vec::new();
+    for _ in 0..passes {
+        samples.extend((0..(regions * per_slot) as i64).map(|n| rat((n * 7919 % 4001) - 2000, 1 << 15)));
+        samples.extend(std::iter::repeat_n(Rat::zero(), transcript.len() * per_slot));
+    }
+    samples.extend(std::iter::repeat_n(Rat::zero(), per_slot));
+    let mut resident = reference.mount_with(&field, &current, theta).unwrap();
+    let operands = carry_operands(&resident, audio);
+    let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), samples).unwrap();
+    let mut moment: Option<crate::hnn::port::MomentId> = None;
+    let mut bound = false;
+    for pass in 0..passes {
+        let start = pass * pass_ticks;
+        for n in 0..regions {
+            let (id, _) = match &moment {
+                None => reference.refine_recorded(&mut resident, &phases, &wave, start + n * per_slot, (!bound).then_some(bind)),
+                Some(m) => reference.refine_recorded_with(&mut resident, m, &phases, &wave, start + n * per_slot, (!bound).then_some(bind)),
+            }
+            .unwrap();
+            bound = true;
+            reference.discard(&mut resident, Handle::Pending(id)).unwrap();
+        }
+        let (mut released, mut next_hits, mut last_hits) = (0, 0, 0);
+        let mut emitted = Vec::new();
+        let mut spreads = Vec::new();
+        let (mut wave_released, mut wave_next_hits) = (0, 0);
+        for (k, character) in characters.iter().enumerate() {
+            let from = start + (regions + k) * per_slot;
+            let (id, read) = match &moment {
+                None => reference.refine_recorded(&mut resident, &phases, &wave, from, None),
+                Some(m) => reference.refine_recorded_with(&mut resident, m, &phases, &wave, from, None),
+            }
+            .unwrap();
+            // The same slot, address and clock read two ways: the wave face alone, and the blind combined face (with
+            // the landmark tree, no target known) a release reads.
+            let wave_release = ClassRelease::of_face(&read.forward.present().unwrap().faces[0]).unwrap();
+            if wave_release.emitted == Some(transcript[k] + 1) {
+                wave_next_hits += 1;
+            }
+            wave_released += usize::from(wave_release.emitted.is_some());
+            let face = reference.release_faces(&resident, &id).unwrap().faces[0].clone();
+            let release = ClassRelease::of_face(&face).unwrap();
+            let cell = |c: &crate::receiver::face::GrainCell| &c.carry * num_bigint::BigInt::from(face.grain()) + num_bigint::BigInt::from(c.phase);
+            let top = face.cells().iter().map(cell).max().unwrap();
+            let bottom = face.cells().iter().map(cell).min().unwrap();
+            spreads.push(top - bottom);
+            if k < 4 && [0, 7].contains(&pass) {
+                let cells: Vec<String> = face.cells().iter().map(|c| format!("{}:{}", c.carry, c.phase)).collect();
+                let carrier = reference.receiving_carrier(&resident, &id).unwrap().carriers;
+                println!("echo read, pass {pass} region {k}: cells [carry:phase] {cells:?}; carrier {carrier:?}");
+            }
+            let next = transcript[k] + 1;
+            let last = transcript[(k + transcript.len() - 1) % transcript.len()] + 1;
+            if let Some(class) = release.emitted {
+                released += 1;
+                next_hits += usize::from(class == next);
+                last_hits += usize::from(class == last);
+            }
+            emitted.push(release.emitted);
+            let (staged, _) = reference.compare(&mut resident, id, character).unwrap();
+            reference.deposit(&mut resident, staged).unwrap();
+            match &moment {
+                None => moment = Some(reference.ingest(&mut resident, None, character).unwrap().0),
+                Some(m) => {
+                    let (_, ingested) = reference.ingest(&mut resident, Some(m), character).unwrap();
+                    if ingested.forward.carry_out {
+                        let admitted = resident.admitted().to_vec();
+                        reference.close_aeon(&mut resident, &admitted).unwrap();
+                    }
+                }
+            }
+        }
+        // The receiving map's largest entry and the faces' spread (in grain cells): slow learning grows them,
+        // saturation holds them.
+        let map = crate::hnn::field::FieldMaterial::receiving_map(resident.constitution(), phases.ring()).unwrap();
+        let largest = (0..map.rows())
+            .flat_map(|i| (0..map.columns()).map(move |j| (i, j)))
+            .map(|(i, j)| num_traits::Signed::abs(map.get(i, j).unwrap()))
+            .max()
+            .unwrap();
+        println!(
+            "echo read, pass {pass}: combined face released {released} of {}, next-hits {next_hits}, last-hits {last_hits}, emitted {emitted:?}, spreads {spreads:?}; wave face alone released {wave_released}, next-hits {wave_next_hits}; largest |R| {largest}",
+            transcript.len()
+        );
+    }
+}
+
+/// **The first loop generates: each region's release is committed as the strand's next arrival, and the emitted
+/// strand is read against the transcript** (R6's M3 and M8's exterior evaluation; Refs #73). On J1's joined field a
+/// resident is taught the first loop (a recording, then the transcript's characters), then hears a second recording
+/// and generates one region per transcript character: each region's pre-arrival read is released by the class-release
+/// law and committed (`Reference::commit_release`). A released, declared class enters the strand as its next arrival;
+/// a hold emits nothing. The emitted labels are read against the transcript by the exact edit fibre, an exterior
+/// count. The pressure is one contiguous schedule per run, each region reading its own segment once. Asserted:
+/// - every generated region commits its release (an arrival, an undeclared class or a hold), and every arrival
+///   enters exactly one cell;
+/// - the recording's cursor equals the regions read;
+/// - the edit fibre's splits satisfy their identities against the emitted and transcript lengths.
+/// The whole emitted strand is printed as it is. The refusals and the guard are
+/// `a_committed_release_refuses_before_anything_moves_and_guards_by_slot`'s.
+#[test]
+fn the_first_loop_generates_its_releases_and_reads_their_edit_fibre() {
+    use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
+    use crate::hnn::reference::CommittedArrival;
+    use crate::receiver::correspondence::edit_fibre;
+    let field = joined_recording_field();
+    let (audio, text) = (1, 2);
+    let d = field.ring(audio).period() as usize;
+    let resonator =
+        ResonatorMaterial::of_parametron(&cycle(d, vec![Rat::one(); d], vec![integer(2); d]), &rat(1, 8), None).unwrap();
+    let theta = Constitution::initial(&field, 1 << 40).unwrap().with_ring_resonator(&field, audio, resonator).unwrap();
+    let current = Current::at_rest(&field);
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let reference = Reference::new(64, u64::MAX).with_reception(Reception::Carry(Absorption::Nothing));
+    let entrance = DrivenEntrance::found(&field, text, BoundaryIncidence::declared(vec![1, 2, 3, 4]).unwrap()).unwrap();
+    let per_slot = phases.junction_steps() - 1;
+    let bind = RecordingDeclaration { ring: audio, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    let (regions, transcript) = (6usize, [0usize, 2, 1, 3, 2, 0, 1]);
+    let characters: Vec<Encoded> = transcript.iter().map(|&label| entrance.admit(&field, &[vec![label]]).unwrap().remove(0)).collect();
+    // One run's pressure, contiguous: the taught recording, silence over its taught characters, the held recording,
+    // then silence over the generation regions (and one more region's read).
+    let audio_samples = |seed: i64| (0..(regions * per_slot) as i64).map(move |n| rat(((n + seed) * 7919 % 4001) - 2000, 1 << 15));
+    let schedule = |taught: usize, generate: usize| -> Vec<Rat> {
+        let mut samples: Vec<Rat> = audio_samples(0).collect();
+        samples.extend(std::iter::repeat_n(Rat::zero(), taught * per_slot));
+        samples.extend(audio_samples(1));
+        samples.extend(std::iter::repeat_n(Rat::zero(), (generate + 1) * per_slot));
+        samples
+    };
+    // One run: the first loop taught over the transcript's first `taught` characters, the held recording, then
+    // `generate` regions of generation. Returns the commits, the emitted labels and the resident.
+    let run = |taught: usize, generate: usize| {
+        let mut resident = reference.mount_with(&field, &current, theta.clone()).unwrap();
+        let operands = carry_operands(&resident, audio);
+        let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), schedule(taught, generate)).unwrap();
+        let clock = std::cell::Cell::new(0usize);
+        let mut moment: Option<crate::hnn::port::MomentId> = None;
+        let refine = |resident: &mut Resident, moment: &Option<crate::hnn::port::MomentId>, bind: Option<RecordingDeclaration>| {
+            let from = clock.get() * per_slot;
+            clock.set(clock.get() + 1);
+            match moment {
+                None => reference.refine_recorded(resident, &phases, &wave, from, bind).unwrap(),
+                Some(m) => reference.refine_recorded_with(resident, m, &phases, &wave, from, bind).unwrap(),
+            }
+        };
+        let close = |resident: &mut Resident, carry_out: bool| {
+            if carry_out {
+                let admitted = resident.admitted().to_vec();
+                reference.close_aeon(resident, &admitted).unwrap();
+            }
+        };
+        for n in 0..regions {
+            let (id, _) = refine(&mut resident, &moment, (n == 0).then_some(bind));
+            reference.discard(&mut resident, Handle::Pending(id)).unwrap();
+        }
+        for character in characters.iter().take(taught) {
+            let (id, _) = refine(&mut resident, &moment, None);
+            let (staged, _) = reference.compare(&mut resident, id, character).unwrap();
+            reference.deposit(&mut resident, staged).unwrap();
+            let (m, ingested) = reference.ingest(&mut resident, moment.as_ref(), character).unwrap();
+            close(&mut resident, ingested.forward.carry_out);
+            moment = Some(m);
+        }
+        // The held recording, then generation, each region one contiguous segment of the pressure.
+        for _ in 0..regions {
+            let (id, _) = refine(&mut resident, &moment, None);
+            reference.discard(&mut resident, Handle::Pending(id)).unwrap();
+        }
+        let (mut emitted, mut commits, mut closes) = (Vec::new(), Vec::new(), Vec::new());
+        for g in 0..generate {
+            let (id, _) = refine(&mut resident, &moment, None);
+            let committed = reference.commit_release(&mut resident, id, &entrance, moment.as_ref()).unwrap();
+            match &committed.arrival {
+                CommittedArrival::Entered { label, moment: m, ingested } => {
+                    assert_eq!(ingested.forward.cells, 1, "one emission enters one cell");
+                    assert_eq!(committed.release.emitted.and_then(|c| entrance.incidence().label(c)), Some(*label));
+                    emitted.push(*label);
+                    moment = Some(*m);
+                    if ingested.forward.carry_out {
+                        closes.push(g);
+                    }
+                    close(&mut resident, ingested.forward.carry_out);
+                }
+                CommittedArrival::Undeclared => assert!(committed.release.emitted.is_some()),
+                CommittedArrival::Held => assert!(committed.release.emitted.is_none()),
+            }
+            commits.push(committed);
+            // The committed slot stays open for a returned consequence; this evaluation awaits none.
+            reference.discard(&mut resident, Handle::Pending(id)).unwrap();
+        }
+        // The recording's clock read every segment once: the cursor equals the regions read, and the recorded ring is
+        // the standalone port driven by the same contiguous pressure for as many ticks.
+        assert_eq!(clock.get(), 2 * regions + taught + generate);
+        let ticks = clock.get() * per_slot;
+        let mut port = WavePort::on_lattice(operands.clone(), 0, Lattice::new(32)).unwrap();
+        let read = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), wave.samples()[..ticks].to_vec())
+            .unwrap();
+        for tick in port.receive(&read).unwrap() {
+            assert!(tick.unwrap().closes());
+        }
+        let carry = resident.recording().unwrap();
+        assert_eq!(carry.ticks(), ticks, "the recording's ticks are the pressure's");
+        assert_eq!((carry.state(), carry.remainders()), (port.state(), port.remainders()), "the standalone port's point");
+        (commits, emitted, closes)
+    };
+    let shown = |commits: &[crate::hnn::reference::ReleaseCommit]| -> Vec<String> {
+        commits.iter().map(|c| c.release.emitted.map_or("Hold".to_string(), |class| format!("{class}"))).collect()
+    };
+    // The whole taught transcript, then generation over as many regions: the actual output, as it is.
+    let (commits, emitted, closes) = run(transcript.len(), transcript.len());
+    // The text ring (period 5) carries out once an emitted label crosses lift 10: a generated arrival closes the aeon.
+    println!("generation after the whole transcript: emitted arrivals carried out at generation regions {closes:?}");
+    assert_eq!(closes, vec![2], "the third emitted label crosses lift 10 and the aeon closes");
+    println!("generation after the whole transcript: releases {:?}; emitted labels {emitted:?}; transcript {transcript:?}", shown(&commits));
+    let fibre = edit_fibre(&emitted, &transcript);
+    println!("generation after the whole transcript: edit fibre least {} with splits {:?}", fibre.least, fibre.splits);
+    for split in &fibre.splits {
+        assert_eq!(split.defects(), fibre.least);
+        assert_eq!(split.matches + split.substitutions + split.insertions, emitted.len());
+        assert_eq!(split.matches + split.substitutions + split.deletions, transcript.len());
+    }
+    // Generation after the first two taught characters.
+    let (commits, emitted, closes) = run(2, 3);
+    println!("generation after two characters: releases {:?}; emitted labels {emitted:?}; carried out at {closes:?}", shown(&commits));
+    assert_eq!(closes, vec![2], "the third emitted label crosses lift 5 and the aeon closes");
+}
+
+/// **A committed release refuses before anything moves, and its guard is by the target's provenance** (R6's M3; Epime a28fa916,
+/// 2a04e277). On J1's joined field:
+/// - a strand whose source incidence is not the entrance's is refused before the release is read: the strand and the
+///   slot are kept, and nothing is generated;
+/// - a read kept from before a deposit is stale: its release is refused, and the slot stays open;
+/// - once a release has entered, no slot compares against a caller's label, an earlier one included; a consequence
+///   returned to a slot enters its strand and is the one target it compares against and deposits from, returned
+///   once;
+/// - at a boundary with nothing open or staged, a resident that has not generated saves, and a generating one is
+///   refused for that reason.
+#[test]
+fn a_committed_release_refuses_before_anything_moves_and_guards_by_provenance() {
+    use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
+    use crate::hnn::reference::CommittedArrival;
+    let field = joined_recording_field();
+    let (audio, text) = (1, 2);
+    let current = Current::at_rest(&field);
+    let entrance = DrivenEntrance::found(&field, text, BoundaryIncidence::declared(vec![1, 2, 3, 4]).unwrap()).unwrap();
+    // A strand of another incidence: both sources, on a resident with no recording.
+    let theta = Constitution::initial(&field, 1 << 40).unwrap();
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let reference = Reference::new(64, u64::MAX).with_reception(Reception::Carry(Absorption::Nothing));
+    let mut resident = reference.mount_with(&field, &current, theta).unwrap();
+    let (other, _) = reference.ingest(&mut resident, None, &super::support::encoded(&field, &[1])).unwrap();
+    assert_ne!(resident.moment(&other).unwrap().incidence(), &[text][..]);
+    let (slot, _) = reference.refine(&mut resident, &other, &phases).unwrap();
+    assert!(matches!(
+        reference.commit_release(&mut resident, slot, &entrance, Some(&other)),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("own source incidence")
+    ));
+    assert!(resident.moments().any(|m| m == other), "the strand is kept");
+    reference.discard(&mut resident, Handle::Pending(slot)).expect("the slot is kept open");
+    // The guard by slot, on a recorded resident: teach two characters, read one slot before generating, generate
+    // until a release enters, then compare the earlier slot and a later one.
+    let d = field.ring(audio).period() as usize;
+    let resonator =
+        ResonatorMaterial::of_parametron(&cycle(d, vec![Rat::one(); d], vec![integer(2); d]), &rat(1, 8), None).unwrap();
+    let theta = Constitution::initial(&field, 1 << 40).unwrap().with_ring_resonator(&field, audio, resonator).unwrap();
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let per_slot = phases.junction_steps() - 1;
+    let bind = RecordingDeclaration { ring: audio, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    let characters: Vec<Encoded> = [0usize, 2].iter().map(|&label| entrance.admit(&field, &[vec![label]]).unwrap().remove(0)).collect();
+    let mut samples: Vec<Rat> = (0..(6 * per_slot) as i64).map(|n| rat((n * 7919 % 4001) - 2000, 1 << 15)).collect();
+    samples.extend(std::iter::repeat_n(Rat::zero(), 20 * per_slot));
+    let mut resident = reference.mount_with(&field, &current, theta).unwrap();
+    let operands = carry_operands(&resident, audio);
+    let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), samples).unwrap();
+    let mut from = 0;
+    for n in 0..6 {
+        let (id, _) = reference.refine_recorded(&mut resident, &phases, &wave, from, (n == 0).then_some(bind)).unwrap();
+        from += per_slot;
+        reference.discard(&mut resident, Handle::Pending(id)).unwrap();
+    }
+    let mut moment: Option<crate::hnn::port::MomentId> = None;
+    for character in &characters {
+        let (id, _) = match &moment {
+            None => reference.refine_recorded(&mut resident, &phases, &wave, from, None).unwrap(),
+            Some(m) => reference.refine_recorded_with(&mut resident, m, &phases, &wave, from, None).unwrap(),
+        };
+        from += per_slot;
+        let (staged, _) = reference.compare(&mut resident, id, character).unwrap();
+        reference.deposit(&mut resident, staged).unwrap();
+        moment = Some(reference.ingest(&mut resident, moment.as_ref(), character).unwrap().0);
+    }
+    let strand = moment.unwrap();
+    // At this boundary (no open slot or staged deposit) a resident that has not generated saves.
+    assert!(resident.continuing_state(text).is_ok(), "a resident that has not generated saves");
+    // A read kept from before a deposit is stale: its release is refused, and the slot stays open.
+    let (stale, _) = reference.refine_recorded_with(&mut resident, &strand, &phases, &wave, from, None).unwrap();
+    from += per_slot;
+    let (teaching, _) = reference.refine_recorded_with(&mut resident, &strand, &phases, &wave, from, None).unwrap();
+    from += per_slot;
+    let (staged, _) = reference.compare(&mut resident, teaching, &characters[0]).unwrap();
+    reference.deposit(&mut resident, staged).unwrap();
+    assert!(matches!(
+        reference.commit_release(&mut resident, stale, &entrance, Some(&strand)),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("contemporary constitution")
+    ));
+    reference.discard(&mut resident, Handle::Pending(stale)).expect("the stale slot stays open");
+    let (earlier, _) = reference.refine_recorded_with(&mut resident, &strand, &phases, &wave, from, None).unwrap();
+    from += per_slot;
+    let mut entered = false;
+    let mut committed = Vec::new();
+    for _ in 0..8 {
+        let (id, _) = reference.refine_recorded_with(&mut resident, &strand, &phases, &wave, from, None).unwrap();
+        from += per_slot;
+        let arrival = reference.commit_release(&mut resident, id, &entrance, Some(&strand)).unwrap().arrival;
+        committed.push(id);
+        if let CommittedArrival::Entered { .. } = arrival {
+            entered = true;
+            break;
+        }
+    }
+    assert!(entered, "a release enters within eight regions");
+    let (later, _) = reference.refine_recorded_with(&mut resident, &strand, &phases, &wave, from, None).unwrap();
+    // A generating resident compares no slot against a caller's label, an earlier slot included.
+    for slot in [later, earlier] {
+        assert!(matches!(
+            reference.compare(&mut resident, slot, &characters[0]),
+            Err(HnnError::Unadmitted { reason }) if reason.contains("returned to it")
+        ));
+    }
+    // A consequence returned to the earlier slot enters its strand and is the one target it compares against.
+    let returned = reference.return_consequence(&mut resident, earlier, &characters[1]).unwrap();
+    if returned.forward.carry_out {
+        let admitted = resident.admitted().to_vec();
+        reference.close_aeon(&mut resident, &admitted).unwrap();
+    }
+    assert!(matches!(
+        reference.compare(&mut resident, earlier, &characters[0]),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("returned to it")
+    ));
+    let (staged, _) = reference.compare(&mut resident, earlier, &characters[1]).expect("the returned consequence compares");
+    reference.deposit(&mut resident, staged).expect("and deposits");
+    let returned = reference.return_consequence(&mut resident, later, &characters[0]).unwrap();
+    if returned.forward.carry_out {
+        let admitted = resident.admitted().to_vec();
+        reference.close_aeon(&mut resident, &admitted).unwrap();
+    }
+    assert!(matches!(
+        reference.return_consequence(&mut resident, later, &characters[1]),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("returned once")
+    ));
+    // At the same boundary as before (nothing open or staged), the generating resident's save is refused for that.
+    reference.discard(&mut resident, Handle::Pending(later)).unwrap();
+    for id in committed {
+        reference.discard(&mut resident, Handle::Pending(id)).unwrap();
+    }
+    assert!(matches!(
+        resident.continuing_state(text),
+        Err(HnnError::ContinuingState { what }) if what.contains("generating resident")
+    ));
+}
+
+/// **A measurement, not an acceptance: the wave path's amplitude against its context separation** (root's priority,
+/// Epime 740639ae). On the echo read's cycle (`0 → 1 → 2 → 3 → 0`, 8 characters per pass, every region taught), at the
+/// first and the last pass it reads, at each transcript region before its comparison and on the resident's own paired
+/// history: the strand's moment (cells, the text ring's lift and phase), the text ring's opening storage from the
+/// moment (`SourceMoment::open_storage`, the source port's injection), the receiving carrier `f`, the wave path's
+/// pre-grain logits `R f` (the real parts by class), their leader against the required next class, and the wave face's
+/// grain leaders. Then the separation: regions `k` and `k + 4` share their context (the same last character and the
+/// same required next), so it reads the exact squared differences of their carriers against those of neighbouring
+/// contexts, the rank of the four contexts' carriers, and the receiving map's image of each context contrast.
+#[test]
+#[ignore = "a measurement read of the wave path's separation, run explicitly"]
+fn the_first_loop_wave_path_separation() {
+    // The strand at the lossless boundary (modulus one), then founded off it (`Constitution::founding_transport`),
+    // then founded with the declared transition moment (the pair port at offset 1).
+    separation_read(false, Vec::new(), Reception::Carry(Absorption::Nothing));
+    separation_read(true, Vec::new(), Reception::Carry(Absorption::Nothing));
+    separation_read(true, vec![1], Reception::Carry(Absorption::Nothing));
+}
+
+fn separation_read(founded: bool, offsets: Vec<usize>, reception: Reception) {
+    use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
+    use crate::hnn::prediction::ClassRelease;
+    println!("separation: offsets {offsets:?}, reception {reception:?}");
+    let field = joined_recording_field_with(offsets);
+    let (audio, text) = (1, 2);
+    let d = field.ring(audio).period() as usize;
+    let resonator =
+        ResonatorMaterial::of_parametron(&cycle(d, vec![Rat::one(); d], vec![integer(2); d]), &rat(1, 8), None).unwrap();
+    let theta = Constitution::initial(&field, 1 << 40).unwrap().with_ring_resonator(&field, audio, resonator).unwrap();
+    let theta = if founded {
+        let modulus = theta.founding_transport(&field, text).unwrap();
+        println!("separation: the text ring's transport founded at {modulus}");
+        theta.with_transport(text, modulus).unwrap()
+    } else {
+        println!("separation: the text ring's transport at the lossless boundary 1");
+        theta
+    };
+    let current = Current::at_rest(&field);
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let reference = Reference::new(64, u64::MAX).with_reception(reception);
+    let entrance = DrivenEntrance::found(&field, text, BoundaryIncidence::declared(vec![1, 2, 3, 4]).unwrap()).unwrap();
+    let per_slot = phases.junction_steps() - 1;
+    let bind = RecordingDeclaration { ring: audio, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    let (regions, transcript, passes) = (4usize, [0usize, 1, 2, 3, 0, 1, 2, 3], 8usize);
+    let characters: Vec<Encoded> = transcript.iter().map(|&label| entrance.admit(&field, &[vec![label]]).unwrap().remove(0)).collect();
+    let mut samples = Vec::new();
+    for _ in 0..passes {
+        samples.extend((0..(regions * per_slot) as i64).map(|n| rat((n * 7919 % 4001) - 2000, 1 << 15)));
+        samples.extend(std::iter::repeat_n(Rat::zero(), transcript.len() * per_slot));
+    }
+    samples.extend(std::iter::repeat_n(Rat::zero(), per_slot));
+    let pass_ticks = (regions + transcript.len()) * per_slot;
+    let mut resident = reference.mount_with(&field, &current, theta).unwrap();
+    let operands = carry_operands(&resident, audio);
+    let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), samples).unwrap();
+    let mut moment: Option<crate::hnn::port::MomentId> = None;
+    let mut bound = false;
+    let sq = |v: &[Rat]| -> Rat { v.iter().map(|x| x * x).sum() };
+    for pass in 0..passes {
+        let start = pass * pass_ticks;
+        for n in 0..regions {
+            let (id, _) = match &moment {
+                None => reference.refine_recorded(&mut resident, &phases, &wave, start + n * per_slot, (!bound).then_some(bind)),
+                Some(m) => reference.refine_recorded_with(&mut resident, m, &phases, &wave, start + n * per_slot, (!bound).then_some(bind)),
+            }
+            .unwrap();
+            bound = true;
+            reference.discard(&mut resident, Handle::Pending(id)).unwrap();
+        }
+        let read_now = pass == 0 || pass == passes - 1;
+        let (mut wave_hits, mut combined_hits) = (0usize, 0usize);
+        let mut carriers: Vec<Vec<Rat>> = Vec::new();
+        let (mut interiors, mut recordings): (Vec<Vec<Rat>>, Vec<Vec<Rat>>) = (Vec::new(), Vec::new());
+        let mut map_now = None;
+        for (k, character) in characters.iter().enumerate() {
+            let from = start + (regions + k) * per_slot;
+            let (id, read) = match &moment {
+                None => reference.refine_recorded(&mut resident, &phases, &wave, from, None),
+                Some(m) => reference.refine_recorded_with(&mut resident, m, &phases, &wave, from, None),
+            }
+            .unwrap();
+            {
+                let required = transcript[k] + 1;
+                let wave_hit = ClassRelease::of_face(&read.forward.present().unwrap().faces[0]).unwrap().emitted == Some(required);
+                let combined_hit = ClassRelease::of_face(&reference.release_faces(&resident, &id).unwrap().faces[0]).unwrap().emitted == Some(required);
+                wave_hits += usize::from(wave_hit);
+                combined_hits += usize::from(combined_hit);
+            }
+            if read_now {
+                let required = transcript[k] + 1;
+                let bound_carrier = reference.receiving_carrier(&resident, &id).unwrap();
+                let carrier = bound_carrier.carriers[0].clone();
+                let map = crate::hnn::field::FieldMaterial::receiving_map(resident.constitution(), phases.ring()).unwrap().clone();
+                let logits = map.apply(&carrier).unwrap();
+                let real: Vec<Rat> = (0..field.alphabet()).map(|c| logits[2 * c].clone()).collect();
+                let leader = (0..real.len()).max_by(|a, b| real[*a].cmp(&real[*b])).unwrap();
+                let wave_release = ClassRelease::of_face(&read.forward.present().unwrap().faces[0]).unwrap();
+                let (cells, storage) = match &moment {
+                    Some(m) => {
+                        let source = resident.moment(m).unwrap();
+                        (source.cells(), source.open_storage(&field, resident.constitution(), resident.current()).unwrap()[text].clone())
+                    }
+                    None => (0, vec![Rat::zero(); field.ring(text).width()]),
+                };
+                println!(
+                    "separation, pass {pass} region {k}: required {required}; moment cells {cells}, text lift {}, phases {:?}; opening storage (text) {storage:?}; carrier {carrier:?} (|f|² {}); wave logits (real) {real:?}; pre-grain leader {leader}; wave face leaders {:?}",
+                    resident.current().lift()[text],
+                    bound_carrier.phase,
+                    sq(&carrier),
+                    wave_release.leaders
+                );
+                carriers.push(carrier);
+                map_now = Some(map);
+                let interior = resident.carried().map(|carry| carry.interior(&field).storage[phases.ring()].clone()).unwrap_or_default();
+                let recording = resident.recording().map(|carry| { let [u, w] = carry.state(); u.iter().chain(w).cloned().collect::<Vec<Rat>>() }).unwrap_or_default();
+                interiors.push(interior);
+                recordings.push(recording);
+            }
+            let (staged, _) = reference.compare(&mut resident, id, character).unwrap();
+            reference.deposit(&mut resident, staged).unwrap();
+            match &moment {
+                None => moment = Some(reference.ingest(&mut resident, None, character).unwrap().0),
+                Some(m) => {
+                    let (_, ingested) = reference.ingest(&mut resident, Some(m), character).unwrap();
+                    if ingested.forward.carry_out {
+                        let admitted = resident.admitted().to_vec();
+                        reference.close_aeon(&mut resident, &admitted).unwrap();
+                    }
+                }
+            }
+        }
+        println!("separation, pass {pass}: next-hits, wave face {wave_hits} of 8, combined face {combined_hits} of 8");
+        if read_now {
+            let diff = |a: &[Rat], b: &[Rat]| -> Vec<Rat> { a.iter().zip(b).map(|(x, y)| x - y).collect() };
+            for k in 0..4 {
+                let same = sq(&diff(&carriers[k], &carriers[k + 4]));
+                let next = sq(&diff(&carriers[k], &carriers[(k + 1) % 4]));
+                println!("separation, pass {pass}: context {k}: |f_k − f_(k+4)|² {same}; |f_k − f_(k+1)|² {next}");
+                // The two history carriers downstream of the open, at the same regions: the receiver ring's carried
+                // interior and the recording's state.
+                let interior = sq(&diff(&interiors[k], &interiors[k + 4]));
+                let recording = sq(&diff(&recordings[k], &recordings[k + 4]));
+                println!(
+                    "separation, pass {pass}: context {k}: carried interior (receiver ring) |Δ|² {interior} of |·|² {}; recording state |Δ|² {recording} of |·|² {}",
+                    sq(&interiors[k]),
+                    sq(&recordings[k])
+                );
+            }
+            let contexts: Vec<Vec<Rat>> = (0..4).map(|k| carriers[k].iter().zip(&carriers[k + 4]).map(|(a, b)| (a + b) / integer(2)).collect()).collect();
+            let matrix = crate::ratio::linear::ExactRatMatrix::shaped(4, contexts[0].len(), contexts.clone()).unwrap();
+            println!("separation, pass {pass}: rank of the four contexts' mean carriers {}", matrix.rank().unwrap());
+            let map = map_now.as_ref().unwrap();
+            for k in 0..4 {
+                let contrast = diff(&contexts[k], &contexts[(k + 1) % 4]);
+                let image = map.apply(&contrast).unwrap();
+                println!("separation, pass {pass}: context contrast {k}−{}: |Δf|² {}, |R Δf|² {}", (k + 1) % 4, sq(&contrast), sq(&image));
+            }
+        }
+    }
+}
+
+/// **A failed action is learned from through its returned consequence** (R6's M3, "a teaching comparison then uses
+/// only an actually returned receiver consequence at its own section"). On J1's joined field a resident is taught two
+/// characters, then generates one region: its release is committed and the slot stays open. The world returns the
+/// actual next character, which enters the strand, and the slot that decided the emission compares against it and
+/// deposits. Compared against its own emission instead, the slot is refused.
+#[test]
+fn a_failed_action_is_learned_from_through_its_returned_consequence() {
+    use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
+    use crate::hnn::reference::CommittedArrival;
+    let field = joined_recording_field();
+    let (audio, text) = (1, 2);
+    let d = field.ring(audio).period() as usize;
+    let resonator =
+        ResonatorMaterial::of_parametron(&cycle(d, vec![Rat::one(); d], vec![integer(2); d]), &rat(1, 8), None).unwrap();
+    let theta = Constitution::initial(&field, 1 << 40).unwrap().with_ring_resonator(&field, audio, resonator).unwrap();
+    let current = Current::at_rest(&field);
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let reference = Reference::new(64, u64::MAX).with_reception(Reception::Carry(Absorption::Nothing));
+    let entrance = DrivenEntrance::found(&field, text, BoundaryIncidence::declared(vec![1, 2, 3, 4]).unwrap()).unwrap();
+    let per_slot = phases.junction_steps() - 1;
+    let bind = RecordingDeclaration { ring: audio, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    let label = |l: usize| -> Encoded { entrance.admit(&field, &[vec![l]]).unwrap().remove(0) };
+    let mut samples: Vec<Rat> = (0..(6 * per_slot) as i64).map(|n| rat((n * 7919 % 4001) - 2000, 1 << 15)).collect();
+    samples.extend(std::iter::repeat_n(Rat::zero(), 8 * per_slot));
+    let mut resident = reference.mount_with(&field, &current, theta).unwrap();
+    let operands = carry_operands(&resident, audio);
+    let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), samples).unwrap();
+    let mut from = 0;
+    for n in 0..6 {
+        let (id, _) = reference.refine_recorded(&mut resident, &phases, &wave, from, (n == 0).then_some(bind)).unwrap();
+        from += per_slot;
+        reference.discard(&mut resident, Handle::Pending(id)).unwrap();
+    }
+    let mut moment: Option<crate::hnn::port::MomentId> = None;
+    for l in [0usize, 2] {
+        let (id, _) = match &moment {
+            None => reference.refine_recorded(&mut resident, &phases, &wave, from, None).unwrap(),
+            Some(m) => reference.refine_recorded_with(&mut resident, m, &phases, &wave, from, None).unwrap(),
+        };
+        from += per_slot;
+        let (staged, _) = reference.compare(&mut resident, id, &label(l)).unwrap();
+        reference.deposit(&mut resident, staged).unwrap();
+        moment = Some(reference.ingest(&mut resident, moment.as_ref(), &label(l)).unwrap().0);
+    }
+    let strand = moment.unwrap();
+    // Two actions, each returned: the text ring (period 5) carries out on the way, and the aeon closes.
+    let mut closes = 0;
+    let mut close = |resident: &mut Resident, carry_out: bool| {
+        if carry_out {
+            let admitted = resident.admitted().to_vec();
+            reference.close_aeon(resident, &admitted).unwrap();
+            closes += 1;
+        }
+    };
+    for _ in 0..2 {
+        // The action: one generated region, its release committed, the slot kept open.
+        let (action, _) = reference.refine_recorded_with(&mut resident, &strand, &phases, &wave, from, None).unwrap();
+        from += per_slot;
+        let committed = reference.commit_release(&mut resident, action, &entrance, Some(&strand)).unwrap();
+        let emitted = match &committed.arrival {
+            CommittedArrival::Entered { label, ingested, .. } => {
+                close(&mut resident, ingested.forward.carry_out);
+                Some(*label)
+            }
+            _ => None,
+        };
+        // The world returns the actual next character, different from the emission.
+        let actual = (0..4).find(|l| Some(*l) != emitted).unwrap();
+        println!("failed action: emitted {emitted:?}, the world returned {actual}");
+        if let Some(e) = emitted {
+            assert!(matches!(
+                reference.compare(&mut resident, action, &label(e)),
+                Err(HnnError::Unadmitted { reason }) if reason.contains("returned to it")
+            ), "the slot is not graded against its own emission");
+        }
+        let commit = resident.constitution().commit();
+        let returned = reference.return_consequence(&mut resident, action, &label(actual)).unwrap();
+        close(&mut resident, returned.forward.carry_out);
+        let (staged, compared) = reference.compare(&mut resident, action, &label(actual)).unwrap();
+        assert!(!compared.deposit.loci().is_empty(), "the returned consequence reaches the material");
+        let map = crate::hnn::field::FieldMaterial::receiving_map(resident.constitution(), phases.ring()).cloned();
+        let deposited = reference.deposit(&mut resident, staged).unwrap();
+        assert_ne!(resident.constitution().commit(), commit, "the failed action's comparison is published");
+        let landed: Vec<String> = deposited
+            .deposit
+            .steps
+            .iter()
+            .filter(|(locus, step)| !deposited.deposit.vanished.contains(&(*locus, step.family)))
+            .map(|(locus, step)| format!("{locus:?}/{:?}", step.family))
+            .collect();
+        println!("failed action: landed {landed:?}");
+        assert!(!landed.is_empty(), "a step lands");
+        assert_ne!(
+            crate::hnn::field::FieldMaterial::receiving_map(resident.constitution(), phases.ring()).cloned(),
+            map,
+            "the receiving map moves"
+        );
+    }
+    // Lift 2 + four arrivals crosses the text ring's period once; the deposit after the close is the successor's.
+    assert_eq!(closes, 1, "one aeon closed between the actions and their returns");
+}
+
+/// **A held or undeclared first response is corrected by its returned consequence** (R6's M3; root's physics finding
+/// f2827e43, Epime 51a05d13). On J1's joined field, pressure-only reads (no strand) are committed through an exterior
+/// codec that declares a label for class 1 only, until one releases nothing (a hold) or a class with no declared label
+/// (on this fixture the strandless reads lead at class 4 from the first); that committed action enters nothing and
+/// moves neither the strands nor the recording point. It compares against no caller label. The world's return then founds its strand,
+/// a target of another class is refused, and the bound target compares and deposits, moving the receiving map. No
+/// answer is required before the correction.
+#[test]
+fn a_held_first_response_is_corrected_by_its_returned_consequence() {
+    use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
+    use crate::hnn::reference::CommittedArrival;
+    let field = joined_recording_field();
+    let (audio, text) = (1, 2);
+    let d = field.ring(audio).period() as usize;
+    let resonator =
+        ResonatorMaterial::of_parametron(&cycle(d, vec![Rat::one(); d], vec![integer(2); d]), &rat(1, 8), None).unwrap();
+    let theta = Constitution::initial(&field, 1 << 40).unwrap().with_ring_resonator(&field, audio, resonator).unwrap();
+    let current = Current::at_rest(&field);
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let reference = Reference::new(64, u64::MAX).with_reception(Reception::Carry(Absorption::Nothing));
+    let entrance = DrivenEntrance::found(&field, text, BoundaryIncidence::declared(vec![1, 2, 3, 4]).unwrap()).unwrap();
+    // The acting codec declares a label for class 1 only: a release of any other class is undeclared.
+    let narrow = DrivenEntrance::found(&field, text, BoundaryIncidence::declared(vec![1]).unwrap()).unwrap();
+    let per_slot = phases.junction_steps() - 1;
+    let bind = RecordingDeclaration { ring: audio, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    let label = |l: usize| -> Encoded { entrance.admit(&field, &[vec![l]]).unwrap().remove(0) };
+    let close = |resident: &mut Resident, carry_out: bool| {
+        if carry_out {
+            let admitted = resident.admitted().to_vec();
+            reference.close_aeon(resident, &admitted).unwrap();
+        }
+    };
+    let mut samples: Vec<Rat> = (0..(6 * per_slot) as i64).map(|n| rat((n * 7919 % 4001) - 2000, 1 << 15)).collect();
+    samples.extend(std::iter::repeat_n(Rat::zero(), 40 * per_slot));
+    let mut resident = reference.mount_with(&field, &current, theta).unwrap();
+    let operands = carry_operands(&resident, audio);
+    let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), samples).unwrap();
+    let mut from = 0;
+    for n in 0..6 {
+        let (id, _) = reference.refine_recorded(&mut resident, &phases, &wave, from, (n == 0).then_some(bind)).unwrap();
+        from += per_slot;
+        reference.discard(&mut resident, Handle::Pending(id)).unwrap();
+    }
+    // Strandless reads, each committed, until one enters nothing.
+    let mut held = None;
+    for _ in 0..32 {
+        let (slot, _) = reference.refine_recorded(&mut resident, &phases, &wave, from, None).unwrap();
+        from += per_slot;
+        let strands = resident.moments().count();
+        let point = resident.recording().cloned();
+        let committed = reference.commit_release(&mut resident, slot, &narrow, None).unwrap();
+        match committed.arrival {
+            CommittedArrival::Entered { ingested, .. } => {
+                close(&mut resident, ingested.forward.carry_out);
+                reference.discard(&mut resident, Handle::Pending(slot)).unwrap();
+            }
+            arrival => {
+                assert_eq!(resident.moments().count(), strands, "a held or undeclared response founds no strand");
+                assert_eq!(resident.recording().cloned(), point, "and moves no recording point");
+                println!("held control: a strandless commit released {arrival:?}");
+                held = Some(slot);
+                break;
+            }
+        }
+    }
+    let slot = held.expect("a strandless commit holds or releases an undeclared class within thirty-two regions");
+    // Committed, with nothing returned: no caller label is compared.
+    assert!(matches!(
+        reference.compare(&mut resident, slot, &label(2)),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("returned to it")
+    ));
+    // The world's return founds the slot's strand; a target of another class is refused; the bound one compares.
+    let strands = resident.moments().count();
+    let returned = reference.return_consequence(&mut resident, slot, &label(2)).expect("the return founds the strand");
+    assert_eq!(resident.moments().count(), strands + 1, "one strand founded by the return");
+    close(&mut resident, returned.forward.carry_out);
+    assert!(matches!(
+        reference.compare(&mut resident, slot, &label(1)),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("returned to it")
+    ));
+    let (staged, _) = reference.compare(&mut resident, slot, &label(2)).expect("the bound target compares");
+    let map = crate::hnn::field::FieldMaterial::receiving_map(resident.constitution(), phases.ring()).cloned();
+    reference.deposit(&mut resident, staged).unwrap();
+    assert_ne!(
+        crate::hnn::field::FieldMaterial::receiving_map(resident.constitution(), phases.ring()).cloned(),
+        map,
+        "the held response's correction moves the receiving map"
+    );
+}
+
+/// **A release is one action on its slot's own strand, and a returned consequence is its slot's window** (R6's M3; Epime
+/// c7b9d5f5, e81144b6). On J1's joined field:
+/// - a slot's release commits once: a second commit is refused with the strand unchanged;
+/// - a slot whose consequence has returned commits no release;
+/// - a release enters only its slot's own strand: another compatible strand is refused;
+/// - a read with no strand founds one by its emission, bound to the slot, and the consequence returns there;
+/// - a return's window is the slot's one receiving phase: a six-cell passage is refused before anything moves, and the
+///   bound cell is counted in the resident's state bits.
+#[test]
+fn a_release_is_one_action_on_its_own_strand_and_its_return_is_its_window() {
+    use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
+    use crate::hnn::reference::CommittedArrival;
+    let field = joined_recording_field();
+    let (audio, text) = (1, 2);
+    let d = field.ring(audio).period() as usize;
+    let resonator =
+        ResonatorMaterial::of_parametron(&cycle(d, vec![Rat::one(); d], vec![integer(2); d]), &rat(1, 8), None).unwrap();
+    let theta = Constitution::initial(&field, 1 << 40).unwrap().with_ring_resonator(&field, audio, resonator).unwrap();
+    let current = Current::at_rest(&field);
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let reference = Reference::new(64, u64::MAX).with_reception(Reception::Carry(Absorption::Nothing));
+    let entrance = DrivenEntrance::found(&field, text, BoundaryIncidence::declared(vec![1, 2, 3, 4]).unwrap()).unwrap();
+    let per_slot = phases.junction_steps() - 1;
+    let bind = RecordingDeclaration { ring: audio, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    let label = |l: usize| -> Encoded { entrance.admit(&field, &[vec![l]]).unwrap().remove(0) };
+    let close = |resident: &mut Resident, carry_out: bool| {
+        if carry_out {
+            let admitted = resident.admitted().to_vec();
+            reference.close_aeon(resident, &admitted).unwrap();
+        }
+    };
+    let mut samples: Vec<Rat> = (0..(6 * per_slot) as i64).map(|n| rat((n * 7919 % 4001) - 2000, 1 << 15)).collect();
+    samples.extend(std::iter::repeat_n(Rat::zero(), 24 * per_slot));
+    let mut resident = reference.mount_with(&field, &current, theta).unwrap();
+    let operands = carry_operands(&resident, audio);
+    let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), samples).unwrap();
+    let mut from = 0;
+    for n in 0..6 {
+        let (id, _) = reference.refine_recorded(&mut resident, &phases, &wave, from, (n == 0).then_some(bind)).unwrap();
+        from += per_slot;
+        reference.discard(&mut resident, Handle::Pending(id)).unwrap();
+    }
+    // A pressure-only read founds a strand by its emission; the consequence returns there.
+    let (first, _) = reference.refine_recorded(&mut resident, &phases, &wave, from, None).unwrap();
+    from += per_slot;
+    let committed = reference.commit_release(&mut resident, first, &entrance, None).unwrap();
+    let strand = match &committed.arrival {
+        CommittedArrival::Entered { moment, ingested, label: emitted } => {
+            close(&mut resident, ingested.forward.carry_out);
+            println!("lifecycle: the first read's emission {emitted} founded its strand");
+            *moment
+        }
+        other => panic!("the fixture's first transcript region releases a declared class: {other:?}"),
+    };
+    // Committed once: a second commit is refused, the strand unchanged.
+    let cells = resident.moment(&strand).unwrap().cells();
+    assert!(matches!(
+        reference.commit_release(&mut resident, first, &entrance, None),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("committed once")
+    ));
+    assert_eq!(resident.moment(&strand).unwrap().cells(), cells, "nothing entered");
+    // A fork before the return keeps the founded strand reachable: the founded handle is reissued with its slot by the
+    // fork's one join, so the fork's return enters the fork's strand and compares there; the origin is untouched.
+    let mut fork = resident.fork().unwrap();
+    let forked = fork.reissued(first).unwrap();
+    let returned = reference.return_consequence(&mut fork, forked, &label(1)).expect("the fork's return reaches its strand");
+    close(&mut fork, returned.forward.carry_out);
+    reference.compare(&mut fork, forked, &label(1)).expect("and compares on the fork");
+    assert_eq!(resident.moment(&strand).unwrap().cells(), cells, "the origin's strand is untouched");
+    let returned = reference.return_consequence(&mut resident, first, &label(1)).unwrap();
+    close(&mut resident, returned.forward.carry_out);
+    let (staged, _) = reference.compare(&mut resident, first, &label(1)).expect("the founded strand's return compares");
+    reference.deposit(&mut resident, staged).unwrap();
+    // A slot whose consequence returned commits no release.
+    let (next, _) = reference.refine_recorded_with(&mut resident, &strand, &phases, &wave, from, None).unwrap();
+    from += per_slot;
+    let returned = reference.return_consequence(&mut resident, next, &label(2)).unwrap();
+    close(&mut resident, returned.forward.carry_out);
+    assert!(matches!(
+        reference.commit_release(&mut resident, next, &entrance, Some(&strand)),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("consequence returned")
+    ));
+    reference.discard(&mut resident, Handle::Pending(next)).unwrap();
+    // A release enters only its slot's own strand.
+    let (other, ingested) = reference.ingest(&mut resident, None, &label(3)).unwrap();
+    close(&mut resident, ingested.forward.carry_out);
+    let (slot, _) = reference.refine_recorded_with(&mut resident, &strand, &phases, &wave, from, None).unwrap();
+    from += per_slot;
+    let cells = resident.moment(&other).unwrap().cells();
+    assert!(matches!(
+        reference.commit_release(&mut resident, slot, &entrance, Some(&other)),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("own strand")
+    ));
+    assert_eq!(resident.moment(&other).unwrap().cells(), cells, "nothing entered the other strand");
+    // A return of another source incidence is refused before anything moves (one admission for both arrivals).
+    let foreign = super::support::encoded(&field, &[1]);
+    let cells = resident.moment(&strand).unwrap().cells();
+    assert!(matches!(
+        reference.return_consequence(&mut resident, slot, &foreign),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("own source incidence")
+    ));
+    assert_eq!(resident.moment(&strand).unwrap().cells(), cells, "nothing entered");
+    // A return's window is the slot's one receiving phase: a six-cell passage is refused before anything moves.
+    let passage = entrance.admit(&field, &[vec![0, 1, 2, 3, 0, 1]]).unwrap().remove(0);
+    let cells = resident.moment(&strand).unwrap().cells();
+    assert!(matches!(
+        reference.return_consequence(&mut resident, slot, &passage),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("one cell")
+    ));
+    assert_eq!(resident.moment(&strand).unwrap().cells(), cells, "nothing entered");
+    let bits = resident.state_bits();
+    let slot_bits = resident.pending_bits(slot).unwrap();
+    let consequence = label(0);
+    let returned = reference.return_consequence(&mut resident, slot, &consequence).unwrap();
+    close(&mut resident, returned.forward.carry_out);
+    assert!(resident.state_bits() > bits, "the bound consequence is counted");
+    // The slot retains the consequence as the compare consumes it, its classes and its one target phase from the
+    // slot's anchor, and counts exactly those: each class by its value's bits and its unit denominator's, the branch's,
+    // and each phase by its numerator's and denominator's.
+    let (classes, read) = resident.returned_target(slot).unwrap();
+    assert_eq!(classes, consequence.cells());
+    assert_eq!(read.phases.len(), 1, "one receiving phase");
+    let class = consequence.cells()[0].class();
+    assert_eq!(
+        resident.pending_bits(slot).unwrap() - slot_bits,
+        u64::from(usize::BITS - class.leading_zeros())
+            + 1
+            + read.branch.bits()
+            + read.phases.iter().map(|x| x.numer().bits() + x.denom().bits()).sum::<u64>(),
+        "the slot's census grows by exactly the bound target"
+    );
+    // A slot with no strand whose response entered nothing (here a pressure-only read not acted on; a held or
+    // undeclared release is the same slot with its action spent): its returned consequence founds its strand, and the
+    // slot compares and deposits against it.
+    let (passive, _) = reference.refine_recorded(&mut resident, &phases, &wave, from, None).unwrap();
+    let strands = resident.moments().count();
+    let returned = reference.return_consequence(&mut resident, passive, &label(2)).expect("the consequence founds the strand");
+    assert_eq!(resident.moments().count(), strands + 1, "one strand founded");
+    close(&mut resident, returned.forward.carry_out);
+    // One use: the slot's consequence returned once, and the slot commits no release after it.
+    let strands = resident.moments().count();
+    assert!(matches!(
+        reference.return_consequence(&mut resident, passive, &label(2)),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("returned once")
+    ));
+    assert!(matches!(
+        reference.commit_release(&mut resident, passive, &entrance, None),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("consequence returned")
+    ));
+    assert_eq!(resident.moments().count(), strands, "no second strand founded");
+    let (staged, _) = reference.compare(&mut resident, passive, &label(2)).expect("and compares against it");
+    // The correction reaches the material: the receiving map moves at the deposit.
+    let map = crate::hnn::field::FieldMaterial::receiving_map(resident.constitution(), phases.ring()).cloned();
+    reference.deposit(&mut resident, staged).unwrap();
+    assert_ne!(
+        crate::hnn::field::FieldMaterial::receiving_map(resident.constitution(), phases.ring()).cloned(),
+        map,
+        "the founded return's correction moves the receiving map"
+    );
 }

@@ -1,0 +1,17 @@
+echo read, pass 0: combined face released 7 of 8, next-hits 2, last-hits 2; wave face alone released 4, next-hits 0; largest |R| 65/128
+echo read, pass 1: combined face released 8 of 8, next-hits 8, last-hits 0; wave face alone released 3, next-hits 0; largest |R| 51/128
+echo read, pass 2: combined face released 8 of 8, next-hits 8, last-hits 0; wave face alone released 0, next-hits 0; largest |R| 27/128
+echo read, pass 3: combined face released 8 of 8, next-hits 8, last-hits 0; wave face alone released 0, next-hits 0; largest |R| 7/64
+echo read, pass 4: combined face released 8 of 8, next-hits 8, last-hits 0; wave face alone released 0, next-hits 0; largest |R| 13/128
+echo read, pass 5: combined face released 8 of 8, next-hits 8, last-hits 0; wave face alone released 0, next-hits 0; largest |R| 7/64
+echo read, pass 6: combined face released 8 of 8, next-hits 8, last-hits 0; wave face alone released 0, next-hits 0; largest |R| 15/128
+echo read, pass 7: combined face released 8 of 8, next-hits 8, last-hits 0; wave face alone released 0, next-hits 0; largest |R| 1/16
+echo read, pass 8: combined face released 8 of 8, next-hits 8, last-hits 0; wave face alone released 0, next-hits 0; largest |R| 59/128
+echo read, pass 9: combined face released 8 of 8, next-hits 8, last-hits 0; wave face alone released 0, next-hits 0; largest |R| 7/8
+echo read, pass 10: combined face released 8 of 8, next-hits 8, last-hits 0; wave face alone released 1, next-hits 0; largest |R| 111/128
+echo read, pass 11: combined face released 8 of 8, next-hits 8, last-hits 0; wave face alone released 0, next-hits 0; largest |R| 15/16
+echo read, pass 12: combined face released 8 of 8, next-hits 8, last-hits 0; wave face alone released 0, next-hits 0; largest |R| 125/128
+echo read, pass 13: combined face released 8 of 8, next-hits 8, last-hits 0; wave face alone released 0, next-hits 0; largest |R| 131/128
+echo read, pass 14: combined face released 8 of 8, next-hits 8, last-hits 0; wave face alone released 0, next-hits 0; largest |R| 135/128
+echo read, pass 15: combined face released 8 of 8, next-hits 8, last-hits 0; wave face alone released 0, next-hits 0; largest |R| 139/128
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1394 filtered out; finished in 64.54s

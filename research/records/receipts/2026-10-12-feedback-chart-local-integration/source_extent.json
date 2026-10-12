@@ -1,0 +1,32 @@
+{
+  "base_main": "5e9f2b626f85212ac1aed9d33149ae03e08faebf",
+  "merge_target": "99a79629f6c0fc39d401962d1baba7f2db6692d5",
+  "source_match": {
+    "crates": {
+      "integrated": "e78eb3ff4d402a4f0bc95503f43660b50db6ea1f",
+      "checked_source": "e78eb3ff4d402a4f0bc95503f43660b50db6ea1f"
+    },
+    "crates/holonics": {
+      "integrated": "7ac3169254b0251a9e38dbad554e48069c7dc48b",
+      "checked_source": "7ac3169254b0251a9e38dbad554e48069c7dc48b"
+    },
+    "crates/holonics-cuda": {
+      "integrated": "3636fdaf2e10d821a321557295d51ac184238a6a",
+      "checked_source": "3636fdaf2e10d821a321557295d51ac184238a6a"
+    },
+    "lean": {
+      "integrated": "26984aeb3f56ace16f517bf69248dd47899dd5e5",
+      "checked_source": "26984aeb3f56ace16f517bf69248dd47899dd5e5"
+    }
+  },
+  "manifests_tools_and_cargo_config_equal_to_checked_pin": true,
+  "lean_equal_to_fff7_formal_pin": true,
+  "conflicts_remaining": 0,
+  "unstaged_changes": 0,
+  "excluded_later_pins": [
+    "bf4c66506647bee85002c28d10498fc2af096708",
+    "2fe63b106eab4c5645f1dead3c78325da95d29f0"
+  ],
+  "native_or_formal_replayed": false,
+  "scope": "Git source-extent and documentation integration checks only; accepted native/formal receipts reused."
+}

@@ -979,6 +979,319 @@ few sampled slots; it is withdrawn, and its figures are kept below as corrected 
 - The opening covector is the within-Word return. Delayed sensitivity across the carried opening (§5f's held
   opening) is not added.
 
+## 5n. The first loop: the recording, then its transcript, a release before each character
+
+**What it is.** This is the M2 brief's first loop (E5), with R6's M3 release reading. The declared correspondence is
+the pair's own order, `α(k) = N + k`. `N` recorded regions run on pressure alone, then one region runs per transcript
+character, at zero pressure. M8's plural placement is not needed for this loop.
+- An audio region has no target. Its read is discarded (`ExecutionPort::discard`).
+- Before each character arrives, the region's pre-arrival face publishes its class release. The slot then compares
+  against the actual character and deposits, and the character enters the strand: it founds the strand, or continues
+  it across any aeon's close (§5k).
+
+**The release (one owner).** `prediction::ClassRelease` reads the leaders of a face at its grain: every class whose
+grain cell is the largest.
+- The width is zero for one leader and the discrete metric's one for a tie. At tolerance zero the rule releases the
+  lone leader and holds a tie, whose leaders stay plural.
+- The transcript's endpoint receipt (`receive_endpoint`) now reads the same owner, and
+  `ClassRelease::of_face` reads a recorded region's face.
+- The width certifies the action family. It is not an uncertainty about learned material or the drive's domain.
+
+**Acceptance (asserted; `the_first_loop_releases_before_each_character_and_learns_from_it`).** The fixture is J1's
+joined field (audio ring 1 recorded, text ring 2 entered through the declared incidence `[1, 2, 3, 4]`, so label `ℓ`
+is class `ℓ + 1`; the receiver on ring 0), with `N = 6` and the transcript labels `0, 2, 1, 3, 2, 0, 1`.
+- **A release before every character.** The first transcript region holds on the uniform face, all five classes
+  tied. Regions `N+1` to `N+5` release classes `1, 3, 2, 4, 3` against the arriving classes `3, 2, 4, 3, 1`.
+  Region `N+6` holds on the tie `[1, 3]`, and the class `2` arrives.
+- **The return reaches the join.** From the second region on, every deposit lands the receiving map, the receiver's
+  element, the standings and the text ring's source port. The contacts land too: the receiver–audio contact
+  `Channel(0)` from region `N+1`, and the receiver–text contact `Channel(1)` from `N+4`.
+- **The audio persists into the transcript phase.** Untaught residents that heard two different recordings carry
+  different receiving carriers at all 7 transcript regions. An untaught face cannot show this, because the receiving
+  map is founded at zero, so every untaught face is uniform. Taught, the two recordings give different faces at 6
+  of 7 regions and **the same release at all 7**.
+- **The deposits change the later readings.** Against an untaught twin (the same recording and arrivals, no deposit)
+  the taught resident's faces differ at 6 of 7 regions, and its releases at 6 of 7.
+- **Remount.** A cold remount between regions `N+2` and `N+3` (M7, with the strand's moment restored) reproduces
+  the next face and release exactly.
+
+**Corrected: which face a release reads** (Epime 987eeb8a). The releases this section first reported, and the echo
+measurement below, read the **wave face alone** (the refine's kept faces). A compare reads that face with the
+learned landmark tree at the phase's causal address (`PendingRatio::against`), and so does
+`ExecutionPort::release` with no target known. The release now reads that blind combined face
+(`Reference::release_faces`). Read on the same slot, address and clock (`first_loop/echo_split.txt`):
+- **The wave face alone** never releases the next character: 0 next-hits in each of 16 passes. It releases 4, 3,
+  0, … regions, with one release at pass 10.
+- **The combined face** releases at all 8 regions from pass 1 to pass 15, and every release is the next character
+  (8 next-hits, 0 last-hits). Its spreads reach 32–151 grain cells.
+- So on this fixture the learned context is carried by the landmark tree. The physical receiving map's slow learning
+  (below) is a separate limit, on the wave part only. Neither reading is shown to be the only cause of anything else.
+- Read plainly, the combined face's next-hits are on the **same cycle taught every pass**: seen material. This is
+  the recorded failure "recitation or an index of contexts counted as generation", and it is not prediction of
+  unseen text.
+- With the combined face, the single-pass first loop releases class `4` at six of its seven regions and class `2`
+  at one (`m3/loop_combined.txt`). The text below, of the wave-only reads, is kept as corrected history.
+
+*Corrected history (wave-only reads).*
+**What the releases show, read plainly.** At every released region the released class is the class of the
+character that arrived at the region before (`N+1` releases `1`, the class of label `0`; `N+2` releases `3`, of
+label `2`; and so on through `N+5`). The field releases its last input, not its next one: the strand's latest
+arrival dominates the receiver's face. This is the recorded failure "recitation counted as generation" in its
+simplest form, so it is not reported as prediction. The audio changes the faces but no release. On this fixture the
+transcript decides the emitted class, which is the R6 hypothesis *H_geometry*'s shape (J's counts equal T's), read
+on one fixture and not tested.
+
+**The echo under repeated passes (a measurement; `the_first_loop_echo_under_repeated_passes`, ignored, run
+explicitly; `first_loop/echo.txt`).**
+- **Hypothesis, fixed before the read.** One recording (`N = 4`) is followed by a transcript whose characters follow
+  a deterministic cycle `0 → 1 → 2 → 3 → 0` (8 characters per pass, 8 passes, every region taught). Under these
+  repeated passes the released class should come to equal the arriving character's (a next-hit) rather than the
+  class that arrived the region before (a last-hit).
+- **The read refutes it on this fixture.**
+  - Pass 0 releases 4 of 8 regions: 0 next-hits, 4 last-hits.
+  - Pass 1 releases 3: 0 next-hits, 2 last-hits.
+  - From pass 2 through pass 7 every region holds on a tie. No release ever hits the next character.
+- **Why, read from the faces.** The faces never leave the grain's first cell. At grain 16 every class's cell is `0:0`
+  or `−1:15` (one sixteenth of a carry below the top), at pass 0 and at pass 7 alike. A release turns on one grain
+  step, and a tie on none.
+  - The receiving carriers are small: their coordinates lie between `1/2048` and `231/1024`.
+  - Over 64 deposits the receiving map does not separate the four contexts beyond one grain step.
+- **Slow learning, not saturation** (the same read extended to 16 passes, printing the receiving map's largest entry
+  and each face's spread in grain cells).
+  - `|R|` first falls, 65/128 at pass 0 to 1/16 at pass 7. It then grows: 7/8 at pass 9, 139/128 at pass 15.
+  - The faces' spread rises from 1 to 3 grain cells (3/16 bit), and every region still ties at the top.
+  - With anchors of about `2^-4`, logits of a few bits need `|R|` near 100. The certified move grows it by about one
+    unit per 128 deposits.
+- **The law that caps it is already stated** (atlas `hnn.receiving-prior-unit`, Lean
+  `HNN/ReceivingPrior.unit_step_read_prior_scale`). Where the readings' Gram is negligible against the prior, the
+  prior enters the certified move only as the floor of the unit-step cap. A prior `c²I` on anchors `c·f` reads as
+  `I` on `f`.
+  - The prior is held at `k ≥ 0` (`NormalLaw::with_scaled_prior`) for the lattice certificate's positivity margin.
+  - Campaign 1's replayed prequential code was worse at every prior below `I`.
+  - So the founding prior is not the lever.
+- **The wave path's own limit** stands as measured, on the wave face alone: the receiving anchors' amplitude against
+  the unit prior, through the field's declared amplitude chain (the moment's normalized counts, the source port, the
+  contact and ring admittances). It bounds how fast the physical path, and so the audio, can enter a release. It is
+  not the cause of the combined face's behaviour, which the tree carries. The statement "every region still ties"
+  was stronger than its own receipt, which shows one release at pass 10.
+
+**What this does not claim.** It is one exact fixture of seven characters. No release is claimed as a prediction of
+the next character, and no use. The decisive comparison (J, T, X and I on held utterances, with the edit fibre of
+§M8's evaluation) is not run.
+
+## 5o. M3: a region's release is committed as the strand's next arrival, and the emitted strand is read
+
+**What it is** (R6's M3 and M8's exterior evaluation; the order agreed with Epime 60071f61). It is
+`Reference::commit_release(resident, pending, entrance, strand)`.
+- The release is read from the slot's blind combined face (`Reference::release_faces`): its own kept read at the
+  contemporary constitution, with the landmark tree at the phase's causal address and no target known, by the
+  class-release law of §5n. A slot without that read is refused, and no read is substituted. (Corrected, Epime
+  987eeb8a: the first version, `52605852c`, read the wave face alone.)
+- The slot stays open, committed (below): it is graded only against the consequence returned to it. (The first
+  version consumed the slot; that is superseded.)
+- A released class that the entrance's declared incidence enters (`BoundaryIncidence::label`, the incidence's
+  inverse) enters the strand as its next arrival through the existing driven arrival (`ingest`), with the commit
+  returned as `ReleaseCommit` (release, commit, `CommittedArrival`). A released class with no declared label enters
+  nothing, and a hold emits nothing.
+
+**The returned consequence and the self-echo guard** (R6: "feeding the field's own decoded label back and grading it
+as independent truth would be self-echo, and is refused"; "a teaching comparison then uses only an actually returned
+receiver consequence at its own section"). [agent-inferred, October 12] The guard is by the target's provenance.
+- **The deciding slot stays open.** `commit_release` keeps the slot, marked committed. One decision is one action
+  before its consequence (corrected, Epime c7b9d5f5, e81144b6):
+  - a slot commits once;
+  - a slot whose consequence returned commits no release;
+  - the release enters only the slot's own read's strand, or, where the read had none, founds one, bound to the slot.
+- **The returned consequence.** `Reference::return_consequence(resident, slot, cells)` enters the caller's declared
+  exterior return into the slot's own strand (its read's, or the one its emission founded), as its next arrival
+  through the existing driven arrival, and binds it to the slot. Its window is the slot's, admitted before anything
+  moves: one cell for the slot's one receiving phase, which always enters whole (a wider span could stop at a carry-out
+  partly unentered; it is refused, Epime cd3d4aeb). The bound cell is counted in the slot's bits. It is returned once; a slot without a strand or an aeon awaiting its close is refused with nothing
+  moved; a refusal before publication restores the strand's moment.
+- **The compare.** On a generating resident (or for a committed slot), `compare` admits a slot only against the
+  consequence returned to it. A caller's label is refused, including an earlier slot's and the slot's own emission.
+  So a failed action is learned from: the slot that decided the emission is graded against what came back and
+  deposits. Comparisons staged before the first release still deposit.
+- **One admission for both arrivals** (root's coherent-lifecycle requirement, relayed in Epime 4bbe5126).
+  `Reference::admit_arrival` is the one owner that `commit_release` (on its entrance's probe label) and
+  `return_consequence` (on the returned cell) call before anything moves. It checks the aeon not awaiting its close,
+  the cells admitted by the field, and, onto an existing strand, the strand issued here, present and of the cells'
+  source incidence. The capacity, sibling and recorded-lift refusals inside `ingest` come after, before its
+  publication, and their disposition restores the strand.
+- **A late refusal and the census** (Epime c2c6e91a). A return refused after its cell published (the moved strand
+  read against its snapshot) is bound all the same, so a retry is refused as returned once, not ingested twice. The
+  slot's census counts its lifecycle status: the committed mark and a founded strand's handle number. Neither late
+  branch is forced by a test.
+- **The trusted boundary that remains.** That a returned consequence is exterior is the caller's declaration;
+  `Encoded` carries no origin. What the library enforces is that a target must enter the strand, at the slot's own
+  section, after the slot's read.
+- Corrected history (Epime a28fa916, 2a04e277, 1c59d0d0):
+  - `52605852c` refused every comparison on a generating resident.
+  - `8bc893933` guarded by the slot's read time (`after_releases`). Post-generation slots refused all correction,
+    and an earlier slot's target could be an emission rebuilt by the caller.
+  - Both are superseded. The withdrawn claims were "generation deposits nothing" and "all self-echo excluded".
+- A resident holding a release refuses to save, since the count is not serialized.
+
+**Refusals** (corrected, Epime a28fa916, 2a04e277: the first version promised an unchanged resident on any refused
+arrival while calling the mutating `ingest`, which discards an existing strand on its refusal).
+- Checked before the release is read, with nothing moved: an unknown slot, a stale or absent kept read, an aeon
+  awaiting its close, an unknown strand, and a strand whose source incidence is not the entrance's.
+- A refusal from the arrival leaves the slot open. Where `ingest` refuses before publishing (the moment's own
+  refusals, the sibling synchronization, the recorded-lift check), it discards the open and restores the `Current`,
+  and `commit_release` restores the strand's moment, so the resident reads as before.
+- A strand the commit would have founded consumes the handle it was issued.
+- A refusal after `ingest` publishes (the address register's clock check, an internal shape) follows `ingest`'s own
+  disposition.
+- The restore inside `ingest`'s refusal is not exercised by a test; the strand-incidence refusal is caught before
+  it.
+
+**Acceptance (asserted; `the_first_loop_generates_its_releases_and_reads_their_edit_fibre`)**, on J1's joined field:
+- **A stale read is refused.** A read kept from before a deposit has its release refused, and the slot stays open.
+- **Every generated region commits.** It yields an arrival of exactly one cell, an undeclared class or a hold.
+- **The guard holds** (`a_committed_release_refuses_before_anything_moves_and_guards_by_provenance`).
+  - Once a release has entered, no slot compares against a caller's label, an earlier slot included.
+  - A consequence returned to a slot is the one target it compares against and deposits from, and is returned once.
+  - At the boundary with nothing open, a resident that has not generated saves; a generating one is refused for that
+    reason.
+- **A failed action is learned from** (`a_failed_action_is_learned_from_through_its_returned_consequence`). The
+  deciding slot is refused against its own emission, and compares and deposits against the different character the
+  world returned. Each deposit lands steps: the receiver's element map, passive factor and slices, a contact's
+  channel factors, the text source port, the standings and the receiving map. The receiving map moves. The returned
+  character is chosen to differ from the emission, so this is the plumbing of correction; correctness is not
+  measured.
+- **The preflight holds.** A strand of another source incidence is refused before the release is read, and the strand
+  and the slot are kept.
+- **One action on its own strand, and the admitted prefix**
+  (`a_release_is_one_action_on_its_own_strand_and_its_return_is_its_window`).
+  - A pressure-only read's emission (label 3) founds a strand, and its consequence returns there and compares.
+  - A second commit is refused with the strand unchanged, and a commit after a returned consequence is refused.
+  - A release into another compatible strand is refused with that strand unchanged.
+  - A six-cell return is refused before anything moves, and the bound cell raises the resident's state bits.
+- **The edit fibre's splits** satisfy `M + S + I = |emitted|` and `M + S + D = |transcript|` at the least total.
+
+**The actual output, whole and as it is** (`m3/loop_combined.txt`; the releases read the combined face, and each run's
+pressure is one contiguous schedule whose recorded ring equals the standalone port's).
+- **Taught on the whole transcript** (labels `0, 2, 1, 3, 2, 0, 1`), then a second recording, then seven generation
+  regions: the releases are classes `4, 3, 1, 2, 4, 3, 1`, and the emitted labels are `3, 2, 0, 1, 3, 2, 0`. The edit
+  fibre against the transcript has a least total of 3 (5 matches, 1 substitution, 1 insertion, 1 deletion).
+- **Taught on the first two characters**, then the second recording and three generation regions: classes `4, 4, 4`,
+  emitted labels `3, 3, 3`.
+- Read plainly: after the whole transcript the emission continues the taught transcript's own transitions (`… 0, 1`
+  then `3, 2, 0, 1, …`). The landmark tree recites seen contexts, and the emission is not a prediction of unseen
+  text. The audio's part in it is not separated.
+- **A generated arrival closes an aeon** (corrected, Epime 6940f1f6: the first wording said no case occurred). In
+  both runs the third emitted label carries the text ring's clock out (lift `10` in the first run, `5` in the
+  second), and the recorded close follows. The test asserts the carry-out at that generation region, and the
+  standalone port's point after it.
+- Corrected history: with the wave face alone (`m3/generation.txt`) the same runs gave all holds (7 deletions) and
+  `2, 2`.
+
+**What this does not claim.** It is the mechanism, on a fixture, and shows no use. Generation teaches only through
+returned consequences, which the caller declares exterior. The edit fibre is an exterior count, not a placement or a learner's
+target. The class release certifies the singleton action family, not the correctness of the next class.
+
+## 5p. The wave path's failure is missing context separation, located at the strand's moment
+
+**The question** (root's priority, Epime 740639ae). On the existing joined field, before changing its declaration:
+is the wave path's zero next-hits (§5n's cause split) a matter of amplitude, grain or step floor (distinguishable
+contextual carriers too small for the grain and the unit-step cap), or of missing context separation (carriers that
+do not distinguish histories with different required next consequences)?
+
+**The read** (`the_first_loop_wave_path_separation`, ignored, run explicitly; receipt `first_loop/separation.txt`;
+the full log keeps the exact opening storages). It uses the echo read's cycle on J1's joined field, 8 passes, every
+region taught, on the resident's own paired history. At the first and the last pass, at each transcript region
+before its comparison, it reads the strand's moment (cells, lift, phases), the text ring's opening storage from the
+moment (`SourceMoment::open_storage`), the receiving carrier `f`, and the wave path's pre-grain logits `R f`.
+Regions `k` and `k + 4` share their context: the same last character and the same required next one.
+
+**What it shows.**
+- **Within a context the carriers differ more than between neighbouring contexts.** At pass 7 the ratio
+  `|f_k − f_(k+4)|² / |f_k − f_(k+1)|²` is `148/11`, `5332/1773`, `406/271` and `1090/6279` for the four contexts.
+  At pass 0 it is `100709/14724`, `133644/91909`, `30699/42895` and `91019/176073`.
+- **The context contrasts are small.** The four contexts' mean carriers have full rank 4. At pass 7 their contrasts
+  read `|Δf|²` from `25/4194304` to `1317/8388608`, against carrier energies near `5000/2^21`. The receiving map's
+  image of a contrast, `|R Δf|²`, is from `3793/17179869184` to `856443/274877906944`.
+- **The pre-grain leader is the required class at 1 of 8 regions at pass 7.** The leaders sit at classes 2 and 3,
+  the cycle's marginal middle.
+- **The carriers' energy falls** from as much as `326073/4194304` at pass 0 to about `5000/2^21` at pass 7.
+- **Where the separation is lost: the source of the chain.** The text ring's opening storage is the strand's whole
+  normalized, phase-carried moment. Read as the binary order of `|Δs|²/|s|²` (numerator bits less denominator bits),
+  its relative change per character is `2^0` or `2^1` at 0–7 cells, and `2^-7` to `2^-10` at 56–63 cells. Each new
+  character's weight in the injected storage falls with the strand's length. The last character, which decides the
+  next on this cycle, enters as a vanishing increment on the history's aggregate.
+
+**The answer, on this fixture.** It is hypothesis 2, missing context separation, not amplitude. A frame-consistent
+amplitude scaling (feature unit `c`, prior `c²`, per `hnn.receiving-prior-unit`) multiplies the context contrast and
+the within-context drift together, and cannot restore their ratio. The separation is lost where the strand's moment
+aggregates its history. The landmark tree carries the context instead (§5n: 8 of 8 on the taught cycle, recitation
+of seen material).
+
+**The owner the law already names.** The moment's header (`hnn::moment`, "The founding off the lossless boundary";
+Lean `HNN/IndexedOpen.lossless_term_modulus`) states this failure. At transport modulus one, every crossing's term in
+a phase-carried face has the same modulus at every lag, so no reading marks the frontier a continuation depends on.
+- The existing remedy is the founding off that boundary (`Constitution::founding_transport`): the largest modulus
+  `ρ₀` on the source port's lattice whose one-turn transport carries a datum to one chart unit, `ρ₀^d ≤ 2^(−L_ν)`.
+  A strand opened at a transport below one carries the leaky count (`SourceMoment::open_with_on`, which `ingest`
+  calls).
+- J1's joined field founded its text ring at the lossless boundary 1.
+
+**The same read with the text ring founded at `ρ₀`** (`theta.with_transport(text, theta.founding_transport(...))`,
+read here as `2408995/134217728`; the same receipt, second half).
+- **Next-hits per pass.** The wave face alone makes 0, 2, 2, 4, 3, 3, 4, 4 of 8 over passes 0–7, against 0 at
+  every pass at the lossless boundary. The combined face makes 8 of 8 from pass 1 at both transports.
+- **The context contrasts grow.** At pass 7, `|Δf|²` reads `55481/8388608` to `645243/16777216`, against
+  `25/4194304` to `1317/8388608`. `|R Δf|²` rises from at most `856443/274877906944` to at least
+  `28454602317/274877906944`.
+- **Within against neighbouring contexts** at pass 7 reads `297956/7643`, `96879/49499`, `26000/101519` and
+  `102603/796775`, against `148/11`, `5332/1773`, `406/271` and `1090/6279`. Contexts 2 and 3 now separate (below
+  one), and contexts 0 and 1 still do not.
+- **Reading.** On this fixture, founding the strand off the lossless boundary, by the existing law, gives the wave
+  path part of the context: it predicts the next character at up to half the regions without the tree. The rest of
+  the separation (contexts 0 and 1) is not restored, and amplitude was not the lever. These hits are on the cycle
+  taught every pass, so they are seen material too, and they are no claim of prediction on unseen text.
+
+**With the declared transition moment as well** (the pair port at offset 1, `offsets: [1]`, at the founded
+transport; the same receipt, third part). Nothing measurable changes on the wave path. The next-hits are the same
+(0, 2, 2, 4, 3, 3, 4, 4), and context 0 still does not separate (within against neighbouring, `891467/22199`). The
+contrasts are of the same order. The cause of contexts 0 and 1's non-separation is not located. That the audio's
+tail holds them apart is not supported by the carrier energies (region 0, `49139/1048576`; region 4,
+`31805/524288`), so it is not claimed.
+
+**Where the remaining drift arises: downstream of the open** (from the same founded read's full log; no new run).
+At pass 7 the text ring's opening storages of same-context regions `k` and `k + 4` agree to relative binary order
+`2^-29`, `2^-28`, `2^-29` and `2^-32` (`|s_k − s_(k+4)|² / |s_k|²`), so the source injects the same context. Yet
+their carriers differ by `|Δf|²` of `223467/1048576`, `96879/2097152`, `1625/131072` and `102603/4194304`. The drift
+within a context therefore enters after the open. What persists there across Words is the carried interior at ring
+0 (the reception carry, `Reception::Carry(Absorption::Nothing)`) and the recording's state. Each is a second
+aggregate of history that the source transport does not govern.
+- **Read at the same regions** (the separation read, which now prints both). Same-context regions differ in the
+  receiver ring's carried interior at relative binary order `2^0` to `2^3` (founded transport), as large as the
+  interior itself. Their recording states differ at `2^-15` to `2^-16`.
+- **So the within-context drift is the carried interior's, not the recording's.** The reception carry
+  (`Reception::Carry(Absorption::Nothing)`) is the recorded path's required reception, and `Reception::Rest` is
+  refused there ("a recorded refine carries the motion, absorbing nothing"). So it is located by reading, not by
+  removing the carry.
+
+**The owners traced** (read-only, before any contact change). No existing owner carries the last transition into the
+wave path.
+- The offset moment is a whole-history (or `ρ`-weighted) aggregate by design. The read indexed at the last raw cell
+  was retired (`hnn::moment`, the window-free open). At the founded `ρ₀` its pair table is about the newest pair, and
+  the cycle's rule depends on the last character alone. So offset 1 cannot add separation here: inferred, and
+  consistent with the read above.
+- The pair outputs are founded at zero (`e_ρ = 0`) and learn only through the receiving map.
+- The helical code's pairing (`σ`, the duplex, the dyad) is consumed by `hnn::paired` and the repair decoders, not on
+  the resident or recorded path. It refuses offsets, leaky counts and transports below one.
+- The text ring keeps no state between Words: each Word imposes the moment, and the ring's clock is class-blind on
+  one prime period.
+- Brandon's September 29 lens places order in residues and relative phases, not in offset tables. It is realized in
+  `hnn::prediction`'s station reads (`P^(1+j+age)` over coprime periods), not in the resident path.
+- The ordered context the combined face reads lives in the landmark tree's address register, which the Word never
+  reads.
+
+**What this does not claim.** It is one fixture, one cycle and one recording, and `ρ₀` is this field's founding
+(period 5, its lattice). The audio's own part is not separated. Changing the joined field's founding is a
+declaration change, to be agreed before it is made in any non-test field.
+
 ## 6. Lessons named
 
 Recorded failures this work could repeat:
