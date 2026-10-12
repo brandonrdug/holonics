@@ -949,6 +949,47 @@ theorem adjoint_gram_certificate_bound (T : E →ₗ[ℝ] F) (S : F →ₗ[ℝ] 
   · rw [← hzero]
     positivity
 
+/-- [proved-derived] **A stacked gain bounds its adjoint stream** (the held comparison's live
+metric, `research/records/2026-10-12_THE_HELD_COMPARISON_RETURNS_THROUGH_ITS_LIVE_COLUMNS.md` §3). A
+map from a stream `(δ_τ)` over ticks to stations' outputs, `δ ↦ (Σ_τ Φ_jτ δ_τ)_j`, with gain
+`κ ≥ 0` (`station_tick_gain`), and `r` its adjoint stream at the stations' covectors `c`
+(`Σ_j ⟨Σ_τ Φ_jτ δ_τ, c_j⟩ = Σ_τ ⟨δ_τ, r_τ⟩` for every stream), give
+`Σ_τ ‖r_τ‖² ≤ κ Σ_j ‖c_j‖²`. So every tick's adjoint `r_τ`, the covector the return carries at a
+family's output, is within `κ Σ_j ‖c_j‖²` in square without reading the stream backwards; one tick
+(the opening) gives the opening's dual. -/
+theorem adjoint_stream_gain {J T : Type*} (stations : Finset J) (ticks : Finset T)
+    (Φ : J → T → E → F) {κ : ℝ} (hκ : 0 ≤ κ)
+    (hgain : ∀ δ : T → E, ∑ j ∈ stations, ‖∑ τ ∈ ticks, Φ j τ (δ τ)‖ ^ 2 ≤
+      κ * ∑ τ ∈ ticks, ‖δ τ‖ ^ 2)
+    (c : J → F) (r : T → E)
+    (hadj : ∀ δ : T → E, ∑ j ∈ stations, inner ℝ (∑ τ ∈ ticks, Φ j τ (δ τ)) (c j) =
+      ∑ τ ∈ ticks, inner ℝ (δ τ) (r τ)) :
+    ∑ τ ∈ ticks, ‖r τ‖ ^ 2 ≤ κ * ∑ j ∈ stations, ‖c j‖ ^ 2 := by
+  have hS0 : 0 ≤ ∑ τ ∈ ticks, ‖r τ‖ ^ 2 := Finset.sum_nonneg fun τ _ => sq_nonneg _
+  have hC0 : 0 ≤ ∑ j ∈ stations, ‖c j‖ ^ 2 := Finset.sum_nonneg fun j _ => sq_nonneg _
+  -- The stream paired with itself is its pairing with the stations' covectors.
+  have hpair : ∑ τ ∈ ticks, ‖r τ‖ ^ 2 =
+      ∑ j ∈ stations, inner ℝ (∑ τ ∈ ticks, Φ j τ (r τ)) (c j) := by
+    rw [hadj r]
+    exact Finset.sum_congr rfl fun τ _ => (real_inner_self_eq_norm_sq (r τ)).symm
+  have hle : ∑ τ ∈ ticks, ‖r τ‖ ^ 2 ≤
+      ∑ j ∈ stations, ‖∑ τ ∈ ticks, Φ j τ (r τ)‖ * ‖c j‖ := by
+    rw [hpair]
+    exact Finset.sum_le_sum fun j _ => real_inner_le_norm _ _
+  -- Cauchy–Schwarz over the stations, then the gain at the stream itself.
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq stations
+    (fun j => ‖∑ τ ∈ ticks, Φ j τ (r τ)‖) (fun j => ‖c j‖)
+  have hsq : (∑ τ ∈ ticks, ‖r τ‖ ^ 2) ^ 2 ≤
+      (∑ j ∈ stations, ‖∑ τ ∈ ticks, Φ j τ (r τ)‖ ^ 2) * ∑ j ∈ stations, ‖c j‖ ^ 2 :=
+    (pow_le_pow_left₀ hS0 hle 2).trans hcs
+  have hfull : (∑ τ ∈ ticks, ‖r τ‖ ^ 2) ^ 2 ≤
+      κ * (∑ τ ∈ ticks, ‖r τ‖ ^ 2) * ∑ j ∈ stations, ‖c j‖ ^ 2 :=
+    hsq.trans (mul_le_mul_of_nonneg_right (hgain r) hC0)
+  rcases hS0.lt_or_eq with hpos | hzero
+  · nlinarith
+  · rw [← hzero]
+    exact mul_nonneg hκ hC0
+
 end Gram
 
 /-- [proved-derived; formal-checked] **The face's entrywise error.** A matrix whose entries are at
