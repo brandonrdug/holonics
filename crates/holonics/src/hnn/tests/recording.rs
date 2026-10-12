@@ -1388,6 +1388,12 @@ fn a_committed_release_refuses_before_anything_moves_and_guards_by_slot() {
 #[test]
 #[ignore = "a measurement read of the wave path's separation, run explicitly"]
 fn the_first_loop_wave_path_separation() {
+    // The strand at the lossless boundary (modulus one), then founded off it (`Constitution::founding_transport`).
+    separation_read(false);
+    separation_read(true);
+}
+
+fn separation_read(founded: bool) {
     use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
     use crate::hnn::prediction::ClassRelease;
     let field = joined_recording_field();
@@ -1396,6 +1402,14 @@ fn the_first_loop_wave_path_separation() {
     let resonator =
         ResonatorMaterial::of_parametron(&cycle(d, vec![Rat::one(); d], vec![integer(2); d]), &rat(1, 8), None).unwrap();
     let theta = Constitution::initial(&field, 1 << 40).unwrap().with_ring_resonator(&field, audio, resonator).unwrap();
+    let theta = if founded {
+        let modulus = theta.founding_transport(&field, text).unwrap();
+        println!("separation: the text ring's transport founded at {modulus}");
+        theta.with_transport(text, modulus).unwrap()
+    } else {
+        println!("separation: the text ring's transport at the lossless boundary 1");
+        theta
+    };
     let current = Current::at_rest(&field);
     let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
     let reference = Reference::new(64, u64::MAX).with_reception(Reception::Carry(Absorption::Nothing));
@@ -1429,6 +1443,7 @@ fn the_first_loop_wave_path_separation() {
             reference.discard(&mut resident, Handle::Pending(id)).unwrap();
         }
         let read_now = pass == 0 || pass == passes - 1;
+        let (mut wave_hits, mut combined_hits) = (0usize, 0usize);
         let mut carriers: Vec<Vec<Rat>> = Vec::new();
         let mut map_now = None;
         for (k, character) in characters.iter().enumerate() {
@@ -1438,6 +1453,13 @@ fn the_first_loop_wave_path_separation() {
                 Some(m) => reference.refine_recorded_with(&mut resident, m, &phases, &wave, from, None),
             }
             .unwrap();
+            {
+                let required = transcript[k] + 1;
+                let wave_hit = ClassRelease::of_face(&read.forward.present().unwrap().faces[0]).unwrap().emitted == Some(required);
+                let combined_hit = ClassRelease::of_face(&reference.release_faces(&resident, &id).unwrap().faces[0]).unwrap().emitted == Some(required);
+                wave_hits += usize::from(wave_hit);
+                combined_hits += usize::from(combined_hit);
+            }
             if read_now {
                 let required = transcript[k] + 1;
                 let bound_carrier = reference.receiving_carrier(&resident, &id).unwrap();
@@ -1477,6 +1499,7 @@ fn the_first_loop_wave_path_separation() {
                 }
             }
         }
+        println!("separation, pass {pass}: next-hits, wave face {wave_hits} of 8, combined face {combined_hits} of 8");
         if read_now {
             let diff = |a: &[Rat], b: &[Rat]| -> Vec<Rat> { a.iter().zip(b).map(|(x, y)| x - y).collect() };
             for k in 0..4 {

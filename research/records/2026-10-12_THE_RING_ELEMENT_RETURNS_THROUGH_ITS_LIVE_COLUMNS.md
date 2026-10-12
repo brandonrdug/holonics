@@ -1185,10 +1185,33 @@ the within-context drift together, and cannot restore their ratio. The separatio
 aggregates its history. The landmark tree carries the context instead (§5n: 8 of 8 on the taught cycle, recitation
 of seen material).
 
-**What this does not claim.** It is one fixture, one cycle and one recording. Whether the moment's aggregation is the
-intended source law (the retention law's phase-carried moment) or needs a receiver of recency in the physical path is
-not decided here. That is the next design question, against the existing owners first (for example the station pair
-source's leaky age, atlas `hnn.station-pair-source`). The audio's own part is not separated.
+**The owner the law already names.** The moment's header (`hnn::moment`, "The founding off the lossless boundary";
+Lean `HNN/IndexedOpen.lossless_term_modulus`) states this failure. At transport modulus one, every crossing's term in
+a phase-carried face has the same modulus at every lag, so no reading marks the frontier a continuation depends on.
+- The existing remedy is the founding off that boundary (`Constitution::founding_transport`): the largest modulus
+  `ρ₀` on the source port's lattice whose one-turn transport carries a datum to one chart unit, `ρ₀^d ≤ 2^(−L_ν)`.
+  A strand opened at a transport below one carries the leaky count (`SourceMoment::open_with_on`, which `ingest`
+  calls).
+- J1's joined field founded its text ring at the lossless boundary 1.
+
+**The same read with the text ring founded at `ρ₀`** (`theta.with_transport(text, theta.founding_transport(...))`,
+read here as `2408995/134217728`; the same receipt, second half).
+- **Next-hits per pass.** The wave face alone makes 0, 2, 2, 4, 3, 3, 4, 4 of 8 over passes 0–7, against 0 at
+  every pass at the lossless boundary. The combined face makes 8 of 8 from pass 1 at both transports.
+- **The context contrasts grow.** At pass 7, `|Δf|²` reads `55481/8388608` to `645243/16777216`, against
+  `25/4194304` to `1317/8388608`. `|R Δf|²` rises from at most `856443/274877906944` to at least
+  `28454602317/274877906944`.
+- **Within against neighbouring contexts** at pass 7 reads `297956/7643`, `96879/49499`, `26000/101519` and
+  `102603/796775`, against `148/11`, `5332/1773`, `406/271` and `1090/6279`. Contexts 2 and 3 now separate (below
+  one), and contexts 0 and 1 still do not.
+- **Reading.** On this fixture, founding the strand off the lossless boundary, by the existing law, gives the wave
+  path part of the context: it predicts the next character at up to half the regions without the tree. The rest of
+  the separation (contexts 0 and 1) is not restored, and amplitude was not the lever. These hits are on the cycle
+  taught every pass, so they are seen material too, and they are no claim of prediction on unseen text.
+
+**What this does not claim.** It is one fixture, one cycle and one recording, and `ρ₀` is this field's founding
+(period 5, its lattice). The audio's own part is not separated. Changing the joined field's founding is a
+declaration change, to be agreed before it is made in any non-test field.
 
 ## 6. Lessons named
 

@@ -368,4 +368,4 @@ outputs (all holds, then `2, 2`) are corrected history.
 
 | Read | Deadline | Measured | Result |
 |---|---|---|---|
-| `the_first_loop_wave_path_separation`, `--nocapture` (`first_loop/separation.txt`, opening storages elided; exact in the full log) | 900 s | 33.83 s | passed; the ratios, contrasts and per-region leaders of record §5p |
+| `the_first_loop_wave_path_separation`, `--nocapture`, at the lossless boundary and then at the founded transport (`first_loop/separation.txt`, opening storages elided; exact in the full log) | 900 s | 65.09 s (the first, lossless-only read: 33.83 s) | passed; the ratios, contrasts, next-hits and per-region leaders of record §5p at both transports |
