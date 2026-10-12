@@ -49,7 +49,8 @@ This source is preserved as it failed. Its ring covector scale is the element st
 
 The source was first edited past the failure, then reconstructed by inverse edits. The reconstruction
 reproduces every printed line of the first read identically (`first_read.log` against
-`reconstructed_read.log`: all ratios and every stepped and vanished family). Reads ran at `-j 5`, with 4 test
+`reconstructed_read.log`: all ratios and every stepped and vanished family). This confirms the failure's
+printed outcome. It is not a source-identity seal of the original, which was never committed. Reads ran at `-j 5`, with 4 test
 threads, under an 8 GiB scope.
 
 | Read | Deadline | Measured wall | Result |
@@ -87,3 +88,40 @@ The population's work at each compare of A:
 | 2 | 136 | 12 | 280 (444) | 1,362,137 | 392,666 |
 
 The exact byte peak of the process is not read here; the seal reads it.
+
+## The Lean counterpart's check (the sole validator's)
+
+Codex's validator ran `ring-material-adjoint-20261012-v1` at `7ba84db1c` (Word SHA
+`9e257be4d9220ed4eb5b0692e3af49b4ae6ea684518f7d76aa0a1cc46c511ac9`). The conditional owner
+`HNN/Word.reaction_stage_material_adjoint` passed, together with fresh import audits of its actual HNN and
+default Framework consumers. Its axioms are only `propext`, `Classical.choice` and `Quot.sound`, with no
+`sorry`.
+
+| Stage | Wall | Peak group |
+|---|---|---|
+| Word owner | 22,421,248,244 ns | 4,726,579,200 B |
+| HNN entry | 19,704,961,883 ns | 4,793,253,888 B |
+| Framework entry | 27,333,343,718 ns | 8,589,934,592 B charged at the 8 GiB ceiling (child peak 7,172,337,664 B; 351 reclaim events, no OOM): a constrained charged peak, not an unconstrained measurement |
+
+Every stage ran within its projection. The validator's durable receipts are in its own validation
+directory. This grade covers the conditional pairing only, not any Rust consumer.
+
+## Pin 2c: lattice Words (development reads)
+
+Reads ran at `-j 5`, with 4 test threads, under an 8 GiB scope (the reservation, not a reading).
+
+| Read | Deadline | Measured wall | Result |
+|---|---|---|---|
+| first lattice read (`first_read.log`) | 600 s | 38,505 ms | refused at A's refine: `Carrier { an operand's coordinate beyond the 64-bit word }` (the chart's carrier against the exact columns), fixed by `Operands::executed_exactly` |
+| ring tests with the transport on exact charts (`landings_read.log`) | 600 s | 50,382 ms | pass: the residual identity on every entry at all 6 lattice ring compositions (379 entries moved by the split residual); published constitutions and carries equal at every cycle; ring landings 5 of 12 on both |
+| full lib suite, before the newborn charge (`suite_prefix.log`) | 2,700 s | 662,080 ms | 1,375 passed, 0 failed, 1 ignored, with every linear Reference read riding |
+| ring tests with the newborn charge (`ring_read.log`) | 600 s | 26,705 ms | pass; column-ticks 284/292/292 (exact) and the same on the lattice |
+| gate 1, final source (`gate_tail.txt`) | 900 s | 43,342 ms | ok, 77 guard doctests |
+| full lib suite, final source (`suite_final.log`) | 2,700 s | 663,513 ms | 1,375 passed, 0 failed, 1 ignored |
+
+The full suite's earlier wall was 465,075 to 485,930 ms at the default threads (return-columns receipt). These
+reads ran at 4 threads beside the Lean validator's window, so the two walls are not comparable.
+
+Correction to pin 2a's work reading: the column-ticks reported at `92ee88d8b` (276/280/280) omitted the
+forcing columns' birth transports (8/12/12). The complete counts are 284/292/292, below the admitted
+432/444/444. Pin 2c charges every newborn transport before any column moves.

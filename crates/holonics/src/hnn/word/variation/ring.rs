@@ -171,6 +171,24 @@ pub(crate) fn element_forcing(
     Ok(forcing)
 }
 
+/// A raw coordinate's entry in a ring's pullback (passive, contrast, slices, classes). Tests only.
+#[cfg(test)]
+pub(crate) fn entry_of(
+    passive: &ExactRatMatrix,
+    contrast: &ExactRatMatrix,
+    slices: &[(Vec<Rat>, Vec<Rat>)],
+    classes: &[Rat],
+    d: &RingCoordinate,
+) -> Result<Rat, HnnError> {
+    Ok(match d.family {
+        RingFamily::Passive => passive.get(d.row, d.column)?.clone(),
+        RingFamily::Contrast => contrast.get(d.row, d.column)?.clone(),
+        RingFamily::SliceU => slices[d.row].0[d.column].clone(),
+        RingFamily::SliceV => slices[d.row].1[d.column].clone(),
+        RingFamily::Sheet => classes[d.row].clone(),
+    })
+}
+
 /// [definition; agent-inferred, October 12; the ring columns record §1] **The HNN's ring element
 /// column law**: the executed tick as the map on one ring coordinate's column, the Word's own signed
 /// tick with the element's material variation `X̂(δK x̄ + δW_c c)` added at that ring's element output
@@ -178,6 +196,9 @@ pub(crate) fn element_forcing(
 pub(crate) struct RingColumns<'a> {
     /// Each ring's raw element factors, indexed by ring.
     pub(crate) factors: &'a [RingFactors],
+    /// The executed operands the columns transport through: the tick's own, or, on a lattice Word,
+    /// the same maps with each chart read as its exact matrix ([`Operands::executed_exactly`]).
+    pub(crate) operands: Option<&'a Operands>,
 }
 
 impl ColumnLaw<ExecutedTick<'_>> for RingColumns<'_> {
@@ -192,8 +213,9 @@ impl ColumnLaw<ExecutedTick<'_>> for RingColumns<'_> {
         chi: &EndChange,
     ) -> Result<EndChange, HnnError> {
         let g = coordinate.ring;
+        let operands = self.operands.unwrap_or(tick.operands);
         let (Some(ring), Some(factors), Some(midpoint), Some(contrast)) = (
-            tick.operands.rings().get(g),
+            operands.rings().get(g),
             self.factors.get(g),
             tick.element_midpoints.get(g),
             tick.element_contrasts.get(g),
@@ -201,32 +223,24 @@ impl ColumnLaw<ExecutedTick<'_>> for RingColumns<'_> {
             return refuse("a ring column reads its ring's executed element midpoint and contrast");
         };
         let forcing = element_forcing(factors, ring.sheets(), coordinate, midpoint, contrast)?;
-        tick.element_variation(chi, g, &forcing)
+        element_transport(operands, tick.clock, chi, g, &forcing)
     }
 }
 
-impl ExecutedTick<'_> {
-    /// [definition; agent-inferred, October 12] **One tick of a ring element material's first
-    /// variation** at the forcing `δK x̄ + δW_c c` of ring `g`: the Word's own signed tick with
-    /// `X̂(δK x̄ + δW_c c)` added at ring `g`'s element output, before its loaded resonator reads it
-    /// ([`crate::hnn::prediction::physical_signed_tick_driven`]). `chi ↦ T_t chi + b_t`.
-    pub(crate) fn element_variation(
-        &self,
-        chi: &EndChange,
-        g: usize,
-        forcing: &[Rat],
-    ) -> Result<EndChange, HnnError> {
-        let ring = self.operands.rings().get(g).ok_or(HnnError::Unadmitted {
-            reason: "an element variation names a ring of the field",
-        })?;
-        let forced = crate::hnn::propagation::element_variation(ring, forcing)?;
-        crate::hnn::prediction::physical_signed_tick_driven(
-            self.operands,
-            chi,
-            self.clock,
-            Some((g, &forced)),
-        )
-    }
+/// One tick of the ring column law on `operands` at the tick's clock: the signed tick with
+/// `X̂(δK x̄ + δW_c c)` added at ring `g`'s element output.
+fn element_transport(
+    operands: &Operands,
+    clock: usize,
+    chi: &EndChange,
+    g: usize,
+    forcing: &[Rat],
+) -> Result<EndChange, HnnError> {
+    let ring = operands.rings().get(g).ok_or(HnnError::Unadmitted {
+        reason: "an element variation names a ring of the field",
+    })?;
+    let forced = crate::hnn::propagation::element_variation(ring, forcing)?;
+    crate::hnn::prediction::physical_signed_tick_driven(operands, chi, clock, Some((g, &forced)))
 }
 
 /// [definition; agent-inferred, October 12; the ring columns record §5] **One ring's forward return**:
@@ -260,6 +274,11 @@ pub(crate) struct RingReturns {
     pub(crate) map: ExactRatMatrix,
     pub(crate) factors: Vec<RingFactors>,
     pub(crate) rings: Vec<RingReturn>,
+    /// Per ring, each window tick before the last station with its exact element covector `u_t`
+    /// (`u_t[i] = A(F_(t,i))ᵀg`); zero at every other tick by causality. Read by the test oracle's
+    /// residual identity.
+    #[cfg(test)]
+    pub(crate) element_covectors: Vec<Vec<(usize, Vec<Rat>)>>,
 }
 
 impl RingReturns {
@@ -319,6 +338,11 @@ fn column_bits(chi: &EndChange) -> Result<u64, HnnError> {
 #[derive(Debug)]
 struct ForcingColumn {
     ring: usize,
+    /// The tick it entered at and its element coordinate: the test oracle's per-tick covectors.
+    #[cfg(test)]
+    tick: usize,
+    #[cfg(test)]
+    coordinate: usize,
     /// Dropped after the last station: nothing later reads it.
     column: Option<EndChange>,
     rows: Vec<Rat>,
@@ -355,6 +379,8 @@ pub(crate) struct RingRun {
     /// The stations read so far (a forcing column opened later reads zero at each of them).
     stations_read: usize,
     zero: EndChange,
+    /// The executed operands with every chart read as its exact matrix: the maps the columns follow.
+    operands: Operands,
     producing_commit: u64,
     reading: RingReading,
 }
@@ -370,7 +396,11 @@ impl RingRun {
         current: &Current,
         support: &[usize],
     ) -> Result<Self, HnnError> {
-        admit(&word.operands)?;
+        if !Self::admits(word) {
+            return refuse(
+                "a ring population rides a linear Word: no saturating resonator and no recording",
+            );
+        }
         if word.ticks() != 0 || !word.passage.is_empty() {
             return refuse("the ring population opens at its Word's unrun opening");
         }
@@ -419,6 +449,7 @@ impl RingRun {
             forcing: Vec::new(),
             stations_read: 0,
             zero,
+            operands: word.operands.executed_exactly()?,
             producing_commit: theta.commit(),
             reading: RingReading {
                 parameters,
@@ -432,24 +463,29 @@ impl RingRun {
         })
     }
 
-    /// Whether a ring population can ride `word`: its operands exact and unsplit.
+    /// [definition; agent-inferred, October 12; the ring columns record §5c] **Whether a ring
+    /// population can ride `word`**: its executed tick is linear in its state (no saturating
+    /// resonator) and no recording drives a ring. On a lattice Word the population follows the executed
+    /// straight-through map, the executed charts with the splits read as the identity, which is the
+    /// map the reverse reading transposes; it is not a derivative of a split or of a recalculated chart.
     pub(crate) fn admits(word: &Word<'_>) -> bool {
-        admit(&word.operands).is_ok()
+        word.recording.is_none()
+            && word
+                .operands
+                .resonators()
+                .iter()
+                .flatten()
+                .all(|r| r.material().saturation().is_none())
     }
 
     /// **Read the station at junction step `t`** from the columns entering it, when `t` is a
     /// receiving epoch: one row block per coordinate, appended in epoch order.
-    pub(crate) fn station(
-        &mut self,
-        field: &Field,
-        operands: &Operands,
-        t: usize,
-    ) -> Result<(), HnnError> {
+    pub(crate) fn station(&mut self, field: &Field, t: usize) -> Result<(), HnnError> {
         if t < self.first_epoch || t > self.last_epoch {
             return Ok(());
         }
         let read = |chi: &EndChange| {
-            super::gain::station_read(field, operands, self.receiving, &self.map, &self.current, chi)
+            super::gain::station_read(field, &self.operands, self.receiving, &self.map, &self.current, chi)
         };
         for (row, chi) in self.rows.iter_mut().zip(self.columns.columns()) {
             row.extend(read(chi)?);
@@ -466,7 +502,7 @@ impl RingRun {
     /// **Follow one executed full tick**: its station (the columns entering it), each ring's
     /// element-window energy from the tick's executed midpoint, then every column through the tick.
     pub(crate) fn advance(&mut self, tick: &ExecutedTick<'_>) -> Result<(), HnnError> {
-        self.station(tick.field, tick.operands, tick.index)?;
+        self.station(tick.field, tick.index)?;
         for (g, energy) in self.energies.iter_mut().enumerate() {
             if self.diamond.element_window(g, tick.index) {
                 let midpoint = tick.element_midpoints.get(g).ok_or(HnnError::Unadmitted {
@@ -477,13 +513,33 @@ impl RingRun {
         }
         let law = RingColumns {
             factors: &self.factors,
+            operands: Some(&self.operands),
         };
-        let live = self.forcing.iter().filter(|forced| forced.column.is_some()).count();
+        // Every column this tick transports is charged before any moves: the parameter columns, the
+        // live forcing columns (none past the last station) and the forcing columns born here, each
+        // carried through this tick by the law that injects it.
+        let t = tick.index;
+        let live = if t >= self.last_epoch {
+            0
+        } else {
+            self.forcing.iter().filter(|forced| forced.column.is_some()).count()
+        };
+        let mut born = 0usize;
+        if t < self.last_epoch {
+            for (g, factors) in self.factors.iter().enumerate() {
+                if self.diamond.element_window(g, t) {
+                    born = born
+                        .checked_add(factors.passive.rows())
+                        .ok_or(HnnError::CountOverflow)?;
+                }
+            }
+        }
         let moved = self
             .columns
             .directions()
             .len()
             .checked_add(live)
+            .and_then(|n| n.checked_add(born))
             .and_then(|n| n.checked_add(self.reading.column_ticks))
             .ok_or(HnnError::CountOverflow)?;
         if moved > self.reading.admitted_column_ticks {
@@ -492,7 +548,6 @@ impl RingRun {
         self.columns.advance(&law, tick)?;
         self.reading.column_ticks = moved;
         // The forcing population: past the last station nothing more is read, so nothing moves.
-        let t = tick.index;
         if t >= self.last_epoch {
             for forced in &mut self.forcing {
                 forced.column = None;
@@ -502,7 +557,7 @@ impl RingRun {
         for forced in &mut self.forcing {
             if let Some(column) = &forced.column {
                 forced.column = Some(crate::hnn::prediction::physical_signed_tick(
-                    tick.operands,
+                    &self.operands,
                     column,
                     tick.clock,
                 )?);
@@ -517,7 +572,11 @@ impl RingRun {
                 unit[i] = integer(1);
                 self.forcing.push(ForcingColumn {
                     ring: g,
-                    column: Some(tick.element_variation(&self.zero, g, &unit)?),
+                    #[cfg(test)]
+                    tick: t,
+                    #[cfg(test)]
+                    coordinate: i,
+                    column: Some(element_transport(&self.operands, tick.clock, &self.zero, g, &unit)?),
                     rows: vec![Rat::zero(); self.stations_read * self.map.rows()],
                 });
             }
@@ -563,8 +622,23 @@ impl RingRun {
         }
         // Each ring's per-return covector scale `max_(t∈W)|u_t|_∞`, `u_t[i] = A(F_(t,i))ᵀg`.
         let mut scales = vec![Rat::zero(); self.factors.len()];
+        #[cfg(test)]
+        let mut element_covectors: Vec<Vec<(usize, Vec<Rat>)>> = vec![Vec::new(); self.factors.len()];
         for forced in &self.forcing {
             let u: Rat = forced.rows.iter().zip(&logits).map(|(a, g)| a * g).sum();
+            #[cfg(test)]
+            {
+                let ticks = &mut element_covectors[forced.ring];
+                if ticks.last().is_none_or(|(t, _)| *t != forced.tick) {
+                    ticks.push((
+                        forced.tick,
+                        vec![Rat::zero(); self.factors[forced.ring].passive.rows()],
+                    ));
+                }
+                if let Some((_, entries)) = ticks.last_mut() {
+                    entries[forced.coordinate] = u.clone();
+                }
+            }
             let u = u.abs();
             if u > scales[forced.ring] {
                 scales[forced.ring] = u;
@@ -635,6 +709,8 @@ impl RingRun {
             map: self.map.clone(),
             factors: self.factors.clone(),
             rings: returns,
+            #[cfg(test)]
+            element_covectors,
         })
     }
 }
@@ -721,7 +797,10 @@ mod tests {
         let factors: Vec<RingFactors> = (0..field.rings().len())
             .map(|g| RingFactors::of(&theta, g))
             .collect();
-        let law = RingColumns { factors: &factors };
+        let law = RingColumns {
+            factors: &factors,
+            operands: None,
+        };
         let check = |opening: WordOpening, compared: [bool; 2]| {
             let mut word =
                 Word::open_source_exact_received(&field, &theta, &current, source.clone(), &opening)
@@ -920,8 +999,9 @@ mod tests {
                         w.station_bits
                     );
                     assert_eq!(parity.len(), field.rings().len(), "every ring composes forward at A");
-                    for (ring, reverse, forward) in &parity {
+                    for (ring, reverse, forward, explained) in &parity {
                         assert_eq!(forward, reverse);
+                        assert_eq!(*explained, 0, "on an exact Word no residual moves an entry");
                         println!("cycle {cycle} ring {ring}: per-return covector scale {forward}");
                     }
                 } else {
@@ -971,5 +1051,104 @@ mod tests {
             ring_landings[0], ring_landings[1]
         );
         assert!(ring_landings[0] > 0, "the ring factor families land through the forward return");
+    }
+
+    /// **The lattice Reference chain reads its ring return beside the split reverse** (the ring columns
+    /// record §5c, pin 2c). The element fixture on its declared lattices: charted solves, split primal
+    /// transients and a reverse reading that splits its own adjoints. `A` lets the ring population ride
+    /// (the executed straight-through map, exact); `B` is the reverse control. At every compare of `A`
+    /// the test oracle checks, for every raw coordinate, that the reverse entry less the forward entry is
+    /// exactly `Σ_t ⟨û_t − u_t, forcing_t(d)⟩` (the split element adjoints' residual paired with the
+    /// forcing), and that the window energies are equal. The two residents' deposits, landings and
+    /// publications are read and reported, not asserted equal.
+    #[test]
+    fn the_lattice_reference_chain_reads_its_ring_return_beside_the_split_reverse() {
+        use crate::hnn::port::ExecutionPort;
+        use crate::hnn::reference::{Reference, ring_parity};
+        use crate::hnn::tests::support::encoded;
+        let (field, theta, current) = element_fixture();
+        assert!(field.word_lattice().is_some(), "the declared field carries its lattices");
+        let reference = Reference::campaign_one();
+        let mut a = reference.mount_with(&field, &current, theta.clone()).unwrap();
+        let mut b = reference
+            .mount_with(&field, &current, theta)
+            .unwrap()
+            .with_reverse_ring_control();
+        let sources: [&[usize]; 3] = [&[1, 0, 1, 1], &[0, 1, 1, 0], &[1, 1, 0, 1]];
+        let targets: [&[usize]; 3] = [&[1, 0], &[0, 1], &[1, 1]];
+        let mut ring_landings = [0usize; 2];
+        let mut moved_entries = 0usize;
+        for (cycle, (source, target)) in sources.iter().zip(targets).enumerate() {
+            let mut cycles = Vec::new();
+            for (name, resident) in [("B", &mut b), ("A", &mut a)] {
+                if resident.awaiting_boundary() {
+                    let admitted = resident.admitted().to_vec();
+                    reference.close_aeon(resident, &admitted).unwrap();
+                }
+                let (moment, _) = reference
+                    .ingest(resident, None, &encoded(&field, source))
+                    .unwrap();
+                if resident.awaiting_boundary() {
+                    let admitted = resident.admitted().to_vec();
+                    reference.close_aeon(resident, &admitted).unwrap();
+                }
+                let phases = resident.admitted()[0].clone();
+                let (pending, _) = reference.refine(resident, &moment, &phases).unwrap();
+                ring_parity::take();
+                ring_parity::work();
+                let (staged, compared) = reference
+                    .compare(resident, pending, &encoded(&field, target))
+                    .unwrap();
+                let parity = ring_parity::take();
+                let work = ring_parity::work();
+                if name == "A" {
+                    assert_eq!(work.len(), 1, "one ring population rode A's compared Word");
+                    let w = &work[0];
+                    println!(
+                        "cycle {cycle} A population: {} parameter and {} forcing columns, {} of {} admitted column-ticks, peak column bits {}, station bits {}",
+                        w.parameters, w.forcing, w.column_ticks, w.admitted_column_ticks, w.peak_column_bits, w.station_bits
+                    );
+                    assert_eq!(parity.len(), field.rings().len(), "every ring composes forward at A");
+                    for (ring, reverse, forward, explained) in &parity {
+                        moved_entries += explained;
+                        println!(
+                            "cycle {cycle} ring {ring}: reverse covector scale {reverse}, forward {forward}; entries moved by the split residual {explained}"
+                        );
+                    }
+                } else {
+                    assert!(parity.is_empty(), "the reverse control composes no forward ring return");
+                }
+                let deposit = compared.deposit.clone();
+                let deposited = reference.deposit(resident, staged).unwrap();
+                let landed: Vec<String> = deposited
+                    .deposit
+                    .steps
+                    .iter()
+                    .filter(|(locus, step)| {
+                        !deposited.deposit.vanished.contains(&(*locus, step.family))
+                    })
+                    .map(|(locus, step)| format!("{locus:?}/{:?} η={}", step.family, step.step.step))
+                    .collect();
+                println!("cycle {cycle} {name}: landed {landed:?}");
+                let ring = landed
+                    .iter()
+                    .filter(|l| l.contains("/Passive") || l.contains("/Slices"))
+                    .count();
+                ring_landings[usize::from(name == "B")] += ring;
+                cycles.push((deposit, deposited.deposit, resident.constitution().clone(), resident.carried().cloned()));
+            }
+            let (ra, rb) = (&cycles[0], &cycles[1]);
+            println!(
+                "cycle {cycle}: staged deposits equal {}; deposit readings equal {}; constitutions equal {}; carried changes equal {}",
+                ra.0 == rb.0,
+                ra.1 == rb.1,
+                ra.2 == rb.2,
+                ra.3 == rb.3
+            );
+        }
+        println!(
+            "lattice: ring factor families landed forward {} and reverse control {}; entries moved by split residuals {}",
+            ring_landings[0], ring_landings[1], moved_entries
+        );
     }
 }

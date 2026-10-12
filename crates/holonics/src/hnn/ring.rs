@@ -1223,6 +1223,21 @@ impl ResonatorStep {
 }
 
 impl ResonatorOperands {
+    /// [definition; agent-inferred, October 12; the ring columns record §5c] **The same executed
+    /// phases with each chart read as its exact matrix**: the maps the word executes, applied to any
+    /// rational operand (a chart's carrier refuses an operand past its 64-bit word). The state, its
+    /// splits and its charts' certificates are not the step's; this is the straight-through map a
+    /// variation transports through.
+    pub(crate) fn executed_exactly(&self) -> Result<Self, HnnError> {
+        let mut exact = self.clone();
+        for phase in &mut exact.phases {
+            if let PhaseSolve::Chart(chart) = &phase.solve {
+                phase.solve = PhaseSolve::Exact(chart.to_matrix()?);
+            }
+        }
+        Ok(exact)
+    }
+
     /// **A ring's resonator operands at the cut**: certified at every pump phase
     /// ([`ResonatorMaterial::certify`]), each phase's operator `M_j = 2C + (h/Y)I + hD + (h²/2)K_j`
     /// solved exactly (the law) or charted on the word's lattices from a cold start.

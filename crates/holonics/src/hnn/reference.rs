@@ -4285,8 +4285,8 @@ pub fn compose_return(
     for (g, part) in parts.into_iter().enumerate() {
         // The test oracle's readings, recorded on the composing thread.
         #[cfg(test)]
-        if let Some((reverse, ceiling)) = &part.parity {
-            ring_parity::record(g, reverse.clone(), ceiling.clone());
+        if let Some((reverse, forward, explained)) = &part.parity {
+            ring_parity::record(g, reverse.clone(), forward.clone(), *explained);
         }
         #[cfg(not(test))]
         let _ = g;
@@ -4603,9 +4603,10 @@ pub(crate) struct RingPart {
     pub(crate) pullback: RingPullback,
     pub(crate) classes: Vec<Rat>,
     pub(crate) energy: Rat,
-    /// The test oracle's reading of a forward part: the reverse covector scale and the ceiling.
+    /// The test oracle's reading of a forward part: the reverse covector scale, the forward one, and
+    /// the count of entries the residual pairing moved.
     #[cfg(test)]
-    pub(crate) parity: Option<(Rat, Rat)>,
+    pub(crate) parity: Option<(Rat, Rat, usize)>,
 }
 
 /// **Ring `g`'s part of the composition** (see [`compose`]): its ticks' vectors read once in the
@@ -4797,7 +4798,7 @@ pub(crate) mod ring_parity {
     use std::cell::RefCell;
 
     thread_local! {
-        static READINGS: RefCell<Vec<(usize, Rat, Rat)>> = const { RefCell::new(Vec::new()) };
+        static READINGS: RefCell<Vec<(usize, Rat, Rat, usize)>> = const { RefCell::new(Vec::new()) };
         static WORK: RefCell<Vec<crate::hnn::word::variation::ring::RingReading>> =
             const { RefCell::new(Vec::new()) };
     }
@@ -4811,12 +4812,12 @@ pub(crate) mod ring_parity {
         WORK.with(|r| std::mem::take(&mut *r.borrow_mut()))
     }
 
-    pub(crate) fn record(ring: usize, reverse: Rat, ceiling: Rat) {
-        READINGS.with(|r| r.borrow_mut().push((ring, reverse, ceiling)));
+    pub(crate) fn record(ring: usize, reverse: Rat, forward: Rat, explained: usize) {
+        READINGS.with(|r| r.borrow_mut().push((ring, reverse, forward, explained)));
     }
 
     /// The readings since the last take, taken.
-    pub(crate) fn take() -> Vec<(usize, Rat, Rat)> {
+    pub(crate) fn take() -> Vec<(usize, Rat, Rat, usize)> {
         READINGS.with(|r| std::mem::take(&mut *r.borrow_mut()))
     }
 }
@@ -4852,27 +4853,68 @@ fn compose_ring_forward(
             found: forward.passive.rows(),
         });
     }
-    // Test builds read the reverse composition of the same Word beside it: the forward entries,
-    // energy and covector scale equal it (the ring columns record §5).
+    // Test builds read the reverse composition of the same Word beside it and check the residual
+    // identity on every raw coordinate `d` (the ring columns record §5c): every reverse entry is
+    // `Σ_t ⟨û_t, forcing_t(d)⟩` with `û_t` the reverse reading's element adjoint (split on a lattice
+    // Word), and every forward entry the same with the exact `u_t` (zero off the window ticks before
+    // the last station, by causality), so `reverse(d) − forward(d) = Σ_t ⟨û_t − u_t, forcing_t(d)⟩`
+    // exactly. On an exact Word `û_t = u_t` and the two are equal. The window energies are equal on
+    // both.
     #[cfg(test)]
     let parity;
     #[cfg(test)]
     {
+        use crate::hnn::word::variation::ring::{RingCoordinate, RingFactors, element_forcing, entry_of};
         let mut reverse_back = back.clone();
         reverse_back.rings = None;
         let reverse = compose_ring(field, constitution, &reverse_back, diamond, retained, g)?;
-        let same = reverse.pullback.passive == forward.passive
-            && reverse.pullback.contrast == forward.contrast
-            && reverse.pullback.slices == forward.slices
-            && reverse.classes == forward.classes
-            && reverse.energy == forward.energy
-            && forward.covector == reverse.covector;
-        if !same {
+        let returns = back.rings.as_ref().ok_or(HnnError::Unadmitted {
+            reason: "(test oracle) a forward ring part has its returns",
+        })?;
+        let exact: std::collections::BTreeMap<usize, &Vec<Rat>> = returns.element_covectors[g]
+            .iter()
+            .map(|(t, u)| (*t, u))
+            .collect();
+        let factors = RingFactors::of(constitution, g);
+        let sheets = sheet_classes(field, constitution, g)?;
+        let zero = vec![Rat::zero(); n];
+        let mut explained_nonzero = 0usize;
+        for d in RingCoordinate::of_factors(&factors, g) {
+            let reverse_entry = entry_of(
+                &reverse.pullback.passive,
+                &reverse.pullback.contrast,
+                &reverse.pullback.slices,
+                &reverse.classes,
+                &d,
+            )?;
+            let forward_entry = entry_of(
+                &forward.passive,
+                &forward.contrast,
+                &forward.slices,
+                &forward.classes,
+                &d,
+            )?;
+            let mut explained = Rat::zero();
+            for tick in &back.elements[g] {
+                let u = exact.get(&tick.tick).copied().unwrap_or(&zero);
+                let forcing = element_forcing(&factors, &sheets, &d, &tick.midpoint, &tick.contrast)?;
+                explained += dot(&crate::ratio::linear::vector::sub(&tick.adjoint, u), &forcing);
+            }
+            if !explained.is_zero() {
+                explained_nonzero += 1;
+            }
+            if reverse_entry - forward_entry != explained {
+                return Err(HnnError::Unadmitted {
+                    reason: "(test oracle) a forward ring entry differs from the reverse reading by exactly its element adjoints' residual pairing",
+                });
+            }
+        }
+        if reverse.energy != forward.energy {
             return Err(HnnError::Unadmitted {
-                reason: "(test oracle) a forward ring return equals the reverse reading of the same Word",
+                reason: "(test oracle) a forward ring part's window energy equals the reverse reading's",
             });
         }
-        parity = Some((reverse.covector.clone(), forward.covector.clone()));
+        parity = Some((reverse.covector.clone(), forward.covector.clone(), explained_nonzero));
     }
     let ticks = &back.elements[g];
     let one = Rat::one();

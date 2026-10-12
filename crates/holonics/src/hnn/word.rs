@@ -3366,7 +3366,7 @@ impl<'c> Word<'c> {
         self.ended = true;
         // The ring population's last station reads the columns entering this last junction.
         if let Some(run) = self.ring_run.as_mut() {
-            run.station(self.field, &self.operands, self.passage.len() - 1)?;
+            run.station(self.field, self.passage.len() - 1)?;
         }
         Ok(())
     }

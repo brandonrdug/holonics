@@ -1,8 +1,10 @@
 # The ring element returns through its live columns (October 12)
 
 **Issues.** #73 (the HNN), #62 (formal obligations), #63. **Grade.** [definition; agent-inferred] for the
-column law and its coordinates; [proved-derived] for the element's material tangent
-(`HNN/Word.reaction_stage_material_adjoint`, pending its Lean check). The owner map and the acceptance are
+column law and its coordinates; [proved-derived; formal-checked] for the element's material tangent
+(`HNN/Word.reaction_stage_material_adjoint`: a conditional pairing, checked at `7ba84db1c` by the sole
+validator with its actual HNN and Framework consumers; receipt §"The Lean counterpart's check"). This grade
+is the conditional pairing's only: it grades no Rust consumer, no lattice publication and no retention. The owner map and the acceptance are
 Codex's (mailbox, `next-library-mechanism-20261012`); this record gives the law each pin implements.
 
 ## 1. The element's material variation
@@ -214,11 +216,16 @@ The population's work, read at each compare:
 
 | Cycle | Parameter columns | Forcing columns | Column-ticks (admitted) | Peak column bits | Station bits |
 |---|---|---|---|---|---|
-| 0 | 136 | 8 | 276 (432) | 220,921 | 29,186 |
-| 1 | 136 | 12 | 280 (444) | 659,906 | 172,394 |
-| 2 | 136 | 12 | 280 (444) | 1,362,137 | 392,666 |
+| 0 | 136 | 8 | 284 (432) | 220,921 | 29,186 |
+| 1 | 136 | 12 | 292 (444) | 659,906 | 172,394 |
+| 2 | 136 | 12 | 292 (444) | 1,362,137 | 392,666 |
 
 The column bits grow with the carried exact values across cycles; they are read and not capped here.
+
+The column-ticks are as corrected at pin 2c (Codex's source reading of `92ee88d8b`). At `92ee` each forcing
+column was carried through its birth tick by the law that injects it, but that transport was not charged,
+so the reading was short by the 8, 12 and 12 births (it reported 276, 280 and 280). Pin 2c charges every
+newborn transport before any column moves.
 
 **What this does not claim.**
 - The ring population and the forcing population grow with the parameters and with the Word. They are not
@@ -229,6 +236,63 @@ The column bits grow with the carried exact values across cycles; they are read 
   the lattice law (pin 2c) and the contrast's sufficient reading (pin 2b).
 - No existing exact-word Reference test reads ring landings: 173 of them passed under the ceiling that
   froze the families. The landing comparison here is the only check of that outcome.
+
+## 5c. Pin 2c: lattice Words
+
+**The declared covector.**
+- A lattice Word executes charted solves and splits every transient onto its lattice with a carried
+  remainder. A split has no derivative (it is piecewise constant), and a recalculated chart is not the
+  executed one.
+- Both readings therefore use the executed **straight-through** map: the executed charts, with each split
+  read as the identity. The reverse reading transposes it, and the ring columns follow it forward.
+- The ring population rides every Word whose tick is linear in its state: no saturating resonator and no
+  recording (`RingRun::admits`). The lattice Word is admitted.
+
+**The executed charts as exact matrices.** A chart's carrier applies only operands whose integral chart
+fits its 64-bit word (`chart::operand`), and the exact columns pass it within the first cycle.
+`Operands::executed_exactly` (with `ResonatorOperands::executed_exactly`) reads every ring, contact and
+resonator chart as its exact matrix (`ChartWords::to_matrix`). These are the same executed maps, applied
+to any rational. The population transports through them. The word still executes its charts on its
+lattice.
+
+**The residual identity.** Every reverse entry is `Σ_t ⟨û_t, forcing_t(d)⟩`. Here `û_t` is the reverse
+reading's element adjoint, which on a lattice Word is split with its own carried remainder (`port.rs`,
+the element step's `split(lattice, X̂ᵀs̄, carried.elements)`). Every forward entry is the same sum with the
+exact `u_t = A(F_t)ᵀg`. That `u_t` is zero at every tick off the window before the last station, by
+causality: no path reaches a station in time. Hence, for every raw coordinate `d`:
+
+```text
+reverse(d) − forward(d) = Σ_t ⟨û_t − u_t, forcing_t(d)⟩
+```
+
+exactly. The split residual is bound to its producing tick by `t`, and to its material and clock by the
+forcing at that tick's executed midpoint and contrast.
+- On an exact Word, `û_t = u_t`, and the two returns are equal (pin 2a).
+- The test oracle checks the identity on every coordinate at every compare, on both kinds of Word, beside
+  equal window energies.
+
+**Measured** (the lattice test, development read): the element fixture on its declared lattices, three
+cycles, A riding and B the reverse control.
+- The identity holds on all 136 coordinates at all six ring compositions. The split residual moved 379
+  entries, so the check is not vacuous.
+- The covector scales differ by the split. At cycle 0, ring 0 reads `37/1024` in reverse against the exact
+  `3937321741106728136178788075/108938723457113464191122931712`.
+- The staged deposits and deposit readings differ.
+- **The published constitutions and the carried changes are equal at every cycle**, and the ring factor
+  families land 5 of 12 on both sides: the deposit's lattice rounding absorbs the difference on this
+  fixture.
+- Population work at cycle 2: 136 parameter and 12 forcing columns, peak column bits 792,024 (below the
+  exact Word's 1,362,137: the primal lattice values bound the denominators).
+
+**Scope.**
+- On a lattice Word the forward return is the exact straight-through covector, and the reverse is its
+  split reading. Neither is a derivative of the split or of a recalculated chart.
+- The publication equality is a measurement on this fixture, not a law. The forward and reverse deposits
+  differ, and a fixture whose steps sit at a rounding boundary may publish differently. The landing
+  comparison is the check.
+- The contrast samples still come from the reverse element ticks (pin 2b).
+- Riding is now the default for every Reference read whose Word is linear, the production lattice Words
+  included. Its cost (the populations above) is paid at every such read and is read in the suite's receipt.
 
 ## 6. Lessons named
 

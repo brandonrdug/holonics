@@ -916,6 +916,30 @@ impl Operands {
         Ok(operands)
     }
 
+    /// [definition; agent-inferred, October 12; the ring columns record §5c] **The executed operands
+    /// with every chart read as its exact matrix**: each ring's element solve, each contact's transit
+    /// solve and each resonator phase's solve is the same executed map (the chart's exact values), now
+    /// applied to any rational operand; a chart's carrier refuses an operand past its 64-bit word, which
+    /// a variation's exact columns reach. The junction weights are the executed ones. A variation
+    /// transports through these; the word itself still executes its charts on its lattice.
+    pub(crate) fn executed_exactly(&self) -> Result<Self, HnnError> {
+        let mut exact = self.clone();
+        for ring in &mut exact.rings {
+            if let Solve::Chart(chart) = &ring.solve {
+                ring.solve = Solve::exact(&chart.to_matrix()?)?;
+            }
+        }
+        for contact in &mut exact.contacts {
+            if let Solve::Chart(chart) = &contact.solve {
+                contact.solve = Solve::exact(&chart.to_matrix()?)?;
+            }
+        }
+        for resonator in exact.resonators.iter_mut().flatten() {
+            *resonator = resonator.executed_exactly()?;
+        }
+        Ok(exact)
+    }
+
     /// **The operands at the cut under the exact law**: every solve the exact inverse and every
     /// junction weight exact (the observability rank's map, and the law the certificates are read
     /// against).
