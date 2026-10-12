@@ -424,6 +424,84 @@ The resonator gains are therefore the next prerequisite. Their forward law is th
 the loaded tick's material forcing `2dC(w − ω) − h dD ω − h dK(u + hω/2)` at the executed tick
 (`HNN/Ring.loaded_tick_material_variation`, formal-checked).
 
+## 5g. The adjoint-only sweep retires the forcing population
+
+**The cost it removes.** The per-return covector `u_t = X̂ᵀs̄_(t+1)` (§5b) was read by the element-forcing
+population: one column per element coordinate at each window tick, each carried forward to every later
+station. That is `n·|W|` columns per ring, each followed for up to `T` ticks, so `O(n·T²)` column-ticks
+per Word. At the bank's scale it would dominate the parameter population that produces the actual
+gradient.
+
+**The law.** The signed tick is linear in its state, and its map `T_t` depends only on the operands and
+the pump phase at the clock `opened_at + t`, never on the past primal. So one covector is carried
+backward through `T_tᵀ`, from the last station's injection `P^(−τ)Rᵀg_last` read through the junction's
+transpose, with each earlier station's covector injected at its junction. Every window tick's
+`u_t = X̂ᵀs̄_(t+1)` is read off the carried covector at the element stage. The sweep needs no record of
+the passage, no inverse of a tick and no reconstruction of a past state, so it is not a reverse sweep's
+tape. It costs one state-sized covector and `T` transposed ticks per return.
+
+**Owners** (each the transpose of the forward stage it pairs with):
+- `propagation::transit_transpose`, the transposed contact transit;
+- `ring::ResonatorOperands::step_transpose`, the transposed loaded resonator step (refused when
+  saturating or under a loaded law);
+- `prediction::physical_junctions_transpose` and `prediction::physical_signed_tick_transpose`, the
+  transposed junction and the whole transposed signed tick, with the recorded ring's absorbed drive
+  zeroed exactly as the forward tick zeroes it (§5e);
+- `RingRun::returns`, which runs the sweep. `RingRun` no longer holds forcing columns, their rows or
+  their zero template.
+
+The mathematics is already formal-checked at its owners:
+- `HNN/LatticeWord.executed_adjoint_pairing` and `executed_adjoint_unique`: `M̂ᵀλ` is the only covector
+  pairing with the executed map, for the signed tick as one matrix;
+- `HNN/Ring.loaded_tick_adjoint_pairing`: the loaded resonator step's transposed descriptor solve;
+- `HNN/Word.reaction_stage_adjoint`: the element stage.
+
+The Rust transposes are implemented-exact. The pairing test below checks that they realize `T_tᵀ`.
+No new Lean obligation is left.
+
+**Acceptance (asserted; the existing oracles at their scopes).**
+- The pairing `⟨λ, T_tχ⟩ + ⟨v̄₀, v_R(χ)⟩ = ⟨T_tᵀλ, χ⟩` holds exactly in 8 cases: exact operands and
+  lattice operands read unsplit, at ticks 0 and 1, with no absorption and with the source ring absorbed
+  (`the_transposed_signed_tick_pairs_with_the_signed_tick`).
+- Exact chain: A and B are equal at every cycle, and the oracle reads equal entries, energies and
+  per-return covector scales. The ring families land 5 of 12 on both sides.
+- Lattice chain: the residual identity holds on every entry, with 379 entries moved by the split residual
+  (as at §5c). The landings, published ring material, carries and faces are equal, and 5 of 12 ring
+  landings occur on both sides.
+- The recorded Word's columns converge to its finite differences (§5e), and the recorded compare and
+  deposit run through the forward return (§5f).
+- Pin 1's entry-by-entry equality holds.
+
+**The population's work after the sweep**, on the same fixtures (the two chain tests print unlabelled
+lines; each is assigned by its continuity with the labelled pin 2c reads, whose peaks were 220,921 / 659,906
+/ 1,362,137 exact and 456,291 / 750,447 / 792,024 lattice).
+
+| Fixture | Cycle | Parameter columns | Swept ticks | Column-ticks (admitted) | Peak column bits | Station bits |
+|---|---|---|---|---|---|---|
+| exact | 0 | 136 | 2 | 272 (408) | 209,261 | 27,649 |
+| exact | 1 | 136 | 2 | 272 (408) | 634,793 | 166,112 |
+| exact | 2 | 136 | 2 | 272 (408) | 1,330,720 | 383,778 |
+| lattice | 0 | 136 | 2 | 272 (408) | 435,490 | 64,466 |
+| lattice | 1 | 136 | 2 | 272 (408) | 713,297 | 169,518 |
+| lattice | 2 | 136 | 2 | 272 (408) | 754,397 | 196,898 |
+
+The 12 forcing columns' ticks are gone from every read: 284/292/292 column-ticks become 272 = 136 × 2.
+On this fixture the forcing population was small beside the parameters (8 to 12 columns against 136), so
+the measured saving is small. The removed term is the one that grows with `n·T²`, and that growth is the
+claim.
+
+**What this does not claim.**
+- Only the swept costate is state-sized. The forward parameter columns (`P` of them, each a state-sized
+  change) and the chronological contrast features `c_t` with their swept `u_t`, one pair per window tick
+  until the return, remain transient work that grows with the parameters and the window. Total memory is
+  not bounded by this pin.
+- 272 column-ticks against 284/292 on this short fixture is not a one-utterance cost. That cost is measured
+  on its own declared reduced field.
+- The parameter population still costs `P·T` column-ticks, so the throughput threshold is unchanged (P3,
+  the integer-lattice populations).
+- The sweep reads only the element covectors. The resonator gains' covector scale, which the next pin
+  reads from the same sweep, is not yet consumed.
+
 ## 6. Lessons named
 
 Recorded failures this work could repeat:

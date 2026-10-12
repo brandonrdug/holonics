@@ -4107,6 +4107,14 @@ fn matrix_of(rows: Vec<Vec<Rat>>, columns: usize) -> Result<ExactRatMatrix, HnnE
 /// comparison's own, never a caller's. It is public for a device backend's compare, whose resident
 /// then stages the deposit under the occurrence its return's loan was minted for
 /// ([`crate::hnn::port::Issuer::stage`]). The deposit shares the comparison's material.
+///
+/// [definition; agent-inferred, October 12; the ring columns record §5c] **The declared chart of its
+/// gradients.** On a lattice Word every returned gradient is read in the executed straight-through chart
+/// (the executed charts, splits as the identity): the ring families exactly forward where a ring
+/// population rode the Word, the other families from the reverse reading, which splits its adjoints.
+/// No derivative of a split or of a recalculated chart is claimed, and the certified step certifies the
+/// declared local step, not a finite decrease of the quantized score. A recorded Word's return withholds
+/// the families it does not carry ([`crate::hnn::port::Withheld`]).
 pub fn compose(back: &WordReturn, comparison: &Comparison) -> Result<(Pullback, Deposit), HnnError> {
     let request = comparison.binds(back)?;
     let core = comparison.core();
@@ -4913,7 +4921,7 @@ pub(crate) mod ring_parity {
 /// [definition; agent-inferred, October 12; the ring columns record §5] **Ring `g`'s part from its
 /// forward return** (a ring population rode the producing Word): the passive, slice and sheet entries
 /// are `A(U)ᵀg`, the energy the live window sum, the covector the per-return scale
-/// `max_(t∈W)|u_t|_∞` read from the element-forcing population, and the contrast port's samples
+/// `max_(t∈W)|u_t|_∞` read from the adjoint-only sweep, and the contrast port's samples
 /// `(c_t, −u_t)` at the window ticks, the features read live and the covectors exact. It reads no
 /// element tick of the reverse return.
 // The reverse return and the diamond are read only by the test oracle: the forward ring part reads no

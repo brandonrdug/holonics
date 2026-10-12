@@ -167,3 +167,16 @@ affected modules.
 After these reads, two documentation-only changes were made, applied before the commit: the declared chart
 was carried into the public `Pullback` and `RingPullback` docs, and this receipt's excerpt wording was
 corrected. No code changed after the reads.
+
+## The adjoint-only sweep (record §5g; development reads; filtered excerpts)
+
+| Read | Deadline | Measured wall | Result |
+|---|---|---|---|
+| pairing test (`sweep/pair_read.txt`) | 600 s | 29,601 ms (build included) | pass: `⟨λ, T_tχ⟩ + ⟨v̄₀, v_R(χ)⟩ = ⟨T_tᵀλ, χ⟩` in 8 cases |
+| ring and recording modules (`sweep/ring_read.txt`) | 600 s | 49,092 ms (tests 25.76 s) | 13 passed: exact A = B at every cycle; the lattice residual identity on every entry (379 split-moved entries), equal landings, published ring material, carries and faces; recorded finite differences; recorded compare and deposit; pin 1's equality |
+| gate 1 (`sweep/gate_tail.txt`) | 900 s | 40,024 ms | ok |
+| full lib suite (`sweep/suite.txt`) | 2,700 s | 661,262 ms | 1,378 passed, 0 failed, 1 ignored |
+
+Changed test families: one new test (the pairing), and the population readings' print lines (`swept ticks` in
+place of `forcing columns`). No assertion was changed. After these reads, documentation-only changes were made
+before the commit (the ring and reference docs, the atlas row, the record). No code changed after the reads.

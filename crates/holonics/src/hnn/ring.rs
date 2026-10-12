@@ -1396,6 +1396,47 @@ impl ResonatorOperands {
         Ok(self)
     }
 
+    /// [definition; agent-inferred, October 12; the ring columns record §5g] **The linear loaded step's
+    /// transpose** at `tick`'s pump phase, with no split: from the covectors on its output `out̄`, next
+    /// displacement `ū′` and next velocity `w̄′`, with `ω̄ = −(2/Y)out̄ + hū′ + 2w̄′` and `r̄ = S⁻ᵀω̄`:
+    /// the drive's covector `out̄ + h r̄`, the state's `ū = ū′ − hK_jᵀr̄` and `w̄ = −w̄′ + 2Cᵀr̄`, and `r̄`
+    /// itself (the covector at the resolvent's right-hand side). Refused on a saturating resonator.
+    pub(crate) fn step_transpose(
+        &self,
+        tick: usize,
+        out: &[Rat],
+        displacement_next: &[Rat],
+        velocity_next: &[Rat],
+    ) -> Result<[Vec<Rat>; 4], HnnError> {
+        let phase = self.phase_at(tick);
+        if self.material.saturation.is_some() || self.phases[phase].loaded_law.is_some() {
+            return Err(HnnError::Resonator {
+                ring: self.ring,
+                what: "a saturating resonator's step has no linear transpose",
+            });
+        }
+        let h = &self.step;
+        let omega = add(
+            &add(
+                &scale(&(-integer(2) / &self.admittance), out),
+                &scale(h, displacement_next),
+            ),
+            &scale(&integer(2), velocity_next),
+        );
+        let right = self.phases[phase].solve.apply_transpose(&omega)?;
+        let (capacity, _, _) = self.material.forms();
+        let drive = add(out, &scale(h, &right));
+        let displacement = sub(
+            displacement_next,
+            &scale(h, &self.phases[phase].stiffness.transpose()?.apply(&right)?),
+        );
+        let velocity = add(
+            &velocity_next.iter().map(|x| -x.clone()).collect::<Vec<_>>(),
+            &scale(&integer(2), &capacity.transpose()?.apply(&right)?),
+        );
+        Ok([drive, displacement, velocity, right])
+    }
+
     /// Apply the transpose of the executed phase solve to a covector.
     pub fn solve_transpose(&self, phase: usize, covector: &[Rat]) -> Result<Vec<Rat>, HnnError> {
         self.phases[phase].solve.apply_transpose(covector)
