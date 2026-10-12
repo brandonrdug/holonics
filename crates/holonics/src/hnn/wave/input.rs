@@ -27,7 +27,7 @@ use crate::hnn::field::{Current, ReceiverDeclaration};
 use crate::hnn::physical::PhysicalReceiver;
 use crate::hnn::physical::communication::PhysicalBoundary;
 use crate::hnn::physical::contact::{ContactCommunication, ContactObservation, RecordedContactBlindReception,
-    RecordedRegionAnswer, RecordedRegionBoundary, RecordedSourceIngressReceipt};
+    RecordedPassageScope, RecordedRegionAnswer, RecordedRegionBoundary, RecordedSourceIngressReceipt};
 use crate::hnn::port::{MomentId, PendingId, RefineReturn};
 use crate::hnn::receiving::ReceivingPhases;
 use crate::hnn::reference::{RecordingDeclaration, Reference, Resident};
@@ -113,6 +113,46 @@ pub struct ContactInputReception {
 pub struct BlindContactInputReception {
     pub span: AcceptedSpan,
     pub reception: RecordedContactBlindReception,
+}
+
+/// A newly executed complete native Word on the declared matched termination. Its scope carries
+/// actual physical ticks and `FreeTermination`, with no supplied samples. It cannot acknowledge a
+/// backing-input span, and is not a fallback for missing pressure amplitudes.
+pub struct FreeContactReception {
+    pub input: RecordedPassageScope,
+    pub communication: ContactCommunication,
+}
+
+pub struct BlindFreeContactReception {
+    pub input: RecordedPassageScope,
+    pub reception: RecordedContactBlindReception,
+}
+
+/// A separately named exterior connection, continuing the present source and contact differential
+/// without reimposition. Each invocation executes one actual receiver-declared full-tick Word;
+/// target phase projection alone never invokes it. No filesystem/fetch/cursor belongs to this law.
+pub struct MatchedFreeTermination;
+
+impl MatchedFreeTermination {
+    pub fn communicate_recorded_contact_region<'t>(
+        medium: &mut PhysicalReceiver<'_>, chart: &Encoded, receiver: &ReceiverDeclaration,
+        observation: impl FnOnce(&RecordedRegionBoundary<'_, '_>)
+            -> Result<Option<RecordedRegionAnswer<'t>>, HnnError>,
+    ) -> Result<FreeContactReception, InputError<Infallible>> {
+        let communication = medium.communicate_recorded_contact_region_free(chart, receiver, observation)
+            .map_err(InputError::Native)?;
+        let input = communication.recorded_input.as_ref()
+            .expect("the named recorded free consumer reports its actual input law").clone();
+        Ok(FreeContactReception { input, communication })
+    }
+
+    pub fn receive_recorded_contact(
+        medium: &mut PhysicalReceiver<'_>, chart: &Encoded, receiver: &ReceiverDeclaration,
+    ) -> Result<BlindFreeContactReception, InputError<Infallible>> {
+        let reception = medium.receive_recorded_contact_free(chart, receiver).map_err(InputError::Native)?;
+        let input = reception.input.clone();
+        Ok(BlindFreeContactReception { input, reception })
+    }
 }
 
 /// Actual symbolic information intake, separately from comparison/deposition. Source-lift movement
@@ -256,7 +296,7 @@ impl<S: ExactChunkSource> MatchedInput<S> {
     /// Whether this common resident has an actual native source binding to continue. This is a
     /// read of the native owner, not inferred from a target, handle value or nonzero storage.
     pub fn has_bound_source(&self, medium: &PhysicalReceiver<'_>) -> bool {
-        medium.resident().has_bound_recorded_source()
+        medium.resident().recorded_continuation_source().is_ok()
     }
 
     fn prepare(&mut self, required: usize, law: RecordedInputLaw) -> Result<(), InputError<S::Error>> {
@@ -476,8 +516,8 @@ impl<S: ExactChunkSource> MatchedInput<S> {
             -> Result<Option<RecordedRegionAnswer<'t>>, HnnError>,
     ) -> Result<ContactInputReception, InputError<S::Error>> {
         let (tick, bind) = self.admission(medium.resident())?;
-        if bind.is_some() || !medium.resident().has_bound_recorded_source() {
-            return Err(InputError::Interface { what: "recorded source continuation follows actual admitted native ingress" });
+        if bind.is_some() || medium.resident().recorded_continuation_source().is_err() {
+            return Err(InputError::Interface { what: "recorded source continuation follows its actual present native source" });
         }
         let count = medium.declared_contact_steps(receiver).map_err(InputError::Native)?;
         let next = self.offset.checked_add(count).ok_or(InputError::CursorOverflow)?;
@@ -491,13 +531,36 @@ impl<S: ExactChunkSource> MatchedInput<S> {
         Ok(ContactInputReception { span, communication })
     }
 
+    /// Continue a whole observation on the actual retained native source, without fresh source
+    /// imposition. The supplied pressure still uses exactly one logical Word and its normal ACK.
+    pub fn communicate_recorded_contact_continuing(
+        &mut self, medium: &mut PhysicalReceiver<'_>, chart: &Encoded,
+        receiver: &ReceiverDeclaration,
+        observation: impl FnOnce(&PhysicalBoundary) -> Option<ContactObservation>,
+    ) -> Result<ContactInputReception, InputError<S::Error>> {
+        let (tick, bind) = self.admission(medium.resident())?;
+        if bind.is_some() || medium.resident().recorded_continuation_source().is_err() {
+            return Err(InputError::Interface { what: "recorded source continuation follows an actual retained native source" });
+        }
+        let count = medium.declared_contact_steps(receiver).map_err(InputError::Native)?;
+        let next = self.offset.checked_add(count).ok_or(InputError::CursorOverflow)?;
+        tick.checked_add(count).ok_or(InputError::CursorOverflow)?;
+        self.prepare(count, RecordedInputLaw::CompleteContact)?;
+        let communication = medium.communicate_recorded_contact_continuing(chart, receiver,
+            self.ready.as_ref().expect("a complete Word is prepared"), 0, observation)
+            .map_err(InputError::Native)?;
+        let end = medium.resident().recording().expect("actual continuing contact publishes its carry").ticks();
+        let span = self.acknowledge(next, tick..end, RecordedInputLaw::CompleteContact);
+        Ok(ContactInputReception { span, communication })
+    }
+
     /// Consume real pressure without observing it, on the actual source published by ingress.
     pub fn receive_recorded_contact_continuing_blind(
         &mut self, medium: &mut PhysicalReceiver<'_>, chart: &Encoded, receiver: &ReceiverDeclaration,
     ) -> Result<BlindContactInputReception, InputError<S::Error>> {
         let (tick, bind) = self.admission(medium.resident())?;
-        if bind.is_some() || !medium.resident().has_bound_recorded_source() {
-            return Err(InputError::Interface { what: "blind source continuation follows actual admitted native ingress" });
+        if bind.is_some() || medium.resident().recorded_continuation_source().is_err() {
+            return Err(InputError::Interface { what: "blind source continuation follows its actual present native source" });
         }
         let count = medium.declared_contact_steps(receiver).map_err(InputError::Native)?;
         let next = self.offset.checked_add(count).ok_or(InputError::CursorOverflow)?;

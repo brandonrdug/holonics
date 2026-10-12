@@ -23,19 +23,35 @@ checks actual pre-execution Word/run/cut issuance, sparse current+carried return
 native publication. Equal recording output cannot substitute a foreign interior opening.
 Independent whole packet ingress passes backing/packet partition and refused-publication controls;
 55 affected-law tests and required check/lints/77 doctests pass on the same 402 compiler inputs.
-The current example compares one actual pressure-produced region; suffix cells enter as NoScore.
+At checkpoint `423a8ee`, the example compares one actual pressure-produced region; suffix cells enter as NoScore.
 This is complete information intake at the admitted finite scope, not complete material learning.
 The [local scope/source check](research/records/receipts/2026-10-12-native-packet-region/LOCAL_INTEGRATION.json)
 retains the earlier scopes. Rich response-production and standalone projection failures remain
-outside this checkpoint's intake guarantee. FreeTermination and PresentArc are excluded.
+outside the prior `423a8ee` intake guarantee. That seal excluded FreeTermination and PresentArc.
 Declared later free response regions, post-observer-refusal publication and their present-source
-future remain outside this seal. The [real full-field cost read](research/records/receipts/2026-10-12-recorded-full-field-cost/README.md)
+future remained outside that seal. The [real full-field cost read](research/records/receipts/2026-10-12-recorded-full-field-cost/README.md)
 stopped incomplete at 34 supplied samples when its two-sample Word exceeded the frozen five-second
 unit forecast. Exact J then held 49,746,898 coordinate bits; no memory or constitution refusal
 occurred. That estimate-only abort is a harness policy defect; timing forecasts are telemetry.
-The full requested read will restart under a justified overall budget because active J was not
-checkpointed. Broad exposure and useful output remain open; exact image-only arithmetic is a
-separate pending correction.
+
+The subsequent `66b10d7` [free response receipt](research/records/receipts/2026-10-12-recorded-free-packet-response/README.md)
+accepts actual declared free-port Words, atomic EnteredId/PresentArc source continuation and
+completed observer-refusal NoScore publication. Original packet regions now answer distinct
+actual Words, including the sparse tail; independent information intake remains callable after
+response, projection, comparison or material refusal. Native/J failure and unsupported ingress
+remain explicit. Whole comparison coverage is a declared supervised horizon, not all updates
+landing or useful transcription. Independently reviewed v13 production source passes its affected
+laws; v14 changes only the observer-work fixture and passes that control plus the required gate
+and 77 doctests. Exact tangent/radius image sharing preserves the executed operator; measured
+speedup and a new whole-library regression are separate checks.
+The [complete full-field cost read](research/records/receipts/2026-10-12-recorded-full-field-cost/README.md)
+uses accepted8f source: 32 Words/64 samples complete in150657932955ns, peak239222784bytes,
+final J98934518 coordinate bits. The prior estimate-only abort remains incomplete evidence;
+forecasts are telemetry. A matched optimized read is next on the single native lane. Broad
+exposure, sustained content capacity and useful output remain open.
+The [canonical integration check](research/records/receipts/2026-10-12-recorded-free-packet-response/LOCAL_INTEGRATION.json)
+binds all 402 immutable v14 inputs and the inherited/fresh receipt scopes. A new full library
+baseline, device grade, active-J cold restoration and the #62 formal composition remain unaccepted.
 
 **October 12 unscored native recorded source ingress, bounded accepted.** The
 [native receipt](research/records/receipts/2026-10-12-native-source-ingress/README.md)

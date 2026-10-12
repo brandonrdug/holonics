@@ -1,0 +1,21 @@
+{
+  "reviewed_snapshot": "immutable packet-free-v13/source",
+  "review": "independent read-only source acceptance received for actual free/source-future/completed observer-refusal/shared-image consuming joins after both static defects were corrected",
+  "production_source_match": "all compiler inputs identical in v14 except the named test fixture",
+  "v14_changed_files": [
+    "crates/holonics/tests/recorded_input.rs"
+  ],
+  "scope": [
+    "typed still-bound FreeTermination at actual ticks",
+    "EnteredId/PresentArc single source future and atomic canonical publication",
+    "completed observer-only NoScore preserving admitted native/J passage",
+    "actual distinct original packet-region/free-Word comparisons and independent intake",
+    "shared exact element/contact image law with unchanged balanced primal"
+  ],
+  "conditions": [
+    "producer native validation required; v13 affected-law receipt and v14 focused control/gate supply it",
+    "broad grounding/useful output and active-J cold remain unclaimed",
+    "new full library regression/device/formal proof not inferred from focused native acceptance"
+  ],
+  "formal_obligation": "#62: generic recorded sparse/present-source future composition remains a formal obligation; this change reuses executed linear/recording/receiving owners and adds native consuming evidence, no new Lean theorem claimed"
+}

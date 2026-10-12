@@ -99,6 +99,7 @@ pub struct ContactCut {
     /// The exterior recording's own continuing point, captured from the same complete tick as
     /// `change`. Contact publication may change the adaptable contacts, never this port law.
     recording: Option<RecordingCarry>,
+    recording_kind: Option<RecordingInputKind>,
     deposit: Option<Deposit>,
     /// The Word's own opening, by value ([`Word::open_exact_received`]); `None` when another opener
     /// entered the Word, whose cut no landing re-reads.
@@ -247,7 +248,76 @@ pub struct RecordedSourceOpeningReceipt {
     pub recording: RecordingCarry,
 }
 
+/// The present source operand minted only from an actual native recorded Word. This temporary
+/// publication authority retains no earlier motion; after admission the resident keeps only
+/// its present moment/frame. Equal Arc values supplied outside this producer confer no authority.
+#[derive(Debug)]
+pub(crate) struct RecordedSourceOperand {
+    field: Field,
+    material: Constitution,
+    current: Current,
+    source: Arc<SourceMoment>,
+    recording: RecordingCarry,
+    point: ReceptionCarry,
+}
+
+impl RecordedSourceOperand {
+    pub(crate) fn admit(&self, field: &Field, material: &Constitution, current: &Current,
+        recording: &RecordingCarry, point: &ReceptionCarry) -> Result<(), HnnError> {
+        if field != &self.field || material != &self.material || current != &self.current
+            || recording != &self.recording || point != &self.point {
+            return Err(HnnError::Unadmitted {
+                reason: "recorded source publication consumes its actual native producer, material, frame and recording clock",
+            });
+        }
+        // This checks the complete source partition, incidence, actual reached lift, transport
+        // mode and exact capacity reading before any present operand is published.
+        self.source.capacity(field, current)?;
+        self.source.open_storage(field, material, current)?;
+        Ok(())
+    }
+    pub(crate) fn source(&self) -> &Arc<SourceMoment> { &self.source }
+    pub(crate) fn current(&self) -> &Current { &self.current }
+    pub(crate) fn into_present(self) -> (Arc<SourceMoment>, Current) { (self.source, self.current) }
+}
+
 impl<'c> Word<'c> {
+    pub(crate) fn recorded_source_operand(&self) -> Result<RecordedSourceOperand, HnnError> {
+        let (material, current, source, _) = self.native_source.as_ref().ok_or(HnnError::Unadmitted {
+            reason: "a present source is minted by its actual native Word producer",
+        })?;
+        self.change()?;
+        let recording = self.recording_carry()?;
+        source.capacity(self.field, current)?;
+        let point = if self.ticks() == 0 {
+            // A just-opened deposited Word exposes its canonical input separately from the
+            // lattice representative. Reconstruct only NEW opening splits; the recorded port
+            // installs its existing actual state/remainders rather than splitting it anew.
+            let mut admitted = self.change()?;
+            for (g, storage) in admitted.storage.iter_mut().enumerate() {
+                let remainder = if self.operands.resonators()[g].is_some() {
+                    &self.carried.element_drive[g]
+                } else { &self.carried.storage[g] };
+                *storage = add(storage, remainder);
+            }
+            for (state, remainder) in admitted.states.iter_mut().zip(&self.carried.states) {
+                for axis in 0..2 { state[axis] = add(&state[axis], &remainder[axis]); }
+            }
+            for (arrival, remainder) in admitted.arrivals.iter_mut().zip(&self.carried.arrivals) {
+                for axis in 0..2 { arrival[axis] = add(&arrival[axis], &remainder[axis]); }
+            }
+            for (g, (state, resonance)) in admitted.resonators.iter_mut().zip(&self.resonators).enumerate() {
+                if g != recording.ring() {
+                    if let (Some(state), Some(resonance)) = (state, resonance) {
+                        for axis in 0..2 { state[axis] = add(&state[axis], &resonance.remainders.state[axis]); }
+                    }
+                }
+            }
+            self.canonical_reception_input(&admitted)?
+        } else { self.reception_end()? };
+        Ok(RecordedSourceOperand { field: self.field.clone(), material: material.clone(),
+            current: current.clone(), source: source.clone(), recording, point })
+    }
     /// Open the existing word on the source's actual encoded moment, recording its native
     /// constitution/current/source binding. Warm charts are the existing certified operands.
     pub fn open_source(
@@ -737,6 +807,7 @@ impl<'c> Word<'c> {
             execution: self.station_execution_issuance().map(|issued| issued.witness()),
             released,
             recording,
+            recording_kind: self.recording_input_kind(),
             deposit: None,
             opening: self.opened_on.clone(),
             landing: None,
@@ -833,7 +904,11 @@ impl ContactCut {
                         reason: "the recording reopens at its own native contact cut clock",
                     });
                 }
-                Word::continuing_recorded(field, operands, change, &nothing, recording)
+                let mut word = Word::continuing_recorded(field, operands, change, &nothing, recording)?;
+                if self.recording_kind == Some(RecordingInputKind::FreeTermination) {
+                    word.declare_recorded_free_termination()?;
+                }
+                Ok(word)
             },
             None => Word::continuing(field, operands, change, &nothing, self.next_tick),
         }
@@ -2223,7 +2298,7 @@ pub(crate) struct Rides {
     commit: u64,
     current: Current,
     opened_on: Option<WordOpening>,
-    recording: Option<(usize, usize, Option<Lattice>)>,
+    recording: Option<(usize, usize, Option<Lattice>, RecordingInputKind)>,
     source: std::sync::Weak<crate::hnn::moment::SourceMoment>,
 }
 
@@ -2255,7 +2330,7 @@ impl Rides {
             current: current.clone(),
             opened_on: word.opened_on.clone(),
             recording: word.recording.as_ref().map(|recording|
-                (recording.ring, recording.coordinate, recording.lattice)),
+                (recording.ring, recording.coordinate, recording.lattice, recording.kind)),
             source: Arc::downgrade(moment),
         })
     }
@@ -2270,7 +2345,7 @@ impl Rides {
             && *current == self.current
             && word.opened_on == self.opened_on
             && word.recording.as_ref().map(|recording|
-                (recording.ring, recording.coordinate, recording.lattice)) == self.recording
+                (recording.ring, recording.coordinate, recording.lattice, recording.kind)) == self.recording
             && self.source.ptr_eq(&Arc::downgrade(moment))
     }
 }

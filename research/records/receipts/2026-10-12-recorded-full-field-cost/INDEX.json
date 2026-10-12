@@ -1,10 +1,9 @@
 {
-  "scope": "complete sanitized authored harness/build/run receipts; private input binding and raw data excluded",
-  "source_pin": "8f787165f503ba4c84ce19a64703ef362a65c48b",
+  "scope": "complete sanitized authored source/build/run receipts; raw private data and input binding excluded",
   "files": {
     "README.md": {
-      "sha256": "e7297d98f3b03e8c9aebfe627b8001fde826186a03add844e5917db33bb58c3b",
-      "bytes": 4170
+      "sha256": "39e4b25e7818fe57d33a6ce7ef4ab2f4cb8f595c4f5332216d11c9404eac9e46",
+      "bytes": 5344
     },
     "v1-coefficient-refusal/BUILD.RESULT.json": {
       "sha256": "23acf66c5b264986b5876259bcae1ea3f91d0141ad8e0dc2c25000d2fd0868dd",
@@ -116,6 +115,62 @@
     },
     "v2-native-cost-incomplete/run_lane.py": {
       "sha256": "3d4c5434a4b28ff9422f68e2f489df21afcc81632458b44ae7f58f5c39683ebe",
+      "bytes": 1343
+    },
+    "v3-full32-complete/BUILD.RESULT.json": {
+      "sha256": "b0fc753944c3730cc73a36eb5a072cfcca1061910119ba484178fd4e6f7ed8f0",
+      "bytes": 604
+    },
+    "v3-full32-complete/BUILD.log": {
+      "sha256": "cdcf2c69b3b0f1174ed307f56ff955fc436209cb3e411063cfa21b4c9411279b",
+      "bytes": 2602
+    },
+    "v3-full32-complete/CALIBRATION.log": {
+      "sha256": "6d98bd7f5bb645c1b985f6dc7020a37470e524a8953a4f35cd4697277e187476",
+      "bytes": 17306
+    },
+    "v3-full32-complete/Cargo.lock": {
+      "sha256": "e9af720035a73c131a60e52cf643c915a4ac8c365678d52cecf0fe42fffc3540",
+      "bytes": 4298
+    },
+    "v3-full32-complete/Cargo.toml": {
+      "sha256": "2f5e49cff6d444ce823958ab39c3f24f2f2bf16241bee9c6f5ae4d34b4fad623",
+      "bytes": 345
+    },
+    "v3-full32-complete/LANE.RESULT.json": {
+      "sha256": "a51f62fbe35d0c67d9bcb12c0e06bce36c5383c9b5a3c73330cef1fa8fae23af",
+      "bytes": 1340
+    },
+    "v3-full32-complete/README.md": {
+      "sha256": "09fc6a2ef7aac929e166f57691b8ff4ff2561f9479fc51c668c02f154d180687",
+      "bytes": 720
+    },
+    "v3-full32-complete/RESULT.json": {
+      "sha256": "325f71fa2caa85fea60fcde04d1e3845daa042f3c799122a9196bd4ff42fcd79",
+      "bytes": 1021
+    },
+    "v3-full32-complete/SOURCE.json": {
+      "sha256": "1a178f55dd7e8d484e5864a30147d3b5098a6c0aaa0a01be8e5f67f7ef8548f2",
+      "bytes": 4360
+    },
+    "v3-full32-complete/bank_owner.rs": {
+      "sha256": "8f0472e89a84d10f9db5ec2676f29e075f3cbb49a214b9a8ddcf2b14e4f379d5",
+      "bytes": 3819
+    },
+    "v3-full32-complete/build_lane.py": {
+      "sha256": "70559637bf889e24019ecb47e9bbde3aa4cf43d2826a6932eed392f5d17ac0d7",
+      "bytes": 1664
+    },
+    "v3-full32-complete/profile.rs": {
+      "sha256": "e414ce2ce52008cfa7bc9a886e806cf24c043111bbceabc3544e41baca682083",
+      "bytes": 18661
+    },
+    "v3-full32-complete/run.py": {
+      "sha256": "b22bb2e6c801295b7fa04f693e8beeb2245483117646759649de612dbefbfc7c",
+      "bytes": 3283
+    },
+    "v3-full32-complete/run_lane.py": {
+      "sha256": "a15c70fd6b7d2212e922a9315422e1099a7486f0c8f1e720c655cb69d61b099f",
       "bytes": 1343
     }
   }

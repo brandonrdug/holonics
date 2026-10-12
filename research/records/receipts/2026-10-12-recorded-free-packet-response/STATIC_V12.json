@@ -1,0 +1,8 @@
+{
+  "status": "source_review_counterexamples_before_launch; no native run",
+  "findings": [
+    "observer-only matrix preflight outer refusal contradicted intended completed NoScore; corrected to one admitted J-only passage before ticks/O issuance",
+    "FreeTermination pressures() is None; fixture corrected from unwrap to explicit absence"
+  ],
+  "future_v13_runtime_failure": "single input fixture P*S1104 actually admitted observer560; v14 derives exact two-JWord column-work budget instead of changing production guards"
+}

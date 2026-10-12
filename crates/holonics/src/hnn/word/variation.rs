@@ -635,6 +635,19 @@ impl HeldContactVariation {
         })
     }
 
+    /// Continue the recording under its explicitly declared free termination. No supplied
+    /// pressure waveform is synthesized; the Word owns that boundary kind before movement.
+    pub(crate) fn run_recorded_free_live(
+        &self, word: &mut Word<'_>, ticks: usize, opened: &[EndChange],
+        observe: impl FnMut(&ExecutedTick<'_>, &[EndChange]) -> Result<(), HnnError>,
+    ) -> Result<Self, HnnError> {
+        word.declare_recorded_free_termination()?;
+        self.run_live_with(word, ticks, opened, observe, |word, hook| {
+            for _ in 0..ticks { word.receive_recorded_free_with(Some(&mut *hook))?; }
+            Ok(())
+        })
+    }
+
     /// The same column law with the producing Word's own executor. A recorded consumer stages
     /// each actual pressure and calls its pressure-aware tick hook here; no pressure is synthesized
     /// by this owner. The executor must finish exactly the predeclared full ticks.
@@ -644,6 +657,24 @@ impl HeldContactVariation {
         ticks: usize,
         opened: &[EndChange],
         mut observe: impl FnMut(&ExecutedTick<'_>, &[EndChange]) -> Result<(), HnnError>,
+        execute: impl FnOnce(&mut Word<'_>, &mut TickHook<'_>) -> Result<(), HnnError>,
+    ) -> Result<Self, HnnError> {
+        self.run_live_with_observer_work(word, ticks, opened, |tick, columns| {
+            observe(tick, columns)?;
+            Ok(0)
+        }, execute)
+    }
+
+    /// The same native/J executor, charging the transient observer's actual direction attempts
+    /// at each executed tick. Observer refusals are handled by their owner; a failure of this
+    /// executor (including the retained J's exact-bit/work admission) never becomes a completed
+    /// passage. No transient observer count is added after the final retained-bit admission.
+    pub(crate) fn run_live_with_observer_work(
+        &self,
+        word: &mut Word<'_>,
+        ticks: usize,
+        opened: &[EndChange],
+        mut observe: impl FnMut(&ExecutedTick<'_>, &[EndChange]) -> Result<usize, HnnError>,
         execute: impl FnOnce(&mut Word<'_>, &mut TickHook<'_>) -> Result<(), HnnError>,
     ) -> Result<Self, HnnError> {
         if opened.len() != self.columns.directions().len() {
@@ -689,7 +720,12 @@ impl HeldContactVariation {
             {
                 return refuse("the live contact columns follow each declared full tick exactly once");
             }
-            observe(tick, next.columns.columns())?;
+            let observer_work = observe(tick, next.columns.columns())?;
+            next.reading.column_ticks = next.reading.column_ticks
+                .checked_add(observer_work).ok_or(HnnError::CountOverflow)?;
+            if next.reading.column_ticks > next.budget.column_ticks {
+                return refuse("the admitted observer and contact column work exceeds its fixed column-tick budget");
+            }
             next.columns.advance(&law, tick)?;
             executed += 1;
             next.read_bits()

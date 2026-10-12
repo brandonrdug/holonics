@@ -109,7 +109,7 @@ mod action_return;
 mod world_boundary;
 pub use world_boundary::SourceWaveReturn;
 mod recording;
-pub use recording::{RecordedTick, RecordingCarry, RecordingOpening};
+pub use recording::{RecordedTick, RecordingCarry, RecordingInputKind, RecordingOpening};
 pub use action_return::NativeReceivingReturn;
 
 use std::collections::BTreeSet;
@@ -253,6 +253,7 @@ pub(crate) struct StationExecutionOpening {
     carried: Carried,
     resonator_remainders: Vec<Option<ResonatorRemainders>>,
     recording: Option<RecordingCarry>,
+    recording_kind: Option<RecordingInputKind>,
     opened_at: usize,
 }
 
@@ -2529,6 +2530,7 @@ impl<'c> Word<'c> {
             resonator_remainders: self.resonators.iter()
                 .map(|r| r.as_ref().map(|r| r.remainders.clone())).collect(),
             recording: self.is_recorded().then(|| self.recording_carry()).transpose()?,
+            recording_kind: self.recording_input_kind(),
             opened_at: self.opened_at,
         });
         // Reading this operand verifies that the issuance describes this exact initial opening,
@@ -2538,6 +2540,7 @@ impl<'c> Word<'c> {
                 remainders.as_ref() != resonance.as_ref().map(|r| &r.remainders))
             || opening.recording.as_ref().map(RecordingCarry::ticks)
                 .is_some_and(|tick| tick != opening.opened_at)
+            || opening.recording_kind != self.recording_input_kind()
         {
             return Err(HnnError::Unadmitted {
                 reason: "the common station issuance retains its actual initial state and remainder operand",
@@ -3123,6 +3126,7 @@ impl<'c> Word<'c> {
                     ring,
                     coordinate: *coordinate,
                     incident: incident.clone(),
+                    kind: staged.kind,
                     incident_energy: &quarter_y * incident * incident,
                     absorbed_energy: &quarter_y * dot(&absorbed, &absorbed),
                     reflected_energy: &quarter_y * dot(&driven.output, &driven.output),

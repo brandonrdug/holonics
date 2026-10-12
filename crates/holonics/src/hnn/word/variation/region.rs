@@ -34,12 +34,14 @@ impl Provenance for NativeContactProducer {
 pub struct NativeContactDeclaration {
     receiver: crate::hnn::field::ReceiverDeclaration,
     recording: Option<(usize, usize, Option<Lattice>)>,
+    input_kind: Option<crate::hnn::word::RecordingInputKind>,
 }
 
 impl NativeContactDeclaration {
     pub fn receiver(&self) -> &crate::hnn::field::ReceiverDeclaration { &self.receiver }
 
     pub fn recording(&self) -> Option<(usize, usize, Option<Lattice>)> { self.recording }
+    pub fn input_kind(&self) -> Option<crate::hnn::word::RecordingInputKind> { self.input_kind }
 }
 
 /// One complete producing Word's actual clocks and pressure extent. This bounded transient input
@@ -51,6 +53,7 @@ pub struct NativeContactScope {
     end_tick: usize,
     station_ticks: Vec<usize>,
     recording: Option<RecordingCarry>,
+    inputs: Option<Vec<crate::hnn::word::RecordedTick>>,
     pressures: Option<Vec<(usize, Rat)>>,
 }
 
@@ -60,7 +63,14 @@ impl NativeContactScope {
     pub fn end_tick(&self) -> usize { self.end_tick }
     pub fn station_ticks(&self) -> &[usize] { &self.station_ticks }
     pub fn recording(&self) -> Option<&RecordingCarry> { self.recording.as_ref() }
+    /// Actual supplied pressure only; a matched free span carries no supplied samples.
     pub fn pressures(&self) -> Option<&[(usize, Rat)]> { self.pressures.as_deref() }
+    pub fn inputs(&self) -> Option<&[crate::hnn::word::RecordedTick]> { self.inputs.as_deref() }
+    pub fn free_ticks(&self) -> Option<std::ops::Range<usize>> {
+        self.inputs.as_ref().filter(|ticks| !ticks.is_empty() && ticks.iter().all(|tick|
+            tick.kind == crate::hnn::word::RecordingInputKind::FreeTermination))
+            .map(|_| self.opened_at..self.end_tick)
+    }
 }
 
 type NativeIssuance = Issuance<NativeContactProducer, Encoded, NativeContactDeclaration, NativeContactScope>;
@@ -121,12 +131,25 @@ fn native_scope(
         return refuse("a packet-region issuance keeps its actual declaration and absolute station/end clocks");
     }
     let recording = if word.is_recorded() { Some(word.recording_carry()?) } else { None };
-    let pressures = word.recording.as_ref().map(|recording|
-        recording.ticks.iter().map(|tick| (tick.tick, tick.incident.clone())).collect());
+    let inputs = word.recording.as_ref().map(|recording| recording.ticks.clone());
+    if let Some(bound) = &word.recording {
+        if bound.ticks.len() != word.ticks() || bound.ticks.iter().enumerate().any(|(index, tick)|
+            tick.tick != word.opened_at() + index || tick.ring != bound.ring
+                || tick.coordinate != bound.coordinate || tick.kind != bound.kind
+                || (tick.kind == crate::hnn::word::RecordingInputKind::FreeTermination
+                    && !tick.incident.is_zero()))
+        {
+            return refuse("native region binding keeps every actual declared boundary input kind and clock");
+        }
+    }
+    let pressures = word.recording.as_ref()
+        .filter(|bound| bound.kind == crate::hnn::word::RecordingInputKind::SuppliedPressure)
+        .map(|bound| bound.ticks.iter().map(|tick| (tick.tick, tick.incident.clone())).collect());
     Ok((NativeContactDeclaration { receiver: declaration.clone(), recording: word.recording.as_ref()
-            .map(|recording| (recording.ring, recording.coordinate, recording.lattice)) },
+            .map(|recording| (recording.ring, recording.coordinate, recording.lattice)),
+            input_kind: word.recording_input_kind() },
         NativeContactScope { current: current.clone(), opened_at: word.opened_at(), end_tick,
-            station_ticks, recording, pressures }))
+            station_ticks, recording, inputs, pressures }))
 }
 
 impl<'c> Word<'c> {

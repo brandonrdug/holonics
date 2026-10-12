@@ -201,26 +201,37 @@ PacketInput then admits actual information independently, acknowledges only nati
 prefixes and preserves carry-out/refused suffixes. Partition controls compare native source,
 current/address, primal/recording/J and later material response, not traversal counts.
 
-The example's current policy scores the first region on the final actual pressure Word and
-projects the remaining original cells NoScore before independent intake. Complete intake is not
-complete comparison coverage or suffix material learning. Subsequent actual free-port response
-regions and completed-passage observer-refusal publication remain outside this source seal.
-The 55 affected-law tests and gate/check/lints/77 doctests pass on the same compiler extent;
-all earlier compiler/fixture failures are preserved. No full-library/device/formal or useful-output
-claim is added by this bounded check.
+The v10/v11 seal scores only its first actual region and projects the suffix NoScore; it remains
+accepted at that historical scope. The subsequent [v13/v14 receipt](receipts/2026-10-12-recorded-free-packet-response/README.md)
+adds actual matched free-port response Words, one EnteredId/PresentArc source future, and
+completed observer-refusal publication. Free a=0 retains the circulator and absorbs existing waves;
+it is neither an invented PCM sample nor absent dynamics. Each original region answers a distinct
+actual producer after forward, and the last sparse tail has no phantom target phase. A finite
+whole-region horizon is externally declared. Independent packet intake follows response/projection/
+comparison/material refusal; native/J and ingress refusals retain their typed incomplete scope.
+The receiving future stores one actual immutable source operand, charged in state_bits, rather
+than past Words. Narrow save refuses this future until explicit forgetting; active-J cold equality
+is unclaimed. Observer-only preflight failure selects one admitted blind J passage before motion;
+post-run observer failure retains actual completed primal/recording/J. Neither replays a tick.
 
-The [actual full-field cost receipt](receipts/2026-10-12-recorded-full-field-cost/README.md) uses
-accepted8f source and a real finite pressure fragment. Its first preflight incorrectly placed
-junction weights on transient exponent11 instead of their native chart32; the corrected harness
-checks actual weights/solves and preserves the refusal. The subsequent run stopped incomplete
-on Word17: two samples consumed 5,205,328,886 ns against the frozen 5,000,000,000 ns unit bound.
-At 34 supplied samples J has 49,746,898 coordinate bits with maximum numerator/denominator widths
-1,992/1,997 bits. Cgroup peak235,544,576 bytes and no OOM show that this stop is an arithmetic
-representation reading, not a memory or constitution refusal. The estimate-only stop was an
-incorrect harness policy: forecasts are telemetry, not per-unit deadlines. No active-J save exists
-to resume, so the full read needs a labeled restart and justified overall budget. A separate exact
-loop may share native image/update without computing unconsumed balance
-quadratics; a bounded J representation needs its own returned-error/deposition contract.
+V13 production passes shared-image2, variation34, recorded38, phase6 and eleven input cases.
+One fixture mistook J ratio allowance for observer work exclusion; v14 derives exact two-J-Word
+work instead. Only that test file changes; its focused control and gate/check/lints/77doctests pass.
+Independent source review accepts the corrected production snapshot. Earlier static/fixture
+failures remain. Shared element/contact image laws remove only unconsumed quadratic receipts
+from tangent/radius callers, while ordinary physical balances and actual executed coefficients
+remain. Independent executed-transpose and balanced-primal difference witnesses pass; resonator
+step remains unchanged. This is operator equivalence, not a measured speedup or useful output.
+
+The [complete full-field cost receipt](receipts/2026-10-12-recorded-full-field-cost/README.md)
+uses accepted8f and the same real finite pressure fragment. C1's native-weight preflight refusal
+and C2's estimate-only stop remain; C3 completes32Words/64samples in150657932955ns, peak239222784bytes,
+with J98934518 coordinate bits and maximum numerator/denominator3824/3827bits. No memory or
+constitution refusal occurred. Timing forecasts are telemetry; the overall safety guard remains.
+No active-J save existed, so restart cost is explicitly charged. A matched image-optimized read
+and latest whole-library regression remain separate. Broad exposure and a bounded J representation
+need their actual cost and returned-error/deposition contract; all-region comparison, all updates
+landing and useful corpus performance are distinct claims.
 
 ## Evidence and fixed acceptance
 

@@ -50,12 +50,27 @@ pub(crate) struct Recording {
     pub(crate) coordinate: usize,
     /// The port's own state lattice (`None`: the exact law), the recording's declaration.
     pub(crate) lattice: Option<Lattice>,
-    pub(crate) staged: Option<Rat>,
+    pub(crate) kind: RecordingInputKind,
+    pub(crate) staged: Option<StagedInput>,
     pub(crate) ticks: Vec<RecordedTick>,
     /// Set when a recorded tick failed after the Word began to change (Codex's review, c2742a32): the
     /// Word's clock may then claim a hop the ring did not complete, so receiving, the carry and the
     /// release refuse.
     pub(crate) broken: bool,
+}
+
+/// The admitted exterior relation for this Word. A matched termination is a physical
+/// zero-incident boundary, not a supplied sample, missing-input fallback or disconnected ring.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RecordingInputKind {
+    SuppliedPressure,
+    FreeTermination,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct StagedInput {
+    kind: RecordingInputKind,
+    incident: Rat,
 }
 
 /// The pressure staged for one tick, with its ring, coordinate and the port's lattice.
@@ -64,6 +79,7 @@ pub(crate) struct Staged {
     pub(crate) coordinate: usize,
     pub(crate) lattice: Option<Lattice>,
     pub(crate) incident: Rat,
+    pub(crate) kind: RecordingInputKind,
 }
 
 /// [definition] **One recorded tick's circulation** (module header): the actual clock, the pressure `a`
@@ -76,6 +92,9 @@ pub struct RecordedTick {
     pub ring: usize,
     pub coordinate: usize,
     pub incident: Rat,
+    /// Supplied data and an explicitly connected matched termination remain distinct even
+    /// when their numerical incident waves are equal.
+    pub kind: RecordingInputKind,
     pub absorbed: Vec<Rat>,
     pub reflected: Vec<Rat>,
     pub incident_energy: Rat,
@@ -91,7 +110,8 @@ impl RecordedTick {
     /// **The circulation closes**: `W_boundary = E_a − E_e` and `W_ring_port = E_a − E_b`, so the field's
     /// gain `E_b − E_e` is their difference.
     pub fn closes(&self) -> bool {
-        self.work == &self.incident_energy - &self.absorbed_energy
+        (self.kind != RecordingInputKind::FreeTermination || self.incident.is_zero())
+            && self.work == &self.incident_energy - &self.absorbed_energy
             && self.port == &self.incident_energy - &self.reflected_energy
     }
 }
@@ -348,6 +368,7 @@ impl<'c> Word<'c> {
             ring,
             coordinate,
             lattice,
+            kind: RecordingInputKind::SuppliedPressure,
             staged: None,
             ticks: Vec::new(),
             broken: false,
@@ -377,6 +398,11 @@ impl<'c> Word<'c> {
         sample: usize,
         hook: Option<&mut super::TickHook<'_>>,
     ) -> Result<TickBalance, HnnError> {
+        if self.recording_input_kind() != Some(RecordingInputKind::SuppliedPressure) {
+            return Err(HnnError::Unadmitted {
+                reason: "a supplied pressure cannot replace a declared free-termination Word",
+            });
+        }
         let ring = self
             .recording
             .as_ref()
@@ -402,7 +428,9 @@ impl<'c> Word<'c> {
         }
         self.admit_completed_recording()?;
         if let Some(recording) = self.recording.as_mut() {
-            recording.staged = Some(incident.clone());
+            recording.staged = Some(StagedInput {
+                kind: RecordingInputKind::SuppliedPressure, incident: incident.clone(),
+            });
         }
         let balance = self.tick_with(hook);
         if let Some(recording) = self.recording.as_mut() {
@@ -410,6 +438,56 @@ impl<'c> Word<'c> {
             // A refusal inside the tick may follow its junction's publication: the Word is broken.
             recording.broken |= balance.is_err();
         }
+        balance
+    }
+
+    /// Declare a complete future Word on the recording's matched termination before any
+    /// station execution is issued. This does not move the medium or invent a pressure sample.
+    pub(crate) fn declare_recorded_free_termination(&mut self) -> Result<(), HnnError> {
+        if self.ticks() != 0 || self.ended || self.execution.is_some() {
+            return Err(HnnError::Unadmitted {
+                reason: "free termination is declared on an unrun recorded Word before its execution issuance",
+            });
+        }
+        self.admit_completed_recording()?;
+        let recording = self.recording.as_mut().ok_or(HnnError::Unadmitted {
+            reason: "free termination keeps the existing recorded circulator connected",
+        })?;
+        if recording.staged.is_some() {
+            return Err(HnnError::Unadmitted {
+                reason: "a free termination cannot replace an already staged supplied pressure",
+            });
+        }
+        recording.kind = RecordingInputKind::FreeTermination;
+        Ok(())
+    }
+
+    pub fn recording_input_kind(&self) -> Option<RecordingInputKind> {
+        self.recording.as_ref().map(|recording| recording.kind)
+    }
+
+    /// One actual full hop at the explicitly declared matched termination. The same ring,
+    /// clock, port lattice and remainders run F_L(s,r;0), while the whole field freely evolves.
+    pub(crate) fn receive_recorded_free_with(
+        &mut self, hook: Option<&mut super::TickHook<'_>>,
+    ) -> Result<TickBalance, HnnError> {
+        if self.recording_input_kind() != Some(RecordingInputKind::FreeTermination) {
+            return Err(HnnError::Unadmitted {
+                reason: "an actual free hop requires the declared matched-termination relation",
+            });
+        }
+        if self.ended {
+            return Err(HnnError::WordEnded { ticks: self.passage.len() });
+        }
+        self.admit_completed_recording()?;
+        let recording = self.recording.as_mut().expect("the admitted matched termination");
+        recording.staged = Some(StagedInput {
+            kind: RecordingInputKind::FreeTermination, incident: Rat::zero(),
+        });
+        let balance = self.tick_with(hook);
+        let recording = self.recording.as_mut().expect("the connected recording");
+        recording.staged = None;
+        recording.broken |= balance.is_err();
         balance
     }
 
@@ -448,14 +526,20 @@ impl<'c> Word<'c> {
         match self.recording.as_mut() {
             None => Ok(None),
             Some(recording) => {
-                let incident = recording.staged.take().ok_or(HnnError::Unadmitted {
+                let staged = recording.staged.take().ok_or(HnnError::Unadmitted {
                     reason: "a recorded Word ticks only on an actual pressure (Word::receive_recorded)",
                 })?;
+                if staged.kind != recording.kind {
+                    return Err(HnnError::Unadmitted {
+                        reason: "the staged boundary input keeps its declared recording relation",
+                    });
+                }
                 Ok(Some(Staged {
                     ring: recording.ring,
                     coordinate: recording.coordinate,
                     lattice: recording.lattice,
-                    incident,
+                    incident: staged.incident,
+                    kind: staged.kind,
                 }))
             }
         }

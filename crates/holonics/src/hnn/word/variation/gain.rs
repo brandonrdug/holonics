@@ -14,6 +14,7 @@ use crate::hnn::propagation::participation;
 use crate::hnn::ratio::RatioCovector;
 use crate::hnn::receiving::{ReceivingCarrier, ReceivingPhases};
 use crate::holon::deposition::{schur_norms, spectral_norm};
+use std::cell::Cell;
 
 /// The transient matrix's predeclared extent and exact-bit budget. Native CPU/wall
 /// and all temporary workspace remain the sole queue's independently measured budget.
@@ -82,6 +83,19 @@ pub struct HeldRun {
     recorded_input: Option<Vec<RecordedTick>>,
 }
 
+/// A completed native passage with its admitted current differential, independently of whether
+/// the transient station observer could issue a comparison. An outer error is native/J domain,
+/// input or admission failure. An observer-only preflight refusal chooses one J-only passage,
+/// while a later observer refusal lets the already admitted passage complete; `response: Err`
+/// retains the lawful completed motion and J in either case.
+/// Actual primal anchors remain available to the blind publication consumer, without replay.
+#[derive(Debug)]
+pub(crate) struct CompletedStationPassage {
+    pub(crate) next: HeldContactVariation,
+    pub(crate) response: Result<HeldRun, HnnError>,
+    pub(crate) station_anchors: Vec<Vec<Rat>>,
+}
+
 impl HeldRun {
     /// The common witness captured on the actual native Word before its first station tick.
     /// It only binds provenance; the response matrix remains this owner's numerical law.
@@ -124,6 +138,8 @@ impl HeldRun {
 /// [`super::ContactColumns`]).
 struct OpeningColumns {
     operands: Operands,
+    /// Actual direction attempts, including a partially attempted population that refuses.
+    work: Cell<usize>,
 }
 
 impl ColumnLaw<ExecutedTick<'_>> for OpeningColumns {
@@ -137,6 +153,7 @@ impl ColumnLaw<ExecutedTick<'_>> for OpeningColumns {
         _coordinate: &usize,
         column: &EndChange,
     ) -> Result<EndChange, HnnError> {
+        self.work.set(self.work.get().checked_add(1).ok_or(HnnError::CountOverflow)?);
         crate::hnn::prediction::physical_signed_tick_driven(
             &self.operands, column, tick.clock, None, tick.recorded,
         )
@@ -367,9 +384,16 @@ impl HeldContactVariation {
         phases: &ReceivingPhases,
         budget: StationResponseBudget,
     ) -> Result<(Self, HeldRun), HnnError> {
-        self.run_with_station_response_with(word, opened, phases, budget, |word, hook| {
-            word.run_live(phases.junction_steps(), hook)
-        })
+        let completed = self.run_with_station_response_preserving(word, opened, phases, budget)?;
+        Ok((completed.next, completed.response?))
+    }
+
+    pub(crate) fn run_with_station_response_preserving(
+        &self, word: &mut Word<'_>, opened: &[EndChange], phases: &ReceivingPhases,
+        budget: StationResponseBudget,
+    ) -> Result<CompletedStationPassage, HnnError> {
+        self.run_with_station_response_with(word, opened, phases, budget, |word, hook|
+            word.run_live(phases.junction_steps(), hook))
     }
 
     /// The same receiving observation and total/held columns beside actual recording pressures.
@@ -383,6 +407,15 @@ impl HeldContactVariation {
         wave: &crate::hnn::wave::MatchedWave,
         from: usize,
     ) -> Result<(Self, HeldRun), HnnError> {
+        let completed = self.run_recorded_with_station_response_preserving(word, opened,
+            phases, budget, wave, from)?;
+        Ok((completed.next, completed.response?))
+    }
+
+    pub(crate) fn run_recorded_with_station_response_preserving(
+        &self, word: &mut Word<'_>, opened: &[EndChange], phases: &ReceivingPhases,
+        budget: StationResponseBudget, wave: &crate::hnn::wave::MatchedWave, from: usize,
+    ) -> Result<CompletedStationPassage, HnnError> {
         let end = from.checked_add(phases.junction_steps()).ok_or(HnnError::CountOverflow)?;
         if end > wave.samples().len() || word.recording.is_none() {
             return refuse("a recorded station response consumes its actual bound pressure extent");
@@ -395,6 +428,44 @@ impl HeldContactVariation {
         })
     }
 
+    /// A declared matched free termination advances the same recorded conditional law without
+    /// constructing a pressure input or replaying a previous passage. Its boundary kind is bound
+    /// before the common execution issuance, separately from numerical zero incident amplitude.
+    pub(crate) fn run_recorded_free_with_station_response_preserving(
+        &self, word: &mut Word<'_>, opened: &[EndChange], phases: &ReceivingPhases,
+        budget: StationResponseBudget,
+    ) -> Result<CompletedStationPassage, HnnError> {
+        word.declare_recorded_free_termination()?;
+        self.run_with_station_response_with(word, opened, phases, budget, |word, hook| {
+            for _ in 0..phases.junction_steps() {
+                word.receive_recorded_free_with(Some(&mut *hook))?;
+            }
+            Ok(())
+        })
+    }
+
+    /// Chosen BEFORE any movement when only the transient observer is unadmitted. The same
+    /// executor advances native motion and J exactly once, reading its primal station anchors;
+    /// no opening-state population, matrix or comparison issuance is allocated or attempted.
+    /// Errors from the actual native/J executor remain outer errors, never observer fallback.
+    fn run_without_station_observer(
+        &self, word: &mut Word<'_>, opened: &[EndChange], phases: &ReceivingPhases,
+        refusal: HnnError,
+        execute: impl FnOnce(&mut Word<'_>, &mut TickHook<'_>) -> Result<(), HnnError>,
+    ) -> Result<CompletedStationPassage, HnnError> {
+        let mut station_anchors = Vec::with_capacity(phases.aperture());
+        let next = self.run_live_with(word, phases.junction_steps(), opened, |tick, _| {
+            if tick.index >= phases.first_epoch() && tick.index <= phases.last_epoch() {
+                station_anchors.push(tick.anchors.get(phases.ring()).cloned()
+                    .ok_or(HnnError::Unadmitted {
+                        reason: "the live tick reads its receiving ring's anchor",
+                    })?);
+            }
+            Ok(())
+        }, execute)?;
+        Ok(CompletedStationPassage { next, response: Err(refusal), station_anchors })
+    }
+
     fn run_with_station_response_with(
         &self,
         word: &mut Word<'_>,
@@ -402,8 +473,8 @@ impl HeldContactVariation {
         phases: &ReceivingPhases,
         budget: StationResponseBudget,
         execute: impl FnOnce(&mut Word<'_>, &mut TickHook<'_>) -> Result<(), HnnError>,
-    ) -> Result<(Self, HeldRun), HnnError> {
-        if word.ticks() != 0
+    ) -> Result<CompletedStationPassage, HnnError> {
+        if word.ticks() != 0 || word.station_execution_issuance().is_some()
             || phases.ring() >= word.field.rings().len()
             || word.field.first_epoch(phases.ring()) != Some(phases.first_epoch())
             || !phases.is_declared_restriction(word.field)?
@@ -449,14 +520,25 @@ impl HeldContactVariation {
         let parameters = self.coordinates().len();
         // The opening-state population: one homogeneous unit column per opening coordinate, counted
         // here and allocated only after the extent and column-tick admissions below.
+        if opened.is_empty() || opened != self.opened(word)?.as_slice() {
+            return refuse("a station observer consumes its actual full opening differential");
+        }
         let coordinates = values(&opened[0]).count();
+        // Native J must be admitted independently. An unavailable O/matrix observation cannot
+        // turn a native admission failure into a completed passage or silently clear J.
+        self.admit_ticks(phases.junction_steps())?;
         // Two matrices: the held total's `A(J)` and the opening state's `A(O)`.
         let extent = parameters
             .checked_add(coordinates)
-            .and_then(|n| n.checked_mul(rows))
-            .ok_or(HnnError::CountOverflow)?;
-        if extent > budget.ratios {
-            return refuse("the realized response exceeds its predeclared transient matrix extent");
+            .and_then(|n| n.checked_mul(rows));
+        match extent {
+            Some(extent) if extent <= budget.ratios => {}
+            Some(_) => return self.run_without_station_observer(word, opened, phases,
+                HnnError::Unadmitted {
+                    reason: "the realized response exceeds its predeclared transient matrix extent",
+                }, execute),
+            None => return self.run_without_station_observer(word, opened, phases,
+                HnnError::CountOverflow, execute),
         }
         // [definition; agent-inferred, October 12; the held comparison's live-columns record §3]
         // **The opening-state population** `O`: one unit column per coordinate of the Word's opening
@@ -469,12 +551,17 @@ impl HeldContactVariation {
         let both = parameters
             .checked_add(coordinates)
             .and_then(|n| n.checked_mul(steps))
-            .and_then(|n| n.checked_add(self.reading.column_ticks))
-            .ok_or(HnnError::CountOverflow)?;
-        if both > self.budget.column_ticks {
-            return refuse("the held and opening-state columns exceed their fixed column-tick budget");
+            .and_then(|n| n.checked_add(self.reading.column_ticks));
+        match both {
+            Some(both) if both <= self.budget.column_ticks => {}
+            Some(_) => return self.run_without_station_observer(word, opened, phases,
+                HnnError::Unadmitted {
+                    reason: "the held and opening-state columns exceed their fixed column-tick budget",
+                }, execute),
+            None => return self.run_without_station_observer(word, opened, phases,
+                HnnError::CountOverflow, execute),
         }
-        let law = OpeningColumns { operands: word.operands.clone().unsplit()? };
+        let law = OpeningColumns { operands: word.operands.clone().unsplit()?, work: Cell::new(0) };
         let mut opening_state =
             TickColumns::new((0..coordinates).collect(), unit_columns(&opened[0]))?;
         let mut entries = vec![vec![Rat::zero(); parameters]; rows];
@@ -493,13 +580,28 @@ impl HeldContactVariation {
         let diamond = Diamond::opened(field, phases, &support);
         let half_h = field.step() / integer(2);
         let mut sums: Vec<Option<[Rat; 3]>> = vec![None; field.contacts().len()];
+        let station_ticks = phases.epochs().map(|t|
+            opened_at.checked_add(t).ok_or(HnnError::CountOverflow))
+            .collect::<Result<Vec<_>, _>>()?;
+        let mut observer_error = None;
         // The common provenance owner captures THIS physical opening before movement. The
         // native Word installs it lazily, so a blind run does not allocate an observation
         // issuance. It names the actual opening state/remainders, not an empty ticket or a
         // context hash; the response's numerical law still comes from the live columns below.
         let execution = word.issue_station_execution(phases)?;
-        let mut next = self.run_live_with(word, steps, opened, |tick, columns| {
+        let next = self.run_live_with_observer_work(word, steps, opened, |tick, columns| {
             let t = tick.index;
+            // These are primal station readings, independently of the transient O/matrix
+            // observer's admission. A missing native anchor remains a physical-structure error.
+            if t >= phases.first_epoch() && t <= phases.last_epoch() {
+                station_anchors.push(tick.anchors.get(phases.ring()).cloned()
+                    .ok_or(HnnError::Unadmitted {
+                        reason: "the live tick reads its receiving ring's anchor",
+                    })?);
+            }
+            if observer_error.is_some() { return Ok(0); }
+            let work_before = law.work.get();
+            let observed = (|| -> Result<(), HnnError> {
             for (a, sum) in sums.iter_mut().enumerate() {
                 if !diamond.channel_window(field, a, t) {
                     continue;
@@ -529,30 +631,21 @@ impl HeldContactVariation {
                     }
                     Ok(())
                 };
-                station_anchors.push(
-                    tick.anchors
-                        .get(phases.ring())
-                        .cloned()
-                        .ok_or(HnnError::Unadmitted {
-                            reason: "the live tick reads its receiving ring's anchor",
-                        })?,
-                );
                 read_into(columns, &mut entries)?;
                 read_into(opening_state.columns(), &mut opening_rows)?;
             }
             opening_state.advance(&law, tick)?;
             Ok(())
+            })();
+            if let Err(error) = observed { observer_error = Some(error); }
+            // Charge even direction attempts preceding an O population refusal. Work stops
+            // after that refusal; the actual primal/J tick continues and admits this metadata.
+            Ok(law.work.get() - work_before)
         }, execute)?;
-        // The opening-state population's column-ticks join the held population's in the reading.
-        next.reading.column_ticks = next
-            .reading
-            .column_ticks
-            .checked_add(steps.checked_mul(coordinates).ok_or(HnnError::CountOverflow)?)
-            .ok_or(HnnError::CountOverflow)?;
-        // The opening population's work is retained integer metadata too. Charge its changed
-        // exact representation before issuing a response; `next` is detached from the admitted
-        // predecessor, so a ceiling refusal publishes no successor variation or HeldRun.
-        next.read_bits()?;
+        // All actual observer work has already joined J's admitted metadata in the live ticks.
+        // These remaining failures belong to the transient response, never to native/J replay.
+        let response = (|| -> Result<HeldRun, HnnError> {
+        if let Some(error) = observer_error { return Err(error); }
         let matrix = ExactRatMatrix::shaped(rows, parameters, entries)?;
         let opening = ExactRatMatrix::shaped(rows, coordinates, opening_rows)?;
         let mut matrix_bits = 0u64;
@@ -565,10 +658,6 @@ impl HeldContactVariation {
         if matrix_bits > budget.bits {
             return refuse("the realized response exceeds its predeclared exact matrix bit budget");
         }
-        let station_ticks = phases
-            .epochs()
-            .map(|t| opened_at.checked_add(t).ok_or(HnnError::CountOverflow))
-            .collect::<Result<Vec<_>, _>>()?;
         let window_energies = sums
             .into_iter()
             .enumerate()
@@ -588,18 +677,17 @@ impl HeldContactVariation {
             window_energies,
             opening,
         };
-        Ok((
-            next,
-            HeldRun {
+        Ok(HeldRun {
                 response,
                 execution,
                 rides,
-                station_anchors,
+                station_anchors: station_anchors.clone(),
                 producing: self.producing.clone(),
                 opened: opened.to_vec(),
                 recorded_input: word.recording.as_ref().map(|recording| recording.ticks.clone()),
-            },
-        ))
+            })
+        })();
+        Ok(CompletedStationPassage { next, response, station_anchors })
     }
 }
 
@@ -747,6 +835,136 @@ pub(super) mod tests {
         assert!(run.rides.binds(&different), "context/declaration identity alone is insufficient");
         assert!(run.binds(&produced, &opened));
         assert!(!run.binds(&different, &opened));
+    }
+
+    #[test]
+    fn a_postpassage_observer_refusal_preserves_actual_primal_recording_and_nonzero_j() {
+        let (field, theta, current) = fixture();
+        let loaded = ExactRatMatrix::identity(field.ring(0).width()).unwrap();
+        let theta = theta.with_ring_resonator(&field, 0, ResonatorMaterial::new(
+            loaded.clone(), loaded.scaled(&rat(1, 8)), loaded.scaled(&rat(1, 16)),
+            None).unwrap()).unwrap();
+        let source = Arc::new(SourceMoment::open(&field, &current));
+        let make = || {
+            let ops = Operands::at_cut(&field, &theta, &current).unwrap();
+            let storage = EndChange::rest(&field, &ops).storage;
+            let mut word = Word::on_operands(&field, ops, storage).unwrap();
+            word.admit_recording(0, 0, Some(Lattice::new(12))).unwrap();
+            let support = word.change().unwrap().support(&field);
+            word.native_source = Some((theta.clone(), current.clone(), source.clone(), support));
+            word
+        };
+        let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+        let steps = phases.junction_steps();
+        let mut successful = make();
+        let states = values(&successful.change().unwrap()).count();
+        let parameters = 12;
+        let held = HeldContactVariation::begin_on_word(&successful, VariationBudget {
+            ratios: (parameters * states).max((parameters + states) * phases.aperture() * 4),
+            bits: CAMPAIGN_ONE_BUDGET * (2 * steps) as u64,
+            column_ticks: (parameters + states) * 2 * steps,
+        }, ContactVariationAction::RealizedFactorTranslation).unwrap();
+        let opened = held.opened(&successful).unwrap();
+        let wave = MatchedWave::new(integer(2), integer(1), vec![rat(3, 8); 2 * steps]).unwrap();
+        let complete = held.run_recorded_with_station_response_preserving(&mut successful,
+            &opened, &phases, held.station_response_budget(), &wave, 0).unwrap();
+        let response_bits = complete.response.as_ref().unwrap().response().matrix_bits;
+        assert!(response_bits > 0);
+        let mut blind = make();
+        let mut blind_anchors = Vec::new();
+        let blind_j = held.run_recorded_live(&mut blind, &wave, 0, steps, &opened,
+            |tick, _| {
+                if tick.index >= phases.first_epoch() && tick.index <= phases.last_epoch() {
+                    blind_anchors.push(tick.anchors[phases.ring()].clone());
+                }
+                Ok(())
+            }).unwrap();
+        let mut refused_word = make();
+        let completed = held.run_recorded_with_station_response_preserving(&mut refused_word,
+            &opened, &phases, StationResponseBudget {
+                ratios: held.station_response_budget().ratios, bits: response_bits - 1,
+            }, &wave, 0).unwrap();
+        assert!(matches!(completed.response, Err(HnnError::Unadmitted {
+            reason: "the realized response exceeds its predeclared exact matrix bit budget",
+        })));
+        assert_eq!(refused_word.ticks(), steps, "the refused observer did not interrupt or replay motion");
+        assert_eq!(refused_word.reception_end().unwrap(), blind.reception_end().unwrap());
+        assert_eq!(refused_word.recording_carry().unwrap(), blind.recording_carry().unwrap());
+        assert_eq!(completed.station_anchors, blind_anchors);
+        assert_eq!(completed.next.columns(), blind_j.columns());
+        assert_eq!(completed.next.columns(), complete.next.columns());
+        assert_eq!(completed.next.reading, complete.next.reading);
+        assert_eq!(completed.next.reading.column_ticks - blind_j.reading.column_ticks, states * steps,
+            "every actually consumed observer direction remains charged");
+        assert!(completed.next.columns().iter().flat_map(values).any(|x| !x.is_zero()));
+        let carry = refused_word.reception_end().unwrap();
+        let recording = refused_word.recording_carry().unwrap();
+        assert!(completed.next.matches(&theta, &carry));
+        let nothing = carry.change.storage.iter().map(|wave| zeros(wave.len())).collect::<Vec<_>>();
+        let mut later = Word::continuing_recorded(&field, refused_word.operands.clone(),
+            &carry.change, &nothing, &recording).unwrap();
+        later.native_source = refused_word.native_source.clone();
+        let later_opening = completed.next.opened(&later).unwrap();
+        let later_j = completed.next.run_recorded_live(&mut later, &wave, steps, steps,
+            &later_opening, |_, _| Ok(())).unwrap();
+        assert_eq!(later.recording_carry().unwrap().ticks(), 2 * steps);
+        assert!(later_j.columns().iter().flat_map(values).any(|x| !x.is_zero()),
+            "completed J remains available to an actual later reception");
+
+        // An observer-only extent refusal selects ONE J-only passage before movement. There
+        // is no O work/issuance, but the actual admitted motion/J and anchors still arrive.
+        let mut preflight = make();
+        let preflight_complete = held.run_recorded_with_station_response_preserving(&mut preflight,
+            &opened, &phases, StationResponseBudget { ratios: 0, bits: 0 }, &wave, 0).unwrap();
+        assert!(matches!(preflight_complete.response, Err(HnnError::Unadmitted {
+            reason: "the realized response exceeds its predeclared transient matrix extent",
+        })));
+        assert_eq!(preflight.reception_end().unwrap(), blind.reception_end().unwrap());
+        assert_eq!(preflight.recording_carry().unwrap(), blind.recording_carry().unwrap());
+        assert_eq!(preflight_complete.next.columns(), blind_j.columns());
+        assert_eq!(preflight_complete.next.reading, blind_j.reading);
+        assert_eq!(preflight_complete.station_anchors, blind_anchors);
+        assert_eq!(preflight.ticks(), steps);
+        assert!(preflight.station_execution_issuance().is_none());
+
+        let mut j_only = held.clone();
+        j_only.budget.column_ticks = parameters * steps;
+        let mut no_o_word = make();
+        let no_o_complete = j_only.run_recorded_with_station_response_preserving(&mut no_o_word,
+            &opened, &phases, j_only.station_response_budget(), &wave, 0).unwrap();
+        assert!(matches!(no_o_complete.response, Err(HnnError::Unadmitted {
+            reason: "the held and opening-state columns exceed their fixed column-tick budget",
+        })));
+        assert_eq!(no_o_complete.next.columns(), blind_j.columns());
+        assert_eq!(no_o_complete.next.reading, blind_j.reading);
+        assert_eq!(no_o_complete.station_anchors, blind_anchors);
+        assert_eq!(no_o_word.reception_end().unwrap(), blind.reception_end().unwrap());
+        assert_eq!(no_o_word.recording_carry().unwrap(), blind.recording_carry().unwrap());
+        assert!(no_o_word.station_execution_issuance().is_none());
+
+        // A native opening/domain failure remains zero-motion, even when the observer is
+        // unavailable. No fallback may invent a complete differential from a truncated J.
+        let mut wrong_native = make();
+        let initial = wrong_native.reception_end().unwrap();
+        let initial_recording = wrong_native.recording_carry().unwrap();
+        assert!(held.run_recorded_with_station_response_preserving(&mut wrong_native,
+            &opened[..opened.len()-1], &phases, StationResponseBudget { ratios: 0, bits: 0 },
+            &wave, 0).is_err());
+        assert_eq!(wrong_native.reception_end().unwrap(), initial);
+        assert_eq!(wrong_native.recording_carry().unwrap(), initial_recording);
+        assert_eq!(wrong_native.ticks(), 0);
+
+        // Retained J admission remains an OUTER failure, independently of matrix rejection.
+        let mut limited = held.clone();
+        limited.budget.bits = limited.reading.retained_bits;
+        let mut invalid_j = make();
+        assert!(matches!(limited.run_recorded_with_station_response_preserving(&mut invalid_j,
+            &opened, &phases, limited.station_response_budget(), &wave, 0),
+            Err(HnnError::Unadmitted {
+                reason: "the held contact variation exceeded its fixed exact-bit budget",
+            })));
+        assert_eq!(limited.columns(), held.columns());
+        assert_eq!(limited.reading, held.reading);
     }
 
     #[test]

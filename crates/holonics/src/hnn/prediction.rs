@@ -2433,6 +2433,8 @@ pub(crate) fn physical_signed_tick_driven(
     forcing: Option<TickForcing<'_>>,
     absorbed: Option<usize>,
 ) -> Result<crate::hnn::word::EndChange, HnnError> {
+    // This return consumes linear images. The ordinary Word consumes the balanced wrappers
+    // of those same images; a material column does not consume its own quadratic receipts.
     let element_forcing = match forcing {
         Some(TickForcing::Element(ring, drive)) => Some((ring, drive)),
         _ => None,
@@ -2468,12 +2470,11 @@ pub(crate) fn physical_signed_tick_driven(
     let junctions = physical_signed_junctions(operands, state)?;
     let mut next = state.clone();
     for (ring, junction) in junctions.iter().enumerate() {
-        let mut drive = crate::hnn::propagation::element_step(
+        let mut drive = crate::hnn::propagation::element_image(
             &operands.rings()[ring],
             &junction.storage_wave,
             &junction.contrast,
-        )?
-        .next;
+        )?;
         if let Some((forced, forcing)) = element_forcing
             && forced == ring
         {
@@ -2527,7 +2528,7 @@ pub(crate) fn physical_signed_tick_driven(
                 .position(|&index| index == a)
                 .unwrap()]
         };
-        let passed = crate::hnn::propagation::transit(
+        let passed = crate::hnn::propagation::transit_image(
             contact,
             operands.step(),
             outgoing(from),
@@ -2539,6 +2540,118 @@ pub(crate) fn physical_signed_tick_driven(
         next.states[a] = [passed.displacement, passed.rate];
     }
     Ok(next)
+}
+
+#[cfg(test)]
+mod shared_image_tests {
+    use super::{physical_signed_junctions, physical_signed_tick_driven, physical_signed_tick_transpose};
+    use crate::hnn::{Constitution, Current, Field};
+    use crate::hnn::constitution::CAMPAIGN_ONE_BUDGET;
+    use crate::hnn::propagation::Operands;
+    use crate::hnn::ring::{PumpDeclaration, PumpStep, ResonatorMaterial};
+    use crate::hnn::tests::support::{contact, small_field};
+    use crate::hnn::wave::MatchedWave;
+    use crate::hnn::word::{EndChange, Word};
+    use crate::holon::parametron::Carrier;
+    use crate::ratio::linear::ExactRatMatrix;
+    use crate::ratio::linear::vector::dot;
+    use crate::ratio::{Rat, integer, rat};
+    use num_traits::Zero;
+
+    fn values(change: &EndChange) -> impl Iterator<Item=&Rat> {
+        change.storage.iter().flatten()
+            .chain(change.arrivals.iter().flatten().flatten())
+            .chain(change.states.iter().flatten().flatten())
+            .chain(change.resonators.iter().flatten().flatten().flatten())
+    }
+
+    fn values_mut(change: &mut EndChange) -> impl Iterator<Item=&mut Rat> {
+        change.storage.iter_mut().flatten()
+            .chain(change.arrivals.iter_mut().flatten().flatten())
+            .chain(change.states.iter_mut().flatten().flatten())
+            .chain(change.resonators.iter_mut().flatten().flatten().flatten())
+    }
+
+    fn filled(field: &Field, operands: &Operands, seed: i64, tick: usize) -> EndChange {
+        let mut shape = EndChange::rest(field, operands);
+        for (i, value) in values_mut(&mut shape).enumerate() {
+            *value = rat(((i as i64 + seed)*7)%19-9, 17);
+        }
+        for (g, resonator) in operands.resonators().iter().enumerate() {
+            shape.resonator_phases[g] = resonator.as_ref().map(|r|
+                r.phase_at(tick.saturating_sub(1)));
+        }
+        shape
+    }
+
+    // A recorded source with a free pumped receiver. Both ring and contact solves are
+    // the real nonexact charts, read as exact coefficients without transient splitting.
+    fn fixture() -> (Field, Operands) {
+        let field = small_field(&[2,3],vec![contact(0,1,2,0)],1);
+        let mut theta = Constitution::initial(&field,CAMPAIGN_ONE_BUDGET).unwrap();
+        for g in 0..2 {
+            let width = field.ring(g).width();
+            let identity = ExactRatMatrix::identity(width).unwrap();
+            let pump = (g==1).then(|| PumpDeclaration::new(rat(1,16),
+                Carrier::at(&rat(1,2)),PumpStep::Half).unwrap());
+            let material = ResonatorMaterial::new(identity.clone(),
+                identity.scaled(&rat(1,4)),identity.scaled(&rat(1,16)),pump).unwrap();
+            theta = theta.with_ring_resonator(&field,g,material).unwrap();
+        }
+        let mut operands = Operands::at_cut(&field,&theta,&Current::at_rest(&field)).unwrap();
+        assert!(operands.rings().iter().any(|r| r.chart().is_some_and(|c| !c.certificate.is_zero())),
+            "the fixture must exercise executed charts, not just exact inverses");
+        operands.exact_resonator(0).unwrap();
+        (field,operands.unsplit().unwrap())
+    }
+
+    #[test]
+    fn image_only_tick_pairs_with_the_independent_transposed_executed_operator() {
+        let (field,operands) = fixture();
+        let pairing = |a: &EndChange,b: &EndChange| values(a).zip(values(b))
+            .map(|(a,b)| a*b).sum::<Rat>();
+        for tick in [0,1] {
+            let chi = filled(&field,&operands,3,tick);
+            let lambda = filled(&field,&operands,11,tick);
+            let anchor_covector = vec![rat(2,7);field.ring(1).width()];
+            let junctions = physical_signed_junctions(&operands,&chi).unwrap();
+            for absorbed in [None,Some(0)] {
+                let moved = physical_signed_tick_driven(&operands,&chi,tick,None,absorbed).unwrap();
+                let (back,_) = physical_signed_tick_transpose(&operands,&lambda,tick,
+                    absorbed,Some((1,&anchor_covector))).unwrap();
+                assert_eq!(pairing(&lambda,&moved)+dot(&anchor_covector,&junctions[1].anchor),
+                    pairing(&back,&chi),"actual phase {tick}, recorded termination {absorbed:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn image_only_recorded_tick_preserves_the_balanced_primal_difference() {
+        let (field,operands) = fixture();
+        let imposed = field.rings().iter().map(|r|vec![Rat::zero();r.width()]).collect::<Vec<_>>();
+        let wave = MatchedWave::new(operands.rings()[0].admittance().clone(),
+            operands.step().clone(),vec![rat(3,5)]).unwrap();
+        for tick in [0,1] {
+            let base = filled(&field,&operands,5,tick);
+            let mut chi = filled(&field,&operands,13,tick);
+            for value in chi.resonators[0].iter_mut().flatten().flatten() { *value=Rat::zero(); }
+            let mut perturbed = base.clone();
+            for (value,delta) in values_mut(&mut perturbed).zip(values(&chi)) { *value += delta; }
+            let execute = |point: &EndChange| {
+                let mut word = Word::continuing(&field,operands.clone(),point,&imposed,tick).unwrap();
+                word.admit_recording(0,0,None).unwrap();
+                word.receive_recorded(&wave,0).unwrap();
+                assert!(word.field_record().closes(),"the actual primal balance remains consumed");
+                word.change().unwrap()
+            };
+            let before = execute(&base);
+            let mut difference = execute(&perturbed);
+            for (value,base) in values_mut(&mut difference).zip(values(&before)) { *value -= base; }
+            let predicted = physical_signed_tick_driven(&operands,&chi,tick,None,Some(0)).unwrap();
+            assert_eq!(difference,predicted,"same pressure and recording state; free pump phase {tick}");
+            assert!(values(&predicted).any(|x|!x.is_zero()),"a nonzero material direction is exercised");
+        }
+    }
 }
 
 /// [definition; agent-inferred, October 12; the ring columns record §5g] **The covectors one
@@ -3358,12 +3471,11 @@ fn physical_tick_radius(
             &[&junction.storage_wave, &junction.contrast],
             operands.rings()[ring].width(),
             |basis| {
-                Ok(crate::hnn::propagation::element_step(
+                crate::hnn::propagation::element_image(
                     &operands.rings()[ring],
                     &basis[0],
                     &basis[1],
-                )?
-                .next)
+                )
             },
         )?;
         let Some(resonator) = &operands.resonators()[ring] else {
@@ -3446,7 +3558,7 @@ fn physical_tick_radius(
         let n_to = inputs[1].len();
         let n_state = contact.width();
         let image = physical_linear_radius(&inputs, n_from + n_to + 2 * n_state, |basis| {
-            let passed = crate::hnn::propagation::transit(
+            let passed = crate::hnn::propagation::transit_image(
                 contact, h, &basis[0], &basis[1], &basis[2], &basis[3],
             )?;
             Ok([

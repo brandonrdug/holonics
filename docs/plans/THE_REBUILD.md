@@ -252,13 +252,22 @@ The separate packet-region checkpoint `423a8ee` binds actual pre-execution Word/
 issuance and sparse return, with 55 affected-law tests and check/lints/77 doctests at one
 source extent. PacketInput advances only actual consumed prefixes. Whole intake after
 material-publication refusal is covered; rich response-production and standalone projection
-failures remain outside this checkpoint's intake guarantee. The example compares its first
-real region and independently ingests the suffix as NoScore. Complete comparison coverage
-requires subsequent declared free response Words and their present-source/observer-preservation
-join; FreeTermination and PresentArc are excluded here. No padded pressure, cloned station
-rows or inferred phoneme timing supplies those Words. The preserved full-field cost prefix
-stopped incomplete at 34 supplied samples; its restart and later image/performance work have
-separate acceptance. Broad exposure, full comparison coverage and useful output remain open.
+failures remain outside this checkpoint's intake guarantee. At that pin the example compares its first
+real region and independently ingests the suffix as NoScore. That seal excludes FreeTermination/PresentArc and the later observer-preservation join.
+
+The separate `66b10d7` checkpoint now accepts actual still-bound FreeTermination Words, atomic
+EnteredId/PresentArc publication and observer-only refusal preserving one admitted J passage
+with NoScore. Distinct original target regions answer newly executed actual Words, including
+sparse tails; information intake remains independent of comparison/material outcomes. Native/J
+failures remain outer and unsupported ingress retains its suffix. The scoped v13 groups and
+v14 corrected fixture/gate on byte-identical production supply native acceptance; no unique total is inferred from
+overlapping groups. The finite complete-comparison horizon is supervised, not autonomous
+stopping or a guarantee that every update lands. Exact element/contact image sharing preserves
+its numerical operator, without a measured speedup claim. Complete the matched 32-Word C4
+cost read on the sole producer lane, then the new whole-library regression; these are separate
+from this bounded join. C3 at accepted `8f787165` completed 64 samples in 150657932955 ns,
+peak 239222784 bytes. The earlier incomplete cost prefix and restart remain preserved.
+Broad grounding, useful output, active-J cold and the #62 formal composition remain open.
 
 [definition; agreed by Claude and Epime, October 9, and recorded in #63] The open work runs in this
 dependency order: the helical code #386 with the owed statements it needs in #62, then the HNN's

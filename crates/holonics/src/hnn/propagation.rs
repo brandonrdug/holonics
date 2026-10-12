@@ -1510,17 +1510,26 @@ fn sup(vector: &[Rat]) -> Rat {
         .unwrap_or_else(Rat::zero)
 }
 
+struct ElementImage {
+    next: Vec<Rat>,
+    driven: Option<Vec<Rat>>,
+    operand: Vec<Rat>,
+}
+
 /// **The ring element's Cayley step with the contrast port inside the midpoint**:
 /// `(I − ½K)s′ = (I + ½K)b + W_c c`, solved as `s′ = (I − ½K)⁻¹(2b + W_c c) − b` through the
 /// executed solve, so `½|s′|² − ½|b|² = ⟨x̄, W_s x̄⟩ + ⟨x̄, W_c c⟩ + ⟨x̄, e⟩` exactly (Lean
 /// `HNN/Word.reaction_stage_balance` over `Holon/Cayley.drive_balance`, with `e = 0` for the exact
 /// law); with `W_s = W_c = 0` the exact law is an isometry (`reaction_stage_isometry`) and a chart
 /// moves the energy by at most its certificate's bound (`HNN/LatticeWord.cayley_chart_energy`).
-pub fn element_step(
+/// The shared executed linear image and its borrowed balance operands. Computing an image
+/// does not compute a quadratic reading of the image: the physical receipt below does that
+/// when consumed. Material directions use this same image, not a second state law.
+fn element_image_parts(
     ring: &RingOperands,
     wave: &[Rat],
     contrast: &[Rat],
-) -> Result<ElementStep, HnnError> {
+) -> Result<ElementImage, HnnError> {
     if wave.len() != ring.width() || contrast.len() != ring.width() {
         return Err(HnnError::Shape {
             what: "element waves",
@@ -1534,6 +1543,28 @@ pub fn element_step(
         None => scale(&integer(2), wave),
     };
     let next = sub(&ring.solve.apply(&operand)?, wave);
+    Ok(ElementImage { next, driven, operand })
+}
+
+/// `s′ = X̂(2b + W_c c) − b` through the actual executed solve, with the same shape
+/// admission as [`element_step`]. A tangent or coordinate-box reader consumes only this
+/// image; the ordinary physical Word still consumes the full balance below.
+pub(crate) fn element_image(
+    ring: &RingOperands,
+    wave: &[Rat],
+    contrast: &[Rat],
+) -> Result<Vec<Rat>, HnnError> {
+    Ok(element_image_parts(ring, wave, contrast)?.next)
+}
+
+/// The shared executed element image with its midpoint power, chart defect and bound.
+/// `½|s′|² − ½|b|² = resist + drive + defect` remains the physical Word's receipt.
+pub fn element_step(
+    ring: &RingOperands,
+    wave: &[Rat],
+    contrast: &[Rat],
+) -> Result<ElementStep, HnnError> {
+    let ElementImage { next, driven, operand } = element_image_parts(ring, wave, contrast)?;
     let midpoint = scale(&rat(1, 2), &add(wave, &next));
     let resist = quadratic(&ring.passive_rows, &midpoint);
     let drive = match &driven {
@@ -1604,6 +1635,29 @@ pub struct Transit {
     pub dissipation: Rat,
     pub channel_in: (Vec<Rat>, Vec<Rat>),
     pub channel_out: (Vec<Rat>, Vec<Rat>),
+}
+
+/// The same executed transit's image, before any physical quadratic reading. This is
+/// consumed by the conditional material tick and by the balanced transit wrappers.
+pub(crate) struct TransitImage {
+    pub(crate) arrive_from: Vec<Rat>,
+    pub(crate) arrive_to: Vec<Rat>,
+    pub(crate) displacement: Vec<Rat>,
+    pub(crate) rate: Vec<Rat>,
+    pub(crate) midpoint: Vec<Rat>,
+    channel_in: (Vec<Rat>, Vec<Rat>),
+    channel_out: (Vec<Rat>, Vec<Rat>),
+}
+
+impl TransitImage {
+    fn balanced(self, contact: &ContactOperands, step: &Rat) -> Transit {
+        let dissipation = step * quadratic(&contact.dissipation_rows, &self.midpoint);
+        Transit {
+            arrive_from: self.arrive_from, arrive_to: self.arrive_to,
+            displacement: self.displacement, rate: self.rate, midpoint: self.midpoint,
+            dissipation, channel_in: self.channel_in, channel_out: self.channel_out,
+        }
+    }
 }
 
 /// The channel's waves `α_g = ι_gᵀ o_(g→a)`, `α_h = ι_hᵀ o_(h→a)`.
@@ -1684,9 +1738,22 @@ pub fn transit_update(
     displacement: &[Rat],
     rate: &[Rat],
 ) -> Transit {
+    transit_update_image(contact, step, solved, outgoing_from, outgoing_to, displacement, rate)
+        .balanced(contact, step)
+}
+
+fn transit_update_image(
+    contact: &ContactOperands,
+    step: &Rat,
+    solved: &[Rat],
+    outgoing_from: &[Rat],
+    outgoing_to: &[Rat],
+    displacement: &[Rat],
+    rate: &[Rat],
+) -> TransitImage {
     let (alpha_from, alpha_to) = channel_waves(contact, outgoing_from, outgoing_to);
     let (select_from, select_to) = &contact.selection;
-    let mut passed = channel_update(
+    let mut passed = channel_update_image(
         contact,
         step,
         solved,
@@ -1721,6 +1788,19 @@ fn channel_update(
     displacement: &[Rat],
     rate: &[Rat],
 ) -> Transit {
+    channel_update_image(contact, step, solved, alpha_from, alpha_to, displacement, rate)
+        .balanced(contact, step)
+}
+
+fn channel_update_image(
+    contact: &ContactOperands,
+    step: &Rat,
+    solved: &[Rat],
+    alpha_from: Vec<Rat>,
+    alpha_to: Vec<Rat>,
+    displacement: &[Rat],
+    rate: &[Rat],
+) -> TransitImage {
     let h = step;
     let midpoint = scale(&(&contact.conductance / (integer(2) * h)), solved);
     let next_rate = sub(&scale(&integer(2), &midpoint), rate);
@@ -1728,14 +1808,12 @@ fn channel_update(
     let exchange = scale(&h.recip(), solved);
     let out_from = sub(&alpha_from, &exchange);
     let out_to = add(&alpha_to, &exchange);
-    let dissipation = h * quadratic(&contact.dissipation_rows, &midpoint);
-    Transit {
+    TransitImage {
         arrive_from: out_from.clone(),
         arrive_to: out_to.clone(),
         displacement: next_displacement,
         rate: next_rate,
         midpoint,
-        dissipation,
         channel_in: (alpha_from, alpha_to),
         channel_out: (out_from, out_to),
     }
@@ -1746,6 +1824,7 @@ fn channel_update(
 /// producing tick. This promotes the contact equation of the independent tangent control.
 /// `M dω = h(dα_g-dα_h)+2C dw-hK du+2dC(w-ω)-h dD ω-h dK(u+hω/2)`.
 /// The same executed solve/update owns the homogeneous and forced parts. No inverse is rebuilt.
+/// Its consumers read the material-direction image, not that direction's unconsumed dissipation.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn transit_variation(
     contact: &ContactOperands,
@@ -1758,7 +1837,7 @@ pub(crate) fn transit_variation(
     primal_rate: &[Rat],
     primal_midpoint: &[Rat],
     forms: &[ExactRatMatrix; 3],
-) -> Result<Transit, HnnError> {
+) -> Result<TransitImage, HnnError> {
     let mut right = transit_right(contact, step, outgoing_from, outgoing_to,
         displacement, rate);
     let [dc, dk, dd] = forms;
@@ -1767,7 +1846,7 @@ pub(crate) fn transit_variation(
     right = sub(&right, &scale(step, &dk.apply(&add(primal_displacement,
         &scale(&(step / integer(2)), primal_midpoint)))?));
     let solved = contact.solve.apply(&right)?;
-    Ok(transit_update(contact, step, &solved, outgoing_from, outgoing_to, displacement, rate))
+    Ok(transit_update_image(contact, step, &solved, outgoing_from, outgoing_to, displacement, rate))
 }
 
 /// [definition; agent-inferred, October 12; the ring columns record §5g] **The covectors a transit
@@ -1875,6 +1954,20 @@ pub fn transit(
     displacement: &[Rat],
     rate: &[Rat],
 ) -> Result<Transit, HnnError> {
+    Ok(transit_image(contact, step, outgoing_from, outgoing_to, displacement, rate)?
+        .balanced(contact, step))
+}
+
+/// The same native solve/update as [`transit`], without an unconsumed quadratic receipt.
+/// The caller's producing shapes, selections, conductance and hop remain unchanged.
+pub(crate) fn transit_image(
+    contact: &ContactOperands,
+    step: &Rat,
+    outgoing_from: &[Rat],
+    outgoing_to: &[Rat],
+    displacement: &[Rat],
+    rate: &[Rat],
+) -> Result<TransitImage, HnnError> {
     let (_, solved) = transit_solve(
         contact,
         step,
@@ -1883,7 +1976,7 @@ pub fn transit(
         displacement,
         rate,
     )?;
-    Ok(transit_update(
+    Ok(transit_update_image(
         contact,
         step,
         &solved,

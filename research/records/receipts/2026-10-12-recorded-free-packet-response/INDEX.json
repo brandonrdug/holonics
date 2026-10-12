@@ -1,0 +1,69 @@
+{
+  "files": {
+    "README.md": {
+      "bytes": 4146,
+      "sha256": "00fb67aa6e7c945fb05fed52a8c3b7c481fda585634ace2cfa4b54bf4ac6f8d1"
+    },
+    "REVIEW_SCOPE.json": {
+      "bytes": 1373,
+      "sha256": "933024e38550b7a6a791698dbfd2479f950c92dc09949c0bc3e6f8524b768054"
+    },
+    "STATIC_V12.json": {
+      "bytes": 529,
+      "sha256": "18ef88cabeac08beed152a1b18ab24e4ca2a79c53112eb8b9106cdb348734e07"
+    },
+    "VERIFIED_SOURCE.json": {
+      "bytes": 48001,
+      "sha256": "8bbd410fc9c08391ad06408a6bfc426ee933f827ade5b8dc884dc2a4ee5e564d"
+    },
+    "packet-free-v13/CONFIG.json": {
+      "bytes": 405,
+      "sha256": "bc4faf0fe7d99b443e6352d29cc8a3425b7ffdb6d2386fbe4b14f51f28ec924b"
+    },
+    "packet-free-v13/PIN.json": {
+      "bytes": 48135,
+      "sha256": "0d9ef68f22e74849057775eef12680674555044536d551d18bced7ad90ccadf1"
+    },
+    "packet-free-v13/RESULT.json": {
+      "bytes": 802,
+      "sha256": "0af50222d2c394e02db224e54eeadd387be5fbb93de18c251943688623dd66ac"
+    },
+    "packet-free-v13/check.log": {
+      "bytes": 77354,
+      "sha256": "250a9c3cf854daee7e5678aae7740adb35f5c16cb17e0435116d38ee4a16917c"
+    },
+    "packet-free-v13/commands.py": {
+      "bytes": 844,
+      "sha256": "835e3a9367e90a2592014f13bb3a698c01e2f3273586983efb013fc07ec4d47d"
+    },
+    "packet-free-v13/run.py": {
+      "bytes": 2139,
+      "sha256": "35a09acd2068c0d7d64f75620e606eb013af39bd7c617f232da225c76fb27202"
+    },
+    "packet-free-v14/CONFIG.json": {
+      "bytes": 480,
+      "sha256": "23860c0375be4aedc14a954eb30c0bbd9bbeba6094b82a84f930e6f1dfe68a60"
+    },
+    "packet-free-v14/PIN.json": {
+      "bytes": 48210,
+      "sha256": "9d1bd33244a1d4bf47a0873d10f526266001214512318573a212a801c7e1a013"
+    },
+    "packet-free-v14/RESULT.json": {
+      "bytes": 874,
+      "sha256": "2c71d0c9e3dcfd558f86821e505b2ccc1e6fd3039c4fc3b91613f585b1d343f5"
+    },
+    "packet-free-v14/check.log": {
+      "bytes": 1375388,
+      "sha256": "70da0431b4703c5d1d4add013bd37663da35f84bbcfa54f5974dd4af8c0a08d5"
+    },
+    "packet-free-v14/commands.py": {
+      "bytes": 467,
+      "sha256": "3d923c338f6b3af21a740444666dd0570f73ed7756252d72287d5b45df14a54a"
+    },
+    "packet-free-v14/run.py": {
+      "bytes": 2139,
+      "sha256": "35a09acd2068c0d7d64f75620e606eb013af39bd7c617f232da225c76fb27202"
+    }
+  },
+  "scope": "complete sanitized authored source/build/run receipts; raw private data and input binding excluded"
+}

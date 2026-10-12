@@ -25,7 +25,13 @@ pub struct ForgottenReceivingResponse {
     pub linearization: Option<crate::hnn::word::variation::ContactLinearization>,
     /// The native imposed-source continuation that is ended at the same boundary.
     /// The source moment itself remains in the ordinary passage owners.
-    pub source: Option<(MomentId, Current)>,
+    pub source: Option<ForgottenRecordedSource>,
+}
+
+#[derive(Clone, Debug)]
+pub enum ForgottenRecordedSource {
+    Entered { moment: MomentId, current: Current },
+    Present { moment: Arc<SourceMoment>, current: Current },
 }
 
 impl Resident {
@@ -280,7 +286,12 @@ impl Resident {
             });
         }
         let variation = self.held_contact_variation.take();
-        let source = self.recorded_source.take().map(|binding| (binding.moment, binding.current));
+        let source = self.recorded_source.take().map(|binding| match binding {
+            ingress::RecordedSourceBinding::EnteredId { moment, current } =>
+                ForgottenRecordedSource::Entered { moment, current },
+            ingress::RecordedSourceBinding::PresentArc { moment, current } =>
+                ForgottenRecordedSource::Present { moment, current },
+        });
         Ok(ForgottenReceivingResponse {
             chart: self.receiving_chart.take(),
             variation: variation.as_ref().map(|held| held.reading().clone()),
@@ -383,6 +394,7 @@ impl Resident {
         chart: &Encoded,
         recording: crate::hnn::word::RecordingCarry,
         variation: Option<crate::hnn::word::variation::HeldContactVariation>,
+        source: crate::hnn::word::continuation::RecordedSourceOperand,
     ) -> Result<(), HnnError> {
         self.admit_recorded_contact_current()?;
         let next = material.as_ref().unwrap_or(&self.constitution);
@@ -417,9 +429,11 @@ impl Resident {
                 reason: "recorded publication keeps the actual port state in the joined current",
             });
         }
+        let source = self.prepare_recorded_source_publication(source, next, &recording, &point.configuration)?;
         self.publish_reception_with_variation_kind(material, point, charts, error, chart,
             variation, false, true)?;
         self.recording = Some(recording);
+        self.recorded_source = Some(source);
         Ok(())
     }
 

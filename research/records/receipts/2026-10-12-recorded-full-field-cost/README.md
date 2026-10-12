@@ -50,3 +50,19 @@ actual image/update beneath the ordinary balance receipt can remove that unconsu
 without changing the executed operator. It requires its own numerical/transpose/work witnesses
 and cost read. Bounded J centers with outward error radii are a separate possible relation; existing
 primal error boxes alone do not certify a material differential or its applied deposition.
+
+## Full requested read completed
+
+C3 restarts the same accepted8f native library, declaration and private64-sample input binding,
+removing only estimate-based unit/cold/allocation aborts. Those are telemetry; real native guards,
+8GiB/no-swap reservation and overall300000000000ns guard remain. The observed largest per-Word
+increment371786484ns yielded an inferred32-Word cost164565930972ns before launch. Active J had not
+been saved, so the prior41881413297ns prefix and new19255815779ns release build are explicit costs.
+
+All32 Words/64 samples/6144 J column ticks completed in150657932955ns. Cgroup peak239222784bytes,
+VmHWM208528KiB/finalVmRSS98528KiB, no OOM. FinalJ coordinate bits98934518/total98965975; maximum
+numerator3824bits and denominator3827bits. Final two-sample native Word10293599142ns. Wall over
+inferred projection is150657932955/164565930972. Comparisons/material publications remain zero.
+This measures the current exact-J path's growth; it does not establish an intrinsic representation
+lower bound or a speedup from the later image-only change. A matched optimized read follows on
+its reviewed source; no timing estimate alone terminates that read.

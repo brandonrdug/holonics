@@ -5,6 +5,7 @@
 use std::convert::Infallible;
 use std::num::NonZeroUsize;
 use num_bigint::BigInt;
+use num_traits::Zero;
 
 use holonics::compression::landmark::context::{BaseMeasure, StopPrior};
 use holonics::geometry::{RatVec3, screw::ScrewGenerator};
@@ -19,8 +20,8 @@ use holonics::hnn::receiving::ReceivingPhases;
 use holonics::hnn::ratio::{PacketPhaseCursor, target_phases};
 use holonics::hnn::reference::{RecordingDeclaration, Reference};
 use holonics::hnn::ring::ResonatorMaterial;
-use holonics::hnn::wave::input::{ExactChunkSource, InputError, MatchedInput, PacketInput};
-use holonics::hnn::word::EndChange;
+use holonics::hnn::wave::input::{ExactChunkSource, InputError, MatchedFreeTermination, MatchedInput, PacketInput};
+use holonics::hnn::word::{EndChange, RecordingInputKind};
 use holonics::hnn::word::variation::VariationBudget;
 use holonics::hnn::{Constitution, Current, Field, FieldDeclaration, RingDeclaration};
 use holonics::ratio::linear::ExactRatMatrix;
@@ -301,8 +302,11 @@ fn whole_native_packet_intake_is_independent_of_no_score_and_backing_partitions(
         }, "same-actual-pressure".into(), recording, integer(2), field.step().clone(), 0,
             NonZeroUsize::new(4*steps).unwrap()).unwrap();
         for word in 0..2 {
-            pressure.receive_recorded_contact_blind(&mut medium, &empty, &receiver,
-                (word == 0).then_some(allowance)).unwrap();
+            if word == 0 {
+                pressure.receive_recorded_contact_blind(&mut medium, &empty, &receiver, Some(allowance)).unwrap();
+            } else {
+                pressure.receive_recorded_contact_continuing_blind(&mut medium, &empty, &receiver).unwrap();
+            }
         }
         let delivery_frame = medium.current().clone();
         let before_words = medium.resident().held_contact_variation().unwrap().reading().words;
@@ -369,7 +373,7 @@ fn native_whole_intake_after_material_publication_refusal_still_consumes_every_c
         NonZeroUsize::new(3*steps).unwrap()).unwrap();
     pressure.receive_recorded_contact_blind(&mut medium, &empty, &receiver, Some(allowance)).unwrap();
     let mut projection = PacketPhaseCursor::open(&field, &packet, medium.current(), &receiver).unwrap();
-    let returned = pressure.communicate_recorded_contact_region(&mut medium, &empty, &receiver, None,
+    let returned = pressure.communicate_recorded_contact_region_continuing(&mut medium, &empty, &receiver,
         |boundary| boundary.answer(projection.next_region(&field, boundary.scope().current(), &receiver)?.unwrap(),
             vec![true; receiver.aperture]).map(Some)).unwrap();
     assert!(returned.communication.held_comparison.as_ref().unwrap().is_some());
@@ -424,6 +428,141 @@ fn native_packet_carry_out_and_foreign_port_leave_explicit_unconsumed_suffix() {
 }
 
 #[test]
+fn whole_packet_response_uses_actual_pressure_then_free_words_without_backing_ack() {
+    let (field, theta, current, recording) = packet_fixture(u64::MAX);
+    let reference = Reference::new(4, u64::MAX);
+    let resident = reference.mount_with(&field, &current, theta.clone()).unwrap();
+    let mut medium = PhysicalReceiver::from_resident(&field, resident).unwrap();
+    let receiver = field.receivers()[0].clone();
+    let steps = medium.declared_contact_steps(&receiver).unwrap();
+    let allowance = contact_budget(&field, &theta, &current, 4);
+    let entrance = DrivenEntrance::found(&field, 1, BoundaryIncidence::declared(vec![0,1]).unwrap()).unwrap();
+    let packet = entrance.admit(&field, &[vec![1,0,1,1,0]]).unwrap().remove(0);
+    let empty = packet.part(0..0).unwrap();
+    let mut pressure = MatchedInput::new(Samples {
+        values: (0..2*steps).map(|tick| rat(tick as i64 % 3 + 1,7)).collect(), at: 0, backing_chunk: 1,
+    }, "actual-pressure-before-whole-response".into(), recording, integer(2), field.step().clone(), 0,
+        NonZeroUsize::new(2*steps).unwrap()).unwrap();
+    pressure.receive_recorded_contact_blind(&mut medium, &empty, &receiver, Some(allowance)).unwrap();
+    assert!(pressure.has_bound_source(&medium), "the actual present source needs no fake information intake");
+    let delivery_frame = medium.current().clone();
+    let mut cursor = PacketPhaseCursor::open(&field, &packet, &delivery_frame, &receiver).unwrap();
+    let mut phases = Vec::new();
+    let (first, second, tail) = {
+        let mut answer = |boundary: &holonics::hnn::physical::contact::RecordedRegionBoundary<'_, '_>| {
+            let region = cursor.next_region(&field, boundary.scope().current(), &receiver)?.unwrap();
+            phases.extend(region.observations().iter().filter_map(|target|
+                target.as_ref().map(|target| target.absolute_turn().clone())));
+            let mask = region.observations().iter().map(Option::is_some).collect();
+            boundary.answer(region, mask).map(Some)
+        };
+        let first = pressure.communicate_recorded_contact_region_continuing(&mut medium, &empty, &receiver,
+            &mut answer).unwrap();
+        let second = MatchedFreeTermination::communicate_recorded_contact_region(&mut medium, &empty,
+            &receiver, &mut answer).unwrap();
+        let tail = MatchedFreeTermination::communicate_recorded_contact_region(&mut medium, &empty,
+            &receiver, &mut answer).unwrap();
+        (first, second, tail)
+    };
+    assert_eq!(first.span.samples, steps..2*steps);
+    assert!(first.communication.observer_refusal.is_none());
+    assert_eq!(cursor.offset(), packet.len());
+    assert_eq!(pressure.offset(), 2*steps, "free Words neither fetch PCM nor ACK a backing span");
+    assert_eq!(pressure.buffered(), 0);
+    assert_eq!(medium.resident().recording().unwrap().ticks(), 4*steps);
+    assert_eq!(medium.resident().held_contact_variation().unwrap().reading().words, 4);
+    assert_eq!(medium.resident().moments().count(), 0, "no target entered any forward source");
+    let all = [&first.communication, &second.communication, &tail.communication];
+    let spans: Vec<_> = all.iter().map(|result|
+        result.region.as_ref().expect("an actual sealed region answered this Word").occurrences.clone()).collect();
+    assert_eq!(spans, vec![0..2, 2..4, 4..5]);
+    assert_eq!(tail.communication.region.as_ref().unwrap().observed, vec![true, false]);
+    assert_eq!(tail.communication.region.as_ref().unwrap().compared, vec![true, false]);
+    for (index, result) in all.iter().enumerate() {
+        let input = result.recorded_input.as_ref().unwrap();
+        assert_eq!(input.ticks, (index+1)*steps..(index+2)*steps);
+        if index > 0 {
+            assert_eq!(input.kind, RecordingInputKind::FreeTermination);
+            assert!(input.supplied_samples.is_none());
+        }
+        assert!(result.held_comparison.as_ref().unwrap().is_some());
+    }
+    assert!(all.iter().skip(1).any(|result|
+        result.held_comparison.as_ref().unwrap().as_ref().unwrap().total.iter().any(|x| !x.is_zero())),
+        "later free observations return through a nonzero reached contact differential");
+    let expected = target_phases(&field, delivery_frame.lift(), receiver.ring, &packet).unwrap();
+    let branch = Rat::from_integer(delivery_frame.winding(&field, receiver.ring).unwrap());
+    assert_eq!(phases, expected.phases.into_iter().map(|phase| &branch + phase).collect::<Vec<_>>(),
+        "three actual response Words use one original delivered phase passage including the sparse tail");
+    let mut information = PacketInput::new(&packet, "whole-actual-info-after-response".into(), None,
+        NonZeroUsize::new(2).unwrap()).unwrap();
+    while information.ingest_next(&mut medium).unwrap().is_some() {}
+    assert_eq!(information.offset(), packet.len());
+    assert_eq!(medium.resident().recording().unwrap().ticks(), 4*steps, "separate information ingress adds no pressure tick");
+}
+
+#[test]
+fn completed_free_observer_refusal_and_no_score_cannot_suppress_whole_information_intake() {
+    let (field, theta, current, recording) = packet_fixture(u64::MAX);
+    let reference = Reference::new(4, u64::MAX);
+    let resident = reference.mount_with(&field, &current, theta.clone()).unwrap();
+    let mut medium = PhysicalReceiver::from_resident(&field, resident).unwrap();
+    let receiver = field.receivers()[0].clone();
+    let steps = medium.declared_contact_steps(&receiver).unwrap();
+    let mut allowance = contact_budget(&field, &theta, &current, 2);
+    let shape = EndChange::rest(&field, &Operands::at_cut(&field, &theta, &current).unwrap());
+    let states = shape.storage.iter().flatten().count() + shape.arrivals.iter().flatten().flatten().count()
+        + shape.states.iter().flatten().flatten().count() + shape.resonators.iter().flatten().flatten().flatten().count();
+    let parameters: usize = (0..field.contacts().len()).map(|a|
+        [theta.contact_storage(a), theta.contact_stiffness(a), theta.contact_dissipation(a)]
+            .iter().map(|factor| factor.rows()*factor.columns()).sum::<usize>()).sum();
+    // This fixture's J matrix is wider than its observer matrix, so ratio extent admits both.
+    // Two actual J-only Words consume 2P*ticks. The second Word's observer additionally needs
+    // S*ticks, which this explicitly declared J-only work future does not admit.
+    allowance.ratios = states*parameters;
+    assert!(allowance.ratios >= (states+parameters)*2*field.alphabet()*receiver.aperture);
+    allowance.column_ticks = parameters*2*steps;
+    let entrance = DrivenEntrance::found(&field, 1, BoundaryIncidence::declared(vec![0,1]).unwrap()).unwrap();
+    let packet = entrance.admit(&field, &[vec![1,0,1,1,0]]).unwrap().remove(0);
+    let empty = packet.part(0..0).unwrap();
+    let mut pressure = MatchedInput::new(Samples { values: vec![rat(3,7); steps], at: 0, backing_chunk: 1 },
+        "limited-observer-actual-pressure".into(), recording, integer(2), field.step().clone(), 0,
+        NonZeroUsize::new(steps).unwrap()).unwrap();
+    pressure.receive_recorded_contact_blind(&mut medium, &empty, &receiver, Some(allowance)).unwrap();
+    let first_work = medium.resident().held_contact_variation().unwrap().reading().column_ticks;
+    assert_eq!(first_work, parameters*steps);
+    assert!(first_work+(parameters+states)*steps > allowance.column_ticks,
+        "the extra observer propagation exceeds the declared two-Word J-only work future");
+    let result = MatchedFreeTermination::communicate_recorded_contact_region(&mut medium, &empty,
+        &receiver, |_| panic!("an unadmitted observer cannot gate the actual counterpart delivery")).unwrap();
+    assert!(result.communication.observer_refusal.is_some());
+    assert!(result.communication.region.is_none());
+    assert_eq!(result.input.kind, RecordingInputKind::FreeTermination);
+    assert!(result.input.supplied_samples.is_none());
+    assert_eq!(pressure.offset(), steps);
+    assert_eq!(medium.resident().recording().unwrap().ticks(), 2*steps);
+    let reading = medium.resident().held_contact_variation().unwrap().reading();
+    assert_eq!(reading.column_ticks, allowance.column_ticks, "both admitted J-only Words complete");
+    let work_clock = (reading.words, reading.column_ticks, reading.next_tick);
+    let words = reading.words;
+    let mut no_score = PacketPhaseCursor::open(&field, &packet, medium.current(), &receiver).unwrap();
+    while no_score.next_region(&field, medium.current(), &receiver).unwrap().is_some() {}
+    assert_eq!(no_score.offset(), packet.len());
+    assert_eq!(medium.resident().held_contact_variation().unwrap().reading().words, words,
+        "NoScore projections make no additional Words");
+    let mut information = PacketInput::new(&packet, "actual-info-after-observer-refusal".into(), None,
+        NonZeroUsize::new(1).unwrap()).unwrap();
+    while information.ingest_next(&mut medium).unwrap().is_some() {}
+    assert_eq!(information.offset(), packet.len());
+    assert_eq!(medium.resident().moment(&information.moment().unwrap()).unwrap().cells(), packet.len() as u64);
+    assert_eq!(medium.resident().recording().unwrap().ticks(), 2*steps);
+    assert_eq!(medium.resident().held_contact_variation().unwrap().reading().words, words);
+    let reading = medium.resident().held_contact_variation().unwrap().reading();
+    assert_eq!((reading.words, reading.column_ticks, reading.next_tick), work_clock,
+        "whole zero-tick ingress transports J without changing its actual work/Word clocks");
+}
+
+#[test]
 fn full_tick_contact_admission_is_retryable_but_comparison_refusal_advances_the_published_span() {
     let (field, theta, current, recording) = fixture();
     let reference = Reference::new(4, u64::MAX);
@@ -450,7 +589,7 @@ fn full_tick_contact_admission_is_retryable_but_comparison_refusal_advances_the_
     assert!(first.communication.closes());
     assert_eq!(first.span.samples, 0..steps);
     assert_eq!(first.span.ticks, 0..steps, "the final hop is consumed, unlike phased forward_recorded");
-    let second = input.communicate_recorded_contact(&mut medium, &empty, &receiver, None, |_| {
+    let second = input.communicate_recorded_contact_continuing(&mut medium, &empty, &receiver, |_| {
         Some(ContactObservation { observed: packet.clone(), compared: vec![false; receiver.aperture] })
     }).unwrap();
     assert!(second.communication.held_comparison.is_err(), "an undeclared comparison partition is refused");
@@ -459,7 +598,7 @@ fn full_tick_contact_admission_is_retryable_but_comparison_refusal_advances_the_
     assert_eq!(second.span.ticks, steps..2 * steps);
     assert_eq!(input.offset(), 2 * steps, "the refused comparison still published its real blind passage");
     assert_eq!(input.buffered(), 0);
-    let third = input.communicate_recorded_contact(&mut medium, &empty, &receiver, None, |_| {
+    let third = input.communicate_recorded_contact_continuing(&mut medium, &empty, &receiver, |_| {
         Some(ContactObservation { observed: packet, compared: vec![true; receiver.aperture] })
     }).unwrap();
     let publication = third.communication.held_publication.as_ref().unwrap().as_ref()
@@ -492,7 +631,11 @@ fn full_tick_backing_chunks_and_an_explicitly_ended_future_remount_match() {
         let mut boundaries = Vec::new();
         for word in 0..4 {
             let begin = (word == 0 || word == 2).then_some(budget);
-            let returned = input.communicate_recorded_contact(&mut medium, &empty, &receiver, begin, |_| None).unwrap();
+            let returned = if input.has_bound_source(&medium) {
+                input.communicate_recorded_contact_continuing(&mut medium, &empty, &receiver, |_| None)
+            } else {
+                input.communicate_recorded_contact(&mut medium, &empty, &receiver, begin, |_| None)
+            }.unwrap();
             assert!(returned.communication.closes());
             assert_eq!(returned.span.samples, word * steps..(word + 1) * steps);
             boundaries.push(returned.communication.boundary);
@@ -570,12 +713,15 @@ fn blind_backing_chunks_preserve_the_actual_later_observed_response() {
             "blind-then-observed".into(), recording, port.admittance().clone(), port.hop().clone(), 0,
             NonZeroUsize::new(3 * steps).unwrap()).unwrap();
         for word in 0..2 {
-            let received = input.receive_recorded_contact_blind(&mut medium, &empty, &receiver,
-                (word == 0).then_some(budget)).unwrap();
+            let received = if word == 0 {
+                input.receive_recorded_contact_blind(&mut medium, &empty, &receiver, Some(budget))
+            } else {
+                input.receive_recorded_contact_continuing_blind(&mut medium, &empty, &receiver)
+            }.unwrap();
             assert!(received.reception.closes());
             assert_eq!(received.span.samples, word * steps..(word + 1) * steps);
         }
-        let observed = input.communicate_recorded_contact(&mut medium, &empty, &receiver, None,
+        let observed = input.communicate_recorded_contact_continuing(&mut medium, &empty, &receiver,
             |_| Some(ContactObservation { observed: packet, compared: vec![true; receiver.aperture] })).unwrap();
         assert_eq!(input.offset(), 3 * steps);
         let publication = observed.communication.held_publication.as_ref().unwrap().as_ref().unwrap();
