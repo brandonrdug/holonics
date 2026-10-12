@@ -6705,6 +6705,36 @@ impl Constitution {
     /// **A solve's difference power coefficient** `P = G/(2h) + ½(G/h)²‖C‖ + ⅛G²‖K‖` at a conductance
     /// `G` and storage norms `‖C‖`, `‖K‖` (Lean `Holon/Deposition.transit_difference_power`; a loaded
     /// resonator is the case `G = 2Y`).
+    /// [definition; agent-inferred, October 12] **The receiving map's certified spectral norm**
+    /// `‖R‖₂` at the certificate's face: the readout every gain of the certified step reads (module
+    /// header, "The tightened certificate"), and the held comparison's live covector ceilings read
+    /// (`hnn::word::variation`; the held comparison's live-columns record §3).
+    pub(crate) fn readout_base(&self, receiver: usize) -> Result<Rat, HnnError> {
+        let receiving = self
+            .rings
+            .get(receiver)
+            .and_then(|material| material.receiving.as_ref())
+            .ok_or(HnnError::MissingReceivingMap { ring: receiver })?;
+        let map = receiving.map();
+        Ok(ceiling(&spectral_norm(map.rows(), map.columns(), map.entries())))
+    }
+
+    /// [definition; agent-inferred, October 12] **Every contact's storage and stiffness factor Schur
+    /// pairs** `(‖X‖₁, ‖X‖_∞)` at the certificate's face: the bases a factor family's ray starts from
+    /// in the certified step, whose products at the ray's start are the C/K form bounds the loaded
+    /// finite gain reads (`word::finite_gain::FiniteContactSpans::read`).
+    pub(crate) fn channel_bases(&self) -> Vec<((Rat, Rat), (Rat, Rat))> {
+        self.contacts
+            .iter()
+            .map(|material| {
+                (
+                    ceilings(&schur_norms(&material.storage)),
+                    ceilings(&schur_norms(&material.stiffness)),
+                )
+            })
+            .collect()
+    }
+
     fn difference_power(&self, conductance: &Rat, storage: &Rat, stiffness: &Rat) -> Rat {
         let ratio = conductance / &self.hop;
         &ratio / Rat::from_integer(BigInt::from(2))
@@ -6838,16 +6868,8 @@ impl Constitution {
         }
         // `s`, the station score's curvature in its realified logits (module header).
         let score = rat(1, 2);
-        let receiving = self
-            .rings
-            .get(reach.receiver)
-            .and_then(|material| material.receiving.as_ref())
-            .ok_or(HnnError::MissingReceivingMap {
-                ring: reach.receiver,
-            })?;
         // The readout's certified spectral norm `‖R‖₂` (module header, "The tightened certificate").
-        let map = receiving.map();
-        let readout_base = ceiling(&spectral_norm(map.rows(), map.columns(), map.entries()));
+        let readout_base = self.readout_base(reach.receiver)?;
         // The pumped medium's reach (module header, "The pumped medium's reach"): each ring not
         // certified passive read by its Floquet bound (refused where its certificate is), the span
         // factors over the stations' spans, and the ring's own gain families held where their rays
@@ -6926,16 +6948,7 @@ impl Constitution {
             })
             .collect();
         // Each channel's storage and stiffness factors' Schur norms, at their ceilings.
-        let channel_base: Vec<((Rat, Rat), (Rat, Rat))> = self
-            .contacts
-            .iter()
-            .map(|material| {
-                (
-                    ceilings(&schur_norms(&material.storage)),
-                    ceilings(&schur_norms(&material.stiffness)),
-                )
-            })
-            .collect();
+        let channel_base = self.channel_bases();
         // Each loaded resonator's gains and its storage bases' Schur products.
         let resonator_base: Vec<Option<(Vec<Rat>, Rat, Rat)>> = self
             .rings

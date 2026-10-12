@@ -37,6 +37,104 @@ pub struct ContactStationResponse {
     pub matrix: ExactRatMatrix,
     pub matrix_bits: u64,
     rows_per_station: usize,
+    /// [definition; agent-inferred, October 12; the held comparison's live-columns record §3] **Each
+    /// contact's within-Word feature energies**, summed in the live tick over the ticks of its channel
+    /// window (`Diamond::channel_window`, decided at the opening): `[Σ|w − ω|², Σ|u + ½hω|², Σ|ω|²]`
+    /// from the tick's own executed state and midpoint, the terms the reverse reading summed. `None`
+    /// where the channel is not retained or no tick lies in its window: there the reverse reading
+    /// carried no factor step either.
+    pub window_energies: Vec<Option<[Rat; 3]>>,
+    /// [definition; agent-inferred, October 12; the held comparison's live-columns record §3] **The
+    /// opening state's station response** `A(O)`: the same rows from the opening-state population, one
+    /// homogeneous unit column per coordinate of the Word's opening (in [`super::values`] order),
+    /// advanced by the Word's own signed tick and no forcing. `A(O)ᵀg` is the comparison's opening
+    /// costate `μ_open`, read forward.
+    opening: ExactRatMatrix,
+}
+
+/// [definition; agent-inferred, October 12; the held comparison's live-columns record §4] **The held
+/// run's issued return**: what one Word's live run with the held and opening-state populations
+/// ([`HeldContactVariation::run_with_station_response`]) issues to that Word's own comparison
+/// ([`Word::compare_contacts_held`], which consumes it). It is neither `Clone` nor constructible
+/// outside this module, its response is readable but not writable, and it binds by identity: to the
+/// Word's source moment (the `Arc` the Word was opened on, never an equal one) and to the held
+/// population's opening columns it ran from. An exported [`ContactStationResponse`] is a reading of it,
+/// and confers nothing.
+#[derive(Debug)]
+pub struct HeldRun {
+    response: ContactStationResponse,
+    /// The Word's full producing context: its Field, exact operands (the producing material's values,
+    /// not only its commit), commit, current, the opening it was entered on and its source moment by
+    /// identity.
+    rides: super::super::continuation::Rides,
+    /// The producing constitution itself: its raw factors and receiving map, which the executed operands
+    /// do not determine (a factor `F` and `−F` give the same `C = FFᵀ`, and the receiving map is not an
+    /// operand).
+    producing: Constitution,
+    opened: Vec<EndChange>,
+}
+
+impl HeldRun {
+    /// The run's station response, as a reading.
+    pub fn response(&self) -> &ContactStationResponse {
+        &self.response
+    }
+
+    /// Whether this run is the live run of `word` from the held opening `opened`: the Word's execution
+    /// context (Field, exact operands, commit, current, opening and source moment by identity), its
+    /// clock, the same producing constitution as the Word's (raw factors and receiving map included),
+    /// and the same opening columns.
+    pub(super) fn binds(&self, word: &Word<'_>, opened: &[EndChange]) -> bool {
+        let Some((theta, _, _, _)) = &word.native_source else {
+            return false;
+        };
+        self.rides.binds(word)
+            && &self.producing == theta
+            && self.response.opened_at == word.opened_at()
+            && self.opened == opened
+    }
+}
+
+/// [definition; agent-inferred, October 12] **The opening-state column law**: the Word's own signed
+/// tick on a state column, with no material forcing (`O_(t+1) = T_t O_t`; the homogeneous part of
+/// [`super::ContactColumns`]).
+struct OpeningColumns;
+
+impl ColumnLaw<ExecutedTick<'_>> for OpeningColumns {
+    type Direction = usize;
+    type Column = EndChange;
+    type Error = HnnError;
+
+    fn transport(
+        &self,
+        tick: &ExecutedTick<'_>,
+        _coordinate: &usize,
+        column: &EndChange,
+    ) -> Result<EndChange, HnnError> {
+        crate::hnn::prediction::physical_signed_tick(tick.operands, column, tick.clock)
+    }
+}
+
+/// One unit column per coordinate of `shape`, in [`super::values`] order, in its pump frame.
+fn unit_columns(shape: &EndChange) -> Vec<EndChange> {
+    let zero = zeroed(shape);
+    let count = values(&zero).count();
+    (0..count)
+        .map(|i| {
+            let mut column = zero.clone();
+            let entry = column
+                .storage
+                .iter_mut()
+                .flatten()
+                .chain(column.arrivals.iter_mut().flatten().flatten())
+                .chain(column.states.iter_mut().flatten().flatten())
+                .chain(column.resonators.iter_mut().flatten().flatten().flatten())
+                .nth(i)
+                .expect("a coordinate of the shape");
+            *entry = Rat::from_integer(1.into());
+            column
+        })
+        .collect()
 }
 
 /// Exact sufficient enclosure of the squared norm in the declared coordinate metrics.
@@ -161,6 +259,25 @@ impl ContactStationResponse {
             .apply(&covector.logits().concat())?)
     }
 
+    /// [definition; agent-inferred, October 12] **The opening costate** `μ_open = A(O)ᵀg`: the same
+    /// receiving covector through the opening-state population's rows, one entry per opening
+    /// coordinate in [`super::values`] order. Its pairing with the held opening columns is the delayed
+    /// return, and [`Self::pullback`] less that pairing is the within-Word return.
+    pub fn opening_costate(&self, covector: &RatioCovector) -> Result<Vec<Rat>, HnnError> {
+        if covector.logits().len() != self.station_ticks.len()
+            || covector
+                .logits()
+                .iter()
+                .any(|x| x.len() != self.rows_per_station)
+        {
+            return refuse("the realized response and ratio use the same complete receiving chart");
+        }
+        Ok(self
+            .opening
+            .transpose()?
+            .apply(&covector.logits().concat())?)
+    }
+
     /// Independent forward-tangent/adjoint consuming square, checked exactly.
     pub fn check_pullback(&self, covector: &RatioCovector, total: &[Rat]) -> Result<(), HnnError> {
         if self.pullback(covector)? != total {
@@ -195,7 +312,7 @@ impl HeldContactVariation {
         opened: &[EndChange],
         phases: &ReceivingPhases,
         budget: StationResponseBudget,
-    ) -> Result<(Self, ContactStationResponse), HnnError> {
+    ) -> Result<(Self, HeldRun), HnnError> {
         if word.ticks() != 0
             || phases.ring() >= word.field.rings().len()
             || word.field.first_epoch(phases.ring()) != Some(phases.first_epoch())
@@ -207,6 +324,8 @@ impl HeldContactVariation {
         }
         let field = word.field;
         let opened_at = word.opened_at();
+        // The Word's full producing context, read at its unrun opening.
+        let rides = super::super::continuation::Rides::of(word)?;
         let (_, current, _, _) = word.native_source.as_ref().ok_or(HnnError::Unadmitted {
             reason: "a station response keeps its actual native producing material/current",
         })?;
@@ -238,39 +357,107 @@ impl HeldContactVariation {
             .checked_mul(rows_per_station)
             .ok_or(HnnError::CountOverflow)?;
         let parameters = self.coordinates().len();
-        let extent = rows
-            .checked_mul(parameters)
+        // The opening-state population: one homogeneous unit column per opening coordinate.
+        let basis = unit_columns(&opened[0]);
+        let coordinates = basis.len();
+        // Two matrices: the held total's `A(J)` and the opening state's `A(O)`.
+        let extent = parameters
+            .checked_add(coordinates)
+            .and_then(|n| n.checked_mul(rows))
             .ok_or(HnnError::CountOverflow)?;
         if extent > budget.ratios {
             return refuse("the realized response exceeds its predeclared transient matrix extent");
         }
+        // [definition; agent-inferred, October 12; the held comparison's live-columns record §3]
+        // **The opening-state population** `O`: one unit column per coordinate of the Word's opening
+        // (`O_0 = e_i`, `O_(t+1) = T_t O_t`, the Word's own signed tick with no material forcing),
+        // advanced beside the held `J` in the same live tick, read at the same stations, and released
+        // with the run. `A(O)ᵀg` is the opening costate `μ_open`, exactly, so the delayed return is
+        // `⟨μ_open, J_open⟩` and the opening dual is read, not bounded. Its column-ticks are counted with
+        // the held population's against the declared budget.
+        let steps = phases.junction_steps();
+        let both = parameters
+            .checked_add(coordinates)
+            .and_then(|n| n.checked_mul(steps))
+            .and_then(|n| n.checked_add(self.reading.column_ticks))
+            .ok_or(HnnError::CountOverflow)?;
+        if both > self.budget.column_ticks {
+            return refuse("the held and opening-state columns exceed their fixed column-tick budget");
+        }
+        let law = OpeningColumns;
+        let mut opening_state = TickColumns::new((0..coordinates).collect(), basis)?;
         let mut entries = vec![vec![Rat::zero(); parameters]; rows];
-        let next = self.run_live(word, phases.junction_steps(), opened, |tick, columns| {
+        let mut opening_rows = vec![vec![Rat::zero(); coordinates]; rows];
+        // The channel windows are decided at the opening, from its support (never the cut end's).
+        let support = word
+            .native_source
+            .as_ref()
+            .map(|(_, _, _, support)| support.clone())
+            .ok_or(HnnError::Unadmitted {
+                reason: "a station response keeps its actual native producing material/current",
+            })?;
+        let diamond = Diamond::opened(field, phases, &support);
+        let half_h = field.step() / integer(2);
+        let mut sums: Vec<Option<[Rat; 3]>> = vec![None; field.contacts().len()];
+        let mut next = self.run_live(word, steps, opened, |tick, columns| {
             let t = tick.index;
-            if t >= phases.first_epoch() && t <= phases.last_epoch() {
-                let row_offset = (t - phases.first_epoch()) * rows_per_station;
-                for (j, chi) in columns.iter().enumerate() {
-                    let ring = phases.ring();
-                    let incoming: Vec<_> = tick
-                        .operands
-                        .incident(ring)
-                        .iter()
-                        .map(|&a| chi.arrivals[a][tick.operands.end_slot(a, ring)].as_slice())
-                        .collect();
-                    let anchor =
-                        participation(tick.operands.weights(ring), &chi.storage[ring], &incoming)?;
-                    let read =
-                        map.apply(&tick.field.ring(ring).rotate(&anchor, &current.lift()[ring]))?;
-                    for (i, value) in read.into_iter().enumerate() {
-                        entries[row_offset + i][j] = value;
-                    }
+            for (a, sum) in sums.iter_mut().enumerate() {
+                if !diamond.channel_window(field, a, t) {
+                    continue;
+                }
+                let [u, w] = &tick.contact_states[a];
+                let omega = &tick.contact_midpoints[a];
+                let slip = sub(w, omega);
+                let strain = add(u, &omega.iter().map(|x| x * &half_h).collect::<Vec<_>>());
+                let terms = [dot(&slip, &slip), dot(&strain, &strain), dot(omega, omega)];
+                let total = sum.get_or_insert_with(|| [Rat::zero(), Rat::zero(), Rat::zero()]);
+                for (total, term) in total.iter_mut().zip(terms) {
+                    *total += term;
                 }
             }
+            if t >= phases.first_epoch() && t <= phases.last_epoch() {
+                let row_offset = (t - phases.first_epoch()) * rows_per_station;
+                // Each population's columns entering the station's tick, read through the anchor.
+                let read_into = |columns: &[EndChange],
+                                     rows: &mut Vec<Vec<Rat>>|
+                 -> Result<(), HnnError> {
+                    for (j, chi) in columns.iter().enumerate() {
+                        let ring = phases.ring();
+                        let incoming: Vec<_> = tick
+                            .operands
+                            .incident(ring)
+                            .iter()
+                            .map(|&a| chi.arrivals[a][tick.operands.end_slot(a, ring)].as_slice())
+                            .collect();
+                        let anchor = participation(
+                            tick.operands.weights(ring),
+                            &chi.storage[ring],
+                            &incoming,
+                        )?;
+                        let read = map
+                            .apply(&tick.field.ring(ring).rotate(&anchor, &current.lift()[ring]))?;
+                        for (i, value) in read.into_iter().enumerate() {
+                            rows[row_offset + i][j] = value;
+                        }
+                    }
+                    Ok(())
+                };
+                read_into(columns, &mut entries)?;
+                read_into(opening_state.columns(), &mut opening_rows)?;
+            }
+            opening_state.advance(&law, tick)?;
             Ok(())
         })?;
+        // The opening-state population's column-ticks join the held population's in the reading.
+        next.reading.column_ticks = next
+            .reading
+            .column_ticks
+            .checked_add(steps.checked_mul(coordinates).ok_or(HnnError::CountOverflow)?)
+            .ok_or(HnnError::CountOverflow)?;
         let matrix = ExactRatMatrix::shaped(rows, parameters, entries)?;
+        let opening = ExactRatMatrix::shaped(rows, coordinates, opening_rows)?;
         let mut matrix_bits = 0u64;
-        for x in matrix.entries() {
+        for x in matrix.entries().iter().chain(opening.entries()) {
             matrix_bits = matrix_bits
                 .checked_add(x.numer().bits())
                 .and_then(|n| n.checked_add(x.denom().bits()))
@@ -283,6 +470,11 @@ impl HeldContactVariation {
             .epochs()
             .map(|t| opened_at.checked_add(t).ok_or(HnnError::CountOverflow))
             .collect::<Result<Vec<_>, _>>()?;
+        let window_energies = sums
+            .into_iter()
+            .enumerate()
+            .map(|(a, sum)| sum.filter(|_| diamond.retains(field, Locus::Channel(a))))
+            .collect();
         let response = ContactStationResponse {
             producing_commit: theta.commit(),
             current,
@@ -294,8 +486,18 @@ impl HeldContactVariation {
             matrix,
             matrix_bits,
             rows_per_station,
+            window_energies,
+            opening,
         };
-        Ok((next, response))
+        Ok((
+            next,
+            HeldRun {
+                response,
+                rides,
+                producing: self.producing.clone(),
+                opened: opened.to_vec(),
+            },
+        ))
     }
 }
 
@@ -422,7 +624,10 @@ mod tests {
         let budget = VariationBudget {
             ratios: parameters * values(&EndChange::rest(&field, &ops)).count(),
             bits: CAMPAIGN_ONE_BUDGET,
-            column_ticks: parameters * phases.junction_steps() * 2,
+            // Two Words, each with the held population (P) and the opening state's (n coordinates).
+            column_ticks: (parameters + values(&EndChange::rest(&field, &ops)).count())
+                * phases.junction_steps()
+                * 2,
         };
         let held = HeldContactVariation::begin(&field, &theta, &current, None, budget).unwrap();
         let mut first = Word::open_source_exact_received(
@@ -470,7 +675,7 @@ mod tests {
                 .flat_map(|c| c.resonators.iter().flatten().flatten().flatten())
                 .any(|x| !x.is_zero())
         );
-        let (next, response) = held
+        let (next, run) = held
             .run_with_station_response(
                 &mut second,
                 &opening,
@@ -478,6 +683,7 @@ mod tests {
                 held.station_response_budget(),
             )
             .unwrap();
+        let response = run.response();
         assert!(second.field_balances().iter().all(|b| b.closes()));
         assert_eq!(next.reading().column_ticks, budget.column_ticks);
         assert_eq!(
@@ -600,6 +806,28 @@ mod tests {
             })
             .collect::<Vec<Rat>>();
         response.check_pullback(&covector, &total).unwrap();
+        // The opening state's population returns the opening costate, equal to the reverse law's
+        // entry by entry; its pairing with the held opening is the delayed part, and the held total
+        // less it the within-Word part.
+        let costate = response.opening_costate(&covector).unwrap();
+        let reverse: Vec<Rat> = dual
+            .storage
+            .iter()
+            .flatten()
+            .chain(dual.arrivals.iter().flatten().flatten())
+            .chain(dual.states.iter().flatten().flatten())
+            .chain(dual.resonators.iter().flatten().flatten().flatten())
+            .cloned()
+            .collect();
+        assert_eq!(costate, reverse, "the opening costate, read forward, is the reverse law's");
+        assert!(costate.iter().any(|x| !x.is_zero()));
+        let forward = response.pullback(&covector).unwrap();
+        for (j, coordinate) in response.coordinates.iter().enumerate() {
+            let paired: Rat = values(&opening[j]).zip(&costate).map(|(x, mu)| x * mu).sum();
+            assert_eq!(paired, carried[j]);
+            let factor = [&pull.storage, &pull.stiffness, &pull.dissipation][coordinate.family];
+            assert_eq!(&(&forward[j] - &paired), factor.get(coordinate.row, coordinate.column).unwrap());
+        }
 
         let selected = response.select(&compared).unwrap();
         assert_eq!(selected.station_ticks.len(), 1);
@@ -616,6 +844,212 @@ mod tests {
         );
         assert!(response.select(&[true]).is_err());
     }
+    /// **The within-Word return is the forward response from zero columns, entry by entry** (the
+    /// return-columns record, pin 1). At each actual opening of the fixture (the Rest opening, then
+    /// the first Word's carry received under no absorption, which holds its momentum, and under
+    /// complete absorption, with the pumped resonators at their carried phases), a held variation
+    /// begun there has zero columns ([`HeldContactVariation::begin`]). Its live station response,
+    /// transposed onto the comparison's covector, must equal the reverse law's factor pullback
+    /// ([`crate::hnn::reference::compose_contact`] over [`Word::pull_back_full`]) at every raw C/K/D
+    /// coordinate of every unreleased contact, as exact rationals, with the same compared partition,
+    /// target phases, current and clock, under each nonempty compared partition of the stations. The
+    /// nonzero entries are counted so that the equality is not between zero returns. Equality at the
+    /// factor coordinates does not recover a form covector on a rank-deficient factor, and is not
+    /// claimed to.
+    #[test]
+    fn zero_columns_return_the_within_word_factor_pullback_entry_by_entry() {
+        let (field, theta, current) = fixture();
+        let phases =
+            ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+        let source = Arc::new(
+            SourceMoment::open(&field, &current)
+                .continued(&field, &current, 0, &[Some(0)])
+                .unwrap(),
+        );
+        let ops = Operands::exact_at_cut(&field, &theta, &current).unwrap();
+        let parameters = 12;
+        let budget = VariationBudget {
+            ratios: parameters * values(&EndChange::rest(&field, &ops)).count(),
+            bits: CAMPAIGN_ONE_BUDGET,
+            // One Word with the held population (here zero) and the opening state's.
+            column_ticks: (parameters + values(&EndChange::rest(&field, &ops)).count())
+                * phases.junction_steps(),
+        };
+        let map = FieldMaterial::receiving_map(&theta, phases.ring()).unwrap();
+        // One Word from zero columns at `opening`: its forward pullback against the reverse law's,
+        // every coordinate; returns the Word's carry and the count of nonzero returned entries.
+        let check = |opening: WordOpening, carry: Option<&ReceptionCarry>, compared: [bool; 2]| {
+            let zero = HeldContactVariation::begin(&field, &theta, &current, carry, budget).unwrap();
+            let mut word =
+                Word::open_source_exact_received(&field, &theta, &current, source.clone(), &opening)
+                    .unwrap()
+                    .0;
+            let opened = zero.opened(&word).unwrap();
+            assert!(opened.iter().flat_map(values).all(Zero::is_zero), "zero columns at the opening");
+            let (_, run) = zero
+                .run_with_station_response(&mut word, &opened, &phases, zero.station_response_budget())
+                .unwrap();
+            let response = run.response();
+            let reads = phases
+                .epochs()
+                .map(|t| {
+                    phases
+                        .read(&field, &theta, &current, word.anchor(t, phases.ring()).unwrap())
+                        .unwrap()
+                })
+                .collect::<Vec<_>>();
+            let ratio = HolonRatio::compare_partition(
+                Faces::of_reads(&reads, phases.grain()).unwrap(),
+                &[0, 1],
+                &TargetPhases {
+                    branch: BigInt::from(0),
+                    phases: vec![Rat::zero(), rat(1, 2)],
+                },
+                &compared,
+            )
+            .unwrap();
+            let covector = ratio.covector().unwrap();
+            let forward = response.pullback(&covector).unwrap();
+            let support = word.native_source.as_ref().unwrap().3.clone();
+            let diamond = Diamond::opened(&field, &phases, &support);
+            let carry_out = word.reception_end().unwrap();
+            let (back, _) = word
+                .pull_back_full(&covector, map, &current.lift()[phases.ring()], &phases)
+                .unwrap();
+            let pulls = (0..field.contacts().len())
+                .map(|a| {
+                    crate::hnn::reference::compose_contact(
+                        &field,
+                        &theta,
+                        &back,
+                        &diamond,
+                        &|locus| diamond.retains(&field, locus),
+                        current.lift(),
+                        field.step(),
+                        a,
+                    )
+                    .unwrap()
+                    .1
+                })
+                .collect::<Vec<_>>();
+            assert_eq!(response.coordinates.len(), parameters);
+            for (j, coordinate) in response.coordinates.iter().enumerate() {
+                let pull = &pulls[coordinate.contact];
+                let factor = [&pull.storage, &pull.stiffness, &pull.dissipation][coordinate.family];
+                assert_eq!(
+                    &forward[j],
+                    factor.get(coordinate.row, coordinate.column).unwrap(),
+                    "coordinate {coordinate:?} at {opening:?} under {compared:?}"
+                );
+            }
+            let nonzero = forward.iter().filter(|x| !x.is_zero()).count();
+            let kind = match &opening {
+                WordOpening::Rest => "Rest".to_string(),
+                WordOpening::Received { absorption, .. } => format!("Received ({absorption:?})"),
+            };
+            println!("within-Word return at {kind} under {compared:?}: {nonzero} of {parameters} entries nonzero");
+            (carry_out, nonzero)
+        };
+        // Every nonempty compared partition of the two stations, at every opening.
+        let masks = [[true, false], [false, true], [true, true]];
+        let carry = check(WordOpening::Rest, None, [true, true]).0;
+        for compared in masks {
+            let (_, rest) = check(WordOpening::Rest, None, compared);
+            assert!(rest > 0, "the Rest opening returns a nonzero within-Word covector");
+            for absorption in [Absorption::Nothing, Absorption::Complete] {
+                let opening = WordOpening::Received {
+                    carry: carry.clone(),
+                    absorption,
+                };
+                let (_, received) = check(opening, Some(&carry), compared);
+                assert!(received > 0, "the received opening returns a nonzero within-Word covector");
+            }
+        }
+    }
+
+    /// `−I`: the storage factor whose Gram is the identity's.
+    fn factor_negated() -> ExactRatMatrix {
+        ExactRatMatrix::identity(2).unwrap().scaled(&(-integer(1)))
+    }
+
+    /// **A held run binds only its own Word's producing context** (the API review's case, and the math
+    /// review's `F` against `−F` and the receiving map alone). A run issued
+    /// on one Word binds that Word and its opening columns. It does not bind a Word on another founding
+    /// material with the same commit, equal coordinates and zero columns, where `A(θ₀)ᵀg(θ₁)` would not
+    /// be the derivative. It does not bind a Word on an equal, separately opened source, or other
+    /// opening columns.
+    #[test]
+    fn a_held_run_binds_only_its_own_words_producing_context() {
+        let (field, theta, current) = fixture();
+        let phases =
+            ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+        let moment = || {
+            Arc::new(
+                SourceMoment::open(&field, &current)
+                    .continued(&field, &current, 0, &[Some(0)])
+                    .unwrap(),
+            )
+        };
+        let source = moment();
+        let ops = Operands::exact_at_cut(&field, &theta, &current).unwrap();
+        let parameters = 12;
+        let budget = VariationBudget {
+            ratios: parameters * values(&EndChange::rest(&field, &ops)).count(),
+            bits: CAMPAIGN_ONE_BUDGET,
+            column_ticks: (parameters + values(&EndChange::rest(&field, &ops)).count())
+                * phases.junction_steps(),
+        };
+        let open = |theta: &Constitution, source: &Arc<SourceMoment>| {
+            Word::open_source_exact_received(&field, theta, &current, source.clone(), &WordOpening::Rest)
+                .unwrap()
+                .0
+        };
+        let held = HeldContactVariation::begin(&field, &theta, &current, None, budget).unwrap();
+        let mut word = open(&theta, &source);
+        let opened = held.opened(&word).unwrap();
+        let (_, run) = held
+            .run_with_station_response(&mut word, &opened, &phases, held.station_response_budget())
+            .unwrap();
+        assert!(run.binds(&word, &opened), "the run binds its own Word");
+        // Another founding material at the same commit: contact 0's storage factor doubled.
+        let factor = ExactRatMatrix::identity(2).unwrap();
+        let other = theta
+            .clone()
+            .with_channel(0, factor.scaled(&integer(2)), factor.clone(), factor)
+            .unwrap();
+        assert_eq!(other.commit(), theta.commit(), "the commit alone does not stamp the material");
+        let mut foreign = open(&other, &source);
+        foreign.run(phases.junction_steps()).unwrap();
+        assert!(!run.binds(&foreign, &opened), "another material at the same commit");
+        // The same executed operands, commit and coordinates from another raw factor: contact 0's
+        // storage factor `−I` gives the same `C = FFᵀ`, but the factor coordinates' response changes sign.
+        let negated = theta
+            .clone()
+            .with_channel(0, factor_negated(), ExactRatMatrix::identity(2).unwrap(), ExactRatMatrix::identity(2).unwrap())
+            .unwrap();
+        assert_eq!(negated.commit(), theta.commit());
+        let mut mirrored = open(&negated, &source);
+        assert_eq!(mirrored.operands(), word.operands(), "equal executed operands");
+        mirrored.run(phases.junction_steps()).unwrap();
+        assert!(!run.binds(&mirrored, &opened), "another raw factor with the same operands");
+        // Another receiving map at the same commit: the observer is not an executed operand.
+        let observer = theta
+            .clone()
+            .with_ports(1, None, None, Some(ExactRatMatrix::identity(4).unwrap().scaled(&integer(2))))
+            .unwrap();
+        assert_eq!(observer.commit(), theta.commit());
+        let mut observed = open(&observer, &source);
+        assert_eq!(observed.operands(), word.operands(), "equal executed operands");
+        observed.run(phases.junction_steps()).unwrap();
+        assert!(!run.binds(&observed, &opened), "another receiving map with the same operands");
+        let mut twin = open(&theta, &moment());
+        twin.run(phases.junction_steps()).unwrap();
+        assert!(!run.binds(&twin, &opened), "an equal, separately opened source");
+        let mut moved = opened.clone();
+        moved[0].states[0][0][0] = integer(1);
+        assert!(!run.binds(&word, &moved), "other opening columns");
+    }
+
     /// **The live columns equal the columns advanced from the recorded ticks, exactly.** Each Word
     /// runs once with its columns advancing in the live tick ([`HeldContactVariation::run_live`]).
     /// The control then advances the same opening through the Word's recorded ticks

@@ -1,0 +1,12 @@
+error[E0609]: no field `opening` on type `HeldContactComparison`
+For more information about this error, try `rustc --explain E0609`.
+error: could not compile `holonics` (example "hnn_prediction") due to 1 previous error
+gate check: FAILED (12353 ms)
+409 | fn solve_error(x: &ExactRatMatrix, delta: Rat, point: &[Rat], error: &[Rat]) -> Result<Vec<Rat>,HnnError> {
+417 | fn junction_error(o: &Operands, point: &EndChange, error: &EndChange) -> Result<Vec<Junction>,HnnError> {
+442 | fn tick_error_cached(maps: &mut ContactRadiusMaps<'_>, point: &EndChange, error: &EndChange, tick: usize) -> Result<EndChange,HnnError> {
+523 |     errors:&[ChartedStationError],g:&RatioCovector,ge:&[Vec<Rat>],compared:&[bool])->Result<ExactRatMatrix,HnnError> {
+522 | / fn receiving_error(field:&Field,current:&Current,phases:&ReceivingPhases,back:&WordReturn,
+523 | |     errors:&[ChartedStationError],g:&RatioCovector,ge:&[Vec<Rat>],compared:&[bool])->Result<ExactRatMatrix,HnnError> {
+536 | / fn source_return_error(field:&Field,material:&Constitution,current:&Current,phases:&ReceivingPhases,
+547 | / fn source_return_error_on(field:&Field,material:&Constitution,current:&Current,phases:&ReceivingPhases,

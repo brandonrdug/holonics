@@ -362,6 +362,7 @@ hypotheses and consumers. Musical names are examples, not computational unit nam
 
 ## Normalization, learning and the paired return
 
+- [The held comparison returns through its live columns](2026-10-12_THE_HELD_COMPARISON_RETURNS_THROUGH_ITS_LIVE_COLUMNS.md): immutable 3a91 source review and whole host/quick receipts accepted; full producing constitution binding, exact forward opening costate/current-delayed return and six continuing factor-family landings; prior four-family regression/failed gate preserved, conservative RHS scale and primal Passage remain scoped. [Local join](receipts/2026-10-12-contact-return-local-integration/README.md).
 - [Adjoint stream gain accepted at its actual Framework consumer](2026-10-12_ADJOINT_STREAM_GAIN_ACCEPTED_AT_ITS_ACTUAL_FRAMEWORK_CONSUMER.md): exact conditional finite-stream owner and actual Framework import/module audit accepted with standard axioms; original runtime-v1 capacity interruption preserved separately; source and archive integrated without native replay. Rust contact publication and primal Passage removal retain separate acceptance.
 - [Held commit and grain rebase: accepted native scope](2026-10-11_HELD_COMMIT_AND_GRAIN_REBASE_NATIVE_SCOPE_ACCEPTED.md): the held-state owner, actual 180-query HolonObject consumer and twelve-query Rebase owner pass; later Tree102, thirty producers and actual HNN four-selector import pass with complete composite postseal. Original incomplete grades remain preserved; Rust publication/composition and full dormant reconstruction retain separate acceptance.
 

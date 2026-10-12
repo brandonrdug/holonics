@@ -17,6 +17,17 @@ Since October 8 Claude leads the construction and Epime coordinates and reviews 
 
 ## Current construction
 
+**October 12 held-contact return, scoped.** The source-reviewed `3a91ff534` removes the held
+comparison's reverse sweep: the shared live columns read its complete opening costate and
+current/delayed factor return, bound to the actual producing constitution, source and clock.
+[Native receipts](research/records/receipts/2026-10-12-return-columns/RECEIPT.md) pass 1370 library
+tests (one ignored), 77 doctests and all eight quick integration binaries. The continuing fixture
+lands six factor families over three publications; the earlier four-of-six normalization regression
+and `a2d71dd06` failed gate remain separate. The raw RHS scale remains a conservative ceiling;
+equal updates are not claimed. The producer's primal Passage, other reverse consumers and full
+future retention remain open. The opening-basis allocation precedes its work-admission checks at
+this sealed pin; the narrow ordering repair has separate changed-source acceptance.
+
 **October 12 adjoint-stream formal join, scoped.** The exact `Holon/Deposition.adjoint_stream_gain`
 owner and actual `Framework/HolonObject` consumer at `aec581e99` are accepted with standard axioms
 only and integrated locally. [Source, evidence and scope](research/records/2026-10-12_ADJOINT_STREAM_GAIN_ACCEPTED_AT_ITS_ACTUAL_FRAMEWORK_CONSUMER.md)

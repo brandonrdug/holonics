@@ -1,0 +1,8 @@
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 181) ... ok
+test crates/holonics/src/receiver/face.rs - receiver::face::DeclaredWidth (line 681) ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 123) ... ok
+test crates/holonics/src/hnn/wave.rs - hnn::wave (line 144) ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 250) ... ok
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.93s
+all doctests ran in 0.94s; merged doctests compilation took 0.02s
+gate guard-doctests: ok (25422 ms)

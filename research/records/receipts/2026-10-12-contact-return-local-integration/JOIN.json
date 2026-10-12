@@ -1,0 +1,45 @@
+{
+  "local_parent": "85f8009e583ab3fc78f91a5c87ca7d08e8c2c7f1",
+  "incoming_branch": "6afe59c773b82858dff1802f4ab60569e978010a",
+  "native_source": "3a91ff534f21ef625439db09ac1a1dd40e13da3b",
+  "native_manifest_sha256": "da9dd7b5448eca75f9874e32abc456268b353369d392c8c35f667295563106d8",
+  "native_manifest_blob_inputs": 363,
+  "source_checks": {
+    "all_native_manifest_blobs_match": true,
+    "formal_source_hashes_match": true,
+    "four_other_protected_formal_owners_unchanged": true
+  },
+  "formal_source_sha256": {
+    "lean/Holonics/Holon/Deposition.lean": "4d7a7991cb3308ee71c4e882f79bf689e89cb473fb485f47edcd34d269f36a89",
+    "lean/Holonics/Framework/HolonObject.lean": "2808800805b45e394b295396c70762cb4c5d4530d64656a31e65b8bb6356127b"
+  },
+  "other_protected_formal_sha256": {
+    "lean/Holonics/Physics/Thermal/Exchange.lean": "5c44e3728d63edc56c46fb75b0adc52971b019471a7c1695a47731a1957546bb",
+    "lean/Holonics/Physics/ConductiveFluidReflection.lean": "a86f383ea2d2c8e229737f329f959c118de8e3fa3eb4aa24772477d198d9cda4",
+    "lean/Holonics/Physics/Fluid/ComplexFluid.lean": "f35c21b4619987c0f79438bd73a168102cbb495ead8b633534658e805da098f7",
+    "lean/Holonics/HNN/LatticeDeposit/Rebase.lean": "0e2e73fd0f521fb32f00502bef7d5a526670c0d886cd9067c9c9c85dd46e04a9"
+  },
+  "review_scope": "exact unsigned unsplit Gram held-contact consumer; 3a91 immutable delta accepted by existing API/math and physics/geometry lanes",
+  "native": {
+    "library_passed": 1370,
+    "library_ignored": 1,
+    "doctests_passed": 77,
+    "quick_integration_binaries_passed": 8,
+    "gate_wall_ms": 51979,
+    "suite_wall_ms": 461773,
+    "suite_peak_rss_bytes": 1819734016,
+    "whole_wall_ms": 635000,
+    "whole_deadline_ms": 2400000,
+    "continued_factor_family_landings": 6
+  },
+  "preserved_prior": {
+    "failed_gate_source": "a2d71dd06",
+    "old_evidence_source": "892b7bd2a",
+    "old_landing_count": 4,
+    "baseline_landing_count": 6
+  },
+  "native_replayed": false,
+  "push": false,
+  "allocation_order_repair": "separate changed-source evidence pending",
+  "primal_Passage_removed": false
+}
