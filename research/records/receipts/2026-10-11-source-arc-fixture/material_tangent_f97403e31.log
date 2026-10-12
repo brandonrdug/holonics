@@ -1,0 +1,34 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling thiserror v2.0.19
+   Compiling quote v1.0.47
+   Compiling syn v3.0.3
+   Compiling thiserror-impl v2.0.19
+   Compiling holonics v0.1.0 (<worktree>/crates/holonics)
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4186:5
+     |
+4186 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4198:1
+     |
+4198 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: `holonics` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.43s
+     Running unittests src/lib.rs (.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 6 tests
+test hnn::tests::material_tangent::a_port_step_publishes_the_tick_and_the_exchange_together_or_not_at_all ... ok
+test hnn::tests::material_tangent::a_raw_word_with_no_declared_producer_is_refused_never_identified_with_another ... ok
+test hnn::tests::material_tangent::a_tangent_refuses_a_same_shape_word_of_changed_material_or_source ... ok
+test hnn::tests::material_tangent::a_tangent_refuses_equal_operands_of_another_commit_opening_or_current ... ok
+test hnn::tests::material_tangent::the_material_tangent_is_the_exact_derivative_of_its_passage ... ok
+test hnn::tests::material_tangent::the_material_tangent_crosses_into_the_next_opening ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1363 filtered out; finished in 6.55s
+
+measured exit=0 wall_ms=14042 peak_kib=1780340

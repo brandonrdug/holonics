@@ -1,0 +1,15 @@
+test crates/holonics/src/receiver/population/dormancy.rs - receiver::population::dormancy::Layered (line 86) - compile fail ... ok
+test crates/holonics/src/physics/wave/chain.rs - physics::wave::chain::WaveChain::return_material (line 563) - compile fail ... ok
+test crates/holonics/src/receiver/reception.rs - receiver::reception::ValidatedReturn (line 817) - compile fail ... ok
+test crates/holonics/src/hnn/field.rs - hnn::field::FieldMaterial (line 244) ... ok
+test crates/holonics/src/holon/conformance.rs - holon::conformance::CheckedAdvance (line 314) ... ok
+test crates/holonics/src/hnn/encoding.rs - hnn::encoding::Encoded (line 1166) ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 112) ... ok
+test crates/holonics/src/receiver/face.rs - receiver::face::DeclaredWidth (line 681) ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 250) ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 123) ... ok
+test crates/holonics/src/hnn/wave.rs - hnn::wave (line 144) ... ok
+test crates/holonics/src/exterior_guards.rs - exterior_guards (line 181) ... ok
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.97s
+all doctests ran in 0.99s; merged doctests compilation took 0.02s
+gate guard-doctests: ok (27184 ms)
