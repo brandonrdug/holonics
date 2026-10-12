@@ -146,6 +146,8 @@ pub(crate) struct Passage {
     pub(crate) states: Vec<[Vec<Rat>; 2]>,
     pub(crate) anchors: Vec<Vec<Rat>>,
     pub(crate) midpoints: Vec<Vec<Rat>>,
+    /// Each ring's contrast `c_r` as its junction handed it to the element.
+    pub(crate) contrasts: Vec<Vec<Rat>>,
     pub(crate) rates: Vec<Vec<Rat>>,
 }
 
@@ -172,6 +174,10 @@ pub(crate) struct ExecutedTick<'a> {
     /// Each ring's anchor `v_r` as the tick's junction read it: a receiving ring's station reading at
     /// this tick, for a consumer that reads its stations in the live tick ([`Word::without_record`]).
     pub(crate) anchors: &'a [Vec<Rat>],
+    /// Each ring's element midpoint `x̄_r` as executed.
+    pub(crate) element_midpoints: &'a [Vec<Rat>],
+    /// Each ring's contrast `c_r` as its junction handed it to the element.
+    pub(crate) element_contrasts: &'a [Vec<Rat>],
 }
 
 /// The hook of a live tick: it sees the tick as the word finishes it, before the next tick.
@@ -2802,6 +2808,7 @@ impl<'c> Word<'c> {
             states: self.states.clone(),
             anchors: junctions.iter().map(|j| j.anchor.clone()).collect(),
             midpoints: Vec::new(),
+            contrasts: junctions.iter().map(|j| j.contrast.clone()).collect(),
             rates: Vec::new(),
         });
         self.clock.advance(&1u32.into());
@@ -3230,6 +3237,14 @@ impl<'c> Word<'c> {
                 contact_states: &states,
                 contact_midpoints: &midpoints,
                 anchors: self.passage.last().map_or(&[][..], |record| record.anchors.as_slice()),
+                element_midpoints: self
+                    .passage
+                    .last()
+                    .map_or(&[][..], |record| record.midpoints.as_slice()),
+                element_contrasts: self
+                    .passage
+                    .last()
+                    .map_or(&[][..], |record| record.contrasts.as_slice()),
             })?;
         }
         Ok(balance)
@@ -3249,6 +3264,8 @@ impl<'c> Word<'c> {
             contact_states: &record.states,
             contact_midpoints: &record.rates,
             anchors: &record.anchors,
+            element_midpoints: &record.midpoints,
+            element_contrasts: &record.contrasts,
         }
     }
 
@@ -3267,6 +3284,8 @@ impl<'c> Word<'c> {
             contact_states: &record.states,
             contact_midpoints: &record.rates,
             anchors: &record.anchors,
+            element_midpoints: &record.midpoints,
+            element_contrasts: &record.contrasts,
         })
     }
 

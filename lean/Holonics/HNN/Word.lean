@@ -282,6 +282,28 @@ theorem reaction_stage_adjoint (Ws : E →L[ℝ] E) (A : ρ → E →L[ℝ] E) (
   linarith
 
 omit [FiniteDimensional ℝ Cn] in
+/-- [proved-derived] **The element's material tangent** (the ring columns record §1). Differentiate
+the element step `s′ − ½K s′ = b + ½K b + W_c c` in its material at fixed `b, c`:
+`δs′ − ½K δs′ − ½dK s′ = ½dK b + dW_c c`. The tangent obeys the step's own homogeneous law with the
+forcing `dK x̄ + dW_c c` at the midpoint `x̄ = ½(b + s′)`, and with `u = (I − ½K)^(−*) g` it pairs as
+`⟨g, δs′⟩ = ⟨u, dK x̄ + dW_c c⟩`: the reverse reading's `u x̄ᵀ` and `u cᵀ` at every raw passive,
+contrast and slice direction (`hnn::propagation::element_variation`). -/
+theorem reaction_stage_material_adjoint (K dK : E →L[ℝ] E) (dWc : Cn →L[ℝ] E) {u g : E}
+    (hu : u - (1 / 2 : ℝ) • (ContinuousLinearMap.adjoint K) u = g)
+    {b s' δs' : E} {c : Cn}
+    (himplicit : δs' - (1 / 2 : ℝ) • K δs' - (1 / 2 : ℝ) • dK s' = (1 / 2 : ℝ) • dK b + dWc c) :
+    inner ℝ g δs' = inner ℝ u (dK ((1 / 2 : ℝ) • (b + s')) + dWc c) := by
+  have hKadj : ∀ x y : E, inner ℝ (ContinuousLinearMap.adjoint K x) y = inner ℝ x (K y) :=
+    fun x y => ContinuousLinearMap.adjoint_inner_left K y x
+  have h1 : inner ℝ g δs' = inner ℝ u (δs' - (1 / 2 : ℝ) • K δs') := by
+    rw [← hu, inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right, hKadj]
+    simp
+  have hforce : δs' - (1 / 2 : ℝ) • K δs' = dK ((1 / 2 : ℝ) • (b + s')) + dWc c := by
+    rw [eq_add_of_sub_eq himplicit, map_smul, map_add, smul_add]
+    abel
+  rw [h1, hforce]
+
+omit [FiniteDimensional ℝ Cn] in
 /-- [proved-derived; formal-checked] **A finite change of one sheet class** (the slice covector
 at the declared lock chart). If `s′` and `s₁′` are the element steps at classes `σ` and
 `σ₁ = σ + ε e_ρ` from the same `b, c`, and `u₁ − ½K₁* u₁ = g` at the changed classes, then
@@ -1176,6 +1198,7 @@ section Audit
 #print axioms reaction_stage_isometry_needs_both
 #print axioms contrastPort_active
 #print axioms reaction_stage_adjoint
+#print axioms reaction_stage_material_adjoint
 #print axioms reaction_stage_slice_difference
 #print axioms word_tick_balance
 #print axioms word_tick_balance_needs_one_conductance

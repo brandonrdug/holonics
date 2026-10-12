@@ -1,0 +1,5 @@
+gate check: ok (14303 ms)
+gate guard-lints: ok (21529 ms)
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
+gate guard-doctests: ok (23026 ms)
+exit 0 wall_ms 58884

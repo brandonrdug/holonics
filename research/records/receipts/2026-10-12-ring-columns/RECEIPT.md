@@ -1,0 +1,43 @@
+# Ring columns: receipts (October 12)
+
+Record: [the ring element returns through its live columns](../../2026-10-12_THE_RING_ELEMENT_RETURNS_THROUGH_ITS_LIVE_COLUMNS.md).
+Refs #73 #62.
+
+## Pin 1: equality evidence (development reads)
+
+Worktree `ring-columns-20261012` from main `95218fb0a`, built in its own target (a reflink copy of the main
+checkout's, so only the changed crate rebuilt). One Rust lane; the test binary's worker threads are the
+default pool (not capped). These are development reads, not the seal.
+
+| Read | Projection | Deadline | Measured wall | Peak resident | Result |
+|---|---|---|---|---|---|
+| type check (`cargo check --lib --tests`, `-j 12`) | 1–3 min, unmeasured | 900 s | 16,536 ms | not read | one ambiguous trait call, fixed |
+| first test build and run (`pin1_first_read.log`) | 1–3 min, unmeasured | 900 s | 37,216 ms (build 35.53 s) | not read | every entry equal; the run failed on its own nonzero assertion under the first-station mask at Rest, where both returns are zero (record §3) |
+| corrected build and run (`pin1_dev_read.log`) | 37,216 ms measured | 600 s | 21,660 ms (test 10.95 s) | not read | `ok`: 9 cases × 136 coordinates equal |
+| the test binary alone, in a transient service with an 8 GiB ceiling (`pin1_service_read.log`) | 11 s measured | 120 s | 11,006 ms (service runtime); CPU 72,306 ms | systemd's rounded summary `11.5M`; the reservation (8 GiB) is not the reading | `ok` |
+
+Ratio of measured to projected: the corrected run 21,660 ms against the first read's 37,216 ms (the build
+was incremental). The exact byte peak is not read here (no `/usr/bin/time` on the host; the service summary
+rounds); the seal reads it exactly.
+
+Nonzero entries per family (forward and reverse equal at every entry), of 136 coordinates:
+
+| Opening | Stations compared | Passive | Contrast | Slice `u` | Slice `v` | Sheet |
+|---|---|---|---|---|---|---|
+| Rest | both | 32 | 24 | 32 | 24 | 8 |
+| Rest | first | 0 | 0 | 0 | 0 | 0 |
+| Rest | second | 32 | 24 | 32 | 24 | 8 |
+| Received, no absorption | both | 32 | 32 | 32 | 24 | 8 |
+| Received, no absorption | first | 16 | 16 | 16 | 12 | 4 |
+| Received, no absorption | second | 32 | 32 | 32 | 24 | 8 |
+| Received, complete absorption | both | 32 | 24 | 32 | 24 | 8 |
+| Received, complete absorption | first | 0 | 0 | 0 | 0 | 0 |
+| Received, complete absorption | second | 32 | 24 | 32 | 24 | 8 |
+
+Gate 1 as a development read (`pin1_gate_tail.txt`): check 14,303 ms, guard lints 21,529 ms, guard doctests
+23,026 ms (77 passed); 58,884 ms wall, under an 8 GiB scope ceiling (the reservation, not a reading).
+Clippy's notes on the changed lines are the crate-wide `result_large_err` on `HnnError`, as on every other
+`Result<_, HnnError>`.
+
+The Lean counterpart `HNN/Word.reaction_stage_material_adjoint` is not checked here; its check is the sole
+Lean validator's.

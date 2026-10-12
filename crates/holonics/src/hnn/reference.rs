@@ -4549,20 +4549,20 @@ pub fn compose_return(
 /// **One ring's part of the composition**: its contrast port's window (when retained), its
 /// passive and slice factor steps (when retained), its pullback without the standing and the
 /// source parts, its class covector and its midpoints' energy.
-struct RingPart {
-    contrast: Option<LinearStep>,
-    factors: Vec<FactorStep>,
+pub(crate) struct RingPart {
+    pub(crate) contrast: Option<LinearStep>,
+    pub(crate) factors: Vec<FactorStep>,
     /// The largest entry of an adjoint `u_t` in the element's window (its families' covector scale).
-    covector: Rat,
-    pullback: RingPullback,
-    classes: Vec<Rat>,
-    energy: Rat,
+    pub(crate) covector: Rat,
+    pub(crate) pullback: RingPullback,
+    pub(crate) classes: Vec<Rat>,
+    pub(crate) energy: Rat,
 }
 
 /// **Ring `g`'s part of the composition** (see [`compose`]): its ticks' vectors read once in the
 /// integral chart, `K̄ = Σ_t u_t x̄_tᵀ`, the contrast port's `Σ_t u_t c_tᵀ`, and per slice the class
 /// and the slice's gradients, the slices together.
-fn compose_ring(
+pub(crate) fn compose_ring(
     field: &Field,
     constitution: &Constitution,
     back: &WordReturn,

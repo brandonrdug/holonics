@@ -145,6 +145,28 @@ fn unit_columns(shape: &EndChange) -> Vec<EndChange> {
         .collect()
 }
 
+/// [definition; agent-inferred, October 12; the ring columns record §2] **One column's station
+/// reading** at the tick it enters: the receiving anchor's tangent `δv = ŵ_s δs + Σ_a ŵ_a δa` from
+/// the column's storage and arrivals at the receiving ring, under the tick's own junction weights,
+/// rotated by the current's lift and read through the producing receiving map. The one station
+/// read of every population (held, opening-state and element columns).
+pub(super) fn station_read(
+    tick: &ExecutedTick<'_>,
+    ring: usize,
+    map: &ExactRatMatrix,
+    current: &Current,
+    chi: &EndChange,
+) -> Result<Vec<Rat>, HnnError> {
+    let incoming: Vec<_> = tick
+        .operands
+        .incident(ring)
+        .iter()
+        .map(|&a| chi.arrivals[a][tick.operands.end_slot(a, ring)].as_slice())
+        .collect();
+    let anchor = participation(tick.operands.weights(ring), &chi.storage[ring], &incoming)?;
+    Ok(map.apply(&tick.field.ring(ring).rotate(&anchor, &current.lift()[ring]))?)
+}
+
 /// Exact sufficient enclosure of the squared norm in the declared coordinate metrics.
 /// Both ends are ratios. This has no finite admission authority.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -434,20 +456,7 @@ impl HeldContactVariation {
                                      rows: &mut Vec<Vec<Rat>>|
                  -> Result<(), HnnError> {
                     for (j, chi) in columns.iter().enumerate() {
-                        let ring = phases.ring();
-                        let incoming: Vec<_> = tick
-                            .operands
-                            .incident(ring)
-                            .iter()
-                            .map(|&a| chi.arrivals[a][tick.operands.end_slot(a, ring)].as_slice())
-                            .collect();
-                        let anchor = participation(
-                            tick.operands.weights(ring),
-                            &chi.storage[ring],
-                            &incoming,
-                        )?;
-                        let read = map
-                            .apply(&tick.field.ring(ring).rotate(&anchor, &current.lift()[ring]))?;
+                        let read = station_read(tick, phases.ring(), map, &current, chi)?;
                         for (i, value) in read.into_iter().enumerate() {
                             rows[row_offset + i][j] = value;
                         }
@@ -523,7 +532,7 @@ impl HeldContactVariation {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
     use crate::compression::landmark::context::{BaseMeasure, StopPrior};
     use crate::geometry::{RatVec3, screw::ScrewGenerator};
@@ -541,7 +550,7 @@ mod tests {
 
     /// A physical-law fixture, not an acquired task solution or a proposed admission policy.
     /// Its single complex contact has exactly twelve raw C/K/D factor coordinates.
-    fn fixture() -> (Field, Constitution, Current) {
+    pub(in crate::hnn::word::variation) fn fixture() -> (Field, Constitution, Current) {
         let ring = |source| RingDeclaration {
             period: 2,
             screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),

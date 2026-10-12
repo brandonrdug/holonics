@@ -2302,15 +2302,47 @@ pub(crate) fn physical_signed_tick(
     state: &crate::hnn::word::EndChange,
     tick: usize,
 ) -> Result<crate::hnn::word::EndChange, HnnError> {
+    physical_signed_tick_driven(operands, state, tick, None)
+}
+
+/// [definition; agent-inferred, October 12; the ring columns record §1] **The signed tick with an
+/// element's material forcing**: [`physical_signed_tick`], with `forcing = (r, δs′)` added to ring
+/// `r`'s element output before its loaded resonator reads it as its drive (or, unloaded, before it
+/// becomes the ring's storage), the place the element output takes in the tick. The resonator's step
+/// is linear in its drive and state, so this is `T_t χ + b_t` with `b_t` the forcing carried through
+/// the same tick's resonator from a zero state: one tick, no second state engine.
+pub(crate) fn physical_signed_tick_driven(
+    operands: &crate::hnn::propagation::Operands,
+    state: &crate::hnn::word::EndChange,
+    tick: usize,
+    forcing: Option<(usize, &[Rat])>,
+) -> Result<crate::hnn::word::EndChange, HnnError> {
+    if let Some((ring, drive)) = forcing
+        && operands
+            .rings()
+            .get(ring)
+            .is_none_or(|operands| operands.width() != drive.len())
+    {
+        return Err(HnnError::Shape {
+            what: "an element forcing names a ring of the field at its width",
+            expected: operands.rings().len(),
+            found: ring,
+        });
+    }
     let junctions = physical_signed_junctions(operands, state)?;
     let mut next = state.clone();
     for (ring, junction) in junctions.iter().enumerate() {
-        let drive = crate::hnn::propagation::element_step(
+        let mut drive = crate::hnn::propagation::element_step(
             &operands.rings()[ring],
             &junction.storage_wave,
             &junction.contrast,
         )?
         .next;
+        if let Some((forced, forcing)) = forcing
+            && forced == ring
+        {
+            drive = crate::ratio::linear::vector::add(&drive, forcing);
+        }
         if let Some(resonator) = &operands.resonators()[ring] {
             let local = state.resonators[ring]
                 .as_ref()

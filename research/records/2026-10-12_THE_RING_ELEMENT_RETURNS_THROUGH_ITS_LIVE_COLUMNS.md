@@ -1,0 +1,158 @@
+# The ring element returns through its live columns (October 12)
+
+**Issues.** #73 (the HNN), #62 (formal obligations), #63. **Grade.** [definition; agent-inferred] for the
+column law and its coordinates; [proved-derived] for the element's material tangent
+(`HNN/Word.reaction_stage_material_adjoint`, pending its Lean check). The owner map and the acceptance are
+Codex's (mailbox, `next-library-mechanism-20261012`); this record gives the law each pin implements.
+
+## 1. The element's material variation
+
+The generic reference deposit (`Reference::deposit` → `reference::compose` → `compose_ring`) reads the
+ring element's families from the reverse return's element ticks `(x̄_t, u_t, c_t)`, with
+`u_t = X̂ᵀ s̄_(t+1)` through the executed solve (`port::ElementTick`):
+- the passive factor, `∂ℓ/∂f = −(K̄ + K̄ᵀ) f` with `K̄ = Σ_t u_t x̄_tᵀ`;
+- the contrast port, `Σ_t u_t c_tᵀ`;
+- the slices, `σ_ρ Σ_t [⟨x̄, v_ρ⟩u − ⟨u, v_ρ⟩x̄]` and `σ_ρ Σ_t [⟨u, u_ρ⟩x̄ − ⟨x̄, u_ρ⟩u]`;
+- the sheet classes, `Σ_t ⟨u_t, A_ρ x̄_t⟩`, which the standing reads through the contrast map.
+
+The missing term was the element step's forward variation in its material. The step is
+`(I − ½K)s′ = (I + ½K)b + W_c c`, with `K = −ffᵀ + Σ_ρ σ_ρ A_ρ` and `A_ρ = u_ρv_ρᵀ − v_ρu_ρᵀ`.
+Differentiate it in the material at fixed `b` and `c`:
+
+```text
+(I − ½K) δs′ = ½ δK (b + s′) + δW_c c = δK x̄ + δW_c c,      δs′ = X̂ (δK x̄ + δW_c c)
+```
+
+The executed solve `X̂` also owns the homogeneous part, `δs′ = X̂(2δb + W_c δc) − δb`, so no inverse is
+rebuilt. Paired with a covector `s̄` on the output this is `⟨X̂ᵀs̄, δK x̄ + δW_c c⟩ = ⟨u, δK x̄ + δW_c c⟩`,
+the reverse reading's `u x̄ᵀ` and `u cᵀ`. Both readings pass through the same executed solve, so they agree
+exactly. On a chart the executed `X̂` is not `(I − ½K)⁻¹`. There the law is the exact law's variation read
+through the executed solve, as the reverse reading declares, and the chart's equation residual stays the
+step's own explicit term.
+
+Owners:
+- `hnn::propagation::element_variation` (the law);
+- `HNN/Word.reaction_stage_material_adjoint` (its Lean counterpart: the implicit material tangent and its
+  pairing with `u = (I − ½K)^(−*) g`). It generalizes `HNN/Word.reaction_stage_adjoint`, whose slice
+  forcing `Σ δσ_ρ A_ρ x̄` is one case.
+
+Each raw direction moves `K` by rank at most two, so the forcing is formed as a vector
+(`variation::ring::element_forcing`):
+
+| Coordinate | Forcing `δK x̄ + δW_c c` |
+|---|---|
+| passive `f[i][j]` | `−(e_i ⟨f_j, x̄⟩ + f_j x̄_i)` |
+| contrast `W_c[i][j]` | `e_i c_j` |
+| slice `u_ρ[i]` | `σ_ρ (e_i ⟨v_ρ, x̄⟩ − v_ρ x̄_i)` |
+| slice `v_ρ[i]` | `σ_ρ (u_ρ x̄_i − e_i ⟨u_ρ, x̄⟩)` |
+| sheet `σ_ρ` | `A_ρ x̄ = u_ρ ⟨v_ρ, x̄⟩ − v_ρ ⟨u_ρ, x̄⟩` |
+
+## 2. The ring columns: one more law of the same owner
+
+The ring columns are `holon::variation::TickColumns` with a new `ColumnLaw`, `variation::ring::RingColumns`:
+`J_(t+1) = T_t J_t + b_t(d)`.
+- `T_t` is the Word's own signed tick.
+- `b_t` is `X̂(δK x̄ + δW_c c)`, added at ring `g`'s element output before its loaded resonator reads it as
+  its drive (`prediction::physical_signed_tick_driven`).
+- The resonator's step is linear in drive and state, so the sum is the superposition. No second state
+  engine runs.
+
+The executed tick hands the column law the element's own midpoint and contrast:
+- `ExecutedTick::{element_midpoints, element_contrasts}`;
+- the Word's `Passage` now carries each ring's contrast as its junction handed it to the element, so a
+  recording Word's reconstructed tick and a live Word's hooked tick read the same values.
+
+The station read of every population is one function, `gain::station_read`, factored from the held run:
+- the anchor's tangent at the receiving ring under the tick's junction weights;
+- rotated by the current's lift;
+- read through the producing receiving map.
+
+## 3. Pin 1: equality evidence
+
+The test is `variation::ring::tests::zero_element_columns_return_the_within_word_ring_pullback_entry_by_entry`.
+Its fixture is the held-gain fixture: two pumped, loaded rings and one contact. The test adds a nonzero
+passive factor, contrast port and slices on both rings, giving 136 raw coordinates. At each actual opening
+(Rest, then the first Word's carry received under no absorption and under complete absorption), and under
+each nonempty compared partition of the two stations:
+1. every coordinate's column starts at zero;
+2. the columns advance in the Word's live tick and are read at every station;
+3. `A(U)ᵀg` equals `compose_ring`'s pullback entry by entry, as exact rationals.
+
+That is 9 cases × 136 coordinates. The nonzero entries per family are counted in the receipt. Where the
+second station is compared, every family returns nonzero at every opening. From Rest, the first station
+alone reads a zero ring return on both sides: the receiving ring is at rest, and the source ring's elements
+reach it through the contact only later. The test asserts that zero as such, rather than counting it as
+evidence. Measured read: 11,006 ms wall; the transient service's rounded peak summary is `11.5M`, and the exact byte peak is the seal's (receipt `2026-10-12-ring-columns`).
+
+This is equality evidence only. The generic reference deposit still reads the reverse sweep, and no
+consumer of the ring columns exists yet. Nothing here is tape-free.
+
+## 4. What the consumer needs beyond the pullback
+
+`compose_ring` produces more than the raw entries, and the deposit consumes each of the following.
+
+**Passive and slices.** Each is a `FactorStep` with its gradient, the window energy `Σ_(t∈W) |x̄_t|²` and the
+covector scale `max_(t∈W) |u_t|_∞`:
+- The energy is a live sum over the element window (`Diamond::element_window`), read from the tick's
+  executed midpoint, as the contact's channel energies are.
+- The covector scale is a reverse quantity. `u_t` is the covector on the element's forcing at tick `t`.
+  The forcing stream `F_t` reaches the stations by a linear map `Φ`, so
+  `Σ_t |u_t|² ≤ κ²_g ‖g‖²` (`Holon/Deposition.adjoint_stream_gain`) with `κ²_g` the stream's gain.
+  The contact's ceiling `c′_a` is the precedent: `c′_g = ⌈√(κ²_g ‖g‖²)⌉`, a ceiling and not the exact
+  maximum. Contact four-versus-six showed that equal raw gradients do not imply equal updates: a looser
+  ceiling certifies a smaller step. The ring outcome is to be measured and reported as such.
+
+**Contrast port.** It is a `LinearStep` whose samples are `(c_t, −u_t)` over the window.
+`NormalLaw::prepare` reads, from these samples:
+- `ΔH = Σ c cᵀ`, a live Gram sum;
+- `G = −Σ u cᵀ`, the forward columns;
+- `D = G X̂ᵀ`;
+- the alignment `Σ⟨g_t, D f_t⟩ = ⟨G, D⟩` and the moves `Σ|D f_t|² = tr(D ΔH Dᵀ)`, both from the aggregates;
+- the covector scale `max|u_t|_∞` and the residual share `Σ_t |u_t|_∞ ‖c_t‖₁`, both covered by the same
+  stream ceiling times live sums.
+
+Its chart warm start (`SolvedChart::deposited`) reads each feature on the lattice, so a sufficient reading
+needs that refinement from the successor Gram. Individual samples would be fabricated and are refused.
+
+**Sheet classes.** These are the forward columns of the sheet coordinates. The standing reads them with
+every ring's window energy and covector scale.
+
+## 5. The consumer path and the fixed acceptance of the next pins
+
+The chain is unchanged (Codex's read on 95218fb0a):
+1. `ExecutionPort::compare` for `Reference` reuses the contemporary Word, binds the return to its
+   `Comparison`, composes and stages the `Deposit` under the resident's issuer.
+2. `ExecutionPort::deposit` binds the arrival to the staged handle, reads `Successors::of` and the actual
+   reread, and publishes once the ledger accepts.
+
+The ring join changes only where the ring parts come from. The ring population advances in that Word's live
+tick, bound to its producing material, receiving map, phase, clock and opening, and refuses an unsupported
+transport (charted or split operands, saturation) before any mutation. The other loci still read the
+reverse sweep, so no tape-freedom is claimed.
+
+The acceptance is fixed before the build:
+
+**Pin 2a: the factor families and the sheet classes.** On the pin-1 fixture at every opening and mask:
+- The forward ring entries equal the reverse entries.
+- The live window energies equal the reverse energies.
+- `c′_g ≥ max|u_t|_∞` on every ring, reported as an exact ratio with its binary enclosure.
+- The staged deposit publishes through `ExecutionPort::deposit` with its reread.
+- The published constitution, the continuing remainder and carried state, the rebase and the next Word's
+  perception are compared with the reverse control's. Each family's landing is reported for both sides.
+  Equal updates are claimed only where they are measured.
+
+**Pin 2b: the contrast port's sufficient reading.** `NormalLaw` prepared from `(ΔH, G, Σ‖c‖₁)` and the
+ceiling, with its chart refined from the successor Gram. The same comparison against the sample path:
+- the Gram and the cross term equal;
+- the certificate readings either equal or ceilinged, reported;
+- the landings reported.
+
+## 6. Lessons named
+
+Recorded failures this work could repeat:
+- **A located cause carried unrepaired into a new consumer.** The contact ceiling's lost landings are
+  carried forward explicitly to the ring outcome.
+- **An uncertified deposition step.** The ceiling is proved, `adjoint_stream_gain`.
+- **Designing in arrays rather than modes.** The columns are directions of the constitution's own factors,
+  advanced by the Word's own tick.
+- **Fabricating samples.** Refused (§4).
