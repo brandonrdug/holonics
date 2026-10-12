@@ -533,6 +533,9 @@ impl<'c> ChartStore<'c> {
                     certificate: state.delta.clone().expect("a finished chart is certified"),
                     target: self.target.clone(),
                     steps: state.steps,
+                    // The card runs the exact step only (the host's lattice read is taken only where the exact step
+                    // outgrows the carrier, which the card refuses: `holonics::hnn::chart` module header).
+                    lattice_steps: 0,
                     start: state.start,
                 })
                 .collect(),

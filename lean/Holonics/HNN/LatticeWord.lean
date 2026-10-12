@@ -45,7 +45,10 @@ Frobenius norm `frobSq`; a certificate is a declared rational bound, never a flo
    certificate does not grow: for `c ≤ 1/2` with twice the rounding term below `c`, a start at
    most `c` stays at most `c` under every rounded refinement (`roundedIter_certificate`). A warm
    start after a deposit `A → A + D` adds `‖D‖∞‖X̂‖∞` (`warm_start_certificate`). A certified chart
-   is within `‖X̂‖∞δ/(1 − δ)` of the exact inverse (`inverse_chart_deviation`).
+   is within `‖X̂‖∞δ/(1 − δ)` of the exact inverse (`inverse_chart_deviation`). A step read
+   through a nearby operator `B` (the operator on the chart's lattice, where the exact step outgrows
+   the carrier) leaves `(1 − AX)² + AX(B − A)X` (`lattice_read_refinement_residual`), so its lattice
+   chart adds `‖A‖∞‖X‖∞‖B − A‖∞‖X‖∞` to the bound (`lattice_read_refinement_certificate`).
 3. **Error feedback** (`feedback_tick`, `feedback_accounting`, `feedback_accounting_zero`): images
    `y_t` split at the nearest lattice point with the carried remainder; the values stay on the
    lattice (`feedback_onLattice`), the remainder in its half-open cell (`feedback_rem_bounds`),
@@ -204,6 +207,15 @@ theorem rounded_refinement_residual_left (A X Δ : M) :
 /-- [proved-derived; formal-checked] **A warm start's residual.** When a deposit moves the
 operator `A → A + D`, the last chart's residual is `1 − (A + D)X = R − DX`. -/
 theorem warm_start_residual (A D X : M) : 1 - (A + D) * X = (1 - A * X) - D * X := by
+  noncomm_ring
+
+/-- [proved-derived] **A refinement read through a nearby operator.** The step taken with `B` in place
+of `A`, `X' = X(2 − BX)`, leaves `1 − AX' = (1 − AX)² + AX(B − A)X` exactly. In HNN terms `B` is the
+operator read on the chart's lattice, taken only when the exact step outgrows the carrier
+(`holonics::hnn::chart`); the certificate against `A` is still computed exactly. -/
+theorem lattice_read_refinement_residual (A B X : M) :
+    1 - A * nsStep B X = (1 - A * X) ^ 2 + A * X * (B - A) * X := by
+  unfold nsStep
   noncomm_ring
 
 end NewtonSchulz
@@ -377,6 +389,38 @@ theorem rounded_refinement_certificate_left (L : ℕ) (A X : Matrix n n ℚ) :
         add_le_add (rowNorm_pow_le _ 2)
           ((rowNorm_mul_le _ _).trans
             (mul_le_mul_of_nonneg_right (rowNorm_latticeChart_sub _ _) (rowNorm_nonneg _)))
+
+/-- [proved-derived] **The lattice-read refinement keeps a certified residual** (right form). The
+lattice chart `X''` of `X(2 − BX)` satisfies
+`‖1 − AX''‖∞ ≤ ‖1 − AX‖∞² + ‖A‖∞‖X‖∞‖B − A‖∞‖X‖∞ + ‖A‖∞·n·2^(−L)/2`: the exact step's bound
+(`rounded_refinement_certificate`) plus the operator difference's image through the chart. With `B`
+the nearest lattice point of `A`, `‖B − A‖∞ ≤ n·2^(−L)/2`, the rounding's own order. -/
+theorem lattice_read_refinement_certificate (L : ℕ) (A B X : Matrix n n ℚ) :
+    rowNorm (1 - A * latticeChart L (nsStep B X)) ≤
+      rowNorm (1 - A * X) ^ 2 + rowNorm A * rowNorm X * rowNorm (B - A) * rowNorm X
+        + rowNorm A * (Fintype.card n * (unit L / 2)) := by
+  have hid : 1 - A * latticeChart L (nsStep B X) =
+      ((1 - A * X) ^ 2 + A * X * (B - A) * X) - A * (latticeChart L (nsStep B X) - nsStep B X) := by
+    rw [← lattice_read_refinement_residual A B X, mul_sub]
+    abel
+  rw [hid]
+  calc rowNorm (((1 - A * X) ^ 2 + A * X * (B - A) * X)
+          - A * (latticeChart L (nsStep B X) - nsStep B X))
+      ≤ rowNorm ((1 - A * X) ^ 2 + A * X * (B - A) * X)
+          + rowNorm (A * (latticeChart L (nsStep B X) - nsStep B X)) :=
+        rowNorm_sub_le _ _
+    _ ≤ (rowNorm (1 - A * X) ^ 2 + rowNorm A * rowNorm X * rowNorm (B - A) * rowNorm X)
+          + rowNorm A * (Fintype.card n * (unit L / 2)) :=
+        add_le_add
+          ((rowNorm_add_le _ _).trans
+            (add_le_add (rowNorm_pow_le _ 2)
+              ((rowNorm_mul_le _ _).trans
+                (mul_le_mul_of_nonneg_right
+                  ((rowNorm_mul_le _ _).trans
+                    (mul_le_mul_of_nonneg_right (rowNorm_mul_le _ _) (rowNorm_nonneg _)))
+                  (rowNorm_nonneg _)))))
+          ((rowNorm_mul_le _ _).trans
+            (mul_le_mul_of_nonneg_left (rowNorm_latticeChart_sub _ _) (rowNorm_nonneg _)))
 
 /-- [definition] **The rounded refinements**: each refines the last chart and rounds it onto the
 lattice. -/

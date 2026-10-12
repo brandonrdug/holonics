@@ -10,7 +10,7 @@ use super::support::{Draw, Medium, chorded_field};
 use crate::hnn::HnnError;
 use crate::hnn::chart::{
     ChartKey, ChartStart, ChartWords, Charts, WordLattice, carry, certificate, newton_schulz_step,
-    refine,
+    refine, transpose_start,
 };
 use crate::hnn::constitution::Lattice;
 use crate::hnn::field::{ConstitutionRead, Current, Field, FieldDeclaration};
@@ -186,6 +186,38 @@ fn the_refinement_starts_cold_warm_or_idle() {
     let (_, warm) = refine(ChartKey::Ring(0), &moved, Some(&cold), &lattice).unwrap();
     assert_eq!(warm.start, ChartStart::Warm);
     assert!(warm.certificate <= lattice.target());
+}
+
+/// The step reads the operator on the chart's lattice when its exact step outgrows the carrier (`hnn::chart`
+/// module header; Lean `lattice_read_refinement_residual`, `lattice_read_refinement_certificate`). An operator finer
+/// than the chart's lattice (a denominator of 60 bits against `L_c = 38`, as the joined text field's resonator
+/// measured): its exact rounded step is refused by the carrier from the cold start, while its certificate fits; the
+/// refinement then reaches the target through the lattice read, its certificate exact against the operator itself.
+/// An operator no finer than the lattice takes the exact step only, with the same charts as before.
+#[test]
+fn an_operator_finer_than_the_chart_lattice_steps_through_its_lattice_read() {
+    let mut draw = Draw::new(29);
+    let lattice = WordLattice::new(38, 19, 14);
+    let n = 4;
+    let coarse = ring_operator(&mut draw, n);
+    let fine = coarse
+        .add(&ExactRatMatrix::identity(n).unwrap().scaled(&rat(1, 3 << 58)))
+        .unwrap();
+    let (start, _) = transpose_start(&fine, lattice.chart_exponent()).unwrap();
+    assert!(certificate(&fine, &start).is_ok(), "the exact certificate fits the carrier");
+    assert!(
+        matches!(newton_schulz_step(&fine, &start), Err(HnnError::Carrier { .. })),
+        "the exact step is refused by the carrier"
+    );
+    let (chart, reading) = refine(ChartKey::Ring(0), &fine, None, &lattice).unwrap();
+    assert!(reading.lattice_steps > 0);
+    assert!(reading.lattice_steps <= reading.steps);
+    assert!(reading.certificate <= lattice.target());
+    assert_eq!(certificate(&fine, &chart).unwrap(), reading.certificate, "certified against the operator itself");
+    // No lattice read where the operator is no finer than the lattice: the exact step only.
+    let (_, exact) = refine(ChartKey::Ring(0), &coarse, None, &lattice).unwrap();
+    assert_eq!(exact.lattice_steps, 0);
+    assert!(exact.certificate <= lattice.target());
 }
 
 /// Lean `HNN/LatticeWord.{executed_adjoint_pairing, executed_adjoint_unique}`: the executed chart

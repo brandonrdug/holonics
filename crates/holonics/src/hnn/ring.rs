@@ -1090,6 +1090,7 @@ impl Phase {
                         certificate: read.certificate,
                         target: read.target,
                         steps: read.steps,
+                        lattice_steps: read.lattice_steps,
                     }),
                 )
             }
@@ -1120,7 +1121,8 @@ impl Phase {
 }
 
 /// [definition] **A resonator chart's reading**: the ring, the pump phase, the certificate
-/// `‖1 − M X̂‖∞`, its target and the refinement's steps.
+/// `‖1 − M X̂‖∞`, its target and the refinement's steps, with those taken through the operator's lattice read
+/// (`hnn::chart` module header, "The step reads the operator on the chart's lattice").
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ResonatorChart {
     pub ring: usize,
@@ -1128,6 +1130,7 @@ pub struct ResonatorChart {
     pub certificate: Rat,
     pub target: Rat,
     pub steps: u32,
+    pub lattice_steps: u32,
 }
 
 /// [definition] **A resonator's operands at a word's cut**: its material, the ring's storage
