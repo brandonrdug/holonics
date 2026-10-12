@@ -1,0 +1,15 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.61s
+     Running unittests src/lib.rs (.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+running 1 test
+within-Word ring return at Rest under [true, true]: nonzero per family {Passive: 32, Contrast: 24, SliceU: 32, SliceV: 24, Sheet: 8} of 136
+within-Word ring return at Rest under [true, false]: nonzero per family {} of 136
+within-Word ring return at Received (Nothing) under [true, false]: nonzero per family {Passive: 16, Contrast: 16, SliceU: 16, SliceV: 12, Sheet: 4} of 136
+within-Word ring return at Received (Complete) under [true, false]: nonzero per family {} of 136
+within-Word ring return at Rest under [false, true]: nonzero per family {Passive: 32, Contrast: 24, SliceU: 32, SliceV: 24, Sheet: 8} of 136
+within-Word ring return at Received (Nothing) under [false, true]: nonzero per family {Passive: 32, Contrast: 32, SliceU: 32, SliceV: 24, Sheet: 8} of 136
+within-Word ring return at Received (Complete) under [false, true]: nonzero per family {Passive: 32, Contrast: 24, SliceU: 32, SliceV: 24, Sheet: 8} of 136
+within-Word ring return at Rest under [true, true]: nonzero per family {Passive: 32, Contrast: 24, SliceU: 32, SliceV: 24, Sheet: 8} of 136
+within-Word ring return at Received (Nothing) under [true, true]: nonzero per family {Passive: 32, Contrast: 32, SliceU: 32, SliceV: 24, Sheet: 8} of 136
+within-Word ring return at Received (Complete) under [true, true]: nonzero per family {Passive: 32, Contrast: 24, SliceU: 32, SliceV: 24, Sheet: 8} of 136
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1373 filtered out; finished in 10.95s
+exit 0 21660 ms

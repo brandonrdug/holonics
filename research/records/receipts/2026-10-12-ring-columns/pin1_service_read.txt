@@ -1,0 +1,17 @@
+Running as unit: run-p3158122-i3187886.service
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 11.006s
+             CPU time consumed: 1min 12.306s
+                   Memory peak: 11.5M (swap: 0B)
+within-Word ring return at Rest under [true, true]: nonzero per family {Passive: 32, Contrast: 24, SliceU: 32, SliceV: 24, Sheet: 8} of 136
+within-Word ring return at Rest under [true, false]: nonzero per family {} of 136
+within-Word ring return at Received (Nothing) under [true, false]: nonzero per family {Passive: 16, Contrast: 16, SliceU: 16, SliceV: 12, Sheet: 4} of 136
+within-Word ring return at Received (Complete) under [true, false]: nonzero per family {} of 136
+within-Word ring return at Rest under [false, true]: nonzero per family {Passive: 32, Contrast: 24, SliceU: 32, SliceV: 24, Sheet: 8} of 136
+within-Word ring return at Received (Nothing) under [false, true]: nonzero per family {Passive: 32, Contrast: 32, SliceU: 32, SliceV: 24, Sheet: 8} of 136
+within-Word ring return at Received (Complete) under [false, true]: nonzero per family {Passive: 32, Contrast: 24, SliceU: 32, SliceV: 24, Sheet: 8} of 136
+within-Word ring return at Rest under [true, true]: nonzero per family {Passive: 32, Contrast: 24, SliceU: 32, SliceV: 24, Sheet: 8} of 136
+within-Word ring return at Received (Nothing) under [true, true]: nonzero per family {Passive: 32, Contrast: 32, SliceU: 32, SliceV: 24, Sheet: 8} of 136
+within-Word ring return at Received (Complete) under [true, true]: nonzero per family {Passive: 32, Contrast: 24, SliceU: 32, SliceV: 24, Sheet: 8} of 136
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1373 filtered out; finished in 10.99s

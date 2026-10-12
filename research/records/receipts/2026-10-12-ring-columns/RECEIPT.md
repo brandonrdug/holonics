@@ -12,9 +12,9 @@ default pool (not capped). These are development reads, not the seal.
 | Read | Projection | Deadline | Measured wall | Peak resident | Result |
 |---|---|---|---|---|---|
 | type check (`cargo check --lib --tests`, `-j 12`) | 1–3 min, unmeasured | 900 s | 16,536 ms | not read | one ambiguous trait call, fixed |
-| first test build and run (`pin1_first_read.log`) | 1–3 min, unmeasured | 900 s | 37,216 ms (build 35.53 s) | not read | every entry equal; the run failed on its own nonzero assertion under the first-station mask at Rest, where both returns are zero (record §3) |
-| corrected build and run (`pin1_dev_read.log`) | 37,216 ms measured | 600 s | 21,660 ms (test 10.95 s) | not read | `ok`: 9 cases × 136 coordinates equal |
-| the test binary alone, in a transient service with an 8 GiB ceiling (`pin1_service_read.log`) | 11 s measured | 120 s | 11,006 ms (service runtime); CPU 72,306 ms | systemd's rounded summary `11.5M`; the reservation (8 GiB) is not the reading | `ok` |
+| first test build and run (`pin1_first_read.txt`) | 1–3 min, unmeasured | 900 s | 37,216 ms (build 35.53 s) | not read | every entry equal; the run failed on its own nonzero assertion under the first-station mask at Rest, where both returns are zero (record §3) |
+| corrected build and run (`pin1_dev_read.txt`) | 37,216 ms measured | 600 s | 21,660 ms (test 10.95 s) | not read | `ok`: 9 cases × 136 coordinates equal |
+| the test binary alone, in a transient service with an 8 GiB ceiling (`pin1_service_read.txt`) | 11 s measured | 120 s | 11,006 ms (service runtime); CPU 72,306 ms | systemd's rounded summary `11.5M`; the reservation (8 GiB) is not the reading | `ok` |
 
 Ratio of measured to projected: the corrected run 21,660 ms against the first read's 37,216 ms (the build
 was incremental). The exact byte peak is not read here (no `/usr/bin/time` on the host; the service summary
@@ -48,17 +48,17 @@ This source is preserved as it failed. Its ring covector scale is the element st
 `c′_g = ⌈√(κ²_g‖g‖²)⌉` (`FiniteContactSpans` with an element injection).
 
 The source was first edited past the failure, then reconstructed by inverse edits. The reconstruction
-reproduces every printed line of the first read identically (`first_read.log` against
-`reconstructed_read.log`: all ratios and every stepped and vanished family). This confirms the failure's
+reproduces every printed line of the first read identically (`first_read.txt` against
+`reconstructed_read.txt`: all ratios and every stepped and vanished family). This confirms the failure's
 printed outcome. It is not a source-identity seal of the original, which was never committed. Reads ran at `-j 5`, with 4 test
 threads, under an 8 GiB scope.
 
 | Read | Deadline | Measured wall | Result |
 |---|---|---|---|
-| ring tests, first full read (`first_read.log`) | 600 s | 25,531 ms (tests 17.21 s) | pass: oracle parity at all 6 ring compositions; landings below |
-| the same, reconstructed (`reconstructed_read.log`) | 600 s | 23,548 ms (tests 17.16 s) | identical output |
-| exact-word Reference modules (`exact_modules_tail.log`) | 900 s | 300,453 ms | 173 passed, 0 failed: no existing test reads ring landings, so none caught the freeze |
-| two earlier reads (`earlier_reads.log`) | 600 s | 41,202 and 22,106 ms | the oracle's readings were recorded on rayon workers (fixed: recorded on the composing thread); an aeon awaiting its close stopped cycle 1 (fixed: closed between cycles) |
+| ring tests, first full read (`first_read.txt`) | 600 s | 25,531 ms (tests 17.21 s) | pass: oracle parity at all 6 ring compositions; landings below |
+| the same, reconstructed (`reconstructed_read.txt`) | 600 s | 23,548 ms (tests 17.16 s) | identical output |
+| exact-word Reference modules (`exact_modules_tail.txt`) | 900 s | 300,453 ms | 173 passed, 0 failed: no existing test reads ring landings, so none caught the freeze |
+| two earlier reads (`earlier_reads.txt`) | 600 s | 41,202 and 22,106 ms | the oracle's readings were recorded on rayon workers (fixed: recorded on the composing thread); an aeon awaiting its close stopped cycle 1 (fixed: closed between cycles) |
 
 Ring factor-family landings over three cycles, passive and slices on 2 rings (12 family-steps):
 - **A (forward, ceiling): 0 of 12.** Every ring step is certified at `η ∈ {1/128, 1/64}` and vanishes.
@@ -75,8 +75,8 @@ reading).
 
 | Read | Deadline | Measured wall | Result |
 |---|---|---|---|
-| ring tests (`exact_read.log`) | 600 s | 45,804 ms (tests 17.69 s) | pass: A and B equal at every cycle; ring families land 5 of 12 on both sides |
-| exact-word Reference modules and every `variation::` test (`exact_modules_tail.log`) | 900 s | 296,065 ms | 188 passed, 0 failed |
+| ring tests (`exact_read.txt`) | 600 s | 45,804 ms (tests 17.69 s) | pass: A and B equal at every cycle; ring families land 5 of 12 on both sides |
+| exact-word Reference modules and every `variation::` test (`exact_modules_tail.txt`) | 900 s | 296,065 ms | 188 passed, 0 failed |
 | gate 1 (`gate_tail.txt`) | 900 s | 44,064 ms | check, guard lints, 77 guard doctests: ok |
 
 The population's work at each compare of A:
@@ -112,12 +112,12 @@ Reads ran at `-j 5`, with 4 test threads, under an 8 GiB scope (the reservation,
 
 | Read | Deadline | Measured wall | Result |
 |---|---|---|---|
-| first lattice read (`first_read.log`) | 600 s | 38,505 ms | refused at A's refine: `Carrier { an operand's coordinate beyond the 64-bit word }` (the chart's carrier against the exact columns), fixed by `Operands::executed_exactly` |
-| ring tests with the transport on exact charts (`landings_read.log`) | 600 s | 50,382 ms | pass: the residual identity on every entry at all 6 lattice ring compositions (379 entries moved by the split residual); published constitutions and carries equal at every cycle; ring landings 5 of 12 on both |
-| full lib suite, before the newborn charge (`suite_prefix.log`) | 2,700 s | 662,080 ms | 1,375 passed, 0 failed, 1 ignored, with every linear Reference read riding |
-| ring tests with the newborn charge (`ring_read.log`) | 600 s | 26,705 ms | pass; column-ticks 284/292/292 (exact) and the same on the lattice |
+| first lattice read (`first_read.txt`) | 600 s | 38,505 ms | refused at A's refine: `Carrier { an operand's coordinate beyond the 64-bit word }` (the chart's carrier against the exact columns), fixed by `Operands::executed_exactly` |
+| ring tests with the transport on exact charts (`landings_read.txt`) | 600 s | 50,382 ms | pass: the residual identity on every entry at all 6 lattice ring compositions (379 entries moved by the split residual); published constitutions and carries equal at every cycle; ring landings 5 of 12 on both |
+| full lib suite, before the newborn charge (`suite_prefix.txt`) | 2,700 s | 662,080 ms | 1,375 passed, 0 failed, 1 ignored, with every linear Reference read riding |
+| ring tests with the newborn charge (`ring_read.txt`) | 600 s | 26,705 ms | pass; column-ticks 284/292/292 (exact) and the same on the lattice |
 | gate 1, final source (`gate_tail.txt`) | 900 s | 43,342 ms | ok, 77 guard doctests |
-| full lib suite, final source (`suite_final.log`) | 2,700 s | 663,513 ms | 1,375 passed, 0 failed, 1 ignored |
+| full lib suite, final source (`suite_final.txt`) | 2,700 s | 663,513 ms | 1,375 passed, 0 failed, 1 ignored |
 
 The full suite's earlier wall was 465,075 to 485,930 ms at the default threads (return-columns receipt). These
 reads ran at 4 threads beside the Lean validator's window, so the two walls are not comparable.
@@ -125,3 +125,19 @@ reads ran at 4 threads beside the Lean validator's window, so the two walls are 
 Correction to pin 2a's work reading: the column-ticks reported at `92ee88d8b` (276/280/280) omitted the
 forcing columns' birth transports (8/12/12). The complete counts are 284/292/292, below the admitted
 432/444/444. Pin 2c charges every newborn transport before any column moves.
+
+## Pin 2b: the contrast samples read forward (development reads)
+
+| Read | Deadline | Measured wall | Result |
+|---|---|---|---|
+| ring tests (`pin2b_contrast/ring_read.txt`) | 600 s | 33,691 ms | pass. Exact chain: A = B at every cycle. Lattice chain: asserted equal landings at equal `η`, equal published ring material, carries and compared faces, nonzero landings and moved entries; ring 0's contrast law separates below the lattice from cycle 1 (printed) |
+| gate 1 (`pin2b_contrast/gate_tail.txt`) | 900 s | 26,105 ms | ok |
+| full lib suite (`pin2b_contrast/suite.txt`) | 2,700 s | 671,042 ms | 1,375 passed, 0 failed, 1 ignored |
+
+An earlier gate and suite on this pin's working source were stopped once the review asked for the
+`unsplit` consolidation and the asserted lattice acceptance. Their readings are not cited.
+
+**Receipt files.** The repository ignores `*.log`, so pins 1 through 2c committed only their gate tails and
+this file. Every cited read is now committed under a `.txt` name, with its content unchanged. These are
+development outputs. No source or compiler-input seal is claimed (Brandon, October 12: proportionate
+receipts).

@@ -249,11 +249,15 @@ newborn transport before any column moves.
   recording (`RingRun::admits`). The lattice Word is admitted.
 
 **The executed charts as exact matrices.** A chart's carrier applies only operands whose integral chart
-fits its 64-bit word (`chart::operand`), and the exact columns pass it within the first cycle.
-`Operands::executed_exactly` (with `ResonatorOperands::executed_exactly`) reads every ring, contact and
-resonator chart as its exact matrix (`ChartWords::to_matrix`). These are the same executed maps, applied
-to any rational. The population transports through them. The word still executes its charts on its
-lattice.
+fits its 64-bit word (`chart::operand`), and the exact columns pass it within the first cycle. The
+population therefore transports through the existing `Operands::unsplit` (with
+`ResonatorOperands::unsplit`). It reads every ring, contact and resonator chart as its exact matrix,
+keeping the executed junction weights; it also clears the transient lattice, which the signed tick never
+reads. These are the same executed maps, applied to any rational. The word still executes its charts on
+its lattice.
+
+Pin 2c first added a second conversion, `executed_exactly`. Codex's source review found it duplicated
+`unsplit`, and it is retired.
 
 **The residual identity.** Every reverse entry is `Σ_t ⟨û_t, forcing_t(d)⟩`. Here `û_t` is the reverse
 reading's element adjoint, which on a lattice Word is split with its own carried remainder (`port.rs`,
@@ -293,6 +297,57 @@ cycles, A riding and B the reverse control.
 - The contrast samples still come from the reverse element ticks (pin 2b).
 - Riding is now the default for every Reference read whose Word is linear, the production lattice Words
   included. Its cost (the populations above) is paid at every such read and is read in the suite's receipt.
+
+## 5d. Pin 2b: the contrast port's samples, read forward
+
+**Decision (agent-inferred, October 12), against the sufficient form planned in §4–§5.** The certified
+step's lattice scale needs the per-return covector `u_t`, so the element-forcing population is already
+present. Per window tick it holds `n·S` station readings, while a contrast feature is only `n` values. A
+Gram-and-cross reading of the contrast port would therefore save no memory. It would also have to replace
+the chart's order-dependent per-feature warm start (`SolvedChart::deposited`, Sherman–Morrison at the
+chart's lattice), so the published chart could move, and the device's normal-law mirror (which reads the
+samples) would need a new path.
+
+So the contrast samples are read exactly forward instead: one per element-window tick, with
+- the feature `c_t` the junction handed the element, read live;
+- the covector `−u_t` from the forcing population.
+
+Nothing is fabricated. On an exact Word they are the reverse samples exactly. On a lattice Word they differ
+by the residual identity of §5c, sample by sample. `compose_ring_forward` now reads no element tick of
+the reverse return: in a non-test build it does not touch `back`. The test oracle checks the samples
+against the window ticks' features and the exact covectors.
+
+**Measured** (development reads):
+- **Exact chain:** A = B at every cycle (staged deposits, readings, constitutions, carries, faces).
+- **Lattice chain:** the same families land with the same `η` on both residents at every cycle, and every
+  ring's published passive factor, slices and contrast port are equal. Ring 0's contrast normal law
+  separates below the lattice from cycle 1 on. Its internal state differs, and at cycle 2 one carried
+  remainder entry (`Element(0)/Map/5`) differs: the exact covectors' moves, absorbed under the lattice.
+  The constitutions therefore compare unequal while every published ring material is equal.
+
+**No lattice remainder certificate.** On a lattice Word, publication consumes the exact straight-through
+covector, read forward. No adjoint split occurs in it. `CertifiedStep` (`ηC ≤ a`, `ηc ≤ 1`, with `a`
+checked) already certifies the published step's descent on that covector. A certificate bounding its
+distance from the split reverse reading would protect no consumed quantity, so none is built.
+
+The test oracle's identity is a total-covector comparison. It explains every returned entry by
+`û_t − u_t`, but it does not decompose that difference into the reverse stages' local carries (the element
+step's, the loaded returns', the transits'). The earlier obligation to explain the difference by the
+released adjoint remainders' propagation is narrowed to this total identity. The decomposition belongs to
+the reverse reading, which the ring families no longer consume.
+
+What `CertifiedStep` certifies is the declared local step on the declared straight-through covector. It
+does not certify a derivative of a recalculated chart or a primal split, nor a finite decrease of the
+quantized actual score. The field's primal work balance is a separate reading.
+
+This follows Brandon's lens (October 12): a certificate is needed where a computation's behaviour is not
+understood, and it stays where a computation consumes it, such as the certified step or a chart or
+balance bound. A check of agreement with a reading nothing consumes is ceremony.
+
+**Scope.** The ring element's families (passive, slices, sheets, contrast) now compose from the forward
+return on every linear Word. The other loci still read the reverse sweep: the receiving map's reads, the
+source ports and moment, the resonators and the contacts. The reverse sweep still runs and still produces
+element ticks, which only the test oracle reads. There is no tape-free claim.
 
 ## 6. Lessons named
 

@@ -1,0 +1,10 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 35.53s
+     Running unittests src/lib.rs (.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+running 1 test
+within-Word ring return at Rest under [true, true]: nonzero per family {Passive: 32, Contrast: 24, SliceU: 32, SliceV: 24, Sheet: 8} of 136
+within-Word ring return at Rest under [true, false]: nonzero per family {} of 136
+thread 'hnn::word::variation::ring::tests::zero_element_columns_return_the_within_word_ring_pullback_entry_by_entry' (3156738) panicked at crates/holonics/src/hnn/word/variation/ring.rs:385:17:
+Passive returns at Rest
+test hnn::word::variation::ring::tests::zero_element_columns_return_the_within_word_ring_pullback_entry_by_entry ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1373 filtered out; finished in 1.61s
+exit 101 37216 ms

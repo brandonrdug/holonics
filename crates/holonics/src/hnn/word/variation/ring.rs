@@ -197,7 +197,7 @@ pub(crate) struct RingColumns<'a> {
     /// Each ring's raw element factors, indexed by ring.
     pub(crate) factors: &'a [RingFactors],
     /// The executed operands the columns transport through: the tick's own, or, on a lattice Word,
-    /// the same maps with each chart read as its exact matrix ([`Operands::executed_exactly`]).
+    /// the same maps with each chart read as its exact matrix ([`Operands::unsplit`]).
     pub(crate) operands: Option<&'a Operands>,
 }
 
@@ -257,6 +257,10 @@ pub(crate) struct RingReturn {
     pub(crate) classes: Vec<Rat>,
     pub(crate) energy: Rat,
     pub(crate) covector: Rat,
+    /// The contrast port's samples `(c_t, −u_t)` at every tick of the element window, in tick order:
+    /// the feature its junction handed the element, read live, and the exact per-return covector from
+    /// the forcing population.
+    pub(crate) contrast_samples: Vec<crate::hnn::constitution::Sample>,
 }
 
 /// [definition; agent-inferred, October 12; the ring columns record §5] **The rings' forward returns
@@ -338,10 +342,8 @@ fn column_bits(chi: &EndChange) -> Result<u64, HnnError> {
 #[derive(Debug)]
 struct ForcingColumn {
     ring: usize,
-    /// The tick it entered at and its element coordinate: the test oracle's per-tick covectors.
-    #[cfg(test)]
+    /// The tick it entered at and its element coordinate.
     tick: usize,
-    #[cfg(test)]
     coordinate: usize,
     /// Dropped after the last station: nothing later reads it.
     column: Option<EndChange>,
@@ -375,6 +377,9 @@ pub(crate) struct RingRun {
     rows: Vec<Vec<Rat>>,
     diamond: Diamond,
     energies: Vec<Option<Rat>>,
+    /// Per ring, each element-window tick and the contrast its junction handed the element: the
+    /// contrast port's features, read live.
+    contrasts: Vec<Vec<(usize, Vec<Rat>)>>,
     forcing: Vec<ForcingColumn>,
     /// The stations read so far (a forcing column opened later reads zero at each of them).
     stations_read: usize,
@@ -446,10 +451,11 @@ impl RingRun {
             rows: vec![Vec::new(); parameters],
             diamond,
             energies: vec![None; field.rings().len()],
+            contrasts: vec![Vec::new(); field.rings().len()],
             forcing: Vec::new(),
             stations_read: 0,
             zero,
-            operands: word.operands.executed_exactly()?,
+            operands: word.operands.clone().unsplit()?,
             producing_commit: theta.commit(),
             reading: RingReading {
                 parameters,
@@ -505,10 +511,13 @@ impl RingRun {
         self.station(tick.field, tick.index)?;
         for (g, energy) in self.energies.iter_mut().enumerate() {
             if self.diamond.element_window(g, tick.index) {
-                let midpoint = tick.element_midpoints.get(g).ok_or(HnnError::Unadmitted {
-                    reason: "a ring population reads every ring's executed midpoint",
-                })?;
+                let (Some(midpoint), Some(contrast)) =
+                    (tick.element_midpoints.get(g), tick.element_contrasts.get(g))
+                else {
+                    return refuse("a ring population reads every ring's executed midpoint and contrast");
+                };
                 *energy.get_or_insert_with(Rat::zero) += dot(midpoint, midpoint);
+                self.contrasts[g].push((tick.index, contrast.clone()));
             }
         }
         let law = RingColumns {
@@ -572,9 +581,7 @@ impl RingRun {
                 unit[i] = integer(1);
                 self.forcing.push(ForcingColumn {
                     ring: g,
-                    #[cfg(test)]
                     tick: t,
-                    #[cfg(test)]
                     coordinate: i,
                     column: Some(element_transport(&self.operands, tick.clock, &self.zero, g, &unit)?),
                     rows: vec![Rat::zero(); self.stations_read * self.map.rows()],
@@ -620,29 +627,53 @@ impl RingRun {
         if self.forcing.iter().any(|forced| forced.rows.len() != logits.len()) {
             return refuse("the element-forcing population read every station its covector reads");
         }
-        // Each ring's per-return covector scale `max_(t∈W)|u_t|_∞`, `u_t[i] = A(F_(t,i))ᵀg`.
+        // Each ring's exact per-return covectors `u_t[i] = A(F_(t,i))ᵀg`, by window tick, and its scale
+        // `max_(t∈W)|u_t|_∞`.
         let mut scales = vec![Rat::zero(); self.factors.len()];
-        #[cfg(test)]
         let mut element_covectors: Vec<Vec<(usize, Vec<Rat>)>> = vec![Vec::new(); self.factors.len()];
         for forced in &self.forcing {
             let u: Rat = forced.rows.iter().zip(&logits).map(|(a, g)| a * g).sum();
-            #[cfg(test)]
-            {
-                let ticks = &mut element_covectors[forced.ring];
-                if ticks.last().is_none_or(|(t, _)| *t != forced.tick) {
-                    ticks.push((
-                        forced.tick,
-                        vec![Rat::zero(); self.factors[forced.ring].passive.rows()],
-                    ));
-                }
-                if let Some((_, entries)) = ticks.last_mut() {
-                    entries[forced.coordinate] = u.clone();
-                }
+            let ticks = &mut element_covectors[forced.ring];
+            if ticks.last().is_none_or(|(t, _)| *t != forced.tick) {
+                ticks.push((
+                    forced.tick,
+                    vec![Rat::zero(); self.factors[forced.ring].passive.rows()],
+                ));
+            }
+            if let Some((_, entries)) = ticks.last_mut() {
+                entries[forced.coordinate] = u.clone();
             }
             let u = u.abs();
             if u > scales[forced.ring] {
                 scales[forced.ring] = u;
             }
+        }
+        // The contrast port's samples at every window tick: `(c_t, −u_t)`, with `u_t` zero at a window
+        // tick no forcing column entered (none does: every window tick precedes the last station).
+        let mut contrast_samples: Vec<Vec<crate::hnn::constitution::Sample>> = Vec::new();
+        for (g, ticks) in self.contrasts.iter().enumerate() {
+            let covectors: std::collections::BTreeMap<usize, &Vec<Rat>> = element_covectors[g]
+                .iter()
+                .map(|(t, u)| (*t, u))
+                .collect();
+            let zero = vec![Rat::zero(); self.factors[g].passive.rows()];
+            contrast_samples.push(
+                ticks
+                    .iter()
+                    .map(|(t, contrast)| crate::hnn::constitution::Sample {
+                        weight: integer(1),
+                        feature: contrast.clone(),
+                        covector: covectors
+                            .get(t)
+                            .copied()
+                            .unwrap_or(&zero)
+                            .iter()
+                            .map(|x| -x.clone())
+                            .collect(),
+                        masses: None,
+                    })
+                    .collect(),
+            );
         }
         let mut returns: Vec<RingReturn> = self
             .factors
@@ -661,6 +692,7 @@ impl RingRun {
                     classes: vec![Rat::zero(); f.slices.len()],
                     energy: self.energies[g].clone().unwrap_or_else(Rat::zero),
                     covector: scales[g].clone(),
+                    contrast_samples: std::mem::take(&mut contrast_samples[g]),
                 })
             })
             .collect::<Result<_, HnnError>>()?;
@@ -1059,8 +1091,10 @@ mod tests {
     /// (the executed straight-through map, exact); `B` is the reverse control. At every compare of `A`
     /// the test oracle checks, for every raw coordinate, that the reverse entry less the forward entry is
     /// exactly `Σ_t ⟨û_t − u_t, forcing_t(d)⟩` (the split element adjoints' residual paired with the
-    /// forcing), and that the window energies are equal. The two residents' deposits, landings and
-    /// publications are read and reported, not asserted equal.
+    /// forcing), and that the window energies are equal. At every cycle the two residents land the same
+    /// families at the same steps, publish equal ring material (passive factor, slices, contrast port),
+    /// carry equal changes and compare equal faces; the staged deposits, the deposit readings and the
+    /// contrast laws' sub-lattice state are read and reported (they differ by the split).
     #[test]
     fn the_lattice_reference_chain_reads_its_ring_return_beside_the_split_reverse() {
         use crate::hnn::port::ExecutionPort;
@@ -1119,6 +1153,7 @@ mod tests {
                     assert!(parity.is_empty(), "the reverse control composes no forward ring return");
                 }
                 let deposit = compared.deposit.clone();
+                let faces = compared.forward.clone();
                 let deposited = reference.deposit(resident, staged).unwrap();
                 let landed: Vec<String> = deposited
                     .deposit
@@ -1135,7 +1170,14 @@ mod tests {
                     .filter(|l| l.contains("/Passive") || l.contains("/Slices"))
                     .count();
                 ring_landings[usize::from(name == "B")] += ring;
-                cycles.push((deposit, deposited.deposit, resident.constitution().clone(), resident.carried().cloned()));
+                cycles.push((
+                    deposit,
+                    deposited.deposit,
+                    resident.constitution().clone(),
+                    resident.carried().cloned(),
+                    faces,
+                    landed,
+                ));
             }
             let (ra, rb) = (&cycles[0], &cycles[1]);
             println!(
@@ -1145,10 +1187,46 @@ mod tests {
                 ra.2 == rb.2,
                 ra.3 == rb.3
             );
+            for g in 0..field.rings().len() {
+                let (x, y) = (&ra.2, &rb.2);
+                println!(
+                    "cycle {cycle} ring {g}: passive equal {}; slices equal {}; contrast port equal {}",
+                    ConstitutionRead::passive_factor(x, g) == ConstitutionRead::passive_factor(y, g),
+                    ConstitutionRead::slices(x, g) == ConstitutionRead::slices(y, g),
+                    ConstitutionRead::contrast_port(x, g) == ConstitutionRead::contrast_port(y, g)
+                );
+                println!(
+                    "cycle {cycle} ring {g}: contrast law equal {}",
+                    x.contrast_law(g) == y.contrast_law(g)
+                );
+            }
+            let (x, y) = (ra.2.carried_remainders(), rb.2.carried_remainders());
+            let differing: Vec<_> = x
+                .iter()
+                .filter(|entry| !y.contains(entry))
+                .map(|(locus, carrier, index, _)| format!("{locus:?}/{carrier:?}/{index}"))
+                .collect();
+            println!("cycle {cycle}: carried remainders differing {} {:?}", differing.len(), differing.iter().take(6).collect::<Vec<_>>());
+            // The fixed acceptance on this fixture: the same families land at the same steps, every
+            // published ring material is equal, and the carried change and the compared faces are equal.
+            assert_eq!(ra.5, rb.5, "cycle {cycle}: the same families land at the same steps");
+            for g in 0..field.rings().len() {
+                let (x, y) = (&ra.2, &rb.2);
+                assert!(
+                    ConstitutionRead::passive_factor(x, g) == ConstitutionRead::passive_factor(y, g)
+                        && ConstitutionRead::slices(x, g) == ConstitutionRead::slices(y, g)
+                        && ConstitutionRead::contrast_port(x, g) == ConstitutionRead::contrast_port(y, g),
+                    "cycle {cycle} ring {g}: the published ring material is equal"
+                );
+            }
+            assert_eq!(ra.3, rb.3, "cycle {cycle}: the carried changes are equal");
+            assert_eq!(ra.4, rb.4, "cycle {cycle}: the compared faces are equal");
         }
         println!(
             "lattice: ring factor families landed forward {} and reverse control {}; entries moved by split residuals {}",
             ring_landings[0], ring_landings[1], moved_entries
         );
+        assert!(ring_landings[0] > 0 && ring_landings[0] == ring_landings[1]);
+        assert!(moved_entries > 0, "the split residual moves entries: the identity is not vacuous");
     }
 }

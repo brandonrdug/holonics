@@ -4824,11 +4824,13 @@ pub(crate) mod ring_parity {
 
 /// [definition; agent-inferred, October 12; the ring columns record §5] **Ring `g`'s part from its
 /// forward return** (a ring population rode the producing Word): the passive, slice and sheet entries
-/// are `A(U)ᵀg`, the energy the live window sum and the covector the per-return scale
-/// `max_(t∈W)|u_t|_∞` read from the element-forcing population, each exactly the reverse reading's.
-/// The contrast port's samples
-/// `(c_t, −u_t)` are still read from the element ticks (the contrast's sufficient reading is its own
-/// join), so this composition still reads the reverse sweep there.
+/// are `A(U)ᵀg`, the energy the live window sum, the covector the per-return scale
+/// `max_(t∈W)|u_t|_∞` read from the element-forcing population, and the contrast port's samples
+/// `(c_t, −u_t)` at the window ticks, the features read live and the covectors exact. It reads no
+/// element tick of the reverse return.
+// The reverse return and the diamond are read only by the test oracle: the forward ring part reads no
+// element tick.
+#[cfg_attr(not(test), allow(unused_variables))]
 fn compose_ring_forward(
     field: &Field,
     constitution: &Constitution,
@@ -4914,28 +4916,36 @@ fn compose_ring_forward(
                 reason: "(test oracle) a forward ring part's window energy equals the reverse reading's",
             });
         }
+        // The contrast samples: one per window tick, the same feature as the reverse sample's, and the
+        // covector `−u_t` against the reverse's `−û_t`.
+        let reverse_samples = reverse.contrast.as_ref().map_or(&[][..], |step| &step.samples[..]);
+        let forward_window: Vec<&crate::hnn::port::ElementTick> = back.elements[g]
+            .iter()
+            .filter(|tick| diamond.element_window(g, tick.tick))
+            .collect();
+        let same_samples = forward.contrast_samples.len() == forward_window.len()
+            && forward.contrast_samples.iter().zip(&forward_window).all(|(sample, tick)| {
+                let u = exact.get(&tick.tick).copied().unwrap_or(&zero);
+                sample.feature == tick.contrast && sample.covector == negated(u)
+            })
+            && (reverse_samples.is_empty()
+                || reverse_samples.iter().zip(&forward.contrast_samples).all(|(r, f)| {
+                    r.feature == f.feature && r.weight == f.weight
+                }));
+        if !same_samples {
+            return Err(HnnError::Unadmitted {
+                reason: "(test oracle) the forward contrast samples are the window ticks' features with their exact covectors",
+            });
+        }
         parity = Some((reverse.covector.clone(), forward.covector.clone(), explained_nonzero));
     }
-    let ticks = &back.elements[g];
-    let one = Rat::one();
-    let contrast_samples: Vec<Sample> = ticks
-        .iter()
-        .filter(|tick| diamond.element_window(g, tick.tick))
-        .map(|tick| Sample {
-            weight: one.clone(),
-            feature: tick.contrast.clone(),
-            covector: negated(&tick.adjoint),
-            masses: None,
-        })
-        .collect();
-    let window = ticks
-        .iter()
-        .any(|tick| diamond.element_window(g, tick.tick));
+    // The window is the forward return's own: its contrast samples are one per element-window tick.
+    let window = !forward.contrast_samples.is_empty();
     let (mut contrast, mut factors) = (None, Vec::new());
     if retained(Locus::Element(g)) && window {
         contrast = Some(LinearStep {
             locus: LinearLocus::Contrast(g),
-            samples: contrast_samples,
+            samples: forward.contrast_samples.clone(),
         });
         let descent = (0..forward.passive.rows())
             .map(|i| {
