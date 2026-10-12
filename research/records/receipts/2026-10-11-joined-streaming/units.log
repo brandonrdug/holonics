@@ -1,0 +1,124 @@
+pin bbed9e60c3020d01a12ae33e0a1965ec2bd2169a start 23:19:28
+unit gate exit 0 wall_ms 53899
+unit suite exit 0 wall_ms 489899
+unit build_tests exit 0 wall_ms 26343
+unit it_physical_action exit 0 wall_ms 379
+unit it_native_action_return exit 0 wall_ms 1022
+unit it_ranged_capacity exit 0 wall_ms 779
+unit it_resident_cold_restore exit 0 wall_ms 986
+unit it_physical_ask exit 0 wall_ms 3127
+unit it_source_entrance exit 0 wall_ms 3090
+unit it_world_model exit 0 wall_ms 19773
+unit it_acoustic_wave_port exit 0 wall_ms 93992
+units long 63 gpu 45
+unit long acoustic_encoding a_periodic_tone_is_held_or_located_never_given_a_wrong_period exit 0 wall_ms 843
+unit gpu cuda::tests::allocation_calibration_keeps_persistent_and_driver_failures exit 0 wall_ms 947
+unit gpu cuda::tests::allocation_calibration_retries_an_unstable_sample_without_guessing exit 0 wall_ms 869
+unit gpu cuda::tests::launch_census_attribute_numbers_match_the_cuda_driver_abi exit 0 wall_ms 871
+unit gpu cuda::tests::virtual_memory_structures_match_the_cuda_driver_abi exit 0 wall_ms 874
+unit gpu cuda::tests::zero_fill_count_is_measured_in_cuda_dwords exit 0 wall_ms 867
+unit gpu hnn::physics_tests::the_prox_deposit_on_the_card_equals_the_host_and_is_measured exit 0 wall_ms 2298
+unit gpu hnn::port_tests::a_failed_ingest_leaves_no_further_reads exit 0 wall_ms 1555
+unit gpu hnn::port_tests::a_located_capacity_refusal_leaves_both_ports_unchanged exit 0 wall_ms 1288
+unit gpu hnn::port_tests::a_refused_deposit_restores_host_and_card_predecessors exit 0 wall_ms 1374
+unit long acoustic_encoding a_departed_section_word_enters_as_its_runs_in_the_cycles_chart_with_its_departures_the_residual exit 0 wall_ms 12206
+unit gpu hnn::port_tests::a_replaced_comparison_is_refused_on_the_card_as_the_reference exit 0 wall_ms 1683
+unit gpu hnn::port_tests::key_relocation_keeps_the_open_capacity_readable exit 0 wall_ms 1143
+unit gpu hnn::port_tests::sibling_moments_keep_their_counts_and_capacity_on_the_shared_clock exit 0 wall_ms 1140
+unit long acoustic_encoding a_residual_respects_the_aeon_and_never_enters_a_closing_crib exit 0 wall_ms 18068
+unit long acoustic_encoding a_sawtooth_of_undeclared_period_seven_is_located_and_admitted exit 0 wall_ms 77
+unit long acoustic_encoding a_sawtooth_of_undeclared_period_twelve_is_located_and_admitted exit 0 wall_ms 75
+unit long acoustic_encoding an_aperiodic_source_is_refused_not_given_a_period exit 0 wall_ms 57
+unit long acoustic_encoding relabelling_the_sample_alphabet_moves_no_reading exit 0 wall_ms 62
+unit long acoustic_encoding several_frames_read_one_cycle_for_the_same_tone exit 0 wall_ms 286
+unit long acoustic_encoding a_rings_departed_section_word_enters_the_field_on_its_located_helix_and_decodes_whole exit 0 wall_ms 12847
+unit long acoustic_encoding a_forward_only_residual_passes_the_clock_without_a_class exit 0 wall_ms 44678
+unit long acoustic_encoding the_departures_located_by_the_station_join exit 0 wall_ms 26946
+unit long acoustic_encoding the_field_decodes_the_tone_from_its_released_face exit 0 wall_ms 32582
+unit long acoustic_encoding the_departures_read_in_the_landing_chart exit 0 wall_ms 61054
+unit long acoustic_encoding the_field_learns_a_rings_section_word_online exit 0 wall_ms 91363
+unit gpu hnn::port_tests::the_card_absorbs_each_reception_as_the_reference exit 0 wall_ms 165043
+unit gpu hnn::port_tests::the_card_carries_each_reception_as_the_reference exit 0 wall_ms 11975
+unit long acoustic_encoding the_key_change_located_at_the_shift exit 0 wall_ms 28165
+unit long acoustic_encoding the_learned_physical_relation_takes_a_certified_step_at_the_first_departure exit 0 wall_ms 65844
+unit long acoustic_encoding the_located_tone_enters_a_field_declared_on_its_rings exit 0 wall_ms 70
+unit long acoustic_encoding the_location_continued_over_the_departures exit 0 wall_ms 27346
+unit long acoustic_encoding the_departures_on_the_covering_frames exit 0 wall_ms 387428
+unit long acoustic_encoding the_frozen_key_carried_through_its_cokernel exit 0 wall_ms 354897
+unit long acoustic_encoding the_port_books_its_power_through_the_shift exit 0 wall_ms 62274
+unit long acoustic_encoding the_producing_carrier_is_read_at_its_pending_ratio_and_refused_when_stale exit 0 wall_ms 16923
+unit long acoustic_encoding the_physical_relation_read_per_hypothesis_across_the_departures exit 0 wall_ms 196392
+unit gpu hnn::port_tests::the_card_carries_the_pump_as_the_reference exit 0 wall_ms 339784
+unit gpu hnn::port_tests::the_card_carries_the_reference_on_a_generic_constitution exit 0 wall_ms 8268
+unit gpu hnn::port_tests::the_card_holds_a_rate_past_a_words_width_as_the_reference exit 0 wall_ms 2722
+unit gpu hnn::port_tests::the_card_holds_a_resonators_momentum_as_the_reference exit 0 wall_ms 30138
+unit gpu hnn::port_tests::the_card_port_refuses_as_the_reference exit 0 wall_ms 1237
+unit gpu hnn::port_tests::the_card_port_returns_the_reference_across_a_moved_receiving_prior exit 0 wall_ms 23796
+unit gpu hnn::port_tests::the_card_port_returns_the_reference_on_a_generic_constitution exit 0 wall_ms 8242
+unit gpu hnn::port_tests::the_card_port_returns_the_reference_on_campaign_one exit 0 wall_ms 9391
+unit gpu hnn::port_tests::the_card_port_returns_the_reference_on_deferred_compares exit 0 wall_ms 2585
+unit long acoustic_encoding the_retained_constitution_alone_against_the_whole_retained_field exit 0 wall_ms 149768
+unit gpu hnn::port_tests::the_card_port_returns_the_reference_on_the_chain exit 0 wall_ms 30023
+unit gpu hnn::port_tests::the_card_port_returns_the_reference_through_a_releasing_collapse exit 0 wall_ms 4647
+unit long acoustic_encoding the_station_and_joint_clocks_across_the_shift exit 0 wall_ms 28370
+unit gpu hnn::port_tests::the_card_port_returns_the_reference_with_resonators exit 0 wall_ms 10078
+unit gpu hnn::port_tests::the_card_saturating_ring_matches_the_reference_with_carry exit 0 wall_ms 2154
+unit gpu hnn::port_tests::the_dyadic_readings_are_exact exit 0 wall_ms 869
+unit gpu hnn::port_tests::the_loaded_source_matches_with_y4_and_hop_two exit 0 wall_ms 2637
+unit gpu hnn::port_tests::the_tree_is_read_at_each_phases_address_in_cell_order exit 0 wall_ms 1002
+unit gpu hnn::tests::a_foreign_buffer_is_refused exit 0 wall_ms 1145
+unit gpu hnn::tests::campaign_one_reads_and_ingest_match_the_host exit 0 wall_ms 1566
+unit gpu hnn::tests::ingest_layout_is_derived_from_the_census exit 0 wall_ms 922
+unit gpu hnn::tests::lattice_coordinates_are_the_lattice_points exit 0 wall_ms 910
+unit gpu hnn::tests::lattice_read_matches_the_host_on_small_fixtures exit 0 wall_ms 1009
+unit gpu hnn::tests::moment_ingest_matches_the_host_moment exit 0 wall_ms 1037
+unit gpu hnn::tests::read_layout_is_derived_from_the_census exit 0 wall_ms 855
+unit gpu hnn::tests::the_card_beta_step_is_the_hosts exit 0 wall_ms 1034
+unit gpu hnn::tests::the_card_opens_with_its_census exit 0 wall_ms 1144
+unit gpu hnn::tests::the_card_register_carries_at_its_ceiling_as_the_host exit 0 wall_ms 10316
+unit gpu hnn::tests::the_card_split_is_the_hosts exit 0 wall_ms 1637
+unit gpu hnn::tests::the_card_tree_mixes_past_the_single_division_as_the_host_tree exit 0 wall_ms 29329
+unit gpu hnn::tests::the_card_tree_reads_and_deposits_as_the_host_tree exit 0 wall_ms 5101
+unit gpu hnn::word_tests::the_inverse_ceiling_is_the_carriers exit 0 wall_ms 862
+unit gpu hnn::word_tests::the_inverse_layouts_are_derived_from_the_census exit 0 wall_ms 904
+pool gpu exit 0 wall_ms 727359
+unit long acoustic_encoding the_tones_complete_code_matched_and_its_next_window_from_the_retained_field exit 0 wall_ms 151748
+unit long material_tangent_world a_teaching_encounter_is_refused_until_the_world_is_located exit 0 wall_ms 141
+unit long material_tangent_world a_two_observation_proposal_binds_a_chain exit 0 wall_ms 7487
+unit long material_tangent_world a_world_proposal_refuses_another_encounters_tangents exit 0 wall_ms 2753
+unit long material_tangent_world co_clock_twins_cannot_swap_tangents exit 0 wall_ms 2188
+unit long material_tangent_world the_cycle_blocker_is_classified exit 0 wall_ms 28213
+unit long acoustic_encoding the_retained_field_over_consecutive_windows_against_the_per_window_block_code exit 0 wall_ms 459665
+unit long material_tangent_world the_cycle_closes_and_is_credited_at_its_consumer exit 0 wall_ms 142943
+unit long material_tangent_world the_cycle_is_where_the_passage_goes exit 0 wall_ms 152227
+unit long acoustic_encoding the_retained_field_meets_a_shift_in_its_source exit 0 wall_ms 641003
+unit long material_tangent_world the_encounters_comparison_is_credited_through_the_world exit 0 wall_ms 3389
+unit long material_tangent_world the_landed_material_is_read_without_its_history exit 0 wall_ms 3801
+unit long material_tangent_world the_landed_material_survives_a_cold_restore exit 0 wall_ms 3849
+unit long material_tangent_world the_cycle_landing_is_read_over_a_second_trajectory exit 0 wall_ms 167489
+unit long material_tangent_world the_cycle_landing_is_read_over_the_trajectory exit 0 wall_ms 156719
+unit long material_tangent_world the_passage_over_forty_encounters exit 0 wall_ms 146462
+unit long material_tangent_world the_per_encounter_loop_is_read_against_its_twin exit 0 wall_ms 120776
+unit long material_tangent_world the_prospect_is_credited_at_its_consumer exit 0 wall_ms 7948
+unit long material_tangent_world the_prospect_landed_material_is_read_without_its_history exit 0 wall_ms 12109
+unit long material_tangent_world the_prospect_landing_after_one_observation exit 0 wall_ms 5923
+unit long material_tangent_world the_prospect_landing_reads_both_waves exit 0 wall_ms 31082
+unit long material_tangent_world the_per_encounter_loop_is_read_on_a_second_fixture exit 0 wall_ms 120408
+unit long material_tangent_world the_receiving_relation_between_encounters exit 0 wall_ms 18484
+unit long material_tangent_world the_schedule_is_credited_at_its_consumer exit 0 wall_ms 45229
+unit long material_tangent_world the_prospect_loop_is_read_against_its_twin exit 0 wall_ms 176483
+unit long material_tangent_world the_prospect_loop_is_read_on_a_second_fixture exit 0 wall_ms 150312
+unit long material_tangent_world the_schedule_prospect_is_the_actual_schedule exit 0 wall_ms 22342
+unit long material_tangent_world the_schedule_loop_is_read_against_its_twin exit 0 wall_ms 174649
+unit long material_tangent_world the_tangent_continues_into_the_next_encounter exit 0 wall_ms 8616
+unit long material_tangent_world the_two_observation_credit_is_read_at_its_consumer exit 0 wall_ms 8304
+unit long material_tangent_world the_two_observation_landing_reads_both_waves exit 0 wall_ms 18403
+unit long material_tangent_world the_world_landing_reads_the_next_encounter exit 0 wall_ms 3977
+unit long material_tangent_world the_second_passage_over_forty_encounters exit 0 wall_ms 200746
+unit long material_tangent_world the_world_loop_is_read_against_its_twin_over_encounters exit 0 wall_ms 45453
+unit long material_tangent_world the_world_return_is_the_tangents_credit exit 0 wall_ms 21687
+unit long material_tangent_world the_world_sensitive_tangent_is_the_actual_worlds_derivative exit 0 wall_ms 3401
+unit long material_tangent_world the_world_loop_is_read_on_a_second_fixture exit 0 wall_ms 37305
+unit long material_tangent_world the_schedule_loop_is_read_on_a_second_fixture exit 0 wall_ms 320749
+pool long exit 0 wall_ms 1787186
+end 00:00:22
