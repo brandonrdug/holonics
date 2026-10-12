@@ -259,3 +259,20 @@ The probes were removed before any commit. The probed reads ran 301,750 to 307,3
 | full lib suite (`j1/suite.txt`) | 2,700 s | 670,485 ms | 1,384 passed, 0 failed, 1 ignored |
 
 My first J1 assertion compared the faces, which read alike only because the receiving map starts at zero. The test now compares the receiving ring's carrier at its station.
+
+## The receiving prior's pair carried on its grain (record §5l)
+
+| Read | Deadline | Measured wall | Result |
+|---|---|---|---|
+| the repaired 6,144-slot diagnostic read (`prior_carry/repaired_6144.txt`) | 1,200 s | 333,498 ms; run 274,003 ms | `deposited` flat at 1.4–1.9 ms per slot (it had grown past 7 ms); slot means 42–45 ms; the same 7,439 landings; save 9,197 bytes |
+| prior-carry module (`prior_carry/prior_module.txt`) | 600 s | 108,443 ms | 11 passed, with the carried pair's bounded bits (164 and 169, slacks 93 and 93, against exact sums of 23,476 and 23,551), all 192 decided members exact, and the held case |
+| gate 1 (`prior_carry/gate_tail.txt`) | 900 s | 30,617 ms | ok |
+| full lib suite (`prior_carry/suite.txt`) | 2,700 s | 671,831 ms | 1,385 passed, 0 failed, 1 ignored (before the held-case test, which is test-only and in the module read) |
+| Lean, development (`prior_carry/lean_development_check.txt`) | 900 s | 36,115 ms | `Holonics.HNN.PriorCarry` builds and the new lemmas use the standard axioms. This is a development read; acceptance is the sole validator's. |
+
+Failed drafts, preserved:
+- The first slack added each exact rounding residual. Those residuals carry the terms' denominators, so the slack would have regrown the bits (Codex's catch). A diagnostic read on that draft was stopped before reading anything; the slack now adds dyadic bounds.
+- My first bounded-bits fixture drew from a fixed set of denominators, and its exact sums stayed at 61 bits.
+- My first held-case fixture set `S = 0`, which holds for want of curvature before any sign is read.
+
+A creep of about 3 ms per slot over 6,144 slots remains outside `deposited`. Its owner is not yet located.

@@ -1,0 +1,6 @@
+info: Holonics/HNN/PriorCarry.lean:412:0: 'Holonics.HNN.PriorCarry.campaign_one_open_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Holonics/HNN/PriorCarry.lean:413:0: 'Holonics.HNN.PriorCarry.carried_read_slack' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Holonics/HNN/PriorCarry.lean:414:0: 'Holonics.HNN.PriorCarry.enclosed_form_low' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Holonics/HNN/PriorCarry.lean:415:0: 'Holonics.HNN.PriorCarry.enclosed_form_high' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (3462 jobs).
+exit 0 wall_ms 36115

@@ -736,6 +736,33 @@ ring (period 5, its strand's classes `{1, …, 4}`). On it:
 which acoustic slot is M4's chart. The audio-only held-out comparisons (R6's T, X and I) are separate controls,
 and the presence of a transcript input is not a release result.
 
+## 5l. The receiving prior's pair carried on its grain
+
+**The law.** The pair `(A₀, A₁, S)` (`LocatedPrior`) is carried as dyadic values `Â` with slacks `e`,
+`|A − Â| ≤ e`, at the grain `u = 2^(−(L_s + 64))`. That grain is one carrier word below the chart's lattice
+`L_s` (`NormalLaw::pair_unit`, read on the law in force before the deposit).
+- A read adds its window's terms and rounds onto `u` (`HNN/PriorCarry.carried_read_slack`). The slack grows
+  by the outward-rounded dyadic bound of the rounding: `u` where the sum left the lattice, `0` where it landed
+  on it. The exact rounding carries the terms' own denominators, so summing it would regrow the slack's bits;
+  Codex caught this in the first draft.
+- A rebase by `x = 2^j` scales `Â` exactly (a power of two keeps it dyadic, so nothing is re-quantized) and
+  `e` by `(|x|, |x|(e₁ + |x − 1| e_S), x²)`. The next read's rounding onto the moved law's grain enters the
+  slack at that read.
+- `LocatedPrior::member` decides each sign `r + t ln 2` on the enclosure
+  `[r̂ − E_r − E_t hi + min(t̂ lo, t̂ hi), r̂ + E_r + E_t hi + max(t̂ lo, t̂ hi)]`, where `[lo, hi]` encloses
+  `ln 2` (`enclosed_form_low`, `enclosed_form_high`). A sign the enclosure decides is the exact pair's; one it
+  does not decide is held (`PriorHeld::Undecided`).
+- The saved pair carries its slacks. A pair saved without them is refused, not upgraded.
+
+**Acceptance (asserted).**
+- Over 4,096 reads whose denominators are new odd numbers, the carried pair stays at 164 and 169 bits and its
+  slacks at 93 and 93, while the exact sums reach 23,476 and 23,551 bits. The exact sums stay within the
+  slacks. All 192 decided members
+  equal the exact pair's, and none was held.
+- The existing prior-carry tests pass. Between moves the pair is now the windows' exact sum within its slack
+  (asserted on the slack, no longer on exact equality). The founding pair is zero with zero slacks.
+- The Lean lemmas check with the standard axioms.
+
 ## 6. Lessons named
 
 Recorded failures this work could repeat:
