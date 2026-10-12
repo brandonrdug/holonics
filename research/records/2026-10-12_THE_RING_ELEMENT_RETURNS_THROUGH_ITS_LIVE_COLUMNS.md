@@ -1455,7 +1455,13 @@ refine must supply its first binding. Each held utterance's declared extra silen
 executed as one recorded Word rather than skipped by advancing the exterior cursor. This closes a
 clock omission shared by the earlier whole and split consumers. I reports zero attempted deposits,
 with full initial-constitution equality; hearing and teacher arrivals are not reported as learning.
-The follow-up native checks and the full matched measurement remain pending.
+At source 27f2829d7, the four split controls, zero-prefix continuation and five early mismatch refusals
+passed in 75,044,612,677 ns within the same 180,000,000,000 ns guard; peak 213,807,104 bytes, no
+memory ceiling or OOM event. The optional whole-loop post-training cut output added afterwards
+permits a stronger receipt: its exact serialized non-generating scientific payload must equal
+the train-only cut before the restored held continuation is compared. This observes the same
+existing save owner and adds no generating-state save. Its native check and the full matched
+measurement remain pending.
 
 The choices avoid the recorded failures of an authored learner (no learning law changes), a blind
 resource cap (explicit endpoint forecast), recitation counted as usefulness (whole outputs and

@@ -734,7 +734,7 @@ fn capacity_report(theta: &holonics::hnn::Constitution, headroom: u64) -> u64 {
 /// state saved after it (generation not begun, so the save is admitted); or the held phase from such a saved state on
 /// the same inputs.
 enum AthenaPhase {
-    Whole,
+    Whole(Option<String>),
     Train(String),
     Held(String),
 }
@@ -984,7 +984,11 @@ fn athena_pass(
     }
     // The training prefix's continuing state, saved before any release is committed (the save refuses a generating
     // resident), with the wave cursor and whether the strand is open.
-    if let AthenaPhase::Train(path) = phase {
+    let checkpoint_path = match phase {
+        AthenaPhase::Train(path) | AthenaPhase::Whole(Some(path)) => Some(path),
+        AthenaPhase::Whole(None) | AthenaPhase::Held(_) => None,
+    };
+    if let Some(path) = checkpoint_path {
         let text = resident.continuing_state(audio).unwrap().to_text();
         assert_eq!(from, prefix, "the saved cursor is the declared training prefix");
         assert_eq!(moment.is_some(), strand, "the saved strand is the declared teacher arrival");
@@ -998,8 +1002,10 @@ fn athena_pass(
             resident.state_bits()
         );
         capacity_report(resident.constitution(), CAPACITY_HEADROOM);
-        println!("§athena run {} ms; {}", opened.elapsed().as_millis(), peak_resident());
-        return;
+        if matches!(phase, AthenaPhase::Train(_)) {
+            println!("§athena run {} ms; {}", opened.elapsed().as_millis(), peak_resident());
+            return;
+        }
     }
     for (id, _, samples, labels) in held {
         let started = Instant::now();
@@ -3499,12 +3505,12 @@ fn main() {
             }
         }
         Some("athena") => {
-            // athena <training.tsv> <held.tsv> <passes> <budget bits B_Θ> [J|T|X:<seed>|I]
+            // athena <training.tsv> <held.tsv> <passes> <budget bits B_Θ> [J|T|X:<seed>|I] [post-training-cut-out]
             let training = read_pairs(&args[2]);
             let held = read_pairs(&args[3]);
             let passes: usize = args[4].parse().unwrap();
             let budget: u64 = args.get(5).expect("declare the finite-workload constitution policy in bits").parse().unwrap();
-            athena_pass(&training, &held, passes, budget, &AthenaPhase::Whole, AthenaArm::read(args.get(6)));
+            athena_pass(&training, &held, passes, budget, &AthenaPhase::Whole(args.get(7).cloned()), AthenaArm::read(args.get(6)));
         }
         Some("athena-train") => {
             // athena-train <training.tsv> <held.tsv> <passes> <state-out> <budget bits B_Θ> [J|T|X:<seed>|I]
