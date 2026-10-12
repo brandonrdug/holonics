@@ -1375,3 +1375,124 @@ fn a_committed_release_refuses_before_anything_moves_and_guards_by_slot() {
         Err(HnnError::ContinuingState { what }) if what.contains("generating resident")
     ));
 }
+
+/// **A measurement, not an acceptance: the wave path's amplitude against its context separation** (root's priority,
+/// Epime 740639ae). On the echo read's cycle (`0 → 1 → 2 → 3 → 0`, 8 characters per pass, every region taught), at the
+/// first and the last pass it reads, at each transcript region before its comparison and on the resident's own paired
+/// history: the strand's moment (cells, the text ring's lift and phase), the text ring's opening storage from the
+/// moment (`SourceMoment::open_storage`, the source port's injection), the receiving carrier `f`, the wave path's
+/// pre-grain logits `R f` (the real parts by class), their leader against the required next class, and the wave face's
+/// grain leaders. Then the separation: regions `k` and `k + 4` share their context (the same last character and the
+/// same required next), so it reads the exact squared differences of their carriers against those of neighbouring
+/// contexts, the rank of the four contexts' carriers, and the receiving map's image of each context contrast.
+#[test]
+#[ignore = "a measurement read of the wave path's separation, run explicitly"]
+fn the_first_loop_wave_path_separation() {
+    use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
+    use crate::hnn::prediction::ClassRelease;
+    let field = joined_recording_field();
+    let (audio, text) = (1, 2);
+    let d = field.ring(audio).period() as usize;
+    let resonator =
+        ResonatorMaterial::of_parametron(&cycle(d, vec![Rat::one(); d], vec![integer(2); d]), &rat(1, 8), None).unwrap();
+    let theta = Constitution::initial(&field, 1 << 40).unwrap().with_ring_resonator(&field, audio, resonator).unwrap();
+    let current = Current::at_rest(&field);
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let reference = Reference::new(64, u64::MAX).with_reception(Reception::Carry(Absorption::Nothing));
+    let entrance = DrivenEntrance::found(&field, text, BoundaryIncidence::declared(vec![1, 2, 3, 4]).unwrap()).unwrap();
+    let per_slot = phases.junction_steps() - 1;
+    let bind = RecordingDeclaration { ring: audio, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    let (regions, transcript, passes) = (4usize, [0usize, 1, 2, 3, 0, 1, 2, 3], 8usize);
+    let characters: Vec<Encoded> = transcript.iter().map(|&label| entrance.admit(&field, &[vec![label]]).unwrap().remove(0)).collect();
+    let mut samples = Vec::new();
+    for _ in 0..passes {
+        samples.extend((0..(regions * per_slot) as i64).map(|n| rat((n * 7919 % 4001) - 2000, 1 << 15)));
+        samples.extend(std::iter::repeat_n(Rat::zero(), transcript.len() * per_slot));
+    }
+    samples.extend(std::iter::repeat_n(Rat::zero(), per_slot));
+    let pass_ticks = (regions + transcript.len()) * per_slot;
+    let mut resident = reference.mount_with(&field, &current, theta).unwrap();
+    let operands = carry_operands(&resident, audio);
+    let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), samples).unwrap();
+    let mut moment: Option<crate::hnn::port::MomentId> = None;
+    let mut bound = false;
+    let sq = |v: &[Rat]| -> Rat { v.iter().map(|x| x * x).sum() };
+    for pass in 0..passes {
+        let start = pass * pass_ticks;
+        for n in 0..regions {
+            let (id, _) = match &moment {
+                None => reference.refine_recorded(&mut resident, &phases, &wave, start + n * per_slot, (!bound).then_some(bind)),
+                Some(m) => reference.refine_recorded_with(&mut resident, m, &phases, &wave, start + n * per_slot, (!bound).then_some(bind)),
+            }
+            .unwrap();
+            bound = true;
+            reference.discard(&mut resident, Handle::Pending(id)).unwrap();
+        }
+        let read_now = pass == 0 || pass == passes - 1;
+        let mut carriers: Vec<Vec<Rat>> = Vec::new();
+        let mut map_now = None;
+        for (k, character) in characters.iter().enumerate() {
+            let from = start + (regions + k) * per_slot;
+            let (id, read) = match &moment {
+                None => reference.refine_recorded(&mut resident, &phases, &wave, from, None),
+                Some(m) => reference.refine_recorded_with(&mut resident, m, &phases, &wave, from, None),
+            }
+            .unwrap();
+            if read_now {
+                let required = transcript[k] + 1;
+                let bound_carrier = reference.receiving_carrier(&resident, &id).unwrap();
+                let carrier = bound_carrier.carriers[0].clone();
+                let map = crate::hnn::field::FieldMaterial::receiving_map(resident.constitution(), phases.ring()).unwrap().clone();
+                let logits = map.apply(&carrier).unwrap();
+                let real: Vec<Rat> = (0..field.alphabet()).map(|c| logits[2 * c].clone()).collect();
+                let leader = (0..real.len()).max_by(|a, b| real[*a].cmp(&real[*b])).unwrap();
+                let wave_release = ClassRelease::of_face(&read.forward.present().unwrap().faces[0]).unwrap();
+                let (cells, storage) = match &moment {
+                    Some(m) => {
+                        let source = resident.moment(m).unwrap();
+                        (source.cells(), source.open_storage(&field, resident.constitution(), resident.current()).unwrap()[text].clone())
+                    }
+                    None => (0, vec![Rat::zero(); field.ring(text).width()]),
+                };
+                println!(
+                    "separation, pass {pass} region {k}: required {required}; moment cells {cells}, text lift {}, phases {:?}; opening storage (text) {storage:?}; carrier {carrier:?} (|f|² {}); wave logits (real) {real:?}; pre-grain leader {leader}; wave face leaders {:?}",
+                    resident.current().lift()[text],
+                    bound_carrier.phase,
+                    sq(&carrier),
+                    wave_release.leaders
+                );
+                carriers.push(carrier);
+                map_now = Some(map);
+            }
+            let (staged, _) = reference.compare(&mut resident, id, character).unwrap();
+            reference.deposit(&mut resident, staged).unwrap();
+            match &moment {
+                None => moment = Some(reference.ingest(&mut resident, None, character).unwrap().0),
+                Some(m) => {
+                    let (_, ingested) = reference.ingest(&mut resident, Some(m), character).unwrap();
+                    if ingested.forward.carry_out {
+                        let admitted = resident.admitted().to_vec();
+                        reference.close_aeon(&mut resident, &admitted).unwrap();
+                    }
+                }
+            }
+        }
+        if read_now {
+            let diff = |a: &[Rat], b: &[Rat]| -> Vec<Rat> { a.iter().zip(b).map(|(x, y)| x - y).collect() };
+            for k in 0..4 {
+                let same = sq(&diff(&carriers[k], &carriers[k + 4]));
+                let next = sq(&diff(&carriers[k], &carriers[(k + 1) % 4]));
+                println!("separation, pass {pass}: context {k}: |f_k − f_(k+4)|² {same}; |f_k − f_(k+1)|² {next}");
+            }
+            let contexts: Vec<Vec<Rat>> = (0..4).map(|k| carriers[k].iter().zip(&carriers[k + 4]).map(|(a, b)| (a + b) / integer(2)).collect()).collect();
+            let matrix = crate::ratio::linear::ExactRatMatrix::shaped(4, contexts[0].len(), contexts.clone()).unwrap();
+            println!("separation, pass {pass}: rank of the four contexts' mean carriers {}", matrix.rank().unwrap());
+            let map = map_now.as_ref().unwrap();
+            for k in 0..4 {
+                let contrast = diff(&contexts[k], &contexts[(k + 1) % 4]);
+                let image = map.apply(&contrast).unwrap();
+                println!("separation, pass {pass}: context contrast {k}−{}: |Δf|² {}, |R Δf|² {}", (k + 1) % 4, sq(&contrast), sq(&image));
+            }
+        }
+    }
+}

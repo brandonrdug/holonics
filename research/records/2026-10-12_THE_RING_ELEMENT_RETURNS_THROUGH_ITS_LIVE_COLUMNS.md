@@ -1149,6 +1149,47 @@ slot read after the resident's releases compares nothing until a returned-conseq
 from a failed generated action is unavailable. The edit fibre is an exterior count, not a placement or a learner's
 target. The class release certifies the singleton action family, not the correctness of the next class.
 
+## 5p. The wave path's failure is missing context separation, located at the strand's moment
+
+**The question** (root's priority, Epime 740639ae). On the existing joined field, before changing its declaration:
+is the wave path's zero next-hits (§5n's cause split) a matter of amplitude, grain or step floor (distinguishable
+contextual carriers too small for the grain and the unit-step cap), or of missing context separation (carriers that
+do not distinguish histories with different required next consequences)?
+
+**The read** (`the_first_loop_wave_path_separation`, ignored, run explicitly; receipt `first_loop/separation.txt`;
+the full log keeps the exact opening storages). It uses the echo read's cycle on J1's joined field, 8 passes, every
+region taught, on the resident's own paired history. At the first and the last pass, at each transcript region
+before its comparison, it reads the strand's moment (cells, lift, phases), the text ring's opening storage from the
+moment (`SourceMoment::open_storage`), the receiving carrier `f`, and the wave path's pre-grain logits `R f`.
+Regions `k` and `k + 4` share their context: the same last character and the same required next one.
+
+**What it shows.**
+- **Within a context the carriers differ more than between neighbouring contexts.** At pass 7 the ratio
+  `|f_k − f_(k+4)|² / |f_k − f_(k+1)|²` is `148/11`, `5332/1773`, `406/271` and `1090/6279` for the four contexts.
+  At pass 0 it is `100709/14724`, `133644/91909`, `30699/42895` and `91019/176073`.
+- **The context contrasts are small.** The four contexts' mean carriers have full rank 4. At pass 7 their contrasts
+  read `|Δf|²` from `25/4194304` to `1317/8388608`, against carrier energies near `5000/2^21`. The receiving map's
+  image of a contrast, `|R Δf|²`, is from `3793/17179869184` to `856443/274877906944`.
+- **The pre-grain leader is the required class at 1 of 8 regions at pass 7.** The leaders sit at classes 2 and 3,
+  the cycle's marginal middle.
+- **The carriers' energy falls** from as much as `326073/4194304` at pass 0 to about `5000/2^21` at pass 7.
+- **Where the separation is lost: the source of the chain.** The text ring's opening storage is the strand's whole
+  normalized, phase-carried moment. Read as the binary order of `|Δs|²/|s|²` (numerator bits less denominator bits),
+  its relative change per character is `2^0` or `2^1` at 0–7 cells, and `2^-7` to `2^-10` at 56–63 cells. Each new
+  character's weight in the injected storage falls with the strand's length. The last character, which decides the
+  next on this cycle, enters as a vanishing increment on the history's aggregate.
+
+**The answer, on this fixture.** It is hypothesis 2, missing context separation, not amplitude. A frame-consistent
+amplitude scaling (feature unit `c`, prior `c²`, per `hnn.receiving-prior-unit`) multiplies the context contrast and
+the within-context drift together, and cannot restore their ratio. The separation is lost where the strand's moment
+aggregates its history. The landmark tree carries the context instead (§5n: 8 of 8 on the taught cycle, recitation
+of seen material).
+
+**What this does not claim.** It is one fixture, one cycle and one recording. Whether the moment's aggregation is the
+intended source law (the retention law's phase-carried moment) or needs a receiver of recency in the physical path is
+not decided here. That is the next design question, against the existing owners first (for example the station pair
+source's leaky age, atlas `hnn.station-pair-source`). The audio's own part is not separated.
+
 ## 6. Lessons named
 
 Recorded failures this work could repeat:

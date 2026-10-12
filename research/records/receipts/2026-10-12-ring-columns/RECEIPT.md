@@ -363,3 +363,9 @@ columns slot, ms, `deposited` µs, state bits and landed. The checkpoint reading
 
 The first M3 generation row above (12.34 s) records the test time; Epime reads 12.56 s as the raw finish. The wave-only
 outputs (all holds, then `2, 2`) are corrected history.
+
+## The wave path's separation (record §5p)
+
+| Read | Deadline | Measured | Result |
+|---|---|---|---|
+| `the_first_loop_wave_path_separation`, `--nocapture` (`first_loop/separation.txt`, opening storages elided; exact in the full log) | 900 s | 33.83 s | passed; the ratios, contrasts and per-region leaders of record §5p |
