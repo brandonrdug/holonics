@@ -177,6 +177,7 @@ use crate::ratio::linear::vector::dot;
 use crate::ratio::{Rat, integer};
 use crate::receiver::globe::CausalChord;
 
+pub mod input;
 mod target;
 pub use target::{DeclaredMetric, ReadingMetric, TargetReceiving, TargetStep};
 

@@ -17,6 +17,30 @@ Since October 8 Claude leads the construction and Epime coordinates and reviews 
 
 ## Current construction
 
+**October 12 recorded lattice response, focused native accepted.** The
+[current construction](research/records/2026-10-12_RECORDED_LATTICE_CONTACT_RESPONSE_PRESERVES_THE_COMMON_MEDIUM.md)
+joins actual executed contact columns, immutable recording continuation,
+canonical momentum rebase and the complete-full-tick native consumer. The
+bounded corpus adapter now consumes this path and supplied post-blind
+counterparts. Joint receiving-map bootstrap from zero consumes the same
+comparison and native certificate. The immutable development snapshot passed
+28 recorded controls, including a matched supplied-pressure intervention:
+from identical bootstrapped material and carry, actual receiving features,
+logits, total covectors and applied receiving/contact translations differ.
+This is finite pressure influence in the named synthetic consumer, not emitted
+class usefulness. The earlier contact-only later-section equality remains a
+failed receipt. The corrected null physical-edge/lock-chart join then passed
+six source-scope controls, and the required gate passed check/lints/77 doctests.
+The earlier affected input batch passed four and failed three because an empty
+recorded arrival still imposed another source's symbolic unit clock. Its
+corrected caller then passed all seven bounded input tests and 30 recorded
+tests, with check/lints/77 doctests at the same immutable source. The
+[sealed receipt](research/records/receipts/2026-10-12-recorded-lattice-response/README.md)
+preserves the failed snapshots. Full library regression remains pending.
+The old phased consumer, incident-pressure transfer, arbitrary packet shape,
+active-J cold restoration, content capacity and useful output retain separate
+obligations. No broad training or device acceptance is claimed.
+
 **October 12 held-contact live producer and return, scoped.** The accepted source `9ac41be98`
 uses one Word tick law, reads its stations and return through the live tick, and keeps only
 current state and counted running balance readings on the held-contact path. Typed history

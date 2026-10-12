@@ -115,6 +115,65 @@ pub(crate) struct FiniteContactSpans {
     held_displacements: Option<Vec<Vec<Rat>>>,
 }
 
+/// A point-operator reading of the actual executed coefficients. This type supplies only the
+/// comparison's transposed covector ceiling; it is not a native finite material-ray witness.
+/// Transient/recording splits have identity differential in the declared chart, while the primal
+/// retains their residuals. A recorded ring's exterior drive is held fixed and its terminated
+/// element edge is an input projection, whose norm is at most one in these wave coordinates.
+pub(crate) struct ExecutedContactSpans {
+    coefficients: FiniteContactSpans,
+    solve_norms: Vec<Rat>,
+    forms: Vec<(Rat, Rat)>,
+    recorded: Option<usize>,
+}
+
+pub(crate) struct ExecutedContactSpanReading {
+    pub(crate) reading: LoadedSpanReading,
+    pub(crate) recorded: Option<usize>,
+}
+
+impl ExecutedContactSpans {
+    pub(crate) fn of(
+        operands: &Operands,
+        opened_at: usize,
+        reach: &Reach,
+        recorded: Option<usize>,
+    ) -> Result<Self, HnnError> {
+        if recorded.is_some_and(|ring| operands.resonators().get(ring)
+            .and_then(Option::as_ref).is_none())
+        {
+            return Err(HnnError::Realization { what: "an executed conditional gain names its actual loaded recording ring" });
+        }
+        let actual = operands.clone().unsplit()?;
+        let coefficients = FiniteContactSpans::coefficients(&actual, opened_at, reach, false)?;
+        let solve_norms = actual.contacts().iter()
+            .map(|contact| Ok(norm_squared(&contact.solve()?)))
+            .collect::<Result<Vec<_>, HnnError>>()?;
+        let form_norm = |form: &ExactRatMatrix| {
+            let (column, row) = schur_norms(form);
+            column.max(row)
+        };
+        let forms = actual.contacts().iter().map(|contact| {
+            let (c, k, _) = contact.forms();
+            (form_norm(c), form_norm(k))
+        }).collect();
+        Ok(Self { coefficients, solve_norms, forms, recorded })
+    }
+
+    pub(crate) fn read(&self) -> Result<ExecutedContactSpanReading, HnnError> {
+        Ok(ExecutedContactSpanReading {
+            reading: self.coefficients.read_with_solve_norms(&self.forms, &self.solve_norms)?,
+            recorded: self.recorded,
+        })
+    }
+}
+
+impl ExecutedContactSpanReading {
+    pub(crate) fn gain(&self, contact: usize, readout_squared: &Rat) -> Rat {
+        self.reading.gain(contact, readout_squared)
+    }
+}
+
 impl FiniteContactSpans {
     /// [definition; agent-inferred, October 11; the library endgame record's F9] **The displacements the
     /// commit holds**, one per contact, from the cut's change (`state[0]`): the state the held-state
@@ -142,6 +201,15 @@ impl FiniteContactSpans {
                 what: "finite loaded gain requires the exact unsplit producing word",
             });
         }
+        Self::coefficients(operands, opened_at, reach, true)
+    }
+
+    fn coefficients(
+        operands: &Operands,
+        opened_at: usize,
+        reach: &Reach,
+        exact_loaded: bool,
+    ) -> Result<Self, HnnError> {
         let h2 = square(operands.step());
         let top = usize::try_from(reach.stations.iter().max().copied().unwrap_or(0))
             .map_err(|_| HnnError::CountOverflow)?;
@@ -163,6 +231,7 @@ impl FiniteContactSpans {
             // output of the same junction, not a fixed external contrast drive.
             let weights = operands.weights(g);
             let p = weights.len();
+            let absolute_sum: Rat = weights.iter().map(Rat::abs).sum();
             let column = weights
                 .iter()
                 .map(|w| (integer(2) * w - Rat::one()).abs() + integer(2 * (p - 1)) * w.abs())
@@ -170,7 +239,8 @@ impl FiniteContactSpans {
                 .unwrap_or_else(Rat::zero);
             let row = weights
                 .iter()
-                .map(|w| (integer(2) * w - Rat::one()).abs() + integer(2) * (Rat::one() - w))
+                .map(|w| (integer(2) * w - Rat::one()).abs()
+                    + integer(2) * (&absolute_sum - w.abs()))
                 .max()
                 .unwrap_or_else(Rat::zero);
             let junction = column * row;
@@ -193,7 +263,9 @@ impl FiniteContactSpans {
                 ring_coordinates.push(None);
                 continue;
             };
-            if resonator.material().saturation().is_some() || !resonator.charts().is_empty() {
+            if resonator.material().saturation().is_some()
+                || (exact_loaded && !resonator.charts().is_empty())
+            {
                 return Err(HnnError::Realization {
                     what: "finite loaded gain requires a linear exact loaded-ring law",
                 });
@@ -283,7 +355,15 @@ impl FiniteContactSpans {
     /// D remains Gram-positive along its entire ray, so m>=I and ||m^-1||<=1;
     /// decreasing D is not assumed to improve the bound.
     pub(crate) fn read(&self, forms: &[(Rat, Rat)]) -> Result<LoadedSpanReading, HnnError> {
-        if forms.len() != self.injection.len() {
+        self.read_with_solve_norms(forms, &vec![Rat::one(); self.injection.len()])
+    }
+
+    fn read_with_solve_norms(
+        &self,
+        forms: &[(Rat, Rat)],
+        solve_norms: &[Rat],
+    ) -> Result<LoadedSpanReading, HnnError> {
+        if forms.len() != self.injection.len() || solve_norms.len() != forms.len() {
             return Err(HnnError::Realization {
                 what: "finite loaded gain reads every producing contact",
             });
@@ -292,11 +372,12 @@ impl FiniteContactSpans {
             .iter()
             .zip(&self.injection)
             .zip(&self.contact_g2)
-            .map(|(((c, k), decoder), g2)| {
+            .zip(solve_norms)
+            .map(|((((c, k), decoder), g2), solve)| {
                 let right = integer(2) * &self.h2
                     + integer(4) * g2 * square(c)
                     + square(&self.h2) * g2 * square(k);
-                integer(2) * (Rat::one() + decoder * right)
+                integer(2) * (Rat::one() + decoder * solve * right)
             })
             .max()
             .unwrap_or_else(Rat::one)
@@ -318,7 +399,8 @@ impl FiniteContactSpans {
             stations: self.stations.clone(),
             gamma,
             receiving_projection: self.receiving.clone(),
-            contact_injection: self.injection.clone(),
+            contact_injection: self.injection.iter().zip(solve_norms)
+                .map(|(decode, solve)| decode * solve).collect(),
             contact_coordinates: self.contact_coordinates.clone(),
             ring_coordinates: self.ring_coordinates.clone(),
             station_sum,

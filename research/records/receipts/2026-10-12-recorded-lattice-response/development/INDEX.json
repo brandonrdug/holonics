@@ -1,0 +1,445 @@
+{
+  "scope": "synthetic native tests and build diagnostics only; absolute checkout paths sanitized; raw private corpus and conversations excluded",
+  "receipts": [
+    {
+      "run": "lattice-affected-v7",
+      "files": [
+        {
+          "file": "RESULT.json",
+          "raw_sha256": "096e55dc65a2ce1501dd2e33effff5e1d4769435657f9effcdc0920fb333ff69",
+          "sanitized_sha256": "096e55dc65a2ce1501dd2e33effff5e1d4769435657f9effcdc0920fb333ff69",
+          "raw_bytes": 694,
+          "sanitized_bytes": 694
+        },
+        {
+          "file": "PIN.json",
+          "raw_sha256": "33816d350a13883f3a524dcaaf3364cd1264c537749b3c6f879ee851c7dea20d",
+          "sanitized_sha256": "33816d350a13883f3a524dcaaf3364cd1264c537749b3c6f879ee851c7dea20d",
+          "raw_bytes": 38302,
+          "sanitized_bytes": 38302
+        },
+        {
+          "file": "check.log",
+          "raw_sha256": "bafef14a00bad9ad2f8b5bb86a738bf5a274aecf2d356e36a38a94e7fdc37f9d",
+          "sanitized_sha256": "b0e2380f10b1ace9acac1d7d42abfbaf3c63d483d07fd56bf9aa491c8874b5e0",
+          "raw_bytes": 1980,
+          "sanitized_bytes": 1882
+        },
+        {
+          "file": "run.py",
+          "raw_sha256": "15a1d726ded76d8b5c57133001eee832e6c2b39eb273d9ccd4b51d9e67316a36",
+          "sanitized_sha256": "e14a6c399e61787245ea02939c18084ee666b1f471f8b56304404bf1b9b54fab",
+          "raw_bytes": 2580,
+          "sanitized_bytes": 2516
+        },
+        {
+          "file": "commands.py",
+          "raw_sha256": "d7098cfe3c9084e20e190b654a2b0b6b00197efc3aabcf337d90c24a24f9d422",
+          "sanitized_sha256": "d7098cfe3c9084e20e190b654a2b0b6b00197efc3aabcf337d90c24a24f9d422",
+          "raw_bytes": 696,
+          "sanitized_bytes": 696
+        }
+      ]
+    },
+    {
+      "run": "lattice-affected-v8",
+      "files": [
+        {
+          "file": "RESULT.json",
+          "raw_sha256": "72c91186ce4235532de39bdf216ee081933a6ee6c7ce465c7852846abd2aa02a",
+          "sanitized_sha256": "72c91186ce4235532de39bdf216ee081933a6ee6c7ce465c7852846abd2aa02a",
+          "raw_bytes": 694,
+          "sanitized_bytes": 694
+        },
+        {
+          "file": "PIN.json",
+          "raw_sha256": "0a1c4b3f59401882fbb9f59b39f35bf18c482408358dbf0bc7fa81d1a0270925",
+          "sanitized_sha256": "0a1c4b3f59401882fbb9f59b39f35bf18c482408358dbf0bc7fa81d1a0270925",
+          "raw_bytes": 38302,
+          "sanitized_bytes": 38302
+        },
+        {
+          "file": "check.log",
+          "raw_sha256": "9473179ad57d3f8876bcbf238d0bbff653d6233e268807b858ac37d0e98d19b0",
+          "sanitized_sha256": "76fffddfcc1f48e04c18e5d4c451bc2072fd026f8cfd54749f6280f7410c97fd",
+          "raw_bytes": 2865,
+          "sanitized_bytes": 2767
+        },
+        {
+          "file": "run.py",
+          "raw_sha256": "fb9368df04c64190755c4eb15aa3e0cbc66d941db60c5ccefb9e55e69d515a20",
+          "sanitized_sha256": "407ef53e0f8fe511ce64d2d826f1a420f3ff2f70d5fe3f91347a149db54f280f",
+          "raw_bytes": 2580,
+          "sanitized_bytes": 2516
+        },
+        {
+          "file": "commands.py",
+          "raw_sha256": "d7098cfe3c9084e20e190b654a2b0b6b00197efc3aabcf337d90c24a24f9d422",
+          "sanitized_sha256": "d7098cfe3c9084e20e190b654a2b0b6b00197efc3aabcf337d90c24a24f9d422",
+          "raw_bytes": 696,
+          "sanitized_bytes": 696
+        }
+      ]
+    },
+    {
+      "run": "lattice-affected-v9",
+      "files": [
+        {
+          "file": "RESULT.json",
+          "raw_sha256": "a8c40c1649b3256792aa72bdd15aee9848e9b33169ecf72342e4a7ffd0ec299e",
+          "sanitized_sha256": "a8c40c1649b3256792aa72bdd15aee9848e9b33169ecf72342e4a7ffd0ec299e",
+          "raw_bytes": 694,
+          "sanitized_bytes": 694
+        },
+        {
+          "file": "PIN.json",
+          "raw_sha256": "951e2308753a32bebcda182a326e5695df5ec2dbad16613bd49fb5ef8faf570b",
+          "sanitized_sha256": "951e2308753a32bebcda182a326e5695df5ec2dbad16613bd49fb5ef8faf570b",
+          "raw_bytes": 39654,
+          "sanitized_bytes": 39654
+        },
+        {
+          "file": "check.log",
+          "raw_sha256": "d7d5e8269711b84e2d496b78b7a1d9b05532f3bcd615077d6d9217401cc1ab99",
+          "sanitized_sha256": "e3cac2bc0e4dac7e19f3e324862baba386cf7e00b762645a1a3601dd0980bb19",
+          "raw_bytes": 46628,
+          "sanitized_bytes": 46383
+        },
+        {
+          "file": "run.py",
+          "raw_sha256": "4c24971774683352c9a3324bf5681d74767a892f9c6af132ee06a6fdbe91bb31",
+          "sanitized_sha256": "8afe8e7874a56164e652e0f7d583769b9595b0c2da3bfa682310baee12b337be",
+          "raw_bytes": 2659,
+          "sanitized_bytes": 2595
+        },
+        {
+          "file": "commands.py",
+          "raw_sha256": "d7098cfe3c9084e20e190b654a2b0b6b00197efc3aabcf337d90c24a24f9d422",
+          "sanitized_sha256": "d7098cfe3c9084e20e190b654a2b0b6b00197efc3aabcf337d90c24a24f9d422",
+          "raw_bytes": 696,
+          "sanitized_bytes": 696
+        },
+        {
+          "file": "TARGETS.json",
+          "raw_sha256": "6f98f449e6db482d25c01c8390cbfffbae8682e946ad9b3530a22d5fe4530397",
+          "sanitized_sha256": "6f98f449e6db482d25c01c8390cbfffbae8682e946ad9b3530a22d5fe4530397",
+          "raw_bytes": 3194,
+          "sanitized_bytes": 3194
+        }
+      ]
+    },
+    {
+      "run": "lattice-dev-v1",
+      "files": [
+        {
+          "file": "RESULT.json",
+          "raw_sha256": "ec302909c8b90a10ed22c1a8a3c49bbff5eeadc37f3fce4c069820751fed0678",
+          "sanitized_sha256": "ec302909c8b90a10ed22c1a8a3c49bbff5eeadc37f3fce4c069820751fed0678",
+          "raw_bytes": 631,
+          "sanitized_bytes": 631
+        },
+        {
+          "file": "PIN.json",
+          "raw_sha256": "cba1860d0dc4f22428d329d0e2d805d886442e8937d51c2ca00d1061a2385e6f",
+          "sanitized_sha256": "cba1860d0dc4f22428d329d0e2d805d886442e8937d51c2ca00d1061a2385e6f",
+          "raw_bytes": 38114,
+          "sanitized_bytes": 38114
+        },
+        {
+          "file": "check.log",
+          "raw_sha256": "5210031400620c5f3da6952455d67b3a94be3c9f722137843d565853658a37b9",
+          "sanitized_sha256": "d657b2335d54c6b8233186cbf9b28d3cdfb2b5d1079d7dd6f43ea79f4ef25c17",
+          "raw_bytes": 7336,
+          "sanitized_bytes": 7238
+        },
+        {
+          "file": "run.py",
+          "raw_sha256": "af12599ec089e74907b6c68368f9b8315f9df8c6c720088259137ea21660145b",
+          "sanitized_sha256": "4713adb49bac42402c1c02bf875f98c189c28f540aec35201e61650ac5cecd2c",
+          "raw_bytes": 2464,
+          "sanitized_bytes": 2400
+        }
+      ]
+    },
+    {
+      "run": "lattice-native-v2",
+      "files": [
+        {
+          "file": "RESULT.json",
+          "raw_sha256": "40132adf16c17cbc91d0150f497deb30f36a9af3bec8d29a70433aa4366a8e76",
+          "sanitized_sha256": "40132adf16c17cbc91d0150f497deb30f36a9af3bec8d29a70433aa4366a8e76",
+          "raw_bytes": 690,
+          "sanitized_bytes": 690
+        },
+        {
+          "file": "PIN.json",
+          "raw_sha256": "4706edd5f8c33ab04b224e46243d8ffce487f5f70b5077503fcf4889199db56c",
+          "sanitized_sha256": "4706edd5f8c33ab04b224e46243d8ffce487f5f70b5077503fcf4889199db56c",
+          "raw_bytes": 38298,
+          "sanitized_bytes": 38298
+        },
+        {
+          "file": "check.log",
+          "raw_sha256": "8e6d6a68549c8f0be0a0c65c2fcd4d95454a28c9fc6b9b076dd7208b897dc37d",
+          "sanitized_sha256": "2f033cd8f1c4ebb07aa4d9f4bd3bf37c799493497ab2c5aec4cb7332c40b79f9",
+          "raw_bytes": 1197,
+          "sanitized_bytes": 1148
+        },
+        {
+          "file": "run.py",
+          "raw_sha256": "c813279ada19de849903131944fb1e29bea035fd9ca8783efc0a74f52f795e67",
+          "sanitized_sha256": "40217e4f666f4883edba9a61383c9607d1af884ea358097276ca9eea5ef2c040",
+          "raw_bytes": 2648,
+          "sanitized_bytes": 2584
+        },
+        {
+          "file": "LAUNCH_PREPARATION_FAILURE.json",
+          "raw_sha256": "c80d2dc8082159a1c064eb34fdaa6969abd83508ffd7926fd24274a76b789332",
+          "sanitized_sha256": "c80d2dc8082159a1c064eb34fdaa6969abd83508ffd7926fd24274a76b789332",
+          "raw_bytes": 138,
+          "sanitized_bytes": 138
+        }
+      ]
+    },
+    {
+      "run": "lattice-native-v3",
+      "files": [
+        {
+          "file": "RESULT.json",
+          "raw_sha256": "3abc34f0eaea72e6ee62b8553eb91dc090f88b7b20b7749f95168972e537789a",
+          "sanitized_sha256": "3abc34f0eaea72e6ee62b8553eb91dc090f88b7b20b7749f95168972e537789a",
+          "raw_bytes": 690,
+          "sanitized_bytes": 690
+        },
+        {
+          "file": "PIN.json",
+          "raw_sha256": "e7ff61893c39b09b2842ab7468df4e0f3648aaaf6a231e27469eb86d0ac62dd0",
+          "sanitized_sha256": "e7ff61893c39b09b2842ab7468df4e0f3648aaaf6a231e27469eb86d0ac62dd0",
+          "raw_bytes": 38298,
+          "sanitized_bytes": 38298
+        },
+        {
+          "file": "check.log",
+          "raw_sha256": "9fa6b3592bde473df96ba1d00fbaacee8278837e1d37171e0e9dcbbfa0948616",
+          "sanitized_sha256": "f6173842c9149d28a2bd2eebf2f70476cd3ad1e45ce71e5a4cf4d2e6293483c0",
+          "raw_bytes": 2184,
+          "sanitized_bytes": 2086
+        },
+        {
+          "file": "run.py",
+          "raw_sha256": "3e8457cdab0975eadf813d5f478952e5fbd5778fa489ae5206734c3fe8c4a26d",
+          "sanitized_sha256": "4dec623129d5ec12f6f126c7d55ea917308cb732356c019286eef0db74c7cf6d",
+          "raw_bytes": 2648,
+          "sanitized_bytes": 2584
+        }
+      ]
+    },
+    {
+      "run": "lattice-native-v4",
+      "files": [
+        {
+          "file": "RESULT.json",
+          "raw_sha256": "0d49fd7430b24f04ae64688107caa74e9c2cafdaa608b6996ffe43e9e681a243",
+          "sanitized_sha256": "0d49fd7430b24f04ae64688107caa74e9c2cafdaa608b6996ffe43e9e681a243",
+          "raw_bytes": 690,
+          "sanitized_bytes": 690
+        },
+        {
+          "file": "PIN.json",
+          "raw_sha256": "06c78897401d98d24977a59bfc70aefd3ee732a40829b476f59523a60fe593d4",
+          "sanitized_sha256": "06c78897401d98d24977a59bfc70aefd3ee732a40829b476f59523a60fe593d4",
+          "raw_bytes": 38298,
+          "sanitized_bytes": 38298
+        },
+        {
+          "file": "check.log",
+          "raw_sha256": "459f2af4825aba19811db33443018b04575f87215a59100d6c192d4b2ccb3225",
+          "sanitized_sha256": "36c47f9d300cba62b119e97e416a65c837cca537f90c7ab8a96d5dac21ef3aba",
+          "raw_bytes": 11200,
+          "sanitized_bytes": 11102
+        },
+        {
+          "file": "run.py",
+          "raw_sha256": "0e656289d2986eadc4f46f66348cd588ed15be3868b22ff0eabcd60b7f8d7aa6",
+          "sanitized_sha256": "d89478e67a1312a8958422622fe9ef163988e0f5570ffc8383154410ef16eed6",
+          "raw_bytes": 2574,
+          "sanitized_bytes": 2510
+        }
+      ]
+    },
+    {
+      "run": "lattice-native-v5",
+      "files": [
+        {
+          "file": "RESULT.json",
+          "raw_sha256": "72ae4d8eb84610b14ae7eb3dd71f44cb821e3a61195982af5cbf5b383e984d99",
+          "sanitized_sha256": "72ae4d8eb84610b14ae7eb3dd71f44cb821e3a61195982af5cbf5b383e984d99",
+          "raw_bytes": 690,
+          "sanitized_bytes": 690
+        },
+        {
+          "file": "PIN.json",
+          "raw_sha256": "fb3764bd069c6bfcc943128799c0adc67ad135459a79bba99ba0f4a7dc328a3c",
+          "sanitized_sha256": "fb3764bd069c6bfcc943128799c0adc67ad135459a79bba99ba0f4a7dc328a3c",
+          "raw_bytes": 38298,
+          "sanitized_bytes": 38298
+        },
+        {
+          "file": "check.log",
+          "raw_sha256": "86db3a4a8c05005c1dbaab253d059a924eab913e23ac63e1606d48abc5d107cb",
+          "sanitized_sha256": "a3403fe20f6e192dda7e736d3c4bfdc9670e905b75c546ccb523366a4d3c7024",
+          "raw_bytes": 12752,
+          "sanitized_bytes": 12654
+        },
+        {
+          "file": "run.py",
+          "raw_sha256": "27082ccf6b9aa50b35d2d9f6993273004ab34f97569c5b76dcca2cff48be3f98",
+          "sanitized_sha256": "a22c9e1d1a8476a9e1f8ec6c03dbd9a89e28985cc2584755c9365e02a5aacf63",
+          "raw_bytes": 2574,
+          "sanitized_bytes": 2510
+        }
+      ]
+    },
+    {
+      "run": "lattice-native-v6",
+      "files": [
+        {
+          "file": "RESULT.json",
+          "raw_sha256": "5f931a2779292b8bce8dcafdfbadb2a7363beae363ae54af1a487af0a61ad6db",
+          "sanitized_sha256": "5f931a2779292b8bce8dcafdfbadb2a7363beae363ae54af1a487af0a61ad6db",
+          "raw_bytes": 688,
+          "sanitized_bytes": 688
+        },
+        {
+          "file": "PIN.json",
+          "raw_sha256": "8bd1d9845f5dc60b365fd602e2aa4a33cf2407920c738a3b817a1963ac691ffa",
+          "sanitized_sha256": "8bd1d9845f5dc60b365fd602e2aa4a33cf2407920c738a3b817a1963ac691ffa",
+          "raw_bytes": 38298,
+          "sanitized_bytes": 38298
+        },
+        {
+          "file": "check.log",
+          "raw_sha256": "bd9d0413b5675b644bd403706780d04796e5d1e746e266947de9d5c022d3e712",
+          "sanitized_sha256": "e31fd4566b19ffbcfdf597c75723d4d4d2b81091d19631fcfc6e126b039d5be2",
+          "raw_bytes": 10374,
+          "sanitized_bytes": 10276
+        },
+        {
+          "file": "run.py",
+          "raw_sha256": "dd49b9c2e60b03ac54ebeaad314e23897b095518119a39ad303c33a12508bac4",
+          "sanitized_sha256": "9829f93208a55d71817f4980509e3209aee51b64b0a87635152b49d89693a191",
+          "raw_bytes": 2574,
+          "sanitized_bytes": 2510
+        }
+      ]
+    },
+    {
+      "run": "lattice-affected-v10",
+      "files": [
+        {
+          "file": "CONFIG.json",
+          "raw_sha256": "bf473a730804b40632c0071e8cbf6a74d4345ec9cf9d237f5d69bed74a0618ad",
+          "sanitized_sha256": "bf473a730804b40632c0071e8cbf6a74d4345ec9cf9d237f5d69bed74a0618ad",
+          "raw_bytes": 381,
+          "sanitized_bytes": 381
+        },
+        {
+          "file": "PIN.json",
+          "raw_sha256": "6bbb66c78b53e5b306272bf1bec0cd8ffa67b7cc2425ac56f2f5b0667dfe77b5",
+          "sanitized_sha256": "6bbb66c78b53e5b306272bf1bec0cd8ffa67b7cc2425ac56f2f5b0667dfe77b5",
+          "raw_bytes": 47867,
+          "sanitized_bytes": 47867
+        },
+        {
+          "file": "RESULT.json",
+          "raw_sha256": "8e4f98659806afc9a958e7720cd9079a429f84194be03dee304d7743eba228d2",
+          "sanitized_sha256": "8e4f98659806afc9a958e7720cd9079a429f84194be03dee304d7743eba228d2",
+          "raw_bytes": 778,
+          "sanitized_bytes": 778
+        },
+        {
+          "file": "TARGETS.json",
+          "raw_sha256": "5291f354c9f49f90290b9149486274f87fee40549c618b0439018a0e67461b41",
+          "sanitized_sha256": "5291f354c9f49f90290b9149486274f87fee40549c618b0439018a0e67461b41",
+          "raw_bytes": 1209,
+          "sanitized_bytes": 1209
+        },
+        {
+          "file": "check.log",
+          "raw_sha256": "577978cec0cf3d30d2428dd13b10c5b78230aa70d524866c6782fbbe01eb5cec",
+          "sanitized_sha256": "08eaac9d11e3e7448ef53f94f17f0092e8fa28c92c4a6e342aa068b7311162c5",
+          "raw_bytes": 1372121,
+          "sanitized_bytes": 1371533
+        },
+        {
+          "file": "run.py",
+          "raw_sha256": "933fc146c132f8b05286a1de6852409a2c41cc69bc20e9a4055aad016d84c80c",
+          "sanitized_sha256": "c5530a866cfac68415133069c5174b7c2565138cb00da2bf35bd8362e671bfc6",
+          "raw_bytes": 2189,
+          "sanitized_bytes": 2125
+        },
+        {
+          "file": "commands.py",
+          "raw_sha256": "bb965f692494c4b41b84c02f8fa1dec58cc14cf2e5fdfd021d247e980070e40e",
+          "sanitized_sha256": "bb965f692494c4b41b84c02f8fa1dec58cc14cf2e5fdfd021d247e980070e40e",
+          "raw_bytes": 902,
+          "sanitized_bytes": 902
+        }
+      ]
+    },
+    {
+      "run": "lattice-affected-v11",
+      "files": [
+        {
+          "file": "CONFIG.json",
+          "raw_sha256": "7d61847913d7d41741ddda38a58ade6b95b04685998b05d7db8871c1f4948de0",
+          "sanitized_sha256": "7d61847913d7d41741ddda38a58ade6b95b04685998b05d7db8871c1f4948de0",
+          "raw_bytes": 382,
+          "sanitized_bytes": 382
+        },
+        {
+          "file": "PIN.json",
+          "raw_sha256": "15305e85bd2c5b3c5678782dcf85bd82964d9688da6a50cdd9651edbbbd7bc9b",
+          "sanitized_sha256": "15305e85bd2c5b3c5678782dcf85bd82964d9688da6a50cdd9651edbbbd7bc9b",
+          "raw_bytes": 47868,
+          "sanitized_bytes": 47868
+        },
+        {
+          "file": "RESULT.json",
+          "raw_sha256": "f4a76f6f9c4e7b8b60cc34f02e4d3b26599d871c0c1488965e934269af655b52",
+          "sanitized_sha256": "f4a76f6f9c4e7b8b60cc34f02e4d3b26599d871c0c1488965e934269af655b52",
+          "raw_bytes": 777,
+          "sanitized_bytes": 777
+        },
+        {
+          "file": "TARGETS.json",
+          "raw_sha256": "5291f354c9f49f90290b9149486274f87fee40549c618b0439018a0e67461b41",
+          "sanitized_sha256": "5291f354c9f49f90290b9149486274f87fee40549c618b0439018a0e67461b41",
+          "raw_bytes": 1209,
+          "sanitized_bytes": 1209
+        },
+        {
+          "file": "check.log",
+          "raw_sha256": "3453c20f707250edc9327186968e674ae4fe7d87b90ba037a20796733a5e6f8e",
+          "sanitized_sha256": "67312f11f1588ff070d79a36838e87bc38b5e5c707bbf12b24a0d38ab34ef3cd",
+          "raw_bytes": 1365184,
+          "sanitized_bytes": 1364792
+        },
+        {
+          "file": "run.py",
+          "raw_sha256": "933fc146c132f8b05286a1de6852409a2c41cc69bc20e9a4055aad016d84c80c",
+          "sanitized_sha256": "c5530a866cfac68415133069c5174b7c2565138cb00da2bf35bd8362e671bfc6",
+          "raw_bytes": 2189,
+          "sanitized_bytes": 2125
+        },
+        {
+          "file": "commands.py",
+          "raw_sha256": "7716f07e28481de52802056f49df820b8e40ce7cd1e5429175b09bb0f207c636",
+          "sanitized_sha256": "7716f07e28481de52802056f49df820b8e40ce7cd1e5429175b09bb0f207c636",
+          "raw_bytes": 508,
+          "sanitized_bytes": 508
+        }
+      ]
+    }
+  ]
+}

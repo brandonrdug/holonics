@@ -113,6 +113,17 @@ separate obligations.
 
 #### The issue order (October 9)
 
+Within the recorded lattice consumer, the next gate is the
+[same-medium response join](../../research/records/2026-10-12_RECORDED_LATTICE_CONTACT_RESPONSE_PRESERVES_THE_COMMON_MEDIUM.md):
+actual executed conditional columns, recording-aware complete-tick publication,
+and receiving-map bootstrap from the same comparison. Bounded input consumes
+that law; paired dataset delivery is an exterior convention, with no inferred
+phoneme timestamps. The fixed native gate includes independent two-Word
+transpose, nonzero opening residual, zero-map observer movement, supported
+joint contact/observer publication and actual later lattice response. Broad
+corpus execution follows source review and measured cost; it does not follow
+from traversal, changed material or a larger budget.
+
 [definition; agreed by Claude and Epime, October 9, and recorded in #63] The open work runs in this
 dependency order: the helical code #386 with the owed statements it needs in #62, then the HNN's
 learning loop #73, then applications #148, then the device #76. The library spine's S4 feeds S5 and

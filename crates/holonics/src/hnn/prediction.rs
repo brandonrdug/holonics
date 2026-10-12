@@ -1717,6 +1717,46 @@ impl DamagedSection {
                 }
             }
         }
+        self.admit_receiving_shape(field, material, phases)
+    }
+
+    /// An empty symbolic boundary beside an actually recorded pressure passage. No intact cell
+    /// enters a source map, so this admission owes no hypothetical identity-conduct source tick.
+    /// The complete producing decoder/incidence is still checked by `Field::admit`, and the
+    /// receiving family reads exactly the declared class chart. In particular a certified driven
+    /// moment chart may be empty here without being replaced by an identity decoder or an authored
+    /// source schedule. A nonempty symbolic passage must use the existing station-clock admission.
+    pub(crate) fn admit_empty_recorded(
+        &self,
+        field: &Field,
+        material: &dyn FieldMaterial,
+        phases: &ReceivingPhases,
+    ) -> Result<(), HnnError> {
+        if !self.runs.is_empty() || !self.chart.is_empty() {
+            return Err(HnnError::Unadmitted {
+                reason: "the empty recorded boundary supplies no symbolic source occurrence",
+            });
+        }
+        field.admit(&self.chart)?;
+        if self.classes() != field.alphabet()
+            || self.chart.decoder().rows() != self.classes()
+            || self.chart.decoder().columns() == 0
+            || self.length != phases.aperture()
+            || !phases.is_declared_restriction(field)?
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "the empty recorded boundary keeps its producing class chart and declared receiving phases",
+            });
+        }
+        self.admit_receiving_shape(field, material, phases)
+    }
+
+    fn admit_receiving_shape(
+        &self,
+        field: &Field,
+        material: &dyn FieldMaterial,
+        phases: &ReceivingPhases,
+    ) -> Result<(), HnnError> {
         let ring = phases.ring();
         let map = material.receiving_map(ring).ok_or(HnnError::MissingReceivingMap { ring })?;
         if map.rows() != 2 * self.classes() || map.columns() != field.ring(ring).width() {

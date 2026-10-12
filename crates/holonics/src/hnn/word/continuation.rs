@@ -57,7 +57,7 @@ use num_bigint::BigInt;
 use super::*;
 use crate::hnn::constitution::{
     CommittedReach, Constitution, DeclaredExponents, DeclaredStepRefusal, DepositReading,
-    FactorGradient, Family, Locus, Reach,
+    FactorGradient, Family, LinearLocus, Locus, Reach,
 };
 use crate::hnn::port::{ChangeCovector, Deposit, WordReturn};
 use crate::hnn::encoding::Encoded;
@@ -93,6 +93,9 @@ pub struct ContactCut {
     opened_at: usize,
     next_tick: usize,
     released: Remainders,
+    /// The exterior recording's own continuing point, captured from the same complete tick as
+    /// `change`. Contact publication may change the adaptable contacts, never this port law.
+    recording: Option<RecordingCarry>,
     deposit: Option<Deposit>,
     /// The Word's own opening, by value ([`Word::open_exact_received`]); `None` when another opener
     /// entered the Word, whose cut no landing re-reads.
@@ -124,6 +127,15 @@ pub struct ContinuationReceipt {
     pub deposition_work: Rat,
     pub opening: Rat,
     pub opening_difference: Rat,
+    /// The held canonical end before the next Word's opening split. Its momentum is `C w`,
+    /// not the momentum of the rounded representative in `opened`.
+    pub held: ReceptionCarry,
+    /// The actual next Word's lattice opening. Its coordinate difference from `held` remains
+    /// in that Word's opening remainders; a covector chart cannot replace this primal reading.
+    pub opened: ReceptionCarry,
+    /// The next Word's actually produced contact opening remainders `[u, w]`, before any tick.
+    /// In particular `opened.w + remainder.w = held.w`; these are primal split readings.
+    pub opening_contact_remainders: Vec<[Vec<Rat>; 2]>,
     pub released: Remainders,
     /// The actual applied C/K/D-factor movements, including their quadratic terms and the
     /// lattice/carry's effect. The proposal's eta times direction is not substituted here.
@@ -253,6 +265,131 @@ impl<'c> Word<'c> {
         support.sort_unstable();
         support.dedup();
         word.native_source = Some((producing.clone(), current.clone(), source, support));
+        Ok((word, receipt))
+    }
+
+    /// Open a native contact producer on the existing recorded reception law. Its moment enters
+    /// only the unoccupied source ports, as checked by `open_received_recorded`; the recording is
+    /// bound before the native producer so that its exact port operands remain the producing ones.
+    /// This opening admits charted/lattice Words as well as the exact verification oracle.
+    #[allow(clippy::too_many_arguments)]
+    pub fn open_source_received_recorded(
+        field: &'c Field,
+        producing: &Constitution,
+        current: &Current,
+        source: Arc<SourceMoment>,
+        charts: &mut Charts,
+        opening: &WordOpening,
+        recording: RecordingOpening<'_>,
+    ) -> Result<(Self, ChartedSourceOpeningReceipt), HnnError> {
+        Self::open_source_received_recorded_on(field, producing, current, source,
+            charts, opening, recording, None)
+    }
+
+    /// The same native opening using a staged single-cut coefficient representation. Preparing
+    /// operands changes no input, source incidence, physical section, clock or carry. A failed
+    /// opening publishes neither the cache nor Charts.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn open_source_received_recorded_prepared(
+        field: &'c Field,
+        producing: &Constitution,
+        current: &Current,
+        source: Arc<SourceMoment>,
+        charts: &mut Charts,
+        opening: &WordOpening,
+        recording: RecordingOpening<'_>,
+        prepared: &mut crate::hnn::propagation::PreparedOperands,
+    ) -> Result<(Self, ChartedSourceOpeningReceipt), HnnError> {
+        Self::open_source_received_recorded_on(field, producing, current, source,
+            charts, opening, recording, Some(prepared))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn open_source_received_recorded_on(
+        field: &'c Field,
+        producing: &Constitution,
+        current: &Current,
+        source: Arc<SourceMoment>,
+        charts: &mut Charts,
+        opening: &WordOpening,
+        recording: RecordingOpening<'_>,
+        prepared: Option<&mut crate::hnn::propagation::PreparedOperands>,
+    ) -> Result<(Self, ChartedSourceOpeningReceipt), HnnError> {
+        let mut next_charts = charts.clone();
+        let mut next_prepared = prepared.as_ref().map(|prepared| (**prepared).clone());
+        let mut word = Self::open_received_recorded_prepared(
+            field, producing, current, &source, &mut next_charts, opening, recording,
+            next_prepared.as_mut(),
+        )?;
+        let ring = match recording {
+            RecordingOpening::Bind { ring, .. } => ring,
+            RecordingOpening::Continue(carry) => carry.ring(),
+        };
+        let operands = &word.operands;
+        let mut entered = match opening {
+            WordOpening::Rest => EndChange::rest(field, operands),
+            WordOpening::Received { absorption: Absorption::Complete, .. } => EndChange::rest(field, operands),
+            WordOpening::Received { carry, absorption: Absorption::Nothing } => {
+                let conductances: Vec<_> = operands.contacts().iter()
+                    .map(|c| c.conductance().clone()).collect();
+                let capacities: Vec<_> = operands.contacts().iter().map(|c| c.forms().0).collect();
+                let resonators: Vec<_> = operands.resonators().iter()
+                    .map(|r| r.as_ref().map(|r| r.material().forms().0)).collect();
+                carry.crossed(&conductances, &capacities, &resonators)?
+            }
+        };
+        for (g, resonator) in operands.resonators().iter().enumerate() {
+            if let Some(resonator) = resonator {
+                entered.resonator_phases[g] = Some(resonator.phase_at(word.opened_at.saturating_sub(1)));
+            }
+        }
+        let form = PowerForm::read(field, producing, current)?;
+        let before = form.power(&entered)? + form.resonator_power(&entered)?;
+        let continuing_recording = matches!(recording, RecordingOpening::Continue(_));
+        let absorbed = field.sources().iter().copied()
+            .filter(|&g| !continuing_recording || g != ring)
+            .map(|g| form.ring_power(g, &entered.storage[g])).sum();
+        let recorded_storage = entered.storage[ring].clone();
+        let mut raw = interior_of(field, entered);
+        if continuing_recording {
+            raw.storage[ring] = recorded_storage;
+        }
+        let injection = source.open_storage(field, producing, current)?;
+        for (storage, injection) in raw.storage.iter_mut().zip(&injection) {
+            *storage = add(storage, injection);
+        }
+        let imposed = field.sources().iter()
+            .map(|&g| form.ring_power(g, &injection[g])).sum();
+        let actual = word.change()?;
+        let after = form.power(&actual)? + form.resonator_power(&actual)?;
+        let raw_power = form.power(&raw)? + form.resonator_power(&raw)?;
+        let mut error = end_difference(&actual, &raw)?;
+        for x in error.storage.iter_mut().flatten()
+            .chain(error.arrivals.iter_mut().flatten().flatten())
+            .chain(error.states.iter_mut().flatten().flatten())
+            .chain(error.resonators.iter_mut().flatten().flatten().flatten()) {
+            *x = x.abs();
+        }
+        let receipt = ChartedSourceOpeningReceipt {
+            source: SourceOpeningReceipt { before, after: after.clone(), absorbed, imposed },
+            split: raw_power - after,
+            error,
+        };
+        if !receipt.closes() {
+            return Err(HnnError::ContinuingState {
+                what: "the recorded native source imposition closes with its actual opening split",
+            });
+        }
+        word.opened_on = Some(opening.clone());
+        let mut support = opening.support(field);
+        support.extend(word.change()?.support(field));
+        support.sort_unstable();
+        support.dedup();
+        word.native_source = Some((producing.clone(), current.clone(), source, support));
+        *charts = next_charts;
+        if let (Some(prepared), Some(next)) = (prepared, next_prepared) {
+            *prepared = next;
+        }
         Ok((word, receipt))
     }
 
@@ -433,6 +570,12 @@ impl<'c> Word<'c> {
             .opened_at
             .checked_add(self.ticks())
             .ok_or(HnnError::CountOverflow)?;
+        let recording = self.is_recorded().then(|| self.recording_carry()).transpose()?;
+        if recording.as_ref().is_some_and(|carry| carry.ticks() != next_tick) {
+            return Err(HnnError::Unadmitted {
+                reason: "the contact cut and recording carry share the actual complete-tick clock",
+            });
+        }
         if self.clock.ticks() != BigUint::from(next_tick) {
             return Err(HnnError::Shape {
                 what: "the full-tick cut carries its actual hop clock",
@@ -461,6 +604,7 @@ impl<'c> Word<'c> {
             });
         Ok(ContactCut {
             released,
+            recording,
             deposit: None,
             opening: self.opened_on.clone(),
             landing: None,
@@ -531,6 +675,35 @@ impl ContactCut {
         self.next_tick
     }
 
+    /// The external recording captured at this full-tick cut, including its port lattice and
+    /// every unreleased resonator remainder. A last-junction Word cannot issue this cut.
+    pub fn recording_carry(&self) -> Option<&RecordingCarry> {
+        self.recording.as_ref()
+    }
+
+    /// Reopen the actual boundary law, with no source re-injection. The recording remains bound
+    /// before the native source identity is installed by the caller. `continuing_recorded` checks
+    /// the actual next operands, port clock and resonator state, and restores its rate remainders.
+    fn reopen<'c>(
+        &self,
+        field: &'c Field,
+        operands: Operands,
+        change: &EndChange,
+    ) -> Result<Word<'c>, HnnError> {
+        let nothing: Vec<_> = change.storage.iter().map(|wave| zeros(wave.len())).collect();
+        match &self.recording {
+            Some(recording) => {
+                if recording.ticks() != self.next_tick {
+                    return Err(HnnError::Unadmitted {
+                        reason: "the recording reopens at its own native contact cut clock",
+                    });
+                }
+                Word::continuing_recorded(field, operands, change, &nothing, recording)
+            },
+            None => Word::continuing(field, operands, change, &nothing, self.next_tick),
+        }
+    }
+
     /// The displacement each contact holds across the commit (`state[0]` of the cut's change; the
     /// continuation keeps it exactly), for the commit's held-state certificate.
     fn held_displacements(&self) -> Vec<Vec<Rat>> {
@@ -557,9 +730,7 @@ impl ContactCut {
                 found: 0,
             });
         }
-        let nothing: Vec<_> = self.change.storage.iter().map(|wave| zeros(wave.len())).collect();
-        let mut word =
-            Word::continuing(field, self.operands.clone(), &self.change, &nothing, self.next_tick)?;
+        let mut word = self.reopen(field, self.operands.clone(), &self.change)?;
         word.native_source = Some((
             self.producing.clone(),
             current.clone(),
@@ -700,7 +871,9 @@ impl ContactCut {
                 expected: 1, found: 0,
             });
         }
-        if !contact_only(deposit) {
+        let joint_receiving = self.recording.is_some() && self.held
+            && recorded_contact_receiving_only(deposit, &self.producing, field);
+        if !contact_only(deposit) && !joint_receiving {
             return Err(HnnError::Shape {
                 what: "this native return changes contact factors in their same physical coordinates",
                 expected: deposit.factors().len(),
@@ -717,14 +890,15 @@ impl ContactCut {
                 (successor, publication, Some((end, tick)))
             }
             None => {
-                let (successor, publication) = if self.operands.lattice().is_none() {
+                let (successor, publication) = if self.operands.lattice().is_none() && self.recording.is_none() {
                     let spans = super::finite_gain::FiniteContactSpans::of(&self.operands, self.opened_at,
                         deposit.reach().ok_or(HnnError::MissingReach)?)?
                         .holding(self.held_displacements());
                     self.producing.deposited_with_contact_spans(deposit, &spans)?
                 } else {
-                    // Historical charted consumer keeps its conditional certificate. It issues
-                    // no loaded witness: rounding/split residual inputs are not covered here.
+                    // The charted or conditional recorded consumer keeps the native deposit's
+                    // conditional gates. It issues no exact unrecorded loaded-ray witness:
+                    // recording termination and rounding/split residuals have their own scope.
                     self.producing.deposited(deposit)?
                 };
                 (successor, publication, None)
@@ -732,11 +906,40 @@ impl ContactCut {
         };
         #[cfg(test)] eprintln!("unit certificate end elapsed_ms={}", started.elapsed().as_millis());
         let mut next_charts = charts.clone();
-        let operands = if self.operands.lattice().is_some() {
+        let mut operands = if self.operands.lattice().is_some() {
             Operands::at_cut_charted(field, &successor, current, &mut next_charts)?
         } else {
             Operands::exact_at_cut(field, &successor, current)?
         };
+        // The bound exterior port is exact independently of the field's transient lattice.
+        // Compare like producing laws before the common preservation checks below.
+        if let Some(recording) = &self.recording {
+            operands.exact_resonator(recording.ring())?;
+        }
+        if joint_receiving {
+            let receiver = deposit.reach().ok_or(HnnError::MissingReach)?.receiver;
+            for g in 0..field.rings().len() {
+                let before = self.producing.receiving_map(g);
+                let after = successor.receiving_map(g);
+                let same_receiving = if g == receiver {
+                    before.zip(after).is_some_and(|(before, after)|
+                        before.rows() == after.rows() && before.columns() == after.columns())
+                } else { before == after };
+                if !same_receiving
+                    || self.producing.receiving_carrier(g) != successor.receiving_carrier(g)
+                    || self.producing.source_port(g) != successor.source_port(g)
+                    || self.producing.source_symmetry(g) != successor.source_symmetry(g)
+                    || self.producing.transport(g) != successor.transport(g)
+                    || self.producing.standing(g) != successor.standing(g)
+                    || field.offsets().iter().any(|&offset|
+                        self.producing.pair_port(g, offset) != successor.pair_port(g, offset))
+                {
+                    return Err(HnnError::Unadmitted {
+                        reason: "the recorded joint return changes only its compared receiving map and contact factors",
+                    });
+                }
+            }
+        }
         #[cfg(test)] eprintln!("unit successor-operands elapsed_ms={}", started.elapsed().as_millis());
         // The unchanged material families preserve ring storage, coupling ports and every lifted
         // pump. This comparison uses their actual declarations, not inverse-chart seed equality.
@@ -831,21 +1034,29 @@ impl ContactCut {
                 found: 1,
             });
         }
-        let nothing: Vec<_> = self
-            .change
-            .storage
-            .iter()
-            .map(|wave| zeros(wave.len()))
-            .collect();
         // The held state is the actual unsplit opening; a zero lattice representative does not
         // remove a carried coordinate's support from the comparison horizon.
         let support = held.change.support(field);
-        let mut word = Word::continuing(field, operands, &held.change, &nothing, self.next_tick)?;
+        let mut word = self.reopen(field, operands, &held.change)?;
         word.native_source = Some((successor.clone(), current.clone(), source.clone(), support));
         #[cfg(test)] eprintln!("unit next-word-open elapsed_ms={}", started.elapsed().as_millis());
         let opened = word.change()?;
         let opening = new.power(&opened)? + new.resonator_power(&opened)?;
         let opening_difference = &opening - &committed;
+        let held = ReceptionCarry {
+            ticks: self.next_tick,
+            conductances: word.operands.contacts().iter().map(|c| c.conductance().clone()).collect(),
+            momenta: word.operands.contacts().iter().zip(&held.change.states)
+                .map(|(c, state)| c.forms().0.apply(&state[1])).collect::<Result<_, _>>()?,
+            resonator_momenta: word.operands.resonators().iter().zip(&held.change.resonators)
+                .map(|(r, state)| match (r, state) {
+                    (Some(r), Some(state)) => r.material().forms().0.apply(&state[1]).map(Some),
+                    _ => Ok(None),
+                }).collect::<Result<_, _>>()?,
+            change: held.change,
+        };
+        let opened = word.reception_end()?;
+        let opening_contact_remainders = word.carried.states.clone();
         Ok(PreparedContinuation {
             successor,
             publication,
@@ -856,6 +1067,9 @@ impl ContactCut {
             deposition_work,
             opening,
             opening_difference,
+            held,
+            opened,
+            opening_contact_remainders,
             material,
             held_momentum_growth,
             landing,
@@ -879,6 +1093,9 @@ impl ContactCut {
             deposition_work,
             opening,
             opening_difference,
+            held,
+            opened,
+            opening_contact_remainders,
             material,
             held_momentum_growth,
             landing,
@@ -898,6 +1115,9 @@ impl ContactCut {
                     deposition_work,
                     opening,
                     opening_difference,
+                    held,
+                    opened,
+                    opening_contact_remainders,
                     released: self.released,
                     material,
                     held_momentum_growth,
@@ -922,6 +1142,9 @@ pub(crate) struct PreparedContinuation<'c> {
     deposition_work: Rat,
     opening: Rat,
     opening_difference: Rat,
+    held: ReceptionCarry,
+    opened: ReceptionCarry,
+    opening_contact_remainders: Vec<[Vec<Rat>; 2]>,
     material: Vec<ContactMaterialMove>,
     held_momentum_growth: Option<Rat>,
     landing: Option<LandingDifference>,
@@ -970,6 +1193,25 @@ fn contact_only(deposit: &Deposit) -> bool {
                     | FactorGradient::Dissipation { .. }
             )
         })
+}
+
+/// The named recorded continuation's additional linear scope. The historical exact contact
+/// landing keeps `contact_only`; this accepts no tree/population, source, ring or pump update.
+fn recorded_contact_receiving_only(deposit: &Deposit, producing: &Constitution, field: &Field) -> bool {
+    let Some(reach) = deposit.reach() else { return false; };
+    let receiver = reach.receiver;
+    let Some(ring) = field.rings().get(receiver) else { return false; };
+    let Some(map) = producing.receiving_map(receiver) else { return false; };
+    deposit.linear().len() == 1 && deposit.loci().iter().all(|locus|
+        matches!(locus, Locus::Channel(_)) || *locus == Locus::ReceivingMap(receiver))
+        && deposit.landmarks().is_empty() && deposit.receiving().is_empty()
+        && deposit.linear().iter().all(|step|
+            step.locus == LinearLocus::Receiving(receiver)
+                && step.samples.iter().all(|sample|
+                    sample.feature.len() == ring.width() && sample.covector.len() == map.rows()))
+        && deposit.factors().iter().all(|step| matches!(step.gradient,
+            FactorGradient::Storage { .. } | FactorGradient::Stiffness { .. }
+                | FactorGradient::Dissipation { .. }))
 }
 
 /// `a − b` in every coordinate of two ends of one field at one pump phase; refused where their
@@ -1261,6 +1503,9 @@ pub enum LandingRefusal {
     ChartedOperands,
     /// The held-variation route's cut.
     HeldVariation,
+    /// The candidate re-read has no recorded-pressure producer. The recorded native consumer
+    /// continues its supplied covector through the actual held end and makes no landing claim.
+    RecordedBoundary,
     /// A deposit that is not contact-only.
     ContactOnly,
     /// No compared station or no reached family: nothing was compared or nothing steps.
@@ -1489,6 +1734,9 @@ impl ContactCut {
         (targets, compared): (&Encoded, &[bool]),
         (declared, candidate): (&mut Option<DeclaredExponents>, &mut Option<LandingCandidate>),
     ) -> Result<FiniteDecrease, LandingRefusal> {
+        if self.recording.is_some() {
+            return Err(LandingRefusal::RecordedBoundary);
+        }
         if self.held {
             return Err(LandingRefusal::HeldVariation);
         }
@@ -1602,6 +1850,9 @@ impl ContactCut {
         source: &Arc<SourceMoment>,
         deposit: &Deposit,
     ) -> Result<(), LandingRefusal> {
+        if self.recording.is_some() {
+            return Err(LandingRefusal::RecordedBoundary);
+        }
         if self.held {
             return Err(LandingRefusal::HeldVariation);
         }
@@ -1653,6 +1904,66 @@ impl ContactCut {
             return refuse(BindingRefusal::Tick);
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod recorded_cut_tests {
+    use super::*;
+    use crate::hnn::constitution::Lattice;
+    use crate::hnn::ring::ResonatorMaterial;
+    use crate::hnn::tests::{learning, support};
+    use crate::hnn::wave::MatchedWave;
+    use crate::ratio::rat;
+
+    #[test]
+    fn a_full_tick_native_contact_cut_keeps_its_recording_and_refuses_a_terminal_junction() {
+        for field in [support::small_field(&[2, 2], vec![support::contact(0, 1, 1, 0)], 1),
+            support::small_field(&[2, 2], vec![support::contact(0, 1, 1, 0)], 1).with_exact_word()] {
+            let width = field.ring(0).width();
+            let identity = ExactRatMatrix::identity(width).unwrap();
+            let theta = learning::generic(&field, 81).with_ring_resonator(&field, 0,
+                ResonatorMaterial::new(identity.clone(), identity,
+                    ExactRatMatrix::zero(width, width).unwrap(), None).unwrap()).unwrap();
+            let current = Current::at_rest(&field);
+            let source = Arc::new(SourceMoment::open_with(&field, &current, &theta).unwrap());
+            let mut charts = Charts::new();
+            let (mut word, opening) = Word::open_source_received_recorded(&field, &theta,
+                &current, source.clone(), &mut charts, &WordOpening::Rest,
+                RecordingOpening::Bind { ring: 0, coordinate: 0, lattice: Some(Lattice::new(32)) }).unwrap();
+            assert!(opening.closes());
+            let law = word.operands().resonators()[0].as_ref().unwrap();
+            let wave = MatchedWave::new(law.admittance().clone(), law.hop().clone(),
+                vec![rat(1, 7), rat(2, 9), -rat(3, 11), rat(4, 13)]).unwrap();
+            for sample in 0..3 { word.receive_recorded(&wave, sample).unwrap(); }
+            let end = word.recording_carry().unwrap();
+            let cut = word.contact_cut().unwrap();
+            assert_eq!(cut.recording_carry(), Some(&end));
+            assert_eq!(cut.next_tick(), 3);
+            let mut next = cut.continue_free(&field, &current, &source).unwrap();
+            assert!(next.is_recorded());
+            assert_eq!(next.recording_carry().unwrap(), end);
+            assert_eq!(next.change().unwrap(), *cut.change());
+            let rides = Rides::of(&next).unwrap();
+            let declaration = next.recording.take();
+            assert!(!rides.binds(&next), "a recorded conditional operator is another producing law");
+            next.recording = declaration;
+            assert!(rides.binds(&next));
+            let before = next.recording_carry().unwrap();
+            assert!(next.tick().is_err(), "no pressure may be invented at a recorded continuation");
+            assert_eq!(next.recording_carry().unwrap(), before);
+            next.receive_recorded(&wave, 3).unwrap();
+            assert_eq!(next.recording_carry().unwrap().ticks(), 4);
+            word.last_junction().unwrap();
+            assert!(word.contact_cut().is_err(), "a last junction has not executed its hop");
+            assert_eq!(word.recording_carry().unwrap(), end);
+            let mut wrong = cut;
+            let [u, w] = end.state();
+            wrong.recording = Some(RecordingCarry::restored(end.ring(), end.coordinate(),
+                end.ticks() + 1, end.lattice(), end.operands().clone(),
+                [u.to_vec(), w.to_vec()], end.remainders().clone()));
+            assert!(wrong.continue_free(&field, &current, &source).is_err());
+        }
     }
 }
 
@@ -1768,7 +2079,8 @@ pub struct MaterialTangent {
 /// Word (the coupled prospective passage's) copies the opening, the operands, the producer and the
 /// opening, so it is the same Word for the tangent; a Word of the same shape with changed material,
 /// commit, current, opening, field or source is another one. A tangent never advances along a
-/// context it was not opened on.
+/// context it was not opened on. The recording declaration is part of that producing law:
+/// replacing a loaded incident wave by an exterior pressure changes its conditional operator.
 #[derive(Clone, Debug)]
 pub(crate) struct Rides {
     field: Field,
@@ -1776,6 +2088,7 @@ pub(crate) struct Rides {
     commit: u64,
     current: Current,
     opened_on: Option<WordOpening>,
+    recording: Option<(usize, usize, Option<Lattice>)>,
     source: std::sync::Weak<crate::hnn::moment::SourceMoment>,
 }
 
@@ -1786,6 +2099,7 @@ impl PartialEq for Rides {
             && self.commit == other.commit
             && self.current == other.current
             && self.opened_on == other.opened_on
+            && self.recording == other.recording
             && self.source.ptr_eq(&other.source)
     }
 }
@@ -1805,6 +2119,8 @@ impl Rides {
             commit: theta.commit(),
             current: current.clone(),
             opened_on: word.opened_on.clone(),
+            recording: word.recording.as_ref().map(|recording|
+                (recording.ring, recording.coordinate, recording.lattice)),
             source: Arc::downgrade(moment),
         })
     }
@@ -1818,6 +2134,8 @@ impl Rides {
             && theta.commit() == self.commit
             && *current == self.current
             && word.opened_on == self.opened_on
+            && word.recording.as_ref().map(|recording|
+                (recording.ring, recording.coordinate, recording.lattice)) == self.recording
             && self.source.ptr_eq(&Arc::downgrade(moment))
     }
 }

@@ -1,0 +1,170 @@
+[
+  {
+    "name": "holonics",
+    "kinds": [
+      "lib"
+    ],
+    "source": "crates/holonics/src/lib.rs"
+  },
+  {
+    "name": "acoustic_release",
+    "kinds": [
+      "example"
+    ],
+    "source": "crates/holonics/examples/acoustic_release.rs"
+  },
+  {
+    "name": "athena_corpus",
+    "kinds": [
+      "example"
+    ],
+    "source": "crates/holonics/examples/athena_corpus.rs"
+  },
+  {
+    "name": "bank_kernel",
+    "kinds": [
+      "example"
+    ],
+    "source": "crates/holonics/examples/bank_kernel.rs"
+  },
+  {
+    "name": "helical_duplex",
+    "kinds": [
+      "example"
+    ],
+    "source": "crates/holonics/examples/helical_duplex.rs"
+  },
+  {
+    "name": "hnn_chase",
+    "kinds": [
+      "example"
+    ],
+    "source": "research/notebook/hnn_design/hnn_chase.rs"
+  },
+  {
+    "name": "hnn_exposure",
+    "kinds": [
+      "example"
+    ],
+    "source": "research/notebook/hnn_design/hnn_exposure.rs"
+  },
+  {
+    "name": "hnn_prediction",
+    "kinds": [
+      "example"
+    ],
+    "source": "research/notebook/hnn_design/hnn_prediction.rs"
+  },
+  {
+    "name": "acoustic_encoding",
+    "kinds": [
+      "test"
+    ],
+    "source": "crates/holonics/tests/acoustic_encoding.rs"
+  },
+  {
+    "name": "acoustic_wave_port",
+    "kinds": [
+      "test"
+    ],
+    "source": "crates/holonics/tests/acoustic_wave_port.rs"
+  },
+  {
+    "name": "material_tangent_world",
+    "kinds": [
+      "test"
+    ],
+    "source": "crates/holonics/tests/material_tangent_world.rs"
+  },
+  {
+    "name": "native_action_return",
+    "kinds": [
+      "test"
+    ],
+    "source": "crates/holonics/tests/native_action_return.rs"
+  },
+  {
+    "name": "physical_action",
+    "kinds": [
+      "test"
+    ],
+    "source": "crates/holonics/tests/physical_action.rs"
+  },
+  {
+    "name": "physical_ask",
+    "kinds": [
+      "test"
+    ],
+    "source": "crates/holonics/tests/physical_ask.rs"
+  },
+  {
+    "name": "ranged_capacity",
+    "kinds": [
+      "test"
+    ],
+    "source": "crates/holonics/tests/ranged_capacity.rs"
+  },
+  {
+    "name": "recorded_input",
+    "kinds": [
+      "test"
+    ],
+    "source": "crates/holonics/tests/recorded_input.rs"
+  },
+  {
+    "name": "resident_cold_restore",
+    "kinds": [
+      "test"
+    ],
+    "source": "crates/holonics/tests/resident_cold_restore.rs"
+  },
+  {
+    "name": "source_entrance",
+    "kinds": [
+      "test"
+    ],
+    "source": "crates/holonics/tests/source_entrance.rs"
+  },
+  {
+    "name": "world_model",
+    "kinds": [
+      "test"
+    ],
+    "source": "crates/holonics/tests/world_model.rs"
+  },
+  {
+    "name": "holonics_cuda",
+    "kinds": [
+      "lib"
+    ],
+    "source": "crates/holonics-cuda/src/lib.rs"
+  },
+  {
+    "name": "mount-smoke",
+    "kinds": [
+      "bin"
+    ],
+    "source": "crates/holonics-cuda/src/bin/mount-smoke.rs"
+  },
+  {
+    "name": "hnn_exposure",
+    "kinds": [
+      "example"
+    ],
+    "source": "research/notebook/hnn_design/hnn_exposure.rs"
+  },
+  {
+    "name": "located_ingest",
+    "kinds": [
+      "test"
+    ],
+    "source": "crates/holonics-cuda/tests/located_ingest.rs"
+  },
+  {
+    "name": "build-script-build",
+    "kinds": [
+      "custom-build"
+    ],
+    "source": "crates/holonics-cuda/build.rs"
+  }
+]

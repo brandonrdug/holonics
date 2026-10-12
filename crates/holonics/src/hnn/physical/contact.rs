@@ -10,7 +10,8 @@
 use super::communication::PhysicalBoundary;
 use super::PhysicalReceiver;
 use crate::hnn::HnnError;
-use crate::hnn::constitution::DepositReading;
+use crate::hnn::constitution::{Constitution, DepositReading, LinearLocus};
+use crate::hnn::field::ConstitutionRead;
 use crate::hnn::encoding::Encoded;
 use crate::hnn::field::ReceiverDeclaration;
 use crate::hnn::moment::SourceMoment;
@@ -18,12 +19,18 @@ use crate::hnn::port::{Deposit, WordReturn};
 use crate::hnn::prediction::{DamagedSection, PhysicalRepair, RepairedCell, StationRead, Unresolved};
 use crate::hnn::ratio::HolonRatio;
 use crate::hnn::word::continuation::{ContinuationReceipt, Landing};
-use crate::hnn::word::{ FieldBalance, ReceptionCarry, SourceOpeningReceipt, Word, WordBalance};
-use crate::hnn::word::variation::{HeldContactComparison, VariationBudget, VariationReading};
+use crate::hnn::word::{ EndChange, FieldBalance, ReceptionCarry, RecordingCarry, RecordingOpening,
+    SourceOpeningReceipt, Word, WordBalance};
+use crate::hnn::reference::RecordingDeclaration;
+use crate::hnn::wave::MatchedWave;
+use crate::hnn::word::variation::{ContactVariationAction, HeldContactComparison,
+    HeldContactVariation, VariationBudget, VariationReading};
 use crate::hnn::word::variation::gain::{ContactStationResponse, StationResponseReading};
 use crate::holon::HolonState;
 use std::sync::Arc;
 use crate::ratio::linear::ExactRatMatrix;
+use crate::ratio::Rat;
+use num_traits::Zero;
 
 /// The observed full consequence and its receiving partition. Prefix cells remain unclamped
 /// by the comparison: they certify the producing source, not an additional desired answer.
@@ -67,6 +74,64 @@ pub struct HeldContactPublication {
     pub continuation: ContinuationReceipt,
     pub parameter_transport: ExactRatMatrix,
     pub rebase: VariationReading,
+    /// Actual applied observer movement on the same producing station features and clocks.
+    /// Normal-law statistics or a changed commit alone are not observer movement.
+    pub receiving: Option<ReceivingMaterialMove>,
+}
+
+/// A declared fixed applied receiving-map translation, separate from canonical physical work.
+/// `reading_changes[j] = (R_after-R_before) feature[j]` uses the actual comparison's rotated
+/// anchor at its actual clock. It does not substitute a later contact response for that feature.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReceivingMaterialMove {
+    pub receiver: usize,
+    pub station_ticks: Vec<usize>,
+    pub before: ExactRatMatrix,
+    pub after: ExactRatMatrix,
+    pub difference: ExactRatMatrix,
+    pub features: Vec<Vec<Rat>>,
+    pub reading_changes: Vec<Vec<Rat>>,
+}
+
+impl ReceivingMaterialMove {
+    pub fn moved(&self) -> bool {
+        self.difference.entries().iter().any(|entry| !entry.is_zero())
+    }
+
+    fn of(
+        producing: &Constitution,
+        successor: &Constitution,
+        deposit: &Deposit,
+        receiver: usize,
+        station_ticks: Vec<usize>,
+    ) -> Result<Option<Self>, HnnError> {
+        let Some(step) = deposit.linear().iter().find(|step|
+            step.locus == LinearLocus::Receiving(receiver)) else { return Ok(None); };
+        let before = producing.receiving_map(receiver).ok_or(HnnError::MissingReceivingMap { ring: receiver })?;
+        let after = successor.receiving_map(receiver).ok_or(HnnError::MissingReceivingMap { ring: receiver })?;
+        if station_ticks.len() != step.samples.len()
+            || before.rows() != after.rows() || before.columns() != after.columns()
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "the observer movement keeps its actual producing sample clocks and same-shaped map",
+            });
+        }
+        let difference = after.subtract(before)?;
+        let features: Vec<_> = step.samples.iter().map(|sample| sample.feature.clone()).collect();
+        let reading_changes = features.iter().map(|feature| {
+            let change = difference.apply(feature)?;
+            let old = before.apply(feature)?;
+            let new = after.apply(feature)?;
+            if new.iter().zip(&old).map(|(new, old)| new-old).collect::<Vec<_>>() != change {
+                return Err(HnnError::Realization {
+                    what: "the applied observer map changes its same-clock reading by its actual translation",
+                });
+            }
+            Ok(change)
+        }).collect::<Result<_, HnnError>>()?;
+        Ok(Some(Self { receiver, station_ticks, before: before.clone(), after: after.clone(),
+            difference, features, reading_changes }))
+    }
 }
 
 /// Whole blind communication, then the comparison and the actual current it leaves behind.
@@ -76,10 +141,17 @@ pub struct HeldContactPublication {
 pub struct ContactCommunication {
     pub boundary: PhysicalBoundary,
     pub opening: SourceOpeningReceipt,
+    /// Actual opening split work on a charted recorded Word; zero on the exact native route.
+    pub opening_split: Rat,
+    pub opening_error: Option<EndChange>,
     pub balances: crate::hnn::word::kept::Kept<FieldBalance>,
     pub word: WordBalance,
     pub blind_carry: ReceptionCarry,
     pub carry: ReceptionCarry,
+    /// The exterior recording at the blind end and the published end. Contact publication keeps
+    /// these equal; every value includes its actual port law, clock, state and rate remainders.
+    pub blind_recording: Option<RecordingCarry>,
+    pub recording: Option<RecordingCarry>,
     pub comparison: Result<Option<ContactPublication>, HnnError>,
     /// Opt-in continuing-material full differential at the actually producing material.
     pub held_comparison: Result<Option<HeldContactComparison>, HnnError>,
@@ -87,11 +159,15 @@ pub struct ContactCommunication {
     /// Actual transient raw-factor station matrix, independent of local RHS gain bounds.
     pub station_response: Option<ContactStationResponse>,
     pub compared_response: Option<StationResponseReading>,
+    /// Each actual station's rotated anchor, in the same producing receiver frame as its
+    /// logit series. These are transient readings, not source-storage sensitivity columns.
+    pub station_features: Vec<Vec<Rat>>,
 }
 
 impl ContactCommunication {
     pub fn closes(&self) -> bool {
-        self.opening.closes() && self.word.closes()
+        (&self.opening.after - &self.opening.before + &self.opening_split
+            == &self.opening.imposed - &self.opening.absorbed) && self.word.closes()
             && self.balances.closes()
             && self.comparison.as_ref().ok().and_then(|p| p.as_ref()).is_none_or(|p| {
                 &p.continuation.committed - &p.continuation.before == p.continuation.deposition_work
@@ -103,6 +179,55 @@ impl ContactCommunication {
                     && p.rebase.next_tick==self.carry.ticks
             })
     }
+}
+
+/// A named forward-only recorded Word: no station observation, comparison callback or issued
+/// contact cut exists. The actual medium and every carried contact column remain admitted for
+/// future receptions. Work/counter readings describe only what this path actually consumed.
+#[derive(Debug)]
+pub struct RecordedContactBlindReception {
+    pub opening: SourceOpeningReceipt,
+    pub opening_split: Rat,
+    pub opening_error: Option<EndChange>,
+    pub balances: crate::hnn::word::kept::Kept<FieldBalance>,
+    pub word: WordBalance,
+    pub carry: ReceptionCarry,
+    pub recording: RecordingCarry,
+    pub variation: VariationReading,
+    pub full_ticks: usize,
+}
+
+impl RecordedContactBlindReception {
+    pub fn closes(&self) -> bool {
+        &self.opening.after - &self.opening.before + &self.opening_split
+            == &self.opening.imposed - &self.opening.absorbed
+            && self.word.closes() && self.balances.closes()
+            && self.carry.ticks == self.recording.ticks()
+            && self.variation.next_tick == self.carry.ticks
+    }
+}
+
+enum ContactPassage {
+    Communicated(ContactCommunication),
+    Blind(RecordedContactBlindReception),
+}
+
+impl ContactPassage {
+    fn communicated(self) -> Result<ContactCommunication, HnnError> {
+        match self {
+            Self::Communicated(receipt) => Ok(receipt),
+            Self::Blind(_) => Err(HnnError::Realization { what: "the named communicating return" }),
+        }
+    }
+}
+
+/// A finite supplied pressure span for the named complete-full-tick consumer. Fetch boundaries
+/// never choose ticks or receiving sections: this consumer consumes exactly the declared section.
+struct RecordedContactInput<'w> {
+    wave: &'w MatchedWave,
+    from: usize,
+    bind: Option<RecordingDeclaration>,
+    begin: Option<VariationBudget>,
 }
 
 impl PhysicalReceiver<'_> {
@@ -127,11 +252,109 @@ impl PhysicalReceiver<'_> {
         receiver: &ReceiverDeclaration,
         observation: impl FnOnce(&PhysicalBoundary) -> Option<ContactObservation>,
     ) -> Result<ContactCommunication, HnnError> {
-        self.resident.admit_no_participating_world()?;
-        self.resident.admit_exact_current_point()?;
-        let held = self.resident.held_contact_variation().cloned();
+        self.communicate_contact_on(source, receiver, None, Some(observation))?.communicated()
+    }
+
+    /// Continue the common recorded medium through complete full ticks, carrying the executed
+    /// contact variation to its comparison and publication. The pressure span supplies every hop,
+    /// including the final hop; the phased `forward_recorded` last-junction law is a distinct
+    /// consumer and cannot issue this full-tick cut. Zero supplied pressure still runs the full
+    /// evolving medium. A recording binds once and thereafter uses the Resident's own carry.
+    /// `begin` declares the bounded contact-column future at the first actual unrun producer;
+    /// a later call supplies `None` and cannot reset its accumulated columns or budget. An empty
+    /// encoded source preserves its chart and permits an acoustic-only arrival.
+    #[allow(clippy::too_many_arguments)]
+    pub fn communicate_recorded_contact(
+        &mut self,
+        source: &Encoded,
+        receiver: &ReceiverDeclaration,
+        wave: &MatchedWave,
+        from: usize,
+        bind: Option<RecordingDeclaration>,
+        begin: Option<VariationBudget>,
+        observation: impl FnOnce(&PhysicalBoundary) -> Option<ContactObservation>,
+    ) -> Result<ContactCommunication, HnnError> {
+        self.communicate_contact_on(source, receiver,
+            Some(RecordedContactInput { wave, from, bind, begin }), Some(observation))?.communicated()
+    }
+
+    /// Receive the same declared full-tick recording and carry J, with no observation of this
+    /// Word and therefore no O/station-response population. This is selected by the admitted
+    /// future, never by a target or by the values the current Word might have read. A later
+    /// communicating Word consumes all its carried columns in the usual current+carried return.
+    #[allow(clippy::too_many_arguments)]
+    pub fn receive_recorded_contact_blind(
+        &mut self,
+        source: &Encoded,
+        receiver: &ReceiverDeclaration,
+        wave: &MatchedWave,
+        from: usize,
+        bind: Option<RecordingDeclaration>,
+        begin: Option<VariationBudget>,
+    ) -> Result<RecordedContactBlindReception, HnnError> {
+        let receipt = self.communicate_contact_on(source, receiver,
+            Some(RecordedContactInput { wave, from, bind, begin }),
+            None::<fn(&PhysicalBoundary) -> Option<ContactObservation>>)?;
+        match receipt {
+            ContactPassage::Blind(receipt) => Ok(receipt),
+            ContactPassage::Communicated(_) => Err(HnnError::Realization {
+                what: "the named blind recorded return carries no observation",
+            }),
+        }
+    }
+
+    /// Consume the receiver's actual declaration through this view's existing DeclaringFace.
+    /// A backing-input adapter uses this count to fetch a complete logical Word. It introduces
+    /// no new phase declaration, physical section or target-dependent choice; equal producing
+    /// material/current reuse the same checked family that reception itself consumes.
+    pub fn declared_contact_steps(&mut self, receiver: &ReceiverDeclaration) -> Result<usize, HnnError> {
+        self.resident.admit_recorded_contact_current()?;
+        if !self.field.receivers().contains(receiver) {
+            return Err(HnnError::Unadmitted {
+                reason: "the contact step count belongs to an actually declared Field receiver",
+            });
+        }
+        Ok(self.declaring.declare(self.resident.constitution(), self.resident.current(), receiver)?
+            .0.junction_steps())
+    }
+
+    fn communicate_contact_on(
+        &mut self,
+        source: &Encoded,
+        receiver: &ReceiverDeclaration,
+        recorded: Option<RecordedContactInput<'_>>,
+        observation: Option<impl FnOnce(&PhysicalBoundary) -> Option<ContactObservation>>,
+    ) -> Result<ContactPassage, HnnError> {
+        if recorded.is_some() {
+            self.resident.admit_recorded_contact_current()?;
+        } else {
+            self.resident.admit_no_participating_world()?;
+            self.resident.admit_exact_current_point()?;
+        }
+        let mut held = self.resident.held_contact_variation().cloned();
+        if let Some(input) = &recorded {
+            if input.begin.is_some() == held.is_some() {
+                return Err(HnnError::Unadmitted {
+                    reason: "recorded contact columns begin once on actual executed operands, then continue without a new budget",
+                });
+            }
+        }
+        let old_recording = self.resident.recording().cloned();
+        let recording = recorded.as_ref().map(|input| match (&old_recording, input.bind) {
+            (Some(carry), None) => Ok(RecordingOpening::Continue(carry)),
+            (None, Some(bind)) => Ok(RecordingOpening::Bind {
+                ring: bind.ring, coordinate: bind.coordinate, lattice: bind.lattice,
+            }),
+            _ => Err(HnnError::Unadmitted {
+                reason: "a recorded contact passage binds once and then continues its own Resident recording",
+            }),
+        }).transpose()?;
+        let recorded_ring = recording.map(|recording| match recording {
+            RecordingOpening::Bind { ring, .. } => ring,
+            RecordingOpening::Continue(carry) => carry.ring(),
+        });
         let first = source.len();
-        if first == 0 || first >= receiver.aperture {
+        if (first == 0 && recorded.is_none()) || first >= receiver.aperture {
             return Err(HnnError::Unadmitted {
                 reason: "a complete contact communication needs source and future receiving stations",
             });
@@ -140,37 +363,112 @@ impl PhysicalReceiver<'_> {
             .ok_or(HnnError::Unadmitted {
                 reason: "the native contact return consumes an actually declared Field receiver",
             })?;
-        let section = DamagedSection::of_runs(receiver.aperture, source, vec![(0, source.clone())])?;
+        let runs = if source.is_empty() { Vec::new() } else { vec![(0, source.clone())] };
+        let section = DamagedSection::of_runs(receiver.aperture, source, runs)?;
         self.resident.admit_receiving_chart(section.chart())?;
         let (phases, _) = self.declaring.declare(
             self.resident.constitution(), self.resident.current(), receiver)?;
-        section.admit(self.field, self.resident.constitution(), &phases)?;
+        if recorded.is_some() && source.is_empty() {
+            section.admit_empty_recorded(self.field, self.resident.constitution(), &phases)?;
+        } else {
+            section.admit(self.field, self.resident.constitution(), &phases)?;
+        }
+        if let Some(input) = &recorded {
+            let end = input.from.checked_add(phases.junction_steps()).ok_or(HnnError::CountOverflow)?;
+            if end > input.wave.len() {
+                return Err(HnnError::Wave {
+                    what: "every pressure of the complete-full-tick recorded contact section",
+                });
+            }
+        }
         let mut moment = SourceMoment::open_with(
             self.field, self.resident.current(), self.resident.constitution())?;
-        for &g in self.field.sources() {
-            moment = moment.station_section(self.field, self.resident.current(), g, &section.placed())?;
+        let placed = section.placed();
+        // An empty recorded boundary imposes no symbolic station or selective source tick.
+        // Keep its fresh moment at the contemporary source lifts. Calling station_section even
+        // with all holes would assert a hypothetical class-independent unit clock on every
+        // nonrecorded source. Actual occurrences still owe that owner's complete clock guard.
+        if placed.iter().any(Option::is_some) {
+            for &g in self.field.sources() {
+                if Some(g) == recorded_ring { continue; }
+                moment = moment.station_section(self.field, self.resident.current(), g, &placed)?;
+            }
         }
         let moment = Arc::new(moment);
         // The opening this Word opens at. The Word records it (`opened_on`), and the landing re-reads
         // only that same value.
         let reception = self.resident.reception_opening();
-        let (word, opening) = Word::open_source_exact_received(self.field,
-            self.resident.constitution(), self.resident.current(), moment.clone(),
-            &reception)?;
+        let mut opening_charts = self.resident.reception_charts();
+        let mut prepared = self.resident.reception_prepared_operands();
+        let prepared_material = self.resident.constitution().clone();
+        let (word, opening, opening_split, opening_error) = match recording {
+            Some(recording) => {
+                let (word, opened) = Word::open_source_received_recorded_prepared(self.field,
+                    self.resident.constitution(), self.resident.current(), moment.clone(),
+                    &mut opening_charts, &reception, recording, &mut prepared)?;
+                (word, opened.source, opened.split, Some(opened.error))
+            },
+            None => {
+                let (word, opened) = Word::open_source_exact_received(self.field,
+                    self.resident.constitution(), self.resident.current(), moment.clone(), &reception)?;
+                (word, opened, Rat::zero(), None)
+            },
+        };
         // With a held variation the comparison returns through the live columns and the stations are
         // read in the live tick, so the Word keeps no per-tick record (`Word::without_record`).
         // Without one, an observed comparison returns through the reverse sweep, which reads it.
-        let mut word = if held.is_some() && !self.record_held { word.without_record()? } else { word };
+        let mut word = if recorded.is_none() && held.is_some() && !self.record_held {
+            word.without_record()?
+        } else { word };
+        if let Some(budget) = recorded.as_ref().and_then(|input| input.begin) {
+            held = Some(HeldContactVariation::begin_on_word(&word, budget,
+                ContactVariationAction::RealizedFactorTranslation)?);
+        }
         let opened_at = word.opened_at();
         let held_opening = held.as_ref().map(|j| {
             j.admit_ticks(phases.junction_steps())?;
             j.opened(&word)
         }).transpose()?;
+        if observation.is_none() {
+            let input = recorded.as_ref().ok_or(HnnError::Unadmitted {
+                reason: "the blind native contact path has an actual recorded pressure law",
+            })?;
+            let held = held.as_ref().ok_or(HnnError::Unadmitted {
+                reason: "the blind recorded passage carries its admitted contact variation",
+            })?;
+            let opened = held_opening.as_ref().expect("the admitted blind opening");
+            let next = held.run_recorded_live(&mut word, input.wave, input.from,
+                phases.junction_steps(), opened, |_, _| Ok(()))?;
+            let balances = word.field_record().clone();
+            let balance = WordBalance::of(&word.released()?);
+            let carry = word.reception_end()?;
+            let recording = word.recording_carry()?;
+            let receipt = RecordedContactBlindReception {
+                opening, opening_split, opening_error, balances, word: balance,
+                carry: carry.clone(), recording: recording.clone(), variation: next.reading().clone(),
+                full_ticks: phases.junction_steps(),
+            };
+            if !receipt.closes() {
+                return Err(HnnError::Unadmitted {
+                    reason: "the complete blind recorded contact passage has unclosed work or clocks",
+                });
+            }
+            let commit = self.resident.constitution().commit();
+            self.resident.publish_recorded_reception_with_variation(None,
+                HolonState::at(carry, commit), Some(opening_charts), None, section.chart(),
+                recording, Some(next))?;
+            self.resident.publish_prepared_operands(prepared);
+            return Ok(ContactPassage::Blind(receipt));
+        }
         // The held columns advance in the Word's live ticks (`run_with_station_response`); with no
         // held variation the Word simply runs.
         let held_response = match held.as_ref().zip(held_opening.as_ref()) {
-            Some((j, opened)) => Some(j.run_with_station_response(&mut word, opened, &phases,
-                j.station_response_budget())?),
+            Some((j, opened)) => Some(match &recorded {
+                Some(input) => j.run_recorded_with_station_response(&mut word, opened, &phases,
+                    j.station_response_budget(), input.wave, input.from)?,
+                None => j.run_with_station_response(&mut word, opened, &phases,
+                    j.station_response_budget())?,
+            }),
             None => {
                 word.run(phases.junction_steps())?;
                 None
@@ -183,16 +481,20 @@ impl PhysicalReceiver<'_> {
         // The exported station response is a reading of the run; the run itself stays in custody.
         let station_response = held_run.as_ref().map(|run| run.response().clone());
         let mut compared_response = None;
-        let reads = phases.epochs().enumerate().map(|(station, crossing)| {
+        let station_readings = phases.epochs().enumerate().map(|(station, crossing)| {
             // The live run's station anchor, or the recording Word's own.
             let anchor = match held_run.as_ref() {
                 Some(run) => run.station_anchors().get(station).map(Vec::as_slice),
                 None => word.anchor(crossing, phases.ring()),
             }.ok_or(HnnError::WordEnded { ticks: word.ticks() })?;
-            Ok(StationRead { station, crossing, tick: opened_at + crossing,
+            let feature = self.field.ring(phases.ring()).rotate(anchor,
+                &self.resident.current().lift()[phases.ring()]);
+            Ok((StationRead { station, crossing, tick: opened_at + crossing,
                 read: phases.read(self.field, self.resident.constitution(), self.resident.current(),
-                    anchor)? })
+                    anchor)? }, feature))
         }).collect::<Result<Vec<_>, HnnError>>()?;
+        let (reads, station_features): (Vec<_>, Vec<_>) = station_readings.into_iter().unzip();
+        let blind_recording = recorded.as_ref().map(|_| word.recording_carry()).transpose()?;
         let blind = PhysicalRepair {
             cells: section.placed().into_iter().map(|cell| match cell {
                 Some(class) => RepairedCell::Intact(class),
@@ -203,7 +505,8 @@ impl PhysicalReceiver<'_> {
             balances: word.field_record().clone(), word: WordBalance::of(&word.released()?),
             carry: word.reception_end()?,
         };
-        if !blind.opening.closes() || !blind.word.closes()
+        if (&blind.opening.after - &blind.opening.before + &opening_split
+                != &blind.opening.imposed - &blind.opening.absorbed) || !blind.word.closes()
             || !blind.balances.closes() {
             return Err(HnnError::Unadmitted { reason: "the complete blind contact passage has unclosed work" });
         }
@@ -211,7 +514,7 @@ impl PhysicalReceiver<'_> {
         let mut comparison = Ok(None);
         let mut held_comparison = Ok(None);
         let mut held_publication = Ok(None);
-        if let Some(observed) = observation(&boundary) {
+        if let Some(observed) = observation.expect("the admitted communicating callback")(&boundary) {
             if let Some(held) = &held {
                 let joined = (|| {
                     if observed.observed.len() != receiver.aperture
@@ -236,28 +539,61 @@ impl PhysicalReceiver<'_> {
                     Ok(mut credit) => {
                         if let Some((cut,deposit)) = credit.reaction.take() {
                             held_publication = (|| {
-                                let mut charts = self.resident.reception_charts();
+                                let mut charts = if recorded.is_some() {
+                                    opening_charts.clone()
+                                } else { self.resident.reception_charts() };
                                 let (material,returned) = cut.continue_deposited(self.field,
                                     self.resident.current(),&moment,&deposit,&mut charts)?;
                                 let next_word = returned.forward.into_present().ok_or(HnnError::Realization {
                                     what:"the continuing comparison's actual held current",
                                 })?;
-                                let carry = next_word.reception_end()?;
+                                let carry = if recorded.is_some() {
+                                    returned.receipt.held.clone()
+                                } else { next_word.reception_end()? };
                                 let publication = returned.deposit.into_present().ok_or(HnnError::Realization {
                                     what:"the continuing comparison's actual material publication",
                                 })?;
                                 // A declared action operand, never inferred from a finite delta.
                                 // The realized applied increments are held as exterior controls.
                                 let parameter_transport = ExactRatMatrix::identity(held.coordinates().len())?;
-                                let rebased = next_held.as_ref().expect("the admitted next differential")
-                                    .rebased(self.field,self.resident.current(),&material,
-                                        &blind.carry,&carry,&parameter_transport)?;
+                                let next_held = next_held.as_ref().expect("the admitted next differential");
+                                let rebased = if recorded.is_some() {
+                                    next_held.rebased_with_receiving_translation(self.field,
+                                        self.resident.current(),&material,&blind.carry,&carry,
+                                        &parameter_transport,phases.ring())?
+                                } else {
+                                    next_held.rebased(self.field,self.resident.current(),&material,
+                                        &blind.carry,&carry,&parameter_transport)?
+                                };
+                                let rebased = if recorded.is_some() {
+                                    rebased.rebound_opening(&next_word, &returned.receipt.held.change)?
+                                } else { rebased };
                                 let rebase = rebased.reading().clone();
-                                self.resident.publish_reception_with_variation(Some(material.clone()),
-                                    HolonState::at(carry,material.commit()),Some(charts),None,
-                                    section.chart(),Some(rebased))?;
+                                let sample_ticks = credit.receiving_stations.iter().map(|&station|
+                                    station_response.as_ref().and_then(|response|
+                                        response.station_ticks.get(station)).copied()
+                                        .ok_or(HnnError::Unadmitted {
+                                            reason: "the observer movement is bound to its actual native station clock",
+                                        })).collect::<Result<Vec<_>, _>>()?;
+                                let receiving = ReceivingMaterialMove::of(self.resident.constitution(),
+                                    &material,&deposit,phases.ring(),sample_ticks)?;
+                                if recorded.is_some() {
+                                    let recording = next_word.recording_carry()?;
+                                    if blind_recording.as_ref() != Some(&recording) {
+                                        return Err(HnnError::Unadmitted {
+                                            reason: "contact publication keeps its external recording unchanged",
+                                        });
+                                    }
+                                    self.resident.publish_recorded_reception_with_variation(Some(material.clone()),
+                                        HolonState::at(carry,material.commit()),Some(charts),None,
+                                        section.chart(),recording,Some(rebased))?;
+                                } else {
+                                    self.resident.publish_reception_with_variation(Some(material.clone()),
+                                        HolonState::at(carry,material.commit()),Some(charts),None,
+                                        section.chart(),Some(rebased))?;
+                                }
                                 Ok(HeldContactPublication { comparison_return:deposit,publication,
-                                    continuation:returned.receipt,parameter_transport,rebase })
+                                    continuation:returned.receipt,parameter_transport,rebase,receiving })
                             })().map(Some);
                         }
                         Ok(Some(credit))
@@ -320,12 +656,658 @@ impl PhysicalReceiver<'_> {
         }
         if !matches!(comparison, Ok(Some(_))) && !matches!(held_publication, Ok(Some(_))) {
             let commit = self.resident.constitution().commit();
-            self.resident.publish_reception_with_variation(None,
-                HolonState::at(blind.carry.clone(), commit),None,None,section.chart(),next_held)?;
+            if let Some(recording) = &blind_recording {
+                self.resident.publish_recorded_reception_with_variation(None,
+                    HolonState::at(blind.carry.clone(), commit),Some(opening_charts),None,section.chart(),
+                    recording.clone(),next_held)?;
+            } else {
+                self.resident.publish_reception_with_variation(None,
+                    HolonState::at(blind.carry.clone(), commit),None,None,section.chart(),next_held)?;
+            }
         }
-        Ok(ContactCommunication { boundary, opening: blind.opening, balances: blind.balances,
+        if recorded.is_some() {
+            if self.resident.constitution() != &prepared_material {
+                prepared.invalidate();
+            }
+            self.resident.publish_prepared_operands(prepared);
+        }
+        Ok(ContactPassage::Communicated(ContactCommunication { boundary, opening: blind.opening, opening_split, opening_error,
+            balances: blind.balances, blind_recording, recording: self.resident.recording().cloned(),
             word: blind.word, blind_carry: blind.carry,
             carry: self.resident.carried().expect("the returned physical point was published").clone(),
-            comparison,held_comparison,held_publication,station_response,compared_response })
+            comparison,held_comparison,held_publication,station_response,compared_response,
+            station_features }))
+    }
+}
+
+#[cfg(test)]
+mod recorded_contact_tests {
+    use super::*;
+    use crate::hnn::constitution::{CAMPAIGN_ONE_BUDGET, Lattice, Locus};
+    use crate::hnn::field::{ConstitutionRead, Current, Field};
+    use crate::hnn::chart::Charts;
+    use crate::hnn::propagation::Operands;
+    use crate::hnn::ring::ResonatorMaterial;
+    use crate::hnn::tests::{learning, support};
+    use crate::hnn::word::WordOpening;
+    use crate::ratio::{integer, rat};
+
+    fn fixture() -> (Field, crate::hnn::constitution::Constitution, Current) {
+        let mut coupled = support::contact(0, 1, 1, 0);
+        // With Y_ring=2 and G_contact=1, the declared junction weights are 2/3 and 1/3.
+        // The realized solve is of the normalized operator
+        // m=I+(G/2h)(2C+hD+(h²/2)K), here (11/4)I; neither chart is dyadic-exact.
+        coupled.admittance = integer(1);
+        let field = support::small_field(&[2, 2], vec![coupled], 1);
+        let width = field.ring(0).width();
+        let identity = ExactRatMatrix::identity(width).unwrap();
+        let contact = ExactRatMatrix::identity(field.contacts()[0].width()).unwrap();
+        // Use the existing native contact-return test's lossless material resolution. It changes
+        // no covector, proposal or source law; the realized finite movement is still asserted below.
+        let retained = crate::hnn::retention::loci(&field).into_iter().collect();
+        let theta = learning::generic(&field, 81)
+            .with_channel(0, contact.clone(), contact.clone(), contact).unwrap()
+            .with_ring_resonator(&field, 0, ResonatorMaterial::new(identity.clone(), identity,
+                ExactRatMatrix::zero(width, width).unwrap(), None).unwrap()).unwrap()
+            .rebased(Locus::Channel(0), 8, &retained).unwrap();
+        let current = Current::at_rest(&field);
+        (field, theta, current)
+    }
+
+    fn budget(field: &Field, theta: &crate::hnn::constitution::Constitution,
+        current: &Current, sections: usize) -> VariationBudget {
+        let ops = Operands::at_cut_charted(field, theta, current, &mut Charts::new()).unwrap();
+        let shape = EndChange::rest(field, &ops);
+        let states = shape.storage.iter().flatten().count()
+            + shape.arrivals.iter().flatten().flatten().count()
+            + shape.states.iter().flatten().flatten().count()
+            + shape.resonators.iter().flatten().flatten().flatten().count();
+        let parameters: usize = (0..field.contacts().len()).map(|a|
+            [theta.contact_storage(a), theta.contact_stiffness(a), theta.contact_dissipation(a)]
+                .iter().map(|f| f.rows() * f.columns()).sum::<usize>()).sum();
+        let phases = learning::phases(field, theta, current);
+        VariationBudget { ratios: states * parameters,
+            bits: CAMPAIGN_ONE_BUDGET,
+            column_ticks: sections * phases.junction_steps() * (states + parameters) }
+    }
+
+    #[test]
+    fn a_lattice_recorded_resident_lands_total_contact_return_and_continues_the_same_port() {
+        let (field, theta, current) = fixture();
+        let receiver = field.receivers()[0].clone();
+        let phases = learning::phases(&field, &theta, &current);
+        let steps = phases.junction_steps();
+        let empty = support::encoded(&field, &[]);
+        let budget = budget(&field, &theta, &current, 3);
+        let wave = MatchedWave::new(integer(2), field.step().clone(),
+            (0..3 * steps).map(|k| rat((k as i64 % 3) + 1, 7)).collect()).unwrap();
+        let mut learner = PhysicalReceiver::new(&field, theta, current, WordOpening::Rest).unwrap();
+        let mut charts = learner.resident().reception_charts();
+        let mut executed = Operands::at_cut_charted(&field, learner.constitution(),
+            learner.current(), &mut charts).unwrap();
+        executed.exact_resonator(0).unwrap();
+        let exact = Operands::exact_at_cut(&field, learner.constitution(), learner.current()).unwrap();
+        assert!(executed.lattice().is_some());
+        assert_ne!(executed.contacts()[0].solve().unwrap(), exact.contacts()[0].solve().unwrap(),
+            "the fixture executes an approximated inverse, not the exact oracle");
+        assert_ne!(executed.weights(receiver.ring), executed.exact_weights(receiver.ring),
+            "the fixture executes rounded junction weights");
+        assert_eq!(exact.contacts()[0].solve().unwrap(),
+            exact.contacts()[0].operator().inverse().unwrap(),
+            "the exact oracle inverts the declared normalized transit operator");
+        let producing = learner.constitution().clone();
+        let current = learner.current().clone();
+        let first = learner.communicate_recorded_contact(&empty, &receiver, &wave, 0,
+            Some(RecordingDeclaration { ring: 0, coordinate: 0, lattice: Some(Lattice::new(32)) }),
+            Some(budget), |_| None).unwrap();
+        assert!(first.closes());
+        assert_eq!(first.recording.as_ref().unwrap().ticks(), steps);
+        assert_eq!(first.boundary.chart(), &empty);
+        assert_eq!(learner.resident().reception_prepared_operands().len(), 1);
+        let mut free = PhysicalReceiver::from_resident(&field, learner.resident().fork().unwrap()).unwrap();
+        let old_recording = learner.resident().recording().unwrap().clone();
+        let comparison = learner.communicate_recorded_contact(&empty, &receiver, &wave, steps,
+            None, None, |_| Some(ContactObservation {
+                observed: support::encoded(&field, &[0]), compared: vec![true],
+            })).unwrap();
+        assert!(comparison.closes());
+        assert_eq!(comparison.boundary.chart(), &empty);
+        let credit = comparison.held_comparison.as_ref().unwrap().as_ref().unwrap();
+        assert_eq!(credit.total, credit.within_word.iter().zip(&credit.carried)
+            .map(|(current, carried)| current + carried).collect::<Vec<_>>());
+        assert!(credit.carried.iter().any(|x| !x.is_zero()));
+        let publication = comparison.held_publication.as_ref().unwrap().as_ref().unwrap();
+        assert!(publication.continuation.material.iter().any(|movement|
+            movement.factor.entries().iter().any(|x| !x.is_zero())));
+        let continued = &publication.continuation;
+        assert!(continued.opening_contact_remainders.iter().any(|[_, rate]|
+            rate.iter().any(|x| !x.is_zero())), "the material crossing produces a real opening rate split");
+        assert_ne!(continued.held.change.states, continued.opened.change.states);
+        for (a, [_, rate]) in continued.opening_contact_remainders.iter().enumerate() {
+            assert_eq!(continued.opened.change.states[a][1].iter().zip(rate)
+                .map(|(opened, remainder)| opened + remainder).collect::<Vec<_>>(),
+                continued.held.change.states[a][1]);
+            assert_eq!(continued.held.momenta[a], comparison.blind_carry.momenta[a],
+                "publication preserves canonical momentum, not rounded opening momentum");
+        }
+        assert_eq!(learner.resident().carried(), Some(&continued.held));
+        assert!(learner.resident().reception_prepared_operands().is_empty(),
+            "material publication invalidates the one derived predecessor cut");
+        let covector = credit.ratio.covector().unwrap();
+        let response = first.station_response.as_ref().unwrap();
+        let executed_costate = opening_costate(&field, &producing, &current,
+            &executed.clone().unsplit().unwrap(), phases.first_epoch(), &covector);
+        assert_eq!(response.opening_costate(&covector).unwrap(), executed_costate,
+            "the live opening columns transpose the executed conditional coefficients");
+        assert_ne!(executed_costate,
+            opening_costate(&field, &producing, &current, &exact,
+                phases.first_epoch(), &covector),
+            "substituting the exact inverse/weights must fail this executed-map witness");
+        assert_eq!(comparison.blind_recording, comparison.recording);
+        assert_eq!(comparison.recording.as_ref().unwrap().operands(), old_recording.operands());
+        let foil = free.communicate_recorded_contact(&empty, &receiver, &wave, steps,
+            None, None, |_| None).unwrap();
+        assert!(foil.closes());
+        assert_eq!(foil.recording, comparison.recording);
+        let later = learner.communicate_recorded_contact(&empty, &receiver, &wave, 2 * steps,
+            None, None, |_| None).unwrap();
+        let free_later = free.communicate_recorded_contact(&empty, &receiver, &wave, 2 * steps,
+            None, None, |_| None).unwrap();
+        assert!(later.closes() && free_later.closes());
+        assert_eq!(later.recording, free_later.recording,
+            "adaptable contact response changes no external recording history");
+        assert_ne!(later.boundary, free_later.boundary,
+            "a realized contact response must change its later receiving face");
+    }
+
+    /// Independent basis construction of A(O)^Tg. It invokes the existing conditional signed
+    /// tick directly, then the declared participation/rotation/read equation at the station;
+    /// it does not use TickColumns or the response's stored matrix. This is a differential of
+    /// frozen executed coefficients with split identity, not a quantizer finite difference.
+    fn opening_costate(field: &Field, theta: &crate::hnn::constitution::Constitution,
+        current: &Current, operands: &Operands, station: usize,
+        covector: &crate::hnn::ratio::RatioCovector) -> Vec<Rat> {
+        let shape = EndChange::rest(field, operands);
+        let mut counted = shape.clone();
+        let count = change_values_mut(&mut counted).count();
+        let ring = field.receivers()[0].ring;
+        let g = covector.logits().concat();
+        (0..count).map(|column| {
+            let mut chi = shape.clone();
+            *change_values_mut(&mut chi).nth(column).unwrap() = integer(1);
+            for tick in 0..station {
+                chi = crate::hnn::prediction::physical_signed_tick_driven(
+                    operands, &chi, tick, None, Some(0)).unwrap();
+            }
+            let incoming: Vec<_> = operands.incident(ring).iter().map(|&a|
+                chi.arrivals[a][operands.end_slot(a, ring)].as_slice()).collect();
+            let anchor = crate::hnn::propagation::participation(operands.weights(ring),
+                &chi.storage[ring], &incoming).unwrap();
+            let read = theta.receiving_map(ring).unwrap().apply(
+                &field.ring(ring).rotate(&anchor, &current.lift()[ring])).unwrap();
+            read.iter().zip(&g).map(|(x, g)| x * g).sum()
+        }).collect()
+    }
+
+    fn change_values_mut(shape: &mut EndChange) -> impl Iterator<Item = &mut Rat> {
+        shape.storage.iter_mut().chain(shape.arrivals.iter_mut().flatten())
+            .chain(shape.states.iter_mut().flatten())
+            .chain(shape.resonators.iter_mut().flatten().flatten()).flatten()
+    }
+
+    #[test]
+    fn a_recorded_contact_span_refuses_missing_pressure_and_a_second_initializer_atomically() {
+        let (field, theta, current) = fixture();
+        let receiver = field.receivers()[0].clone();
+        let empty = support::encoded(&field, &[]);
+        let budget = budget(&field, &theta, &current, 2);
+        let steps = learning::phases(&field, &theta, &current).junction_steps();
+        let wave = MatchedWave::new(integer(2), field.step().clone(), vec![rat(1, 3); steps]).unwrap();
+        let mut medium = PhysicalReceiver::new(&field, theta, current, WordOpening::Rest).unwrap();
+        let before = medium.resident().fork().unwrap();
+        assert!(medium.communicate_recorded_contact(&empty, &receiver, &wave, 1,
+            Some(RecordingDeclaration { ring: 0, coordinate: 0, lattice: Some(Lattice::new(32)) }),
+            Some(budget), |_| None).is_err());
+        assert_eq!(medium.constitution(), before.constitution());
+        assert_eq!(medium.resident().carried(), before.carried());
+        assert_eq!(medium.resident().recording(), before.recording());
+        assert!(medium.resident().held_contact_variation().is_none());
+        medium.communicate_recorded_contact(&empty, &receiver, &wave, 0,
+            Some(RecordingDeclaration { ring: 0, coordinate: 0, lattice: Some(Lattice::new(32)) }),
+            Some(budget), |_| None).unwrap();
+        let before = medium.resident().fork().unwrap();
+        assert!(medium.communicate_recorded_contact(&empty, &receiver, &wave, 0,
+            None, Some(budget), |_| None).is_err());
+        assert_eq!(medium.constitution(), before.constitution());
+        assert_eq!(medium.resident().carried(), before.carried());
+        assert_eq!(medium.resident().recording(), before.recording());
+        assert_eq!(medium.resident().held_contact_variation().unwrap().reading(),
+            before.held_contact_variation().unwrap().reading());
+    }
+
+    #[test]
+    fn an_empty_driven_recording_chart_owes_no_hypothetical_source_tick() {
+        use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
+        let (field, theta, current) = fixture();
+        let phases = learning::phases(&field, &theta, &current);
+        let entrance = DrivenEntrance::found(&field, 0,
+            BoundaryIncidence::declared(vec![0, 1]).unwrap()).unwrap();
+        let mut admitted = entrance.admit(&field, &[vec![], vec![1]]).unwrap();
+        let empty = admitted.remove(0);
+        let arrived = admitted.remove(0);
+        let section = DamagedSection::of_runs(phases.aperture(), &empty, vec![]).unwrap();
+        section.admit_empty_recorded(&field, &theta, &phases).unwrap();
+        assert!(section.admit(&field, &theta, &phases).is_err(),
+            "the ordinary sparse symbolic contract keeps its identity/clock restriction");
+        let nonempty = DamagedSection::of_runs(phases.aperture(), &arrived,
+            vec![(0, arrived.clone())]).unwrap();
+        assert!(nonempty.admit_empty_recorded(&field, &theta, &phases).is_err(),
+            "actual symbolic arrivals cannot skip their source law");
+        let foreign_extent = DamagedSection::of_runs(phases.aperture() + 1, &empty, vec![]).unwrap();
+        assert!(foreign_extent.admit_empty_recorded(&field, &theta, &phases).is_err());
+        let allowance = budget(&field, &theta, &current, 1);
+        let wave = MatchedWave::new(integer(2), field.step().clone(),
+            vec![rat(1, 7); phases.junction_steps()]).unwrap();
+        let mut medium = PhysicalReceiver::new(&field, theta, current, WordOpening::Rest).unwrap();
+        let actual = medium.communicate_recorded_contact(&empty, &field.receivers()[0], &wave, 0,
+            Some(RecordingDeclaration { ring: 0, coordinate: 0, lattice: Some(Lattice::new(32)) }),
+            Some(allowance), |_| None).unwrap();
+        assert!(actual.closes());
+        assert_eq!(actual.boundary.chart(), &empty);
+        assert_eq!(actual.recording.as_ref().unwrap().ticks(), phases.junction_steps());
+    }
+
+    #[test]
+    fn an_empty_recorded_multisource_passage_imposes_no_class_dependent_symbolic_clock() {
+        use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
+        use crate::hnn::field::{CribDeclaration, FieldDeclaration, RingDeclaration};
+        use crate::geometry::{RatVec3, screw::ScrewGenerator};
+        let ring = |period: u64, lock: Vec<u64>| RingDeclaration {
+            period,
+            screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
+            placements: (0..period).map(|node| FieldDeclaration::quarter_turn(node, period)).collect(),
+            lock,
+            reflector: (0..period).map(|p| ((period - p) % period) as usize).collect(),
+            admittance: integer(2), initial: 0,
+        };
+        // This is the general three-ring input boundary: recording source 1 and a separate
+        // class-dependent source 2. No symbolic class arrives in either pressure-only Word.
+        let field = Field::declare(FieldDeclaration {
+            rings: vec![ring(2, vec![0]), ring(2, vec![0]), ring(3, vec![1, 2])],
+            contacts: vec![support::contact(0, 1, 2, 0), support::contact(0, 2, 2, 0)],
+            loops: Vec::new(), sources: vec![1, 2], offsets: Vec::new(), alphabet: 3,
+            step: integer(1), exponent_grain: 1,
+            receivers: vec![ReceiverDeclaration {
+                ring: 0, aperture: 3, tolerance: rat(1, 16), depth: 2,
+                prior: crate::compression::landmark::context::StopPrior::half(), mass: 1,
+                base: crate::compression::landmark::context::BaseMeasure::Even,
+                receiving_prior: 0,
+            }],
+            crib: CribDeclaration { window: 16, offset: 1 }, population: 1 << 16,
+            lattice: Default::default(),
+        }.by_lattice_rule()).unwrap();
+        let width = field.ring(1).width();
+        let identity = ExactRatMatrix::identity(width).unwrap();
+        let theta = Constitution::initial(&field, CAMPAIGN_ONE_BUDGET).unwrap()
+            .with_ring_resonator(&field, 1, ResonatorMaterial::new(identity.clone(), identity,
+                ExactRatMatrix::zero(width, width).unwrap(), None).unwrap()).unwrap();
+        let current = Current::at_rest(&field);
+        assert!(!field.ring(2).fits(field.ring(2).port(0)));
+        assert!(field.ring(2).fits(field.ring(2).port(1)),
+            "the second source really has a class-dependent selective clock");
+        let receiver = field.receivers()[0].clone();
+        let phases = learning::phases(&field, &theta, &current);
+        let steps = phases.junction_steps();
+        let allowance = budget(&field, &theta, &current, 2);
+        let entrance = DrivenEntrance::found(&field, 2,
+            BoundaryIncidence::declared(vec![1, 2]).unwrap()).unwrap();
+        let arrived = entrance.admit(&field, &[vec![1]]).unwrap().remove(0);
+        let empty = arrived.part(0..0).unwrap();
+        let section = DamagedSection::of_runs(receiver.aperture, &empty, Vec::new()).unwrap();
+        section.admit_empty_recorded(&field, &theta, &phases).unwrap();
+        let fresh = SourceMoment::open_with(&field, &current, &theta).unwrap();
+        assert!(matches!(fresh.station_section(&field, &current, 2, &section.placed()),
+            Err(HnnError::Unadmitted { reason: "the physical station source has no class-independent unit clock" })),
+            "all holes cannot certify the hypothetical symbolic station clock");
+        let wave = MatchedWave::new(integer(2), field.step().clone(),
+            vec![rat(1, 7); 3 * steps]).unwrap();
+        let mut medium = PhysicalReceiver::new(&field, theta, current.clone(), WordOpening::Rest).unwrap();
+        let first = medium.communicate_recorded_contact(&empty, &receiver, &wave, 0,
+            Some(RecordingDeclaration { ring: 1, coordinate: 0, lattice: Some(Lattice::new(32)) }),
+            Some(allowance), |_| None).unwrap();
+        assert!(first.closes());
+        assert_eq!(first.boundary.chart(), &empty);
+        assert_eq!(first.recording.as_ref().unwrap().ticks(), steps);
+        assert_eq!(medium.current(), &current, "pressure introduces no selective symbolic source tick");
+        let second = medium.receive_recorded_contact_blind(&empty, &receiver, &wave, steps,
+            None, None).unwrap();
+        assert!(second.closes());
+        assert_eq!(second.recording.ticks(), 2 * steps);
+        assert_eq!(medium.current(), &current);
+        assert_eq!(medium.resident().held_contact_variation().unwrap().reading().words, 2);
+        let before = medium.resident().fork().unwrap();
+        assert!(medium.communicate_recorded_contact(&arrived, &receiver, &wave, 2 * steps,
+            None, None, |_| None).is_err(),
+            "a later symbolic arrival still owes the existing source station-clock contract");
+        assert_eq!(medium.constitution(), before.constitution());
+        assert_eq!(medium.current(), before.current());
+        assert_eq!(medium.resident().carried(), before.carried());
+        assert_eq!(medium.resident().recording(), before.recording());
+        assert_eq!(medium.resident().held_contact_variation().unwrap().columns(),
+            before.held_contact_variation().unwrap().columns());
+        assert_eq!(medium.resident().held_contact_variation().unwrap().reading(),
+            before.held_contact_variation().unwrap().reading());
+    }
+
+    #[test]
+    fn a_zero_observer_bootstraps_from_the_same_recorded_comparison_then_returns_to_contacts() {
+        let (field, theta, current) = fixture();
+        let receiver = field.receivers()[0].clone();
+        let theta = theta.with_ports(receiver.ring, None, None,
+            Some(ExactRatMatrix::zero(2 * field.alphabet(), field.ring(receiver.ring).width()).unwrap()))
+            .unwrap();
+        let phases = learning::phases(&field, &theta, &current);
+        let steps = phases.junction_steps();
+        let allowance = budget(&field, &theta, &current, 4);
+        let empty = support::encoded(&field, &[]);
+        let wave = MatchedWave::new(integer(2), field.step().clone(),
+            (0..4 * steps).map(|tick| rat((tick as i64 % 3) + 1, 7)).collect()).unwrap();
+        let mut medium = PhysicalReceiver::new(&field, theta, current, WordOpening::Rest).unwrap();
+        medium.communicate_recorded_contact(&empty, &receiver, &wave, 0,
+            Some(RecordingDeclaration { ring: 0, coordinate: 0, lattice: Some(Lattice::new(32)) }),
+            Some(allowance), |_| None).unwrap();
+        let bootstrap = medium.communicate_recorded_contact(&empty, &receiver, &wave, steps,
+            None, None, |_| Some(ContactObservation {
+                observed: support::encoded(&field, &[0]), compared: vec![true],
+            })).unwrap();
+        assert!(bootstrap.closes());
+        let credit = bootstrap.held_comparison.as_ref().unwrap().as_ref().unwrap();
+        assert!(credit.total.iter().all(Rat::is_zero), "R=0 returns no contact covector");
+        let publication = bootstrap.held_publication.as_ref().unwrap().as_ref().unwrap();
+        assert!(publication.comparison_return.factors().is_empty());
+        assert!(publication.continuation.material.is_empty());
+        let receiving = publication.receiving.as_ref().unwrap();
+        assert!(receiving.before.entries().iter().all(Rat::is_zero));
+        assert!(receiving.moved(), "bootstrap must move R itself, not only normal statistics");
+        assert!(receiving.reading_changes.iter().flatten().any(|x| !x.is_zero()));
+        assert_eq!(receiving.station_ticks, vec![steps + phases.first_epoch()]);
+        assert!(publication.continuation.deposition_work.is_zero(),
+            "observer-coordinate work is separate from canonical port storage");
+        assert_eq!(bootstrap.blind_recording, bootstrap.recording);
+
+        let joined = medium.communicate_recorded_contact(&empty, &receiver, &wave, 2 * steps,
+            None, None, |_| Some(ContactObservation {
+                observed: support::encoded(&field, &[0]), compared: vec![true],
+            })).unwrap();
+        assert!(joined.closes());
+        let credit = joined.held_comparison.as_ref().unwrap().as_ref().unwrap();
+        assert!(credit.total.iter().any(|x| !x.is_zero()),
+            "the learned observer returns this later actual pressure comparison to contacts");
+        let publication = joined.held_publication.as_ref().unwrap().as_ref().unwrap();
+        assert!(!publication.comparison_return.factors().is_empty());
+        assert_eq!(publication.comparison_return.linear().len(), 1);
+        assert!(publication.continuation.material.iter().any(|movement|
+            movement.factor.entries().iter().any(|x| !x.is_zero())));
+        let receiving = publication.receiving.as_ref().unwrap();
+        assert!(receiving.moved());
+        assert_eq!(receiving.station_ticks, vec![2 * steps + phases.first_epoch()]);
+        assert_eq!(&publication.continuation.committed - &publication.continuation.before,
+            publication.continuation.deposition_work);
+        assert_eq!(joined.blind_recording, joined.recording);
+        let later = medium.communicate_recorded_contact(&empty, &receiver, &wave, 3 * steps,
+            None, None, |_| None).unwrap();
+        assert!(later.closes());
+        assert_eq!(later.recording.as_ref().unwrap().ticks(), 4 * steps);
+    }
+
+    #[test]
+    fn actual_pressure_changes_the_bootstrapped_recorded_receiving_and_learning_response() {
+        let (field, theta, current) = fixture();
+        let receiver = field.receivers()[0].clone();
+        let theta = theta.with_ports(receiver.ring, None, None,
+            Some(ExactRatMatrix::zero(2 * field.alphabet(), field.ring(receiver.ring).width()).unwrap()))
+            .unwrap();
+        let phases = learning::phases(&field, &theta, &current);
+        let steps = phases.junction_steps();
+        let probe_words = 4;
+        let allowance = budget(&field, &theta, &current, 2 + probe_words);
+        let empty = support::encoded(&field, &[]);
+        let observed = support::encoded(&field, &[0]);
+        let warm = MatchedWave::new(integer(2), field.step().clone(),
+            (0..2 * steps).map(|tick| rat((tick as i64 % 3) + 1, 7)).collect()).unwrap();
+        let mut medium = PhysicalReceiver::new(&field, theta, current, WordOpening::Rest).unwrap();
+        medium.communicate_recorded_contact(&empty, &receiver, &warm, 0,
+            Some(RecordingDeclaration { ring: 0, coordinate: 0, lattice: Some(Lattice::new(32)) }),
+            Some(allowance), |_| None).unwrap();
+        let bootstrap = medium.communicate_recorded_contact(&empty, &receiver, &warm, steps,
+            None, None, |_| Some(ContactObservation { observed: observed.clone(), compared: vec![true] }))
+            .unwrap();
+        assert!(bootstrap.closes());
+        assert!(bootstrap.held_publication.as_ref().unwrap().as_ref().unwrap()
+            .receiving.as_ref().unwrap().moved());
+        let mut driven = PhysicalReceiver::from_resident(&field, medium.resident().fork().unwrap()).unwrap();
+        let mut free = PhysicalReceiver::from_resident(&field, medium.resident().fork().unwrap()).unwrap();
+        assert_eq!(driven.constitution(), free.constitution());
+        assert_eq!(driven.current(), free.current());
+        assert_eq!(driven.resident().carried(), free.resident().carried());
+        assert_eq!(driven.resident().recording(), free.resident().recording());
+        assert_eq!(driven.resident().held_contact_variation().unwrap().columns(),
+            free.resident().held_contact_variation().unwrap().columns());
+        let drive = MatchedWave::new(integer(2), field.step().clone(),
+            (0..probe_words * steps).map(|tick| rat((tick as i64 % 3) + 1, 7)).collect()).unwrap();
+        let zero = MatchedWave::new(integer(2), field.step().clone(),
+            vec![Rat::zero(); probe_words * steps]).unwrap();
+        eprintln!("{{\"kind\":\"recorded_pressure_intervention_input\",\"recorded_ring\":0,\"coordinate\":0,\"starting_tick\":{},\"words\":{probe_words},\"full_ticks_per_word\":{steps},\"pressure\":{},\"zero_new_inflow\":{}}}",
+            driven.resident().recording().unwrap().ticks(), exact_json(drive.samples()),
+            exact_json(zero.samples()));
+        let fixed_reader = driven.constitution().receiving_map(receiver.ring).unwrap().clone();
+        let mut feature_difference = false;
+        let mut logit_difference = false;
+        let mut grain_difference = false;
+        let mut driven_last = None;
+        let mut free_last = None;
+        for word in 0..probe_words {
+            let compare = word + 1 == probe_words;
+            let actual = driven.communicate_recorded_contact(&empty, &receiver, &drive, word * steps,
+                None, None, |_| compare.then(|| ContactObservation {
+                    observed: observed.clone(), compared: vec![true],
+                })).unwrap();
+            let control = free.communicate_recorded_contact(&empty, &receiver, &zero, word * steps,
+                None, None, |_| compare.then(|| ContactObservation {
+                    observed: observed.clone(), compared: vec![true],
+                })).unwrap();
+            assert!(actual.closes() && control.closes());
+            assert_eq!(actual.boundary.chart(), control.boundary.chart());
+            for (station, (a, z)) in actual.boundary.readings().iter()
+                .zip(control.boundary.readings()).enumerate() {
+                assert_eq!(a.tick, z.tick);
+                assert_eq!(a.crossing, z.crossing);
+                assert_eq!(fixed_reader.apply(&actual.station_features[station]).unwrap(), a.read.logits);
+                assert_eq!(fixed_reader.apply(&control.station_features[station]).unwrap(), z.read.logits);
+                feature_difference |= actual.station_features[station] != control.station_features[station];
+                logit_difference |= a.read.logits != z.read.logits;
+                grain_difference |= a.read.cells.iter().zip(&z.read.cells)
+                    .any(|(a, z)| a.carry != z.carry || a.phase != z.phase);
+                emit_pressure_station("pressure", word, receiver.ring, actual.boundary.grain(), a,
+                    &actual.station_features[station]);
+                emit_pressure_station("zero_new_inflow", word, receiver.ring, control.boundary.grain(), z,
+                    &control.station_features[station]);
+                let difference = |a: &[Rat], z: &[Rat]| a.iter().zip(z)
+                    .map(|(a, z)| a-z).collect::<Vec<_>>();
+                let feature_delta = difference(&actual.station_features[station],
+                    &control.station_features[station]);
+                let logit_delta = difference(&a.read.logits, &z.read.logits);
+                assert_eq!(fixed_reader.apply(&feature_delta).unwrap(), logit_delta,
+                    "the two actual input passages are read through the same learned observer");
+                eprintln!("{{\"kind\":\"recorded_pressure_station_difference\",\"word\":{word},\"receiver\":{},\"tick\":{},\"feature_delta\":{},\"logit_delta\":{},\"phase_delta\":{}}}",
+                    receiver.ring, a.tick, exact_json(&feature_delta), exact_json(&logit_delta),
+                    exact_json(&difference(&a.read.phases, &z.read.phases)));
+            }
+            if !compare {
+                assert_eq!(driven.constitution(), free.constitution(),
+                    "no material is changed during the matched blind pressure intervention");
+            }
+            driven_last = Some(actual);
+            free_last = Some(control);
+        }
+        assert!(feature_difference && logit_difference,
+            "actual exterior pressure must change the receiving feature and learned-reader series");
+        let driven_last = driven_last.unwrap();
+        let free_last = free_last.unwrap();
+        let actual_credit = driven_last.held_comparison.as_ref().unwrap().as_ref().unwrap();
+        let zero_credit = free_last.held_comparison.as_ref().unwrap().as_ref().unwrap();
+        emit_pressure_return("pressure", &driven_last);
+        emit_pressure_return("zero_new_inflow", &free_last);
+        eprintln!("{{\"kind\":\"recorded_pressure_intervention_scope\",\"words\":{probe_words},\"full_ticks_per_word\":{steps},\"receiver\":{},\"feature_distinguished\":{feature_difference},\"logits_distinguished\":{logit_difference},\"amplitude_grain_distinguished\":{grain_difference}}}", receiver.ring);
+        let difference = |a: &[Rat], z: &[Rat]| a.iter().zip(z)
+            .map(|(a, z)| a-z).collect::<Vec<_>>();
+        eprintln!("{{\"kind\":\"recorded_pressure_material_return_difference\",\"within_word_delta\":{},\"carried_delta\":{},\"total_delta\":{}}}",
+            exact_json(&difference(&actual_credit.within_word, &zero_credit.within_word)),
+            exact_json(&difference(&actual_credit.carried, &zero_credit.carried)),
+            exact_json(&difference(&actual_credit.total, &zero_credit.total)));
+        assert_ne!(actual_credit.total, zero_credit.total,
+            "the same counterpart must return different material covectors from different pressure arrivals");
+        let actual_publication = driven_last.held_publication.as_ref().unwrap().as_ref().unwrap();
+        let zero_publication = free_last.held_publication.as_ref().unwrap().as_ref().unwrap();
+        assert!(actual_publication.receiving.as_ref().is_some_and(ReceivingMaterialMove::moved)
+            || actual_publication.continuation.material.iter().any(|movement|
+                movement.factor.entries().iter().any(|value| !value.is_zero())));
+        assert_ne!((actual_publication.receiving.as_ref().map(|move_| &move_.difference),
+                    &actual_publication.continuation.material),
+                   (zero_publication.receiving.as_ref().map(|move_| &move_.difference),
+                    &zero_publication.continuation.material),
+            "pressure changes an actual applied response, not merely the commit stamp");
+    }
+
+    #[test]
+    fn named_blind_recording_keeps_rich_columns_and_later_actual_joint_return() {
+        let (field, theta, current) = fixture();
+        let receiver = field.receivers()[0].clone();
+        let phases = learning::phases(&field, &theta, &current);
+        let steps = phases.junction_steps();
+        let blind_words = 3;
+        let allowance = budget(&field, &theta, &current, blind_words + 1);
+        let wave = MatchedWave::new(integer(2), field.step().clone(),
+            (0..(blind_words + 1) * steps).map(|tick| rat((tick as i64 % 3) + 1, 7)).collect()).unwrap();
+        let empty = support::encoded(&field, &[]);
+        let mut rich = PhysicalReceiver::new(&field, theta.clone(), current.clone(), WordOpening::Rest).unwrap();
+        let mut blind = PhysicalReceiver::new(&field, theta, current, WordOpening::Rest).unwrap();
+        for word in 0..blind_words {
+            let bind = (word == 0).then_some(RecordingDeclaration {
+                ring: 0, coordinate: 0, lattice: Some(Lattice::new(32)),
+            });
+            let begin = (word == 0).then_some(allowance);
+            assert_eq!(rich.declared_contact_steps(&receiver).unwrap(), steps);
+            assert_eq!(blind.declared_contact_steps(&receiver).unwrap(), steps);
+            let expected = rich.communicate_recorded_contact(&empty, &receiver, &wave,
+                word * steps, bind, begin, |_| None).unwrap();
+            let actual = blind.receive_recorded_contact_blind(&empty, &receiver, &wave,
+                word * steps, bind, begin).unwrap();
+            assert!(expected.closes() && actual.closes());
+            assert_eq!(actual.opening, expected.opening);
+            assert_eq!(actual.opening_split, expected.opening_split);
+            assert_eq!(actual.opening_error, expected.opening_error);
+            assert_eq!(actual.balances, expected.balances);
+            assert_eq!(actual.word, expected.word);
+            assert_eq!(actual.carry, expected.carry);
+            assert_eq!(Some(&actual.recording), expected.recording.as_ref());
+            assert_eq!(rich.constitution(), blind.constitution());
+            assert_eq!(rich.current(), blind.current());
+            let rich_j = rich.resident().held_contact_variation().unwrap();
+            let blind_j = blind.resident().held_contact_variation().unwrap();
+            assert_eq!(rich_j.columns(), blind_j.columns());
+            assert!(blind_j.columns().iter().any(|column|
+                column.storage.iter().chain(column.arrivals.iter().flatten())
+                    .chain(column.states.iter().flatten())
+                    .chain(column.resonators.iter().flatten().flatten()).flatten()
+                    .any(|value| !value.is_zero())),
+                "the matched blind passage must carry an actual material response");
+            assert_eq!(rich_j.coordinates(), blind_j.coordinates());
+            assert_eq!(rich_j.action(), blind_j.action());
+            assert_eq!(rich_j.linearization(), blind_j.linearization());
+            assert_eq!(rich_j.reading().words, blind_j.reading().words);
+            assert_eq!(rich_j.reading().next_tick, blind_j.reading().next_tick);
+            assert_eq!(rich_j.reading().parameters, blind_j.reading().parameters);
+            assert_eq!(rich_j.reading().state_coordinates, blind_j.reading().state_coordinates);
+            assert_eq!(rich_j.reading().retained_ratios, blind_j.reading().retained_ratios);
+            assert!(rich_j.reading().column_ticks > blind_j.reading().column_ticks,
+                "omitted opening-state columns are not falsely charged or reset");
+            assert_eq!(blind_j.reading().column_ticks,
+                (word + 1) * steps * blind_j.coordinates().len());
+        }
+        let expected = rich.communicate_recorded_contact(&empty, &receiver, &wave,
+            blind_words * steps, None, None, |_| Some(ContactObservation {
+                observed: support::encoded(&field, &[0]), compared: vec![true],
+            })).unwrap();
+        let actual = blind.communicate_recorded_contact(&empty, &receiver, &wave,
+            blind_words * steps, None, None, |_| Some(ContactObservation {
+                observed: support::encoded(&field, &[0]), compared: vec![true],
+            })).unwrap();
+        assert!(expected.closes() && actual.closes());
+        assert_eq!(expected.boundary, actual.boundary);
+        assert_eq!(expected.station_features, actual.station_features);
+        let expected_credit = expected.held_comparison.as_ref().unwrap().as_ref().unwrap();
+        let actual_credit = actual.held_comparison.as_ref().unwrap().as_ref().unwrap();
+        assert_eq!(expected_credit.ratio, actual_credit.ratio);
+        assert_eq!(expected_credit.within_word, actual_credit.within_word);
+        assert_eq!(expected_credit.carried, actual_credit.carried);
+        assert!(actual_credit.carried.iter().any(|value| !value.is_zero()),
+            "later comparison must consume a nonzero delayed return from the blind Words");
+        assert_eq!(expected_credit.total, actual_credit.total);
+        assert_eq!(expected_credit.metric, actual_credit.metric);
+        let expected_publication = expected.held_publication.as_ref().unwrap().as_ref().unwrap();
+        let actual_publication = actual.held_publication.as_ref().unwrap().as_ref().unwrap();
+        assert_eq!(expected_publication.comparison_return, actual_publication.comparison_return);
+        assert_eq!(expected_publication.publication, actual_publication.publication);
+        assert_eq!(expected_publication.continuation, actual_publication.continuation);
+        assert_eq!(expected_publication.receiving, actual_publication.receiving);
+        assert!(actual_publication.receiving.as_ref().is_some_and(ReceivingMaterialMove::moved),
+            "the matched publication must move its actual receiving map");
+        assert!(actual_publication.continuation.material.iter().any(|movement|
+            movement.factor.entries().iter().any(|value| !value.is_zero())),
+            "the matched publication must move actual contact material, not only statistics");
+        assert_eq!(rich.constitution(), blind.constitution());
+        assert_eq!(rich.resident().carried(), blind.resident().carried());
+        assert_eq!(rich.resident().recording(), blind.resident().recording());
+        assert_eq!(rich.resident().held_contact_variation().unwrap().columns(),
+            blind.resident().held_contact_variation().unwrap().columns());
+        assert!(rich.resident().held_contact_variation().unwrap().reading().column_ticks
+            > blind.resident().held_contact_variation().unwrap().reading().column_ticks);
+    }
+
+    fn exact_json(values: &[Rat]) -> String {
+        format!("[{}]", values.iter().map(|value| format!("\"{value}\""))
+            .collect::<Vec<_>>().join(","))
+    }
+
+    fn emit_pressure_station(arm: &str, word: usize, receiver: usize, grain: u64,
+        reading: &StationRead, feature: &[Rat]) {
+        let cells = reading.read.cells.iter().map(|cell| format!(
+            "{{\"carry\":\"{}\",\"phase\":{},\"fibre\":\"{}\"}}", cell.carry, cell.phase, cell.fibre))
+            .collect::<Vec<_>>().join(",");
+        eprintln!("{{\"kind\":\"recorded_pressure_station\",\"arm\":\"{arm}\",\"word\":{word},\"receiver\":{receiver},\"tick\":{},\"crossing\":{},\"grain\":{grain},\"feature\":{},\"logits\":{},\"phases\":{},\"amplitude_cells\":[{cells}]}}",
+            reading.tick, reading.crossing, exact_json(feature), exact_json(&reading.read.logits),
+            exact_json(&reading.read.phases));
+    }
+
+    fn emit_pressure_return(arm: &str, response: &ContactCommunication) {
+        let credit = response.held_comparison.as_ref().unwrap().as_ref().unwrap();
+        let publication = response.held_publication.as_ref().unwrap().as_ref().unwrap();
+        eprintln!("{{\"kind\":\"recorded_pressure_material_return\",\"arm\":\"{arm}\",\"within_word\":{},\"carried\":{},\"total\":{},\"canonical_work\":\"{}\"}}",
+            exact_json(&credit.within_word), exact_json(&credit.carried), exact_json(&credit.total),
+            publication.continuation.deposition_work);
+        if let Some(receiving) = &publication.receiving {
+            eprintln!("{{\"kind\":\"recorded_pressure_observer_move\",\"arm\":\"{arm}\",\"receiver\":{},\"rows\":{},\"columns\":{},\"difference\":{}}}",
+                receiving.receiver, receiving.difference.rows(), receiving.difference.columns(),
+                exact_json(receiving.difference.entries()));
+            for (tick, change) in receiving.station_ticks.iter().zip(&receiving.reading_changes) {
+                eprintln!("{{\"kind\":\"recorded_pressure_observer_reading_change\",\"arm\":\"{arm}\",\"tick\":{tick},\"change\":{}}}", exact_json(change));
+            }
+        }
+        for movement in &publication.continuation.material {
+            eprintln!("{{\"kind\":\"recorded_pressure_contact_move\",\"arm\":\"{arm}\",\"contact\":{},\"family\":\"{:?}\",\"rows\":{},\"columns\":{},\"factor_difference\":{}}}",
+                movement.contact, movement.family, movement.factor.rows(), movement.factor.columns(),
+                exact_json(movement.factor.entries()));
+        }
     }
 }

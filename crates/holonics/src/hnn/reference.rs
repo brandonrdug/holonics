@@ -386,6 +386,7 @@ impl Resident {
             count += 1;
         }
         self.constitution = next;
+        self.prepared_recorded.invalidate();
         Ok(count)
     }
 }
@@ -662,6 +663,8 @@ pub struct Resident {
     arrived: Option<Arrived>,
     released_bits: u64,
     charts: Charts,
+    /// One derived recorded coefficient cut; pressure, trajectory and clock remain live inputs.
+    prepared_recorded: crate::hnn::propagation::PreparedOperands,
     tally: ChartTally,
     wall: WallTimes,
     /// [definition; agent-inferred, October 3; the reception carry §2.6] **The one carried change**
@@ -717,6 +720,8 @@ pub struct ChartTally {
     pub reads: u64,
     pub cold: u64,
     pub seeded: u64,
+    /// Uses of an unchanged certified coefficient cut; these perform no new solve steps.
+    pub reused: u64,
     pub steps: u64,
     pub largest: Rat,
     pub target: Rat,
@@ -729,6 +734,7 @@ impl ChartTally {
             reads: 0,
             cold: 0,
             seeded: 0,
+            reused: 0,
             steps: 0,
             largest: Rat::zero(),
             target: field
@@ -745,6 +751,7 @@ impl ChartTally {
                 ChartStart::Warm => {}
                 ChartStart::Transpose => self.cold += 1,
                 ChartStart::Exact => self.seeded += 1,
+                ChartStart::Reused => self.reused += 1,
             }
             self.steps += u64::from(reading.steps);
             if reading.certificate > self.largest {
@@ -1292,6 +1299,7 @@ impl Resident {
             arrived,
             released_bits: self.released_bits,
             charts: self.charts.clone(),
+            prepared_recorded: self.prepared_recorded.clone(),
             tally: self.tally.clone(),
             wall: self.wall,
             carried: self.carried.clone(),
@@ -2287,6 +2295,7 @@ impl Reference {
                     recording,
                     read.wave,
                     read.from,
+                    Some(&mut resident.prepared_recorded),
                 )?
             }
         };
@@ -3381,6 +3390,7 @@ impl Reference {
         }
         resident.moments.insert(*moment, own);
         resident.current = current;
+        resident.prepared_recorded.invalidate();
         resident.address = address;
         resident.aeon.keys_admitted = false;
         resident.aeon.contiguous = 0;
@@ -3509,6 +3519,7 @@ impl Reference {
             arrived: None,
             released_bits: 0,
             charts: Charts::new(),
+            prepared_recorded: crate::hnn::propagation::PreparedOperands::new(),
             tally: ChartTally::new(field),
             wall: WallTimes::default(),
             carried: None,
@@ -3900,6 +3911,7 @@ impl ExecutionPort for Reference {
             open.synchronize_clock(&field, &rekeyed, 0, &external_ticks)?;
         }
         resident.current = rekeyed;
+        resident.prepared_recorded.invalidate();
         resident.address.synchronize(&field, &resident.current)?;
         resident.aeon.opening = resident.current.lift().to_vec();
         // The published ring clocks: each published ring's clock at the boundary, its phase class
@@ -4047,6 +4059,7 @@ impl ExecutionPort for Reference {
                     passage.opening.as_opening(),
                     &passage.pressure,
                     0,
+                    Some(&mut resident.prepared_recorded),
                 )?;
                 if read.0.recording_carry()? != passage.end {
                     return Err(HnnError::Unadmitted {
@@ -4275,6 +4288,7 @@ impl ExecutionPort for Reference {
         next_ledger.deposit(reread)?;
         resident.staged.remove(&staged);
         resident.constitution = next;
+        resident.prepared_recorded.invalidate();
         resident.charts = next_charts;
         resident.tally = next_tally;
         resident.ledger = next_ledger;
@@ -4516,6 +4530,7 @@ impl ExecutionPort for Reference {
             aeon_readings(&resident.parametric, &opening, &carry_out)?;
         // Published together.
         resident.constitution = constitution;
+        resident.prepared_recorded.invalidate();
         resident.carried = carry;
         resident.carried_error = None;
         resident.forget_kept_reads();
@@ -4851,16 +4866,7 @@ pub fn compose_return(
             .map(|[gradient, feature]| (&one, gradient, feature))
             .collect::<Vec<_>>(),
     );
-    let samples = back
-        .reads
-        .iter()
-        .map(|(feature, gradient)| Sample {
-            weight: one.clone(),
-            feature: feature.clone(),
-            covector: negated(gradient),
-            masses: None,
-        })
-        .collect();
+    let samples = crate::hnn::port::receiving_normal_samples(&back.reads);
     if retained(Locus::ReceivingMap(receiving)) {
         linear.push(LinearStep {
             locus: LinearLocus::Receiving(receiving),
@@ -8045,6 +8051,7 @@ pub fn prequential(
 mod continuation;
 mod passage;
 mod interaction;
+pub use interaction::ForgottenReceivingResponse;
 mod arrived;
 
 pub use arrived::{ArrivedComparison, ArrivedReading, Successor, Successors};

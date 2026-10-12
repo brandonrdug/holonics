@@ -313,7 +313,7 @@ impl PendingRatio {
         wave: &crate::hnn::wave::MatchedWave,
         from: usize,
     ) -> Result<(Word<'c>, Faces), HnnError> {
-        self.read_recorded_riding(field, constitution, None, charts, opening, recording, wave, from)
+        self.read_recorded_riding(field, constitution, None, charts, opening, recording, wave, from, None)
     }
 
     /// [definition; agent-inferred, October 12; the ring columns record §5f] **The recorded read with the
@@ -332,9 +332,10 @@ impl PendingRatio {
         recording: crate::hnn::word::RecordingOpening<'_>,
         wave: &crate::hnn::wave::MatchedWave,
         from: usize,
+        prepared: Option<&mut crate::hnn::propagation::PreparedOperands>,
     ) -> Result<(Word<'c>, Faces), HnnError> {
         let current = self.current(field)?;
-        let mut word = Word::open_received_recorded(
+        let mut word = Word::open_received_recorded_prepared(
             field,
             constitution,
             &current,
@@ -342,6 +343,7 @@ impl PendingRatio {
             charts,
             opening,
             recording,
+            prepared,
         )?;
         if let Some(theta) = riding
             && crate::hnn::word::variation::ring::RingRun::admits(&word)
