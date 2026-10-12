@@ -736,12 +736,30 @@ ring (period 5, its strand's classes `{1, …, 4}`). On it:
 held recording when its passage enters no recorded ring and leaves the recorded ring's lift unmoved. The source
 check runs before anything moves; the lift check runs after the passage and uses the failed-open disposition (the
 open discarded, the `Current` restored). The recording's continuing point stays in its own frame, and its next Word
-crosses the carried change into the moved cut. Asserted in
-`a_transcript_continues_to_enter_while_the_recording_is_held`:
-- after the recording binds, a second transcript passage enters the strand, and the next recorded slot reads it;
-- the recording continues on the standalone port's trajectory across the ingest, and the recorded ring's lift is
-  unmoved;
+crosses the carried change into the moved cut.
+
+Continuing input reaches the joint clock's carry-out, where `close_aeon` must run (Epime's finding on `ec93a845`:
+the input stalled there, because the close began with the exact-current admission and so refused a held recording).
+The close now admits a held recording through the recorded admission, and its collapse must release none of the
+recorded ring's loci (element, junction, source port, standing, resonator; the receiving map is never released).
+The check runs on the collapse's copies, before anything is published, and a close that would release them is
+refused with the resident unchanged. The reason is the collapse's own law (`retention::collapse_carrying`: it
+changes no retained locus's value, remainder or clock). The recording's continuing point is the recorded ring's
+trajectory under its own resonator operands and its pressure, with its element output absorbed, so a close that
+retains that ring's material leaves the point exact, and the close keeps `resident.recording` as it is. Pending
+and arrived passages, recorded ones included, carry or re-read through the close's existing separator law.
+
+Asserted in `a_transcript_continues_to_enter_while_the_recording_is_held`:
+- after the recording binds, a second transcript passage enters whole, consuming every `ingest` return. The
+  passage crosses the joint clock's carry-out, and the close keeps the recording. A close whose admitted family is
+  empty would release the recorded ring: it is refused first, with the `Current` and the recording unchanged. Input
+  enters after the close;
+- the next recorded slot reads the strand;
+- the recording continues on the standalone port's trajectory across the ingest and the close, and the recorded
+  ring's lift is unmoved;
 - the receiving ring's carrier differs from that of a resident whose strand did not continue;
+- the fed slot compares against the strand's next label and deposits through its recorded successor re-read, and
+  the deposit leaves the recording at the standalone port's state;
 - a passage into the recorded ring is refused, with the lift unchanged.
 
 The second limit stands: recorded returns still withhold the source ports and the contacts.

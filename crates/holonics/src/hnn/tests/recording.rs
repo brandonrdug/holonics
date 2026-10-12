@@ -782,10 +782,12 @@ fn a_recorded_refine_joins_a_transcript_strand_and_keeps_the_standalone_port() {
 }
 
 /// **A transcript continues to enter while the recording is held** (the R6 contract's J1, continuing input):
-/// after the recording binds, a second transcript passage is ingested into the strand, and the next recorded slot
-/// reads it beside the pressure. The recording continues on the standalone port's trajectory across the ingest, the
-/// recorded ring's lift is unmoved, and the receiving ring's carrier differs from a resident whose strand did not
-/// continue; a passage that would enter the recorded ring is refused with nothing moved.
+/// after the recording binds, a second transcript passage is ingested whole into the strand, crossing the aeon's
+/// boundary (its close keeps the recording, whose ring's material the collapse does not release), and the next
+/// recorded slot reads it beside the pressure. The recording continues on the standalone port's trajectory across the
+/// ingest and the close, the recorded ring's lift is unmoved, the receiving ring's carrier differs from a resident
+/// whose strand did not continue, and the fed slot compares and deposits; a passage that would enter the recorded
+/// ring is refused with nothing moved.
 #[test]
 fn a_transcript_continues_to_enter_while_the_recording_is_held() {
     use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
@@ -813,15 +815,40 @@ fn a_transcript_continues_to_enter_while_the_recording_is_held() {
         reference.refine_recorded_with(&mut resident, &moment, &phases, &wave, 0, Some(bind)).unwrap();
         let lift = resident.current().lift()[audio].clone();
         if feed {
-            reference.ingest(&mut resident, Some(&moment), &continued).unwrap();
+            // The whole continuing passage enters, crossing the aeon's boundary where the joint clock carries out:
+            // the close keeps the recording (its collapse releases none of the recorded ring's material).
+            let (mut taken, mut closed_at) = (0, None);
+            while taken < continued.len() {
+                let (_, ingested) = reference
+                    .ingest(&mut resident, Some(&moment), &continued.part(taken..continued.len()).unwrap())
+                    .unwrap();
+                taken += ingested.forward.cells;
+                if ingested.forward.carry_out {
+                    let admitted = resident.admitted().to_vec();
+                    let carried = resident.recording().cloned();
+                    // A close whose admitted family keeps nothing would release the recorded ring's material: it is
+                    // refused before anything moves, and the lawful close then proceeds on the unchanged resident.
+                    let current = resident.current().clone();
+                    assert!(matches!(
+                        reference.close_aeon(&mut resident, &[]),
+                        Err(HnnError::Unadmitted { reason }) if reason.contains("recorded ring's material")
+                    ));
+                    assert_eq!(resident.current(), &current);
+                    assert_eq!(resident.recording().cloned(), carried);
+                    reference.close_aeon(&mut resident, &admitted).unwrap();
+                    assert_eq!(resident.recording().cloned(), carried, "the close keeps the recording");
+                    closed_at = Some(taken);
+                }
+            }
+            assert!(closed_at.is_some_and(|at| at < taken), "the passage crosses an aeon's close and enters after it");
             assert_eq!(resident.current().lift()[audio], lift, "the recorded ring's lift is unmoved");
         }
         let (id, _) = reference.refine_recorded_with(&mut resident, &moment, &phases, &wave, per_slot, None).unwrap();
         let carrier = reference.receiving_carrier(&resident, &id).unwrap().carriers;
-        (resident, operands, wave, carrier)
+        (resident, operands, wave, carrier, id)
     };
-    let (mut fed, operands, wave, fed_carrier) = run(true);
-    let (held, _, _, held_carrier) = run(false);
+    let (mut fed, operands, wave, fed_carrier, fed_slot) = run(true);
+    let (held, _, _, held_carrier, _) = run(false);
     let mut port = WavePort::on_lattice(operands.clone(), 0, Lattice::new(32)).unwrap();
     let slice =
         MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), wave.samples()[..2 * per_slot].to_vec()).unwrap();
@@ -831,6 +858,11 @@ fn a_transcript_continues_to_enter_while_the_recording_is_held() {
     assert_eq!(fed.recording().unwrap().state(), port.state(), "the recording continues across the ingest");
     assert_eq!(fed.recording(), held.recording());
     assert_ne!(fed_carrier, held_carrier, "the continuing transcript reaches the receiver");
+    // The fed slot compares against the strand's next label and deposits through its recorded successor re-read.
+    let target = entrance.admit(&field, &[vec![1]]).unwrap().remove(0);
+    let (staged, _) = reference.compare(&mut fed, fed_slot, &target).unwrap();
+    reference.deposit(&mut fed, staged).unwrap();
+    assert_eq!(fed.recording().unwrap().state(), port.state(), "the deposit leaves the recording's point");
     // A passage into the recorded ring is refused before anything moves.
     let into_audio = DrivenEntrance::found(&field, audio, BoundaryIncidence::declared(vec![0]).unwrap()).unwrap();
     let audio_passage = into_audio.admit(&field, &[vec![0]]).unwrap().remove(0);
