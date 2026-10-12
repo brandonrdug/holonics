@@ -1435,7 +1435,7 @@ It verifies the cursor against the declared prefix and the strand against the mo
 A mismatched header is refused before any recorded refine. This fingerprint is replay consistency,
 not authentication or a new retention owner. The library's existing `ContinuingState` body is unchanged.
 The earlier J-prime body may be re-presented once with its verified declarations; repeating its
-completed training is unnecessary. Source and native replay acceptance remain pending.
+completed training is unnecessary. Independent review accepts the verified same-executable, same-input non-generating replay scope at source 6f841208f. The exterior cursor checks declared-prefix agreement, not arbitrary header/body authentication; the actual cuts have native recording ticks 522, none at zero-prefix, and 54,036 at J-prime.
 
 The exterior controls retain all source and teacher arrival sections: J uses the paired pressure;
 T supplies zero pressure; X permutes complete 160-sample blocks by the existing exact `Draw`, with
@@ -1460,8 +1460,30 @@ passed in 75,044,612,677 ns within the same 180,000,000,000 ns guard; peak 213,8
 memory ceiling or OOM event. The optional whole-loop post-training cut output added afterwards
 permits a stronger receipt: its exact serialized non-generating scientific payload must equal
 the train-only cut before the restored held continuation is compared. This observes the same
-existing save owner and adds no generating-state save. Its native check and the full matched
-measurement remain pending.
+existing save owner and adds no generating-state save. At source 6f841208f the stronger check passed: J and zero-prefix I whole and train-only cuts
+are byte-identical, and two subsequent held continuations return the same complete readings.
+Five declaration mismatches refuse before recording. Wall time was 44,273,271,059 ns against
+180,000,000,000 ns; peak 213,938,176 bytes. The core library, Lean and CUDA owners are unchanged
+from 99a. The [sanitized receipt](receipts/2026-10-12-athena-replay-consistency/README.md) contains
+build, replay and finite-policy comparisons; raw checkpoints, transcripts and generated text stay
+private. Gate 1 at exact source passed: workspace check, guard lints and all 77 doctests;
+21,411,398,328 ns, cgroup peak 5,556,604,928 bytes. Full matched product measurement remains incomplete.
+
+The full held read completed one output (least edit defect 23 over 24 emitted and observed classes)
+and 512 of 29,760 regions of the second, then its controller incorrectly killed it because one
+block took 3,205 ms against a 3,174 ms extrapolation. No correctness or memory failure occurred.
+Wall time was 344,141,813,300 ns, peak 202,493,952 bytes; the 740,000 ms total guard had not expired.
+The corrected controller reports block variability without per-block termination. Automatic
+approval review rejected its recovery launch for missing trusted authorization for a larger
+post-stop allowance. A single retry was approved after direct runtime authorization was supplied,
+and is running with a fixed 900,000 ms allowance. Its result is outside this receipt.
+The completed training and partial held evidence are preserved.
+
+Independent T training completed all 36 publications without refusal at the same 474,901-bit
+policy: 363,411,523,798 ns, peak 210,055,168 bytes, final constitution 185,107 bits, saved resident
+241,722 bits at cursor 54,036. Its endpoint sizing report is 478,616 bits. That forecast exceeding
+the policy is not a correctness failure: the actual prefix was admitted. T held, X and I full
+controls remain unmeasured; no useful transcription or all-future bound follows.
 
 The choices avoid the recorded failures of an authored learner (no learning law changes), a blind
 resource cap (explicit endpoint forecast), recitation counted as usefulness (whole outputs and
