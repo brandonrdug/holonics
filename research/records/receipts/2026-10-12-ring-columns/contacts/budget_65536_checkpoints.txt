@@ -1,0 +1,8 @@
+checkpoint 512: Channel(0) entries 552 remainders 31355
+checkpoint 512: constitution bits 41566
+checkpoint 1024: Channel(0) entries 553 remainders 9107
+checkpoint 1024: constitution bits 19729
+checkpoint 1536: Channel(0) entries 558 remainders 11287
+checkpoint 1536: constitution bits 22222
+§cost forgettings (budget 65536): {"Channel(0)/precision": 13}
+§cost run 92458 ms over 2048 slots; landed steps 4749; save 327 µs (ok); restore Some("17670 bytes in 4407 µs, mounted true"); VmHWM:	   14028 kB

@@ -433,15 +433,14 @@ fn a_failed_recorded_refine_leaves_the_recording_carry_and_slots_unchanged() {
 /// its own `2^(−32)` lattice), a recorded refine lets the ring population ride with the recorded ring's
 /// material excluded. Its compare builds the return forward:
 /// - the rings' element families from the population;
-/// - the receiving reads from the Word's own stations;
-/// - the source ports, resonators and contacts withheld, typed.
-/// The deposit publishes through the library's own chain. No step reaches the recorded ring's element or
-/// its resonator, so the recording's continuing point stays valid: the next recorded refine continues the
-/// standalone port's trajectory exactly.
+/// - the contacts from the population's transit ticks and conductance covectors (record §5m);
+/// - the receiving reads from the Word's own stations.
+/// The deposit publishes through the library's own chain. No step reaches the recorded ring's element, its
+/// resonator or its source port, so the recording's continuing point stays valid: the next recorded refine
+/// continues the standalone port's trajectory exactly.
 #[test]
 fn a_recorded_compare_deposits_its_ring_families_through_the_forward_return() {
     use crate::hnn::constitution::{LinearLocus, Locus};
-    use crate::hnn::port::Withheld;
     let (reference, mut resident, phases, ring, wave) = recorded_resident(64);
     let per_slot = phases.junction_steps() - 1;
     let bind = RecordingDeclaration { ring, coordinate: 0, lattice: Some(Lattice::new(32)) };
@@ -454,12 +453,12 @@ fn a_recorded_compare_deposits_its_ring_families_through_the_forward_return() {
     let classes: Vec<usize> = (0..phases.aperture()).map(|k| k % 2).collect();
     let target = super::support::encoded(&field, &classes);
     let (staged, compared) = reference.compare(&mut resident, id, &target).unwrap();
-    assert_eq!(compared.pullback.withheld, vec![Withheld::SourcePorts, Withheld::Contacts]);
-    assert!(compared.pullback.contacts.is_empty());
+    assert_eq!(compared.pullback.contacts.len(), field.contacts().len(), "every contact returns");
     // Only the recorded ring is loaded here, and its resonator is excluded: no gain returns.
     assert!(compared.pullback.resonators.is_empty(), "the recorded ring's gains return nothing");
     let loci = compared.deposit.loci();
-    assert!(loci.iter().all(|locus| !matches!(locus, Locus::Channel(_) | Locus::SourcePort(_))));
+    assert!(loci.iter().any(|locus| matches!(locus, Locus::Channel(_))), "a contact's channel is reached");
+    assert!(!loci.contains(&Locus::SourcePort(ring)), "the recorded ring's source port is excluded");
     assert!(!loci.contains(&Locus::Element(ring)), "the recorded ring's element is excluded");
     assert!(!loci.contains(&Locus::Resonator(ring)), "the recorded ring's resonator is excluded");
     let contrast_steps = compared

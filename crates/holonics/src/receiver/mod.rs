@@ -10,6 +10,8 @@
 //! - [`face`]: the passive coholon, the active receiver with its power, and the exact faces a
 //!   reading returns (width, horizon, relation rung);
 //! - [`release`]: width over a compatible family, and the one decision law with its arms;
+//! - [`correspondence`]: an emitted strand read against an observed strand under every monotone
+//!   correspondence, the exact edit fibre (R6's M8 evaluation reading);
 //! - [`population`]: the egg population, a receiver's Bayesian mixture over declared navigator
 //!   families (the discrete replicator), each family's death at zero likelihood, and survivor
 //!   filtering over a terrain's key spaces;
@@ -31,6 +33,7 @@
 //! Lean: `Holarchy/{Reception,Receipt}`, `Foundation/{Receiver,ReceiverRelease,Standing}`,
 //! `Holon/Law`, `Compression/Landmark/Context/Population`.
 
+pub mod correspondence;
 pub mod face;
 pub mod globe;
 pub mod population;

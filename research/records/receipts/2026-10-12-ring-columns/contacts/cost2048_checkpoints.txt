@@ -1,0 +1,4 @@
+checkpoint 512: constitution bits 112447
+checkpoint 1024: constitution bits 152395
+checkpoint 1536: constitution bits 255526
+§cost run 94235 ms over 2048 slots; landed steps 4749; save 337 µs (ok); restore Some("125507 bytes in 10420 µs, mounted true"); VmHWM:	   15520 kB

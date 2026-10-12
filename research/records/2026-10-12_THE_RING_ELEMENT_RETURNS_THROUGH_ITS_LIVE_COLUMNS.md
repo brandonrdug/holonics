@@ -747,7 +747,9 @@ refused with the resident unchanged. The reason is the collapse's own law (`rete
 changes no retained locus's value, remainder or clock). The recording's continuing point is the recorded ring's
 trajectory under its own resonator operands and its pressure, with its element output absorbed, so a close that
 retains that ring's material leaves the point exact, and the close keeps `resident.recording` as it is. Pending
-and arrived passages, recorded ones included, carry or re-read through the close's existing separator law.
+slots, recorded ones included, carry or are refused by the close's existing separator law, and an arrived
+comparison whose diamond reads a released locus re-reads, as without a recording; the test closes with one
+pending slot, so the arrived and staged cases rest on that unchanged source.
 
 Asserted in `a_transcript_continues_to_enter_while_the_recording_is_held`:
 - after the recording binds, a second transcript passage of three labels enters whole, consuming every `ingest`
@@ -763,7 +765,7 @@ Asserted in `a_transcript_continues_to_enter_while_the_recording_is_held`:
   the deposit leaves the recording at the standalone port's state;
 - a passage into the recorded ring is refused, with the lift unchanged.
 
-The second limit stands: recorded returns still withhold the source ports and the contacts.
+The second limit (recorded returns withheld the source ports and the contacts) is removed in §5m.
 
 **What this does not claim.** J1 is the join, not supervision or usefulness. Which transcript label aligns with
 which acoustic slot is M4's chart. The audio-only held-out comparisons (R6's T, X and I) are separate controls,
@@ -831,6 +833,151 @@ only (Codex 48eb19d3).
 - The existing prior-carry tests pass. Between moves the pair is now the windows' exact sum within its slack
   (asserted on the slack, no longer on exact equality). The founding pair is zero with zero slacks.
 - Curvature below the grain is held, not read as none (`curvature_below_the_grain_is_held_not_read_as_none`).
+
+## 5m. A recorded Word returns its source ports and its contacts through the same sweep
+
+**Why.** On a recorded Word the transcript strand enters through its source ring's port `E_g` (J1, §5k), and the
+contacts carry the joined audio and text motion to the receiver. With both withheld, a recorded comparison could
+teach neither the strand's encoding nor the coupling between the two media: the paired speech/transcript reception
+had no learnable join.
+
+**The law.** The adjoint-only sweep of §5g already carries one covector backward through `T_tᵀ` to the Word's
+opening. Three more readings come from that same pass, each paired with a primal the population reads live:
+- **the opening covector.** The sweep's covector after its last transposed tick is the covector on every ring's
+  opening storage, `v̄_open`. The source ports, the pair ports and the moment are composed from it alone
+  (`reference::compose_return`'s source branch), so they need no per-tick reading;
+- **the transit ticks.** At each tick `t` whose transit can reach a station (`t + 1 + min(o_g, o_h) ≤ e_last`) the
+  population keeps the transit's executed point `[u, w, ω]`, and the sweep reads the transit's covector `r̄_t`
+  (`TickAdjoint::transits`). `reference::compose_contact` pulls them unchanged:
+  `C̄ = Σ 2 r̄(w − ω)ᵀ`, `K̄ = −h Σ r̄(u + ½hω)ᵀ`, `D̄ = −h Σ r̄ωᵀ`;
+- **the conductance covector.** At each junction step that can reach a station (`t + o_r ≤ e_last`) the population
+  keeps the executed drop `a_p − v̂` across each incident contact. The sweep reads the junction's anchor covector
+  `v̄_r(t)` (`TickAdjoint::anchors`), giving `⟨v̄_r, a_p − v̂⟩/S_r`
+  (`propagation::conductance_covector`, formal-checked). Each transit adds its own term
+  `(2h/G²)⟨r̄_t, ω_t⟩ − (2/G²)⟨ā_to − ā_from, ω_t⟩`, now one owner
+  (`propagation::transit_conductance_covector`) that the reverse sweep calls too.
+
+**What is kept** (corrected, Epime c2e439bc; the withdrawn wording said the kept primal "is not a record of the
+passage"):
+- The adjoint **operator** needs no past primal and no inverse of a tick.
+- The **contraction** with the material families consumes saved primal. `RingRun` keeps each reachable tick's
+  transit point `[u, w, ω]` and each reachable junction's drops until the return reads them backward, the same kind
+  of within-Word store as the contrast port's features (§5g).
+- Causality limits which ticks are kept, not how much: the store grows with the Word's length.
+- Nothing is kept across Words, and nothing is replayed. No tape-free or retention grade is claimed.
+- "A recorded Word has no reverse" names the old assembled reverse-Word interface; the recorded state map's
+  transpose is used.
+- An ordinary Word's return still composes its opening, transits and conductance from its reverse reading. There
+  the population's forward readings run beside it only as the test oracle's shadow (`contact_parity`); only the
+  recorded return adopts them.
+
+**Owners.**
+- `RingRun::junction` and `RingRun::advance` read the drops and transit points.
+- `RingRun::returns` reads them against the sweep.
+- `RingReturns::{opening, transits, conductance}` carry the readings, and `ExecutedTick::arrivals` hands the
+  junction's arriving waves.
+- `physical_junctions_transpose` returns the anchor covectors.
+- `port`'s recorded return fills its opening, transits and conductance from the population.
+- `port::Withheld` and `Pullback::withheld` are retired: nothing is withheld now. The recorded ring's own
+  material (its element, resonator and source port) is excluded instead: it composes no step and reaches no locus.
+
+**Acceptance (asserted).**
+- **Parity on the exact chain.** At every cycle, A's population reads the reverse reading's opening covector and
+  conductance covectors exactly (`reference::contact_parity`). Each of the 2 shared transit ticks reads the same
+  executed point and the same `r̄_t`. A = B at every cycle, and the ring landings stay 5 of 12 on both sides. The
+  oracle first caught the transit's own conductance term missing from the forward reading; the shared owner
+  closed it.
+- **The lattice chain.** The 2 shared transit ticks read the same executed point, and the split residual moves
+  both covectors at every cycle. The conductance and opening covectors differ by the split's residual. Landings,
+  material, carries and faces are unchanged.
+- **Finite differences on a recorded Word**
+  (`a_recorded_words_opening_and_contacts_return_their_finite_differences`; the element fixture, the source ring
+  recorded with an unpumped resonator, a declared covector on the stations' logits):
+  - a change `ε = 1/3` of each free ring's opening coordinate moves the pairing `⟨g, reads⟩` by exactly
+    `ε · v̄_open[k]`, with a nonzero covector;
+  - the contact's storage, stiffness and dissipation entries `(0, 1)` read `−2479134935111/(1307830544294400·m)`
+    with `m = 1, 4, 2`. With `u = w = 0` at the tick that carries them, these are `2 : ½h² : h` at `h = 1`;
+  - each difference quotient's error falls by `⌊e(2^−10)/e(2^−20)⌋ = 1024` when the step falls by `2^10`.
+- **The recorded compare** (`a_recorded_compare_deposits_its_ring_families_through_the_forward_return`). Every
+  contact returns, a channel is reached, and the recorded ring's source port is not. The deposit still publishes
+  through the recorded successor, and the recording continues on the standalone port's trajectory.
+
+**Its cost on the bank, and the declared budget** (`examples/bank_kernel.rs -- cost`, 19-198-0000, release build).
+Corrected October 12 (Epime 661659c9, e3357b13, 6967f676). The first version of this section quoted ranges from a
+few sampled slots; it is withdrawn, and its figures are kept below as corrected history.
+
+*Sampling and census, for every figure below.*
+- **Per slot.** `Resident::state_bits` counts the whole resident: the constitution, the current, the moments, the
+  pending and arrived comparisons, the recording and the charts. The receipts `contacts/*_per_slot.tsv` (gzip for
+  the utterance) keep each slot's wall time, its `deposited` phase, its state bits and its landed count, extracted
+  from the full logs. The excerpts `contacts/*_2048.txt` and `contacts/utterance_65536.txt` keep only every 64th
+  (or 1,000th) slot line.
+- **At checkpoints.** The constitution's bits (the deposit reading's `bits`) and the census by locus
+  (`carrier_bits_by_locus`) are read only every 512 slots, after that slot's deposit and any forgetting it took:
+  `contacts/*_checkpoints.txt`. No bound between checkpoints is claimed.
+- `B_Θ` bounds the constitution's bits, not `Resident::state_bits`.
+
+*The reads.*
+- **`B_Θ = 2^24`, 2,048 slots** (`cost2048_per_slot.tsv`; excerpt `unbounded_2048.txt`). The recorded resident
+  lands a contact's channel at nearly every deposit, at `2^0`, `2^-11` and `2^4`.
+  - Over every slot: state bits 3,800–392,144, rising to the last slot; times 16–58 ms; `deposited` 148–5,388 µs.
+  - Constitution bits at the checkpoints: 112,447 (slot 512), 152,395 (1,024), 255,526 (1,536).
+  - Save 125,507 bytes.
+- **The census that located the growth** (a separate 1,025-slot read at `2^24`;
+  `unbounded_census_1025_checkpoints.txt`). It places the growth in `Channel(0)`'s carried remainders: 102,236 bits
+  at slot 512 and 141,773 at 1,024. Every other locus is within a few thousand bits.
+  - The cause is the October 7 rule (`carried_entry`): a contact factor keeps its whole exact coarse remainder,
+    whose bits enter `B_Θ`, and nothing forgets that precision below the budget.
+- **The existing answer** is the budget law of October 11: past `B_Θ`, a deposit forgets precision first, at the
+  gamma fine lattice.
+- **`B_Θ = 2^16`, 2,048 slots** (`budget_65536_per_slot.tsv`).
+  - 13 precision forgettings at `Channel(0)`, none of confidence.
+  - Over every slot: state bits 3,800–70,162 (largest at slot 806); times 15–54 ms; `deposited` 100–6,091 µs
+    (largest at slot 2,034).
+  - Constitution bits at the checkpoints: 41,566, 19,729 and 22,222.
+  - Save 17,670 bytes. In the 64th-slot excerpt alone: state bits up to 66,224 (slot 768); times 41–49 ms;
+    `deposited` up to 5,190 µs (slot 384).
+  - The landed count equals the `2^24` read's at each of the 2,048 slots (4,749 in all). Equal counts do not establish
+    equal families, loci or steps, equal material values or remainders, or equal decisions and output. Precision
+    forgetting changes the latent remainders by design.
+- **`B_Θ = 2^15`, 2,048 slots** (`budget_32768_per_slot.tsv`): 52 precision forgettings, none of confidence. State
+  bits 3,800–37,439; times 15–54 ms; 4,747 landed.
+- **The whole utterance at `B_Θ = 2^16`**, 31,439 slots (`utterance_65536_per_slot.tsv.gz`; excerpt
+  `utterance_65536.txt`; checkpoints `utterance_65536_checkpoints.txt`).
+  - The projection was 31,439 × [42, 55] ms = [1,320,438, 1,729,145] ms. It completed in 1,466,006 ms wall (VmHWM
+    14,788 kB).
+  - Over every slot: times 16–58 ms; each 2,000-slot block's mean 44–47 ms; `deposited` 341–12,829 µs; state bits
+    3,800–70,567 (largest at slot 12,537).
+  - 831 precision forgettings at `Channel(0)`, none of confidence.
+  - At the 61 checkpoints the constitution's bits reach at most 64,014, and `Channel(0)`'s remainders at most 51,348.
+  - 21,651 landed; save 17,569 bytes. The 24,800 landings of §5l's run are not comparable: that resident returned no
+    contacts or source ports.
+- **Scope.** The cost read is ordinary recorded audio. Its teacher is the receiver's next perceived class, compared
+  at the previous slot (`cost_pass`), and it ingests no transcript strand. Its only source is the recorded ring,
+  whose source port is excluded. It is evidence of cost and contact-material behaviour, not of transcript
+  acquisition or useful speech.
+- [agent-inferred] **The declaration.** The budgeted cost read declares `B_Θ = 2^16` explicitly
+  (`bank_kernel cost <in> <slots> 65536`, through `joined_field_within`). It is the least measured power of two whose
+  read keeps the `2^24` read's per-slot landing counts while forgetting no confidence. `joined_field` and the
+  omitted-budget default remain `2^24`; this is not a default throughout Athena. The October 7 rule stands, and the
+  budget is the bound it named.
+
+*Corrected history (withdrawn, kept as written).*
+- "Its state bits stay between 24,333 and 45,989": read from four sampled slots.
+- "The deposit takes 1.8–2.5 ms" and "each slot takes 42–47 ms": sampled slots, refuted by the saved excerpt.
+- "The deposit's time grew from 1.3 to 4.4 ms per slot": two sampled slots.
+- "Each 2,000-slot block's … largest slot is 51–58 ms" stands. "`Channel(0)`'s remainders climb to about
+  51,000" is now the checkpoint maximum 51,348.
+- A first pair of budget reads passed `B_Θ` to the `Reference` only. The constitution kept `2^24`, nothing was
+  forgotten, and those reads are invalid. Their logs were overwritten by the valid reads and are not kept.
+
+**What this does not claim.**
+- No contact step landed in the test fixtures (the chains land element, source-port and receiving-map steps); on
+  the bank's cost read contacts land, without a transcript.
+  Learning across the join over an utterance is the one-utterance read's measurement, not a claim of this pin.
+- The conductance is a declared locus: its covector is a pullback reading, and no deposit consumes it.
+- The opening covector is the within-Word return. Delayed sensitivity across the carried opening (§5f's held
+  opening) is not added.
 
 ## 6. Lessons named
 

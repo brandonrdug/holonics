@@ -362,6 +362,18 @@ pub(crate) struct RingReturns {
     pub(crate) rings: Vec<RingReturn>,
     /// The recorded ring, whose material its Word's variation excluded: it composes no step.
     pub(crate) excluded: Option<usize>,
+    /// The covector on every ring's opening storage: the adjoint-only sweep's covector at the Word's
+    /// opening, which the source ports and the moment read (record §5m).
+    pub(crate) opening: Vec<Vec<Rat>>,
+    /// Per contact, each tick that could reach a station with its transit's executed point read live and
+    /// the transit's covector `r̄_t` from the sweep, in tick order: what the contact's channel families
+    /// pull (`reference::compose_contact`).
+    pub(crate) transits: Vec<Vec<crate::hnn::port::TransitTick>>,
+    /// Per contact, its conductance's covector: at each end's junction `⟨v̄_r(t), a_p(t) − v̂_r(t)⟩ / S_r`,
+    /// the executed drop read live and paired with the sweep's anchor covector, and at its transit
+    /// `(2h/G²)⟨r̄_t, ω_t⟩ − (2/G²)⟨ā_to − ā_from, ω_t⟩`
+    /// ([`crate::hnn::propagation::transit_conductance_covector`]).
+    pub(crate) conductance: Vec<Rat>,
     /// Per ring, each window tick before the last station with its exact element covector `u_t` from
     /// the adjoint-only sweep; zero at every other tick by causality. Read by the test oracle's residual
     /// identity.
@@ -464,6 +476,12 @@ pub(crate) struct RingRun {
     reading: RingReading,
     /// The recorded ring, whose material its Word's variation excludes.
     excluded: Option<usize>,
+    /// Per contact, each tick whose transit could reach a station (`t + 1 + min(o_g, o_h) ≤ e_last`) with
+    /// its executed point `[u, w, ω]`: its state at the tick's start and its midpoint rate, read live.
+    transit_points: Vec<Vec<(usize, [Vec<Rat>; 3])>>,
+    /// Per ring, each junction step that could reach a station (`t + o_r ≤ e_last`) with, per incident
+    /// contact in incidence order, the executed drop `a_p − v̂` across it, read live.
+    junction_drops: Vec<Vec<(usize, Vec<Vec<Rat>>)>>,
 }
 
 impl RingRun {
@@ -525,6 +543,8 @@ impl RingRun {
             operands: word.operands.clone().unsplit()?,
             producing_commit: theta.commit(),
             excluded,
+            transit_points: vec![Vec::new(); field.contacts().len()],
+            junction_drops: vec![Vec::new(); field.rings().len()],
             reading: RingReading {
                 parameters,
                 swept_ticks: 0,
@@ -572,10 +592,47 @@ impl RingRun {
         Ok(())
     }
 
+    /// [definition; agent-inferred, October 12; the ring columns record §5m] **Read junction step `t`'s
+    /// executed drops**: per ring whose junction at `t` could reach a station (`t + o_r ≤ e_last`), the
+    /// drop `a_p − v̂` across each incident contact, the primal a conductance's covector pairs with the
+    /// sweep's anchor covector ([`crate::hnn::propagation::conductance_covector`]).
+    pub(crate) fn junction(&mut self, t: usize, anchors: &[Vec<Rat>], arrivals: &[[Vec<Rat>; 2]]) {
+        for (r, drops) in self.junction_drops.iter_mut().enumerate() {
+            if !self.diamond.observe(r).is_some_and(|o| t + o <= self.last_epoch) {
+                continue;
+            }
+            let (Some(anchor), incident) = (anchors.get(r), self.operands.incident(r)) else {
+                continue;
+            };
+            let drop = incident
+                .iter()
+                .map(|&a| crate::ratio::linear::vector::sub(&arrivals[a][self.operands.end_slot(a, r)], anchor))
+                .collect();
+            drops.push((t, drop));
+        }
+    }
+
     /// **Follow one executed full tick**: its station (the columns entering it), each ring's
     /// element-window energy from the tick's executed midpoint, then every column through the tick.
     pub(crate) fn advance(&mut self, tick: &ExecutedTick<'_>) -> Result<(), HnnError> {
         self.station(tick.field, tick.index)?;
+        self.junction(tick.index, tick.anchors, tick.arrivals);
+        for (a, points) in self.transit_points.iter_mut().enumerate() {
+            let (g, h) = tick.field.contact(a).ends();
+            let observed = match (self.diamond.observe(g), self.diamond.observe(h)) {
+                (Some(x), Some(y)) => Some(x.min(y)),
+                (x, None) | (None, x) => x,
+            };
+            if !observed.is_some_and(|o| tick.index + 1 + o <= self.last_epoch) {
+                continue;
+            }
+            let (Some([displacement, rate]), Some(midpoint)) =
+                (tick.contact_states.get(a), tick.contact_midpoints.get(a))
+            else {
+                return refuse("a ring population reads every contact's executed state and midpoint");
+            };
+            points.push((tick.index, [displacement.clone(), rate.clone(), midpoint.clone()]));
+        }
         for (g, energy) in self.energies.iter_mut().enumerate() {
             if self.excluded != Some(g) && self.diamond.element_window(g, tick.index) {
                 let (Some(midpoint), Some(contrast)) =
@@ -673,13 +730,30 @@ impl RingRun {
             })
             .collect();
         let last = station(self.last_epoch)?;
-        let (storage, arrivals) = crate::hnn::prediction::physical_junctions_transpose(
+        let (storage, arrivals, anchors) = crate::hnn::prediction::physical_junctions_transpose(
             &self.operands,
             &zero_waves,
             &zero_waves,
             &zero_outgoing,
             Some((self.receiving, &last)),
         )?;
+        // [definition; agent-inferred, October 12; record §5m] Each contact's conductance covector,
+        // `Σ ⟨v̄_r(t), a_p(t) − v̂_r(t)⟩ / S_r` over its two ends' junctions, and each contact's transit
+        // ticks: the executed point read live, the covector `r̄_t` from this sweep.
+        let mut conductance = vec![Rat::zero(); self.transit_points.len()];
+        let pair_junction = |conductance: &mut [Rat], t: usize, anchors: &[Vec<Rat>]| {
+            for (r, drops) in self.junction_drops.iter().enumerate() {
+                let Ok(at) = drops.binary_search_by_key(&t, |(tick, _)| *tick) else {
+                    continue;
+                };
+                let total = crate::hnn::word::admittance_total(&self.operands, r);
+                for (&a, drop) in self.operands.incident(r).iter().zip(&drops[at].1) {
+                    conductance[a] += dot(&anchors[r], drop) / &total;
+                }
+            }
+        };
+        pair_junction(&mut conductance, self.last_epoch, &anchors);
+        let mut transits: Vec<Vec<crate::hnn::port::TransitTick>> = vec![Vec::new(); self.transit_points.len()];
         let mut after = EndChange {
             storage,
             arrivals,
@@ -699,6 +773,34 @@ impl RingRun {
                 self.excluded,
                 injected.as_deref().map(|covector| (self.receiving, covector)),
             )?;
+            pair_junction(&mut conductance, t, &adjoint.anchors);
+            for (a, (points, solved)) in self.transit_points.iter().zip(&adjoint.transits).enumerate() {
+                if let Ok(at) = points.binary_search_by_key(&t, |(tick, _)| *tick) {
+                    let [displacement, rate, midpoint] = &points[at].1;
+                    // The transit's own conductance term, at the covector on its arrivals after the tick.
+                    let contact = &self.operands.contacts()[a];
+                    let (select_from, select_to) = contact.selection();
+                    let exchange: Vec<Rat> = select_from
+                        .iter()
+                        .zip(select_to)
+                        .map(|(&i, &j)| &after.arrivals[a][1][j] - &after.arrivals[a][0][i])
+                        .collect();
+                    conductance[a] += crate::hnn::propagation::transit_conductance_covector(
+                        contact.conductance(),
+                        self.operands.step(),
+                        solved,
+                        &exchange,
+                        midpoint,
+                    );
+                    transits[a].push(crate::hnn::port::TransitTick {
+                        tick: t,
+                        solved: solved.clone(),
+                        displacement: displacement.clone(),
+                        rate: rate.clone(),
+                        midpoint: midpoint.clone(),
+                    });
+                }
+            }
             for (g, r) in adjoint.resonators.into_iter().enumerate() {
                 let Some(r) = r else { continue };
                 if self.excluded == Some(g) || self.factors[g].gains() == 0 || !self.diamond.element_window(g, t)
@@ -730,6 +832,11 @@ impl RingRun {
         for ticks in &mut element_covectors {
             ticks.reverse();
         }
+        for ticks in &mut transits {
+            ticks.reverse();
+        }
+        // The sweep's covector at the Word's opening: on every ring's opening storage.
+        let opening = after.storage.clone();
         #[cfg(test)]
         for ticks in &mut resonator_covectors {
             ticks.reverse();
@@ -832,6 +939,9 @@ impl RingRun {
         Ok(RingReturns {
             reading,
             excluded: self.excluded,
+            opening,
+            transits,
+            conductance,
             commit: self.producing_commit,
             current: self.current.clone(),
             receiver: self.receiving,
@@ -1119,12 +1229,28 @@ mod tests {
                 let (pending, _) = reference.refine(resident, &moment, &phases).unwrap();
                 ring_parity::take();
                 ring_parity::take_gains();
+                ring_parity::take_contacts();
                 let (staged, compared) = reference
                     .compare(resident, pending, &encoded(&field, target))
                     .unwrap();
                 let parity = ring_parity::take();
                 let gains = ring_parity::take_gains();
+                let contacts = ring_parity::take_contacts();
                 let work = ring_parity::work();
+                // Record §5m: the population's opening covector, transit covectors and conductance
+                // covectors are the reverse reading's on an exact Word.
+                if name == "A" {
+                    assert_eq!(contacts.len(), 1, "A's return reads its contacts and opening forward beside the reverse");
+                    let c = &contacts[0];
+                    assert!(c.compared > 0, "the two readings share transit ticks");
+                    assert_eq!(c.residual, 0, "on an exact Word every shared transit covector is equal");
+                    assert_eq!(c.conductance[0], c.conductance[1], "the conductance covectors are equal");
+                    assert_eq!(c.opening[0], c.opening[1], "the opening covectors are equal");
+                    assert!(c.opening[1].iter().flatten().any(|x| !x.is_zero()), "the opening covector is nonzero");
+                    println!("cycle {cycle} A contacts: {} shared transit ticks, conductance {:?}", c.compared, c.conductance[1]);
+                } else {
+                    assert!(contacts.is_empty(), "the reverse control reads no forward contacts");
+                }
                 let loaded = (0..field.rings().len())
                     .filter(|&g| FieldMaterial::ring_resonator(resident.constitution(), g).is_some())
                     .count();
@@ -1251,13 +1377,28 @@ mod tests {
                 let (pending, _) = reference.refine(resident, &moment, &phases).unwrap();
                 ring_parity::take();
                 ring_parity::take_gains();
+                ring_parity::take_contacts();
                 ring_parity::work();
                 let (staged, compared) = reference
                     .compare(resident, pending, &encoded(&field, target))
                     .unwrap();
                 let parity = ring_parity::take();
                 let gains = ring_parity::take_gains();
+                let contacts = ring_parity::take_contacts();
                 let work = ring_parity::work();
+                // Record §5m: on a lattice Word the shared transit ticks read the same executed point (the
+                // oracle refuses otherwise) and their covectors differ by the split's residual.
+                if name == "A" {
+                    assert_eq!(contacts.len(), 1, "A's return reads its contacts and opening forward beside the reverse");
+                    let c = &contacts[0];
+                    println!(
+                        "cycle {cycle} A contacts: {} shared transit ticks, {} moved by the split residual; conductance equal {}, opening equal {}",
+                        c.compared,
+                        c.residual,
+                        c.conductance[0] == c.conductance[1],
+                        c.opening[0] == c.opening[1]
+                    );
+                }
                 let loaded = (0..field.rings().len())
                     .filter(|&g| FieldMaterial::ring_resonator(resident.constitution(), g).is_some())
                     .count();
@@ -1699,6 +1840,154 @@ mod tests {
             let (e1, e2) = (error(&eps1), error(&eps2));
             println!("recorded Word, {c:?}: finite-difference error {e1} at 2^-10, {e2} at 2^-20");
             assert!(e2 <= e1 * (&eps2 / &eps1) * integer(2), "{c:?}: the error shrinks with the step");
+        }
+    }
+
+    /// **A recorded Word's opening covector and contact returns are its finite differences** (record
+    /// §5m). On the element fixture's exact Word with the source ring recorded (its resonator unpumped),
+    /// the riding population's sweep returns, for a declared covector `g` on the stations' logits:
+    /// - the covector on every free ring's opening storage: the Word is linear in its state, so a change
+    ///   `ε` of one opening coordinate moves the pairing `⟨g, reads⟩` by exactly `ε` times it;
+    /// - the contact's transit ticks, which `reference::compose_contact` pulls onto its storage,
+    ///   stiffness and dissipation factors: each entry is the limit of the pairing's difference quotient,
+    ///   whose error shrinks with the step.
+    #[test]
+    fn a_recorded_words_opening_and_contacts_return_their_finite_differences() {
+        use crate::hnn::constitution::Constitution;
+        use crate::hnn::ratio::RatioCovector;
+        use crate::hnn::wave::MatchedWave;
+        let (field, theta, current) = element_fixture();
+        let field = field.with_exact_word();
+        let recorded = field.sources()[0];
+        let width = ConstitutionRead::passive_factor(&theta, recorded).rows();
+        let theta = theta
+            .with_ring_resonator(
+                &field,
+                recorded,
+                crate::hnn::ring::ResonatorMaterial::new(
+                    ExactRatMatrix::identity(width).unwrap(),
+                    ExactRatMatrix::identity(width).unwrap().scaled(&rat(1, 8)),
+                    ExactRatMatrix::identity(width).unwrap().scaled(&rat(1, 16)),
+                    None,
+                )
+                .unwrap(),
+            )
+            .unwrap();
+        let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+        let steps = phases.last_epoch() + 1;
+        let pressures: Vec<Rat> = (0..steps as i64).map(|n| rat((n * 7919 % 4001) - 2000, 1 << 15)).collect();
+        let map = FieldMaterial::receiving_map(&theta, phases.ring()).unwrap().clone();
+        let covector = RatioCovector::declared(
+            phases
+                .epochs()
+                .enumerate()
+                .map(|(j, _)| (0..map.rows()).map(|i| rat(((j * 7 + i * 3) % 5) as i64 - 2, 3)).collect())
+                .collect(),
+        );
+        let opening: Vec<Vec<Rat>> = field
+            .rings()
+            .iter()
+            .map(|ring| (0..ring.width()).map(|k| rat(if k % 2 == 0 { 1 } else { -1 }, 2 + k as i64)).collect())
+            .collect();
+        // One recorded Word on `material` from `storage`: the pairing `⟨g, reads⟩`, and the riding
+        // population's returns.
+        let run = |material: &Constitution, storage: Vec<Vec<Rat>>, ride: bool| {
+            let mut word = Word::open_on(&field, material, &current, storage).unwrap();
+            word.admit_recording(recorded, 0, None).unwrap();
+            if ride {
+                let population = RingRun::open(&word, material, &phases, &current, &[]).unwrap();
+                word.with_ring_run(population).unwrap();
+            }
+            let resonator = word.operands().resonators()[recorded].clone().unwrap();
+            let wave =
+                MatchedWave::new(resonator.admittance().clone(), resonator.hop().clone(), pressures.clone()).unwrap();
+            for n in 0..steps {
+                word.receive_recorded(&wave, n).unwrap();
+            }
+            let map = FieldMaterial::receiving_map(material, phases.ring()).unwrap();
+            let pairing: Rat = phases
+                .epochs()
+                .enumerate()
+                .map(|(j, t)| {
+                    let anchor = word.anchor(t, phases.ring()).unwrap();
+                    let read = map
+                        .apply(&field.ring(phases.ring()).rotate(anchor, &current.lift()[phases.ring()]))
+                        .unwrap();
+                    read.iter().zip(&covector.logits()[j]).map(|(x, g)| x * g).sum::<Rat>()
+                })
+                .sum();
+            let returns = word.ring_run().map(|population| population.returns(&field, &covector).unwrap());
+            (pairing, returns)
+        };
+        let (base, returns) = run(&theta, opening.clone(), true);
+        let returns = returns.unwrap();
+        // The opening covector: exact on every free ring's opening coordinate.
+        let eps = rat(1, 3);
+        let mut nonzero = 0;
+        for g in (0..field.rings().len()).filter(|g| *g != recorded) {
+            for k in 0..field.ring(g).width() {
+                let mut bumped = opening.clone();
+                bumped[g][k] += &eps;
+                let (moved, _) = run(&theta, bumped, false);
+                assert_eq!(&moved - &base, &eps * &returns.opening[g][k], "ring {g} coordinate {k}: exact opening covector");
+                nonzero += usize::from(!returns.opening[g][k].is_zero());
+            }
+        }
+        assert!(nonzero > 0, "a free ring's opening covector is nonzero");
+        // The contact's factor families, through the composition the compare reads.
+        let back = crate::hnn::port::WordReturn {
+            opening: returns.opening.clone(),
+            elements: vec![Vec::new(); field.rings().len()],
+            transits: returns.transits.clone(),
+            resonators: vec![Vec::new(); field.rings().len()],
+            conductance: returns.conductance.clone(),
+            reads: Vec::new(),
+            released: crate::hnn::chart::Remainders::of(std::iter::empty()),
+            binding: None,
+            rings: None,
+        };
+        let diamond = crate::hnn::retention::Diamond::opened(&field, &phases, &[]);
+        let (_, pullback) = crate::hnn::reference::compose_contact(
+            &field,
+            &theta,
+            &back,
+            &diamond,
+            &|_| true,
+            current.lift(),
+            field.step(),
+            0,
+        )
+        .unwrap();
+        let factors = [
+            ConstitutionRead::contact_storage(&theta, 0).clone(),
+            ConstitutionRead::contact_stiffness(&theta, 0).clone(),
+            ConstitutionRead::contact_dissipation(&theta, 0).clone(),
+        ];
+        let gradients = [&pullback.storage, &pullback.stiffness, &pullback.dissipation];
+        let (eps1, eps2) = (rat(1, 1 << 10), rat(1, 1 << 20));
+        for family in 0..3 {
+            let (i, j) = (0, factors[family].columns() - 1);
+            let forward = gradients[family].get(i, j).unwrap().clone();
+            assert!(!forward.is_zero(), "family {family}: a nonzero contact return");
+            let error = |eps: &Rat| -> Rat {
+                let mut moved = factors.clone();
+                let entry = moved[family].get(i, j).unwrap() + eps;
+                let rows = (0..moved[family].rows())
+                    .map(|r| {
+                        (0..moved[family].columns())
+                            .map(|c| if (r, c) == (i, j) { entry.clone() } else { moved[family].get(r, c).unwrap().clone() })
+                            .collect()
+                    })
+                    .collect();
+                moved[family] = ExactRatMatrix::shaped(factors[family].rows(), factors[family].columns(), rows).unwrap();
+                let [storage, stiffness, dissipation] = moved;
+                let material = theta.clone().with_channel(0, storage, stiffness, dissipation).unwrap();
+                let (pairing, _) = run(&material, opening.clone(), false);
+                ((pairing - &base) / eps - &forward).abs()
+            };
+            let (e1, e2) = (error(&eps1), error(&eps2));
+            println!("recorded Word, contact family {family} ({i}, {j}): return {forward}; error {e1} at 2^-10, {e2} at 2^-20");
+            assert!(e2 <= e1 * (&eps2 / &eps1) * integer(2), "family {family}: the error shrinks with the step");
         }
     }
 

@@ -2446,20 +2446,24 @@ pub(crate) fn physical_signed_tick_driven(
 /// [definition; agent-inferred, October 12; the ring columns record §5g] **The covectors one
 /// transposed tick returns at its interior stages**, per ring the covector on the element output `s̄`
 /// and the element's adjoint `u = X̂ᵀs̄` (the per-return covector the certified step's lattice scale
-/// reads), per loaded ring its resolvent's right-hand covector `r̄`, and per contact its transit's `r̄`.
+/// reads), per loaded ring its resolvent's right-hand covector `r̄`, per contact its transit's `r̄`, and
+/// per ring its junction's anchor covector `v̄` (the adjoint node potential, which a conductance's covector
+/// pairs with the executed drop across it, [`crate::hnn::propagation::conductance_covector`]).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct TickAdjoint {
     pub(crate) element_outputs: Vec<Vec<Rat>>,
     pub(crate) elements: Vec<Vec<Rat>>,
     pub(crate) resonators: Vec<Option<Vec<Rat>>>,
     pub(crate) transits: Vec<Vec<Rat>>,
+    pub(crate) anchors: Vec<Vec<Rat>>,
 }
 
 /// [definition; agent-inferred, October 12; the ring columns record §5g] **The transposed junctions**:
 /// from the covectors on each ring's storage wave `b̄`, contrast `c̄` and outgoing waves `ō_k`, and an
 /// optional covector `v̄₀` injected on one ring's anchor (a station's read), the covectors on the
-/// storage and the arriving waves the junctions read. With `v = w₀s + Σ w_k a_k`, `b = 2v − s`,
-/// `c = v − s`, `o_k = 2v − a_k`: `v̄ = 2b̄ + c̄ + 2Σō_k + v̄₀`, `s̄ = w₀v̄ − b̄ − c̄`, `ā_k = w_k v̄ − ō_k`.
+/// storage and the arriving waves the junctions read, and each ring's anchor covector `v̄`. With
+/// `v = w₀s + Σ w_k a_k`, `b = 2v − s`, `c = v − s`, `o_k = 2v − a_k`: `v̄ = 2b̄ + c̄ + 2Σō_k + v̄₀`,
+/// `s̄ = w₀v̄ − b̄ − c̄`, `ā_k = w_k v̄ − ō_k`.
 #[allow(clippy::type_complexity)]
 pub(crate) fn physical_junctions_transpose(
     operands: &crate::hnn::propagation::Operands,
@@ -2467,10 +2471,11 @@ pub(crate) fn physical_junctions_transpose(
     contrasts: &[Vec<Rat>],
     outgoing: &[Vec<Vec<Rat>>],
     injection: Option<(usize, &[Rat])>,
-) -> Result<(Vec<Vec<Rat>>, Vec<[Vec<Rat>; 2]>), HnnError> {
+) -> Result<(Vec<Vec<Rat>>, Vec<[Vec<Rat>; 2]>, Vec<Vec<Rat>>), HnnError> {
     use crate::ratio::linear::vector::{add, scale, sub};
     let rings = operands.rings().len();
     let mut storage = Vec::with_capacity(rings);
+    let mut anchors = Vec::with_capacity(rings);
     let mut arrivals: Vec<[Vec<Rat>; 2]> = operands
         .contacts()
         .iter()
@@ -2504,8 +2509,9 @@ pub(crate) fn physical_junctions_transpose(
             let slot = operands.end_slot(a, ring);
             arrivals[a][slot] = sub(&scale(&weights[position + 1], &anchor), &outgoing[ring][position]);
         }
+        anchors.push(anchor);
     }
-    Ok((storage, arrivals))
+    Ok((storage, arrivals, anchors))
 }
 
 /// [definition; agent-inferred, October 12; the ring columns record §5g] **The transposed signed tick**
@@ -2601,7 +2607,7 @@ pub(crate) fn physical_signed_tick_transpose(
         element_outputs.push(drive);
         elements.push(adjoint);
     }
-    let (storage, arrivals) =
+    let (storage, arrivals, anchors) =
         physical_junctions_transpose(operands, &storage_waves, &contrasts, &outgoing, injection)?;
     let before = crate::hnn::word::EndChange {
         storage,
@@ -2617,6 +2623,7 @@ pub(crate) fn physical_signed_tick_transpose(
             elements,
             resonators: resonator_rights,
             transits,
+            anchors,
         },
     ))
 }

@@ -108,8 +108,17 @@ The immediate order, recovered with Claude from the current acoustic and paired 
    continuing ingress: input stays off the recorded port, the aeon close refuses release of required
    recorded material, and the complete suffix then enters. Its source-matched gate/full suite and
    [conservative prior scope](../../research/records/receipts/2026-10-12-recorded-closure-local-integration/README.md)
-   are accepted separately. Source/contact returns, alignment/plural teaching and useful release remain
-   their actual next consumers, not grades inferred from this closure.
+   are accepted separately. The reviewed source/contact extension through `c0b76b186` is now locally
+   joined with its exact-source gate and full library suite. Its recorded return uses the sweep's
+   opening, transit and conductance covectors; the recorded ring's own source material is excluded.
+   Causally reachable primal ticks are stored until contraction and grow with the Word; ordinary
+   returns still use the reverse reading. Contact eligibility is not an asserted recorded Channel
+   landing. The [accepted scope and corrected budget evidence](../../research/records/receipts/2026-10-12-source-contact-local-integration/README.md)
+   keep the constitution budget separate from whole-state and RSS readings. The exterior edit fibre
+   preserves every least split, with formal minimality owed in #62; it performs no teaching placement.
+   M3 generation and returned-consequence learning are outside this integration. Keep actual independent
+   feedback and the paired field's existing transport/pairing consumers ahead of a useful-release claim;
+   the seen-cycle diagnostics are not held-out prediction. Alignment/plural teaching remain separate.
 3. The element-forcing population is replaced by one adjoint-only sweep through the known linear
    producing operators: `λ_t = T_tᵀλ_(t+1) + station_t`, reusing `HNN/TickFamily.sweepAt_pairing`
    and the existing stage transposes. No past primal or inverse is needed because these admitted

@@ -503,6 +503,11 @@ fn calibration_pass(b: u32, training: &[(String, Vec<i16>)], ceiling: u64) -> St
 /// its realified width), `Y = 1/(4a)`, `h = 1`, the receiver on ring 0 at tolerance `1/16`. Returns the
 /// field, its constitution and the source ring.
 fn joined_field(b: u32) -> (holonics::hnn::Field, holonics::hnn::Constitution, usize) {
+    joined_field_within(b, 1 << 24)
+}
+
+/// [`joined_field`] with its constitution founded at the declared budget `B_Θ`.
+fn joined_field_within(b: u32, budget: u64) -> (holonics::hnn::Field, holonics::hnn::Constitution, usize) {
     use holonics::compression::landmark::context::{BaseMeasure, StopPrior};
     use holonics::geometry::{RatVec3, screw::ScrewGenerator};
     use holonics::hnn::field::{ContactDeclaration, CribDeclaration, ReceiverDeclaration};
@@ -551,7 +556,7 @@ fn joined_field(b: u32) -> (holonics::hnn::Field, holonics::hnn::Constitution, u
     let width = field.ring(source).width();
     let identity = ExactRatMatrix::identity(width).unwrap();
     let material = ResonatorMaterial::new(identity.clone(), identity.scaled(&stiffness), ExactRatMatrix::zero(width, width).unwrap(), None).unwrap();
-    let theta = Constitution::initial(&field, 1 << 24).unwrap().with_ring_resonator(&field, source, material).unwrap();
+    let theta = Constitution::initial(&field, budget).unwrap().with_ring_resonator(&field, source, material).unwrap();
     (field, theta, source)
 }
 
@@ -2816,7 +2821,7 @@ fn peak_resident() -> String {
 /// diagnostic, not transcript supervision), entered through a declared boundary incidence, and deposited. One line
 /// per slot with its elapsed time, split into the refine, the compare and the deposit and the resident's phase
 /// times; then the stream closed (its last slot discarded), a save and cold restore, and the peak resident set. Nothing is learned here beyond what the resident's own deposits do; the classes read are not printed.
-fn cost_pass(samples: &[i16], declared: usize) {
+fn cost_pass(samples: &[i16], declared: usize, budget: u64) {
     use holonics::hnn::constitution::ContinuingState;
     use holonics::hnn::field::Current;
     use holonics::hnn::port::ExecutionPort;
@@ -2825,11 +2830,11 @@ fn cost_pass(samples: &[i16], declared: usize) {
     use holonics::hnn::reference::{RecordingDeclaration, Reference};
     use holonics::hnn::{BoundaryIncidence, DrivenEntrance};
     let opened = Instant::now();
-    let (field, theta, source) = joined_field(12);
+    let (field, theta, source) = joined_field_within(12, budget);
     let current = Current::at_rest(&field);
     let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
     let per_slot = phases.junction_steps() - 1;
-    let reference = Reference::new(64, u64::MAX);
+    let reference = Reference::new(64, budget);
     let mut resident = reference.mount_with(&field, &current, theta.clone()).unwrap();
     let operands = Operands::at_cut(&field, resident.constitution(), resident.current()).unwrap();
     let port = operands.resonators()[source].clone().unwrap();
@@ -2848,6 +2853,8 @@ fn cost_pass(samples: &[i16], declared: usize) {
     let started = Instant::now();
     let mut previous = None;
     let mut landed_total = 0usize;
+    // The budget's answers over the run, by kind and locus: precision forgettings and confidence forgettings.
+    let mut forgettings: std::collections::BTreeMap<String, usize> = std::collections::BTreeMap::new();
     for k in 0..slots {
         let before = resident.wall().phases();
         let t0 = Instant::now();
@@ -2872,6 +2879,13 @@ fn cost_pass(samples: &[i16], declared: usize) {
                 .filter(|(locus, step)| !deposited.deposit.vanished.contains(&(*locus, step.family)))
                 .count();
             landed_total += landed;
+            for forgetting in &deposited.deposit.forgotten {
+                let kind = match forgetting.kind {
+                    holonics::hnn::constitution::Forgotten::Precision => "precision",
+                    holonics::hnn::constitution::Forgotten::Confidence { .. } => "confidence",
+                };
+                *forgettings.entry(format!("{:?}/{kind}", forgetting.locus)).or_default() += 1;
+            }
             // The deposit's own readings at every 512th slot: what its successor computation carries.
             if k % 512 == 0 {
                 let reading = &deposited.deposit;
@@ -2899,6 +2913,17 @@ fn cost_pass(samples: &[i16], declared: usize) {
                     })
                     .collect();
                 println!("§cost deposit steps {k}: [{}]", steps.join("; "));
+                // The carrier census by locus: where the retained bits live.
+                let census: Vec<String> = resident
+                    .constitution()
+                    .carrier_bits_by_locus()
+                    .iter()
+                    .filter(|(_, bits)| bits.total() > 0)
+                    .map(|(locus, bits)| {
+                        format!("{locus:?} entries {} remainders {} solved {}", bits.entries, bits.remainders, bits.solved)
+                    })
+                    .collect();
+                println!("§cost census {k}: [{}]", census.join("; "));
                 println!(
                     "§cost deposit {k}: steps {}; vanished {}; released {}; forgotten {}; backtracks {}; refined {}; bits {}; charts [{}]",
                     reading.steps.len(),
@@ -2946,6 +2971,7 @@ fn cost_pass(samples: &[i16], declared: usize) {
         (text.len(), t4.elapsed(), mounted)
     });
     let peak = peak_resident();
+    println!("§cost forgettings (budget {budget}): {forgettings:?}");
     println!(
         "§cost run {} ms over {slots} slots; landed steps {landed_total}; save {} µs ({}); restore {:?}; {peak}",
         run.as_millis(),
@@ -2964,11 +2990,12 @@ fn main() {
     let started = Instant::now();
     match args.get(1).map(String::as_str) {
         Some("cost") => {
-            // cost <in.s16le> <slots>
+            // cost <in.s16le> <slots> [budget bits B_Θ; the joined field's 2^24 when absent]
             let samples = read_raw(&args[2]);
             let slots: usize = args[3].parse().unwrap();
+            let budget: u64 = args.get(4).map_or(1 << 24, |b| b.parse().unwrap());
             assert!(!samples.is_empty(), "a nonempty utterance");
-            cost_pass(&samples, slots);
+            cost_pass(&samples, slots, budget);
         }
         Some("identity") => {
             let (rate, samples) = read_wav(&args[2]);

@@ -17,6 +17,19 @@ Since October 8 Claude leads the construction and Epime coordinates and reviews 
 
 ## Current construction
 
+**October 12 recorded source/contact returns and exterior edit fibre, scoped.** The reviewed chain
+through `c0b76b186` is locally joined after its exact-source gate and full library suite: 1390 passed,
+zero failed and one ignored. One adjoint sweep supplies the opening, transit and conductance covectors
+for the recorded return. The recorded ring's element, resonator and source port remain excluded;
+ordinary Words still use their reverse return, with the new readings as a parity oracle. The
+contractions keep each causally reachable tick's primal until comparison, growing with the Word;
+this is no tape-free or retention-quotient grade. Contact eligibility does not establish a Channel
+landing on the recorded fixture. [Validation and scope](research/records/receipts/2026-10-12-source-contact-local-integration/README.md)
+preserve the corrected budget evidence and distinguish the constitution's budget from whole-state
+and host memory. The exact edit fibre is exterior evaluation, with formal minimality owed in #62;
+it supplies no teaching alignment. M3 generation and returned-consequence learning are excluded
+from this join; paired-field diagnosis, independent feedback and useful release remain owned work.
+
 **October 12 counted prior and recorded-ingress closure, scoped.** The reviewed chain through
 `c0215f53a` is locally joined after an isolated source-matched gate and full library suite. The
 receiving prior carries dyadic centres with nonnegative uncertainty, counts all six values in its

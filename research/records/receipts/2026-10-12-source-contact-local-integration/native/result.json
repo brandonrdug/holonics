@@ -1,0 +1,87 @@
+{
+  "grade": "PASS: exact-source host gate and full library suite",
+  "source_commit": "c0b76b186acceccd2ec0991e24e8f0e8d4f8fef7",
+  "source_tree": "f723cc81055b107aa4bb2714b0ba8f644b4ee129",
+  "crates_tree": "d2be4ad6f9fabf638f274298682ed62eb24dbaec",
+  "holonics_tree": "d2cd22e964c1927e1914970fe5e7662641861706",
+  "lean_tree": "da9220d03d0b48bdc5a3ea490bc8e68c629531f7",
+  "commands": [
+    "timeout 600 bash tools/gate.sh",
+    "timeout 1200 cargo test -p holonics --lib -j 5 -- --test-threads=4"
+  ],
+  "rayon_threads": 4,
+  "run_sh_sha256": "1323a5e1328ce4b4de323c020847fe620404cce744c33e7eea4ad2e59f8b5cbc",
+  "start_utc": "2026-10-12T11:43:24Z",
+  "end_utc": "2026-10-12T11:56:14Z",
+  "gate_exit": 0,
+  "gate_wall_ms": 62753,
+  "suite_exit": 0,
+  "suite_wall_ms": 707279,
+  "passed": 1390,
+  "failed": 0,
+  "ignored": 1,
+  "stage_wall_ms": 770032,
+  "prior_measured_projection_ms": 765856,
+  "fixed_guard_ms": 1800000,
+  "measured_to_prior_projection": {
+    "numerator": 770032,
+    "denominator": 765856,
+    "quotient": 1,
+    "remainder_ms": 4176
+  },
+  "service_runtime_ms_at_reported_grain": 770066,
+  "final_service_cpu_ms_at_reported_grain": 4195822,
+  "expected_reservation_bytes": 4294967296,
+  "enforced_ceiling_bytes": 8589934592,
+  "swap_ceiling_bytes": 0,
+  "exact_last_active_sample": {
+    "utc": "2026-10-12T11:56:13Z",
+    "memory_peak_so_far_bytes": 4065538048,
+    "cpu_ns_so_far": 4194752995000
+  },
+  "exact_terminal_memory_peak_or_rss_available": false,
+  "resource_limit": "The unit was collected after exit; the last active sample is a lower bound, and the final memory summary is rounded. No exact terminal byte peak or process RSS is inferred.",
+  "limits_raised": false,
+  "clean_isolated_source_after_run": true,
+  "native_lease_released": true,
+  "full_receipt_forward_preserved_once": true,
+  "private_raw_receipt_files": {
+    "COMMAND_SHA256": {
+      "sha256": "6f4b8e0967465560011558c5f1be04008c8f2454ec50fe8877c95825226ac254",
+      "bytes": 89
+    },
+    "SHA256SUMS": {
+      "sha256": "b7588e994c7e6bd2fdc7740ce47d836538e1cb1592af0b5510fcd26ed38342bb",
+      "bytes": 536
+    },
+    "gate.log": {
+      "sha256": "0bea1a44aed3508cb19454923bb7c4b6f0d64146712c9857d80f592605a8220a",
+      "bytes": 1265399
+    },
+    "run.err": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "run.out": {
+      "sha256": "29b300aa00587a67c6cd355f8adb802993a861cbc7fa917b1ce964a5c1ea1953",
+      "bytes": 439
+    },
+    "run.sh": {
+      "sha256": "1323a5e1328ce4b4de323c020847fe620404cce744c33e7eea4ad2e59f8b5cbc",
+      "bytes": 730
+    },
+    "service.txt": {
+      "sha256": "51321a9580763bf7e56e72513db779dc7a0c233222c07211e1abf60b1306eb8f",
+      "bytes": 303
+    },
+    "suite.log": {
+      "sha256": "9d0b8aa3728d7dc867fec7b44a5b77d777b4bf877435bd5522d50d83785f3652",
+      "bytes": 133019
+    },
+    "unit_properties.txt": {
+      "sha256": "35a083cc6613c9b39694d7ebb3c74420d87b3585c08b32c6d3d7bf5966064611",
+      "bytes": 9703
+    }
+  },
+  "scope": "Host source/contact returns and exterior edit-fibre only. No M3, returned-consequence, alignment, useful/unseen prediction, GPU or retention-quotient acceptance."
+}

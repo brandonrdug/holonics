@@ -294,3 +294,40 @@ A creep of about 3 ms per slot over 6,144 slots remains outside `deposited`. Its
 
 The Lean lemmas of `2af27353d` were formal-checked by the sole validator (owner, HNN and Framework imports, standard axioms
 only; Codex 48eb19d3). No Lean changes in this follow-up.
+
+## The recorded return's source ports and contacts (record §5m)
+
+| Read | Deadline | Measured | Result |
+|---|---|---|---|
+| ring population and recording modules (`contacts/modules.txt`) | 1,500 s | test time 28.57 s | 21 passed. The first run of this read failed the exact chain's conductance parity, because the forward reading lacked the transit's own term; one owner now serves both sweeps |
+| the chain and finite-difference readings, `--nocapture` (`contacts/readings.txt`) | 600 s | 41,745 ms wall; test time 34.57 s | exact chain: opening, transit and conductance covectors equal at every cycle; lattice: 2 transit ticks moved by the split residual per cycle; finite differences: each contact family's error ratio `⌊e(2^−10)/e(2^−20)⌋ = 1024` |
+| gate 1 (`contacts/gate_tail.txt`) | 1,800 s | check 4,182 ms, lints 19,131 ms, doctests 21,504 ms | ok |
+
+These are development reads, and the full suite was not run at this pin. The sole validator owns the seal.
+
+The cost reads on the bank (19-198-0000, 2,048 slots, release build, `bank_kernel cost <in> 2048 [B_Θ]`; every 64th
+slot line kept). The projection for each was 2,048 × [42, 55] ms = [86,016, 112,640] ms.
+
+| Read | Measured | Result |
+|---|---|---|
+| `contacts/unbounded_2048.txt` (`B_Θ = 2^24`) | 94,235 ms; VmHWM 15,520 kB | 4,749 landed; state bits 392,144 at slot 2,047, growing; save 125,507 bytes |
+| `contacts/budget_65536_2048.txt` | 92,480 ms; VmHWM 14,028 kB | 13 precision forgettings at `Channel(0)`, 0 confidence; 4,749 landed; state bits ≤ 45,989; save 17,670 bytes |
+| `contacts/budget_32768_2048.txt` | 92,976 ms; VmHWM 13,824 kB | 52 precision forgettings, 0 confidence; 4,747 landed; save 17,664 bytes |
+
+A first pair of budget reads passed the budget to the `Reference` only. Its constitution kept the joined field's
+`2^24`, so neither read forgot anything; that pair is superseded and not kept. The receiver edit fibre's module
+read: 1 passed (14,641 strand pairs against direct enumeration). Gate 1: ok (check 12,005 ms, lints 18,704 ms,
+doctests 14,616 ms).
+
+| Read | Projection | Measured | Result |
+|---|---|---|---|
+| the whole utterance at `B_Θ = 2^16` (`contacts/utterance_65536.txt`, 1,000-slot checkpoints) | 31,439 × [42, 55] ms = [1,320,438, 1,729,145] ms; outer budget 3,600 s | 1,466,006 ms wall; VmHWM 14,788 kB | complete. 2,000-slot block means are 44–47 ms, and their largest slots 51–58 ms. 831 precision forgettings at `Channel(0)`, 0 confidence; 21,651 landed; save 17,569 bytes, restore 3,998 µs. The ratio of measured to projected midpoint is 1,466,006 / 1,524,792 |
+
+## Evidence correction for the budget reads (Epime 661659c9, e3357b13, 6967f676)
+
+The earlier rows above for the 2,048-slot budget reads and the whole utterance quoted sampled slots. Record §5m now
+states every range with its sampling. The per-slot tables are extracted unchanged from the full logs:
+`contacts/{cost2048,budget_65536,budget_32768}_per_slot.tsv` and `contacts/utterance_65536_per_slot.tsv.gz`, with
+columns slot, ms, `deposited` µs, state bits and landed. The checkpoint readings are in
+`contacts/*_checkpoints.txt`. The full logs' SHA-256 prefixes are `ce100f6e69ccb517` (`2^24`), `323d1099dfbfc7fa`
+(`2^16`) and `b733acecadb4433d` (`2^15`). This correction changes no Rust; it is not a new read.
