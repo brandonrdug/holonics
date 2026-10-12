@@ -95,24 +95,31 @@ c′_a = root_ceiling(κ²_a ‖g‖²) ≥ c_a
 `‖g‖²` is the covector's exact squared length over the compared stations. `‖R‖₂` is the producing receiving
 map's certified spectral norm, `ceiling(spectral_norm(R))`, as the deposit reads it.
 
-**The opening dual is the transposed opening response.** `μ_open = Σ_j G_jᵀ g_j`, with `G_j` the map from the
-opening state, in the wave chart, to station `j`'s logits:
+**The opening dual is read forward, not bounded (pin 2a′).** A first version bounded it by the transposed
+opening gain (`d′ = ⌈√(n‖R‖²Σw²Σ_jΠ_(k<T_j)γ_k‖g‖²)⌉`). On the held fixture that ceiling stood
+104158514126209640172075/19915806052122099712 times the reverse value, in `[2^12, 2^13)`. The continuing
+test then landed 4 factor families over three publications, against 6 under the reverse metric. That was a
+sound bound that weakened useful deposition: a failed improvement, and the next loop's subject.
 
-```text
-‖G_j x‖² ≤ ‖R‖₂² · Σ_w w² · Π_(k<T_j) γ_k · ‖x‖²            (span_transport_compose)
-‖μ_open‖₂² ≤ (Σ_j ‖R‖₂² Σ_w w² Π_(k<T_j) γ_k) ‖g‖²          (adjoint_stream_gain, one tick)
-d = Σ |μ̃_open| ≤ √n ‖μ̃_open‖₂,   d′ = root_ceiling(n · that sum · ‖g‖²) ≥ d
-```
+The opening costate is linear in the opening state, so it is read exactly:
+- An opening-state population `O`, one unit column per coordinate of the Word's opening (`O_0 = e_i`), is
+  advanced by the Word's own signed tick with no material forcing (`O_(t+1) = T_t O_t`). It runs in the same
+  live tick as `J` and is read at the same stations.
+- `μ_open = A(O)ᵀg`, coordinate by coordinate, and `d = Σ_k |s_k μ_open,k|` with the wave chart's dual scales
+  (1 on storage and arrivals, `hG` and `G` on contact displacement and rate, `hY` and `Y` on loaded ones).
+- On the fixture `d` equals the reverse value, 37986385444874/15733084942575. The gain test checks the costate
+  entry by entry against the reverse law at the received opening with pumped resonators.
 
-Here `μ̃_open` is `μ_open` in the dual of the wave chart, which is the chart `opening_dual_bound` already
-scales by `hG`, `G`, `hY` and `Y`. `n` is the number of the opening's state coordinates
-(`VariationReading::state_coordinates`).
+The same population gives the split. `V = J − U` obeys `V_0 = J_open` and `V_(t+1) = T_t V_t`, and the map is
+linear, so the delayed return is `carried_i = ⟨μ_open, J_open,i⟩`. The within-Word return is `total −
+carried`. `O` (`n` columns) therefore replaces the current-only population `U` (`P` columns). With `O`, the
+continuing test lands 6 factor families over three publications, as under the reverse metric.
 
-**What changes.** `c′_a ≥ c_a` and `d′ ≥ d`, so the certified step can only shrink: the finite update differs
-even though the gradient is identical. Pin 2's acceptance is not equality of the update. It is the ceilings
-checked above the reverse values on the fixtures, and the deposit read through its own certificate at its
-consumer, admitted or refused by it. No authored metric enters: every factor is an existing certified reading
-of the producing cut.
+**What still changes.** Only the covector scale of each contact's solved right-hand side is a ceiling
+(`c′_a ≥ c_a`; on the fixture 2458871979795/2550136832 times the reverse maximum, in `[2^9, 2^10)`). The step
+read on it can only be smaller than the reverse metric's. The fixture's landings did not move. The acceptance
+reports the landed material on the fixtures and no equality of the update. No authored metric enters: every
+factor is an existing certified reading of the producing cut, or an exact reading of the run.
 
 ## 4. The condensed return, and its custody (pin 2a)
 
@@ -121,17 +128,19 @@ of the producing cut.
 - the ratio;
 - `within_word`, `carried` and `total`;
 - the reading;
-- the metric, with the ceilings' inputs: `stream_gain` (`κ²_a`), `opening_gain`, `covector_squared` (`‖g‖²`)
-  and `opening_coordinates` (`n`);
+- the metric, with the stream ceiling's inputs `stream_gain` (`κ²_a`) and `covector_squared` (`‖g‖²`);
 - the action and the private reaction.
 
-**The current/delayed split is a live reading, not a test artefact** (Codex's construction).
-- The run advances two populations in the same live tick by the same column law: the held `J` (retained) and a
-  current-only `U`, from zero columns at this opening and released with the run.
-- `within_word = A(U)ᵀg`, `total = A(J)ᵀg` and `carried = total − within_word`, exactly.
+**The current/delayed split is a live reading, not a test artefact.**
+- The run advances two populations in the same live tick: the held `J` (retained), and the opening state's `O`
+  (transient, released with the run).
+- `total = A(J)ᵀg`, `carried_i = ⟨A(O)ᵀg, J_open,i⟩` and `within_word = total − carried`, exactly.
+- At 2a the second population was a current-only `U` (`P` columns). From 2a′ it is `O` (`n` columns), which
+  also reads the opening dual.
 - Both populations' column-ticks are counted against the declared budget, and so are both response matrices'
-  extents and bits. Declared workloads double: the held fixtures' 72, 180 and 324 column-ticks become 144, 360
-  and 648. Old receipts keep their one-population scope.
+  extents and bits. The held fixtures declare `(P + n)` per tick: 2·3·(12+28) = 240 and 5·3·(12+28) = 600
+  column-ticks, and the landing tangent 3·(108+40) = 444. The held extent is 12·40 = 480 ratios. Old receipts
+  keep their one-population and 2a scopes.
 
 **Custody.** The run issues a `HeldRun`:
 - It is neither `Clone` nor constructible outside its module. Its response is readable, not writable.
@@ -144,9 +153,11 @@ of the producing cut.
   pullback, so the check would compare it with itself.
 
 **The independent reverse controls are test-only.**
-- `Word::held_opening_dual` (`cfg(test)`) gives `μ_open` through the reverse sweep, for the native held test's
-  `carried = ⟨μ_open, J_open⟩` and its two-Word chain.
-- The gain test checks `A(U)ᵀg` and `A(J)ᵀg − A(U)ᵀg` against `compose_contact` and the reverse pairing.
+- `Word::held_reverse_reading` (`cfg(test)`) gives `μ_open`, the per-contact reverse energies and maxima, and
+  the scaled dual through the reverse sweep. The native held test checks the live energies equal, the stream
+  ceiling at least, the read dual equal, and `carried = ⟨μ_open, J_open⟩` with its two-Word chain.
+- The gain test checks `A(O)ᵀg` against the reverse opening costate entry by entry, and `A(J)ᵀg − ⟨μ_open,
+  J_open⟩` against `compose_contact`.
 
 The deposit, the `ContactCut` binding, `continue_deposited`, `publish_reception_with_variation` and the rebase
 are unchanged consumers of the same `total`, metric and reach.
@@ -179,21 +190,25 @@ the recording Word.
 The HNN is not tape-free.
 
 **Cost law.**
-- One execution, with `2P` columns of `N` exact state slots (`J` retained, `U` transient), advanced at
-  `O(2P · cost(T_t))` per tick, against the tape's `T` ticks of transits.
-- The station matrices are two of `rows × P`.
+- One execution, with `P + n` columns of `N` exact state slots (`J` retained, `O` transient; `n` is the
+  opening's coordinate count, so `N = n`), advanced at `O((P + n) · cost(T_t))` per tick, against the tape's `T`
+  ticks of transits.
+- The station matrices are `rows × P` and `rows × n`.
 - `VariationBudget.column_ticks` and the matrix extent and bits are declared before the run and refused when
   exceeded, never truncated.
 
-**What the update is.** `c′_a ≥ c_a` and `d′ ≥ d`, so the certified step is taken on a changed, more conservative
-normalization. Pin 2a's acceptance reports the step and the material that actually landed on the fixtures,
-admitted or refused by the certificate. It reports no equality of the update with the reverse metric, and no
-finite decrease of the historical comparison.
+**What the update is.**
+- At 2a′ the window energies and the opening dual are exact, and only `c′_a ≥ c_a` is a ceiling (§3).
+- The acceptance reports the material that actually landed on the fixtures, admitted or refused by the
+  certificate: 6 factor families over three publications, as under the reverse metric.
+- It reports no equality of the update with the reverse metric, and no finite decrease of the historical
+  comparison.
 
 ## 6. Formal counterpart
 
 - `adjoint_stream_gain` (Lean, `Holon/Deposition`, next to `adjoint_gram_certificate_bound`): if a stacked map
   over stations and ticks has gain `κ ≥ 0` and `r` is its adjoint stream at `c`, then
   `Σ_τ ‖r_τ‖² ≤ κ Σ_j ‖c_j‖²`.
-- The one-tick case gives the opening dual. The proof is Cauchy–Schwarz on the pairing `⟨F r, c⟩ = Σ ‖r_τ‖²`.
+- The proof is Cauchy–Schwarz on the pairing `⟨F r, c⟩ = Σ ‖r_τ‖²`. It instantiates the stream ceiling `c′_a`.
+  The opening dual is read exactly (§3), so it needs no bound.
 - Until it is checked at the sole validator, it is named in #62.

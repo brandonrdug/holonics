@@ -44,14 +44,16 @@ pub struct ContactStationResponse {
     /// where the channel is not retained or no tick lies in its window: there the reverse reading
     /// carried no factor step either.
     pub window_energies: Vec<Option<[Rat; 3]>>,
-    /// [definition; agent-inferred, October 12] **The current Word's own station response** `A(U)`:
-    /// the same rows from the current-only population (zero columns at this opening), so that
-    /// `A(U)ᵀg` is the within-Word return and `A(J)ᵀg − A(U)ᵀg` the delayed one.
-    within: ExactRatMatrix,
+    /// [definition; agent-inferred, October 12; the held comparison's live-columns record §3] **The
+    /// opening state's station response** `A(O)`: the same rows from the opening-state population, one
+    /// homogeneous unit column per coordinate of the Word's opening (in [`super::values`] order),
+    /// advanced by the Word's own signed tick and no forcing. `A(O)ᵀg` is the comparison's opening
+    /// costate `μ_open`, read forward.
+    opening: ExactRatMatrix,
 }
 
 /// [definition; agent-inferred, October 12; the held comparison's live-columns record §4] **The held
-/// run's issued return**: what one Word's live run with the held and current-only populations
+/// run's issued return**: what one Word's live run with the held and opening-state populations
 /// ([`HeldContactVariation::run_with_station_response`]) issues to that Word's own comparison
 /// ([`Word::compare_contacts_held`], which consumes it). It is neither `Clone` nor constructible
 /// outside this module, its response is readable but not writable, and it binds by identity: to the
@@ -65,6 +67,10 @@ pub struct HeldRun {
     /// not only its commit), commit, current, the opening it was entered on and its source moment by
     /// identity.
     rides: super::super::continuation::Rides,
+    /// The producing constitution itself: its raw factors and receiving map, which the executed operands
+    /// do not determine (a factor `F` and `−F` give the same `C = FFᵀ`, and the receiving map is not an
+    /// operand).
+    producing: Constitution,
     opened: Vec<EndChange>,
 }
 
@@ -74,14 +80,61 @@ impl HeldRun {
         &self.response
     }
 
-    /// Whether this run is the live run of `word` from the held opening `opened`: the Word's full
-    /// producing context (Field, exact operands, commit, current, opening and source moment by
-    /// identity), its clock, and the same opening columns.
+    /// Whether this run is the live run of `word` from the held opening `opened`: the Word's execution
+    /// context (Field, exact operands, commit, current, opening and source moment by identity), its
+    /// clock, the same producing constitution as the Word's (raw factors and receiving map included),
+    /// and the same opening columns.
     pub(super) fn binds(&self, word: &Word<'_>, opened: &[EndChange]) -> bool {
+        let Some((theta, _, _, _)) = &word.native_source else {
+            return false;
+        };
         self.rides.binds(word)
+            && &self.producing == theta
             && self.response.opened_at == word.opened_at()
             && self.opened == opened
     }
+}
+
+/// [definition; agent-inferred, October 12] **The opening-state column law**: the Word's own signed
+/// tick on a state column, with no material forcing (`O_(t+1) = T_t O_t`; the homogeneous part of
+/// [`super::ContactColumns`]).
+struct OpeningColumns;
+
+impl ColumnLaw<ExecutedTick<'_>> for OpeningColumns {
+    type Direction = usize;
+    type Column = EndChange;
+    type Error = HnnError;
+
+    fn transport(
+        &self,
+        tick: &ExecutedTick<'_>,
+        _coordinate: &usize,
+        column: &EndChange,
+    ) -> Result<EndChange, HnnError> {
+        crate::hnn::prediction::physical_signed_tick(tick.operands, column, tick.clock)
+    }
+}
+
+/// One unit column per coordinate of `shape`, in [`super::values`] order, in its pump frame.
+fn unit_columns(shape: &EndChange) -> Vec<EndChange> {
+    let zero = zeroed(shape);
+    let count = values(&zero).count();
+    (0..count)
+        .map(|i| {
+            let mut column = zero.clone();
+            let entry = column
+                .storage
+                .iter_mut()
+                .flatten()
+                .chain(column.arrivals.iter_mut().flatten().flatten())
+                .chain(column.states.iter_mut().flatten().flatten())
+                .chain(column.resonators.iter_mut().flatten().flatten().flatten())
+                .nth(i)
+                .expect("a coordinate of the shape");
+            *entry = Rat::from_integer(1.into());
+            column
+        })
+        .collect()
 }
 
 /// Exact sufficient enclosure of the squared norm in the declared coordinate metrics.
@@ -206,10 +259,11 @@ impl ContactStationResponse {
             .apply(&covector.logits().concat())?)
     }
 
-    /// [definition; agent-inferred, October 12] **The within-Word return** `A(U)ᵀg`: the same receiving
-    /// covector through the current-only population's rows (the current Word's own material forcing
-    /// from zero columns at its opening). The delayed return is [`Self::pullback`] less this, exactly.
-    pub fn pullback_within(&self, covector: &RatioCovector) -> Result<Vec<Rat>, HnnError> {
+    /// [definition; agent-inferred, October 12] **The opening costate** `μ_open = A(O)ᵀg`: the same
+    /// receiving covector through the opening-state population's rows, one entry per opening
+    /// coordinate in [`super::values`] order. Its pairing with the held opening columns is the delayed
+    /// return, and [`Self::pullback`] less that pairing is the within-Word return.
+    pub fn opening_costate(&self, covector: &RatioCovector) -> Result<Vec<Rat>, HnnError> {
         if covector.logits().len() != self.station_ticks.len()
             || covector
                 .logits()
@@ -219,7 +273,7 @@ impl ContactStationResponse {
             return refuse("the realized response and ratio use the same complete receiving chart");
         }
         Ok(self
-            .within
+            .opening
             .transpose()?
             .apply(&covector.logits().concat())?)
     }
@@ -303,39 +357,37 @@ impl HeldContactVariation {
             .checked_mul(rows_per_station)
             .ok_or(HnnError::CountOverflow)?;
         let parameters = self.coordinates().len();
-        // Two matrices: the held total's `A(J)` and the current Word's own `A(U)`.
-        let extent = rows
-            .checked_mul(parameters)
-            .and_then(|n| n.checked_mul(2))
+        // The opening-state population: one homogeneous unit column per opening coordinate.
+        let basis = unit_columns(&opened[0]);
+        let coordinates = basis.len();
+        // Two matrices: the held total's `A(J)` and the opening state's `A(O)`.
+        let extent = parameters
+            .checked_add(coordinates)
+            .and_then(|n| n.checked_mul(rows))
             .ok_or(HnnError::CountOverflow)?;
         if extent > budget.ratios {
             return refuse("the realized response exceeds its predeclared transient matrix extent");
         }
-        // [definition; agent-inferred, October 12; the held comparison's live-columns record §2]
-        // **The current-only population** `U`: the same coordinates from zero columns at this opening
-        // (`U_0 = 0`, `U_(t+1) = T_t U_t + b_t`), advanced beside the held `J` in the same live tick by
-        // the same column law, read at the same stations, and released with the run. `A(U)ᵀg` is the
-        // within-Word return and `A(J)ᵀg − A(U)ᵀg` the delayed one, exactly. Its column-ticks are
-        // counted with the held population's against the declared budget.
+        // [definition; agent-inferred, October 12; the held comparison's live-columns record §3]
+        // **The opening-state population** `O`: one unit column per coordinate of the Word's opening
+        // (`O_0 = e_i`, `O_(t+1) = T_t O_t`, the Word's own signed tick with no material forcing),
+        // advanced beside the held `J` in the same live tick, read at the same stations, and released
+        // with the run. `A(O)ᵀg` is the opening costate `μ_open`, exactly, so the delayed return is
+        // `⟨μ_open, J_open⟩` and the opening dual is read, not bounded. Its column-ticks are counted with
+        // the held population's against the declared budget.
         let steps = phases.junction_steps();
-        let both = steps
-            .checked_mul(parameters)
-            .and_then(|n| n.checked_mul(2))
+        let both = parameters
+            .checked_add(coordinates)
+            .and_then(|n| n.checked_mul(steps))
             .and_then(|n| n.checked_add(self.reading.column_ticks))
             .ok_or(HnnError::CountOverflow)?;
         if both > self.budget.column_ticks {
-            return refuse("the held and current-only columns exceed their fixed column-tick budget");
+            return refuse("the held and opening-state columns exceed their fixed column-tick budget");
         }
-        let law = super::ContactColumns {
-            field,
-            theta: &self.producing,
-        };
-        let mut current_only = TickColumns::new(
-            self.coordinates().to_vec(),
-            opened.iter().map(zeroed).collect(),
-        )?;
+        let law = OpeningColumns;
+        let mut opening_state = TickColumns::new((0..coordinates).collect(), basis)?;
         let mut entries = vec![vec![Rat::zero(); parameters]; rows];
-        let mut within = vec![vec![Rat::zero(); parameters]; rows];
+        let mut opening_rows = vec![vec![Rat::zero(); coordinates]; rows];
         // The channel windows are decided at the opening, from its support (never the cut end's).
         let support = word
             .native_source
@@ -391,21 +443,21 @@ impl HeldContactVariation {
                     Ok(())
                 };
                 read_into(columns, &mut entries)?;
-                read_into(current_only.columns(), &mut within)?;
+                read_into(opening_state.columns(), &mut opening_rows)?;
             }
-            current_only.advance(&law, tick)?;
+            opening_state.advance(&law, tick)?;
             Ok(())
         })?;
-        // The current-only population's column-ticks join the held population's in the reading.
+        // The opening-state population's column-ticks join the held population's in the reading.
         next.reading.column_ticks = next
             .reading
             .column_ticks
-            .checked_add(steps.checked_mul(parameters).ok_or(HnnError::CountOverflow)?)
+            .checked_add(steps.checked_mul(coordinates).ok_or(HnnError::CountOverflow)?)
             .ok_or(HnnError::CountOverflow)?;
         let matrix = ExactRatMatrix::shaped(rows, parameters, entries)?;
-        let within = ExactRatMatrix::shaped(rows, parameters, within)?;
+        let opening = ExactRatMatrix::shaped(rows, coordinates, opening_rows)?;
         let mut matrix_bits = 0u64;
-        for x in matrix.entries().iter().chain(within.entries()) {
+        for x in matrix.entries().iter().chain(opening.entries()) {
             matrix_bits = matrix_bits
                 .checked_add(x.numer().bits())
                 .and_then(|n| n.checked_add(x.denom().bits()))
@@ -435,13 +487,14 @@ impl HeldContactVariation {
             matrix_bits,
             rows_per_station,
             window_energies,
-            within,
+            opening,
         };
         Ok((
             next,
             HeldRun {
                 response,
                 rides,
+                producing: self.producing.clone(),
                 opened: opened.to_vec(),
             },
         ))
@@ -571,8 +624,10 @@ mod tests {
         let budget = VariationBudget {
             ratios: parameters * values(&EndChange::rest(&field, &ops)).count(),
             bits: CAMPAIGN_ONE_BUDGET,
-            // Two Words, each with the held and the current-only population.
-            column_ticks: parameters * phases.junction_steps() * 2 * 2,
+            // Two Words, each with the held population (P) and the opening state's (n coordinates).
+            column_ticks: (parameters + values(&EndChange::rest(&field, &ops)).count())
+                * phases.junction_steps()
+                * 2,
         };
         let held = HeldContactVariation::begin(&field, &theta, &current, None, budget).unwrap();
         let mut first = Word::open_source_exact_received(
@@ -751,14 +806,27 @@ mod tests {
             })
             .collect::<Vec<Rat>>();
         response.check_pullback(&covector, &total).unwrap();
-        // The current-only population returns the within-Word part, and the held less it the
-        // delayed part, each against the independent reverse law.
-        let within = response.pullback_within(&covector).unwrap();
+        // The opening state's population returns the opening costate, equal to the reverse law's
+        // entry by entry; its pairing with the held opening is the delayed part, and the held total
+        // less it the within-Word part.
+        let costate = response.opening_costate(&covector).unwrap();
+        let reverse: Vec<Rat> = dual
+            .storage
+            .iter()
+            .flatten()
+            .chain(dual.arrivals.iter().flatten().flatten())
+            .chain(dual.states.iter().flatten().flatten())
+            .chain(dual.resonators.iter().flatten().flatten().flatten())
+            .cloned()
+            .collect();
+        assert_eq!(costate, reverse, "the opening costate, read forward, is the reverse law's");
+        assert!(costate.iter().any(|x| !x.is_zero()));
         let forward = response.pullback(&covector).unwrap();
         for (j, coordinate) in response.coordinates.iter().enumerate() {
+            let paired: Rat = values(&opening[j]).zip(&costate).map(|(x, mu)| x * mu).sum();
+            assert_eq!(paired, carried[j]);
             let factor = [&pull.storage, &pull.stiffness, &pull.dissipation][coordinate.family];
-            assert_eq!(&within[j], factor.get(coordinate.row, coordinate.column).unwrap());
-            assert_eq!(&forward[j] - &within[j], carried[j]);
+            assert_eq!(&(&forward[j] - &paired), factor.get(coordinate.row, coordinate.column).unwrap());
         }
 
         let selected = response.select(&compared).unwrap();
@@ -803,8 +871,9 @@ mod tests {
         let budget = VariationBudget {
             ratios: parameters * values(&EndChange::rest(&field, &ops)).count(),
             bits: CAMPAIGN_ONE_BUDGET,
-            // One Word with the held (here zero) and the current-only population.
-            column_ticks: parameters * phases.junction_steps() * 2,
+            // One Word with the held population (here zero) and the opening state's.
+            column_ticks: (parameters + values(&EndChange::rest(&field, &ops)).count())
+                * phases.junction_steps(),
         };
         let map = FieldMaterial::receiving_map(&theta, phases.ring()).unwrap();
         // One Word from zero columns at `opening`: its forward pullback against the reverse law's,
@@ -898,7 +967,13 @@ mod tests {
         }
     }
 
-    /// **A held run binds only its own Word's producing context** (the API review's case). A run issued
+    /// `−I`: the storage factor whose Gram is the identity's.
+    fn factor_negated() -> ExactRatMatrix {
+        ExactRatMatrix::identity(2).unwrap().scaled(&(-integer(1)))
+    }
+
+    /// **A held run binds only its own Word's producing context** (the API review's case, and the math
+    /// review's `F` against `−F`). A run issued
     /// on one Word binds that Word and its opening columns. It does not bind a Word on another founding
     /// material with the same commit, equal coordinates and zero columns, where `A(θ₀)ᵀg(θ₁)` would not
     /// be the derivative. It does not bind a Word on an equal, separately opened source, or other
@@ -921,7 +996,8 @@ mod tests {
         let budget = VariationBudget {
             ratios: parameters * values(&EndChange::rest(&field, &ops)).count(),
             bits: CAMPAIGN_ONE_BUDGET,
-            column_ticks: parameters * phases.junction_steps() * 2,
+            column_ticks: (parameters + values(&EndChange::rest(&field, &ops)).count())
+                * phases.junction_steps(),
         };
         let open = |theta: &Constitution, source: &Arc<SourceMoment>| {
             Word::open_source_exact_received(&field, theta, &current, source.clone(), &WordOpening::Rest)
@@ -945,6 +1021,17 @@ mod tests {
         let mut foreign = open(&other, &source);
         foreign.run(phases.junction_steps()).unwrap();
         assert!(!run.binds(&foreign, &opened), "another material at the same commit");
+        // The same executed operands, commit and coordinates from another raw factor: contact 0's
+        // storage factor `−I` gives the same `C = FFᵀ`, but the factor coordinates' response changes sign.
+        let negated = theta
+            .clone()
+            .with_channel(0, factor_negated(), ExactRatMatrix::identity(2).unwrap(), ExactRatMatrix::identity(2).unwrap())
+            .unwrap();
+        assert_eq!(negated.commit(), theta.commit());
+        let mut mirrored = open(&negated, &source);
+        assert_eq!(mirrored.operands(), word.operands(), "equal executed operands");
+        mirrored.run(phases.junction_steps()).unwrap();
+        assert!(!run.binds(&mirrored, &opened), "another raw factor with the same operands");
         let mut twin = open(&theta, &moment());
         twin.run(phases.junction_steps()).unwrap();
         assert!(!run.binds(&twin, &opened), "an equal, separately opened source");

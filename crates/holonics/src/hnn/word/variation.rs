@@ -50,12 +50,8 @@ pub struct ReachedContactMetric {
     /// The loaded finite gain `κ²_a` of this contact's solved right-hand-side stream to the compared
     /// stations (`LoadedSpanReading::gain`), whose transpose bounds the covector ceiling.
     pub stream_gain: Rat,
-    /// `‖R‖² Σw² Σ_j Π_(k<T_j) γ_k`: the opening state's gain to the compared stations.
-    pub opening_gain: Rat,
     /// `‖g‖²`: the comparison covector's exact squared length.
     pub covector_squared: Rat,
-    /// `n`: the opening's state coordinates, the `ℓ1`/`ℓ2` factor of the opening dual.
-    pub opening_coordinates: usize,
 }
 
 /// Exact resource admission, supplied before the first passage. Counts concern ratios and
@@ -151,8 +147,8 @@ fn values(change: &EndChange) -> impl Iterator<Item = &Rat> {
         .flatten()
 }
 
-/// The column of the same shape and pump frame with every value zero: the current-only population's
-/// opening (the held comparison's live-columns record §2).
+/// The column of the same shape and pump frame with every value zero: the opening-state population's
+/// template (the held comparison's live-columns record §3).
 fn zeroed(column: &EndChange) -> EndChange {
     let zero = |v: &Vec<Rat>| vec![Rat::zero(); v.len()];
     let pair = |[a, b]: &[Vec<Rat>; 2]| [zero(a), zero(b)];
@@ -163,6 +159,34 @@ fn zeroed(column: &EndChange) -> EndChange {
         resonators: column.resonators.iter().map(|r| r.as_ref().map(pair)).collect(),
         resonator_phases: column.resonator_phases.clone(),
     }
+}
+
+/// The wave chart's dual scale of each coordinate of `shape`, in [`values`] order: 1 on storage and
+/// arrivals, `hG` and `G` on a contact's displacement and rate, `hY` and `Y` on a loaded ring's.
+fn dual_scales(ops: &Operands, shape: &EndChange) -> Vec<Rat> {
+    let mut scales = Vec::new();
+    for wave in &shape.storage {
+        scales.extend(vec![integer(1); wave.len()]);
+    }
+    for [from, to] in &shape.arrivals {
+        scales.extend(vec![integer(1); from.len() + to.len()]);
+    }
+    for ([u, w], contact) in shape.states.iter().zip(ops.contacts()) {
+        scales.extend(vec![ops.step() * contact.conductance(); u.len()]);
+        scales.extend(vec![contact.conductance().clone(); w.len()]);
+    }
+    // Every declared loaded state keeps its place in the order; one with no loaded law reads zero.
+    for (g, state) in shape.resonators.iter().enumerate() {
+        if let Some([u, w]) = state {
+            let (hy, y) = match ops.resonators().get(g).and_then(Option::as_ref) {
+                Some(law) => (ops.step() * law.admittance(), law.admittance().clone()),
+                None => (Rat::zero(), Rat::zero()),
+            };
+            scales.extend(vec![hy; u.len()]);
+            scales.extend(vec![y; w.len()]);
+        }
+    }
+    scales
 }
 
 fn factors(theta: &Constitution, a: usize) -> [&ExactRatMatrix; 3] {
@@ -759,17 +783,16 @@ impl Word<'_> {
 impl Word<'_> {
     /// [definition; agent-inferred, October 12; the held comparison's live-columns record] **The held
     /// comparison, read through the live columns.** The Word ran once with the held population `J` and
-    /// the current-only population `U` advancing in its live tick
-    /// ([`HeldContactVariation::run_with_station_response`]); `response` is that run's station
-    /// response. The ratio is compared at the Word's receiving faces, and its covector `g` returns
-    /// through the columns: `total = A(J)ᵀg`, `within_word = A(U)ᵀg`, `carried = total − within_word`.
-    /// No reverse sweep is read. The metric's energies are the run's window sums. Its covector
-    /// ceilings are the loaded finite gain this consumer's certified step reads, transposed (Lean
-    /// `Holon/Deposition.adjoint_stream_gain`): `c′_a = ⌈√(κ²_a ‖g‖²)⌉` for each contact's solved
-    /// right-hand side, and `d′ = ⌈√(n ‖R‖² Σw² Σ_j Π_(k<T_j) γ_k ‖g‖²)⌉` for the opening's dual. Both are
-    /// at least the reverse values, so a step certified on them is certified on those. The Word's
-    /// receiving faces are still read from its recorded passage: the producer's primal record remains
-    /// this consumer's tape (record §5).
+    /// the opening state's unit columns `O` advancing in its live tick
+    /// ([`HeldContactVariation::run_with_station_response`]), and `run` is that run, consumed here. The
+    /// ratio is compared at the Word's receiving faces, and its covector `g` returns through the
+    /// columns: `total = A(J)ᵀg`, the opening costate `μ_open = A(O)ᵀg`, `carried_i = ⟨μ_open, J_open,i⟩`
+    /// and `within_word = total − carried`. No reverse sweep is read. The metric's energies are the
+    /// run's window sums and its opening dual is `μ_open`'s scaled `ℓ1` norm, both exactly the reverse
+    /// law's. Only each contact's solved right-hand side's covector scale is a ceiling, the loaded finite
+    /// gain this consumer's certified step reads, transposed (Lean `Holon/Deposition.adjoint_stream_gain`):
+    /// `c′_a = ⌈√(κ²_a ‖g‖²)⌉ ≥ max_τ |r̄_τ|_∞`. The Word's receiving faces are still read from its recorded
+    /// passage: the producer's primal record remains this consumer's tape (record §5).
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn compare_contacts_held(
         self,
@@ -826,8 +849,14 @@ impl Word<'_> {
         )?;
         let covector = ratio.covector()?;
         let total = response.pullback(&covector)?;
-        let within_word = response.pullback_within(&covector)?;
-        let carried: Vec<Rat> = total.iter().zip(&within_word).map(|(t, w)| t - w).collect();
+        // The opening costate read forward; its pairing with each held opening column is the delayed
+        // return, and the total less it the within-Word return.
+        let costate = response.opening_costate(&covector)?;
+        let carried: Vec<Rat> = opened
+            .iter()
+            .map(|chi| values(chi).zip(&costate).map(|(x, mu)| x * mu).sum())
+            .collect();
+        let within_word: Vec<Rat> = total.iter().zip(&carried).map(|(t, c)| t - c).collect();
         let covector_squared: Rat = covector.logits().iter().flatten().map(|x| x * x).sum();
         let occupied = field
             .sources()
@@ -872,19 +901,13 @@ impl Word<'_> {
             let norm = theta.readout_base(phases.ring())?;
             &norm * &norm
         };
-        let opening_sum: Rat = stations
+        // The opening dual, read: the costate's scaled ℓ1 norm in the wave chart's dual (contact rates
+        // by hG and G, loaded rates by hY and Y).
+        let dual_bound: Rat = dual_scales(&ops, &opened[0])
             .iter()
-            .map(|&j| {
-                loaded
-                    .gamma
-                    .iter()
-                    .take(j as usize)
-                    .fold(integer(1), |product, gamma| product * gamma)
-            })
+            .zip(&costate)
+            .map(|(scale, mu)| (scale * mu).abs())
             .sum();
-        let coordinates = values(&opened[0]).count();
-        let opening_gain = &readout * &loaded.receiving_projection * &opening_sum;
-        let dual_bound = root_ceiling(&(Rat::from_integer(coordinates.into()) * &opening_gain * &covector_squared));
         let mut metric = Vec::new();
         let mut steps = Vec::new();
         for a in 0..field.contacts().len() {
@@ -917,9 +940,7 @@ impl Word<'_> {
                     opening_column_power: column_power.clone(),
                     opening_dual_bound: dual_bound.clone(),
                     stream_gain: stream_gain.clone(),
-                    opening_gain: opening_gain.clone(),
                     covector_squared: covector_squared.clone(),
-                    opening_coordinates: coordinates,
                 };
                 // This declared positive material metric normalizes the reached combined
                 // covector. It is not an estimate of missing historical feature energies.

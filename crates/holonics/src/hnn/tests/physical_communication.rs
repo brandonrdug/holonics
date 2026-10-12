@@ -70,6 +70,16 @@ fn contact_material(field: &Field) -> Constitution {
 const HELD_FIXTURE_PARAMETERS: usize = 3 * 2 * 2;
 const HELD_FIXTURE_STATE_COORDINATES: usize = 2 * (4 + 4) + 2 * 2 + 2 * 4;
 const HELD_FIXTURE_RATIOS: usize = HELD_FIXTURE_PARAMETERS * HELD_FIXTURE_STATE_COORDINATES;
+// The run's two transient station matrices, the held `A(J)` and the opening state's `A(O)`: aperture 3
+// times 2·alphabet 4 = 12 rows by the 12 parameters and the 28 opening coordinates, 12 * 40 = 480 =
+// 2^5 * 3 * 5 ratios. The declared extent covers them and the 336 retained.
+const HELD_FIXTURE_RESPONSE_RATIOS: usize =
+    3 * 2 * 2 * (HELD_FIXTURE_PARAMETERS + HELD_FIXTURE_STATE_COORDINATES);
+const HELD_FIXTURE_EXTENT: usize = if HELD_FIXTURE_RESPONSE_RATIOS > HELD_FIXTURE_RATIOS {
+    HELD_FIXTURE_RESPONSE_RATIOS
+} else {
+    HELD_FIXTURE_RATIOS
+};
 
 /// Small fixed physical law fixture: twelve contact-factor coordinates, twenty-eight full-state
 /// coordinates. Its maps/material are declared before either observation; no output is authored.
@@ -130,8 +140,9 @@ fn held_contact_variation_returns_the_delayed_full_state_credit() {
     let (field,theta,opening,declared) = held_variation_fixture();
     let current = Current::at_rest(&field);
     let mut actual = PhysicalReceiver::new(&field,theta.clone(),current.clone(),opening.clone()).unwrap();
-    // Two Words of 3 ticks, 12 coordinates, each with the held and the current-only population.
-    let budget = VariationBudget { ratios:HELD_FIXTURE_RATIOS,bits:1<<20,column_ticks:144 };
+    // Two Words of 3 ticks, each with the held population (12) and the opening state's (28):
+    // 2 * 3 * 40 = 240 = 2^4 * 3 * 5 column-ticks.
+    let budget = VariationBudget { ratios:HELD_FIXTURE_EXTENT,bits:1<<20,column_ticks:240 };
     let before = actual.opening();
     let admitted = actual.begin_held_contact_variation(budget).unwrap();
     assert_eq!(format!("{:?}",actual.opening()),format!("{before:?}"),"admission resets no primal coordinate");
@@ -159,7 +170,7 @@ fn held_contact_variation_returns_the_delayed_full_state_credit() {
     assert_eq!(actual.constitution(),&theta);
     assert_eq!(second.carry,second.blind_carry);
     assert_eq!(credit.reading.words,2);
-    assert_eq!(credit.reading.column_ticks,144);
+    assert_eq!(credit.reading.column_ticks,240);
     assert_eq!(credit.reading.next_tick,7);
     assert_eq!(second.carry.change.resonator_phases[1],Some(0));
     // Test-only reverse oracle (the production comparison reads no reverse sweep): the second Word
@@ -187,9 +198,9 @@ fn held_contact_variation_returns_the_delayed_full_state_credit() {
             }
             None => assert!(m.within_word_energy.is_zero() && m.within_word_covector.is_zero()),
         }
-        assert!(m.opening_dual_bound >= reverse.dual_bound,"the opening ceiling covers the scaled dual");
+        assert_eq!(m.opening_dual_bound,reverse.dual_bound,"the opening dual is read, equal to the reverse law's");
     }
-    println!("opening dual: ceiling {} over reverse {}",credit.metric[0].opening_dual_bound,reverse.dual_bound);
+    println!("opening dual: read {} reverse {}",credit.metric[0].opening_dual_bound,reverse.dual_bound);
     // Full dual versus storage-only: the prior source storage is replaced, while arrival,
     // contact and loaded coordinates still contribute to this observed comparison.
     let storage_only:Vec<_> = columns.iter().map(|chi| dual.storage.iter()
@@ -297,10 +308,10 @@ fn continuing_contact_comparison_deposits_and_rebases_without_resetting_delayed_
     let (field,theta,opening,declared) = held_variation_fixture();
     let current = Current::at_rest(&field);
     let mut actual = PhysicalReceiver::new(&field,theta,current.clone(),opening).unwrap();
-    // Five full three-tick passages, twelve columns each in the held and the current-only population;
-    // no admission changes mid-run.
+    // Five full three-tick passages, each with the held population (12) and the opening state's (28):
+    // 5 * 3 * 40 = 600 column-ticks; no admission changes mid-run.
     actual.begin_continuing_contact_variation(VariationBudget {
-        ratios:HELD_FIXTURE_RATIOS,bits:1<<20,column_ticks:360,
+        ratios:HELD_FIXTURE_EXTENT,bits:1<<20,column_ticks:600,
     }).unwrap();
     let blind = actual.communicate_contact(&encoded(&field,&[0]),&declared,|_|None).unwrap();
     assert!(blind.closes());
@@ -344,7 +355,7 @@ fn continuing_contact_comparison_deposits_and_rebases_without_resetting_delayed_
         }
         assert_eq!(publication.parameter_transport,ExactRatMatrix::identity(12).unwrap());
         assert_eq!(publication.rebase.words,passage+2);
-        assert_eq!(publication.rebase.column_ticks,(passage+2)*72);
+        assert_eq!(publication.rebase.column_ticks,(passage+2)*120);
         assert_eq!(result.carry.ticks,1+(passage+2)*3);
         assert_eq!(result.carry.momenta,result.blind_carry.momenta);
         assert_eq!(result.carry.change.resonator_phases,result.blind_carry.change.resonator_phases);
@@ -367,7 +378,7 @@ fn continuing_contact_comparison_deposits_and_rebases_without_resetting_delayed_
     assert!(final_blind.held_publication.unwrap().is_none());
     let resident = actual.into_resident();
     assert_eq!(resident.held_contact_variation().unwrap().reading().words,5);
-    assert_eq!(resident.held_contact_variation().unwrap().reading().column_ticks,360);
+    assert_eq!(resident.held_contact_variation().unwrap().reading().column_ticks,600);
     assert_eq!(resident.carried().unwrap().ticks,16);
     // Read the actual coarse reaction; no relation-level output claim from a statistic move.
     println!("continuing physical publications=3 actual_factor_families_moved={actual_factor_moves}");
@@ -889,10 +900,11 @@ const LANDING_TANGENT_STATE_COORDINATES: usize = (8 + 6) + (8 + 6) + (6 + 6);
 const LANDING_TANGENT_RATIOS: usize =
     LANDING_TANGENT_PARAMETERS * LANDING_TANGENT_STATE_COORDINATES;
 // 0279's one Word executes three ticks (`taught.carry.ticks == 3`) and every tick moves every
-// column of both populations, the held and the current-only: 108 * 3 * 2 = 648 = 2^3 * 3^4
+// column of both populations, the held (108) and the opening state's (40): 148 * 3 = 444 = 2^2 * 3 * 37
 // column-ticks.
 const LANDING_TANGENT_TICKS: usize = 3;
-const LANDING_TANGENT_COLUMN_TICKS: usize = LANDING_TANGENT_PARAMETERS * LANDING_TANGENT_TICKS * 2;
+const LANDING_TANGENT_COLUMN_TICKS: usize =
+    (LANDING_TANGENT_PARAMETERS + LANDING_TANGENT_STATE_COORDINATES) * LANDING_TANGENT_TICKS;
 
 /// [agent-inferred, October 8; the medium-of-joints record, section 7] **The landing tangent read
 /// beside the uniform certificate** on 0279's own operands. A CONDITIONAL DIAGNOSTIC, NEVER A
@@ -1280,9 +1292,10 @@ fn the_landing_tangent_is_read_beside_the_uniform_certificate_on_the_complete_co
     let mut twin =
         PhysicalReceiver::new(&field, initial.clone(), current.clone(), WordOpening::Rest).unwrap();
     // The declared ratio extent covers the retained columns and the run's two transient station
-    // matrices (the held `A(J)` and the current-only `A(U)`), each `aperture · 2·alphabet` rows by the
-    // parameters: the workload's own count, declared before the run.
-    let response_ratios = 2 * receiver().aperture * 2 * field.alphabet() * LANDING_TANGENT_PARAMETERS;
+    // matrices (the held `A(J)` and the opening state's `A(O)`), `aperture · 2·alphabet` rows by the
+    // parameters and by the opening coordinates: the workload's own count, declared before the run.
+    let response_ratios = receiver().aperture * 2 * field.alphabet()
+        * (LANDING_TANGENT_PARAMETERS + LANDING_TANGENT_STATE_COORDINATES);
     let admitted = twin
         .begin_held_contact_variation(VariationBudget {
             ratios: LANDING_TANGENT_RATIOS.max(response_ratios),
