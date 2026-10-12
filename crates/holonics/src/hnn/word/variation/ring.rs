@@ -412,14 +412,16 @@ impl RingReturns {
     }
 }
 
-/// [definition; agent-inferred, October 12; the ring columns record §5] **The ring population's work**:
-/// the parameter columns `P`, the column-ticks `P × steps` admitted before the Word advanced, the
-/// column-ticks actually followed, the ticks the return's adjoint-only sweep carried its one covector
-/// through (§5g), the largest exact bits the live columns held at once, and the station readings' exact
-/// bits at the return. Readings of the population, not of the physical field.
+/// [definition; agent-inferred, October 12; the ring columns record §5, §5q] **The ring population's work**:
+/// the live parameter columns `P` (the loaded rings' gains), the element coordinates the sweep returns, the
+/// column-ticks `P × steps` admitted before the Word advanced, the column-ticks actually followed, the ticks
+/// the return's adjoint-only sweep carried its one covector through (§5g), the largest exact bits the live
+/// columns held at once, and the station readings' exact bits at the return. Readings of the population,
+/// not of the physical field.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct RingReading {
     pub(crate) parameters: usize,
+    pub(crate) swept_parameters: usize,
     pub(crate) swept_ticks: usize,
     pub(crate) admitted_column_ticks: usize,
     pub(crate) column_ticks: usize,
@@ -436,11 +438,17 @@ fn column_bits(chi: &EndChange) -> Result<u64, HnnError> {
     })
 }
 
-/// [definition; agent-inferred, October 12; the ring columns record §5] **The ring population riding
-/// one Word's run**: every raw element coordinate of every ring with a zero column at the Word's
-/// opening (the within-Word return: the opening is held, and no delayed ring sensitivity is carried),
-/// advanced in the Word's own tick ([`RingColumns`]) and read at every station through the producing
-/// receiving map ([`super::gain::station_read`]), with each ring's element-window energy summed live.
+/// [definition; agent-inferred, October 12; the ring columns record §5, §5q] **The ring population riding
+/// one Word's run** (the within-Word return: the opening is held, and no delayed ring sensitivity is
+/// carried). Every raw element coordinate `d` of every free ring returns through the adjoint-only sweep:
+/// `A(U)ᵀg[d] = Σ_(t∈W) ⟨u_t, φ_t(d)⟩`, with `φ_t(d) = δK x̄_t + δW_c c_t` the column law's own forcing
+/// ([`element_forcing`]) at the window tick's executed midpoint and contrast, read live and dropped with
+/// the Word, and `u_t = X̂ᵀs̄_(t+1)` from the sweep. That is the forward column's station pairing by
+/// linearity, and it costs one sweep instead of one live column per coordinate per tick (§5q: on the
+/// joined text field's 58-wide ring the columns took about 9 s a region). A loaded ring's declared gains
+/// keep their zero columns at the Word's opening, advanced in the Word's own tick ([`RingColumns`]) and
+/// read at every station through the producing receiving map ([`super::gain::station_read`]); each
+/// ring's element-window energy is summed live.
 /// The per-return covectors `u_t = X̂ᵀs̄_(t+1)` the certified step's lattice scale reads are not
 /// carried here: the return reads them by the adjoint-only sweep (§5g), one covector carried backward
 /// through the transposed signed ticks at their clocks. The population is opened by the Word's reader
@@ -456,13 +464,21 @@ pub(crate) struct RingRun {
     current: Current,
     first_epoch: usize,
     last_epoch: usize,
-    /// Station rows (stations × receiving coordinates) by coordinate: `A(U)`.
+    /// Station rows (stations × receiving coordinates) by gain coordinate: `A(U)`.
     rows: Vec<Vec<Rat>>,
+    /// The stations read so far: the sweep injects every one.
+    stations: usize,
     diamond: Diamond,
     energies: Vec<Option<Rat>>,
     /// Per ring, each element-window tick and the contrast its junction handed the element: the
     /// contrast port's features, read live.
     contrasts: Vec<Vec<(usize, Vec<Rat>)>>,
+    /// Per free ring, every tick before the last station with the element's executed midpoint `x̄_t` and
+    /// contrast `c_t`, read live: what the element coordinates' forcing `φ_t(d)` is read from and paired
+    /// with the sweep's `u_t`. Every such tick, not only the element window: the forcing's definition
+    /// (the forward column) reads every tick's actual midpoint, and `u_t` vanishes where no station is
+    /// reached.
+    forcings: Vec<Vec<(usize, [Vec<Rat>; 2])>>,
     /// Per loaded ring, each declared gain's window energy `Σ_(t∈W)|φ_k(t)|²`, read live (`None` until
     /// a window tick reaches the ring).
     gain_energies: Vec<Option<Vec<Rat>>>,
@@ -509,12 +525,13 @@ impl RingRun {
             .collect();
         // A recorded ring's material is excluded (R6's `Π_int′`): its coordinates are not opened.
         let excluded = word.recording.as_ref().map(|recording| recording.ring);
-        let coordinates: Vec<RingCoordinate> = factors
+        // Only the gains ride as live columns; the element coordinates return through the sweep.
+        let (coordinates, elements): (Vec<RingCoordinate>, Vec<RingCoordinate>) = factors
             .iter()
             .enumerate()
             .filter(|(g, _)| excluded != Some(*g))
             .flat_map(|(g, f)| RingCoordinate::of_factors(f, g))
-            .collect();
+            .partition(|c| c.family == RingFamily::Gain);
         let map = FieldMaterial::receiving_map(theta, phases.ring())
             .ok_or(HnnError::MissingReceivingMap { ring: phases.ring() })?
             .clone();
@@ -534,9 +551,11 @@ impl RingRun {
             first_epoch: phases.first_epoch(),
             last_epoch: phases.last_epoch(),
             rows: vec![Vec::new(); parameters],
+            stations: 0,
             diamond,
             energies: vec![None; field.rings().len()],
             contrasts: vec![Vec::new(); field.rings().len()],
+            forcings: vec![Vec::new(); field.rings().len()],
             gain_energies: vec![None; field.rings().len()],
             zero,
             opened_at: word.opened_at(),
@@ -547,6 +566,7 @@ impl RingRun {
             junction_drops: vec![Vec::new(); field.rings().len()],
             reading: RingReading {
                 parameters,
+                swept_parameters: elements.len(),
                 swept_ticks: 0,
                 admitted_column_ticks,
                 column_ticks: 0,
@@ -555,12 +575,6 @@ impl RingRun {
             },
             map,
         })
-    }
-
-    /// The station rows by coordinate and the coordinates, for a test's oracle.
-    #[cfg(test)]
-    pub(crate) fn station_rows(&self) -> (&[RingCoordinate], &[Vec<Rat>]) {
-        (self.columns.directions(), &self.rows)
     }
 
     /// [definition; agent-inferred, October 12; the ring columns record §5c] **Whether a ring
@@ -589,6 +603,7 @@ impl RingRun {
         for (row, chi) in self.rows.iter_mut().zip(self.columns.columns()) {
             row.extend(read(chi)?);
         }
+        self.stations += 1;
         Ok(())
     }
 
@@ -632,6 +647,19 @@ impl RingRun {
                 return refuse("a ring population reads every contact's executed state and midpoint");
             };
             points.push((tick.index, [displacement.clone(), rate.clone(), midpoint.clone()]));
+        }
+        if tick.index < self.last_epoch {
+            for (g, forcings) in self.forcings.iter_mut().enumerate() {
+                if self.excluded == Some(g) {
+                    continue;
+                }
+                let (Some(midpoint), Some(contrast)) =
+                    (tick.element_midpoints.get(g), tick.element_contrasts.get(g))
+                else {
+                    return refuse("a ring population reads every ring's executed midpoint and contrast");
+                };
+                forcings.push((tick.index, [midpoint.clone(), contrast.clone()]));
+            }
         }
         for (g, energy) in self.energies.iter_mut().enumerate() {
             if self.excluded != Some(g) && self.diamond.element_window(g, tick.index) {
@@ -698,7 +726,10 @@ impl RingRun {
         covector: &crate::hnn::ratio::RatioCovector,
     ) -> Result<RingReturns, HnnError> {
         let logits = covector.logits().concat();
-        if self.rows.iter().any(|row| row.len() != logits.len()) {
+        if self.stations != self.last_epoch + 1 - self.first_epoch
+            || logits.len() != self.stations * self.map.rows()
+            || self.rows.iter().any(|row| row.len() != logits.len())
+        {
             return refuse("the ring population read every station its comparison covector reads");
         }
         let forward: Vec<Rat> = self
@@ -761,6 +792,8 @@ impl RingRun {
         };
         let mut scales = vec![Rat::zero(); self.factors.len()];
         let mut element_covectors: Vec<Vec<(usize, Vec<Rat>)>> = vec![Vec::new(); self.factors.len()];
+        // Every tick's element covector on every free ring, for the element coordinates' returns.
+        let mut swept: Vec<Vec<(usize, Vec<Rat>)>> = vec![Vec::new(); self.factors.len()];
         let mut gain_scales = vec![Rat::zero(); self.factors.len()];
         #[cfg(test)]
         let mut resonator_covectors: Vec<Vec<(usize, Vec<Rat>)>> = vec![Vec::new(); self.factors.len()];
@@ -817,7 +850,11 @@ impl RingRun {
                 resonator_covectors[g].push((t, r));
             }
             for (g, u) in adjoint.elements.into_iter().enumerate() {
-                if self.excluded == Some(g) || !self.diamond.element_window(g, t) {
+                if self.excluded == Some(g) {
+                    continue;
+                }
+                swept[g].push((t, u.clone()));
+                if !self.diamond.element_window(g, t) {
                     continue;
                 }
                 for x in &u {
@@ -868,6 +905,37 @@ impl RingRun {
                     .collect(),
             );
         }
+        // [definition; agent-inferred, October 12; record §5q] Every element coordinate's return from the sweep:
+        // `Σ_t ⟨u_t, φ_t(d)⟩` over every tick before the last station, the column law's forcing at the tick's live
+        // midpoint and contrast paired with the tick's exact element covector.
+        let mut elements: Vec<(RingCoordinate, Rat)> = Vec::new();
+        for (g, f) in self.factors.iter().enumerate() {
+            if self.excluded == Some(g) {
+                continue;
+            }
+            let sheets = self.operands.rings()[g].sheets();
+            let live: std::collections::BTreeMap<usize, &[Vec<Rat>; 2]> =
+                self.forcings[g].iter().map(|(t, forcing)| (*t, forcing)).collect();
+            let ticks = swept[g]
+                .iter()
+                .filter(|(_, u)| u.iter().any(|x| !x.is_zero()))
+                .map(|(t, u)| {
+                    live.get(t).map(|[x, c]| (u, x, c)).ok_or(HnnError::Unadmitted {
+                        reason: "every swept element tick has its live midpoint and contrast",
+                    })
+                })
+                .collect::<Result<Vec<_>, HnnError>>()?;
+            for coordinate in RingCoordinate::of_factors(f, g) {
+                if coordinate.family == RingFamily::Gain {
+                    continue;
+                }
+                let mut value = Rat::zero();
+                for (u, midpoint, contrast) in &ticks {
+                    value += dot(u, &element_forcing(f, sheets, &coordinate, midpoint, contrast)?);
+                }
+                elements.push((coordinate, value));
+            }
+        }
         let mut returns: Vec<RingReturn> = self
             .factors
             .iter()
@@ -907,7 +975,7 @@ impl RingRun {
             .iter()
             .map(|f| vec![vec![Rat::zero(); f.port.1]; f.port.0])
             .collect();
-        for (c, value) in self.columns.directions().iter().zip(forward) {
+        for (c, value) in self.columns.directions().iter().cloned().zip(forward).chain(elements) {
             let part = &mut returns[c.ring];
             match c.family {
                 RingFamily::Passive => passive[c.ring][c.row][c.column] = value,
@@ -1716,7 +1784,16 @@ mod tests {
         let pressures: Vec<Rat> = (0..steps as i64)
             .map(|n| rat((n * 7919 % 4001) - 2000, 1 << 15))
             .collect();
-        // One recorded Word on `material`: its station reads, and the riding population's rows.
+        let rows_per_station = FieldMaterial::receiving_map(&theta, phases.ring()).unwrap().rows();
+        let covector = crate::hnn::ratio::RatioCovector::declared(
+            phases
+                .epochs()
+                .enumerate()
+                .map(|(j, _)| (0..rows_per_station).map(|i| rat(((j * 7 + i * 3) % 5) as i64 - 2, 3)).collect())
+                .collect(),
+        );
+        // One recorded Word on `material`: the pairing `⟨g, reads⟩` of its station reads, and the riding
+        // population's returns for `g`.
         let run = |material: &Constitution, ride: bool| {
             // A declared storage injection at every ring, so the free ring moves before its stations.
             let storage = field
@@ -1745,23 +1822,19 @@ mod tests {
                 word.receive_recorded(&wave, n).unwrap();
             }
             let map = FieldMaterial::receiving_map(material, phases.ring()).unwrap();
-            let reads: Vec<Rat> = phases
+            let pairing: Rat = phases
                 .epochs()
-                .flat_map(|t| {
+                .enumerate()
+                .map(|(j, t)| {
                     let anchor = word.anchor(t, phases.ring()).unwrap();
-                    map.apply(
-                        &field
-                            .ring(phases.ring())
-                            .rotate(anchor, &current.lift()[phases.ring()]),
-                    )
-                    .unwrap()
+                    let read = map
+                        .apply(&field.ring(phases.ring()).rotate(anchor, &current.lift()[phases.ring()]))
+                        .unwrap();
+                    read.iter().zip(&covector.logits()[j]).map(|(x, g)| x * g).sum::<Rat>()
                 })
-                .collect();
-            let rows = word.ring_run().map(|population| {
-                let (directions, rows) = population.station_rows();
-                (directions.to_vec(), rows.to_vec())
-            });
-            (reads, rows)
+                .sum();
+            let returns = word.ring_run().map(|population| population.returns(&field, &covector).unwrap());
+            (pairing, returns)
         };
         let bumped = |m: &ExactRatMatrix, row: usize, column: usize, eps: &Rat| {
             ExactRatMatrix::shaped(
@@ -1804,9 +1877,10 @@ mod tests {
             }
             theta.clone().with_element(g, passive, contrast, slices).unwrap()
         };
-        let (base, rows) = run(&theta, true);
-        let (directions, rows) = rows.unwrap();
-        assert!(directions.iter().all(|c| c.ring != recorded), "no recorded-ring coordinate is opened");
+        let (base, returns) = run(&theta, true);
+        let returns = returns.unwrap();
+        assert_eq!(returns.excluded, Some(recorded), "no recorded-ring coordinate is opened");
+        assert!(returns.reading.swept_parameters > 0 && returns.reading.parameters > 0, "both readings are exercised");
         // Perturbing the recorded ring's own element material moves no station read: it is absorbed.
         let absorbed = RingCoordinate { ring: recorded, family: RingFamily::Passive, row: 0, column: 0 };
         assert_eq!(run(&perturbed(&absorbed, &rat(1, 4)), false).0, base);
@@ -1824,18 +1898,20 @@ mod tests {
         ];
         let (eps1, eps2) = (rat(1, 1 << 10), rat(1, 1 << 20));
         for c in &checked {
-            let j = directions.iter().position(|d| d == c).unwrap();
-            let forward = &rows[j];
-            assert!(forward.iter().any(|x| !x.is_zero()), "{c:?}: a nonzero forward column");
+            // The element coordinates return through the sweep, the gains through their live columns.
+            let part = &returns.rings[c.ring];
+            let forward = match c.family {
+                RingFamily::Passive => part.passive.get(c.row, c.column).unwrap().clone(),
+                RingFamily::Contrast => part.contrast.get(c.row, c.column).unwrap().clone(),
+                RingFamily::SliceU => part.slices[c.row].0[c.column].clone(),
+                RingFamily::SliceV => part.slices[c.row].1[c.column].clone(),
+                RingFamily::Sheet => part.classes[c.row].clone(),
+                RingFamily::Gain => part.resonator.as_ref().unwrap().gradients[c.row].clone(),
+            };
+            assert!(!forward.is_zero(), "{c:?}: a nonzero return");
             let error = |eps: &Rat| -> Rat {
-                let (reads, _) = run(&perturbed(c, eps), false);
-                reads
-                    .iter()
-                    .zip(&base)
-                    .zip(forward)
-                    .map(|((y, y0), f)| ((y - y0) / eps - f).abs())
-                    .max()
-                    .unwrap()
+                let (pairing, _) = run(&perturbed(c, eps), false);
+                ((pairing - &base) / eps - &forward).abs()
             };
             let (e1, e2) = (error(&eps1), error(&eps2));
             println!("recorded Word, {c:?}: finite-difference error {e1} at 2^-10, {e2} at 2^-20");
