@@ -988,6 +988,9 @@ fn the_first_loop_releases_before_each_character_and_learns_from_it() {
             None => assert!(release.leaders.len() > 1, "a hold keeps its plural leaders"),
         }
     }
+    // The return reaches the join: the transcript's own source port and a contact land.
+    assert!(taught.iter().any(|r| r.2.contains(&Locus::SourcePort(text))), "the text ring's source port lands");
+    assert!(taught.iter().any(|r| r.2.iter().any(|l| matches!(l, Locus::Channel(_)))), "a contact lands");
     // The audio persists into the transcript phase: in the receiving carrier at every region, untaught; and, taught,
     // in the faces and releases once the receiving map has moved.
     let other = run(1, false);
