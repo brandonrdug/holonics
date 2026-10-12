@@ -406,8 +406,10 @@ pub(crate) struct RingRun {
 
 impl RingRun {
     /// **Open the ring population at an unrun Word** read on `theta` (its producing constitution):
-    /// refused unless the Word's operands are exact and unsplit (the lattice Word's straight-through
-    /// return is its own scope) and the Word has not ticked.
+    /// refused unless the Word's tick is linear in its state ([`Self::admits`]) and the Word has not
+    /// ticked. A lattice Word is admitted in the declared straight-through chart; on a recorded Word the
+    /// recorded ring's material is excluded and its element output absorbed (the Word's own recording
+    /// admission binds the port).
     pub(crate) fn open(
         word: &Word<'_>,
         theta: &crate::hnn::constitution::Constitution,
@@ -416,9 +418,7 @@ impl RingRun {
         support: &[usize],
     ) -> Result<Self, HnnError> {
         if !Self::admits(word) {
-            return refuse(
-                "a ring population rides a linear Word: no saturating resonator and no recording",
-            );
+            return refuse("a ring population rides a Word whose tick is linear: no saturating resonator");
         }
         if word.ticks() != 0 || !word.passage.is_empty() {
             return refuse("the ring population opens at its Word's unrun opening");
@@ -498,9 +498,10 @@ impl RingRun {
 
     /// [definition; agent-inferred, October 12; the ring columns record §5c] **Whether a ring
     /// population can ride `word`**: its executed tick is linear in its state (no saturating
-    /// resonator) and no recording drives a ring. On a lattice Word the population follows the executed
-    /// straight-through map, the executed charts with the splits read as the identity, which is the
-    /// map the reverse reading transposes; it is not a derivative of a split or of a recalculated chart.
+    /// resonator). On a lattice Word the population follows the executed straight-through map, the
+    /// executed charts with the splits read as the identity, which is the map the reverse reading
+    /// transposes; it is not a derivative of a split or of a recalculated chart. A recorded Word is
+    /// admitted with its recorded ring excluded and that ring's element output absorbed (§5e).
     pub(crate) fn admits(word: &Word<'_>) -> bool {
         word.operands
             .resonators()
