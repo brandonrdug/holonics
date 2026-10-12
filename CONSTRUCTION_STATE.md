@@ -25,6 +25,10 @@ research target or the full library endgame is not a prerequisite for usefulness
 an entry point, with paired speech/transcript reception admitted without an autonomous transcript
 reproduction gate. The [current order](docs/plans/THE_REBUILD.md#the-usable-local-athena-priority-october-12)
 reuses the existing general-library owners and preserves their actual capability grades.
+The recorded source ring's pressure-only trajectory is unchanged by its absorbed element output;
+its own material is excluded. Learning longer memory therefore needs the coupled free rings'
+loaded resonator gains before cold restore, measured utterance cost and the existing R6 useful-release
+gate. Listening/paired learning is an enabling join; the usable interface remains unaccepted.
 
 **October 12 ring material formal join, scoped.** The new conditional
 `HNN/Word.reaction_stage_material_adjoint` and actual HNN/default Framework consumers at `7ba84db1c`

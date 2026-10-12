@@ -94,15 +94,22 @@ The immediate order, recovered with Claude from the current acoustic and paired 
 2. Extend the existing recorded Word's forward population and contrast through its actual circulator
    boundary, with the recorded comparison and native deposit. Learn only material that comparison
    actually reaches; pressure is exogenous and the recorded ring's element output is absorbed.
-   Resolve which producer/resonator families govern the bank's learned memory at this consuming seam.
-3. Serialize `RecordingCarry` in the existing continuing state and cold restore the admitted future,
+   The driven ring's own memory cannot learn here: its pressure-only trajectory is kept and its
+   material excluded. The reached memory belongs to the coupled free rings.
+3. Join the free rings' loaded resonator gains (`C`, `K`, `D`, pump) through the existing
+   `HNN/Ring.loaded_tick_material_variation` / `loaded_material_rate_tangent` and the shared
+   forward-column owner. These reached memory families are prerequisites, not an optional
+   optimization after the first usefulness gate. Require an actual recorded deposit landing.
+4. Serialize `RecordingCarry` in the existing continuing state and cold restore the admitted future,
    preserving the participating current, material, remainders, phase and clock.
-4. Measure one prepared paired utterance on this real path before a larger run: listening and learning
+5. Measure one prepared paired utterance on this real path before a larger run: listening and learning
    time, exact retained/working bits and peak RSS. Initial offline learning and a declared reduced
    coordinate family keep their own scope; real-time learning needs its measured realization.
-5. Test held-out usefulness, continuing learning and cold restore on the same path. Read the true
+6. Test held-out usefulness, continuing learning and cold restore on the same path. Read the true
    transcript's code-length series at its receiver and the whole released class string with its fibre;
-   compare the current W-only and prior-only faces. Show private outputs only in the conversation.
+   keep the recovered R6 useful-release acceptance and its declared T/X/I controls, with the
+   actual whole output shown. Listening/paired learning is an enabling join, not that useful-interface
+   result. Show private outputs only in the conversation.
    Paired reception is not gated on autonomous transcript reproduction or an unrelated text milestone.
 
 The integer kernel's split-aware variation/learning throughput is a separate consuming join when the
