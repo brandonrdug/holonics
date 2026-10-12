@@ -1144,8 +1144,11 @@ pressure is one contiguous schedule whose recorded ring equals the standalone po
   emitted labels `3, 3, 3`.
 - Read plainly: after the whole transcript the emission continues the taught transcript's own transitions (`… 0, 1`
   then `3, 2, 0, 1, …`). The landmark tree recites seen contexts, and the emission is not a prediction of unseen
-  text. The audio's part in it is not separated. No emitted arrival reached a carry-out, so generation's aeon close
-  rests on §5k's, not on a case exercised here.
+  text. The audio's part in it is not separated.
+- **A generated arrival closes an aeon** (corrected, Epime 6940f1f6: the first wording said no case occurred). In
+  both runs the third emitted label carries the text ring's clock out (lift `10` in the first run, `5` in the
+  second), and the recorded close follows. The test asserts the carry-out at that generation region, and the
+  standalone port's point after it.
 - Corrected history: with the wave face alone (`m3/generation.txt`) the same runs gave all holds (7 deletions) and
   `2, 2`.
 

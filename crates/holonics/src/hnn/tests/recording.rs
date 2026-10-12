@@ -1224,8 +1224,8 @@ fn the_first_loop_generates_its_releases_and_reads_their_edit_fibre() {
             let (id, _) = refine(&mut resident, &moment, None);
             reference.discard(&mut resident, Handle::Pending(id)).unwrap();
         }
-        let (mut emitted, mut commits) = (Vec::new(), Vec::new());
-        for _ in 0..generate {
+        let (mut emitted, mut commits, mut closes) = (Vec::new(), Vec::new(), Vec::new());
+        for g in 0..generate {
             let (id, _) = refine(&mut resident, &moment, None);
             let committed = reference.commit_release(&mut resident, id, &entrance, moment.as_ref()).unwrap();
             match &committed.arrival {
@@ -1234,6 +1234,9 @@ fn the_first_loop_generates_its_releases_and_reads_their_edit_fibre() {
                     assert_eq!(committed.release.emitted.and_then(|c| entrance.incidence().label(c)), Some(*label));
                     emitted.push(*label);
                     moment = Some(*m);
+                    if ingested.forward.carry_out {
+                        closes.push(g);
+                    }
                     close(&mut resident, ingested.forward.carry_out);
                 }
                 CommittedArrival::Undeclared => assert!(committed.release.emitted.is_some()),
@@ -1254,13 +1257,16 @@ fn the_first_loop_generates_its_releases_and_reads_their_edit_fibre() {
         let carry = resident.recording().unwrap();
         assert_eq!(carry.ticks(), ticks, "the recording's ticks are the pressure's");
         assert_eq!((carry.state(), carry.remainders()), (port.state(), port.remainders()), "the standalone port's point");
-        (commits, emitted)
+        (commits, emitted, closes)
     };
     let shown = |commits: &[crate::hnn::reference::ReleaseCommit]| -> Vec<String> {
         commits.iter().map(|c| c.release.emitted.map_or("Hold".to_string(), |class| format!("{class}"))).collect()
     };
     // The whole taught transcript, then generation over as many regions: the actual output, as it is.
-    let (commits, emitted) = run(transcript.len(), transcript.len());
+    let (commits, emitted, closes) = run(transcript.len(), transcript.len());
+    // The text ring (period 5) carries out once an emitted label crosses lift 10: a generated arrival closes the aeon.
+    println!("generation after the whole transcript: emitted arrivals carried out at generation regions {closes:?}");
+    assert_eq!(closes, vec![2], "the third emitted label crosses lift 10 and the aeon closes");
     println!("generation after the whole transcript: releases {:?}; emitted labels {emitted:?}; transcript {transcript:?}", shown(&commits));
     let fibre = edit_fibre(&emitted, &transcript);
     println!("generation after the whole transcript: edit fibre least {} with splits {:?}", fibre.least, fibre.splits);
@@ -1270,8 +1276,9 @@ fn the_first_loop_generates_its_releases_and_reads_their_edit_fibre() {
         assert_eq!(split.matches + split.substitutions + split.deletions, transcript.len());
     }
     // Generation after the first two taught characters.
-    let (commits, emitted) = run(2, 3);
-    println!("generation after two characters: releases {:?}; emitted labels {emitted:?}", shown(&commits));
+    let (commits, emitted, closes) = run(2, 3);
+    println!("generation after two characters: releases {:?}; emitted labels {emitted:?}; carried out at {closes:?}", shown(&commits));
+    assert_eq!(closes, vec![2], "the third emitted label crosses lift 5 and the aeon closes");
 }
 
 /// **A committed release refuses before anything moves, and its guard is by slot** (R6's M3; Epime a28fa916,
