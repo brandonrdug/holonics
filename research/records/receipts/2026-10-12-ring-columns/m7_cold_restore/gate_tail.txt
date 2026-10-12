@@ -1,0 +1,6 @@
+
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+
+all doctests ran in 0.83s; merged doctests compilation took 0.01s
+gate guard-doctests: ok (11248 ms)
+exit 0 wall_ms 25616

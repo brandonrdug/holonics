@@ -111,6 +111,31 @@ pub struct RecordingCarry {
 }
 
 impl RecordingCarry {
+    /// [definition; agent-inferred, October 12; the ring columns record §5i, M7] **A recording carry
+    /// restored from a saved passage**: its ring, coordinate, clock, port lattice, state and remainders as
+    /// saved, on `operands`, the resonator operands the next recorded Word opens with at the restored
+    /// constitution, current and charts. A carry whose operands are not the next Word's is refused there
+    /// ([`Word::continuing_recorded`]).
+    pub(crate) fn restored(
+        ring: usize,
+        coordinate: usize,
+        ticks: usize,
+        lattice: Option<Lattice>,
+        operands: ResonatorOperands,
+        state: [Vec<Rat>; 2],
+        remainders: ResonatorRemainders,
+    ) -> Self {
+        Self {
+            ring,
+            coordinate,
+            ticks,
+            lattice,
+            operands,
+            state,
+            remainders,
+        }
+    }
+
     /// The ring the recording drives.
     pub fn ring(&self) -> usize {
         self.ring
