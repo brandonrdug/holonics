@@ -106,24 +106,18 @@ impl<T: Folds> Kept<T> {
         }
     }
 
-    /// Every tick's record, kept whole; folded, none.
-    pub fn as_slice(&self) -> &[T] {
-        match self {
-            Kept::Whole(records) => records,
-            Kept::Folded { .. } => &[],
-        }
-    }
-
-    /// Every tick's record to change, kept whole; folded, none.
-    pub fn as_mut_slice(&mut self) -> &mut [T] {
-        match self {
-            Kept::Whole(records) => records,
-            Kept::Folded { .. } => &mut [],
-        }
-    }
-
     /// Every tick's record, refused when folded.
     pub fn whole(&self) -> Result<&[T], HnnError> {
+        match self {
+            Kept::Whole(records) => Ok(records),
+            Kept::Folded { .. } => Err(HnnError::Unadmitted {
+                reason: "a live Word keeps no per-tick record; a reader of an earlier tick refuses",
+            }),
+        }
+    }
+
+    /// Every tick's record to change, refused when folded.
+    pub fn whole_mut(&mut self) -> Result<&mut [T], HnnError> {
         match self {
             Kept::Whole(records) => Ok(records),
             Kept::Folded { .. } => Err(HnnError::Unadmitted {
@@ -148,22 +142,6 @@ impl<T: Folds> Kept<T> {
         }
     }
 
-    /// The records a release reports: every tick's when whole, the one folded reading when folded.
-    pub fn released(&self) -> Vec<T> {
-        match self {
-            Kept::Whole(records) => records.clone(),
-            Kept::Folded { fold, .. } => fold.iter().cloned().collect(),
-        }
-    }
-
-    /// The records a reader of the passage's balances reads: every tick's when whole, the one folded
-    /// reading when folded.
-    pub fn view(&self) -> &[T] {
-        match self {
-            Kept::Whole(records) => records,
-            Kept::Folded { fold, .. } => fold.as_slice(),
-        }
-    }
 }
 
 /// A tick's passage folds to the last tick's: its record is read only at its own tick.

@@ -2641,9 +2641,9 @@ impl<'c> Word<'c> {
     /// The change at the start of each junction step, in order, with its anchors and executed
     /// midpoints: the records the word's return reads in reverse (design R2 H2). They live only in
     /// the word.
-    /// A live Word keeps none: its reverse readers refuse it ([`Word::keeps_record`]).
-    pub(crate) fn recorded(&self) -> &[Passage] {
-        self.passage.as_slice()
+    /// Refused for a live Word, which keeps none ([`Word::keeps_record`]).
+    pub(crate) fn recorded(&self) -> Result<&[Passage], HnnError> {
+        self.passage.whole()
     }
 
     /// Each contact's carried transit-solve remainder `r_ζ` (zero under the exact law). Two words

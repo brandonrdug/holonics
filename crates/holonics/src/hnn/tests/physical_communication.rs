@@ -353,6 +353,9 @@ fn the_live_word_publishes_as_the_recording_word() {
         assert_eq!(live.word, recorded.word);
         // The field balances read explicitly: every tick against the count and fold.
         assert!(recorded.balances.is_whole() && !live.balances.is_whole());
+        // The live receipt refuses its history and keeps its count; the recording's is every tick.
+        assert!(live.balances.whole().is_err());
+        assert_eq!(recorded.balances.whole().unwrap().len(), recorded.balances.len());
         assert_eq!(live.balances.len(), recorded.balances.len());
         assert_eq!(live.balances.reading(), recorded.balances.reading());
         assert!(live.balances.closes() && recorded.balances.closes());
@@ -741,7 +744,7 @@ fn all_reached_contact_families_return_through_the_same_continuing_field() {
         let d = before.contact_dissipation(0);
         let dissipation = d.multiply(&d.transpose().unwrap()).unwrap();
         assert_eq!(publication.pullback.transits[0].len(), receipt.balances.len());
-        for (index, (tick, balance)) in publication.pullback.transits[0].iter().zip(receipt.balances.as_slice()).enumerate() {
+        for (index, (tick, balance)) in publication.pullback.transits[0].iter().zip(receipt.balances.whole().unwrap()).enumerate() {
             assert_eq!(tick.tick, index, "the adjoint and Diamond use this Word's local crossing");
             assert_eq!(balance.dissipation,
                 field.step() * dot(&tick.midpoint, &dissipation.apply(&tick.midpoint).unwrap()));
@@ -1966,8 +1969,8 @@ fn the_learned_change_acceptance_is_read_on_the_complete_contact_return() {
 
     // Criterion 3: the world and material energy balance.
     let continuation = &publication.continuation;
-    let deposit_world = acceptance_world(&taught.opening, taught.balances.as_slice(), &taught.word);
-    let later_world = acceptance_world(&next.opening, next.balances.as_slice(), &next.word);
+    let deposit_world = acceptance_world(&taught.opening, taught.balances.whole().unwrap(), &taught.word);
+    let later_world = acceptance_world(&next.opening, next.balances.whole().unwrap(), &next.word);
     let held_work_gap =
         (&continuation.committed - &continuation.before) - &continuation.deposition_work;
     // The chain link between the two balances: the deposit hands the later word the energy it
@@ -2562,7 +2565,7 @@ fn one_future_communication_carries_one_actual_source_label_through_the_whole_re
             .collect::<Vec<_>>();
         assert_eq!(image, actual.reads[2].read.logits);
         assert!(actual.opening.closes() && actual.word.closes());
-        assert!(actual.balances.as_slice().iter().all(|balance| balance.closes()));
+        assert!(actual.balances.whole().unwrap().iter().all(|balance| balance.closes()));
         for (value, interval) in image.iter().zip(&domain.logits) {
             assert!(interval.lower <= *value && *value <= interval.upper);
         }
@@ -2981,8 +2984,8 @@ fn the_finite_decrease_landing_is_read_on_the_complete_contact_return() {
         .sum();
     let met2 = compared_present && compared_changed > 0;
     let continuation = &publication.continuation;
-    let deposit_world = acceptance_world(&taught.opening, taught.balances.as_slice(), &taught.word);
-    let later_world = acceptance_world(&next.opening, next.balances.as_slice(), &next.word);
+    let deposit_world = acceptance_world(&taught.opening, taught.balances.whole().unwrap(), &taught.word);
+    let later_world = acceptance_world(&next.opening, next.balances.whole().unwrap(), &next.word);
     let held_work_gap =
         (&continuation.committed - &continuation.before) - &continuation.deposition_work;
     let chain_gap = &next.opening.before - &continuation.opening;
@@ -3290,8 +3293,8 @@ fn a_second_learned_publication_is_read_at_its_received_opening() {
 
     // Criterion 3: the world and material energy balance over the second committed change.
     let continuation = &publication.continuation;
-    let deposit_world = acceptance_world(&second.opening, second.balances.as_slice(), &second.word);
-    let later_world = acceptance_world(&next.opening, next.balances.as_slice(), &next.word);
+    let deposit_world = acceptance_world(&second.opening, second.balances.whole().unwrap(), &second.word);
+    let later_world = acceptance_world(&next.opening, next.balances.whole().unwrap(), &next.word);
     let held_work_gap =
         (&continuation.committed - &continuation.before) - &continuation.deposition_work;
     let chain_gap = &next.opening.before - &continuation.opening;

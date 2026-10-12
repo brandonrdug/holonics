@@ -1491,7 +1491,8 @@ fn the_loaded_source_matches_with_y4_and_hop_two() {
     assert!(
         loaded
             .balances
-            .as_slice()
+            .whole()
+            .unwrap()
             .iter()
             .any(|balance| !balance.loaded_split.is_zero())
     );

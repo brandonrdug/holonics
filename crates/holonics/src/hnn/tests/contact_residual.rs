@@ -181,7 +181,7 @@ impl ContactCut {
         {
             return Err(Refusal::Step);
         }
-        let passage = &word.recorded()[0];
+        let passage = &word.recorded().unwrap()[0];
         // The actual first Passage, not a reconstructed anchor alone, binds every incoming field
         // storage wave, contact arrival and contact state. It is the existing word's live record.
         if passage.storage != self.change.storage
@@ -192,7 +192,7 @@ impl ContactCut {
         }
         for (ring, resonance) in word.resonances().iter().enumerate() {
             match (resonance, &self.change.resonators[ring]) {
-                (Some(r), Some(input)) if r.steps.as_slice()[0].input == *input => {
+                (Some(r), Some(input)) if r.steps.whole().unwrap()[0].input == *input => {
                     let declared = word.operands().resonators()[ring].as_ref().unwrap();
                     if self.change.resonator_phases[ring]
                         != Some(declared.phase_at(self.next_tick.saturating_sub(1)))
@@ -204,7 +204,7 @@ impl ContactCut {
                 _ => return Err(Refusal::Step),
             }
         }
-        let next_passage = word.recorded().get(1);
+        let next_passage = word.recorded().unwrap().get(1);
         let (next_states, next_arrivals) = next_passage
             .map_or((&after.change.states, &after.change.arrivals), |p| {
                 (&p.states, &p.arrivals)

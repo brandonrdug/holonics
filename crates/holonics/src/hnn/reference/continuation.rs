@@ -171,14 +171,14 @@ fn native_storage_continuation(exact: bool) {
         next.run(1).unwrap();
         predecessor.run(1).unwrap();
         eprintln!("native storage next tick elapsed_ms={}", started.elapsed().as_millis());
-        assert_eq!(next.recorded()[0].states, opened.states);
-        assert_eq!(next.recorded()[0].arrivals, change.arrivals);
+        assert_eq!(next.recorded().unwrap()[0].states, opened.states);
+        assert_eq!(next.recorded().unwrap()[0].arrivals, change.arrivals);
         assert!(next.field_balances().unwrap()[0].closes());
         assert!(
             next.resonances()
                 .iter()
                 .flatten()
-                .all(|r| r.steps.as_slice()[0].closes())
+                .all(|r| r.steps.whole().unwrap()[0].closes())
         );
         if exact {
             assert_ne!(next.change().unwrap().states[0], predecessor.change().unwrap().states[0]);
@@ -331,7 +331,7 @@ fn storage_response(exact: bool, ticks: usize) {
         let r_after = successor.solve_remainders()[0].clone();
         predecessor.run(1).unwrap();
         successor.run(1).unwrap();
-        let (p, s) = (predecessor.recorded().last().unwrap(), successor.recorded().last().unwrap());
+        let (p, s) = (predecessor.recorded().unwrap().last().unwrap(), successor.recorded().unwrap().last().unwrap());
         let rate = &p.states[0][1];
         // ζ = ζ̂ + r_(t+1) − r_t, ζ̂ = (2h/G) ω.
         let image = |omega: &[Rat], r0: &[Rat], r1: &[Rat]| {

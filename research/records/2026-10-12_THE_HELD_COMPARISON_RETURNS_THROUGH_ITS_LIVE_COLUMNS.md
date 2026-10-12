@@ -277,6 +277,11 @@ opening dual is read as 37986385444874/15733084942575, and 6 factor families lan
 - The readings that do serve a live Word say what they are. `Word::field_record`, `Released::balances` and the
   physical receipts (`PhysicalRepair`, `ContactCommunication`, the action receipts) carry the `Kept` record:
   every tick, or the count and fold. `Kept::<FieldBalance>::closes` reads the conjunction.
+- `Kept` exposes no untyped history (2b″, after the review of `29e104d53`). Its history access is `whole`,
+  `whole_mut` and `get`, and each refuses a folded record (or returns none). `Word::recorded` is typed in the same
+  way, and its internal readers propagate the refusal. Its readings are `len` (the count), `reading` (the fold),
+  `last` and `closes`. A public receipt of a live Word therefore never yields an empty slice that reads as absent
+  ticks. The former `as_slice`, `as_mut_slice`, `view` and `released` are removed.
 - The CUDA release keeps every tick, as a recording host Word does.
 - The notebook's per-tick label is now `field_balances`.
 

@@ -1169,6 +1169,10 @@ mod tests {
                 live.field_record(),
                 &crate::hnn::word::kept::Kept::Folded { count: steps, fold: Some(folded.clone()) }
             );
+            // The public record refuses history: no empty slice reads as an absent tick.
+            assert!(live.field_record().whole().is_err() && live.field_record().get(0).is_none());
+            assert!(live.released().unwrap().balances.whole().is_err());
+            assert_eq!(live.released().unwrap().balances.len(), steps);
             assert!(folded.closes(), "the fold of closing ticks closes");
             assert_eq!(next_l.columns(), next_r.columns());
             assert_eq!(next_l.reading(), next_r.reading());
@@ -1198,7 +1202,7 @@ mod tests {
             // Every reader of an earlier tick refuses a live Word, before it changes anything.
             let mut refused = open(&opening).without_record().unwrap();
             refused.run(steps).unwrap();
-            assert!(refused.recorded().is_empty());
+            assert!(refused.recorded().unwrap().is_empty());
             assert!(refused.without_record().is_err(), "a Word sheds its record only unrun");
             let mut forward = open(&opening).without_record().unwrap();
             let before = (forward.ticks(), forward.clock().clone(), forward.change().unwrap(), forward.is_ended());

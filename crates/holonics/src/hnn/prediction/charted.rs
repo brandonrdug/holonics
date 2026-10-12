@@ -777,7 +777,7 @@ mod tests {
         assert_eq!(control.operands(),word.operands());
         assert_eq!(control.opened_at(),word.opened_at());
         assert_eq!(control.clock().ticks(),word.clock().ticks());
-        assert_eq!(control.recorded(),word.recorded());
+        assert_eq!(control.recorded().unwrap(),word.recorded().unwrap());
         let control_carry=control.reception_end().unwrap();
         assert_eq!(control_before_terminal,pending.prediction().carry.change);
         assert_eq!(control_carry.change,control_before_terminal);
@@ -810,7 +810,7 @@ mod tests {
         assert_eq!(publication.error.tolerance.source_covector,tolerance.source_covector);
         assert!(publication.teaching.publication.stepped>0);
         assert!(publication.teaching.prediction.word.closes());
-        assert!(publication.teaching.prediction.balances.as_slice().iter().all(|b|b.closes()));
+        assert!(publication.teaching.prediction.balances.whole().unwrap().iter().all(|b|b.closes()));
         println!("changed matched comparison: commit={}; source_error={:?}; source_rounding={:?}; applied={:?}; chart_starts={:?}; elapsed_ns={}",
             publication.teaching.publication.commit,publication.error.source_covectors,publication.error.source_rounding,
             publication.error.applied,linear.charts().iter().map(|r|(r.start,r.steps)).collect::<Vec<(ChartStart,u32)>>(),

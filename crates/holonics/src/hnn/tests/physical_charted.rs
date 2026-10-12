@@ -306,7 +306,7 @@ fn charted_physical_balance_consumes_its_actual_opening_split() {
     let exact = predict_sparse_by_field(&field, &theta, &current, &damaged,
         &WordOpening::Rest, &phases).unwrap().finish();
     assert!(exact.opening.closes() && exact.word.closes());
-    assert!(exact.balances.as_slice().iter().all(|balance| balance.closes()));
+    assert!(exact.balances.whole().unwrap().iter().all(|balance| balance.closes()));
     let mut resident = ChartedPhysicalReceiver::new(&field, theta, current,
         WordOpening::Rest, tolerance()).unwrap();
     let prediction = resident.receive(&damaged, &receiver(), |_| None).unwrap().prediction;
@@ -334,7 +334,7 @@ fn charted_physical_balance_consumes_its_actual_opening_split() {
     word.physical.word.end += &split;
     assert!(!word.closes(), "Word balance corruption must refuse");
     let mut tick = prediction.clone();
-    tick.physical.balances.as_mut_slice()[0].after += &split;
+    tick.physical.balances.whole_mut().unwrap()[0].after += &split;
     assert!(!tick.closes(), "local tick balance corruption must refuse");
     println!("charted balance falsifier; split={split}; exact_only_opening_residual={residual}; charged_opening_residual={}; whole_output={:?}; elapsed_ns={}",
         &residual + &split, prediction.physical.cells, started.elapsed().as_nanos());

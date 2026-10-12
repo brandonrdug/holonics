@@ -609,7 +609,7 @@ fn the_loaded_resonator_returns_to_storage_and_closes_at_every_tick() {
             word.resonances()
                 .iter()
                 .flatten()
-                .flat_map(|resonance| resonance.steps.as_slice())
+                .flat_map(|resonance| resonance.steps.whole().unwrap())
                 .any(|step| !step.port.is_zero())
         );
         let balance = word.word_balance().unwrap();

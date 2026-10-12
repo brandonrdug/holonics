@@ -1898,10 +1898,10 @@ impl<'c> Word<'c> {
                 found: 1,
             });
         }
-        if anchors.len() != self.recorded().len() {
+        if anchors.len() != self.recorded()?.len() {
             return Err(HnnError::Shape {
                 what: "one anchor covector slot per junction step of the word",
-                expected: self.recorded().len(),
+                expected: self.recorded()?.len(),
                 found: anchors.len(),
             });
         }
@@ -1967,10 +1967,10 @@ impl<'c> Word<'c> {
         receiving: usize,
         end: Option<&ChangeCovector>,
     ) -> Result<(WordReturn, ChangeCovector), HnnError> {
-        if anchors.len() != self.recorded().len() {
+        if anchors.len() != self.recorded()?.len() {
             return Err(HnnError::Shape {
                 what: "one anchor covector slot per junction step of the word",
-                expected: self.recorded().len(),
+                expected: self.recorded()?.len(),
                 found: anchors.len(),
             });
         }
@@ -2171,7 +2171,7 @@ fn reverse(
     world: Option<&WorldAdjoint>,
 ) -> Result<(WordReturn, ChangeCovector), HnnError> {
     let field = word.field();
-    let steps = word.recorded().len();
+    let steps = word.recorded()?.len();
     if steps != phases.junction_steps() {
         return Err(HnnError::Shape {
             what: "the word's junction steps against its receiving phases",
@@ -2352,7 +2352,7 @@ fn reverse_core_joined(
     }
     let field = word.field();
     let operands = word.operands();
-    let records = word.recorded();
+    let records = word.recorded()?;
     let steps = records.len();
     if read_covector.len() != steps || read_covector.iter().any(|at| {
         at.len() != field.rings().len() || at.iter().zip(field.rings()).any(|(seed, ring)| {

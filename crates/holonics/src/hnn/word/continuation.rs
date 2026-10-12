@@ -2314,7 +2314,7 @@ impl MaterialTangent {
             });
         }
         let k = self.ticks;
-        if word.recorded().get(k).is_none_or(|record| record.rates.is_empty()) {
+        if word.recorded()?.get(k).is_none_or(|record| record.rates.is_empty()) {
             return Err(HnnError::Unadmitted {
                 reason: "a material tangent follows a full tick the Word has executed, not a last junction",
             });
