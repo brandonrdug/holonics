@@ -357,9 +357,9 @@ impl HeldContactVariation {
             .checked_mul(rows_per_station)
             .ok_or(HnnError::CountOverflow)?;
         let parameters = self.coordinates().len();
-        // The opening-state population: one homogeneous unit column per opening coordinate.
-        let basis = unit_columns(&opened[0]);
-        let coordinates = basis.len();
+        // The opening-state population: one homogeneous unit column per opening coordinate, counted
+        // here and allocated only after the extent and column-tick admissions below.
+        let coordinates = values(&opened[0]).count();
         // Two matrices: the held total's `A(J)` and the opening state's `A(O)`.
         let extent = parameters
             .checked_add(coordinates)
@@ -385,7 +385,8 @@ impl HeldContactVariation {
             return refuse("the held and opening-state columns exceed their fixed column-tick budget");
         }
         let law = OpeningColumns;
-        let mut opening_state = TickColumns::new((0..coordinates).collect(), basis)?;
+        let mut opening_state =
+            TickColumns::new((0..coordinates).collect(), unit_columns(&opened[0]))?;
         let mut entries = vec![vec![Rat::zero(); parameters]; rows];
         let mut opening_rows = vec![vec![Rat::zero(); coordinates]; rows];
         // The channel windows are decided at the opening, from its support (never the cut end's).
