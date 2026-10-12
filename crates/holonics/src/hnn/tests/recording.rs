@@ -1047,7 +1047,7 @@ fn the_first_loop_echo_under_repeated_passes() {
     let entrance = DrivenEntrance::found(&field, text, BoundaryIncidence::declared(vec![1, 2, 3, 4]).unwrap()).unwrap();
     let per_slot = phases.junction_steps() - 1;
     let bind = RecordingDeclaration { ring: audio, coordinate: 0, lattice: Some(Lattice::new(32)) };
-    let (regions, transcript, passes) = (4usize, [0usize, 1, 2, 3, 0, 1, 2, 3], 8usize);
+    let (regions, transcript, passes) = (4usize, [0usize, 1, 2, 3, 0, 1, 2, 3], 16usize);
     let characters: Vec<Encoded> = transcript.iter().map(|&label| entrance.admit(&field, &[vec![label]]).unwrap().remove(0)).collect();
     let pass_ticks = (regions + transcript.len()) * per_slot;
     let mut samples = Vec::new();
@@ -1074,6 +1074,7 @@ fn the_first_loop_echo_under_repeated_passes() {
         }
         let (mut released, mut next_hits, mut last_hits) = (0, 0, 0);
         let mut emitted = Vec::new();
+        let mut spreads = Vec::new();
         for (k, character) in characters.iter().enumerate() {
             let from = start + (regions + k) * per_slot;
             let (id, read) = match &moment {
@@ -1083,6 +1084,10 @@ fn the_first_loop_echo_under_repeated_passes() {
             .unwrap();
             let face = read.forward.present().unwrap().faces[0].clone();
             let release = ClassRelease::of_face(&face).unwrap();
+            let cell = |c: &crate::receiver::face::GrainCell| &c.carry * num_bigint::BigInt::from(face.grain()) + num_bigint::BigInt::from(c.phase);
+            let top = face.cells().iter().map(cell).max().unwrap();
+            let bottom = face.cells().iter().map(cell).min().unwrap();
+            spreads.push(top - bottom);
             if k < 4 && [0, 7].contains(&pass) {
                 let cells: Vec<String> = face.cells().iter().map(|c| format!("{}:{}", c.carry, c.phase)).collect();
                 let carrier = reference.receiving_carrier(&resident, &id).unwrap().carriers;
@@ -1109,8 +1114,16 @@ fn the_first_loop_echo_under_repeated_passes() {
                 }
             }
         }
+        // The receiving map's largest entry and the faces' spread (in grain cells): slow learning grows them,
+        // saturation holds them.
+        let map = crate::hnn::field::FieldMaterial::receiving_map(resident.constitution(), phases.ring()).unwrap();
+        let largest = (0..map.rows())
+            .flat_map(|i| (0..map.columns()).map(move |j| (i, j)))
+            .map(|(i, j)| num_traits::Signed::abs(map.get(i, j).unwrap()))
+            .max()
+            .unwrap();
         println!(
-            "echo read, pass {pass}: released {released} of {}; next-hits {next_hits}; last-hits {last_hits}; emitted {emitted:?}",
+            "echo read, pass {pass}: released {released} of {}; next-hits {next_hits}; last-hits {last_hits}; emitted {emitted:?}; largest |R| {largest}; spreads {spreads:?}",
             transcript.len()
         );
     }

@@ -1038,11 +1038,23 @@ explicitly; `first_loop/echo.txt`).**
   step, and a tie on none.
   - The receiving carriers are small: their coordinates lie between `1/2048` and `231/1024`.
   - Over 64 deposits the receiving map does not separate the four contexts beyond one grain step.
-- The founding prior is not the lever. `receiving_prior` is a non-negative exponent `k` (`H₀ = 2^k I`), and the
-  located prior moves it by law.
-- **The next loop's subject**, named by this measurement: the amplitude chain from the strand's moment to the
-  receiver's face, read as its series (the moment's normalized counts, the source port, the contact and the
-  receiving map), and why 64 certified steps leave the face within one grain step of uniform.
+- **Slow learning, not saturation** (the same read extended to 16 passes, printing the receiving map's largest entry
+  and each face's spread in grain cells).
+  - `|R|` first falls, 65/128 at pass 0 to 1/16 at pass 7. It then grows: 7/8 at pass 9, 139/128 at pass 15.
+  - The faces' spread rises from 1 to 3 grain cells (3/16 bit), and every region still ties at the top.
+  - With anchors of about `2^-4`, logits of a few bits need `|R|` near 100. The certified move grows it by about one
+    unit per 128 deposits.
+- **The law that caps it is already stated** (atlas `hnn.receiving-prior-unit`, Lean
+  `HNN/ReceivingPrior.unit_step_read_prior_scale`). Where the readings' Gram is negligible against the prior, the
+  prior enters the certified move only as the floor of the unit-step cap. A prior `c²I` on anchors `c·f` reads as
+  `I` on `f`.
+  - The prior is held at `k ≥ 0` (`NormalLaw::with_scaled_prior`) for the lattice certificate's positivity margin.
+  - Campaign 1's replayed prequential code was worse at every prior below `I`.
+  - So the founding prior is not the lever.
+- **The next loop's subject**, named by this measurement: the receiving anchors' amplitude against the unit prior on
+  the joined field. That is the field's declared amplitude chain from the strand's moment to the receiver (the
+  moment's normalized counts, the source port, the contact admittances and the ring admittances), read as its
+  series, against the unit-step cap that bounds what each certified deposit can move.
 
 **What this does not claim.** It is one exact fixture of seven characters. No release is claimed as a prediction of
 the next character, and no use. The decisive comparison (J, T, X and I on held utterances, with the edit fibre of
