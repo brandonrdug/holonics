@@ -86,6 +86,30 @@ gives the tree hash and blobs. The lane was one 8 GiB scope with 5 build jobs an
   intermediate exact bits, and the declared ratio extent is not a whole transient-memory cap (review note).
 - The opening basis is allocated before the extent and column-tick checks; the next pin moves it after them.
 
+## Pin 2b: the held contact consumer on a Word that keeps no per-tick record
+
+The evidence pin is `5d08c0cda` (parent `6afe59c77`; it carries the allocation-order change), with a clean tree. The
+lane was one 8 GiB scope with 5 build jobs and 4 test threads, from 01:18:42 to 01:29:16 UTC.
+
+| Unit | Projection | Deadline | Wall (ms) | Outcome |
+|---|---|---|---|---|
+| gate | ≤ 69,229 | 300 s | 49,215 | exit 0 (`gate_tail.txt`) |
+| lib suite | ≤ 553,941 | 900 s | 463,502 (peak 1,780,364 KiB) | 1371 passed, 0 failed, 1 ignored (`suite.log`) |
+| test builds | ≤ 26,343 | 600 s | 26,271 | exit 0 |
+| 8 quick integration binaries | each ≤ 114,148 | 900 s each | 374 to 93,615 | all exit 0 (`it_*.log`) |
+
+`targeted_readings.log` holds the affected modules at this source, 39 passed, 21,716 ms. The native held tests run
+the live Word: the opening dual is read exactly and 6 factor families land.
+
+**Source review withheld acceptance at this pin; 2b′ answers it:**
+- `Word::forward` runs ticks on a live Word before its refusal;
+- `partings` (and `balances`/`field_balances`) return a folded or empty slice instead of a typed refusal;
+- `ContactCommunication.balances` switches between 1 and `T` entries with no declared kind;
+- the live/recording control did not reach the deposit, publication, rebase and later face, nor the
+  ended-at-last-junction carry.
+
+This pin's exercised tests pass, and its reader contract is superseded by 2b′.
+
 ## Pin 2b′: the live Word's typed readers and explicit receipts; the control reaches publication
 
 The evidence pin is `29e104d53` (parent `5d08c0cda`), with a clean tree. The lane was one 8 GiB scope with 5 build jobs

@@ -1,0 +1,13 @@
+pin 5d08c0cdaa34bf777d7d75af972f301141fda4c0 dirty 0 start 01:18:42
+unit gate exit 0 wall_ms 49215
+unit suite exit 0 wall_ms 463502
+unit build_tests exit 0 wall_ms 26271
+unit it_physical_action exit 0 wall_ms 374
+unit it_ranged_capacity exit 0 wall_ms 956
+unit it_native_action_return exit 0 wall_ms 1105
+unit it_resident_cold_restore exit 0 wall_ms 1238
+unit it_physical_ask exit 0 wall_ms 2985
+unit it_source_entrance exit 0 wall_ms 3112
+unit it_world_model exit 0 wall_ms 20051
+unit it_acoustic_wave_port exit 0 wall_ms 93615
+end 01:29:16
