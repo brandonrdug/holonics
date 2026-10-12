@@ -164,6 +164,7 @@ open Holonics.HolonCore
 #print axioms joint_move_triangle
 #print axioms gram_certificate_bound
 #print axioms adjoint_gram_certificate_bound
+#print axioms adjoint_stream_gain
 #print axioms entrywise_error_bound
 #print axioms span_transport_compose
 #print axioms station_tick_gain
