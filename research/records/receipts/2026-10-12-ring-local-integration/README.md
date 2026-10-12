@@ -51,6 +51,10 @@ or future-retention acceptance follows.
 ## Continuing work
 
 M2b at `4c700273e` has separate development passes (1,377 library tests, one ignored; eight recording
-tests; 77 doctests), but its final changed-source review is pending here. Its document child is
-`c62ebd3f4`; neither its recorded comparison/deposit implementation nor the current dirty adjoint
-sweep is included. Main stays local and unpublished; no cleanup removes the author worktree.
+tests; 77 doctests), but both source reviewers withhold acceptance at its document child `c62ebd3f4`.
+Comparison uses the authentic recorded Word while `Arrived::reread` evaluates an ordinary successor
+without its pressure source: the first Rest slot therefore rereads zero drive. The existing passing
+fixture checks standalone recording continuation, not that publication-context join. The defect is
+kept as the next repair; its recorded compare/deposit implementation is not included here.
+The later sweep at `d9f32a3a7` has separate development passes but awaits changed-source review and
+is also outside this join. Main stays local and unpublished; no cleanup removes the author worktree.
