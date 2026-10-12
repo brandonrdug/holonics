@@ -2302,7 +2302,7 @@ pub(crate) fn physical_signed_tick(
     state: &crate::hnn::word::EndChange,
     tick: usize,
 ) -> Result<crate::hnn::word::EndChange, HnnError> {
-    physical_signed_tick_driven(operands, state, tick, None)
+    physical_signed_tick_driven(operands, state, tick, None, None)
 }
 
 /// [definition; agent-inferred, October 12; the ring columns record §1] **The signed tick with an
@@ -2311,11 +2311,19 @@ pub(crate) fn physical_signed_tick(
 /// becomes the ring's storage), the place the element output takes in the tick. The resonator's step
 /// is linear in its drive and state, so this is `T_t χ + b_t` with `b_t` the forcing carried through
 /// the same tick's resonator from a zero state: one tick, no second state engine.
+///
+/// [definition; agent-inferred, October 12; the ring columns record §5e; R6's M2, read forward]
+/// **`absorbed`, a recorded ring**: the recording's circulator terminates that ring's element output and
+/// drives its resonator by the recording's pressure, which is exterior data (`δa = 0`). In the variation
+/// that ring's resonator therefore hears no drive and its element output, with any forcing at it, is
+/// absorbed: the one edge the conditional transpose returns zero, read forward. Every other part of the
+/// tick is the ordinary signed tick.
 pub(crate) fn physical_signed_tick_driven(
     operands: &crate::hnn::propagation::Operands,
     state: &crate::hnn::word::EndChange,
     tick: usize,
     forcing: Option<(usize, &[Rat])>,
+    absorbed: Option<usize>,
 ) -> Result<crate::hnn::word::EndChange, HnnError> {
     if let Some((ring, drive)) = forcing
         && operands
@@ -2342,6 +2350,14 @@ pub(crate) fn physical_signed_tick_driven(
             && forced == ring
         {
             drive = crate::ratio::linear::vector::add(&drive, forcing);
+        }
+        if absorbed == Some(ring) {
+            if operands.resonators()[ring].is_none() {
+                return Err(HnnError::Unadmitted {
+                    reason: "a recorded ring is a loaded ring: its resonator hears the recording",
+                });
+            }
+            drive = vec![Rat::zero(); drive.len()];
         }
         if let Some(resonator) = &operands.resonators()[ring] {
             let local = state.resonators[ring]

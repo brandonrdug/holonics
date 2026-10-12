@@ -141,3 +141,15 @@ An earlier gate and suite on this pin's working source were stopped once the rev
 this file. Every cited read is now committed under a `.txt` name, with its content unchanged. These are
 development outputs. No source or compiler-input seal is claimed (Brandon, October 12: proportionate
 receipts).
+
+## M2 read forward: the ring population on a recorded Word (development reads)
+
+| Read | Deadline | Measured wall | Result |
+|---|---|---|---|
+| finite-difference oracle (`m2_forward/oracle_read.txt`) | 600 s | 15,873 ms | pass: five free-ring coordinates in four families, each error falling by at least `2^9` per `2^10` step; the recorded ring absorbs its element perturbation |
+| gate 1 (`m2_forward/gate_tail.txt`) | 900 s | 31,252 ms | ok |
+| affected modules (`m2_forward/modules.txt`: variation, recording, prediction, physical, material tangent, word) | 1,200 s | 250,625 ms | 128 passed, 0 failed |
+
+No production read rides a recorded Word yet: recorded compare and deposit still refuse (M2b is next). The full
+lib suite was therefore not rerun for this law-only change. Its signed-tick change is covered by the
+affected modules.

@@ -178,6 +178,8 @@ pub(crate) struct ExecutedTick<'a> {
     pub(crate) element_midpoints: &'a [Vec<Rat>],
     /// Each ring's contrast `c_r` as its junction handed it to the element.
     pub(crate) element_contrasts: &'a [Vec<Rat>],
+    /// The ring a recording drove at this tick, whose element output its circulator absorbed.
+    pub(crate) recorded: Option<usize>,
 }
 
 /// The hook of a live tick: it sees the tick as the word finishes it, before the next tick.
@@ -3252,6 +3254,7 @@ impl<'c> Word<'c> {
                     .passage
                     .last()
                     .map_or(&[][..], |record| record.contrasts.as_slice()),
+                recorded: recorded.as_ref().map(|staged| staged.ring),
             };
             if let Some(hook) = hook {
                 hook(&executed)?;
@@ -3280,6 +3283,7 @@ impl<'c> Word<'c> {
             anchors: &record.anchors,
             element_midpoints: &record.midpoints,
             element_contrasts: &record.contrasts,
+            recorded: self.recording.as_ref().map(|recording| recording.ring),
         }
     }
 
@@ -3300,6 +3304,7 @@ impl<'c> Word<'c> {
             anchors: &record.anchors,
             element_midpoints: &record.midpoints,
             element_contrasts: &record.contrasts,
+            recorded: self.recording.as_ref().map(|recording| recording.ring),
         })
     }
 
@@ -3369,6 +3374,12 @@ impl<'c> Word<'c> {
             run.station(self.field, self.passage.len() - 1)?;
         }
         Ok(())
+    }
+
+    /// The ring population riding this Word, for a test's oracle.
+    #[cfg(test)]
+    pub(crate) fn ring_run(&self) -> Option<&variation::ring::RingRun> {
+        self.ring_run.as_deref()
     }
 
     /// [definition; agent-inferred, October 12; the ring columns record §5] **The rings' forward

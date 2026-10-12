@@ -349,6 +349,44 @@ return on every linear Word. The other loci still read the reverse sweep: the re
 source ports and moment, the resonators and the contacts. The reverse sweep still runs and still produces
 element ticks, which only the test oracle reads. There is no tape-free claim.
 
+## 5e. M2 read forward: the ring population on a recorded Word
+
+**Place.** Brandon's restored design (the R6 contract, `2026-10-11_R6_CONTRACT_…`) returns the paired
+comparison into the joined field's material through the recording's scatter law. That return is its M2,
+"the conditional transpose", which `port.rs` still refuses. On a recorded Word the reverse return does not
+exist, so the ring families can learn from a paired comparison only through the forward return. This is
+the first step of the usable Athena path (§7).
+
+**The law.** R6 states it as a transpose:
+- the pressure is exterior data, `δa = 0`;
+- the recorded ring's material is excluded (`Π_int′`), so `δb = 0`;
+- only the edge from the field's element output into the recorded resonator returns zero.
+
+Read forward, the same law is:
+- at the recorded ring the circulator terminates the element output, so its forcing is absorbed;
+- that resonator's drive variation is zero;
+- the recorded ring's coordinates are not opened;
+- every other part of the tick is the ordinary signed tick.
+
+Owners:
+- `prediction::physical_signed_tick_driven(…, absorbed)`;
+- `ExecutedTick::recorded`, the ring a recording drove at that tick;
+- `RingRun` admitted on recorded Words with the recorded ring excluded, which then composes no step.
+No transpose is built.
+
+**Oracle and measurement.** A recorded Word refuses its reverse, so the oracle is the exact finite
+difference of the Word's own station reads. The fixture is the element fixture on the exact law, with the
+recorded source ring unpumped (a recording drives an unpumped port) and a declared storage injection.
+- For passive, contrast and both slice coordinates of the free ring, the error falls by at least `2^9`
+  when the step falls by `2^10`.
+- For the contrast coordinate the numerator is unchanged and the denominator grows by exactly `1024`.
+- Perturbing the recorded ring's own element material moves no station read.
+
+**Scope.** This is M2's forward law, not yet its consumer. Recorded compare and deposit (R6's M2b) still
+refuse. The next step builds a recorded Word's return forward: rings, contacts (the existing contact
+column law), the receiving reads, and the opening costate from the opening-state population, with
+resonator materials withheld and typed.
+
 ## 6. Lessons named
 
 Recorded failures this work could repeat:
@@ -358,3 +396,23 @@ Recorded failures this work could repeat:
 - **Designing in arrays rather than modes.** The columns are directions of the constitution's own factors,
   advanced by the Word's own tick.
 - **Fabricating samples.** Refused (§4).
+
+## 7. The usable path these joins serve (October 12)
+
+Brandon, October 12, as relayed by Codex: a usable, continually learning local collaborator comes before
+the whole library. Speech is the entry point, and paired speech/transcript reception is not gated on
+autonomous transcript reproduction.
+
+The first usable acceptance is R6's one acceptance: the joined field taught on paired speech, with the
+decisive comparison J/T/X/I on held utterances and the whole emitted output shown. Its dependencies in
+order:
+1. M2 read forward (§5e);
+2. M2b, recorded compare and deposit through the forward return;
+3. J1, the source-role join;
+4. M7, the continuing state with the recording;
+5. M4, the alignment chart.
+M3 (release committed as continuation) follows, for generation.
+
+The measured resource threshold is arithmetic. Exact populations at the bank's scale cost about 1.5 s per
+tick, so the first reads run on a declared reduced field, and the populations on the integer lattice kernel
+(P3) are the step to listening speed.

@@ -4621,6 +4621,35 @@ pub(crate) fn compose_ring(
     g: usize,
 ) -> Result<RingPart, HnnError> {
     use crate::ratio::linear::vector::{Chart, IntegralMatrix, integer_dot, integral, lcm};
+    // A recorded ring's material is excluded from its Word's variation: it composes no step.
+    if back.rings.as_ref().is_some_and(|returns| returns.excluded == Some(g)) {
+        let passive = constitution.passive_factor(g);
+        let n = field.ring(g).width();
+        let slices = constitution.slices(g);
+        return Ok(RingPart {
+            contrast: None,
+            factors: Vec::new(),
+            covector: Rat::zero(),
+            pullback: RingPullback {
+                ring: g,
+                passive: ExactRatMatrix::zero(passive.rows(), passive.columns())?,
+                contrast: ExactRatMatrix::zero(n, n)?,
+                slices: slices
+                    .iter()
+                    .map(|(u, v)| (vec![Rat::zero(); u.len()], vec![Rat::zero(); v.len()]))
+                    .collect(),
+                classes: vec![Rat::zero(); slices.len()],
+                standing: Vec::new(),
+                source: None,
+                pair: Vec::new(),
+                moment: None,
+            },
+            classes: vec![Rat::zero(); slices.len()],
+            energy: Rat::zero(),
+            #[cfg(test)]
+            parity: None,
+        });
+    }
     if let Some(forward) = back.rings.as_ref().and_then(|returns| returns.rings.get(g)) {
         return compose_ring_forward(field, constitution, back, diamond, retained, g, forward);
     }

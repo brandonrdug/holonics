@@ -223,7 +223,7 @@ impl ColumnLaw<ExecutedTick<'_>> for RingColumns<'_> {
             return refuse("a ring column reads its ring's executed element midpoint and contrast");
         };
         let forcing = element_forcing(factors, ring.sheets(), coordinate, midpoint, contrast)?;
-        element_transport(operands, tick.clock, chi, g, &forcing)
+        element_transport(operands, tick.clock, chi, g, &forcing, tick.recorded)
     }
 }
 
@@ -235,12 +235,22 @@ fn element_transport(
     chi: &EndChange,
     g: usize,
     forcing: &[Rat],
+    absorbed: Option<usize>,
 ) -> Result<EndChange, HnnError> {
+    if absorbed == Some(g) {
+        return refuse("a recorded ring's own material is excluded from its Word's variation");
+    }
     let ring = operands.rings().get(g).ok_or(HnnError::Unadmitted {
         reason: "an element variation names a ring of the field",
     })?;
     let forced = crate::hnn::propagation::element_variation(ring, forcing)?;
-    crate::hnn::prediction::physical_signed_tick_driven(operands, chi, clock, Some((g, &forced)))
+    crate::hnn::prediction::physical_signed_tick_driven(
+        operands,
+        chi,
+        clock,
+        Some((g, &forced)),
+        absorbed,
+    )
 }
 
 /// [definition; agent-inferred, October 12; the ring columns record §5] **One ring's forward return**:
@@ -278,6 +288,8 @@ pub(crate) struct RingReturns {
     pub(crate) map: ExactRatMatrix,
     pub(crate) factors: Vec<RingFactors>,
     pub(crate) rings: Vec<RingReturn>,
+    /// The recorded ring, whose material its Word's variation excluded: it composes no step.
+    pub(crate) excluded: Option<usize>,
     /// Per ring, each window tick before the last station with its exact element covector `u_t`
     /// (`u_t[i] = A(F_(t,i))ᵀg`); zero at every other tick by causality. Read by the test oracle's
     /// residual identity.
@@ -388,6 +400,8 @@ pub(crate) struct RingRun {
     operands: Operands,
     producing_commit: u64,
     reading: RingReading,
+    /// The recorded ring, whose material its Word's variation excludes.
+    excluded: Option<usize>,
 }
 
 impl RingRun {
@@ -413,9 +427,12 @@ impl RingRun {
         let factors: Vec<RingFactors> = (0..field.rings().len())
             .map(|g| RingFactors::of(theta, g))
             .collect();
+        // A recorded ring's material is excluded (R6's `Π_int′`): its coordinates are not opened.
+        let excluded = word.recording.as_ref().map(|recording| recording.ring);
         let coordinates: Vec<RingCoordinate> = factors
             .iter()
             .enumerate()
+            .filter(|(g, _)| excluded != Some(*g))
             .flat_map(|(g, f)| RingCoordinate::of_factors(f, g))
             .collect();
         let map = FieldMaterial::receiving_map(theta, phases.ring())
@@ -429,6 +446,9 @@ impl RingRun {
         let diamond = Diamond::opened(field, phases, support);
         let mut forcing = 0usize;
         for (g, f) in factors.iter().enumerate() {
+            if excluded == Some(g) {
+                continue;
+            }
             let ticks = (0..phases.last_epoch())
                 .filter(|&t| diamond.element_window(g, t))
                 .count();
@@ -457,6 +477,7 @@ impl RingRun {
             zero,
             operands: word.operands.clone().unsplit()?,
             producing_commit: theta.commit(),
+            excluded,
             reading: RingReading {
                 parameters,
                 forcing,
@@ -469,19 +490,23 @@ impl RingRun {
         })
     }
 
+    /// The station rows by coordinate and the coordinates, for a test's oracle.
+    #[cfg(test)]
+    pub(crate) fn station_rows(&self) -> (&[RingCoordinate], &[Vec<Rat>]) {
+        (self.columns.directions(), &self.rows)
+    }
+
     /// [definition; agent-inferred, October 12; the ring columns record §5c] **Whether a ring
     /// population can ride `word`**: its executed tick is linear in its state (no saturating
     /// resonator) and no recording drives a ring. On a lattice Word the population follows the executed
     /// straight-through map, the executed charts with the splits read as the identity, which is the
     /// map the reverse reading transposes; it is not a derivative of a split or of a recalculated chart.
     pub(crate) fn admits(word: &Word<'_>) -> bool {
-        word.recording.is_none()
-            && word
-                .operands
-                .resonators()
-                .iter()
-                .flatten()
-                .all(|r| r.material().saturation().is_none())
+        word.operands
+            .resonators()
+            .iter()
+            .flatten()
+            .all(|r| r.material().saturation().is_none())
     }
 
     /// **Read the station at junction step `t`** from the columns entering it, when `t` is a
@@ -510,7 +535,7 @@ impl RingRun {
     pub(crate) fn advance(&mut self, tick: &ExecutedTick<'_>) -> Result<(), HnnError> {
         self.station(tick.field, tick.index)?;
         for (g, energy) in self.energies.iter_mut().enumerate() {
-            if self.diamond.element_window(g, tick.index) {
+            if self.excluded != Some(g) && self.diamond.element_window(g, tick.index) {
                 let (Some(midpoint), Some(contrast)) =
                     (tick.element_midpoints.get(g), tick.element_contrasts.get(g))
                 else {
@@ -536,7 +561,7 @@ impl RingRun {
         let mut born = 0usize;
         if t < self.last_epoch {
             for (g, factors) in self.factors.iter().enumerate() {
-                if self.diamond.element_window(g, t) {
+                if self.excluded != Some(g) && self.diamond.element_window(g, t) {
                     born = born
                         .checked_add(factors.passive.rows())
                         .ok_or(HnnError::CountOverflow)?;
@@ -565,15 +590,17 @@ impl RingRun {
         }
         for forced in &mut self.forcing {
             if let Some(column) = &forced.column {
-                forced.column = Some(crate::hnn::prediction::physical_signed_tick(
+                forced.column = Some(crate::hnn::prediction::physical_signed_tick_driven(
                     &self.operands,
                     column,
                     tick.clock,
+                    None,
+                    tick.recorded,
                 )?);
             }
         }
         for (g, factors) in self.factors.iter().enumerate() {
-            if !self.diamond.element_window(g, t) {
+            if self.excluded == Some(g) || !self.diamond.element_window(g, t) {
                 continue;
             }
             for i in 0..factors.passive.rows() {
@@ -583,7 +610,14 @@ impl RingRun {
                     ring: g,
                     tick: t,
                     coordinate: i,
-                    column: Some(element_transport(&self.operands, tick.clock, &self.zero, g, &unit)?),
+                    column: Some(element_transport(
+                        &self.operands,
+                        tick.clock,
+                        &self.zero,
+                        g,
+                        &unit,
+                        tick.recorded,
+                    )?),
                     rows: vec![Rat::zero(); self.stations_read * self.map.rows()],
                 });
             }
@@ -735,6 +769,7 @@ impl RingRun {
         }
         Ok(RingReturns {
             reading,
+            excluded: self.excluded,
             commit: self.producing_commit,
             current: self.current.clone(),
             receiver: self.receiving,
@@ -1228,5 +1263,157 @@ mod tests {
         );
         assert!(ring_landings[0] > 0 && ring_landings[0] == ring_landings[1]);
         assert!(moved_entries > 0, "the split residual moves entries: the identity is not vacuous");
+    }
+
+    /// **A recorded Word's ring columns follow the recording's scatter law** (the ring columns record
+    /// §5e; R6's M2, read forward). On the element fixture's exact Word with a recording at the loaded
+    /// source ring, the ring population rides with the recorded ring's material excluded. At that ring the
+    /// circulator absorbs the element output, and the resonator hears only the exterior pressure. With
+    /// no reverse reading to compare (a recorded Word refuses its return), the oracle is the exact finite
+    /// difference of the Word's own station reads. For coordinates of the free ring in every family
+    /// (passive, contrast, slice `u`, slice `v`), the difference quotient converges to the forward column:
+    /// shrinking the step by `2^10` shrinks the error by at least `2^9`, and the forward column is nonzero.
+    /// No recorded-ring coordinate is opened, and perturbing the recorded ring's element material moves no
+    /// station read: its output is absorbed.
+    #[test]
+    fn a_recorded_words_ring_columns_converge_to_its_finite_differences() {
+        use crate::hnn::constitution::Constitution;
+        use crate::hnn::wave::MatchedWave;
+        let (field, theta, current) = element_fixture();
+        let field = field.with_exact_word();
+        // A recording drives an unpumped loaded ring: the source ring's resonator, unpumped; the free
+        // ring keeps its pump.
+        let recorded = field.sources()[0];
+        let width = ConstitutionRead::passive_factor(&theta, recorded).rows();
+        let theta = theta
+            .with_ring_resonator(
+                &field,
+                recorded,
+                crate::hnn::ring::ResonatorMaterial::new(
+                    ExactRatMatrix::identity(width).unwrap(),
+                    ExactRatMatrix::identity(width).unwrap().scaled(&rat(1, 8)),
+                    ExactRatMatrix::identity(width).unwrap().scaled(&rat(1, 16)),
+                    None,
+                )
+                .unwrap(),
+            )
+            .unwrap();
+        let phases =
+            ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+        let free = (0..field.rings().len()).find(|g| *g != recorded).unwrap();
+        let steps = phases.last_epoch() + 1;
+        let pressures: Vec<Rat> = (0..steps as i64)
+            .map(|n| rat((n * 7919 % 4001) - 2000, 1 << 15))
+            .collect();
+        // One recorded Word on `material`: its station reads, and the riding population's rows.
+        let run = |material: &Constitution, ride: bool| {
+            // A declared storage injection at every ring, so the free ring moves before its stations.
+            let storage = field
+                .rings()
+                .iter()
+                .map(|ring| {
+                    (0..ring.width())
+                        .map(|k| rat(if k % 2 == 0 { 1 } else { -1 }, 2 + k as i64))
+                        .collect()
+                })
+                .collect();
+            let mut word = Word::open_on(&field, material, &current, storage).unwrap();
+            word.admit_recording(recorded, 0, None).unwrap();
+            if ride {
+                let population = RingRun::open(&word, material, &phases, &current, &[]).unwrap();
+                word.with_ring_run(population).unwrap();
+            }
+            let resonator = word.operands().resonators()[recorded].clone().unwrap();
+            let wave = MatchedWave::new(
+                resonator.admittance().clone(),
+                resonator.hop().clone(),
+                pressures.clone(),
+            )
+            .unwrap();
+            for n in 0..steps {
+                word.receive_recorded(&wave, n).unwrap();
+            }
+            let map = FieldMaterial::receiving_map(material, phases.ring()).unwrap();
+            let reads: Vec<Rat> = phases
+                .epochs()
+                .flat_map(|t| {
+                    let anchor = word.anchor(t, phases.ring()).unwrap();
+                    map.apply(
+                        &field
+                            .ring(phases.ring())
+                            .rotate(anchor, &current.lift()[phases.ring()]),
+                    )
+                    .unwrap()
+                })
+                .collect();
+            let rows = word.ring_run().map(|population| {
+                let (directions, rows) = population.station_rows();
+                (directions.to_vec(), rows.to_vec())
+            });
+            (reads, rows)
+        };
+        let bumped = |m: &ExactRatMatrix, row: usize, column: usize, eps: &Rat| {
+            ExactRatMatrix::shaped(
+                m.rows(),
+                m.columns(),
+                (0..m.rows())
+                    .map(|i| {
+                        (0..m.columns())
+                            .map(|j| {
+                                let x = m.get(i, j).unwrap().clone();
+                                if (i, j) == (row, column) { x + eps } else { x }
+                            })
+                            .collect()
+                    })
+                    .collect(),
+            )
+            .unwrap()
+        };
+        let perturbed = |c: &RingCoordinate, eps: &Rat| {
+            let g = c.ring;
+            let mut passive = ConstitutionRead::passive_factor(&theta, g).clone();
+            let mut contrast = ConstitutionRead::contrast_port(&theta, g).clone();
+            let mut slices = ConstitutionRead::slices(&theta, g).to_vec();
+            match c.family {
+                RingFamily::Passive => passive = bumped(&passive, c.row, c.column, eps),
+                RingFamily::Contrast => contrast = bumped(&contrast, c.row, c.column, eps),
+                RingFamily::SliceU => slices[c.row].0[c.column] += eps,
+                RingFamily::SliceV => slices[c.row].1[c.column] += eps,
+                RingFamily::Sheet => unreachable!("a sheet gain is a sign, not a material entry"),
+            }
+            theta.clone().with_element(g, passive, contrast, slices).unwrap()
+        };
+        let (base, rows) = run(&theta, true);
+        let (directions, rows) = rows.unwrap();
+        assert!(directions.iter().all(|c| c.ring != recorded), "no recorded-ring coordinate is opened");
+        // Perturbing the recorded ring's own element material moves no station read: it is absorbed.
+        let absorbed = RingCoordinate { ring: recorded, family: RingFamily::Passive, row: 0, column: 0 };
+        assert_eq!(run(&perturbed(&absorbed, &rat(1, 4)), false).0, base);
+        let checked = [
+            RingCoordinate { ring: free, family: RingFamily::Passive, row: 0, column: 0 },
+            RingCoordinate { ring: free, family: RingFamily::Passive, row: 1, column: 2 },
+            RingCoordinate { ring: free, family: RingFamily::Contrast, row: 0, column: 1 },
+            RingCoordinate { ring: free, family: RingFamily::SliceU, row: 1, column: 0 },
+            RingCoordinate { ring: free, family: RingFamily::SliceV, row: 2, column: 3 },
+        ];
+        let (eps1, eps2) = (rat(1, 1 << 10), rat(1, 1 << 20));
+        for c in &checked {
+            let j = directions.iter().position(|d| d == c).unwrap();
+            let forward = &rows[j];
+            assert!(forward.iter().any(|x| !x.is_zero()), "{c:?}: a nonzero forward column");
+            let error = |eps: &Rat| -> Rat {
+                let (reads, _) = run(&perturbed(c, eps), false);
+                reads
+                    .iter()
+                    .zip(&base)
+                    .zip(forward)
+                    .map(|((y, y0), f)| ((y - y0) / eps - f).abs())
+                    .max()
+                    .unwrap()
+            };
+            let (e1, e2) = (error(&eps1), error(&eps2));
+            println!("recorded Word, {c:?}: finite-difference error {e1} at 2^-10, {e2} at 2^-20");
+            assert!(e2 <= e1 * (&eps2 / &eps1) * integer(2), "{c:?}: the error shrinks with the step");
+        }
     }
 }
