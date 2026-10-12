@@ -1,0 +1,141 @@
+{
+  "source": "6f841208f09f64a4be5f5aa56c7bfcb0323816a6",
+  "arm": "X:20261012",
+  "policy_bits": 474901,
+  "control_law": "complete160sampleblocks permuted with existingDraw seed20261012 reset perutterance; incomplete tail preserved",
+  "input_exposure": {
+    "training_acoustic_regions": [
+      26320,
+      27680
+    ],
+    "training_teacher_arrivals": [
+      10,
+      26
+    ],
+    "held_acoustic_regions": [
+      29760,
+      29760
+    ],
+    "held_requested_release_slots": [
+      24,
+      27
+    ],
+    "held_silent_words": [
+      1,
+      1
+    ],
+    "reference_length_horizon": true
+  },
+  "training": {
+    "exit": 0,
+    "wall_ns": 379714930962,
+    "projection_ms": 682141,
+    "fixed_allowance_ms": 863000,
+    "measured_to_projected": [
+      379714930962,
+      682141000000
+    ],
+    "peak_charged_bytes": 210763776,
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+    "inputs_unchanged": true,
+    "rayon_workers": 4,
+    "thread_budget": 5,
+    "ceiling_bytes": 8589934592,
+    "end_utc": "2026-10-12T17:18:54.417071+00:00"
+  },
+  "held_read": {
+    "exit": 0,
+    "wall_ns": 718177261685,
+    "projection_ms": 750168,
+    "fixed_allowance_ms": 931000,
+    "measured_to_projected": [
+      718177261685,
+      750168000000
+    ],
+    "peak_charged_bytes": 211025920,
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+    "inputs_unchanged": true,
+    "rayon_workers": 4,
+    "thread_budget": 5,
+    "ceiling_bytes": 8589934592,
+    "end_utc": "2026-10-12T17:30:52.740483+00:00"
+  },
+  "publication": {
+    "attempted": 36,
+    "accepted": 36,
+    "refused": 0,
+    "final_commit": 36,
+    "final_constitution_bits": 185333
+  },
+  "held": [
+    {
+      "held_ordinal": 1,
+      "least_edit_defect": 23,
+      "emitted_classes": 24,
+      "observed_classes": 24,
+      "utterance_wall_ms": 338955,
+      "optimal_splits": [
+        {
+          "matches": 2,
+          "substitutions": 21,
+          "insertions": 1,
+          "deletions": 1
+        },
+        {
+          "matches": 3,
+          "substitutions": 19,
+          "insertions": 2,
+          "deletions": 2
+        },
+        {
+          "matches": 4,
+          "substitutions": 17,
+          "insertions": 3,
+          "deletions": 3
+        },
+        {
+          "matches": 5,
+          "substitutions": 15,
+          "insertions": 4,
+          "deletions": 4
+        },
+        {
+          "matches": 6,
+          "substitutions": 13,
+          "insertions": 5,
+          "deletions": 5
+        }
+      ]
+    },
+    {
+      "held_ordinal": 2,
+      "least_edit_defect": 24,
+      "emitted_classes": 27,
+      "observed_classes": 27,
+      "utterance_wall_ms": 378664,
+      "optimal_splits": [
+        {
+          "matches": 4,
+          "substitutions": 22,
+          "insertions": 1,
+          "deletions": 1
+        },
+        {
+          "matches": 5,
+          "substitutions": 20,
+          "insertions": 2,
+          "deletions": 2
+        },
+        {
+          "matches": 6,
+          "substitutions": 18,
+          "insertions": 3,
+          "deletions": 3
+        }
+      ]
+    }
+  ],
+  "exact_whole_outputs_and_edit_fibres_equal_J": true,
+  "raw_generated_and_reference_text_omitted": true,
+  "scope": "class receiver comparison on finite matched exposure; no all-field equivalence, useful transcription, autonomous horizon or actual-world feedback claim"
+}

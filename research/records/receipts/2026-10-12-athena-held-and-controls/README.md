@@ -17,3 +17,12 @@ Silence held replay, shuffled-pressure training/replay and the same-input/teache
 control without deposition are queued serially. Each phase pins its forecast before launch and
 uses the sole native lane with four Rayon workers plus the main thread and 8 GiB. No raw generated
 text, reference text, PCM or native checkpoint is committed here.
+
+T-control.json and X-20261012-control.json retain complete matched finite-exposure receipts.
+Both arms admitted all 36 publications and returned the same whole outputs and edit fibres as J.
+I was explicitly deferred after the user prioritized varied corpus exposure and the library audit;
+its full training/held phases never launched. The already active X read completed intact and the
+paused serial supervisor was then retired. Focused I replay/no-publication checks remain separate.
+Zero imposed acoustic pressure denotes free evolution of the retained medium, not physical silence.
+These two-utterance controls measure finite release sensitivity; they do not establish broad speech
+capability or architecture incapability.
