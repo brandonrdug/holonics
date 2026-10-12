@@ -1021,3 +1021,89 @@ fn the_first_loop_releases_before_each_character_and_learns_from_it() {
     let restored_next = region(&mut restored, &mut restored_moment, &wave, 3, true);
     assert_eq!((&restored_next.0, &restored_next.1), (&next.0, &next.1), "the remount reproduces the next release");
 }
+
+/// **A measurement, not an acceptance: does the first loop learn the next character or echo the last?** (record
+/// §5n's echo). The hypothesis, fixed before the read: under repeated passes of one recording followed by a
+/// transcript whose characters follow a deterministic cycle (`0 → 1 → 2 → 3 → 0`), the released class at a
+/// transcript region comes to equal the arriving character's class (the next) rather than the class that arrived the
+/// region before (the last). Per pass it prints the released regions, the next-hits and the last-hits.
+#[test]
+#[ignore = "a measurement read of the first loop's echo, run explicitly"]
+fn the_first_loop_echo_under_repeated_passes() {
+    use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
+    use crate::hnn::prediction::ClassRelease;
+    let field = joined_recording_field();
+    let (audio, text) = (1, 2);
+    let d = field.ring(audio).period() as usize;
+    let resonator =
+        ResonatorMaterial::of_parametron(&cycle(d, vec![Rat::one(); d], vec![integer(2); d]), &rat(1, 8), None).unwrap();
+    let theta = Constitution::initial(&field, 1 << 40).unwrap().with_ring_resonator(&field, audio, resonator).unwrap();
+    let current = Current::at_rest(&field);
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+    let reference = Reference::new(64, u64::MAX).with_reception(Reception::Carry(Absorption::Nothing));
+    let entrance = DrivenEntrance::found(&field, text, BoundaryIncidence::declared(vec![1, 2, 3, 4]).unwrap()).unwrap();
+    let per_slot = phases.junction_steps() - 1;
+    let bind = RecordingDeclaration { ring: audio, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    let (regions, transcript, passes) = (4usize, [0usize, 1, 2, 3, 0, 1, 2, 3], 8usize);
+    let characters: Vec<Encoded> = transcript.iter().map(|&label| entrance.admit(&field, &[vec![label]]).unwrap().remove(0)).collect();
+    let pass_ticks = (regions + transcript.len()) * per_slot;
+    let mut samples = Vec::new();
+    for _ in 0..passes {
+        samples.extend((0..(regions * per_slot) as i64).map(|n| rat((n * 7919 % 4001) - 2000, 1 << 15)));
+        samples.extend(std::iter::repeat_n(Rat::zero(), transcript.len() * per_slot));
+    }
+    samples.extend(std::iter::repeat_n(Rat::zero(), per_slot));
+    let mut resident = reference.mount_with(&field, &current, theta).unwrap();
+    let operands = carry_operands(&resident, audio);
+    let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(), samples).unwrap();
+    let mut moment: Option<crate::hnn::port::MomentId> = None;
+    let mut bound = false;
+    for pass in 0..passes {
+        let start = pass * pass_ticks;
+        for n in 0..regions {
+            let (id, _) = match &moment {
+                None => reference.refine_recorded(&mut resident, &phases, &wave, start + n * per_slot, (!bound).then_some(bind)),
+                Some(m) => reference.refine_recorded_with(&mut resident, m, &phases, &wave, start + n * per_slot, (!bound).then_some(bind)),
+            }
+            .unwrap();
+            bound = true;
+            reference.discard(&mut resident, Handle::Pending(id)).unwrap();
+        }
+        let (mut released, mut next_hits, mut last_hits) = (0, 0, 0);
+        let mut emitted = Vec::new();
+        for (k, character) in characters.iter().enumerate() {
+            let from = start + (regions + k) * per_slot;
+            let (id, read) = match &moment {
+                None => reference.refine_recorded(&mut resident, &phases, &wave, from, None),
+                Some(m) => reference.refine_recorded_with(&mut resident, m, &phases, &wave, from, None),
+            }
+            .unwrap();
+            let face = read.forward.present().unwrap().faces[0].clone();
+            let release = ClassRelease::of_face(&face).unwrap();
+            let next = transcript[k] + 1;
+            let last = transcript[(k + transcript.len() - 1) % transcript.len()] + 1;
+            if let Some(class) = release.emitted {
+                released += 1;
+                next_hits += usize::from(class == next);
+                last_hits += usize::from(class == last);
+            }
+            emitted.push(release.emitted);
+            let (staged, _) = reference.compare(&mut resident, id, character).unwrap();
+            reference.deposit(&mut resident, staged).unwrap();
+            match &moment {
+                None => moment = Some(reference.ingest(&mut resident, None, character).unwrap().0),
+                Some(m) => {
+                    let (_, ingested) = reference.ingest(&mut resident, Some(m), character).unwrap();
+                    if ingested.forward.carry_out {
+                        let admitted = resident.admitted().to_vec();
+                        reference.close_aeon(&mut resident, &admitted).unwrap();
+                    }
+                }
+            }
+        }
+        println!(
+            "echo read, pass {pass}: released {released} of {}; next-hits {next_hits}; last-hits {last_hits}; emitted {emitted:?}",
+            transcript.len()
+        );
+    }
+}

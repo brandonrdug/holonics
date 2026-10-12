@@ -857,9 +857,16 @@ opening. Three more readings come from that same pass, each paired with a primal
   `(2h/G²)⟨r̄_t, ω_t⟩ − (2/G²)⟨ā_to − ā_from, ω_t⟩`, now one owner
   (`propagation::transit_conductance_covector`) that the reverse sweep calls too.
 
-The kept primal is bounded by causality: a tick whose covector cannot reach a station keeps nothing. It is the same
-kind of transient as the contrast port's features (§5g), one Word's, until its return. It is not a record of the
-passage: nothing is kept across Words, and nothing is replayed.
+**What is kept** (corrected, Epime c2e439bc):
+- The adjoint **operator** needs no past primal and no inverse of a tick.
+- The **contraction** with the material families does consume saved primal. `RingRun` keeps each reachable tick's
+  transit point `[u, w, ω]` and each reachable junction's drops until the return reads them backward. This is the
+  same kind of within-Word store as the contrast port's features (§5g).
+- Causality limits which ticks are kept, but not how much: the store grows with the Word's length.
+- Nothing is kept across Words, and nothing is replayed. This is not graded as tape-free, nor as a future-sufficient
+  retention.
+- "A recorded Word has no reverse" names the old assembled reverse-Word interface. The recorded state map's
+  transpose is used.
 
 **Owners.**
 - `RingRun::junction` and `RingRun::advance` read the drops and transit points.
@@ -896,8 +903,9 @@ passage: nothing is kept across Words, and nothing is replayed.
 release build; `receipts/.../contacts/*_2048.txt`, every 64th slot kept):
 - With the contacts' and source ports' families returned, the recorded resident lands a contact's channel at nearly
   every deposit, at `2^0`, `2^-11` and `2^4`. The joined field's constitution was founded at `B_Θ = 2^24`, and
-  there its state bits grew: 116,870 at slot 512, 392,144 at slot 2,047. The deposit's time grew from 1.3 to
-  4.4 ms per slot, and the save from 9.5 kB to 125.5 kB.
+  there its state bits grew: 116,870 at slot 512, 392,144 at slot 2,047. The `deposited` phase read 148–5,388 µs
+  over every slot, and its sampled readings climbed (1,270 µs at slot 16, 4,385 µs at slot 2,047). The save grew
+  to 125,507 bytes, against §5l's 9,538.
 - A census by locus (`Constitution::carrier_bits_by_locus`, now printed every 512 slots) places all of it in
   `Channel(0)`'s carried remainders: 102,236 bits at slot 512, 141,773 at 1,024. Every other locus is flat.
   The cause is the October 7 rule (`carried_entry`): a contact factor keeps its whole exact coarse remainder,
@@ -906,7 +914,8 @@ release build; `receipts/.../contacts/*_2048.txt`, every 64th slot kept):
   fine lattice. `B_Θ` bounds the **constitution's** bits, not the whole resident's.
 - Founded at `B_Θ = 2^16`, the same read forgets `Channel(0)`'s precision 13 times and confidence never. Over every
   slot of the full log, the resident's state bits (`Resident::state_bits`) read 3,800–70,162, the largest at slot
-  806 (the committed receipt keeps every 64th slot, whose largest is 66,224 at slot 768). Each slot takes 15–54 ms.
+  806 (the committed receipt keeps every 64th slot, whose largest is 66,224 at slot 768). Each slot takes 15–54 ms,
+  and the `deposited` phase reads 100–6,091 µs, its largest at slot 2,034.
   The read lands 4,749 steps in aggregate, the unbounded read's count. Equal aggregate counts do not establish equal
   material, decisions or later output. The save is 17,670 bytes.
 - At `2^15` it forgets precision 52 times and confidence never. Its state bits read 3,800–37,439, it lands 4,747
@@ -919,7 +928,8 @@ release build; `receipts/.../contacts/*_2048.txt`, every 64th slot kept):
 - **The whole utterance at `B_Θ = 2^16`** (`contacts/utterance_65536.txt`, 1,000-slot checkpoints and the census every
   5,120 slots). The projection was 31,439 × [42, 55] ms = [1,320,438, 1,729,145] ms. It completed in 1,466,006 ms
   wall (VmHWM 14,788 kB).
-  - Each 2,000-slot block's mean is 44–47 ms, and over every slot the times read 16–58 ms.
+  - Each 2,000-slot block's mean is 44–47 ms, and over every slot the times read 16–58 ms. The `deposited` phase
+    reads 341–12,829 µs, its largest at slot 15.
   - The budget forgot `Channel(0)`'s precision 831 times and confidence never.
   - The constitution's bits stay below the budget. Their largest at the 512-slot readings is 64,014, and
     `Channel(0)`'s remainders reach 51,348 there before a forgetting returns them.
