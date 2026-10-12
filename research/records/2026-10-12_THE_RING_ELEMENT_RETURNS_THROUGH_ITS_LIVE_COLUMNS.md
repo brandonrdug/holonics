@@ -400,11 +400,42 @@ are absent rather than zero, and no locus of theirs is reached. Nothing is fabri
 
 **The resident.**
 - The recorded read lets the population ride (`PendingRatio::read_recorded_riding`).
-- A resident holding a recording compares only its contemporary kept recorded Word. A recording is never
-  re-read.
 - The resident deposits only when the deposit leaves the recorded ring's element and resonator unmoved.
   The recording's continuing point is that ring's exact trajectory, so a deposit that moves it is refused
   before any change.
+
+**The successor reads the same recorded passage** (repaired after Codex's review of `c62ebd3f4`). At
+`4c700273e` the deposit's successor re-read (`Arrived::reread`, the read that `Successors::admitted` and the
+first-law ledger consume) ran the ordinary read. A recorded refine's moment is empty, so that read was
+undriven: it certified a different physical read from the one compared. The repair binds the recorded
+passage through the existing consumers:
+- A recorded refine keeps its **exterior passage** (`reference::RecordedPassage`) with its pending slot:
+  - the recording's opening (the carry it continued, or the declaration it bound);
+  - the pressure amplitudes its Word consumed, one scalar per consumed tick of one Word;
+  - the recording carry the producing Word left.
+- The compare carries the passage into its arrival.
+- `Arrived::reread` reads the same opening and recording, with the same pressure at the same clock, through
+  the successor (`PendingRatio::read_recorded_on`). It refuses a re-read whose recording does not reach the
+  producing end carry. The recorded ring's material is excluded from every deposit, so an authentic re-read
+  reaches it exactly. The collapse's re-read uses the same branch.
+- A recorded compare whose kept read was dropped (a clone, or a deposit since its refine) now reads its
+  passage again at the published constitution instead of refusing. The kept Word is therefore a function of
+  the slot's counted operands, as the slot's accounting states.
+
+The passage is the participating source boundary's exterior input for one comparison: the recorded
+counterpart of the pending ratio's moment copy. Its lifetime is its slot, then its arrival until the next
+compare replaces it. Its bits are counted in `Resident::state_bits`, and so are the resident's recording
+carry's (state and remainders), which were omitted before. A resident holding a recording is refused at
+save, so a restored arrival is unrecorded. It is not a record of the field's states. No later Word reads it:
+the recording continues from the resident's own carry.
+
+**Regression (asserted)** in `a_recorded_compare_deposits_its_ring_families_through_the_forward_return`:
+- the passage carries nonzero pressure;
+- the deposit moves the receiving map;
+- the published successor's re-read equals a fresh recorded refine of the same opening, recording and
+  pressure on the successor, and differs from the ordinary undriven read;
+- the later recorded slot reaches the same recording point as the same two slots read on the predecessor
+  without the deposit, and its face differs from theirs.
 
 **Measured** on the recorded resident: the chain field on its lattice Words, the port on its own `2^(−32)`
 lattice, one slot from rest.

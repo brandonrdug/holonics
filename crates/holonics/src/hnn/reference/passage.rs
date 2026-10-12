@@ -167,9 +167,12 @@ impl Resident {
                     return refused("the arrived target phases against their targets");
                 }
                 let anchors = TargetPhases { branch, phases };
+                // A resident holding a recording is refused at save (its continuing point has no
+                // serialization yet), so a restored arrival is an unrecorded one.
                 Some(Arrived {
                     comparison: ArrivedComparison::restored(ratio, targets, anchors),
                     opening: read_word_opening(&field, &mut next)?,
+                    recorded: None,
                 })
             }
             _ => return refused("the arrived operand"),

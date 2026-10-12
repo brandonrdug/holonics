@@ -472,7 +472,35 @@ fn a_recorded_compare_deposits_its_ring_families_through_the_forward_return() {
         .count();
     assert!(contrast_steps > 0, "a free ring's contrast port receives the comparison");
     let resonator_before = crate::hnn::field::FieldMaterial::ring_resonator(resident.constitution(), ring).cloned();
+    let predecessor = resident.constitution().clone();
+    let receiver = phases.ring();
+    let map_before = crate::hnn::field::FieldMaterial::receiving_map(&predecessor, receiver).cloned();
+    crate::hnn::reference::recorded_reread::take();
     let deposited = reference.deposit(&mut resident, staged).unwrap();
+    let successor = resident.constitution().clone();
+    // The deposit moved the receiving map, and its successor re-read is the recorded passage at the
+    // successor: the faces a fresh recorded refine reads on the same opening, recording and pressure
+    // there, and not the ordinary read's, which the empty moment leaves undriven.
+    assert_ne!(
+        crate::hnn::field::FieldMaterial::receiving_map(&successor, receiver).cloned(),
+        map_before,
+        "the deposit moved the receiving map"
+    );
+    let rereads = crate::hnn::reference::recorded_reread::take();
+    let (_, recorded_faces, ordinary_faces) = rereads
+        .iter()
+        .find(|(commit, _, _)| *commit == successor.commit())
+        .expect("the published successor was re-read on its recorded passage");
+    let mut fresh = reference.mount_with(&field, &Current::at_rest(&field), successor.clone()).unwrap();
+    let (_, read) = reference
+        .refine_recorded(&mut fresh, &phases, &wave, 0, Some(bind))
+        .unwrap();
+    assert_eq!(read.forward.present(), Some(recorded_faces), "the successor re-reads the recorded passage");
+    assert_ne!(recorded_faces, ordinary_faces, "the ordinary zero-drive read is a different read");
+    assert!(
+        wave.samples()[..per_slot].iter().any(|x| !x.is_zero()),
+        "the recorded passage carries nonzero pressure"
+    );
     let landed: Vec<String> = deposited
         .deposit
         .steps
@@ -492,11 +520,49 @@ fn a_recorded_compare_deposits_its_ring_families_through_the_forward_return() {
     for tick in port.receive(&slice).unwrap() {
         assert!(tick.unwrap().closes());
     }
-    reference
+    let (_, later) = reference
         .refine_recorded(&mut resident, &phases, &wave, per_slot, None)
         .unwrap();
     let carry = resident.recording().unwrap().clone();
     assert_eq!(carry.ticks(), 2 * per_slot);
     assert_eq!(carry.state(), port.state());
     assert_eq!(carry.remainders(), port.remainders());
+    // The later recorded reading reflects the deposit: the same two recorded slots read on the
+    // predecessor, without the deposit, reach the same recording point and a different later face.
+    let mut held = reference.mount_with(&field, &Current::at_rest(&field), predecessor).unwrap();
+    reference.refine_recorded(&mut held, &phases, &wave, 0, Some(bind)).unwrap();
+    let (_, held_later) = reference
+        .refine_recorded(&mut held, &phases, &wave, per_slot, None)
+        .unwrap();
+    assert_eq!(held.recording(), Some(&carry), "the recording point is the deposit's own");
+    assert_ne!(later.forward.present(), held_later.forward.present(), "the later recorded face reflects the deposit");
+}
+
+/// **A recorded compare after a deposit reads its own passage again** (the ring columns record §5f): the
+/// deposit drops every other slot's kept read, so the next recorded compare reads its slot's recorded
+/// passage at the published constitution, reaching the recording's end carry, instead of refusing; its own
+/// deposit then publishes, and the recording's continuing point is the resident's own throughout.
+#[test]
+fn a_recorded_compare_after_a_deposit_reads_its_own_passage_again() {
+    let (reference, mut resident, phases, ring, wave) = recorded_resident(64);
+    let per_slot = phases.junction_steps() - 1;
+    let bind = RecordingDeclaration { ring, coordinate: 0, lattice: Some(Lattice::new(32)) };
+    let field = resident.field().clone();
+    let (first, _) = reference
+        .refine_recorded(&mut resident, &phases, &wave, 0, Some(bind))
+        .unwrap();
+    let (second, _) = reference
+        .refine_recorded(&mut resident, &phases, &wave, per_slot, None)
+        .unwrap();
+    let carry = resident.recording().unwrap().clone();
+    let classes: Vec<usize> = (0..phases.aperture()).map(|k| k % 2).collect();
+    let target = super::support::encoded(&field, &classes);
+    let (staged, _) = reference.compare(&mut resident, first, &target).unwrap();
+    let commit = resident.constitution().commit();
+    reference.deposit(&mut resident, staged).unwrap();
+    assert_ne!(resident.constitution().commit(), commit, "the deposit published");
+    let (staged, _) = reference.compare(&mut resident, second, &target).unwrap();
+    assert_eq!(resident.recording(), Some(&carry), "a compare never moves the recording's point");
+    reference.deposit(&mut resident, staged).unwrap();
+    assert_eq!(resident.recording(), Some(&carry));
 }

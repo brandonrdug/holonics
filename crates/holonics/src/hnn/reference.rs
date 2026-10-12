@@ -221,6 +221,9 @@ struct PendingSlot {
     /// moment): a matched free read's arrival is bound to the producer by these, not by the consumer's reference.
     reception: Reception,
     moment: Option<MomentId>,
+    /// A recorded refine's exterior passage ([`RecordedPassage`]): what a successor reads the same recorded
+    /// passage from.
+    recorded: Option<RecordedPassage>,
 }
 
 /// [definition; agent-inferred] **The refine's read, kept for its compare** (module header, "The
@@ -244,6 +247,7 @@ impl Clone for PendingSlot {
             opening: self.opening.clone(),
             reception: self.reception,
             moment: self.moment,
+            recorded: self.recorded.clone(),
         }
     }
 }
@@ -357,9 +361,9 @@ pub fn refining_grain_exponent(readings: u64) -> Result<u32, HnnError> {
 
 impl PendingSlot {
     /// Its exact bits: the pending ratio's and the emitted logits' (the face a delayed compare
-    /// returns its residual against), each value by its numerator's and denominator's bits. The
-    /// kept read is not counted: it is a function of these operands at the published constitution,
-    /// and dropping it changes no value.
+    /// returns its residual against), each value by its numerator's and denominator's bits, and a
+    /// recorded refine's exterior passage. The kept read is not counted: it is a function of these
+    /// operands at the published constitution, and dropping it changes no value.
     fn bits(&self) -> u64 {
         self.ratio.bits()
             + self
@@ -369,6 +373,7 @@ impl PendingSlot {
                 .map(|x| x.numer().bits() + x.denom().bits())
                 .sum::<u64>()
             + opening_bits(&self.opening)
+            + self.recorded.as_ref().map_or(0, RecordedPassage::bits)
     }
 }
 
@@ -432,6 +437,8 @@ struct Arrived {
     comparison: ArrivedComparison,
     /// The opening the compared word opened on, so the successor's re-read opens on it too.
     opening: WordOpening,
+    /// A recorded comparison's exterior passage: its successor re-reads the same recorded passage.
+    recorded: Option<RecordedPassage>,
 }
 
 /// One re-read of the arrived targets on the host: its reading ([`ArrivedReading`]) and the charts'
@@ -445,19 +452,53 @@ impl Arrived {
     /// The arrived targets re-read at a constitution: the executed faces (the resident's charts
     /// warm-started and refined), the constitution's tree at the targets' addresses and its
     /// population's likelihoods ([`ArrivedComparison::read`]).
+    ///
+    /// [definition; agent-inferred, October 12; the ring columns record §5f] A recorded comparison is
+    /// re-read on its own recorded passage ([`RecordedPassage`]): the same recording opening and pressure
+    /// through `constitution`, so a successor certifies the read its comparison made, not a zero-drive
+    /// one. The recorded ring's material is excluded from every deposit, so the successor's recording
+    /// reaches the producing Word's end carry exactly; a re-read that does not is refused.
     fn reread(
         &self,
         field: &Field,
         constitution: &Constitution,
         charts: &mut Charts,
     ) -> Result<Reread, HnnError> {
-        let (word, against) = self.comparison.ratio().read_against_on(
-            field,
-            constitution,
-            charts,
-            self.comparison.targets(),
-            &self.opening,
-        )?;
+        let ratio = self.comparison.ratio();
+        let (word, against) = match &self.recorded {
+            None => ratio.read_against_on(
+                field,
+                constitution,
+                charts,
+                self.comparison.targets(),
+                &self.opening,
+            )?,
+            Some(passage) => {
+                let (word, wave) = ratio.read_recorded_on(
+                    field,
+                    constitution,
+                    charts,
+                    &self.opening,
+                    passage.opening.as_opening(),
+                    &passage.pressure,
+                    0,
+                )?;
+                if word.recording_carry()? != passage.end {
+                    return Err(HnnError::Unadmitted {
+                        reason: "a recorded comparison's successor re-reads its own recorded passage to the recording's end carry",
+                    });
+                }
+                // Test builds read the ordinary (zero-drive) read beside it, on their own charts, so a
+                // test can show the recorded passage is the one the successor certifies.
+                #[cfg(test)]
+                {
+                    let (_, ordinary) = ratio.read_on(field, constitution, &mut charts.clone(), &self.opening)?;
+                    recorded_reread::record(constitution.commit(), wave.clone(), ordinary);
+                }
+                let against = ratio.against(constitution, &wave, self.comparison.targets())?;
+                (word, against)
+            }
+        };
         Ok(Reread {
             reading: self.comparison.read(constitution, against)?,
             readings: word.operands().charts(),
@@ -477,7 +518,9 @@ impl Arrived {
     }
 
     fn bits(&self) -> u64 {
-        self.comparison.bits() + opening_bits(&self.opening)
+        self.comparison.bits()
+            + opening_bits(&self.opening)
+            + self.recorded.as_ref().map_or(0, RecordedPassage::bits)
     }
 }
 
@@ -1214,12 +1257,14 @@ impl Resident {
         let staged: u64 = self.staged.values().map(|slot| slot.deposit.bits()).sum();
         let arrived = self.arrived.as_ref().map_or(0, Arrived::bits);
         let carried = self.carried.as_ref().map_or(0, carry_bits);
+        let recording = self.recording.as_ref().map_or(0, recording_bits);
         let receiving_chart = self.receiving_chart.as_ref().map_or(0, |chart| {
             chart.decoder().entries().iter().filter(|x| !x.is_zero())
                 .map(|x| x.numer().bits() + x.denom().bits()).sum::<u64>()
         });
         lift + moments
             + carried
+            + recording
             + self.carry_error_bits()
             + self.held_contact_variation.as_ref().map_or(0, |j| j.reading().retained_bits)
             + receiving_chart
@@ -1328,6 +1373,69 @@ struct RecordedRead<'w> {
     /// remainder and the clock the tick must leave, checked before anything is published; the read then runs on a
     /// staged copy of the charts.
     expected: Option<ExpectedTick<'w>>,
+}
+
+/// [definition; agent-inferred, October 12; the ring columns record §5f; Codex's M2b review] **A recorded
+/// refine's exterior passage**, kept with its pending slot and its arrived comparison so that a successor
+/// reads the same recorded passage ([`Arrived::reread`]): the recording's opening (the carry it continued,
+/// or the declaration it bound), the pressure amplitudes its Word consumed in order (one scalar per
+/// consumed tick of one Word), and the recording carry the producing Word left. It is the participating
+/// source boundary's exterior input of one comparison, the recorded counterpart of the pending ratio's
+/// moment copy. It is released with its slot, or replaced with its arrived comparison at the next compare,
+/// and counted in [`Resident::state_bits`]. It is never a record of the field's states, and no later Word
+/// reads it: the recording continues from the resident's own carry.
+#[derive(Clone, Debug)]
+struct RecordedPassage {
+    opening: RecordedOpening,
+    pressure: crate::hnn::wave::MatchedWave,
+    end: crate::hnn::word::RecordingCarry,
+}
+
+/// A recorded Word's recording opening, owned: the carry it continued, or the declaration it bound.
+#[derive(Clone, Debug)]
+enum RecordedOpening {
+    Continue(crate::hnn::word::RecordingCarry),
+    Bind(RecordingDeclaration),
+}
+
+impl RecordedOpening {
+    fn as_opening(&self) -> crate::hnn::word::RecordingOpening<'_> {
+        match self {
+            RecordedOpening::Continue(carry) => crate::hnn::word::RecordingOpening::Continue(carry),
+            RecordedOpening::Bind(bind) => crate::hnn::word::RecordingOpening::Bind {
+                ring: bind.ring,
+                coordinate: bind.coordinate,
+                lattice: bind.lattice,
+            },
+        }
+    }
+}
+
+impl RecordedPassage {
+    /// Its exact bits: the opening carry's, every pressure amplitude's and the end carry's.
+    fn bits(&self) -> u64 {
+        let values = |values: &[Rat]| -> u64 {
+            values.iter().map(|x| x.numer().bits() + x.denom().bits()).sum()
+        };
+        let opening = match &self.opening {
+            RecordedOpening::Continue(carry) => recording_bits(carry),
+            RecordedOpening::Bind(_) => 0,
+        };
+        opening + values(self.pressure.samples()) + recording_bits(&self.end)
+    }
+}
+
+/// The exact bits of a recording carry: its state and its remainders, each value by its numerator's
+/// and denominator's bits (its operands are the constitution's).
+fn recording_bits(carry: &crate::hnn::word::RecordingCarry) -> u64 {
+    let remainders = carry.remainders();
+    carry
+        .state()
+        .into_iter()
+        .chain([remainders.rate.as_slice(), &remainders.state[0], &remainders.state[1]])
+        .flatten()
+        .map(|x| x.numer().bits() + x.denom().bits())
+        .sum()
 }
 
 /// The tick a committed projection expects: the selected (or the held zero-drive) executed step's state, every
@@ -2050,24 +2158,23 @@ impl Reference {
         let field = &resident.field;
         let start = Instant::now();
         let rides = resident.rides_rings();
+        let mut recorded_opening = None;
         let (word, faces) = match &recorded {
             None => {
                 ratio.read_riding(field, &resident.constitution, &mut resident.charts, &opening, rides)?
             }
             Some(read) => {
                 let recording = match (&resident.recording, &read.bind) {
-                    (Some(carry), None) => crate::hnn::word::RecordingOpening::Continue(carry),
-                    (None, Some(bind)) => crate::hnn::word::RecordingOpening::Bind {
-                        ring: bind.ring,
-                        coordinate: bind.coordinate,
-                        lattice: bind.lattice,
-                    },
+                    (Some(carry), None) => RecordedOpening::Continue(carry.clone()),
+                    (None, Some(bind)) => RecordedOpening::Bind(*bind),
                     _ => {
                         return Err(HnnError::Unadmitted {
                             reason: "a recording binds at its first recorded refine and continues after it",
                         });
                     }
                 };
+                recorded_opening = Some(recording.clone());
+                let recording = recording.as_opening();
                 let charts = match staged_charts.as_mut() {
                     Some(staged) => staged,
                     None => &mut resident.charts,
@@ -2087,6 +2194,30 @@ impl Reference {
         let recording_carry = match &recorded {
             Some(_) => Some(word.recording_carry()?),
             None => None,
+        };
+        // The exterior passage the recorded Word consumed, kept with its slot for a successor's re-read.
+        let recorded_passage = match (&recorded, recorded_opening, &recording_carry) {
+            (Some(read), Some(opening), Some(end)) => {
+                let consumed = phases.junction_steps().saturating_sub(1);
+                let samples = read
+                    .wave
+                    .samples()
+                    .get(read.from..read.from + consumed)
+                    .ok_or(HnnError::Wave {
+                        what: "the amplitudes a recorded forward word consumes",
+                    })?
+                    .to_vec();
+                Some(RecordedPassage {
+                    opening,
+                    pressure: crate::hnn::wave::MatchedWave::new(
+                        read.wave.admittance().clone(),
+                        read.wave.hop().clone(),
+                        samples,
+                    )?,
+                    end: end.clone(),
+                })
+            }
+            _ => None,
         };
         // The consumer equation of a committed projection, before anything is published.
         if let (Some(RecordedRead { expected: Some(expected), .. }), Some(carry)) = (&recorded, &recording_carry) {
@@ -2175,6 +2306,7 @@ impl Reference {
                     ReadSource::Moment(moment) => Some(*moment),
                     ReadSource::Joint(_) | ReadSource::Empty => None,
                 },
+                recorded: recorded_passage,
             },
         );
         // The word ran: its end is the motion the next refine opens on, and the motion every
@@ -3507,14 +3639,41 @@ impl ExecutionPort for Reference {
         // "The kept read").
         let kept = slot.kept.take().filter(|kept| kept.commit == commit);
         let slot = &*slot;
+        // A recorded compare carries its recorded passage into its arrival, for its successor's re-read.
+        if recorded && slot.recorded.is_none() {
+            return Err(HnnError::Unadmitted {
+                reason: "a recorded compare's slot carries the recorded passage its successor re-reads",
+            });
+        }
         let ratio = &slot.ratio;
         let mut wall = WallTimes::default();
         let (word, faces) = match kept {
             Some(KeptRead { word, faces, .. }) => (word.resume(&field), faces),
+            // A recorded slot whose kept read was dropped (a clone, or a deposit since its refine) reads its
+            // own recorded passage again at the published constitution: the recording's opening and the
+            // pressure its Word consumed. The recorded ring's material is excluded from every deposit, so
+            // the read reaches the recording's end carry exactly; one that does not is refused.
             None if recorded => {
-                return Err(HnnError::Unadmitted {
-                    reason: "a recorded compare reads its contemporary kept recorded Word (a recording is not re-read)",
-                });
+                let passage = slot.recorded.as_ref().expect("checked above");
+                let start = Instant::now();
+                let read = ratio.read_recorded_riding(
+                    &field,
+                    &resident.constitution,
+                    rides.then_some(&resident.constitution),
+                    &mut resident.charts,
+                    &slot.opening,
+                    passage.opening.as_opening(),
+                    &passage.pressure,
+                    0,
+                )?;
+                if read.0.recording_carry()? != passage.end {
+                    return Err(HnnError::Unadmitted {
+                        reason: "a recorded compare re-reads its own recorded passage to the recording's end carry",
+                    });
+                }
+                resident.tally.read(&read.0.operands().charts());
+                wall.compare_read = start.elapsed();
+                read
             }
             None => {
                 let start = Instant::now();
@@ -3603,7 +3762,7 @@ impl ExecutionPort for Reference {
             .iter()
             .map(|face| face.fibres())
             .collect();
-        let Some(PendingSlot { ratio, opening, .. }) = resident.pending.remove(&pending) else {
+        let Some(PendingSlot { ratio, opening, recorded: passage, .. }) = resident.pending.remove(&pending) else {
             return Err(HnnError::UnknownHandle {
                 handle: Handle::Pending(pending),
             });
@@ -3620,6 +3779,7 @@ impl ExecutionPort for Reference {
         resident.arrived = Some(Arrived {
             comparison: ArrivedComparison::compared(ratio, targets, &holon, id),
             opening,
+            recorded: passage,
         });
         Ok((
             id,
@@ -4889,6 +5049,27 @@ pub(crate) fn compose_ring(
 /// The test oracle's readings of the forward ring returns: per composed ring, the reverse reading's
 /// covector scale and the forward ceiling, in composition order on this thread. Tests only.
 #[cfg(test)]
+/// Test builds' readings of a recorded comparison's successor re-reads: per re-read, the constitution's
+/// commit, the recorded passage's faces and the ordinary (zero-drive) read's faces beside them.
+#[cfg(test)]
+pub(crate) mod recorded_reread {
+    use crate::hnn::ratio::Faces;
+    use std::cell::RefCell;
+
+    thread_local! {
+        static READS: RefCell<Vec<(u64, Faces, Faces)>> = const { RefCell::new(Vec::new()) };
+    }
+
+    pub(crate) fn record(commit: u64, recorded: Faces, ordinary: Faces) {
+        READS.with(|r| r.borrow_mut().push((commit, recorded, ordinary)));
+    }
+
+    /// The re-reads since the last take, taken.
+    pub(crate) fn take() -> Vec<(u64, Faces, Faces)> {
+        READS.with(|r| std::mem::take(&mut *r.borrow_mut()))
+    }
+}
+
 pub(crate) mod ring_parity {
     use crate::ratio::Rat;
     use std::cell::RefCell;
