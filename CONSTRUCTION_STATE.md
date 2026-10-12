@@ -17,6 +17,28 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October 12 verified non-generating replay and finite capacity policy, scoped.** The reviewed
+application source `6f841208` and sealed evidence `5f631e031` are locally joined. Gate 1 passes
+at that exact changed example: workspace check, guard lints and all 77 doctests. The library,
+tests, Lean and CUDA remain identical to accepted `99a79629`; those receipts are reused.
+[Integration and source extent](research/records/receipts/2026-10-12-checkpoint-local-integration/README.md)
+bind the consuming evidence.
+
+Same-executable, same-input non-generating training cuts replay byte-identically on the verified
+fixtures, including zero-prefix admission; the subsequent two held development continuations
+agree. Header binding checks actual raw and transformed pressure, teacher sections, passes,
+policy and control arm. The exterior cursor checks the declared prefix, not arbitrary header/body
+provenance. The library restores and reissues the strand through its existing continuation owner.
+The held silent section now executes an actual recorded Word. I keeps the same inputs and teacher
+arrivals with no publication; reference length still fixes generation horizon.
+
+The explicit `474901 = 7 * 67843`-bit policy admits the declared J training prefix without
+refusal; the represented diagnostic and J-prime bodies differ only at policy identity and its
+serialization check. Endpoint-conditioned sizing is no continual, candidate or other-arm bound.
+The old fixed-budget failure and stopped held controller remain preserved. The active held
+recovery and remaining full matched controls have no acceptance in this join. Useful transcription,
+autonomous stopping, generating restore and full future retention remain unestablished.
+
 **October 12 one-cell feedback, certified chart candidate and swept element returns, scoped.**
 The reviewed chain through `99a79629` is locally joined after its exact-source gate and full
 library suite: 1397 passed, zero failed and three ignored. A deciding slot commits once; its

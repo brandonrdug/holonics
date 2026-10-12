@@ -1,0 +1,254 @@
+{
+  "source": "6f841208f09f64a4be5f5aa56c7bfcb0323816a6",
+  "scope": "exterior replay-consistency and finite capacity policy; existing library and formal owners reused; no useful acoustic learning or autonomous horizon claim",
+  "checks": [
+    {
+      "source": "159e4e3adfef9dbe981100190d1e9337ff60f713",
+      "passed": true,
+      "wall_ns": 66848967162,
+      "fixed_deadline_ns": 180000000000,
+      "peak_bytes": 212029440,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "split_arms": [
+        "J",
+        "T",
+        "X:20261012",
+        "I"
+      ],
+      "negative_checks": [
+        "wrong-passes",
+        "wrong-input",
+        "wrong-arm",
+        "wrong-cursor",
+        "wrong-strand"
+      ],
+      "exact_serialized_cut_byte_equality": false,
+      "two_held_continuations": false,
+      "private_raw_receipt_sha256": "fbc3fc3824dcfee28c1c60e8af45349fd04d98a65baa17a5443b986d526c30e4"
+    },
+    {
+      "source": "27f2829d7f241c5195ee0a417a4624102f0e720b",
+      "passed": true,
+      "wall_ns": 75044612677,
+      "fixed_deadline_ns": 180000000000,
+      "peak_bytes": 213807104,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "split_arms": [
+        "J",
+        "T",
+        "X:20261012",
+        "I"
+      ],
+      "negative_checks": [
+        "wrong-passes",
+        "wrong-input",
+        "wrong-arm",
+        "wrong-cursor",
+        "wrong-strand"
+      ],
+      "exact_serialized_cut_byte_equality": false,
+      "two_held_continuations": false,
+      "private_raw_receipt_sha256": "2ffcbb25866e320f8a392fa460fcc274382aca0f4c42558881aba4cf1230c29f"
+    },
+    {
+      "source": "6f841208f09f64a4be5f5aa56c7bfcb0323816a6",
+      "passed": true,
+      "wall_ns": 44273271059,
+      "fixed_deadline_ns": 180000000000,
+      "peak_bytes": 213938176,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "split_arms": [
+        "J"
+      ],
+      "negative_checks": [
+        "wrong-passes",
+        "wrong-input",
+        "wrong-arm",
+        "wrong-cursor",
+        "wrong-strand"
+      ],
+      "exact_serialized_cut_byte_equality": true,
+      "two_held_continuations": true,
+      "private_raw_receipt_sha256": "3e5c0e9ac8fdadf2fb9dd52e3a3550fcfeb716020e60c7dd9a2d4a5ab2216093"
+    }
+  ],
+  "finite_policy": {
+    "diagnostic_source": "2fe63b106eab4c5645f1dead3c78325da95d29f0",
+    "diagnostic_budget": 1099511627776,
+    "replay_budget": 474901,
+    "differing_line_kinds": [
+      [
+        "material",
+        "material"
+      ],
+      [
+        "check",
+        "check"
+      ]
+    ],
+    "exact_scientific_payload_equal_excluding_policy_identity_and_serialization_check": true,
+    "scientific_payload_sha256": "848200f7a190f38a5d136d686d862c8d9b5c9a6e90108c5dc582269966301389",
+    "scope": "complete represented learned maps/Gram/charts/carries/source/current/recording/clocks on this finite prefix; future capacity policies remain distinct"
+  },
+  "held_incomplete": {
+    "exit": -15,
+    "wall_ns": 344141813300,
+    "projection_ms": 739032,
+    "deadline_ms": 740000,
+    "stop": {
+      "kind": "forecast_exceedance",
+      "block_ms": 3205,
+      "upper_ms": 3174,
+      "region": 512
+    },
+    "peak_bytes": 202493952,
+    "inputs_unchanged": true,
+    "first_output_complete": true,
+    "first_output_scope": {
+      "emitted_classes": 24,
+      "observed_classes": 24,
+      "least_edit_defect": 23,
+      "optimal_splits": [
+        {
+          "matches": 2,
+          "substitutions": 21,
+          "insertions": 1,
+          "deletions": 1
+        },
+        {
+          "matches": 3,
+          "substitutions": 19,
+          "insertions": 2,
+          "deletions": 2
+        },
+        {
+          "matches": 4,
+          "substitutions": 17,
+          "insertions": 3,
+          "deletions": 3
+        },
+        {
+          "matches": 5,
+          "substitutions": 15,
+          "insertions": 4,
+          "deletions": 4
+        },
+        {
+          "matches": 6,
+          "substitutions": 13,
+          "insertions": 5,
+          "deletions": 5
+        }
+      ]
+    },
+    "second_regions_heard": 512,
+    "second_regions_declared": 29760,
+    "second_output_complete": false,
+    "raw_generated_and_reference_text_omitted": true,
+    "correctness_or_memory_failure": false,
+    "controller_error": "extrapolated per-block time incorrectly used as stop; corrected controller uses telemetry and explicit total allowance"
+  },
+  "recovery": {
+    "launched": true,
+    "source": "6f841208f09f64a4be5f5aa56c7bfcb0323816a6",
+    "start_utc": "2026-10-12T16:49:15.286011+00:00",
+    "projection_ms": 739032,
+    "deadline_ms": 900000,
+    "approval": "single retry approved after direct runtime authorization was supplied; prior rejection preserved privately",
+    "training_repeated": false,
+    "status": "running at receipt seal; terminal result belongs to later receipt",
+    "controller_sha256": "90e460041ebf5950d9e737980cf83d622f26590b904a76b18964a961fbc67348"
+  },
+  "artifact_policy": "raw PCM, transcripts, outputs and native states remain ignored and private; no worktree cleanup or remote push",
+  "builds": [
+    {
+      "source": "159e4e3adfef9dbe981100190d1e9337ff60f713",
+      "exit": 0,
+      "wall_ms": 39388,
+      "projection_ms": 116023,
+      "deadline_ms": 117000,
+      "threads": 4,
+      "peak_bytes": null,
+      "peak_scope": "compiler peak was not captured; unknown, not zero",
+      "ceiling_bytes": 8589934592,
+      "release_executable_sha256": "07a1b90fde0fbe7ca00b960fc2c4993dc1f7e0deac1dab90928dbb23ff412263",
+      "private_build_receipt_sha256": "627a2bc4b3b01ed0f0cf1125b7313e44097ad4f7ca91865596502e7d799e0aa2",
+      "command": "cargo build --release -p holonics --example bank_kernel",
+      "cargo_target_dir": "producer .local/target-release"
+    },
+    {
+      "source": "27f2829d7f241c5195ee0a417a4624102f0e720b",
+      "exit": 0,
+      "wall_ms": 39758,
+      "projection_ms": 116023,
+      "deadline_ms": 117000,
+      "threads": 4,
+      "peak_bytes": null,
+      "peak_scope": "compiler peak was not captured; unknown, not zero",
+      "ceiling_bytes": 8589934592,
+      "release_executable_sha256": "55ec44ab4772a082cc4b60b33e26e8aa62395a894943dd979c7db6b1abd69a90",
+      "private_build_receipt_sha256": "0d3fd2b7f57d0b2d7f8f40993cfd1771e6811515e4edaeebdac5c387f63be68f",
+      "command": "cargo build --release -p holonics --example bank_kernel",
+      "cargo_target_dir": "producer .local/target-release"
+    },
+    {
+      "source": "6f841208f09f64a4be5f5aa56c7bfcb0323816a6",
+      "exit": 0,
+      "wall_ms": 38024,
+      "projection_ms": 116023,
+      "deadline_ms": 117000,
+      "threads": 4,
+      "peak_bytes": null,
+      "peak_scope": "compiler peak was not captured; unknown, not zero",
+      "ceiling_bytes": 8589934592,
+      "release_executable_sha256": "1cf2585499b29c02811723d76bd6e5d723a59fc9cc14733e40cae4fe8310b5e9",
+      "private_build_receipt_sha256": "0fc34bfcdc88ed8747e8b69a4dec02d7fc04f2ecc9e600d2606012f60124ab25",
+      "command": "cargo build --release -p holonics --example bank_kernel",
+      "cargo_target_dir": "producer .local/target-release"
+    }
+  ],
+  "control_T_training": {
+    "source": "6f841208f09f64a4be5f5aa56c7bfcb0323816a6",
+    "exit": 0,
+    "wall_ns": 363411523798,
+    "projection_ms": 678555,
+    "allowance_ms": 859000,
+    "peak_bytes": 210055168,
+    "inputs_unchanged": true,
+    "accepted_deposits": 36,
+    "refused_deposits": 0,
+    "final_constitution_bits": 185107,
+    "saved_state_bits": 241722,
+    "cursor": 54036,
+    "scope": "first zero-pressure training exposure; no held T result or general capacity bound"
+  },
+  "source_review": {
+    "reviewer_scope": "same executable and inputs; non-generating verified training cuts; wrapper external cursor is declared-prefix agreement, not arbitrary header/body authentication",
+    "accepted_source": "6f841208f09f64a4be5f5aa56c7bfcb0323816a6",
+    "core_library_lean_cuda_delta_from_99a": false,
+    "gate1_pending": false
+  },
+  "source_extent": {
+    "bank_kernel_sha256": "a4d613c0e8989b801caefe99b3b3e2c801a6069aa664ce4c338d49699f648d03",
+    "scope": "core library, tests, CUDA, Lean, manifests, tools and cargo config equal accepted99a; changed executable application bank_kernel at6f8"
+  },
+  "gate1": {
+    "source": "6f841208f09f64a4be5f5aa56c7bfcb0323816a6",
+    "projection_ms": 116023,
+    "deadline_ms": 180000,
+    "basis": "previous gate63072ms and largest prelaunch build116023ms; fixed63977ms scheduling allowance",
+    "compiler_jobs": 4,
+    "rayon_workers": 4,
+    "ceiling_bytes": 8589934592,
+    "lease_inode": 55954599,
+    "example_sha256": "a4d613c0e8989b801caefe99b3b3e2c801a6069aa664ce4c338d49699f648d03",
+    "gate_script_sha256": "5f631203f35bdb6525fd4b87ec0555af2ea2ba08f45e6a7962bb77acf84bdd5e",
+    "exit": 0,
+    "passed": true,
+    "wall_ns": 21411398328,
+    "peak_bytes": 5556604928,
+    "children_maxrss_KiB": 1169336,
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+    "log_sha256": "0b727bc9ed1b94b139d1827c5c6585d36e9fbfd0764327e1b607ae2c76cde397"
+  }
+}

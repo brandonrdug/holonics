@@ -128,8 +128,18 @@ The immediate order, recovered with Claude from the current acoustic and paired 
    The paired run's old capacity policy froze publication at commit 13; derive the budget from fixed
    and adaptive field/workload state before reading that as a learning failure. Preserve the incomplete
    run, use legal nongenerating checkpoints where available, and measure stage costs before replay.
-   The example lacks returned held feedback and J/T/X/I controls. Those actual consumers, alignment
-   and plural teaching remain ahead of a useful-release claim; seen-context recitation is no grade.
+   The separately reviewed checkpoint source `6f841208` and sealed evidence `5f631e031` now
+   join verified same-executable/same-input non-generating replay, including zero-prefix admission
+   and the executed held silent section. [Integration scope](../../research/records/receipts/2026-10-12-checkpoint-local-integration/README.md)
+   reuses the unchanged library/formal/device evidence and the changed example's exact-source
+   gate. J/T/X/I share actual source and teacher sections, with matched development replay checks;
+   I is input-and-teacher-conditioned without publication. The explicit capacity policy admits
+   the measured J prefix but its endpoint forecast supplies no continual or other-arm bound.
+   The wrapper checks declared-prefix agreement, not arbitrary header/body provenance. The example
+   still discards deciding slots without returned held feedback, and reference length fixes its
+   horizon. The full matched held comparison, alignment and plural teaching remain ahead of a
+   useful-release claim; the stopped held controller remains incomplete, and seen-context recitation
+   is no grade.
 3. The element-forcing population is replaced by one adjoint-only sweep through the known linear
    producing operators: `λ_t = T_tᵀλ_(t+1) + station_t`, reusing `HNN/TickFamily.sweepAt_pairing`
    and the existing stage transposes. No past primal or inverse is needed because these admitted

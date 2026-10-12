@@ -1,0 +1,65 @@
+{
+  "base_main": "eb26f376e81656ca2676b85dca3f7880bf0ee6a7",
+  "reviewed_source": "6f841208f09f64a4be5f5aa56c7bfcb0323816a6",
+  "evidence_seal": "5f631e03103a35f3dd16ebec6216007da483a434",
+  "seal_metadata_only": true,
+  "seal_changed_files": [
+    "docs/atlas/objects.tsv",
+    "research/records/2026-10-12_THE_RING_ELEMENT_RETURNS_THROUGH_ITS_LIVE_COLUMNS.md",
+    "research/records/receipts/2026-10-12-athena-replay-consistency/README.md",
+    "research/records/receipts/2026-10-12-athena-replay-consistency/VALIDATION.json",
+    "research/records/receipts/2026-10-12-athena-replay-consistency/gate1.txt"
+  ],
+  "whole_crates_equal_sealed_pin": "dbf8edbfeadabba051849329fc05285dc0b7cb6e",
+  "core_source_match": {
+    "crates/holonics/src": {
+      "integrated": "37df1ab41d0c92a961baffcf54b1baadb9da8776",
+      "native_library_pin": "37df1ab41d0c92a961baffcf54b1baadb9da8776"
+    },
+    "crates/holonics/tests": {
+      "integrated": "411f42a05fe688aa08bef24e411d9152e192a8d6",
+      "native_library_pin": "411f42a05fe688aa08bef24e411d9152e192a8d6"
+    },
+    "crates/holonics-cuda": {
+      "integrated": "3636fdaf2e10d821a321557295d51ac184238a6a",
+      "native_library_pin": "3636fdaf2e10d821a321557295d51ac184238a6a"
+    },
+    "lean": {
+      "integrated": "26984aeb3f56ace16f517bf69248dd47899dd5e5",
+      "native_library_pin": "26984aeb3f56ace16f517bf69248dd47899dd5e5"
+    }
+  },
+  "core_lean_cuda_reused_from_99a": true,
+  "lean_also_equal_formal_fff7": true,
+  "manifests_tools_cargo_config_unchanged": true,
+  "example_sha256": "a4d613c0e8989b801caefe99b3b3e2c801a6069aa664ce4c338d49699f648d03",
+  "gate_script_sha256": "5f631203f35bdb6525fd4b87ec0555af2ea2ba08f45e6a7962bb77acf84bdd5e",
+  "complete_gate_log_sha256": "0b727bc9ed1b94b139d1827c5c6585d36e9fbfd0764327e1b607ae2c76cde397",
+  "gate1": {
+    "passed": true,
+    "workspace_check_wall_ms": 4454,
+    "guard_lints_wall_ms": 10363,
+    "doctests_passed": 77,
+    "doctests_failed": 0,
+    "guard_doctests_wall_ms": 6589,
+    "wall_ns": 21411398328,
+    "wall_ns_factorization": {
+      "2": 3,
+      "3": 1,
+      "43": 1,
+      "20747479": 1
+    },
+    "fixed_allowance_ms": 180000,
+    "cgroup_peak_bytes": 5556604928,
+    "cgroup_peak_bytes_factorization": {
+      "2": 12,
+      "7": 1,
+      "193799": 1
+    }
+  },
+  "atlas_rows": 1225,
+  "all_parent_atlas_ids_retained": true,
+  "native_formal_or_focused_checks_repeated": false,
+  "producer_native_lane_unmodified": true,
+  "scope": "Same-executable/same-input verified non-generating replay and endpoint-conditioned finite-workload capacity policy only. Active full held recovery remains a later receipt."
+}

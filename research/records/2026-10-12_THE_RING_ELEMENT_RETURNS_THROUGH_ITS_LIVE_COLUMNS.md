@@ -1292,6 +1292,203 @@ wave path.
 (period 5, its lattice). The audio's own part is not separated. Changing the joined field's founding is a
 declaration change, to be agreed before it is made in any non-test field.
 
+## 5q. The joined text field runs: a chart step's lattice read, the receiver's own ring, the element coordinates on the sweep
+
+Three blockers stood between the joined text field (`examples/bank_kernel.rs`, `joined_text_field_with`) and its
+first loop on paired speech. Each was located by measurement at its owner before it was repaired. Each is a
+separate grade: a representation repair, a declaration correction and a cost repair. None is a quality claim.
+
+**1. Representation (pin `fff7a4b4`).** The field's operands were refused at the cut by the 128-bit carrier.
+A temporary probe in `chart::refine` named the chart: the audio resonator's phase operator
+`M_j = 2C + (h/Y)I + hD + (h²/2)K_j` (`n = 4`), whose exact coordinates carry a 61-bit common denominator (the
+ladder rung's `t²`; entries of 62 bits). Every other chart of the field had a 4-bit denominator. The certificate
+`S·1 − ĀQ` fits the carrier at about `2^102`. The rounded Newton–Schulz step's integers
+`N = Q(2S·1 − ĀQ)` do not: they sit at scale `D·2^(2L_c)`, so they need about `2L_c + 61 + 4` bits.
+
+- The field-wide chart width was not the cause. A per-solve width would move `L_c` to 30 at that key and leave
+  about 2 bits of margin, which the next wider receiver removes. It was not built.
+- The law (`hnn::chart` module header): where the exact step is refused by the carrier and the operator is finer
+  than the chart's lattice (`D > 2^L_c`), the step is taken through `B`, the operator's nearest point of
+  `2^(−L_c)ℤ`. Then `1 − A·X(2 − BX) = (1 − AX)² + AX(B − A)X`. The certificate stays exact against `A`, and in
+  the certified phase every step must still lower it (the cold phase is bounded by its step count). The steps
+  taken this way are reported (`ChartReading::lattice_steps`). Such a step differs from the exact one by
+  `X(A − B)X`, so its accepted chart can differ from an exact step's: the same operator's chart at the same
+  target, not the same entries. The exact step is kept wherever it fits, so the card, which runs only the exact
+  step, keeps every chart it computes; newly host-admitted cases are host-only.
+- Lean: `LatticeWord.lattice_read_refinement_residual` and `lattice_read_refinement_certificate`. Atlas:
+  `hnn.lattice-read-step`.
+- Receipt: all seven probe variants build their operands (text periods 5, 8, 16 and 29; resonator on and off;
+  contact exponent 2). Before the repair, periods 16 and 29 with the resonator were refused.
+
+**2. Declaration (example `d196a803`).** The example declared the receiver on the transcript source ring. That
+ring is at distance 0 from its own source, so its receiving phases had one junction step, and each region's
+window held 0 ticks of pressure: the recording never entered a refine. The receiver is now its own period-2 ring,
+joined to both source rings by one contact each. This is the first loop's tested joined field
+(`joined_recording_field_with`), and each window holds one tick of pressure.
+
+**3. Cost (pin `4c8f1cd9`).** On the corrected field, a development read heard 8 regions in 72,295 ms. The
+resident's wall split and temporary stage probes (reverted) located the time:
+- open: 3 to 7 ms;
+- the ring population's opening: 18 to 60 ms;
+- the Word tick's own stages: 0 ms;
+- the last junction: about 115 ms;
+- `RingRun::advance`'s live columns: the rest, about 8.8 s a region.
+
+The live columns carried one forward tangent column per raw element coordinate of every free ring, through every
+tick of every Word, including the slots that were then discarded. The 58-wide transcript ring alone has thousands
+of coordinates.
+- The law: each element coordinate `d` returns through the existing adjoint-only sweep (§5g),
+  `A(U)ᵀg[d] = Σ_t ⟨u_t, φ_t(d)⟩`. Here `φ_t(d)` is the column law's own forcing (`element_forcing`) at the tick's
+  live midpoint and contrast, and `u_t = X̂ᵀs̄_(t+1)` is the sweep's exact element covector. By linearity this is
+  the forward column's station pairing. The loaded rings' gains keep their live columns.
+- **A corrected first version.** It summed only the element window. The recorded Word's finite-difference test,
+  now run on the sweep's returns under a declared covector, read a constant error of about `2^-9` at both
+  `2^-10` and `2^-20`. Its opening declares an empty support while it injects storage at every ring, so the
+  window dropped ticks whose midpoints are nonzero. The forward columns never depended on the window, so the
+  pin sums every tick before the last station; `u_t` vanishes wherever no station is reached. After the
+  correction the error shrinks with the step for passive, contrast, slice and gain coordinates.
+- Scope: the sweep needs no replay of the passage, but the contraction reads the stored per-tick midpoints,
+  contrasts and covectors of the Word's span. That is span workspace dropped with the Word, a cost repair, not a
+  tape-free or future-sufficient retention claim.
+- Receipt: on the actual consumer (one training utterance), 8,704 regions took 58,510 ms. The 256-region blocks
+  were flat at 1,690 to 1,748 ms, an upper block rate of 6.83 ms a region, about 1,340 times faster. The
+  variation, recording and chart modules pass: 46 passed, 2 declared-ignored.
+
+**The first loop on paired speech (S7; incomplete).** The run used `bank_kernel athena` on two training and two
+held utterances, one pass, at `B_Θ = 65,536`. Its fixed guard was 900 s, against a projection of about 805 s.
+- **Run 1 stopped.** At the second training utterance a deposit refused by the budget was unwrapped. Per the
+  port's law, a refusal past every forgetting consumes the deposit and leaves the predecessor published, so the
+  loop now reports each refusal and continues (`c6b2edbdf`).
+- **Run 2** (`c6b2edbdf`, about 4 cores through rayon's default pool, not one thread):
+
+| Utterance | Regions heard | Time | Per region | Taught or committed | Deposits refused by `B_Θ` |
+|---|---|---|---|---|---|
+| training 0 | 26,320 | 178,732 ms | 6.79 ms | 10 taught in 870 ms | 0 of 10 |
+| training 1 | 27,680 | 246,237 ms | 8.90 ms | 26 taught in 1,686 ms | 23 of 26, all at commit 13 |
+| held 0 | 29,760 | 337,252 ms with its commits | about 11.3 ms | 23 emitted, 1 held | (no deposit) |
+| held 1 | 10,752 of 29,760 | the guard expired | | | |
+
+- **Held 0's edit fibre.** The least defect count is 20, over 23 emitted and 24 observed characters. The splits
+  `(M, S, I, D)` are `(4,19,0,1)`, `(5,17,1,2)`, `(6,15,2,3)` and `(7,13,3,4)`. The emitted strand recites
+  fragments of the taught transcripts: recitation, not transcription. It is shown to Brandon in conversation
+  only, and no quality is claimed.
+- **Projection error.** The per-region cost rose with the constitution, from 6.79 to 8.90 to 11.3 ms, against a
+  projection of 6.83 ms. The guard was not raised.
+
+**What fills the budget** (a census read on the training utterances only, `db2999038`; 54,000 regions in
+376,176 ms with `RAYON_NUM_THREADS=4`).
+
+The total carrier bits per commit:
+
+| Commit | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Bits | 32,223 | 46,104 | 56,761 | 62,511 | 65,374 | 65,413 | 64,905 | 60,039 | 62,850 | 59,040 | 62,369 | 63,471 | 65,508 |
+
+Every later deposit was refused at commit 13. Forgetting was active from commit 5 and held the total near
+`2^16` until nothing was left to release. At commit 13, as entries + remainders + solved:
+
+| Locus | Bits | Note |
+|---|---|---|
+| `SourcePort(1)` | 15,329 + 7,424 + 1,612 | entries 5,918 at commit 1 |
+| `Element(1)` | 17,114 + 0 + 3,423 | unchanged since commit 1: the founded 58-wide element material |
+| `ReceivingMap(2)` | 9,966 + 2,718 + 72 | entries 1,441 at commit 1 |
+| `Channel(0)`, `Channel(1)` | 114 + 1,055 and 107 + 958 | |
+
+The bulk is the normal laws' map entries `W`, which densify with deposits, plus the founded material. By the
+forgetting law no forgetting moves a present reading, so `W` is never released. The contact channels' exact
+unresolved material is not the cause. The law decision (derive `B_Θ` from the declared field's lattice bound,
+or add a forgetting that moves present readings) is Epime's and root's. It is open at this record.
+
+**The held-response control** (`99a79629`). Strandless reads are committed through a codec that declares class 1
+only, and on this fixture the first commit releases an undeclared class. The committed action founds no strand
+and moves no recording point. A caller label is refused, and the world's return founds the strand. A target of
+another class is refused, and the bound target compares and deposits, moving the receiving map. A forced hold
+is not produced by this fixture.
+
+**The lifecycle closures** (pin `b5a15535`, Epime's reviews of `f444ae44`) are a separate subject (§5o's M3).
+- A returned target is retained as the compare consumes it: its classes and its target phases from the slot's
+  anchor (`ratio::target_phases`), because equal classes do not fix a located route's phase transport.
+- A publication that is followed by an error seals the slot committed, with its founded strand.
+- A fork reissues the founded strand.
+- A slot with no strand, whose response entered nothing, has its strand founded by its returned consequence.
+
+## 5r. Producer takeover: capacity reception and replay consistency
+
+[measured; source-checked, October 12] J-prime's 36-teaching prefix used the explicitly declared
+474,901-bit constitution policy. All 36 carrier-census rows equal the earlier diagnostic at
+`2fe63b106` exactly; no deposit refused, and the last published constitution reads 181,159 bits.
+The non-generating saved resident is at commit 36, with 238,742 state bits and pressure cursor
+54,036. The saved body and private inputs stay in `.local`; neither is published here.
+This establishes admission on this prefix, not useful learning or a capacity bound for continual use.
+
+[agent-inferred] The sizing report applies the lattice entry bound at each **endpoint** maximum
+plus one magnitude bit, then retains every other part at its measured endpoint size. Its 474,901
+bits are a finite-workload sizing forecast; no intermediate candidate bound, T/X/I bound, or
+all-future bound is inferred. Checked subtraction now requires the carrier census to contain the
+map, Gram and solved-chart entries it removes. The consumer requires an explicit policy argument,
+so the formerly implicit 65,536-bit application default no longer limits this loop.
+
+[agent-inferred, existing API review] Replay must reconstruct the same wave and teacher sections.
+The saved exterior header now binds the loaded samples, classes and identifiers, pass count,
+constitution policy, and matched arm by a deterministic content fingerprint within this executable.
+It verifies the cursor against the declared prefix and the strand against the mounted resident.
+A mismatched header is refused before any recorded refine. This fingerprint is replay consistency,
+not authentication or a new retention owner. The library's existing `ContinuingState` body is unchanged.
+The earlier J-prime body may be re-presented once with its verified declarations; repeating its
+completed training is unnecessary. Independent review accepts the verified same-executable, same-input non-generating replay scope at source 6f841208f. The exterior cursor checks declared-prefix agreement, not arbitrary header/body authentication; the actual cuts have native recording ticks 522, none at zero-prefix, and 54,036 at J-prime.
+
+The exterior controls retain all source and teacher arrival sections: J uses the paired pressure;
+T supplies zero pressure; X permutes complete 160-sample blocks by the existing exact `Draw`, with
+its declared seed reset per utterance and its incomplete final block kept; I hears the same pressure
+and teacher arrivals but omits compare/deposit, requiring the full initial constitution to remain
+unchanged after every arrival. The same recorded refinement and release owners consume all arms.
+At `159e4e3ad`, all four arms' whole and split readings (complete census, pre-arrival releases,
+held output and edit fibre) agree on a seen 512-sample development prefix. Wrong passes, input
+contents, arm, cursor and strand are refused before any recorded refine. This measured loop took
+66,848,967,162 ns within its 180,000,000,000 ns guard; cgroup peak 212,029,440 bytes, with no memory
+ceiling or OOM event. The J-prime saved native body is byte-identical after exterior rebinding.
+These are replay checks, not matched product performance or useful output.
+
+The follow-up source binds the actual transformed pressure as well as the arm name. A zero-length
+training prefix leaves recording admission open, since it has no `RecordingCarry`; a later held
+refine must supply its first binding. Each held utterance's declared extra silent section is now
+executed as one recorded Word rather than skipped by advancing the exterior cursor. This closes a
+clock omission shared by the earlier whole and split consumers. I reports zero attempted deposits,
+with full initial-constitution equality; hearing and teacher arrivals are not reported as learning.
+At source 27f2829d7, the four split controls, zero-prefix continuation and five early mismatch refusals
+passed in 75,044,612,677 ns within the same 180,000,000,000 ns guard; peak 213,807,104 bytes, no
+memory ceiling or OOM event. The optional whole-loop post-training cut output added afterwards
+permits a stronger receipt: its exact serialized non-generating scientific payload must equal
+the train-only cut before the restored held continuation is compared. This observes the same
+existing save owner and adds no generating-state save. At source 6f841208f the stronger check passed: J and zero-prefix I whole and train-only cuts
+are byte-identical, and two subsequent held continuations return the same complete readings.
+Five declaration mismatches refuse before recording. Wall time was 44,273,271,059 ns against
+180,000,000,000 ns; peak 213,938,176 bytes. The core library, Lean and CUDA owners are unchanged
+from 99a. The [sanitized receipt](receipts/2026-10-12-athena-replay-consistency/README.md) contains
+build, replay and finite-policy comparisons; raw checkpoints, transcripts and generated text stay
+private. Gate 1 at exact source passed: workspace check, guard lints and all 77 doctests;
+21,411,398,328 ns, cgroup peak 5,556,604,928 bytes. Full matched product measurement remains incomplete.
+
+The full held read completed one output (least edit defect 23 over 24 emitted and observed classes)
+and 512 of 29,760 regions of the second, then its controller incorrectly killed it because one
+block took 3,205 ms against a 3,174 ms extrapolation. No correctness or memory failure occurred.
+Wall time was 344,141,813,300 ns, peak 202,493,952 bytes; the 740,000 ms total guard had not expired.
+The corrected controller reports block variability without per-block termination. Automatic
+approval review rejected its recovery launch for missing trusted authorization for a larger
+post-stop allowance. A single retry was approved after direct runtime authorization was supplied,
+and is running with a fixed 900,000 ms allowance. Its result is outside this receipt.
+The completed training and partial held evidence are preserved.
+
+Independent T training completed all 36 publications without refusal at the same 474,901-bit
+policy: 363,411,523,798 ns, peak 210,055,168 bytes, final constitution 185,107 bits, saved resident
+241,722 bits at cursor 54,036. Its endpoint sizing report is 478,616 bits. That forecast exceeding
+the policy is not a correctness failure: the actual prefix was admitted. T held, X and I full
+controls remain unmeasured; no useful transcription or all-future bound follows.
+
+The choices avoid the recorded failures of an authored learner (no learning law changes), a blind
+resource cap (explicit endpoint forecast), recitation counted as usefulness (whole outputs and
+matched controls still required), and seen material graded as unseen (this is development replay).
+
 ## 6. Lessons named
 
 Recorded failures this work could repeat:
