@@ -686,6 +686,11 @@ fn a_recorded_resident_restores_cold_and_continues_its_recording_exactly() {
 /// A receiving ring joined to two sources: the recorded audio ring (period 2) and a transcript ring (period 5, its
 /// strand's classes `{1, …, 4}`), each through its own contact.
 fn joined_recording_field() -> Field {
+    joined_recording_field_with(Vec::new())
+}
+
+/// [`joined_recording_field`] with the declared pair-port offsets `offsets` (the transition moments `C_δ`).
+fn joined_recording_field_with(offsets: Vec<usize>) -> Field {
     use crate::compression::landmark::context::{BaseMeasure, StopPrior};
     use crate::geometry::{RatVec3, screw::ScrewGenerator};
     use crate::hnn::field::{CribDeclaration, ReceiverDeclaration};
@@ -705,7 +710,7 @@ fn joined_recording_field() -> Field {
             contacts: vec![super::support::contact(0, 1, 2, 2), super::support::contact(0, 2, 2, 0)],
             loops: Vec::new(),
             sources: vec![1, 2],
-            offsets: Vec::new(),
+            offsets,
             alphabet: 5,
             step: integer(1),
             exponent_grain: 1,
@@ -1388,15 +1393,18 @@ fn a_committed_release_refuses_before_anything_moves_and_guards_by_slot() {
 #[test]
 #[ignore = "a measurement read of the wave path's separation, run explicitly"]
 fn the_first_loop_wave_path_separation() {
-    // The strand at the lossless boundary (modulus one), then founded off it (`Constitution::founding_transport`).
-    separation_read(false);
-    separation_read(true);
+    // The strand at the lossless boundary (modulus one), then founded off it (`Constitution::founding_transport`),
+    // then founded with the declared transition moment (the pair port at offset 1).
+    separation_read(false, Vec::new());
+    separation_read(true, Vec::new());
+    separation_read(true, vec![1]);
 }
 
-fn separation_read(founded: bool) {
+fn separation_read(founded: bool, offsets: Vec<usize>) {
     use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
     use crate::hnn::prediction::ClassRelease;
-    let field = joined_recording_field();
+    println!("separation: offsets {offsets:?}");
+    let field = joined_recording_field_with(offsets);
     let (audio, text) = (1, 2);
     let d = field.ring(audio).period() as usize;
     let resonator =

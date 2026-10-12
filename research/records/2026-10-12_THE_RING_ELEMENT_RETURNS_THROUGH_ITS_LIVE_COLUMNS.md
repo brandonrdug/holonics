@@ -1214,6 +1214,13 @@ read here as `2408995/134217728`; the same receipt, second half).
   the separation (contexts 0 and 1) is not restored, and amplitude was not the lever. These hits are on the cycle
   taught every pass, so they are seen material too, and they are no claim of prediction on unseen text.
 
+**With the declared transition moment as well** (the pair port at offset 1, `offsets: [1]`, at the founded
+transport; the same receipt, third part). Nothing measurable changes on the wave path. The next-hits are the same
+(0, 2, 2, 4, 3, 3, 4, 4), and context 0 still does not separate (within against neighbouring, `891467/22199`). The
+contrasts are of the same order. The cause of contexts 0 and 1's non-separation is not located. That the audio's
+tail holds them apart is not supported by the carrier energies (region 0, `49139/1048576`; region 4,
+`31805/524288`), so it is not claimed.
+
 **What this does not claim.** It is one fixture, one cycle and one recording, and `ρ₀` is this field's founding
 (period 5, its lattice). The audio's own part is not separated. Changing the joined field's founding is a
 declaration change, to be agreed before it is made in any non-test field.
