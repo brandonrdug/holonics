@@ -1338,6 +1338,30 @@ pub fn element_step(
     })
 }
 
+/// [definition; agent-inferred, October 12; the ring columns record §1] **The element step's first
+/// variation in its material**, at the tick's executed midpoint `x̄` and contrast `c` with zero state
+/// variation. Differentiating `(I − ½K)s′ = (I + ½K)b + W_c c` at fixed `b` and `c` gives
+/// `(I − ½K)δs′ = ½δK(b + s′) + δW_c c = δK x̄ + δW_c c`, so `δs′ = X̂(δK x̄ + δW_c c)` through the
+/// executed solve `X̂` of [`element_step`], which also owns the homogeneous part
+/// (`δs′ = X̂(2δb + W_c δc) − δb`): no inverse is rebuilt. `forcing = δK x̄ + δW_c c` is the
+/// material direction's forcing, formed by its owner from the raw factors (the passive factor, the
+/// contrast port and the slices: `ElementForcing` in the HNN's variation). Paired with a covector
+/// `s̄` on the output it is `⟨X̂ᵀs̄, δK x̄ + δW_c c⟩`, the term `u x̄ᵀ` (and `u cᵀ`) that the reverse
+/// reading's element tick sums (`ElementTick`, `u = X̂ᵀ s̄`), so the two agree exactly through the
+/// same executed solve (Lean `HNN/Word.reaction_stage_material_adjoint`). On a chart the executed `X̂` is not `(I − ½K)⁻¹`, and this is the variation
+/// of the exact law read through the executed solve, as the reverse reading declares; the chart's
+/// equation residual stays the step's own explicit term ([`ElementStep::defect`]).
+pub fn element_variation(ring: &RingOperands, forcing: &[Rat]) -> Result<Vec<Rat>, HnnError> {
+    if forcing.len() != ring.width() {
+        return Err(HnnError::Shape {
+            what: "the element's material forcing",
+            expected: ring.width(),
+            found: forcing.len(),
+        });
+    }
+    ring.solve.apply(forcing)
+}
+
 // -------------------------------------------------------------------------------------------
 // the contact transit
 

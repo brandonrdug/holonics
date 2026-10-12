@@ -1,0 +1,4 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+test result: ok. 173 passed; 0 failed; 0 ignored; 0 measured; 1202 filtered out; finished in 300.31s
+exit 0 300453 ms

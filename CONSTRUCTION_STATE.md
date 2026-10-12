@@ -34,7 +34,12 @@ gate. Listening/paired learning is an enabling join; the usable interface remain
 `HNN/Word.reaction_stage_material_adjoint` and actual HNN/default Framework consumers at `7ba84db1c`
 are accepted with standard axioms only. [Evidence and scope](research/records/2026-10-12_RING_MATERIAL_ADJOINT_ACCEPTED_AT_ITS_ACTUAL_HNN_AND_FRAMEWORK_CONSUMERS.md)
 preserve both incomplete cache preparations and the constrained Framework charged peak.
-The Rust ring candidates remain separate; no production or full-retention grade follows.
+The [Rust ring/contrast join through `416f7adde`](research/records/receipts/2026-10-12-ring-local-integration/README.md)
+is accepted separately: its production chain consumes the declared executed-chart tangent, with exact
+and lattice controls at their distinct scopes. Its recorded-read law is accepted; recorded
+comparison/deposition remains pending changed-source review. Full-retention and useful-interface
+grades do not follow. The next cost repair replaces the Word-sized element-forcing population with
+one adjoint sweep through known producing operators, before reached free-ring resonator gains.
 
 **October 12 held-contact live producer and return, scoped.** The accepted source `9ac41be98`
 uses one Word tick law, reads its stations and return through the live tick, and keeps only

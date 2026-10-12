@@ -1,0 +1,22 @@
+.local/ring-pin2a/test.log:    Finished `test` profile [unoptimized + debuginfo] target(s) in 32.84s
+.local/ring-pin2a/test.log:     Running unittests src/lib.rs (.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+.local/ring-pin2a/test.log-
+--
+.local/ring-pin2a/test.log:thread 'hnn::word::variation::ring::tests::the_exact_reference_chain_publishes_through_the_ring_columns' (3185655) panicked at crates/holonics/src/hnn/word/variation/ring.rs:799:21:
+.local/ring-pin2a/test.log-the forward ring return composes at every compare of A
+--
+.local/ring-pin2a/test.log:test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 1373 filtered out; finished in 8.29s
+.local/ring-pin2a/test.log-
+--
+.local/ring-pin2a/test.log:exit 101 41202 ms
+.local/ring-pin2a/test2.log:    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.69s
+.local/ring-pin2a/test2.log:     Running unittests src/lib.rs (.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+.local/ring-pin2a/test2.log-
+--
+.local/ring-pin2a/test2.log:thread 'hnn::word::variation::ring::tests::the_exact_reference_chain_publishes_through_the_ring_columns' (3186379) panicked at crates/holonics/src/hnn/word/variation/ring.rs:790:22:
+.local/ring-pin2a/test2.log-called `Result::unwrap()` on an `Err` value: AeonAwaitingClose
+--
+.local/ring-pin2a/test2.log:test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 1373 filtered out; finished in 8.34s
+.local/ring-pin2a/test2.log-
+--
+.local/ring-pin2a/test2.log:exit 101 22106 ms

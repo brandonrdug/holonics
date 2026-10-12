@@ -21,6 +21,7 @@ use crate::holon::variation::{ColumnError, ColumnLaw, TickColumns};
 
 mod rebase;
 pub mod gain;
+pub mod ring;
 
 /// The parameter family whose first variation the current carries. A realized translation
 /// holds the actually applied factor increments as exterior controls: P = I. It differentiates

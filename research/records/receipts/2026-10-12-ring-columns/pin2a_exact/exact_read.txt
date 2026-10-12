@@ -1,0 +1,20 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 28.03s
+     Running unittests src/lib.rs (.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+cycle 0 A population: 136 parameter and 8 forcing columns, 276 of 432 admitted column-ticks, peak column bits 220921, station bits 29186
+cycle 0 ring 0: per-return covector scale 798809747801774127088/22101654833093197580625
+cycle 0 ring 1: per-return covector scale 12461488219175178512/74416346239371035625
+cycle 0 A: landed ["Element(1)/Map η=1", "Element(1)/Passive η=1/8", "SourcePort(0)/Map η=1/32", "ReceivingMap(1)/Map η=1"]
+cycle 0 B: landed ["Element(1)/Map η=1", "Element(1)/Passive η=1/8", "SourcePort(0)/Map η=1/32", "ReceivingMap(1)/Map η=1"]
+cycle 1 A population: 136 parameter and 12 forcing columns, 280 of 444 admitted column-ticks, peak column bits 659906, station bits 172394
+cycle 1 ring 0: per-return covector scale 1894535827/115629308025
+cycle 1 ring 1: per-return covector scale 2375055481709873570893790428379698409250395085774186577271446107209132579/26679252012517692632626457695441998999415665111507727970182103040000000000
+cycle 1 A: landed ["Element(0)/Map η=32", "Element(1)/Map η=8", "Element(1)/Passive η=2", "Element(1)/Slices η=4", "SourcePort(0)/Map η=1/8", "ReceivingMap(1)/Map η=1"]
+cycle 1 B: landed ["Element(0)/Map η=32", "Element(1)/Map η=8", "Element(1)/Passive η=2", "Element(1)/Slices η=4", "SourcePort(0)/Map η=1/8", "ReceivingMap(1)/Map η=1"]
+cycle 2 A population: 136 parameter and 12 forcing columns, 280 of 444 admitted column-ticks, peak column bits 1362137, station bits 392666
+cycle 2 ring 0: per-return covector scale 35596962545912690492855576288927469682780647456305111917300857339794474138725909168961381615181936587/3232676987097479834102205917375509981690088002444900841743115052599942489664043510600436809728000000000
+cycle 2 ring 1: per-return covector scale 48787058972958275327800538439376348659275591568038823618611878335631278002900868333452895205183215587285490719627531170311245633/557467709904232893103766345971388112799987251798775368364710441655685993287874888916280570724707147844774997109309440000000000000
+cycle 2 A: landed ["Element(0)/Map η=2", "Element(1)/Map η=8", "Element(1)/Passive η=1/4", "Element(1)/Slices η=1/2", "SourcePort(0)/Map η=1/16", "ReceivingMap(1)/Map η=1"]
+cycle 2 B: landed ["Element(0)/Map η=2", "Element(1)/Map η=8", "Element(1)/Passive η=1/4", "Element(1)/Slices η=1/2", "SourcePort(0)/Map η=1/16", "ReceivingMap(1)/Map η=1"]
+ring factor families landed over three cycles: forward 5 and reverse control 5
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1373 filtered out; finished in 17.69s
+exit 0 45804 ms

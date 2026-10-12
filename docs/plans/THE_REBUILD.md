@@ -88,24 +88,31 @@ Keep a lawful existing reverse consumer where it serves the workload. Complete t
 other forward returns are improvements unless a demonstrated capability/resource bottleneck requires them.
 
 The immediate order, recovered with Claude from the current acoustic and paired owners:
-1. Seal the current ring return and forward contrast consumption with the intended publication/carry/
-   later-face assertions and proportionate source/native evidence. The old Gram-only sufficient-reading
+1. The ring return and forward contrast consumption are accepted through `416f7adde`, with the
+   intended publication/carry/later-face controls at their exact/lattice scopes and
+   [proportionate evidence](../../research/records/receipts/2026-10-12-ring-local-integration/README.md). The old Gram-only sufficient-reading
    optimization is cancelled: it saves no current population work and changes the chart warm start.
 2. Extend the existing recorded Word's forward population and contrast through its actual circulator
    boundary, with the recorded comparison and native deposit. Learn only material that comparison
    actually reaches; pressure is exogenous and the recorded ring's element output is absorbed.
    The driven ring's own memory cannot learn here: its pressure-only trajectory is kept and its
    material excluded. The reached memory belongs to the coupled free rings.
-3. Join the free rings' loaded resonator gains (`C`, `K`, `D`, pump) through the existing
+3. Replace the element-forcing population with one adjoint-only sweep through the known linear
+   producing operators: `λ_t = T_tᵀλ_(t+1) + station_t`, reusing `HNN/TickFamily.sweepAt_pairing`
+   and the existing stage transposes. No past primal or inverse is needed because these admitted
+   operators depend only on fixed operands and clock. Keep primal-dependent raw columns and features
+   forward. This removes the forcing population's quadratic transport workload before the utterance
+   measurement; exact-chain, declared lattice-law and recorded finite-difference controls stay fixed.
+4. Join the free rings' loaded resonator gains (`C`, `K`, `D`, pump) through the existing
    `HNN/Ring.loaded_tick_material_variation` / `loaded_material_rate_tangent` and the shared
    forward-column owner. These reached memory families are prerequisites, not an optional
    optimization after the first usefulness gate. Require an actual recorded deposit landing.
-4. Serialize `RecordingCarry` in the existing continuing state and cold restore the admitted future,
+5. Serialize `RecordingCarry` in the existing continuing state and cold restore the admitted future,
    preserving the participating current, material, remainders, phase and clock.
-5. Measure one prepared paired utterance on this real path before a larger run: listening and learning
+6. Measure one prepared paired utterance on this real path before a larger run: listening and learning
    time, exact retained/working bits and peak RSS. Initial offline learning and a declared reduced
    coordinate family keep their own scope; real-time learning needs its measured realization.
-6. Test held-out usefulness, continuing learning and cold restore on the same path. Read the true
+7. Test held-out usefulness, continuing learning and cold restore on the same path. Read the true
    transcript's code-length series at its receiver and the whole released class string with its fibre;
    keep the recovered R6 useful-release acceptance and its declared T/X/I controls, with the
    actual whole output shown. Listening/paired learning is an enabling join, not that useful-interface
@@ -117,8 +124,8 @@ measured workload requires it. The other locus returns, dynamic interior elimina
 fluid medium and mathematical research proceed alongside under actual resource ownership. Their
 unfinished general scopes remain recorded, and they do not silently become prerequisites for the next
 usable capability. Listening/paired learning is the next capability to assess, not an already completed
-personal collaborator. The 04:30 UTC checkpoint reports actual scope, results and the next measured
-expectation; it is an organizational checkpoint rather than a run deadline.
+personal collaborator. The next organizational checkpoint is 05:30 UTC, with Claude's actual
+scope, results and measured expectation; it is not a run deadline.
 
 #### The library-first order (October 11)
 

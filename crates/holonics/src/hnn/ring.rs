@@ -1223,6 +1223,7 @@ impl ResonatorStep {
 }
 
 impl ResonatorOperands {
+
     /// **A ring's resonator operands at the cut**: certified at every pump phase
     /// ([`ResonatorMaterial::certify`]), each phase's operator `M_j = 2C + (h/Y)I + hD + (h²/2)K_j`
     /// solved exactly (the law) or charted on the word's lattices from a cold start.

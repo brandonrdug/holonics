@@ -797,6 +797,13 @@ pub struct Census {
 /// (the passive factor, the contrast port, the slices), its sheet-class covector
 /// `g_σρ = Σ_t Re⟨u_t, A_ρ x̄_t⟩`, its standing through the declared lock chart, and on a source
 /// ring its source ports and the covector on its moment `M_g[c]`.
+///
+/// [definition; agent-inferred, October 12; the ring columns record §5c] **The declared chart.** On
+/// a lattice Word the forward ring return is the exact material tangent of the executed charts,
+/// with splits read as identity. It does not differentiate splits or recalculated charts, and its
+/// certified local step does not guarantee finite decrease of the quantized score. Existing reverse
+/// families split their own adjoints; the ring fixture controls that distinction explicitly.
+/// On an exact Word the ring return is the derivative of the ratio's log.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RingPullback {
     pub ring: usize,
@@ -827,7 +834,8 @@ pub struct ContactPullback {
 
 /// [definition] **The complete geometry and feature pullback** of a compare (design (c),
 /// `Pullback`): per ring, per contact, and the receiving map `R`. Gradients of the ratio's log
-/// (`∂ℓ/∂·`); the key covector is a reading only.
+/// (`∂ℓ/∂·`); the key covector is a reading only. The native lattice ring families use the
+/// declared executed-chart material tangent ([`RingPullback`]), not a derivative of a split.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Pullback {
     pub rings: Vec<RingPullback>,
@@ -1552,7 +1560,8 @@ pub struct TransitTick {
 /// use holonics::hnn::chart::Remainders;
 /// fn authored(released: Remainders) -> WordReturn {
 ///     WordReturn { opening: Vec::new(), elements: Vec::new(), transits: Vec::new(),
-///         resonators: Vec::new(), conductance: Vec::new(), reads: Vec::new(), released, binding: None }
+///         resonators: Vec::new(), conductance: Vec::new(), reads: Vec::new(), released, binding: None,
+///         rings: None }
 /// }
 /// ```
 #[derive(Clone)]
@@ -1566,6 +1575,11 @@ pub struct WordReturn {
     pub(crate) reads: Vec<(Vec<Rat>, Vec<Rat>)>,
     pub(crate) released: Remainders,
     pub(crate) binding: Option<ReturnBinding>,
+    /// [definition; agent-inferred, October 12; the ring columns record §5] The rings' forward returns,
+    /// where a ring population rode the producing Word ([`crate::hnn::word::Word::with_ring_run`]):
+    /// `reference::compose_ring` reads its passive, slice and sheet entries, energy and per-return
+    /// covector scale from them instead of the element ticks. A device's issued return carries none.
+    pub(crate) rings: Option<crate::hnn::word::variation::ring::RingReturns>,
 }
 
 /// The parts of a word's return, for a device backend to assemble from its executed reverse sweep
@@ -1750,6 +1764,7 @@ impl WordReturn {
             reads,
             released,
             binding: None,
+            rings: None,
         }
         .bound_to(comparison))
     }
@@ -1918,7 +1933,10 @@ impl<'c> Word<'c> {
         lift: &BigInt,
         phases: &ReceivingPhases,
     ) -> Result<WordReturn, HnnError> {
-        Ok(reverse(&self, covector, map, lift, phases, None)?.0)
+        let rings = self.ring_returns(covector)?;
+        let mut back = reverse(&self, covector, map, lift, phases, None)?.0;
+        back.rings = rings;
+        Ok(back)
     }
 
     /// The same receiving return, retaining its complete opening dual. A held-material
@@ -2871,6 +2889,7 @@ fn reverse_core_joined(
             reads: Vec::new(),
             released: carried.released(),
             binding: None,
+            rings: None,
         },
         opening,
     ))

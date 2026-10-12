@@ -1,0 +1,17 @@
+cycle 0 B: landed ["Element(1)/Map η=1", "Element(1)/Passive η=1/8", "SourcePort(0)/Map η=1/32", "ReceivingMap(1)/Map η=1"]
+cycle 0 A: landed ["Element(1)/Map η=1", "Element(1)/Passive η=1/8", "SourcePort(0)/Map η=1/32", "ReceivingMap(1)/Map η=1"]
+cycle 0 A: landed ["Element(1)/Map η=1", "Element(1)/Passive η=1/8", "SourcePort(0)/Map η=1/32", "ReceivingMap(1)/Map η=1"]
+cycle 0: staged deposits equal false; deposit readings equal false; constitutions equal true; carried changes equal true
+cycle 0 B: landed ["Element(1)/Map η=1", "Element(1)/Passive η=1/8", "SourcePort(0)/Map η=1/32", "ReceivingMap(1)/Map η=1"]
+cycle 1 B: landed ["Element(0)/Map η=32", "Element(1)/Map η=8", "Element(1)/Passive η=2", "Element(1)/Slices η=4", "SourcePort(0)/Map η=1/8", "ReceivingMap(1)/Map η=1"]
+cycle 1 A: landed ["Element(0)/Map η=32", "Element(1)/Map η=8", "Element(1)/Passive η=2", "Element(1)/Slices η=4", "SourcePort(0)/Map η=1/8", "ReceivingMap(1)/Map η=1"]
+cycle 1 A: landed ["Element(0)/Map η=32", "Element(1)/Map η=8", "Element(1)/Passive η=2", "Element(1)/Slices η=4", "SourcePort(0)/Map η=1/8", "ReceivingMap(1)/Map η=1"]
+cycle 1: staged deposits equal false; deposit readings equal false; constitutions equal true; carried changes equal true
+cycle 1 B: landed ["Element(0)/Map η=32", "Element(1)/Map η=8", "Element(1)/Passive η=2", "Element(1)/Slices η=4", "SourcePort(0)/Map η=1/8", "ReceivingMap(1)/Map η=1"]
+cycle 2 B: landed ["Element(0)/Map η=2", "Element(1)/Map η=8", "Element(1)/Passive η=1/4", "Element(1)/Slices η=1/2", "SourcePort(0)/Map η=1/16", "ReceivingMap(1)/Map η=1"]
+cycle 2 A: landed ["Element(0)/Map η=2", "Element(1)/Map η=8", "Element(1)/Passive η=1/4", "Element(1)/Slices η=1/2", "SourcePort(0)/Map η=1/16", "ReceivingMap(1)/Map η=1"]
+cycle 2 A: landed ["Element(0)/Map η=2", "Element(1)/Map η=8", "Element(1)/Passive η=1/4", "Element(1)/Slices η=1/2", "SourcePort(0)/Map η=1/16", "ReceivingMap(1)/Map η=1"]
+cycle 2: staged deposits equal false; deposit readings equal false; constitutions equal true; carried changes equal true
+lattice: ring factor families landed forward 5 and reverse control 5; entries moved by split residuals 379
+cycle 2 B: landed ["Element(0)/Map η=2", "Element(1)/Map η=8", "Element(1)/Passive η=1/4", "Element(1)/Slices η=1/2", "SourcePort(0)/Map η=1/16", "ReceivingMap(1)/Map η=1"]
+ring factor families landed over three cycles: forward 5 and reverse control 5

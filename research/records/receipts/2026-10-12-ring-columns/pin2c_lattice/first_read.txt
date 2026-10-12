@@ -1,0 +1,7 @@
+thread 'hnn::word::variation::ring::tests::the_lattice_reference_chain_reads_its_ring_return_beside_the_split_reverse' (3238697) panicked at crates/holonics/src/hnn/word/variation/ring.rs:1080:81:
+called `Result::unwrap()` on an `Err` value: Carrier { what: "an operand's coordinate beyond the 64-bit word" }
+--
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 1373 filtered out; finished in 17.58s
+
+--
+exit 101 38505 ms
