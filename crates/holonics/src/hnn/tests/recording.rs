@@ -1783,7 +1783,17 @@ fn a_release_is_one_action_on_its_own_strand_and_its_return_is_its_window() {
     ));
     assert_eq!(resident.moment(&strand).unwrap().cells(), cells, "nothing entered");
     let bits = resident.state_bits();
-    let returned = reference.return_consequence(&mut resident, slot, &label(0)).unwrap();
+    let slot_bits = resident.pending_bits(slot).unwrap();
+    let consequence = label(0);
+    let returned = reference.return_consequence(&mut resident, slot, &consequence).unwrap();
     close(&mut resident, returned.forward.carry_out);
     assert!(resident.state_bits() > bits, "the bound consequence is counted");
+    // The slot retains the consequence's classes, the compare's one operand from a target, each by its value's bits
+    // and its unit denominator's; the chart is admission data and is not retained.
+    let class = consequence.cells()[0].class();
+    assert_eq!(
+        resident.pending_bits(slot).unwrap() - slot_bits,
+        u64::from(usize::BITS - class.leading_zeros()) + 1,
+        "the slot's census grows by exactly the bound class"
+    );
 }
