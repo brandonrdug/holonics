@@ -1,0 +1,3 @@
+# Same-law full32 cost completion
+
+Accepted8f library and same bank/64real-sample fragment. V2 stopped only on an incorrect forecast-only abort; this read restarts because activeJwasnotcheckpointed. Prior runtime41881413297ns remains visible. Largest observed perWord increment371786484ns yields inference164565930972ns at32Words. Overall300000000000ns guard includes headroom; unit/cold/allocation estimates are telemetry only. Actual8GiB cgroup, native admission/width/clock/work checks and no-parallel-job lease remain. FiniteJbudget unchanged133263822extra bits. No target/comparison/material/useful-learning claim. New direct completion instruction authorizes justified overall budget; no semantic capacity change.

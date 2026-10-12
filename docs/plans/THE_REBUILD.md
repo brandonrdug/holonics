@@ -118,14 +118,16 @@ unscored source ingress now pass their named native gates. Canonical zero-tick i
 new split residual continue through the bound moment without fresh imposition; unsupported
 changing frames/pumps refuse. Actual pre-execution Word/run/cut issuance and sparse packet return
 now pass 55 affected-law tests and required check/lints/77 doctests on one source extent. Independent
-whole packet intake proceeds after comparison/publication refusal; the current first response region
-is compared and its suffix explicitly NoScore. Complete comparison coverage requires subsequent
-actual declared free-port response Words and their present-source/observer-refusal publication,
-not padded pressure, cloned station rows or inferred phoneme timing. A real full-field exact-J cost
-read stopped at 34 samples on an incorrect estimate-only harness abort; timing forecasts are
-telemetry. Complete the requested full read with a justified overall budget and labeled restart
-cost, then measure shared image-only arithmetic or verify a bounded residual representation. Broad corpus execution still requires an admitted consuming route and measured
-cost; finite policies do not establish sustained all-future capacity.
+whole packet intake proceeds independently of comparison/publication refusal. Actual subsequent
+FreeTermination Words on the still-bound recording port now carry distinct original target regions,
+with sparse tails and an atomic present-source future. Observer-only refusal completes one admitted
+J-only passage and publishes NoScore; native/J failure remains separate. The v13 affected-law
+receipts and source-equivalent v14 fixture/gate accept this bounded consuming route, not useful
+transcription or every update landing. Complete the matched32Word cost comparison of shared
+image-only arithmetic on the same actual workload, then the changed-owner whole-library regression.
+The accepted8f baseline completed64 samples in150657932955ns/239222784bytes; its earlier
+estimate-only abort is retained and forecasts are telemetry. Broad corpus execution still requires
+measured exposure cost; finite policies do not establish sustained all-future capacity.
 
 [definition; agreed by Claude and Epime, October 9, and recorded in #63] The open work runs in this
 dependency order: the helical code #386 with the owed statements it needs in #62, then the HNN's

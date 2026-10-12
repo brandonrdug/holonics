@@ -35,8 +35,10 @@
 //! ended recording clock. Its flags declare the actual receiver partition, not phoneme positions.
 //! Default text delivery admits the WHOLE packet to native information intake, independently of
 //! prediction/comparison/publication. Flags declare requested comparison occurrences across the
-//! whole packet. Only its first region has the actual last pressure Word available here; remaining
-//! regions are projected as NoScore, with no extra Word/pressure or invented text/audio alignment.
+//! whole packet. Its first region answers the actual last pressure Word; each requested suffix
+//! region answers a new receiver-declared Word on the explicitly connected matched termination.
+//! These free Words fetch no PCM. Their finite count comes from the delivered packet extent,
+//! not audio alignment, phoneme timing, a teaching phase or an autonomous stopping law.
 //! Explicit `prefix` accepts A flags and limits this comparison request to region `0..A`; whole
 //! native packet intake still proceeds. Actual compared and unscored extents are reported.
 //! `source` admits an explicitly declared unscored/authored/inherited packet through the identical
@@ -53,12 +55,17 @@
 //! ordinary unsupported ingest is run while its contact differential is active. The separately
 //! admitted native source ingress transports its actual point/J at zero pressure ticks, and its
 //! bound continuation never freshly imposes that source. Carry-out/refusal leaves explicit actual
-//! prefix/suffix accounting. Whole packet scoring, useful transcription and autonomous length remain open.
+//! prefix/suffix accounting. A response/observer/comparison/publication refusal stops further
+//! response Words; remaining occurrences are projected NoScore and valid whole information intake
+//! still proceeds. Complete response coverage is reported only for actual issued regions, with
+//! their clocks, sparse tail and material response. Useful transcription and autonomous length
+//! remain open.
 
 #![allow(clippy::disallowed_types, clippy::disallowed_methods,
     reason = "this exterior corpus boundary owns file input; the HNN machinery owns none")]
 
 use std::collections::BTreeMap;
+use std::cell::OnceCell;
 use std::error::Error;
 use std::fs::File;
 use std::io::{self, BufRead, BufReader, Read, Seek, SeekFrom};
@@ -73,13 +80,13 @@ use holonics::hnn::constitution::{ContinuingState, Lattice};
 use holonics::hnn::encoding::{BoundaryIncidence, DrivenEntrance, Encoded};
 use holonics::hnn::field::{ContactDeclaration, CribDeclaration, PassageComposition, ReceiverDeclaration};
 use holonics::hnn::physical::PhysicalReceiver;
-use holonics::hnn::physical::contact::{RecordedRegionAnswer, RecordedRegionBoundary};
+use holonics::hnn::physical::contact::{ContactCommunication, RecordedRegionAnswer, RecordedRegionBoundary};
 use holonics::hnn::port::MomentId;
 use holonics::hnn::ratio::PacketPhaseCursor;
 use holonics::hnn::propagation::Operands;
 use holonics::hnn::reference::{RecordingDeclaration, Reference};
 use holonics::hnn::ring::ResonatorMaterial;
-use holonics::hnn::wave::input::{ExactChunkSource, MatchedInput, PacketInput};
+use holonics::hnn::wave::input::{ExactChunkSource, MatchedFreeTermination, MatchedInput, PacketInput};
 use holonics::hnn::word::variation::VariationBudget;
 use holonics::hnn::{Constitution, Current, Field, FieldDeclaration, HnnError, RingDeclaration};
 use holonics::ratio::linear::ExactRatMatrix;
@@ -297,25 +304,21 @@ fn counterpart(
     Ok(DeliveredPacket { packet, requested, prefix, refusal })
 }
 
-fn answer_delivery<'f>(
+fn answer_region<'f>(
     boundary: &RecordedRegionBoundary<'_, '_>, field: &'f Field,
-    delivered: &DeliveredPacket,
+    delivered: &DeliveredPacket, cursor: &mut PacketPhaseCursor<'f, '_>,
 ) -> Result<Option<RecordedRegionAnswer<'f>>, HnnError> {
     let receiver = boundary.declaration().receiver();
     let frame = boundary.scope().current();
-    let mut cursor = PacketPhaseCursor::open(field, &delivered.packet, frame, receiver)?;
     let Some(region) = cursor.next_region(field, frame, receiver)? else { return Ok(None) };
     let actual = region.occurrences();
     let mut mask = vec![false; receiver.aperture];
     mask[..actual.len()].copy_from_slice(&delivered.requested[actual.clone()]);
     let selected = mask.iter().filter(|&&flag| flag).count();
-    // Every remaining delivered occurrence keeps its original phase even with NoScore. This
-    // projection creates no receiving Word, pressure or material-training event.
-    while cursor.next_region(field, frame, receiver)?.is_some() {}
-    println!("counterpart at recording clock {}: full packet {} cells; phase projection {}/{} cells; actual receiver aperture {}; actual last-Word region {}..{} selected {} stations; remaining region {}..{} has NoScore (no additional producing Word); request {}; codec fibre dimension {}",
+    println!("counterpart region at recording clock {}: full packet {} cells; original phase projection {}/{} cells; actual receiver aperture {}; actual Word region {}..{} selected {} stations; request {}; codec fibre dimension {}",
         boundary.scope().end_tick(), delivered.packet.len(), cursor.offset(), delivered.packet.len(),
-        receiver.aperture, actual.start, actual.end, selected, actual.end, delivered.packet.len(),
-        if delivered.prefix { "explicit partial prefix" } else { "whole packet, actual available regions only" },
+        receiver.aperture, actual.start, actual.end, selected,
+        if delivered.prefix { "explicit partial prefix" } else { "whole packet" },
         delivered.packet.fibre().len());
     if let Some(refusal) = delivered.refusal {
         return Err(match refusal {
@@ -323,7 +326,71 @@ fn answer_delivery<'f>(
             RequestRefusal::Unadmitted(reason) => HnnError::Unadmitted { reason },
         });
     }
+    if selected == 0 { return Ok(None); }
     boundary.answer(region, mask).map(Some)
+}
+
+#[derive(Default)]
+struct Responses {
+    issued: usize,
+    refused: usize,
+    landed: usize,
+    receiving_moves: usize,
+    contact_moves: usize,
+}
+
+impl Responses {
+    /// Failures after a completed blind point stop further response production, never actual
+    /// information intake. A null landed direction or NoScore does not count as material change.
+    fn record(&mut self, returned: &ContactCommunication, tick: usize) -> bool {
+        let mut stop = false;
+        if let Some(error) = returned.observer_refusal.as_ref() {
+            self.refused += 1;
+            stop = true;
+            eprintln!("observer refused after completed native Word at recording clock {tick}: NoScore; {error}");
+        }
+        for outcome in [&returned.comparison.as_ref().map(|_| ()),
+            &returned.held_comparison.as_ref().map(|_| ()),
+            &returned.held_publication.as_ref().map(|_| ())] {
+            if let Err(error) = outcome {
+                self.refused += 1;
+                stop = true;
+                eprintln!("comparison/publication refused at recording clock {tick}: {error}");
+            }
+        }
+        if let Some(selection) = returned.region.as_ref() {
+            println!("actual response coverage: original cells {}..{} of {}; observed {:?}; compared {:?}; native station ticks {:?}",
+                selection.occurrences.start, selection.occurrences.end, selection.delivered_extent,
+                selection.observed, selection.compared, selection.station_ticks);
+        }
+        if let Some(publication) = returned.held_publication.as_ref().ok().and_then(|p| p.as_ref()) {
+            let contacts_moved = publication.continuation.material.iter().any(|movement|
+                movement.factor.entries().iter().any(|x| !x.is_zero()));
+            let receiving_moved = publication.receiving.as_ref().is_some_and(|movement| movement.moved());
+            if contacts_moved { self.contact_moves += 1; }
+            if receiving_moved {
+                self.receiving_moves += 1;
+                let movement = publication.receiving.as_ref().expect("receiving map moved");
+                println!("receiving movement at recording clock {tick}: applied difference {}x{} {:?}; actual reading changes {:?}",
+                    movement.difference.rows(), movement.difference.columns(),
+                    movement.difference.entries(), movement.reading_changes);
+            }
+            if contacts_moved || receiving_moved { self.landed += 1; }
+        }
+        stop
+    }
+}
+
+fn project_no_score(
+    field: &Field, medium: &PhysicalReceiver<'_>, receiver: &ReceiverDeclaration,
+    cursor: &mut PacketPhaseCursor<'_, '_>,
+) -> Result<(), HnnError> {
+    if let Some(region) = cursor.next_region(field, medium.current(), receiver)? {
+        let span = region.occurrences();
+        println!("NoScore original cells {}..{} of {}: phase projection only, no additional Word or material response",
+            span.start, span.end, region.delivered_extent());
+    }
+    Ok(())
 }
 
 /// Actual information intake, called even after a wrong prediction or refused comparison/pub.
@@ -414,9 +481,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     let arrivals = Path::new(&args[2]);
     let parent = arrivals.parent().unwrap_or_else(|| Path::new("."));
     let started = Instant::now();
-    let (mut pressure_ticks, mut words) = (0usize, 0usize);
-    let (mut issued, mut refused, mut landed) = (0usize, 0usize, 0usize);
-    let (mut receiving_moves, mut contact_moves) = (0usize, 0usize);
+    let (mut pressure_ticks, mut words, mut free_words) = (0usize, 0usize, 0usize);
+    let mut responses = Responses::default();
     let mut held_started = false;
     let mut lines = BufReader::new(File::open(arrivals)?).lines().enumerate().peekable();
     while let Some((line_number, line)) = lines.next() {
@@ -463,7 +529,9 @@ fn main() -> Result<(), Box<dyn Error>> {
                     let last = word + 1 == count / per_word;
                     let begin = medium.resident().held_contact_variation().is_none().then_some(variation);
                     let mut delivery_error = None;
-                    let mut delivered_packet = None;
+                    let delivered_packet = OnceCell::new();
+                    let mut projection = None;
+                    let mut delivery_attempted = false;
                     let continuing = input.has_bound_source(&medium);
                     // Only the external event kind is inspected here. The target packet is
                     // admitted inside the post-blind callback and never enters the forward.
@@ -472,16 +540,21 @@ fn main() -> Result<(), Box<dyn Error>> {
                     let branch = if observing { "observed" } else { "blind" };
                     let received = if observing {
                         let observe = |boundary: &RecordedRegionBoundary<'_, '_>| {
+                            delivery_attempted = true;
                             // Fetch the supplied counterpart only after the actual blind passage.
                             let (_, line) = lines.next().expect("peeked counterpart");
                             let delivered = line.map_err(|error| Box::new(error) as Box<dyn Error>)
                                 .and_then(|line| counterpart(&line, source, ended_at, &field, &entrance, receiver.aperture));
                             match delivered {
                                 Ok(delivered) => {
-                                    if delivered.requested.iter().take(receiver.aperture).any(|&flag| flag) { issued += 1; }
-                                    let answer = answer_delivery(boundary, &field, &delivered);
-                                    delivered_packet = Some(delivered);
-                                    answer
+                                    assert!(delivered_packet.set(delivered).is_ok(), "one actual counterpart delivery");
+                                    let delivered = delivered_packet.get().expect("counterpart captured after blind end");
+                                    projection = Some(PacketPhaseCursor::open(&field, &delivered.packet,
+                                        boundary.scope().current(), &receiver)?);
+                                    if delivered.requested.iter().take(receiver.aperture).any(|&flag| flag) {
+                                        responses.issued += 1;
+                                    }
+                                    answer_region(boundary, &field, delivered, projection.as_mut().unwrap())
                                 },
                                 Err(error) => { delivery_error = Some(error); Ok(None) },
                             }
@@ -502,8 +575,9 @@ fn main() -> Result<(), Box<dyn Error>> {
                     let (span, returned) = match received {
                         Ok(received) => received,
                         Err(error) => {
-                            eprintln!("pressure passage refused at source sample {}; recording clock {}; comparisons issued {issued}, refused {refused}, landed {landed}; {error}", input.offset(),
-                                medium.resident().recording().map_or(0, |carry| carry.ticks()));
+                            eprintln!("pressure passage refused at source sample {}; recording clock {}; comparisons issued {}, refused {}, landed {}; {error}", input.offset(),
+                                medium.resident().recording().map_or(0, |carry| carry.ticks()),
+                                responses.issued, responses.refused, responses.landed);
                             return Err(error.into());
                         }
                     };
@@ -514,57 +588,122 @@ fn main() -> Result<(), Box<dyn Error>> {
                         word_started.elapsed().as_nanos(), span.samples.start, span.samples.end,
                         span.samples.len(), span.ticks.start, span.ticks.end, j.retained_ratios,
                         j.retained_bits, j.column_ticks, medium.constitution().exact_bits());
+                    // Observer/response rejection may skip the callback after a valid completed
+                    // blind end. The external packet arrival still occurs at that end and must
+                    // not depend on a prediction, numerical score or an issuance being available.
+                    if observing && !delivery_attempted {
+                        let (_, line) = lines.next().expect("peeked counterpart after completed blind end");
+                        match line.map_err(|error| Box::new(error) as Box<dyn Error>)
+                            .and_then(|line| counterpart(&line, source, span.ticks.end, &field, &entrance, receiver.aperture)) {
+                            Ok(delivered) => {
+                                assert!(delivered_packet.set(delivered).is_ok(), "one actual counterpart delivery");
+                                let delivered = delivered_packet.get().unwrap();
+                                match PacketPhaseCursor::open(&field, &delivered.packet, medium.current(), &receiver) {
+                                    Ok(cursor) => projection = Some(cursor),
+                                    Err(error) => eprintln!("counterpart projection refused after completed blind end: {error}; valid information intake remains independent"),
+                                }
+                            },
+                            Err(error) => delivery_error = Some(error),
+                        }
+                    }
                     if let Some(error) = delivery_error {
                         eprintln!("counterpart delivery refused after admitted pressure span {:?}; {error}", span);
                         return Err(error);
                     }
-                    if let Some(returned) = returned.as_ref() {
-                    for outcome in [&returned.comparison.as_ref().map(|_| ()),
-                        &returned.held_comparison.as_ref().map(|_| ()),
-                        &returned.held_publication.as_ref().map(|_| ())] {
-                        if let Err(error) = outcome {
-                            refused += 1;
-                            eprintln!("comparison/publication refused at recording clock {}: {error}", span.ticks.end);
-                        }
-                    }
-                    if let Some(publication) = returned.held_publication.as_ref().ok().and_then(|p| p.as_ref()) {
-                        let contacts_moved = publication.continuation.material.iter().any(|movement|
-                            movement.factor.entries().iter().any(|x| !x.is_zero()));
-                        let receiving_moved = publication.receiving.as_ref().is_some_and(|movement| movement.moved());
-                        if contacts_moved { contact_moves += 1; }
-                        if receiving_moved {
-                            receiving_moves += 1;
-                            let movement = publication.receiving.as_ref().expect("receiving map moved");
-                            println!("receiving movement at recording clock {}: applied difference {}x{} {:?}; actual reading changes {:?}",
-                                span.ticks.end, movement.difference.rows(), movement.difference.columns(),
-                                movement.difference.entries(), movement.reading_changes);
-                        }
-                        if contacts_moved || receiving_moved { landed += 1; }
-                    }
-                    }
+                    let mut response_stopped = returned.as_ref()
+                        .is_some_and(|returned| responses.record(returned, span.ticks.end));
                     // Information intake is a separate lawful operation. A failed score or
                     // material publication above does not decide whether this actual packet enters.
-                    if let Some(delivered) = delivered_packet {
+                    if let Some(delivered) = delivered_packet.get() {
+                        if let Some(cursor) = projection.as_mut() {
+                        let mut projection_admitted = true;
+                        if cursor.offset() == 0 {
+                            // The completed pressure Word could not issue an observation. It is
+                            // not replaced by a cloned station face or a new pressure Word.
+                            if let Err(error) = project_no_score(&field, &medium, &receiver, cursor) {
+                                projection_admitted = false;
+                                eprintln!("NoScore phase projection refused: {error}; actual information intake remains independent");
+                            }
+                            response_stopped = true;
+                        }
+                        response_stopped |= delivered.refusal.is_some();
+                        while projection_admitted && cursor.offset() < delivered.packet.len() {
+                            let next_end = (cursor.offset() + receiver.aperture).min(delivered.packet.len());
+                            let requested = delivered.requested[cursor.offset()..next_end].iter().any(|&flag| flag);
+                            if delivered.prefix || response_stopped || !requested {
+                                if let Err(error) = project_no_score(&field, &medium, &receiver, cursor) {
+                                    eprintln!("NoScore phase projection refused: {error}; actual information intake remains independent");
+                                    break;
+                                }
+                                continue;
+                            }
+                            let started_word = Instant::now();
+                            let previous = cursor.offset();
+                            let result = MatchedFreeTermination::communicate_recorded_contact_region(
+                                &mut medium, &empty, &receiver, |boundary| {
+                                    responses.issued += 1;
+                                    answer_region(boundary, &field, delivered, cursor)
+                                });
+                            match result {
+                                Err(error) => {
+                                    responses.refused += 1;
+                                    response_stopped = true;
+                                    eprintln!("matched free response production refused before complete coverage of cells {previous}..{next_end}: {error}; remaining projections NoScore; actual information intake remains independent");
+                                },
+                                Ok(received) => {
+                                    words += 1;
+                                    free_words += 1;
+                                    let j = medium.resident().held_contact_variation().unwrap().reading();
+                                    println!("word {words} branch free-termination: elapsed_ns {}; actual recording ticks {}..{}; supplied samples none; pressure source ACK unchanged {}; J ratios {} bits {} column_ticks {}; constitution bits {}",
+                                        started_word.elapsed().as_nanos(), received.input.ticks.start, received.input.ticks.end,
+                                        input.offset(), j.retained_ratios, j.retained_bits, j.column_ticks,
+                                        medium.constitution().exact_bits());
+                                    response_stopped |= responses.record(&received.communication, received.input.ticks.end);
+                                    if cursor.offset() == previous {
+                                        if let Err(error) = project_no_score(&field, &medium, &receiver, cursor) {
+                                            eprintln!("completed Word's NoScore phase projection refused: {error}; actual information intake remains independent");
+                                            break;
+                                        }
+                                        response_stopped = true;
+                                    }
+                                },
+                            }
+                        }
+                        } else {
+                            eprintln!("actual counterpart has no admitted phase projection: all material response coverage NoScore; information intake remains independent");
+                        }
                         intake_packet(&mut medium, &delivered.packet, source, &mut text_moment, fetch)?;
                     }
                 }
-                println!("arrival {} {role} pressure: source samples {offset}..{}, recording ticks {at}..{} at step {}; {words} full Words; comparisons issued {issued}, refused {refused}, landed {landed}; receiving-map moves {receiving_moves}, contact-factor moves {contact_moves}; {} ms; constitution commit {} bits {}",
+                println!("arrival {} {role} pressure: source samples {offset}..{}, recording ticks {at}..{} at step {}; {words} total full Words, {free_words} free Words; comparisons issued {}, refused {}, landed {}; receiving-map moves {}, contact-factor moves {}; {} ms; constitution commit {} bits {}",
                     line_number + 1, input.offset(), medium.resident().recording().expect("recorded Word published carry").ticks(),
-                    field.step(), started.elapsed().as_millis(), medium.constitution().commit(), medium.constitution().exact_bits());
+                    field.step(), responses.issued, responses.refused, responses.landed,
+                    responses.receiving_moves, responses.contact_moves,
+                    started.elapsed().as_millis(), medium.constitution().commit(), medium.constitution().exact_bits());
             }
             "source" if fields.len() == 6 && role == "train"
                 && matches!(fields[5], "observed" | "authored" | "inherited") => {
                 let labels = fields[4].split(',').map(str::parse).collect::<Result<Vec<usize>, _>>()?;
                 let packet = entrance.admit(&field, &[labels])?.remove(0);
-                let mut projection = PacketPhaseCursor::open(&field, &packet, medium.current(), &receiver)?;
-                while projection.next_region(&field, medium.current(), &receiver)?.is_some() {}
-                println!("standalone source {}: {} actual delivered cells; {} NoScore phase projections; material comparisons issued 0; no semantic-truth privilege", fields[5], packet.len(), projection.offset());
+                match PacketPhaseCursor::open(&field, &packet, medium.current(), &receiver) {
+                    Ok(mut projection) => {
+                        while projection.offset() < packet.len() {
+                            if let Err(error) = project_no_score(&field, &medium, &receiver, &mut projection) {
+                                eprintln!("standalone NoScore projection refused: {error}; information intake remains independent");
+                                break;
+                            }
+                        }
+                        println!("standalone source {}: {} actual delivered cells; {} NoScore phase projections; material comparisons issued 0; no semantic-truth privilege", fields[5], packet.len(), projection.offset());
+                    }
+                    Err(error) => eprintln!("standalone phase projection refused: {error}; material comparisons issued 0; information intake remains independent"),
+                }
                 intake_packet(&mut medium, &packet, source, &mut text_moment, fetch)?;
             }
             _ => return Err(invalid("arrival is a pressure pair or declared unscored source; text follows its own blind end; held targets do not enter the medium").into()),
         }
     }
-    println!("intake complete: {pressure_ticks} pressure ticks, {words} declared full Words; material comparisons issued {issued}, refused {refused}, landed {landed}; receiving-map moves {receiving_moves}, contact-factor moves {contact_moves}; constitution commit {}; state bits {}; {} ms",
+    println!("intake complete: {pressure_ticks} supplied pressure ticks, {words} declared full Words including {free_words} free-termination Words; material comparisons issued {}, refused {}, landed {}; receiving-map moves {}, contact-factor moves {}; constitution commit {}; state bits {}; {} ms",
+        responses.issued, responses.refused, responses.landed, responses.receiving_moves, responses.contact_moves,
         medium.constitution().commit(), medium.resident().state_bits(), started.elapsed().as_millis());
     Ok(())
 }

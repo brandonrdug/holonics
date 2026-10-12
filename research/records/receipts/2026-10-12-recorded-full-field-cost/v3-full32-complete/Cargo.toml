@@ -1,0 +1,21 @@
+[package]
+name = "holonics-full29-profile"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+holonics = { path = "../packet-development-v3/source/crates/holonics" }
+num-bigint = "0.4"
+num-traits = "0.2"
+rayon = "1.12"
+
+[[bin]]
+name = "full29-profile"
+path = "profile.rs"
+
+[profile.release]
+opt-level = 3
+lto = true

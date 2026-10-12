@@ -9,9 +9,20 @@
 use super::*;
 
 #[derive(Clone, Debug)]
-pub(super) struct RecordedSourceBinding {
-    pub(super) moment: MomentId,
-    pub(super) current: Current,
+pub(super) enum RecordedSourceBinding {
+    EnteredId { moment: MomentId, current: Current },
+    PresentArc { moment: Arc<SourceMoment>, current: Current },
+}
+
+impl RecordedSourceBinding {
+    pub(super) fn current(&self) -> &Current {
+        match self { Self::EnteredId { current, .. } | Self::PresentArc { current, .. } => current }
+    }
+    pub(super) fn bits(&self) -> u64 {
+        let frame: u64 = self.current().lift().iter().map(|x| x.bits() + 1).sum();
+        frame + match self { Self::PresentArc { moment, .. } => moment.dense_bits(),
+            Self::EnteredId { .. } => 0 }
+    }
 }
 
 /// Detached source owners awaiting the actual zero-tick native opening.
@@ -180,7 +191,7 @@ impl Resident {
         if stage.new_handle {
             self.issuer.publish(&stage.id).expect("the exclusively admitted source preview");
         }
-        self.recorded_source = Some(RecordedSourceBinding {
+        self.recorded_source = Some(RecordedSourceBinding::EnteredId {
             moment: stage.id, current: stage.current.clone(),
         });
         self.current = stage.current;
@@ -191,25 +202,52 @@ impl Resident {
     }
 
     pub(crate) fn bound_recorded_source(&self) -> Result<&SourceMoment, HnnError> {
-        let binding = self.recorded_source.as_ref().ok_or(HnnError::Unadmitted {
+        let Some(RecordedSourceBinding::EnteredId { moment, current }) = self.recorded_source.as_ref() else {
+            return Err(HnnError::Unadmitted {
             reason: "recorded source continuation follows an actually published native ingress",
-        })?;
-        if binding.current != self.current {
+            });
+        };
+        if current != &self.current {
             return Err(HnnError::Unadmitted {
                 reason: "recorded source continuation preserves its admitted source frame",
             });
         }
-        self.moments.get(&binding.moment).ok_or(HnnError::UnknownHandle {
-            handle: Handle::Moment(binding.moment),
+        self.moments.get(moment).ok_or(HnnError::UnknownHandle {
+            handle: Handle::Moment(*moment),
         })
     }
 
     pub(crate) fn has_bound_recorded_source(&self) -> bool {
-        self.recorded_source.is_some()
+        matches!(self.recorded_source, Some(RecordedSourceBinding::EnteredId { .. }))
     }
 
-    pub(crate) fn forget_recorded_source_binding(&mut self) {
-        self.recorded_source = None;
+    pub(crate) fn recorded_continuation_source(&self) -> Result<&SourceMoment, HnnError> {
+        match self.recorded_source.as_ref() {
+            Some(RecordedSourceBinding::EnteredId { .. }) => self.bound_recorded_source(),
+            Some(RecordedSourceBinding::PresentArc { moment, current }) if current == &self.current => Ok(moment),
+            _ => Err(HnnError::Unadmitted {
+                reason: "recorded continuation consumes its actual present native source and frame",
+            }),
+        }
+    }
+
+    pub(super) fn prepare_recorded_source_publication(&self,
+        source: crate::hnn::word::continuation::RecordedSourceOperand,
+        material: &Constitution, recording: &crate::hnn::word::RecordingCarry,
+        point: &ReceptionCarry,
+    ) -> Result<RecordedSourceBinding, HnnError> {
+        source.admit(&self.field, material, &self.current, recording, point)?;
+        if let Some(binding @ RecordedSourceBinding::EnteredId { .. }) = &self.recorded_source {
+            if binding.current() != source.current()
+                || self.bound_recorded_source()? != source.source().as_ref() {
+                return Err(HnnError::Unadmitted {
+                    reason: "a recorded publication retains its actual entered source future",
+                });
+            }
+            return Ok(binding.clone());
+        }
+        let (moment, current) = source.into_present();
+        Ok(RecordedSourceBinding::PresentArc { moment, current })
     }
 
     /// Publish a zero-full-tick source entrance and its prospective columns. Ordinary reception

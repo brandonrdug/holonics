@@ -147,6 +147,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use num_bigint::{BigInt, BigUint};
@@ -1287,9 +1288,11 @@ impl Resident {
             arrived.comparison.reissue(&issuer)?;
         }
         let recorded_source = self.recorded_source.as_ref().map(|binding| -> Result<_, HnnError> {
-            Ok(ingress::RecordedSourceBinding {
-                moment: issuer.reissued(binding.moment)?,
-                current: binding.current.clone(),
+            Ok(match binding {
+                ingress::RecordedSourceBinding::EnteredId { moment, current } =>
+                    ingress::RecordedSourceBinding::EnteredId { moment: issuer.reissued(*moment)?, current: current.clone() },
+                ingress::RecordedSourceBinding::PresentArc { moment, current } =>
+                    ingress::RecordedSourceBinding::PresentArc { moment: moment.clone(), current: current.clone() },
             })
         }).transpose()?;
         Ok(Self {
@@ -1385,6 +1388,7 @@ impl Resident {
             + self.carry_error_bits()
             + self.held_contact_variation.as_ref().map_or(0, |j| j.reading().retained_bits)
             + receiving_chart
+            + self.recorded_source.as_ref().map_or(0, ingress::RecordedSourceBinding::bits)
             + self.participating_world.as_ref().map_or(0, |world| world.current_bits())
             + self.world_model.as_ref().map_or(0, |model| model.current_bits())
             + pending
@@ -8063,7 +8067,7 @@ mod continuation;
 mod passage;
 mod interaction;
 mod ingress;
-pub use interaction::ForgottenReceivingResponse;
+pub use interaction::{ForgottenReceivingResponse, ForgottenRecordedSource};
 mod arrived;
 
 pub use arrived::{ArrivedComparison, ArrivedReading, Successor, Successors};
