@@ -1741,6 +1741,14 @@ fn a_release_is_one_action_on_its_own_strand_and_its_return_is_its_window() {
         Err(HnnError::Unadmitted { reason }) if reason.contains("committed once")
     ));
     assert_eq!(resident.moment(&strand).unwrap().cells(), cells, "nothing entered");
+    // A fork before the return keeps the founded strand reachable: the founded handle is reissued with its slot by the
+    // fork's one join, so the fork's return enters the fork's strand and compares there; the origin is untouched.
+    let mut fork = resident.fork().unwrap();
+    let forked = fork.reissued(first).unwrap();
+    let returned = reference.return_consequence(&mut fork, forked, &label(1)).expect("the fork's return reaches its strand");
+    close(&mut fork, returned.forward.carry_out);
+    reference.compare(&mut fork, forked, &label(1)).expect("and compares on the fork");
+    assert_eq!(resident.moment(&strand).unwrap().cells(), cells, "the origin's strand is untouched");
     let returned = reference.return_consequence(&mut resident, first, &label(1)).unwrap();
     close(&mut resident, returned.forward.carry_out);
     let (staged, _) = reference.compare(&mut resident, first, &label(1)).expect("the founded strand's return compares");
@@ -1788,12 +1796,47 @@ fn a_release_is_one_action_on_its_own_strand_and_its_return_is_its_window() {
     let returned = reference.return_consequence(&mut resident, slot, &consequence).unwrap();
     close(&mut resident, returned.forward.carry_out);
     assert!(resident.state_bits() > bits, "the bound consequence is counted");
-    // The slot retains the consequence's classes, the compare's one operand from a target, each by its value's bits
-    // and its unit denominator's; the chart is admission data and is not retained.
+    // The slot retains the consequence as the compare consumes it, its classes and its one target phase from the
+    // slot's anchor, and counts exactly those: each class by its value's bits and its unit denominator's, the branch's,
+    // and each phase by its numerator's and denominator's.
+    let (classes, read) = resident.returned_target(slot).unwrap();
+    assert_eq!(classes, consequence.cells());
+    assert_eq!(read.phases.len(), 1, "one receiving phase");
     let class = consequence.cells()[0].class();
     assert_eq!(
         resident.pending_bits(slot).unwrap() - slot_bits,
-        u64::from(usize::BITS - class.leading_zeros()) + 1,
-        "the slot's census grows by exactly the bound class"
+        u64::from(usize::BITS - class.leading_zeros())
+            + 1
+            + read.branch.bits()
+            + read.phases.iter().map(|x| x.numer().bits() + x.denom().bits()).sum::<u64>(),
+        "the slot's census grows by exactly the bound target"
+    );
+    // A slot with no strand whose response entered nothing (here a pressure-only read not acted on; a held or
+    // undeclared release is the same slot with its action spent): its returned consequence founds its strand, and the
+    // slot compares and deposits against it.
+    let (passive, _) = reference.refine_recorded(&mut resident, &phases, &wave, from, None).unwrap();
+    let strands = resident.moments().count();
+    let returned = reference.return_consequence(&mut resident, passive, &label(2)).expect("the consequence founds the strand");
+    assert_eq!(resident.moments().count(), strands + 1, "one strand founded");
+    close(&mut resident, returned.forward.carry_out);
+    // One use: the slot's consequence returned once, and the slot commits no release after it.
+    let strands = resident.moments().count();
+    assert!(matches!(
+        reference.return_consequence(&mut resident, passive, &label(2)),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("returned once")
+    ));
+    assert!(matches!(
+        reference.commit_release(&mut resident, passive, &entrance, None),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("consequence returned")
+    ));
+    assert_eq!(resident.moments().count(), strands, "no second strand founded");
+    let (staged, _) = reference.compare(&mut resident, passive, &label(2)).expect("and compares against it");
+    // The correction reaches the material: the receiving map moves at the deposit.
+    let map = crate::hnn::field::FieldMaterial::receiving_map(resident.constitution(), phases.ring()).cloned();
+    reference.deposit(&mut resident, staged).unwrap();
+    assert_ne!(
+        crate::hnn::field::FieldMaterial::receiving_map(resident.constitution(), phases.ring()).cloned(),
+        map,
+        "the founded return's correction moves the receiving map"
     );
 }

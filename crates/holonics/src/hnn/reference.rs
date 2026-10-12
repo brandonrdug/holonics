@@ -226,15 +226,44 @@ struct PendingSlot {
     recorded: Option<RecordedPassage>,
     /// Whether the slot's release was committed ([`Reference::commit_release`]): its read decided an action, once.
     committed: bool,
-    /// The strand the slot's committed emission founded, where its read had none: the strand its consequence returns
-    /// to. A read with a strand acts on that strand only.
+    /// The strand founded for a slot whose read had none, by its committed emission or, where none entered (held,
+    /// undeclared, or no action), by its returned consequence: the strand its consequence returns to. A read with a
+    /// strand acts on that strand only.
     founded: Option<MomentId>,
-    /// The classes of the exterior consequence returned to this slot ([`Reference::return_consequence`]): an arrival
-    /// that entered the slot's own strand after its read, the only target a generating resident compares the slot
-    /// against. Its classes are the compare's one operand from a target (it reads `classes_read` after the field
-    /// admits the target); the target's chart is admission data, checked at the return and again at the compare, and
-    /// is not retained.
-    returned: Option<Vec<crate::hnn::encoding::PortCell>>,
+    /// The exterior consequence returned to this slot ([`Reference::return_consequence`]), as the compare consumes it
+    /// ([`ReturnedTarget`]): an arrival that entered the slot's own strand after its read, the only target a generating
+    /// resident compares the slot against.
+    returned: Option<ReturnedTarget>,
+}
+
+/// [definition; agent-inferred, October 12; R6's M3, Codex's review 218d2081] **A returned consequence as the compare
+/// consumes it**: its classes and its target phases, read from the slot's anchor on the slot's receiving ring
+/// ([`target_phases`], which steps a located route by its moves, so two admitted targets of equal classes can differ
+/// here). A target's chart enters the compare only through these two (`Field::admit` is its admission), so they are
+/// the whole retained target; the decoder, fibre and labels are not retained.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct ReturnedTarget {
+    cells: Vec<crate::hnn::encoding::PortCell>,
+    phases: TargetPhases,
+}
+
+impl ReturnedTarget {
+    /// The target `cells` as the slot's compare would read it: refused as `target_phases` refuses (the field's
+    /// admission included), before anything moves.
+    fn read(field: &Field, ratio: &PendingRatio, cells: &Encoded) -> Result<Self, HnnError> {
+        Ok(Self {
+            cells: cells.cells().to_vec(),
+            phases: target_phases(field, ratio.anchor(), ratio.phases().ring(), cells)?,
+        })
+    }
+
+    /// Its exact bits: each class by its value's bits and its unit denominator's, the branch's, and each phase by its
+    /// numerator's and denominator's.
+    fn bits(&self) -> u64 {
+        self.cells.iter().map(|cell| u64::from(usize::BITS - cell.class().leading_zeros()) + 1).sum::<u64>()
+            + self.phases.branch.bits()
+            + self.phases.phases.iter().map(|x| x.numer().bits() + x.denom().bits()).sum::<u64>()
+    }
 }
 
 /// [definition; agent-inferred] **The refine's read, kept for its compare** (module header, "The
@@ -271,6 +300,16 @@ impl Resident {
     #[cfg(test)]
     pub(crate) fn pending_bits(&self, pending: PendingId) -> Option<u64> {
         self.pending.get(&pending).map(PendingSlot::bits)
+    }
+
+    /// A pending slot's returned target, its classes and target phases (tests read the retained operand).
+    #[cfg(test)]
+    pub(crate) fn returned_target(
+        &self,
+        pending: PendingId,
+    ) -> Option<(Vec<crate::hnn::encoding::PortCell>, TargetPhases)> {
+        let returned = self.pending.get(&pending)?.returned.as_ref()?;
+        Some((returned.cells.clone(), returned.phases.clone()))
     }
 
     /// [measured-diagnostic; agent-inferred, October 2; the contact loop record §17] **What the
@@ -394,11 +433,8 @@ impl PendingSlot {
                 .sum::<u64>()
             + opening_bits(&self.opening)
             + self.recorded.as_ref().map_or(0, RecordedPassage::bits)
-            // A returned consequence's classes are an independent comparison operand: each class by its value's bits
-            // and its unit denominator's. They are the whole retained target (the field's docs above).
-            + self.returned.as_ref().map_or(0, |cells| {
-                cells.iter().map(|cell| u64::from(usize::BITS - cell.class().leading_zeros()) + 1).sum::<u64>()
-            })
+            // A returned consequence is an independent comparison operand ([`ReturnedTarget::bits`]).
+            + self.returned.as_ref().map_or(0, ReturnedTarget::bits)
             // The lifecycle's status: the committed mark and a founded strand's handle number.
             + u64::from(self.committed)
             + self.founded.map_or(0, |id| u64::from(u64::BITS - id.number().leading_zeros()))
@@ -1225,6 +1261,9 @@ impl Resident {
             .map(|(id, slot)| {
                 let mut slot = slot.clone();
                 slot.moment = slot.moment.map(|id| issuer.reissued(id)).transpose()?;
+                // A committed emission's founded strand is a moment handle like the read's own: reissued by the same
+                // join, so the fork's return reaches the fork's strand.
+                slot.founded = slot.founded.map(|id| issuer.reissued(id)).transpose()?;
                 Ok((issuer.reissued(*id)?, slot))
             })
             .collect::<Result<_, HnnError>>()?;
@@ -2519,11 +2558,14 @@ impl Reference {
     /// caller as the world's return after the slot's read (the trusted boundary), enters the slot's own strand (its
     /// read's, or the one its committed emission founded) as its next arrival through the existing driven arrival
     /// (`ingest`), and is bound to the slot as the one target it compares against while the resident is generating.
+    /// A slot with no strand (a pressure-only read whose response was held, undeclared, or not acted on) has its
+    /// strand founded by the consequence, as a committed emission founds one, so a first held response is corrected
+    /// like an emitted one.
     /// Its window is the slot's, admitted before anything moves: one cell for the slot's one receiving phase (a wider
-    /// aperture is not admitted here), which always enters whole. The bound cell's classes, the compare's one operand from
-    /// a target, are retained and counted in the slot's bits; its chart is admission data, checked again at the compare.
-    /// Refused with nothing moved when the slot is unknown, has no
-    /// strand, already holds a consequence, or the aeon awaits its close; an arrival refused before publication
+    /// aperture is not admitted here), which always enters whole. The bound cell is retained as the compare consumes it, its
+    /// classes and its target phases from the slot's anchor ([`ReturnedTarget`]), and counted in the slot's bits.
+    /// Refused with nothing moved when the slot is unknown, already
+    /// holds a consequence, or the aeon awaits its close; an arrival refused before publication
     /// restores the strand's moment, as [`Self::commit_release`] does.
     pub fn return_consequence(
         &self,
@@ -2538,9 +2580,10 @@ impl Reference {
         if slot.returned.is_some() {
             return Err(HnnError::Unadmitted { reason: "a slot's consequence is returned once" });
         }
-        let strand = slot.moment.or(slot.founded).ok_or(HnnError::Unadmitted {
-            reason: "a consequence returns to the slot's own strand, and the slot has none",
-        })?;
+        // The slot's own strand, or none: the consequence then founds it.
+        let strand = slot.moment.or(slot.founded);
+        // The target as the slot's compare consumes it, read before anything moves.
+        let target = ReturnedTarget::read(&resident.field, &slot.ratio, cells)?;
         // The return's window is the slot's: one cell for its one receiving phase, admitted before anything moves (a
         // single cell always enters; a wider span could stop at a carry-out with part of it unentered).
         if slot.ratio.phases().aperture() != 1 || cells.len() != 1 {
@@ -2548,20 +2591,31 @@ impl Reference {
                 reason: "a returned consequence is one cell, the slot's one receiving phase",
             });
         }
-        Self::admit_arrival(resident, Some(&strand), cells)?;
-        let kept = resident.moments.get(&strand).cloned();
-        let (_, ingested) = match self.ingest(resident, Some(&strand), cells) {
+        Self::admit_arrival(resident, strand.as_ref(), cells)?;
+        let kept = strand.and_then(|id| resident.moments.get(&id).cloned());
+        // A founding return's strand is the one handle the ingest adds.
+        let open: Option<std::collections::BTreeSet<MomentId>> =
+            strand.is_none().then(|| resident.moments.keys().copied().collect());
+        let (moment, ingested) = match self.ingest(resident, strand.as_ref(), cells) {
             Ok(entered) => entered,
             Err(error) => {
-                if let Some(moment) = &kept {
-                    resident.moments.entry(strand).or_insert_with(|| moment.clone());
+                if let (Some(id), Some(moment)) = (strand, &kept) {
+                    resident.moments.entry(id).or_insert_with(|| moment.clone());
                 }
-                // A refusal after the cell published leaves it in the strand: it is bound all the same, so a retry
-                // is refused as returned once rather than ingested twice.
-                if resident.moments.get(&strand) != kept.as_ref()
-                    && let Some(slot) = resident.pending.get_mut(&pending)
-                {
-                    slot.returned = Some(cells.cells().to_vec());
+                // A refusal after the cell published leaves it in the strand: it is bound all the same (with the
+                // strand it founded), so a retry is refused as returned once rather than ingested twice.
+                let founded = open
+                    .as_ref()
+                    .and_then(|before| resident.moments.keys().find(|id| !before.contains(id)).copied());
+                let moved = match strand {
+                    Some(id) => resident.moments.get(&id) != kept.as_ref(),
+                    None => founded.is_some(),
+                };
+                if moved && let Some(slot) = resident.pending.get_mut(&pending) {
+                    slot.returned = Some(target);
+                    if strand.is_none() {
+                        slot.founded = founded;
+                    }
                 }
                 return Err(error);
             }
@@ -2570,7 +2624,10 @@ impl Reference {
             return Err(HnnError::Unadmitted { reason: "a returned consequence enters whole before it is bound" });
         }
         if let Some(slot) = resident.pending.get_mut(&pending) {
-            slot.returned = Some(cells.cells().to_vec());
+            slot.returned = Some(target);
+            if strand.is_none() {
+                slot.founded = Some(moment);
+            }
         }
         Ok(ingested)
     }
@@ -2637,7 +2694,9 @@ impl Reference {
             Some(Some(label)) => {
                 let encoded = entrance.admit(&resident.field, &[vec![label]]).map_err(HnnError::from)?;
                 let kept = strand.and_then(|id| resident.moments.get(id).cloned().map(|moment| (*id, moment)));
-                let open = resident.moments.len();
+                // A founding emission's strand is the one handle the ingest adds.
+                let open: Option<std::collections::BTreeSet<MomentId>> =
+                    strand.is_none().then(|| resident.moments.keys().copied().collect());
                 let (moment, ingested) = match self.ingest(resident, strand, &encoded[0]) {
                     Ok(entered) => entered,
                     Err(error) => {
@@ -2645,13 +2704,21 @@ impl Reference {
                             resident.moments.entry(*id).or_insert_with(|| moment.clone());
                         }
                         // A refusal after the arrival published leaves the emission in the strand: the resident is
-                        // generating all the same, so input and generation are marked together.
+                        // generating all the same, so input and generation are marked together, and the slot's one
+                        // action is spent, its consequence returning to the strand the emission entered.
+                        let founded = open
+                            .as_ref()
+                            .and_then(|before| resident.moments.keys().find(|id| !before.contains(id)).copied());
                         let moved = match &kept {
                             Some((id, moment)) => resident.moments.get(id) != Some(moment),
-                            None => resident.moments.len() > open,
+                            None => founded.is_some(),
                         };
                         if moved {
                             resident.generated += 1;
+                            if let Some(slot) = resident.pending.get_mut(&pending) {
+                                slot.committed = true;
+                                slot.founded = founded;
+                            }
                         }
                         return Err(error);
                     }
@@ -3926,8 +3993,11 @@ impl ExecutionPort for Reference {
         // [agent-inferred, October 12; R6's M3, the returned consequence] A generating resident, or a slot whose release
         // was committed, compares a slot only against the exterior consequence returned to it
         // (`Reference::return_consequence`): never against a caller's label, which may be the resident's own emission.
-        // The compare reads a target's classes once the field admits it, so the returned classes are the whole check.
-        if (resident.generated > 0 || slot.committed) && slot.returned.as_deref() != Some(target.cells()) {
+        // The compare consumes a target as its classes and its target phases from the slot's anchor, so the supplied
+        // target is read the same way and must equal the returned one.
+        if (resident.generated > 0 || slot.committed)
+            && slot.returned.as_ref() != Some(&ReturnedTarget::read(&field, &slot.ratio, target)?)
+        {
             return Err(HnnError::Unadmitted {
                 reason: "a generating resident compares a slot only against the exterior consequence returned to it",
             });
