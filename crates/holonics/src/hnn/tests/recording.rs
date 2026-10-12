@@ -1311,7 +1311,7 @@ fn a_committed_release_refuses_before_anything_moves_and_guards_by_provenance() 
     let (slot, _) = reference.refine(&mut resident, &other, &phases).unwrap();
     assert!(matches!(
         reference.commit_release(&mut resident, slot, &entrance, Some(&other)),
-        Err(HnnError::Unadmitted { reason }) if reason.contains("entrance's own strand")
+        Err(HnnError::Unadmitted { reason }) if reason.contains("own source incidence")
     ));
     assert!(resident.moments().any(|m| m == other), "the strand is kept");
     reference.discard(&mut resident, Handle::Pending(slot)).expect("the slot is kept open");
@@ -1766,6 +1766,14 @@ fn a_release_is_one_action_on_its_own_strand_and_its_return_is_its_window() {
         Err(HnnError::Unadmitted { reason }) if reason.contains("own strand")
     ));
     assert_eq!(resident.moment(&other).unwrap().cells(), cells, "nothing entered the other strand");
+    // A return of another source incidence is refused before anything moves (one admission for both arrivals).
+    let foreign = super::support::encoded(&field, &[1]);
+    let cells = resident.moment(&strand).unwrap().cells();
+    assert!(matches!(
+        reference.return_consequence(&mut resident, slot, &foreign),
+        Err(HnnError::Unadmitted { reason }) if reason.contains("own source incidence")
+    ));
+    assert_eq!(resident.moment(&strand).unwrap().cells(), cells, "nothing entered");
     // A return's window is the slot's one receiving phase: a six-cell passage is refused before anything moves.
     let passage = entrance.admit(&field, &[vec![0, 1, 2, 3, 0, 1]]).unwrap().remove(0);
     let cells = resident.moment(&strand).unwrap().cells();

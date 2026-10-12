@@ -1112,6 +1112,12 @@ receiver consequence at its own section"). [agent-inferred, October 12] The guar
   consequence returned to it. A caller's label is refused, including an earlier slot's and the slot's own emission.
   So a failed action is learned from: the slot that decided the emission is graded against what came back and
   deposits. Comparisons staged before the first release still deposit.
+- **One admission for both arrivals** (root's coherent-lifecycle requirement, relayed in Epime 4bbe5126).
+  `Reference::admit_arrival` is the one owner that `commit_release` (on its entrance's probe label) and
+  `return_consequence` (on the returned cell) call before anything moves. It checks the aeon not awaiting its close,
+  the cells admitted by the field, and, onto an existing strand, the strand issued here, present and of the cells'
+  source incidence. The capacity, sibling and recorded-lift refusals inside `ingest` come after, before its
+  publication, and their disposition restores the strand.
 - **The trusted boundary that remains.** That a returned consequence is exterior is the caller's declaration;
   `Encoded` carries no origin. What the library enforces is that a target must enter the strand, at the slot's own
   section, after the slot's read.

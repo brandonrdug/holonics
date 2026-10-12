@@ -2478,6 +2478,30 @@ impl Reference {
         Ok(slot.ratio.against(&resident.constitution, &kept.faces, &[])?.faces)
     }
 
+    /// [definition; agent-inferred, October 12; R6's M3] **An arrival's admission before anything moves**, one owner
+    /// for a committed release and a returned consequence: the aeon not awaiting its close, the cells admitted by the
+    /// field, and, onto an existing strand, the strand issued by this resident, present, and of the cells' source
+    /// incidence. A refusal here changes nothing. The capacity, sibling and recorded-lift refusals inside `ingest` come
+    /// after, before its publication, and their disposition restores the strand (the callers' own law).
+    fn admit_arrival(
+        resident: &Resident,
+        strand: Option<&MomentId>,
+        cells: &crate::hnn::encoding::Encoded,
+    ) -> Result<(), HnnError> {
+        if resident.aeon.awaiting {
+            return Err(HnnError::AeonAwaitingClose);
+        }
+        resident.field.admit(cells)?;
+        if let Some(id) = strand {
+            resident.issuer.admit(id)?;
+            let moment = resident.moments.get(id).ok_or(HnnError::UnknownHandle { handle: Handle::Moment(*id) })?;
+            if !cells.sources().iter().map(|&(ring, _)| ring).eq(moment.incidence().iter().copied()) {
+                return Err(HnnError::Unadmitted { reason: "an arrival enters a strand of its own source incidence" });
+            }
+        }
+        Ok(())
+    }
+
     /// [definition; agent-inferred, October 12; R6's M3, "a teaching comparison then uses only an actually returned
     /// receiver consequence at its own section"] **Return an exterior consequence to a slot**: `cells`, declared by the
     /// caller as the world's return after the slot's read (the trusted boundary), enters the slot's own strand (its
@@ -2510,9 +2534,7 @@ impl Reference {
                 reason: "a returned consequence is one cell, the slot's one receiving phase",
             });
         }
-        if resident.aeon.awaiting {
-            return Err(HnnError::AeonAwaitingClose);
-        }
+        Self::admit_arrival(resident, Some(&strand), cells)?;
         let kept = resident.moments.get(&strand).cloned();
         let (_, ingested) = match self.ingest(resident, Some(&strand), cells) {
             Ok(entered) => entered,
@@ -2580,18 +2602,9 @@ impl Reference {
         if strand != own.moment.as_ref() {
             return Err(HnnError::Unadmitted { reason: "a release enters its slot's own strand" });
         }
-        if resident.aeon.awaiting {
-            return Err(HnnError::AeonAwaitingClose);
-        }
-        // The strand is the entrance's own: its source incidence is the entrance's ring.
+        // The strand is the entrance's own: an arrival of its first label is admitted onto it before the release is read.
         let probe = entrance.admit(&resident.field, &[vec![0]]).map_err(HnnError::from)?;
-        if let Some(id) = strand {
-            resident.issuer.admit(id)?;
-            let moment = resident.moments.get(id).ok_or(HnnError::UnknownHandle { handle: Handle::Moment(*id) })?;
-            if !probe[0].sources().iter().map(|&(ring, _)| ring).eq(moment.incidence().iter().copied()) {
-                return Err(HnnError::Unadmitted { reason: "a committed release enters its entrance's own strand" });
-            }
-        }
+        Self::admit_arrival(resident, strand, &probe[0])?;
         let commit = resident.constitution.commit();
         let faces = self.release_faces(resident, &pending)?;
         let [face] = faces.faces.as_slice() else {
