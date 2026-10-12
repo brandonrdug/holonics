@@ -76,7 +76,7 @@ pub struct HeldContactPublication {
 pub struct ContactCommunication {
     pub boundary: PhysicalBoundary,
     pub opening: SourceOpeningReceipt,
-    pub balances: Vec<FieldBalance>,
+    pub balances: crate::hnn::word::kept::Kept<FieldBalance>,
     pub word: WordBalance,
     pub blind_carry: ReceptionCarry,
     pub carry: ReceptionCarry,
@@ -92,7 +92,7 @@ pub struct ContactCommunication {
 impl ContactCommunication {
     pub fn closes(&self) -> bool {
         self.opening.closes() && self.word.closes()
-            && self.balances.iter().all(FieldBalance::closes)
+            && self.balances.closes()
             && self.comparison.as_ref().ok().and_then(|p| p.as_ref()).is_none_or(|p| {
                 &p.continuation.committed - &p.continuation.before == p.continuation.deposition_work
                     && &p.continuation.opening - &p.continuation.committed == p.continuation.opening_difference
@@ -160,7 +160,7 @@ impl PhysicalReceiver<'_> {
         // With a held variation the comparison returns through the live columns and the stations are
         // read in the live tick, so the Word keeps no per-tick record (`Word::without_record`).
         // Without one, an observed comparison returns through the reverse sweep, which reads it.
-        let mut word = if held.is_some() { word.without_record()? } else { word };
+        let mut word = if held.is_some() && !self.record_held { word.without_record()? } else { word };
         let opened_at = word.opened_at();
         let held_opening = held.as_ref().map(|j| {
             j.admit_ticks(phases.junction_steps())?;
@@ -200,11 +200,11 @@ impl PhysicalReceiver<'_> {
                     unresolved: Unresolved::UncertifiedDomain },
             }).collect(),
             reads, domains: vec![None; receiver.aperture], opening,
-            balances: word.field_balances().to_vec(), word: WordBalance::of(&word.released()?),
+            balances: word.field_record().clone(), word: WordBalance::of(&word.released()?),
             carry: word.reception_end()?,
         };
         if !blind.opening.closes() || !blind.word.closes()
-            || blind.balances.iter().any(|b| !b.closes()) {
+            || !blind.balances.closes() {
             return Err(HnnError::Unadmitted { reason: "the complete blind contact passage has unclosed work" });
         }
         let boundary = PhysicalBoundary::of_suffix(&blind, section.chart().clone(), first, phases.grain(), false);

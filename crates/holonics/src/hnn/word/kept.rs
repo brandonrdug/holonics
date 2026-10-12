@@ -114,6 +114,14 @@ impl<T: Folds> Kept<T> {
         }
     }
 
+    /// Every tick's record to change, kept whole; folded, none.
+    pub fn as_mut_slice(&mut self) -> &mut [T] {
+        match self {
+            Kept::Whole(records) => records,
+            Kept::Folded { .. } => &mut [],
+        }
+    }
+
     /// Every tick's record, refused when folded.
     pub fn whole(&self) -> Result<&[T], HnnError> {
         match self {
@@ -252,5 +260,17 @@ impl Folds for crate::hnn::ring::ResonatorStep {
         self.chart_bound = chart_bound;
         self.split_bound = split_bound;
         self.bound = bound;
+    }
+}
+
+impl Kept<super::FieldBalance> {
+    /// **Every tick's field balance closes**: each recorded tick's, or, for a live Word, the fold of
+    /// ticks each of which closed as it executed ([`super::Word::without_record`] refuses a tick that
+    /// does not). With no tick, vacuously.
+    pub fn closes(&self) -> bool {
+        match self {
+            Kept::Whole(ticks) => ticks.iter().all(super::FieldBalance::closes),
+            Kept::Folded { fold, .. } => fold.as_ref().is_none_or(super::FieldBalance::closes),
+        }
     }
 }

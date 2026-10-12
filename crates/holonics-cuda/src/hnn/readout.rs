@@ -1022,7 +1022,8 @@ pub(crate) fn released(
         power: power(plan, loci, &Change::after(plan, record)),
         ticks: steps,
         peak_bits: peak,
-        balances,
+        // The card's word keeps every tick's balance, as a recording host Word does.
+        balances: holonics::hnn::word::kept::Kept::Whole(balances),
         last,
         last_bound,
         end: Change::after(plan, record).end(plan),

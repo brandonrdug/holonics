@@ -173,7 +173,7 @@ fn native_storage_continuation(exact: bool) {
         eprintln!("native storage next tick elapsed_ms={}", started.elapsed().as_millis());
         assert_eq!(next.recorded()[0].states, opened.states);
         assert_eq!(next.recorded()[0].arrivals, change.arrivals);
-        assert!(next.field_balances()[0].closes());
+        assert!(next.field_balances().unwrap()[0].closes());
         assert!(
             next.resonances()
                 .iter()
@@ -189,14 +189,14 @@ fn native_storage_continuation(exact: bool) {
             assert_eq!(next.change().unwrap().states[0], predecessor.change().unwrap().states[0]);
             eprintln!("native unresolved next response transient_unit={} successor_transit_chart={} predecessor_transit_chart={} successor_transit_split={} predecessor_transit_split={} successor_remainders={:?} predecessor_remainders={:?}",
                 field.word_lattice().unwrap().transient().unit(),
-                next.field_balances()[0].transit_chart, predecessor.field_balances()[0].transit_chart,
-                next.field_balances()[0].transit_split, predecessor.field_balances()[0].transit_split,
+                next.field_balances().unwrap()[0].transit_chart, predecessor.field_balances().unwrap()[0].transit_chart,
+                next.field_balances().unwrap()[0].transit_split, predecessor.field_balances().unwrap()[0].transit_split,
                 next.released().unwrap().remainders, predecessor.released().unwrap().remainders);
         }
         eprintln!("native returned work={} opening_difference={} next_tick={} reached={:?} next={:?} predecessor_next={:?} field_balance_closes={}",
             receipt.deposition_work, receipt.opening_difference, next_tick,
             change.states[0], next.change().unwrap().states[0],
-            predecessor.change().unwrap().states[0], next.field_balances()[0].closes());
+            predecessor.change().unwrap().states[0], next.field_balances().unwrap()[0].closes());
         if !exact {
             assert!(next.operands().contacts()[0].chart().is_some());
         }
@@ -596,7 +596,7 @@ fn reached_contact_storage_reacts_together_and_reenters_on_actual_support() {
     assert!(support.contains(&2), "actual reached motion opens at the receiving ring");
     let phases = learning::phases(&field, &successor, &current);
     next.run(phases.junction_steps()).unwrap();
-    assert!(next.field_balances().iter().all(|balance| balance.closes()));
+    assert!(next.field_balances().unwrap().iter().all(|balance| balance.closes()));
     let reentry = next.contact_faces(0).unwrap();
     eprintln!("native coupled blind={blind:?} applied={:?} work={} held_growth={:?} reentry={reentry:?} opened_at={tick}",
         returned.receipt.material, returned.receipt.deposition_work, returned.receipt.held_momentum_growth);
@@ -606,7 +606,7 @@ fn reached_contact_storage_reacts_together_and_reenters_on_actual_support() {
     // declared comparison (receiver 0, the same targets and mask, the same field and receiving grain):
     // the published material is the only difference between the two readings.
     predecessor.run(phases.junction_steps()).unwrap();
-    assert!(predecessor.field_balances().iter().all(|balance| balance.closes()));
+    assert!(predecessor.field_balances().unwrap().iter().all(|balance| balance.closes()));
     let unmoved = predecessor.contact_faces(0).unwrap();
     assert_ne!(next.change().unwrap().states, predecessor.change().unwrap().states,
         "the landed storage changes the later contact motion");

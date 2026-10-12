@@ -296,6 +296,104 @@ fn held_contact_variation_refuses_untransported_future_without_clearing_it() {
     assert_eq!(resident.carried(),carry.as_ref(),"explicit derivative-future retirement keeps the physical point");
 }
 
+/// **The live Word publishes as the recording Word does** (pin 2b; the held comparison's live-columns
+/// record §5b). The continuing held contact consumer runs the same fixture twice: live (its default,
+/// `Word::without_record`) and as its recording control (`PhysicalReceiver::recording_held`), through
+/// a blind passage, three observed passages that deposit and publish, and a later blind passage.
+/// Every passage's boundary, carry and word balance are equal, as are the held comparison's ratio
+/// (total, within, carried), metric and reach, the deposit's factor steps, the publication and
+/// continuation receipts, the rebase, the resident material and the later blind face. The field
+/// balances are read explicitly: the recording's every tick, the live Word's count and fold, equal
+/// to the recording's fold, both closing.
+#[test]
+fn the_live_word_publishes_as_the_recording_word() {
+    use crate::hnn::physical::contact::{ContactCommunication, ContactObservation};
+    use crate::hnn::word::variation::VariationBudget;
+    let (field, theta, opening, declared) = held_variation_fixture();
+    let current = Current::at_rest(&field);
+    fn control(receiver: PhysicalReceiver<'_>, recording: bool) -> PhysicalReceiver<'_> {
+        if recording { receiver.recording_held() } else { receiver }
+    }
+    let run = |recording: bool| -> Vec<ContactCommunication> {
+        let mut actual = control(
+            PhysicalReceiver::new(&field, theta.clone(), current.clone(), opening.clone()).unwrap(),
+            recording,
+        );
+        actual
+            .begin_continuing_contact_variation(VariationBudget {
+                ratios: HELD_FIXTURE_EXTENT,
+                bits: 1 << 20,
+                column_ticks: 600,
+            })
+            .unwrap();
+        let mut passages = vec![actual.communicate_contact(&encoded(&field, &[0]), &declared, |_| None).unwrap()];
+        for passage in 0..3 {
+            let class = (passage + 1) % 2;
+            let observed = encoded(&field, &[class, 1 - class, class]);
+            passages.push(
+                actual
+                    .communicate_contact(&encoded(&field, &[class]), &declared, |_| {
+                        Some(ContactObservation { observed, compared: vec![false, true, true] })
+                    })
+                    .unwrap(),
+            );
+            actual = control(PhysicalReceiver::from_resident(&field, actual.into_resident()).unwrap(), recording);
+        }
+        passages.push(actual.communicate_contact(&encoded(&field, &[1]), &declared, |_| None).unwrap());
+        passages
+    };
+    let (live, recorded) = (run(false), run(true));
+    assert_eq!(live.len(), recorded.len());
+    let mut deposits = 0usize;
+    for (passage, (live, recorded)) in live.iter().zip(&recorded).enumerate() {
+        assert!(live.closes() && recorded.closes(), "passage {passage} closes");
+        assert_eq!(format!("{:?}", live.boundary), format!("{:?}", recorded.boundary));
+        assert_eq!(live.blind_carry, recorded.blind_carry);
+        assert_eq!(live.carry, recorded.carry);
+        assert_eq!(live.word, recorded.word);
+        // The field balances read explicitly: every tick against the count and fold.
+        assert!(recorded.balances.is_whole() && !live.balances.is_whole());
+        assert_eq!(live.balances.len(), recorded.balances.len());
+        assert_eq!(live.balances.reading(), recorded.balances.reading());
+        assert!(live.balances.closes() && recorded.balances.closes());
+        match (
+            live.held_comparison.as_ref().unwrap(),
+            recorded.held_comparison.as_ref().unwrap(),
+        ) {
+            (Some(l), Some(r)) => {
+                assert_eq!(format!("{:?}", l.ratio), format!("{:?}", r.ratio));
+                assert_eq!(l.total, r.total);
+                assert_eq!(l.within_word, r.within_word);
+                assert_eq!(l.carried, r.carried);
+                assert_eq!(l.metric, r.metric);
+                assert_eq!(l.reading, r.reading);
+            }
+            (None, None) => {}
+            _ => panic!("passage {passage}: one comparison and not the other"),
+        }
+        match (
+            live.held_publication.as_ref().unwrap(),
+            recorded.held_publication.as_ref().unwrap(),
+        ) {
+            (Some(l), Some(r)) => {
+                deposits += 1;
+                assert_eq!(l.comparison_return.factors(), r.comparison_return.factors());
+                assert_eq!(
+                    format!("{:?}", l.comparison_return.reach()),
+                    format!("{:?}", r.comparison_return.reach())
+                );
+                assert_eq!(format!("{:?}", l.publication), format!("{:?}", r.publication));
+                assert_eq!(format!("{:?}", l.continuation), format!("{:?}", r.continuation));
+                assert_eq!(l.parameter_transport, r.parameter_transport);
+                assert_eq!(l.rebase, r.rebase);
+            }
+            (None, None) => {}
+            _ => panic!("passage {passage}: one publication and not the other"),
+        }
+    }
+    assert_eq!(deposits, 3, "three observed passages deposit and publish");
+}
+
 /// A mechanical integration control of the existing consumer, not scientific acquisition.
 /// It crosses three real Constitution publications without ending/restarting the derivative.
 /// Actual coarse factor movement is read separately from normalization and unresolved material.
@@ -643,7 +741,7 @@ fn all_reached_contact_families_return_through_the_same_continuing_field() {
         let d = before.contact_dissipation(0);
         let dissipation = d.multiply(&d.transpose().unwrap()).unwrap();
         assert_eq!(publication.pullback.transits[0].len(), receipt.balances.len());
-        for (index, (tick, balance)) in publication.pullback.transits[0].iter().zip(&receipt.balances).enumerate() {
+        for (index, (tick, balance)) in publication.pullback.transits[0].iter().zip(receipt.balances.as_slice()).enumerate() {
             assert_eq!(tick.tick, index, "the adjoint and Diamond use this Word's local crossing");
             assert_eq!(balance.dissipation,
                 field.step() * dot(&tick.midpoint, &dissipation.apply(&tick.midpoint).unwrap()));
@@ -733,11 +831,11 @@ fn finite_signed_contact_reaction_holds_momentum_and_reaches_the_next_tick() {
     }
     assert_ne!(old_word.change().unwrap(), new_word.change().unwrap(),
         "the finite material reaction reaches a later actual field tick");
-    assert_ne!(old_word.field_balances()[0].dissipation, d_word.field_balances()[0].dissipation,
+    assert_ne!(old_word.field_balances().unwrap()[0].dissipation, d_word.field_balances().unwrap()[0].dissipation,
         "D alone changes the subsequent actual dissipative work at matched entering state/time");
     println!("finite signed C/K/D reaction: {movements:?} held_work={expected_work}");
     println!("actual old/new/D-only next-tick balances: {:?} / {:?} / {:?}",
-        old_word.field_balances(), new_word.field_balances(), d_word.field_balances());
+        old_word.field_balances().unwrap(), new_word.field_balances().unwrap(), d_word.field_balances().unwrap());
 }
 
 #[test]
@@ -1868,8 +1966,8 @@ fn the_learned_change_acceptance_is_read_on_the_complete_contact_return() {
 
     // Criterion 3: the world and material energy balance.
     let continuation = &publication.continuation;
-    let deposit_world = acceptance_world(&taught.opening, &taught.balances, &taught.word);
-    let later_world = acceptance_world(&next.opening, &next.balances, &next.word);
+    let deposit_world = acceptance_world(&taught.opening, taught.balances.as_slice(), &taught.word);
+    let later_world = acceptance_world(&next.opening, next.balances.as_slice(), &next.word);
     let held_work_gap =
         (&continuation.committed - &continuation.before) - &continuation.deposition_work;
     // The chain link between the two balances: the deposit hands the later word the energy it
@@ -2464,7 +2562,7 @@ fn one_future_communication_carries_one_actual_source_label_through_the_whole_re
             .collect::<Vec<_>>();
         assert_eq!(image, actual.reads[2].read.logits);
         assert!(actual.opening.closes() && actual.word.closes());
-        assert!(actual.balances.iter().all(|balance| balance.closes()));
+        assert!(actual.balances.as_slice().iter().all(|balance| balance.closes()));
         for (value, interval) in image.iter().zip(&domain.logits) {
             assert!(interval.lower <= *value && *value <= interval.upper);
         }
@@ -2883,8 +2981,8 @@ fn the_finite_decrease_landing_is_read_on_the_complete_contact_return() {
         .sum();
     let met2 = compared_present && compared_changed > 0;
     let continuation = &publication.continuation;
-    let deposit_world = acceptance_world(&taught.opening, &taught.balances, &taught.word);
-    let later_world = acceptance_world(&next.opening, &next.balances, &next.word);
+    let deposit_world = acceptance_world(&taught.opening, taught.balances.as_slice(), &taught.word);
+    let later_world = acceptance_world(&next.opening, next.balances.as_slice(), &next.word);
     let held_work_gap =
         (&continuation.committed - &continuation.before) - &continuation.deposition_work;
     let chain_gap = &next.opening.before - &continuation.opening;
@@ -3192,8 +3290,8 @@ fn a_second_learned_publication_is_read_at_its_received_opening() {
 
     // Criterion 3: the world and material energy balance over the second committed change.
     let continuation = &publication.continuation;
-    let deposit_world = acceptance_world(&second.opening, &second.balances, &second.word);
-    let later_world = acceptance_world(&next.opening, &next.balances, &next.word);
+    let deposit_world = acceptance_world(&second.opening, second.balances.as_slice(), &second.word);
+    let later_world = acceptance_world(&next.opening, next.balances.as_slice(), &next.word);
     let held_work_gap =
         (&continuation.committed - &continuation.before) - &continuation.deposition_work;
     let chain_gap = &next.opening.before - &continuation.opening;

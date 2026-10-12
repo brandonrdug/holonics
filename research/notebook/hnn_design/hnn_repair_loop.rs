@@ -585,7 +585,7 @@ pub(super) fn physical(
                 println!(
                     "    {terrain} passage {index}: {ms} ms, opening closes {}, ticks closing {} of {}, word closes {}, carry at {}",
                     repair.opening.closes(),
-                    repair.balances.iter().filter(|b| b.closes()).count(),
+                    repair.balances.as_slice().iter().filter(|b| b.closes()).count(),
                     repair.balances.len(),
                     repair.word.closes(),
                     repair.carry.ticks
@@ -617,7 +617,7 @@ pub(super) fn physical(
                 .expect("the reference repair");
             let (families, reference_release) = reference;
             opening_closes += usize::from(repair.opening.closes());
-            ticks_closing += repair.balances.iter().filter(|b| b.closes()).count();
+            ticks_closing += repair.balances.as_slice().iter().filter(|b| b.closes()).count();
             ticks += repair.balances.len();
             words_close += usize::from(repair.word.closes());
             *carries.entry(repair.carry.ticks).or_default() += 1;

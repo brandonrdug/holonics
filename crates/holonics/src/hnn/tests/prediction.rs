@@ -82,7 +82,7 @@ fn a_word_at_rest_is_the_continuing_word_on_the_rest_change() {
     .unwrap();
     continuing.run(3).unwrap();
     assert_eq!(rest.change().unwrap(), continuing.change().unwrap());
-    assert_eq!(rest.field_balances(), continuing.field_balances());
+    assert_eq!(rest.field_balances().unwrap(), continuing.field_balances().unwrap());
 }
 
 /// **Continuing motion carries the whole change** (`hnn::word`, "Continuing motion within a
@@ -136,15 +136,15 @@ fn continuing_words_carry_waves_contact_and_resonator_states() {
         "the resonator states carried are not at rest"
     );
     let (last, next) = (
-        first.field_balances().last().unwrap(),
-        &second.field_balances()[0],
+        first.field_balances().unwrap().last().unwrap(),
+        &second.field_balances().unwrap()[0],
     );
     assert_eq!(last.after, next.before);
     assert_eq!(last.resonator_after, next.resonator_before);
-    for tick in first.field_balances().iter().chain(second.field_balances()) {
+    for tick in first.field_balances().unwrap().iter().chain(second.field_balances().unwrap()) {
         assert!(tick.closes(), "{tick:?}");
     }
-    assert_eq!(second.field_balances(), &whole.field_balances()[2..]);
+    assert_eq!(second.field_balances().unwrap(), &whole.field_balances().unwrap()[2..]);
 }
 
 /// **A reception carries the motion from its last crossing** (record B §2.4): a junction is a
@@ -188,7 +188,7 @@ fn the_reception_carry_continues_from_the_last_crossing() {
                 .unwrap();
         second.run(2).unwrap();
         assert_eq!(second.change().unwrap(), whole.change().unwrap());
-        assert_eq!(second.field_balances(), &whole.field_balances()[3..]);
+        assert_eq!(second.field_balances().unwrap(), &whole.field_balances().unwrap()[3..]);
         let after = first.released().unwrap().end;
         let late = Word::continuing(&field, operands.clone(), &after, &nothing(&field), 4);
         if pumped {
@@ -707,10 +707,10 @@ fn a_contact_change_has_a_unique_reflected_storage_receipt() {
     assert!(deposition.closes());
     assert_eq!(deposition.work,work);
     assert!(!work.is_zero());
-    assert_eq!(before.field_balances()[0].before, old.power(&x).unwrap());
-    assert_eq!(after.field_balances()[0].before, new.power(&x).unwrap());
+    assert_eq!(before.field_balances().unwrap()[0].before, old.power(&x).unwrap());
+    assert_eq!(after.field_balances().unwrap()[0].before, new.power(&x).unwrap());
     assert_eq!(new.power(&x).unwrap() - old.power(&x).unwrap(), work);
-    for tick in before.field_balances().iter().chain(after.field_balances()) {
+    for tick in before.field_balances().unwrap().iter().chain(after.field_balances().unwrap()) {
         assert!(tick.closes(), "{tick:?}");
     }
     let (a, b) = (before.change().unwrap(), after.change().unwrap());
@@ -822,10 +822,10 @@ fn a_contact_change_is_read_by_the_continued_word_with_its_work() {
     );
     let work = old.deposition_work(&new, &x).unwrap();
     assert!(!work.is_zero());
-    assert_eq!(before.field_balances()[0].before, old.power(&x).unwrap());
-    assert_eq!(after.field_balances()[0].before, new.power(&x).unwrap());
+    assert_eq!(before.field_balances().unwrap()[0].before, old.power(&x).unwrap());
+    assert_eq!(after.field_balances().unwrap()[0].before, new.power(&x).unwrap());
     assert_eq!(new.power(&x).unwrap() - old.power(&x).unwrap(), work);
-    for tick in before.field_balances().iter().chain(after.field_balances()) {
+    for tick in before.field_balances().unwrap().iter().chain(after.field_balances().unwrap()) {
         assert!(tick.closes(), "{tick:?}");
     }
     let (a, b) = (before.change().unwrap(), after.change().unwrap());
@@ -1475,7 +1475,7 @@ mod physical_repair {
         assert_eq!(repair.opening.before, Rat::zero());
         assert!(repair.opening.imposed > Rat::zero());
         assert_eq!(repair.balances.len(), 7);
-        assert!(repair.balances.iter().all(|balance| balance.closes()));
+        assert!(repair.balances.as_slice().iter().all(|balance| balance.closes()));
         assert!(repair.word.closes());
         // The clock: station j is read at crossing j, the refinement's tick j; the carried end
         // stands at the last.
@@ -1708,7 +1708,7 @@ mod physical_repair {
             &WordOpening::Received { carry: first.carry.clone(), absorption: Absorption::Nothing }, &phases).unwrap();
         assert!(continued.opening.before > Rat::zero(), "the carried interior is physical motion");
         assert!(continued.opening.closes());
-        assert!(continued.balances.iter().all(|balance| balance.closes()));
+        assert!(continued.balances.as_slice().iter().all(|balance| balance.closes()));
         assert!(continued.word.closes());
         assert_eq!(continued.carry.ticks, first.carry.ticks + 7);
         for (j, read) in continued.reads.iter().enumerate() {
@@ -1786,7 +1786,7 @@ mod physical_repair {
         assert!(after.cells.iter().enumerate().filter(|(j, _)| [2, 5, 7].contains(j))
             .all(|(_, cell)| matches!(cell, RepairedCell::Held { .. })));
         assert!(after.opening.closes() && after.word.closes());
-        assert!(after.balances.iter().all(|balance| balance.closes()));
+        assert!(after.balances.as_slice().iter().all(|balance| balance.closes()));
         // An exterior test perturbation changes one intact source, under the same learned R,
         // carry and clocks. It supplies no desired output and changes nothing in the learner.
         let mut changed: Vec<_> = later_word.classes_read().collect();
@@ -1981,6 +1981,7 @@ mod physical_repair {
         assert!(
             untaught_swap
                 .balances
+                .as_slice()
                 .iter()
                 .all(|balance| balance.closes())
         );
@@ -2066,7 +2067,7 @@ mod physical_repair {
         .unwrap();
         assert_eq!(taught.ratio.stations(), matched_ratio.stations());
         assert!(matched.opening.closes() && matched.word.closes());
-        assert!(matched.balances.iter().all(|balance| balance.closes()));
+        assert!(matched.balances.as_slice().iter().all(|balance| balance.closes()));
         // The consumer equation is checked on this physical Word, including its actual carried
         // map change: <g, logits(E')-logits(E)> = <d_E log ratio, E'-E>.
         use crate::ratio::linear::vector::dot;
@@ -2251,7 +2252,7 @@ mod physical_repair {
         assert_ne!(after.reads, other.reads);
         for reading in [&before, &after, &other] {
             assert!(reading.opening.closes() && reading.word.closes());
-            assert!(reading.balances.iter().all(|balance| balance.closes()));
+            assert!(reading.balances.as_slice().iter().all(|balance| balance.closes()));
             for &station in &erased {
                 let domain = reading.domains[station].as_ref().unwrap();
                 assert!(domain.logits.iter().zip(&reading.reads[station].read.logits)
@@ -2446,10 +2447,10 @@ mod physical_repair {
                 );
             }
             assert!(complete.opening.closes() && complete.word.closes());
-            assert!(complete.balances.iter().all(|balance| balance.closes()));
+            assert!(complete.balances.as_slice().iter().all(|balance| balance.closes()));
         }
         assert!(sparse.opening.closes() && sparse.word.closes());
-        assert!(sparse.balances.iter().all(|balance| balance.closes()));
+        assert!(sparse.balances.as_slice().iter().all(|balance| balance.closes()));
     }
 
     #[test]
@@ -2528,7 +2529,7 @@ mod physical_repair {
                     distinct = Some(complete.reads.clone());
                 }
                 assert!(complete.opening.closes() && complete.word.closes());
-                assert!(complete.balances.iter().all(|balance| balance.closes()));
+                assert!(complete.balances.as_slice().iter().all(|balance| balance.closes()));
                 println!("actual leaky completion ({first},{last}): leaders {:?}; actual complex logits {:?}",
                     complete.reads.iter().map(|read| read.leaders()).collect::<Vec<_>>(),
                     complete.reads.iter().map(|read| &read.read.logits).collect::<Vec<_>>());
@@ -2539,7 +2540,7 @@ mod physical_repair {
         assert!(changed, "the actual completion field must be source-sensitive");
         for receipt in [&sparse, &empty] {
             assert!(receipt.opening.closes() && receipt.word.closes());
-            assert!(receipt.balances.iter().all(|balance| balance.closes()));
+            assert!(receipt.balances.as_slice().iter().all(|balance| balance.closes()));
         }
         println!("leaky source domain: rho {}; whole blind cells {:?}; actual complex bounds {:?}; total-erasure cells {:?}; no erased truth accuracy asserted",
             theta.transport(0), sparse.cells, sparse.domains, empty.cells);
@@ -2692,9 +2693,9 @@ mod physical_repair {
             domain.as_ref().unwrap().logits.iter().zip(&read.read.logits)
                 .all(|(interval, value)| &interval.lower <= value && value <= &interval.upper)));
         assert!(supported.opening.closes() && supported.word.closes());
-        assert!(supported.balances.iter().all(|balance| balance.closes()));
+        assert!(supported.balances.as_slice().iter().all(|balance| balance.closes()));
         assert!(after.opening.closes() && after.word.closes());
-        assert!(after.balances.iter().all(|balance| balance.closes()));
+        assert!(after.balances.as_slice().iter().all(|balance| balance.closes()));
         println!(
             "blind coupled quartic output: {:?}; image fibre {:?}; exact receiving bounds {:?}",
             after.cells, domain.classes, domain.logits
@@ -2717,7 +2718,7 @@ mod physical_repair {
         let mut opening = WordOpening::Rest;
         let closes = |receipt: &PhysicalRepair| {
             assert!(receipt.opening.closes() && receipt.word.closes());
-            assert!(receipt.balances.iter().all(|balance| balance.closes()));
+            assert!(receipt.balances.as_slice().iter().all(|balance| balance.closes()));
         };
         // Fixed before the behavioral read. These are exterior observed comparisons, not a
         // solution family installed in a source/receiver. A blind input retains only its cue.
@@ -2974,7 +2975,7 @@ mod physical_repair {
             for (source_label, source) in [("left",&left),("right",&right)] {
                 let repair = repair_by_field(&field,material,&current,source,&carried,&probe_phases).unwrap();
                 assert!(repair.opening.closes() && repair.word.closes());
-                assert!(repair.balances.iter().all(|b| b.closes()));
+                assert!(repair.balances.as_slice().iter().all(|b| b.closes()));
                 println!("learned-pair target-free {label}/{source_label}: actual intact source {:?}; whole cells {:?}; leaders {:?}; complex logits {:?}; carry tick {}",
                     source.placed(), repair.cells, repair.reads.iter().map(|read| read.leaders()).collect::<Vec<_>>(),
                     repair.reads.iter().map(|r| &r.read.logits).collect::<Vec<_>>(), repair.carry.ticks);
@@ -3040,7 +3041,7 @@ mod physical_repair {
                 let actual_source = source.encode(&field, &material, 0).unwrap();
                 let reached = repair_by_field(&field, &material, &current, &complete, &carried, &phases).unwrap();
                 assert!(reached.opening.closes() && reached.word.closes());
-                assert!(reached.balances.iter().all(|b| b.closes()));
+                assert!(reached.balances.as_slice().iter().all(|b| b.closes()));
                 let read = &reached.reads[1];
                 for (crossing, read) in reached.reads.iter().enumerate() {
                     let response = blind.domains[crossing].as_ref().unwrap().completion.as_ref().unwrap();
@@ -3069,7 +3070,7 @@ mod physical_repair {
             assert_eq!(domain.classes, vec![2], "the fixed accepted model-completion family leads with 2");
             assert_eq!(blind.cells[1], RepairedCell::Released(2));
             assert!(blind.opening.closes() && blind.word.closes());
-            assert!(blind.balances.iter().all(|b| b.closes()));
+            assert!(blind.balances.as_slice().iter().all(|b| b.closes()));
         }
     }
 
@@ -3114,7 +3115,7 @@ mod physical_repair {
                     union[crossing].extend(read.leaders());
                 }
                 assert!(actual.opening.closes() && actual.word.closes());
-                assert!(actual.balances.iter().all(|balance| balance.closes()));
+                assert!(actual.balances.as_slice().iter().all(|balance| balance.closes()));
                 assert_eq!(actual.carry.ticks, entering_tick + phases.last_epoch());
             }
             for (crossing, leaders) in union.into_iter().enumerate() {
@@ -3122,7 +3123,7 @@ mod physical_repair {
                     leaders.into_iter().collect::<Vec<_>>());
             }
             assert!(blind.opening.closes() && blind.word.closes());
-            assert!(blind.balances.iter().all(|balance| balance.closes()));
+            assert!(blind.balances.as_slice().iter().all(|balance| balance.closes()));
             println!("signed completion boundary hole {hole}, actual clock {}: whole cells {:?}; complete response receipts {:?}",
                 blind.carry.ticks, blind.cells, blind.domains);
         }
@@ -3267,7 +3268,7 @@ mod physical_repair {
             let section = DamagedSection::damage(&encoded, &[]).unwrap();
             let repair = repair_by_field(&field, &theta, &current, &section, &WordOpening::Rest, &phases).unwrap();
             assert!(repair.opening.closes() && repair.word.closes());
-            assert!(repair.balances.iter().all(|b| b.closes()));
+            assert!(repair.balances.as_slice().iter().all(|b| b.closes()));
             receipts.push(repair);
         }
         assert_ne!(receipts[0].carry.change, receipts[1].carry.change);
@@ -3297,7 +3298,7 @@ mod physical_repair {
                 let full = DamagedSection::damage(&full, &[]).unwrap();
                 let read = repair_by_field(&field, &theta, &current, &full, &WordOpening::Rest, &phases).unwrap();
                 assert!(read.opening.closes() && read.word.closes());
-                assert!(read.balances.iter().all(|b| b.closes()));
+                assert!(read.balances.as_slice().iter().all(|b| b.closes()));
                 for (domain, read) in blind.domains.iter().zip(&read.reads) {
                     for (bound, value) in domain.as_ref().unwrap().logits.iter().zip(&read.read.logits) {
                         assert!(&bound.lower <= value && value <= &bound.upper);
@@ -3331,7 +3332,7 @@ mod physical_repair {
             let taught = pending.observe(&theta, &observed, &[false,true]).unwrap();
             assert_eq!(blind, taught.prediction);
             assert!(blind.opening.closes() && blind.word.closes());
-            assert!(blind.balances.iter().all(|b| b.closes()));
+            assert!(blind.balances.as_slice().iter().all(|b| b.closes()));
             theta = taught.constitution;
             materials.push(theta.clone());
             carries.push(blind.carry.clone());
@@ -3346,7 +3347,7 @@ mod physical_repair {
         let read = |label: &str, material: &Constitution, opening: &WordOpening, probe: &DamagedSection| {
             let receipt = repair_by_field(&field, material, &current, probe, opening, &phases).unwrap();
             assert!(receipt.opening.closes() && receipt.word.closes());
-            assert!(receipt.balances.iter().all(|b| b.closes()));
+            assert!(receipt.balances.as_slice().iter().all(|b| b.closes()));
             println!("matched retained-reader control {label}: R commit {}; actual intact source {:?}; whole cells {:?}; leaders {:?}; complex logits {:?}; carry tick {}",
                 material.commit(), probe.placed(), receipt.cells,
                 receipt.reads.iter().map(|r| r.leaders()).collect::<Vec<_>>(),

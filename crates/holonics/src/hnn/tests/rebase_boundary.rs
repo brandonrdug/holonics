@@ -299,7 +299,7 @@ fn native_rebase_moves_material_at_the_same_carried_boundary_with_work() {
     mark!("exact-transit-and-reflected-residual:passed");
     mark!("word-balances-and-commit:begin");
     for word in [before, after] {
-        for tick in word.field_balances() {
+        for tick in word.field_balances().unwrap() {
             assert!(tick.closes());
         }
         let balance = WordBalance::of(&word.release().unwrap());

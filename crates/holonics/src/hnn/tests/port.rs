@@ -1318,7 +1318,7 @@ fn per_ring_receipts_are_read_in_their_own_clocks() {
             .all(|chart| chart.clock() == field.step() && chart.clock_exponent() == 0)
     );
     assert_eq!(refined.receipt.balances.len(), phases.junction_steps() - 1);
-    assert!(refined.receipt.balances.iter().all(|b| b.closes()));
+    assert!(refined.receipt.balances.as_slice().iter().all(|b| b.closes()));
 }
 
 /// Guard 3's capacity: `refine` refuses beyond the pending capacity; `discard` frees a handle, and

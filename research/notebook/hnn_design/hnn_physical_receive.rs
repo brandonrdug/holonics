@@ -1057,10 +1057,10 @@ fn charted_compare(teaching_count: usize, probe_count: usize, out: &str, terrain
                 + &charted.prediction.physical.opening.absorbed;
             let charted_opening_work = &charted_opening_residual + &charted.prediction.error.opening.split;
             publish(&mut output,format!("matched balances; exact_opening_residual={exact_opening_residual}; exact_word_closes={}; exact_failed_tick={:?}; charted_opening_residual={charted_opening_residual}; charted_opening_split={}; charted_charged_opening_residual={charted_opening_work}; charted_source_receipts_match={}; charted_word_closes={}; charted_failed_tick={:?}; charted_balance_closes={}\n",
-                exact_prediction.word.closes(),exact_prediction.balances.iter().position(|balance|!balance.closes()),
+                exact_prediction.word.closes(),exact_prediction.balances.as_slice().iter().position(|balance|!balance.closes()),
                 charted.prediction.error.opening.split,
                 charted.prediction.physical.opening==charted.prediction.error.opening.source,
-                charted.prediction.physical.word.closes(),charted.prediction.physical.balances.iter().position(|balance|!balance.closes()),
+                charted.prediction.physical.word.closes(),charted.prediction.physical.balances.as_slice().iter().position(|balance|!balance.closes()),
                 charted.prediction.closes()));
             assert!(closed(&exact_prediction) && charted.prediction.closes(),
                 "the exact balance and charted balance with its actual opening split must close");
@@ -1292,7 +1292,7 @@ fn margin(logits: &[Rat], target: usize) -> Rat {
 }
 
 fn closed(prediction: &holonics::hnn::prediction::PhysicalRepair) -> bool {
-    prediction.opening.closes() && prediction.word.closes() && prediction.balances.iter().all(|balance| balance.closes())
+    prediction.opening.closes() && prediction.word.closes() && prediction.balances.as_slice().iter().all(|balance| balance.closes())
 }
 
 #[allow(clippy::disallowed_methods)] // exterior output, no native state

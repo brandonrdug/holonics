@@ -185,7 +185,7 @@ fn perturbed_word<'f>(
     )
     .unwrap();
     actual.run(phases.junction_steps()).unwrap();
-    assert!(actual.field_balances().iter().all(|b| b.closes()));
+    assert!(actual.field_balances().unwrap().iter().all(|b| b.closes()));
     actual
 }
 

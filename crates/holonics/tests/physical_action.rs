@@ -155,7 +155,7 @@ fn perturbed_target(
     )
     .unwrap();
     actual.run(phases.junction_steps()).unwrap();
-    assert!(actual.field_balances().iter().all(|b| b.closes()));
+    assert!(actual.field_balances().unwrap().iter().all(|b| b.closes()));
     reads(&actual, field, theta, current, phases)
 }
 
@@ -211,7 +211,7 @@ fn a_unique_preparation_uses_the_full_loaded_opening_and_actual_pump_clock() {
     assert!(receipt.closes());
     actual.run(phases.junction_steps()).unwrap();
     applied.verify_execution(&actual).unwrap();
-    assert!(actual.field_balances().iter().all(|b| b.closes()));
+    assert!(actual.field_balances().unwrap().iter().all(|b| b.closes()));
 }
 
 #[test]

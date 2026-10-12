@@ -206,7 +206,7 @@ The HNN is not tape-free.
 
 ## 5b. Pin 2b: the held contact consumer on a Word that keeps no per-tick record
 
-**One tick law, two retentions.** The Word's per-tick records are a `Kept<T>` (`hnn::word::kept`):
+**One tick law, two record modes.** The Word's per-tick records are a `Kept<T>` (`hnn::word::kept`):
 - **Whole** for a recording Word (as before);
 - **Folded** for a live Word: its count and one running reading, folded as each tick finishes.
 
@@ -268,6 +268,28 @@ opening dual is read as 37986385444874/15733084942575, and 6 factor families lan
   which grow with the aperture `A`, not with `T`, and from the material and the exact bit growth of the readings.
 - The whole heap is not claimed independent of `T`: exact rationals grow as they evolve. `O`'s `n²` transient slots
   and intermediate bits keep their separate declaration.
+
+**The reader contract (2b′, after the source review of `5d08c0cda`).**
+- A reader of a Word's history is typed. `Word::balances`, `field_balances` and `partings` return the record kept
+  whole, and refuse a live Word (`Kept::whole`); none returns an empty slice or a fold as history.
+- `Word::forward` refuses a live Word before any tick runs. The fixture compares the count, clock, change and end
+  before and after the refusal.
+- The readings that do serve a live Word say what they are. `Word::field_record`, `Released::balances` and the
+  physical receipts (`PhysicalRepair`, `ContactCommunication`, the action receipts) carry the `Kept` record:
+  every tick, or the count and fold. `Kept::<FieldBalance>::closes` reads the conjunction.
+- The CUDA release keeps every tick, as a recording host Word does.
+- The notebook's per-tick label is now `field_balances`.
+
+**The live/recording control reaches publication.**
+- `a_live_word_reads_as_the_recording_word_and_keeps_no_record` runs with realized factor translations. It also
+  asserts the comparison's ratio, the deposit's factor steps and reach, and the carry and word balance of a Word
+  ended at its last junction, each equal.
+- `the_live_word_publishes_as_the_recording_word` runs the native continuing consumer twice on the held fixture:
+  live, and with `PhysicalReceiver::recording_held` (a test-only switch that keeps the recording Word on the held
+  path). The passages are a blind one, three observed deposit-and-publish ones, and a later blind one. Every
+  passage's boundary, carries and word balance, the `Kept` field reading (count, fold, closes), the comparison, the
+  publication's deposit, publication and continuation receipts, transport and rebase are equal, with three
+  deposits.
 
 **What stays.** The non-held observed comparison (`compare_contacts_landing` → `return_contact` → the reverse sweep)
 reads a recording Word. So do every other reverse consumer, the World boundary and the recorded refine. The HNN is

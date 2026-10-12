@@ -91,7 +91,7 @@ impl ChartedPhysicalRepair {
             && self.physical.opening.after
                 == &self.physical.word.open + &self.physical.word.resonator_open
             && self.physical.word.closes()
-            && self.physical.balances.iter().all(|balance| balance.closes())
+            && self.physical.balances.closes()
     }
 }
 
@@ -374,7 +374,7 @@ fn predict<'f, 'm>(field: &'f Field, material: &'m Constitution, current: &Curre
         None => RepairedCell::Held { fibre: domain_classes(section), unresolved: Unresolved::UncertifiedDomain },
     }).collect();
     let prediction = PhysicalRepair { cells, reads, domains: vec![None; phases.aperture()],
-        opening: receipt.source.clone(), balances: word.field_balances().to_vec(),
+        opening: receipt.source.clone(), balances: word.field_record().clone(),
         word: WordBalance::of(&word.released()?), carry };
     Ok(ChartedPhysicalPrediction { pending: PhysicalPrediction { field, material, current: current.clone(),
         phases: phases.clone(), chart: section.chart().clone(), opening_support: opening.support(field),
@@ -810,7 +810,7 @@ mod tests {
         assert_eq!(publication.error.tolerance.source_covector,tolerance.source_covector);
         assert!(publication.teaching.publication.stepped>0);
         assert!(publication.teaching.prediction.word.closes());
-        assert!(publication.teaching.prediction.balances.iter().all(|b|b.closes()));
+        assert!(publication.teaching.prediction.balances.as_slice().iter().all(|b|b.closes()));
         println!("changed matched comparison: commit={}; source_error={:?}; source_rounding={:?}; applied={:?}; chart_starts={:?}; elapsed_ns={}",
             publication.teaching.publication.commit,publication.error.source_covectors,publication.error.source_rounding,
             publication.error.applied,linear.charts().iter().map(|r|(r.start,r.steps)).collect::<Vec<(ChartStart,u32)>>(),

@@ -1170,7 +1170,7 @@ fn exercise(mut output: &mut impl Write, pin: &exterior::Pin, world_domain: bool
         publish(
             &mut output,
             format!(
-                "source/physical work; role={role}; closes={}; opening={:?}; Word={:?}; per_tick={:?}; owner_calls={:?}\n",
+                "source/physical work; role={role}; closes={}; opening={:?}; Word={:?}; field_balances={:?}; owner_calls={:?}\n",
                 receipt.closes(),
                 receipt.opening,
                 receipt.word,
@@ -1380,7 +1380,7 @@ fn exercise(mut output: &mut impl Write, pin: &exterior::Pin, world_domain: bool
         publish(
             &mut output,
             format!(
-                "source/physical work; role={role}; closes={closed}; opening={:?}; Word={:?}; per_tick={:?}; owner_calls={:?}\n",
+                "source/physical work; role={role}; closes={closed}; opening={:?}; Word={:?}; field_balances={:?}; owner_calls={:?}\n",
                 receipt.opening,
                 receipt.word,
                 receipt.balances,

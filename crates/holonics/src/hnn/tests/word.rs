@@ -84,9 +84,9 @@ fn the_forward_word_reads_its_epochs_and_releases_its_change() {
         }
         assert_eq!(word.ticks(), 4);
         assert_eq!(word.clock().ticks(), 4u32.into());
-        assert_eq!(word.balances().len(), 3);
-        assert!(word.balances().iter().all(|balance| balance.closes()));
-        let before_last = word.balances()[2].after.clone();
+        assert_eq!(word.balances().unwrap().len(), 3);
+        assert!(word.balances().unwrap().iter().all(|balance| balance.closes()));
+        let before_last = word.balances().unwrap()[2].after.clone();
         assert!(matches!(word.tick(), Err(HnnError::WordEnded { ticks: 4 })));
         let released = word.release().unwrap();
         assert_eq!(

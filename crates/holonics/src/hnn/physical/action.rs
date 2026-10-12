@@ -173,7 +173,7 @@ pub struct ActionReception {
     pub boundary: PhysicalBoundary,
     pub opening: SourceOpeningReceipt,
     pub preparation: PortPreparationReceipt,
-    pub balances: Vec<FieldBalance>,
+    pub balances: crate::hnn::word::kept::Kept<FieldBalance>,
     pub word: WordBalance,
     pub source_returns: Vec<SourceWaveReturn>,
     pub applied: AppliedPortPreparation,
@@ -189,7 +189,7 @@ impl ActionReception {
             && self.word.closes()
             && self.opening.after == self.preparation.before
             && &self.word.open + &self.word.resonator_open == self.preparation.after
-            && self.balances.iter().all(FieldBalance::closes)
+            && self.balances.closes()
             && self.carry.ticks == self.encounter.after_native_tick
             && self.source_returns.len() == self.encounter.steps().len()
             && self
@@ -222,7 +222,7 @@ pub struct ActionInterruption {
     pub boundary: PhysicalBoundary,
     pub opening: SourceOpeningReceipt,
     pub preparation: PortPreparationReceipt,
-    pub balances: Vec<FieldBalance>,
+    pub balances: crate::hnn::word::kept::Kept<FieldBalance>,
     pub word: WordBalance,
     pub source_returns: Vec<SourceWaveReturn>,
     pub applied: AppliedPortPreparation,
@@ -1751,7 +1751,7 @@ impl<'f> PhysicalReceiver<'f> {
             reads,
             domains: vec![None; phases.aperture()],
             opening,
-            balances: word.field_balances().to_vec(),
+            balances: word.field_record().clone(),
             word: WordBalance::of(&word.released()?),
             carry,
         };
@@ -1783,7 +1783,7 @@ impl<'f> PhysicalReceiver<'f> {
             || !blind.word.closes()
             || blind.opening.after != preparation.before
             || &blind.word.open + &blind.word.resonator_open != preparation.after
-            || blind.balances.iter().any(|b| !b.closes())
+            || !blind.balances.closes()
             || encounter.chart() != section.chart()
             || encounter.before_native_tick != word.opened_at()
             || encounter.after_native_tick != blind.carry.ticks

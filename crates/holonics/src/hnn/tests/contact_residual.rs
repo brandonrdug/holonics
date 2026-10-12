@@ -75,7 +75,7 @@ impl ContactCut {
         if word.is_ended() {
             return Err(Refusal::Cut(CutKind::AfterJunction));
         }
-        if word.field_balances().len() != word.ticks() || word.balances().len() != word.ticks() {
+        if word.field_balances().unwrap().len() != word.ticks() || word.balances().unwrap().len() != word.ticks() {
             return Err(Refusal::Step); // A failed partial tick is not a full-tick cut.
         }
         let expected = if word.operands().lattice().is_some() {

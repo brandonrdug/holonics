@@ -669,7 +669,7 @@ mod tests {
                 held.station_response_budget(),
             )
             .unwrap();
-        assert!(first.field_balances().iter().all(|b| b.closes()));
+        assert!(first.field_balances().unwrap().iter().all(|b| b.closes()));
         let carry = first.reception_end().unwrap();
         drop(first);
 
@@ -705,7 +705,7 @@ mod tests {
             )
             .unwrap();
         let response = run.response();
-        assert!(second.field_balances().iter().all(|b| b.closes()));
+        assert!(second.field_balances().unwrap().iter().all(|b| b.closes()));
         assert_eq!(next.reading().column_ticks, budget.column_ticks);
         assert_eq!(
             response.station_ticks,
@@ -1121,8 +1121,12 @@ mod tests {
                     absorption: Absorption::Nothing,
                 },
             };
+            // Realized factor translations, so that each comparison deposits.
             let begin = || {
-                HeldContactVariation::begin(&field, &theta, &current, carry.as_ref(), budget).unwrap()
+                HeldContactVariation::begin(&field, &theta, &current, carry.as_ref(), budget)
+                    .unwrap()
+                    .with_realized_translations()
+                    .unwrap()
             };
             let (held_r, held_l) = (begin(), begin());
             let mut recorded = open(&opening);
@@ -1153,13 +1157,18 @@ mod tests {
                 WordBalance::of(&live.released().unwrap()),
                 WordBalance::of(&recorded.released().unwrap())
             );
-            let ticks = recorded.field_balances();
+            let ticks = recorded.field_balances().unwrap();
             assert!(ticks.iter().all(|balance| balance.closes()));
             let mut folded = ticks[0].clone();
             for tick in &ticks[1..] {
                 folded.fold(tick);
             }
-            assert_eq!(live.field_balances(), std::slice::from_ref(&folded));
+            // The live Word's field balances are read as their count and fold, never as history.
+            assert!(live.field_balances().is_err() && live.balances().is_err() && live.partings().is_err());
+            assert_eq!(
+                live.field_record(),
+                &crate::hnn::word::kept::Kept::Folded { count: steps, fold: Some(folded.clone()) }
+            );
             assert!(folded.closes(), "the fold of closing ticks closes");
             assert_eq!(next_l.columns(), next_r.columns());
             assert_eq!(next_l.reading(), next_r.reading());
@@ -1177,12 +1186,38 @@ mod tests {
             assert_eq!(credit_l.within_word, credit_r.within_word);
             assert_eq!(credit_l.carried, credit_r.carried);
             assert_eq!(credit_l.metric, credit_r.metric);
+            assert_eq!(format!("{:?}", credit_l.ratio), format!("{:?}", credit_r.ratio));
             assert!(credit_l.total.iter().any(|x| !x.is_zero()));
+            let deposit = |credit: &HeldContactComparison| {
+                credit.reaction.as_ref().map(|(_, deposit)| {
+                    (deposit.factors().to_vec(), format!("{:?}", deposit.reach()))
+                })
+            };
+            assert!(deposit(&credit_l).is_some(), "the comparison deposits");
+            assert_eq!(deposit(&credit_l), deposit(&credit_r));
             // Every reader of an earlier tick refuses a live Word, before it changes anything.
             let mut refused = open(&opening).without_record().unwrap();
             refused.run(steps).unwrap();
             assert!(refused.recorded().is_empty());
             assert!(refused.without_record().is_err(), "a Word sheds its record only unrun");
+            let mut forward = open(&opening).without_record().unwrap();
+            let before = (forward.ticks(), forward.clock().clone(), forward.change().unwrap(), forward.is_ended());
+            assert!(forward.forward(&phases).is_err(), "the forward word reads its record");
+            let after = (forward.ticks(), forward.clock().clone(), forward.change().unwrap(), forward.is_ended());
+            assert_eq!(before, after, "refused before any tick runs: count, clock, change and end unchanged");
+            // The carry of a Word ended at its last junction: the live fold keeps that crossing exactly.
+            let mut ended_recorded = open(&opening);
+            let mut ended_live = open(&opening).without_record().unwrap();
+            for word in [&mut ended_recorded, &mut ended_live] {
+                word.run(steps - 1).unwrap();
+                word.last_junction().unwrap();
+            }
+            assert!(ended_recorded.is_ended() && ended_live.is_ended());
+            assert_eq!(ended_live.reception_end().unwrap(), ended_recorded.reception_end().unwrap());
+            assert_eq!(
+                WordBalance::of(&ended_live.released().unwrap()),
+                WordBalance::of(&ended_recorded.released().unwrap())
+            );
             let mut refused = open(&opening).without_record().unwrap();
             assert!(
                 crate::hnn::word::continuation::MaterialTangent::held_opening(
