@@ -739,6 +739,12 @@ pub struct RatioCovector {
 }
 
 impl RatioCovector {
+    /// A declared covector on the logits, for a test's finite-difference pairing.
+    #[cfg(test)]
+    pub(crate) fn declared(logits: Vec<Vec<Rat>>) -> Self {
+        Self { logits }
+    }
+
     /// The gradient on the logits at each receiving phase.
     pub fn logits(&self) -> &[Vec<Rat>] {
         &self.logits

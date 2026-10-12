@@ -1,0 +1,25 @@
+test hnn::word::variation::ring::tests::a_recorded_words_opening_and_contacts_return_their_finite_differences ... recorded Word, contact family 0 (0, 1): return -2479134935111/1307830544294400; error 13806630551790691/27770040885637128153600 at 2^-10, 14125308909840574819/29118991534905772373286873600 at 2^-20
+recorded Word, contact family 1 (0, 1): return -2479134935111/5231322177177600; error 3093497381847259/11108014784858198108160 at 2^-10, 15836170440019347527/58237983069803697763307980800 at 2^-20
+recorded Word, contact family 2 (0, 1): return -2479134935111/2615661088588800; error 288305892918623/634743746831801410560 at 2^-10, 7378094703678130247/16639423734230748929983104000 at 2^-20
+test hnn::word::variation::ring::tests::the_exact_reference_chain_publishes_through_the_ring_columns ... cycle 0 A contacts: 2 shared transit ticks, conductance [Ratio { numer: -703020858842355894103, denom: 578661508357349173020000 }]
+cycle 0 A: landed ["Element(1)/Map η=1", "Element(1)/Passive η=1/8", "SourcePort(0)/Map η=1/32", "ReceivingMap(1)/Map η=1"]
+cycle 0 B: landed ["Element(1)/Map η=1", "Element(1)/Passive η=1/8", "SourcePort(0)/Map η=1/32", "ReceivingMap(1)/Map η=1"]
+cycle 1 A contacts: 2 shared transit ticks, conductance [Ratio { numer: -205319573189615886634853281939372247501932157358554401974430536150001319044139650746809141953, denom: 102210886985536979465033478759220177889675656940101316035563662416807389652636925952000000000000 }]
+cycle 1 A: landed ["Element(0)/Map η=32", "Element(1)/Map η=8", "Element(1)/Passive η=2", "Element(1)/Slices η=4", "SourcePort(0)/Map η=1/8", "ReceivingMap(1)/Map η=1"]
+cycle 1 B: landed ["Element(0)/Map η=32", "Element(1)/Map η=8", "Element(1)/Passive η=2", "Element(1)/Slices η=4", "SourcePort(0)/Map η=1/8", "ReceivingMap(1)/Map η=1"]
+cycle 2 A contacts: 2 shared transit ticks, conductance [Ratio { numer: 17942871621387044167214854168787146144110339548024055183836978382261113945987139399790201501457336144097312756840799502064074651128556879777893016710324823552697639811112685122787509891, denom: 8209593643698559830360317413322927334775185404667527555551098951362917832363827260239757110764710596883307309242204253952106448337034231319476819277099308329891864248320000000000000000000 }]
+cycle 2 A: landed ["Element(0)/Map η=2", "Element(1)/Map η=8", "Element(1)/Passive η=1/4", "Element(1)/Slices η=1/2", "SourcePort(0)/Map η=1/16", "ReceivingMap(1)/Map η=1"]
+cycle 2 B: landed ["Element(0)/Map η=2", "Element(1)/Map η=8", "Element(1)/Passive η=1/4", "Element(1)/Slices η=1/2", "SourcePort(0)/Map η=1/16", "ReceivingMap(1)/Map η=1"]
+ring factor families landed over three cycles: forward 5 and reverse control 5
+test hnn::word::variation::ring::tests::the_lattice_reference_chain_reads_its_ring_return_beside_the_split_reverse ... cycle 0 B: landed ["Element(1)/Map η=1", "Element(1)/Passive η=1/8", "SourcePort(0)/Map η=1/32", "ReceivingMap(1)/Map η=1"]
+cycle 0 A contacts: 2 shared transit ticks, 2 moved by the split residual; conductance equal false, opening equal false
+cycle 0 A: landed ["Element(1)/Map η=1", "Element(1)/Passive η=1/8", "SourcePort(0)/Map η=1/32", "ReceivingMap(1)/Map η=1"]
+cycle 1 B: landed ["Element(0)/Map η=32", "Element(1)/Map η=8", "Element(1)/Passive η=2", "Element(1)/Slices η=4", "SourcePort(0)/Map η=1/8", "ReceivingMap(1)/Map η=1"]
+cycle 1 A contacts: 2 shared transit ticks, 2 moved by the split residual; conductance equal false, opening equal false
+cycle 1 A: landed ["Element(0)/Map η=32", "Element(1)/Map η=8", "Element(1)/Passive η=2", "Element(1)/Slices η=4", "SourcePort(0)/Map η=1/8", "ReceivingMap(1)/Map η=1"]
+cycle 2 B: landed ["Element(0)/Map η=2", "Element(1)/Map η=8", "Element(1)/Passive η=1/4", "Element(1)/Slices η=1/2", "SourcePort(0)/Map η=1/16", "ReceivingMap(1)/Map η=1"]
+cycle 2 A contacts: 2 shared transit ticks, 2 moved by the split residual; conductance equal false, opening equal false
+cycle 2 A: landed ["Element(0)/Map η=2", "Element(1)/Map η=8", "Element(1)/Passive η=1/4", "Element(1)/Slices η=1/2", "SourcePort(0)/Map η=1/16", "ReceivingMap(1)/Map η=1"]
+lattice: ring factor families landed forward 5 and reverse control 5; entries moved by split residuals 379
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1387 filtered out; finished in 34.57s
+wall 41745 ms

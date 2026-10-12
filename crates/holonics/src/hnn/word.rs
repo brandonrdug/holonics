@@ -174,6 +174,8 @@ pub(crate) struct ExecutedTick<'a> {
     /// Each ring's anchor `v_r` as the tick's junction read it: a receiving ring's station reading at
     /// this tick, for a consumer that reads its stations in the live tick ([`Word::without_record`]).
     pub(crate) anchors: &'a [Vec<Rat>],
+    /// Each contact's arriving waves `[a_from, a_to]` as the tick's junctions read them.
+    pub(crate) arrivals: &'a [[Vec<Rat>; 2]],
     /// Each ring's element midpoint `x̄_r` as executed.
     pub(crate) element_midpoints: &'a [Vec<Rat>],
     /// Each ring's contrast `c_r` as its junction handed it to the element.
@@ -3281,6 +3283,7 @@ impl<'c> Word<'c> {
                 contact_states: &states,
                 contact_midpoints: &midpoints,
                 anchors: self.passage.last().map_or(&[][..], |record| record.anchors.as_slice()),
+                arrivals: self.passage.last().map_or(&[][..], |record| record.arrivals.as_slice()),
                 element_midpoints: self
                     .passage
                     .last()
@@ -3317,6 +3320,7 @@ impl<'c> Word<'c> {
             contact_states: &record.states,
             contact_midpoints: &record.rates,
             anchors: &record.anchors,
+            arrivals: &record.arrivals,
             element_midpoints: &record.midpoints,
             element_contrasts: &record.contrasts,
             recorded: self.recording.as_ref().map(|recording| recording.ring),
@@ -3352,6 +3356,7 @@ impl<'c> Word<'c> {
             contact_states: &record.states,
             contact_midpoints: &record.rates,
             anchors: &record.anchors,
+            arrivals: &record.arrivals,
             element_midpoints: &record.midpoints,
             element_contrasts: &record.contrasts,
             recorded: self.recording.as_ref().map(|recording| recording.ring),
@@ -3420,9 +3425,14 @@ impl<'c> Word<'c> {
         self.last = residual;
         self.last_bound = bound;
         self.ended = true;
-        // The ring population's last station reads the columns entering this last junction.
+        // The ring population's last station reads the columns entering this last junction, and its
+        // junctions' executed drops.
         if let Some(run) = self.ring_run.as_mut() {
-            run.station(self.field, self.passage.len() - 1)?;
+            let t = self.passage.len() - 1;
+            run.station(self.field, t)?;
+            if let Some(record) = self.passage.last() {
+                run.junction(t, &record.anchors, &record.arrivals);
+            }
         }
         Ok(())
     }

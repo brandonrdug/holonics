@@ -1223,6 +1223,22 @@ pub fn conductance_covector(covector: &[Rat], wave: &[Rat], potential: &[Rat], t
     dot(covector, &sub(wave, potential)) / total
 }
 
+/// [definition; agent-inferred, October 12; the ring columns record §5m] **A conductance's covector at
+/// its contact's transit**, the transpose of the exchange `w′ = (G/h)ζ − w`, `u′ = u + (G/2)ζ`,
+/// `a′ = α ∓ ζ/h` in `G` at the executed midpoint `ω`, through the solved `r̄` and the exchange covector
+/// `ā_to − ā_from` on the channel: `(2h/G²)⟨r̄, ω⟩ − (2/G²)⟨ā_to − ā_from, ω⟩`. The reverse sweep's and
+/// the adjoint-only sweep's one term; the junctions add theirs ([`conductance_covector`]).
+pub fn transit_conductance_covector(
+    conductance: &Rat,
+    step: &Rat,
+    solved: &[Rat],
+    exchange: &[Rat],
+    midpoint: &[Rat],
+) -> Rat {
+    let square = conductance * conductance;
+    integer(2) * step / &square * dot(solved, midpoint) - integer(2) / &square * dot(exchange, midpoint)
+}
+
 /// **The junction's scattering about an anchor**: each wave leaves as the owner's half-turn about it
 /// ([`crate::geometry::swing::half_turn`] on `ℚ^(2d_r)`, Lean `Geometry/AffineSwing.swing`).
 pub fn scattering_about(anchor: Vec<Rat>, storage: &[Rat], arrivals: &[&[Rat]]) -> Junction {

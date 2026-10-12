@@ -836,28 +836,15 @@ pub struct ContactPullback {
 /// [definition] **The complete geometry and feature pullback** of a compare (design (c),
 /// `Pullback`): per ring, per contact, and the receiving map `R`. Gradients of the ratio's log
 /// (`∂ℓ/∂·`); the key covector is a reading only. On a lattice Word they are read in the declared
-/// straight-through chart ([`RingPullback`]), not as derivatives of a split. A family the return did not
-/// carry is listed in `withheld`, and its pullback is absent.
+/// straight-through chart ([`RingPullback`]), not as derivatives of a split. A recorded ring's own
+/// material is excluded from its Word's variation: its element, resonator and source port compose no
+/// step.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Pullback {
     pub rings: Vec<RingPullback>,
     pub contacts: Vec<ContactPullback>,
     pub resonators: Vec<ResonatorPullback>,
     pub receiving: (usize, ExactRatMatrix),
-    /// The families its return did not carry ([`Withheld`]): their pullbacks are absent, not zero.
-    pub withheld: Vec<Withheld>,
-}
-
-/// [definition; agent-inferred, October 12; the ring columns record §5f] **A family a Word's return
-/// does not carry.** A recorded Word has no reverse (its circulator's conditional transpose is not
-/// built), so its return is built forward: the rings' element families and the free loaded rings' gains
-/// (record §5h) from the riding ring population, and the receiving reads from the Word's own stations.
-/// The source ports and the moment, and the contacts, are withheld, typed: their composition takes no
-/// step and their pullbacks are absent, never filled with zeros.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum Withheld {
-    SourcePorts,
-    Contacts,
 }
 
 /// [definition] **The staged material return** (design (c), `Deposit`): keyed by locus, inside the
@@ -1577,7 +1564,7 @@ pub struct TransitTick {
 /// fn authored(released: Remainders) -> WordReturn {
 ///     WordReturn { opening: Vec::new(), elements: Vec::new(), transits: Vec::new(),
 ///         resonators: Vec::new(), conductance: Vec::new(), reads: Vec::new(), released, binding: None,
-///         rings: None, withheld: Vec::new() }
+///         rings: None }
 /// }
 /// ```
 #[derive(Clone)]
@@ -1596,8 +1583,6 @@ pub struct WordReturn {
     /// `reference::compose_ring` reads its passive, slice and sheet entries, energy and per-return
     /// covector scale from them instead of the element ticks. A device's issued return carries none.
     pub(crate) rings: Option<crate::hnn::word::variation::ring::RingReturns>,
-    /// The families this return withholds (a recorded Word's forward-built return).
-    pub(crate) withheld: Vec<Withheld>,
 }
 
 /// The parts of a word's return, for a device backend to assemble from its executed reverse sweep
@@ -1783,7 +1768,6 @@ impl WordReturn {
             released,
             binding: None,
             rings: None,
-            withheld: Vec::new(),
         }
         .bound_to(comparison))
     }
@@ -2202,13 +2186,16 @@ impl WorldPort {
     }
 }
 
-/// [definition; agent-inferred, October 12; the ring columns record §5f; R6's M2b] **A recorded Word's
-/// return, built forward.** A recorded Word has no reverse (its circulator's conditional transpose is
-/// not built), so its return carries what the forward owners give:
-/// - the rings' element families, from the ring population that rode it (the recorded ring's material
-///   excluded, its element output absorbed);
+/// [definition; agent-inferred, October 12; the ring columns record §5f, §5h, §5m; R6's M2b] **A recorded
+/// Word's return, built forward.** A recorded Word has no reverse (its circulator's conditional transpose
+/// is not built), so its return carries what the forward owners give, from the ring population that rode
+/// it (the recorded ring's material excluded, its element output absorbed):
+/// - the rings' element families and the free loaded rings' gains;
+/// - the covector on every ring's opening storage, which the source ports and the moment read: the
+///   adjoint-only sweep's covector at the opening;
+/// - the contacts' transit ticks (the executed point read live, the covector `r̄_t` from the sweep) and
+///   their conductance covectors (each junction's executed drop paired with the sweep's anchor covector);
 /// - the receiving reads `(P^τ v_R(e_j), g_j)`, from its own stations.
-/// The source ports and the moment, the loaded resonators and the contacts are withheld ([`Withheld`]).
 /// Refused unless a ring population rode the Word.
 fn recorded_return(
     word: &Word<'_>,
@@ -2238,18 +2225,15 @@ fn recorded_return(
         reads.push((receiving_ring.rotate(anchor, lift), covector.logits()[j].clone()));
     }
     Ok(WordReturn {
-        opening: Vec::new(),
+        opening: rings.opening.clone(),
         elements: vec![Vec::new(); field.rings().len()],
-        transits: vec![Vec::new(); field.contacts().len()],
+        transits: rings.transits.clone(),
         resonators: vec![Vec::new(); field.rings().len()],
-        conductance: Vec::new(),
+        conductance: rings.conductance.clone(),
         reads,
         released: Remainders::of(std::iter::empty()),
         binding: None,
         rings: Some(rings),
-        // The free loaded rings' gains return forward with the ring population (record §5h); the
-        // recorded ring's resonator is excluded from its Word's variation.
-        withheld: vec![Withheld::SourcePorts, Withheld::Contacts],
     })
 }
 
@@ -2804,9 +2788,13 @@ fn reverse_core_joined(
                     displacement_image,
                     &carried.displacement[a],
                 );
-                let square = g * g;
-                let term = integer(2) * &h / &square * dot(&solved, midpoint)
-                    - integer(2) / &square * dot(&exchange_bar, midpoint);
+                let term = crate::hnn::propagation::transit_conductance_covector(
+                    g,
+                    &h,
+                    &solved,
+                    &exchange_bar,
+                    midpoint,
+                );
                 Ok::<TransitReverse, HnnError>((
                     [(from, from_position, from_bar), (to, to_position, to_bar)],
                     rate,
@@ -2963,7 +2951,6 @@ fn reverse_core_joined(
             released: carried.released(),
             binding: None,
             rings: None,
-            withheld: Vec::new(),
         },
         opening,
     ))

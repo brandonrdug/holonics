@@ -177,7 +177,7 @@ use crate::hnn::port::{
     Census, CompareReturn, ContactPullback, Deposit, DepositReturn, Emission, ExecutionPort,
     Handle, IngestReturn, Issued, Issuer, MomentId, Occurrence, PendingId, PortReceipt, Pullback,
     ReceiptDetail, ReleaseReturnOf, CloseAeonOperation, CloseAeonReturn, DiscardOperation, DiscardReturn, LocateKeysOperation,
-    LocateKeysReturn, RefineOperation, RefineReturn, ReturnCapability, TrustedBackend, ResonatorPullback, RingPullback, StagedId, Transpose, Withheld, WordReturn,
+    LocateKeysReturn, RefineOperation, RefineReturn, ReturnCapability, TrustedBackend, ResonatorPullback, RingPullback, StagedId, Transpose, WordReturn,
     port_receipt, release_width, resonance_reading, source_order, wrote_all,
 };
 use crate::hnn::propagation::{Operands, contact_exponent, path_attenuation};
@@ -4060,9 +4060,9 @@ impl ExecutionPort for Reference {
         // [definition; agent-inferred, October 12; the R6 contract's J1, continuing input across an aeon] A held
         // recording closes its aeon when the collapse releases none of the recorded ring's material: the recording's
         // continuing point is that ring's exact trajectory under its own resonator operands and its pressure (its
-        // element output is absorbed), so the close keeps it, and every pending and arrived recorded passage
-        // re-reads to its end carry on the collapsed material. Checked on the collapse's copies, before anything
-        // is published.
+        // element output is absorbed), so the close keeps it. Pending slots carry or are refused by the close's
+        // separator law, and an arrived comparison whose diamond reads a released locus re-reads, as without a
+        // recording. Checked on the collapse's copies, before anything is published.
         let recorded = resident.recording.as_ref().map(crate::hnn::word::RecordingCarry::ring);
         match recorded {
             Some(_) => resident.admit_recorded_current()?,
@@ -4348,8 +4348,8 @@ fn matrix_of(rows: Vec<Vec<Rat>>, columns: usize) -> Result<ExactRatMatrix, HnnE
 /// (the executed charts, splits as the identity): the ring families exactly forward where a ring
 /// population rode the Word, the other families from the reverse reading, which splits its adjoints.
 /// No derivative of a split or of a recalculated chart is claimed, and the certified step certifies the
-/// declared local step, not a finite decrease of the quantized score. A recorded Word's return withholds
-/// the families it does not carry ([`crate::hnn::port::Withheld`]).
+/// declared local step, not a finite decrease of the quantized score. A recorded Word's return is built
+/// forward and excludes its recorded ring's own material.
 pub fn compose(back: &WordReturn, comparison: &Comparison) -> Result<(Pullback, Deposit), HnnError> {
     let request = comparison.binds(back)?;
     let core = comparison.core();
@@ -4610,14 +4610,11 @@ pub fn compose_return(
         ring_pullbacks[g].standing = standing;
     }
 
-    // The source rings: E_g, E_g^(δ) and the moment's covector.
-    // A recorded Word's forward return withholds the source ports and the moment (typed, never zero).
-    let sources: &[usize] = if back.withheld.contains(&Withheld::SourcePorts) {
-        &[]
-    } else {
-        field.sources()
-    };
-    for &g in sources {
+    // The source rings: E_g, E_g^(δ) and the moment's covector, from the covector on the opening storage
+    // (a recorded Word's from its population's sweep, record §5m). A recorded ring's source port is its
+    // own material, excluded from its Word's variation.
+    let excluded = back.rings.as_ref().and_then(|returns| returns.excluded);
+    for &g in field.sources().iter().filter(|&&g| excluded != Some(g)) {
         let ring = field.ring(g);
         let n = ring.width();
         let d = ring.placements().len();
@@ -4831,42 +4828,34 @@ pub fn compose_return(
         });
     }
 
-    // The contacts: their channel factors, conductance and pair geometry, the contacts together.
-    let parts = if back.withheld.contains(&Withheld::Contacts) {
-        Vec::new()
-    } else {
-        indexed(field.contacts().len(), |a| {
-            compose_contact(field, constitution, back, diamond, &retained, anchor, &h, a)
-        })?
-    };
+    // The contacts: their channel factors, conductance and pair geometry, the contacts together (a
+    // recorded Word's transit ticks and conductance covectors from its population, record §5m).
+    #[cfg(test)]
+    contact_parity(back)?;
+    let parts = indexed(field.contacts().len(), |a| {
+        compose_contact(field, constitution, back, diamond, &retained, anchor, &h, a)
+    })?;
     let mut contact_pullbacks = Vec::with_capacity(parts.len());
     for (steps, pullback) in parts {
         factors.extend(steps);
         contact_pullbacks.push(pullback);
     }
 
-    // A withheld family reached no locus through this return.
-    let withheld_locus = |locus: &Locus| match locus {
-        Locus::SourcePort(_) => back.withheld.contains(&Withheld::SourcePorts),
-        Locus::Resonator(g) => back.rings.as_ref().is_some_and(|returns| returns.excluded == Some(*g)),
-        Locus::Channel(_) => back.withheld.contains(&Withheld::Contacts),
-        // A recorded ring's element is excluded from its Word's variation.
-        Locus::Element(g) => back
-            .rings
-            .as_ref()
-            .is_some_and(|returns| returns.excluded == Some(*g)),
+    // A recorded ring's own material (its element, resonator and source port) is excluded from its
+    // Word's variation and reached no locus through this return.
+    let excluded_locus = |locus: &Locus| match locus {
+        Locus::Element(g) | Locus::Resonator(g) | Locus::SourcePort(g) => excluded == Some(*g),
         _ => false,
     };
     let reached: Vec<Locus> = crate::hnn::retention::loci(field)
         .into_iter()
-        .filter(|locus| retained(*locus) && !withheld_locus(locus))
+        .filter(|locus| retained(*locus) && !excluded_locus(locus))
         .collect();
     let pullback = Pullback {
         rings: ring_pullbacks,
         contacts: contact_pullbacks,
         resonators: resonator_pullbacks,
         receiving: (receiving, matrix_of(map_gradient, width_r)?),
-        withheld: back.withheld.clone(),
     };
     Ok(ComposedReturn {
         pullback,
@@ -5154,6 +5143,59 @@ pub(crate) fn reverse_gains(
     }))
 }
 
+/// Whether a return was built forward (a recorded Word's, [`crate::hnn::port`]'s recorded return), so
+/// that no reverse reading of its Word exists for a test oracle to compare.
+#[cfg(test)]
+fn forward_built(back: &WordReturn) -> bool {
+    back.rings.as_ref().is_some_and(|returns| returns.excluded.is_some())
+}
+
+/// Test builds compare the population's opening covector, transit ticks and conductance covectors with
+/// the reverse reading of the same Word where one exists (record §5m): at every transit tick both
+/// read, the executed point is equal, and `r̂_t − r̄_t` is the split's residual (zero on an exact Word).
+/// The readings are kept for the chain tests ([`ring_parity::contacts`]).
+#[cfg(test)]
+fn contact_parity(back: &WordReturn) -> Result<(), HnnError> {
+    let Some(returns) = back.rings.as_ref() else {
+        return Ok(());
+    };
+    if forward_built(back) {
+        return Ok(());
+    }
+    let mut residual = 0usize;
+    let mut compared = 0usize;
+    for (reverse, forward) in back.transits.iter().zip(&returns.transits) {
+        for tick in forward {
+            let Some(other) = reverse.iter().find(|r| r.tick == tick.tick) else {
+                if tick.solved.iter().any(|x| !x.is_zero()) {
+                    return Err(HnnError::Unadmitted {
+                        reason: "(test oracle) a forward transit covector the reverse reading does not read is zero",
+                    });
+                }
+                continue;
+            };
+            if (&other.displacement, &other.rate, &other.midpoint)
+                != (&tick.displacement, &tick.rate, &tick.midpoint)
+            {
+                return Err(HnnError::Unadmitted {
+                    reason: "(test oracle) a forward transit tick reads the reverse reading's executed point",
+                });
+            }
+            compared += 1;
+            if other.solved != tick.solved {
+                residual += 1;
+            }
+        }
+    }
+    ring_parity::contacts(ring_parity::ContactParity {
+        compared,
+        residual,
+        conductance: [back.conductance.clone(), returns.conductance.clone()],
+        opening: [back.opening.clone(), returns.opening.clone()],
+    });
+    Ok(())
+}
+
 /// Test builds compare a forward gain return with the reverse reading of the same Word where one
 /// exists: `reverse_k − forward_k = Σ_t ⟨r̂_t − r̄_t, φ_k(t)⟩` exactly, `r̂_t` the reverse reading's
 /// covector (split on a lattice Word) and `r̄_t` the sweep's (zero off the window); on an exact Word the
@@ -5167,7 +5209,7 @@ fn gain_parity(
     g: usize,
     forward: &crate::hnn::word::variation::ring::GainReturn,
 ) -> Result<(), HnnError> {
-    if !back.withheld.is_empty() || back.resonators.get(g).is_none_or(Vec::is_empty) {
+    if forward_built(back) || back.resonators.get(g).is_none_or(Vec::is_empty) {
         return Ok(());
     }
     let reverse = reverse_gains(constitution, back, diamond, h, g)?.ok_or(HnnError::Unadmitted {
@@ -5238,6 +5280,26 @@ pub(crate) mod ring_parity {
         static WORK: RefCell<Vec<crate::hnn::word::variation::ring::RingReading>> =
             const { RefCell::new(Vec::new()) };
         static GAINS: RefCell<Vec<(usize, Rat, Rat, usize)>> = const { RefCell::new(Vec::new()) };
+        static CONTACTS: RefCell<Vec<ContactParity>> = const { RefCell::new(Vec::new()) };
+    }
+
+    /// A return's contact and opening parity: the transit ticks both readings read, those whose covectors
+    /// differ (the split's residual), and the reverse and forward conductance and opening covectors.
+    #[derive(Clone, Debug)]
+    pub(crate) struct ContactParity {
+        pub(crate) compared: usize,
+        pub(crate) residual: usize,
+        pub(crate) conductance: [Vec<Rat>; 2],
+        pub(crate) opening: [Vec<Vec<Rat>>; 2],
+    }
+
+    pub(crate) fn contacts(parity: ContactParity) {
+        CONTACTS.with(|r| r.borrow_mut().push(parity));
+    }
+
+    /// The contact parities since the last take, taken.
+    pub(crate) fn take_contacts() -> Vec<ContactParity> {
+        CONTACTS.with(|r| std::mem::take(&mut *r.borrow_mut()))
     }
 
     pub(crate) fn read(reading: crate::hnn::word::variation::ring::RingReading) {
@@ -5313,7 +5375,7 @@ fn compose_ring_forward(
     let mut parity = None;
     // A forward-built return (a recorded Word's) has no reverse reading to compare.
     #[cfg(test)]
-    if back.withheld.is_empty() {
+    if !forward_built(back) {
         use crate::hnn::word::variation::ring::{RingCoordinate, RingFactors, element_forcing, entry_of};
         let mut reverse_back = back.clone();
         reverse_back.rings = None;

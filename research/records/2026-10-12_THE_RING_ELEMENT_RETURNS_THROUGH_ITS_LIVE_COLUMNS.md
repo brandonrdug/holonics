@@ -747,7 +747,9 @@ refused with the resident unchanged. The reason is the collapse's own law (`rete
 changes no retained locus's value, remainder or clock). The recording's continuing point is the recorded ring's
 trajectory under its own resonator operands and its pressure, with its element output absorbed, so a close that
 retains that ring's material leaves the point exact, and the close keeps `resident.recording` as it is. Pending
-and arrived passages, recorded ones included, carry or re-read through the close's existing separator law.
+slots, recorded ones included, carry or are refused by the close's existing separator law, and an arrived
+comparison whose diamond reads a released locus re-reads, as without a recording; the test closes with one
+pending slot, so the arrived and staged cases rest on that unchanged source.
 
 Asserted in `a_transcript_continues_to_enter_while_the_recording_is_held`:
 - after the recording binds, a second transcript passage of three labels enters whole, consuming every `ingest`
@@ -763,7 +765,7 @@ Asserted in `a_transcript_continues_to_enter_while_the_recording_is_held`:
   the deposit leaves the recording at the standalone port's state;
 - a passage into the recorded ring is refused, with the lift unchanged.
 
-The second limit stands: recorded returns still withhold the source ports and the contacts.
+The second limit (recorded returns withheld the source ports and the contacts) is removed in §5m.
 
 **What this does not claim.** J1 is the join, not supervision or usefulness. Which transcript label aligns with
 which acoustic slot is M4's chart. The audio-only held-out comparisons (R6's T, X and I) are separate controls,
@@ -831,6 +833,71 @@ only (Codex 48eb19d3).
 - The existing prior-carry tests pass. Between moves the pair is now the windows' exact sum within its slack
   (asserted on the slack, no longer on exact equality). The founding pair is zero with zero slacks.
 - Curvature below the grain is held, not read as none (`curvature_below_the_grain_is_held_not_read_as_none`).
+
+## 5m. A recorded Word returns its source ports and its contacts through the same sweep
+
+**Why.** On a recorded Word the transcript strand enters through its source ring's port `E_g` (J1, §5k), and the
+contacts carry the joined audio and text motion to the receiver. With both withheld, a recorded comparison could
+teach neither the strand's encoding nor the coupling between the two media: the paired speech/transcript reception
+had no learnable join.
+
+**The law.** The adjoint-only sweep of §5g already carries one covector backward through `T_tᵀ` to the Word's
+opening. Three more readings come from that same pass, each paired with a primal the population reads live:
+- **the opening covector.** The sweep's covector after its last transposed tick is the covector on every ring's
+  opening storage, `v̄_open`. The source ports, the pair ports and the moment are composed from it alone
+  (`reference::compose_return`'s source branch), so they need no per-tick reading;
+- **the transit ticks.** At each tick `t` whose transit can reach a station (`t + 1 + min(o_g, o_h) ≤ e_last`) the
+  population keeps the transit's executed point `[u, w, ω]`, and the sweep reads the transit's covector `r̄_t`
+  (`TickAdjoint::transits`). `reference::compose_contact` pulls them unchanged:
+  `C̄ = Σ 2 r̄(w − ω)ᵀ`, `K̄ = −h Σ r̄(u + ½hω)ᵀ`, `D̄ = −h Σ r̄ωᵀ`;
+- **the conductance covector.** At each junction step that can reach a station (`t + o_r ≤ e_last`) the population
+  keeps the executed drop `a_p − v̂` across each incident contact. The sweep reads the junction's anchor covector
+  `v̄_r(t)` (`TickAdjoint::anchors`), giving `⟨v̄_r, a_p − v̂⟩/S_r`
+  (`propagation::conductance_covector`, formal-checked). Each transit adds its own term
+  `(2h/G²)⟨r̄_t, ω_t⟩ − (2/G²)⟨ā_to − ā_from, ω_t⟩`, now one owner
+  (`propagation::transit_conductance_covector`) that the reverse sweep calls too.
+
+The kept primal is bounded by causality: a tick whose covector cannot reach a station keeps nothing. It is the same
+kind of transient as the contrast port's features (§5g), one Word's, until its return. It is not a record of the
+passage: nothing is kept across Words, and nothing is replayed.
+
+**Owners.**
+- `RingRun::junction` and `RingRun::advance` read the drops and transit points.
+- `RingRun::returns` reads them against the sweep.
+- `RingReturns::{opening, transits, conductance}` carry the readings, and `ExecutedTick::arrivals` hands the
+  junction's arriving waves.
+- `physical_junctions_transpose` returns the anchor covectors.
+- `port`'s recorded return fills its opening, transits and conductance from the population.
+- `port::Withheld` and `Pullback::withheld` are retired: nothing is withheld now. The recorded ring's own
+  material (its element, resonator and source port) is excluded instead: it composes no step and reaches no locus.
+
+**Acceptance (asserted).**
+- **Parity on the exact chain.** At every cycle, A's population reads the reverse reading's opening covector and
+  conductance covectors exactly (`reference::contact_parity`). Each of the 2 shared transit ticks reads the same
+  executed point and the same `r̄_t`. A = B at every cycle, and the ring landings stay 5 of 12 on both sides. The
+  oracle first caught the transit's own conductance term missing from the forward reading; the shared owner
+  closed it.
+- **The lattice chain.** The 2 shared transit ticks read the same executed point, and the split residual moves
+  both covectors at every cycle. The conductance and opening covectors differ by the split's residual. Landings,
+  material, carries and faces are unchanged.
+- **Finite differences on a recorded Word**
+  (`a_recorded_words_opening_and_contacts_return_their_finite_differences`; the element fixture, the source ring
+  recorded with an unpumped resonator, a declared covector on the stations' logits):
+  - a change `ε = 1/3` of each free ring's opening coordinate moves the pairing `⟨g, reads⟩` by exactly
+    `ε · v̄_open[k]`, with a nonzero covector;
+  - the contact's storage, stiffness and dissipation entries `(0, 1)` read `−2479134935111/(1307830544294400·m)`
+    with `m = 1, 4, 2`. With `u = w = 0` at the tick that carries them, these are `2 : ½h² : h` at `h = 1`;
+  - each difference quotient's error falls by `⌊e(2^−10)/e(2^−20)⌋ = 1024` when the step falls by `2^10`.
+- **The recorded compare** (`a_recorded_compare_deposits_its_ring_families_through_the_forward_return`). Every
+  contact returns, a channel is reached, and the recorded ring's source port is not. The deposit still publishes
+  through the recorded successor, and the recording continues on the standalone port's trajectory.
+
+**What this does not claim.**
+- No contact step landed in these fixtures (the chains land element, source-port and receiving-map steps).
+  Learning across the join over an utterance is the one-utterance read's measurement, not a claim of this pin.
+- The conductance is a declared locus: its covector is a pullback reading, and no deposit consumes it.
+- The opening covector is the within-Word return. Delayed sensitivity across the carried opening (§5f's held
+  opening) is not added.
 
 ## 6. Lessons named
 

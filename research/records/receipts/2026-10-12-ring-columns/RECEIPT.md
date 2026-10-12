@@ -294,3 +294,13 @@ A creep of about 3 ms per slot over 6,144 slots remains outside `deposited`. Its
 
 The Lean lemmas of `2af27353d` were formal-checked by the sole validator (owner, HNN and Framework imports, standard axioms
 only; Codex 48eb19d3). No Lean changes in this follow-up.
+
+## The recorded return's source ports and contacts (record §5m)
+
+| Read | Deadline | Measured | Result |
+|---|---|---|---|
+| ring population and recording modules (`contacts/modules.txt`) | 1,500 s | test time 28.57 s | 21 passed. The first run of this read failed the exact chain's conductance parity, because the forward reading lacked the transit's own term; one owner now serves both sweeps |
+| the chain and finite-difference readings, `--nocapture` (`contacts/readings.txt`) | 600 s | 41,745 ms wall; test time 34.57 s | exact chain: opening, transit and conductance covectors equal at every cycle; lattice: 2 transit ticks moved by the split residual per cycle; finite differences: each contact family's error ratio `⌊e(2^−10)/e(2^−20)⌋ = 1024` |
+| gate 1 (`contacts/gate_tail.txt`) | 1,800 s | check 4,182 ms, lints 19,131 ms, doctests 21,504 ms | ok |
+
+These are development reads, and the full suite was not run at this pin. The sole validator owns the seal.
