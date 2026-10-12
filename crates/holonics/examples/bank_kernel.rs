@@ -770,6 +770,20 @@ fn athena_pass(training: &[(String, String, Vec<i16>, Vec<usize>)], held: &[(Str
                     }
                     Err(error) => panic!("a deposit refused: {error:?}"),
                 }
+                // The published constitution's carrier census by locus: where the retained bits live.
+                let census: Vec<String> = resident
+                    .constitution()
+                    .carrier_bits_by_locus()
+                    .iter()
+                    .filter(|(_, bits)| bits.total() > 0)
+                    .map(|(locus, bits)| format!("{locus:?} {}+{}+{}", bits.entries, bits.remainders, bits.solved))
+                    .collect();
+                println!(
+                    "§athena census commit {}: {} bits [{}]",
+                    resident.constitution().commit(),
+                    resident.constitution().carrier_bits().total(),
+                    census.join("; ")
+                );
                 let (m, ingested) = reference.ingest(&mut resident, moment.as_ref(), &label(l)).unwrap();
                 close(&mut resident, ingested.forward.carry_out);
                 moment = Some(m);
