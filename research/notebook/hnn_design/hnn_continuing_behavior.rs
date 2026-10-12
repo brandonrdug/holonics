@@ -1400,13 +1400,12 @@ fn exercise(mut output: &mut impl Write, pin: &exterior::Pin, world_domain: bool
                 publish(
                     &mut output,
                     format!(
-                        "actual full contact credit; role={role}; producing_commit={}; coordinates={:?}; within_word={:?}; carried={:?}; total={:?}; sum_closes={sum_closes}; delayed_nonzero={has_delayed}; opening_costate={:?}; reached_metric={:?}; retained_reading={:?}\n",
+                        "actual full contact credit; role={role}; producing_commit={}; coordinates={:?}; within_word={:?}; carried={:?}; total={:?}; sum_closes={sum_closes}; delayed_nonzero={has_delayed}; reached_metric={:?}; retained_reading={:?}\n",
                         credit.producing_commit,
                         credit.coordinates,
                         ratios(&credit.within_word),
                         ratios(&credit.carried),
                         ratios(&credit.total),
-                        credit.opening,
                         credit.metric,
                         credit.reading
                     ),
