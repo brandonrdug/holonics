@@ -390,6 +390,9 @@ impl PendingSlot {
             + self.returned.as_ref().map_or(0, |cells| {
                 cells.classes_read().map(|class| u64::from(usize::BITS - class.leading_zeros()) + 1).sum::<u64>()
             })
+            // The lifecycle's status: the committed mark and a founded strand's handle number.
+            + u64::from(self.committed)
+            + self.founded.map_or(0, |id| u64::from(u64::BITS - id.number().leading_zeros()))
     }
 }
 
@@ -2539,8 +2542,15 @@ impl Reference {
         let (_, ingested) = match self.ingest(resident, Some(&strand), cells) {
             Ok(entered) => entered,
             Err(error) => {
-                if let Some(moment) = kept {
-                    resident.moments.entry(strand).or_insert(moment);
+                if let Some(moment) = &kept {
+                    resident.moments.entry(strand).or_insert_with(|| moment.clone());
+                }
+                // A refusal after the cell published leaves it in the strand: it is bound all the same, so a retry
+                // is refused as returned once rather than ingested twice.
+                if resident.moments.get(&strand) != kept.as_ref()
+                    && let Some(slot) = resident.pending.get_mut(&pending)
+                {
+                    slot.returned = Some(cells.clone());
                 }
                 return Err(error);
             }

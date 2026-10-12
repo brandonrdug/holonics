@@ -1118,6 +1118,10 @@ receiver consequence at its own section"). [agent-inferred, October 12] The guar
   the cells admitted by the field, and, onto an existing strand, the strand issued here, present and of the cells'
   source incidence. The capacity, sibling and recorded-lift refusals inside `ingest` come after, before its
   publication, and their disposition restores the strand.
+- **A late refusal and the census** (Epime c2c6e91a). A return refused after its cell published (the moved strand
+  read against its snapshot) is bound all the same, so a retry is refused as returned once, not ingested twice. The
+  slot's census counts its lifecycle status: the committed mark and a founded strand's handle number. Neither late
+  branch is forced by a test.
 - **The trusted boundary that remains.** That a returned consequence is exterior is the caller's declaration;
   `Encoded` carries no origin. What the library enforces is that a target must enter the strand, at the slot's own
   section, after the slot's read.
