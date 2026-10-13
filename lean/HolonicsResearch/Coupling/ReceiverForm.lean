@@ -364,9 +364,13 @@ theorem thePositivityTransports (F : ReceiverForm V) (G : ReceiverForm W) (f : W
   rw [← hpres]
   exact h (f v)
 
-/-- **AND THE GAP TRANSPORTS ONLY IF THE EMBEDDING IS BOUNDED BELOW.**  A gap is a *quantitative*
-statement, so carrying it needs a quantitative injection — injectivity alone is not enough.  That
-distinction is the same one as definite-versus-coercive, one level up. -/
+/-- **AND THE GAP TRANSPORTS ALONG AN EMBEDDING BOUNDED BELOW.**  If the form-preserving `f`
+satisfies `c * ‖x‖ ≤ ‖f x‖` with `0 < c`, a gap `Δ` of `F` gives `G` the gap `Δ * c ^ 2`.  Why
+the hypothesis is quantitative: a gap is a *quantitative* statement, so carrying it asks for a
+quantitative injection, and injectivity alone, which carries definiteness above, is not enough in
+infinite dimensions.  That distinction is the same one as definite-versus-coercive, one level up.
+Only this direction is proved; no converse (a gap transporting *only* along such an embedding) is
+claimed. -/
 theorem theGapTransports (F : ReceiverForm V) (G : ReceiverForm W) (f : W →L[ℝ] V) {c : ℝ}
     (hc : 0 < c) (hbelow : ∀ x : W, c * ‖x‖ ≤ ‖f x‖)
     (hpres : ∀ x y : W, F.B (f x) (f y) = G.B x y) (h : F.IsCoercive) : G.IsCoercive := by

@@ -751,8 +751,9 @@ weights through `Q`. -/
 def futureReadForm (L : ι → Matrix m n K) (Q : ι → Matrix m m K) : Matrix n n K :=
   ∑ i, (L i)ᵀ * Q i * L i
 
-/-- [proved-derived; kernel-check pending] The form is exactly the sum of the actual quadratic
-receiver readings; no independent modal intensities replace their coherent sum. -/
+/-- [proved-derived; formal-checked] The form is exactly the sum of the actual quadratic
+receiver readings; no independent modal intensities replace their coherent sum. Kernel receipt:
+`research/records/receipts/2026-10-06-future-receiver-score/accepted-terminal-v26/CausalChord-KERNEL_VALIDATION.v1.json`. -/
 theorem futureReadForm_pairing (L : ι → Matrix m n K) (Q : ι → Matrix m m K) (x : n → K) :
     x ⬝ᵥ (futureReadForm L Q *ᵥ x) =
       ∑ i, (L i *ᵥ x) ⬝ᵥ (Q i *ᵥ (L i *ᵥ x)) := by
@@ -765,9 +766,10 @@ theorem futureReadForm_pairing (L : ι → Matrix m n K) (Q : ι → Matrix m m 
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
     dotProduct_mulVec, Matrix.vecMul_transpose]
 
-/-- [proved-derived; kernel-check pending] Positive receiver metrics identify exactly the
+/-- [proved-derived; formal-checked] Positive receiver metrics identify exactly the
 declared future kernel: zero observation score iff every actual future reading vanishes. A
-semidefinite metric would instead test only its own observed quotient. -/
+semidefinite metric would instead test only its own observed quotient. Kernel receipt:
+`research/records/receipts/2026-10-06-future-receiver-score/accepted-terminal-v26/CausalChord-KERNEL_VALIDATION.v1.json`. -/
 theorem futureReadForm_zero_iff [PartialOrder K] [StarRing K] [TrivialStar K] [AddLeftMono K]
     (L : ι → Matrix m n K) (Q : ι → Matrix m m K) (hQ : ∀ i, (Q i).PosDef)
     (x : n → K) :
