@@ -1,0 +1,31 @@
+{
+  "campaign": "C4 matched full29 cost",
+  "source_base": "423a8ee806694deff012f84259140f137f2690ca",
+  "source_pin": "66b10d720fd02770f45f29fe4ec52411de8f7019",
+  "source_seal_pending": false,
+  "library_manifest_sha256": "9d1bd33244a1d4bf47a0873d10f526266001214512318573a212a801c7e1a013",
+  "library_source_file_count": 279,
+  "same_input": "INPUT.private.json copied opaquely from C3; kept local",
+  "samples": 64,
+  "words": 32,
+  "full_ticks_per_word": 2,
+  "variation_ratios": 15360,
+  "variation_bits_extra": 133263822,
+  "variation_column_ticks": 6144,
+  "deadline_ms": 300000,
+  "native_threads": 4,
+  "ceiling_bytes": 8589934592,
+  "lease": "Inherited codex-lean-run.lock and current cgroup memory.max assertions; parent sole native lane",
+  "estimates": "telemetry only",
+  "source": {
+    "profile.rs": "b019b3913cd5a63851ef33b17030acca4e29cda948a80d883f502ebbf87b73a7",
+    "bank_owner.rs": "8f0472e89a84d10f9db5ec2676f29e075f3cbb49a214b9a8ddcf2b14e4f379d5",
+    "Cargo.toml": "39abcde623f944135d40dfb58e8c40ece116a981c6d8eaa211bc45d4a492b09f",
+    "Cargo.lock": "e9af720035a73c131a60e52cf643c915a4ac8c365678d52cecf0fe42fffc3540",
+    "run.py": "e669e24bf8514e0b93f75419638af2a0c4391582fcd468a0ffd409103385cb3d",
+    "build_lane.py": "cb2bca58161740d642969f935e88f460e237a6ab865ef10521bc568d41f60ce7",
+    "run_lane.py": "b256362a8c82b5c1a378f7919b24269a7e3eb50d0f52adc5e5eea88bea0d6630",
+    "README.md": "0888fe30dde66dee233990358c8dbca1d0a4e94d7565ae8c33f6b65978866aaa"
+  },
+  "parent_verified_compiler_inputs_equal_v14": 402
+}

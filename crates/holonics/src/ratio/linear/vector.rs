@@ -19,6 +19,72 @@ use crate::ratio::linear::{ExactLinearError, ExactRatMatrix};
 /// A vector in the integral chart ([`integral`]): integer numerators over one positive denominator.
 pub(crate) type Chart = (Vec<BigInt>, BigInt);
 
+/// A finite exact column carried by integer numerators and one positive denominator.
+///
+/// [definition; agent-inferred] This is a lossless codec: `decode(encode(x)) = x`. It carries an
+/// actual dimension and never introduces a precision cap or a floating point face.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct IntegralVector {
+    chart: Chart,
+}
+
+impl IntegralVector {
+    /// Encode a rational column with its least common positive denominator.
+    pub(crate) fn from_exact(values: &[Rat]) -> Self {
+        Self {
+            chart: integral(values),
+        }
+    }
+
+    /// Number of coordinates carried by this column.
+    pub(crate) fn dimension(&self) -> usize {
+        self.chart.0.len()
+    }
+
+    /// Build from an integral carrier only when its denominator is strictly positive.
+    pub(crate) fn from_parts(numerators: Vec<BigInt>, denominator: BigInt) -> Option<Self> {
+        if denominator <= BigInt::zero() {
+            return None;
+        }
+        Some(Self::from_chart((numerators, denominator)))
+    }
+
+    /// Integer coordinates in the carried common-denominator chart.
+    pub(crate) fn numerators(&self) -> &[BigInt] {
+        &self.chart.0
+    }
+
+    /// Positive common denominator in the carried chart.
+    pub(crate) fn denominator(&self) -> &BigInt {
+        &self.chart.1
+    }
+
+    /// Exact number of bits in the encoded integer coordinates and denominator.
+    pub(crate) fn stored_bits(&self) -> Option<u64> {
+        self.chart
+            .0
+            .iter()
+            .try_fold(self.chart.1.magnitude().bits(), |bits, value| {
+                bits.checked_add(value.magnitude().bits())
+            })
+    }
+
+    /// Decode the carried column exactly, normalizing each returned ratio once.
+    pub(crate) fn decode(&self) -> Vec<Rat> {
+        self.chart
+            .0
+            .iter()
+            .map(|numerator| Rat::new(numerator.clone(), self.chart.1.clone()))
+            .collect()
+    }
+
+    fn from_chart(chart: Chart) -> Self {
+        Self {
+            chart: reduce_chart(chart),
+        }
+    }
+}
+
 /// [definition; agent-inferred] **A matrix in the integral chart**: integer numerators over one
 /// common denominator, `M = N / D` exactly. A sum of many rank-one terms is formed over integers and
 /// each entry normalized once when read out; a reduced ratio is canonical, so the entries equal the
@@ -32,6 +98,38 @@ pub(crate) struct IntegralMatrix {
 }
 
 impl IntegralMatrix {
+    /// Encode dense exact rows as `N / D`, retaining the declared column count even for `0 × m`.
+    /// Ragged rows are refused instead of truncating at the shortest row.
+    pub(crate) fn from_exact_rows(
+        rows: &[Vec<Rat>],
+        columns: usize,
+    ) -> Result<Self, ExactLinearError> {
+        if rows.iter().any(|row| row.len() != columns) {
+            return Err(ExactLinearError::RaggedMatrix);
+        }
+        let values: Vec<&Rat> = rows.iter().flat_map(|row| row.iter()).collect();
+        let denominator = common_denominator(values);
+        let numerators = rows
+            .iter()
+            .flat_map(|row| row.iter().map(|value| scale_numerator(value, &denominator)))
+            .collect();
+        Ok(Self {
+            rows: rows.len(),
+            columns,
+            numerators,
+            denominator,
+        })
+    }
+
+    /// Exact number of bits in the integer matrix carrier and its common denominator.
+    pub(crate) fn stored_bits(&self) -> Option<u64> {
+        self.numerators
+            .iter()
+            .try_fold(self.denominator.magnitude().bits(), |bits, value| {
+                bits.checked_add(value.magnitude().bits())
+            })
+    }
+
     /// **`Σ_t w_t l_t r_tᵀ`** over terms whose vectors are already in the integral chart
     /// ([`integral`]), with rational weights.
     pub(crate) fn outer_sum<'a>(
@@ -136,6 +234,47 @@ impl IntegralMatrix {
             })
             .collect();
         (sums, &self.denominator * denominator)
+    }
+
+    /// Apply to a dimension-carrying exact column, refusing a mismatched domain.
+    pub(crate) fn apply_vector(
+        &self,
+        vector: &IntegralVector,
+    ) -> Result<IntegralVector, ExactLinearError> {
+        if self.columns != vector.dimension() {
+            return Err(ExactLinearError::ShapeMismatch);
+        }
+        Ok(IntegralVector::from_chart(self.apply(&vector.chart)))
+    }
+
+    /// Apply an exact affine map without normalizing the matrix image before adding its forcing:
+    /// `decode(T_integral(encode(x), b)) = T_exact x + b`.
+    pub(crate) fn apply_affine(
+        &self,
+        vector: &IntegralVector,
+        forcing: &IntegralVector,
+    ) -> Result<IntegralVector, ExactLinearError> {
+        if self.columns != vector.dimension() || self.rows != forcing.dimension() {
+            return Err(ExactLinearError::ShapeMismatch);
+        }
+        let (input, input_denominator) = &vector.chart;
+        let (offset, offset_denominator) = &forcing.chart;
+        let image_denominator = &self.denominator * input_denominator;
+        let denominator = lcm(&image_denominator, offset_denominator);
+        let image_scale = &denominator / &image_denominator;
+        let offset_scale = &denominator / offset_denominator;
+        let mut numerators = Vec::with_capacity(self.rows);
+        for row_index in 0..self.rows {
+            let row = &self.numerators[row_index * self.columns..(row_index + 1) * self.columns];
+            let mut image = BigInt::zero();
+            for (coefficient, value) in row.iter().zip(input) {
+                if !coefficient.is_zero() && !value.is_zero() {
+                    image += coefficient * value;
+                }
+            }
+            numerators.push(image * &image_scale + &offset[row_index] * &offset_scale);
+        }
+        Ok(IntegralVector::from_chart((numerators, denominator)))
     }
 
     /// **The Schur test's norms** `(‖M‖₁, ‖M‖_∞)`: the largest absolute column and row sums.
@@ -317,6 +456,33 @@ pub(crate) fn integral(values: &[Rat]) -> Chart {
     (numerators, denominator)
 }
 
+fn scale_numerator(value: &Rat, denominator: &BigInt) -> BigInt {
+    if value.is_zero() {
+        BigInt::zero()
+    } else if value.denom() == denominator {
+        value.numer().clone()
+    } else {
+        value.numer() * (denominator / value.denom())
+    }
+}
+
+/// Reduce a common-denominator chart without changing its entries. The positive denominator is
+/// guaranteed by Rat's exact denominator contract and by products/lcms of those denominators.
+fn reduce_chart((mut numerators, mut denominator): Chart) -> Chart {
+    let divisor = numerators
+        .iter()
+        .fold(denominator.clone(), |divisor, value| {
+            crate::ratio::gcd(&divisor, value)
+        });
+    if divisor > BigInt::one() {
+        for numerator in &mut numerators {
+            *numerator /= &divisor;
+        }
+        denominator /= divisor;
+    }
+    (numerators, denominator)
+}
+
 /// `Σ a_i b_i` over integers, skipping zero terms.
 pub(crate) fn integer_dot(a: &[BigInt], b: &[BigInt]) -> BigInt {
     let mut sum = BigInt::zero();
@@ -353,6 +519,10 @@ pub(crate) fn add(a: &[Rat], b: &[Rat]) -> Vec<Rat> {
 pub(crate) fn sub(a: &[Rat], b: &[Rat]) -> Vec<Rat> {
     a.iter().zip(b).map(|(x, y)| x - y).collect()
 }
+
+#[cfg(test)]
+#[path = "vector_tests.rs"]
+mod tests;
 
 pub(crate) fn scale(coefficient: &Rat, a: &[Rat]) -> Vec<Rat> {
     a.iter().map(|x| coefficient * x).collect()

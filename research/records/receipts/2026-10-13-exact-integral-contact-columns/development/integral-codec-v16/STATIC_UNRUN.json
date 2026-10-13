@@ -1,0 +1,4 @@
+{
+  "executed": false,
+  "reason": "precompile static read found parent access to child private shape field; completed fixture helper also changed after snapshot. v16 preserved unrun; corrected visibility under owner module and fresh immutablev17 used."
+}

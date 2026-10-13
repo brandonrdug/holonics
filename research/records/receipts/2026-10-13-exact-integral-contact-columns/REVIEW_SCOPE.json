@@ -1,0 +1,27 @@
+{
+  "reviewed_source": "integral-codec-v23/source",
+  "base": "7d5fef5554de0dd57c6f04ab290ad088347943a5",
+  "manifest_files": 405,
+  "production_identity": "v20==v23 production; test-only causal corrections",
+  "accepted_source_scope": "Positive-D exact vector/matrix; complete source Pi/canonical affine rebase; actual conditional signed coefficients/fresh forcing; owned numeric cache and actual demand; native provenance and exact joint certificate unchanged",
+  "runtime": "v23 codec8/recorded39/input12/Gate77docs PASS; unchanged v19vector5 and v20positive42 scoped inheritance; groups overlap",
+  "adoption": "PASS finite32Word/64sample TOTAL and full ordered canonical component equality; full host1459PASS0FAIL3ignored at same405 science inputs",
+  "obligation": "#62 existing generic clocked native differential/held laws; uncertain-column robust joint law remains unimplemented",
+  "excluded": [
+    "representation approximation or radius",
+    "indefinite capacity",
+    "useful output or broad acoustic grounding",
+    "active-J cold restoration",
+    "new formal/device acceptance"
+  ],
+  "review": "independent reviewed405files, native v23 logs/gates and finite source/harness/binary/build/runtime/metadata/equality receipt bindings; no remaining finite adoption source/native blocker; full host pending",
+  "full_host": {
+    "passed": 1459,
+    "failed": 0,
+    "ignored": 3,
+    "wall_ns": 493298569390,
+    "peak_bytes": 4214038528,
+    "source_unchanged": true,
+    "deadline_ms": 630000
+  }
+}

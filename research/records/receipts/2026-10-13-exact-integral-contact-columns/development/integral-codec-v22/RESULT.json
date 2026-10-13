@@ -1,0 +1,18 @@
+{
+  "development_projection_ms": 240000,
+  "deadline_ms": 240000,
+  "basis": "Fixed240s unchanged. New test-only free fixture starts with actual pressure Word, carries canonical primal/recording/J/oracle into no-reimposition free Word. v20 42PASS inherited at unchanged production; rerun full codec8 plus recorded/input/Gate. Prior failed complete receipts retained; no cap/operator relaxation. v22 test-only drops oracle callback before final immutable comparison and names unused fixture Current; v21 compiler failure preserved, guard unchanged.",
+  "compiler_jobs": 4,
+  "test_threads": 4,
+  "ceiling_bytes": 8589934592,
+  "source_base": "7d5fef5554de0dd57c6f04ab290ad088347943a5",
+  "base": "7d5fef5554de0dd57c6f04ab290ad088347943a5",
+  "lease_inode": 55954599,
+  "exit": 101,
+  "source_unchanged": true,
+  "wall_ns": 40423929894,
+  "peak_bytes": 4227170304,
+  "children_maxrss_KiB": 3905704,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "8dc729212428fc25efe9aaecf32c90101102b953ae154a4a82634d365e320609"
+}

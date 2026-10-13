@@ -1,0 +1,18 @@
+{
+  "development_projection_ms": 630000,
+  "deadline_ms": 630000,
+  "basis": "Fixed630s before launch, same prior full-hostguard. Largest prior whole-library496787946188ns + entire changed variation stage55858725921ns including duplicated compilation + new codec/vect actual execution allowance1000000000ns =553646672109ns conservative upper. v23 and candidate profile numerical/adoption PASS; source byte-identical405.4threads8GiB/noSwap sole lane; source66 Lean/CUDA unchanged. No unchanged formal/device replay.",
+  "compiler_jobs": 4,
+  "test_threads": 4,
+  "ceiling_bytes": 8589934592,
+  "source_base": "7d5fef5554de0dd57c6f04ab290ad088347943a5",
+  "base": "7d5fef5554de0dd57c6f04ab290ad088347943a5",
+  "lease_inode": 55954599,
+  "exit": 0,
+  "source_unchanged": true,
+  "wall_ns": 493298569390,
+  "peak_bytes": 4214038528,
+  "children_maxrss_KiB": 3906756,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "5e3e335bee37bff7124014444801200a9b07aa2a5062cda7b0c3cb936f37b29d"
+}

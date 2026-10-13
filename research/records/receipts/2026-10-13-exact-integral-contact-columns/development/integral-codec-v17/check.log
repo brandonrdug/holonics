@@ -1,0 +1,230 @@
+stage start cargo check --workspace --all-targets
+    Checking thiserror v2.0.19
+   Compiling holonics-cuda v0.1.0 (<producer-worktree>/.local/takeover-01a130a8/integral-codec-v17/source/crates/holonics-cuda)
+    Checking holonics v0.1.0 (<producer-worktree>/.local/takeover-01a130a8/integral-codec-v17/source/crates/holonics)
+error[E0603]: struct import `Lattice` is private
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:3:33
+    |
+  3 | use crate::hnn::chart::{Charts, Lattice};
+    |                                 ^^^^^^^ private struct import
+    |
+note: the struct import `Lattice` is defined here...
+   --> crates/holonics/src/hnn/chart.rs:128:5
+    |
+128 | use crate::hnn::constitution::Lattice;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: ...and refers to the struct `Lattice` which is defined here
+   --> crates/holonics/src/hnn/constitution.rs:601:1
+    |
+601 | pub struct Lattice {
+    | ^^^^^^^^^^^^^^^^^^ you could import this directly
+help: import `Lattice` directly
+    |
+  3 | use crate::hnn::chart::{Charts, hnn::constitution::Lattice};
+    |                                 +++++++++++++++++++
+
+error[E0603]: struct import `Lattice` is private
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:40:56
+    |
+ 40 |     word.admit_recording(0, 0, Some(crate::hnn::chart::Lattice::new(12)))
+    |                                                        ^^^^^^^ private struct import
+    |
+note: the struct import `Lattice` is defined here...
+   --> crates/holonics/src/hnn/chart.rs:128:5
+    |
+128 | use crate::hnn::constitution::Lattice;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: ...and refers to the struct `Lattice` which is defined here
+   --> crates/holonics/src/hnn/constitution.rs:601:1
+    |
+601 | pub struct Lattice {
+    | ^^^^^^^^^^^^^^^^^^ you could import this directly
+help: consider importing this struct through its public re-export instead
+    |
+ 40 -     word.admit_recording(0, 0, Some(crate::hnn::chart::Lattice::new(12)))
+ 40 +     word.admit_recording(0, 0, Some(crate::hnn::Lattice::new(12)))
+    |
+help: import `Lattice` directly
+    |
+ 40 -     word.admit_recording(0, 0, Some(crate::hnn::chart::Lattice::new(12)))
+ 40 +     word.admit_recording(0, 0, Some(hnn::constitution::Lattice(12)))
+    |
+
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0308]: mismatched types
+    --> crates/holonics/src/hnn/word/variation/rebase.rs:1072:26
+     |
+1072 |         held.columns.set(columns.clone()).unwrap();
+     |                      --- ^^^^^^^^^^^^^^^ expected `Vec<IntegralEndChange>`, found `Vec<EndChange>`
+     |                      |
+     |                      arguments to this method are incorrect
+     |
+     = note: expected struct `Vec<integral::IntegralEndChange>`
+                found struct `Vec<hnn::word::EndChange>`
+note: method defined here
+    --> crates/holonics/src/holon/variation.rs:117:12
+     |
+ 117 |     pub fn set(&mut self, columns: Vec<C>) -> Result<(), ColumnError> {
+     |            ^^^            ---------------
+
+error[E0308]: mismatched types
+    --> crates/holonics/src/hnn/word/variation/rebase.rs:1178:35
+     |
+1178 |         storage_probe.columns.set(probe_columns).unwrap();
+     |                               --- ^^^^^^^^^^^^^ expected `Vec<IntegralEndChange>`, found `Vec<EndChange>`
+     |                               |
+     |                               arguments to this method are incorrect
+     |
+     = note: expected struct `Vec<integral::IntegralEndChange>`
+                found struct `Vec<hnn::word::EndChange>`
+note: method defined here
+    --> crates/holonics/src/holon/variation.rs:117:12
+     |
+ 117 |     pub fn set(&mut self, columns: Vec<C>) -> Result<(), ColumnError> {
+     |            ^^^            ---------------
+
+error[E0308]: mismatched types
+    --> crates/holonics/src/hnn/word/variation/rebase.rs:1218:47
+     |
+1218 |             let after_values: Vec<_> = values(after).cloned().collect();
+     |                                        ------ ^^^^^ expected `&EndChange`, found `EndChange`
+     |                                        |
+     |                                        arguments to this function are incorrect
+     |
+note: function defined here
+    --> crates/holonics/src/hnn/word/variation.rs:176:4
+     |
+ 176 | fn values(change: &EndChange) -> impl Iterator<Item = &Rat> {
+     |    ^^^^^^ ------------------
+help: consider borrowing here
+     |
+1218 |             let after_values: Vec<_> = values(&after).cloned().collect();
+     |                                               +
+
+error[E0308]: mismatched types
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:208:5
+    |
+185 | ) -> Vec<Rat> {
+    |      -------- expected `Vec<Ratio<num_bigint::BigInt>>` because of return type
+...
+208 |     decoded.unwrap()
+    |     ^^^^^^^^^^^^^^^^ expected `Vec<Ratio<BigInt>>`, found `EndChange`
+    |
+    = note: expected struct `Vec<Ratio<num_bigint::BigInt>>`
+               found struct `hnn::word::EndChange`
+
+error[E0308]: mismatched types
+    --> crates/holonics/src/hnn/word/variation/gain.rs:1843:25
+     |
+1843 |                 nonzero(next.columns()),
+     |                 ------- ^^^^^^^^^^^^^^ expected `&[EndChange]`, found `Vec<EndChange>`
+     |                 |
+     |                 arguments to this function are incorrect
+     |
+     = note: expected reference `&[hnn::word::EndChange]`
+                   found struct `Vec<hnn::word::EndChange>`
+note: closure parameter defined here
+    --> crates/holonics/src/hnn/word/variation/gain.rs:1774:24
+     |
+1774 |         let nonzero = |columns: &[EndChange]| {
+     |                        ^^^^^^^^^^^^^^^^^^^^^
+help: consider borrowing here
+     |
+1843 |                 nonzero(&next.columns()),
+     |                         +
+
+error[E0502]: cannot borrow `raw_columns` as immutable because it is also borrowed as mutable
+   --> crates/holonics/src/hnn/word/variation/rebase.rs:724:22
+    |
+691 |         for (j, chi) in raw_columns.iter_mut().enumerate() {
+    |                         ----------------------------------
+    |                         |
+    |                         mutable borrow occurs here
+    |                         mutable borrow later used here
+...
+724 |                     &raw_columns[j].states[a][1],
+    |                      ^^^^^^^^^^^ immutable borrow occurs here
+
+error[E0505]: cannot move out of `change` because it is borrowed
+  --> crates/holonics/src/hnn/word/variation/integral.rs:40:9
+   |
+33 |         let mut change = self.shape.clone();
+   |             ---------- binding `change` declared here
+34 |         let mut target = rebase::values_mut(&mut change);
+   |                                             ----------- borrow of `change` occurs here
+...
+40 |         change
+   |         ^^^^^^ move out of `change` occurs here
+41 |     }
+   |     - borrow might be used here, when `target` is dropped and runs the destructor for type `impl Iterator<Item = &mut Ratio<num_bigint::BigInt>>`
+   |
+help: consider cloning the value if the performance cost is acceptable
+   |
+34 |         let mut target = rebase::values_mut(&mut change.clone());
+   |                                                        ++++++++
+
+Some errors have detailed explanations: E0502, E0505.
+For more information about an error, try `rustc --explain E0502`.
+error: could not compile `holonics` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:253:9
+    |
+253 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+error[E0382]: borrow of moved value: `theta`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:330:13
+    |
+323 |     let (field, theta, current) = fixture();
+    |                 ----- move occurs because `theta` has type `hnn::constitution::Constitution`, which does not implement the `Copy` trait
+...
+326 |     let theta_negated = theta
+    |                         ----- value moved here
+...
+330 |             theta.contact_stiffness(0).clone(),
+    |             ^^^^^ value borrowed here after move
+    |
+help: consider cloning the value if the performance cost is acceptable
+    |
+326 |     let theta_negated = theta.clone()
+    |                              ++++++++
+
+warning: unused variable: `field`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:323:10
+    |
+323 |     let (field, theta, current) = fixture();
+    |          ^^^^^ help: if this is intentional, prefix it with an underscore: `_field`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `current`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:323:24
+    |
+323 |     let (field, theta, current) = fixture();
+    |                        ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_current`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:478:10
+    |
+478 |     let (mut first, _) = Word::open_source_received_recorded_point_prepared(
+    |          ----^^^^^
+    |          |
+    |          help: remove this `mut`
+
+Some errors have detailed explanations: E0308, E0382, E0502, E0505, E0603.
+For more information about an error, try `rustc --explain E0308`.
+warning: `holonics` (lib test) generated 5 warnings
+error: could not compile `holonics` (lib test) due to 10 previous errors; 5 warnings emitted
+stage exit 101 wall_ns 14461475542

@@ -1,0 +1,59 @@
+{
+  "canonical_parent": "261f7f19f0749327a1b831f0c2fa192d8319ff66",
+  "producer_parent": "787dda5664142a7b2474a0ecac13725f3ab50a82",
+  "science": "27724326f66809140a80da0af2980a49b3d585de",
+  "compiler_manifest": "VERIFIED_SOURCE.json",
+  "compiler_files_verified": 405,
+  "compiler_mismatches": [],
+  "science_extent": [
+    "M\tcrates/holonics/src/hnn/physical/contact.rs",
+    "M\tcrates/holonics/src/hnn/word/variation.rs",
+    "M\tcrates/holonics/src/hnn/word/variation/gain.rs",
+    "A\tcrates/holonics/src/hnn/word/variation/integral.rs",
+    "A\tcrates/holonics/src/hnn/word/variation/integral/tests.rs",
+    "M\tcrates/holonics/src/hnn/word/variation/rebase.rs",
+    "M\tcrates/holonics/src/ratio/linear/vector.rs",
+    "A\tcrates/holonics/src/ratio/linear/vector_tests.rs"
+  ],
+  "unchanged_canonical_extents": {
+    "lean": true,
+    "crates/holonics-cuda": true,
+    "accelerators": true,
+    "tools": true,
+    "Cargo.toml": true,
+    "Cargo.lock": true
+  },
+  "sanitized_index": "INDEX.json",
+  "sanitized_index_files": 142,
+  "indexed_files_preserved": true,
+  "prior_canonical_document_files_preserved": 46,
+  "overlapping_documentation_preserved": [
+    "CONSTRUCTION_STATE.md",
+    "docs/atlas/objects.tsv",
+    "docs/plans/THE_REBUILD.md"
+  ],
+  "accepted_scope": "Exact positive-D integral contact columns; actual conditional signed coefficients/fresh forcing, source Pi and complete affine canonical rebase, owned numeric coefficient cache and actual consuming-station demand; unchanged exact joint certificate and executed-ST scope.",
+  "validation_reused": {
+    "v23": "codec8/recorded39/input12 and workspace/lints/77docs PASS; groups overlap; prior vector5/positive42 source-scoped",
+    "finite_adoption": "Same32Word/64sample TOTAL including setup/decoding/equality; all201863275 ordered canonical component bytes equal at all32 boundaries; combined build+runtime saving46281583132ns, finite workload only",
+    "full_host": {
+      "passed": 1459,
+      "failed": 0,
+      "ignored": 3,
+      "wall_ns": 493298569390,
+      "peak_bytes": 4214038528,
+      "deadline_ms": 630000,
+      "compiler_jobs": 4,
+      "test_threads": 4,
+      "ceiling_bytes": 8589934592,
+      "source_unchanged": true,
+      "original_log_sha256": "5e3e335bee37bff7124014444801200a9b07aa2a5062cda7b0c3cb936f37b29d"
+    }
+  },
+  "review": "Independent exact source/native/finite adoption acceptance; independently verified source-matched final full-host receipt; raw private delegations not published.",
+  "historical_failures_preserved": true,
+  "remaining_scope": "#62 generic/native consuming proof and uncertain actual-joint-delta/curvature law remain obligations; no indefinite capacity, useful output/broad acoustic grounding, active-J cold restoration, or new formal/device acceptance.",
+  "native_runs_started": 0,
+  "formal_device_runs_started": 0,
+  "remote_actions": 0
+}

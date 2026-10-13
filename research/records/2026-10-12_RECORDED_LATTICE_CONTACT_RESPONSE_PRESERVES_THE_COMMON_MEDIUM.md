@@ -297,10 +297,42 @@ remains a separate open join.
 
 The matched cost reading leaves exact J at98934518coordinatebits after64supplied ticks.
 Image sharing corrects redundant work but does not bound this continued representation. An
-exact integral carrier already exists at ratio/linear/vector::{Chart,IntegralMatrix,integral,apply},
-with decoder J=N/D, D>0. Adapting it requires actual shape guards and decoded equality through
-conditional ticks, source opening, canonical rebase and station/material contraction; it would
-reduce repeated normalization/denominators without an indefinite-capacity claim.
+exact integral carrier already exists at ratio/linear/vector::{Chart,IntegralMatrix,integral,apply}.
+The October13 consuming correction adds a checked IntegralVector and affine matrix application,
+with decoder J=N/D, D>0. For T=N_T/D_T and b=N_b/D_b, the actual tick computes
+D_next=lcm(D_T D,D_b) and
+N_next=(N_T N) D_next/(D_T D)+N_b D_next/D_b, then removes the common gcd once.
+Thus decode(next)=T_exec decode(J)+b_actual component by component, with zero representation
+radius; the existing exact joint CKD/R certificate remains authority.
+
+The native contact owner retains only contemporary packed columns. The coefficient point is
+compiled from the actual signed conditional native basis, with immutable recording direction
+zero. It owns full numeric operands, zeroed input/output shape and executed pump/recording
+phase; replacement at the same memory address cannot reuse stale material. Contact forcing is
+fresh from the raw factor coordinate and actual primal transit, so opposite factor representatives
+with equal Gram homogeneous law keep their distinct forcing. All-source projection and COMPLETE
+affine canonical material crossing reuse their existing owners before reencoding, with actual
+rounded opening residuals separate. Blind/no-observer consumers expose no column-reading
+callback; observing columns decode before advance at their actual station only while the observer
+is live. No decoded column history or cache is retained. Operator-basis work/cache metadata and
+physical memory are accounted separately from actual column-tick work.
+
+Acceptance reuses the existing recorded-medium fixture and its independently paired two-Word
+pressure path, rather than inventing a warm tick count. The same exact Rat oracle remains
+continuous into the actual recording-preserving free continuation. The frozen v23 batch passes
+eight codec tests,39 recorded tests,12 input tests and the workspace/lint/77-doctest gate;
+groups overlap. Earlier compiler/fixture failures are preserved. The matched32Word/64sample TOTAL read then passes exact equality at every boundary:
+all201863275private canonical component bytes agree. Runtime26185655747ns versus101332271645ns
+saves75146615898ns; release builds56628664796ns versus27763632030ns are separate, and their
+combined build+runtime difference is46281583132ns. Measured run peaks are305467392bytes versus
+318910464bytes. Final retained bits50479902 versus98965975 reflect the exact codec, while decoded
+coordinate bits98934518 are unchanged. This single finite matched read includes coefficient
+basis/cache construction, normalization and actual decoding/equality reads. Full host regression
+then passes1459tests, zero failures and three ignored at identical405source inputs, with wall
+493298569390ns/peak4214038528bytes and no memory event under the fixed630s guard. No broad
+speedup or indefinite-capacity claim follows. The
+[sanitized receipts](receipts/2026-10-13-exact-integral-contact-columns/README.md) preserve every
+compiler/causal-fixture failure, source extent and scope.
 
 A distinct, still-unimplemented finite error-carrying representation can use
 Y=T_exec Jhat+b_actual; Jhat_next=Q_L(Y); E_next=Q_up(|T_exec|E+|Y-Jhat_next|), retaining only

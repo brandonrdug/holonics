@@ -1,0 +1,9 @@
+{
+  "development_projection_ms": 240000,
+  "deadline_ms": 240000,
+  "basis": "Unchanged fixed240000ms guard. v19 workspace and exact vector5 PASS reused at unchanged production/vector extent. v20 changes only gain budget fixture to count actual transient cache and pumped-cache fixture to count actual phase transitions; adds all-unpumped reuse falsifier. Rerun full affected variation, recorded, input and required Gate1. No failed source or receipts overwritten.",
+  "compiler_jobs": 4,
+  "test_threads": 4,
+  "ceiling_bytes": 8589934592,
+  "source_base": "7d5fef5554de0dd57c6f04ab290ad088347943a5"
+}

@@ -1,0 +1,18 @@
+{
+  "development_projection_ms": 240000,
+  "deadline_ms": 240000,
+  "basis": "Prior changed-law development114373ms+Gate48993ms+prior fullsuite compilation39001ms=202367ms; new codec/falsifiers compiled in immutablecopy. Fixed240000ms upper beforelaunch, forecasts telemetry; no limitraise onfailure. Same8GiB/4threads solelane. Corecodec+fullvariation/recorded/input+requiredgate; groups overlap.",
+  "compiler_jobs": 4,
+  "test_threads": 4,
+  "ceiling_bytes": 8589934592,
+  "source_base": "7d5fef5554de0dd57c6f04ab290ad088347943a5",
+  "base": "7d5fef5554de0dd57c6f04ab290ad088347943a5",
+  "lease_inode": 55954599,
+  "exit": 101,
+  "source_unchanged": true,
+  "wall_ns": 14596787227,
+  "peak_bytes": 2611044352,
+  "children_maxrss_KiB": 1924020,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "e0b73aad4d64655662fd529d57f65730a39f210487f9dc952c844bcef120a8a1"
+}

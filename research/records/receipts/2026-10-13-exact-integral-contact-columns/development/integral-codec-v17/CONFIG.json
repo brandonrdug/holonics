@@ -1,0 +1,9 @@
+{
+  "development_projection_ms": 240000,
+  "deadline_ms": 240000,
+  "basis": "Prior changed-law development114373ms+Gate48993ms+prior fullsuite compilation39001ms=202367ms; new codec/falsifiers compiled in immutablecopy. Fixed240000ms upper beforelaunch, forecasts telemetry; no limitraise onfailure. Same8GiB/4threads solelane. Corecodec+fullvariation/recorded/input+requiredgate; groups overlap.",
+  "compiler_jobs": 4,
+  "test_threads": 4,
+  "ceiling_bytes": 8589934592,
+  "source_base": "7d5fef5554de0dd57c6f04ab290ad088347943a5"
+}

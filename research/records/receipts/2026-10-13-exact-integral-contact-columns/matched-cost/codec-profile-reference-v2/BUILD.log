@@ -1,0 +1,72 @@
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> <producer-worktree>/.local/takeover-01a130a8/packet-free-v14/source/crates/holonics/src/hnn/ring.rs:4253:5
+     |
+4253 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> <producer-worktree>/.local/takeover-01a130a8/packet-free-v14/source/crates/holonics/src/hnn/ring.rs:4265:1
+     |
+4265 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `anchor_differential_joined` is never used
+    --> <producer-worktree>/.local/takeover-01a130a8/packet-free-v14/source/crates/holonics/src/hnn/port.rs:2017:19
+     |
+1902 | impl<'c> Word<'c> {
+     | ----------------- method in this implementation
+...
+2017 |     pub(crate) fn anchor_differential_joined(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `seeds` is never used
+    --> <producer-worktree>/.local/takeover-01a130a8/packet-free-v14/source/crates/holonics/src/hnn/receiving.rs:1891:19
+     |
+1595 | impl SourceObserverView {
+     | ----------------------- method in this implementation
+...
+1891 |     pub(crate) fn seeds(
+     |                   ^^^^^
+
+warning: method `opens` is never used
+    --> <producer-worktree>/.local/takeover-01a130a8/packet-free-v14/source/crates/holonics/src/hnn/reference.rs:1169:19
+     |
+1116 | impl Resident {
+     | ------------- method in this implementation
+...
+1169 |     pub(crate) fn opens(&self) -> Opens {
+     |                   ^^^^^
+
+warning: function `compose_raw` is never used
+    --> <producer-worktree>/.local/takeover-01a130a8/packet-free-v14/source/crates/holonics/src/hnn/reference.rs:4731:15
+     |
+4731 | pub(crate) fn compose_raw(
+     |               ^^^^^^^^^^^
+
+warning: method `run_live` is never used
+   --> <producer-worktree>/.local/takeover-01a130a8/packet-free-v14/source/crates/holonics/src/hnn/word/variation.rs:602:19
+    |
+273 | impl HeldContactVariation {
+    | ------------------------- method in this implementation
+...
+602 |     pub(crate) fn run_live(
+    |                   ^^^^^^^^
+
+warning: methods `run_with_station_response` and `run_recorded_with_station_response` are never used
+   --> <producer-worktree>/.local/takeover-01a130a8/packet-free-v14/source/crates/holonics/src/hnn/word/variation/gain.rs:380:19
+    |
+363 | impl HeldContactVariation {
+    | ------------------------- methods in this implementation
+...
+380 |     pub(crate) fn run_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+401 |     pub(crate) fn run_recorded_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `holonics` (lib) generated 7 warnings
+   Compiling holonics-full29-profile v0.0.0 (<producer-worktree>/.local/takeover-01a130a8/codec-profile-reference-v2)
+    Finished `release` profile [optimized] target(s) in 27.72s
