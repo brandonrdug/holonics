@@ -1,0 +1,10 @@
+{
+  "kind": "additional duplicate regression cancelled after root-authorized reconciled partition acceptance",
+  "reason": "independent exact-source union1481 unique passing named library checks plus3ignored already closes current scope; avoid rerunning unchanged1477 checks",
+  "cancelled_child": 1513729,
+  "guardian_preserved": true,
+  "native_partial_scope": "additional evidence only; no partial PASS count promoted",
+  "deadline_or_memory_limit_change": false,
+  "signal_requested": "SIGTERM",
+  "requested_monotonic_ns": 252980864170517
+}

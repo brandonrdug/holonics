@@ -635,7 +635,8 @@ impl<'c> Word<'c> {
             });
         }
         let nothing: Vec<_> = field.rings().iter().map(|ring| vec![Rat::zero(); ring.width()]).collect();
-        let word = Self::continuing_recorded(field, operands, &admitted, &nothing, recording)?;
+        let mut word = Self::continuing_recorded(field, operands, &admitted, &nothing, recording)?;
+        word.restore_contact_solve_feedback(carry)?;
         *charts = next_charts;
         *prepared = next_prepared;
         Ok((word, admitted))
@@ -763,7 +764,9 @@ impl<'c> Word<'c> {
                 let crossed = carry.crossed(&conductances, &forms, &resonators)?;
                 let mut change = interior_of(field, crossed.clone());
                 change.storage[ring] = crossed.storage[ring].clone();
-                Self::continuing_recorded(field, operands, &change, &storage, recorded)
+                let mut word = Self::continuing_recorded(field, operands, &change, &storage, recorded)?;
+                word.restore_contact_solve_feedback(carry)?;
+                Ok(word)
             }
         }
     }
@@ -781,6 +784,11 @@ impl<'c> Word<'c> {
         if self.recording.is_none() || !self.passage.is_empty() {
             return Err(HnnError::Unadmitted {
                 reason: "a recorded forward word runs once, from its open, on a bound recording",
+            });
+        }
+        if self.carried.solves_continuing || self.contact_solve_feedback().is_some() {
+            return Err(HnnError::Unadmitted {
+                reason: "the phased recorded consumer does not reinterpret a complete native contact feedback future",
             });
         }
         let steps = phases.junction_steps();

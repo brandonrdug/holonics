@@ -4212,7 +4212,17 @@ pub enum ContactCandidateScope {
         word_lattice_exponent: Option<u32>,
         recording_ring: Option<usize>,
         recording_kind: Option<crate::hnn::word::RecordingInputKind>,
+        /// The existing executed-linear material return freezes the implicit
+        /// constitutive defect at the actual rounded midpoint. It does not freeze
+        /// solved-output error or differentiate the carried rounding recurrence.
+        tangent: ContactTangentScope,
+        continuing_solved_output: bool,
     },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ContactTangentScope {
+    FrozenImplicitConstitutiveDefect,
 }
 
 impl ContactCandidateScope {
@@ -4225,6 +4235,7 @@ impl ContactCandidateScope {
         word_lattice_exponent: Option<u32>,
         recording_ring: Option<usize>,
         recording_kind: Option<crate::hnn::word::RecordingInputKind>,
+        continuing_solved_output: bool,
     ) -> Self {
         Self::RecordedConditional {
             source_identity,
@@ -4235,6 +4246,8 @@ impl ContactCandidateScope {
             word_lattice_exponent,
             recording_ring,
             recording_kind,
+            tangent: ContactTangentScope::FrozenImplicitConstitutiveDefect,
+            continuing_solved_output,
         }
     }
 }
@@ -7519,6 +7532,8 @@ impl Constitution {
                         word_lattice_exponent,
                         recording_ring,
                         recording_kind,
+                        tangent: ContactTangentScope::FrozenImplicitConstitutiveDefect,
+                        ..
                     }) if *source_identity != 0
                         && *cut == deposit.cut()
                         && *producer_commit == deposit.commit()

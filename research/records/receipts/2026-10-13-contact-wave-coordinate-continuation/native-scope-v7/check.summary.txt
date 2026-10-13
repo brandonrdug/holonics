@@ -1,0 +1,14 @@
+Sanitized structural excerpt; all component/feature/code/phase/trace/input rows omitted.
+Original full-log SHA256 4b19fda6d4773b88c594af20e96c8b20ce72b6f78f50e074d7adcb14f5f24cc6; bytes 1443166.
+stage ["cargo", "test", "-p", "holonics", "--example", "athena_corpus", "--", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.06s
+running 2 tests
+test scope_tests::delivered_suffix_policy_refusal_keeps_whole_independent_native_information_intake ... ok
+test scope_tests::exterior_region_reader_equals_its_native_comparison_at_sparse_tail_and_winding ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.45s
+stage ["bash", "tools/gate.sh"]
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.01s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 24.37s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 25.31s
+running 77 tests
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.38s

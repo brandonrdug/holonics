@@ -1,0 +1,185 @@
+{
+  "arm": "finite-apply",
+  "native_exit": 1,
+  "native_wall_ns": 4831829678,
+  "total_wall_ns": 4849373861,
+  "peak_group_bytes": 207343616,
+  "native_children_maxrss_KiB": 197540,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "source_unchanged": true,
+  "binary_sha256": "50e7215390574d1fd1e994bb7d4a433609b14578681f17ff8166e3f5a1e5aaa6",
+  "log_sha256": "a0ba63f731d94d56f0973d556660369407876971ff4d2d9944bb04b55a7fe9e3",
+  "resource_sha256": "c7c74953c68fea0d65fda90038928d7aaa5ae822bc8179aff23afbd1d591ce13",
+  "completed_word_count": 32,
+  "word_time_series": [
+    {
+      "word": 1,
+      "branch": "blind",
+      "elapsed_ns": 72875992
+    },
+    {
+      "word": 2,
+      "branch": "blind",
+      "elapsed_ns": 166535981
+    },
+    {
+      "word": 3,
+      "branch": "blind",
+      "elapsed_ns": 156535941
+    },
+    {
+      "word": 4,
+      "branch": "blind",
+      "elapsed_ns": 112815868
+    },
+    {
+      "word": 5,
+      "branch": "blind",
+      "elapsed_ns": 156376764
+    },
+    {
+      "word": 6,
+      "branch": "blind",
+      "elapsed_ns": 110736306
+    },
+    {
+      "word": 7,
+      "branch": "blind",
+      "elapsed_ns": 153754715
+    },
+    {
+      "word": 8,
+      "branch": "blind",
+      "elapsed_ns": 111924740
+    },
+    {
+      "word": 9,
+      "branch": "blind",
+      "elapsed_ns": 154122043
+    },
+    {
+      "word": 10,
+      "branch": "blind",
+      "elapsed_ns": 110825433
+    },
+    {
+      "word": 11,
+      "branch": "blind",
+      "elapsed_ns": 156799996
+    },
+    {
+      "word": 12,
+      "branch": "blind",
+      "elapsed_ns": 110792491
+    },
+    {
+      "word": 13,
+      "branch": "blind",
+      "elapsed_ns": 154392920
+    },
+    {
+      "word": 14,
+      "branch": "blind",
+      "elapsed_ns": 107532288
+    },
+    {
+      "word": 15,
+      "branch": "blind",
+      "elapsed_ns": 151439241
+    },
+    {
+      "word": 16,
+      "branch": "blind",
+      "elapsed_ns": 108371529
+    },
+    {
+      "word": 17,
+      "branch": "blind",
+      "elapsed_ns": 148793067
+    },
+    {
+      "word": 18,
+      "branch": "blind",
+      "elapsed_ns": 108891893
+    },
+    {
+      "word": 19,
+      "branch": "blind",
+      "elapsed_ns": 150814441
+    },
+    {
+      "word": 20,
+      "branch": "blind",
+      "elapsed_ns": 107160141
+    },
+    {
+      "word": 21,
+      "branch": "blind",
+      "elapsed_ns": 169809700
+    },
+    {
+      "word": 22,
+      "branch": "blind",
+      "elapsed_ns": 113899777
+    },
+    {
+      "word": 23,
+      "branch": "blind",
+      "elapsed_ns": 154300116
+    },
+    {
+      "word": 24,
+      "branch": "blind",
+      "elapsed_ns": 111790750
+    },
+    {
+      "word": 25,
+      "branch": "blind",
+      "elapsed_ns": 157079960
+    },
+    {
+      "word": 26,
+      "branch": "blind",
+      "elapsed_ns": 112774811
+    },
+    {
+      "word": 27,
+      "branch": "blind",
+      "elapsed_ns": 154135198
+    },
+    {
+      "word": 28,
+      "branch": "blind",
+      "elapsed_ns": 111057958
+    },
+    {
+      "word": 29,
+      "branch": "blind",
+      "elapsed_ns": 159286110
+    },
+    {
+      "word": 30,
+      "branch": "blind",
+      "elapsed_ns": 113684034
+    },
+    {
+      "word": 31,
+      "branch": "blind",
+      "elapsed_ns": 155715126
+    },
+    {
+      "word": 32,
+      "branch": "observed",
+      "elapsed_ns": 297910692
+    }
+  ],
+  "full_packet_intake_counts": [],
+  "terminal_summary": [],
+  "refusal_line_count": 2,
+  "forecast_ns": [
+    40000000000,
+    120000000000
+  ],
+  "fixed_deadline_ms": 300000,
+  "resource_scope": "B_Theta and exact-bit admission are diagnostic unbounded-native ceilings, not proposed continual/finite sizing policy; actual256 supplied ticks and finite2-Word/4-tick prospective origin, one process8GiB and300s deadline. Source/finite-E/selector correctness guards unchanged. Exact bit/state growth is observed before adoption."
+}

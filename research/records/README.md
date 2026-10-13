@@ -7,6 +7,11 @@ They are reading paths, not phases or an inventory of every file. The
 [the rebuild](../../docs/plans/THE_REBUILD.md) and the [current state](../../CONSTRUCTION_STATE.md)
 give the overall object and active operation.
 
+The October 13 [contact wave-codec continuation](2026-10-13_THE_CONTACT_CODECS_GRAIN_IS_CARRIED_THROUGH_ITS_WAVE_DECODER.md)
+recovers the actual wave/solved/state decoders, signed present feedback, prospective canonical
+return and independent intake. Its mapped pressure/bootstrap controls are a boundary witness;
+the broader partial-World/action/probe loop uses the existing common owners.
+
 Records are dated history. Many name code retired at the September 24 reset; that code is in
 history at [`13f8c734`](https://github.com/brandonrdug/holonics/tree/13f8c734), and a record's
 law is ported from there only when a rebuild step needs it. Record titles keep their original

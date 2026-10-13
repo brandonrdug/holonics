@@ -267,6 +267,57 @@ impl Resident {
         self.held_contact_variation.as_ref()
     }
 
+    /// Declare a new prospective response without replacing the continuing recorded medium.
+    /// The caller explicitly ended any earlier differential future. Zero initial columns bind
+    /// the present canonical configuration, not its old history or the rounded opened point.
+    pub fn begin_recorded_contact_translation_scope(
+        &mut self,
+        budget: crate::hnn::word::variation::VariationBudget,
+    ) -> Result<crate::hnn::word::variation::VariationReading, HnnError> {
+        self.admit_recorded_contact_current()?;
+        if self.opens != Opens::OnMotion || !self.pending.is_empty() || !self.staged.is_empty()
+            || self.held_contact_variation.is_some()
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "a new recorded response requires an explicitly absent prior differential and no outstanding returns",
+            });
+        }
+        let carry = self.carried.as_ref().ok_or(HnnError::Unadmitted {
+            reason: "a new recorded response uses the present canonical physical point",
+        })?;
+        let recording = self.recording.as_ref().ok_or(HnnError::Unadmitted {
+            reason: "a new recorded response preserves an already bound recording",
+        })?;
+        let source_value = self.recorded_continuation_source()?;
+        let source = match self.recorded_source.as_ref() {
+            Some(super::ingress::RecordedSourceBinding::PresentArc { moment, current })
+                if current == &self.current => moment.clone(),
+            Some(super::ingress::RecordedSourceBinding::EnteredId { current, .. })
+                if current == &self.current => Arc::new(source_value.clone()),
+            _ => return Err(HnnError::Unadmitted {
+                reason: "a new recorded response keeps its actual present or entered source frame",
+            }),
+        };
+        let mut charts = self.charts.clone();
+        let mut prepared = self.prepared_recorded.clone();
+        let (word, receipt) = Word::continue_source_received_recorded_prepared(
+            &self.field, &self.constitution, &self.current, source, &mut charts,
+            carry, recording, &mut prepared,
+        )?;
+        if &receipt.canonical != carry || &receipt.recording != recording {
+            return Err(HnnError::Unadmitted {
+                reason: "a prospective response declaration preserves canonical carry and recording without imposition",
+            });
+        }
+        let next = crate::hnn::word::variation::HeldContactVariation::begin_on_canonical_word(
+            &word, carry, budget,
+            crate::hnn::word::variation::ContactVariationAction::RealizedFactorTranslation,
+        )?;
+        let reading = next.reading().clone();
+        self.held_contact_variation = Some(next);
+        Ok(reading)
+    }
+
     /// Admit one finite differential grain on the actual recorded continuation point. The
     /// temporary zero-tick Word validates its canonical source/carry/recording opening using
     /// cloned chart owners; only the held contemporary J is published after all checks pass.
@@ -274,6 +325,46 @@ impl Resident {
         &mut self,
         grain: Rat,
         envelopes: Vec<EndChange>,
+    ) -> Result<crate::hnn::word::variation::VariationReading, HnnError> {
+        self.declare_finite_contact_error_with(grain, |_, _, _| Ok(envelopes))
+    }
+
+    /// A full shaped error box in the actual native state/raw-parameter reference units.
+    /// `radius * state_quantum_i / raw_unit_j` is its component bound; the independently
+    /// declared differential grain remains the codec mesh. This is an admitted error domain,
+    /// not a forecast, amplitude bound or promise that future material actions fit it.
+    pub fn declare_finite_contact_error_box(
+        &mut self, grain: Rat, radius: Rat,
+    ) -> Result<crate::hnn::word::variation::VariationReading, HnnError> {
+        if !radius.is_positive() {
+            return Err(HnnError::Unadmitted {
+                reason: "a finite native error box declares a positive reference-unit radius",
+            });
+        }
+        self.declare_finite_contact_error_with(grain, |word, state_units, raw_units| {
+            let shape = word.reception_end()?.change;
+            let recorded = word.recording_carry()?.ring();
+            raw_units.iter().map(|raw_unit| {
+                let mut envelope = shape.clone();
+                for (value, unit) in envelope.storage.iter_mut()
+                    .chain(envelope.arrivals.iter_mut().flatten())
+                    .chain(envelope.states.iter_mut().flatten())
+                    .chain(envelope.resonators.iter_mut().flatten().flatten()).flatten()
+                    .zip(state_units)
+                {
+                    *value = &radius * unit / raw_unit;
+                }
+                if let Some(state) = &mut envelope.resonators[recorded] {
+                    for value in state.iter_mut().flatten() { *value = Rat::zero(); }
+                }
+                Ok(envelope)
+            }).collect()
+        })
+    }
+
+    fn declare_finite_contact_error_with(
+        &mut self, grain: Rat,
+        envelopes: impl FnOnce(&Word<'_>, &[Rat], &[Rat]) -> Result<Vec<EndChange>, HnnError>,
     ) -> Result<crate::hnn::word::variation::VariationReading, HnnError> {
         self.admit_recorded_contact_current()?;
         if self.opens != Opens::OnMotion || !self.pending.is_empty() || !self.staged.is_empty() {
@@ -331,6 +422,7 @@ impl Resident {
             });
         }
         let (state_quantum, raw_basis_units) = held.finite_error_reference_units(&word)?;
+        let envelopes = envelopes(&word, &state_quantum, &raw_basis_units)?;
         let next = held.clone().with_finite_error_future(
             &word,
             state_quantum,

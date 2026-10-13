@@ -7,6 +7,14 @@
 //! material point. The continuing consumer binds the reached sum to the source-owned ContactCut
 //! and rebases under its explicitly declared realized-factor-translation action. It claims no
 //! learner-policy derivative or finite decrease of the historical comparison.
+//!
+//! The contact forcing freezes its implicit constitutive defect at the actually
+//! rounded midpoint. With `e = rho_before - rho_after` and `zeta = Xhat*r + e`,
+//! this is `Xhat*(dr - dM*zeta)`. Freezing OUTPUT error instead would require
+//! `Xhat*(dr - dM*(zeta-e))`; the difference `Xhat*dM*e` is not suppressed or
+//! claimed zero. Continuing primal solve feedback therefore grants no derivative
+//! of the quantized/error-feedback recurrence. Returned conditional scope names
+//! this existing point law, including on zero-radius representations.
 
 use super::continuation::ContactCut;
 use super::*;
@@ -264,8 +272,9 @@ fn dual_scales(ops: &Operands, shape: &EndChange) -> Vec<Rat> {
         scales.extend(vec![integer(1); from.len() + to.len()]);
     }
     for ([u, w], contact) in shape.states.iter().zip(ops.contacts()) {
-        scales.extend(vec![ops.step() * contact.conductance(); u.len()]);
-        scales.extend(vec![contact.conductance().clone(); w.len()]);
+        let [_, u_scale, w_scale] = contact.wave_scales(ops.step());
+        scales.extend(vec![u_scale; u.len()]);
+        scales.extend(vec![w_scale; w.len()]);
     }
     // Every declared loaded state keeps its place in the order; one with no loaded law reads zero.
     for (g, state) in shape.resonators.iter().enumerate() {
@@ -300,6 +309,21 @@ pub(super) fn admit(ops: &Operands) -> Result<(), HnnError> {
             "the held contact variation requires a linear tick: a saturating resonator supplies its own tangent",
         );
     }
+    Ok(())
+}
+
+/// Common first-scope source-ingress admission, required even with no differential future.
+/// Optional J transport cannot widen the physical frame/operator law of this boundary.
+pub(crate) fn admit_recorded_source_coefficients(before: &Operands, after: &Operands)
+    -> Result<(), HnnError>
+{
+    if !rebase::same_executed_coefficients(before, after)?
+        || after.resonators().iter().flatten().any(|r|
+            r.material().pump().is_some() || r.schedule().is_some())
+    {
+        return refuse("native source ingress preserves its actual unpumped executed coefficients and frame with or without a response scope");
+    }
+    admit(before)?;
     Ok(())
 }
 
@@ -363,6 +387,32 @@ impl HeldContactVariation {
         let carry = word.reception_end()?;
         let mut held =
             Self::begin_on_operands(word.field, theta, Some(&carry), budget, word.operands())?;
+        held.action = action;
+        held.read_bits()?;
+        Ok(held)
+    }
+
+    /// A new prospective domain at the retained canonical configuration, using the actual
+    /// zero-tick recorded opener only as its coefficient/phase authority. The opening's rounded
+    /// representative is not the initial point. This asserts no derivative of an earlier passage
+    /// and no fixed-momentum derivative: initial configuration columns are exactly zero.
+    pub(crate) fn begin_on_canonical_word(
+        word: &Word<'_>,
+        canonical: &ReceptionCarry,
+        budget: VariationBudget,
+        action: ContactVariationAction,
+    ) -> Result<Self, HnnError> {
+        if word.ticks() != 0 || word.is_ended() || word.opened_at() != canonical.ticks
+            || word.recording.is_none() || word.opened_on.is_some()
+        {
+            return refuse("a prospective recorded response starts at its actual zero-tick canonical crossing");
+        }
+        let (theta, current, _, _) = word.native_source.as_ref().ok_or(HnnError::Unadmitted {
+            reason: "a prospective recorded response uses its actual source/material producer",
+        })?;
+        word.recorded_source_operand()?.admit(word.field, theta, current,
+            &word.recording_carry()?, canonical)?;
+        let mut held = Self::begin_on_operands(word.field, theta, Some(canonical), budget, word.operands())?;
         held.action = action;
         held.read_bits()?;
         Ok(held)
@@ -493,6 +543,11 @@ impl HeldContactVariation {
     }
     pub fn linearization(&self) -> ContactLinearization {
         self.linearization
+    }
+
+    /// The actual retained opt-in error domain; absence is exact representation.
+    pub fn finite_error_future(&self) -> Option<&FiniteContactErrorFuture> {
+        self.finite_error_future.as_ref()
     }
 
     pub(crate) fn finite_error_reference_units(
@@ -1550,7 +1605,7 @@ impl Word<'_> {
 }
 
 #[cfg(test)]
-mod recorded_lattice_tests {
+pub(super) mod recorded_lattice_tests {
     use super::*;
     use crate::hnn::constitution::CAMPAIGN_ONE_BUDGET;
     use crate::hnn::ring::ResonatorMaterial;
@@ -1558,7 +1613,7 @@ mod recorded_lattice_tests {
     use crate::ratio::rat;
     use std::sync::Arc;
 
-    pub(super) fn fixture() -> (Field, Constitution, Current) {
+    pub(in crate::hnn::word) fn fixture() -> (Field, Constitution, Current) {
         let (field, theta, current) = gain::tests::fixture();
         let width = field.ring(0).width();
         let identity = ExactRatMatrix::identity(width).unwrap();
@@ -1578,7 +1633,7 @@ mod recorded_lattice_tests {
         (field, theta, current)
     }
 
-    pub(super) fn word<'a>(field: &'a Field, theta: &Constitution, current: &Current) -> Word<'a> {
+    pub(in crate::hnn::word) fn word<'a>(field: &'a Field, theta: &Constitution, current: &Current) -> Word<'a> {
         let ops = Operands::at_cut(field, theta, current).unwrap();
         let storage = EndChange::rest(field, &ops).storage;
         let mut word = Word::on_operands(field, ops, storage).unwrap();

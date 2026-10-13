@@ -1,0 +1,6 @@
+Sanitized structural excerpt; all component/feature/code/phase/trace/input rows omitted.
+Original full-log SHA256 b19b64c9dbaec692a3851f19580ed4bca69b2163cdd4aa08b2c4c2ae66b86748; bytes 5492.
+stage ["cargo", "test", "-p", "holonics", "--lib", "feedback::tests", "--", "--nocapture", "--test-threads=4"]
+error[E0603]: module `recorded_lattice_tests` is private
+error[E0603]: module `recorded_lattice_tests` is private
+error: could not compile `holonics` (lib test) due to 2 previous errors; 11 warnings emitted

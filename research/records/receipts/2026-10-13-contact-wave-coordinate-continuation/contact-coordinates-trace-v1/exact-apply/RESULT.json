@@ -1,0 +1,700 @@
+{
+  "arm": "exact-apply",
+  "native_exit": 0,
+  "native_wall_ns": 15004001341,
+  "peak_group_bytes": 210755584,
+  "native_children_maxrss_KiB": 200052,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "source_unchanged": true,
+  "binary_sha256": "d5ca9fbc338e27ee50d890a72277ec3f3661bf1b564dc5773d722f5c9d46bd12",
+  "log_sha256": "9ab98f5e0737fd9147debdabe3eb004173244ebadd2e12fd19cd821410a9a93f",
+  "resource_sha256": "1050cedd0645b97ce00048944f745496cc1c537a76fdf4e3d54bfe3ad4fc4f8c",
+  "completed_word_count": 128,
+  "word_time_series": [
+    {
+      "word": 1,
+      "branch": "blind",
+      "elapsed_ns": 75348247
+    },
+    {
+      "word": 2,
+      "branch": "blind",
+      "elapsed_ns": 70629780
+    },
+    {
+      "word": 3,
+      "branch": "blind",
+      "elapsed_ns": 68728129
+    },
+    {
+      "word": 4,
+      "branch": "blind",
+      "elapsed_ns": 70701164
+    },
+    {
+      "word": 5,
+      "branch": "blind",
+      "elapsed_ns": 71921359
+    },
+    {
+      "word": 6,
+      "branch": "blind",
+      "elapsed_ns": 72661686
+    },
+    {
+      "word": 7,
+      "branch": "blind",
+      "elapsed_ns": 69428360
+    },
+    {
+      "word": 8,
+      "branch": "blind",
+      "elapsed_ns": 73508803
+    },
+    {
+      "word": 9,
+      "branch": "blind",
+      "elapsed_ns": 73650748
+    },
+    {
+      "word": 10,
+      "branch": "blind",
+      "elapsed_ns": 72226842
+    },
+    {
+      "word": 11,
+      "branch": "blind",
+      "elapsed_ns": 68869073
+    },
+    {
+      "word": 12,
+      "branch": "blind",
+      "elapsed_ns": 64425741
+    },
+    {
+      "word": 13,
+      "branch": "blind",
+      "elapsed_ns": 64502555
+    },
+    {
+      "word": 14,
+      "branch": "blind",
+      "elapsed_ns": 64339830
+    },
+    {
+      "word": 15,
+      "branch": "blind",
+      "elapsed_ns": 68514289
+    },
+    {
+      "word": 16,
+      "branch": "blind",
+      "elapsed_ns": 64663236
+    },
+    {
+      "word": 17,
+      "branch": "blind",
+      "elapsed_ns": 65194010
+    },
+    {
+      "word": 18,
+      "branch": "blind",
+      "elapsed_ns": 73084288
+    },
+    {
+      "word": 19,
+      "branch": "blind",
+      "elapsed_ns": 69418332
+    },
+    {
+      "word": 20,
+      "branch": "blind",
+      "elapsed_ns": 84287559
+    },
+    {
+      "word": 21,
+      "branch": "blind",
+      "elapsed_ns": 70607077
+    },
+    {
+      "word": 22,
+      "branch": "blind",
+      "elapsed_ns": 79473614
+    },
+    {
+      "word": 23,
+      "branch": "blind",
+      "elapsed_ns": 70016352
+    },
+    {
+      "word": 24,
+      "branch": "blind",
+      "elapsed_ns": 85343808
+    },
+    {
+      "word": 25,
+      "branch": "blind",
+      "elapsed_ns": 69875057
+    },
+    {
+      "word": 26,
+      "branch": "blind",
+      "elapsed_ns": 82539165
+    },
+    {
+      "word": 27,
+      "branch": "blind",
+      "elapsed_ns": 73077424
+    },
+    {
+      "word": 28,
+      "branch": "blind",
+      "elapsed_ns": 89606120
+    },
+    {
+      "word": 29,
+      "branch": "blind",
+      "elapsed_ns": 74085763
+    },
+    {
+      "word": 30,
+      "branch": "blind",
+      "elapsed_ns": 85845918
+    },
+    {
+      "word": 31,
+      "branch": "blind",
+      "elapsed_ns": 71520137
+    },
+    {
+      "word": 32,
+      "branch": "observed",
+      "elapsed_ns": 634610834
+    },
+    {
+      "word": 33,
+      "branch": "blind",
+      "elapsed_ns": 82974721
+    },
+    {
+      "word": 34,
+      "branch": "blind",
+      "elapsed_ns": 88571723
+    },
+    {
+      "word": 35,
+      "branch": "blind",
+      "elapsed_ns": 72431385
+    },
+    {
+      "word": 36,
+      "branch": "blind",
+      "elapsed_ns": 91618770
+    },
+    {
+      "word": 37,
+      "branch": "blind",
+      "elapsed_ns": 72429661
+    },
+    {
+      "word": 38,
+      "branch": "blind",
+      "elapsed_ns": 93544246
+    },
+    {
+      "word": 39,
+      "branch": "blind",
+      "elapsed_ns": 77750276
+    },
+    {
+      "word": 40,
+      "branch": "blind",
+      "elapsed_ns": 99074253
+    },
+    {
+      "word": 41,
+      "branch": "blind",
+      "elapsed_ns": 77237826
+    },
+    {
+      "word": 42,
+      "branch": "blind",
+      "elapsed_ns": 99809911
+    },
+    {
+      "word": 43,
+      "branch": "blind",
+      "elapsed_ns": 80910896
+    },
+    {
+      "word": 44,
+      "branch": "blind",
+      "elapsed_ns": 89903308
+    },
+    {
+      "word": 45,
+      "branch": "blind",
+      "elapsed_ns": 74639500
+    },
+    {
+      "word": 46,
+      "branch": "blind",
+      "elapsed_ns": 96655132
+    },
+    {
+      "word": 47,
+      "branch": "blind",
+      "elapsed_ns": 80763700
+    },
+    {
+      "word": 48,
+      "branch": "blind",
+      "elapsed_ns": 101659525
+    },
+    {
+      "word": 49,
+      "branch": "blind",
+      "elapsed_ns": 78521480
+    },
+    {
+      "word": 50,
+      "branch": "blind",
+      "elapsed_ns": 95332194
+    },
+    {
+      "word": 51,
+      "branch": "blind",
+      "elapsed_ns": 77827230
+    },
+    {
+      "word": 52,
+      "branch": "blind",
+      "elapsed_ns": 94634718
+    },
+    {
+      "word": 53,
+      "branch": "blind",
+      "elapsed_ns": 73236843
+    },
+    {
+      "word": 54,
+      "branch": "blind",
+      "elapsed_ns": 89316678
+    },
+    {
+      "word": 55,
+      "branch": "blind",
+      "elapsed_ns": 72343771
+    },
+    {
+      "word": 56,
+      "branch": "blind",
+      "elapsed_ns": 87183443
+    },
+    {
+      "word": 57,
+      "branch": "blind",
+      "elapsed_ns": 75321748
+    },
+    {
+      "word": 58,
+      "branch": "blind",
+      "elapsed_ns": 90959345
+    },
+    {
+      "word": 59,
+      "branch": "blind",
+      "elapsed_ns": 73198541
+    },
+    {
+      "word": 60,
+      "branch": "blind",
+      "elapsed_ns": 87317494
+    },
+    {
+      "word": 61,
+      "branch": "blind",
+      "elapsed_ns": 74706856
+    },
+    {
+      "word": 62,
+      "branch": "blind",
+      "elapsed_ns": 85299105
+    },
+    {
+      "word": 63,
+      "branch": "blind",
+      "elapsed_ns": 71315304
+    },
+    {
+      "word": 64,
+      "branch": "observed",
+      "elapsed_ns": 655987930
+    },
+    {
+      "word": 65,
+      "branch": "blind",
+      "elapsed_ns": 85983406
+    },
+    {
+      "word": 66,
+      "branch": "blind",
+      "elapsed_ns": 94313156
+    },
+    {
+      "word": 67,
+      "branch": "blind",
+      "elapsed_ns": 73193031
+    },
+    {
+      "word": 68,
+      "branch": "blind",
+      "elapsed_ns": 91318368
+    },
+    {
+      "word": 69,
+      "branch": "blind",
+      "elapsed_ns": 81588044
+    },
+    {
+      "word": 70,
+      "branch": "blind",
+      "elapsed_ns": 100607334
+    },
+    {
+      "word": 71,
+      "branch": "blind",
+      "elapsed_ns": 73904724
+    },
+    {
+      "word": 72,
+      "branch": "blind",
+      "elapsed_ns": 92567838
+    },
+    {
+      "word": 73,
+      "branch": "blind",
+      "elapsed_ns": 74320272
+    },
+    {
+      "word": 74,
+      "branch": "blind",
+      "elapsed_ns": 89869624
+    },
+    {
+      "word": 75,
+      "branch": "blind",
+      "elapsed_ns": 74144884
+    },
+    {
+      "word": 76,
+      "branch": "blind",
+      "elapsed_ns": 90801600
+    },
+    {
+      "word": 77,
+      "branch": "blind",
+      "elapsed_ns": 76847506
+    },
+    {
+      "word": 78,
+      "branch": "blind",
+      "elapsed_ns": 93377834
+    },
+    {
+      "word": 79,
+      "branch": "blind",
+      "elapsed_ns": 72911674
+    },
+    {
+      "word": 80,
+      "branch": "blind",
+      "elapsed_ns": 85129656
+    },
+    {
+      "word": 81,
+      "branch": "blind",
+      "elapsed_ns": 72993067
+    },
+    {
+      "word": 82,
+      "branch": "blind",
+      "elapsed_ns": 85261053
+    },
+    {
+      "word": 83,
+      "branch": "blind",
+      "elapsed_ns": 72648281
+    },
+    {
+      "word": 84,
+      "branch": "blind",
+      "elapsed_ns": 85905039
+    },
+    {
+      "word": 85,
+      "branch": "blind",
+      "elapsed_ns": 82594568
+    },
+    {
+      "word": 86,
+      "branch": "blind",
+      "elapsed_ns": 90664893
+    },
+    {
+      "word": 87,
+      "branch": "blind",
+      "elapsed_ns": 74439585
+    },
+    {
+      "word": 88,
+      "branch": "blind",
+      "elapsed_ns": 89135529
+    },
+    {
+      "word": 89,
+      "branch": "blind",
+      "elapsed_ns": 75397139
+    },
+    {
+      "word": 90,
+      "branch": "blind",
+      "elapsed_ns": 85219194
+    },
+    {
+      "word": 91,
+      "branch": "blind",
+      "elapsed_ns": 77758391
+    },
+    {
+      "word": 92,
+      "branch": "blind",
+      "elapsed_ns": 93528907
+    },
+    {
+      "word": 93,
+      "branch": "blind",
+      "elapsed_ns": 83223928
+    },
+    {
+      "word": 94,
+      "branch": "blind",
+      "elapsed_ns": 93379197
+    },
+    {
+      "word": 95,
+      "branch": "blind",
+      "elapsed_ns": 82385187
+    },
+    {
+      "word": 96,
+      "branch": "observed",
+      "elapsed_ns": 687212709
+    },
+    {
+      "word": 97,
+      "branch": "blind",
+      "elapsed_ns": 93891466
+    },
+    {
+      "word": 98,
+      "branch": "blind",
+      "elapsed_ns": 102037453
+    },
+    {
+      "word": 99,
+      "branch": "blind",
+      "elapsed_ns": 82077190
+    },
+    {
+      "word": 100,
+      "branch": "blind",
+      "elapsed_ns": 91711323
+    },
+    {
+      "word": 101,
+      "branch": "blind",
+      "elapsed_ns": 80992769
+    },
+    {
+      "word": 102,
+      "branch": "blind",
+      "elapsed_ns": 91526016
+    },
+    {
+      "word": 103,
+      "branch": "blind",
+      "elapsed_ns": 80902059
+    },
+    {
+      "word": 104,
+      "branch": "blind",
+      "elapsed_ns": 90161531
+    },
+    {
+      "word": 105,
+      "branch": "blind",
+      "elapsed_ns": 75367132
+    },
+    {
+      "word": 106,
+      "branch": "blind",
+      "elapsed_ns": 87697687
+    },
+    {
+      "word": 107,
+      "branch": "blind",
+      "elapsed_ns": 81153199
+    },
+    {
+      "word": 108,
+      "branch": "blind",
+      "elapsed_ns": 90081932
+    },
+    {
+      "word": 109,
+      "branch": "blind",
+      "elapsed_ns": 74662223
+    },
+    {
+      "word": 110,
+      "branch": "blind",
+      "elapsed_ns": 84585518
+    },
+    {
+      "word": 111,
+      "branch": "blind",
+      "elapsed_ns": 74589366
+    },
+    {
+      "word": 112,
+      "branch": "blind",
+      "elapsed_ns": 88862257
+    },
+    {
+      "word": 113,
+      "branch": "blind",
+      "elapsed_ns": 79897387
+    },
+    {
+      "word": 114,
+      "branch": "blind",
+      "elapsed_ns": 87945080
+    },
+    {
+      "word": 115,
+      "branch": "blind",
+      "elapsed_ns": 76583250
+    },
+    {
+      "word": 116,
+      "branch": "blind",
+      "elapsed_ns": 86004144
+    },
+    {
+      "word": 117,
+      "branch": "blind",
+      "elapsed_ns": 78463782
+    },
+    {
+      "word": 118,
+      "branch": "blind",
+      "elapsed_ns": 97554868
+    },
+    {
+      "word": 119,
+      "branch": "blind",
+      "elapsed_ns": 77133691
+    },
+    {
+      "word": 120,
+      "branch": "blind",
+      "elapsed_ns": 89348458
+    },
+    {
+      "word": 121,
+      "branch": "blind",
+      "elapsed_ns": 78927301
+    },
+    {
+      "word": 122,
+      "branch": "blind",
+      "elapsed_ns": 87210705
+    },
+    {
+      "word": 123,
+      "branch": "blind",
+      "elapsed_ns": 79512125
+    },
+    {
+      "word": 124,
+      "branch": "blind",
+      "elapsed_ns": 89904839
+    },
+    {
+      "word": 125,
+      "branch": "blind",
+      "elapsed_ns": 76054490
+    },
+    {
+      "word": 126,
+      "branch": "blind",
+      "elapsed_ns": 92581853
+    },
+    {
+      "word": 127,
+      "branch": "blind",
+      "elapsed_ns": 82681591
+    },
+    {
+      "word": 128,
+      "branch": "observed",
+      "elapsed_ns": 248724558
+    }
+  ],
+  "full_packet_intake_counts": [
+    [
+      11,
+      11
+    ],
+    [
+      10,
+      10
+    ],
+    [
+      26,
+      26
+    ]
+  ],
+  "terminal_summary": [
+    "intake complete: 256 supplied pressure ticks, 128 declared full Words including 0 free-termination Words; material comparisons issued 3, refused 0, landed 3; receiving-map moves 3, contact-factor moves 0; constitution commit 3; state bits 1282876; 14626 ms",
+    "campaign response work: ended 25152 plus current 704; ended operator basis images 20160 plus current 320; full wall_ns 14626222601 including prospective origin/finite installation"
+  ],
+  "incomplete": null,
+  "unit_overruns": [
+    {
+      "word": 32,
+      "branch": "observed",
+      "elapsed_ns": 634610834
+    },
+    {
+      "word": 64,
+      "branch": "observed",
+      "elapsed_ns": 655987930
+    },
+    {
+      "word": 96,
+      "branch": "observed",
+      "elapsed_ns": 687212709
+    }
+  ],
+  "native_outside_word_ns": 2687365667,
+  "forecast_ns": [
+    0,
+    66171197398
+  ],
+  "fixed_deadline_ms": 300000,
+  "resource_scope": "SAME solved native operator/h/G/wavegrain1/2048/input4x64/whole47teacher/clock/recording; normalized primal contact solve/u/w meshes derived from existing decoders. Read-only full-hop diagnostic. Explicit FrozenImplicitConstitutiveDefect conditional material scope. Other residual families retain ordinary release scope. Actual feature/material effect under test, no defaultcapacity/usefultranscription/wholephysicalrepartition/device grade.",
+  "total_boundary": "through postflight406source,log/resource hashes and result calculation; final receipt emission/notification excluded",
+  "total_wall_ns": 15038570766
+}

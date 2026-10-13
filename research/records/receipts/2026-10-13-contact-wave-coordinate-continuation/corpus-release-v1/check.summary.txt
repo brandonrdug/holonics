@@ -1,0 +1,4 @@
+Sanitized structural excerpt; all component/feature/code/phase/trace/input rows omitted.
+Original full-log SHA256 1ad78edab40f3929e1b097fdab0cb60a5bf613e8490c647ce9189975f49bcf10; bytes 6567.
+stage ["cargo", "build", "--release", "-p", "holonics", "--example", "athena_corpus"]
+    Finished `release` profile [optimized] target(s) in 1m 02s

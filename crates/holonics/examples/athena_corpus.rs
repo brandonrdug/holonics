@@ -15,12 +15,26 @@
 //! declared initialization; they are neither compulsory nor observed target truth. The default
 //! fresh zero-R founding is a correctness diagnostic, not a ban on initialization.
 //!
+//! Optional `response_scope_words` declares the finite prospective differential domain in actual
+//! native Words, independently of target/prediction. Ending it preserves the complete physical
+//! medium and source; the next response has a new zero-column canonical origin. Optional paired
+//! `differential_grain` and `differential_radius` install the existing finite codec once per scope;
+//! radius is in actual native state/raw-parameter reference units, not an amplitude bound.
+//! Optional `material_returns=observe` reads the SAME produced faces/ratio at the declared
+//! receiver frame, returns no material covector, and still attempts every valid training packet
+//! intake. It is the matched native observation control. `score` held counterparts stay exterior:
+//! they may read actual pressure/free Word faces but never answer a native material comparison or
+//! enter a source moment. Their packet extent is a supervised horizon, not autonomous length.
+//! Exact N/D remains default. The first fresh recorded Word necessarily binds its native source
+//! before this public point installer can run, so that Word retains its exact response.
+//!
 //! Arrival lines are explicitly ordered and recording-clock-relative (not a privileged common
 //! clock, inferred transcript timing or phoneme alignment):
 //!
 //! ```text
 //! pressure<TAB>source-id<TAB>train|held<TAB>recording-tick<TAB>s16le-path<TAB>sample-offset<TAB>sample-count
 //! text<TAB>source-id<TAB>train<TAB>recording-tick<TAB>comma-separated-boundary-labels<TAB>comma-separated-comparison-flags[<TAB>prefix]
+//! score<TAB>source-id<TAB>held<TAB>recording-tick<TAB>comma-separated-boundary-labels<TAB>comma-separated-comparison-flags
 //! source<TAB>source-id<TAB>train<TAB>recording-tick<TAB>comma-separated-boundary-labels<TAB>observed|authored|inherited
 //! ```
 //!
@@ -82,7 +96,7 @@ use holonics::hnn::field::{ContactDeclaration, CribDeclaration, PassageCompositi
 use holonics::hnn::physical::PhysicalReceiver;
 use holonics::hnn::physical::contact::{ContactCommunication, RecordedRegionAnswer, RecordedRegionBoundary};
 use holonics::hnn::port::MomentId;
-use holonics::hnn::ratio::PacketPhaseCursor;
+use holonics::hnn::ratio::{HolonRatio, PacketPhaseCursor};
 use holonics::hnn::propagation::Operands;
 use holonics::hnn::reference::{RecordingDeclaration, Reference};
 use holonics::hnn::ring::ResonatorMaterial;
@@ -92,7 +106,7 @@ use holonics::hnn::{Constitution, Current, Field, FieldDeclaration, HnnError, Ri
 use holonics::ratio::linear::ExactRatMatrix;
 use holonics::ratio::Rat;
 use num_bigint::BigInt;
-use num_traits::Zero;
+use num_traits::{Signed, Zero};
 
 fn invalid(message: impl Into<String>) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message.into())
@@ -176,6 +190,59 @@ impl Declaration {
     }
 }
 
+/// Explicit differential disposition, separate from physical/source continuation and labels.
+/// A scope boundary ends only its declared prospective parameter response. All actual material,
+/// encoding/current, source and recording remain; the next origin asserts no earlier gradient.
+struct ResponseScope {
+    words: Option<usize>,
+    finite: Option<(Rat, Rat)>,
+    installed: bool,
+    ended_column_ticks: usize,
+    ended_basis_images: usize,
+}
+
+impl ResponseScope {
+    fn read(declaration: &mut Declaration) -> Result<Self, Box<dyn Error>> {
+        let words = declaration.0.remove("response_scope_words").map(|n| n.parse::<usize>()).transpose()?;
+        if words == Some(0) { return Err(invalid("response_scope_words is positive").into()); }
+        let grain = declaration.0.remove("differential_grain").map(|x| x.parse::<Rat>()).transpose()?;
+        let radius = declaration.0.remove("differential_radius").map(|x| x.parse::<Rat>()).transpose()?;
+        let finite = match (grain, radius) {
+            (None, None) => None,
+            (Some(g), Some(r)) if g.is_positive() && r.is_positive() => Some((g,r)),
+            _ => return Err(invalid("a finite response declares both positive differential_grain and differential_radius in native reference units").into()),
+        };
+        Ok(Self { words, finite, installed: false, ended_column_ticks: 0, ended_basis_images: 0 })
+    }
+
+    fn prepare(&mut self, medium: &mut PhysicalReceiver<'_>, budget: VariationBudget)
+        -> Result<(), HnnError>
+    {
+        if self.words.is_some_and(|maximum| medium.resident().held_contact_variation()
+            .is_some_and(|held| held.reading().words >= maximum))
+        {
+            let old = medium.resident().held_contact_variation().expect("the declared scope exists").reading();
+            let work = self.ended_column_ticks.checked_add(old.column_ticks).ok_or(HnnError::CountOverflow)?;
+            let images = self.ended_basis_images.checked_add(old.operator_basis_evaluations).ok_or(HnnError::CountOverflow)?;
+            let ended = medium.end_held_contact_variation().expect("the declared scope exists");
+            self.ended_column_ticks = work;
+            self.ended_basis_images = images;
+            println!("explicit response scope ended: {ended:?}; physical/source/recording retained; no return through this ended parameter future");
+            self.installed = false;
+            let started = medium.begin_recorded_contact_translation_scope(budget)?;
+            println!("new prospective canonical response origin: {started:?}; fixed configuration, not fixed momentum or historical derivative");
+        }
+        if !self.installed && medium.resident().held_contact_variation().is_some()
+            && let Some((grain, radius)) = &self.finite
+        {
+            let reading = medium.declare_finite_contact_error_box(grain.clone(), radius.clone())?;
+            println!("finite response installed once: grain {grain}; native-reference error radius {radius}; {reading:?}; radius-only domain, no amplitude or indefinite capacity promise");
+            self.installed = true;
+        }
+        Ok(())
+    }
+}
+
 /// Exterior PCM input. Partial bytes and completed unreturned amplitudes survive an I/O refusal,
 /// so the ExactChunkSource error contract does not lose an already fetched prefix.
 struct Pcm {
@@ -245,6 +312,8 @@ struct DeliveredPacket {
     requested: Vec<bool>,
     prefix: bool,
     refusal: Option<RequestRefusal>,
+    material_return: bool,
+    intake: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -256,13 +325,16 @@ enum RequestRefusal {
 fn counterpart(
     line: &str,
     source: &str,
+    role: &str,
+    material_returns: bool,
     ended_at: usize,
     field: &Field,
     entrance: &DrivenEntrance,
     aperture: usize,
 ) -> Result<DeliveredPacket, Box<dyn Error>> {
     let fields: Vec<&str> = line.split('\t').collect();
-    if !matches!(fields.len(), 6 | 7) || fields[0] != "text" || fields[1] != source || fields[2] != "train"
+    if !matches!(fields.len(), 6 | 7) || fields[0] != (if role == "held" { "score" } else { "text" })
+        || fields[1] != source || fields[2] != role
         || fields[3].parse::<usize>()? != ended_at
     {
         return Err(invalid("text counterpart must name its actual pressure pair and ended recording clock").into());
@@ -301,7 +373,8 @@ fn counterpart(
     }
     let mut requested = vec![false; packet_length];
     if refusal.is_none() { requested[..expected].copy_from_slice(&compared); }
-    Ok(DeliveredPacket { packet, requested, prefix, refusal })
+    Ok(DeliveredPacket { packet, requested, prefix, refusal,
+        material_return: material_returns && role == "train", intake: role == "train" })
 }
 
 fn answer_region<'f>(
@@ -327,6 +400,15 @@ fn answer_region<'f>(
         });
     }
     if selected == 0 { return Ok(None); }
+    region.admit_receiver_frame(field, frame, receiver)?;
+    let reading = HolonRatio::compare_region(boundary.boundary().faces()?, &region, &mask)?;
+    for (station, phase) in reading.stations().iter().zip(reading.phases()) {
+        println!("actual receiving comparison at tick {} station {}: code interval {:?}; phase excess {}; branch {}",
+            boundary.scope().station_ticks()[*station], station, phase.code_length, phase.excess, phase.branch);
+    }
+    println!("actual produced boundary decisions at tick {}: {:?}; material return {}",
+        boundary.scope().end_tick(), boundary.boundary().decisions(), delivered.material_return);
+    if !delivered.material_return { return Ok(None); }
     boundary.answer(region, mask).map(Some)
 }
 
@@ -344,6 +426,8 @@ impl Responses {
     /// information intake. A null landed direction or NoScore does not count as material change.
     fn record(&mut self, returned: &ContactCommunication, tick: usize) -> bool {
         let mut stop = false;
+        println!("actual native station features at completed recording clock {tick}: {:?}",
+            returned.station_features);
         if let Some(error) = returned.observer_refusal.as_ref() {
             self.refused += 1;
             stop = true;
@@ -412,11 +496,11 @@ fn intake_packet(
             },
         };
         *moment = input.moment();
-        println!("native packet intake: actual cells {}..{} requested {}..{} of {}; source lift {:?}->{:?}; recording tick {}->{}; carry_out {}; material comparisons issued 0 by ingress; J bits {} ratios {}",
+        println!("native packet intake: actual cells {}..{} requested {}..{} of {}; source lift {:?}->{:?}; recording tick {}->{}; carry_out {}; material comparisons issued 0 by ingress; response {:?}",
             received.span.cells.start, received.span.cells.end, received.span.requested.start,
             received.span.requested.end, packet.len(), received.span.before.lift(), received.span.after.lift(),
             received.span.recording_ticks.start, received.span.recording_ticks.end, received.span.carry_out,
-            received.ingress.variation.retained_bits, received.ingress.variation.retained_ratios);
+            received.ingress.variation);
         if received.span.carry_out && !input.complete() {
             return Err(invalid(format!("native packet intake incomplete at actual carry-out: consumed {}, unconsumed {}; no source reset or undeclared aeon close", input.offset(), packet.len()-input.offset())).into());
         }
@@ -438,6 +522,12 @@ fn main() -> Result<(), Box<dyn Error>> {
     };
     let declaration_path = Path::new(&args[1]);
     let mut declaration = Declaration::read(declaration_path)?;
+    let mut response_scope = ResponseScope::read(&mut declaration)?;
+    let material_returns = match declaration.0.remove("material_returns").as_deref() {
+        None | Some("apply") => true,
+        Some("observe") => false,
+        _ => return Err(invalid("material_returns is apply or observe; native intake is independent").into()),
+    };
     let initial_state = declaration.0.remove("initial_state").map(|path|
         declaration_path.parent().unwrap_or_else(|| Path::new(".")).join(path));
     let (field, theta, recording) = declaration.field(budget)?;
@@ -526,6 +616,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                 let ended_at = at.checked_add(count).ok_or_else(|| invalid("recording clock overflows"))?;
                 for word in 0..count / per_word {
                     let word_started = Instant::now();
+                    response_scope.prepare(&mut medium, variation)?;
                     let last = word + 1 == count / per_word;
                     let begin = medium.resident().held_contact_variation().is_none().then_some(variation);
                     let mut delivery_error = None;
@@ -535,8 +626,9 @@ fn main() -> Result<(), Box<dyn Error>> {
                     let continuing = input.has_bound_source(&medium);
                     // Only the external event kind is inspected here. The target packet is
                     // admitted inside the post-blind callback and never enters the forward.
-                    let observing = last && role == "train" && lines.peek().is_some_and(|(_, line)|
-                        line.as_ref().is_ok_and(|line| line.starts_with("text\t")));
+                    let observing = last && lines.peek().is_some_and(|(_, line)|
+                        line.as_ref().is_ok_and(|line| line.starts_with(
+                            if role == "held" { "score\t" } else { "text\t" })));
                     let branch = if observing { "observed" } else { "blind" };
                     let received = if observing {
                         let observe = |boundary: &RecordedRegionBoundary<'_, '_>| {
@@ -544,14 +636,14 @@ fn main() -> Result<(), Box<dyn Error>> {
                             // Fetch the supplied counterpart only after the actual blind passage.
                             let (_, line) = lines.next().expect("peeked counterpart");
                             let delivered = line.map_err(|error| Box::new(error) as Box<dyn Error>)
-                                .and_then(|line| counterpart(&line, source, ended_at, &field, &entrance, receiver.aperture));
+                                .and_then(|line| counterpart(&line, source, role, material_returns, ended_at, &field, &entrance, receiver.aperture));
                             match delivered {
                                 Ok(delivered) => {
                                     assert!(delivered_packet.set(delivered).is_ok(), "one actual counterpart delivery");
                                     let delivered = delivered_packet.get().expect("counterpart captured after blind end");
                                     projection = Some(PacketPhaseCursor::open(&field, &delivered.packet,
                                         boundary.scope().current(), &receiver)?);
-                                    if delivered.requested.iter().take(receiver.aperture).any(|&flag| flag) {
+                                    if delivered.material_return && delivered.requested.iter().take(receiver.aperture).any(|&flag| flag) {
                                         responses.issued += 1;
                                     }
                                     answer_region(boundary, &field, delivered, projection.as_mut().unwrap())
@@ -594,7 +686,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                     if observing && !delivery_attempted {
                         let (_, line) = lines.next().expect("peeked counterpart after completed blind end");
                         match line.map_err(|error| Box::new(error) as Box<dyn Error>)
-                            .and_then(|line| counterpart(&line, source, span.ticks.end, &field, &entrance, receiver.aperture)) {
+                            .and_then(|line| counterpart(&line, source, role, material_returns, span.ticks.end, &field, &entrance, receiver.aperture)) {
                             Ok(delivered) => {
                                 assert!(delivered_packet.set(delivered).is_ok(), "one actual counterpart delivery");
                                 let delivered = delivered_packet.get().unwrap();
@@ -638,10 +730,16 @@ fn main() -> Result<(), Box<dyn Error>> {
                                 continue;
                             }
                             let started_word = Instant::now();
+                            if let Err(error) = response_scope.prepare(&mut medium, variation) {
+                                responses.refused += 1;
+                                response_stopped = true;
+                                eprintln!("response scope preparation refused at actual delivered cells {}..{} after {} ns: {error}; remaining projections NoScore; independent packet intake still attempted", cursor.offset(), next_end, started_word.elapsed().as_nanos());
+                                continue;
+                            }
                             let previous = cursor.offset();
                             let result = MatchedFreeTermination::communicate_recorded_contact_region(
                                 &mut medium, &empty, &receiver, |boundary| {
-                                    responses.issued += 1;
+                                    if delivered.material_return { responses.issued += 1; }
                                     answer_region(boundary, &field, delivered, cursor)
                                 });
                             match result {
@@ -672,7 +770,11 @@ fn main() -> Result<(), Box<dyn Error>> {
                         } else {
                             eprintln!("actual counterpart has no admitted phase projection: all material response coverage NoScore; information intake remains independent");
                         }
-                        intake_packet(&mut medium, &delivered.packet, source, &mut text_moment, fetch)?;
+                        if delivered.intake {
+                            intake_packet(&mut medium, &delivered.packet, source, &mut text_moment, fetch)?;
+                        } else {
+                            println!("held score stays exterior: no target cells/source moment/material return entered; reference packet extent declares this supervised free-response horizon");
+                        }
                     }
                 }
                 println!("arrival {} {role} pressure: source samples {offset}..{}, recording ticks {at}..{} at step {}; {words} total full Words, {free_words} free Words; comparisons issued {}, refused {}, landed {}; receiving-map moves {}, contact-factor moves {}; {} ms; constitution commit {} bits {}",
@@ -680,6 +782,11 @@ fn main() -> Result<(), Box<dyn Error>> {
                     field.step(), responses.issued, responses.refused, responses.landed,
                     responses.receiving_moves, responses.contact_moves,
                     started.elapsed().as_millis(), medium.constitution().commit(), medium.constitution().exact_bits());
+                if let Some(feedback) = medium.resident().carried().and_then(|c| c.contact_feedback.as_ref()) {
+                    println!("actual continuing contact solve fibre at recording clock {}: {:?}; exact bits {}",
+                        medium.resident().recording().map_or(0, |r| r.ticks()),
+                        feedback.remainders(), feedback.bits());
+                }
             }
             "source" if fields.len() == 6 && role == "train"
                 && matches!(fields[5], "observed" | "authored" | "inherited") => {
@@ -705,5 +812,323 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("intake complete: {pressure_ticks} supplied pressure ticks, {words} declared full Words including {free_words} free-termination Words; material comparisons issued {}, refused {}, landed {}; receiving-map moves {}, contact-factor moves {}; constitution commit {}; state bits {}; {} ms",
         responses.issued, responses.refused, responses.landed, responses.receiving_moves, responses.contact_moves,
         medium.constitution().commit(), medium.resident().state_bits(), started.elapsed().as_millis());
+    let final_response = medium.resident().held_contact_variation().map(|held| held.reading());
+    println!("campaign response work: ended {} plus current {}; ended operator basis images {} plus current {}; full wall_ns {} including prospective origin/finite installation",
+        response_scope.ended_column_ticks, final_response.map_or(0, |r| r.column_ticks),
+        response_scope.ended_basis_images, final_response.map_or(0, |r| r.operator_basis_evaluations),
+        started.elapsed().as_nanos());
     Ok(())
+}
+
+#[cfg(test)]
+mod scope_tests {
+    use super::*;
+    use holonics::hnn::ConstitutionRead;
+    use holonics::ratio::{integer, rat};
+
+    /// The private apparatus declaration and PCM remain external. This regression deliberately
+    /// executes the example's real boundary owners and the public library consumer, rather than
+    /// replacing PCM, founding material, source intake or the native comparison with a fixture.
+    /// Run explicitly with `cargo test --example athena_corpus --release public_pcm_causal_chain
+    /// -- --ignored --nocapture`; the three HOLONICS_CAUSAL_* paths and PARAMETERS are supplied
+    /// by the source-bound private harness. No payload or private path belongs in this source.
+    #[test]
+    #[ignore = "requires the declared private PCM/declaration/arrival apparatus"]
+    fn public_pcm_causal_chain_retains_a_receiving_change_in_a_later_blind_read() {
+        let declaration_path=PathBuf::from(std::env::var("HOLONICS_CAUSAL_DECLARATION").unwrap());
+        let arrivals=PathBuf::from(std::env::var("HOLONICS_CAUSAL_ARRIVALS").unwrap());
+        let zero_arrivals=PathBuf::from(std::env::var("HOLONICS_CAUSAL_ZERO_ARRIVALS").unwrap());
+        let arguments=std::env::var("HOLONICS_CAUSAL_PARAMETERS").unwrap()
+            .split(',').map(str::parse::<u64>).collect::<Result<Vec<_>,_>>().unwrap();
+        assert_eq!(arguments.len(),6);
+        let (budget,pending,fetch)=(arguments[0],usize::try_from(arguments[1]).unwrap(),
+            NonZeroUsize::new(usize::try_from(arguments[2]).unwrap()).unwrap());
+        let variation=VariationBudget { ratios:usize::try_from(arguments[3]).unwrap(),
+            bits:arguments[4],column_ticks:usize::try_from(arguments[5]).unwrap() };
+
+        let run=|manifest:&Path,apply:bool| {
+            let mut declaration=Declaration::read(&declaration_path).unwrap();
+            let mut response_scope=ResponseScope::read(&mut declaration).unwrap();
+            assert!(response_scope.finite.is_none(),"this control uses the declared exact codec");
+            declaration.0.remove("material_returns");
+            assert!(declaration.0.remove("initial_state").is_none(),"the matched founding is fresh");
+            let (field,theta,recording)=declaration.field(budget).unwrap();
+            let current=Current::at_rest(&field);
+            let receiver=field.receivers()[0].clone();
+            let reference=Reference::new(pending,budget);
+            let resident=reference.mount_with(&field,&current,theta.clone()).unwrap();
+            let mut medium=PhysicalReceiver::from_resident(&field,resident).unwrap();
+            let entrance=DrivenEntrance::found(&field,1,BoundaryIncidence::declared(
+                (1..usize::try_from(field.ring(1).period()).unwrap()).collect()).unwrap()).unwrap();
+            let empty=entrance.admit(&field,&[Vec::new()]).unwrap().remove(0);
+            let lines=BufReader::new(File::open(manifest).unwrap()).lines()
+                .map(Result::unwrap).filter(|line|!line.is_empty()&&!line.starts_with('#'))
+                .take(3).collect::<Vec<_>>();
+            assert_eq!(lines.len(),3,"two complete real pressure arrivals surround the first packet");
+            let parent=manifest.parent().unwrap();
+            let initial_map=theta.receiving_map(receiver.ring).unwrap().clone();
+            let mut text_moment=None;
+            let mut first=None;
+            let mut later=None;
+            let mut first_intake=None;
+            for (stage,line_index) in [0,2].into_iter().enumerate() {
+                let fields=lines[line_index].split('\t').collect::<Vec<_>>();
+                assert_eq!(fields.len(),7);
+                assert_eq!((fields[0],fields[2]),("pressure","train"));
+                let at=fields[3].parse::<usize>().unwrap();
+                assert_eq!(at,medium.resident().recording().map_or(0,|carry|carry.ticks()));
+                let count=fields[6].parse::<usize>().unwrap();
+                let offset=fields[5].parse::<usize>().unwrap();
+                let steps=medium.declared_contact_steps(&receiver).unwrap();
+                assert!(count>steps&&count%steps==0);
+                let ops=Operands::at_cut(&field,medium.constitution(),medium.current()).unwrap();
+                let port=ops.resonators()[recording.ring].as_ref().unwrap();
+                let mut input=MatchedInput::new(Pcm::open(&parent.join(fields[4]),offset,count,fetch).unwrap(),
+                    fields[1].into(),recording,port.admittance().clone(),port.hop().clone(),offset,fetch).unwrap();
+                for section in 0..count/steps {
+                    response_scope.prepare(&mut medium,variation).unwrap();
+                    let last=section+1==count/steps;
+                    let continuing=input.has_bound_source(&medium);
+                    let begin=medium.resident().held_contact_variation().is_none().then_some(variation);
+                    if !last {
+                        let received=if continuing {
+                            input.receive_recorded_contact_continuing_blind(&mut medium,&empty,&receiver)
+                        } else {
+                            input.receive_recorded_contact_blind(&mut medium,&empty,&receiver,begin)
+                        }.unwrap();
+                        assert!(received.reception.closes());
+                        continue;
+                    }
+                    let delivered=OnceCell::new();
+                    let mut cursor=None;
+                    let observe=|boundary:&RecordedRegionBoundary<'_, '_>| {
+                        if stage==1 { return Ok(None); }
+                        let packet=counterpart(&lines[1],fields[1],"train",apply,
+                            at+count,&field,&entrance,receiver.aperture).unwrap();
+                        assert!(packet.prefix&&packet.intake&&packet.refusal.is_none());
+                        assert!(delivered.set(packet).is_ok());
+                        let packet=delivered.get().unwrap();
+                        cursor=Some(PacketPhaseCursor::open(&field,&packet.packet,
+                            boundary.scope().current(),&receiver)?);
+                        answer_region(boundary,&field,packet,cursor.as_mut().unwrap())
+                    };
+                    let received=if continuing {
+                        input.communicate_recorded_contact_region_continuing(&mut medium,&empty,&receiver,observe)
+                    } else {
+                        input.communicate_recorded_contact_region(&mut medium,&empty,&receiver,begin,observe)
+                    }.unwrap();
+                    assert!(received.communication.closes());
+                    assert_eq!(received.span.ticks.end,at+count);
+                    assert!(received.communication.observer_refusal.is_none());
+                    assert!(received.communication.held_publication.is_ok());
+                    for point in received.communication.boundary.readings() {
+                        assert_eq!(point.tick,at+count-steps+point.crossing,
+                            "the actual compared/read station belongs to this last native Word, before its completed boundary");
+                    }
+                    if stage==0 {
+                        let packet=delivered.get().expect("first packet delivered only after the blind Word");
+                        let cursor=cursor.as_mut().unwrap();
+                        while cursor.offset()<packet.packet.len() {
+                            project_no_score(&field,&medium,&receiver,cursor).unwrap();
+                        }
+                        let before=medium.resident().recording().unwrap().clone();
+                        intake_packet(&mut medium,&packet.packet,fields[1],&mut text_moment,fetch).unwrap();
+                        assert_eq!(medium.resident().recording(),Some(&before));
+                        let source=medium.resident().moment(&text_moment.unwrap()).unwrap();
+                        assert_eq!(source.cells(),packet.packet.len() as u64);
+                        assert_eq!(source.incidence(),[1],"the returned own handle resolves the actual text source");
+                        // Compare the actual source/current/primal future after common whole intake;
+                        // the receiving material and differential scope are read separately.
+                        first_intake=Some((medium.current().clone(),medium.resident().address().clone(),
+                            medium.resident().carried().unwrap().clone(),before,source.clone(),packet.packet.clone()));
+                        first=Some((received.communication,medium.constitution().clone()));
+                    } else {
+                        assert!(received.communication.held_comparison.as_ref().unwrap().is_none());
+                        assert!(received.communication.held_publication.as_ref().unwrap().is_none());
+                        later=Some(received.communication);
+                    }
+                }
+                assert_eq!(input.offset(),offset+count,"ACK follows each actual native publication");
+            }
+            (initial_map,first.unwrap(),first_intake.unwrap(),later.unwrap(),
+                medium.resident().carried().unwrap().clone(),medium.resident().recording().unwrap().clone())
+        };
+        let apply=run(&arrivals,true);
+        let observe=run(&arrivals,false);
+        let zero=run(&zero_arrivals,true);
+        assert_eq!(apply.0,observe.0);
+        assert!(apply.0.entries().iter().all(Zero::is_zero));
+        assert_eq!(apply.1.0.station_features,observe.1.0.station_features);
+        assert!(apply.1.0.station_features.iter().flatten().any(|x|!x.is_zero()));
+        assert!(zero.1.0.station_features.iter().flatten().all(Zero::is_zero));
+        assert_eq!(apply.1.0.boundary,observe.1.0.boundary,
+            "the first produced read precedes both the returned material and independent teacher intake");
+        let publication=apply.1.0.held_publication.as_ref().unwrap().as_ref().unwrap();
+        let own_scope=publication.contact_candidate_scope.expect("this actual cut returns its declared conditional scope");
+        assert_eq!(publication.publication.contact_candidate_scope,Some(own_scope));
+        for (_,step) in &publication.publication.steps {
+            assert_eq!(step.contact_candidate_scope,Some(own_scope));
+        }
+        assert!(publication.receiving.as_ref().unwrap().moved());
+        let moved=publication.receiving.as_ref().unwrap();
+        assert_eq!(&moved.before,&apply.0);
+        assert_eq!(apply.1.1.receiving_map(moved.receiver),Some(&moved.after));
+        assert!(publication.continuation.material.iter().all(|m|m.factor.entries().iter().all(Zero::is_zero)));
+        assert_ne!(apply.1.1.receiving_map(2),Some(&apply.0));
+        assert_eq!(observe.1.1.receiving_map(2),Some(&observe.0));
+        assert_eq!(zero.1.1.receiving_map(2),Some(&zero.0));
+        assert_eq!(apply.2,observe.2,"same pressure and whole teacher intake preserve the same actual primal/source future");
+        assert_eq!(apply.2.4,zero.2.4);
+        assert_eq!(apply.2.5,zero.2.5,"pressure interventions receive the same complete real target packet");
+        assert_eq!(apply.3.station_features,observe.3.station_features);
+        assert_eq!(apply.4,observe.4);
+        assert_eq!(apply.5,observe.5);
+        let actual=apply.3.boundary.readings();
+        let control=observe.3.boundary.readings();
+        assert_eq!(actual.len(),control.len());
+        assert!(actual.iter().zip(control).all(|(a,b)|
+            (a.station,a.crossing,a.tick)==(b.station,b.crossing,b.tick)));
+        assert!(actual.iter().zip(control).any(|(a,b)|a.read.logits!=b.read.logits),
+            "the later actual blind StationRead consumes the retained native receiving-map change");
+        assert!(control.iter().flat_map(|s|&s.read.logits).all(Zero::is_zero));
+        println!("public PCM causal chain PASS: first pressure support before teacher, actual receiving publication, identical whole teacher/primal/clocks, and separating later actual blind logits; no emitted-class or useful-transcription grade");
+    }
+
+    #[test]
+    fn exterior_region_reader_equals_its_native_comparison_at_sparse_tail_and_winding() {
+        let (field, theta, recording) = field_fixture();
+        let receiver = field.receivers()[0].clone();
+        let entrance = DrivenEntrance::found(&field,1,
+            BoundaryIncidence::declared(vec![1]).unwrap()).unwrap();
+        let packet = entrance.admit(&field,&[vec![0,0,0]]).unwrap().remove(0);
+        let empty = packet.part(0..0).unwrap();
+        // Independently mounted actual producers at two declared windings. This is a reader
+        // parity witness in each native frame, not a claim about an unimplemented rechart.
+        for winding in [0,3] {
+            let current = Current::at(&field,vec![BigInt::from(0),BigInt::from(0),
+                BigInt::from(winding*field.ring(receiver.ring).period())]).unwrap();
+            let reference = Reference::new(4,u64::MAX);
+            let resident = reference.mount_with(&field,&current,theta.clone()).unwrap();
+            let mut medium = PhysicalReceiver::from_resident(&field,resident).unwrap();
+            let steps = medium.declared_contact_steps(&receiver).unwrap();
+            let ops = Operands::at_cut(&field,&theta,&current).unwrap();
+            let shape = holonics::hnn::word::EndChange::rest(&field,&ops);
+            let states = shape.storage.iter().flatten().count()
+                +shape.arrivals.iter().flatten().flatten().count()
+                +shape.states.iter().flatten().flatten().count()
+                +shape.resonators.iter().flatten().flatten().flatten().count();
+            let parameters:usize=(0..field.contacts().len()).map(|a|
+                [theta.contact_storage(a),theta.contact_stiffness(a),theta.contact_dissipation(a)]
+                    .iter().map(|m|m.rows()*m.columns()).sum::<usize>()).sum();
+            let budget = VariationBudget {
+                ratios:(6*parameters*states+states+parameters+1)
+                    .max(receiver.aperture*2*field.alphabet()*(2*parameters+states)),
+                bits:u64::MAX,column_ticks:4*steps*(states+parameters),
+            };
+            let wave = holonics::hnn::wave::MatchedWave::new(integer(2),field.step().clone(),
+                (0..3*steps).map(|n|rat((n as i64%5)+1,7)).collect()).unwrap();
+            medium.receive_recorded_contact_blind(&empty,&receiver,&wave,0,
+                Some(recording),Some(budget)).unwrap();
+            let mut cursor = PacketPhaseCursor::open(&field,&packet,medium.current(),&receiver).unwrap();
+            for section in 0..2 {
+                let mut exterior = None;
+                let received = medium.communicate_recorded_contact_region_continuing(
+                    &empty,&receiver,&wave,(section+1)*steps,|boundary| {
+                        let region = cursor.next_region(&field,boundary.scope().current(),
+                            &receiver)?.unwrap();
+                        let mask = region.observations().iter().map(Option::is_some).collect::<Vec<_>>();
+                        if section==1 {
+                            assert_eq!(mask,vec![true,false]);
+                            assert_eq!(region.occurrences(),2..3);
+                        }
+                        let faces = boundary.boundary().faces()?;
+                        let ratio = HolonRatio::compare_region(faces.clone(),&region,&mask)?;
+                        assert_eq!(boundary.boundary().first_station(),0);
+                        exterior = Some((faces,ratio));
+                        boundary.answer(region,mask).map(Some)
+                    }).unwrap();
+                let (faces,ratio) = exterior.unwrap();
+                let credit = received.held_comparison.as_ref().unwrap().as_ref().unwrap();
+                assert_eq!(credit.ratio.faces(),&faces);
+                assert_eq!(&credit.ratio,&ratio);
+                assert_eq!(credit.ratio.stations(),ratio.stations());
+                assert_eq!(credit.ratio.phases(),ratio.phases());
+                assert_eq!(credit.ratio.code_length().unwrap(),ratio.code_length().unwrap());
+                assert_eq!(credit.ratio.covector().unwrap(),ratio.covector().unwrap());
+                assert_eq!(received.blind_recording.as_ref().unwrap().ticks(),(section+2)*steps);
+            }
+            assert_eq!(cursor.offset(),packet.len());
+        }
+    }
+
+    fn field_fixture() -> (Field, Constitution, RecordingDeclaration) {
+        let values = [
+            ("audio_period","2"),("text_period","2"),("receiver_period","7"),
+            ("audio_admittance","2"),("text_admittance","2"),("receiver_admittance","2"),
+            ("contact_admittance","2"),("audio_exponent","0"),("text_exponent","0"),
+            ("step","1"),("audio_capacity","1"),("audio_stiffness","1"),("audio_dissipation","0"),
+            ("recording_lattice","32"),("aperture","2"),("tolerance","1/16"),
+            ("context_depth","2"),("prior_mass","1"),("receiving_prior","0"),
+            ("crib_window","16"),("crib_offset","1"),("population","65536"),("exponent_grain","1"),
+        ].into_iter().map(|(k,v)| (k.to_owned(),v.to_owned())).collect();
+        Declaration(values).field(u64::MAX).unwrap()
+    }
+
+    #[test]
+    fn delivered_suffix_policy_refusal_keeps_whole_independent_native_information_intake() {
+        let (field, theta, recording) = field_fixture();
+        let receiver = field.receivers()[0].clone();
+        let current = Current::at_rest(&field);
+        let reference = Reference::new(4,u64::MAX);
+        let resident = reference.mount_with(&field,&current,theta.clone()).unwrap();
+        let mut medium = PhysicalReceiver::from_resident(&field,resident).unwrap();
+        let steps = medium.declared_contact_steps(&receiver).unwrap();
+        let ops = Operands::at_cut(&field,&theta,&current).unwrap();
+        let shape = holonics::hnn::word::EndChange::rest(&field,&ops);
+        let states = shape.storage.iter().flatten().count()+shape.arrivals.iter().flatten().flatten().count()
+            +shape.states.iter().flatten().flatten().count()+shape.resonators.iter().flatten().flatten().flatten().count();
+        let parameters:usize=(0..field.contacts().len()).map(|a|
+            [theta.contact_storage(a),theta.contact_stiffness(a),theta.contact_dissipation(a)]
+                .iter().map(|m|m.rows()*m.columns()).sum::<usize>()).sum();
+        let budget = VariationBudget { ratios:(6*parameters*states+states+parameters+1)
+            .max(receiver.aperture*2*field.alphabet()*(2*parameters+states)),
+            bits:u64::MAX,column_ticks:4*steps*(states+parameters) };
+        let entrance = DrivenEntrance::found(&field,1,BoundaryIncidence::declared(vec![1]).unwrap()).unwrap();
+        let packet = entrance.admit(&field,&[vec![0,0,0,0,0]]).unwrap().remove(0);
+        let empty = packet.part(0..0).unwrap();
+        let wave = holonics::hnn::wave::MatchedWave::new(integer(2),field.step().clone(),
+            (0..2*steps).map(|n|rat((n as i64%3)+1,7)).collect()).unwrap();
+        medium.receive_recorded_contact_blind(&empty,&receiver,&wave,0,Some(recording),Some(budget)).unwrap();
+        let delivered = DeliveredPacket { packet:packet.clone(),requested:vec![true;packet.len()],
+            prefix:false,refusal:None,material_return:true,intake:true };
+        let mut cursor = PacketPhaseCursor::open(&field,&delivered.packet,medium.current(),&receiver).unwrap();
+        medium.communicate_recorded_contact_region_continuing(&empty,&receiver,&wave,steps,
+            |boundary| answer_region(boundary,&field,&delivered,&mut cursor)).unwrap();
+        assert_eq!(cursor.offset(),receiver.aperture);
+        assert!(cursor.offset()<packet.len(), "a real suffix remains after the first native response");
+        let physical = medium.resident().carried().unwrap().clone();
+        let port = medium.resident().recording().unwrap().clone();
+        let material = medium.constitution().clone();
+        let old = medium.resident().held_contact_variation().unwrap().clone();
+        let mut policy = ResponseScope { words:None,finite:Some((integer(1),
+            Rat::new(BigInt::from(1),BigInt::from(1)<<1024))),installed:false,
+            ended_column_ticks:0,ended_basis_images:0 };
+        assert!(policy.prepare(&mut medium,budget).is_err(),
+            "the predeclared error box genuinely excludes the canonical codec defect");
+        assert!(!policy.installed);
+        assert_eq!(medium.resident().carried(),Some(&physical));
+        assert_eq!(medium.resident().recording(),Some(&port));
+        assert_eq!(medium.constitution(),&material);
+        assert_eq!(medium.resident().held_contact_variation().unwrap().columns(),old.columns());
+        assert_eq!(medium.resident().held_contact_variation().unwrap().column_radii(),old.column_radii());
+        while cursor.offset()<packet.len() {
+            project_no_score(&field,&medium,&receiver,&mut cursor).unwrap();
+        }
+        let mut moment=None;
+        intake_packet(&mut medium,&packet,"actual-delivered-counterpart",&mut moment,
+            NonZeroUsize::new(1).unwrap()).unwrap();
+        assert_eq!(medium.resident().moment(&moment.unwrap()).unwrap().cells(),packet.len() as u64);
+        assert_eq!(medium.resident().recording(),Some(&port));
+        assert_eq!(medium.constitution(),&material);
+    }
 }

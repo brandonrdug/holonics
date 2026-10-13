@@ -1,0 +1,18 @@
+Sanitized structural excerpt; all component/feature/code/phase/trace/input rows omitted.
+Original full-log SHA256 a311c3077dd2c7e62e775f6ab572c4c8ddac72c2b50fa0875702d00650d099df; bytes 19699.
+stage ["cargo", "test", "-p", "holonics", "--lib", "hnn::prediction::charted::tests::source_response_re_represents_the_producing_chart", "--", "--exact", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 40.19s
+running 1 test
+test hnn::prediction::charted::tests::source_response_re_represents_the_producing_chart ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1483 filtered out; finished in 3.31s
+stage ["cargo", "test", "-p", "holonics", "--lib", "hnn::tests::recording::a_recorded_tick_that_fails_partway_publishes_no_carry_receipt_or_release", "--", "--exact", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+running 1 test
+test hnn::tests::recording::a_recorded_tick_that_fails_partway_publishes_no_carry_receipt_or_release ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1483 filtered out; finished in 0.02s
+stage ["cargo", "test", "-p", "holonics", "--lib", "hnn::tests::recording::a_failed_recorded_refine_leaves_the_recording_carry_and_slots_unchanged", "--", "--exact", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+running 1 test
+test hnn::tests::recording::a_failed_recorded_refine_leaves_the_recording_carry_and_slots_unchanged ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1483 filtered out; finished in 0.09s
+error: test failed, to rerun pass `-p holonics --lib`

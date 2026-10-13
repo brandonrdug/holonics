@@ -1,0 +1,8 @@
+Sanitized structural excerpt; all component/feature/code/phase/trace/input rows omitted.
+Original full-log SHA256 dc20befd9e85d9b728d1d611c9965713284ff28878bc5a98d640073e742cf194; bytes 86836.
+stage ["cargo", "test", "-p", "holonics", "--example", "athena_corpus", "--release", "public_pcm_causal_chain", "--", "--ignored", "--nocapture", "--test-threads=1"]
+    Finished `release` profile [optimized] target(s) in 1m 05s
+running 1 test
+test scope_tests::public_pcm_causal_chain_retains_a_receiving_change_in_a_later_blind_read ... explicit response scope ended: VariationReading { parameters: 96, state_coordinates: 160, retained_ratios: 15360, retained_bits: 51250, column_ticks: 384, operator_basis_evaluations: 320, operator_cache_bits_peak: 586053, words: 2, next_tick: 4 }; physical/source/recording retained; no return through this ended parameter future
+public PCM causal chain PASS: first pressure support before teacher, actual receiving publication, identical whole teacher/primal/clocks, and separating later actual blind logits; no emitted-class or useful-transcription grade
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 18.65s

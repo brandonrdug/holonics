@@ -130,6 +130,7 @@ impl<'c> CardCarry<'c> {
                 .collect(),
             momenta,
             resonator_momenta,
+            contact_feedback: None,
             change,
         }
         .absorbed(absorption);
@@ -152,6 +153,11 @@ impl<'c> CardCarry<'c> {
         if !host.fits(field) {
             return Err(HnnError::ContinuingState {
                 what: "a carried end mounted at rest or of another field's shape",
+            });
+        }
+        if host.contact_feedback.is_some() {
+            return Err(HnnError::ContinuingState {
+                what: "the device terminal-junction consumer does not transport native full-tick contact feedback",
             });
         }
         if !moving(&host) {

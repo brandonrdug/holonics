@@ -472,6 +472,7 @@ pub fn carry_bits(carry: &ReceptionCarry) -> u64 {
         + u64::from(usize::BITS - carry.ticks.leading_zeros())
         + carry.change.resonator_phases.iter().flatten()
             .map(|phase| u64::from(usize::BITS - phase.leading_zeros())).sum::<u64>()
+        + carry.contact_feedback.as_ref().map_or(0, |feedback| feedback.bits())
 }
 
 /// The exact bits of a reception's opening: none at rest.

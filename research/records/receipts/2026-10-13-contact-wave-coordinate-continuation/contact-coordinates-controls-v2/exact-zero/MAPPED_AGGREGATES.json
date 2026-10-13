@@ -1,0 +1,33 @@
+{
+  "coverage": {
+    "ANCHOR": 768,
+    "IMAGE": 512,
+    "SOLVE": 512,
+    "EXCHANGE": 512,
+    "ARRIVAL": 1024,
+    "STATE_SPLIT": 1024,
+    "STORAGE": 768,
+    "STATE": 512,
+    "PUBLISHED": 128
+  },
+  "signed_solve_feedback_continuous_across_all_cuts": true,
+  "split_decoder_and_cell_checks": "all coordinates checked exactly",
+  "nonzero_exchange_ticks_by_contact": {
+    "0": 185,
+    "1": 192
+  },
+  "nonzero_receiver_arrival_image_ticks_by_contact": {
+    "0": 191,
+    "1": 192
+  },
+  "nonzero_receiver_arrival_realized_ticks_by_contact": {
+    "0": 191,
+    "1": 192
+  },
+  "nonzero_receiver_storage_ticks": 191,
+  "nonzero_receiver_anchor_ticks": 191,
+  "first_receiver_anchor_tick": 65,
+  "scope": "common contact wave-coordinate meshes, exact unchanged pressure/h/material origin/wave grain/teacher/clock; no rawpressure/targettext copied; actual receiving movement, no contact-factor movement in this finite read",
+  "original_sha256": "88377bb155d8192847ecfaf08b3a9a496fd3f1b1f190dc8dc8ba27c20cefd4cb",
+  "private_feature_and_matrix_rows": "omitted; retained in private custody"
+}

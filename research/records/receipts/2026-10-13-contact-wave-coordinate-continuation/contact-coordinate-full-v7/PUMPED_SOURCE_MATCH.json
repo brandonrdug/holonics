@@ -1,0 +1,13 @@
+{
+  "prior_run": "contact-coordinate-carriers-v5",
+  "prior_result_sha256": "f30056df10af69786a4b389280968727d03901153409687fc5ed9a3b5ebecd45",
+  "prior_log_sha256": "dfd77ebbd30ccc1f3a61f81374d62c75a5112cb0bb6cf34f713a12546ee8f5a7",
+  "test": "hnn::tests::reference::the_chained_balance_closes_on_a_pumped_field",
+  "all_other_405_compiler_inputs_equal": true,
+  "only_delta": [
+    "crates/holonics/examples/athena_corpus.rs"
+  ],
+  "delta_scope": "cfg(test) example-only public real-PCM causal-chain test; not compiled by cargo test --lib",
+  "actual_pumped_native_ms": 261520,
+  "scope": "reuse one stronger unchanged library-law PASS; no replay or invented group count"
+}

@@ -480,6 +480,7 @@ impl PhysicalReceiver<'_> {
             conductances: present_carry.conductances.clone(),
             momenta,
             resonator_momenta,
+            contact_feedback: present_carry.contact_feedback.clone(),
         })
     }
 }

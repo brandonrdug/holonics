@@ -1,0 +1,18 @@
+Sanitized structural excerpt; all component/feature/code/phase/trace/input rows omitted.
+Original full-log SHA256 8f7db4408dda4d2625f15e88ecb5e07516d6a8a3a7caaef733e93f78c59f9c07; bytes 11704.
+stage ["cargo", "test", "-p", "holonics", "--lib", "feedback::tests", "--", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 41.68s
+running 7 tests
+test hnn::word::feedback::tests::a_foreign_feedback_coordinate_grain_reference_or_clock_refuses_before_write ... ok
+test hnn::word::feedback::tests::keeping_and_resuming_a_native_fibre_does_not_grant_or_erase_its_source_role ... ok
+test hnn::word::feedback::tests::contact_opening_uses_the_same_wave_decoders_as_its_return_metric ... ok
+test hnn::word::feedback::tests::normalized_contact_cells_follow_the_exact_decoder_at_signed_ties ... ok
+test hnn::word::feedback::tests::native_full_cut_save_and_reopen_keep_signed_contact_feedback ... ok
+test hnn::word::feedback::tests::nonzero_output_feedback_does_not_change_the_declared_frozen_implicit_contact_return ... ok
+test hnn::word::feedback::tests::solved_output_feedback_survives_arbitrary_computational_partitions ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 1476 filtered out; finished in 0.02s
+stage ["cargo", "test", "-p", "holonics", "--lib", "a_zero_observer_bootstraps_from_the_same_recorded_comparison_then_returns_to_contacts", "--", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+running 1 test
+test hnn::physical::contact::recorded_contact_tests::a_zero_observer_bootstraps_from_the_same_recorded_comparison_then_returns_to_contacts ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1482 filtered out; finished in 0.31s

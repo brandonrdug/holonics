@@ -1,0 +1,20 @@
+{
+  "declaration_sha256": "141d2ab11e619ed8e11c269ee1fb961383065b1839a621c9d334b97c3a93d535",
+  "arrivals_sha256": "b0b57b61e49e56a56dd9ed30848b6c43119011d705d9ef853269d001bb55552d",
+  "zero_arrivals_sha256": "ba33eac6302b89badd97acc8d71165ea3b4c36fdd965542664be893cad40fa0f",
+  "same_opaque_selection": {
+    "arrivals.private.tsv": "b0b57b61e49e56a56dd9ed30848b6c43119011d705d9ef853269d001bb55552d",
+    "zero-arrivals.private.tsv": "ba33eac6302b89badd97acc8d71165ea3b4c36fdd965542664be893cad40fa0f",
+    "INPUT.private.json": "7f063e65b83bfb5e4a87450e0290242ebbe61a91f7d0a63fc8ea1585bcf7c016"
+  },
+  "parameters": {
+    "B_Theta": 18446744073709551615,
+    "pending_capacity": 4,
+    "fetch_samples": 1,
+    "variation_ratios": 92417,
+    "variation_bits": 18446744073709551615,
+    "variation_column_ticks": 65536
+  },
+  "prefix_extent": "first two actual pressure arrivals and first whole training packet; no second target delivered; no free Words",
+  "payloads": "private, not logged or tracked"
+}

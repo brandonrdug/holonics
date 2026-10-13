@@ -1,0 +1,16 @@
+{
+  "base": "595a4a48724a6657fb11de78cbaa8afdb75e3f23",
+  "purpose": "host factored input through unchanged signed64/128 primitives; native decoder-cell and actual finite-oracle carry repairs; existing issuance/guards/executed-return/cold/carry/population invariants",
+  "deadline_ms": 300000,
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "projection_upper_ns": 300000000000,
+  "projection_basis": "failing fullv3 total499781731706ns includes1483tests; focused primitive+16failure-family tests+regression-input excludes giant pumped chain for separate declared read; measured ordinary windowsunder500ms, fixed300s4threads8GiB",
+  "exit": 0,
+  "wall_ns": 105299670895,
+  "source_unchanged": true,
+  "peak_bytes": 4627951616,
+  "children_maxrss_KiB": 4145140,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "f555bacb8b84be053a5367e6698d571bd6fa65dc1ea774e47bcb6785925b0aee"
+}

@@ -1,0 +1,14 @@
+Sanitized structural excerpt; all component/feature/code/phase/trace/input rows omitted.
+Original full-log SHA256 b03268e9f958341dd79e920eff5d7f0aa1e262d64f330cf9e02eddbb0d00773e; bytes 18880.
+stage ["cargo", "test", "-p", "holonics", "--lib", "prospective_recorded_origin", "--", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+running 1 test
+test hnn::physical::contact::recorded_contact_tests::prospective_recorded_origin_preserves_nonzero_canonical_rate_and_pairs_an_independent_local_return ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1475 filtered out; finished in 0.24s
+stage ["cargo", "test", "-p", "holonics", "--test", "recorded_input", "--", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.43s
+running 13 tests
+test ended_contact_scope_keeps_real_packet_intake_and_new_prospective_response_independent ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.29s
+stage ["cargo", "check", "-p", "holonics", "--example", "athena_corpus"]
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.70s

@@ -597,6 +597,7 @@ fn a_continuing_state_carries_the_receptions_end_inside_its_check() {
         conductances,
         momenta,
         resonator_momenta: vec![None, Some(wave(2))],
+        contact_feedback: None,
     };
     assert!(carry.fits(&field));
     let carried = at_rest.clone().with_carry(Some(carry.clone()));

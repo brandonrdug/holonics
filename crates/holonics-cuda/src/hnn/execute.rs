@@ -31,7 +31,7 @@ use holonics::hnn::{Current, Field, HnnError, ReceivingPhases, SourceMoment, Wor
 use holonics::ratio::Rat;
 use holonics::ratio::exponentiated::power_of_two as rat_power_of_two;
 use num_bigint::BigInt;
-use num_traits::ToPrimitive;
+use num_traits::{One, ToPrimitive};
 
 use crate::hnn::DeviceError;
 use crate::hnn::card::{Card, CardBuffer, Layout, read_layout, word_layout};
@@ -376,6 +376,13 @@ impl WordPlan {
             }
             conductances.push(rat_power_of_two(&exponent.carry)? * field.contact(a).admittance());
             carries.push(exponent.carry);
+        }
+        // The present kernel splits raw zeta/u/w at one exponent. Host contacts
+        // now split in (zeta/h,u/(hG),w/G); until those exact decoders are joined
+        // on the card, admit only the domain where the two meshes coincide.
+        if field.contacts().iter().zip(&conductances).any(|(contact,g)|
+            contact.width() != 0 && (!step.is_one() || !g.is_one())) {
+            return Err(refused("the device contact codec does not yet transport the host wave-coordinate meshes"));
         }
         let mut plan = vec![0i64; WP_HEADER];
         let mut operands: Vec<i64> = Vec::new();

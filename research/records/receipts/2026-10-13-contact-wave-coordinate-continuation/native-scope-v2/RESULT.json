@@ -1,0 +1,14 @@
+{
+  "base": "595a4a48724a6657fb11de78cbaa8afdb75e3f23",
+  "purpose": "canonical origin independent local return, finite Some/None source transport and finite corpus declaration",
+  "deadline_ms": 180000,
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "exit": 101,
+  "wall_ns": 65712475147,
+  "source_unchanged": true,
+  "peak_bytes": 4188450816,
+  "children_maxrss_KiB": 3965952,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "b27abe94779ac00c17f4df016fc7bed790837dd54e88129b6cc4ee85c1c6f5ca"
+}

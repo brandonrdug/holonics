@@ -1,0 +1,18 @@
+Sanitized structural excerpt; all component/feature/code/phase/trace/input rows omitted.
+Original full-log SHA256 dfd77ebbd30ccc1f3a61f81374d62c75a5112cb0bb6cf34f713a12546ee8f5a7; bytes 20486.
+stage ["cargo", "test", "-p", "holonics", "--lib", "factored_chart_input_preserves", "--", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 42.87s
+running 1 test
+test hnn::chart::witness::factored_chart_input_preserves_signed_large_denominators_and_the_exact_transpose ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1483 filtered out; finished in 0.00s
+stage ["cargo", "test", "-p", "holonics", "--lib", "hnn::word::variation::integral::tests::finer_predeclared_differential_mesh_exposes_the_strict_contact_direction", "--", "--exact", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+running 1 test
+test hnn::word::variation::integral::tests::finer_predeclared_differential_mesh_exposes_the_strict_contact_direction ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1483 filtered out; finished in 0.91s
+stage ["cargo", "test", "-p", "holonics", "--lib", "hnn::tests::reference::the_chained_balance_closes_on_a_pumped_field", "--", "--exact", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+running 1 test
+test hnn::tests::reference::the_chained_balance_closes_on_a_pumped_field has been running for over 60 seconds
+test hnn::tests::reference::the_chained_balance_closes_on_a_pumped_field ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1483 filtered out; finished in 261.52s

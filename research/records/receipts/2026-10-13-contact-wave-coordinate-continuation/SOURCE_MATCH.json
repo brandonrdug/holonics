@@ -1,0 +1,18 @@
+{
+  "final_source_count": 406,
+  "final_config": "contact-coordinate-carriers-v9/CONFIG.json",
+  "v7_to_final_only_cfg_test_deltas": [
+    "crates/holonics/src/hnn/prediction/charted.rs",
+    "crates/holonics/src/hnn/tests/recording.rs"
+  ],
+  "v8_to_final_only_fixture_count": "crates/holonics/src/hnn/tests/recording.rs: samples=pressures(2*per_slot-1)",
+  "public_causal_and_gate_v6_to_final_only_same_two_test_deltas": [
+    "crates/holonics/src/hnn/prediction/charted.rs",
+    "crates/holonics/src/hnn/tests/recording.rs"
+  ],
+  "release_production_prefix_unchanged_before_cfg_test": true,
+  "recording_file_in_unchanged_cfg_test_parent": true,
+  "private_input_association": "public-causal-chain-v1/INPUT_ASSOCIATION.json",
+  "reviewer": "01a1311e-9ea0-718a-8a19-b0225af4c015",
+  "review_scope": "same conditional native operators/cells/source/return/private-apparatus public causal chain; no new release numerical behavior from test-only changes"
+}

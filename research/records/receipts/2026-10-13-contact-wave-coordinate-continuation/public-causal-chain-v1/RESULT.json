@@ -1,0 +1,16 @@
+{
+  "base": "595a4a48724a6657fb11de78cbaa8afdb75e3f23",
+  "purpose": "explicit private-apparatus example test of public causal chain: actual declaration/PCM and MatchedInput, before-teacher pressure vszero support, R publication vsobserve, whole teacher intake, same second pressure and later actual blind StationRead logits",
+  "deadline_ms": 300000,
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "projection_upper_ns": 300000000000,
+  "projection_basis": "completed same-apparatus128Word3arm native39s plus measuredreleasecompile62s; testdeclares3arms2prefixes<=192Words with reduced logging, fixed300s overall/no per-Wordkill",
+  "exit": 0,
+  "wall_ns": 83724607712,
+  "source_unchanged": true,
+  "peak_bytes": 2431406080,
+  "children_maxrss_KiB": 2187640,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "dc20befd9e85d9b728d1d611c9965713284ff28878bc5a98d640073e742cf194"
+}

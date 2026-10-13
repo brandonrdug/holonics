@@ -1,0 +1,15 @@
+{
+  "base": "595a4a48724a6657fb11de78cbaa8afdb75e3f23",
+  "purpose": "private per-owner instrumentation build, no law/operator/control change",
+  "deadline_ms": 120000,
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "exit": 0,
+  "wall_ns": 62323145982,
+  "source_unchanged": true,
+  "peak_bytes": 2648858624,
+  "children_maxrss_KiB": 2302252,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "binary_sha256": "4d8ccd9f0c102ff5e577b8f4803bf9394a0fa71e326bcb727a6314498c413fd7",
+  "log_sha256": "b928baaba219104ffbb6c53c1faa21a98c8fbbacd948b9735fa21272430e101d"
+}

@@ -1,0 +1,9 @@
+Sanitized structural excerpt; all component/feature/code/phase/trace/input rows omitted.
+Original full-log SHA256 0db93db1afdebe53f9bd7530f480c02a7af27b37d370960211fc7fffd72e9203; bytes 14470.
+stage ["cargo", "test", "-p", "holonics", "--test", "recorded_input", "--", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 27.09s
+running 13 tests
+test ended_contact_scope_keeps_real_packet_intake_and_new_prospective_response_independent ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.34s
+stage ["cargo", "check", "-p", "holonics", "--example", "athena_corpus"]
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.12s

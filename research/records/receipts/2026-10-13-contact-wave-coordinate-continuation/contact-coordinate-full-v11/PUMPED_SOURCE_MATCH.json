@@ -1,0 +1,19 @@
+{
+  "prior_run": "contact-coordinate-carriers-v5",
+  "prior_result_sha256": "f30056df10af69786a4b389280968727d03901153409687fc5ed9a3b5ebecd45",
+  "prior_log_sha256": "dfd77ebbd30ccc1f3a61f81374d62c75a5112cb0bb6cf34f713a12546ee8f5a7",
+  "test": "hnn::tests::reference::the_chained_balance_closes_on_a_pumped_field",
+  "all_other_403_compiler_inputs_equal": true,
+  "only_deltas": [
+    "crates/holonics/examples/athena_corpus.rs",
+    "crates/holonics/src/hnn/prediction/charted.rs",
+    "crates/holonics/src/hnn/tests/recording.rs"
+  ],
+  "production_prefix_equal_before_cfg_test": [
+    "crates/holonics/examples/athena_corpus.rs",
+    "crates/holonics/src/hnn/prediction/charted.rs"
+  ],
+  "recording_test_file_entirely_under_unchanged_cfg_test_parent": true,
+  "actual_pumped_native_ms": 261520,
+  "scope": "one unchanged stronger pumped library-law PASS reused; no replay, no changed primitive/device/pump law"
+}

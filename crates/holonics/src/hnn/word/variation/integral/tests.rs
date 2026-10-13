@@ -2097,6 +2097,10 @@ fn strict_recorded_contact_control(grain: Rat, require_actual_ckd: bool) {
             &field, actual_ops, &canonical_held.change, &storage_zero, &recording,
         ).unwrap();
         exact_post_word.native_source = source_binding.clone();
+        exact_post_word.restore_contact_solve_feedback(&canonical_held).unwrap();
+        assert_eq!(exact_post_word.reception_end().unwrap().contact_feedback,
+            finite_post_word.reception_end().unwrap().contact_feedback,
+            "the exact oracle carries the actual same solved-output future before ticks");
         assert_eq!(exact_post_word.operands(), finite_post_word.operands(),
             "the exact oracle executes the actual post-publication Word operators");
         assert_eq!(exact_post_word.change(), finite_post_word.change());
@@ -2121,6 +2125,9 @@ fn strict_recorded_contact_control(grain: Rat, require_actual_ckd: bool) {
         assert_eq!(finite_post_word.change(), exact_post_word.change(),
             "both differential owners advance the same actual third supplied-pressure primal Word");
         assert_eq!(finite_post_word.recording_carry().unwrap(), exact_post_word.recording_carry().unwrap());
+        assert_eq!(finite_post_word.reception_end().unwrap().contact_feedback,
+            exact_post_word.reception_end().unwrap().contact_feedback,
+            "both differential owners preserve the same actual third-Word solved-output future");
         assert_eq!(finite_post_word.recording_carry().unwrap().ticks(), ticks * 3);
         assert!(finite_post_word.recording.as_ref().unwrap().ticks.iter().any(|tick| !tick.incident.is_zero()));
         assert!(finite_post_word.field_balances().unwrap().iter().all(|balance| balance.closes()));

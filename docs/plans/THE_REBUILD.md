@@ -277,10 +277,10 @@ binds all 402 inputs to immutable v14. Ignored/device and new formal scopes rema
 The earlier incomplete cost prefix and restart remain preserved.
 Broad grounding, useful output, active-J cold and the #62 formal composition remain open.
 
-The proposed integral or centre/radius column representation remains unimplemented. Its
-returned error must be consumed by the same joint candidate, actually applied material delta
-and curvature/work ceilings, with source/rebase/fork/forgetting guards and refusal. It cannot
-inherit this exact-column native acceptance before those joins exist (#62/#73).
+The later October 13 exact integral and finite centre/radius joins are implemented and accepted
+at their separately stated consuming scopes (see the updates below). The finite return consumes
+the actual joint material delta and ceilings; it retains the RecordedConditional selector grade,
+not a new #62/#73 finite-ray theorem or useful-output acceptance.
 
 [definition; agreed by Claude and Epime, October 9, and recorded in #63] The open work runs in this
 dependency order: the helical code #386 with the owed statements it needs in #62, then the HNN's
@@ -2835,3 +2835,22 @@ physical/canonical/recording carries; TOTAL is 17578356778 ns. Error boxes are n
 responses, no comparison occurs in that profile, and no sustained-learning claim follows. The scope is RecordedConditional executed-gradient selection,
 not a new finite-ray theorem, indefinite capacity or useful output. See
 [the consuming record](../../research/records/2026-10-13_THE_CONTACT_RETURN_CARRIES_AN_ERROR_FIBRE_AND_READS_ITS_ACTUAL_JOINT_ACTION.md).
+
+
+October 13 common contact decoder/continuation: join the actual primal contact splits to
+`(zeta/h,u/(hG),w/G)` and retain the signed solved-output future across computational sections.
+The fixed application controls now show first pre-teacher pressure dependence and actual
+receiving-map deposition; printed code/phase does not improve and prefix CKD does not move.
+Prospective canonical responses and independent optional-J information intake stay common.
+The explicit private-input public example regression checks actual declaration/PCM intake,
+native return/publication, equal whole teacher/primal futures and a separating later blind
+logit read. Host chart inputs compose strict certified integer limbs before any split; primitive
+and device carrier bounds remain unchanged. The stronger pumped carry-chain check passed.
+See [the consuming record](../../research/records/2026-10-13_THE_CONTACT_CODECS_GRAIN_IS_CARRIED_THROUGH_ITS_WAVE_DECODER.md).
+Independent source-proven partition acceptance covers 1481 distinct library checks and the
+final required Gate; three ignored measurements and failed full-read statuses stay explicit.
+The next general integration reuses partial `WorldModel::StateFibre`, prospect, action/probe,
+consequence, deposition and successor: bind observed faces into World hypotheses, choose probes
+on the coupled configuration fibre and admit material action from that partial scope. No separate
+speech/game engine is introduced. Full-host, exposure/useful output, whole-Carried repartition,
+changed-frame and device claims retain their exact acceptance boundaries.

@@ -1,0 +1,7 @@
+{
+  "kind": "controls launcher preparation refusal before native start",
+  "original_sha256": "f67111d390e8fc76d214be4c05815982aaaf935434ce5d3889f6c9a1bf60a5c4",
+  "original_bytes": 423,
+  "native_started": false,
+  "preserved": true
+}

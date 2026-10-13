@@ -1,0 +1,3 @@
+Sanitized structural excerpt; all component/feature/code/phase/trace/input rows omitted.
+Original full-log SHA256 b928fa3065c2ea3dc4ccee51ed9c8e1860222ac0ce819342195275059aaffec3; bytes 1087958.
+

@@ -275,7 +275,8 @@ pub struct RecordedSourceIngressReceipt {
     pub moment: MomentId,
     pub ingested: IngestReturn,
     pub opening: RecordedSourceOpeningReceipt,
-    pub variation: VariationReading,
+    /// None is an unavailable/explicitly ended response scope, never a zero historical gradient.
+    pub variation: Option<VariationReading>,
 }
 
 impl RecordedContactBlindReception {
@@ -346,6 +347,12 @@ impl PhysicalReceiver<'_> {
         self.resident.end_held_contact_variation()
     }
 
+    pub fn begin_recorded_contact_translation_scope(&mut self, budget: VariationBudget)
+        -> Result<VariationReading, HnnError>
+    {
+        self.resident.begin_recorded_contact_translation_scope(budget)
+    }
+
     /// Declare a finite differential representation at the actual recorded current.
     /// The dimensionless grain scales native reference units; the full shaped envelopes
     /// bound error only. Source, material, primal, recording and physical clocks continue
@@ -356,6 +363,12 @@ impl PhysicalReceiver<'_> {
         envelopes: Vec<EndChange>,
     ) -> Result<VariationReading, HnnError> {
         self.resident.declare_finite_contact_error_future(differential_grain, envelopes)
+    }
+
+    pub fn declare_finite_contact_error_box(&mut self, grain: Rat, radius: Rat)
+        -> Result<VariationReading, HnnError>
+    {
+        self.resident.declare_finite_contact_error_box(grain, radius)
     }
 
     /// A declared Field receiver observes a full-tick native passage, then optionally changes
@@ -435,9 +448,7 @@ impl PhysicalReceiver<'_> {
         let recording = self.resident.recording().cloned().ok_or(HnnError::Unadmitted {
             reason: "native source ingress preserves an already bound recording",
         })?;
-        let held = self.resident.held_contact_variation().cloned().ok_or(HnnError::Unadmitted {
-            reason: "native recorded source ingress transports its admitted contact columns",
-        })?;
+        let held = self.resident.held_contact_variation().cloned();
         let stage = self.resident.prepare_recorded_source_ingress(moment, cells)?;
         let mut charts = self.resident.reception_charts();
         let mut prepared = self.resident.reception_prepared_operands();
@@ -453,11 +464,12 @@ impl PhysicalReceiver<'_> {
             &mut charts, &crate::hnn::word::WordOpening::Received {
                 carry: before.clone(), absorption: crate::hnn::word::Absorption::Nothing,
             }, RecordingOpening::Continue(&recording), &mut prepared)?;
-        let next = held.entered_source_opening(&before, &before_operands, &word,
-            &opening.admitted, &opening.canonical, &recording)?;
+        crate::hnn::word::variation::admit_recorded_source_coefficients(&before_operands, word.operands())?;
+        let next = held.map(|held| held.entered_source_opening(&before, &before_operands, &word,
+            &opening.admitted, &opening.canonical, &recording)).transpose()?;
         let receipt = RecordedSourceIngressReceipt {
             moment: stage.id(), ingested: stage.ingested().clone(),
-            opening, variation: next.reading().clone(),
+            opening, variation: next.as_ref().map(|held| held.reading().clone()),
         };
         let chart = cells.part(0..0)?;
         self.resident.publish_recorded_source_ingress(stage, receipt.opening.canonical.clone(),
@@ -1706,7 +1718,16 @@ pub(crate) mod recorded_contact_tests {
         let current = Current::at_rest(&field);
         let receiver = field.receivers()[0].clone();
         let steps = learning::phases(&field, &theta, &current).junction_steps();
-        let allowance = budget(&field, &theta, &current, 4);
+        let mut allowance = budget(&field, &theta, &current, 4);
+        let ops = Operands::at_cut(&field, &theta, &current).unwrap();
+        let mut shape = EndChange::rest(&field, &ops);
+        let states = change_values_mut(&mut shape).count();
+        let parameters: usize = (0..field.contacts().len()).map(|a|
+            [theta.contact_storage(a),theta.contact_stiffness(a),theta.contact_dissipation(a)]
+                .iter().map(|m| m.rows()*m.columns()).sum::<usize>()).sum();
+        allowance.ratios = allowance.ratios.max(6*parameters*states+states+parameters+1)
+            .max(receiver.aperture*2*field.alphabet()*(2*parameters+states));
+        allowance.bits = u64::MAX; // Transport fixture, no semantic capacity claim.
         let entrance = DrivenEntrance::found(&field, 1,
             BoundaryIncidence::declared(vec![0, 1]).unwrap()).unwrap();
         let cells = entrance.admit(&field, &[vec![1]]).unwrap().remove(0);
@@ -1717,6 +1738,15 @@ pub(crate) mod recorded_contact_tests {
         medium.receive_recorded_contact_blind(&empty, &receiver, &wave, 0,
             Some(RecordingDeclaration { ring: 0, coordinate: 0, lattice: Some(Lattice::new(32)) }),
             Some(allowance)).unwrap();
+        medium.declare_finite_contact_error_box(rat(1,65536),
+            Rat::from_integer(num_bigint::BigInt::from(1)<<32)).unwrap();
+        let old_policy = medium.resident().held_contact_variation().unwrap().finite_error_future().unwrap().clone();
+        let old_columns = medium.resident().held_contact_variation().unwrap().columns();
+        let mut expected_radii = medium.resident().held_contact_variation().unwrap().column_radii();
+        for radius in &mut expected_radii {
+            let start = field.ring(0).width();
+            radius[start..start+field.ring(1).width()].fill(Rat::zero());
+        }
         let before = medium.resident().fork().unwrap();
         let stage = medium.resident().prepare_recorded_source_ingress(None, &cells).unwrap();
         let staged_current = stage.current().clone();
@@ -1735,7 +1765,55 @@ pub(crate) mod recorded_contact_tests {
         let direct_j = medium.resident().held_contact_variation().unwrap()
             .entered_source_opening(&carried, old_word.operands(), &direct,
                 &point.admitted, &point.canonical, &recording).unwrap();
+        let preview_id = stage.id();
+        assert!(medium.resident.publish_recorded_source_ingress(stage, point.canonical.clone(),
+            point.recording.clone(), charts.clone(), prepared.clone(), None, &empty).is_err(),
+            "Some-to-None cannot silently end the response during source publication");
+        assert_eq!(medium.current(), before.current());
+        assert_eq!(medium.resident().carried(), before.carried());
+        assert_eq!(medium.resident().recording(), before.recording());
+        assert_eq!(medium.resident().moments().count(), before.moments().count());
+        assert_eq!(medium.resident().held_contact_variation().unwrap().columns(), old_columns);
+        assert_eq!(medium.resident().held_contact_variation().unwrap().finite_error_future(), Some(&old_policy));
         let ingress = medium.ingest_recorded_contact_source(None, &cells).unwrap();
+        assert_eq!(ingress.moment, preview_id, "the refused publication consumed no issuer handle");
+        assert_eq!(medium.resident().held_contact_variation().unwrap().column_radii(), expected_radii,
+            "actual Pi zeros only non-recorded source uncertainty and preserves every other coordinate");
+        assert_eq!(medium.resident().held_contact_variation().unwrap().finite_error_future(), Some(&old_policy));
+        let mut absent = PhysicalReceiver::from_resident(&field, medium.resident().fork().unwrap()).unwrap();
+        let old = absent.resident().held_contact_variation().unwrap().clone();
+        absent.end_held_contact_variation().unwrap();
+        let absent_frame = absent.current().clone();
+        let absent_carry = absent.resident().carried().unwrap().clone();
+        let absent_recording = absent.resident().recording().unwrap().clone();
+        let absent_address = absent.resident().address().clone();
+        let count = absent.resident().moments().count();
+        let stage = absent.resident().prepare_recorded_source_ingress(None, &cells).unwrap();
+        let mut staged_charts = absent.resident().reception_charts();
+        let mut staged_prepared = absent.resident().reception_prepared_operands();
+        let (_, staged_opening) = Word::open_source_received_recorded_point_prepared(&field,
+            absent.constitution(), stage.current(), Arc::new(stage.moment().clone()),
+            &mut staged_charts, &WordOpening::Received { carry: absent_carry.clone(),
+                absorption: crate::hnn::word::Absorption::Nothing },
+            RecordingOpening::Continue(&absent_recording), &mut staged_prepared).unwrap();
+        assert!(absent.resident.publish_recorded_source_ingress(stage, staged_opening.canonical,
+            staged_opening.recording, staged_charts, staged_prepared, Some(old), &empty).is_err(),
+            "None-to-Some cannot manufacture a derivative at source publication");
+        assert_eq!(absent.current(), &absent_frame);
+        assert_eq!(absent.resident().carried(), Some(&absent_carry));
+        assert_eq!(absent.resident().recording(), Some(&absent_recording));
+        assert_eq!(absent.resident().address(), &absent_address);
+        assert_eq!(absent.resident().moments().count(), count);
+        assert!(absent.resident().held_contact_variation().is_none());
+        assert!(absent.ingest_recorded_contact_source(Some(&ingress.moment), &cells).is_err(),
+            "a foreign reissued resident handle is not source authority");
+        let recorded_packet = support::encoded(&field, &[1]);
+        assert!(absent.ingest_recorded_contact_source(None, &recorded_packet).is_err(),
+            "an ended differential never permits symbolic imposition on the recording");
+        assert_eq!(absent.current(), &absent_frame);
+        assert_eq!(absent.resident().carried(), Some(&absent_carry));
+        assert_eq!(absent.resident().recording(), Some(&absent_recording));
+        assert_eq!(absent.resident().moments().count(), count);
         assert_eq!(ingress.opening, point);
         assert!(ingress.opening.source.closes());
         assert_ne!(point.canonical.change.storage[1], point.opened.change.storage[1],
@@ -1747,9 +1825,9 @@ pub(crate) mod recorded_contact_tests {
         assert_ne!(medium.current().lift()[1], before.current().lift()[1]);
         assert_eq!(medium.constitution(), before.constitution());
         assert_eq!(medium.resident().recording(), before.recording());
-        assert_eq!(ingress.variation.words, before.held_contact_variation().unwrap().reading().words);
-        assert_eq!(ingress.variation.column_ticks, before.held_contact_variation().unwrap().reading().column_ticks);
-        assert_eq!(ingress.variation.next_tick, before.held_contact_variation().unwrap().reading().next_tick);
+        assert_eq!(ingress.variation.as_ref().expect("existing transported response").words, before.held_contact_variation().unwrap().reading().words);
+        assert_eq!(ingress.variation.as_ref().expect("existing transported response").column_ticks, before.held_contact_variation().unwrap().reading().column_ticks);
+        assert_eq!(ingress.variation.as_ref().expect("existing transported response").next_tick, before.held_contact_variation().unwrap().reading().next_tick);
         assert_eq!(medium.resident().held_contact_variation().unwrap().columns(), direct_j.columns());
         assert_eq!(medium.resident().bound_recorded_source().unwrap(), source.as_ref());
 
@@ -1867,6 +1945,12 @@ pub(crate) mod recorded_contact_tests {
         assert!(credit.total.iter().any(|x| !x.is_zero()),
             "the learned observer returns this later actual pressure comparison to contacts");
         let publication = joined.held_publication.as_ref().unwrap().as_ref().unwrap();
+        let feedback = joined.blind_carry.contact_feedback.as_ref().unwrap();
+        assert!(feedback.remainders().iter().flatten().any(|r| !r.is_zero()),
+            "the actual CKD crossing must exercise a nonzero primal solve fibre");
+        assert_eq!(publication.continuation.held.contact_feedback.as_ref(), Some(feedback));
+        assert_eq!(publication.continuation.opened.contact_feedback.as_ref(), Some(feedback));
+        assert_eq!(joined.carry.contact_feedback.as_ref(), Some(feedback));
         assert!(!publication.comparison_return.factors().is_empty());
         assert_eq!(publication.comparison_return.linear().len(), 1);
         assert!(publication.continuation.material.iter().any(|movement|
@@ -2165,4 +2249,90 @@ pub(crate) mod recorded_contact_tests {
                 exact_json(movement.factor.entries()));
         }
     }
+
+    #[test]
+    fn prospective_recorded_origin_preserves_nonzero_canonical_rate_and_pairs_an_independent_local_return() {
+        let (field, theta, current) = fixture();
+        let receiver = field.receivers()[0].clone();
+        let empty = support::encoded(&field, &[]);
+        let allowance = budget(&field, &theta, &current, 4);
+        let steps = learning::phases(&field, &theta, &current).junction_steps();
+        let wave = MatchedWave::new(integer(2), field.step().clone(),
+            (0..3*steps).map(|k| rat((k as i64 % 3)+1,7)).collect()).unwrap();
+        let targets = [support::encoded(&field, &[0]), support::encoded(&field, &[1])];
+        let mut medium = PhysicalReceiver::new(&field, theta, current, WordOpening::Rest).unwrap();
+        medium.receive_recorded_contact_blind(&empty, &receiver, &wave, 0,
+            Some(RecordingDeclaration { ring: 0, coordinate: 0, lattice: Some(Lattice::new(32)) }),
+            Some(allowance)).unwrap();
+        let warm = medium.communicate_recorded_contact_continuing(&empty, &receiver, &wave, steps,
+            |_| Some(ContactObservation { observed: targets[0].clone(), compared: vec![true] })).unwrap();
+        let published = warm.held_publication.as_ref().unwrap().as_ref().unwrap();
+        assert!(published.continuation.material.iter().any(|m| m.factor.entries().iter().any(|x| !x.is_zero())));
+        let canonical = medium.resident().carried().unwrap().clone();
+        assert!(canonical.change.states.iter().any(|[_,w]| w.iter().any(|x| !x.is_zero())));
+        let material = medium.constitution().clone();
+        let frame = medium.current().clone();
+        let recording = medium.resident().recording().unwrap().clone();
+        let source = medium.resident().recorded_continuation_source().unwrap().clone();
+        let charts_before = format!("{:?}", medium.resident().reception_charts());
+        let prepared_before = format!("{:?}", medium.resident().reception_prepared_operands());
+        let mut charts = medium.resident().reception_charts();
+        let mut prepared = medium.resident().reception_prepared_operands();
+        let (mut oracle_word, opened) = Word::continue_source_received_recorded_prepared(
+            &field, &material, &frame, Arc::new(source.clone()), &mut charts,
+            &canonical, &recording, &mut prepared).unwrap();
+        assert!(opened.source.error.states.iter().any(|[_, rate]| rate.iter().any(|x| !x.is_zero())),
+            "the canonical origin differs from its rounded opened representative");
+        medium.end_held_contact_variation().unwrap();
+        let origin = medium.begin_recorded_contact_translation_scope(allowance).unwrap();
+        assert_eq!(origin.words, 0);
+        assert_eq!(origin.next_tick, canonical.ticks);
+        assert_eq!(medium.resident().carried(), Some(&canonical));
+        assert_eq!(medium.resident().recording(), Some(&recording));
+        assert_eq!(medium.constitution(), &material);
+        assert_eq!(medium.current(), &frame);
+        assert_eq!(medium.resident().recorded_continuation_source().unwrap(), &source);
+        assert_eq!(format!("{:?}", medium.resident().reception_charts()), charts_before);
+        assert_eq!(format!("{:?}", medium.resident().reception_prepared_operands()), prepared_before);
+        let held = medium.resident().held_contact_variation().unwrap().clone();
+        assert!(held.columns().iter().all(|c| change_values_mut(&mut c.clone()).all(|x| x.is_zero())));
+        let mut foreign = canonical.clone();
+        foreign.change.storage[receiver.ring][0] += rat(1,7);
+        assert!(HeldContactVariation::begin_on_canonical_word(&oracle_word, &foreign, allowance,
+            ContactVariationAction::RealizedFactorTranslation).is_err());
+        let mut columns = held.columns();
+        let mut station_columns = None;
+        let phases = learning::phases(&field, &material, &frame);
+        for sample in 0..steps {
+            oracle_word.receive_recorded_with(&wave, 2*steps+sample, Some(&mut |tick| {
+                if tick.index == phases.first_epoch() { station_columns = Some(columns.clone()); }
+                for (column, coordinate) in columns.iter_mut().zip(held.coordinates()) {
+                    let forms = crate::hnn::word::variation::coordinate_forms(&field, &material, coordinate)?;
+                    *column = tick.contact_variation(column, coordinate.contact, &forms)?;
+                }
+                Ok(())
+            })).unwrap();
+        }
+        let actual = medium.communicate_recorded_contact_continuing(&empty, &receiver, &wave, 2*steps,
+            |_| Some(ContactObservation { observed: targets[1].clone(), compared: vec![true] })).unwrap();
+        assert_eq!(actual.blind_carry, oracle_word.reception_end().unwrap());
+        assert_eq!(actual.blind_recording.as_ref(), Some(&oracle_word.recording_carry().unwrap()));
+        let comparison = actual.held_comparison.as_ref().unwrap().as_ref().unwrap();
+        assert!(comparison.carried.iter().all(Rat::is_zero), "earlier ended passage has no returned derivative");
+        let covector = comparison.ratio.covector().unwrap().logits().concat();
+        let ops = oracle_word.operands().clone().unsplit().unwrap();
+        let independent: Vec<Rat> = station_columns.unwrap().iter().map(|column| {
+            let incoming: Vec<_> = ops.incident(receiver.ring).iter().map(|&a|
+                column.arrivals[a][ops.end_slot(a, receiver.ring)].as_slice()).collect();
+            let anchor = crate::hnn::propagation::participation(ops.weights(receiver.ring),
+                &column.storage[receiver.ring], &incoming).unwrap();
+            let face = material.receiving_map(receiver.ring).unwrap().apply(
+                &field.ring(receiver.ring).rotate(&anchor, &frame.lift()[receiver.ring])).unwrap();
+            face.iter().zip(&covector).map(|(x,g)| x*g).sum()
+        }).collect();
+        assert_eq!(comparison.total, independent);
+        assert!(comparison.total.iter().any(|x| !x.is_zero()));
+        assert!(actual.held_publication.as_ref().unwrap().is_some(), "the local native return reaches publication");
+    }
+
 }

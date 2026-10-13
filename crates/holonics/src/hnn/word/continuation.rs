@@ -100,6 +100,7 @@ pub struct ContactCut {
     /// `change`. Contact publication may change the adaptable contacts, never this port law.
     recording: Option<RecordingCarry>,
     recording_kind: Option<RecordingInputKind>,
+    contact_feedback: Option<ContactSolveFeedback>,
     deposit: Option<Deposit>,
     /// The Word's own opening, by value ([`Word::open_exact_received`]); `None` when another opener
     /// entered the Word, whose cut no landing re-reads.
@@ -535,6 +536,7 @@ impl<'c> Word<'c> {
                     _ => Ok(None),
                 }).collect::<Result<_, _>>()?,
             change: input.clone(),
+            contact_feedback: self.contact_solve_feedback(),
         })
     }
 
@@ -800,7 +802,7 @@ impl<'c> Word<'c> {
             .resonators
             .iter()
             .flatten()
-            .fold(self.carried.released(), |reading, resonance| {
+            .fold(self.released_feedback(), |reading, resonance| {
                 reading.join(&Remainders::of(resonance.remainders.all()))
             });
         Ok(ContactCut {
@@ -808,6 +810,7 @@ impl<'c> Word<'c> {
             released,
             recording,
             recording_kind: self.recording_input_kind(),
+            contact_feedback: self.contact_solve_feedback(),
             deposit: None,
             opening: self.opened_on.clone(),
             landing: None,
@@ -905,6 +908,9 @@ impl ContactCut {
                     });
                 }
                 let mut word = Word::continuing_recorded(field, operands, change, &nothing, recording)?;
+                if let Some(feedback) = &self.contact_feedback {
+                    feedback.restore(&mut word, self.next_tick)?;
+                }
                 if self.recording_kind == Some(RecordingInputKind::FreeTermination) {
                     word.declare_recorded_free_termination()?;
                 }
@@ -1111,6 +1117,7 @@ impl ContactCut {
                             self.operands.lattice().map(|lattice| lattice.transient_exponent()),
                             self.recording.as_ref().map(RecordingCarry::ring),
                             self.recording_kind,
+                            self.contact_feedback.is_some(),
                         ),
                     )?
                 } else {
@@ -1280,6 +1287,7 @@ impl ContactCut {
                     _ => Ok(None),
                 }).collect::<Result<_, _>>()?,
             change: held.change,
+            contact_feedback: self.contact_feedback.clone(),
         };
         let opened = word.reception_end()?;
         let opening_contact_remainders = word.carried.states.clone();
@@ -2180,8 +2188,8 @@ mod recorded_cut_tests {
             assert_eq!(next.recording_carry().unwrap(), before);
             next.receive_recorded(&wave, 3).unwrap();
             assert_eq!(next.recording_carry().unwrap().ticks(), 4);
-            word.last_junction().unwrap();
-            assert!(word.contact_cut().is_err(), "a last junction has not executed its hop");
+            assert!(word.last_junction().is_err(), "a native full-tick future cannot enter the old terminal-junction release");
+            assert!(word.contact_cut().is_ok(), "terminal refusal preserves the actual complete native point");
             assert_eq!(word.recording_carry().unwrap(), end);
             let mut wrong = cut;
             let [u, w] = end.state();

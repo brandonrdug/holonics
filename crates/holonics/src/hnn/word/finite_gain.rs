@@ -332,7 +332,7 @@ impl FiniteContactSpans {
         let contact_coordinates = operands
             .contacts()
             .iter()
-            .map(|c| (operands.step() * c.conductance(), c.conductance().clone()))
+            .map(|c| { let [_, u, w] = c.wave_scales(operands.step()); (u, w) })
             .collect();
         Ok(Self {
             opened_at,

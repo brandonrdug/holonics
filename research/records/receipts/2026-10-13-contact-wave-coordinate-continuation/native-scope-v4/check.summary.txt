@@ -1,0 +1,23 @@
+Sanitized structural excerpt; all component/feature/code/phase/trace/input rows omitted.
+Original full-log SHA256 6b66fe64e87fc66d0e3f28f14d3571ca2545a0a66dcc988e66a46e6ad7e240b6; bytes 27403.
+stage ["cargo", "test", "-p", "holonics", "--lib", "prospective_recorded_origin", "--", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 41.26s
+running 1 test
+test hnn::physical::contact::recorded_contact_tests::prospective_recorded_origin_preserves_nonzero_canonical_rate_and_pairs_an_independent_local_return ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1475 filtered out; finished in 0.22s
+stage ["cargo", "test", "-p", "holonics", "--lib", "recorded_source_ingress_reopens", "--", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+running 1 test
+test hnn::physical::contact::recorded_contact_tests::recorded_source_ingress_reopens_the_raw_lattice_point_before_pressure_continuation ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1475 filtered out; finished in 0.61s
+stage ["cargo", "test", "-p", "holonics", "--test", "recorded_input", "--", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 25.49s
+running 13 tests
+test ended_contact_scope_keeps_real_packet_intake_and_new_prospective_response_independent ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.25s
+stage ["cargo", "test", "-p", "holonics", "--example", "athena_corpus", "--", "--test-threads=4"]
+error[E0599]: no method named `contact_storage` found for struct `Constitution` in the current scope
+error[E0599]: no method named `contact_stiffness` found for struct `Constitution` in the current scope
+error[E0599]: no method named `contact_dissipation` found for struct `Constitution` in the current scope
+error[E0282]: type annotations needed
+error: could not compile `holonics` (example "athena_corpus" test) due to 4 previous errors

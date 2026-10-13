@@ -94,7 +94,8 @@
 //!   refinement refuses.
 //! - Each carried transient moves by less than one unit a split (`feedback_tick_deviation`), and a
 //!   path crosses at most `s = 3` splits a tick ([`SPLITS`]: the junction's anchor, the contact's
-//!   solved `ζ`, then the contact's state or arriving wave; the element's storage is the second on
+//!   wave-coordinate solve `ζ/h`, then its decoded state `(u/(hG),w/G)` or arriving wave;
+//!   the element's storage is the second on
 //!   its own path), so a read moves by less than `3 X_w 2^(−L_w)` a tick and `1/(4L_R)` over the
 //!   word.
 //! - Together a read moves by less than `1/(2L_R)`, below the receiver's grain. The waves' unit
@@ -383,6 +384,76 @@ impl ChartWords {
                 Ok(Rat::new(BigInt::from(sum), scale.clone()))
             })
             .collect()
+    }
+
+    /// Host input composition through the SAME signed-64 chart and signed-128
+    /// certified products. A positive common denominator and signed base-B limbs
+    /// re-represent the input exactly; every limb is certified separately and all
+    /// integer images recombine BEFORE decoding or any native split. The strict
+    /// single-word [`Self::apply`] API and device domain remain unchanged.
+    pub(crate) fn apply_factored(&self, vector: &[Rat]) -> Result<Vec<Rat>, HnnError> {
+        self.apply_factored_on(vector, false)
+    }
+
+    /// The independently transposed composition of the same executed chart.
+    pub(crate) fn apply_transpose_factored(&self, vector: &[Rat]) -> Result<Vec<Rat>, HnnError> {
+        self.apply_factored_on(vector, true)
+    }
+
+    fn apply_factored_on(&self, vector: &[Rat], transposed: bool) -> Result<Vec<Rat>, HnnError> {
+        let entries = self.rows.checked_mul(self.columns).ok_or(HnnError::CountOverflow)?;
+        if self.words.len() != entries {
+            return Err(HnnError::Shape { what: "a factored chart's complete coefficients",
+                expected: entries, found: self.words.len() });
+        }
+        let strict = if transposed { self.apply_transpose(vector) } else { self.apply(vector) };
+        match strict {
+            Ok(image) => return Ok(image),
+            Err(HnnError::Carrier { .. }) => {},
+            Err(error) => return Err(error),
+        }
+        // Width is derived from BOTH actual row and column L1 sums. With b their
+        // maximum bit-length and k<=127-b, sum |Q*d| < 2^(b+k) <= 2^127.
+        // k<=63 also keeps signed digits in [-i64::MAX,i64::MAX]. No word cap moves.
+        let mut largest = BigInt::zero();
+        for i in 0..self.rows {
+            let row: BigInt = self.words[i*self.columns..(i+1)*self.columns].iter()
+                .map(|q| BigInt::from(*q).abs()).sum();
+            largest = largest.max(row);
+        }
+        for j in 0..self.columns {
+            let column: BigInt = (0..self.rows)
+                .map(|i| BigInt::from(self.words[i*self.columns+j]).abs()).sum();
+            largest = largest.max(column);
+        }
+        let width = u64::from(i128::BITS-1).saturating_sub(largest.bits())
+            .min(u64::from(i64::BITS-1));
+        if width == 0 { return Err(carrier("a chart has no admitted signed input limb")); }
+        let (numerators, denominator) = integral(vector);
+        let bits = numerators.iter().map(BigInt::bits).max().unwrap_or(0);
+        let width = usize::try_from(width).map_err(|_| HnnError::CountOverflow)?;
+        let bits = usize::try_from(bits).map_err(|_| HnnError::CountOverflow)?;
+        let mask = (BigInt::one() << width) - BigInt::one();
+        let out = if transposed { self.columns } else { self.rows };
+        let mut sums = vec![BigInt::zero(); out];
+        for offset in (0..bits).step_by(width) {
+            // Abs magnitude plus sign terminates for negative integers, including -1.
+            let digits = numerators.iter().map(|n| {
+                let digit = ((n.abs() >> offset) & &mask).to_i64()
+                    .ok_or_else(|| carrier("a derived input limb exceeds its signed word"))?;
+                Ok(if n.is_negative() { -digit } else { digit })
+            }).collect::<Result<Vec<_>, HnnError>>()?;
+            for (i, total) in sums.iter_mut().enumerate() {
+                let sum = certified_dot(digits.iter().enumerate().map(|(j,d)| {
+                    let q = if transposed { self.words[j*self.columns+i] }
+                        else { self.words[i*self.columns+j] };
+                    (i128::from(q), i128::from(*d))
+                }))?;
+                *total += BigInt::from(sum) << offset;
+            }
+        }
+        let denominator = self.scale() * denominator;
+        Ok(sums.into_iter().map(|n| Rat::new(n, denominator.clone())).collect())
     }
 
     /// **`X̂ᵀ λ`**, exactly: the executed adjoint (Lean `executed_adjoint_unique`), each entry an
@@ -1000,6 +1071,45 @@ impl Remainders {
 mod witness {
     use super::*;
     use crate::ratio::{integer, rat};
+
+    #[test]
+    fn factored_chart_input_preserves_signed_large_denominators_and_the_exact_transpose() {
+        let big=BigInt::from(i64::MAX);
+        let chart=ChartWords::of_coordinates(2,3,17,&[
+            big.clone(),-big.clone(),big.clone(),
+            BigInt::from(7),BigInt::from(-11),BigInt::from(13)]).unwrap();
+        let matrix=chart.to_matrix().unwrap();
+        let a=(BigInt::one()<<91usize)-BigInt::one();
+        let b=(BigInt::one()<<89usize)-BigInt::one();
+        // A common denominator can exceed the primitive numerator carrier even when every
+        // decoded input is bounded. Keep that representation case separate from large motion.
+        let bounded=vec![Rat::new(BigInt::one(),a.clone()),
+            Rat::new(-BigInt::one(),b.clone()),rat(1,5)];
+        assert!(bounded.iter().all(|value| value.abs() <= Rat::one()));
+        assert!(matches!(chart.apply(&bounded),Err(HnnError::Carrier{..})));
+        assert_eq!(chart.apply_factored(&bounded).unwrap(),matrix.apply(&bounded).unwrap());
+        let x=vec![Rat::new(BigInt::one(),a), Rat::new(-BigInt::one(),b),
+            Rat::new((BigInt::one()<<173usize)+BigInt::from(3),BigInt::from(5))];
+        let lambda=vec![Rat::new(-(BigInt::one()<<181usize)-BigInt::one(),BigInt::from(7)),
+            rat(5,11)];
+        assert!(matches!(chart.apply(&x),Err(HnnError::Carrier{..})));
+        let image=chart.apply_factored(&x).unwrap();
+        let transposed=chart.apply_transpose_factored(&lambda).unwrap();
+        assert_eq!(image,matrix.apply(&x).unwrap());
+        assert_eq!(transposed,matrix.transpose().unwrap().apply(&lambda).unwrap());
+        assert_eq!(crate::ratio::linear::vector::dot(&lambda,&image),
+            crate::ratio::linear::vector::dot(&transposed,&x));
+        assert!(chart.apply_factored(&x[..2]).is_err());
+        let malformed=ChartWords::of_coordinates(2,3,0,&[BigInt::one()]).unwrap();
+        assert!(malformed.apply_factored(&x).is_err());
+        let cancel=ChartWords::of_coordinates(1,3,0,&[big.clone(),big.clone(),-big.clone()]).unwrap();
+        let value=Rat::from_integer(big);
+        assert!(matches!(cancel.apply(&[value.clone(),value.clone(),value.clone()]),Err(HnnError::Carrier{..})));
+        assert_eq!(cancel.apply_factored(&[value.clone(),value.clone(),value.clone()]).unwrap(),
+            cancel.to_matrix().unwrap().apply(&[value.clone(),value.clone(),value]).unwrap());
+        let unit=ChartWords::of_coordinates(1,1,0,&[BigInt::one()]).unwrap();
+        assert_eq!(unit.apply_factored(&[integer(-1)]).unwrap(),vec![integer(-1)]);
+    }
 
     /// **Two certified charts of one operator can split one image into different representatives**
     /// (the October 8 trace of the carry-chain regressions). The word's face reads the junction's

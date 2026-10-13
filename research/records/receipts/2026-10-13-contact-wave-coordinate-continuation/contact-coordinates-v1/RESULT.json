@@ -1,0 +1,16 @@
+{
+  "base": "595a4a48724a6657fb11de78cbaa8afdb75e3f23",
+  "purpose": "common wave-coordinate contact solve/state/opening codec; seven native feedback controls plus actual recorded zero-R bootstrap and nonzero-rho CKD publication",
+  "deadline_ms": 120000,
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "projection_upper_ns": 120000000000,
+  "projection_basis": "prior native feedback compile+five tests42133340111ns; added two exact decoder controls and previously measured joint fixture within fixed120s,4threads8GiB; no Gate or fullhost",
+  "exit": 0,
+  "wall_ns": 42200012598,
+  "source_unchanged": true,
+  "peak_bytes": 4325822464,
+  "children_maxrss_KiB": 4055364,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "8f7db4408dda4d2625f15e88ecb5e07516d6a8a3a7caaef733e93f78c59f9c07"
+}

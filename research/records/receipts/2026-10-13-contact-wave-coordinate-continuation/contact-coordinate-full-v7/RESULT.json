@@ -1,0 +1,16 @@
+{
+  "base": "595a4a48724a6657fb11de78cbaa8afdb75e3f23",
+  "purpose": "remaining complete host library partition, only separately source-identical already-PASS pumped chain excluded; original16failures remain preserved",
+  "deadline_ms": 630000,
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "projection_upper_ns": 630000000000,
+  "projection_basis": "old fullv3 499781731706ns with failedpump; corrected separatepump261520ms alreadyPASS; remaining1483test partition uses unchanged630s4threads8GiB/no per-unit kills",
+  "exit": 101,
+  "wall_ns": 489804599333,
+  "source_unchanged": true,
+  "peak_bytes": 3685466112,
+  "children_maxrss_KiB": 3311576,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "72def4b7c36e3cba969b4bea4bf599f3050c8219dbb45bb2cd59f0c41e5714b7"
+}

@@ -1,0 +1,47 @@
+{
+  "base": "595a4a48724a6657fb11de78cbaa8afdb75e3f23",
+  "binary_sha256": "00ca4f74974b0a1d08f6ca1b9cb975689c288f3fa20ea6d65fcae78d07ad3524",
+  "arguments": {
+    "B_Theta": 18446744073709551615,
+    "pending_capacity": 4,
+    "fetch_samples": 1,
+    "variation_ratios": 92417,
+    "variation_bits": 18446744073709551615,
+    "variation_column_ticks": 65536
+  },
+  "forecast_runtime_ns": [
+    40000000000,
+    120000000000
+  ],
+  "fixed_deadline_ms": 300000,
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "shape": {
+    "rings": [
+      4,
+      58,
+      4
+    ],
+    "arrival_coordinates": 70,
+    "contact_state_coordinates": 16,
+    "recorded_resonator_coordinates": 8,
+    "S": 160,
+    "P": 96,
+    "ratios_derivation": "max(6*P*S+P+S+1,2*alphabet*A*(2P+S))",
+    "column_work_derivation": "all256 supplied hops*(P+S), covers4 actual rich Words without resetting campaign work"
+  },
+  "resource_scope": "B_Theta and exact-bit admission are diagnostic unbounded-native ceilings, not proposed continual/finite sizing policy; actual256 supplied ticks and finite2-Word/4-tick prospective origin, one process8GiB and300s deadline. Source/finite-E/selector correctness guards unchanged. Exact bit/state growth is observed before adoption. Boundary-label correction only: bank read_pairs labels A0..Z25/apostrophe26/space27; DrivenEntrance incidence separately maps those to native1..28. V2 failed undeclared label28 before packet intake. Instrumented owner measurement: inclusive/nested time series, all counter/report overhead charged; source406 measurement-only association not a new machine law. Causal read-only tick and published-point support; selected pressure/labels/mesh/material/domain unchanged. No causal state update/refinement.",
+  "private_inputs": {
+    "arrivals.private.tsv": "b0b57b61e49e56a56dd9ed30848b6c43119011d705d9ef853269d001bb55552d",
+    "INPUT.private.json": "7f063e65b83bfb5e4a87450e0290242ebbe61a91f7d0a63fc8ea1585bcf7c016"
+  },
+  "files": {
+    "finite-apply.declaration.tsv": "301399b1f5761be95408056096863b43d909c9aefb06071f3d513a9a68a69d25",
+    "exact-apply.declaration.tsv": "141d2ab11e619ed8e11c269ee1fb961383065b1839a621c9d334b97c3a93d535",
+    "arrivals.private.tsv": "b0b57b61e49e56a56dd9ed30848b6c43119011d705d9ef853269d001bb55552d",
+    "INPUT.private.json": "7f063e65b83bfb5e4a87450e0290242ebbe61a91f7d0a63fc8ea1585bcf7c016"
+  },
+  "original_sha256": "0b6abd56880d80ae0cd37121441cfd7c586695df80c295a7124abd6c5fe1dfee",
+  "original_bytes": 2984,
+  "private_paths_and_payload": "omitted"
+}

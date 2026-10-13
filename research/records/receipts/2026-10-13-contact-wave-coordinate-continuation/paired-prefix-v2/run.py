@@ -1,0 +1,23 @@
+from pathlib import Path
+import fcntl,hashlib,json,os,re,resource,subprocess,sys,time
+D=Path(__file__).resolve().parent;P=D.parent;B=Path('/home/b/Workspaces/holonics');C=json.loads((D/'FORECAST.json').read_text());arm=sys.argv[1];assert arm in C['arms'];R=D/arm;R.mkdir();start=time.monotonic_ns()
+f=(B/'.local/codex-lean-run.lock').open('r');fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)
+cg=Path('/sys/fs/cgroup'+Path('/proc/self/cgroup').read_text().strip().split('::',1)[1]);assert (cg/'memory.max').read_text().strip()==str(C['ceiling_bytes'])
+binary=P/'target/release/examples/athena_corpus';assert hashlib.sha256(binary.read_bytes()).hexdigest()==C['binary_sha256']
+for name,digest in C['files'].items():assert hashlib.sha256((D/name).read_bytes()).hexdigest()==digest
+config=json.loads((P/'native-scope-v5/CONFIG.json').read_text());source=P/'native-scope-v5/source';extent={k:hashlib.sha256((source/k).read_bytes()).hexdigest() for k in config['source']};assert extent==config['source']
+a=C['arguments'];args=[str(binary),str(D/(arm+'.declaration.tsv')),str(D/('zero-arrivals.private.tsv' if arm=='finite-zero' else 'arrivals.private.tsv')),*map(str,[a[k] for k in ['B_Theta','pending_capacity','fetch_samples','variation_ratios','variation_bits','variation_column_ticks']])]
+(R/'CONFIG.json').write_text(json.dumps({'arm':arm,'source':extent,'binary_sha256':C['binary_sha256'],'declaration_sha256':C['files'][arm+'.declaration.tsv'],'input_selection':C['private_inputs'],'projection_ns':C['forecast_runtime_ns'],'deadline_ms':C['fixed_deadline_ms'],'threads':C['threads'],'ceiling_bytes':C['ceiling_bytes'],'scope':C['resource_scope']},indent=2)+'\n')
+env=dict(os.environ,RAYON_NUM_THREADS=str(C['threads']))
+native_start=time.monotonic_ns()
+with (R/'native.log').open('x') as log:
+ p=subprocess.Popen(['/usr/bin/timeout','--kill-after=5',str(C['fixed_deadline_ms']//1000),*args],cwd=source,env=env,stdout=log,stderr=subprocess.STDOUT);_,status,usage=os.wait4(p.pid,0);rc=os.waitstatus_to_exitcode(status);p.returncode=rc
+native_ns=time.monotonic_ns()-native_start
+(R/'native.resource').write_text(json.dumps({'wait4_timeout_and_native_maxrss_KiB':usage.ru_maxrss,'minor_faults':usage.ru_minflt,'major_faults':usage.ru_majflt,'input_blocks':usage.ru_inblock,'output_blocks':usage.ru_oublock},indent=2)+'\n')
+log=(R/'native.log').read_text(); words=[]
+for match in re.finditer(r'word (\d+) branch ([^:]+): elapsed_ns (\d+);[^\n]+',log):words.append({'word':int(match[1]),'branch':match[2],'elapsed_ns':int(match[3])})
+final=[line for line in log.splitlines() if line.startswith(('intake complete:','campaign response work:'))]
+intakes=[tuple(map(int,m)) for m in re.findall(r'whole native packet intake (\d+)/(\d+) actual cells',log)]
+failures=[line for line in log.splitlines() if re.search(r'refused|Error:|panic|Killed|INCOMPLETE',line)]
+result={'arm':arm,'native_exit':rc,'native_wall_ns':native_ns,'total_wall_ns':time.monotonic_ns()-start,'peak_group_bytes':int((cg/'memory.peak').read_text()),'native_children_maxrss_KiB':usage.ru_maxrss,'memory_events':(cg/'memory.events').read_text(),'source_unchanged':extent=={k:hashlib.sha256((source/k).read_bytes()).hexdigest() for k in extent},'binary_sha256':C['binary_sha256'],'log_sha256':hashlib.sha256((R/'native.log').read_bytes()).hexdigest(),'resource_sha256':hashlib.sha256((R/'native.resource').read_bytes()).hexdigest(),'completed_word_count':len(words),'word_time_series':words,'full_packet_intake_counts':intakes,'terminal_summary':final,'refusal_line_count':len(failures),'forecast_ns':C['forecast_runtime_ns'],'fixed_deadline_ms':C['fixed_deadline_ms'],'resource_scope':C['resource_scope']}
+(R/'RESULT.json').write_text(json.dumps(result,indent=2)+'\n');fcntl.flock(f,fcntl.LOCK_UN);f.close();notice={k:v for k,v in result.items() if k not in ['word_time_series','resource_scope']};subprocess.run(['python3',str(B/'tools/agent_mailbox.py'),'send','--agent','codex','--to','codex','--topic','athena-paired-prefix-v2-terminal','--body-file','-'],input=json.dumps(notice),text=True,check=True);print(json.dumps(notice),flush=True)

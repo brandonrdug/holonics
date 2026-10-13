@@ -1008,14 +1008,14 @@ impl PhaseSolve {
     fn apply(&self, vector: &[Rat]) -> Result<Vec<Rat>, HnnError> {
         match self {
             Self::Exact(inverse) => Ok(inverse.apply(vector)?),
-            Self::Chart(chart) => chart.apply(vector),
+            Self::Chart(chart) => chart.apply_factored(vector),
         }
     }
 
     fn apply_transpose(&self, vector: &[Rat]) -> Result<Vec<Rat>, HnnError> {
         match self {
             Self::Exact(inverse) => Ok(inverse.transpose()?.apply(vector)?),
-            Self::Chart(chart) => chart.apply_transpose(vector),
+            Self::Chart(chart) => chart.apply_transpose_factored(vector),
         }
     }
 

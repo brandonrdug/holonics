@@ -1,0 +1,12 @@
+Sanitized structural excerpt; all component/feature/code/phase/trace/input rows omitted.
+Original full-log SHA256 4ba28fb48749536a9661aa01554d743eceff86e66c34bf2f554994eb80442dca; bytes 6801.
+stage ["cargo", "test", "-p", "holonics", "--lib", "feedback::tests", "--", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 41.82s
+running 5 tests
+test hnn::word::feedback::tests::a_foreign_feedback_coordinate_grain_reference_or_clock_refuses_before_write ... ok
+test hnn::word::feedback::tests::keeping_and_resuming_a_native_fibre_does_not_grant_or_erase_its_source_role ... ok
+test hnn::word::feedback::tests::solved_output_feedback_survives_arbitrary_computational_partitions ... FAILED
+test hnn::word::feedback::tests::nonzero_output_feedback_does_not_change_the_declared_frozen_implicit_contact_return ... ok
+test hnn::word::feedback::tests::native_full_cut_save_and_reopen_keep_signed_contact_feedback ... ok
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 1476 filtered out; finished in 0.02s
+error: test failed, to rerun pass `-p holonics --lib`

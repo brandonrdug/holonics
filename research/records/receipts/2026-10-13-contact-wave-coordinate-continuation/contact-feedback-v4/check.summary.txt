@@ -1,0 +1,27 @@
+Sanitized structural excerpt; all component/feature/code/phase/trace/input rows omitted.
+Original full-log SHA256 a2f6528d1ec3e54560c398e5619c97739de124e37c23d5f62452670e04537875; bytes 1459549.
+stage ["cargo", "test", "-p", "holonics", "--lib", "feedback::tests", "--", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 41.44s
+running 5 tests
+test hnn::word::feedback::tests::a_foreign_feedback_coordinate_grain_reference_or_clock_refuses_before_write ... ok
+test hnn::word::feedback::tests::keeping_and_resuming_a_native_fibre_does_not_grant_or_erase_its_source_role ... ok
+test hnn::word::feedback::tests::solved_output_feedback_survives_arbitrary_computational_partitions ... ok
+test hnn::word::feedback::tests::native_full_cut_save_and_reopen_keep_signed_contact_feedback ... ok
+test hnn::word::feedback::tests::nonzero_output_feedback_does_not_change_the_declared_frozen_implicit_contact_return ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1476 filtered out; finished in 0.02s
+stage ["cargo", "test", "-p", "holonics", "--lib", "a_zero_observer_bootstraps_from_the_same_recorded_comparison_then_returns_to_contacts", "--", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+running 1 test
+test hnn::physical::contact::recorded_contact_tests::a_zero_observer_bootstraps_from_the_same_recorded_comparison_then_returns_to_contacts ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1480 filtered out; finished in 0.30s
+stage ["cargo", "test", "-p", "holonics", "--test", "recorded_input", "--", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.02s
+running 13 tests
+test ended_contact_scope_keeps_real_packet_intake_and_new_prospective_response_independent ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.20s
+stage ["bash", "tools/gate.sh"]
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.54s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 23.93s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.29s
+running 77 tests
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.35s

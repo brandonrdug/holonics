@@ -1229,6 +1229,7 @@ impl Deposit {
                 ContactCandidateScope::RecordedConditional {
                     source_identity, cut, producer_commit, opened_at, next_tick,
                     word_lattice_exponent, recording_ring, recording_kind,
+                    ..
                 } => {
                     let natural = |x: usize| u64::from(usize::BITS - x.leading_zeros()).max(1);
                     let natural_u64 = |x: u64| u64::from(u64::BITS - x.leading_zeros()).max(1);
@@ -1240,6 +1241,7 @@ impl Deposit {
                         .saturating_add(word_lattice_exponent.map_or(0, |e| natural_u64(u64::from(e))))
                         .saturating_add(recording_ring.map_or(0, |r| natural(r)))
                         .saturating_add(u64::from(recording_kind.is_some()))
+                        .saturating_add(2) // declared tangent grade and continuing-output flag
                 }
             }
         });

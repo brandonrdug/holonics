@@ -1,0 +1,55 @@
+{
+  "base": "595a4a48724a6657fb11de78cbaa8afdb75e3f23",
+  "binary_sha256": "d5ca9fbc338e27ee50d890a72277ec3f3661bf1b564dc5773d722f5c9d46bd12",
+  "arguments": {
+    "B_Theta": 18446744073709551615,
+    "pending_capacity": 4,
+    "fetch_samples": 1,
+    "variation_ratios": 92417,
+    "variation_bits": 18446744073709551615,
+    "variation_column_ticks": 65536
+  },
+  "forecast_runtime_ns": [
+    0,
+    66171197398
+  ],
+  "fixed_deadline_ms": 300000,
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "shape": {
+    "rings": [
+      4,
+      58,
+      4
+    ],
+    "arrival_coordinates": 70,
+    "contact_state_coordinates": 16,
+    "recorded_resonator_coordinates": 8,
+    "S": 160,
+    "P": 96,
+    "ratios_derivation": "max(6*P*S+P+S+1,2*alphabet*A*(2P+S))",
+    "column_work_derivation": "all256 supplied hops*(P+S), covers4 actual rich Words without resetting campaign work"
+  },
+  "resource_scope": "SAME solved native operator/h/G/wavegrain1/2048/input4x64/whole47teacher/clock/recording; normalized primal contact solve/u/w meshes derived from existing decoders. Read-only full-hop diagnostic. Explicit FrozenImplicitConstitutiveDefect conditional material scope. Other residual families retain ordinary release scope. Actual feature/material effect under test, no defaultcapacity/usefultranscription/wholephysicalrepartition/device grade.",
+  "total_boundary": "through postflight406source,log/resource hashes and result calculation; final receipt emission/notification excluded",
+  "unit_overrun_is_telemetry": true,
+  "scheduling_authority": "Parent direct scheduling correction2026-10-13: previousWordmaximum is telemetry, not physical/correctnessbound; purposeful300s overallmargin authorized; no perWordtermination; completedV1attempt preserved unchanged and reused",
+  "private_inputs": {
+    "arrivals.private.tsv": "b0b57b61e49e56a56dd9ed30848b6c43119011d705d9ef853269d001bb55552d",
+    "zero-arrivals.private.tsv": "ba33eac6302b89badd97acc8d71165ea3b4c36fdd965542664be893cad40fa0f",
+    "INPUT.private.json": "7f063e65b83bfb5e4a87450e0290242ebbe61a91f7d0a63fc8ea1585bcf7c016"
+  },
+  "files": {
+    "arrivals.private.tsv": "b0b57b61e49e56a56dd9ed30848b6c43119011d705d9ef853269d001bb55552d",
+    "zero-arrivals.private.tsv": "ba33eac6302b89badd97acc8d71165ea3b4c36fdd965542664be893cad40fa0f",
+    "INPUT.private.json": "7f063e65b83bfb5e4a87450e0290242ebbe61a91f7d0a63fc8ea1585bcf7c016",
+    "exact-apply.declaration.tsv": "141d2ab11e619ed8e11c269ee1fb961383065b1839a621c9d334b97c3a93d535",
+    "exact-observe.declaration.tsv": "e0074b6df59fe3e221598b06208aefe95e7f2d8655f0c69d3c56975a83585ab8",
+    "exact-zero.declaration.tsv": "141d2ab11e619ed8e11c269ee1fb961383065b1839a621c9d334b97c3a93d535",
+    "run.py": "f9a1783a04968a2933c63c845eaa5314a3b37a08f3653dd15294fc26e03cf3e7",
+    "CONFIG.json": "f423ed29751de63f2b3b9063547f7aabdce8ebc2fa60eeadb5ddd70ce52c74f5"
+  },
+  "original_sha256": "2038825e810cb4d477733de050713543cb81684aa3e1868d4f15260008204900",
+  "original_bytes": 3828,
+  "private_paths_and_payload": "omitted"
+}

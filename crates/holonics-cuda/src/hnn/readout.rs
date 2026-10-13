@@ -1028,6 +1028,7 @@ pub(crate) fn released(
         last_bound,
         end: Change::after(plan, record).end(plan),
         remainders: Remainders::of(&remainders),
+        contact_feedback: None,
         charts: executed.readings.to_vec(),
         resonators: resonator_balances,
     })

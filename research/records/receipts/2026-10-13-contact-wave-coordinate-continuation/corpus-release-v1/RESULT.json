@@ -1,0 +1,15 @@
+{
+  "base": "595a4a48724a6657fb11de78cbaa8afdb75e3f23",
+  "purpose": "source-bound optimized actual corpus consumer build",
+  "deadline_ms": 120000,
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "exit": 0,
+  "wall_ns": 62771570882,
+  "source_unchanged": true,
+  "peak_bytes": 2607591424,
+  "children_maxrss_KiB": 2310124,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "binary_sha256": "50e7215390574d1fd1e994bb7d4a433609b14578681f17ff8166e3f5a1e5aaa6",
+  "log_sha256": "1ad78edab40f3929e1b097fdab0cb60a5bf613e8490c647ce9189975f49bcf10"
+}

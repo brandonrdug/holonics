@@ -1,0 +1,24 @@
+from pathlib import Path
+import fcntl,hashlib,json,os,resource,subprocess,time
+D=Path(__file__).resolve().parent; W=D/'source'; B=Path('/home/b/Workspaces/holonics')
+config=json.loads((D/'CONFIG.json').read_text()); start=time.monotonic_ns()
+def extent():
+ return {k:hashlib.sha256((W/k).read_bytes()).hexdigest() for k in config['source']}
+f=(B/'.local/codex-lean-run.lock').open('r'); fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)
+cg=Path('/sys/fs/cgroup'+Path('/proc/self/cgroup').read_text().strip().split('::',1)[1]); assert (cg/'memory.max').read_text().strip()==str(config['ceiling_bytes'])
+before=extent(); assert before==config['source']
+env=dict(os.environ,CARGO_TARGET_DIR=str(D/'target'),CARGO_BUILD_JOBS='4',RAYON_NUM_THREADS='4')
+commands=[['cargo', 'test', '-p', 'holonics', '--lib', 'factored_chart_input_preserves', '--', '--nocapture', '--test-threads=4'], ['cargo', 'test', '-p', 'holonics', '--lib', 'hnn::tests::constitution::a_deposit_no_forgetting_fits_is_refused_and_the_next_is_taken_on_its_own', '--', '--exact', '--nocapture', '--test-threads=4'], ['cargo', 'test', '-p', 'holonics', '--lib', 'hnn::tests::enforcement::a_return_is_composed_only_under_its_own_comparison', '--', '--exact', '--nocapture', '--test-threads=4'], ['cargo', 'test', '-p', 'holonics', '--lib', 'hnn::tests::guards::guard_eleven_refine_and_compare_leave_the_constitution', '--', '--exact', '--nocapture', '--test-threads=4'], ['cargo', 'test', '-p', 'holonics', '--lib', 'hnn::tests::port::the_word_return_pulls_back_through_the_executed_charts', '--', '--exact', '--nocapture', '--test-threads=4'], ['cargo', 'test', '-p', 'holonics', '--lib', 'hnn::tests::reference::a_cold_restore_continues_the_carry_chain_where_the_kept_charts_have_moved', '--', '--exact', '--nocapture', '--test-threads=4'], ['cargo', 'test', '-p', 'holonics', '--lib', 'hnn::tests::reference::a_saved_passage_continues_at_its_epoch_as_the_whole_run', '--', '--exact', '--nocapture', '--test-threads=4'], ['cargo', 'test', '-p', 'holonics', '--lib', 'hnn::tests::reference::a_resident_that_forgot_continues_identically_after_a_cold_restore', '--', '--exact', '--nocapture', '--test-threads=4'], ['cargo', 'test', '-p', 'holonics', '--lib', 'hnn::tests::reference::the_chained_balance_closes_and_the_chain_is_dissipative', '--', '--exact', '--nocapture', '--test-threads=4'], ['cargo', 'test', '-p', 'holonics', '--lib', 'hnn::tests::reference::the_carry_passes_each_receptions_end_to_the_next', '--', '--exact', '--nocapture', '--test-threads=4'], ['cargo', 'test', '-p', 'holonics', '--lib', 'hnn::tests::reference::the_exposure_answers_its_budget_by_forgetting_and_never_stops', '--', '--exact', '--nocapture', '--test-threads=4'], ['cargo', 'test', '-p', 'holonics', '--lib', 'hnn::tests::reference::the_exposure_returns_its_retained_constitution_and_carried_end', '--', '--exact', '--nocapture', '--test-threads=4'], ['cargo', 'test', '-p', 'holonics', '--lib', 'hnn::tests::reference::the_exposures_retained_state_saves_and_restores_whole', '--', '--exact', '--nocapture', '--test-threads=4'], ['cargo', 'test', '-p', 'holonics', '--lib', 'hnn::tests::retention::a_releasing_collapse_releases_the_carried_motion_its_material_held', '--', '--exact', '--nocapture', '--test-threads=4'], ['cargo', 'test', '-p', 'holonics', '--lib', 'hnn::tests::word::the_forward_word_reads_its_epochs_and_releases_its_change', '--', '--exact', '--nocapture', '--test-threads=4'], ['cargo', 'test', '-p', 'holonics', '--lib', 'hnn::word::variation::integral::tests::finer_predeclared_differential_mesh_exposes_the_strict_contact_direction', '--', '--exact', '--nocapture', '--test-threads=4'], ['cargo', 'test', '-p', 'holonics', '--test', 'recorded_input', '--', '--test-threads=4']]
+with (D/'check.log').open('x') as log:
+ rc=0
+ for command in commands:
+  remaining=(config['deadline_ms']*1000000-(time.monotonic_ns()-start))//1000000000
+  if remaining<=0: rc=124; break
+  log.write('stage '+json.dumps(command)+'\n'); log.flush()
+  p=subprocess.Popen(['/usr/bin/timeout','--kill-after=5',str(remaining),*command],cwd=W,env=env,stdout=log,stderr=subprocess.STDOUT)
+  rc=p.wait()
+  if rc: break
+result={**{k:v for k,v in config.items() if k!='source'},'exit':rc,'wall_ns':time.monotonic_ns()-start,'source_unchanged':before==extent(),'peak_bytes':int((cg/'memory.peak').read_text()),'children_maxrss_KiB':resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,'memory_events':(cg/'memory.events').read_text(),'log_sha256':hashlib.sha256((D/'check.log').read_bytes()).hexdigest()}
+(D/'RESULT.json').write_text(json.dumps(result,indent=2)+'\n'); fcntl.flock(f,fcntl.LOCK_UN); f.close()
+subprocess.run(['python3',str(B/'tools/agent_mailbox.py'),'send','--agent','codex','--to','codex','--topic','athena-contact-coordinate-carriers-v4-terminal','--body-file','-'],input=json.dumps(result),text=True,check=True)
+print(json.dumps(result),flush=True)

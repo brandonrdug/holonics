@@ -1,0 +1,13 @@
+Sanitized structural excerpt; all component/feature/code/phase/trace/input rows omitted.
+Original full-log SHA256 5c313dded7e4a4a39a8e1ff5332a2d5c5f0d4b94b43c0a7a3cf3873e1deed999; bytes 1443030.
+stage ["cargo", "test", "-p", "holonics", "--example", "athena_corpus", "--", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.88s
+running 1 test
+test scope_tests::delivered_suffix_policy_refusal_keeps_whole_independent_native_information_intake ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.24s
+stage ["bash", "tools/gate.sh"]
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.09s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 24.47s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 25.16s
+running 77 tests
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.38s

@@ -1,0 +1,17 @@
+{
+  "base": "595a4a48724a6657fb11de78cbaa8afdb75e3f23",
+  "purpose": "source-matched optimized native carry consumer for fixed pressure counterfactual",
+  "deadline_ms": 120000,
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "projection_upper_ns": 120000000000,
+  "projection_basis": "prior matched source release builds62771570882ns and61884216467ns with peakunder3GiB; same declared4threads/8GiB, fixed120s build guard",
+  "exit": 0,
+  "wall_ns": 62085024664,
+  "source_unchanged": true,
+  "peak_bytes": 2609496064,
+  "children_maxrss_KiB": 2335000,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "binary_sha256": "ccd3c65bed8b3ab3629ee7e814101b643d04d2b2b364c6ed7c279e8e113451db",
+  "log_sha256": "e487ff739aa3fff6ab79ca26aa5f877a754e0e013d699f6bdee41e0e05cc4c0d"
+}

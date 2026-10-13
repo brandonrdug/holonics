@@ -19,13 +19,17 @@
 //!
 //! [definition] **The carried transients** (the lattice word; Lean `HNN/LatticeWord.{feedback_tick,
 //! carried_word_accounting}`). On the field's declared lattices ([`crate::hnn::chart`]) the word
-//! carries every transient on `2^(−L_w)ℤ` with error feedback: the opening storage, and at each tick
-//! the junction's anchor `v_r`, the element output, a loaded ring's returned storage `s_r′`, the
-//! resonator's solve rate and state, the contact's solved `ζ_a`, its state `(u_a, w_a)` and the
-//! arriving waves. The element drive and returned storage have separate carries. Each is the exact image of the carried values under the
+//! carries waves on `2^(−L_w)ℤ` with error feedback: opening storage, junction anchors,
+//! element/loaded returned storage and arriving waves. A contact encodes its solve/state in
+//! the SAME wave coordinates `(ζ/h,u/(hG),w/G)` before splitting, then decodes the point AND
+//! signed remainder; its coordinate meshes are `(h,hG,G)·2^(−L_w)`
+//! ([`crate::hnn::propagation::ContactOperands::wave_scales`]). Loaded resonator rate/state
+//! carriers keep their independently declared lattice, including the recording port's. The element drive and returned storage have separate carries. Each is the exact image of the carried values under the
 //! executed tick plus its carried remainder, split at the nearest lattice point, ties upward
-//! ([`crate::hnn::chart::carry`]); `Σ_t x_t + r_T = Σ_t y_t` entry by entry, and the word releases
-//! the remainders `r_T` at its end ([`Released::remainders`]). Every product with a chart runs on
+//! ([`crate::hnn::chart::carry`]); `Σ_t x_t + r_T = Σ_t y_t + r_0` entry by entry. A
+//! full native recorded crossing retains the signed solved-output fibre in
+//! [`ReceptionCarry::contact_feedback`]; an emitted [`Released`] returns it explicitly.
+//! Other transient families retain their declared ordinary release reading. Every product with a chart runs on
 //! the carried values' integer coordinates. Under the exact law nothing is split and every
 //! remainder stays zero.
 //!
@@ -105,6 +109,8 @@ pub mod finite_gain;
 pub mod work;
 pub mod variation;
 pub mod action;
+mod feedback;
+pub use feedback::ContactSolveFeedback;
 mod action_return;
 mod world_boundary;
 pub use world_boundary::SourceWaveReturn;
@@ -225,6 +231,9 @@ struct Carried {
     /// The element-output stream's split remainder; a loaded ring inherits the source-open split.
     element_drive: Vec<Vec<Rat>>,
     solves: Vec<Vec<Rat>>,
+    /// A complete native feedback future cannot enter an ordinary final-junction
+    /// release implicitly. This mode is retained even when every rho is zero.
+    solves_continuing: bool,
     arrivals: Vec<[Vec<Rat>; 2]>,
     states: Vec<[Vec<Rat>; 2]>,
 }
@@ -582,6 +591,10 @@ pub struct ReceptionCarry {
     /// `π_r = C_r w_r` with word `k`'s resonator capacity, per ring slot; `None` where no resonator
     /// state is carried.
     pub resonator_momenta: Vec<Option<Vec<Rat>>>,
+    /// The native full-tick contact's signed solved-output fibre. An ordinary
+    /// releasing/terminal-junction boundary declares `None`; it is not a zero
+    /// derivative. Native continuation checks its decoder before consuming it.
+    pub contact_feedback: Option<ContactSolveFeedback>,
 }
 
 /// [definition; the deposit record (October 3) §2–§3, Lean
@@ -782,6 +795,7 @@ impl ReceptionCarry {
                     momenta: rest(&self.momenta),
                     resonator_momenta: vec![None; resonators.len()],
                     conductances: self.conductances,
+                    contact_feedback: None,
                 }
             }
         }
@@ -818,6 +832,10 @@ impl ReceptionCarry {
                     *u = zeros(u.len());
                     *w = zeros(w.len());
                     carry.momenta[a] = zeros(carry.momenta[a].len());
+                    if let Some(feedback) = carry.contact_feedback.as_mut()
+                        && feedback.release_contact(a) && !moved.contains(locus) {
+                        moved.push(*locus);
+                    }
                 }
                 Locus::Resonator(g) if g < carry.change.resonators.len() => {
                     let held = carry.change.resonators[g].is_some();
@@ -888,6 +906,10 @@ impl ReceptionCarry {
                 line(s, w);
                 line(s, momentum.as_deref().unwrap_or(&[]));
             }
+        }
+        match &self.contact_feedback {
+            Some(feedback) => feedback.write(s),
+            None => *s += "contact-feedback absent\n",
         }
     }
 
@@ -976,6 +998,7 @@ impl ReceptionCarry {
                 _ => return Err(refuse("a carried resonator slot")),
             }
         }
+        let contact_feedback = ContactSolveFeedback::read(next("the contact feedback")?, next)?;
         Ok(Self {
             change: EndChange {
                 storage,
@@ -988,6 +1011,7 @@ impl ReceptionCarry {
             conductances,
             momenta,
             resonator_momenta,
+            contact_feedback,
         })
     }
 
@@ -1001,6 +1025,7 @@ impl ReceptionCarry {
         let widths: Vec<usize> = field.rings().iter().map(|ring| ring.width()).collect();
         let contacts = field.contacts();
         change.storage.len() == widths.len()
+            && self.contact_feedback.as_ref().is_none_or(|f| f.fits(field))
             && change
                 .storage
                 .iter()
@@ -1100,6 +1125,15 @@ pub enum WordOpening {
 }
 
 impl WordOpening {
+    fn admit_ordinary_contact_feedback(&self) -> Result<(), HnnError> {
+        if matches!(self, Self::Received { carry, absorption: Absorption::Nothing }
+            if carry.contact_feedback.is_some()) {
+            return Err(HnnError::Unadmitted {
+                reason: "the ordinary received consumer does not transport the native contact feedback future",
+            });
+        }
+        Ok(())
+    }
     /// [definition; agent-inferred, October 4; the reception carry §8] **The opening across a
     /// releasing collapse** ([`ReceptionCarry::released`]): at rest unchanged.
     pub fn released(&self, released: &BTreeSet<Locus>) -> Self {
@@ -1805,6 +1839,9 @@ pub struct Released {
     /// The change the word releases, which its commit reads ([`WordBalance::commit`]).
     pub end: EndChange,
     pub remainders: Remainders,
+    /// The actual signed fibre returned with a native complete-tick release.
+    /// It is never hidden behind the magnitude-only released-remainder reading.
+    pub contact_feedback: Option<ContactSolveFeedback>,
     pub charts: Vec<ChartReading>,
     /// Each declared resonator's balance over the word, in ring order (campaign 2).
     pub resonators: Vec<ResonatorBalance>,
@@ -1891,6 +1928,28 @@ fn split(lattice: Option<&Lattice>, image: Vec<Rat>, remainder: &[Rat]) -> (Vec<
     }
 }
 
+/// Split in the wave coordinate `x/decoder`, then decode both the point and its
+/// signed feedback. General rational scales need no rounded lattice exponent.
+/// `point + rho_next = image + rho_before` in the original coordinate; its cell
+/// width is `decoder * q_wave`. The exact operator/image is unchanged.
+fn split_coordinate(
+    lattice: Option<&Lattice>, image: Vec<Rat>, remainder: &[Rat], decoder: &Rat,
+) -> Result<(Vec<Rat>, Vec<Rat>), HnnError> {
+    if !decoder.is_positive() {
+        return Err(HnnError::Unadmitted { reason: "a contact wave coordinate has a positive actual decoder" });
+    }
+    if image.len() != remainder.len() {
+        return Err(HnnError::Shape { what: "a contact coordinate's signed feedback",
+            expected: image.len(), found: remainder.len() });
+    }
+    let Some(lattice) = lattice else { return Ok((image, remainder.to_vec())); };
+    let encoded = image.iter().map(|x| x / decoder).collect();
+    let rho: Vec<_> = remainder.iter().map(|x| x / decoder).collect();
+    let (point, next) = split(Some(lattice), encoded, &rho);
+    Ok((point.iter().map(|x| decoder * x).collect(),
+        next.iter().map(|x| decoder * x).collect()))
+}
+
 /// `|x|² − |x̂|² = ⟨x − x̂, x + x̂⟩` with its bound `u ‖x + x̂‖₁` (`|x − x̂| < u` a split).
 fn split_energy(carried: &[Rat], image: &[Rat], unit: &Rat) -> (Rat, Rat) {
     let sum = add(carried, image);
@@ -1947,6 +2006,7 @@ impl<'c> Word<'c> {
         charts: &mut Charts,
         opening: &WordOpening,
     ) -> Result<Self, HnnError> {
+        opening.admit_ordinary_contact_feedback()?;
         let storage = moment.open_storage(field, constitution, current)?;
         let operands = Operands::at_cut_charted(field, constitution, current, charts)?;
         Self::open_received_storage(field, storage, operands, opening)
@@ -1963,6 +2023,11 @@ impl<'c> Word<'c> {
         let WordOpening::Received { carry, absorption } = opening else {
             return Self::on_operands(field, operands, storage);
         };
+        if *absorption == Absorption::Nothing && carry.contact_feedback.is_some() {
+            return Err(HnnError::Unadmitted {
+                reason: "the ordinary received consumer does not transport the native contact feedback future",
+            });
+        }
         let change = match absorption {
             Absorption::Complete => {
                 let rings = field.rings().len();
@@ -2007,6 +2072,7 @@ impl<'c> Word<'c> {
         source: &SourceMoment,
         opening: &WordOpening,
     ) -> Result<(Self, SourceOpeningReceipt), HnnError> {
+        opening.admit_ordinary_contact_feedback()?;
         let injection = source.open_storage(field, material, current)?;
         let operands = Operands::exact_at_cut(field, material, current)?;
         let (change, opened_at) = match opening {
@@ -2092,6 +2158,7 @@ impl<'c> Word<'c> {
         charts: &mut Charts,
         opening: &WordOpening,
     ) -> Result<(Self, ChartedSourceOpeningReceipt), HnnError> {
+        opening.admit_ordinary_contact_feedback()?;
         let injection = source.open_storage(field, material, current)?;
         let operands = Operands::at_cut_charted(field, material, current, charts)?;
         let (mut entered, opened_at) = match opening {
@@ -2372,11 +2439,10 @@ impl<'c> Word<'c> {
             }
         }
         let lattice = operands.lattice().map(|word| word.transient());
-        // [definition; agent-inferred, record B §2.3a] The opening's waves and states are split
-        // once at the transients' lattice, as the storage is: a carried change crossed into this
-        // cut's references (a transmitted wave, a rate held at momentum) need not lie on it, and
-        // its remainder opens the error feedback. A change already on the lattice splits to itself
-        // with a zero remainder.
+        // [definition; agent-inferred] Open once in each actual decoder coordinate:
+        // waves use q, contacts use (hG*q,G*q). A carried change crossed into this
+        // cut's references (a transmitted wave or held rate) need not lie on its
+        // coordinate mesh; the exact point plus new signed remainder reconstructs it.
         let mut split_pair = |pair: [Vec<Rat>; 2]| -> ([Vec<Rat>; 2], [Vec<Rat>; 2]) {
             let [first, second] = pair;
             let (first, first_remainder) =
@@ -2387,8 +2453,13 @@ impl<'c> Word<'c> {
         };
         let (arrivals, arrival_remainders): (Vec<_>, Vec<_>) =
             arrivals.into_iter().map(&mut split_pair).unzip();
-        let (states, state_remainders): (Vec<_>, Vec<_>) =
-            states.into_iter().map(&mut split_pair).unzip();
+        let (states, state_remainders): (Vec<_>, Vec<_>) = states.into_iter()
+            .zip(operands.contacts()).map(|([u, w], contact)| {
+                let [_, u_scale, w_scale] = contact.wave_scales(operands.step());
+                let (u, ur) = split_coordinate(lattice.as_ref(), u.clone(), &zeros(u.len()), &u_scale)?;
+                let (w, wr) = split_coordinate(lattice.as_ref(), w.clone(), &zeros(w.len()), &w_scale)?;
+                Ok::<_, HnnError>(([u, w], [ur, wr]))
+            }).collect::<Result<Vec<_>, _>>()?.into_iter().unzip();
         let mut carried = Carried {
             anchors: widths.iter().map(|n| zeros(*n)).collect(),
             storage: Vec::with_capacity(widths.len()),
@@ -2398,6 +2469,7 @@ impl<'c> Word<'c> {
                 .iter()
                 .map(|contact| zeros(contact.width()))
                 .collect(),
+            solves_continuing: false,
             arrivals: arrival_remainders,
             states: state_remainders,
         };
@@ -2755,6 +2827,7 @@ impl<'c> Word<'c> {
             momenta,
             resonator_momenta,
             change,
+            contact_feedback: self.contact_solve_feedback(),
         })
     }
 
@@ -2779,6 +2852,14 @@ impl<'c> Word<'c> {
     /// Refused for a live Word, which keeps none ([`Word::keeps_record`]).
     pub(crate) fn recorded(&self) -> Result<&[Passage], HnnError> {
         self.passage.whole()
+    }
+
+    /// The wave-coordinate remainder families (contact/loaded states have their own cells).
+    #[cfg(test)]
+    pub(crate) fn wave_remainders(&self) -> impl Iterator<Item=&Rat> {
+        self.carried.anchors.iter().chain(&self.carried.storage)
+            .chain(&self.carried.element_drive).flatten()
+            .chain(self.carried.arrivals.iter().flatten().flatten())
     }
 
     /// Each contact's carried transit-solve remainder `r_ζ` (zero under the exact law). Two words
@@ -3201,7 +3282,9 @@ impl<'c> Word<'c> {
                 displacement,
                 rate,
             )?;
-            let (solved, solve_remainder) = split(lattice.as_ref(), image, &carried.solves[a]);
+            let [solve_scale, u_scale, w_scale] = contact.wave_scales(&h);
+            let (solved, solve_remainder) = split_coordinate(
+                lattice.as_ref(), image, &carried.solves[a], &solve_scale)?;
             let passed = transit_update(
                 contact,
                 &h,
@@ -3212,7 +3295,7 @@ impl<'c> Word<'c> {
                 rate,
             );
             let (chart_term, chart_bound) =
-                transit_defect(contact, &solved, &passed.midpoint, &right, &unit);
+                transit_defect(contact, &solved, &passed.midpoint, &right, &(&unit * &solve_scale));
             let (arrive_from, from_remainder) = split(
                 lattice.as_ref(),
                 passed.arrive_from.clone(),
@@ -3223,13 +3306,10 @@ impl<'c> Word<'c> {
                 passed.arrive_to.clone(),
                 &carried.arrivals[a][1],
             );
-            let (next_displacement, displacement_remainder) = split(
-                lattice.as_ref(),
-                passed.displacement.clone(),
-                &carried.states[a][0],
-            );
-            let (next_rate, rate_remainder) =
-                split(lattice.as_ref(), passed.rate.clone(), &carried.states[a][1]);
+            let (next_displacement, displacement_remainder) = split_coordinate(
+                lattice.as_ref(), passed.displacement.clone(), &carried.states[a][0], &u_scale)?;
+            let (next_rate, rate_remainder) = split_coordinate(
+                lattice.as_ref(), passed.rate.clone(), &carried.states[a][1], &w_scale)?;
             let (mut split_power, mut split_bound) = (Rat::zero(), Rat::zero());
             if lattice.is_some() {
                 // E(u′, w′) − E(û′, ŵ′) + (hG/4)(|a′|² − |â′|²), each within its cells.
@@ -3240,7 +3320,7 @@ impl<'c> Word<'c> {
                 let stored = storage_form.apply(&add(&next_rate, &passed.rate))?;
                 let stiffened =
                     stiffness_form.apply(&add(&next_displacement, &passed.displacement))?;
-                split_bound = &unit * (l1(&stored) + l1(&stiffened)) / integer(2);
+                split_bound = &unit * (&w_scale * l1(&stored) + &u_scale * l1(&stiffened)) / integer(2);
                 for (carried_wave, image) in [
                     (&arrive_from, &passed.arrive_from),
                     (&arrive_to, &passed.arrive_to),
@@ -3509,6 +3589,11 @@ impl<'c> Word<'c> {
     /// junction is a `W`-isometry about the participation mean, so its power moves only by the
     /// executed anchor's residual ([`Released::last`]).
     pub fn last_junction(&mut self) -> Result<(), HnnError> {
+        if self.carried.solves_continuing || self.contact_solve_feedback().is_some() {
+            return Err(HnnError::Unadmitted {
+                reason: "the terminal-junction consumer cannot discard a continuing native contact solve fibre",
+            });
+        }
         self.settled = None;
         let (junctions, residual, bound) = self.junctions()?;
         for (ring, junction) in junctions.iter().enumerate() {
@@ -3625,7 +3710,8 @@ impl<'c> Word<'c> {
             last: self.last.clone(),
             last_bound: self.last_bound.clone(),
             end: self.end_change(),
-            remainders: self.carried.released(),
+            remainders: self.released_feedback(),
+            contact_feedback: self.contact_solve_feedback(),
             charts: self.operands.charts(),
             resonators: self
                 .resonators
@@ -3642,7 +3728,10 @@ impl<'c> Word<'c> {
 
     /// **Keep the word for its return**: the word without the borrow of its field
     /// (`KeptWord`).
-    pub(crate) fn keep(self) -> KeptWord {
+    pub(crate) fn keep(mut self) -> KeptWord {
+        // Losing the source-bound comparison role on resume does not end the
+        // independent primal fibre, including a currently zero/dormant rho.
+        self.carried.solves_continuing |= self.contact_solve_feedback().is_some();
         let Word {
             execution,
             native_source: _,

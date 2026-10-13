@@ -5,7 +5,7 @@
 use std::convert::Infallible;
 use std::num::NonZeroUsize;
 use num_bigint::BigInt;
-use num_traits::Zero;
+use num_traits::{Signed, Zero};
 
 use holonics::compression::landmark::context::{BaseMeasure, StopPrior};
 use holonics::geometry::{RatVec3, screw::ScrewGenerator};
@@ -317,8 +317,8 @@ fn whole_native_packet_intake_is_independent_of_no_score_and_backing_partitions(
         while let Some(received) = incoming.ingest_next(&mut medium).unwrap() {
             assert!(!received.span.carry_out);
             assert_eq!(received.span.recording_ticks, before_ticks..before_ticks);
-            assert_eq!(received.ingress.variation.words, before_words);
-            assert_eq!(received.ingress.variation.column_ticks,
+            assert_eq!(received.ingress.variation.as_ref().expect("existing transported response").words, before_words);
+            assert_eq!(received.ingress.variation.as_ref().expect("existing transported response").column_ticks,
                 medium.resident().held_contact_variation().unwrap().reading().column_ticks);
         }
         assert_eq!(incoming.offset(), packet.len());
@@ -734,4 +734,114 @@ fn blind_backing_chunks_preserve_the_actual_later_observed_response() {
             observed.communication.boundary, difference)
     };
     assert_eq!(run(1), run(usize::MAX), "backing reads create no additional physical sections or observation events");
+}
+
+#[test]
+fn ended_contact_scope_keeps_real_packet_intake_and_new_prospective_response_independent() {
+    let (field, theta, current, recording) = packet_fixture(u64::MAX);
+    let reference = Reference::new(4, u64::MAX);
+    let resident = reference.mount_with(&field, &current, theta.clone()).unwrap();
+    let mut active = PhysicalReceiver::from_resident(&field, resident).unwrap();
+    let receiver = field.receivers()[0].clone();
+    let steps = active.declared_contact_steps(&receiver).unwrap();
+    let mut allowance = contact_budget(&field, &theta, &current, 4);
+    let ops = Operands::at_cut(&field, &theta, &current).unwrap();
+    let shape = EndChange::rest(&field, &ops);
+    let states = shape.storage.iter().flatten().count()
+        + shape.arrivals.iter().flatten().flatten().count()
+        + shape.states.iter().flatten().flatten().count()
+        + shape.resonators.iter().flatten().flatten().flatten().count();
+    let parameters: usize = (0..field.contacts().len()).map(|a|
+        [theta.contact_storage(a), theta.contact_stiffness(a), theta.contact_dissipation(a)]
+            .iter().map(|m| m.rows()*m.columns()).sum::<usize>()).sum();
+    allowance.ratios = allowance.ratios.max(6*parameters*states+states+parameters+1)
+        .max(receiver.aperture*2*field.alphabet()*(2*parameters+states));
+    // This law fixture tests transport, not content/bit capacity. The native process has its
+    // separately projected heap ceiling; no finite all-future bit bound is asserted here.
+    allowance.bits = u64::MAX;
+    let entrance = DrivenEntrance::found(&field, 1, BoundaryIncidence::declared(vec![0,1]).unwrap()).unwrap();
+    let packet = entrance.admit(&field, &[vec![1,0,1,1,0]]).unwrap().remove(0);
+    let empty = packet.part(0..0).unwrap();
+    let wave = holonics::hnn::wave::MatchedWave::new(integer(2), field.step().clone(),
+        (0..steps).map(|tick| rat((tick as i64 % 3)+1,7)).collect()).unwrap();
+    active.receive_recorded_contact_blind(&empty, &receiver, &wave, 0,
+        Some(recording), Some(allowance)).unwrap();
+    active.declare_finite_contact_error_box(rat(1,65536),
+        Rat::from_integer(BigInt::from(1)<<32)).unwrap();
+    assert!(active.resident().held_contact_variation().unwrap().column_radii()
+        .iter().flatten().any(|e| e.is_positive()));
+    let mut absent = PhysicalReceiver::from_resident(&field, active.resident().fork().unwrap()).unwrap();
+    let ended = absent.end_held_contact_variation().unwrap();
+    assert_eq!(ended.words, 1);
+    let point = absent.resident().carried().unwrap().clone();
+    let port = absent.resident().recording().unwrap().clone();
+    let material = absent.constitution().clone();
+    let frame = absent.current().clone();
+    let address = absent.resident().address().clone();
+    let mut denied = allowance;
+    denied.ratios = 0;
+    assert!(absent.begin_recorded_contact_translation_scope(denied).is_err());
+    assert_eq!(absent.resident().carried(), Some(&point));
+    assert_eq!(absent.resident().recording(), Some(&port));
+    assert_eq!(absent.constitution(), &material);
+    assert_eq!(absent.current(), &frame);
+    assert_eq!(absent.resident().address(), &address);
+    assert!(absent.resident().held_contact_variation().is_none());
+    // PresentArc: a new zero-tick prospective origin does not impose a replacement source.
+    let opened = absent.begin_recorded_contact_translation_scope(allowance).unwrap();
+    assert_eq!(opened.words, 0);
+    assert_eq!(opened.column_ticks, 0);
+    assert_eq!(opened.next_tick, port.ticks());
+    assert_eq!(absent.resident().carried(), Some(&point));
+    assert_eq!(absent.resident().recording(), Some(&port));
+    assert!(absent.begin_recorded_contact_translation_scope(allowance).is_err(),
+        "even a zero response cannot be silently replaced");
+    absent.end_held_contact_variation().unwrap();
+    // These identical actual packets enter with either a present differential or none.
+    // None reports unavailable response, never a manufactured zero historical gradient.
+    let mut active_input = PacketInput::new(&packet, "observed-with-response".into(), None,
+        NonZeroUsize::new(1).unwrap()).unwrap();
+    let mut absent_input = PacketInput::new(&packet, "unscored-with-ended-response".into(), None,
+        NonZeroUsize::new(1).unwrap()).unwrap();
+    loop {
+        let a = active_input.ingest_next(&mut active).unwrap();
+        let b = absent_input.ingest_next(&mut absent).unwrap();
+        match (a,b) {
+            (None,None) => break,
+            (Some(a),Some(b)) => {
+                assert!(a.ingress.variation.is_some());
+                assert!(active.resident().held_contact_variation().unwrap().column_radii()
+                    .iter().flatten().any(|e| e.is_positive()), "source projection does not silently forget surviving uncertainty");
+                assert!(b.ingress.variation.is_none());
+                assert_eq!(a.span.cells, b.span.cells);
+                assert_eq!(a.span.before, b.span.before);
+                assert_eq!(a.span.after, b.span.after);
+                assert_eq!(a.span.recording_ticks, b.span.recording_ticks);
+                assert_eq!(a.ingress.opening.canonical, b.ingress.opening.canonical);
+                assert_eq!(active.resident().address(), absent.resident().address());
+                assert_eq!(active.resident().moment(&a.ingress.moment), absent.resident().moment(&b.ingress.moment));
+            }
+            _ => panic!("the derivative future cannot gate actual source intake"),
+        }
+    }
+    assert_eq!(absent_input.offset(), packet.len());
+    assert_eq!(active.current(), absent.current());
+    assert_eq!(active.resident().carried(), absent.resident().carried());
+    assert_eq!(active.resident().recording(), absent.resident().recording());
+    assert_eq!(active.constitution(), absent.constitution());
+    active.end_held_contact_variation().unwrap();
+    // EnteredId: both origins use the actual updated source and canonical medium.
+    let active_begin = active.begin_recorded_contact_translation_scope(allowance).unwrap();
+    let absent_begin = absent.begin_recorded_contact_translation_scope(allowance).unwrap();
+    assert_eq!(active_begin, absent_begin);
+    assert_eq!(active_begin.next_tick, port.ticks());
+    let a = active.receive_recorded_contact_continuing_blind(&empty, &receiver, &wave, 0).unwrap();
+    let b = absent.receive_recorded_contact_continuing_blind(&empty, &receiver, &wave, 0).unwrap();
+    assert_eq!(a.carry, b.carry);
+    assert_eq!(a.recording, b.recording);
+    assert_eq!(active.resident().held_contact_variation().unwrap().columns(),
+        absent.resident().held_contact_variation().unwrap().columns());
+    assert!(active.resident().held_contact_variation().unwrap().columns().iter()
+        .flat_map(|c| c.states.iter().flatten().flatten()).any(|x| !x.is_zero()),
+        "the new scoped response is actually driven by later native pressure");
 }

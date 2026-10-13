@@ -274,7 +274,7 @@ impl Solve {
     pub(crate) fn apply(&self, vector: &[Rat]) -> Result<Vec<Rat>, HnnError> {
         match self {
             Self::Exact { rows, .. } => Ok(rows.apply(vector)),
-            Self::Chart(chart) => chart.apply(vector),
+            Self::Chart(chart) => chart.apply_factored(vector),
         }
     }
 
@@ -282,7 +282,7 @@ impl Solve {
     pub(crate) fn apply_transpose(&self, vector: &[Rat]) -> Result<Vec<Rat>, HnnError> {
         match self {
             Self::Exact { transposed, .. } => Ok(transposed.apply(vector)),
-            Self::Chart(chart) => chart.apply_transpose(vector),
+            Self::Chart(chart) => chart.apply_transpose_factored(vector),
         }
     }
 
@@ -712,6 +712,13 @@ impl ContactOperands {
     /// `G_a`, the port conductance at both ends.
     pub fn conductance(&self) -> &Rat {
         &self.conductance
+    }
+
+    /// The decoders of the contact's wave coordinates `(zeta/h, u/(hG), w/G)`.
+    /// The common wave grain is encoded before splitting and decoded afterwards;
+    /// these exact scales depend on the actual clock and reference, never material.
+    pub fn wave_scales(&self, step: &Rat) -> [Rat; 3] {
+        [step.clone(), step * &self.conductance, self.conductance.clone()]
     }
 
     pub fn exponent(&self) -> &ExponentReading {

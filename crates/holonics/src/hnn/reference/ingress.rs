@@ -259,7 +259,7 @@ impl Resident {
         &mut self, stage: PreparedSourceIngress, canonical: ReceptionCarry,
         recording: crate::hnn::word::RecordingCarry, charts: Charts,
         prepared: crate::hnn::propagation::PreparedOperands,
-        variation: crate::hnn::word::variation::HeldContactVariation, chart: &Encoded,
+        variation: Option<crate::hnn::word::variation::HeldContactVariation>, chart: &Encoded,
     ) -> Result<(), HnnError> {
         self.admit_recorded_contact_current()?;
         self.admit_exact_current_point()?;
@@ -268,19 +268,21 @@ impl Resident {
         let before = self.carried.as_ref().ok_or(HnnError::Unadmitted {
             reason: "native ingress joins the actually carried physical point",
         })?;
-        let old = self.held_contact_variation.as_ref().ok_or(HnnError::Unadmitted {
-            reason: "native ingress transports the actually held prospective response",
-        })?;
+        let response_matches = match (self.held_contact_variation.as_ref(), variation.as_ref()) {
+            (None, None) => true,
+            (Some(old), Some(next)) => next.matches(&self.constitution, &canonical)
+                && next.coordinates() == old.coordinates()
+                && next.action() == old.action()
+                && next.linearization() == old.linearization()
+                && next.reading().words == old.reading().words
+                && next.reading().next_tick == old.reading().next_tick
+                && next.reading().column_ticks == old.reading().column_ticks,
+            _ => false,
+        };
         if self.recording.as_ref() != Some(&recording)
             || canonical.ticks != before.ticks || recording.ticks() != canonical.ticks
             || !canonical.fits(&self.field)
-            || !variation.matches(&self.constitution, &canonical)
-            || variation.coordinates() != old.coordinates()
-            || variation.action() != old.action()
-            || variation.linearization() != old.linearization()
-            || variation.reading().words != old.reading().words
-            || variation.reading().next_tick != old.reading().next_tick
-            || variation.reading().column_ticks != old.reading().column_ticks
+            || !response_matches
             || canonical.conductances != before.conductances
             || canonical.momenta != before.momenta
             || canonical.resonator_momenta != before.resonator_momenta
@@ -331,7 +333,7 @@ impl Resident {
         self.commit_source_ingress(stage);
         self.carried = Some(canonical);
         self.recording = Some(recording);
-        self.held_contact_variation = Some(variation);
+        self.held_contact_variation = variation;
         self.receiving_chart = Some(chart.clone());
         self.charts = charts;
         self.prepared_recorded = prepared;

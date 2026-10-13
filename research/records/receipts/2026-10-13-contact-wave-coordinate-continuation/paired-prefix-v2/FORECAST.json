@@ -1,0 +1,55 @@
+{
+  "base": "595a4a48724a6657fb11de78cbaa8afdb75e3f23",
+  "binary_sha256": "50e7215390574d1fd1e994bb7d4a433609b14578681f17ff8166e3f5a1e5aaa6",
+  "arguments": {
+    "B_Theta": 18446744073709551615,
+    "pending_capacity": 4,
+    "fetch_samples": 1,
+    "variation_ratios": 92417,
+    "variation_bits": 18446744073709551615,
+    "variation_column_ticks": 65536
+  },
+  "forecast_runtime_ns": [
+    40000000000,
+    120000000000
+  ],
+  "fixed_deadline_ms": 300000,
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "shape": {
+    "rings": [
+      4,
+      58,
+      4
+    ],
+    "arrival_coordinates": 70,
+    "contact_state_coordinates": 16,
+    "recorded_resonator_coordinates": 8,
+    "S": 160,
+    "P": 96,
+    "ratios_derivation": "max(6*P*S+P+S+1,2*alphabet*A*(2P+S))",
+    "column_work_derivation": "all256 supplied hops*(P+S), covers4 actual rich Words without resetting campaign work"
+  },
+  "resource_scope": "B_Theta and exact-bit admission are diagnostic unbounded-native ceilings, not proposed continual/finite sizing policy; actual256 supplied ticks and finite2-Word/4-tick prospective origin, one process8GiB and300s deadline. Source/finite-E/selector correctness guards unchanged. Exact bit/state growth is observed before adoption.",
+  "private_inputs": {
+    "arrivals.private.tsv": "c6d7564bb51bf0e675a7cb91ae67187df990e2dce5213bcdee7bce2fcb08b3dd",
+    "zero-arrivals.private.tsv": "0b22ec388f72fadeb83a45a14eb2f05beefc3b47ca61e376b4edb25935c5d3d4",
+    "INPUT.private.json": "7f063e65b83bfb5e4a87450e0290242ebbe61a91f7d0a63fc8ea1585bcf7c016"
+  },
+  "files": {
+    "finite-apply.declaration.tsv": "301399b1f5761be95408056096863b43d909c9aefb06071f3d513a9a68a69d25",
+    "exact-apply.declaration.tsv": "141d2ab11e619ed8e11c269ee1fb961383065b1839a621c9d334b97c3a93d535",
+    "finite-observe.declaration.tsv": "9c3631ff26a4c7f24a134cba19a159595c4999668684ddbc9df0d0195adb9ffe",
+    "finite-zero.declaration.tsv": "301399b1f5761be95408056096863b43d909c9aefb06071f3d513a9a68a69d25",
+    "1183-124566-0005.zero.s16le": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+    "1447-130550-0000.zero.s16le": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+    "1594-135914-0032.zero.s16le": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+    "19-198-0000.zero.s16le": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+    "arrivals.private.tsv": "c6d7564bb51bf0e675a7cb91ae67187df990e2dce5213bcdee7bce2fcb08b3dd",
+    "zero-arrivals.private.tsv": "0b22ec388f72fadeb83a45a14eb2f05beefc3b47ca61e376b4edb25935c5d3d4",
+    "INPUT.private.json": "7f063e65b83bfb5e4a87450e0290242ebbe61a91f7d0a63fc8ea1585bcf7c016"
+  },
+  "original_sha256": "a4fc733b2012bd7051e22ede97943db96f695d18db0175daa90536bb66741267",
+  "original_bytes": 3340,
+  "private_paths_and_payload": "omitted"
+}

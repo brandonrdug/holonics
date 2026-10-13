@@ -1,0 +1,8 @@
+{
+  "kind": "source-reuse proof preparation refusal",
+  "native_started": false,
+  "reason": "unchanged cfg(test) parent is pub(crate) mod tests, rather than the unqualified spelling asserted by the preparer",
+  "source_unchanged": true,
+  "no_run_py_written": true,
+  "deadline_or_resource_change": false
+}

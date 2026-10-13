@@ -370,10 +370,10 @@ fn a_held_recording_refuses_the_consumers_without_its_transport() {
     assert!(reference.receiving_carrier(&resident, &id).is_ok());
 }
 
-/// **A recorded tick that fails partway publishes nothing after it** (Codex's review, c2742a32): a
-/// pressure beyond the field's chart carrier makes a later stage of a recorded tick refuse after its
-/// junction published; the recording is then broken, and receiving, the carry and the release refuse,
-/// so no clock claims a hop the ring did not complete.
+/// **A recorded tick whose joined direction fails exposes no future**: a large pressure
+/// is now admitted by the lossless host carrier. A malformed direction in the actual
+/// producing ring's solve fails inside the joined hook after a native tick; the Word is
+/// broken and no receiving/carry/release/retry can advertise it as a valid future.
 #[test]
 fn a_recorded_tick_that_fails_partway_publishes_no_carry_receipt_or_release() {
     let field = chain();
@@ -382,50 +382,51 @@ fn a_recorded_tick_that_fails_partway_publishes_no_carry_receipt_or_release() {
     word.admit_recording(ring, 0, Some(Lattice::new(32))).unwrap();
     let operands = word.operands().resonators()[ring].clone().unwrap();
     let huge = Rat::from_integer(num_bigint::BigInt::from(1) << 200usize);
-    let wave = MatchedWave::new(
-        operands.admittance().clone(),
-        operands.hop().clone(),
-        vec![huge.clone(), huge.clone(), huge.clone(), huge],
-    )
-    .unwrap();
-    let failed = (0..wave.len()).find(|&n| word.receive_recorded(&wave, n).is_err());
-    assert!(failed.is_some(), "a pressure beyond the chart carrier is refused at some recorded tick");
+    let wave = MatchedWave::new(operands.admittance().clone(), operands.hop().clone(),
+        vec![huge.clone(),huge.clone(),huge.clone(),huge]).unwrap();
+    word.receive_recorded(&wave,0).unwrap();
+    assert_eq!(word.recording_carry().unwrap().ticks(),1);
+    let mut reached=false;
+    let mut refused=|tick:&crate::hnn::word::ExecutedTick<'_>| {
+        reached=true;
+        assert_eq!(tick.index,1);
+        // Deliberately malformed joined direction, through the actual producing solve.
+        // No primal operand, pressure, coefficient or native tick is replaced.
+        tick.operands.rings()[ring].solve()?.apply(&[]).map(|_|()).map_err(HnnError::from)
+    };
+    assert!(matches!(word.receive_recorded_with(&wave,1,Some(&mut refused)),
+        Err(HnnError::Linear(crate::ratio::linear::ExactLinearError::ShapeMismatch))));
+    assert!(reached,"the failure is inside the actual second tick, not a pressure preflight");
     assert!(word.recording_carry().is_err());
     assert!(word.change().is_err());
     assert!(word.reception_end().is_err());
     assert!(word.released().is_err());
-    assert!(word.receive_recorded(&wave, wave.len() - 1).is_err());
+    assert!(word.receive_recorded(&wave,2).is_err());
 }
 
-/// **A recorded refine that fails commits nothing** (Codex's review, 5b5148ae): a pressure beyond the
-/// field's chart carrier makes a recorded refine refuse; the resident's recording, carried change and
-/// earlier pending slot are as the last successful refine left them.
+/// **A recorded refine that refuses publishes nothing**: after one successful section,
+/// the next declared section lacks exactly one amplitude. The exact missing-section
+/// refusal leaves recording, point/material/current/charts and the earlier pending slot.
 #[test]
 fn a_failed_recorded_refine_leaves_the_recording_carry_and_slots_unchanged() {
     let (reference, mut resident, phases, ring, wave) = recorded_resident(4);
     let per_slot = phases.junction_steps() - 1;
+    assert!(per_slot>0);
     let bind = RecordingDeclaration { ring, coordinate: 0, lattice: Some(Lattice::new(32)) };
-    let mut samples = wave.samples()[..per_slot].to_vec();
-    let huge = Rat::from_integer(num_bigint::BigInt::from(1) << 200usize);
-    samples.extend(std::iter::repeat_n(huge, 8 * per_slot));
-    let wave = MatchedWave::new(wave.admittance().clone(), wave.hop().clone(), samples).unwrap();
-    let (first, _) = reference.refine_recorded(&mut resident, &phases, &wave, 0, Some(bind)).unwrap();
-    let mut from = per_slot;
-    let mut last = first;
-    let failed = loop {
-        let (recording, carried) = (resident.recording().cloned(), resident.carried().cloned());
-        assert!(from + per_slot <= wave.len(), "a pressure beyond the chart carrier is refused at some slot");
-        match reference.refine_recorded(&mut resident, &phases, &wave, from, None) {
-            Ok((id, _)) => {
-                last = id;
-                from += per_slot;
-            }
-            Err(_) => break (recording, carried),
-        }
-    };
-    assert_eq!(resident.recording().cloned(), failed.0);
-    assert_eq!(resident.carried().cloned(), failed.1);
-    assert!(reference.receiving_carrier(&resident, &last).is_ok());
+    let samples=pressures(2*per_slot-1);
+    let wave=MatchedWave::new(wave.admittance().clone(),wave.hop().clone(),samples).unwrap();
+    let (first,_)=reference.refine_recorded(&mut resident,&phases,&wave,0,Some(bind)).unwrap();
+    let recording=resident.recording().cloned();let carried=resident.carried().cloned();
+    let material=resident.constitution().clone();let current=resident.current().clone();
+    let charts=resident.charts().clone();
+    assert!(matches!(reference.refine_recorded(&mut resident,&phases,&wave,per_slot,None),
+        Err(HnnError::Wave { what:"the amplitudes a recorded forward word consumes" })));
+    assert_eq!(resident.recording().cloned(),recording);
+    assert_eq!(resident.carried().cloned(),carried);
+    assert_eq!(resident.constitution(),&material);
+    assert_eq!(resident.current(),&current);
+    assert_eq!(resident.charts(),&charts);
+    assert!(reference.receiving_carrier(&resident,&first).is_ok());
 }
 
 /// **A recorded Word's comparison deposits its ring families through the forward return** (the ring

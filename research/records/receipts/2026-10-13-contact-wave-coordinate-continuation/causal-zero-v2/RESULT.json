@@ -1,0 +1,15 @@
+{
+  "base": "595a4a48724a6657fb11de78cbaa8afdb75e3f23",
+  "purpose": "private actual contact right/image/remainder/realized transfer trace",
+  "deadline_ms": 120000,
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "exit": 0,
+  "wall_ns": 61884216467,
+  "source_unchanged": true,
+  "peak_bytes": 2628923392,
+  "children_maxrss_KiB": 2270228,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "binary_sha256": "1530cc65508c382a0650c07a0773e6f9dfe1c133dd34ac3f3812e9cb039aa03f",
+  "log_sha256": "382377cfa177ef3d1cb05b0ef656b3dfbf0a946c7489f23fc4a172c63e4750bd"
+}

@@ -632,61 +632,49 @@ mod tests {
         }.by_lattice_rule()).unwrap()
     }
 
-    // Trace the first refused transit of the SAME response-column loop. The right side is read
-    // through the producing chart's exact values, so its numerator/denominator survives refusal.
-    fn refused_response_operand(field:&Field, phases:&ReceivingPhases, operands:&Operands, opened_at:usize) {
-        let linear=operands.clone().unsplit().unwrap();
+    // The unchanged strict chart still refuses a large common numerator, while the
+    // actual host composition decodes the SAME executed map before any native split.
+    fn factored_response_operand(field:&Field, phases:&ReceivingPhases, operands:&Operands, opened_at:usize) {
         for &source in field.sources() { for coordinate in 0..field.ring(source).width() {
             let mut point=EndChange::rest(field,operands);point.storage[source][coordinate]=Rat::one();
             let mut radius=EndChange::rest(field,operands);
             for crossing in 0..phases.junction_steps()-1 {
-                let (error,stage)=match tick_error(operands,&point,&radius,opened_at+crossing) {
-                    Ok(next)=> {
-                        radius=next;
-                        match physical_signed_tick(operands,&point,opened_at+crossing) {
-                            Ok(next)=>{point=next;continue},
-                            Err(error)=>(error,"signed response tick"),
-                        }
-                    }
-                    Err(error)=>(error,"response radius"),
-                };
-                assert!(matches!(error,HnnError::Carrier { what:"an operand's coordinate beyond the 64-bit word" }));
                 let centers=physical_signed_junctions(operands,&point).unwrap();
-                if stage=="signed response tick" {
-                    for (r,ring) in operands.rings().iter().enumerate() {
-                        let c=&centers[r];
-                        let right=add(&scale(&integer(2),&c.storage_wave),&ring.contrast().apply(&c.contrast).unwrap());
-                        let (numerators,denominator)=integral(&right);
-                        if numerators.iter().any(|n|n.to_i64().is_none()) {
-                            let refused=crate::hnn::propagation::element_step(ring,&c.storage_wave,&c.contrast);
-                            assert!(matches!(refused,Err(HnnError::Carrier { what:"an operand's coordinate beyond the 64-bit word" })));
-                            println!("old response refused: stage={stage}; source_ring={source}; coordinate={coordinate}; absolute_tick={}; ring={r}; exact_right={right:?}; integral_numerators={numerators:?}; positive_denominator={denominator}; magnitude_bits={:?}",
-                                opened_at+crossing,numerators.iter().map(|n|n.bits()).collect::<Vec<_>>());
-                            return;
-                        }
+                for (r,ring) in operands.rings().iter().enumerate() {
+                    let c=&centers[r];
+                    let right=add(&scale(&integer(2),&c.storage_wave),&ring.contrast().apply(&c.contrast).unwrap());
+                    let (numerators,denominator)=integral(&right);
+                    if numerators.iter().any(|n|n.to_i64().is_none()) {
+                        let chart=ring.chart_words().unwrap();
+                        assert_eq!(chart.to_matrix().unwrap(),ring.solve().unwrap());
+                        assert!(matches!(chart.apply(&right),Err(HnnError::Carrier { .. })));
+                        let next=crate::hnn::propagation::element_image(ring,&c.storage_wave,&c.contrast).unwrap();
+                        assert_eq!(add(&next,&c.storage_wave),chart.to_matrix().unwrap().apply(&right).unwrap());
+                        assert!(denominator>BigInt::zero());
+                        return;
                     }
                 }
                 for (a,contact) in operands.contacts().iter().enumerate() {
                     let (from,to)=contact.ends();
                     let args=[outgoing(operands,&centers,from,a),outgoing(operands,&centers,to,a),
                         point.states[a][0].as_slice(),point.states[a][1].as_slice()];
-                    let (right,image)=crate::hnn::propagation::transit_solve(&linear.contacts()[a],
-                        linear.step(),args[0],args[1],args[2],args[3]).unwrap();
+                    let (right,image)=crate::hnn::propagation::transit_solve(contact,
+                        operands.step(),args[0],args[1],args[2],args[3]).unwrap();
                     let (numerators,denominator)=integral(&right);
                     if numerators.iter().any(|n|n.to_i64().is_none()) {
-                        let refused=crate::hnn::propagation::transit_solve(contact,operands.step(),
-                            args[0],args[1],args[2],args[3]);
-                        assert!(matches!(refused,Err(HnnError::Carrier { what:"an operand's coordinate beyond the 64-bit word" })));
-                        assert_eq!(image,contact.solve().unwrap().apply(&right).unwrap());
-                        println!("old response refused: stage={stage}; source_ring={source}; coordinate={coordinate}; absolute_tick={}; contact={a}; exact_right={right:?}; integral_numerators={numerators:?}; positive_denominator={denominator}; magnitude_bits={:?}; same_Xhat_image={image:?}",
-                            opened_at+crossing,numerators.iter().map(|n|n.bits()).collect::<Vec<_>>());
+                        let chart=contact.chart_words().unwrap();
+                        assert_eq!(chart.to_matrix().unwrap(),contact.solve().unwrap());
+                        assert!(matches!(chart.apply(&right),Err(HnnError::Carrier { .. })));
+                        assert_eq!(image,chart.to_matrix().unwrap().apply(&right).unwrap());
+                        assert!(denominator>BigInt::zero());
                         return;
                     }
                 }
-                panic!("the diagnosed matched refusal must expose its producing operand");
+                radius=tick_error(operands,&point,&radius,opened_at+crossing).unwrap();
+                point=physical_signed_tick(operands,&point,opened_at+crossing).unwrap();
             }
         }}
-        panic!("the actual refused response operand must be reproduced");
+        panic!("the matched response must exercise the strict carrier and actual composed image");
     }
 
     #[test]
@@ -789,8 +777,8 @@ mod tests {
             control_started.elapsed().as_nanos());
         let operands=word.operands();let opened_at=word.opened_at();
         let old=source_return_error_on(&field,&theta,&current,&phases,operands,opened_at,&g,&ge,&back);
-        assert!(matches!(old,Err(HnnError::Carrier { what:"an operand's coordinate beyond the 64-bit word" })));
-        refused_response_operand(&field,&phases,operands,opened_at);
+        let old=old.expect("the actual host composition admits the original response operands");
+        factored_response_operand(&field,&phases,operands,opened_at);
         let linear=operands.clone().unsplit().unwrap();
         assert_eq!(linear.charts(),operands.charts());
         for (r,l) in operands.rings().iter().zip(linear.rings()) {assert_eq!(r.solve().unwrap(),l.solve().unwrap());}
@@ -798,8 +786,9 @@ mod tests {
         for ring in 0..field.rings().len() {assert_eq!(operands.weights(ring),linear.weights(ring));}
         let changed=source_return_error(&field,&theta,&current,&phases,operands,opened_at,&g,&ge,&back).unwrap();
         assert_eq!(changed,source_return_error_on(&field,&theta,&current,&phases,&linear,opened_at,&g,&ge,&back).unwrap());
-        // The same bounded carrier still refuses the original right side above. Only the
-        // certificate's unsplit response calculus changes representation; no target enters it.
+        assert_eq!(old,changed,"native factored and unsplit response use the identical executed coefficients");
+        // The strict primitive still refuses that right side; host composition and unsplit
+        // response agree without changing coefficients, refinement or the entered target.
         let tolerance=ChartedTolerance {logits:rat(1,16),receiving_covector:rat(1,16),source_covector:rat(1,16)};
         let publication=pending.observe(&theta,&observed,&compared,&tolerance)
             .unwrap_or_else(|(_,e)|panic!("same first observed comparison refused: {e:?}"));

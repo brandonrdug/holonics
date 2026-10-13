@@ -1,0 +1,87 @@
+Sanitized structural excerpt; all component/feature/code/phase/trace/input rows omitted.
+Original full-log SHA256 f555bacb8b84be053a5367e6698d571bd6fa65dc1ea774e47bcb6785925b0aee; bytes 111562.
+stage ["cargo", "test", "-p", "holonics", "--lib", "factored_chart_input_preserves", "--", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 40.12s
+running 1 test
+test hnn::chart::witness::factored_chart_input_preserves_signed_large_denominators_and_the_exact_transpose ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1483 filtered out; finished in 0.00s
+stage ["cargo", "test", "-p", "holonics", "--lib", "hnn::tests::constitution::a_deposit_no_forgetting_fits_is_refused_and_the_next_is_taken_on_its_own", "--", "--exact", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+running 1 test
+test hnn::tests::constitution::a_deposit_no_forgetting_fits_is_refused_and_the_next_is_taken_on_its_own ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1483 filtered out; finished in 0.29s
+stage ["cargo", "test", "-p", "holonics", "--lib", "hnn::tests::enforcement::a_return_is_composed_only_under_its_own_comparison", "--", "--exact", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+running 1 test
+test hnn::tests::enforcement::a_return_is_composed_only_under_its_own_comparison ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1483 filtered out; finished in 0.59s
+stage ["cargo", "test", "-p", "holonics", "--lib", "hnn::tests::guards::guard_eleven_refine_and_compare_leave_the_constitution", "--", "--exact", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+running 1 test
+test hnn::tests::guards::guard_eleven_refine_and_compare_leave_the_constitution ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1483 filtered out; finished in 0.20s
+stage ["cargo", "test", "-p", "holonics", "--lib", "hnn::tests::port::the_word_return_pulls_back_through_the_executed_charts", "--", "--exact", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+running 1 test
+test hnn::tests::port::the_word_return_pulls_back_through_the_executed_charts ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1483 filtered out; finished in 0.84s
+stage ["cargo", "test", "-p", "holonics", "--lib", "hnn::tests::reference::a_cold_restore_continues_the_carry_chain_where_the_kept_charts_have_moved", "--", "--exact", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+running 1 test
+test hnn::tests::reference::a_cold_restore_continues_the_carry_chain_where_the_kept_charts_have_moved ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1483 filtered out; finished in 5.22s
+stage ["cargo", "test", "-p", "holonics", "--lib", "hnn::tests::reference::a_saved_passage_continues_at_its_epoch_as_the_whole_run", "--", "--exact", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+running 1 test
+test hnn::tests::reference::a_saved_passage_continues_at_its_epoch_as_the_whole_run ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1483 filtered out; finished in 4.94s
+stage ["cargo", "test", "-p", "holonics", "--lib", "hnn::tests::reference::a_resident_that_forgot_continues_identically_after_a_cold_restore", "--", "--exact", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+running 1 test
+test hnn::tests::reference::a_resident_that_forgot_continues_identically_after_a_cold_restore ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1483 filtered out; finished in 2.59s
+stage ["cargo", "test", "-p", "holonics", "--lib", "hnn::tests::reference::the_chained_balance_closes_and_the_chain_is_dissipative", "--", "--exact", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+running 1 test
+test hnn::tests::reference::the_chained_balance_closes_and_the_chain_is_dissipative ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1483 filtered out; finished in 2.47s
+stage ["cargo", "test", "-p", "holonics", "--lib", "hnn::tests::reference::the_carry_passes_each_receptions_end_to_the_next", "--", "--exact", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+running 1 test
+test hnn::tests::reference::the_carry_passes_each_receptions_end_to_the_next ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1483 filtered out; finished in 2.94s
+stage ["cargo", "test", "-p", "holonics", "--lib", "hnn::tests::reference::the_exposure_answers_its_budget_by_forgetting_and_never_stops", "--", "--exact", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+running 1 test
+test hnn::tests::reference::the_exposure_answers_its_budget_by_forgetting_and_never_stops ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1483 filtered out; finished in 1.39s
+stage ["cargo", "test", "-p", "holonics", "--lib", "hnn::tests::reference::the_exposure_returns_its_retained_constitution_and_carried_end", "--", "--exact", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+running 1 test
+test hnn::tests::reference::the_exposure_returns_its_retained_constitution_and_carried_end ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1483 filtered out; finished in 2.80s
+stage ["cargo", "test", "-p", "holonics", "--lib", "hnn::tests::reference::the_exposures_retained_state_saves_and_restores_whole", "--", "--exact", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+running 1 test
+test hnn::tests::reference::the_exposures_retained_state_saves_and_restores_whole ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1483 filtered out; finished in 2.25s
+stage ["cargo", "test", "-p", "holonics", "--lib", "hnn::tests::retention::a_releasing_collapse_releases_the_carried_motion_its_material_held", "--", "--exact", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+running 1 test
+test hnn::tests::retention::a_releasing_collapse_releases_the_carried_motion_its_material_held ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1483 filtered out; finished in 2.32s
+stage ["cargo", "test", "-p", "holonics", "--lib", "hnn::tests::word::the_forward_word_reads_its_epochs_and_releases_its_change", "--", "--exact", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+running 1 test
+test hnn::tests::word::the_forward_word_reads_its_epochs_and_releases_its_change ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1483 filtered out; finished in 0.04s
+stage ["cargo", "test", "-p", "holonics", "--lib", "hnn::word::variation::integral::tests::finer_predeclared_differential_mesh_exposes_the_strict_contact_direction", "--", "--exact", "--nocapture", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+running 1 test
+test hnn::word::variation::integral::tests::finer_predeclared_differential_mesh_exposes_the_strict_contact_direction ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1483 filtered out; finished in 0.94s
+stage ["cargo", "test", "-p", "holonics", "--test", "recorded_input", "--", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.19s
+running 13 tests
+test ended_contact_scope_keeps_real_packet_intake_and_new_prospective_response_independent ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.29s

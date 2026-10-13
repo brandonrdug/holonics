@@ -1,0 +1,55 @@
+{
+  "base": "595a4a48724a6657fb11de78cbaa8afdb75e3f23",
+  "binary_sha256": "ccd3c65bed8b3ab3629ee7e814101b643d04d2b2b364c6ed7c279e8e113451db",
+  "arguments": {
+    "B_Theta": 18446744073709551615,
+    "pending_capacity": 4,
+    "fetch_samples": 1,
+    "variation_ratios": 92417,
+    "variation_bits": 18446744073709551615,
+    "variation_column_ticks": 65536
+  },
+  "forecast_runtime_ns": [
+    0,
+    64488566391
+  ],
+  "fixed_deadline_ms": 65000,
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "shape": {
+    "rings": [
+      4,
+      58,
+      4
+    ],
+    "arrival_coordinates": 70,
+    "contact_state_coordinates": 16,
+    "recorded_resonator_coordinates": 8,
+    "S": 160,
+    "P": 96,
+    "ratios_derivation": "max(6*P*S+P+S+1,2*alphabet*A*(2P+S))",
+    "column_work_derivation": "all256 supplied hops*(P+S), covers4 actual rich Words without resetting campaign work"
+  },
+  "resource_scope": "Source-matched changed contact SOLVED-OUTPUT continuation, exact J and unchanged native wave grain/h/units/opaque four64-prefix pressure selection. Same47whole traincells, one firstoriginalregion pertrain, held target exterior,0freeWords. Solve-only carrying; other native transient families still release. FrozenImplicitConstitutiveDefect conditional return, not quantizedfeedback derivative. B_Theta/exactbit admissions remain explicit diagnostic ceilings, not finite/sustained/defaultpolicy. Largest actual Word elapsed from all prior SAME selecteddeclaredpilot/ownercost/causalreads is503538708ns;128units plus largest measured inclusivewrapper35611767ns gives64488566391ns, outerceil65s. Earlystop if any actualWord exceeds this perunit bound; an exceedance is incomplete/projectionerror distinctfromcorrectness.",
+  "total_boundary": "native+launch/binding/log parsing+postflight406-source/log/resource digests; final receipt emission and terminal notification excluded",
+  "private_inputs": {
+    "arrivals.private.tsv": "b0b57b61e49e56a56dd9ed30848b6c43119011d705d9ef853269d001bb55552d",
+    "zero-arrivals.private.tsv": "ba33eac6302b89badd97acc8d71165ea3b4c36fdd965542664be893cad40fa0f",
+    "INPUT.private.json": "7f063e65b83bfb5e4a87450e0290242ebbe61a91f7d0a63fc8ea1585bcf7c016"
+  },
+  "files": {
+    "arrivals.private.tsv": "b0b57b61e49e56a56dd9ed30848b6c43119011d705d9ef853269d001bb55552d",
+    "zero-arrivals.private.tsv": "ba33eac6302b89badd97acc8d71165ea3b4c36fdd965542664be893cad40fa0f",
+    "INPUT.private.json": "7f063e65b83bfb5e4a87450e0290242ebbe61a91f7d0a63fc8ea1585bcf7c016",
+    "exact-apply.declaration.tsv": "141d2ab11e619ed8e11c269ee1fb961383065b1839a621c9d334b97c3a93d535",
+    "exact-observe.declaration.tsv": "e0074b6df59fe3e221598b06208aefe95e7f2d8655f0c69d3c56975a83585ab8",
+    "exact-zero.declaration.tsv": "141d2ab11e619ed8e11c269ee1fb961383065b1839a621c9d334b97c3a93d535",
+    "1183-124566-0005.zero.s16le": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+    "1447-130550-0000.zero.s16le": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+    "1594-135914-0032.zero.s16le": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+    "19-198-0000.zero.s16le": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca"
+  },
+  "original_sha256": "1a6f375395c0fa4fe37d765350d61ff9866d31af77d8cea00c5e291eb95cb531",
+  "original_bytes": 4205,
+  "private_paths_and_payload": "omitted"
+}

@@ -1,0 +1,14 @@
+{
+  "base": "595a4a48724a6657fb11de78cbaa8afdb75e3f23",
+  "purpose": "strong lifecycle/Option/finite Pi controls and actual delivered-suffix refusal owner",
+  "deadline_ms": 180000,
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "exit": 101,
+  "wall_ns": 78311867643,
+  "source_unchanged": true,
+  "peak_bytes": 4404695040,
+  "children_maxrss_KiB": 4066864,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "6b66fe64e87fc66d0e3f28f14d3571ca2545a0a66dcc988e66a46e6ad7e240b6"
+}

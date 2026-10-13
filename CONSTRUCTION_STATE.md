@@ -17,6 +17,22 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October 13 shared contact decoder and continuing response.** The actual contact codec now
+splits in the existing wave coordinates `(zeta/h,u/(hG),w/G)`, preserving signed solved-output
+feedback through native cuts/source/material publication. A new prospective canonical response
+and optional differential source intake use the same Resident. The fixed pressure controls now
+reach receiver features and actual R-map bootstrap before teacher intake; later zero-pressure
+teacher context also moves R. Printed code/phase remains equal, CKD movement is zero in those
+prefix reads, and useful output is not established. The synthetic joint CKD/R fixture is separate.
+The public real-PCM causal-chain regression now directly reads different later blind logits
+after actual R publication under equal teacher/primal/source/recording clocks. The host chart
+composes large common-denominator inputs through its unchanged strict integer primitives;
+affected controls and the stronger pumped chain passed. The final required Gate and independently
+source-reconciled partition cover 1481 distinct library checks, with three ignored. Failed full
+reads stay failed; the receipt binds the actual passing partitions and test-only repairs.
+The [consuming record](research/records/2026-10-13_THE_CONTACT_CODECS_GRAIN_IS_CARRIED_THROUGH_ITS_WAVE_DECODER.md)
+states the units, source/return grade and outstanding general partial-World/action joins.
+
 The October 12 [consumer reconciliation](research/records/2026-10-11_THE_LIBRARY_ENDGAME_ONE_CATEGORY_OF_HOLONS_ONE_MOTION_AND_NOTHING_FROZEN.md#3l-current-consumers-and-proposed-issue-reconciliation-october-12-maintenance-join)
 updates the older architecture diagnoses against local source, preserves scoped paired/World
 and repeated-publication receipts, and separates the remaining fluid `Q`/`A_Q`, release,

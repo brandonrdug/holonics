@@ -1,0 +1,1927 @@
+[
+  {
+    "run": "causal-zero-v1",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "b35b68665188dc08dff3e7cdce7542fa167c40542b74aea5adb6f520519b4a8d",
+    "sanitized_bytes": 48351,
+    "method": "byte-identical metadata",
+    "original_sha256": "b35b68665188dc08dff3e7cdce7542fa167c40542b74aea5adb6f520519b4a8d",
+    "original_bytes": 48351
+  },
+  {
+    "run": "causal-zero-v1",
+    "file": "RESULT.json",
+    "sanitized_sha256": "27dd4c28180159ddecb9ff2d875e2966559ef15852cc2365cdde6bbb8ebcc8d1",
+    "sanitized_bytes": 610,
+    "method": "byte-identical metadata",
+    "original_sha256": "27dd4c28180159ddecb9ff2d875e2966559ef15852cc2365cdde6bbb8ebcc8d1",
+    "original_bytes": 610
+  },
+  {
+    "run": "causal-zero-v1",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "86ad6e849f7262626e2e3f8602b40efb172ec4eefd13234ec2f7a1bf1c0c26b1",
+    "sanitized_bytes": 341,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "41bc6d6f0fcb4f6b859614c4055513d8ecaf0b7c255e3064c9496605c69abc68",
+    "original_bytes": 6116
+  },
+  {
+    "run": "causal-zero-v1",
+    "file": "run.py",
+    "sanitized_sha256": "de2d15ef6b900973e71e71a090496da5d33d33c43477b25066d503f144ee22fd",
+    "sanitized_bytes": 4557,
+    "method": "byte-identical metadata",
+    "original_sha256": "de2d15ef6b900973e71e71a090496da5d33d33c43477b25066d503f144ee22fd",
+    "original_bytes": 4557
+  },
+  {
+    "run": "causal-zero-v1",
+    "file": "build.py",
+    "sanitized_sha256": "2c68b7c66f7c1829cb56a5cbdc730e962566bb6f3b52028b04d5f9e00bfb8abb",
+    "sanitized_bytes": 2096,
+    "method": "byte-identical metadata",
+    "original_sha256": "2c68b7c66f7c1829cb56a5cbdc730e962566bb6f3b52028b04d5f9e00bfb8abb",
+    "original_bytes": 2096
+  },
+  {
+    "run": "causal-zero-v1/finite-apply",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "8a1ff489bcbcb5fbe147825965af642f5d57441392088619cdf52bc47d629a4d",
+    "sanitized_bytes": 49543,
+    "method": "byte-identical metadata",
+    "original_sha256": "8a1ff489bcbcb5fbe147825965af642f5d57441392088619cdf52bc47d629a4d",
+    "original_bytes": 49543
+  },
+  {
+    "run": "causal-zero-v1/finite-apply",
+    "file": "RESULT.json",
+    "sanitized_sha256": "60781d1c9e75486003da847f415961848418921a1fd7587b9eed3dc5d4f6a423",
+    "sanitized_bytes": 14467,
+    "method": "byte-identical metadata",
+    "original_sha256": "60781d1c9e75486003da847f415961848418921a1fd7587b9eed3dc5d4f6a423",
+    "original_bytes": 14467
+  },
+  {
+    "run": "causal-zero-v1/finite-apply",
+    "file": "native.resource",
+    "sanitized_sha256": "3c0c18102e6938dbb695f0e8be6e317aed0e6646650937c5022a42e938476385",
+    "sanitized_bytes": 145,
+    "method": "byte-identical metadata",
+    "original_sha256": "3c0c18102e6938dbb695f0e8be6e317aed0e6646650937c5022a42e938476385",
+    "original_bytes": 145
+  },
+  {
+    "run": "causal-zero-v1/finite-apply",
+    "file": "native.summary.txt",
+    "sanitized_sha256": "033dedd8aa8b74828a5dcf2c59896e06badcfda986321a3f47b9e29766ca96b4",
+    "sanitized_bytes": 195,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "80f4b75e1021da1348c7cc2002efd8ce6b0673533c454b607c2b300516669b6a",
+    "original_bytes": 333653
+  },
+  {
+    "run": "causal-zero-v2",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "2d663dfc3bf013023913be30dbc813f20742bd331b0d577fca293044ff6b22c5",
+    "sanitized_bytes": 48355,
+    "method": "byte-identical metadata",
+    "original_sha256": "2d663dfc3bf013023913be30dbc813f20742bd331b0d577fca293044ff6b22c5",
+    "original_bytes": 48355
+  },
+  {
+    "run": "causal-zero-v2",
+    "file": "RESULT.json",
+    "sanitized_sha256": "607a29b354dc63e2ebcf75a08ae442eaa0e64d20b52b9ef6fdffd6bce6a8d632",
+    "sanitized_bytes": 614,
+    "method": "byte-identical metadata",
+    "original_sha256": "607a29b354dc63e2ebcf75a08ae442eaa0e64d20b52b9ef6fdffd6bce6a8d632",
+    "original_bytes": 614
+  },
+  {
+    "run": "causal-zero-v2",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "c792efd72e0c826165598dedc5b613bb943b63d514e36d7abffcef27a1d0584f",
+    "sanitized_bytes": 341,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "382377cfa177ef3d1cb05b0ef656b3dfbf0a946c7489f23fc4a172c63e4750bd",
+    "original_bytes": 6116
+  },
+  {
+    "run": "causal-zero-v2",
+    "file": "run.py",
+    "sanitized_sha256": "eb54956c19cd0e0fb42ea1ef3ef2e277f25bec3d9f0e5171f920036f494e677d",
+    "sanitized_bytes": 4557,
+    "method": "byte-identical metadata",
+    "original_sha256": "eb54956c19cd0e0fb42ea1ef3ef2e277f25bec3d9f0e5171f920036f494e677d",
+    "original_bytes": 4557
+  },
+  {
+    "run": "causal-zero-v2",
+    "file": "build.py",
+    "sanitized_sha256": "14449afbde9ad6950b7e414250280ef4498d81bc2e75090b7998e3171fef39de",
+    "sanitized_bytes": 2096,
+    "method": "byte-identical metadata",
+    "original_sha256": "14449afbde9ad6950b7e414250280ef4498d81bc2e75090b7998e3171fef39de",
+    "original_bytes": 2096
+  },
+  {
+    "run": "causal-zero-v2/finite-apply",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "114a65d940e45b4899c7b7941187b9ab50825948dd7c929b2934023f9d1d69c2",
+    "sanitized_bytes": 49692,
+    "method": "byte-identical metadata",
+    "original_sha256": "114a65d940e45b4899c7b7941187b9ab50825948dd7c929b2934023f9d1d69c2",
+    "original_bytes": 49692
+  },
+  {
+    "run": "causal-zero-v2/finite-apply",
+    "file": "RESULT.json",
+    "sanitized_sha256": "ae3e33d4ac6c29392364accb75fb2214e26b00960fd4f87788bd936a773ef09a",
+    "sanitized_bytes": 14616,
+    "method": "byte-identical metadata",
+    "original_sha256": "ae3e33d4ac6c29392364accb75fb2214e26b00960fd4f87788bd936a773ef09a",
+    "original_bytes": 14616
+  },
+  {
+    "run": "causal-zero-v2/finite-apply",
+    "file": "native.resource",
+    "sanitized_sha256": "330984d0a472c6255dd7095d6a8d3c2fe4dfc704f2371d56d9ed174306e7110f",
+    "sanitized_bytes": 146,
+    "method": "byte-identical metadata",
+    "original_sha256": "330984d0a472c6255dd7095d6a8d3c2fe4dfc704f2371d56d9ed174306e7110f",
+    "original_bytes": 146
+  },
+  {
+    "run": "causal-zero-v2/finite-apply",
+    "file": "native.summary.txt",
+    "sanitized_sha256": "27fe1576930db545e45366fe95f4af9575289eb3a08916b57ac3bb79a483d0ea",
+    "sanitized_bytes": 196,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "b928fa3065c2ea3dc4ccee51ed9c8e1860222ac0ce819342195275059aaffec3",
+    "original_bytes": 1087958
+  },
+  {
+    "run": "contact-coordinate-carriers-v4",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "a5be325783d131fbaef8ec006a0ed9427dc2506225b76509c6dc307a94e77d26",
+    "sanitized_bytes": 48780,
+    "method": "byte-identical metadata",
+    "original_sha256": "a5be325783d131fbaef8ec006a0ed9427dc2506225b76509c6dc307a94e77d26",
+    "original_bytes": 48780
+  },
+  {
+    "run": "contact-coordinate-carriers-v4",
+    "file": "RESULT.json",
+    "sanitized_sha256": "1c5edc772fab1b6083dbbfaea3d54fceb32c9e8f7e3cffe7dc7d8834cbdb4b58",
+    "sanitized_bytes": 947,
+    "method": "byte-identical metadata",
+    "original_sha256": "1c5edc772fab1b6083dbbfaea3d54fceb32c9e8f7e3cffe7dc7d8834cbdb4b58",
+    "original_bytes": 947
+  },
+  {
+    "run": "contact-coordinate-carriers-v4",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "6572604bfd0b9c2332ce2e42c733e0870b4f67c80ebf1e62caa1cad0a7f4b03b",
+    "sanitized_bytes": 8076,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "f555bacb8b84be053a5367e6698d571bd6fa65dc1ea774e47bcb6785925b0aee",
+    "original_bytes": 111562
+  },
+  {
+    "run": "contact-coordinate-carriers-v4",
+    "file": "run.py",
+    "sanitized_sha256": "389d901ea5153394cc875b31b9a256b33b947c6b37e2913ae9e41c82b5407e10",
+    "sanitized_bytes": 4903,
+    "method": "byte-identical metadata",
+    "original_sha256": "389d901ea5153394cc875b31b9a256b33b947c6b37e2913ae9e41c82b5407e10",
+    "original_bytes": 4903
+  },
+  {
+    "run": "contact-coordinate-carriers-v5",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "b2373062ae1ac187cfdcfd7f7571bc9f91dbf0fa044a8910ad90c2cc134350a6",
+    "sanitized_bytes": 48719,
+    "method": "byte-identical metadata",
+    "original_sha256": "b2373062ae1ac187cfdcfd7f7571bc9f91dbf0fa044a8910ad90c2cc134350a6",
+    "original_bytes": 48719
+  },
+  {
+    "run": "contact-coordinate-carriers-v5",
+    "file": "RESULT.json",
+    "sanitized_sha256": "f30056df10af69786a4b389280968727d03901153409687fc5ed9a3b5ebecd45",
+    "sanitized_bytes": 886,
+    "method": "byte-identical metadata",
+    "original_sha256": "f30056df10af69786a4b389280968727d03901153409687fc5ed9a3b5ebecd45",
+    "original_bytes": 886
+  },
+  {
+    "run": "contact-coordinate-carriers-v5",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "86230d58b7090eb19f8d01628e4774c3022ed0e5e4b209f59564be37ef190aa6",
+    "sanitized_bytes": 1697,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "dfd77ebbd30ccc1f3a61f81374d62c75a5112cb0bb6cf34f713a12546ee8f5a7",
+    "original_bytes": 20486
+  },
+  {
+    "run": "contact-coordinate-carriers-v5",
+    "file": "run.py",
+    "sanitized_sha256": "69d817d063b8ffdb4c2d5b38a53c752dc22e1e437ca23a6c287dab395f5e7054",
+    "sanitized_bytes": 2454,
+    "method": "byte-identical metadata",
+    "original_sha256": "69d817d063b8ffdb4c2d5b38a53c752dc22e1e437ca23a6c287dab395f5e7054",
+    "original_bytes": 2454
+  },
+  {
+    "run": "contact-coordinate-carriers-v8",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "6844d011b0cb1b67c1d914f75972b60d95c91c3c6f33b0e050325c504829fe4d",
+    "sanitized_bytes": 48665,
+    "method": "byte-identical metadata",
+    "original_sha256": "6844d011b0cb1b67c1d914f75972b60d95c91c3c6f33b0e050325c504829fe4d",
+    "original_bytes": 48665
+  },
+  {
+    "run": "contact-coordinate-carriers-v8",
+    "file": "RESULT.json",
+    "sanitized_sha256": "1dd46d96963034b7d322b840a198389a88e591f7f2fbd474eeab07cd03e6cc0e",
+    "sanitized_bytes": 833,
+    "method": "byte-identical metadata",
+    "original_sha256": "1dd46d96963034b7d322b840a198389a88e591f7f2fbd474eeab07cd03e6cc0e",
+    "original_bytes": 833
+  },
+  {
+    "run": "contact-coordinate-carriers-v8",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "dd1566ce97eb0daa34cba11e4e731d5c442f682b2e9499b028cb87cafdf3d04d",
+    "sanitized_bytes": 1713,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "a311c3077dd2c7e62e775f6ab572c4c8ddac72c2b50fa0875702d00650d099df",
+    "original_bytes": 19699
+  },
+  {
+    "run": "contact-coordinate-carriers-v8",
+    "file": "run.py",
+    "sanitized_sha256": "a76d45d31631ca4c63429fd4af5342063ea048b48c6fb218adc59f10caf182cb",
+    "sanitized_bytes": 2574,
+    "method": "byte-identical metadata",
+    "original_sha256": "a76d45d31631ca4c63429fd4af5342063ea048b48c6fb218adc59f10caf182cb",
+    "original_bytes": 2574
+  },
+  {
+    "run": "contact-coordinate-carriers-v9",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "f48c6309fe0e32dde3beecf04bb40d485112615892485d575d29b89974536ce7",
+    "sanitized_bytes": 48669,
+    "method": "byte-identical metadata",
+    "original_sha256": "f48c6309fe0e32dde3beecf04bb40d485112615892485d575d29b89974536ce7",
+    "original_bytes": 48669
+  },
+  {
+    "run": "contact-coordinate-carriers-v9",
+    "file": "RESULT.json",
+    "sanitized_sha256": "97e607b3a9c530cc1fc8cd67bc31ef40849f95b30c9bfa7c39b9b4da307cc152",
+    "sanitized_bytes": 836,
+    "method": "byte-identical metadata",
+    "original_sha256": "97e607b3a9c530cc1fc8cd67bc31ef40849f95b30c9bfa7c39b9b4da307cc152",
+    "original_bytes": 836
+  },
+  {
+    "run": "contact-coordinate-carriers-v9",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "fd411f2a3f450c979df0dcecb5052403caa94fbed8ea25201d90fe3c63bfcce7",
+    "sanitized_bytes": 1053,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "c3a6448dfdd83918c8da9c08332dbf285437c75b67796edfb21338477888f439",
+    "original_bytes": 1448574
+  },
+  {
+    "run": "contact-coordinate-carriers-v9",
+    "file": "run.py",
+    "sanitized_sha256": "66939d3af8741e98a78818455198a400c48426e82c96513b116b1c246b4f29ec",
+    "sanitized_bytes": 2193,
+    "method": "byte-identical metadata",
+    "original_sha256": "66939d3af8741e98a78818455198a400c48426e82c96513b116b1c246b4f29ec",
+    "original_bytes": 2193
+  },
+  {
+    "run": "contact-coordinate-full-v11",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "130356e2561b0850b1f74c958d78d0f27b9e12f41100b4f82c7ef9bf8922ec0a",
+    "sanitized_bytes": 48680,
+    "method": "byte-identical metadata",
+    "original_sha256": "130356e2561b0850b1f74c958d78d0f27b9e12f41100b4f82c7ef9bf8922ec0a",
+    "original_bytes": 48680
+  },
+  {
+    "run": "contact-coordinate-full-v11",
+    "file": "RESULT.json",
+    "sanitized_sha256": "3b2699a7be6ac9352d5278f93f47bf638cf9574fd420a9900b81845dc22071fa",
+    "sanitized_bytes": 849,
+    "method": "byte-identical metadata",
+    "original_sha256": "3b2699a7be6ac9352d5278f93f47bf638cf9574fd420a9900b81845dc22071fa",
+    "original_bytes": 849
+  },
+  {
+    "run": "contact-coordinate-full-v11",
+    "file": "PUMPED_SOURCE_MATCH.json",
+    "sanitized_sha256": "9a8eaa5a09f3831c97ea58f23d6ca343130e0bc213b7ef969f1d9e71d3125b91",
+    "sanitized_bytes": 917,
+    "method": "byte-identical metadata",
+    "original_sha256": "9a8eaa5a09f3831c97ea58f23d6ca343130e0bc213b7ef969f1d9e71d3125b91",
+    "original_bytes": 917
+  },
+  {
+    "run": "contact-coordinate-full-v11",
+    "file": "CANCELLATION.json",
+    "sanitized_sha256": "d776d22638a0978c352f8343e605d2df85d50e0c75c907a40c52fe90b69e8b3e",
+    "sanitized_bytes": 546,
+    "method": "byte-identical metadata",
+    "original_sha256": "d776d22638a0978c352f8343e605d2df85d50e0c75c907a40c52fe90b69e8b3e",
+    "original_bytes": 546
+  },
+  {
+    "run": "contact-coordinate-full-v11",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "74442f6922e7eea3d60eda15cb1e2fd28344f9bd572ec5b1ae08f25da015c6f9",
+    "sanitized_bytes": 44568,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "fdfa1b590974d73b6df613d0531940841c4b2420e0a05eb9d23d4f0765fe5d5f",
+    "original_bytes": 69791
+  },
+  {
+    "run": "contact-coordinate-full-v11",
+    "file": "run.py",
+    "sanitized_sha256": "a661ef4c90382a9b59fa2e7a427c32f81f457c148cf1c98caef284aba4fa27a8",
+    "sanitized_bytes": 2120,
+    "method": "byte-identical metadata",
+    "original_sha256": "a661ef4c90382a9b59fa2e7a427c32f81f457c148cf1c98caef284aba4fa27a8",
+    "original_bytes": 2120
+  },
+  {
+    "run": "contact-coordinate-full-v7",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "1ab0bb513a851af2606722c3c6632b7758755e5c7650df882d047d6e3df466ae",
+    "sanitized_bytes": 48668,
+    "method": "byte-identical metadata",
+    "original_sha256": "1ab0bb513a851af2606722c3c6632b7758755e5c7650df882d047d6e3df466ae",
+    "original_bytes": 48668
+  },
+  {
+    "run": "contact-coordinate-full-v7",
+    "file": "RESULT.json",
+    "sanitized_sha256": "3dc08931c68a5b6556f7f1d78d07e03f0b397cb2781b7982d4cdc93d5ea3a039",
+    "sanitized_bytes": 837,
+    "method": "byte-identical metadata",
+    "original_sha256": "3dc08931c68a5b6556f7f1d78d07e03f0b397cb2781b7982d4cdc93d5ea3a039",
+    "original_bytes": 837
+  },
+  {
+    "run": "contact-coordinate-full-v7",
+    "file": "PUMPED_SOURCE_MATCH.json",
+    "sanitized_sha256": "582d53e66f4ea1b8f904ef40a1477083ecf2b6245811b452acd2458d95fa37d2",
+    "sanitized_bytes": 677,
+    "method": "byte-identical metadata",
+    "original_sha256": "582d53e66f4ea1b8f904ef40a1477083ecf2b6245811b452acd2458d95fa37d2",
+    "original_bytes": 677
+  },
+  {
+    "run": "contact-coordinate-full-v7",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "41ea41349ee5fd10203d1db01e39dcae53b8bb7107daffe0f68ff63ee23c30e5",
+    "sanitized_bytes": 69608,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "72def4b7c36e3cba969b4bea4bf599f3050c8219dbb45bb2cd59f0c41e5714b7",
+    "original_bytes": 150610
+  },
+  {
+    "run": "contact-coordinate-full-v7",
+    "file": "run.py",
+    "sanitized_sha256": "5429acc871f9a6fd7e488e1e76eb87e320b1346878bd3df6c7dfe0324379c622",
+    "sanitized_bytes": 2119,
+    "method": "byte-identical metadata",
+    "original_sha256": "5429acc871f9a6fd7e488e1e76eb87e320b1346878bd3df6c7dfe0324379c622",
+    "original_bytes": 2119
+  },
+  {
+    "run": "contact-coordinate-gate-v6",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "ff80b001c43f40e4196b7d49b7b8ccd299acc5cf9d491e0f532f2deb08113155",
+    "sanitized_bytes": 48634,
+    "method": "byte-identical metadata",
+    "original_sha256": "ff80b001c43f40e4196b7d49b7b8ccd299acc5cf9d491e0f532f2deb08113155",
+    "original_bytes": 48634
+  },
+  {
+    "run": "contact-coordinate-gate-v6",
+    "file": "RESULT.json",
+    "sanitized_sha256": "7b90254a5b8dc7ea43fcb4d6ff5832eca8bfaf0070feb0ecde4cd3c18aacb1ed",
+    "sanitized_bytes": 801,
+    "method": "byte-identical metadata",
+    "original_sha256": "7b90254a5b8dc7ea43fcb4d6ff5832eca8bfaf0070feb0ecde4cd3c18aacb1ed",
+    "original_bytes": 801
+  },
+  {
+    "run": "contact-coordinate-gate-v6",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "91611034507187fa1b138a796ab063367b2dbfd72269009771f4a8875571a709",
+    "sanitized_bytes": 1600,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "336c8c595d2eadef30668d2b9753c21f8a94970a19ac9d308c5b9dc5276949db",
+    "original_bytes": 1457757
+  },
+  {
+    "run": "contact-coordinate-gate-v6",
+    "file": "run.py",
+    "sanitized_sha256": "ce3637d12467dc119cf1adcc1c1411af2946c57207ca233b63a2cb9aedc897c9",
+    "sanitized_bytes": 2177,
+    "method": "byte-identical metadata",
+    "original_sha256": "ce3637d12467dc119cf1adcc1c1411af2946c57207ca233b63a2cb9aedc897c9",
+    "original_bytes": 2177
+  },
+  {
+    "run": "contact-coordinates-controls-v2/exact-observe",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "29792b8818e486d317770d530bad618125bceed0f8b286a66367a63e700f7e74",
+    "sanitized_bytes": 49451,
+    "method": "byte-identical metadata",
+    "original_sha256": "29792b8818e486d317770d530bad618125bceed0f8b286a66367a63e700f7e74",
+    "original_bytes": 49451
+  },
+  {
+    "run": "contact-coordinates-controls-v2/exact-observe",
+    "file": "RESULT.json",
+    "sanitized_sha256": "2c90189751c88e129f449a80cc26ea4c1ee237e083c51f826c634c18151d5863",
+    "sanitized_bytes": 13103,
+    "method": "byte-identical metadata",
+    "original_sha256": "2c90189751c88e129f449a80cc26ea4c1ee237e083c51f826c634c18151d5863",
+    "original_bytes": 13103
+  },
+  {
+    "run": "contact-coordinates-controls-v2/exact-observe",
+    "file": "native.resource",
+    "sanitized_sha256": "1d51e35696611118dcb1797798460a3ab80d651a63ad8bbd68cc3493a7824bb9",
+    "sanitized_bytes": 135,
+    "method": "byte-identical metadata",
+    "original_sha256": "1d51e35696611118dcb1797798460a3ab80d651a63ad8bbd68cc3493a7824bb9",
+    "original_bytes": 135
+  },
+  {
+    "run": "contact-coordinates-controls-v2/exact-observe",
+    "file": "native.summary.txt",
+    "sanitized_sha256": "2948af17f258d767688c0951b73781cca136945af5775959a83ae760d5dffd56",
+    "sanitized_bytes": 196,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "9ab94fca0d21f559e9ada4765eff89f55798d9d586560a3bf367be2f1fc8a653",
+    "original_bytes": 5457497
+  },
+  {
+    "run": "contact-coordinates-controls-v2/exact-observe",
+    "file": "MAPPED_AGGREGATES.json",
+    "sanitized_sha256": "af7a6b928a5848f71c029e3a1293df5a58f3c18a4c5e38c0f0f5a99927e9fbcd",
+    "sanitized_bytes": 1097,
+    "method": "aggregate counts/checks only; features and matrix rows omitted",
+    "original_sha256": "c046785df4a82e33d5599a92670e841134f38b8d168cd5ea333fd521bafabf8f",
+    "original_bytes": 2512
+  },
+  {
+    "run": "contact-coordinates-controls-v2/exact-zero",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "81c86c9af54bf777feb4dbcf03aa5219717ef99e440b50fc068157ae10d16c9e",
+    "sanitized_bytes": 49448,
+    "method": "byte-identical metadata",
+    "original_sha256": "81c86c9af54bf777feb4dbcf03aa5219717ef99e440b50fc068157ae10d16c9e",
+    "original_bytes": 49448
+  },
+  {
+    "run": "contact-coordinates-controls-v2/exact-zero",
+    "file": "RESULT.json",
+    "sanitized_sha256": "4620fcfe40eb23889a97b078fc69f4cf9d5b59a288553231c5068bd158071145",
+    "sanitized_bytes": 13098,
+    "method": "byte-identical metadata",
+    "original_sha256": "4620fcfe40eb23889a97b078fc69f4cf9d5b59a288553231c5068bd158071145",
+    "original_bytes": 13098
+  },
+  {
+    "run": "contact-coordinates-controls-v2/exact-zero",
+    "file": "native.resource",
+    "sanitized_sha256": "6d3c2eaad0d6793c49504b145ffb3589e9fa89ea06bdbcb3136ee4b7a4a05da8",
+    "sanitized_bytes": 136,
+    "method": "byte-identical metadata",
+    "original_sha256": "6d3c2eaad0d6793c49504b145ffb3589e9fa89ea06bdbcb3136ee4b7a4a05da8",
+    "original_bytes": 136
+  },
+  {
+    "run": "contact-coordinates-controls-v2/exact-zero",
+    "file": "native.summary.txt",
+    "sanitized_sha256": "2610faee603496374c694eddd55999c487ddf99ae2eb0306d5526d80d1c1433c",
+    "sanitized_bytes": 196,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "1fcde365e8aafec9bece83ec251ead4f5f83c0de139d6622d10cbca532d57644",
+    "original_bytes": 5422602
+  },
+  {
+    "run": "contact-coordinates-controls-v2/exact-zero",
+    "file": "MAPPED_AGGREGATES.json",
+    "sanitized_sha256": "e1bb2d4158473814c95057dec6429dbbbba7ef0faee8406cc273f8ec928cdd48",
+    "sanitized_bytes": 1098,
+    "method": "aggregate counts/checks only; features and matrix rows omitted",
+    "original_sha256": "88377bb155d8192847ecfaf08b3a9a496fd3f1b1f190dc8dc8ba27c20cefd4cb",
+    "original_bytes": 2618
+  },
+  {
+    "run": "contact-coordinates-full-v3",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "317bb924e31f371eb7cb2b6e7f297b125ae0183076695611be13ad5939666a96",
+    "sanitized_bytes": 48700,
+    "method": "byte-identical metadata",
+    "original_sha256": "317bb924e31f371eb7cb2b6e7f297b125ae0183076695611be13ad5939666a96",
+    "original_bytes": 48700
+  },
+  {
+    "run": "contact-coordinates-full-v3",
+    "file": "RESULT.json",
+    "sanitized_sha256": "0b74e92c6a84e0bca5aaafbc32e954267576986084389ef3e110a5f7d66ae365",
+    "sanitized_bytes": 869,
+    "method": "byte-identical metadata",
+    "original_sha256": "0b74e92c6a84e0bca5aaafbc32e954267576986084389ef3e110a5f7d66ae365",
+    "original_bytes": 869
+  },
+  {
+    "run": "contact-coordinates-full-v3",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "f92b49bc4e09bb56edaac13fe727440c38fb41bfec92d1e38d7afeb571246f3e",
+    "sanitized_bytes": 69647,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "3eea13837ccfd82fa5617302336042200c3d626deda0af158b9e5cfcdb0968c3",
+    "original_bytes": 170134
+  },
+  {
+    "run": "contact-coordinates-full-v3",
+    "file": "run.py",
+    "sanitized_sha256": "787852b8bd7552e792c71150f72f3e279d11f76455e6fa83ff0c253006dce854",
+    "sanitized_bytes": 1966,
+    "method": "byte-identical metadata",
+    "original_sha256": "787852b8bd7552e792c71150f72f3e279d11f76455e6fa83ff0c253006dce854",
+    "original_bytes": 1966
+  },
+  {
+    "run": "contact-coordinates-trace-v1",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "f423ed29751de63f2b3b9063547f7aabdce8ebc2fa60eeadb5ddd70ce52c74f5",
+    "sanitized_bytes": 48625,
+    "method": "byte-identical metadata",
+    "original_sha256": "f423ed29751de63f2b3b9063547f7aabdce8ebc2fa60eeadb5ddd70ce52c74f5",
+    "original_bytes": 48625
+  },
+  {
+    "run": "contact-coordinates-trace-v1",
+    "file": "RESULT.json",
+    "sanitized_sha256": "40d08ca57498e4d555f66da9716edd8d5ba804394c06cb854c46deebc3ed2534",
+    "sanitized_bytes": 878,
+    "method": "byte-identical metadata",
+    "original_sha256": "40d08ca57498e4d555f66da9716edd8d5ba804394c06cb854c46deebc3ed2534",
+    "original_bytes": 878
+  },
+  {
+    "run": "contact-coordinates-trace-v1",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "b22ea3d5f53eab348422f2af5807696de72643f2d8b84ba62e16062b492c4384",
+    "sanitized_bytes": 341,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "c96642268b620fcd1f8aed412924572238d8ff8e66da50b84f3671759a6f2309",
+    "original_bytes": 6130
+  },
+  {
+    "run": "contact-coordinates-trace-v1",
+    "file": "run.py",
+    "sanitized_sha256": "f9a1783a04968a2933c63c845eaa5314a3b37a08f3653dd15294fc26e03cf3e7",
+    "sanitized_bytes": 4576,
+    "method": "byte-identical metadata",
+    "original_sha256": "f9a1783a04968a2933c63c845eaa5314a3b37a08f3653dd15294fc26e03cf3e7",
+    "original_bytes": 4576
+  },
+  {
+    "run": "contact-coordinates-trace-v1",
+    "file": "build.py",
+    "sanitized_sha256": "3eb64b0aa42ac9408bb98e8f55626b4c2dc5dbd906af6919563208d8c3d1c520",
+    "sanitized_bytes": 2110,
+    "method": "byte-identical metadata",
+    "original_sha256": "3eb64b0aa42ac9408bb98e8f55626b4c2dc5dbd906af6919563208d8c3d1c520",
+    "original_bytes": 2110
+  },
+  {
+    "run": "contact-coordinates-trace-v1/exact-apply",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "b22e8bd745dbb16144d247e9efc9dc20a475eac9d3bd1a14a0749557977ff93c",
+    "sanitized_bytes": 49278,
+    "method": "byte-identical metadata",
+    "original_sha256": "b22e8bd745dbb16144d247e9efc9dc20a475eac9d3bd1a14a0749557977ff93c",
+    "original_bytes": 49278
+  },
+  {
+    "run": "contact-coordinates-trace-v1/exact-apply",
+    "file": "RESULT.json",
+    "sanitized_sha256": "b352b3b572d4445844d37371beffbdfd2c745fd44fd83be4609dc28c5a3a3eee",
+    "sanitized_bytes": 13200,
+    "method": "byte-identical metadata",
+    "original_sha256": "b352b3b572d4445844d37371beffbdfd2c745fd44fd83be4609dc28c5a3a3eee",
+    "original_bytes": 13200
+  },
+  {
+    "run": "contact-coordinates-trace-v1/exact-apply",
+    "file": "native.resource",
+    "sanitized_sha256": "1050cedd0645b97ce00048944f745496cc1c537a76fdf4e3d54bfe3ad4fc4f8c",
+    "sanitized_bytes": 137,
+    "method": "byte-identical metadata",
+    "original_sha256": "1050cedd0645b97ce00048944f745496cc1c537a76fdf4e3d54bfe3ad4fc4f8c",
+    "original_bytes": 137
+  },
+  {
+    "run": "contact-coordinates-trace-v1/exact-apply",
+    "file": "native.summary.txt",
+    "sanitized_sha256": "f3a24499f51172703199fc678f098e7fa0db611553eabf691dbaaac6e2d59db2",
+    "sanitized_bytes": 196,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "9ab98f5e0737fd9147debdabe3eb004173244ebadd2e12fd19cd821410a9a93f",
+    "original_bytes": 5484285
+  },
+  {
+    "run": "contact-coordinates-trace-v1/exact-apply",
+    "file": "MAPPED_AGGREGATES.json",
+    "sanitized_sha256": "9caa27cc65926816d7a8c33c303f4aeab3c5973747e7dbfb0c03c51af8b5a11e",
+    "sanitized_bytes": 1097,
+    "method": "aggregate counts/checks only; features and matrix rows omitted",
+    "original_sha256": "7ab3361fce69bb33d01c18066a8c0752cce32c9dde709639d73e4b7e1766c0b0",
+    "original_bytes": 3009
+  },
+  {
+    "run": "contact-coordinates-v1",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "b05b65fa936b6e5b4088d33b47ea41dd17ac0e603b0536a7566714bc69670438",
+    "sanitized_bytes": 48692,
+    "method": "byte-identical metadata",
+    "original_sha256": "b05b65fa936b6e5b4088d33b47ea41dd17ac0e603b0536a7566714bc69670438",
+    "original_bytes": 48692
+  },
+  {
+    "run": "contact-coordinates-v1",
+    "file": "RESULT.json",
+    "sanitized_sha256": "a79ac9d64bd472e808b6c8aa86a60dd1d7165f8845cf8e5a5a9d7d8a2ddf6952",
+    "sanitized_bytes": 858,
+    "method": "byte-identical metadata",
+    "original_sha256": "a79ac9d64bd472e808b6c8aa86a60dd1d7165f8845cf8e5a5a9d7d8a2ddf6952",
+    "original_bytes": 858
+  },
+  {
+    "run": "contact-coordinates-v1",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "e9ba6e9366ec345e37d0e23589eee83841d983efb1f3bad892082d766e142116",
+    "sanitized_bytes": 1777,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "8f7db4408dda4d2625f15e88ecb5e07516d6a8a3a7caaef733e93f78c59f9c07",
+    "original_bytes": 11704
+  },
+  {
+    "run": "contact-coordinates-v1",
+    "file": "run.py",
+    "sanitized_sha256": "2be2b41a67fe814b1878096ac52e23d74391635333715553423c803823fa0252",
+    "sanitized_bytes": 2168,
+    "method": "byte-identical metadata",
+    "original_sha256": "2be2b41a67fe814b1878096ac52e23d74391635333715553423c803823fa0252",
+    "original_bytes": 2168
+  },
+  {
+    "run": "contact-coordinates-v2",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "2337aca5cfb3ed1fcabcd7c6cc2910a7e829cbe536f091dd78f5c35175e14d3b",
+    "sanitized_bytes": 48681,
+    "method": "byte-identical metadata",
+    "original_sha256": "2337aca5cfb3ed1fcabcd7c6cc2910a7e829cbe536f091dd78f5c35175e14d3b",
+    "original_bytes": 48681
+  },
+  {
+    "run": "contact-coordinates-v2",
+    "file": "RESULT.json",
+    "sanitized_sha256": "e51c1fba0067acfb0d43cba64cef9039d63c9ed89cf175d5877c2f037b0f9ac5",
+    "sanitized_bytes": 848,
+    "method": "byte-identical metadata",
+    "original_sha256": "e51c1fba0067acfb0d43cba64cef9039d63c9ed89cf175d5877c2f037b0f9ac5",
+    "original_bytes": 848
+  },
+  {
+    "run": "contact-coordinates-v2",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "5b2cb37769b31dc4fdedb5880bd947ba92ee8d5cb284c6fe161707f0166890bd",
+    "sanitized_bytes": 3047,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "b9bf4b42863673fc9afc7f0bea60b95ff3c4bc877c17c6e26f3cc722f17afe38",
+    "original_bytes": 1465066
+  },
+  {
+    "run": "contact-coordinates-v2",
+    "file": "run.py",
+    "sanitized_sha256": "7befafd9ec5de4f97c3e85f3a13191282a82f9ec6a83c30eceb25e470f1e2022",
+    "sanitized_bytes": 2442,
+    "method": "byte-identical metadata",
+    "original_sha256": "7befafd9ec5de4f97c3e85f3a13191282a82f9ec6a83c30eceb25e470f1e2022",
+    "original_bytes": 2442
+  },
+  {
+    "run": "contact-feedback-release-v1",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "ccd467957b66ade8fd7a46a1bdece882f4c80aa9277aebbc1a4f47f4df7c6078",
+    "sanitized_bytes": 48573,
+    "method": "byte-identical metadata",
+    "original_sha256": "ccd467957b66ade8fd7a46a1bdece882f4c80aa9277aebbc1a4f47f4df7c6078",
+    "original_bytes": 48573
+  },
+  {
+    "run": "contact-feedback-release-v1",
+    "file": "RESULT.json",
+    "sanitized_sha256": "47edac5dc1381e46fb6be4759831e2dd12fb905f9165e5c908faaaae76332cf4",
+    "sanitized_bytes": 826,
+    "method": "byte-identical metadata",
+    "original_sha256": "47edac5dc1381e46fb6be4759831e2dd12fb905f9165e5c908faaaae76332cf4",
+    "original_bytes": 826
+  },
+  {
+    "run": "contact-feedback-release-v1",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "961b89200863b9f06db40f4817d9bd87cda69d613ed53aee68a975e69540dd8c",
+    "sanitized_bytes": 341,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "e487ff739aa3fff6ab79ca26aa5f877a754e0e013d699f6bdee41e0e05cc4c0d",
+    "original_bytes": 6571
+  },
+  {
+    "run": "contact-feedback-release-v1",
+    "file": "run.py",
+    "sanitized_sha256": "f98d376d8d49801c163e19892723ec8248b5de40fa10a444249a9a4b8ad75c82",
+    "sanitized_bytes": 2130,
+    "method": "byte-identical metadata",
+    "original_sha256": "f98d376d8d49801c163e19892723ec8248b5de40fa10a444249a9a4b8ad75c82",
+    "original_bytes": 2130
+  },
+  {
+    "run": "contact-feedback-trace-v1",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "a5d151fcb3e30f6a6df35bdb91132ef6d0392d766a1a0b9ec0db91a113fe5b3e",
+    "sanitized_bytes": 48612,
+    "method": "byte-identical metadata",
+    "original_sha256": "a5d151fcb3e30f6a6df35bdb91132ef6d0392d766a1a0b9ec0db91a113fe5b3e",
+    "original_bytes": 48612
+  },
+  {
+    "run": "contact-feedback-trace-v1",
+    "file": "RESULT.json",
+    "sanitized_sha256": "2f912511b26c4ef8aa38d08a68329d3cd4ebfa0d1c31ba230d972aa844ddd56e",
+    "sanitized_bytes": 865,
+    "method": "byte-identical metadata",
+    "original_sha256": "2f912511b26c4ef8aa38d08a68329d3cd4ebfa0d1c31ba230d972aa844ddd56e",
+    "original_bytes": 865
+  },
+  {
+    "run": "contact-feedback-trace-v1",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "74a3c7df049673ebb0f311dc6fe80c0408d3214f0bd45efccf2bec591ad8da7e",
+    "sanitized_bytes": 341,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "821fabca5fe2ba5990340dfdd1f270cf64ee68a4dd532debcaa8f1d7a72da813",
+    "original_bytes": 6577
+  },
+  {
+    "run": "contact-feedback-trace-v1",
+    "file": "run.py",
+    "sanitized_sha256": "bba9a1209cb3c29bd5b75bb08412c1ed0f510e8572f0cb7418b8728eb9455982",
+    "sanitized_bytes": 4573,
+    "method": "byte-identical metadata",
+    "original_sha256": "bba9a1209cb3c29bd5b75bb08412c1ed0f510e8572f0cb7418b8728eb9455982",
+    "original_bytes": 4573
+  },
+  {
+    "run": "contact-feedback-trace-v1",
+    "file": "build.py",
+    "sanitized_sha256": "6b9860456fb50ad1268603a622de3e809fcaa97dfd4df677217c19cbf25fb68f",
+    "sanitized_bytes": 2107,
+    "method": "byte-identical metadata",
+    "original_sha256": "6b9860456fb50ad1268603a622de3e809fcaa97dfd4df677217c19cbf25fb68f",
+    "original_bytes": 2107
+  },
+  {
+    "run": "contact-feedback-trace-v1/exact-apply",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "d51b70003e342079213f96361226fc83c92b524f82de64067574df89cc70fe9e",
+    "sanitized_bytes": 49324,
+    "method": "byte-identical metadata",
+    "original_sha256": "d51b70003e342079213f96361226fc83c92b524f82de64067574df89cc70fe9e",
+    "original_bytes": 49324
+  },
+  {
+    "run": "contact-feedback-trace-v1/exact-apply",
+    "file": "RESULT.json",
+    "sanitized_sha256": "e7b8ba1e6e0a2ff965c3644afff1f0aaae2f0baa1188955947cdc915946ed5b5",
+    "sanitized_bytes": 12991,
+    "method": "byte-identical metadata",
+    "original_sha256": "e7b8ba1e6e0a2ff965c3644afff1f0aaae2f0baa1188955947cdc915946ed5b5",
+    "original_bytes": 12991
+  },
+  {
+    "run": "contact-feedback-trace-v1/exact-apply",
+    "file": "native.resource",
+    "sanitized_sha256": "d08234e10d7bbfee740f0594d30aeddb916417a0b8f2baf1bba21025e6db5e8f",
+    "sanitized_bytes": 137,
+    "method": "byte-identical metadata",
+    "original_sha256": "d08234e10d7bbfee740f0594d30aeddb916417a0b8f2baf1bba21025e6db5e8f",
+    "original_bytes": 137
+  },
+  {
+    "run": "contact-feedback-trace-v1/exact-apply",
+    "file": "native.summary.txt",
+    "sanitized_sha256": "b09b8a1c8ef3948a2fba5cb73979956f6e152145b10d6e8850b0aa94e5a07a16",
+    "sanitized_bytes": 196,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "8b81e401ee228b93e728d553e71efe39dff4a4f1d5b2a564fc618fa783f456ae",
+    "original_bytes": 4670385
+  },
+  {
+    "run": "contact-feedback-v1",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "22848ce85ede937d9562ec840c188de0ae2c3316dccf32ca7ffd39d53f769ba4",
+    "sanitized_bytes": 48700,
+    "method": "byte-identical metadata",
+    "original_sha256": "22848ce85ede937d9562ec840c188de0ae2c3316dccf32ca7ffd39d53f769ba4",
+    "original_bytes": 48700
+  },
+  {
+    "run": "contact-feedback-v1",
+    "file": "RESULT.json",
+    "sanitized_sha256": "a68a16f69421cffc016380a2eff8723dbb967f54f4fa68b7308f708ded2d3bcf",
+    "sanitized_bytes": 868,
+    "method": "byte-identical metadata",
+    "original_sha256": "a68a16f69421cffc016380a2eff8723dbb967f54f4fa68b7308f708ded2d3bcf",
+    "original_bytes": 868
+  },
+  {
+    "run": "contact-feedback-v1",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "ff850dd655d950079b405b05f8ac02226f2b5b16cf7bbb856d8955cfbdd989fd",
+    "sanitized_bytes": 510,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "b19b64c9dbaec692a3851f19580ed4bca69b2163cdd4aa08b2c4c2ae66b86748",
+    "original_bytes": 5492
+  },
+  {
+    "run": "contact-feedback-v1",
+    "file": "run.py",
+    "sanitized_sha256": "11de8c17c1a999db85f1c7d5a7992503b68ece1a8893a05133bafb808c93b3b2",
+    "sanitized_bytes": 2273,
+    "method": "byte-identical metadata",
+    "original_sha256": "11de8c17c1a999db85f1c7d5a7992503b68ece1a8893a05133bafb808c93b3b2",
+    "original_bytes": 2273
+  },
+  {
+    "run": "contact-feedback-v2",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "728b5b770adb27d0d64b1a1ba54026e9ff1f48d6fa97216c9158e283349e8da6",
+    "sanitized_bytes": 48698,
+    "method": "byte-identical metadata",
+    "original_sha256": "728b5b770adb27d0d64b1a1ba54026e9ff1f48d6fa97216c9158e283349e8da6",
+    "original_bytes": 48698
+  },
+  {
+    "run": "contact-feedback-v2",
+    "file": "RESULT.json",
+    "sanitized_sha256": "7f371bb7ca13cb88bb729e66953f4d33b848b4b017506bfdaf94879c2d695cbf",
+    "sanitized_bytes": 866,
+    "method": "byte-identical metadata",
+    "original_sha256": "7f371bb7ca13cb88bb729e66953f4d33b848b4b017506bfdaf94879c2d695cbf",
+    "original_bytes": 866
+  },
+  {
+    "run": "contact-feedback-v2",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "a44415aed18fce7418e98c7a49dc55817dd5c83d5ae57f52dd80b14fbbba890a",
+    "sanitized_bytes": 1004,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "99899632a8919c4f02a7d75ea0ca3365addbc94781d5b0a11bbfc67169cdb284",
+    "original_bytes": 7118
+  },
+  {
+    "run": "contact-feedback-v2",
+    "file": "run.py",
+    "sanitized_sha256": "ef0fc90edcf7036c9f053160411716ac1a685f82f36a02aaa2b88a36036f586f",
+    "sanitized_bytes": 2273,
+    "method": "byte-identical metadata",
+    "original_sha256": "ef0fc90edcf7036c9f053160411716ac1a685f82f36a02aaa2b88a36036f586f",
+    "original_bytes": 2273
+  },
+  {
+    "run": "contact-feedback-v3",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "5fdaa279eeff4a93b3ef44cd15cc2cbeb941ddadc042aed8439dee8041e75151",
+    "sanitized_bytes": 48682,
+    "method": "byte-identical metadata",
+    "original_sha256": "5fdaa279eeff4a93b3ef44cd15cc2cbeb941ddadc042aed8439dee8041e75151",
+    "original_bytes": 48682
+  },
+  {
+    "run": "contact-feedback-v3",
+    "file": "RESULT.json",
+    "sanitized_sha256": "77d9c0385481659e3a1becf05dd35a196a399d3741f9e3a4b4d31ce19b51174c",
+    "sanitized_bytes": 850,
+    "method": "byte-identical metadata",
+    "original_sha256": "77d9c0385481659e3a1becf05dd35a196a399d3741f9e3a4b4d31ce19b51174c",
+    "original_bytes": 850
+  },
+  {
+    "run": "contact-feedback-v3",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "990b99fc8f30cec91c267cf48a97d8c298ba663332eb727cc3aa6c7688011ddb",
+    "sanitized_bytes": 1116,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "4ba28fb48749536a9661aa01554d743eceff86e66c34bf2f554994eb80442dca",
+    "original_bytes": 6801
+  },
+  {
+    "run": "contact-feedback-v3",
+    "file": "run.py",
+    "sanitized_sha256": "d01404ae5ae164792ea5ab94abb629620a7d8a08c47e347ff013cd5eeeb2f8ac",
+    "sanitized_bytes": 2273,
+    "method": "byte-identical metadata",
+    "original_sha256": "d01404ae5ae164792ea5ab94abb629620a7d8a08c47e347ff013cd5eeeb2f8ac",
+    "original_bytes": 2273
+  },
+  {
+    "run": "contact-feedback-v4",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "4af6c1a45a0340731503e05901211fd4dc33c36d3bda436ea5786d24467d4219",
+    "sanitized_bytes": 48659,
+    "method": "byte-identical metadata",
+    "original_sha256": "4af6c1a45a0340731503e05901211fd4dc33c36d3bda436ea5786d24467d4219",
+    "original_bytes": 48659
+  },
+  {
+    "run": "contact-feedback-v4",
+    "file": "RESULT.json",
+    "sanitized_sha256": "c3fa24d9de6d6417e4ab598d4065a212200d97530113a2041a27b2cf64db549c",
+    "sanitized_bytes": 826,
+    "method": "byte-identical metadata",
+    "original_sha256": "c3fa24d9de6d6417e4ab598d4065a212200d97530113a2041a27b2cf64db549c",
+    "original_bytes": 826
+  },
+  {
+    "run": "contact-feedback-v4",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "36fa33d6a6b4c30ef0b240f9c29ab3cfd50ccb712865398f7db9b75b255b03e3",
+    "sanitized_bytes": 2314,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "a2f6528d1ec3e54560c398e5619c97739de124e37c23d5f62452670e04537875",
+    "original_bytes": 1459549
+  },
+  {
+    "run": "contact-feedback-v4",
+    "file": "run.py",
+    "sanitized_sha256": "fd3313ba6a475149d98faf077d479b6e8a7e1dd95f0f1463060878929866922c",
+    "sanitized_bytes": 2273,
+    "method": "byte-identical metadata",
+    "original_sha256": "fd3313ba6a475149d98faf077d479b6e8a7e1dd95f0f1463060878929866922c",
+    "original_bytes": 2273
+  },
+  {
+    "run": "corpus-release-v1",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "37354d38c9876c8849a24ca655bb7da187b1992855a78bd23f9534b56923a71e",
+    "sanitized_bytes": 48228,
+    "method": "byte-identical metadata",
+    "original_sha256": "37354d38c9876c8849a24ca655bb7da187b1992855a78bd23f9534b56923a71e",
+    "original_bytes": 48228
+  },
+  {
+    "run": "corpus-release-v1",
+    "file": "RESULT.json",
+    "sanitized_sha256": "699151994ae6c63a6a9d9aab30c99cbb49ae35febdac4b982ee2f976f3346251",
+    "sanitized_bytes": 597,
+    "method": "byte-identical metadata",
+    "original_sha256": "699151994ae6c63a6a9d9aab30c99cbb49ae35febdac4b982ee2f976f3346251",
+    "original_bytes": 597
+  },
+  {
+    "run": "corpus-release-v1",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "7472e70d061cc56e2679ea76fa8ec97d30c598a653c4596e5363bbe913c9a15a",
+    "sanitized_bytes": 341,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "1ad78edab40f3929e1b097fdab0cb60a5bf613e8490c647ce9189975f49bcf10",
+    "original_bytes": 6567
+  },
+  {
+    "run": "corpus-release-v1",
+    "file": "run.py",
+    "sanitized_sha256": "03750347ce39c28dcdbbae9abb154b10f476510e1ac493b7c8e649272ec7d027",
+    "sanitized_bytes": 2107,
+    "method": "byte-identical metadata",
+    "original_sha256": "03750347ce39c28dcdbbae9abb154b10f476510e1ac493b7c8e649272ec7d027",
+    "original_bytes": 2107
+  },
+  {
+    "run": "native-scope-v1",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "7a689b4af98ebbcc31e845c108272f4c54ad4e89d69404cecaffb32220346d3e",
+    "sanitized_bytes": 48234,
+    "method": "byte-identical metadata",
+    "original_sha256": "7a689b4af98ebbcc31e845c108272f4c54ad4e89d69404cecaffb32220346d3e",
+    "original_bytes": 48234
+  },
+  {
+    "run": "native-scope-v1",
+    "file": "RESULT.json",
+    "sanitized_sha256": "29dd26cee2df19c7c154e2d57106ed3e701485cb374c5ed9548b7b809a290f2b",
+    "sanitized_bytes": 516,
+    "method": "byte-identical metadata",
+    "original_sha256": "29dd26cee2df19c7c154e2d57106ed3e701485cb374c5ed9548b7b809a290f2b",
+    "original_bytes": 516
+  },
+  {
+    "run": "native-scope-v1",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "724e01a53a0e9daa716ccae24460f1af6d0e9e383ad25fa18adf1f0f51c12f63",
+    "sanitized_bytes": 720,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "0db93db1afdebe53f9bd7530f480c02a7af27b37d370960211fc7fffd72e9203",
+    "original_bytes": 14470
+  },
+  {
+    "run": "native-scope-v1",
+    "file": "run.py",
+    "sanitized_sha256": "d4c0ec50291886caff499a012dc5ef4cc1f4c9ac9c8c5788dd2bac35c3448a35",
+    "sanitized_bytes": 2049,
+    "method": "byte-identical metadata",
+    "original_sha256": "d4c0ec50291886caff499a012dc5ef4cc1f4c9ac9c8c5788dd2bac35c3448a35",
+    "original_bytes": 2049
+  },
+  {
+    "run": "native-scope-v2",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "8efbc7528a2cf954215c0769102fe046e86f5bdb95f230bd59311dcede441c20",
+    "sanitized_bytes": 48283,
+    "method": "byte-identical metadata",
+    "original_sha256": "8efbc7528a2cf954215c0769102fe046e86f5bdb95f230bd59311dcede441c20",
+    "original_bytes": 48283
+  },
+  {
+    "run": "native-scope-v2",
+    "file": "RESULT.json",
+    "sanitized_sha256": "d6027e5477559b3c1bc93a57a5675e57a5d1188692e9c936386e77ba883d3c41",
+    "sanitized_bytes": 567,
+    "method": "byte-identical metadata",
+    "original_sha256": "d6027e5477559b3c1bc93a57a5675e57a5d1188692e9c936386e77ba883d3c41",
+    "original_bytes": 567
+  },
+  {
+    "run": "native-scope-v2",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "972761febd0328c1f065bd56c0ce418d94ba8804e38d6acb6bbf0dcb788c433a",
+    "sanitized_bytes": 1059,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "b27abe94779ac00c17f4df016fc7bed790837dd54e88129b6cc4ee85c1c6f5ca",
+    "original_bytes": 12803
+  },
+  {
+    "run": "native-scope-v2",
+    "file": "run.py",
+    "sanitized_sha256": "acb15063ae850d7133cf8886b2f646cb3310d45bbaca749b38fc0f17ec7a61e9",
+    "sanitized_bytes": 2144,
+    "method": "byte-identical metadata",
+    "original_sha256": "acb15063ae850d7133cf8886b2f646cb3310d45bbaca749b38fc0f17ec7a61e9",
+    "original_bytes": 2144
+  },
+  {
+    "run": "native-scope-v3",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "eba55d678c586ad7e87cd18f83f34ae7c53d1965d5d8fe55ddae40a57abcb876",
+    "sanitized_bytes": 48283,
+    "method": "byte-identical metadata",
+    "original_sha256": "eba55d678c586ad7e87cd18f83f34ae7c53d1965d5d8fe55ddae40a57abcb876",
+    "original_bytes": 48283
+  },
+  {
+    "run": "native-scope-v3",
+    "file": "RESULT.json",
+    "sanitized_sha256": "f860890658be5e4b2c1b2526a5cbc6188f13be94a0a92d817ffb414abf5b9eed",
+    "sanitized_bytes": 565,
+    "method": "byte-identical metadata",
+    "original_sha256": "f860890658be5e4b2c1b2526a5cbc6188f13be94a0a92d817ffb414abf5b9eed",
+    "original_bytes": 565
+  },
+  {
+    "run": "native-scope-v3",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "2a54916ef361a2d714c0d7259e7ea6cb7319d102b2c3c596fa9231e51dab54e8",
+    "sanitized_bytes": 1170,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "b03268e9f958341dd79e920eff5d7f0aa1e262d64f330cf9e02eddbb0d00773e",
+    "original_bytes": 18880
+  },
+  {
+    "run": "native-scope-v3",
+    "file": "run.py",
+    "sanitized_sha256": "8d7ba4f6c9e01532d28c92296a7366ff8339703a11a4f2ceb7d4848d3668a27a",
+    "sanitized_bytes": 2144,
+    "method": "byte-identical metadata",
+    "original_sha256": "8d7ba4f6c9e01532d28c92296a7366ff8339703a11a4f2ceb7d4848d3668a27a",
+    "original_bytes": 2144
+  },
+  {
+    "run": "native-scope-v4",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "55dab82d586bd87db1640ea3115869ba0f27987e957898156afae8dc4fdf8a7c",
+    "sanitized_bytes": 48261,
+    "method": "byte-identical metadata",
+    "original_sha256": "55dab82d586bd87db1640ea3115869ba0f27987e957898156afae8dc4fdf8a7c",
+    "original_bytes": 48261
+  },
+  {
+    "run": "native-scope-v4",
+    "file": "RESULT.json",
+    "sanitized_sha256": "c67f409f598881f70612e482e37e3dfb447331419836f27f30c699a9d8d2cc27",
+    "sanitized_bytes": 545,
+    "method": "byte-identical metadata",
+    "original_sha256": "c67f409f598881f70612e482e37e3dfb447331419836f27f30c699a9d8d2cc27",
+    "original_bytes": 545
+  },
+  {
+    "run": "native-scope-v4",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "d300d53b855dda0aeb87f830b6af89a2ebae02f25f2e5663e287bad8a0895e72",
+    "sanitized_bytes": 2004,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "6b66fe64e87fc66d0e3f28f14d3571ca2545a0a66dcc988e66a46e6ad7e240b6",
+    "original_bytes": 27403
+  },
+  {
+    "run": "native-scope-v4",
+    "file": "run.py",
+    "sanitized_sha256": "120dd51a23b0ad0ea51989ac4cc52028bee0459427b6ea5a7cb561236c7a9870",
+    "sanitized_bytes": 2266,
+    "method": "byte-identical metadata",
+    "original_sha256": "120dd51a23b0ad0ea51989ac4cc52028bee0459427b6ea5a7cb561236c7a9870",
+    "original_bytes": 2266
+  },
+  {
+    "run": "native-scope-v5",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "137c8ccc14733c47fa2f68ad458e6e4f64916e8fc3545b60a9af8d57d30a225e",
+    "sanitized_bytes": 48262,
+    "method": "byte-identical metadata",
+    "original_sha256": "137c8ccc14733c47fa2f68ad458e6e4f64916e8fc3545b60a9af8d57d30a225e",
+    "original_bytes": 48262
+  },
+  {
+    "run": "native-scope-v5",
+    "file": "RESULT.json",
+    "sanitized_sha256": "b255a85d0f5ef81a1be4c8a4153c9c69310c8cce84734f9936c842eb4c6aa75f",
+    "sanitized_bytes": 544,
+    "method": "byte-identical metadata",
+    "original_sha256": "b255a85d0f5ef81a1be4c8a4153c9c69310c8cce84734f9936c842eb4c6aa75f",
+    "original_bytes": 544
+  },
+  {
+    "run": "native-scope-v5",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "4a85379caccb59ba2ae12a39eeff2cc7f12bcbeef77804452290edb42436c4a5",
+    "sanitized_bytes": 946,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "5c313dded7e4a4a39a8e1ff5332a2d5c5f0d4b94b43c0a7a3cf3873e1deed999",
+    "original_bytes": 1443030
+  },
+  {
+    "run": "native-scope-v5",
+    "file": "run.py",
+    "sanitized_sha256": "fc6fe89eef84561ecb7f9302ca170d35df6ac116bd08767a8ff0fca406e1d27d",
+    "sanitized_bytes": 2014,
+    "method": "byte-identical metadata",
+    "original_sha256": "fc6fe89eef84561ecb7f9302ca170d35df6ac116bd08767a8ff0fca406e1d27d",
+    "original_bytes": 2014
+  },
+  {
+    "run": "native-scope-v6",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "a7ea1ab8a11ae8bf1979e671f36e456b285e799971a356c51c97b8a01e29d596",
+    "sanitized_bytes": 48265,
+    "method": "byte-identical metadata",
+    "original_sha256": "a7ea1ab8a11ae8bf1979e671f36e456b285e799971a356c51c97b8a01e29d596",
+    "original_bytes": 48265
+  },
+  {
+    "run": "native-scope-v6",
+    "file": "RESULT.json",
+    "sanitized_sha256": "f41cf38efe865f8e12b859a929b8f6b5cd6258d6a0c6f3e417792345e1177ec4",
+    "sanitized_bytes": 549,
+    "method": "byte-identical metadata",
+    "original_sha256": "f41cf38efe865f8e12b859a929b8f6b5cd6258d6a0c6f3e417792345e1177ec4",
+    "original_bytes": 549
+  },
+  {
+    "run": "native-scope-v6",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "96a03ed92d0d3d6e33f019d3de5883a0b81e6cb7eb78a5984a0c48e05b460d01",
+    "sanitized_bytes": 412,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "7c434160d00f4889750981a44393f3842f83b1a9017babe3bdde88706f2b31ca",
+    "original_bytes": 6784
+  },
+  {
+    "run": "native-scope-v6",
+    "file": "run.py",
+    "sanitized_sha256": "50de2c1fa5d922f50fff296830164586fa78d1dc990e1d70ca31cfd8f7e47cf7",
+    "sanitized_bytes": 1989,
+    "method": "byte-identical metadata",
+    "original_sha256": "50de2c1fa5d922f50fff296830164586fa78d1dc990e1d70ca31cfd8f7e47cf7",
+    "original_bytes": 1989
+  },
+  {
+    "run": "native-scope-v7",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "dd173e3f7aae947f6ebb170375e9b0c6cfb73c28d209065c958ec5887cb3a65f",
+    "sanitized_bytes": 48239,
+    "method": "byte-identical metadata",
+    "original_sha256": "dd173e3f7aae947f6ebb170375e9b0c6cfb73c28d209065c958ec5887cb3a65f",
+    "original_bytes": 48239
+  },
+  {
+    "run": "native-scope-v7",
+    "file": "RESULT.json",
+    "sanitized_sha256": "0c57116bad2a7b00440deec27287f132e1152ba529f17cb19bfb5b681af02830",
+    "sanitized_bytes": 521,
+    "method": "byte-identical metadata",
+    "original_sha256": "0c57116bad2a7b00440deec27287f132e1152ba529f17cb19bfb5b681af02830",
+    "original_bytes": 521
+  },
+  {
+    "run": "native-scope-v7",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "8ab0a6464c64d9b02ad5f11d9a01dfc24b169c302e9b3e1abf28c95edd1d7f50",
+    "sanitized_bytes": 1051,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "4b19fda6d4773b88c594af20e96c8b20ce72b6f78f50e074d7adcb14f5f24cc6",
+    "original_bytes": 1443166
+  },
+  {
+    "run": "native-scope-v7",
+    "file": "run.py",
+    "sanitized_sha256": "25adcacba7d8b0b10d66e2e51321a2e69633aaf02bb92065fc16119dd2f77793",
+    "sanitized_bytes": 2014,
+    "method": "byte-identical metadata",
+    "original_sha256": "25adcacba7d8b0b10d66e2e51321a2e69633aaf02bb92065fc16119dd2f77793",
+    "original_bytes": 2014
+  },
+  {
+    "run": "owner-cost-v1",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "116987b9cdf81070fcb1b01658d19060cee9e3ea7e0c7947ca99f95da2d8d164",
+    "sanitized_bytes": 48358,
+    "method": "byte-identical metadata",
+    "original_sha256": "116987b9cdf81070fcb1b01658d19060cee9e3ea7e0c7947ca99f95da2d8d164",
+    "original_bytes": 48358
+  },
+  {
+    "run": "owner-cost-v1",
+    "file": "RESULT.json",
+    "sanitized_sha256": "7cff3bcf6bc803eefc7d1b420fbd0251d8e38745583a5972343bd715ee0117ae",
+    "sanitized_bytes": 617,
+    "method": "byte-identical metadata",
+    "original_sha256": "7cff3bcf6bc803eefc7d1b420fbd0251d8e38745583a5972343bd715ee0117ae",
+    "original_bytes": 617
+  },
+  {
+    "run": "owner-cost-v1",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "4f5e43eda48417ba7cd8f6809b180d0c1ababd6030cfd3bac4c078dac50f5080",
+    "sanitized_bytes": 341,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "b928baaba219104ffbb6c53c1faa21a98c8fbbacd948b9735fa21272430e101d",
+    "original_bytes": 6115
+  },
+  {
+    "run": "owner-cost-v1",
+    "file": "run.py",
+    "sanitized_sha256": "c0dc0eb3b19c40f941ec2ac3502fa92f97b4749e2125faa2f7291b944954d698",
+    "sanitized_bytes": 4556,
+    "method": "byte-identical metadata",
+    "original_sha256": "c0dc0eb3b19c40f941ec2ac3502fa92f97b4749e2125faa2f7291b944954d698",
+    "original_bytes": 4556
+  },
+  {
+    "run": "owner-cost-v1",
+    "file": "build.py",
+    "sanitized_sha256": "5bd1c7823a604bc2cd2206aa29b0670cfa0a4499eef186ac27fa16fc5a43e27a",
+    "sanitized_bytes": 2095,
+    "method": "byte-identical metadata",
+    "original_sha256": "5bd1c7823a604bc2cd2206aa29b0670cfa0a4499eef186ac27fa16fc5a43e27a",
+    "original_bytes": 2095
+  },
+  {
+    "run": "owner-cost-v1/exact-apply",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "8ad5ea271f44a579777f62e5b02936939e7ae4e2329a04b324880c2f69edabc4",
+    "sanitized_bytes": 49399,
+    "method": "byte-identical metadata",
+    "original_sha256": "8ad5ea271f44a579777f62e5b02936939e7ae4e2329a04b324880c2f69edabc4",
+    "original_bytes": 49399
+  },
+  {
+    "run": "owner-cost-v1/exact-apply",
+    "file": "RESULT.json",
+    "sanitized_sha256": "8c21e3f0922e3ef9a8df8ac1a10e74633d1db4cb3e9841965f9eacc58f943729",
+    "sanitized_bytes": 14194,
+    "method": "byte-identical metadata",
+    "original_sha256": "8c21e3f0922e3ef9a8df8ac1a10e74633d1db4cb3e9841965f9eacc58f943729",
+    "original_bytes": 14194
+  },
+  {
+    "run": "owner-cost-v1/exact-apply",
+    "file": "native.resource",
+    "sanitized_sha256": "0081de53c927bb90826ebdc04c42d6952aa3596a09b71ea87f3fbe1f9dfd6438",
+    "sanitized_bytes": 143,
+    "method": "byte-identical metadata",
+    "original_sha256": "0081de53c927bb90826ebdc04c42d6952aa3596a09b71ea87f3fbe1f9dfd6438",
+    "original_bytes": 143
+  },
+  {
+    "run": "owner-cost-v1/exact-apply",
+    "file": "native.summary.txt",
+    "sanitized_sha256": "9e3aba85ff29e4845fab9281cd01c69d1ab8626d78a2f953a2b6b00a54fb0d81",
+    "sanitized_bytes": 194,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "057c7f5f9d1178185eb72582b1a5c9ad81c7fee954fb5b723f67d2875914a7d4",
+    "original_bytes": 97588
+  },
+  {
+    "run": "owner-cost-v1/finite-apply",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "0e3e84f5141458bb4c790fe0b4ee2b2e2c9037c084ba0ddd1f24b71be8aaa051",
+    "sanitized_bytes": 49400,
+    "method": "byte-identical metadata",
+    "original_sha256": "0e3e84f5141458bb4c790fe0b4ee2b2e2c9037c084ba0ddd1f24b71be8aaa051",
+    "original_bytes": 49400
+  },
+  {
+    "run": "owner-cost-v1/finite-apply",
+    "file": "RESULT.json",
+    "sanitized_sha256": "f7c20d4bbbc300e01c049aee46b38a067eb5402934b62a8258ce492b216c1e15",
+    "sanitized_bytes": 14324,
+    "method": "byte-identical metadata",
+    "original_sha256": "f7c20d4bbbc300e01c049aee46b38a067eb5402934b62a8258ce492b216c1e15",
+    "original_bytes": 14324
+  },
+  {
+    "run": "owner-cost-v1/finite-apply",
+    "file": "native.resource",
+    "sanitized_sha256": "06f23690b2dff5c2c5217ccd250dfe3342ccae241c5445f8bb8b111fb913f831",
+    "sanitized_bytes": 145,
+    "method": "byte-identical metadata",
+    "original_sha256": "06f23690b2dff5c2c5217ccd250dfe3342ccae241c5445f8bb8b111fb913f831",
+    "original_bytes": 145
+  },
+  {
+    "run": "owner-cost-v1/finite-apply",
+    "file": "native.summary.txt",
+    "sanitized_sha256": "c150b947d714e1ffcddf062b116deec632f1026dd6cef635db6f670decbed180",
+    "sanitized_bytes": 195,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "995fe2f5d6a8ec44f8f5aadd8cca799aa8955467986d87e8fe3542ea1f6037a2",
+    "original_bytes": 121643
+  },
+  {
+    "run": "paired-contact-feedback-v1/exact-apply",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "ef3df66fccad2a4e185cd5b98dcd486effc4c962cdc98fd33619a9dd86d6328d",
+    "sanitized_bytes": 49653,
+    "method": "byte-identical metadata",
+    "original_sha256": "ef3df66fccad2a4e185cd5b98dcd486effc4c962cdc98fd33619a9dd86d6328d",
+    "original_bytes": 49653
+  },
+  {
+    "run": "paired-contact-feedback-v1/exact-apply",
+    "file": "RESULT.json",
+    "sanitized_sha256": "1915a3b40d8c89b887f7d5d602f9d5f4064c5572d7e33624d747d3d9926a23be",
+    "sanitized_bytes": 13257,
+    "method": "byte-identical metadata",
+    "original_sha256": "1915a3b40d8c89b887f7d5d602f9d5f4064c5572d7e33624d747d3d9926a23be",
+    "original_bytes": 13257
+  },
+  {
+    "run": "paired-contact-feedback-v1/exact-apply",
+    "file": "native.resource",
+    "sanitized_sha256": "d8c7d0cf679bc0efe02cd1ac7ccdb33d0ae30084e36539a1cb9a5749dc85a587",
+    "sanitized_bytes": 137,
+    "method": "byte-identical metadata",
+    "original_sha256": "d8c7d0cf679bc0efe02cd1ac7ccdb33d0ae30084e36539a1cb9a5749dc85a587",
+    "original_bytes": 137
+  },
+  {
+    "run": "paired-contact-feedback-v1/exact-apply",
+    "file": "native.summary.txt",
+    "sanitized_sha256": "f1c93b4223178d2b5acbd2b9f2da31ef3016d548399a31359942a5837d62d646",
+    "sanitized_bytes": 194,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "2965909b69e946fe970ecee7d42dde4d9d4dab81aabec0e91201e054bee9acf0",
+    "original_bytes": 98087
+  },
+  {
+    "run": "paired-contact-feedback-v2/exact-observe",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "15b69428fbd46bbbe4ca53e2e1c10b53f7ef5f6b278d108c2e0e4e9fe1773c10",
+    "sanitized_bytes": 49693,
+    "method": "byte-identical metadata",
+    "original_sha256": "15b69428fbd46bbbe4ca53e2e1c10b53f7ef5f6b278d108c2e0e4e9fe1773c10",
+    "original_bytes": 49693
+  },
+  {
+    "run": "paired-contact-feedback-v2/exact-observe",
+    "file": "RESULT.json",
+    "sanitized_sha256": "4e5a2479be521c8b8e1536c9463f66c1ab353f1cdd85252c7c567ffed6ef9ba7",
+    "sanitized_bytes": 13360,
+    "method": "byte-identical metadata",
+    "original_sha256": "4e5a2479be521c8b8e1536c9463f66c1ab353f1cdd85252c7c567ffed6ef9ba7",
+    "original_bytes": 13360
+  },
+  {
+    "run": "paired-contact-feedback-v2/exact-observe",
+    "file": "native.resource",
+    "sanitized_sha256": "335a446abaaf7eb5ce98f0927f41230daa32f8d6cda42624ae0e53beb6183441",
+    "sanitized_bytes": 135,
+    "method": "byte-identical metadata",
+    "original_sha256": "335a446abaaf7eb5ce98f0927f41230daa32f8d6cda42624ae0e53beb6183441",
+    "original_bytes": 135
+  },
+  {
+    "run": "paired-contact-feedback-v2/exact-observe",
+    "file": "native.summary.txt",
+    "sanitized_sha256": "2dade9c6e89138c8cd0ee2ceb56ff206adb4b82cd486dd3c327838093246ff21",
+    "sanitized_bytes": 194,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "f8b52db4ebc24cc669bfe53d5f89b0fe09de9e2a7c3a9b39f285c6c096bfeaec",
+    "original_bytes": 97749
+  },
+  {
+    "run": "paired-contact-feedback-v2/exact-zero",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "28293ee6cb3d282e195dc03b9b43d9f2a4ea71f3f2958fda65df899653c793bc",
+    "sanitized_bytes": 49690,
+    "method": "byte-identical metadata",
+    "original_sha256": "28293ee6cb3d282e195dc03b9b43d9f2a4ea71f3f2958fda65df899653c793bc",
+    "original_bytes": 49690
+  },
+  {
+    "run": "paired-contact-feedback-v2/exact-zero",
+    "file": "RESULT.json",
+    "sanitized_sha256": "2d8fd3c4f2ef052ae16653368dff663f05ec3b1b5aa65c64474651229c72e8de",
+    "sanitized_bytes": 13357,
+    "method": "byte-identical metadata",
+    "original_sha256": "2d8fd3c4f2ef052ae16653368dff663f05ec3b1b5aa65c64474651229c72e8de",
+    "original_bytes": 13357
+  },
+  {
+    "run": "paired-contact-feedback-v2/exact-zero",
+    "file": "native.resource",
+    "sanitized_sha256": "22045e17718baf33026c6f73c1e777048f57f15f97ff18767c564fa777d62dc7",
+    "sanitized_bytes": 135,
+    "method": "byte-identical metadata",
+    "original_sha256": "22045e17718baf33026c6f73c1e777048f57f15f97ff18767c564fa777d62dc7",
+    "original_bytes": 135
+  },
+  {
+    "run": "paired-contact-feedback-v2/exact-zero",
+    "file": "native.summary.txt",
+    "sanitized_sha256": "abc361468b5e3a810689adcbe594e97ac1f144396e716372ddf4e84517f5e365",
+    "sanitized_bytes": 194,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "a6bd54a8c55a1d16798090d4d221a31a9d04580be685d638d956eb3dff17643e",
+    "original_bytes": 97996
+  },
+  {
+    "run": "paired-prefix-v2/finite-apply",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "cd1dc849259d5c80efb5f705d3da30880eafd622427d8c1f32bbe3e1e66ecc89",
+    "sanitized_bytes": 49031,
+    "method": "byte-identical metadata",
+    "original_sha256": "cd1dc849259d5c80efb5f705d3da30880eafd622427d8c1f32bbe3e1e66ecc89",
+    "original_bytes": 49031
+  },
+  {
+    "run": "paired-prefix-v2/finite-apply",
+    "file": "RESULT.json",
+    "sanitized_sha256": "10066fbeac6a419c910609645a9ef237f2807d59e0a3fb8e5fe9ab1ca9c74fd4",
+    "sanitized_bytes": 3904,
+    "method": "byte-identical metadata",
+    "original_sha256": "10066fbeac6a419c910609645a9ef237f2807d59e0a3fb8e5fe9ab1ca9c74fd4",
+    "original_bytes": 3904
+  },
+  {
+    "run": "paired-prefix-v2/finite-apply",
+    "file": "native.resource",
+    "sanitized_sha256": "c7c74953c68fea0d65fda90038928d7aaa5ae822bc8179aff23afbd1d591ce13",
+    "sanitized_bytes": 143,
+    "method": "byte-identical metadata",
+    "original_sha256": "c7c74953c68fea0d65fda90038928d7aaa5ae822bc8179aff23afbd1d591ce13",
+    "original_bytes": 143
+  },
+  {
+    "run": "paired-prefix-v2/finite-apply",
+    "file": "native.summary.txt",
+    "sanitized_sha256": "60e3dac4d5280420051dd3a7ca87d9c8261d721cd4e2610617006124ac4212cd",
+    "sanitized_bytes": 194,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "a0ba63f731d94d56f0973d556660369407876971ff4d2d9944bb04b55a7fe9e3",
+    "original_bytes": 22398
+  },
+  {
+    "run": "paired-prefix-v3/exact-apply",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "51ceaec2c782b586e1c109943aefc4c857bf1e3a2d783b2ca447956bd45e6acb",
+    "sanitized_bytes": 49229,
+    "method": "byte-identical metadata",
+    "original_sha256": "51ceaec2c782b586e1c109943aefc4c857bf1e3a2d783b2ca447956bd45e6acb",
+    "original_bytes": 49229
+  },
+  {
+    "run": "paired-prefix-v3/exact-apply",
+    "file": "RESULT.json",
+    "sanitized_sha256": "f8822c39eff992244cd777b57862af6cb4ced1afab63416ba800f4de8c19991a",
+    "sanitized_bytes": 12826,
+    "method": "byte-identical metadata",
+    "original_sha256": "f8822c39eff992244cd777b57862af6cb4ced1afab63416ba800f4de8c19991a",
+    "original_bytes": 12826
+  },
+  {
+    "run": "paired-prefix-v3/exact-apply",
+    "file": "native.resource",
+    "sanitized_sha256": "b4baa68f7ee61f56fe9ddd41e1ad739e3e45d739c5b808cef0dc0a6abc9e93c0",
+    "sanitized_bytes": 143,
+    "method": "byte-identical metadata",
+    "original_sha256": "b4baa68f7ee61f56fe9ddd41e1ad739e3e45d739c5b808cef0dc0a6abc9e93c0",
+    "original_bytes": 143
+  },
+  {
+    "run": "paired-prefix-v3/exact-apply",
+    "file": "native.summary.txt",
+    "sanitized_sha256": "4610f91010741025cc0532048d35907aba6bbcfc21c5fc908e6276f094f91eb2",
+    "sanitized_bytes": 194,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "d0fc009b1080751c4daa9032b1f1ca9b5739afdd16d161f6c988a431a75fbdc0",
+    "original_bytes": 95685
+  },
+  {
+    "run": "paired-prefix-v3/finite-apply",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "0bd3b3d37e6df6c12ec1c6bd904b6bfa2015501eac4ee552d3bccb6a11f31eb1",
+    "sanitized_bytes": 49230,
+    "method": "byte-identical metadata",
+    "original_sha256": "0bd3b3d37e6df6c12ec1c6bd904b6bfa2015501eac4ee552d3bccb6a11f31eb1",
+    "original_bytes": 49230
+  },
+  {
+    "run": "paired-prefix-v3/finite-apply",
+    "file": "RESULT.json",
+    "sanitized_sha256": "0103be2057cc1d250e8d60c6c26174d4bdebb246e7e200f61cd540f8452f17cb",
+    "sanitized_bytes": 12951,
+    "method": "byte-identical metadata",
+    "original_sha256": "0103be2057cc1d250e8d60c6c26174d4bdebb246e7e200f61cd540f8452f17cb",
+    "original_bytes": 12951
+  },
+  {
+    "run": "paired-prefix-v3/finite-apply",
+    "file": "native.resource",
+    "sanitized_sha256": "9142b447ddbfb56885edf2ef69f7f7e708d725f69ced24f1f9558d967f824bbb",
+    "sanitized_bytes": 143,
+    "method": "byte-identical metadata",
+    "original_sha256": "9142b447ddbfb56885edf2ef69f7f7e708d725f69ced24f1f9558d967f824bbb",
+    "original_bytes": 143
+  },
+  {
+    "run": "paired-prefix-v3/finite-apply",
+    "file": "native.summary.txt",
+    "sanitized_sha256": "a3d8be4ba595b10d10a11720064a9151f6b4de1ebe6cf680a042cbc1db4bd2ed",
+    "sanitized_bytes": 195,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "a7e877edeefc48c3cf6cae1a36e4cc35fa37f0b97144653a743a82d179b62637",
+    "original_bytes": 119735
+  },
+  {
+    "run": "paired-prefix-v3/finite-observe",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "a2d0566a5ee7dda704c0fa239221d0f146682797d4693e1e2104a527d2e63c1b",
+    "sanitized_bytes": 49232,
+    "method": "byte-identical metadata",
+    "original_sha256": "a2d0566a5ee7dda704c0fa239221d0f146682797d4693e1e2104a527d2e63c1b",
+    "original_bytes": 49232
+  },
+  {
+    "run": "paired-prefix-v3/finite-observe",
+    "file": "RESULT.json",
+    "sanitized_sha256": "73ee8f3b361511af671595b0497feeb649c2523e209a40379a9a7a4ed0fd00f4",
+    "sanitized_bytes": 12953,
+    "method": "byte-identical metadata",
+    "original_sha256": "73ee8f3b361511af671595b0497feeb649c2523e209a40379a9a7a4ed0fd00f4",
+    "original_bytes": 12953
+  },
+  {
+    "run": "paired-prefix-v3/finite-observe",
+    "file": "native.resource",
+    "sanitized_sha256": "739852b6a27a04b824c60f57e6857504b23b1496f37cf286bbcf61d4bf1476dc",
+    "sanitized_bytes": 143,
+    "method": "byte-identical metadata",
+    "original_sha256": "739852b6a27a04b824c60f57e6857504b23b1496f37cf286bbcf61d4bf1476dc",
+    "original_bytes": 143
+  },
+  {
+    "run": "paired-prefix-v3/finite-observe",
+    "file": "native.summary.txt",
+    "sanitized_sha256": "3855735e3766fb4f32f057dcc69a15883cd2eba479ed8c40b6261724b419e7f1",
+    "sanitized_bytes": 195,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "cdb0478b3eea7579d1d4952c8b67b83e6d950c1a1e3c18619732456a2a607c1f",
+    "original_bytes": 119397
+  },
+  {
+    "run": "paired-prefix-v3/finite-zero",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "e09cad8b9ffbddbfba86ae19a732ce9cc83eadd5a7cc3343e961c2d8caf3f40b",
+    "sanitized_bytes": 49229,
+    "method": "byte-identical metadata",
+    "original_sha256": "e09cad8b9ffbddbfba86ae19a732ce9cc83eadd5a7cc3343e961c2d8caf3f40b",
+    "original_bytes": 49229
+  },
+  {
+    "run": "paired-prefix-v3/finite-zero",
+    "file": "RESULT.json",
+    "sanitized_sha256": "0fc73c8a1c26268e8b5d0e0be2b903517f2c039683911af84319c9f85d605781",
+    "sanitized_bytes": 12950,
+    "method": "byte-identical metadata",
+    "original_sha256": "0fc73c8a1c26268e8b5d0e0be2b903517f2c039683911af84319c9f85d605781",
+    "original_bytes": 12950
+  },
+  {
+    "run": "paired-prefix-v3/finite-zero",
+    "file": "native.resource",
+    "sanitized_sha256": "23b2d9b0e96a08cf389193cbae3463bb202f306e54cc4a2f644d4e8a62a51ac1",
+    "sanitized_bytes": 143,
+    "method": "byte-identical metadata",
+    "original_sha256": "23b2d9b0e96a08cf389193cbae3463bb202f306e54cc4a2f644d4e8a62a51ac1",
+    "original_bytes": 143
+  },
+  {
+    "run": "paired-prefix-v3/finite-zero",
+    "file": "native.summary.txt",
+    "sanitized_sha256": "4deaa8cdedb8e7a8533a8e09abca7a233018590ae8589fffb054de6d8afb91cc",
+    "sanitized_bytes": 195,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "3c764639b2b41facc64826ef1bec29b342005fb115b29da21e9f557384d92221",
+    "original_bytes": 119735
+  },
+  {
+    "run": "public-causal-chain-v1",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "6d0680931615fdc9be8fdf0954ea48c10c697ed2ac333e2df456b60d5ca683c4",
+    "sanitized_bytes": 48782,
+    "method": "byte-identical metadata",
+    "original_sha256": "6d0680931615fdc9be8fdf0954ea48c10c697ed2ac333e2df456b60d5ca683c4",
+    "original_bytes": 48782
+  },
+  {
+    "run": "public-causal-chain-v1",
+    "file": "RESULT.json",
+    "sanitized_sha256": "9fa7e36227004e7b3956b27ba00191f09c431ee7af95c762cd53883077023e63",
+    "sanitized_bytes": 948,
+    "method": "byte-identical metadata",
+    "original_sha256": "9fa7e36227004e7b3956b27ba00191f09c431ee7af95c762cd53883077023e63",
+    "original_bytes": 948
+  },
+  {
+    "run": "public-causal-chain-v1",
+    "file": "check.summary.txt",
+    "sanitized_sha256": "1ca52ee8a153975d7209499abb76190472bd08f040ab53fdbb10eebc6f238936",
+    "sanitized_bytes": 1184,
+    "method": "structural test/build excerpt; all payload/reading rows omitted",
+    "original_sha256": "dc20befd9e85d9b728d1d611c9965713284ff28878bc5a98d640073e742cf194",
+    "original_bytes": 86836
+  },
+  {
+    "run": "public-causal-chain-v1",
+    "file": "run.py",
+    "sanitized_sha256": "8064503e3724665f908040b33106900eba3889a431054ebfd49d8f45be0917cf",
+    "sanitized_bytes": 2709,
+    "method": "byte-identical metadata",
+    "original_sha256": "8064503e3724665f908040b33106900eba3889a431054ebfd49d8f45be0917cf",
+    "original_bytes": 2709
+  },
+  {
+    "run": "causal-zero-v1",
+    "file": "FORECAST.json",
+    "sanitized_sha256": "4770ca0d1c82aa37aee8d9bd40049308b8653a46932d6257a2c2f50313977312",
+    "sanitized_bytes": 2537,
+    "method": "declared hashes/workload/resources only; private paths/payload omitted",
+    "original_sha256": "0b6abd56880d80ae0cd37121441cfd7c586695df80c295a7124abd6c5fe1dfee",
+    "original_bytes": 2984
+  },
+  {
+    "run": "causal-zero-v2",
+    "file": "FORECAST.json",
+    "sanitized_sha256": "cc82d3ffe6206c17ebc0825b899b76595c136b610f05b0f5f8f0f8f150095d14",
+    "sanitized_bytes": 2686,
+    "method": "declared hashes/workload/resources only; private paths/payload omitted",
+    "original_sha256": "8b30a06f7485a517770de9ba8d6fe1ea73c43d103cb7359e62b5a3a567d08863",
+    "original_bytes": 3133
+  },
+  {
+    "run": "contact-coordinates-controls-v2",
+    "file": "run.py",
+    "sanitized_sha256": "712498b59f7dcbf9a72d9acd99084902273a0cf7745309e19ec3bc6816ad495d",
+    "sanitized_bytes": 4598,
+    "method": "byte-identical metadata",
+    "original_sha256": "712498b59f7dcbf9a72d9acd99084902273a0cf7745309e19ec3bc6816ad495d",
+    "original_bytes": 4598
+  },
+  {
+    "run": "contact-coordinates-controls-v2",
+    "file": "TRACE_FORECAST.json",
+    "sanitized_sha256": "307aa0edaf50700d47350b2ff4aed6f98f4da4248896be9a53dea6728ed9ae50",
+    "sanitized_bytes": 3023,
+    "method": "declared hashes/workload/resources only; private paths/payload omitted",
+    "original_sha256": "6a5f38b52b7671b96569983ba53720af3c823adf20535d1ea55e55c09cd148eb",
+    "original_bytes": 3951
+  },
+  {
+    "run": "contact-coordinates-trace-v1",
+    "file": "TRACE_FORECAST.json",
+    "sanitized_sha256": "bbbd2ab955b4d8cb410674e54587130b2221c76eb82a83ee213dafdcd082604a",
+    "sanitized_bytes": 3042,
+    "method": "declared hashes/workload/resources only; private paths/payload omitted",
+    "original_sha256": "2038825e810cb4d477733de050713543cb81684aa3e1868d4f15260008204900",
+    "original_bytes": 3828
+  },
+  {
+    "run": "contact-feedback-trace-v1",
+    "file": "TRACE_FORECAST.json",
+    "sanitized_sha256": "18416055e5deb08e378da994ade89be97fe41e707d0cf6a549370f3d0bd20b20",
+    "sanitized_bytes": 3344,
+    "method": "declared hashes/workload/resources only; private paths/payload omitted",
+    "original_sha256": "ce511cc8817a14e5f808f92f39c23898d214ed8792afcc806f88fd1e66d17c66",
+    "original_bytes": 4130
+  },
+  {
+    "run": "owner-cost-v1",
+    "file": "FORECAST.json",
+    "sanitized_sha256": "d2be4c263b9723eec4545b4870d157ed93fe0f200348b63bb30b1831896b2203",
+    "sanitized_bytes": 2394,
+    "method": "declared hashes/workload/resources only; private paths/payload omitted",
+    "original_sha256": "9091b0762f32c8c3428adeac39bff7faa9333c9bca4a259f6ef97d3ad1587f69",
+    "original_bytes": 2841
+  },
+  {
+    "run": "paired-contact-feedback-v1",
+    "file": "run.py",
+    "sanitized_sha256": "308061c294a9816af5912a6c259014b8e865ee31b376d5cd67180dc221bfcbae",
+    "sanitized_bytes": 4514,
+    "method": "byte-identical metadata",
+    "original_sha256": "308061c294a9816af5912a6c259014b8e865ee31b376d5cd67180dc221bfcbae",
+    "original_bytes": 4514
+  },
+  {
+    "run": "paired-contact-feedback-v1",
+    "file": "FORECAST.json",
+    "sanitized_sha256": "03290f62fcb82914f0bec719c222fb63a8ab67b219c31a30ecd1d5efe1aed38a",
+    "sanitized_bytes": 3381,
+    "method": "declared hashes/workload/resources only; private paths/payload omitted",
+    "original_sha256": "1a6f375395c0fa4fe37d765350d61ff9866d31af77d8cea00c5e291eb95cb531",
+    "original_bytes": 4205
+  },
+  {
+    "run": "paired-contact-feedback-v2",
+    "file": "run.py",
+    "sanitized_sha256": "bf818e9da19ab000a73c4cc3e539d4442e25517db10aa8f54483a62dc61a10a6",
+    "sanitized_bytes": 4588,
+    "method": "byte-identical metadata",
+    "original_sha256": "bf818e9da19ab000a73c4cc3e539d4442e25517db10aa8f54483a62dc61a10a6",
+    "original_bytes": 4588
+  },
+  {
+    "run": "paired-contact-feedback-v2",
+    "file": "FORECAST.json",
+    "sanitized_sha256": "33a93eb0aa0e2f9edb7e0e1fde8f9ff0755d95660b5b007b6bcde0f4973d3641",
+    "sanitized_bytes": 3711,
+    "method": "declared hashes/workload/resources only; private paths/payload omitted",
+    "original_sha256": "1b747b99d957457dec1945b5c468a721af2988d18e65b78e52106b18bb0fe86c",
+    "original_bytes": 4590
+  },
+  {
+    "run": "paired-prefix-v2",
+    "file": "run.py",
+    "sanitized_sha256": "397bdadfa4254a5131ed9c04f6eb46ff7b5d730ba266b94549e652e2c3d82e5c",
+    "sanitized_bytes": 4098,
+    "method": "byte-identical metadata",
+    "original_sha256": "397bdadfa4254a5131ed9c04f6eb46ff7b5d730ba266b94549e652e2c3d82e5c",
+    "original_bytes": 4098
+  },
+  {
+    "run": "paired-prefix-v2",
+    "file": "FORECAST.json",
+    "sanitized_sha256": "6cd1f0d1e7b2150f7150f9766634b27bd1a79f7a9d7fdaba76e2548af6c984d6",
+    "sanitized_bytes": 2852,
+    "method": "declared hashes/workload/resources only; private paths/payload omitted",
+    "original_sha256": "a4fc733b2012bd7051e22ede97943db96f695d18db0175daa90536bb66741267",
+    "original_bytes": 3340
+  },
+  {
+    "run": "paired-prefix-v3",
+    "file": "run.py",
+    "sanitized_sha256": "4ddd952fd9a3d14d3eb769f0a586c8d60d86bde1b1c35f1af212b56e0b3e72ce",
+    "sanitized_bytes": 4098,
+    "method": "byte-identical metadata",
+    "original_sha256": "4ddd952fd9a3d14d3eb769f0a586c8d60d86bde1b1c35f1af212b56e0b3e72ce",
+    "original_bytes": 4098
+  },
+  {
+    "run": "paired-prefix-v3",
+    "file": "FORECAST.json",
+    "sanitized_sha256": "390453e910213b964bdd8f94d2a09c95a75c55c1c6d8dd05003e044ccc739415",
+    "sanitized_bytes": 3051,
+    "method": "declared hashes/workload/resources only; private paths/payload omitted",
+    "original_sha256": "810fdca629a68b6e6785497cb8207bb6151de451090d0fde6521a45341790a88",
+    "original_bytes": 3539
+  },
+  {
+    "run": "public-causal-chain-v1",
+    "file": "INPUT_ASSOCIATION.json",
+    "sanitized_sha256": "776a44f5f551be8d23fbe0605737699cb0086ad8e01bc70efcc017c0247a1963",
+    "sanitized_bytes": 1004,
+    "method": "opaque manifest/declaration/parameter association; no paths, labels, PCM bytes or component readings",
+    "original_sha256": "776a44f5f551be8d23fbe0605737699cb0086ad8e01bc70efcc017c0247a1963",
+    "original_bytes": 1004
+  },
+  {
+    "run": "contact-coordinates-trace-v1",
+    "file": "CONTROLS_LAUNCH_REFUSAL.json",
+    "sanitized_sha256": "092e5bbd03512d241ebd55a58c16c6953e77041e3236bb5a8c8412a4f60a1e0e",
+    "sanitized_bytes": 236,
+    "method": "typed pre-native refusal extent; private traceback omitted",
+    "original_sha256": "f67111d390e8fc76d214be4c05815982aaaf935434ce5d3889f6c9a1bf60a5c4",
+    "original_bytes": 423
+  },
+  {
+    "run": ".",
+    "file": "VERIFIED_SOURCE.json",
+    "sanitized_sha256": "9652e741097daf72a0f3c5423c3af1af561d0ae6b56a340aadb4be495fc71ffa",
+    "sanitized_bytes": 48364,
+    "method": "byte-identical metadata"
+  },
+  {
+    "run": "contact-coordinate-full-v10",
+    "file": "CONFIG.json",
+    "sanitized_sha256": "c47ddffd54c2be4a435795deb4e0bb00674fc7b71d542f2b9d4afb6945cab31c",
+    "sanitized_bytes": 48749,
+    "method": "byte-identical metadata",
+    "original_sha256": "c47ddffd54c2be4a435795deb4e0bb00674fc7b71d542f2b9d4afb6945cab31c",
+    "original_bytes": 48749
+  },
+  {
+    "run": "contact-coordinate-full-v10",
+    "file": "PREPARATION_REFUSAL.json",
+    "sanitized_sha256": "07fe535e4da6dcfb0bea458d2fdebe65c1cc91b0222c77b5097a92d184fc30be",
+    "sanitized_bytes": 308,
+    "method": "byte-identical metadata",
+    "original_sha256": "07fe535e4da6dcfb0bea458d2fdebe65c1cc91b0222c77b5097a92d184fc30be",
+    "original_bytes": 308
+  },
+  {
+    "run": ".",
+    "file": "README.md",
+    "sanitized_sha256": "c9fb6359a477c4380d7b2d5486113a7c9815001519acad2050342865ecaa8687",
+    "sanitized_bytes": 5867,
+    "method": "final reviewed scope/reconciliation/routing; no private payload"
+  },
+  {
+    "run": ".",
+    "file": "REVIEW_SCOPE.json",
+    "sanitized_sha256": "413bfa7aa7a0082403c2e70fd57f3760baefd3b238ed653dd34f2164ec4f1687",
+    "sanitized_bytes": 3507,
+    "method": "final reviewed scope/reconciliation/routing; no private payload"
+  },
+  {
+    "run": ".",
+    "file": "RECONCILED_ACCEPTANCE.json",
+    "sanitized_sha256": "769717b1791354b766ffbd8a16250c367d350323d1047600ba37b3db4ee455c4",
+    "sanitized_bytes": 180380,
+    "method": "final reviewed scope/reconciliation/routing; no private payload"
+  },
+  {
+    "run": ".",
+    "file": "SOURCE_MATCH.json",
+    "sanitized_sha256": "7ddea4115d60e1ca162c09f3c05b4c263e79ea9db33a54d6c72ea4e489b197a1",
+    "sanitized_bytes": 956,
+    "method": "final reviewed scope/reconciliation/routing; no private payload"
+  }
+]

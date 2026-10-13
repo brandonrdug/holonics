@@ -37,7 +37,7 @@ fn same_change_shape(a: &EndChange, b: &EndChange) -> bool {
 /// A warm/cached solve can have a different start/step receipt while executing the SAME matrix.
 /// The source lift may change pair quadrance at exponent zero without changing this operator;
 /// exponent, carry and phase themselves remain fixed in this admitted parameter/frame chart.
-fn same_executed_coefficients(a: &Operands, b: &Operands) -> Result<bool, HnnError> {
+pub(super) fn same_executed_coefficients(a: &Operands, b: &Operands) -> Result<bool, HnnError> {
     if a.step() != b.step()
         || a.lattice() != b.lattice()
         || a.surfaces() != b.surfaces()

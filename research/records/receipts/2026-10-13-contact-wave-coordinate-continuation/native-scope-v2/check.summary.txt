@@ -1,0 +1,11 @@
+Sanitized structural excerpt; all component/feature/code/phase/trace/input rows omitted.
+Original full-log SHA256 b27abe94779ac00c17f4df016fc7bed790837dd54e88129b6cc4ee85c1c6f5ca; bytes 12803.
+stage ["cargo", "test", "-p", "holonics", "--lib", "prospective_recorded_origin", "--", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 41.45s
+running 1 test
+test hnn::physical::contact::recorded_contact_tests::prospective_recorded_origin_preserves_nonzero_canonical_rate_and_pairs_an_independent_local_return ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1475 filtered out; finished in 0.23s
+stage ["cargo", "test", "-p", "holonics", "--test", "recorded_input", "--", "--test-threads=4"]
+error[E0599]: no method named `is_positive` found for reference `&num_rational::Ratio<BigInt>` in the current scope
+error[E0599]: no method named `is_positive` found for reference `&num_rational::Ratio<BigInt>` in the current scope
+error: could not compile `holonics` (test "recorded_input") due to 2 previous errors

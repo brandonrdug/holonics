@@ -88,6 +88,23 @@ fn the_forward_word_reads_its_epochs_and_releases_its_change() {
         assert!(word.balances().unwrap().iter().all(|balance| balance.closes()));
         let before_last = word.balances().unwrap()[2].after.clone();
         assert!(matches!(word.tick(), Err(HnnError::WordEnded { ticks: 4 })));
+        let largest_decoder = word.operands().contacts().iter()
+            .flat_map(|c| c.wave_scales(word.operands().step()))
+            .fold(integer(1), |a,b| a.max(b));
+        if let Some(lattice) = field.word_lattice() {
+            let q = lattice.transient().unit();
+            let inside = |r: &Rat, cell: &Rat| r >= &(-cell/integer(2)) && r < &(cell/integer(2));
+            assert!(word.wave_remainders().all(|r| inside(r,&q)));
+            assert!(word.operands().resonators().iter().all(Option::is_none),
+                "this wave/contact fixture has no loaded port; loaded cells are independently declared");
+            for ((rho, states), c) in word.solve_remainders().iter()
+                .zip(word.state_remainders()).zip(word.operands().contacts()) {
+                let [z,u,w] = c.wave_scales(word.operands().step());
+                assert!(rho.iter().all(|r| inside(r,&(&z*&q))));
+                assert!(states[0].iter().all(|r| inside(r,&(&u*&q))));
+                assert!(states[1].iter().all(|r| inside(r,&(&w*&q))));
+            }
+        }
         let released = word.release().unwrap();
         assert_eq!(
             released.power,
@@ -99,7 +116,7 @@ fn the_forward_word_reads_its_epochs_and_releases_its_change() {
         match field.word_lattice() {
             Some(lattice) => {
                 assert!(released.remainders.entries > 0);
-                assert!(released.remainders.largest <= lattice.transient().unit() / integer(2));
+                assert!(released.remainders.largest <= largest_decoder * lattice.transient().unit() / integer(2));
                 assert_eq!(released.charts.len(), 5, "three rings and two contacts");
                 assert!(
                     released
@@ -187,6 +204,7 @@ fn a_carried_change_crosses_the_next_openings_references() {
         conductances: vec![r(2, 1), r(1, 4)],
         momenta: vec![momentum.clone(), momentum.clone()],
         resonator_momenta: vec![Some(momentum.clone()), None],
+        contact_feedback: None,
     };
     // Contact 0 keeps its storage; contact 1 accretes F ⪰ 0.
     let accreted = matrix(vec![vec![r(1, 1), r(1, 3)], vec![r(1, 3), r(1, 9)]]);
