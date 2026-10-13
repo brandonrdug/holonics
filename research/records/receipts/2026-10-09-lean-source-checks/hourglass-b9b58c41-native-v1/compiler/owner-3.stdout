@@ -1,0 +1,117 @@
+{"exact_Lean_argv": ["TOOLCHAIN_HOME/.local/lib/lean-4.33.0/bin/lean", "-o", "WORKSPACE/.local/hourglass-focused-native-20261009/objects/HolonicsResearch/Objects/RatioRiccati.olean", "WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Objects/RatioRiccati.lean"], "effective_LEAN_PATH": "WORKSPACE/.local/hourglass-focused-native-20261009/objects:WORKSPACE/lean/.lake/packages/MD4Lean/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/BibtexQuery/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/UnicodeBasic/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/Cli/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/leansqlite/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/batteries/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/Qq/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/aesop/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/importGraph/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/plausible/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/doc-gen4/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/mathlib/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/cslib/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/physlib/.lake/build/lib/lean:TOOLCHAIN_HOME/.local/lib/lean-4.33.0/lib/lean", "static_checked_package_environment": true, "whole_owner_source": "WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Objects/RatioRiccati.lean"}
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Objects/RatioRiccati.lean:138:17: warning: Unused tactic linter: `ring` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Objects/RatioRiccati.lean:138:17: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Objects/RatioRiccati.lean:164:13: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Objects/RatioRiccati.lean:195:13: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Objects/RatioRiccati.lean:247:6: warning: Unused tactic linter: `(by_cases h0 : r.den = 0 <;> simp [h0, hu])` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Objects/RatioRiccati.lean:247:6: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Objects/RatioRiccati.lean:345:2: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Objects/RatioRiccati.lean:447:76: warning: Unused tactic linter: `ring` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Objects/RatioRiccati.lean:447:76: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Objects/RatioRiccati.lean:474:76: warning: Unused tactic linter: `ring` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Objects/RatioRiccati.lean:474:76: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Objects/RatioRiccati.lean:480:52: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Objects/RatioRiccati.lean:550:54: error: unsolved goals
+K : Type u_1
+inst✝ : Field K
+a b c h x : K
+hq : 1 - h * (a * x) ≠ 0
+⊢ -x + x * h * b * (1 - x * h * a)⁻¹ + x * (1 - x * h * a)⁻¹ + h * c * (1 - x * h * a)⁻¹ =
+    x * h * b * (1 - x * h * a)⁻¹ + x ^ 2 * h * a * (1 - x * h * a)⁻¹ + h * c * (1 - x * h * a)⁻¹
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Objects/RatioRiccati.lean:583:6: warning: Unused tactic linter: `ring1` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Objects/RatioRiccati.lean:584:6: warning: Unused tactic linter: `(field_simp; ring1)` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Objects/RatioRiccati.lean:583:6: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Objects/RatioRiccati.lean:584:6: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Objects/RatioRiccati.lean:595:71: warning: Unused tactic linter: `ring` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Objects/RatioRiccati.lean:595:71: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+'Holonics.Objects.RatioRiccati.bracket_liftedVelocity' depends on axioms: [propext, Quot.sound]
+'Holonics.Objects.RatioRiccati.riccatiField_affineFace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.liftedVelocity_scale' depends on axioms: [propext, Quot.sound]
+'Holonics.Objects.RatioRiccati.hasDerivAt_div_riccati' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.hasDerivAt_affineFace_riccati' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.hasDerivAt_reciprocal_riccati' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.hasDerivAt_reciprocal_pinch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.chart_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.affineFace_pinch' depends on axioms: [propext, Quot.sound]
+'Holonics.Objects.RatioRiccati.pinch_velocity' depends on axioms: [propext, Quot.sound]
+'Holonics.Objects.RatioRiccati.affineFace_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.pinch_reads_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.logFibre_empty_at_pinch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.hasDerivAt_bracket_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.eq_mul_exp_of_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.bracket_lift_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.ne_zero_of_bracket_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.hasDerivAt_pole_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.hasDerivAt_pole_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.pole_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.shear_passage' depends on axioms: [propext, Quot.sound]
+'Holonics.Objects.RatioRiccati.shear_passage_face' depends on axioms: [propext, Quot.sound]
+'Holonics.Objects.RatioRiccati.liftMatrix_trace_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.liftMatrix_eq_traceFree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.riccati_discriminant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.riccati_parabolic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.liftMatrix_pole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.one_add_smul_pole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.det_one_add_smul_pole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.pole_passage_group' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.eulerPassage_num' depends on axioms: [propext, Quot.sound]
+'Holonics.Objects.RatioRiccati.eulerPassage_den' depends on axioms: [propext, Quot.sound]
+'Holonics.Objects.RatioRiccati.affineFace_eulerPassage_point' depends on axioms: [propext, Quot.sound]
+'Holonics.Objects.RatioRiccati.eulerPassage_face_sub' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Objects.RatioRiccati.eulerPassage_bracket' depends on axioms: [propext, Quot.sound]
+'Holonics.Objects.RatioRiccati.hasDerivAt_eulerPassage_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.riccatiMatrix_eq_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.riccatiPassage_eq_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.eulerPassage_bracket_riccatiMatrix_det' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Objects.RatioRiccati.hasDerivAt_riccatiPassage' depends on axioms: [propext, Classical.choice, Quot.sound]

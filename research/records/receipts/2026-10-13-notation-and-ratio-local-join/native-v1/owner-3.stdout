@@ -1,0 +1,15 @@
+'Holonics.Physics.Fluid.Singularity.generator_discriminant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Physics.Fluid.Singularity.flowKind_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Physics.Fluid.Singularity.cayley_flowKind' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Physics.Fluid.Singularity.pair_kind_boost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Physics.Fluid.Singularity.pair_kind_rotation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Physics.Fluid.Singularity.pair_kind_loxodromic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Physics.Fluid.Singularity.doublet_null' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Physics.Fluid.Singularity.sourceSink_is_boost_site' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Physics.Fluid.Singularity.vortexPair_is_rotation_site' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Physics.Fluid.Singularity.circulation_flux_jump' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Physics.Fluid.Singularity.principal_mem_logFibre' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Physics.Fluid.Singularity.logRatio_is_clock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Physics.Fluid.Singularity.logRatio_moving_sites' depends on axioms: [propext, Classical.choice, Quot.sound]

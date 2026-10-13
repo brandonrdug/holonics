@@ -1,0 +1,198 @@
+{"exact_Lean_argv": ["TOOLCHAIN_HOME/.local/lib/lean-4.33.0/bin/lean", "-o", "WORKSPACE/.local/hourglass-focused-native-20261009/objects/HolonicsResearch/Geometry/KasnerShear.olean", "WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Geometry/KasnerShear.lean"], "effective_LEAN_PATH": "WORKSPACE/.local/hourglass-focused-native-20261009/objects:WORKSPACE/lean/.lake/packages/MD4Lean/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/BibtexQuery/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/UnicodeBasic/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/Cli/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/leansqlite/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/batteries/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/Qq/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/aesop/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/importGraph/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/plausible/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/doc-gen4/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/mathlib/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/cslib/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/physlib/.lake/build/lib/lean:TOOLCHAIN_HOME/.local/lib/lean-4.33.0/lib/lean", "static_checked_package_environment": true, "whole_owner_source": "WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Geometry/KasnerShear.lean"}
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Geometry/KasnerShear.lean:78:15: error: `ring_nf` made no progress on the goal
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Geometry/KasnerShear.lean:88:2: error: `ring_nf` made no progress on the goal
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Geometry/KasnerShear.lean:123:97: error: unsolved goals
+case left
+K : Type u_1
+inst✝¹ : Field K
+inst✝ : CharZero K
+u : K
+hd : u ^ 2 + u + 1 ≠ 0
+⊢ u * (1 + u + u ^ 2)⁻¹ + u ^ 2 * (1 + u + u ^ 2)⁻¹ + (1 + u + u ^ 2)⁻¹ = 1
+
+case right
+K : Type u_1
+inst✝¹ : Field K
+inst✝ : CharZero K
+u : K
+hd : u ^ 2 + u + 1 ≠ 0
+⊢ u * (1 + u * 2 + u ^ 2 * 3 + u ^ 3 * 2 + u ^ 4)⁻¹ * 2 + u ^ 2 * (1 + u * 2 + u ^ 2 * 3 + u ^ 3 * 2 + u ^ 4)⁻¹ * 3 +
+          u ^ 3 * (1 + u * 2 + u ^ 2 * 3 + u ^ 3 * 2 + u ^ 4)⁻¹ * 2 +
+        u ^ 4 * (1 + u * 2 + u ^ 2 * 3 + u ^ 3 * 2 + u ^ 4)⁻¹ +
+      (1 + u * 2 + u ^ 2 * 3 + u ^ 3 * 2 + u ^ 4)⁻¹ =
+    1
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Geometry/KasnerShear.lean:137:0: warning: automatically included section variable(s) unused in theorem `Holonics.Geometry.KasnerShear.kasner_vandermonde`:
+  [CharZero K]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [CharZero K] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Geometry/KasnerShear.lean:137:36: warning: Variable name `hd` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hd
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Geometry/KasnerShear.lean:142:13: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Geometry/KasnerShear.lean:148:96: error: unsolved goals
+K : Type u_1
+inst✝¹ : Field K
+inst✝ : CharZero K
+u : K
+hd : u ^ 2 + u + 1 ≠ 0
+⊢ -81 - u * (1 + u + u ^ 2)⁻¹ * 162 + u * (1 + u + u ^ 2)⁻¹ ^ 2 * 486 - u ^ 2 * (1 + u + u ^ 2)⁻¹ * 162 +
+                                        u ^ 2 * (1 + u + u ^ 2)⁻¹ ^ 2 * 729 +
+                                      u ^ 2 * (1 + u + u ^ 2)⁻¹ ^ 3 * 1458 -
+                                    u ^ 2 * (1 + u + u ^ 2)⁻¹ ^ 4 * 4374 +
+                                  u ^ 3 * (1 + u + u ^ 2)⁻¹ ^ 2 * 486 +
+                                u ^ 3 * (1 + u + u ^ 2)⁻¹ ^ 3 * 2916 -
+                              u ^ 3 * (1 + u + u ^ 2)⁻¹ ^ 4 * 13122 +
+                            u ^ 4 * (1 + u + u ^ 2)⁻¹ ^ 2 * 243 +
+                          u ^ 4 * (1 + u + u ^ 2)⁻¹ ^ 3 * 1458 -
+                        u ^ 4 * (1 + u + u ^ 2)⁻¹ ^ 4 * 17496 +
+                      u ^ 4 * (1 + u + u ^ 2)⁻¹ ^ 6 * 19683 -
+                    u ^ 5 * (1 + u + u ^ 2)⁻¹ ^ 4 * 13122 +
+                  u ^ 5 * (1 + u + u ^ 2)⁻¹ ^ 6 * 78732 -
+                u ^ 6 * (1 + u + u ^ 2)⁻¹ ^ 4 * 4374 +
+              u ^ 6 * (1 + u + u ^ 2)⁻¹ ^ 6 * 118098 +
+            u ^ 7 * (1 + u + u ^ 2)⁻¹ ^ 6 * 78732 +
+          u ^ 8 * (1 + u + u ^ 2)⁻¹ ^ 6 * 19683 -
+        (1 + u + u ^ 2)⁻¹ * 162 +
+      (1 + u + u ^ 2)⁻¹ ^ 2 * 243 =
+    -(u ^ 2 *
+                          (1 + u * 6 + u ^ 2 * 21 + u ^ 3 * 50 + u ^ 4 * 90 + u ^ 5 * 126 + u ^ 6 * 141 + u ^ 7 * 126 +
+                                      u ^ 8 * 90 +
+                                    u ^ 9 * 50 +
+                                  u ^ 10 * 21 +
+                                u ^ 11 * 6 +
+                              u ^ 12)⁻¹ *
+                        2916) -
+                    u ^ 3 *
+                        (1 + u * 6 + u ^ 2 * 21 + u ^ 3 * 50 + u ^ 4 * 90 + u ^ 5 * 126 + u ^ 6 * 141 + u ^ 7 * 126 +
+                                    u ^ 8 * 90 +
+                                  u ^ 9 * 50 +
+                                u ^ 10 * 21 +
+                              u ^ 11 * 6 +
+                            u ^ 12)⁻¹ *
+                      14580 -
+                  u ^ 4 *
+                      (1 + u * 6 + u ^ 2 * 21 + u ^ 3 * 50 + u ^ 4 * 90 + u ^ 5 * 126 + u ^ 6 * 141 + u ^ 7 * 126 +
+                                  u ^ 8 * 90 +
+                                u ^ 9 * 50 +
+                              u ^ 10 * 21 +
+                            u ^ 11 * 6 +
+                          u ^ 12)⁻¹ *
+                    18225 +
+                u ^ 5 *
+                    (1 + u * 6 + u ^ 2 * 21 + u ^ 3 * 50 + u ^ 4 * 90 + u ^ 5 * 126 + u ^ 6 * 141 + u ^ 7 * 126 +
+                                u ^ 8 * 90 +
+                              u ^ 9 * 50 +
+                            u ^ 10 * 21 +
+                          u ^ 11 * 6 +
+                        u ^ 12)⁻¹ *
+                  14580 +
+              u ^ 6 *
+                  (1 + u * 6 + u ^ 2 * 21 + u ^ 3 * 50 + u ^ 4 * 90 + u ^ 5 * 126 + u ^ 6 * 141 + u ^ 7 * 126 +
+                              u ^ 8 * 90 +
+                            u ^ 9 * 50 +
+                          u ^ 10 * 21 +
+                        u ^ 11 * 6 +
+                      u ^ 12)⁻¹ *
+                42282 +
+            u ^ 7 *
+                (1 + u * 6 + u ^ 2 * 21 + u ^ 3 * 50 + u ^ 4 * 90 + u ^ 5 * 126 + u ^ 6 * 141 + u ^ 7 * 126 +
+                            u ^ 8 * 90 +
+                          u ^ 9 * 50 +
+                        u ^ 10 * 21 +
+                      u ^ 11 * 6 +
+                    u ^ 12)⁻¹ *
+              14580 -
+          u ^ 8 *
+              (1 + u * 6 + u ^ 2 * 21 + u ^ 3 * 50 + u ^ 4 * 90 + u ^ 5 * 126 + u ^ 6 * 141 + u ^ 7 * 126 + u ^ 8 * 90 +
+                        u ^ 9 * 50 +
+                      u ^ 10 * 21 +
+                    u ^ 11 * 6 +
+                  u ^ 12)⁻¹ *
+            18225 -
+        u ^ 9 *
+            (1 + u * 6 + u ^ 2 * 21 + u ^ 3 * 50 + u ^ 4 * 90 + u ^ 5 * 126 + u ^ 6 * 141 + u ^ 7 * 126 + u ^ 8 * 90 +
+                      u ^ 9 * 50 +
+                    u ^ 10 * 21 +
+                  u ^ 11 * 6 +
+                u ^ 12)⁻¹ *
+          14580 -
+      u ^ 10 *
+          (1 + u * 6 + u ^ 2 * 21 + u ^ 3 * 50 + u ^ 4 * 90 + u ^ 5 * 126 + u ^ 6 * 141 + u ^ 7 * 126 + u ^ 8 * 90 +
+                    u ^ 9 * 50 +
+                  u ^ 10 * 21 +
+                u ^ 11 * 6 +
+              u ^ 12)⁻¹ *
+        2916
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Geometry/KasnerShear.lean:154:0: warning: automatically included section variable(s) unused in theorem `Holonics.Geometry.KasnerShear.kasner_inv`:
+  [CharZero K]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [CharZero K] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Geometry/KasnerShear.lean:158:15: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+WORKSPACE/.local/wt/ratio-riccati-20261009/lean/HolonicsResearch/Geometry/KasnerShear.lean:176:57: error: unsolved goals
+K : Type u_1
+inst✝¹ : Field K
+inst✝ : CharZero K
+u : K
+h0 : u ≠ 0
+h1 : u + 1 ≠ 0
+hd : u ^ 2 + u + 1 ≠ 0
+h0' : -u ≠ 0
+h1' : 1 - -u ≠ 0
+h1'' : 1 + u ≠ 0
+⊢ 20736 + u * 62208 - u * (1 + u + u ^ 2)⁻¹ * 82944 + u ^ 2 * 124416 - u ^ 2 * (1 + u + u ^ 2)⁻¹ * 207360 +
+                                            u ^ 2 * (1 + u + u ^ 2)⁻¹ ^ 3 * 186624 +
+                                          u ^ 3 * 145152 -
+                                        u ^ 3 * (1 + u + u ^ 2)⁻¹ * 331776 +
+                                      u ^ 3 * (1 + u + u ^ 2)⁻¹ ^ 3 * 933120 +
+                                    u ^ 4 * 124416 -
+                                  u ^ 4 * (1 + u + u ^ 2)⁻¹ * 393984 +
+                                u ^ 4 * (1 + u + u ^ 2)⁻¹ ^ 3 * 2426112 +
+                              u ^ 5 * 62208 -
+                            u ^ 5 * (1 + u + u ^ 2)⁻¹ * 331776 +
+                          u ^ 5 * (1 + u + u ^ 2)⁻¹ ^ 3 * 4105728 +
+                        u ^ 6 * 20736 -
+                      u ^ 6 * (1 + u + u ^ 2)⁻¹ * 207360 +
+                    u ^ 6 * (1 + u + u ^ 2)⁻¹ ^ 3 * 4852224 -
+                  u ^ 7 * (1 + u + u ^ 2)⁻¹ * 82944 +
+                u ^ 7 * (1 + u + u ^ 2)⁻¹ ^ 3 * 4105728 -
+              u ^ 8 * (1 + u + u ^ 2)⁻¹ * 20736 +
+            u ^ 8 * (1 + u + u ^ 2)⁻¹ ^ 3 * 2426112 +
+          u ^ 9 * (1 + u + u ^ 2)⁻¹ ^ 3 * 933120 +
+        u ^ 10 * (1 + u + u ^ 2)⁻¹ ^ 3 * 186624 -
+      (1 + u + u ^ 2)⁻¹ * 20736 =
+    u ^ 2 * 186624 + u ^ 3 * 373248 + u ^ 4 * 186624

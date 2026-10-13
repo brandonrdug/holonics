@@ -1,0 +1,412 @@
+{
+  "status": "source_or_import_failure",
+  "config_sha256": "d4f7c2157dadd52f696722bfea5871e72b26f19313302ca16bd8044ad063c3d0",
+  "stages": [
+    {
+      "label": "owner-1",
+      "argv": [
+        "TOOLCHAIN_HOME/.local/lib/lean-4.33.0/bin/lean",
+        "-j1",
+        "-o",
+        "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Foundation/HigherDifferenceTransport.olean",
+        "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/source/lean/Holonics/Foundation/HigherDifferenceTransport.lean"
+      ],
+      "exit_code": 0,
+      "wall_ns": 11129235270,
+      "passed": true,
+      "axioms": {
+        "Holonics.HigherDifferenceTransport.differenceWord_mul_eq_ledgerSum": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.HigherDifferenceTransport.localReciprocal_recurrence": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.HigherDifferenceTransport.differenceWord_eq_of_perm": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.HigherDifferenceTransport.NoncommutingControl.no_interchange_receipt": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.HigherDifferenceTransport.differenceWord_rebase": [
+          "Quot.sound"
+        ],
+        "Holonics.HigherDifferenceTransport.quadraticReciprocal_sixthDifference_recurrence": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.HigherDifferenceTransport.threeAxisSecondOrderAllocation_card": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "unexpected_axioms": {},
+      "missing_selectors": [],
+      "stdout": {
+        "path": "owner-1.stdout",
+        "bytes": 919,
+        "sha256": "a219356a2945d63828f183f956f7a13feff2f4b0bc68e52f86a4a674622cc260"
+      },
+      "stderr": {
+        "path": "owner-1.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "owner-2",
+      "argv": [
+        "TOOLCHAIN_HOME/.local/lib/lean-4.33.0/bin/lean",
+        "-j1",
+        "-o",
+        "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Foundation/SongPassage.olean",
+        "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/source/lean/HolonicsResearch/Foundation/SongPassage.lean"
+      ],
+      "exit_code": 0,
+      "wall_ns": 2791574289,
+      "passed": true,
+      "axioms": {
+        "Holonics.SongPassage.Song.face_eq_sum_parts": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.SongPassage.Song.value_mem_hull": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.SongPassage.join_between": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.SongPassage.move_det": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.SongPassage.Song.linear_part": [
+          "propext"
+        ],
+        "Holonics.SongPassage.Song.hand_seq": [
+          "propext"
+        ],
+        "Holonics.SongPassage.Song.hand_frame": [
+          "propext"
+        ],
+        "Holonics.SongPassage.linear_part_rotate": [
+          "propext",
+          "Quot.sound"
+        ]
+      },
+      "unexpected_axioms": {},
+      "missing_selectors": [],
+      "stdout": {
+        "path": "owner-2.stdout",
+        "bytes": 661,
+        "sha256": "cae8a8e39ad995f93366066e7910e4ed21052f3c62533663b555fdbd23311d03"
+      },
+      "stderr": {
+        "path": "owner-2.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "owner-3",
+      "argv": [
+        "TOOLCHAIN_HOME/.local/lib/lean-4.33.0/bin/lean",
+        "-j1",
+        "-o",
+        "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Physics/Fluid/Singularity.olean",
+        "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/source/lean/Holonics/Physics/Fluid/Singularity.lean"
+      ],
+      "exit_code": 0,
+      "wall_ns": 4043962553,
+      "passed": true,
+      "axioms": {
+        "Holonics.Physics.Fluid.Singularity.generator_discriminant": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.Singularity.flowKind_eq": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.Singularity.cayley_flowKind": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.Singularity.pair_kind_boost": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.Singularity.pair_kind_rotation": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.Singularity.pair_kind_loxodromic": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.Singularity.doublet_null": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.Singularity.sourceSink_is_boost_site": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.Singularity.vortexPair_is_rotation_site": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.Singularity.circulation_flux_jump": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.Singularity.principal_mem_logFibre": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.Singularity.logRatio_is_clock": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.Singularity.logRatio_moving_sites": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "unexpected_axioms": {},
+      "missing_selectors": [],
+      "stdout": {
+        "path": "owner-3.stdout",
+        "bytes": 1508,
+        "sha256": "af78544f9c1bd32d65a4d9f37acb4fbd7d29bce94cfdaeb97ef38f491c44fa7b"
+      },
+      "stderr": {
+        "path": "owner-3.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "owner-4",
+      "argv": [
+        "TOOLCHAIN_HOME/.local/lib/lean-4.33.0/bin/lean",
+        "-j1",
+        "-o",
+        "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesReciprocalDifferenceRecurrence.olean",
+        "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/source/lean/HolonicsResearch/Fluid/NavierStokesReciprocalDifferenceRecurrence.lean"
+      ],
+      "exit_code": 0,
+      "wall_ns": 4413769618,
+      "passed": true,
+      "axioms": {
+        "Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.hodgeReciprocalPath_sixthDifference_recurrence": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.hodgeReciprocal_secondEachAxis_localRecurrence": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.hodgeReciprocal_secondEachAxis_permutationInvariant": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.frequencySquared_crossDifference_eq_zero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.frequencySquared_sameAxis_thirdDifference_eq_zero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "unexpected_axioms": {},
+      "missing_selectors": [],
+      "stdout": {
+        "path": "owner-4.stdout",
+        "bytes": 842,
+        "sha256": "fcda488477e0672296274eaa3624f5891d5a611d312b599279844e48b701744c"
+      },
+      "stderr": {
+        "path": "owner-4.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "owner-5",
+      "argv": [
+        "TOOLCHAIN_HOME/.local/lib/lean-4.33.0/bin/lean",
+        "-j1",
+        "-o",
+        "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesThreeAxisHodgeProductMass.olean",
+        "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/source/lean/HolonicsResearch/Fluid/NavierStokesThreeAxisHodgeProductMass.lean"
+      ],
+      "exit_code": 0,
+      "wall_ns": 3739957888,
+      "passed": true,
+      "axioms": {
+        "Holonics.Fluid.NavierStokesThreeAxisHodgeProductMass.threeAxisMixedForwardDifference_two_two_two_mul_eq_allocationReturn": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Fluid.NavierStokesThreeAxisHodgeProductMass.threeAxisHodgeAllocation_face_card": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Fluid.NavierStokesThreeAxisHodgeProductMass.hodgeJacobianRatioNumerator_threeDifferences_eq_zero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Fluid.NavierStokesThreeAxisHodgeProductMass.norm_hodgeJacobianMultiplierEntry_threeAxisMixedForwardDifference_two_two_two_le": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "unexpected_axioms": {},
+      "missing_selectors": [],
+      "stdout": {
+        "path": "owner-5.stdout",
+        "bytes": 701,
+        "sha256": "d3075c92b15e39c079337ef74546e95bb5bc742551b755415ebfae14d4fc5f27"
+      },
+      "stderr": {
+        "path": "owner-5.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "notation-importer",
+      "argv": [
+        "TOOLCHAIN_HOME/.local/lib/lean-4.33.0/bin/lean",
+        "-j1",
+        "-o",
+        "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/notation-importer.olean",
+        "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/NotationImporter.lean"
+      ],
+      "exit_code": 1,
+      "wall_ns": 24099160,
+      "passed": false,
+      "axioms": {},
+      "unexpected_axioms": {},
+      "missing_selectors": [
+        "Holonics.HigherDifferenceTransport.threeAxisSecondOrderAllocation_card",
+        "Holonics.Physics.Fluid.Singularity.logRatio_moving_sites",
+        "Holonics.SongPassage.Song.face_eq_sum_parts",
+        "Holonics.SongPassage.Song.value_mem_hull",
+        "Holonics.SongPassage.join_between",
+        "Holonics.SongPassage.move_det",
+        "Holonics.SongPassage.Song.linear_part",
+        "Holonics.SongPassage.Song.hand_seq",
+        "Holonics.SongPassage.Song.hand_frame",
+        "Holonics.SongPassage.linear_part_rotate"
+      ],
+      "stdout": {
+        "path": "notation-importer.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "notation-importer.stderr",
+        "bytes": 288,
+        "sha256": "bfd834308770335071e66b974d991d8e24b8dde885028532ed4553b3f13c5437"
+      }
+    }
+  ],
+  "lease": {
+    "device": 54,
+    "inode": 55954599
+  },
+  "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/holonics-notation-focused-01a130ac-v1.service",
+  "before": {
+    "memory.peak": 10850304,
+    "memory.max": 8589934592,
+    "memory.swap.max": 0,
+    "memory.events": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0,
+      "sock_throttled": 0
+    },
+    "cpu.stat": {
+      "usage_usec": 24425,
+      "user_usec": 18377,
+      "system_usec": 6048,
+      "nice_usec": 0,
+      "core_sched.force_idle_usec": 0,
+      "nr_periods": 0,
+      "nr_throttled": 0,
+      "throttled_usec": 0,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    }
+  },
+  "started_utc": "2026-10-13T04:48:33.063827+00:00",
+  "owned_child_quiescent": true,
+  "source_unchanged_after": true,
+  "wall_ns": 26149658787,
+  "completed_utc": "2026-10-13T04:48:59.211259+00:00",
+  "after": {
+    "memory.peak": 4957941760,
+    "memory.max": 8589934592,
+    "memory.swap.max": 0,
+    "memory.events": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0,
+      "sock_throttled": 0
+    },
+    "cpu.stat": {
+      "usage_usec": 19715432,
+      "user_usec": 15871577,
+      "system_usec": 3843855,
+      "nice_usec": 0,
+      "core_sched.force_idle_usec": 0,
+      "nr_periods": 262,
+      "nr_throttled": 20,
+      "throttled_usec": 15176,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    }
+  },
+  "lease_released": true
+}

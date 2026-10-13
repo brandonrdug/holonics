@@ -1,0 +1,237 @@
+{
+  "status": "source_or_import_failure",
+  "config_sha256": "40ab18cafa76c5432f2402a36b1e6f4f310183e450a7377c165e3fd2b33883d9",
+  "stages": [
+    {
+      "label": "notation-importer",
+      "argv": [
+        "TOOLCHAIN_HOME/.local/lib/lean-4.33.0/bin/lean",
+        "-j1",
+        "-o",
+        "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v2/notation-importer.olean",
+        "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/source/lean/NotationImporter.lean"
+      ],
+      "exit_code": 0,
+      "wall_ns": 7855614850,
+      "passed": true,
+      "axioms": {
+        "Holonics.HigherDifferenceTransport.threeAxisSecondOrderAllocation_card": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Physics.Fluid.Singularity.logRatio_moving_sites": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.SongPassage.Song.face_eq_sum_parts": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.SongPassage.Song.value_mem_hull": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.SongPassage.join_between": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.SongPassage.move_det": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.SongPassage.Song.linear_part": [
+          "propext"
+        ],
+        "Holonics.SongPassage.Song.hand_seq": [
+          "propext"
+        ],
+        "Holonics.SongPassage.Song.hand_frame": [
+          "propext"
+        ],
+        "Holonics.SongPassage.linear_part_rotate": [
+          "propext",
+          "Quot.sound"
+        ]
+      },
+      "unexpected_axioms": {},
+      "missing_selectors": [],
+      "stdout": {
+        "path": "notation-importer.stdout",
+        "bytes": 913,
+        "sha256": "3f17e8da459c0bfb96da4b29e11b604e47d71e8414912feb3715deb3c7f48c11"
+      },
+      "stderr": {
+        "path": "notation-importer.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "current-join-importer",
+      "argv": [
+        "TOOLCHAIN_HOME/.local/lib/lean-4.33.0/bin/lean",
+        "-j1",
+        "-o",
+        "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v2/current-join-importer.olean",
+        "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/source/lean/CurrentJoinImporter.lean"
+      ],
+      "exit_code": 1,
+      "wall_ns": 966569278,
+      "passed": false,
+      "axioms": {},
+      "unexpected_axioms": {},
+      "missing_selectors": [
+        "Holonics.Geometry.KasnerShear.kasner_LRS_taub",
+        "Holonics.Geometry.KasnerShear.kasner_circle",
+        "Holonics.Geometry.KasnerShear.kasner_discriminant",
+        "Holonics.Geometry.KasnerShear.kasner_inv",
+        "Holonics.Geometry.KasnerShear.kasner_legendreJ",
+        "Holonics.Geometry.KasnerShear.kasner_reflect",
+        "Holonics.Geometry.KasnerShear.kasner_shear_Q",
+        "Holonics.Geometry.KasnerShear.kasner_vandermonde",
+        "Holonics.Geometry.KasnerShear.pole_hasDerivAt",
+        "Holonics.Geometry.KasnerShear.pole_rescaled_face",
+        "Holonics.Geometry.KasnerShear.reDiscriminant_hasDerivAt",
+        "Holonics.Geometry.KasnerShear.re_repeated_branch",
+        "Holonics.Geometry.KasnerShear.re_weierstrass",
+        "Holonics.Objects.RatioRiccati.affineFace_eulerPassage_point",
+        "Holonics.Objects.RatioRiccati.affineFace_pinch",
+        "Holonics.Objects.RatioRiccati.affineFace_scale",
+        "Holonics.Objects.RatioRiccati.bracket_lift_exp",
+        "Holonics.Objects.RatioRiccati.bracket_liftedVelocity",
+        "Holonics.Objects.RatioRiccati.chart_cover",
+        "Holonics.Objects.RatioRiccati.det_one_add_smul_pole",
+        "Holonics.Objects.RatioRiccati.eq_mul_exp_of_hasDerivAt",
+        "Holonics.Objects.RatioRiccati.eulerPassage_bracket",
+        "Holonics.Objects.RatioRiccati.eulerPassage_bracket_riccatiMatrix_det",
+        "Holonics.Objects.RatioRiccati.eulerPassage_den",
+        "Holonics.Objects.RatioRiccati.eulerPassage_face_sub",
+        "Holonics.Objects.RatioRiccati.eulerPassage_num",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_affineFace_riccati",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_bracket_lift",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_div_riccati",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_eulerPassage_face",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_pole_face",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_pole_pair",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_reciprocal_pinch",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_reciprocal_riccati",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_riccatiPassage",
+        "Holonics.Objects.RatioRiccati.liftMatrix_eq_traceFree",
+        "Holonics.Objects.RatioRiccati.liftMatrix_pole",
+        "Holonics.Objects.RatioRiccati.liftMatrix_trace_det",
+        "Holonics.Objects.RatioRiccati.liftedVelocity_scale",
+        "Holonics.Objects.RatioRiccati.logFibre_empty_at_pinch",
+        "Holonics.Objects.RatioRiccati.ne_zero_of_bracket_ne_zero",
+        "Holonics.Objects.RatioRiccati.one_add_smul_pole",
+        "Holonics.Objects.RatioRiccati.pinch_reads_scale",
+        "Holonics.Objects.RatioRiccati.pinch_velocity",
+        "Holonics.Objects.RatioRiccati.pole_passage_group",
+        "Holonics.Objects.RatioRiccati.pole_time",
+        "Holonics.Objects.RatioRiccati.riccatiField_affineFace",
+        "Holonics.Objects.RatioRiccati.riccatiMatrix_eq_lift",
+        "Holonics.Objects.RatioRiccati.riccatiPassage_eq_face",
+        "Holonics.Objects.RatioRiccati.riccati_discriminant",
+        "Holonics.Objects.RatioRiccati.riccati_parabolic",
+        "Holonics.Objects.RatioRiccati.shear_passage",
+        "Holonics.Objects.RatioRiccati.shear_passage_face",
+        "Holonics.Objects.RatioRiccatiFlow.det_exp_liftMatrix",
+        "Holonics.Objects.RatioRiccatiFlow.exists_global_solution",
+        "Holonics.Objects.RatioRiccatiFlow.flow_ne_zero",
+        "Holonics.Objects.RatioRiccatiFlow.flow_pinch_num_ne_zero",
+        "Holonics.Objects.RatioRiccatiFlow.flow_solves",
+        "Holonics.Objects.RatioRiccatiFlow.flow_zero",
+        "Holonics.Objects.RatioRiccatiFlow.fundamental_zero",
+        "Holonics.Objects.RatioRiccatiFlow.hasDerivAt_flow_face",
+        "Holonics.Objects.RatioRiccatiFlow.hasDerivAt_fundamental",
+        "Holonics.Objects.RatioRiccatiFlow.logFibre_flow_pinch",
+        "Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.hodgeReciprocalPath_sixthDifference_recurrence",
+        "Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.hodgeReciprocal_secondEachAxis_localRecurrence",
+        "Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.hodgeReciprocal_secondEachAxis_permutationInvariant",
+        "Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.frequencySquared_crossDifference_eq_zero",
+        "Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.frequencySquared_sameAxis_thirdDifference_eq_zero",
+        "Holonics.Fluid.NavierStokesThreeAxisHodgeProductMass.threeAxisMixedForwardDifference_two_two_two_mul_eq_allocationReturn",
+        "Holonics.Fluid.NavierStokesThreeAxisHodgeProductMass.threeAxisHodgeAllocation_face_card",
+        "Holonics.Fluid.NavierStokesThreeAxisHodgeProductMass.hodgeJacobianRatioNumerator_threeDifferences_eq_zero",
+        "Holonics.Fluid.NavierStokesThreeAxisHodgeProductMass.norm_hodgeJacobianMultiplierEntry_threeAxisMixedForwardDifference_two_two_two_le"
+      ],
+      "stdout": {
+        "path": "current-join-importer.stdout",
+        "bytes": 378,
+        "sha256": "8d850927364079e0c58132cb6aece63cad8d5ee9b4a9b6a8f4baa61aa143625c"
+      },
+      "stderr": {
+        "path": "current-join-importer.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "lease": {
+    "device": 54,
+    "inode": 55954599
+  },
+  "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/holonics-notation-focused-01a130ac-v2.service",
+  "before": {
+    "memory.peak": 10063872,
+    "memory.max": 8589934592,
+    "memory.swap.max": 0,
+    "memory.events": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0,
+      "sock_throttled": 0
+    },
+    "cpu.stat": {
+      "usage_usec": 24123,
+      "user_usec": 11603,
+      "system_usec": 12519,
+      "nice_usec": 0,
+      "core_sched.force_idle_usec": 0,
+      "nr_periods": 1,
+      "nr_throttled": 0,
+      "throttled_usec": 0,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    }
+  },
+  "started_utc": "2026-10-13T04:59:38.647480+00:00",
+  "owned_child_quiescent": true,
+  "source_unchanged_after": true,
+  "wall_ns": 8848514734,
+  "completed_utc": "2026-10-13T04:59:47.475225+00:00",
+  "after": {
+    "memory.peak": 4720168960,
+    "memory.max": 8589934592,
+    "memory.swap.max": 0,
+    "memory.events": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0,
+      "sock_throttled": 0
+    },
+    "cpu.stat": {
+      "usage_usec": 3618607,
+      "user_usec": 1305158,
+      "system_usec": 2313449,
+      "nice_usec": 0,
+      "core_sched.force_idle_usec": 0,
+      "nr_periods": 89,
+      "nr_throttled": 0,
+      "throttled_usec": 0,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    }
+  },
+  "lease_released": true
+}

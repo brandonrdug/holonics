@@ -1,0 +1,92 @@
+'Holonics.Geometry.KasnerShear.kasner_LRS_taub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Geometry.KasnerShear.kasner_circle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Geometry.KasnerShear.kasner_discriminant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Geometry.KasnerShear.kasner_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Geometry.KasnerShear.kasner_legendreJ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Geometry.KasnerShear.kasner_reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Geometry.KasnerShear.kasner_shear_Q' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Geometry.KasnerShear.kasner_vandermonde' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Geometry.KasnerShear.pole_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Geometry.KasnerShear.pole_rescaled_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Geometry.KasnerShear.reDiscriminant_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Geometry.KasnerShear.re_repeated_branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Geometry.KasnerShear.re_weierstrass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.affineFace_eulerPassage_point' depends on axioms: [propext, Quot.sound]
+'Holonics.Objects.RatioRiccati.affineFace_pinch' depends on axioms: [propext, Quot.sound]
+'Holonics.Objects.RatioRiccati.affineFace_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.bracket_lift_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.bracket_liftedVelocity' depends on axioms: [propext, Quot.sound]
+'Holonics.Objects.RatioRiccati.chart_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.det_one_add_smul_pole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.eq_mul_exp_of_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.eulerPassage_bracket' depends on axioms: [propext, Quot.sound]
+'Holonics.Objects.RatioRiccati.eulerPassage_bracket_riccatiMatrix_det' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Objects.RatioRiccati.eulerPassage_den' depends on axioms: [propext, Quot.sound]
+'Holonics.Objects.RatioRiccati.eulerPassage_face_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.eulerPassage_num' depends on axioms: [propext, Quot.sound]
+'Holonics.Objects.RatioRiccati.hasDerivAt_affineFace_riccati' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.hasDerivAt_bracket_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.hasDerivAt_div_riccati' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.hasDerivAt_eulerPassage_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.hasDerivAt_pole_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.hasDerivAt_pole_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.hasDerivAt_reciprocal_pinch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.hasDerivAt_reciprocal_riccati' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.hasDerivAt_riccatiPassage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.liftMatrix_eq_traceFree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.liftMatrix_pole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.liftMatrix_trace_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.liftedVelocity_scale' depends on axioms: [propext, Quot.sound]
+'Holonics.Objects.RatioRiccati.logFibre_empty_at_pinch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.ne_zero_of_bracket_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.one_add_smul_pole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.pinch_reads_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.pinch_velocity' depends on axioms: [propext, Quot.sound]
+'Holonics.Objects.RatioRiccati.pole_passage_group' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.pole_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.riccatiField_affineFace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.riccatiMatrix_eq_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.riccatiPassage_eq_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.riccati_discriminant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.riccati_parabolic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccati.shear_passage' depends on axioms: [propext, Quot.sound]
+'Holonics.Objects.RatioRiccati.shear_passage_face' depends on axioms: [propext, Quot.sound]
+'Holonics.Objects.RatioRiccatiFlow.det_exp_liftMatrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccatiFlow.exists_global_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccatiFlow.flow_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccatiFlow.flow_pinch_num_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccatiFlow.flow_solves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccatiFlow.flow_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccatiFlow.fundamental_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccatiFlow.hasDerivAt_flow_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccatiFlow.hasDerivAt_fundamental' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Objects.RatioRiccatiFlow.logFibre_flow_pinch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.hodgeReciprocalPath_sixthDifference_recurrence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.hodgeReciprocal_secondEachAxis_localRecurrence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.hodgeReciprocal_secondEachAxis_permutationInvariant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.frequencySquared_crossDifference_eq_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.frequencySquared_sameAxis_thirdDifference_eq_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Fluid.NavierStokesThreeAxisHodgeProductMass.threeAxisMixedForwardDifference_two_two_two_mul_eq_allocationReturn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Fluid.NavierStokesThreeAxisHodgeProductMass.threeAxisHodgeAllocation_face_card' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Fluid.NavierStokesThreeAxisHodgeProductMass.hodgeJacobianRatioNumerator_threeDifferences_eq_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Fluid.NavierStokesThreeAxisHodgeProductMass.norm_hodgeJacobianMultiplierEntry_threeAxisMixedForwardDifference_two_two_two_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

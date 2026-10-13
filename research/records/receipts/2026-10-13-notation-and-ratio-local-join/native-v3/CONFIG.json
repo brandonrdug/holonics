@@ -1,0 +1,1904 @@
+{
+  "main": "2379a68f1cb1a0c5469dbdd5302d4d375f85430d",
+  "source_inputs": [
+    {
+      "path": "lean/Holonics/Compression/Landmark/FixedPoint.lean",
+      "sha256": "6d43de55250e67bc780d6b7a78435ffc169c2774387d9a6ce06d7e853db77f40",
+      "bytes": 29401
+    },
+    {
+      "path": "lean/Holonics/Compression/Landmark/SiteKind.lean",
+      "sha256": "299768dd7adb6a9a3c5deedaee08dffe4118d3b95f878a7594f495e735218ebc",
+      "bytes": 39079
+    },
+    {
+      "path": "lean/Holonics/Computation/HolonicAdjointNormalization.lean",
+      "sha256": "3c73d7d43bfbc1b666eb4c41793208878af11ea09014ba35deefbe0f1cf64610",
+      "bytes": 31510
+    },
+    {
+      "path": "lean/Holonics/Computation/HolonicInformationTheory.lean",
+      "sha256": "c7f1b4e242dcb9f6fba084f6c2c381ee0b0b86436f08f33abd41c83406b14bdb",
+      "bytes": 194
+    },
+    {
+      "path": "lean/Holonics/Coupling/Coupling.lean",
+      "sha256": "df674bbb6ce13a1664ca7af2342f7fe722f072c5354cba9a3a311026166cfba8",
+      "bytes": 8921
+    },
+    {
+      "path": "lean/Holonics/Fluid/NavierStokes.lean",
+      "sha256": "e7455a3002c215a8c25d11031ae2f862ee3d113a42674ebdb24f2a4db4c80991",
+      "bytes": 7565
+    },
+    {
+      "path": "lean/Holonics/Fluid/NavierStokesCurlCommutation.lean",
+      "sha256": "3205063281dc6415b9d9bf0c11d807825bf4665053f9d5973cb09e27a41f7f22",
+      "bytes": 25231
+    },
+    {
+      "path": "lean/Holonics/Fluid/NavierStokesFiniteTime.lean",
+      "sha256": "dfb737b6fd8510405528f14ebc8ee7ae28d2f8f96d22b422e2cf1beb85b6f105",
+      "bytes": 9286
+    },
+    {
+      "path": "lean/Holonics/Fluid/NavierStokesFiniteTimeVorticity.lean",
+      "sha256": "1714eb2aabadde8839cba54e0d84b555a86c92f04ded274489f9a3c564fe6f1f",
+      "bytes": 24917
+    },
+    {
+      "path": "lean/Holonics/Fluid/NavierStokesMaterialPolygon.lean",
+      "sha256": "22fef6996049fbfaf7d39be42da91a596aa1e9e57af80a10496950eb8def7f87",
+      "bytes": 21379
+    },
+    {
+      "path": "lean/Holonics/Fluid/NavierStokesOpenLifespan.lean",
+      "sha256": "78cf424f4ef30bf1bf7ad5ce0f82654b8e271d3578fe225b582fddc0cb182433",
+      "bytes": 18298
+    },
+    {
+      "path": "lean/Holonics/Fluid/NavierStokesPeriodicEnergy.lean",
+      "sha256": "acfd2887307e79e4362b8de107ae437fe588eac938d7079a67aed110869014c8",
+      "bytes": 47189
+    },
+    {
+      "path": "lean/Holonics/Fluid/NavierStokesPeriodicEnstrophy.lean",
+      "sha256": "fca84f9099464039de7a36b54ea7a519df7697096582a1df92ccfeff5019b4f4",
+      "bytes": 45810
+    },
+    {
+      "path": "lean/Holonics/Fluid/NavierStokesPeriodicFlux.lean",
+      "sha256": "76cd3d8015b37490425947e41a5109f6a01ce18ffdf53d845c95c71642716865",
+      "bytes": 8327
+    },
+    {
+      "path": "lean/Holonics/Fluid/NavierStokesTorusFourier.lean",
+      "sha256": "7d01d52c1cc452854e7d0c96adfcf709d43bbc6fa80ed3184c332f32df83a87f",
+      "bytes": 64890
+    },
+    {
+      "path": "lean/Holonics/Fluid/NavierStokesTorusVorticity.lean",
+      "sha256": "7b3be9cd7e909fef3aee9438a249727bf750588e48fda4357235fd502a766373",
+      "bytes": 13430
+    },
+    {
+      "path": "lean/Holonics/Fluid/NavierStokesVorticity.lean",
+      "sha256": "3d37c34ec414920162625a40e063b21b7d2d63f15d4f727146181021d7825072",
+      "bytes": 42082
+    },
+    {
+      "path": "lean/Holonics/Foundation/FiniteCrossEntropyReceiver.lean",
+      "sha256": "edd4e55fa67b78aefe9864218ab43e2f4adb4c1e61055c21a7e07f70ae9e56fb",
+      "bytes": 3856
+    },
+    {
+      "path": "lean/Holonics/Foundation/Gluing.lean",
+      "sha256": "5f90c401cae7aa7f40fe42b8dc0a1f181a62e5f44e9bf6dd760bcdb8ccd06828",
+      "bytes": 6717
+    },
+    {
+      "path": "lean/Holonics/Foundation/GluingPassage.lean",
+      "sha256": "966612dd5ba3888bd8e57f2ea8c405f8ad188c877430b0c12b42ab301ef09719",
+      "bytes": 2831
+    },
+    {
+      "path": "lean/Holonics/Foundation/HigherDifferenceTransport.lean",
+      "sha256": "349961841cb347bb30e602a4bf571a37f223576d27c373a260c2baf7d84605d4",
+      "bytes": 28827
+    },
+    {
+      "path": "lean/Holonics/Foundation/HolonicDifferenceCalculus.lean",
+      "sha256": "addc8fef4d287cc4ce5df708e99dccd278a4a94e2e3f15a5bb44326ad97b0977",
+      "bytes": 17435
+    },
+    {
+      "path": "lean/Holonics/Foundation/HolonicDirectedPassage.lean",
+      "sha256": "21062227a09719bb6bb27a825eac9b16ccf515bd01d08b9644af076a0bf014ec",
+      "bytes": 15691
+    },
+    {
+      "path": "lean/Holonics/Foundation/InformationReceiver.lean",
+      "sha256": "e52a7a5d3326872ec91709aba0d86c879a906145c4f6587032b0a60216e5b6d2",
+      "bytes": 10979
+    },
+    {
+      "path": "lean/Holonics/Foundation/Lineage.lean",
+      "sha256": "d0120d764009f01c3d718fbbbafd1861b07b3710743a85daf8335982f6509577",
+      "bytes": 9458
+    },
+    {
+      "path": "lean/Holonics/Foundation/Receiver.lean",
+      "sha256": "32695757b94827663d9ad6547a125b2a8b0700ab99b890a64c9bf662da7c69c0",
+      "bytes": 10544
+    },
+    {
+      "path": "lean/Holonics/Foundation/TransportWord.lean",
+      "sha256": "345ece634e00c2b38d0eebf903074e1cd24715a6f3d4b22cb4aaeb09f906c72a",
+      "bytes": 10118
+    },
+    {
+      "path": "lean/Holonics/Geometry/AffineSwing.lean",
+      "sha256": "09ce73d5bc9766c152c3ccfc3b16a5f9627e5a4b3cda828ef9f1cf9e91b5805f",
+      "bytes": 2184
+    },
+    {
+      "path": "lean/Holonics/Geometry/ConnectionCalculus.lean",
+      "sha256": "b5efd916a987bbb1e7fb5cfb283393e1b9184fa78587a1ce528c4150fa15aa45",
+      "bytes": 3368
+    },
+    {
+      "path": "lean/Holonics/Geometry/CrossRatio.lean",
+      "sha256": "2fe42c8b97bfe226a82605777d1febc53843747c711dccda276e56938b3f1512",
+      "bytes": 6014
+    },
+    {
+      "path": "lean/Holonics/Geometry/Gyrogroup.lean",
+      "sha256": "552ac01619be9590d274ef3dc4e3b37405e65f6131c55dcbbfdb4a0cff902741",
+      "bytes": 3726
+    },
+    {
+      "path": "lean/Holonics/Geometry/HolonicPantographicSwingJets.lean",
+      "sha256": "51c34caac9bd16deed9e31c4c1e3ed4c5c5680c5bc62d4438c8d9a6715b55939",
+      "bytes": 12278
+    },
+    {
+      "path": "lean/Holonics/Geometry/Horizon.lean",
+      "sha256": "1ed9894a917aba66e69e4552297c3fb1f193e618ab4b089643e16d9e85f8c215",
+      "bytes": 15792
+    },
+    {
+      "path": "lean/Holonics/Geometry/LocalFactor.lean",
+      "sha256": "4058a7947dd1d86932e7ced7d92a7b3c3a2dec322fec8ca51e3d62f7f6c04c9d",
+      "bytes": 6222
+    },
+    {
+      "path": "lean/Holonics/Geometry/Motion.lean",
+      "sha256": "0be5b5b2b2aa729a73a8530f3a751d0015a6735f34f23e1667faa8fe34e9e85e",
+      "bytes": 56875
+    },
+    {
+      "path": "lean/Holonics/Geometry/PartitionFunction.lean",
+      "sha256": "6a2650e0ed3996ad18d58b0c5c23ff51bd5924900d5bc7aabdaebfcd0a1b3155",
+      "bytes": 2963
+    },
+    {
+      "path": "lean/Holonics/Geometry/Polarisation.lean",
+      "sha256": "15141a0dd8489645a133e10f3c537b624bc01479295d25df73cdf363b25f74d2",
+      "bytes": 5472
+    },
+    {
+      "path": "lean/Holonics/Geometry/ScrewGeometry.lean",
+      "sha256": "91020b35bc1cf591f7eae4e0537a70b8c218986d284852181c6689cec102719e",
+      "bytes": 7626
+    },
+    {
+      "path": "lean/Holonics/Geometry/Swing.lean",
+      "sha256": "945876159a3560dbb8417aaccff4f9e79917004f06cd1369a80a3e94957444c3",
+      "bytes": 11469
+    },
+    {
+      "path": "lean/Holonics/Geometry/Telescoping.lean",
+      "sha256": "ff8783996008207d980f6d64cc144544825304bd23cd09428ec1cae43bc8e5cc",
+      "bytes": 929
+    },
+    {
+      "path": "lean/Holonics/Geometry/TraceSequence.lean",
+      "sha256": "1ec3d0a525cfa9ca7d2b2444557379ac65697f9d55b19c961d469f01c49e9494",
+      "bytes": 8487
+    },
+    {
+      "path": "lean/Holonics/Geometry/Turn.lean",
+      "sha256": "a5999d48f034d1c1acc91871fbdb4008b5958d3f09963db706b04bdc6beb42e0",
+      "bytes": 14637
+    },
+    {
+      "path": "lean/Holonics/Holon/QuadraticMoment.lean",
+      "sha256": "f222d34a7bb68ccfc52f6b86b760302e8cc8de6b4ed8ed517f1cf5149585bc9c",
+      "bytes": 2811
+    },
+    {
+      "path": "lean/Holonics/Mathematics/PolynomialReading.lean",
+      "sha256": "e73edd58a9ed15b27e5a6dc4d735f1d444ee05f8d19706e12a871466a330c172",
+      "bytes": 1077
+    },
+    {
+      "path": "lean/Holonics/Objects/Ratio.lean",
+      "sha256": "4489aeb3acffda2df6329e64d5955e434d5a7f6d10ba9a9cc9db4d8f3a07b71a",
+      "bytes": 51769
+    },
+    {
+      "path": "lean/Holonics/Objects/Ratio/CarriedPower.lean",
+      "sha256": "f82d9ffe939f8c9b94d4964510f7a6684d4c3dca4f6d92a352b0c011318021a3",
+      "bytes": 7523
+    },
+    {
+      "path": "lean/Holonics/Objects/Ratio/ExponentialKernel.lean",
+      "sha256": "5f1a959c1a1918e678d069fbf28cbc83b5b41becd2a2039479594e16900e3d0f",
+      "bytes": 748
+    },
+    {
+      "path": "lean/Holonics/Objects/Ratio/GaugeCalculus.lean",
+      "sha256": "b3b4fc331f9d44f07cc654078e9943f9e485ba4fbbd942306dda7b3dec2f29fa",
+      "bytes": 4488
+    },
+    {
+      "path": "lean/Holonics/Objects/Ratio/SelectedQuadratic.lean",
+      "sha256": "89e50989eaa8ba1dbd30e6320e635830740afe23c51516e632ee58416ed0098d",
+      "bytes": 5887
+    },
+    {
+      "path": "lean/Holonics/Objects/Ratio/SelectedQuadratic/PositiveRoot.lean",
+      "sha256": "ada5e76b6bacfa9bef98485a455a66b06853467110b9153c3d33274de60dabe3",
+      "bytes": 4907
+    },
+    {
+      "path": "lean/Holonics/Objects/Ratio/SelectedQuadratic/SourceRoot.lean",
+      "sha256": "d8b622db621d7e4e727b621f5043debcdd9ba6fe4f12bd24971bea0896e5e1ab",
+      "bytes": 3661
+    },
+    {
+      "path": "lean/Holonics/Physics/CompositeMassEnergy.lean",
+      "sha256": "cdbe477bb3423e4e5f869e863d1fc014df25aae48e94a9f108804df803283c33",
+      "bytes": 5807
+    },
+    {
+      "path": "lean/Holonics/Physics/Ellipse.lean",
+      "sha256": "a37043c31fd0f9142500db8c1ea279d25bfc5dd9636a420c2948b867fb7b84cb",
+      "bytes": 4016
+    },
+    {
+      "path": "lean/Holonics/Physics/Fluid/Singularity.lean",
+      "sha256": "1389ce56d92f46cf8cc906a2764c904f85dd4b5dab95f7291cfe7a90b95755ec",
+      "bytes": 31026
+    },
+    {
+      "path": "lean/Holonics/Physics/HolonicMassShellFace.lean",
+      "sha256": "acdf233fa50037c9f0c4af2a6aaf1b324cbf9445db9cd4cdf8fe30adb4be58df",
+      "bytes": 6593
+    },
+    {
+      "path": "lean/Holonics/Physics/HolonicSnellInteraction.lean",
+      "sha256": "175b95e411fe980d2fb22ac54a8b92e2dd8f760d6b2998373cecb6904c88f96f",
+      "bytes": 9464
+    },
+    {
+      "path": "lean/Holonics/Physics/InformationDifference.lean",
+      "sha256": "912b63bbbca110452bc2172f9c1407e49a254504712cbf2894f8b68de8b68524",
+      "bytes": 9377
+    },
+    {
+      "path": "lean/Holonics/Transport/HelicalPairInteraction.lean",
+      "sha256": "5408e033f4d0d3adf22e75d01811d172752222a54ea0d762d2facf102f8cdd58",
+      "bytes": 22961
+    },
+    {
+      "path": "lean/Holonics/Transport/HolonicInteraction.lean",
+      "sha256": "ed7aeaa89a12c73b32983536eaffd3b6369951fd55f8143afd5ef16bd455f1b5",
+      "bytes": 31518
+    },
+    {
+      "path": "lean/Holonics/Transport/JetStaircase.lean",
+      "sha256": "f1ed86d4743f8bb81af3abfd5d281066119677d09e6e7008e0f93ae5b4c0257f",
+      "bytes": 12810
+    },
+    {
+      "path": "lean/Holonics/Transport/NavigatorTraceFaces.lean",
+      "sha256": "49e223eb8c3d5b8bc950ae13d4a80a3e0d2c4d2e0c487ff08abe699a2972b849",
+      "bytes": 8743
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesAnnularHodgeCoefficientVariation.lean",
+      "sha256": "60fe961310bf38482d835e3ae2db97dcb73a3851258c3128940ff66391d1551a",
+      "bytes": 53792
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesAnnularHodgeHigherMixedVariation.lean",
+      "sha256": "30f0091dac600bd95caac4e087896566b3ad328449e22ef6438c9c9344ea4e99",
+      "bytes": 120560
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesAnnularHodgeInnerStencilSum.lean",
+      "sha256": "ec21e952d24817724b0ad4ca3bfd72e7e1c00b9440c47e84f629261e8e5789b4",
+      "bytes": 66187
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesAnnularHodgeKernelDifference.lean",
+      "sha256": "a864f987d3feaa768868e0d9c0a26ea89cb9425f26a4d4fc8c15b193b3e3fe18",
+      "bytes": 24324
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesAnnularHodgeLocalizedVariation.lean",
+      "sha256": "675244f0eab5b3bdd5c662eb34898a39099c083e9f9852573c1ff260d9d5a437",
+      "bytes": 65580
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesAnnularHodgeMixedFubini.lean",
+      "sha256": "857fcf10754e70f19c91a3efbac0e3e5753781c43170e60f2d197a1595f1d802",
+      "bytes": 14365
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesAnnularHodgeMixedVariation.lean",
+      "sha256": "682fc9eed7f0c396c566eaf61f0d2c30a470b15121248e69e4e94d1ef4a848f1",
+      "bytes": 47830
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesAnnularHodgeStencilSum.lean",
+      "sha256": "e54d9c10c6497af9d45a93b1b33a6321c963904775bbfe799c8023ea4720fa34",
+      "bytes": 41063
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesAnnularTensorCoefficientVariation.lean",
+      "sha256": "1cd29585b9851d04ad21df0aeb8d278602741a7281172f29a127496a13352bc2",
+      "bytes": 84900
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesCriticalContinuation.lean",
+      "sha256": "daaffe2d59e470837a95cdc8e0952ee79a9858e86d28f9bf34830e250eaff7ee",
+      "bytes": 11757
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesCriticalVorticityRate.lean",
+      "sha256": "ded833ce67486f7b85b0762e7563b2dd93412c8ee8cb7c2023906364e6dc1306",
+      "bytes": 21179
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesDeLaValleePoussin.lean",
+      "sha256": "e3c64a279698faf27899683d070d2d9f2e34b9f7f234f80f013bcdf72a882844",
+      "bytes": 31415
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesDyadicShellProjectors.lean",
+      "sha256": "81957f0880d359f8857c5e938f7bbcded9109034f5ad1b71e25496679333cf40",
+      "bytes": 23311
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesFejerDifferenceBridge.lean",
+      "sha256": "557481878d738254440f7c63d54e92acd72f9652e8ca56266205a1f968f0b53b",
+      "bytes": 26353
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesFejerKernelConvolution.lean",
+      "sha256": "78489e480ac2905fe6db8cbce29aa7a74818982b8e8e983015b89893fd48a428",
+      "bytes": 10533
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesFejerMultiplier.lean",
+      "sha256": "240d897be0ca2e6b80dfecd4cb8d8a68c2d6b7321f9e9decd82a4c95fb1c6d9d",
+      "bytes": 9995
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesFiniteTimeContinuation.lean",
+      "sha256": "8e516786c8845fb97e9ceed62157a52c08d3d8a78a77c0625a4540ab9e25bcd5",
+      "bytes": 14708
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesFiniteTimeEnstrophy.lean",
+      "sha256": "02150fdf9be29012a17a99a35495d8f66181bba1039b516373090d6dc5ee1b14",
+      "bytes": 20723
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesHodgeBandReconstruction.lean",
+      "sha256": "f07ba8b0b863138596ab43af1a623e792493d4e3996bdffdceb99f4ee588c397",
+      "bytes": 5650
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesIntegralEnstrophy.lean",
+      "sha256": "82dac0adc4e598ee01c6fb088fe8c75d232eabd803ef4a1fad9b84ee118557ac",
+      "bytes": 10642
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesLogarithmicGronwall.lean",
+      "sha256": "170d1e2ab9a8373abfc12ba54b15ab5a744b06a9077cac1cfc477e946ecba098",
+      "bytes": 9117
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesOverlapUniqueness.lean",
+      "sha256": "4a12f11a93c8836998e69fccf58de2e9d7cd83f6a1d1f5a5ba8e432543532442",
+      "bytes": 53643
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesQuadraticAnnihilatorLedger.lean",
+      "sha256": "f3d09241d608b4d00dffc86ab2342e4f9dddf23d259de2313c2055d6f6d75eba",
+      "bytes": 5986
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesReciprocalDifferenceRecurrence.lean",
+      "sha256": "a52fdb1d4f68abc31e63bf91a2ea5c792061eb71350a9ad2309fbd48499873c4",
+      "bytes": 10268
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesSmoothHodgeJacobianBand.lean",
+      "sha256": "5c52a19694e6cdd3ff303b9eeac802e1c600177efaadb99059aa4d758b665984",
+      "bytes": 25945
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesThreeAxisHodgeProductMass.lean",
+      "sha256": "0497f48a11c433c54fd93ffc712f4271e237416ca269bffb8a28b018cec70141",
+      "bytes": 49417
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesThreeAxisHodgeScaleDescent.lean",
+      "sha256": "61e67a928e12922a368b3cbdbbf740a51febf63c5ca980d3d3c83b6ea28867c9",
+      "bytes": 91142
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesUniformRestart.lean",
+      "sha256": "9b0c8a4b397abcc3d919cbd46e424d9874278f53393d1dfc886386ab47e33b7b",
+      "bytes": 10564
+    },
+    {
+      "path": "lean/HolonicsResearch/Fluid/NavierStokesVorticityControl.lean",
+      "sha256": "0f873370af90b2e1f6e0c7ce077227f5e1f5dccc7718146434bd5591fd6e9be9",
+      "bytes": 8823
+    },
+    {
+      "path": "lean/HolonicsResearch/Foundation/HigherDifferenceAnnihilator.lean",
+      "sha256": "309bf80434c38ca244294366ed2b2ca4c677b6bb8f191ed79c04e002a4332e79",
+      "bytes": 8513
+    },
+    {
+      "path": "lean/HolonicsResearch/Foundation/HigherDifferenceScaleDescent.lean",
+      "sha256": "e7be41710c5dc08bc91757ab09735d84de4adeb4f701c3ceccb666d57c615ef4",
+      "bytes": 5647
+    },
+    {
+      "path": "lean/HolonicsResearch/Foundation/SongPassage.lean",
+      "sha256": "b29b8d927e043641988a8b88757462519afb680fffaaf0c468101d287095ee04",
+      "bytes": 15585
+    }
+  ],
+  "providers": [
+    {
+      "module": "Holonics.Compression.Landmark.FixedPoint",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "6d43de55250e67bc780d6b7a78435ffc169c2774387d9a6ce06d7e853db77f40",
+      "object_sha256": "44efbcbbe8a8a6228f46224642a1fd5f7def3aefe49a014953636e92f46db293",
+      "bytes": 1779384,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Compression/Landmark/FixedPoint.olean"
+    },
+    {
+      "module": "Holonics.Compression.Landmark.SiteKind",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "299768dd7adb6a9a3c5deedaee08dffe4118d3b95f878a7594f495e735218ebc",
+      "object_sha256": "381e20c53e0676ecbce49834d7e90efb491466fb817e02c0040f4bbfa0674098",
+      "bytes": 3154776,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Compression/Landmark/SiteKind.olean"
+    },
+    {
+      "module": "Holonics.Computation.HolonicAdjointNormalization",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "3c73d7d43bfbc1b666eb4c41793208878af11ea09014ba35deefbe0f1cf64610",
+      "object_sha256": "d49193bfe199c3a72006f589662403a47c8bfaf8deda8a73a78300bd6b26493f",
+      "bytes": 1058616,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Computation/HolonicAdjointNormalization.olean"
+    },
+    {
+      "module": "Holonics.Computation.HolonicInformationTheory",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "c7f1b4e242dcb9f6fba084f6c2c381ee0b0b86436f08f33abd41c83406b14bdb",
+      "object_sha256": "4900f2e0043e8bb6306a71c2beb2ddc4bd971cf7c207c703c1289bb4b2430060",
+      "bytes": 2320,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Computation/HolonicInformationTheory.olean"
+    },
+    {
+      "module": "Holonics.Coupling.Coupling",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "df674bbb6ce13a1664ca7af2342f7fe722f072c5354cba9a3a311026166cfba8",
+      "object_sha256": "85a29caca39abdcacd122120dae77860928b54872bcf1299f2892393626cf0a3",
+      "bytes": 275664,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Coupling/Coupling.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokes",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "e7455a3002c215a8c25d11031ae2f862ee3d113a42674ebdb24f2a4db4c80991",
+      "object_sha256": "bc5b3db92426387ad5622f64bd91a7da63143afc28b3dd7f6493dedaedc02461",
+      "bytes": 177368,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Fluid/NavierStokes.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokesCurlCommutation",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "3205063281dc6415b9d9bf0c11d807825bf4665053f9d5973cb09e27a41f7f22",
+      "object_sha256": "069e81e9c6a92b68cd68772aa33155f669762aca7910c9a81f896a5d8c2fd197",
+      "bytes": 478528,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Fluid/NavierStokesCurlCommutation.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokesFiniteTime",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "dfb737b6fd8510405528f14ebc8ee7ae28d2f8f96d22b422e2cf1beb85b6f105",
+      "object_sha256": "e1740c110d35d68d66935c89bf04afa8ed700d64eb78be945d6287d6df5b5b25",
+      "bytes": 157728,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Fluid/NavierStokesFiniteTime.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokesFiniteTimeVorticity",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "1714eb2aabadde8839cba54e0d84b555a86c92f04ded274489f9a3c564fe6f1f",
+      "object_sha256": "b83665f375d4a46cc663f13699cc341837e9912cebb8a71697c69a90b6f02ec0",
+      "bytes": 389440,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Fluid/NavierStokesFiniteTimeVorticity.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokesMaterialPolygon",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "22fef6996049fbfaf7d39be42da91a596aa1e9e57af80a10496950eb8def7f87",
+      "object_sha256": "40fe0a0522656329558a9ab6c833a9b032eac25cb5a2188a54d91ca5d1091730",
+      "bytes": 633616,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Fluid/NavierStokesMaterialPolygon.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokesOpenLifespan",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "78cf424f4ef30bf1bf7ad5ce0f82654b8e271d3578fe225b582fddc0cb182433",
+      "object_sha256": "8d02049bd6ebdcc9163a6183da512ba1b5f66a044b8fb7225b98649a898ee43f",
+      "bytes": 324920,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Fluid/NavierStokesOpenLifespan.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokesPeriodicEnergy",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "acfd2887307e79e4362b8de107ae437fe588eac938d7079a67aed110869014c8",
+      "object_sha256": "156b10a1a996ad742f5799bb4025af11f29a11bea779ea1db7eac3192c31aa2c",
+      "bytes": 812816,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Fluid/NavierStokesPeriodicEnergy.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokesPeriodicEnstrophy",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "fca84f9099464039de7a36b54ea7a519df7697096582a1df92ccfeff5019b4f4",
+      "object_sha256": "69237850ede43b3e51e0b18fa24050cfb5844669dbaee33a5916c50e6ecff071",
+      "bytes": 766528,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Fluid/NavierStokesPeriodicEnstrophy.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokesPeriodicFlux",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "76cd3d8015b37490425947e41a5109f6a01ce18ffdf53d845c95c71642716865",
+      "object_sha256": "1cbdef4eba24edb9121f4f2d0923f0ff73fb806fec1fc7bedf499d59fec09eed",
+      "bytes": 197712,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Fluid/NavierStokesPeriodicFlux.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokesTorusFourier",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "7d01d52c1cc452854e7d0c96adfcf709d43bbc6fa80ed3184c332f32df83a87f",
+      "object_sha256": "763249d7214bef7b97613354035b12c8f2b4af5e3f735ce51545e93665f0436c",
+      "bytes": 1511288,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Fluid/NavierStokesTorusFourier.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokesTorusVorticity",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "7b3be9cd7e909fef3aee9438a249727bf750588e48fda4357235fd502a766373",
+      "object_sha256": "832a35d4e313c7e2be7c41e4f949a6e96213fc84286dd4d2a9650340a945a4dc",
+      "bytes": 340808,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Fluid/NavierStokesTorusVorticity.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokesVorticity",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "3d37c34ec414920162625a40e063b21b7d2d63f15d4f727146181021d7825072",
+      "object_sha256": "8a76d742a2dc16a6f3b5e53941b76fb14be2a9059a04d297b898b35f1b08362c",
+      "bytes": 1867048,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Fluid/NavierStokesVorticity.olean"
+    },
+    {
+      "module": "Holonics.Foundation.FiniteCrossEntropyReceiver",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "edd4e55fa67b78aefe9864218ab43e2f4adb4c1e61055c21a7e07f70ae9e56fb",
+      "object_sha256": "8a5f47600c75d25c28099b06fdf4efc16a650313234010318d46d968499fe768",
+      "bytes": 104312,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Foundation/FiniteCrossEntropyReceiver.olean"
+    },
+    {
+      "module": "Holonics.Foundation.Gluing",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "5f90c401cae7aa7f40fe42b8dc0a1f181a62e5f44e9bf6dd760bcdb8ccd06828",
+      "object_sha256": "af6f425d9cbbd6fc31c53263f4953bd3a54b56cbd8b0e5301de48096d55f99cf",
+      "bytes": 178288,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Foundation/Gluing.olean"
+    },
+    {
+      "module": "Holonics.Foundation.GluingPassage",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "966612dd5ba3888bd8e57f2ea8c405f8ad188c877430b0c12b42ab301ef09719",
+      "object_sha256": "4025653894b0f3195c4912ba0ba3923eb0fc400d6b4943c332a4fdd92d485836",
+      "bytes": 70584,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Foundation/GluingPassage.olean"
+    },
+    {
+      "module": "Holonics.Foundation.HolonicDifferenceCalculus",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "addc8fef4d287cc4ce5df708e99dccd278a4a94e2e3f15a5bb44326ad97b0977",
+      "object_sha256": "ba23d8d2a54829cc10b5147e6348a851aae309585c27272f3620dac7f06ae909",
+      "bytes": 457160,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Foundation/HolonicDifferenceCalculus.olean"
+    },
+    {
+      "module": "Holonics.Foundation.HolonicDirectedPassage",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "21062227a09719bb6bb27a825eac9b16ccf515bd01d08b9644af076a0bf014ec",
+      "object_sha256": "a1ded9144b7c7a8df68804b11787d8298f10752f272d8085c4aa690cda391f77",
+      "bytes": 338200,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Foundation/HolonicDirectedPassage.olean"
+    },
+    {
+      "module": "Holonics.Foundation.InformationReceiver",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "e52a7a5d3326872ec91709aba0d86c879a906145c4f6587032b0a60216e5b6d2",
+      "object_sha256": "686368137fa6fd419b6d45c5b9f63c52cdf9fbb95f972aa6c4f7fbff62128f08",
+      "bytes": 648392,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Foundation/InformationReceiver.olean"
+    },
+    {
+      "module": "Holonics.Foundation.Lineage",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "d0120d764009f01c3d718fbbbafd1861b07b3710743a85daf8335982f6509577",
+      "object_sha256": "51f0524c62efa20f8d102fd7df2a1aab47fe635b51f6b6a273fdb73c30b41026",
+      "bytes": 571656,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Foundation/Lineage.olean"
+    },
+    {
+      "module": "Holonics.Foundation.Receiver",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "32695757b94827663d9ad6547a125b2a8b0700ab99b890a64c9bf662da7c69c0",
+      "object_sha256": "813c23690a648d08ce7754bd736d4647a48b44aadf4b59df334e69b649543e15",
+      "bytes": 475152,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Foundation/Receiver.olean"
+    },
+    {
+      "module": "Holonics.Foundation.TransportWord",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "345ece634e00c2b38d0eebf903074e1cd24715a6f3d4b22cb4aaeb09f906c72a",
+      "object_sha256": "9d516bb503727dab1bf150f8982f6f871f27e23a21ec0612013d495c5faa9f93",
+      "bytes": 331688,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Foundation/TransportWord.olean"
+    },
+    {
+      "module": "Holonics.Geometry.AffineSwing",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "09ce73d5bc9766c152c3ccfc3b16a5f9627e5a4b3cda828ef9f1cf9e91b5805f",
+      "object_sha256": "5bb3f1fc695741756d16e04e35ad714e485f1cb762f43e87fcf46054e7d0cdd9",
+      "bytes": 76576,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Geometry/AffineSwing.olean"
+    },
+    {
+      "module": "Holonics.Geometry.ConnectionCalculus",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "b5efd916a987bbb1e7fb5cfb283393e1b9184fa78587a1ce528c4150fa15aa45",
+      "object_sha256": "fd106d9a279139604ea9b7f6505403dbd08ee1e4b77c0feab8b7199b23869800",
+      "bytes": 182608,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Geometry/ConnectionCalculus.olean"
+    },
+    {
+      "module": "Holonics.Geometry.CrossRatio",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "2fe42c8b97bfe226a82605777d1febc53843747c711dccda276e56938b3f1512",
+      "object_sha256": "9bd8920bea8c848791567bb3a3c27321b228716e40914c915e9d177ba269ebf6",
+      "bytes": 387032,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Geometry/CrossRatio.olean"
+    },
+    {
+      "module": "Holonics.Geometry.Gyrogroup",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "552ac01619be9590d274ef3dc4e3b37405e65f6131c55dcbbfdb4a0cff902741",
+      "object_sha256": "84c664c2b5e7f2aeb475d752e535d3fc0705704e58504a8d4c8442ef93fb5a87",
+      "bytes": 141464,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Geometry/Gyrogroup.olean"
+    },
+    {
+      "module": "Holonics.Geometry.HolonicPantographicSwingJets",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "51c34caac9bd16deed9e31c4c1e3ed4c5c5680c5bc62d4438c8d9a6715b55939",
+      "object_sha256": "c7729d8d4d59161f39f92908d1603553657d8a233e55c9982ce0918ae67e385c",
+      "bytes": 397632,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Geometry/HolonicPantographicSwingJets.olean"
+    },
+    {
+      "module": "Holonics.Geometry.Horizon",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "1ed9894a917aba66e69e4552297c3fb1f193e618ab4b089643e16d9e85f8c215",
+      "object_sha256": "a6d7973e2396461956ac5773f6d0d799a5479e6d4d9fe2a9ccad2818a72c6f3a",
+      "bytes": 724016,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Geometry/Horizon.olean"
+    },
+    {
+      "module": "Holonics.Geometry.LocalFactor",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "4058a7947dd1d86932e7ced7d92a7b3c3a2dec322fec8ca51e3d62f7f6c04c9d",
+      "object_sha256": "77f8753ecd5e34a01916d9a38987b677a2e721ed4bd76c625f1a95ef4ed7c830",
+      "bytes": 707080,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Geometry/LocalFactor.olean"
+    },
+    {
+      "module": "Holonics.Geometry.Motion",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "0be5b5b2b2aa729a73a8530f3a751d0015a6735f34f23e1667faa8fe34e9e85e",
+      "object_sha256": "053ddc4686b813e103926fb816c4ee2bf83eb888ace5c23c6ef64f72358dc077",
+      "bytes": 4203208,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Geometry/Motion.olean"
+    },
+    {
+      "module": "Holonics.Geometry.PartitionFunction",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "6a2650e0ed3996ad18d58b0c5c23ff51bd5924900d5bc7aabdaebfcd0a1b3155",
+      "object_sha256": "67d58d7f21263d0889d7a39e7849fb8ffa3789519807cc7e4a03ef518cfbd44a",
+      "bytes": 419472,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Geometry/PartitionFunction.olean"
+    },
+    {
+      "module": "Holonics.Geometry.Polarisation",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "15141a0dd8489645a133e10f3c537b624bc01479295d25df73cdf363b25f74d2",
+      "object_sha256": "cc7808af8391a0b676bd1668293d41f60b239127d31133712184787c43abd87f",
+      "bytes": 174152,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Geometry/Polarisation.olean"
+    },
+    {
+      "module": "Holonics.Geometry.ScrewGeometry",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "91020b35bc1cf591f7eae4e0537a70b8c218986d284852181c6689cec102719e",
+      "object_sha256": "3fe77355d6bf3fc5e08e3fd60637b53535fff231eed1b68c69920f9a8b4f9075",
+      "bytes": 2049320,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Geometry/ScrewGeometry.olean"
+    },
+    {
+      "module": "Holonics.Geometry.Swing",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "945876159a3560dbb8417aaccff4f9e79917004f06cd1369a80a3e94957444c3",
+      "object_sha256": "73e83321888969f228fddca517f31d8ee848332bf4777ebbb75fa328248e3356",
+      "bytes": 673128,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Geometry/Swing.olean"
+    },
+    {
+      "module": "Holonics.Geometry.Telescoping",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "ff8783996008207d980f6d64cc144544825304bd23cd09428ec1cae43bc8e5cc",
+      "object_sha256": "4d3a1f9e210f369ef47aac722254978eea59aca59b63b938deeed088bedd30b2",
+      "bytes": 53592,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Geometry/Telescoping.olean"
+    },
+    {
+      "module": "Holonics.Geometry.TraceSequence",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "1ec3d0a525cfa9ca7d2b2444557379ac65697f9d55b19c961d469f01c49e9494",
+      "object_sha256": "86aee9e6f5570a30d481fbf4bba3ead2c8119ebeee6434c05f3adcc51529d928",
+      "bytes": 559440,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Geometry/TraceSequence.olean"
+    },
+    {
+      "module": "Holonics.Geometry.Turn",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "a5999d48f034d1c1acc91871fbdb4008b5958d3f09963db706b04bdc6beb42e0",
+      "object_sha256": "114abbca0fdad806e8e68167164dbd96eafb86855c5ac3670b94ad1e1d2ed8ea",
+      "bytes": 547568,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Geometry/Turn.olean"
+    },
+    {
+      "module": "Holonics.Holon.QuadraticMoment",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "f222d34a7bb68ccfc52f6b86b760302e8cc8de6b4ed8ed517f1cf5149585bc9c",
+      "object_sha256": "db65bcf761ef07d805110c4ad26fa9878f7d015170aff36ea66180a9c0cb6617",
+      "bytes": 120488,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Holon/QuadraticMoment.olean"
+    },
+    {
+      "module": "Holonics.Mathematics.PolynomialReading",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "e73edd58a9ed15b27e5a6dc4d735f1d444ee05f8d19706e12a871466a330c172",
+      "object_sha256": "6cda426f253b912682c73868fd6563c16e6e1b6fc445223656ba947acf45cec3",
+      "bytes": 73160,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Mathematics/PolynomialReading.olean"
+    },
+    {
+      "module": "Holonics.Objects.Ratio",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "4489aeb3acffda2df6329e64d5955e434d5a7f6d10ba9a9cc9db4d8f3a07b71a",
+      "object_sha256": "fd5921e2c0eed4d0d899a4b6ba59db72a6478b670cd18d5df783af2155ab9626",
+      "bytes": 1472528,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Objects/Ratio.olean"
+    },
+    {
+      "module": "Holonics.Objects.Ratio.CarriedPower",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "f82d9ffe939f8c9b94d4964510f7a6684d4c3dca4f6d92a352b0c011318021a3",
+      "object_sha256": "1c5726ff2ce927d135c8fdaa6bc7478461a6251c428edf2635e504e2408f944f",
+      "bytes": 359088,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Objects/Ratio/CarriedPower.olean"
+    },
+    {
+      "module": "Holonics.Objects.Ratio.ExponentialKernel",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "5f1a959c1a1918e678d069fbf28cbc83b5b41becd2a2039479594e16900e3d0f",
+      "object_sha256": "efb36a7571786084d1409ad7017377a0bd7b4a81a33ae960a43eab4827686d67",
+      "bytes": 11840,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Objects/Ratio/ExponentialKernel.olean"
+    },
+    {
+      "module": "Holonics.Objects.Ratio.GaugeCalculus",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "b3b4fc331f9d44f07cc654078e9943f9e485ba4fbbd942306dda7b3dec2f29fa",
+      "object_sha256": "71ce12fdbd80ca245aa8c17eba6d963060bf8dadae1e5c78fe8aba0ac1e1c903",
+      "bytes": 235224,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Objects/Ratio/GaugeCalculus.olean"
+    },
+    {
+      "module": "Holonics.Objects.Ratio.SelectedQuadratic",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "89e50989eaa8ba1dbd30e6320e635830740afe23c51516e632ee58416ed0098d",
+      "object_sha256": "a166ef03c40b464ede20e2874ea8b0b33c585e36d3f19cc81571af80d3b6b6b3",
+      "bytes": 388240,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Objects/Ratio/SelectedQuadratic.olean"
+    },
+    {
+      "module": "Holonics.Objects.Ratio.SelectedQuadratic.PositiveRoot",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "ada5e76b6bacfa9bef98485a455a66b06853467110b9153c3d33274de60dabe3",
+      "object_sha256": "3cfde72f4d04d4f1dc6a51bf1a3e3b3705c897e7e2764d3c0637ed5b44702fc2",
+      "bytes": 398712,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Objects/Ratio/SelectedQuadratic/PositiveRoot.olean"
+    },
+    {
+      "module": "Holonics.Objects.Ratio.SelectedQuadratic.SourceRoot",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "d8b622db621d7e4e727b621f5043debcdd9ba6fe4f12bd24971bea0896e5e1ab",
+      "object_sha256": "07cc23ad7cff815492dca0bb92650c74fa88c07b1dee8b8b1ea497d94ebe3a29",
+      "bytes": 173760,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Objects/Ratio/SelectedQuadratic/SourceRoot.olean"
+    },
+    {
+      "module": "Holonics.Physics.CompositeMassEnergy",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "cdbe477bb3423e4e5f869e863d1fc014df25aae48e94a9f108804df803283c33",
+      "object_sha256": "74ed92c780a396a6deed0b2b8a1f929b80c0b4bf7b65abe9b979d91951cdc04c",
+      "bytes": 495128,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Physics/CompositeMassEnergy.olean"
+    },
+    {
+      "module": "Holonics.Physics.Ellipse",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "a37043c31fd0f9142500db8c1ea279d25bfc5dd9636a420c2948b867fb7b84cb",
+      "object_sha256": "ef6c4f1da669a404e5a8b6fb8448b8262c83782b1f6fa9080b5861d0734b8530",
+      "bytes": 231896,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Physics/Ellipse.olean"
+    },
+    {
+      "module": "Holonics.Physics.HolonicMassShellFace",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "acdf233fa50037c9f0c4af2a6aaf1b324cbf9445db9cd4cdf8fe30adb4be58df",
+      "object_sha256": "951337fd709501d381846803d3425879d6ceae6262cc57e8a68625e82e9a3620",
+      "bytes": 295480,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Physics/HolonicMassShellFace.olean"
+    },
+    {
+      "module": "Holonics.Physics.HolonicSnellInteraction",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "175b95e411fe980d2fb22ac54a8b92e2dd8f760d6b2998373cecb6904c88f96f",
+      "object_sha256": "942ff9f49ce42451ee24a19b700e67d2d888725ebd4e86d8e1df79102d257bef",
+      "bytes": 163384,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Physics/HolonicSnellInteraction.olean"
+    },
+    {
+      "module": "Holonics.Physics.InformationDifference",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "912b63bbbca110452bc2172f9c1407e49a254504712cbf2894f8b68de8b68524",
+      "object_sha256": "32fa7c438beaaf0be5ee1316f3d62ea2f9aeb7bc657a067aa8d5009584e0b728",
+      "bytes": 335528,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Physics/InformationDifference.olean"
+    },
+    {
+      "module": "Holonics.Transport.HelicalPairInteraction",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "5408e033f4d0d3adf22e75d01811d172752222a54ea0d762d2facf102f8cdd58",
+      "object_sha256": "8865c32b66f17844824d4a0267c576395f12556756533818b1909566fce29245",
+      "bytes": 1069616,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Transport/HelicalPairInteraction.olean"
+    },
+    {
+      "module": "Holonics.Transport.HolonicInteraction",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "ed7aeaa89a12c73b32983536eaffd3b6369951fd55f8143afd5ef16bd455f1b5",
+      "object_sha256": "46649f243a94f8b6094b9a1c54a769af23d5e2573406787eab8e5f110a891dad",
+      "bytes": 961152,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Transport/HolonicInteraction.olean"
+    },
+    {
+      "module": "Holonics.Transport.JetStaircase",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "f1ed86d4743f8bb81af3abfd5d281066119677d09e6e7008e0f93ae5b4c0257f",
+      "object_sha256": "a5ea7327e4f03dea9b568834d27a004a7e2a9adb0a0980cbd405eb03c80939fb",
+      "bytes": 352320,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Transport/JetStaircase.olean"
+    },
+    {
+      "module": "Holonics.Transport.NavigatorTraceFaces",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "49e223eb8c3d5b8bc950ae13d4a80a3e0d2c4d2e0c487ff08abe699a2972b849",
+      "object_sha256": "c0f84d8b35e02a1f85338e0cfa24dbd700e7e5628ca73a5c5d03aaf76987e319",
+      "bytes": 458744,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/Holonics/Transport/NavigatorTraceFaces.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesAnnularHodgeCoefficientVariation",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "60fe961310bf38482d835e3ae2db97dcb73a3851258c3128940ff66391d1551a",
+      "object_sha256": "f1b3f09d7719dbd456737fa7868fb562eda657cfecf7db0a24f74f66b4dded70",
+      "bytes": 2096120,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesAnnularHodgeCoefficientVariation.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesAnnularHodgeHigherMixedVariation",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "30f0091dac600bd95caac4e087896566b3ad328449e22ef6438c9c9344ea4e99",
+      "object_sha256": "646ea56817322b4378541893c107bc1df4ec441e3cd0cbe4eba86f35741ba4c8",
+      "bytes": 3307056,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesAnnularHodgeHigherMixedVariation.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesAnnularHodgeInnerStencilSum",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "ec21e952d24817724b0ad4ca3bfd72e7e1c00b9440c47e84f629261e8e5789b4",
+      "object_sha256": "a5d8f670d77051656f7431fc6b098a02340f8647f6aa9be31c123d56eed1a100",
+      "bytes": 2096296,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesAnnularHodgeInnerStencilSum.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesAnnularHodgeKernelDifference",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "a864f987d3feaa768868e0d9c0a26ea89cb9425f26a4d4fc8c15b193b3e3fe18",
+      "object_sha256": "b53d1aa2d7e531e4565a1c302af53dfd4a9ed90dda84fed4ba02117b8201c652",
+      "bytes": 1176600,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesAnnularHodgeKernelDifference.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesAnnularHodgeLocalizedVariation",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "675244f0eab5b3bdd5c662eb34898a39099c083e9f9852573c1ff260d9d5a437",
+      "object_sha256": "81713d1a6d6b4717135f801425f4eb255ed060c4d7d66c99356cf65386149708",
+      "bytes": 3428768,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesAnnularHodgeLocalizedVariation.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesAnnularHodgeMixedFubini",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "857fcf10754e70f19c91a3efbac0e3e5753781c43170e60f2d197a1595f1d802",
+      "object_sha256": "c5a527972e42523df3f98e96df67ccf3574673e1eb188c6a622daf3703e01969",
+      "bytes": 522360,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesAnnularHodgeMixedFubini.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesAnnularHodgeMixedVariation",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "682fc9eed7f0c396c566eaf61f0d2c30a470b15121248e69e4e94d1ef4a848f1",
+      "object_sha256": "c391e3fdb0754b515c6fd0c5ad0a3110fe90e5918430be5e5a267d5c7a06fd76",
+      "bytes": 1248280,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesAnnularHodgeMixedVariation.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesAnnularHodgeStencilSum",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "e54d9c10c6497af9d45a93b1b33a6321c963904775bbfe799c8023ea4720fa34",
+      "object_sha256": "db6f27504a9a8d8ce8548fdc6e90662e90bf14a2d06fe4d2ec6d543fcb8a6a5b",
+      "bytes": 1311752,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesAnnularHodgeStencilSum.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesAnnularTensorCoefficientVariation",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "1cd29585b9851d04ad21df0aeb8d278602741a7281172f29a127496a13352bc2",
+      "object_sha256": "4d4f4188987f0c115865e4327507e757db804ec2e4e43f2ef52a2ad4541ba00a",
+      "bytes": 1454280,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesAnnularTensorCoefficientVariation.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesCriticalContinuation",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "daaffe2d59e470837a95cdc8e0952ee79a9858e86d28f9bf34830e250eaff7ee",
+      "object_sha256": "f22f4969da3c3b0064954d0ffc404e87e80585f73c75daf18b91bb809d02a616",
+      "bytes": 497640,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesCriticalContinuation.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesCriticalVorticityRate",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "ded833ce67486f7b85b0762e7563b2dd93412c8ee8cb7c2023906364e6dc1306",
+      "object_sha256": "a7aacdf53adcf2f43c20f3bbf6515eed8c18ba6fd13d1d91c2be4e3a1e383c75",
+      "bytes": 264680,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesCriticalVorticityRate.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesDeLaValleePoussin",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "e3c64a279698faf27899683d070d2d9f2e34b9f7f234f80f013bcdf72a882844",
+      "object_sha256": "38fa011e72a063010f79c744fa263a7d9f329a178fc83ee5135285636e4ae04f",
+      "bytes": 675896,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesDeLaValleePoussin.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesDyadicShellProjectors",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "81957f0880d359f8857c5e938f7bbcded9109034f5ad1b71e25496679333cf40",
+      "object_sha256": "75c90a457905dc8370567c5861f81e66d3ecd3707a773a4659c9cef9e6df2a5d",
+      "bytes": 449736,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesDyadicShellProjectors.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesFejerDifferenceBridge",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "557481878d738254440f7c63d54e92acd72f9652e8ca56266205a1f968f0b53b",
+      "object_sha256": "5dacf9a0059387411ef407fb4ce0f7fa15ad9e7ebbc77c728f7302d5cf876ee4",
+      "bytes": 701208,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesFejerDifferenceBridge.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesFejerKernelConvolution",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "78489e480ac2905fe6db8cbce29aa7a74818982b8e8e983015b89893fd48a428",
+      "object_sha256": "664cdf005c473f55a7c7d079dddadf133ca73d571a5ee9bfdcc4f6754f8fd6f8",
+      "bytes": 214344,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesFejerKernelConvolution.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesFejerMultiplier",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "240d897be0ca2e6b80dfecd4cb8d8a68c2d6b7321f9e9decd82a4c95fb1c6d9d",
+      "object_sha256": "4633ee4d8853799802a06fd58629e62e3780c453eca6338771c449d69291f81c",
+      "bytes": 170936,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesFejerMultiplier.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesFiniteTimeContinuation",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "8e516786c8845fb97e9ceed62157a52c08d3d8a78a77c0625a4540ab9e25bcd5",
+      "object_sha256": "57fe728af612d3dbadc638ce4626586c36e10fea536d8f75528678659ab4ba3e",
+      "bytes": 259600,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesFiniteTimeContinuation.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesFiniteTimeEnstrophy",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "02150fdf9be29012a17a99a35495d8f66181bba1039b516373090d6dc5ee1b14",
+      "object_sha256": "4ea25bc54af4ed6b6b544c0d168f7b43f619622edd8277f26e2bbb5495aff121",
+      "bytes": 478600,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesFiniteTimeEnstrophy.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesHodgeBandReconstruction",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "f07ba8b0b863138596ab43af1a623e792493d4e3996bdffdceb99f4ee588c397",
+      "object_sha256": "e2ab65f67a9d8cb702854df84275f524964baff1788ca7f17aa4155cca076f04",
+      "bytes": 98984,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesHodgeBandReconstruction.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesIntegralEnstrophy",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "82dac0adc4e598ee01c6fb088fe8c75d232eabd803ef4a1fad9b84ee118557ac",
+      "object_sha256": "0ee23cbf46f1bf872164b54c877453d2267068d197d1b9e781591ccc0c28be9f",
+      "bytes": 260472,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesIntegralEnstrophy.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesLogarithmicGronwall",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "170d1e2ab9a8373abfc12ba54b15ab5a744b06a9077cac1cfc477e946ecba098",
+      "object_sha256": "72c1897b32ea9212163da2b664701ac5acc2493f1755a408440fc7d21f18768a",
+      "bytes": 141464,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesLogarithmicGronwall.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesOverlapUniqueness",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "4a12f11a93c8836998e69fccf58de2e9d7cd83f6a1d1f5a5ba8e432543532442",
+      "object_sha256": "eb5da3d745b94997dad00161110cdf597365fb6cbc0917d7554761e922f15571",
+      "bytes": 916464,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesOverlapUniqueness.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesQuadraticAnnihilatorLedger",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "f3d09241d608b4d00dffc86ab2342e4f9dddf23d259de2313c2055d6f6d75eba",
+      "object_sha256": "a1b984dc99bac1e8f6f8e94b23aab419a00eeacd062fb0dc8bca1022e6a700fd",
+      "bytes": 809664,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesQuadraticAnnihilatorLedger.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesSmoothHodgeJacobianBand",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "5c52a19694e6cdd3ff303b9eeac802e1c600177efaadb99059aa4d758b665984",
+      "object_sha256": "8361162cde98944f2eaad34656318213d33d96c32a29e055483b6931c65a0482",
+      "bytes": 967952,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesSmoothHodgeJacobianBand.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesThreeAxisHodgeScaleDescent",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "61e67a928e12922a368b3cbdbbf740a51febf63c5ca980d3d3c83b6ea28867c9",
+      "object_sha256": "5b84cfcd37cf439ef84b4b4b6dce17522574ab23d150b6994ddaa98c25c65e4a",
+      "bytes": 4965104,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesThreeAxisHodgeScaleDescent.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesUniformRestart",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "9b0c8a4b397abcc3d919cbd46e424d9874278f53393d1dfc886386ab47e33b7b",
+      "object_sha256": "7c179e3c1efecc92b4dbdfe21e4f7071d3a16fb4c8d055709797caf07cfcbeb2",
+      "bytes": 561880,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesUniformRestart.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesVorticityControl",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "0f873370af90b2e1f6e0c7ce077227f5e1f5dccc7718146434bd5591fd6e9be9",
+      "object_sha256": "dddfb52c6d4bcfc143f89e06371cc08916139f3d068b84177a8cc24d2da1dbea",
+      "bytes": 202552,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Fluid/NavierStokesVorticityControl.olean"
+    },
+    {
+      "module": "HolonicsResearch.Foundation.HigherDifferenceAnnihilator",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "309bf80434c38ca244294366ed2b2ca4c677b6bb8f191ed79c04e002a4332e79",
+      "object_sha256": "d2cfc2a1499426a60ca966f6da85bed5daf13e36b7ab0762eb20e272b3e26f11",
+      "bytes": 285320,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Foundation/HigherDifferenceAnnihilator.olean"
+    },
+    {
+      "module": "HolonicsResearch.Foundation.HigherDifferenceScaleDescent",
+      "source_pin": "deae9b8334c1163855350810a376e5592a3ec518",
+      "source_sha256": "e7be41710c5dc08bc91757ab09735d84de4adeb4f701c3ceccb666d57c615ef4",
+      "object_sha256": "f4bd134499d3fff8d83b651a651e3534c7eb5db9767b68bd84b98a8d6a28b918",
+      "bytes": 194648,
+      "original_object": "WORKSPACE/.local/wt/lean-integration-20261009/lean/.lake/build/lib/lean/HolonicsResearch/Foundation/HigherDifferenceScaleDescent.olean"
+    },
+    {
+      "module": "HolonicsResearch.Geometry.KasnerShear",
+      "source_pin": "a52b80f296c0b77f70e384b7ee9817eeb0032c58",
+      "object_sha256": "57cb967b099a0b8d016648b61a5475bed6dff3f35d166decc404850d7bdcaa59",
+      "bytes": 1819480,
+      "prior_owner_importer_receipt": "f6481a9e82bf7aef64f5e86d4505dc663cd2109b1ee3e8033f2f4db656d1d982"
+    },
+    {
+      "module": "HolonicsResearch.Objects.RatioRiccati",
+      "source_pin": "a52b80f296c0b77f70e384b7ee9817eeb0032c58",
+      "object_sha256": "45e1aa1f265068d5c013493e5cc1bfe3c5c27e9c2f163ffbd76bc5b17ec3d668",
+      "bytes": 1787520,
+      "prior_owner_importer_receipt": "f6481a9e82bf7aef64f5e86d4505dc663cd2109b1ee3e8033f2f4db656d1d982"
+    },
+    {
+      "module": "HolonicsResearch.Objects.RatioRiccatiFlow",
+      "source_pin": "a52b80f296c0b77f70e384b7ee9817eeb0032c58",
+      "object_sha256": "37663ea9f09b4877fc9ebb8dbb383a9a948614d64dca48197b4641abb8cae283",
+      "bytes": 278800,
+      "prior_owner_importer_receipt": "f6481a9e82bf7aef64f5e86d4505dc663cd2109b1ee3e8033f2f4db656d1d982"
+    }
+  ],
+  "environment": {
+    "PATH": "TOOLCHAIN_HOME/.local/lib/lean-4.33.0/bin:/usr/bin",
+    "HOME": "USER_HOME",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "LEAN_PATH": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v3/objects:WORKSPACE/lean/.lake/packages/MD4Lean/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/BibtexQuery/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/UnicodeBasic/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/Cli/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/leansqlite/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/batteries/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/Qq/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/aesop/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/importGraph/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/plausible/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/doc-gen4/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/mathlib/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/cslib/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/physlib/.lake/build/lib/lean:TOOLCHAIN_HOME/.local/lib/lean-4.33.0/lib/lean",
+    "LEAN_NUM_THREADS": "1"
+  },
+  "lean": "TOOLCHAIN_HOME/.local/lib/lean-4.33.0/bin/lean",
+  "stages": [
+    {
+      "label": "current-join-importer",
+      "source": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v3/source/lean/CurrentJoinImporter.lean",
+      "object": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v3/current-join-importer.olean",
+      "selectors": [
+        "Holonics.Geometry.KasnerShear.kasner_LRS_taub",
+        "Holonics.Geometry.KasnerShear.kasner_circle",
+        "Holonics.Geometry.KasnerShear.kasner_discriminant",
+        "Holonics.Geometry.KasnerShear.kasner_inv",
+        "Holonics.Geometry.KasnerShear.kasner_legendreJ",
+        "Holonics.Geometry.KasnerShear.kasner_reflect",
+        "Holonics.Geometry.KasnerShear.kasner_shear_Q",
+        "Holonics.Geometry.KasnerShear.kasner_vandermonde",
+        "Holonics.Geometry.KasnerShear.pole_hasDerivAt",
+        "Holonics.Geometry.KasnerShear.pole_rescaled_face",
+        "Holonics.Geometry.KasnerShear.reDiscriminant_hasDerivAt",
+        "Holonics.Geometry.KasnerShear.re_repeated_branch",
+        "Holonics.Geometry.KasnerShear.re_weierstrass",
+        "Holonics.Objects.RatioRiccati.affineFace_eulerPassage_point",
+        "Holonics.Objects.RatioRiccati.affineFace_pinch",
+        "Holonics.Objects.RatioRiccati.affineFace_scale",
+        "Holonics.Objects.RatioRiccati.bracket_lift_exp",
+        "Holonics.Objects.RatioRiccati.bracket_liftedVelocity",
+        "Holonics.Objects.RatioRiccati.chart_cover",
+        "Holonics.Objects.RatioRiccati.det_one_add_smul_pole",
+        "Holonics.Objects.RatioRiccati.eq_mul_exp_of_hasDerivAt",
+        "Holonics.Objects.RatioRiccati.eulerPassage_bracket",
+        "Holonics.Objects.RatioRiccati.eulerPassage_bracket_riccatiMatrix_det",
+        "Holonics.Objects.RatioRiccati.eulerPassage_den",
+        "Holonics.Objects.RatioRiccati.eulerPassage_face_sub",
+        "Holonics.Objects.RatioRiccati.eulerPassage_num",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_affineFace_riccati",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_bracket_lift",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_div_riccati",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_eulerPassage_face",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_pole_face",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_pole_pair",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_reciprocal_pinch",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_reciprocal_riccati",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_riccatiPassage",
+        "Holonics.Objects.RatioRiccati.liftMatrix_eq_traceFree",
+        "Holonics.Objects.RatioRiccati.liftMatrix_pole",
+        "Holonics.Objects.RatioRiccati.liftMatrix_trace_det",
+        "Holonics.Objects.RatioRiccati.liftedVelocity_scale",
+        "Holonics.Objects.RatioRiccati.logFibre_empty_at_pinch",
+        "Holonics.Objects.RatioRiccati.ne_zero_of_bracket_ne_zero",
+        "Holonics.Objects.RatioRiccati.one_add_smul_pole",
+        "Holonics.Objects.RatioRiccati.pinch_reads_scale",
+        "Holonics.Objects.RatioRiccati.pinch_velocity",
+        "Holonics.Objects.RatioRiccati.pole_passage_group",
+        "Holonics.Objects.RatioRiccati.pole_time",
+        "Holonics.Objects.RatioRiccati.riccatiField_affineFace",
+        "Holonics.Objects.RatioRiccati.riccatiMatrix_eq_lift",
+        "Holonics.Objects.RatioRiccati.riccatiPassage_eq_face",
+        "Holonics.Objects.RatioRiccati.riccati_discriminant",
+        "Holonics.Objects.RatioRiccati.riccati_parabolic",
+        "Holonics.Objects.RatioRiccati.shear_passage",
+        "Holonics.Objects.RatioRiccati.shear_passage_face",
+        "Holonics.Objects.RatioRiccatiFlow.det_exp_liftMatrix",
+        "Holonics.Objects.RatioRiccatiFlow.exists_global_solution",
+        "Holonics.Objects.RatioRiccatiFlow.flow_ne_zero",
+        "Holonics.Objects.RatioRiccatiFlow.flow_pinch_num_ne_zero",
+        "Holonics.Objects.RatioRiccatiFlow.flow_solves",
+        "Holonics.Objects.RatioRiccatiFlow.flow_zero",
+        "Holonics.Objects.RatioRiccatiFlow.fundamental_zero",
+        "Holonics.Objects.RatioRiccatiFlow.hasDerivAt_flow_face",
+        "Holonics.Objects.RatioRiccatiFlow.hasDerivAt_fundamental",
+        "Holonics.Objects.RatioRiccatiFlow.logFibre_flow_pinch",
+        "Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.hodgeReciprocalPath_sixthDifference_recurrence",
+        "Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.hodgeReciprocal_secondEachAxis_localRecurrence",
+        "Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.hodgeReciprocal_secondEachAxis_permutationInvariant",
+        "Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.frequencySquared_crossDifference_eq_zero",
+        "Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.frequencySquared_sameAxis_thirdDifference_eq_zero",
+        "Holonics.Fluid.NavierStokesThreeAxisHodgeProductMass.threeAxisMixedForwardDifference_two_two_two_mul_eq_allocationReturn",
+        "Holonics.Fluid.NavierStokesThreeAxisHodgeProductMass.threeAxisHodgeAllocation_face_card",
+        "Holonics.Fluid.NavierStokesThreeAxisHodgeProductMass.hodgeJacobianRatioNumerator_threeDifferences_eq_zero",
+        "Holonics.Fluid.NavierStokesThreeAxisHodgeProductMass.norm_hodgeJacobianMultiplierEntry_threeAxisMixedForwardDifference_two_two_two_le"
+      ]
+    }
+  ],
+  "projection_ns": 60000000000,
+  "deadline_seconds": 60,
+  "projection_basis": "One remaining joined importer under the unchanged60s short-read ceiling; measured completed family importers plus actual NS consumer whole-owner reads sum41711087510ns. Correct only copied provider closure. No source/owner/passed-importer repetition or deadline/resource raise.",
+  "thread_budget": 1,
+  "memory_max_bytes": 8589934592,
+  "aggregate_old_receipt_scope": "Completed deae9b83 aggregate and exact a52 repaired owner/importers; new HigherDifferenceTransport proof checked freshly",
+  "scope": "three changed owners, two actual NS source consumers, new notation importer and joined unchanged typed-pair importer",
+  "native_lane_handoff": "Direct producer explicit v26 terminal handoff; no Gate/regression/profile until this release",
+  "predecessor_receipt_sha256": "5c352b2516df31605b053d9c94c84b9d336b9d395006373ed0f841c06411f84f",
+  "preserved_failure": "v1 importer refused path outside declared Lean source root; owner5 all passed; no native source error",
+  "frozen_source_root": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/source",
+  "shared_fresh_objects_root": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects",
+  "completed_provider_closure": [
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesAnnularHodgeCoefficientVariation",
+      "sha256": "f1b3f09d7719dbd456737fa7868fb562eda657cfecf7db0a24f74f66b4dded70",
+      "bytes": 2096120,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesAnnularHodgeCoefficientVariation.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesAnnularHodgeHigherMixedVariation",
+      "sha256": "646ea56817322b4378541893c107bc1df4ec441e3cd0cbe4eba86f35741ba4c8",
+      "bytes": 3307056,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesAnnularHodgeHigherMixedVariation.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesAnnularHodgeInnerStencilSum",
+      "sha256": "a5d8f670d77051656f7431fc6b098a02340f8647f6aa9be31c123d56eed1a100",
+      "bytes": 2096296,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesAnnularHodgeInnerStencilSum.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesAnnularHodgeKernelDifference",
+      "sha256": "b53d1aa2d7e531e4565a1c302af53dfd4a9ed90dda84fed4ba02117b8201c652",
+      "bytes": 1176600,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesAnnularHodgeKernelDifference.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesAnnularHodgeLocalizedVariation",
+      "sha256": "81713d1a6d6b4717135f801425f4eb255ed060c4d7d66c99356cf65386149708",
+      "bytes": 3428768,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesAnnularHodgeLocalizedVariation.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesAnnularHodgeMixedFubini",
+      "sha256": "c5a527972e42523df3f98e96df67ccf3574673e1eb188c6a622daf3703e01969",
+      "bytes": 522360,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesAnnularHodgeMixedFubini.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesAnnularHodgeMixedVariation",
+      "sha256": "c391e3fdb0754b515c6fd0c5ad0a3110fe90e5918430be5e5a267d5c7a06fd76",
+      "bytes": 1248280,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesAnnularHodgeMixedVariation.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesAnnularHodgeStencilSum",
+      "sha256": "db6f27504a9a8d8ce8548fdc6e90662e90bf14a2d06fe4d2ec6d543fcb8a6a5b",
+      "bytes": 1311752,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesAnnularHodgeStencilSum.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesAnnularTensorCoefficientVariation",
+      "sha256": "4d4f4188987f0c115865e4327507e757db804ec2e4e43f2ef52a2ad4541ba00a",
+      "bytes": 1454280,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesAnnularTensorCoefficientVariation.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesCriticalContinuation",
+      "sha256": "f22f4969da3c3b0064954d0ffc404e87e80585f73c75daf18b91bb809d02a616",
+      "bytes": 497640,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesCriticalContinuation.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesCriticalVorticityRate",
+      "sha256": "a7aacdf53adcf2f43c20f3bbf6515eed8c18ba6fd13d1d91c2be4e3a1e383c75",
+      "bytes": 264680,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesCriticalVorticityRate.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesDeLaValleePoussin",
+      "sha256": "38fa011e72a063010f79c744fa263a7d9f329a178fc83ee5135285636e4ae04f",
+      "bytes": 675896,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesDeLaValleePoussin.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesDyadicShellProjectors",
+      "sha256": "75c90a457905dc8370567c5861f81e66d3ecd3707a773a4659c9cef9e6df2a5d",
+      "bytes": 449736,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesDyadicShellProjectors.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesFejerDifferenceBridge",
+      "sha256": "5dacf9a0059387411ef407fb4ce0f7fa15ad9e7ebbc77c728f7302d5cf876ee4",
+      "bytes": 701208,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesFejerDifferenceBridge.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesFejerKernelConvolution",
+      "sha256": "664cdf005c473f55a7c7d079dddadf133ca73d571a5ee9bfdcc4f6754f8fd6f8",
+      "bytes": 214344,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesFejerKernelConvolution.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesFejerMultiplier",
+      "sha256": "4633ee4d8853799802a06fd58629e62e3780c453eca6338771c449d69291f81c",
+      "bytes": 170936,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesFejerMultiplier.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesFiniteTimeContinuation",
+      "sha256": "57fe728af612d3dbadc638ce4626586c36e10fea536d8f75528678659ab4ba3e",
+      "bytes": 259600,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesFiniteTimeContinuation.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesFiniteTimeEnstrophy",
+      "sha256": "4ea25bc54af4ed6b6b544c0d168f7b43f619622edd8277f26e2bbb5495aff121",
+      "bytes": 478600,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesFiniteTimeEnstrophy.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesHodgeBandReconstruction",
+      "sha256": "e2ab65f67a9d8cb702854df84275f524964baff1788ca7f17aa4155cca076f04",
+      "bytes": 98984,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesHodgeBandReconstruction.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesIntegralEnstrophy",
+      "sha256": "0ee23cbf46f1bf872164b54c877453d2267068d197d1b9e781591ccc0c28be9f",
+      "bytes": 260472,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesIntegralEnstrophy.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesLogarithmicGronwall",
+      "sha256": "72c1897b32ea9212163da2b664701ac5acc2493f1755a408440fc7d21f18768a",
+      "bytes": 141464,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesLogarithmicGronwall.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesOverlapUniqueness",
+      "sha256": "eb5da3d745b94997dad00161110cdf597365fb6cbc0917d7554761e922f15571",
+      "bytes": 916464,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesOverlapUniqueness.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesQuadraticAnnihilatorLedger",
+      "sha256": "a1b984dc99bac1e8f6f8e94b23aab419a00eeacd062fb0dc8bca1022e6a700fd",
+      "bytes": 809664,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesQuadraticAnnihilatorLedger.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesSmoothHodgeJacobianBand",
+      "sha256": "8361162cde98944f2eaad34656318213d33d96c32a29e055483b6931c65a0482",
+      "bytes": 967952,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesSmoothHodgeJacobianBand.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesThreeAxisHodgeScaleDescent",
+      "sha256": "5b84cfcd37cf439ef84b4b4b6dce17522574ab23d150b6994ddaa98c25c65e4a",
+      "bytes": 4965104,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesThreeAxisHodgeScaleDescent.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesUniformRestart",
+      "sha256": "7c179e3c1efecc92b4dbdfe21e4f7071d3a16fb4c8d055709797caf07cfcbeb2",
+      "bytes": 561880,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesUniformRestart.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesVorticityControl",
+      "sha256": "dddfb52c6d4bcfc143f89e06371cc08916139f3d068b84177a8cc24d2da1dbea",
+      "bytes": 202552,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesVorticityControl.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesReciprocalDifferenceRecurrence",
+      "sha256": "8d62700459838ed8f9c04a84dd9dcf61090260f7e695d38b859a6bcd0aae879c",
+      "bytes": 1171720,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesReciprocalDifferenceRecurrence.olean"
+    },
+    {
+      "module": "HolonicsResearch.Fluid.NavierStokesThreeAxisHodgeProductMass",
+      "sha256": "0564e2b09bb965562bffbdb605b731efec409c38c58bdacbad5dc91ceff3e2b6",
+      "bytes": 1362160,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Fluid/NavierStokesThreeAxisHodgeProductMass.olean"
+    },
+    {
+      "module": "HolonicsResearch.Foundation.HigherDifferenceAnnihilator",
+      "sha256": "d2cfc2a1499426a60ca966f6da85bed5daf13e36b7ab0762eb20e272b3e26f11",
+      "bytes": 285320,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Foundation/HigherDifferenceAnnihilator.olean"
+    },
+    {
+      "module": "HolonicsResearch.Foundation.HigherDifferenceScaleDescent",
+      "sha256": "f4bd134499d3fff8d83b651a651e3534c7eb5db9767b68bd84b98a8d6a28b918",
+      "bytes": 194648,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Foundation/HigherDifferenceScaleDescent.olean"
+    },
+    {
+      "module": "HolonicsResearch.Foundation.SongPassage",
+      "sha256": "75d1701d71210f1e42c6c4565eda86ad015d0f0ea57971901a9e22a5f945c2aa",
+      "bytes": 896720,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Foundation/SongPassage.olean"
+    },
+    {
+      "module": "HolonicsResearch.Geometry.KasnerShear",
+      "sha256": "57cb967b099a0b8d016648b61a5475bed6dff3f35d166decc404850d7bdcaa59",
+      "bytes": 1819480,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Geometry/KasnerShear.olean"
+    },
+    {
+      "module": "HolonicsResearch.Objects.RatioRiccati",
+      "sha256": "45e1aa1f265068d5c013493e5cc1bfe3c5c27e9c2f163ffbd76bc5b17ec3d668",
+      "bytes": 1787520,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Objects/RatioRiccati.olean"
+    },
+    {
+      "module": "HolonicsResearch.Objects.RatioRiccatiFlow",
+      "sha256": "37663ea9f09b4877fc9ebb8dbb383a9a948614d64dca48197b4641abb8cae283",
+      "bytes": 278800,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/HolonicsResearch/Objects/RatioRiccatiFlow.olean"
+    },
+    {
+      "module": "Holonics.Computation.HolonicAdjointNormalization",
+      "sha256": "d49193bfe199c3a72006f589662403a47c8bfaf8deda8a73a78300bd6b26493f",
+      "bytes": 1058616,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Computation/HolonicAdjointNormalization.olean"
+    },
+    {
+      "module": "Holonics.Computation.HolonicInformationTheory",
+      "sha256": "4900f2e0043e8bb6306a71c2beb2ddc4bd971cf7c207c703c1289bb4b2430060",
+      "bytes": 2320,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Computation/HolonicInformationTheory.olean"
+    },
+    {
+      "module": "Holonics.Coupling.Coupling",
+      "sha256": "85a29caca39abdcacd122120dae77860928b54872bcf1299f2892393626cf0a3",
+      "bytes": 275664,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Coupling/Coupling.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokes",
+      "sha256": "bc5b3db92426387ad5622f64bd91a7da63143afc28b3dd7f6493dedaedc02461",
+      "bytes": 177368,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Fluid/NavierStokes.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokesCurlCommutation",
+      "sha256": "069e81e9c6a92b68cd68772aa33155f669762aca7910c9a81f896a5d8c2fd197",
+      "bytes": 478528,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Fluid/NavierStokesCurlCommutation.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokesFiniteTime",
+      "sha256": "e1740c110d35d68d66935c89bf04afa8ed700d64eb78be945d6287d6df5b5b25",
+      "bytes": 157728,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Fluid/NavierStokesFiniteTime.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokesFiniteTimeVorticity",
+      "sha256": "b83665f375d4a46cc663f13699cc341837e9912cebb8a71697c69a90b6f02ec0",
+      "bytes": 389440,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Fluid/NavierStokesFiniteTimeVorticity.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokesMaterialPolygon",
+      "sha256": "40fe0a0522656329558a9ab6c833a9b032eac25cb5a2188a54d91ca5d1091730",
+      "bytes": 633616,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Fluid/NavierStokesMaterialPolygon.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokesOpenLifespan",
+      "sha256": "8d02049bd6ebdcc9163a6183da512ba1b5f66a044b8fb7225b98649a898ee43f",
+      "bytes": 324920,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Fluid/NavierStokesOpenLifespan.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokesPeriodicEnergy",
+      "sha256": "156b10a1a996ad742f5799bb4025af11f29a11bea779ea1db7eac3192c31aa2c",
+      "bytes": 812816,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Fluid/NavierStokesPeriodicEnergy.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokesPeriodicEnstrophy",
+      "sha256": "69237850ede43b3e51e0b18fa24050cfb5844669dbaee33a5916c50e6ecff071",
+      "bytes": 766528,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Fluid/NavierStokesPeriodicEnstrophy.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokesPeriodicFlux",
+      "sha256": "1cbdef4eba24edb9121f4f2d0923f0ff73fb806fec1fc7bedf499d59fec09eed",
+      "bytes": 197712,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Fluid/NavierStokesPeriodicFlux.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokesTorusFourier",
+      "sha256": "763249d7214bef7b97613354035b12c8f2b4af5e3f735ce51545e93665f0436c",
+      "bytes": 1511288,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Fluid/NavierStokesTorusFourier.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokesTorusVorticity",
+      "sha256": "832a35d4e313c7e2be7c41e4f949a6e96213fc84286dd4d2a9650340a945a4dc",
+      "bytes": 340808,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Fluid/NavierStokesTorusVorticity.olean"
+    },
+    {
+      "module": "Holonics.Fluid.NavierStokesVorticity",
+      "sha256": "8a76d742a2dc16a6f3b5e53941b76fb14be2a9059a04d297b898b35f1b08362c",
+      "bytes": 1867048,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Fluid/NavierStokesVorticity.olean"
+    },
+    {
+      "module": "Holonics.Foundation.FiniteCrossEntropyReceiver",
+      "sha256": "8a5f47600c75d25c28099b06fdf4efc16a650313234010318d46d968499fe768",
+      "bytes": 104312,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Foundation/FiniteCrossEntropyReceiver.olean"
+    },
+    {
+      "module": "Holonics.Foundation.Gluing",
+      "sha256": "af6f425d9cbbd6fc31c53263f4953bd3a54b56cbd8b0e5301de48096d55f99cf",
+      "bytes": 178288,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Foundation/Gluing.olean"
+    },
+    {
+      "module": "Holonics.Foundation.GluingPassage",
+      "sha256": "4025653894b0f3195c4912ba0ba3923eb0fc400d6b4943c332a4fdd92d485836",
+      "bytes": 70584,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Foundation/GluingPassage.olean"
+    },
+    {
+      "module": "Holonics.Foundation.HolonicDifferenceCalculus",
+      "sha256": "ba23d8d2a54829cc10b5147e6348a851aae309585c27272f3620dac7f06ae909",
+      "bytes": 457160,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Foundation/HolonicDifferenceCalculus.olean"
+    },
+    {
+      "module": "Holonics.Foundation.HolonicDirectedPassage",
+      "sha256": "a1ded9144b7c7a8df68804b11787d8298f10752f272d8085c4aa690cda391f77",
+      "bytes": 338200,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Foundation/HolonicDirectedPassage.olean"
+    },
+    {
+      "module": "Holonics.Foundation.InformationReceiver",
+      "sha256": "686368137fa6fd419b6d45c5b9f63c52cdf9fbb95f972aa6c4f7fbff62128f08",
+      "bytes": 648392,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Foundation/InformationReceiver.olean"
+    },
+    {
+      "module": "Holonics.Foundation.Lineage",
+      "sha256": "51f0524c62efa20f8d102fd7df2a1aab47fe635b51f6b6a273fdb73c30b41026",
+      "bytes": 571656,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Foundation/Lineage.olean"
+    },
+    {
+      "module": "Holonics.Foundation.Receiver",
+      "sha256": "813c23690a648d08ce7754bd736d4647a48b44aadf4b59df334e69b649543e15",
+      "bytes": 475152,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Foundation/Receiver.olean"
+    },
+    {
+      "module": "Holonics.Foundation.TransportWord",
+      "sha256": "9d516bb503727dab1bf150f8982f6f871f27e23a21ec0612013d495c5faa9f93",
+      "bytes": 331688,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Foundation/TransportWord.olean"
+    },
+    {
+      "module": "Holonics.Foundation.HigherDifferenceTransport",
+      "sha256": "f6a33e784918241737c6f2321049361c7cea05776dfdb98c16df43901a73ebe4",
+      "bytes": 2304840,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Foundation/HigherDifferenceTransport.olean"
+    },
+    {
+      "module": "Holonics.Geometry.AffineSwing",
+      "sha256": "5bb3f1fc695741756d16e04e35ad714e485f1cb762f43e87fcf46054e7d0cdd9",
+      "bytes": 76576,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Geometry/AffineSwing.olean"
+    },
+    {
+      "module": "Holonics.Geometry.ConnectionCalculus",
+      "sha256": "fd106d9a279139604ea9b7f6505403dbd08ee1e4b77c0feab8b7199b23869800",
+      "bytes": 182608,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Geometry/ConnectionCalculus.olean"
+    },
+    {
+      "module": "Holonics.Geometry.CrossRatio",
+      "sha256": "9bd8920bea8c848791567bb3a3c27321b228716e40914c915e9d177ba269ebf6",
+      "bytes": 387032,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Geometry/CrossRatio.olean"
+    },
+    {
+      "module": "Holonics.Geometry.Gyrogroup",
+      "sha256": "84c664c2b5e7f2aeb475d752e535d3fc0705704e58504a8d4c8442ef93fb5a87",
+      "bytes": 141464,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Geometry/Gyrogroup.olean"
+    },
+    {
+      "module": "Holonics.Geometry.HolonicPantographicSwingJets",
+      "sha256": "c7729d8d4d59161f39f92908d1603553657d8a233e55c9982ce0918ae67e385c",
+      "bytes": 397632,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Geometry/HolonicPantographicSwingJets.olean"
+    },
+    {
+      "module": "Holonics.Geometry.Horizon",
+      "sha256": "a6d7973e2396461956ac5773f6d0d799a5479e6d4d9fe2a9ccad2818a72c6f3a",
+      "bytes": 724016,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Geometry/Horizon.olean"
+    },
+    {
+      "module": "Holonics.Geometry.LocalFactor",
+      "sha256": "77f8753ecd5e34a01916d9a38987b677a2e721ed4bd76c625f1a95ef4ed7c830",
+      "bytes": 707080,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Geometry/LocalFactor.olean"
+    },
+    {
+      "module": "Holonics.Geometry.Motion",
+      "sha256": "053ddc4686b813e103926fb816c4ee2bf83eb888ace5c23c6ef64f72358dc077",
+      "bytes": 4203208,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Geometry/Motion.olean"
+    },
+    {
+      "module": "Holonics.Geometry.PartitionFunction",
+      "sha256": "67d58d7f21263d0889d7a39e7849fb8ffa3789519807cc7e4a03ef518cfbd44a",
+      "bytes": 419472,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Geometry/PartitionFunction.olean"
+    },
+    {
+      "module": "Holonics.Geometry.Polarisation",
+      "sha256": "cc7808af8391a0b676bd1668293d41f60b239127d31133712184787c43abd87f",
+      "bytes": 174152,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Geometry/Polarisation.olean"
+    },
+    {
+      "module": "Holonics.Geometry.ScrewGeometry",
+      "sha256": "3fe77355d6bf3fc5e08e3fd60637b53535fff231eed1b68c69920f9a8b4f9075",
+      "bytes": 2049320,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Geometry/ScrewGeometry.olean"
+    },
+    {
+      "module": "Holonics.Geometry.Swing",
+      "sha256": "73e83321888969f228fddca517f31d8ee848332bf4777ebbb75fa328248e3356",
+      "bytes": 673128,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Geometry/Swing.olean"
+    },
+    {
+      "module": "Holonics.Geometry.Telescoping",
+      "sha256": "4d3a1f9e210f369ef47aac722254978eea59aca59b63b938deeed088bedd30b2",
+      "bytes": 53592,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Geometry/Telescoping.olean"
+    },
+    {
+      "module": "Holonics.Geometry.TraceSequence",
+      "sha256": "86aee9e6f5570a30d481fbf4bba3ead2c8119ebeee6434c05f3adcc51529d928",
+      "bytes": 559440,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Geometry/TraceSequence.olean"
+    },
+    {
+      "module": "Holonics.Geometry.Turn",
+      "sha256": "114abbca0fdad806e8e68167164dbd96eafb86855c5ac3670b94ad1e1d2ed8ea",
+      "bytes": 547568,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Geometry/Turn.olean"
+    },
+    {
+      "module": "Holonics.Holon.QuadraticMoment",
+      "sha256": "db65bcf761ef07d805110c4ad26fa9878f7d015170aff36ea66180a9c0cb6617",
+      "bytes": 120488,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Holon/QuadraticMoment.olean"
+    },
+    {
+      "module": "Holonics.Mathematics.PolynomialReading",
+      "sha256": "6cda426f253b912682c73868fd6563c16e6e1b6fc445223656ba947acf45cec3",
+      "bytes": 73160,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Mathematics/PolynomialReading.olean"
+    },
+    {
+      "module": "Holonics.Objects.Ratio",
+      "sha256": "fd5921e2c0eed4d0d899a4b6ba59db72a6478b670cd18d5df783af2155ab9626",
+      "bytes": 1472528,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Objects/Ratio.olean"
+    },
+    {
+      "module": "Holonics.Physics.CompositeMassEnergy",
+      "sha256": "74ed92c780a396a6deed0b2b8a1f929b80c0b4bf7b65abe9b979d91951cdc04c",
+      "bytes": 495128,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Physics/CompositeMassEnergy.olean"
+    },
+    {
+      "module": "Holonics.Physics.Ellipse",
+      "sha256": "ef6c4f1da669a404e5a8b6fb8448b8262c83782b1f6fa9080b5861d0734b8530",
+      "bytes": 231896,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Physics/Ellipse.olean"
+    },
+    {
+      "module": "Holonics.Physics.HolonicMassShellFace",
+      "sha256": "951337fd709501d381846803d3425879d6ceae6262cc57e8a68625e82e9a3620",
+      "bytes": 295480,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Physics/HolonicMassShellFace.olean"
+    },
+    {
+      "module": "Holonics.Physics.HolonicSnellInteraction",
+      "sha256": "942ff9f49ce42451ee24a19b700e67d2d888725ebd4e86d8e1df79102d257bef",
+      "bytes": 163384,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Physics/HolonicSnellInteraction.olean"
+    },
+    {
+      "module": "Holonics.Physics.InformationDifference",
+      "sha256": "32fa7c438beaaf0be5ee1316f3d62ea2f9aeb7bc657a067aa8d5009584e0b728",
+      "bytes": 335528,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Physics/InformationDifference.olean"
+    },
+    {
+      "module": "Holonics.Transport.HelicalPairInteraction",
+      "sha256": "8865c32b66f17844824d4a0267c576395f12556756533818b1909566fce29245",
+      "bytes": 1069616,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Transport/HelicalPairInteraction.olean"
+    },
+    {
+      "module": "Holonics.Transport.HolonicInteraction",
+      "sha256": "46649f243a94f8b6094b9a1c54a769af23d5e2573406787eab8e5f110a891dad",
+      "bytes": 961152,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Transport/HolonicInteraction.olean"
+    },
+    {
+      "module": "Holonics.Transport.JetStaircase",
+      "sha256": "a5ea7327e4f03dea9b568834d27a004a7e2a9adb0a0980cbd405eb03c80939fb",
+      "bytes": 352320,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Transport/JetStaircase.olean"
+    },
+    {
+      "module": "Holonics.Transport.NavigatorTraceFaces",
+      "sha256": "c0f84d8b35e02a1f85338e0cfa24dbd700e7e5628ca73a5c5d03aaf76987e319",
+      "bytes": 458744,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Transport/NavigatorTraceFaces.olean"
+    },
+    {
+      "module": "Holonics.Physics.Fluid.Singularity",
+      "sha256": "fa6ea0912fdbe073738261f25b2ed87c35c49fbad3e2744c3902ad0ef314ecba",
+      "bytes": 2041472,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Physics/Fluid/Singularity.olean"
+    },
+    {
+      "module": "Holonics.Objects.Ratio.CarriedPower",
+      "sha256": "1c5726ff2ce927d135c8fdaa6bc7478461a6251c428edf2635e504e2408f944f",
+      "bytes": 359088,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Objects/Ratio/CarriedPower.olean"
+    },
+    {
+      "module": "Holonics.Objects.Ratio.ExponentialKernel",
+      "sha256": "efb36a7571786084d1409ad7017377a0bd7b4a81a33ae960a43eab4827686d67",
+      "bytes": 11840,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Objects/Ratio/ExponentialKernel.olean"
+    },
+    {
+      "module": "Holonics.Objects.Ratio.GaugeCalculus",
+      "sha256": "71ce12fdbd80ca245aa8c17eba6d963060bf8dadae1e5c78fe8aba0ac1e1c903",
+      "bytes": 235224,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Objects/Ratio/GaugeCalculus.olean"
+    },
+    {
+      "module": "Holonics.Objects.Ratio.SelectedQuadratic",
+      "sha256": "a166ef03c40b464ede20e2874ea8b0b33c585e36d3f19cc81571af80d3b6b6b3",
+      "bytes": 388240,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Objects/Ratio/SelectedQuadratic.olean"
+    },
+    {
+      "module": "Holonics.Objects.Ratio.SelectedQuadratic.PositiveRoot",
+      "sha256": "3cfde72f4d04d4f1dc6a51bf1a3e3b3705c897e7e2764d3c0637ed5b44702fc2",
+      "bytes": 398712,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Objects/Ratio/SelectedQuadratic/PositiveRoot.olean"
+    },
+    {
+      "module": "Holonics.Objects.Ratio.SelectedQuadratic.SourceRoot",
+      "sha256": "07cc23ad7cff815492dca0bb92650c74fa88c07b1dee8b8b1ea497d94ebe3a29",
+      "bytes": 173760,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Objects/Ratio/SelectedQuadratic/SourceRoot.olean"
+    },
+    {
+      "module": "Holonics.Compression.Landmark.FixedPoint",
+      "sha256": "44efbcbbe8a8a6228f46224642a1fd5f7def3aefe49a014953636e92f46db293",
+      "bytes": 1779384,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Compression/Landmark/FixedPoint.olean"
+    },
+    {
+      "module": "Holonics.Compression.Landmark.SiteKind",
+      "sha256": "381e20c53e0676ecbce49834d7e90efb491466fb817e02c0040f4bbfa0674098",
+      "bytes": 3154776,
+      "from": "WORKSPACE/.local/canonical-integration-01a130ac/notation-ratio-candidate/native-v1/objects/Holonics/Compression/Landmark/SiteKind.olean"
+    },
+    {
+      "module": "Holonics.Foundation.Chronology",
+      "sha256": "fefc9a2c7cc9fc93e613867772e445bdb8b6d5effa8850b42cd5a5840889b41b",
+      "bytes": 331992,
+      "from": "WORKSPACE/.local/hourglass-repaired-native-20261009/objects/Holonics/Foundation/Chronology.olean"
+    },
+    {
+      "module": "Holonics.Objects.RatioBlock",
+      "sha256": "15dbffe6f334a033828ab6f305d1db39128e86ef8e3217e385e3fbe32b14e0c6",
+      "bytes": 1817104,
+      "from": "WORKSPACE/.local/hourglass-repaired-native-20261009/objects/Holonics/Objects/RatioBlock.olean"
+    },
+    {
+      "module": "HolonicsResearch.Geometry.EggModular",
+      "sha256": "ce0bde5579918b1cff3cf49d0fac41778995f269a897e115d7f89aca5ca934db",
+      "bytes": 1694624,
+      "from": "WORKSPACE/.local/hourglass-repaired-native-20261009/objects/HolonicsResearch/Geometry/EggModular.olean"
+    },
+    {
+      "module": "HolonicsResearch.Geometry.Navigation",
+      "sha256": "8279eed4f597c1b18b11b9be4d65af15f872747340e18718bbc7937eb14789e4",
+      "bytes": 1270544,
+      "from": "WORKSPACE/.local/hourglass-repaired-native-20261009/objects/HolonicsResearch/Geometry/Navigation.olean"
+    }
+  ],
+  "importer_source_sha256": "461ce7ee0bb1b857185b32370f015f88cc9f7524b3019b82755259eb63a2237f",
+  "v2_receipt_sha256": "6b7776b2da41886852bd82a7f004d5b4c15c659e3e6f780403574fe96c08fd2a",
+  "remaining_only": "one joined importer, source content unchanged; next explicit lane handoff required"
+}

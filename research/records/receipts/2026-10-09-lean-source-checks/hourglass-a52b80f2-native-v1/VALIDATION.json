@@ -1,0 +1,2145 @@
+{
+  "schema": "bounded_native_validation_v1",
+  "UTC": "2026-10-09T23:40:29.394146+00:00",
+  "whole_stdout_stderr_preserved": true,
+  "source_edits_by_validator": false,
+  "no_publication": true,
+  "all_leases_released": true,
+  "lease_device": 55,
+  "lease_inode": 55954599,
+  "joint_plan": {
+    "reservation_bytes": 8229851136,
+    "combined_cap_bytes": 8589934592,
+    "largest_measured_affected_Lean_charged_bytes": 4300443648,
+    "largest_measured_Rust_charged_bytes": 2855665664,
+    "largest_measured_metadata_bytes": 1073741824,
+    "sum_estimated_peaks_bytes": 8229851136,
+    "CPU_budgets": {
+      "rust": 1,
+      "lean": 1
+    },
+    "partition": "Two remaining never-executed Rust commands plus six never-executed Lean commands; exact separate pins and disjoint target-dev / fresh objects; prior tangentPASS retained without rerun; previous wrapper refusals preserved.",
+    "time_windows_observation_only": true,
+    "unchanged_gate_command_not_rerun": true
+  },
+  "joint_admission": {
+    "UTC": "2026-10-09T23:36:06.330207+00:00",
+    "MemAvailable_bytes": 12262477824,
+    "PSI": "some avg10=0.00 avg60=0.23 avg300=0.57 total=923670281\nfull avg10=0.00 avg60=0.22 avg300=0.56 total=792697023\n",
+    "plan": {
+      "reservation_bytes": 8229851136,
+      "combined_cap_bytes": 8589934592,
+      "largest_measured_affected_Lean_charged_bytes": 4300443648,
+      "largest_measured_Rust_charged_bytes": 2855665664,
+      "largest_measured_metadata_bytes": 1073741824,
+      "sum_estimated_peaks_bytes": 8229851136,
+      "CPU_budgets": {
+        "rust": 1,
+        "lean": 1
+      },
+      "partition": "Two remaining never-executed Rust commands plus six never-executed Lean commands; exact separate pins and disjoint target-dev / fresh objects; prior tangentPASS retained without rerun; previous wrapper refusals preserved.",
+      "time_windows_observation_only": true,
+      "unchanged_gate_command_not_rerun": true
+    },
+    "lease": {
+      "device": 55,
+      "inode": 55954599,
+      "controller_PID": 1006091,
+      "fd": 3,
+      "start_ticks": "26118166",
+      "requested_absolute_path": "WORKSPACE/.local/codex-lean-run.lock",
+      "joint_batch": true
+    }
+  },
+  "joint_release": {
+    "released": true,
+    "quiescence_confirmed": true,
+    "device": 55,
+    "inode": 55954599,
+    "UTC": "2026-10-09T23:38:59.075486+00:00"
+  },
+  "source_claim_separate_from_admission": true,
+  "source_commit": "a52b80f296c0b77f70e384b7ee9817eeb0032c58",
+  "source_tree": "8913a315ab86306793f956b0962cef1093c2eb45",
+  "passed": true,
+  "stages": [
+    {
+      "kind": "lean-owner-1",
+      "source_commit": "a52b80f296c0b77f70e384b7ee9817eeb0032c58",
+      "source_tree": "8913a315ab86306793f956b0962cef1093c2eb45",
+      "source_clean_unchanged_after": true,
+      "command_result": {
+        "target": "lean-owner-1 HolonicsResearch.Geometry.KasnerShear",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "WORKSPACE/.local/hourglass-repaired-native-20261009/direct_static_owner.py",
+          "WORKSPACE/.local/hourglass-repaired-native-20261009/lean-owner-1/native/DIRECT_REQUEST.json"
+        ],
+        "cwd": "WORKSPACE/.local/wt/ratio-riccati-20261009",
+        "exit": 0,
+        "command_wall_ns": 12857258140,
+        "kernel_command_passed": true,
+        "expected_command_exit": true,
+        "diagnostic_lines": [],
+        "whole_stdout_SHA256": "8846dd6dd5c272c142469642f76e48ff320b83c21dc57e1b7b18df037cdacedf",
+        "whole_stderr_SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "source_not_edited": true
+      },
+      "controller_exit": 0,
+      "acceptance": {
+        "passed": true,
+        "final_CPU_receipt": {
+          "sha256": "3987ef830c56504f702c616a29cd86f9e1ee063b2af40b5069ccf139e9b555f8",
+          "bytes": 5824
+        },
+        "cleanup_receipt": {
+          "sha256": "9dfe95082821f663b370950931ddb3e6ba8fe60573a6962f365a5584b5fcd9fe",
+          "bytes": 719
+        },
+        "lease_still_held": true,
+        "scientific_job": false,
+        "requires_matching_release_receipt": true
+      },
+      "release": {
+        "released_after_final_publication_and_owned_unit_cleanup": true,
+        "joint_global_lease_remains_held_by_batch": true,
+        "quiescence_confirmed": true,
+        "external_controller_PID": 1006667,
+        "monotonic_ns": 261209931359377
+      },
+      "resource_integrity": true,
+      "conformance": true,
+      "passed": true,
+      "whole_group_CPU_ns": 16556944000,
+      "peak_child_RSS_KiB": 3730640,
+      "charged_group_peak_bytes": "5392216064",
+      "window_ns": 180000000000,
+      "time_window_is_observation_only": true,
+      "stdout": {
+        "sha256": "8846dd6dd5c272c142469642f76e48ff320b83c21dc57e1b7b18df037cdacedf",
+        "bytes": 1884
+      },
+      "stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "axiom_queries": {},
+      "selected_declarations": [],
+      "unexpected_axioms": {},
+      "exact_readings": {
+        "command_wall_ns": {
+          "integer": 12857258140,
+          "prime_factorization": [
+            [
+              2,
+              2
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              139,
+              1
+            ],
+            [
+              4624913,
+              1
+            ]
+          ]
+        },
+        "whole_group_CPU_ns": {
+          "integer": 16556944000,
+          "prime_factorization": [
+            [
+              2,
+              7
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              1034809,
+              1
+            ]
+          ]
+        },
+        "peak_child_RSS_KiB": {
+          "integer": 3730640,
+          "prime_factorization": [
+            [
+              2,
+              4
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              46633,
+              1
+            ]
+          ]
+        },
+        "charged_group_peak_bytes": {
+          "integer": 5392216064,
+          "prime_factorization": [
+            [
+              2,
+              12
+            ],
+            [
+              941,
+              1
+            ],
+            [
+              1399,
+              1
+            ]
+          ]
+        },
+        "observation_window_ns": {
+          "integer": 180000000000,
+          "prime_factorization": [
+            [
+              2,
+              11
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              5,
+              10
+            ]
+          ]
+        }
+      },
+      "wall_to_observation_window": {
+        "numerator": 12857258140,
+        "denominator": 180000000000
+      },
+      "charged_peak_to_projected_affected_peak": {
+        "numerator": 5392216064,
+        "denominator": 4300443648
+      },
+      "memory_projection_error_bytes": 1091772416
+    },
+    {
+      "kind": "lean-owner-2",
+      "source_commit": "a52b80f296c0b77f70e384b7ee9817eeb0032c58",
+      "source_tree": "8913a315ab86306793f956b0962cef1093c2eb45",
+      "source_clean_unchanged_after": true,
+      "command_result": {
+        "target": "lean-owner-2 HolonicsResearch.Objects.RatioRiccati",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "WORKSPACE/.local/hourglass-repaired-native-20261009/direct_static_owner.py",
+          "WORKSPACE/.local/hourglass-repaired-native-20261009/lean-owner-2/native/DIRECT_REQUEST.json"
+        ],
+        "cwd": "WORKSPACE/.local/wt/ratio-riccati-20261009",
+        "exit": 0,
+        "command_wall_ns": 10048160465,
+        "kernel_command_passed": true,
+        "expected_command_exit": true,
+        "diagnostic_lines": [],
+        "whole_stdout_SHA256": "052989c3ad943b8250d5b085c21e956dd617fae5f12479bbf31802d37c859f0b",
+        "whole_stderr_SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "source_not_edited": true
+      },
+      "controller_exit": 0,
+      "acceptance": {
+        "passed": true,
+        "final_CPU_receipt": {
+          "sha256": "8d0b3beecc6239d3ced163250dfd56559facd9f84ac632912d44101357b26036",
+          "bytes": 5824
+        },
+        "cleanup_receipt": {
+          "sha256": "80c1a9c64d784733d2c5ecbe2cadcf3a3f1e0c14a1d8ad267e04301a4e247ae2",
+          "bytes": 719
+        },
+        "lease_still_held": true,
+        "scientific_job": false,
+        "requires_matching_release_receipt": true
+      },
+      "release": {
+        "released_after_final_publication_and_owned_unit_cleanup": true,
+        "joint_global_lease_remains_held_by_batch": true,
+        "quiescence_confirmed": true,
+        "external_controller_PID": 1007326,
+        "monotonic_ns": 261229656990486
+      },
+      "resource_integrity": true,
+      "conformance": true,
+      "passed": true,
+      "whole_group_CPU_ns": 15094152000,
+      "peak_child_RSS_KiB": 3793856,
+      "charged_group_peak_bytes": "2047193088",
+      "window_ns": 180000000000,
+      "time_window_is_observation_only": true,
+      "stdout": {
+        "sha256": "052989c3ad943b8250d5b085c21e956dd617fae5f12479bbf31802d37c859f0b",
+        "bytes": 6479
+      },
+      "stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "axiom_queries": {
+        "Holonics.Objects.RatioRiccati.bracket_liftedVelocity": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.riccatiField_affineFace": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.liftedVelocity_scale": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.hasDerivAt_div_riccati": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.hasDerivAt_affineFace_riccati": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.hasDerivAt_reciprocal_riccati": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.hasDerivAt_reciprocal_pinch": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.chart_cover": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.affineFace_pinch": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.pinch_velocity": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.affineFace_scale": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.pinch_reads_scale": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.logFibre_empty_at_pinch": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.hasDerivAt_bracket_lift": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.eq_mul_exp_of_hasDerivAt": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.bracket_lift_exp": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.ne_zero_of_bracket_ne_zero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.hasDerivAt_pole_pair": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.hasDerivAt_pole_face": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.pole_time": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.shear_passage": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.shear_passage_face": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.liftMatrix_trace_det": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.liftMatrix_eq_traceFree": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.riccati_discriminant": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.riccati_parabolic": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.liftMatrix_pole": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.one_add_smul_pole": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.det_one_add_smul_pole": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.pole_passage_group": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.eulerPassage_num": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.eulerPassage_den": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.affineFace_eulerPassage_point": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.eulerPassage_face_sub": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.eulerPassage_bracket": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.hasDerivAt_eulerPassage_face": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.riccatiMatrix_eq_lift": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.riccatiPassage_eq_face": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.eulerPassage_bracket_riccatiMatrix_det": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.hasDerivAt_riccatiPassage": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "selected_declarations": [
+        "Holonics.Objects.RatioRiccati.bracket_liftedVelocity",
+        "Holonics.Objects.RatioRiccati.riccatiField_affineFace",
+        "Holonics.Objects.RatioRiccati.liftedVelocity_scale",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_div_riccati",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_affineFace_riccati",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_reciprocal_riccati",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_reciprocal_pinch",
+        "Holonics.Objects.RatioRiccati.chart_cover",
+        "Holonics.Objects.RatioRiccati.affineFace_pinch",
+        "Holonics.Objects.RatioRiccati.pinch_velocity",
+        "Holonics.Objects.RatioRiccati.affineFace_scale",
+        "Holonics.Objects.RatioRiccati.pinch_reads_scale",
+        "Holonics.Objects.RatioRiccati.logFibre_empty_at_pinch",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_bracket_lift",
+        "Holonics.Objects.RatioRiccati.eq_mul_exp_of_hasDerivAt",
+        "Holonics.Objects.RatioRiccati.bracket_lift_exp",
+        "Holonics.Objects.RatioRiccati.ne_zero_of_bracket_ne_zero",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_pole_pair",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_pole_face",
+        "Holonics.Objects.RatioRiccati.pole_time",
+        "Holonics.Objects.RatioRiccati.shear_passage",
+        "Holonics.Objects.RatioRiccati.shear_passage_face",
+        "Holonics.Objects.RatioRiccati.liftMatrix_trace_det",
+        "Holonics.Objects.RatioRiccati.liftMatrix_eq_traceFree",
+        "Holonics.Objects.RatioRiccati.riccati_discriminant",
+        "Holonics.Objects.RatioRiccati.riccati_parabolic",
+        "Holonics.Objects.RatioRiccati.liftMatrix_pole",
+        "Holonics.Objects.RatioRiccati.one_add_smul_pole",
+        "Holonics.Objects.RatioRiccati.det_one_add_smul_pole",
+        "Holonics.Objects.RatioRiccati.pole_passage_group",
+        "Holonics.Objects.RatioRiccati.eulerPassage_num",
+        "Holonics.Objects.RatioRiccati.eulerPassage_den",
+        "Holonics.Objects.RatioRiccati.affineFace_eulerPassage_point",
+        "Holonics.Objects.RatioRiccati.eulerPassage_face_sub",
+        "Holonics.Objects.RatioRiccati.eulerPassage_bracket",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_eulerPassage_face",
+        "Holonics.Objects.RatioRiccati.riccatiMatrix_eq_lift",
+        "Holonics.Objects.RatioRiccati.riccatiPassage_eq_face",
+        "Holonics.Objects.RatioRiccati.eulerPassage_bracket_riccatiMatrix_det",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_riccatiPassage"
+      ],
+      "unexpected_axioms": {},
+      "exact_readings": {
+        "command_wall_ns": {
+          "integer": 10048160465,
+          "prime_factorization": [
+            [
+              5,
+              1
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              131,
+              1
+            ],
+            [
+              2191529,
+              1
+            ]
+          ]
+        },
+        "whole_group_CPU_ns": {
+          "integer": 15094152000,
+          "prime_factorization": [
+            [
+              2,
+              6
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              29,
+              1
+            ],
+            [
+              7229,
+              1
+            ]
+          ]
+        },
+        "peak_child_RSS_KiB": {
+          "integer": 3793856,
+          "prime_factorization": [
+            [
+              2,
+              6
+            ],
+            [
+              11,
+              1
+            ],
+            [
+              17,
+              1
+            ],
+            [
+              317,
+              1
+            ]
+          ]
+        },
+        "charged_group_peak_bytes": {
+          "integer": 2047193088,
+          "prime_factorization": [
+            [
+              2,
+              12
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              166601,
+              1
+            ]
+          ]
+        },
+        "observation_window_ns": {
+          "integer": 180000000000,
+          "prime_factorization": [
+            [
+              2,
+              11
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              5,
+              10
+            ]
+          ]
+        }
+      },
+      "wall_to_observation_window": {
+        "numerator": 10048160465,
+        "denominator": 180000000000
+      },
+      "charged_peak_to_projected_affected_peak": {
+        "numerator": 2047193088,
+        "denominator": 4300443648
+      },
+      "memory_projection_error_bytes": -2253250560
+    },
+    {
+      "kind": "lean-owner-3",
+      "source_commit": "a52b80f296c0b77f70e384b7ee9817eeb0032c58",
+      "source_tree": "8913a315ab86306793f956b0962cef1093c2eb45",
+      "source_clean_unchanged_after": true,
+      "command_result": {
+        "target": "lean-owner-3 HolonicsResearch.Objects.RatioRiccatiFlow",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "WORKSPACE/.local/hourglass-repaired-native-20261009/direct_static_owner.py",
+          "WORKSPACE/.local/hourglass-repaired-native-20261009/lean-owner-3/native/DIRECT_REQUEST.json"
+        ],
+        "cwd": "WORKSPACE/.local/wt/ratio-riccati-20261009",
+        "exit": 0,
+        "command_wall_ns": 15840602094,
+        "kernel_command_passed": true,
+        "expected_command_exit": true,
+        "diagnostic_lines": [],
+        "whole_stdout_SHA256": "dbb8c7c235c7391bd0f211eb408525a9036a0ce020afcfe46e1822483cc028aa",
+        "whole_stderr_SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "source_not_edited": true
+      },
+      "controller_exit": 0,
+      "acceptance": {
+        "passed": true,
+        "final_CPU_receipt": {
+          "sha256": "c5ae38ecb3ce1a75c6bfc323cb8ee6115d9f6cba7254899cf9464ed61e15bacb",
+          "bytes": 5825
+        },
+        "cleanup_receipt": {
+          "sha256": "55280a4a63526bfa2c7daabcdec7b36ad26627b278a255fed8a17869eaba97b2",
+          "bytes": 719
+        },
+        "lease_still_held": true,
+        "scientific_job": false,
+        "requires_matching_release_receipt": true
+      },
+      "release": {
+        "released_after_final_publication_and_owned_unit_cleanup": true,
+        "joint_global_lease_remains_held_by_batch": true,
+        "quiescence_confirmed": true,
+        "external_controller_PID": 1007602,
+        "monotonic_ns": 261257873802061
+      },
+      "resource_integrity": true,
+      "conformance": true,
+      "passed": true,
+      "whole_group_CPU_ns": 19956671000,
+      "peak_child_RSS_KiB": 3647932,
+      "charged_group_peak_bytes": "5164580864",
+      "window_ns": 180000000000,
+      "time_window_is_observation_only": true,
+      "stdout": {
+        "sha256": "dbb8c7c235c7391bd0f211eb408525a9036a0ce020afcfe46e1822483cc028aa",
+        "bytes": 3027
+      },
+      "stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "axiom_queries": {
+        "Holonics.Objects.RatioRiccatiFlow.det_exp_liftMatrix": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccatiFlow.fundamental_zero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccatiFlow.hasDerivAt_fundamental": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccatiFlow.flow_zero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccatiFlow.flow_solves": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccatiFlow.flow_ne_zero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccatiFlow.exists_global_solution": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccatiFlow.flow_pinch_num_ne_zero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccatiFlow.logFibre_flow_pinch": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccatiFlow.hasDerivAt_flow_face": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "selected_declarations": [
+        "Holonics.Objects.RatioRiccatiFlow.det_exp_liftMatrix",
+        "Holonics.Objects.RatioRiccatiFlow.fundamental_zero",
+        "Holonics.Objects.RatioRiccatiFlow.hasDerivAt_fundamental",
+        "Holonics.Objects.RatioRiccatiFlow.flow_zero",
+        "Holonics.Objects.RatioRiccatiFlow.flow_solves",
+        "Holonics.Objects.RatioRiccatiFlow.flow_ne_zero",
+        "Holonics.Objects.RatioRiccatiFlow.exists_global_solution",
+        "Holonics.Objects.RatioRiccatiFlow.flow_pinch_num_ne_zero",
+        "Holonics.Objects.RatioRiccatiFlow.logFibre_flow_pinch",
+        "Holonics.Objects.RatioRiccatiFlow.hasDerivAt_flow_face"
+      ],
+      "unexpected_axioms": {},
+      "exact_readings": {
+        "command_wall_ns": {
+          "integer": 15840602094,
+          "prime_factorization": [
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              557,
+              1
+            ],
+            [
+              4739857,
+              1
+            ]
+          ]
+        },
+        "whole_group_CPU_ns": {
+          "integer": 19956671000,
+          "prime_factorization": [
+            [
+              2,
+              3
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              7,
+              2
+            ],
+            [
+              131,
+              1
+            ],
+            [
+              3109,
+              1
+            ]
+          ]
+        },
+        "peak_child_RSS_KiB": {
+          "integer": 3647932,
+          "prime_factorization": [
+            [
+              2,
+              2
+            ],
+            [
+              89,
+              1
+            ],
+            [
+              10247,
+              1
+            ]
+          ]
+        },
+        "charged_group_peak_bytes": {
+          "integer": 5164580864,
+          "prime_factorization": [
+            [
+              2,
+              14
+            ],
+            [
+              101,
+              1
+            ],
+            [
+              3121,
+              1
+            ]
+          ]
+        },
+        "observation_window_ns": {
+          "integer": 180000000000,
+          "prime_factorization": [
+            [
+              2,
+              11
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              5,
+              10
+            ]
+          ]
+        }
+      },
+      "wall_to_observation_window": {
+        "numerator": 15840602094,
+        "denominator": 180000000000
+      },
+      "charged_peak_to_projected_affected_peak": {
+        "numerator": 5164580864,
+        "denominator": 4300443648
+      },
+      "memory_projection_error_bytes": 864137216
+    },
+    {
+      "kind": "lean-importer-1",
+      "source_commit": "a52b80f296c0b77f70e384b7ee9817eeb0032c58",
+      "source_tree": "8913a315ab86306793f956b0962cef1093c2eb45",
+      "source_clean_unchanged_after": true,
+      "command_result": {
+        "target": "lean-importer-1 HolonicsResearch.Geometry.KasnerShear",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "WORKSPACE/.local/hourglass-repaired-native-20261009/direct_static_owner.py",
+          "WORKSPACE/.local/hourglass-repaired-native-20261009/lean-importer-1/native/DIRECT_REQUEST.json"
+        ],
+        "cwd": "WORKSPACE/.local/wt/ratio-riccati-20261009",
+        "exit": 0,
+        "command_wall_ns": 11470385884,
+        "kernel_command_passed": true,
+        "expected_command_exit": true,
+        "diagnostic_lines": [],
+        "whole_stdout_SHA256": "0dc5cf4e3b850b258b9b71925f4dc251a9a5b6e928e1d8f3a5598d37e307bd5b",
+        "whole_stderr_SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "source_not_edited": true
+      },
+      "controller_exit": 0,
+      "acceptance": {
+        "passed": true,
+        "final_CPU_receipt": {
+          "sha256": "e4d0ca7ec82929cfc399ed2a00b9eca1a78f2be6e29fcefd4c89efa624ccec2e",
+          "bytes": 5920
+        },
+        "cleanup_receipt": {
+          "sha256": "36b32010c705664a42ad83e59e2c9f531f04288fd0b75d21b78199871b1d18e0",
+          "bytes": 725
+        },
+        "lease_still_held": true,
+        "scientific_job": false,
+        "requires_matching_release_receipt": true
+      },
+      "release": {
+        "released_after_final_publication_and_owned_unit_cleanup": true,
+        "joint_global_lease_remains_held_by_batch": true,
+        "quiescence_confirmed": true,
+        "external_controller_PID": 1008153,
+        "monotonic_ns": 261283336587819
+      },
+      "resource_integrity": true,
+      "conformance": true,
+      "passed": true,
+      "whole_group_CPU_ns": 17132516000,
+      "peak_child_RSS_KiB": 3126740,
+      "charged_group_peak_bytes": "3407654912",
+      "window_ns": 180000000000,
+      "time_window_is_observation_only": true,
+      "stdout": {
+        "sha256": "0dc5cf4e3b850b258b9b71925f4dc251a9a5b6e928e1d8f3a5598d37e307bd5b",
+        "bytes": 3034
+      },
+      "stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "axiom_queries": {
+        "Holonics.Geometry.KasnerShear.re_weierstrass": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Geometry.KasnerShear.re_repeated_branch": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Geometry.KasnerShear.reDiscriminant_hasDerivAt": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Geometry.KasnerShear.pole_hasDerivAt": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Geometry.KasnerShear.pole_rescaled_face": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Geometry.KasnerShear.kasner_circle": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Geometry.KasnerShear.kasner_shear_Q": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Geometry.KasnerShear.kasner_vandermonde": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Geometry.KasnerShear.kasner_discriminant": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Geometry.KasnerShear.kasner_inv": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Geometry.KasnerShear.kasner_reflect": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Geometry.KasnerShear.kasner_legendreJ": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Geometry.KasnerShear.kasner_LRS_taub": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "selected_declarations": [
+        "Holonics.Geometry.KasnerShear.re_weierstrass",
+        "Holonics.Geometry.KasnerShear.re_repeated_branch",
+        "Holonics.Geometry.KasnerShear.reDiscriminant_hasDerivAt",
+        "Holonics.Geometry.KasnerShear.pole_hasDerivAt",
+        "Holonics.Geometry.KasnerShear.pole_rescaled_face",
+        "Holonics.Geometry.KasnerShear.kasner_circle",
+        "Holonics.Geometry.KasnerShear.kasner_shear_Q",
+        "Holonics.Geometry.KasnerShear.kasner_vandermonde",
+        "Holonics.Geometry.KasnerShear.kasner_discriminant",
+        "Holonics.Geometry.KasnerShear.kasner_inv",
+        "Holonics.Geometry.KasnerShear.kasner_reflect",
+        "Holonics.Geometry.KasnerShear.kasner_legendreJ",
+        "Holonics.Geometry.KasnerShear.kasner_LRS_taub"
+      ],
+      "unexpected_axioms": {},
+      "exact_readings": {
+        "command_wall_ns": {
+          "integer": 11470385884,
+          "prime_factorization": [
+            [
+              2,
+              2
+            ],
+            [
+              223,
+              1
+            ],
+            [
+              12859177,
+              1
+            ]
+          ]
+        },
+        "whole_group_CPU_ns": {
+          "integer": 17132516000,
+          "prime_factorization": [
+            [
+              2,
+              5
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              23,
+              1
+            ],
+            [
+              73,
+              1
+            ],
+            [
+              2551,
+              1
+            ]
+          ]
+        },
+        "peak_child_RSS_KiB": {
+          "integer": 3126740,
+          "prime_factorization": [
+            [
+              2,
+              2
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              127,
+              1
+            ],
+            [
+              1231,
+              1
+            ]
+          ]
+        },
+        "charged_group_peak_bytes": {
+          "integer": 3407654912,
+          "prime_factorization": [
+            [
+              2,
+              12
+            ],
+            [
+              31,
+              1
+            ],
+            [
+              47,
+              1
+            ],
+            [
+              571,
+              1
+            ]
+          ]
+        },
+        "observation_window_ns": {
+          "integer": 180000000000,
+          "prime_factorization": [
+            [
+              2,
+              11
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              5,
+              10
+            ]
+          ]
+        }
+      },
+      "wall_to_observation_window": {
+        "numerator": 11470385884,
+        "denominator": 180000000000
+      },
+      "charged_peak_to_projected_affected_peak": {
+        "numerator": 3407654912,
+        "denominator": 4300443648
+      },
+      "memory_projection_error_bytes": -892788736
+    },
+    {
+      "kind": "lean-importer-2",
+      "source_commit": "a52b80f296c0b77f70e384b7ee9817eeb0032c58",
+      "source_tree": "8913a315ab86306793f956b0962cef1093c2eb45",
+      "source_clean_unchanged_after": true,
+      "command_result": {
+        "target": "lean-importer-2 HolonicsResearch.Objects.RatioRiccati",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "WORKSPACE/.local/hourglass-repaired-native-20261009/direct_static_owner.py",
+          "WORKSPACE/.local/hourglass-repaired-native-20261009/lean-importer-2/native/DIRECT_REQUEST.json"
+        ],
+        "cwd": "WORKSPACE/.local/wt/ratio-riccati-20261009",
+        "exit": 0,
+        "command_wall_ns": 13497672459,
+        "kernel_command_passed": true,
+        "expected_command_exit": true,
+        "diagnostic_lines": [],
+        "whole_stdout_SHA256": "57d17d39a0f242c23294b59ed12cd14c4bb5c36b8ee65beda45ab01138246e0d",
+        "whole_stderr_SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "source_not_edited": true
+      },
+      "controller_exit": 0,
+      "acceptance": {
+        "passed": true,
+        "final_CPU_receipt": {
+          "sha256": "34abae33e6d31eb3a37a8cc565803a3f3073e624576d2702cadb730e80207a94",
+          "bytes": 5921
+        },
+        "cleanup_receipt": {
+          "sha256": "24836cd0c703c6fc0268e49188cc9f403453d748cb39e029a25c73b8a638500d",
+          "bytes": 725
+        },
+        "lease_still_held": true,
+        "scientific_job": false,
+        "requires_matching_release_receipt": true
+      },
+      "release": {
+        "released_after_final_publication_and_owned_unit_cleanup": true,
+        "joint_global_lease_remains_held_by_batch": true,
+        "quiescence_confirmed": true,
+        "external_controller_PID": 1008352,
+        "monotonic_ns": 261311092170546
+      },
+      "resource_integrity": true,
+      "conformance": true,
+      "passed": true,
+      "whole_group_CPU_ns": 18459770000,
+      "peak_child_RSS_KiB": 3651708,
+      "charged_group_peak_bytes": "5338271744",
+      "window_ns": 180000000000,
+      "time_window_is_observation_only": true,
+      "stdout": {
+        "sha256": "57d17d39a0f242c23294b59ed12cd14c4bb5c36b8ee65beda45ab01138246e0d",
+        "bytes": 5956
+      },
+      "stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "axiom_queries": {
+        "Holonics.Objects.RatioRiccati.bracket_liftedVelocity": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.riccatiField_affineFace": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.liftedVelocity_scale": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.hasDerivAt_div_riccati": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.hasDerivAt_affineFace_riccati": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.hasDerivAt_reciprocal_riccati": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.hasDerivAt_reciprocal_pinch": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.chart_cover": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.affineFace_pinch": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.pinch_velocity": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.affineFace_scale": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.pinch_reads_scale": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.logFibre_empty_at_pinch": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.hasDerivAt_bracket_lift": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.eq_mul_exp_of_hasDerivAt": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.bracket_lift_exp": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.ne_zero_of_bracket_ne_zero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.hasDerivAt_pole_pair": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.hasDerivAt_pole_face": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.pole_time": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.shear_passage": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.shear_passage_face": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.liftMatrix_trace_det": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.liftMatrix_eq_traceFree": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.riccati_discriminant": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.riccati_parabolic": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.liftMatrix_pole": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.one_add_smul_pole": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.det_one_add_smul_pole": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.pole_passage_group": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.eulerPassage_num": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.eulerPassage_den": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.affineFace_eulerPassage_point": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.eulerPassage_face_sub": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.eulerPassage_bracket": [
+          "propext",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.hasDerivAt_eulerPassage_face": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.riccatiMatrix_eq_lift": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.riccatiPassage_eq_face": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.eulerPassage_bracket_riccatiMatrix_det": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccati.hasDerivAt_riccatiPassage": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "selected_declarations": [
+        "Holonics.Objects.RatioRiccati.bracket_liftedVelocity",
+        "Holonics.Objects.RatioRiccati.riccatiField_affineFace",
+        "Holonics.Objects.RatioRiccati.liftedVelocity_scale",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_div_riccati",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_affineFace_riccati",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_reciprocal_riccati",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_reciprocal_pinch",
+        "Holonics.Objects.RatioRiccati.chart_cover",
+        "Holonics.Objects.RatioRiccati.affineFace_pinch",
+        "Holonics.Objects.RatioRiccati.pinch_velocity",
+        "Holonics.Objects.RatioRiccati.affineFace_scale",
+        "Holonics.Objects.RatioRiccati.pinch_reads_scale",
+        "Holonics.Objects.RatioRiccati.logFibre_empty_at_pinch",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_bracket_lift",
+        "Holonics.Objects.RatioRiccati.eq_mul_exp_of_hasDerivAt",
+        "Holonics.Objects.RatioRiccati.bracket_lift_exp",
+        "Holonics.Objects.RatioRiccati.ne_zero_of_bracket_ne_zero",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_pole_pair",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_pole_face",
+        "Holonics.Objects.RatioRiccati.pole_time",
+        "Holonics.Objects.RatioRiccati.shear_passage",
+        "Holonics.Objects.RatioRiccati.shear_passage_face",
+        "Holonics.Objects.RatioRiccati.liftMatrix_trace_det",
+        "Holonics.Objects.RatioRiccati.liftMatrix_eq_traceFree",
+        "Holonics.Objects.RatioRiccati.riccati_discriminant",
+        "Holonics.Objects.RatioRiccati.riccati_parabolic",
+        "Holonics.Objects.RatioRiccati.liftMatrix_pole",
+        "Holonics.Objects.RatioRiccati.one_add_smul_pole",
+        "Holonics.Objects.RatioRiccati.det_one_add_smul_pole",
+        "Holonics.Objects.RatioRiccati.pole_passage_group",
+        "Holonics.Objects.RatioRiccati.eulerPassage_num",
+        "Holonics.Objects.RatioRiccati.eulerPassage_den",
+        "Holonics.Objects.RatioRiccati.affineFace_eulerPassage_point",
+        "Holonics.Objects.RatioRiccati.eulerPassage_face_sub",
+        "Holonics.Objects.RatioRiccati.eulerPassage_bracket",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_eulerPassage_face",
+        "Holonics.Objects.RatioRiccati.riccatiMatrix_eq_lift",
+        "Holonics.Objects.RatioRiccati.riccatiPassage_eq_face",
+        "Holonics.Objects.RatioRiccati.eulerPassage_bracket_riccatiMatrix_det",
+        "Holonics.Objects.RatioRiccati.hasDerivAt_riccatiPassage"
+      ],
+      "unexpected_axioms": {},
+      "exact_readings": {
+        "command_wall_ns": {
+          "integer": 13497672459,
+          "prime_factorization": [
+            [
+              3,
+              1
+            ],
+            [
+              31,
+              1
+            ],
+            [
+              61,
+              1
+            ],
+            [
+              2379283,
+              1
+            ]
+          ]
+        },
+        "whole_group_CPU_ns": {
+          "integer": 18459770000,
+          "prime_factorization": [
+            [
+              2,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              7,
+              2
+            ],
+            [
+              101,
+              1
+            ],
+            [
+              373,
+              1
+            ]
+          ]
+        },
+        "peak_child_RSS_KiB": {
+          "integer": 3651708,
+          "prime_factorization": [
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              113,
+              1
+            ],
+            [
+              2693,
+              1
+            ]
+          ]
+        },
+        "charged_group_peak_bytes": {
+          "integer": 5338271744,
+          "prime_factorization": [
+            [
+              2,
+              12
+            ],
+            [
+              13,
+              1
+            ],
+            [
+              29,
+              1
+            ],
+            [
+              3457,
+              1
+            ]
+          ]
+        },
+        "observation_window_ns": {
+          "integer": 180000000000,
+          "prime_factorization": [
+            [
+              2,
+              11
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              5,
+              10
+            ]
+          ]
+        }
+      },
+      "wall_to_observation_window": {
+        "numerator": 13497672459,
+        "denominator": 180000000000
+      },
+      "charged_peak_to_projected_affected_peak": {
+        "numerator": 5338271744,
+        "denominator": 4300443648
+      },
+      "memory_projection_error_bytes": 1037828096
+    },
+    {
+      "kind": "lean-importer-3",
+      "source_commit": "a52b80f296c0b77f70e384b7ee9817eeb0032c58",
+      "source_tree": "8913a315ab86306793f956b0962cef1093c2eb45",
+      "source_clean_unchanged_after": true,
+      "command_result": {
+        "target": "lean-importer-3 HolonicsResearch.Objects.RatioRiccatiFlow",
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "WORKSPACE/.local/hourglass-repaired-native-20261009/direct_static_owner.py",
+          "WORKSPACE/.local/hourglass-repaired-native-20261009/lean-importer-3/native/DIRECT_REQUEST.json"
+        ],
+        "cwd": "WORKSPACE/.local/wt/ratio-riccati-20261009",
+        "exit": 0,
+        "command_wall_ns": 8589301661,
+        "kernel_command_passed": true,
+        "expected_command_exit": true,
+        "diagnostic_lines": [],
+        "whole_stdout_SHA256": "6c0224996a1b6d346504fd768e40a409018ab4cd8e210e6aea2d26b3db38023b",
+        "whole_stderr_SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "source_not_edited": true
+      },
+      "controller_exit": 0,
+      "acceptance": {
+        "passed": true,
+        "final_CPU_receipt": {
+          "sha256": "065bbd478696ca60b87d41475f2d27724b25aca98d4ee1b1be9e49989bad3f50",
+          "bytes": 5920
+        },
+        "cleanup_receipt": {
+          "sha256": "caa60c2d3846e271131c954f2140227a99ae8bd3879332fe365607bee65fd6b3",
+          "bytes": 725
+        },
+        "lease_still_held": true,
+        "scientific_job": false,
+        "requires_matching_release_receipt": true
+      },
+      "release": {
+        "released_after_final_publication_and_owned_unit_cleanup": true,
+        "joint_global_lease_remains_held_by_batch": true,
+        "quiescence_confirmed": true,
+        "external_controller_PID": 1008940,
+        "monotonic_ns": 261328669708627
+      },
+      "resource_integrity": true,
+      "conformance": true,
+      "passed": true,
+      "whole_group_CPU_ns": 13496880000,
+      "peak_child_RSS_KiB": 3600476,
+      "charged_group_peak_bytes": "4457504768",
+      "window_ns": 180000000000,
+      "time_window_is_observation_only": true,
+      "stdout": {
+        "sha256": "6c0224996a1b6d346504fd768e40a409018ab4cd8e210e6aea2d26b3db38023b",
+        "bytes": 2760
+      },
+      "stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "axiom_queries": {
+        "Holonics.Objects.RatioRiccatiFlow.det_exp_liftMatrix": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccatiFlow.fundamental_zero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccatiFlow.hasDerivAt_fundamental": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccatiFlow.flow_zero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccatiFlow.flow_solves": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccatiFlow.flow_ne_zero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccatiFlow.exists_global_solution": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccatiFlow.flow_pinch_num_ne_zero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccatiFlow.logFibre_flow_pinch": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Objects.RatioRiccatiFlow.hasDerivAt_flow_face": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "selected_declarations": [
+        "Holonics.Objects.RatioRiccatiFlow.det_exp_liftMatrix",
+        "Holonics.Objects.RatioRiccatiFlow.fundamental_zero",
+        "Holonics.Objects.RatioRiccatiFlow.hasDerivAt_fundamental",
+        "Holonics.Objects.RatioRiccatiFlow.flow_zero",
+        "Holonics.Objects.RatioRiccatiFlow.flow_solves",
+        "Holonics.Objects.RatioRiccatiFlow.flow_ne_zero",
+        "Holonics.Objects.RatioRiccatiFlow.exists_global_solution",
+        "Holonics.Objects.RatioRiccatiFlow.flow_pinch_num_ne_zero",
+        "Holonics.Objects.RatioRiccatiFlow.logFibre_flow_pinch",
+        "Holonics.Objects.RatioRiccatiFlow.hasDerivAt_flow_face"
+      ],
+      "unexpected_axioms": {},
+      "exact_readings": {
+        "command_wall_ns": {
+          "integer": 8589301661,
+          "prime_factorization": [
+            [
+              8589301661,
+              1
+            ]
+          ]
+        },
+        "whole_group_CPU_ns": {
+          "integer": 13496880000,
+          "prime_factorization": [
+            [
+              2,
+              7
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              56237,
+              1
+            ]
+          ]
+        },
+        "peak_child_RSS_KiB": {
+          "integer": 3600476,
+          "prime_factorization": [
+            [
+              2,
+              2
+            ],
+            [
+              11,
+              2
+            ],
+            [
+              43,
+              1
+            ],
+            [
+              173,
+              1
+            ]
+          ]
+        },
+        "charged_group_peak_bytes": {
+          "integer": 4457504768,
+          "prime_factorization": [
+            [
+              2,
+              13
+            ],
+            [
+              544129,
+              1
+            ]
+          ]
+        },
+        "observation_window_ns": {
+          "integer": 180000000000,
+          "prime_factorization": [
+            [
+              2,
+              11
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              5,
+              10
+            ]
+          ]
+        }
+      },
+      "wall_to_observation_window": {
+        "numerator": 8589301661,
+        "denominator": 180000000000
+      },
+      "charged_peak_to_projected_affected_peak": {
+        "numerator": 4457504768,
+        "denominator": 4300443648
+      },
+      "memory_projection_error_bytes": 157061120
+    }
+  ],
+  "unique_selected_declarations": [
+    "Holonics.Geometry.KasnerShear.kasner_LRS_taub",
+    "Holonics.Geometry.KasnerShear.kasner_circle",
+    "Holonics.Geometry.KasnerShear.kasner_discriminant",
+    "Holonics.Geometry.KasnerShear.kasner_inv",
+    "Holonics.Geometry.KasnerShear.kasner_legendreJ",
+    "Holonics.Geometry.KasnerShear.kasner_reflect",
+    "Holonics.Geometry.KasnerShear.kasner_shear_Q",
+    "Holonics.Geometry.KasnerShear.kasner_vandermonde",
+    "Holonics.Geometry.KasnerShear.pole_hasDerivAt",
+    "Holonics.Geometry.KasnerShear.pole_rescaled_face",
+    "Holonics.Geometry.KasnerShear.reDiscriminant_hasDerivAt",
+    "Holonics.Geometry.KasnerShear.re_repeated_branch",
+    "Holonics.Geometry.KasnerShear.re_weierstrass",
+    "Holonics.Objects.RatioRiccati.affineFace_eulerPassage_point",
+    "Holonics.Objects.RatioRiccati.affineFace_pinch",
+    "Holonics.Objects.RatioRiccati.affineFace_scale",
+    "Holonics.Objects.RatioRiccati.bracket_lift_exp",
+    "Holonics.Objects.RatioRiccati.bracket_liftedVelocity",
+    "Holonics.Objects.RatioRiccati.chart_cover",
+    "Holonics.Objects.RatioRiccati.det_one_add_smul_pole",
+    "Holonics.Objects.RatioRiccati.eq_mul_exp_of_hasDerivAt",
+    "Holonics.Objects.RatioRiccati.eulerPassage_bracket",
+    "Holonics.Objects.RatioRiccati.eulerPassage_bracket_riccatiMatrix_det",
+    "Holonics.Objects.RatioRiccati.eulerPassage_den",
+    "Holonics.Objects.RatioRiccati.eulerPassage_face_sub",
+    "Holonics.Objects.RatioRiccati.eulerPassage_num",
+    "Holonics.Objects.RatioRiccati.hasDerivAt_affineFace_riccati",
+    "Holonics.Objects.RatioRiccati.hasDerivAt_bracket_lift",
+    "Holonics.Objects.RatioRiccati.hasDerivAt_div_riccati",
+    "Holonics.Objects.RatioRiccati.hasDerivAt_eulerPassage_face",
+    "Holonics.Objects.RatioRiccati.hasDerivAt_pole_face",
+    "Holonics.Objects.RatioRiccati.hasDerivAt_pole_pair",
+    "Holonics.Objects.RatioRiccati.hasDerivAt_reciprocal_pinch",
+    "Holonics.Objects.RatioRiccati.hasDerivAt_reciprocal_riccati",
+    "Holonics.Objects.RatioRiccati.hasDerivAt_riccatiPassage",
+    "Holonics.Objects.RatioRiccati.liftMatrix_eq_traceFree",
+    "Holonics.Objects.RatioRiccati.liftMatrix_pole",
+    "Holonics.Objects.RatioRiccati.liftMatrix_trace_det",
+    "Holonics.Objects.RatioRiccati.liftedVelocity_scale",
+    "Holonics.Objects.RatioRiccati.logFibre_empty_at_pinch",
+    "Holonics.Objects.RatioRiccati.ne_zero_of_bracket_ne_zero",
+    "Holonics.Objects.RatioRiccati.one_add_smul_pole",
+    "Holonics.Objects.RatioRiccati.pinch_reads_scale",
+    "Holonics.Objects.RatioRiccati.pinch_velocity",
+    "Holonics.Objects.RatioRiccati.pole_passage_group",
+    "Holonics.Objects.RatioRiccati.pole_time",
+    "Holonics.Objects.RatioRiccati.riccatiField_affineFace",
+    "Holonics.Objects.RatioRiccati.riccatiMatrix_eq_lift",
+    "Holonics.Objects.RatioRiccati.riccatiPassage_eq_face",
+    "Holonics.Objects.RatioRiccati.riccati_discriminant",
+    "Holonics.Objects.RatioRiccati.riccati_parabolic",
+    "Holonics.Objects.RatioRiccati.shear_passage",
+    "Holonics.Objects.RatioRiccati.shear_passage_face",
+    "Holonics.Objects.RatioRiccatiFlow.det_exp_liftMatrix",
+    "Holonics.Objects.RatioRiccatiFlow.exists_global_solution",
+    "Holonics.Objects.RatioRiccatiFlow.flow_ne_zero",
+    "Holonics.Objects.RatioRiccatiFlow.flow_pinch_num_ne_zero",
+    "Holonics.Objects.RatioRiccatiFlow.flow_solves",
+    "Holonics.Objects.RatioRiccatiFlow.flow_zero",
+    "Holonics.Objects.RatioRiccatiFlow.fundamental_zero",
+    "Holonics.Objects.RatioRiccatiFlow.hasDerivAt_flow_face",
+    "Holonics.Objects.RatioRiccatiFlow.hasDerivAt_fundamental",
+    "Holonics.Objects.RatioRiccatiFlow.logFibre_flow_pinch"
+  ],
+  "axiom_audit": {
+    "Holonics.Objects.RatioRiccati.bracket_liftedVelocity": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.riccatiField_affineFace": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.liftedVelocity_scale": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.hasDerivAt_div_riccati": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.hasDerivAt_affineFace_riccati": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.hasDerivAt_reciprocal_riccati": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.hasDerivAt_reciprocal_pinch": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.chart_cover": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.affineFace_pinch": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.pinch_velocity": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.affineFace_scale": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.pinch_reads_scale": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.logFibre_empty_at_pinch": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.hasDerivAt_bracket_lift": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.eq_mul_exp_of_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.bracket_lift_exp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.ne_zero_of_bracket_ne_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.hasDerivAt_pole_pair": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.hasDerivAt_pole_face": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.pole_time": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.shear_passage": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.shear_passage_face": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.liftMatrix_trace_det": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.liftMatrix_eq_traceFree": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.riccati_discriminant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.riccati_parabolic": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.liftMatrix_pole": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.one_add_smul_pole": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.det_one_add_smul_pole": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.pole_passage_group": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.eulerPassage_num": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.eulerPassage_den": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.affineFace_eulerPassage_point": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.eulerPassage_face_sub": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.eulerPassage_bracket": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.hasDerivAt_eulerPassage_face": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.riccatiMatrix_eq_lift": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.riccatiPassage_eq_face": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.eulerPassage_bracket_riccatiMatrix_det": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccati.hasDerivAt_riccatiPassage": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccatiFlow.det_exp_liftMatrix": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccatiFlow.fundamental_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccatiFlow.hasDerivAt_fundamental": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccatiFlow.flow_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccatiFlow.flow_solves": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccatiFlow.flow_ne_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccatiFlow.exists_global_solution": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccatiFlow.flow_pinch_num_ne_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccatiFlow.logFibre_flow_pinch": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Objects.RatioRiccatiFlow.hasDerivAt_flow_face": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Geometry.KasnerShear.re_weierstrass": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Geometry.KasnerShear.re_repeated_branch": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Geometry.KasnerShear.reDiscriminant_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Geometry.KasnerShear.pole_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Geometry.KasnerShear.pole_rescaled_face": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Geometry.KasnerShear.kasner_circle": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Geometry.KasnerShear.kasner_shear_Q": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Geometry.KasnerShear.kasner_vandermonde": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Geometry.KasnerShear.kasner_discriminant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Geometry.KasnerShear.kasner_inv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Geometry.KasnerShear.kasner_reflect": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Geometry.KasnerShear.kasner_legendreJ": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Holonics.Geometry.KasnerShear.kasner_LRS_taub": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "fresh_owners_consumed_by_independent_importers": true,
+  "standard_axioms_only": true,
+  "original_b9_source_failures_preserved": "WORKSPACE/.local/hourglass-focused-native-20261009/VALIDATION.json",
+  "unchanged_Comma_pass_reused_without_rerun": true,
+  "no_aggregate_library_claim": true,
+  "proof_scope": "Kasner clock/shear identities; constant-coefficient undivided Riccati pair; projective/nonunit receiving charts; Complex matrix-exponential global flow and face derivative. No uniqueness, forced-coefficient extension, real-valued flow from only real initial data, or fluid-equation solution is asserted.",
+  "memory_projection_error": "Kasner charged peak5392216064bytes exceeded projected affected peak4300443648bytes by1091772416bytes; useful run completed below unchanged8GiB ceiling, no resource trigger. Original reservation/projection remains, no limit raised.",
+  "receipt_manifest": "WORKSPACE/.local/hourglass-repaired-native-20261009/FILEHASHES.json"
+}

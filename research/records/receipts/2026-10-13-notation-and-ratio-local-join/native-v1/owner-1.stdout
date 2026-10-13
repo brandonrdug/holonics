@@ -1,0 +1,12 @@
+'Holonics.HigherDifferenceTransport.differenceWord_mul_eq_ledgerSum' depends on axioms: [propext, Quot.sound]
+'Holonics.HigherDifferenceTransport.localReciprocal_recurrence' depends on axioms: [propext, Quot.sound]
+'Holonics.HigherDifferenceTransport.differenceWord_eq_of_perm' depends on axioms: [propext, Quot.sound]
+'Holonics.HigherDifferenceTransport.NoncommutingControl.no_interchange_receipt' depends on axioms: [propext, Quot.sound]
+'Holonics.HigherDifferenceTransport.differenceWord_rebase' depends on axioms: [Quot.sound]
+'Holonics.HigherDifferenceTransport.separatingDifferenceWord_reopens_quotient' does not depend on any axioms
+'Holonics.HigherDifferenceTransport.quadraticReciprocal_sixthDifference_recurrence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.HigherDifferenceTransport.threeAxisSecondOrderAllocation_card' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

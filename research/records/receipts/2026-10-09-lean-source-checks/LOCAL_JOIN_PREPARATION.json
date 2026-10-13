@@ -1,0 +1,523 @@
+{
+  "utc": "2026-10-13T04:23:07.359461+00:00",
+  "source_pin": "a52b80f296c0b77f70e384b7ee9817eeb0032c58",
+  "receipt_sha256": "f6481a9e82bf7aef64f5e86d4505dc663cd2109b1ee3e8033f2f4db656d1d982",
+  "receipt_passed": true,
+  "verified_compiler_streams": [
+    {
+      "path": ".local/hourglass-repaired-native-20261009/lean-owner-1/native/compiler.stdout",
+      "sha256": "8846dd6dd5c272c142469642f76e48ff320b83c21dc57e1b7b18df037cdacedf",
+      "bytes": 1884
+    },
+    {
+      "path": ".local/hourglass-repaired-native-20261009/lean-owner-1/native/compiler.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".local/hourglass-repaired-native-20261009/lean-owner-2/native/compiler.stdout",
+      "sha256": "052989c3ad943b8250d5b085c21e956dd617fae5f12479bbf31802d37c859f0b",
+      "bytes": 6479
+    },
+    {
+      "path": ".local/hourglass-repaired-native-20261009/lean-owner-2/native/compiler.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".local/hourglass-repaired-native-20261009/lean-owner-3/native/compiler.stdout",
+      "sha256": "dbb8c7c235c7391bd0f211eb408525a9036a0ce020afcfe46e1822483cc028aa",
+      "bytes": 3027
+    },
+    {
+      "path": ".local/hourglass-repaired-native-20261009/lean-owner-3/native/compiler.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".local/hourglass-repaired-native-20261009/lean-importer-1/native/compiler.stdout",
+      "sha256": "0dc5cf4e3b850b258b9b71925f4dc251a9a5b6e928e1d8f3a5598d37e307bd5b",
+      "bytes": 3034
+    },
+    {
+      "path": ".local/hourglass-repaired-native-20261009/lean-importer-1/native/compiler.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".local/hourglass-repaired-native-20261009/lean-importer-2/native/compiler.stdout",
+      "sha256": "57d17d39a0f242c23294b59ed12cd14c4bb5c36b8ee65beda45ab01138246e0d",
+      "bytes": 5956
+    },
+    {
+      "path": ".local/hourglass-repaired-native-20261009/lean-importer-2/native/compiler.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".local/hourglass-repaired-native-20261009/lean-importer-3/native/compiler.stdout",
+      "sha256": "6c0224996a1b6d346504fd768e40a409018ab4cd8e210e6aea2d26b3db38023b",
+      "bytes": 2760
+    },
+    {
+      "path": ".local/hourglass-repaired-native-20261009/lean-importer-3/native/compiler.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ],
+  "closure": {
+    "lean/HolonicsResearch/Objects/RatioRiccatiFlow.lean": {
+      "candidate_sha256": "d8a071d8da8db8ea9c0f21351ad5de8f2d9eb7a1fabaa9ecad1d531c9cb269ea",
+      "tested_sha256": "87e1c94d626228f05ee5e61de439f431f2e0c59b5c0dc4bf3d21b219ffbc1676",
+      "byte_equal": false,
+      "uses_staged_source": true,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Objects/RatioBlock.lean": {
+      "candidate_sha256": "8e41b8d330b166cfcf0cacbb385c1f4792587bcc23cfa765ec3497f7b701d800",
+      "tested_sha256": "8e41b8d330b166cfcf0cacbb385c1f4792587bcc23cfa765ec3497f7b701d800",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Objects/Ratio.lean": {
+      "candidate_sha256": "4489aeb3acffda2df6329e64d5955e434d5a7f6d10ba9a9cc9db4d8f3a07b71a",
+      "tested_sha256": "4489aeb3acffda2df6329e64d5955e434d5a7f6d10ba9a9cc9db4d8f3a07b71a",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Transport/JetStaircase.lean": {
+      "candidate_sha256": "f1ed86d4743f8bb81af3abfd5d281066119677d09e6e7008e0f93ae5b4c0257f",
+      "tested_sha256": "f1ed86d4743f8bb81af3abfd5d281066119677d09e6e7008e0f93ae5b4c0257f",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Foundation/HigherDifferenceTransport.lean": {
+      "candidate_sha256": "349961841cb347bb30e602a4bf571a37f223576d27c373a260c2baf7d84605d4",
+      "tested_sha256": "b809f5f80dfb0595df16740a70563e8932caa2e011f2d28bee6bd4afea2a4a05",
+      "byte_equal": false,
+      "uses_staged_source": true,
+      "noncomment_equal": false
+    },
+    "lean/Holonics/Foundation/TransportWord.lean": {
+      "candidate_sha256": "345ece634e00c2b38d0eebf903074e1cd24715a6f3d4b22cb4aaeb09f906c72a",
+      "tested_sha256": "345ece634e00c2b38d0eebf903074e1cd24715a6f3d4b22cb4aaeb09f906c72a",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Foundation/Receiver.lean": {
+      "candidate_sha256": "32695757b94827663d9ad6547a125b2a8b0700ab99b890a64c9bf662da7c69c0",
+      "tested_sha256": "32695757b94827663d9ad6547a125b2a8b0700ab99b890a64c9bf662da7c69c0",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Objects/Ratio/GaugeCalculus.lean": {
+      "candidate_sha256": "b3b4fc331f9d44f07cc654078e9943f9e485ba4fbbd942306dda7b3dec2f29fa",
+      "tested_sha256": "b3b4fc331f9d44f07cc654078e9943f9e485ba4fbbd942306dda7b3dec2f29fa",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Geometry/ConnectionCalculus.lean": {
+      "candidate_sha256": "b5efd916a987bbb1e7fb5cfb283393e1b9184fa78587a1ce528c4150fa15aa45",
+      "tested_sha256": "b5efd916a987bbb1e7fb5cfb283393e1b9184fa78587a1ce528c4150fa15aa45",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Objects/Ratio/SelectedQuadratic/SourceRoot.lean": {
+      "candidate_sha256": "d8b622db621d7e4e727b621f5043debcdd9ba6fe4f12bd24971bea0896e5e1ab",
+      "tested_sha256": "d8b622db621d7e4e727b621f5043debcdd9ba6fe4f12bd24971bea0896e5e1ab",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Objects/Ratio/SelectedQuadratic/PositiveRoot.lean": {
+      "candidate_sha256": "ada5e76b6bacfa9bef98485a455a66b06853467110b9153c3d33274de60dabe3",
+      "tested_sha256": "ada5e76b6bacfa9bef98485a455a66b06853467110b9153c3d33274de60dabe3",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Objects/Ratio/SelectedQuadratic.lean": {
+      "candidate_sha256": "89e50989eaa8ba1dbd30e6320e635830740afe23c51516e632ee58416ed0098d",
+      "tested_sha256": "89e50989eaa8ba1dbd30e6320e635830740afe23c51516e632ee58416ed0098d",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Mathematics/PolynomialReading.lean": {
+      "candidate_sha256": "e73edd58a9ed15b27e5a6dc4d735f1d444ee05f8d19706e12a871466a330c172",
+      "tested_sha256": "e73edd58a9ed15b27e5a6dc4d735f1d444ee05f8d19706e12a871466a330c172",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Objects/Ratio/CarriedPower.lean": {
+      "candidate_sha256": "f82d9ffe939f8c9b94d4964510f7a6684d4c3dca4f6d92a352b0c011318021a3",
+      "tested_sha256": "f82d9ffe939f8c9b94d4964510f7a6684d4c3dca4f6d92a352b0c011318021a3",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Objects/Ratio/ExponentialKernel.lean": {
+      "candidate_sha256": "5f1a959c1a1918e678d069fbf28cbc83b5b41becd2a2039479594e16900e3d0f",
+      "tested_sha256": "5f1a959c1a1918e678d069fbf28cbc83b5b41becd2a2039479594e16900e3d0f",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Geometry/CrossRatio.lean": {
+      "candidate_sha256": "2fe42c8b97bfe226a82605777d1febc53843747c711dccda276e56938b3f1512",
+      "tested_sha256": "2fe42c8b97bfe226a82605777d1febc53843747c711dccda276e56938b3f1512",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Computation/HolonicAdjointNormalization.lean": {
+      "candidate_sha256": "3c73d7d43bfbc1b666eb4c41793208878af11ea09014ba35deefbe0f1cf64610",
+      "tested_sha256": "3c73d7d43bfbc1b666eb4c41793208878af11ea09014ba35deefbe0f1cf64610",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Geometry/AffineSwing.lean": {
+      "candidate_sha256": "09ce73d5bc9766c152c3ccfc3b16a5f9627e5a4b3cda828ef9f1cf9e91b5805f",
+      "tested_sha256": "09ce73d5bc9766c152c3ccfc3b16a5f9627e5a4b3cda828ef9f1cf9e91b5805f",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Computation/HolonicInformationTheory.lean": {
+      "candidate_sha256": "c7f1b4e242dcb9f6fba084f6c2c381ee0b0b86436f08f33abd41c83406b14bdb",
+      "tested_sha256": "c7f1b4e242dcb9f6fba084f6c2c381ee0b0b86436f08f33abd41c83406b14bdb",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Foundation/InformationReceiver.lean": {
+      "candidate_sha256": "e52a7a5d3326872ec91709aba0d86c879a906145c4f6587032b0a60216e5b6d2",
+      "tested_sha256": "e52a7a5d3326872ec91709aba0d86c879a906145c4f6587032b0a60216e5b6d2",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Physics/InformationDifference.lean": {
+      "candidate_sha256": "912b63bbbca110452bc2172f9c1407e49a254504712cbf2894f8b68de8b68524",
+      "tested_sha256": "912b63bbbca110452bc2172f9c1407e49a254504712cbf2894f8b68de8b68524",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Foundation/FiniteCrossEntropyReceiver.lean": {
+      "candidate_sha256": "edd4e55fa67b78aefe9864218ab43e2f4adb4c1e61055c21a7e07f70ae9e56fb",
+      "tested_sha256": "edd4e55fa67b78aefe9864218ab43e2f4adb4c1e61055c21a7e07f70ae9e56fb",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/HolonicsResearch/Objects/RatioRiccati.lean": {
+      "candidate_sha256": "29dbd646fd1bee464afbe1427a0491554ba3346fe57928df74c4e47b01f0a8e5",
+      "tested_sha256": "49112961edc972cab4d95e30aecb57b9185a4af4c401b7784503ee3fe40122a5",
+      "byte_equal": false,
+      "uses_staged_source": true,
+      "noncomment_equal": true
+    },
+    "lean/HolonicsResearch/Geometry/Navigation.lean": {
+      "candidate_sha256": "8dc78584a5162c8e452e6e04c3a86f9482ab5f2bb5720ab10811419fbf994dd8",
+      "tested_sha256": "8dc78584a5162c8e452e6e04c3a86f9482ab5f2bb5720ab10811419fbf994dd8",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Foundation/Chronology.lean": {
+      "candidate_sha256": "04b9d61c7ad9ed64d1cff5cb6c6d8ed9532db9cadc58ab90efb52181bc149be7",
+      "tested_sha256": "04b9d61c7ad9ed64d1cff5cb6c6d8ed9532db9cadc58ab90efb52181bc149be7",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Geometry/Swing.lean": {
+      "candidate_sha256": "945876159a3560dbb8417aaccff4f9e79917004f06cd1369a80a3e94957444c3",
+      "tested_sha256": "945876159a3560dbb8417aaccff4f9e79917004f06cd1369a80a3e94957444c3",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Foundation/Gluing.lean": {
+      "candidate_sha256": "5f90c401cae7aa7f40fe42b8dc0a1f181a62e5f44e9bf6dd760bcdb8ccd06828",
+      "tested_sha256": "5f90c401cae7aa7f40fe42b8dc0a1f181a62e5f44e9bf6dd760bcdb8ccd06828",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Foundation/GluingPassage.lean": {
+      "candidate_sha256": "966612dd5ba3888bd8e57f2ea8c405f8ad188c877430b0c12b42ab301ef09719",
+      "tested_sha256": "966612dd5ba3888bd8e57f2ea8c405f8ad188c877430b0c12b42ab301ef09719",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Geometry/Motion.lean": {
+      "candidate_sha256": "0be5b5b2b2aa729a73a8530f3a751d0015a6735f34f23e1667faa8fe34e9e85e",
+      "tested_sha256": "0be5b5b2b2aa729a73a8530f3a751d0015a6735f34f23e1667faa8fe34e9e85e",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Compression/Landmark/FixedPoint.lean": {
+      "candidate_sha256": "6d43de55250e67bc780d6b7a78435ffc169c2774387d9a6ce06d7e853db77f40",
+      "tested_sha256": "6d43de55250e67bc780d6b7a78435ffc169c2774387d9a6ce06d7e853db77f40",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Compression/Landmark/SiteKind.lean": {
+      "candidate_sha256": "299768dd7adb6a9a3c5deedaee08dffe4118d3b95f878a7594f495e735218ebc",
+      "tested_sha256": "299768dd7adb6a9a3c5deedaee08dffe4118d3b95f878a7594f495e735218ebc",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Physics/CompositeMassEnergy.lean": {
+      "candidate_sha256": "cdbe477bb3423e4e5f869e863d1fc014df25aae48e94a9f108804df803283c33",
+      "tested_sha256": "cdbe477bb3423e4e5f869e863d1fc014df25aae48e94a9f108804df803283c33",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Physics/HolonicMassShellFace.lean": {
+      "candidate_sha256": "acdf233fa50037c9f0c4af2a6aaf1b324cbf9445db9cd4cdf8fe30adb4be58df",
+      "tested_sha256": "acdf233fa50037c9f0c4af2a6aaf1b324cbf9445db9cd4cdf8fe30adb4be58df",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Fluid/NavierStokesMaterialPolygon.lean": {
+      "candidate_sha256": "22fef6996049fbfaf7d39be42da91a596aa1e9e57af80a10496950eb8def7f87",
+      "tested_sha256": "22fef6996049fbfaf7d39be42da91a596aa1e9e57af80a10496950eb8def7f87",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Fluid/NavierStokes.lean": {
+      "candidate_sha256": "e7455a3002c215a8c25d11031ae2f862ee3d113a42674ebdb24f2a4db4c80991",
+      "tested_sha256": "e7455a3002c215a8c25d11031ae2f862ee3d113a42674ebdb24f2a4db4c80991",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Geometry/Gyrogroup.lean": {
+      "candidate_sha256": "552ac01619be9590d274ef3dc4e3b37405e65f6131c55dcbbfdb4a0cff902741",
+      "tested_sha256": "552ac01619be9590d274ef3dc4e3b37405e65f6131c55dcbbfdb4a0cff902741",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Physics/Ellipse.lean": {
+      "candidate_sha256": "a37043c31fd0f9142500db8c1ea279d25bfc5dd9636a420c2948b867fb7b84cb",
+      "tested_sha256": "a37043c31fd0f9142500db8c1ea279d25bfc5dd9636a420c2948b867fb7b84cb",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Transport/NavigatorTraceFaces.lean": {
+      "candidate_sha256": "49e223eb8c3d5b8bc950ae13d4a80a3e0d2c4d2e0c487ff08abe699a2972b849",
+      "tested_sha256": "49e223eb8c3d5b8bc950ae13d4a80a3e0d2c4d2e0c487ff08abe699a2972b849",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Geometry/LocalFactor.lean": {
+      "candidate_sha256": "4058a7947dd1d86932e7ced7d92a7b3c3a2dec322fec8ca51e3d62f7f6c04c9d",
+      "tested_sha256": "4058a7947dd1d86932e7ced7d92a7b3c3a2dec322fec8ca51e3d62f7f6c04c9d",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Geometry/PartitionFunction.lean": {
+      "candidate_sha256": "6a2650e0ed3996ad18d58b0c5c23ff51bd5924900d5bc7aabdaebfcd0a1b3155",
+      "tested_sha256": "6a2650e0ed3996ad18d58b0c5c23ff51bd5924900d5bc7aabdaebfcd0a1b3155",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Geometry/TraceSequence.lean": {
+      "candidate_sha256": "1ec3d0a525cfa9ca7d2b2444557379ac65697f9d55b19c961d469f01c49e9494",
+      "tested_sha256": "1ec3d0a525cfa9ca7d2b2444557379ac65697f9d55b19c961d469f01c49e9494",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Transport/HelicalPairInteraction.lean": {
+      "candidate_sha256": "5408e033f4d0d3adf22e75d01811d172752222a54ea0d762d2facf102f8cdd58",
+      "tested_sha256": "5408e033f4d0d3adf22e75d01811d172752222a54ea0d762d2facf102f8cdd58",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Transport/HolonicInteraction.lean": {
+      "candidate_sha256": "ed7aeaa89a12c73b32983536eaffd3b6369951fd55f8143afd5ef16bd455f1b5",
+      "tested_sha256": "ed7aeaa89a12c73b32983536eaffd3b6369951fd55f8143afd5ef16bd455f1b5",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Physics/HolonicSnellInteraction.lean": {
+      "candidate_sha256": "175b95e411fe980d2fb22ac54a8b92e2dd8f760d6b2998373cecb6904c88f96f",
+      "tested_sha256": "175b95e411fe980d2fb22ac54a8b92e2dd8f760d6b2998373cecb6904c88f96f",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Foundation/HolonicDirectedPassage.lean": {
+      "candidate_sha256": "21062227a09719bb6bb27a825eac9b16ccf515bd01d08b9644af076a0bf014ec",
+      "tested_sha256": "21062227a09719bb6bb27a825eac9b16ccf515bd01d08b9644af076a0bf014ec",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Foundation/HolonicDifferenceCalculus.lean": {
+      "candidate_sha256": "addc8fef4d287cc4ce5df708e99dccd278a4a94e2e3f15a5bb44326ad97b0977",
+      "tested_sha256": "addc8fef4d287cc4ce5df708e99dccd278a4a94e2e3f15a5bb44326ad97b0977",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Geometry/Polarisation.lean": {
+      "candidate_sha256": "15141a0dd8489645a133e10f3c537b624bc01479295d25df73cdf363b25f74d2",
+      "tested_sha256": "15141a0dd8489645a133e10f3c537b624bc01479295d25df73cdf363b25f74d2",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Geometry/Horizon.lean": {
+      "candidate_sha256": "1ed9894a917aba66e69e4552297c3fb1f193e618ab4b089643e16d9e85f8c215",
+      "tested_sha256": "1ed9894a917aba66e69e4552297c3fb1f193e618ab4b089643e16d9e85f8c215",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Geometry/Telescoping.lean": {
+      "candidate_sha256": "ff8783996008207d980f6d64cc144544825304bd23cd09428ec1cae43bc8e5cc",
+      "tested_sha256": "ff8783996008207d980f6d64cc144544825304bd23cd09428ec1cae43bc8e5cc",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Geometry/ScrewGeometry.lean": {
+      "candidate_sha256": "91020b35bc1cf591f7eae4e0537a70b8c218986d284852181c6689cec102719e",
+      "tested_sha256": "91020b35bc1cf591f7eae4e0537a70b8c218986d284852181c6689cec102719e",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Holon/QuadraticMoment.lean": {
+      "candidate_sha256": "f222d34a7bb68ccfc52f6b86b760302e8cc8de6b4ed8ed517f1cf5149585bc9c",
+      "tested_sha256": "f222d34a7bb68ccfc52f6b86b760302e8cc8de6b4ed8ed517f1cf5149585bc9c",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/Holonics/Geometry/HolonicPantographicSwingJets.lean": {
+      "candidate_sha256": "51c34caac9bd16deed9e31c4c1e3ed4c5c5680c5bc62d4438c8d9a6715b55939",
+      "tested_sha256": "51c34caac9bd16deed9e31c4c1e3ed4c5c5680c5bc62d4438c8d9a6715b55939",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    },
+    "lean/HolonicsResearch/Geometry/KasnerShear.lean": {
+      "candidate_sha256": "6df5bfc745140ed15ff8a4a221666a6bf0414ffff1fb44fb327c4ca8c9f291da",
+      "tested_sha256": "6df5bfc745140ed15ff8a4a221666a6bf0414ffff1fb44fb327c4ca8c9f291da",
+      "byte_equal": true,
+      "uses_staged_source": true,
+      "noncomment_equal": true
+    },
+    "lean/HolonicsResearch/Geometry/EggModular.lean": {
+      "candidate_sha256": "d17596df6a3c1b536f4254a8e3cee39f10a8cd68732ffaa404a031ce151404f3",
+      "tested_sha256": "d17596df6a3c1b536f4254a8e3cee39f10a8cd68732ffaa404a031ce151404f3",
+      "byte_equal": true,
+      "uses_staged_source": false,
+      "noncomment_equal": true
+    }
+  },
+  "closure_count": 54,
+  "closure_mismatches": [
+    {
+      "path": "lean/HolonicsResearch/Objects/RatioRiccatiFlow.lean",
+      "kind": "comments only"
+    },
+    {
+      "path": "lean/Holonics/Foundation/HigherDifferenceTransport.lean",
+      "kind": "proof repair"
+    },
+    {
+      "path": "lean/HolonicsResearch/Objects/RatioRiccati.lean",
+      "kind": "comments only"
+    }
+  ],
+  "comma_unchanged_b9_receipt_passed": true,
+  "comma_selectors": [
+    "Holonics.Mathematics.Comma.twelveVal_commas",
+    "Holonics.Mathematics.Comma.twelveVal_kernel_basis",
+    "Holonics.Mathematics.Comma.fifthThird_kernel",
+    "Holonics.Mathematics.Comma.tone_two_leimmas_comma",
+    "Holonics.Mathematics.Comma.comma_pump"
+  ],
+  "status": "historical six-stage receipt verified; prepared code unchanged apart from HigherDifferenceTransport norm_num proof; no canonical join compiled",
+  "prepared_Lean_code_provenance": [
+    {
+      "path": "lean/Holonics/Foundation/HigherDifferenceTransport.lean",
+      "original_pin": "d27da29aa9529c97d9c067feaedaa4b13b8776da",
+      "exact_source_equal": true,
+      "noncomment_Lean_equal": true,
+      "noncomment_sha256": "1c7345a59417153fa4bcf0cb95a366e07806161f0ceae69654f240ca17620d5f"
+    },
+    {
+      "path": "lean/Holonics/Physics/Fluid/Singularity.lean",
+      "original_pin": "d27da29aa9529c97d9c067feaedaa4b13b8776da",
+      "exact_source_equal": true,
+      "noncomment_Lean_equal": true,
+      "noncomment_sha256": "b907923030a6860fdb12b3b7f586f50889b08d6738939b543eb21f6d3c9e6497"
+    },
+    {
+      "path": "lean/HolonicsResearch/Mathematics/Comma.lean",
+      "original_pin": "d27da29aa9529c97d9c067feaedaa4b13b8776da",
+      "exact_source_equal": true,
+      "noncomment_Lean_equal": true,
+      "noncomment_sha256": "e655c913fed1a01d27fad54c00c0cdb9df0937efe41ef764edf4311711885395"
+    },
+    {
+      "path": "lean/HolonicsResearch/Foundation/SongPassage.lean",
+      "original_pin": "d27da29aa9529c97d9c067feaedaa4b13b8776da",
+      "exact_source_equal": false,
+      "noncomment_Lean_equal": true,
+      "noncomment_sha256": "986524ef26fe8568495537100bad81ab2a0eeb8a6b854ad428cbb6f1e8a188d6"
+    },
+    {
+      "path": "lean/HolonicsResearch/Geometry/KasnerShear.lean",
+      "original_pin": "a52b80f296c0b77f70e384b7ee9817eeb0032c58",
+      "exact_source_equal": true,
+      "noncomment_Lean_equal": true,
+      "noncomment_sha256": "c2f0113e3ccc4586f271821b045a7280912978b1a0412be5c8e30ae603a23b9b"
+    },
+    {
+      "path": "lean/HolonicsResearch/Objects/RatioRiccati.lean",
+      "original_pin": "a52b80f296c0b77f70e384b7ee9817eeb0032c58",
+      "exact_source_equal": false,
+      "noncomment_Lean_equal": true,
+      "noncomment_sha256": "54ff02bf5182923fac257326573b8c8261de2a6906bebd6f26cf4866c09a2561"
+    },
+    {
+      "path": "lean/HolonicsResearch/Objects/RatioRiccatiFlow.lean",
+      "original_pin": "a52b80f296c0b77f70e384b7ee9817eeb0032c58",
+      "exact_source_equal": false,
+      "noncomment_Lean_equal": true,
+      "noncomment_sha256": "a197bd5cb9440cc6b6944fb16a8faccb4fe2f394756bdc4214404563ccb89049"
+    }
+  ]
+}

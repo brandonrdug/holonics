@@ -1,0 +1,101 @@
+{
+  "status": "selected source manifests and every executed stage compiler stream preserved verbatim; full historical wrapper/package custody remains in original private scratch and is not retired",
+  "files": [
+    {
+      "path": "SOURCE_PIN.json",
+      "sha256": "08f54af82386a3e58463fdc8b53e39f8c737b00cfe377611c75b9674117643db",
+      "bytes": 298272,
+      "original": ".local/hourglass-focused-native-20261009/SOURCE_PIN.json",
+      "original_sha256": "bf9327d4e82b657e2de532dfc538bbb54743194534c8c2a37f7fca19f40f7551",
+      "original_bytes": 298290
+    },
+    {
+      "path": "REFERENCE_OBJECT_PINS.json",
+      "sha256": "407da55dfa22cb3de64ea0b002e320e91dd0231b14d3b3aba2c22c0ae3892004",
+      "bytes": 22010,
+      "original": ".local/hourglass-focused-native-20261009/REFERENCE_OBJECT_PINS.json",
+      "original_sha256": "c7542c9cfa8590a6684c895dbc3cd93398405796d515b38cb033c59a55687027",
+      "original_bytes": 23846
+    },
+    {
+      "path": "compiler/owner-1.stdout",
+      "sha256": "c37afcbc148d9a1e938209203dfe9107557a0c62b72e6cf1618a97bac726db93",
+      "bytes": 11865,
+      "original": ".local/hourglass-focused-native-20261009/owner-1/native/compiler.stdout",
+      "original_sha256": "a70a888d523d690be7b89b4b1c09eae6027a1f544199b5acf477e52b9068a26c",
+      "original_bytes": 12391
+    },
+    {
+      "path": "compiler/owner-1.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "original": ".local/hourglass-focused-native-20261009/owner-1/native/compiler.stderr",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0
+    },
+    {
+      "path": "compiler/owner-2.stdout",
+      "sha256": "359da769f0b6c9ce6d90f38c0728d91905a8d7730b145ab4fa97aeaea1758cc7",
+      "bytes": 1527,
+      "original": ".local/hourglass-focused-native-20261009/owner-2/native/compiler.stdout",
+      "original_sha256": "7dab2472ce73700a894fe1c136678f35047b04ea06c2b6cef925aeb6f5cdf220",
+      "original_bytes": 1873
+    },
+    {
+      "path": "compiler/owner-2.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "original": ".local/hourglass-focused-native-20261009/owner-2/native/compiler.stderr",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0
+    },
+    {
+      "path": "compiler/owner-3.stdout",
+      "sha256": "0f949191629371aee4619cb1350b1faf2abbcff324ac9a61ccd580ab306f587a",
+      "bytes": 10936,
+      "original": ".local/hourglass-focused-native-20261009/owner-3/native/compiler.stdout",
+      "original_sha256": "ae1b4a72847783b8d53d8c4e1f8c0c768e0a7d541fe1df313abaeb75a9cb1814",
+      "original_bytes": 11624
+    },
+    {
+      "path": "compiler/owner-3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "original": ".local/hourglass-focused-native-20261009/owner-3/native/compiler.stderr",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0
+    },
+    {
+      "path": "compiler/importer-2.stdout",
+      "sha256": "53a585182499bcbe7dfd2a5a985758fca16e77021e8d18041512c65e82b8cdfa",
+      "bytes": 1801,
+      "original": ".local/hourglass-focused-native-20261009/importer-2/native/compiler.stdout",
+      "original_sha256": "4bf613ff61288cdb08af15d6bff6945869a375d0bbd00879d29ed5fbf06269ae",
+      "original_bytes": 2111
+    },
+    {
+      "path": "compiler/importer-2.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "original": ".local/hourglass-focused-native-20261009/importer-2/native/compiler.stderr",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0
+    },
+    {
+      "path": "HANDOFF.md",
+      "sha256": "0ad372f992450fbe3bca3161f939e5f55b9da0e5a6fd30fe9d524e0b43db1a1b",
+      "bytes": 889,
+      "original_sha256": "0ad372f992450fbe3bca3161f939e5f55b9da0e5a6fd30fe9d524e0b43db1a1b",
+      "original_bytes": 889
+    },
+    {
+      "path": "VALIDATION.json",
+      "sha256": "9aa4e83f4bf991e95b3657b0439f5dc8af64407e740dbc2225c8d34e2d244219",
+      "bytes": 26392,
+      "original_sha256": "8e8ca8bee5764d6f0c6146b4ef2606efda2a00d4b72665d12750cca9f3788c31",
+      "original_bytes": 26922
+    }
+  ],
+  "no_new_execution": true,
+  "path_sanitization": "machine prefixes replaced; exact original hashes retained and full raw custody remains private"
+}

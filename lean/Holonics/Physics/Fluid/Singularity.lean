@@ -546,6 +546,26 @@ theorem logRatio_is_clock (lam : ℂ) {z₁ z₂ : ℂ} (h12 : z₁ ≠ z₂) {z
   field_simp
   ring
 
+/-- [proved-derived; formal-checked] **The clock when the sites move** (the held foil's relative
+frame). Along any differentiable motion of the point `z` and of both sites `z₁`, `z₂`, the log of the
+ratio advances at `ż/W − ż₁/(z − z₁) + ż₂/(z − z₂)`. Held sites (`ż₁ = ż₂ = 0`) leave `ż/W`, so an
+orbit of the pair's generator (`ż = λW`) recovers `logRatio_is_clock`. Moving sites add exactly the
+two site terms, so a moving foil changes the clock only through its sites' velocities. -/
+theorem logRatio_moving_sites {z z₁ z₂ : ℝ → ℂ} {v v₁ v₂ : ℂ} {t : ℝ}
+    (hz : HasDerivAt z v t) (hz₁ : HasDerivAt z₁ v₁ t) (hz₂ : HasDerivAt z₂ v₂ t)
+    (h1 : z t ≠ z₁ t) (h2 : z t ≠ z₂ t) (h12 : z₁ t ≠ z₂ t)
+    (hslit : (z t - z₁ t) / (z t - z₂ t) ∈ slitPlane) :
+    HasDerivAt (fun s => Complex.log ((z s - z₁ s) / (z s - z₂ s)))
+      (v / W (z₁ t) (z₂ t) (z t) - v₁ / (z t - z₁ t) + v₂ / (z t - z₂ t)) t := by
+  have hd1 : z t - z₁ t ≠ 0 := sub_ne_zero.mpr h1
+  have hd2 : z t - z₂ t ≠ 0 := sub_ne_zero.mpr h2
+  have hd12 : z₁ t - z₂ t ≠ 0 := sub_ne_zero.mpr h12
+  have hratio := (hz.sub hz₁).div (hz.sub hz₂) hd2
+  refine (hratio.clog_real hslit).congr_deriv ?_
+  simp only [W, Pi.sub_apply, Pi.div_apply]
+  field_simp
+  ring
+
 section Audit
 
 #print axioms generator_discriminant
@@ -560,6 +580,7 @@ section Audit
 #print axioms circulation_flux_jump
 #print axioms principal_mem_logFibre
 #print axioms logRatio_is_clock
+#print axioms logRatio_moving_sites
 
 end Audit
 

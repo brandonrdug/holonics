@@ -1,0 +1,133 @@
+{
+  "status": "selected source manifests and every executed stage compiler stream preserved verbatim; full historical wrapper/package custody remains in original private scratch and is not retired",
+  "files": [
+    {
+      "path": "LEAN_SOURCE_PIN.json",
+      "sha256": "73e5d333a18265dfa26ae62e5b1c91102f75fef23ccdf4e238542a4dab5c1b64",
+      "bytes": 298273,
+      "original": ".local/hourglass-repaired-native-20261009/LEAN_SOURCE_PIN.json",
+      "original_sha256": "1ed46b932b2aaa0d21cfafba96a43fef8ca30a5afdd003979b09b47956018d47",
+      "original_bytes": 298291
+    },
+    {
+      "path": "REFERENCE_OBJECT_PINS.json",
+      "sha256": "2c036b3d1527471a156bc5d4d3c9351b69ad11adb5de396e0b7ab9cebaaa5634",
+      "bytes": 22061,
+      "original": ".local/hourglass-repaired-native-20261009/REFERENCE_OBJECT_PINS.json",
+      "original_sha256": "58d6b95251d821d8a621b17508dabe11781dd653c862834f7e3b403e5024c4a0",
+      "original_bytes": 23897
+    },
+    {
+      "path": "compiler/lean-owner-1.stdout",
+      "sha256": "10d06ab27fe522be2a66d933bfe2d4b9d5682e6fed6e27de5326d9f9c8ca6c1e",
+      "bytes": 1538,
+      "original": ".local/hourglass-repaired-native-20261009/lean-owner-1/native/compiler.stdout",
+      "original_sha256": "8846dd6dd5c272c142469642f76e48ff320b83c21dc57e1b7b18df037cdacedf",
+      "original_bytes": 1884
+    },
+    {
+      "path": "compiler/lean-owner-1.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "original": ".local/hourglass-repaired-native-20261009/lean-owner-1/native/compiler.stderr",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0
+    },
+    {
+      "path": "compiler/lean-owner-2.stdout",
+      "sha256": "32fa4c09fe24b4c14aefa40da96ccb74511d20b298ef5a65f578e218f1a1b51c",
+      "bytes": 6115,
+      "original": ".local/hourglass-repaired-native-20261009/lean-owner-2/native/compiler.stdout",
+      "original_sha256": "052989c3ad943b8250d5b085c21e956dd617fae5f12479bbf31802d37c859f0b",
+      "original_bytes": 6479
+    },
+    {
+      "path": "compiler/lean-owner-2.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "original": ".local/hourglass-repaired-native-20261009/lean-owner-2/native/compiler.stderr",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0
+    },
+    {
+      "path": "compiler/lean-owner-3.stdout",
+      "sha256": "e8fc64c05ebbf7b83b176a2ba7183211df91024ac0d786cc22cddd00034f2057",
+      "bytes": 2681,
+      "original": ".local/hourglass-repaired-native-20261009/lean-owner-3/native/compiler.stdout",
+      "original_sha256": "dbb8c7c235c7391bd0f211eb408525a9036a0ce020afcfe46e1822483cc028aa",
+      "original_bytes": 3027
+    },
+    {
+      "path": "compiler/lean-owner-3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "original": ".local/hourglass-repaired-native-20261009/lean-owner-3/native/compiler.stderr",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0
+    },
+    {
+      "path": "compiler/lean-importer-1.stdout",
+      "sha256": "f5b23c7d948ddb1aa5b8d3837c517366db3a72fc671b77f7acfb0ef503fd81d9",
+      "bytes": 2724,
+      "original": ".local/hourglass-repaired-native-20261009/lean-importer-1/native/compiler.stdout",
+      "original_sha256": "0dc5cf4e3b850b258b9b71925f4dc251a9a5b6e928e1d8f3a5598d37e307bd5b",
+      "original_bytes": 3034
+    },
+    {
+      "path": "compiler/lean-importer-1.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "original": ".local/hourglass-repaired-native-20261009/lean-importer-1/native/compiler.stderr",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0
+    },
+    {
+      "path": "compiler/lean-importer-2.stdout",
+      "sha256": "5f805f0fb93276ebda577c9473c39b3a2a8aeccc88f82669df43302909ac3af5",
+      "bytes": 5646,
+      "original": ".local/hourglass-repaired-native-20261009/lean-importer-2/native/compiler.stdout",
+      "original_sha256": "57d17d39a0f242c23294b59ed12cd14c4bb5c36b8ee65beda45ab01138246e0d",
+      "original_bytes": 5956
+    },
+    {
+      "path": "compiler/lean-importer-2.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "original": ".local/hourglass-repaired-native-20261009/lean-importer-2/native/compiler.stderr",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0
+    },
+    {
+      "path": "compiler/lean-importer-3.stdout",
+      "sha256": "b81416a7469a700b5d6c2f604c13184fa806988f9b79655400d232325aab1727",
+      "bytes": 2450,
+      "original": ".local/hourglass-repaired-native-20261009/lean-importer-3/native/compiler.stdout",
+      "original_sha256": "6c0224996a1b6d346504fd768e40a409018ab4cd8e210e6aea2d26b3db38023b",
+      "original_bytes": 2760
+    },
+    {
+      "path": "compiler/lean-importer-3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "original": ".local/hourglass-repaired-native-20261009/lean-importer-3/native/compiler.stderr",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0
+    },
+    {
+      "path": "HANDOFF.md",
+      "sha256": "58c4c6cf573fc491c95618bbd981449262dd12e45bf094a9049fc338ccb4a433",
+      "bytes": 982,
+      "original_sha256": "e762decae4ac42c6d8bafb9e4bdb8fd635c1913057b0b456babb44e3c59b179f",
+      "original_bytes": 1018
+    },
+    {
+      "path": "VALIDATION.json",
+      "sha256": "bf1f8abe9c1ecd3d5bf5c056484c4cfdefabd2f9e7e7f4df35bab24bcdcac38b",
+      "bytes": 65811,
+      "original_sha256": "f6481a9e82bf7aef64f5e86d4505dc663cd2109b1ee3e8033f2f4db656d1d982",
+      "original_bytes": 66189
+    }
+  ],
+  "no_new_execution": true,
+  "path_sanitization": "machine prefixes replaced; exact original hashes retained and full raw custody remains private"
+}

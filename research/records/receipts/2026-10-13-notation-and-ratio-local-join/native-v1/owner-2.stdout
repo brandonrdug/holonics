@@ -1,0 +1,8 @@
+'Holonics.SongPassage.Song.face_eq_sum_parts' depends on axioms: [propext, Quot.sound]
+'Holonics.SongPassage.Song.value_mem_hull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.SongPassage.join_between' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.SongPassage.move_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.SongPassage.Song.linear_part' depends on axioms: [propext]
+'Holonics.SongPassage.Song.hand_seq' depends on axioms: [propext]
+'Holonics.SongPassage.Song.hand_frame' depends on axioms: [propext]
+'Holonics.SongPassage.linear_part_rotate' depends on axioms: [propext, Quot.sound]

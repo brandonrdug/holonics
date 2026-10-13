@@ -1,0 +1,15 @@
+'Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.hodgeReciprocalPath_sixthDifference_recurrence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.hodgeReciprocal_secondEachAxis_localRecurrence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.hodgeReciprocal_secondEachAxis_permutationInvariant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.frequencySquared_crossDifference_eq_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Fluid.NavierStokesReciprocalDifferenceRecurrence.frequencySquared_sameAxis_thirdDifference_eq_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

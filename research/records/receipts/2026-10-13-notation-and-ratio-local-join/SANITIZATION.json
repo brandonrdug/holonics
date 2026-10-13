@@ -1,0 +1,203 @@
+{
+  "redacted_machine_prefixes": true,
+  "raw_originals_preserved_private": true,
+  "artifacts": [
+    {
+      "path": "research/records/receipts/2026-10-13-notation-and-ratio-local-join/native-v1/CONFIG.json",
+      "original_sha256": "d4f7c2157dadd52f696722bfea5871e72b26f19313302ca16bd8044ad063c3d0",
+      "original_bytes": 74666,
+      "published_sha256": "087bda1d6d531a79956cba3dd2377f5b9591873d852281a6f9fd3eff7877e50f",
+      "published_bytes": 72547
+    },
+    {
+      "path": "research/records/receipts/2026-10-13-notation-and-ratio-local-join/native-v1/RESULT.json",
+      "original_sha256": "5c352b2516df31605b053d9c94c84b9d336b9d395006373ed0f841c06411f84f",
+      "original_bytes": 13825,
+      "published_sha256": "744239a087ffd67ae2f08146b5094ec114ceda7b29da38aa1fd29e3169ea7d0e",
+      "published_bytes": 13651
+    },
+    {
+      "path": "research/records/receipts/2026-10-13-notation-and-ratio-local-join/native-v1/run.py",
+      "original_sha256": "dad56d40915eb74ff6562eb6370f6e2e35a5ba70fe8a2929acbdfb6caa069535",
+      "original_bytes": 5822,
+      "published_sha256": "0520dbcac701a80e0031f2af274c55b5d7cac49f4a51caf729781b96a59c4f9b",
+      "published_bytes": 5804
+    },
+    {
+      "path": "research/records/receipts/2026-10-13-notation-and-ratio-local-join/native-v1/notation-importer.stderr",
+      "original_sha256": "bfd834308770335071e66b974d991d8e24b8dde885028532ed4553b3f13c5437",
+      "original_bytes": 288,
+      "published_sha256": "5e2c18669a749e635f855f0aade0e66b326f86bc130ee30688e2b3d9aa677924",
+      "published_bytes": 252
+    },
+    {
+      "path": "research/records/receipts/2026-10-13-notation-and-ratio-local-join/native-v2/CONFIG.json",
+      "original_sha256": "40ab18cafa76c5432f2402a36b1e6f4f310183e450a7377c165e3fd2b33883d9",
+      "original_bytes": 73019,
+      "published_sha256": "2a341e82d84755fb96e826a1cb15f490a5c12b61156120653509fb0b97b08845",
+      "published_bytes": 71044
+    },
+    {
+      "path": "research/records/receipts/2026-10-13-notation-and-ratio-local-join/native-v2/RESULT.json",
+      "original_sha256": "6b7776b2da41886852bd82a7f004d5b4c15c659e3e6f780403574fe96c08fd2a",
+      "original_bytes": 9755,
+      "published_sha256": "a7b1c05a6886feb7be21827e321cebaf9ada391b37fbe5841f17e17818101f92",
+      "published_bytes": 9697
+    },
+    {
+      "path": "research/records/receipts/2026-10-13-notation-and-ratio-local-join/native-v2/run.py",
+      "original_sha256": "d8104ce0c0deb9ed536669d983198db2301d16bf3cff1f41d05de88fd66ed52c",
+      "original_bytes": 5864,
+      "published_sha256": "68ea6df5c68db93dd1667958517dd9443fd12d82dc832ef907a225afe9c44ce2",
+      "published_bytes": 5846
+    },
+    {
+      "path": "research/records/receipts/2026-10-13-notation-and-ratio-local-join/native-v2/current-join-importer.stdout",
+      "original_sha256": "8d850927364079e0c58132cb6aece63cad8d5ee9b4a9b6a8f4baa61aa143625c",
+      "original_bytes": 378,
+      "published_sha256": "c1f87ded9ef7beac66a2aaa20100e14e106a519f4749869e45a49864ba94661e",
+      "published_bytes": 342
+    },
+    {
+      "path": "research/records/receipts/2026-10-13-notation-and-ratio-local-join/native-v3/CONFIG.json",
+      "original_sha256": "19d4cdeebc596a294b68b16899220a048518969f583dc225103eb6beca337049",
+      "original_bytes": 108038,
+      "published_sha256": "5541e03691b54b61b6985b518b73c286a7579a898c6664f6916b33448a3c83cd",
+      "published_bytes": 104299
+    },
+    {
+      "path": "research/records/receipts/2026-10-13-notation-and-ratio-local-join/native-v3/RESULT.json",
+      "original_sha256": "5fb099782086edb123748ab2d5b3c1413a6e6e3bc5e55468570247eb29be1951",
+      "original_bytes": 13570,
+      "published_sha256": "df796b2aa157792671ff7de872b9f6d5f81e1339b0e5deece4e84c1df699d67e",
+      "published_bytes": 13541
+    },
+    {
+      "path": "research/records/receipts/2026-10-13-notation-and-ratio-local-join/native-v3/run.py",
+      "original_sha256": "e97cbf1e2f9ccfa4121778d0e8647e265853f13cfb6b251858d57c9257f163ca",
+      "original_bytes": 5841,
+      "published_sha256": "f24e6bb7c6550e4421edc74c12e99ab1e8ad4f89ed6f659b70a5c93dc109ead6",
+      "published_bytes": 5823
+    },
+    {
+      "path": "research/records/receipts/2026-10-09-lean-source-checks/hourglass-b9b58c41-native-v1/VALIDATION.json",
+      "original_sha256": "8e8ca8bee5764d6f0c6146b4ef2606efda2a00d4b72665d12750cca9f3788c31",
+      "original_bytes": 26922,
+      "published_sha256": "9aa4e83f4bf991e95b3657b0439f5dc8af64407e740dbc2225c8d34e2d244219",
+      "published_bytes": 26392
+    },
+    {
+      "path": "research/records/receipts/2026-10-09-lean-source-checks/hourglass-b9b58c41-native-v1/SOURCE_PIN.json",
+      "original_sha256": "bf9327d4e82b657e2de532dfc538bbb54743194534c8c2a37f7fca19f40f7551",
+      "original_bytes": 298290,
+      "published_sha256": "08f54af82386a3e58463fdc8b53e39f8c737b00cfe377611c75b9674117643db",
+      "published_bytes": 298272
+    },
+    {
+      "path": "research/records/receipts/2026-10-09-lean-source-checks/hourglass-b9b58c41-native-v1/REFERENCE_OBJECT_PINS.json",
+      "original_sha256": "c7542c9cfa8590a6684c895dbc3cd93398405796d515b38cb033c59a55687027",
+      "original_bytes": 23846,
+      "published_sha256": "407da55dfa22cb3de64ea0b002e320e91dd0231b14d3b3aba2c22c0ae3892004",
+      "published_bytes": 22010
+    },
+    {
+      "path": "research/records/receipts/2026-10-09-lean-source-checks/hourglass-a52b80f2-native-v1/HANDOFF.md",
+      "original_sha256": "e762decae4ac42c6d8bafb9e4bdb8fd635c1913057b0b456babb44e3c59b179f",
+      "original_bytes": 1018,
+      "published_sha256": "58c4c6cf573fc491c95618bbd981449262dd12e45bf094a9049fc338ccb4a433",
+      "published_bytes": 982
+    },
+    {
+      "path": "research/records/receipts/2026-10-09-lean-source-checks/hourglass-a52b80f2-native-v1/VALIDATION.json",
+      "original_sha256": "f6481a9e82bf7aef64f5e86d4505dc663cd2109b1ee3e8033f2f4db656d1d982",
+      "original_bytes": 66189,
+      "published_sha256": "bf1f8abe9c1ecd3d5bf5c056484c4cfdefabd2f9e7e7f4df35bab24bcdcac38b",
+      "published_bytes": 65811
+    },
+    {
+      "path": "research/records/receipts/2026-10-09-lean-source-checks/hourglass-a52b80f2-native-v1/LEAN_SOURCE_PIN.json",
+      "original_sha256": "1ed46b932b2aaa0d21cfafba96a43fef8ca30a5afdd003979b09b47956018d47",
+      "original_bytes": 298291,
+      "published_sha256": "73e5d333a18265dfa26ae62e5b1c91102f75fef23ccdf4e238542a4dab5c1b64",
+      "published_bytes": 298273
+    },
+    {
+      "path": "research/records/receipts/2026-10-09-lean-source-checks/hourglass-a52b80f2-native-v1/REFERENCE_OBJECT_PINS.json",
+      "original_sha256": "58d6b95251d821d8a621b17508dabe11781dd653c862834f7e3b403e5024c4a0",
+      "original_bytes": 23897,
+      "published_sha256": "2c036b3d1527471a156bc5d4d3c9351b69ad11adb5de396e0b7ab9cebaaa5634",
+      "published_bytes": 22061
+    },
+    {
+      "path": "research/records/receipts/2026-10-09-lean-source-checks/hourglass-a52b80f2-native-v1/compiler/lean-owner-1.stdout",
+      "original_sha256": "8846dd6dd5c272c142469642f76e48ff320b83c21dc57e1b7b18df037cdacedf",
+      "original_bytes": 1884,
+      "published_sha256": "10d06ab27fe522be2a66d933bfe2d4b9d5682e6fed6e27de5326d9f9c8ca6c1e",
+      "published_bytes": 1538
+    },
+    {
+      "path": "research/records/receipts/2026-10-09-lean-source-checks/hourglass-a52b80f2-native-v1/compiler/lean-owner-2.stdout",
+      "original_sha256": "052989c3ad943b8250d5b085c21e956dd617fae5f12479bbf31802d37c859f0b",
+      "original_bytes": 6479,
+      "published_sha256": "32fa4c09fe24b4c14aefa40da96ccb74511d20b298ef5a65f578e218f1a1b51c",
+      "published_bytes": 6115
+    },
+    {
+      "path": "research/records/receipts/2026-10-09-lean-source-checks/hourglass-a52b80f2-native-v1/compiler/lean-owner-3.stdout",
+      "original_sha256": "dbb8c7c235c7391bd0f211eb408525a9036a0ce020afcfe46e1822483cc028aa",
+      "original_bytes": 3027,
+      "published_sha256": "e8fc64c05ebbf7b83b176a2ba7183211df91024ac0d786cc22cddd00034f2057",
+      "published_bytes": 2681
+    },
+    {
+      "path": "research/records/receipts/2026-10-09-lean-source-checks/hourglass-a52b80f2-native-v1/compiler/lean-importer-1.stdout",
+      "original_sha256": "0dc5cf4e3b850b258b9b71925f4dc251a9a5b6e928e1d8f3a5598d37e307bd5b",
+      "original_bytes": 3034,
+      "published_sha256": "f5b23c7d948ddb1aa5b8d3837c517366db3a72fc671b77f7acfb0ef503fd81d9",
+      "published_bytes": 2724
+    },
+    {
+      "path": "research/records/receipts/2026-10-09-lean-source-checks/hourglass-a52b80f2-native-v1/compiler/lean-importer-2.stdout",
+      "original_sha256": "57d17d39a0f242c23294b59ed12cd14c4bb5c36b8ee65beda45ab01138246e0d",
+      "original_bytes": 5956,
+      "published_sha256": "5f805f0fb93276ebda577c9473c39b3a2a8aeccc88f82669df43302909ac3af5",
+      "published_bytes": 5646
+    },
+    {
+      "path": "research/records/receipts/2026-10-09-lean-source-checks/hourglass-a52b80f2-native-v1/compiler/lean-importer-3.stdout",
+      "original_sha256": "6c0224996a1b6d346504fd768e40a409018ab4cd8e210e6aea2d26b3db38023b",
+      "original_bytes": 2760,
+      "published_sha256": "b81416a7469a700b5d6c2f604c13184fa806988f9b79655400d232325aab1727",
+      "published_bytes": 2450
+    },
+    {
+      "path": "research/records/receipts/2026-10-09-lean-source-checks/hourglass-b9b58c41-native-v1/compiler/owner-1.stdout",
+      "original_sha256": "a70a888d523d690be7b89b4b1c09eae6027a1f544199b5acf477e52b9068a26c",
+      "original_bytes": 12391,
+      "published_sha256": "c37afcbc148d9a1e938209203dfe9107557a0c62b72e6cf1618a97bac726db93",
+      "published_bytes": 11865
+    },
+    {
+      "path": "research/records/receipts/2026-10-09-lean-source-checks/hourglass-b9b58c41-native-v1/compiler/owner-2.stdout",
+      "original_sha256": "7dab2472ce73700a894fe1c136678f35047b04ea06c2b6cef925aeb6f5cdf220",
+      "original_bytes": 1873,
+      "published_sha256": "359da769f0b6c9ce6d90f38c0728d91905a8d7730b145ab4fa97aeaea1758cc7",
+      "published_bytes": 1527
+    },
+    {
+      "path": "research/records/receipts/2026-10-09-lean-source-checks/hourglass-b9b58c41-native-v1/compiler/owner-3.stdout",
+      "original_sha256": "ae1b4a72847783b8d53d8c4e1f8c0c768e0a7d541fe1df313abaeb75a9cb1814",
+      "original_bytes": 11624,
+      "published_sha256": "0f949191629371aee4619cb1350b1faf2abbcff324ac9a61ccd580ab306f587a",
+      "published_bytes": 10936
+    },
+    {
+      "path": "research/records/receipts/2026-10-09-lean-source-checks/hourglass-b9b58c41-native-v1/compiler/importer-2.stdout",
+      "original_sha256": "4bf613ff61288cdb08af15d6bff6945869a375d0bbd00879d29ed5fbf06269ae",
+      "original_bytes": 2111,
+      "published_sha256": "53a585182499bcbe7dfd2a5a985758fca16e77021e8d18041512c65e82b8cdfa",
+      "published_bytes": 1801
+    }
+  ],
+  "no_private_handoff_or_assistant_reasoning_logs_read_or_published": true
+}

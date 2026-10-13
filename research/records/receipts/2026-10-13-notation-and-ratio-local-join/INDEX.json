@@ -1,0 +1,186 @@
+{
+  "files": [
+    {
+      "path": "CODE_MATCH.json",
+      "bytes": 2332,
+      "sha256": "4545891a74c03122644529514ef25377b9900b36e5d8b1bb7643587b946eff3d"
+    },
+    {
+      "path": "RECEIPT.json",
+      "bytes": 7301,
+      "sha256": "d618e233792aa35e2ee2d5a49c6ee78c442d3c997ec16ca673494cb98d463682"
+    },
+    {
+      "path": "SANITIZATION.json",
+      "bytes": 10818,
+      "sha256": "41912cbae62b3fd350c6ce6a2f6dcbfe23747fe56e2403a6e30444a4caf024c7"
+    },
+    {
+      "path": "native-v1/CONFIG.json",
+      "bytes": 72547,
+      "sha256": "087bda1d6d531a79956cba3dd2377f5b9591873d852281a6f9fd3eff7877e50f"
+    },
+    {
+      "path": "native-v1/CurrentJoinImporter.lean",
+      "bytes": 5463,
+      "sha256": "461ce7ee0bb1b857185b32370f015f88cc9f7524b3019b82755259eb63a2237f"
+    },
+    {
+      "path": "native-v1/NotationImporter.lean",
+      "bytes": 710,
+      "sha256": "23b3dc0c40e169e656dabafe273dd5e55a60405cf7b9a3f4d08ae3ee4fbe6ecf"
+    },
+    {
+      "path": "native-v1/RESULT.json",
+      "bytes": 13651,
+      "sha256": "744239a087ffd67ae2f08146b5094ec114ceda7b29da38aa1fd29e3169ea7d0e"
+    },
+    {
+      "path": "native-v1/notation-importer.stderr",
+      "bytes": 252,
+      "sha256": "5e2c18669a749e635f855f0aade0e66b326f86bc130ee30688e2b3d9aa677924"
+    },
+    {
+      "path": "native-v1/notation-importer.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "native-v1/owner-1.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "native-v1/owner-1.stdout",
+      "bytes": 919,
+      "sha256": "a219356a2945d63828f183f956f7a13feff2f4b0bc68e52f86a4a674622cc260"
+    },
+    {
+      "path": "native-v1/owner-2.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "native-v1/owner-2.stdout",
+      "bytes": 661,
+      "sha256": "cae8a8e39ad995f93366066e7910e4ed21052f3c62533663b555fdbd23311d03"
+    },
+    {
+      "path": "native-v1/owner-3.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "native-v1/owner-3.stdout",
+      "bytes": 1508,
+      "sha256": "af78544f9c1bd32d65a4d9f37acb4fbd7d29bce94cfdaeb97ef38f491c44fa7b"
+    },
+    {
+      "path": "native-v1/owner-4.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "native-v1/owner-4.stdout",
+      "bytes": 842,
+      "sha256": "fcda488477e0672296274eaa3624f5891d5a611d312b599279844e48b701744c"
+    },
+    {
+      "path": "native-v1/owner-5.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "native-v1/owner-5.stdout",
+      "bytes": 701,
+      "sha256": "d3075c92b15e39c079337ef74546e95bb5bc742551b755415ebfae14d4fc5f27"
+    },
+    {
+      "path": "native-v1/run.py",
+      "bytes": 5804,
+      "sha256": "0520dbcac701a80e0031f2af274c55b5d7cac49f4a51caf729781b96a59c4f9b"
+    },
+    {
+      "path": "native-v2/CONFIG.json",
+      "bytes": 71044,
+      "sha256": "2a341e82d84755fb96e826a1cb15f490a5c12b61156120653509fb0b97b08845"
+    },
+    {
+      "path": "native-v2/CurrentJoinImporter.lean",
+      "bytes": 5463,
+      "sha256": "461ce7ee0bb1b857185b32370f015f88cc9f7524b3019b82755259eb63a2237f"
+    },
+    {
+      "path": "native-v2/NotationImporter.lean",
+      "bytes": 710,
+      "sha256": "23b3dc0c40e169e656dabafe273dd5e55a60405cf7b9a3f4d08ae3ee4fbe6ecf"
+    },
+    {
+      "path": "native-v2/RESULT.json",
+      "bytes": 9697,
+      "sha256": "a7b1c05a6886feb7be21827e321cebaf9ada391b37fbe5841f17e17818101f92"
+    },
+    {
+      "path": "native-v2/current-join-importer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "native-v2/current-join-importer.stdout",
+      "bytes": 342,
+      "sha256": "c1f87ded9ef7beac66a2aaa20100e14e106a519f4749869e45a49864ba94661e"
+    },
+    {
+      "path": "native-v2/notation-importer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "native-v2/notation-importer.stdout",
+      "bytes": 913,
+      "sha256": "3f17e8da459c0bfb96da4b29e11b604e47d71e8414912feb3715deb3c7f48c11"
+    },
+    {
+      "path": "native-v2/run.py",
+      "bytes": 5846,
+      "sha256": "68ea6df5c68db93dd1667958517dd9443fd12d82dc832ef907a225afe9c44ce2"
+    },
+    {
+      "path": "native-v3/CONFIG.json",
+      "bytes": 104299,
+      "sha256": "5541e03691b54b61b6985b518b73c286a7579a898c6664f6916b33448a3c83cd"
+    },
+    {
+      "path": "native-v3/CurrentJoinImporter.lean",
+      "bytes": 5463,
+      "sha256": "461ce7ee0bb1b857185b32370f015f88cc9f7524b3019b82755259eb63a2237f"
+    },
+    {
+      "path": "native-v3/RESULT.json",
+      "bytes": 13541,
+      "sha256": "df796b2aa157792671ff7de872b9f6d5f81e1339b0e5deece4e84c1df699d67e"
+    },
+    {
+      "path": "native-v3/current-join-importer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "native-v3/current-join-importer.stdout",
+      "bytes": 8406,
+      "sha256": "019f135a938ff1dda050b63460775b0b804f317c7db816427fffa7723fbb3cf1"
+    },
+    {
+      "path": "native-v3/run.py",
+      "bytes": 5823,
+      "sha256": "f24e6bb7c6550e4421edc74c12e99ab1e8ad4f89ed6f659b70a5c93dc109ead6"
+    }
+  ],
+  "source_runtime_unchanged": [
+    "Rust",
+    "CUDA",
+    "manifests",
+    "tools code",
+    "root Lean imports"
+  ]
+}

@@ -1,0 +1,51 @@
+[
+  {
+    "path": "lean/HolonicsResearch/Mathematics/Comma.lean",
+    "prepared_sha256": "63c925a027f6e86887314334cb1d41c228ec366c6e88a9505f48e83d619d5a37",
+    "canonical_candidate_sha256": "63c925a027f6e86887314334cb1d41c228ec366c6e88a9505f48e83d619d5a37",
+    "comment_only_delta": false,
+    "noncomment_Lean_equal": true
+  },
+  {
+    "path": "lean/HolonicsResearch/Foundation/SongPassage.lean",
+    "prepared_sha256": "b29b8d927e043641988a8b88757462519afb680fffaaf0c468101d287095ee04",
+    "canonical_candidate_sha256": "8e30f4c86d448e30d34951eae45471921f1a1c8a6d0b97c3bf01e1607229a524",
+    "comment_only_delta": true,
+    "noncomment_Lean_equal": true
+  },
+  {
+    "path": "lean/HolonicsResearch/Geometry/KasnerShear.lean",
+    "prepared_sha256": "6df5bfc745140ed15ff8a4a221666a6bf0414ffff1fb44fb327c4ca8c9f291da",
+    "canonical_candidate_sha256": "6df5bfc745140ed15ff8a4a221666a6bf0414ffff1fb44fb327c4ca8c9f291da",
+    "comment_only_delta": false,
+    "noncomment_Lean_equal": true
+  },
+  {
+    "path": "lean/HolonicsResearch/Objects/RatioRiccati.lean",
+    "prepared_sha256": "29dbd646fd1bee464afbe1427a0491554ba3346fe57928df74c4e47b01f0a8e5",
+    "canonical_candidate_sha256": "179b881c13fece62c4f3c5960ffd0708c7a200bb771cc7f7c98136d48fadabc2",
+    "comment_only_delta": true,
+    "noncomment_Lean_equal": true
+  },
+  {
+    "path": "lean/HolonicsResearch/Objects/RatioRiccatiFlow.lean",
+    "prepared_sha256": "d8a071d8da8db8ea9c0f21351ad5de8f2d9eb7a1fabaa9ecad1d531c9cb269ea",
+    "canonical_candidate_sha256": "ab8bb3d2448606d547b7f8b7c4e7de57e055c4a462e8d349c17ca796eb20e313",
+    "comment_only_delta": true,
+    "noncomment_Lean_equal": true
+  },
+  {
+    "path": "lean/Holonics/Foundation/HigherDifferenceTransport.lean",
+    "prepared_sha256": "349961841cb347bb30e602a4bf571a37f223576d27c373a260c2baf7d84605d4",
+    "canonical_candidate_sha256": "349961841cb347bb30e602a4bf571a37f223576d27c373a260c2baf7d84605d4",
+    "comment_only_delta": false,
+    "noncomment_Lean_equal": true
+  },
+  {
+    "path": "lean/Holonics/Physics/Fluid/Singularity.lean",
+    "prepared_sha256": "1389ce56d92f46cf8cc906a2764c904f85dd4b5dab95f7291cfe7a90b95755ec",
+    "canonical_candidate_sha256": "1389ce56d92f46cf8cc906a2764c904f85dd4b5dab95f7291cfe7a90b95755ec",
+    "comment_only_delta": false,
+    "noncomment_Lean_equal": true
+  }
+]

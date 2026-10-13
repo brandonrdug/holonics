@@ -1,0 +1,315 @@
+{
+  "grade": "formal-checked scoped mathematical owners and consumers",
+  "base": "2379a68f1cb1a0c5469dbdd5302d4d375f85430d",
+  "source_pins": [
+    "d27da29aa9529c97d9c067feaedaa4b13b8776da",
+    "a52b80f296c0b77f70e384b7ee9817eeb0032c58"
+  ],
+  "accepted_units": "five whole changed-owner/actual-NS-consumer source checks plus notation importer and joined typed-pair/NS importer",
+  "actual_commands": 9,
+  "passed_commands": 7,
+  "preparation_refusals": 2,
+  "preparation_failures": [
+    "v1 importer was outside declared Lean root",
+    "v2 joined importer lacked copied EggModular dependency"
+  ],
+  "no_passed_command_repetition": true,
+  "no_deadline_or_memory_raise": true,
+  "all_new_axiom_queries_standard_only": true,
+  "historical_reuse": "a52 three repaired owners and three importers,63 distinct declarations; unchanged b9 Comma owner/five selectors, original source failures retained",
+  "scope": [
+    "moving-site log ratio with explicit differentiability/noncollision/slit-plane premises",
+    "supplied flux/elapsed sum and positive-elapsed hull; supplied central half-turn parity",
+    "shared normalized-shear invariant, not identified RE/Kasner dynamics",
+    "constant-coefficient undivided Riccati pair and Complex matrix-exponential flow",
+    "HigherDifferenceTransport allocation proof and actual NS consumers"
+  ],
+  "exclusions": [
+    "physical cell/flux and causal Holarchy maps",
+    "future-sufficient retention or runtime generation",
+    "real-valued complex-coefficient flow from real initial data alone",
+    "uniqueness, forced matrix Riccati, arbitrary frame/pump derivatives",
+    "NS/BKL/BSD completion, full Framework, CUDA/device or useful-output acceptance"
+  ],
+  "runs": [
+    {
+      "version": "native-v1",
+      "status": "source_or_import_failure",
+      "wall_ns": 26149658787,
+      "projection_ns": 180000000000,
+      "memory_peak_bytes": 4957941760,
+      "source_unchanged": true,
+      "lease_released": true,
+      "owned_child_quiescent": true,
+      "OOM": 0,
+      "stages": [
+        {
+          "label": "owner-1",
+          "passed": true,
+          "wall_ns": 11129235270
+        },
+        {
+          "label": "owner-2",
+          "passed": true,
+          "wall_ns": 2791574289
+        },
+        {
+          "label": "owner-3",
+          "passed": true,
+          "wall_ns": 4043962553
+        },
+        {
+          "label": "owner-4",
+          "passed": true,
+          "wall_ns": 4413769618
+        },
+        {
+          "label": "owner-5",
+          "passed": true,
+          "wall_ns": 3739957888
+        },
+        {
+          "label": "notation-importer",
+          "passed": false,
+          "wall_ns": 24099160
+        }
+      ],
+      "exact_readings": {
+        "wall_ns": {
+          "integer": 26149658787,
+          "prime_factorization": [
+            [
+              3,
+              3
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              138357983,
+              1
+            ]
+          ]
+        },
+        "projection_ns": {
+          "integer": 180000000000,
+          "prime_factorization": [
+            [
+              2,
+              11
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              5,
+              10
+            ]
+          ]
+        },
+        "memory_peak_bytes": {
+          "integer": 4957941760,
+          "prime_factorization": [
+            [
+              2,
+              12
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              233,
+              1
+            ],
+            [
+              1039,
+              1
+            ]
+          ]
+        }
+      },
+      "wall_to_projection": {
+        "numerator": 26149658787,
+        "denominator": 180000000000
+      }
+    },
+    {
+      "version": "native-v2",
+      "status": "source_or_import_failure",
+      "wall_ns": 8848514734,
+      "projection_ns": 60000000000,
+      "memory_peak_bytes": 4720168960,
+      "source_unchanged": true,
+      "lease_released": true,
+      "owned_child_quiescent": true,
+      "OOM": 0,
+      "stages": [
+        {
+          "label": "notation-importer",
+          "passed": true,
+          "wall_ns": 7855614850
+        },
+        {
+          "label": "current-join-importer",
+          "passed": false,
+          "wall_ns": 966569278
+        }
+      ],
+      "exact_readings": {
+        "wall_ns": {
+          "integer": 8848514734,
+          "prime_factorization": [
+            [
+              2,
+              1
+            ],
+            [
+              59,
+              1
+            ],
+            [
+              131,
+              1
+            ],
+            [
+              572423,
+              1
+            ]
+          ]
+        },
+        "projection_ns": {
+          "integer": 60000000000,
+          "prime_factorization": [
+            [
+              2,
+              11
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              5,
+              10
+            ]
+          ]
+        },
+        "memory_peak_bytes": {
+          "integer": 4720168960,
+          "prime_factorization": [
+            [
+              2,
+              12
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              13,
+              1
+            ],
+            [
+              17729,
+              1
+            ]
+          ]
+        }
+      },
+      "wall_to_projection": {
+        "numerator": 8848514734,
+        "denominator": 60000000000
+      }
+    },
+    {
+      "version": "native-v3",
+      "status": "passed",
+      "wall_ns": 7727387295,
+      "projection_ns": 60000000000,
+      "memory_peak_bytes": 4858212352,
+      "source_unchanged": true,
+      "lease_released": true,
+      "owned_child_quiescent": true,
+      "OOM": 0,
+      "stages": [
+        {
+          "label": "current-join-importer",
+          "passed": true,
+          "wall_ns": 7707389681
+        }
+      ],
+      "exact_readings": {
+        "wall_ns": {
+          "integer": 7727387295,
+          "prime_factorization": [
+            [
+              3,
+              1
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              16333,
+              1
+            ],
+            [
+              31541,
+              1
+            ]
+          ]
+        },
+        "projection_ns": {
+          "integer": 60000000000,
+          "prime_factorization": [
+            [
+              2,
+              11
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              5,
+              10
+            ]
+          ]
+        },
+        "memory_peak_bytes": {
+          "integer": 4858212352,
+          "prime_factorization": [
+            [
+              2,
+              12
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              23,
+              1
+            ],
+            [
+              53,
+              1
+            ],
+            [
+              139,
+              1
+            ]
+          ]
+        }
+      },
+      "wall_to_projection": {
+        "numerator": 7727387295,
+        "denominator": 60000000000
+      }
+    }
+  ]
+}
