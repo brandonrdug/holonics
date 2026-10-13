@@ -1,0 +1,18 @@
+{
+  "development_projection_ms": 180000,
+  "deadline_ms": 180000,
+  "basis": "First finite-error draft compiler-only read. Four-thread 8GiB sole native lane, fixed180s unmeasured development guard; no numerical, material-response or adoption grade from compilation. Exact codec/native receipts remain separate. Frozen source before compiler launch.",
+  "compiler_jobs": 4,
+  "test_threads": 4,
+  "ceiling_bytes": 8589934592,
+  "source_base": "69fa4350c662192bc5982243a457d934b79bf707",
+  "base": "69fa4350c662192bc5982243a457d934b79bf707",
+  "lease_inode": 55954599,
+  "exit": 101,
+  "source_unchanged": true,
+  "wall_ns": 15786265229,
+  "peak_bytes": 2688376832,
+  "children_maxrss_KiB": 1943604,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "3a2d725dfb7c1f8f5d50dd6cce0dcff095a6f71bcb83324873d51d44d393690c"
+}

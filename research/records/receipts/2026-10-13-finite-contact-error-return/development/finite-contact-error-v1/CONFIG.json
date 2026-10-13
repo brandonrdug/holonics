@@ -1,0 +1,9 @@
+{
+  "development_projection_ms": 180000,
+  "deadline_ms": 180000,
+  "basis": "First finite-error draft compiler-only read. Four-thread 8GiB sole native lane, fixed180s unmeasured development guard; no numerical, material-response or adoption grade from compilation. Exact codec/native receipts remain separate. Frozen source before compiler launch.",
+  "compiler_jobs": 4,
+  "test_threads": 4,
+  "ceiling_bytes": 8589934592,
+  "source_base": "69fa4350c662192bc5982243a457d934b79bf707"
+}

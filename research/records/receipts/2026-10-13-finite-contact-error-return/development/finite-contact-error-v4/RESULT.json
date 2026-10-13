@@ -1,0 +1,18 @@
+{
+  "development_projection_ms": 180000,
+  "deadline_ms": 180000,
+  "basis": "Fixed180s first finite-error numerical development read, fourthreads/8GiB solelane. Compiler v3 PASS16,255,465,248ns; accepted codec8/native/gate broader previous read139,417,001,995ns. New contained pressure/free/source/rebase tests and actual positive-E joint candidate\u2192latercompare falsifier, corrected3matrix/finitecache resource laws. Fixed current envelope; failures retained, no cap increase.",
+  "compiler_jobs": 4,
+  "test_threads": 4,
+  "ceiling_bytes": 8589934592,
+  "source_base": "69fa4350c662192bc5982243a457d934b79bf707",
+  "base": "69fa4350c662192bc5982243a457d934b79bf707",
+  "lease_inode": 55954599,
+  "exit": 101,
+  "source_unchanged": true,
+  "wall_ns": 16262890307,
+  "peak_bytes": 2148405248,
+  "children_maxrss_KiB": 1887088,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "aa952056c026bba95f6c7aaa7bdcb945d45a865cdd03d1f801d3ec58a54d3d2e"
+}
