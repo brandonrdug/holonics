@@ -862,6 +862,28 @@ impl ContactCut {
     pub(super) fn matches_station_execution(&self, witness: &StationExecutionWitness) -> bool {
         self.execution.as_ref() == Some(witness)
     }
+    pub(super) fn recorded_selector_scope(
+        &self,
+    ) -> Result<crate::hnn::constitution::ContactCandidateScope, HnnError> {
+        if self.recording.is_none() || self.execution.is_none() {
+            return Err(HnnError::Unadmitted {
+                reason: "the recorded selector is issued by its actual full native cut and execution witness",
+            });
+        }
+        Ok(
+            crate::hnn::constitution::ContactCandidateScope::recorded_conditional(
+                Arc::as_ptr(&self.source) as usize,
+                None,
+                self.producing.commit(),
+                self.opened_at,
+                self.next_tick,
+                self.operands.lattice().map(|l| l.transient_exponent()),
+                self.recording.as_ref().map(RecordingCarry::ring),
+                self.recording_kind,
+                self.contact_feedback.is_some(),
+            ),
+        )
+    }
     /// Source-private binding by the actual comparison consumer. A caller cannot replace the
     /// covector once the native cut has been issued.
     pub(super) fn bind_comparison(mut self, deposit:Deposit) -> Self {

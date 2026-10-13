@@ -10,18 +10,18 @@ use super::*;
 
 #[derive(Clone, Debug)]
 pub(super) enum RecordedSourceBinding {
-    EnteredId { moment: MomentId, current: Current },
-    PresentArc { moment: Arc<SourceMoment>, current: Current },
+    EnteredId { moment: MomentId, current: Current, },
+    PresentArc { moment: Arc<SourceMoment>, current: Current, },
 }
 
 impl RecordedSourceBinding {
     pub(super) fn current(&self) -> &Current {
-        match self { Self::EnteredId { current, .. } | Self::PresentArc { current, .. } => current }
+        match self { Self::EnteredId { current, .. } | Self::PresentArc { current, .. } => current, }
     }
     pub(super) fn bits(&self) -> u64 {
         let frame: u64 = self.current().lift().iter().map(|x| x.bits() + 1).sum();
         frame + match self { Self::PresentArc { moment, .. } => moment.dense_bits(),
-            Self::EnteredId { .. } => 0 }
+            Self::EnteredId { .. } => 0, }
     }
 }
 
@@ -55,7 +55,7 @@ impl Resident {
     pub(crate) fn prepare_recorded_source_ingress(
         &self, moment: Option<&MomentId>, cells: &Encoded,
     ) -> Result<PreparedSourceIngress, HnnError> {
-        self.admit_recorded_contact_current()?;
+        self.admit_recorded_ingress_current()?;
         self.admit_exact_current_point()?;
         if !self.pending.is_empty() || !self.staged.is_empty() {
             return Err(HnnError::Unadmitted {
@@ -91,17 +91,18 @@ impl Resident {
         let mut aeon = self.aeon.clone();
         let (id, new_handle) = match moment {
             Some(id) if moments.contains_key(id) => (*id, false),
-            Some(id) => return Err(HnnError::UnknownHandle { handle: Handle::Moment(*id) }),
+            Some(id) => { return Err(HnnError::UnknownHandle { handle: Handle::Moment(*id), });
+            }
             None => {
                 // Preview only: Issuer::publish is the final transaction's first infallible
                 // write after this exact preview has been checked again.
                 let id = self.next_handle()?;
                 let incidence: Vec<_> = cells.sources().iter().map(|&(g, _)| g).collect();
                 let open = SourceMoment::open_with_on(&self.field, &current,
-                    &self.constitution, &incidence)?;
+                    &self.constitution, &incidence,)?;
                 moments.insert(id, open);
                 (id, true)
-            },
+            }
         };
         let before = current.lift().to_vec();
         let open = moments.get_mut(&id).expect("the admitted source moment");
@@ -110,8 +111,9 @@ impl Resident {
         let n = open.cells();
         let moment_bits = open.dense_bits();
         let ticks: Vec<_> = current.lift().iter().zip(&before)
-            .map(|(after, before)| u64::try_from(after - before)
-                .map_err(|_| HnnError::CountOverflow))
+            .map(|(after, before)| { u64::try_from(after - before)
+                .map_err(|_| HnnError::CountOverflow)
+            })
             .collect::<Result<_, _>>()?;
         if current.lift()[recorded] != before[recorded] {
             return Err(HnnError::Unadmitted {
@@ -121,7 +123,7 @@ impl Resident {
         for (other_id, other) in &moments {
             if *other_id != id && forward.cells != 0 {
                 other.check_clock_synchronization(&self.field, &current,
-                    forward.cells as u64, &ticks)?;
+                    forward.cells as u64, &ticks,)?;
             }
         }
         for (at, code) in cells.classes_read().take(forward.cells).enumerate() {
@@ -224,10 +226,22 @@ impl Resident {
     pub(crate) fn recorded_continuation_source(&self) -> Result<&SourceMoment, HnnError> {
         match self.recorded_source.as_ref() {
             Some(RecordedSourceBinding::EnteredId { .. }) => self.bound_recorded_source(),
-            Some(RecordedSourceBinding::PresentArc { moment, current }) if current == &self.current => Ok(moment),
+            Some(RecordedSourceBinding::PresentArc { moment, current }) if current == &self.current =>
+            { Ok(moment)
+            }
             _ => Err(HnnError::Unadmitted {
                 reason: "recorded continuation consumes its actual present native source and frame",
             }),
+        }
+    }
+
+    pub(crate) fn recorded_continuation_source_arc(&self) -> Result<Arc<SourceMoment>, HnnError> {
+        self.recorded_continuation_source()?;
+        match self.recorded_source.as_ref().expect("admitted") {
+            RecordedSourceBinding::PresentArc { moment, .. } => Ok(moment.clone()),
+            RecordedSourceBinding::EnteredId { .. } => {
+                Ok(Arc::new(self.bound_recorded_source()?.clone()))
+            }
         }
     }
 
@@ -261,7 +275,33 @@ impl Resident {
         prepared: crate::hnn::propagation::PreparedOperands,
         variation: Option<crate::hnn::word::variation::HeldContactVariation>, chart: &Encoded,
     ) -> Result<(), HnnError> {
-        self.admit_recorded_contact_current()?;
+        self.publish_recorded_source_ingress_on(
+            stage, canonical, recording, charts, prepared, variation, chart, None,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn publish_recorded_source_ingress_on(
+        &mut self,
+        stage: PreparedSourceIngress,
+        canonical: ReceptionCarry,
+        recording: crate::hnn::word::RecordingCarry,
+        charts: Charts,
+        prepared: crate::hnn::propagation::PreparedOperands,
+        variation: Option<crate::hnn::word::variation::HeldContactVariation>,
+        chart: &Encoded,
+        boundary: Option<crate::hnn::word::SourceBoundaryCarry>,
+    ) -> Result<(), HnnError> {
+        self.admit_recorded_ingress_current()?;
+        match (&self.participating_world, &boundary) {
+            (None, None) => {}
+            (Some(world), Some(next)) => world.admit_boundary_candidate(next)?,
+            _ => {
+                return Err(HnnError::Unadmitted {
+                    reason: "source ingress transports or projects the actual World boundary fibre atomically",
+                });
+            }
+        }
         self.admit_exact_current_point()?;
         self.admit_receiving_chart(chart)?;
         self.admit_source_ingress_publication(&stage)?;
@@ -270,13 +310,14 @@ impl Resident {
         })?;
         let response_matches = match (self.held_contact_variation.as_ref(), variation.as_ref()) {
             (None, None) => true,
-            (Some(old), Some(next)) => next.matches(&self.constitution, &canonical)
+            (Some(old), Some(next)) => { next.matches(&self.constitution, &canonical)
                 && next.coordinates() == old.coordinates()
                 && next.action() == old.action()
                 && next.linearization() == old.linearization()
                 && next.reading().words == old.reading().words
                 && next.reading().next_tick == old.reading().next_tick
-                && next.reading().column_ticks == old.reading().column_ticks,
+                && next.reading().column_ticks == old.reading().column_ticks
+            }
             _ => false,
         };
         if self.recording.as_ref() != Some(&recording)
@@ -331,6 +372,12 @@ impl Resident {
         // All remaining writes are infallible and are one native publication. Neither a
         // source handle nor its frame is visible if any physical check above refused.
         self.commit_source_ingress(stage);
+        if let Some(boundary) = boundary {
+            self.participating_world
+                .as_mut()
+                .expect("admitted World")
+                .acknowledge(boundary);
+        }
         self.carried = Some(canonical);
         self.recording = Some(recording);
         self.held_contact_variation = variation;

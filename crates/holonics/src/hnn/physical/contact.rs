@@ -336,6 +336,9 @@ pub struct RecordedSourceIngressReceipt {
     pub opening: RecordedSourceOpeningReceipt,
     /// None is an unavailable/explicitly ended response scope, never a zero historical gradient.
     pub variation: Option<VariationReading>,
+    /// Source-plane codec fibre discarded/replaced by this actual source projection.
+    /// Interior contact solve feedback continues separately; no World tick is taken.
+    pub projected_world_boundary: Option<crate::hnn::word::SourceBoundaryCarry>,
 }
 
 impl RecordedContactBlindReception {
@@ -500,7 +503,7 @@ impl PhysicalReceiver<'_> {
         moment: Option<&MomentId>,
         cells: &Encoded,
     ) -> Result<RecordedSourceIngressReceipt, HnnError> {
-        self.resident.admit_recorded_contact_current()?;
+        self.resident.admit_recorded_ingress_current()?;
         let before = self.resident.carried().cloned().ok_or(HnnError::Unadmitted {
             reason: "native recorded source ingress has an actual carried physical point",
         })?;
@@ -526,13 +529,16 @@ impl PhysicalReceiver<'_> {
         crate::hnn::word::variation::admit_recorded_source_coefficients(&before_operands, word.operands())?;
         let next = held.map(|held| held.entered_source_opening(&before, &before_operands, &word,
             &opening.admitted, &opening.canonical, &recording)).transpose()?;
+        let projected_world_boundary=self.resident.participating_world()
+            .and_then(|world|world.source_boundary()).cloned();
+        let boundary=projected_world_boundary.as_ref().map(|old|word.source_boundary_carry(old.ring())).transpose()?;
         let receipt = RecordedSourceIngressReceipt {
             moment: stage.id(), ingested: stage.ingested().clone(),
-            opening, variation: next.as_ref().map(|held| held.reading().clone()),
+            opening, variation: next.as_ref().map(|held| held.reading().clone()),projected_world_boundary,
         };
         let chart = cells.part(0..0)?;
-        self.resident.publish_recorded_source_ingress(stage, receipt.opening.canonical.clone(),
-            receipt.opening.recording.clone(), charts, prepared, next, &chart)?;
+        self.resident.publish_recorded_source_ingress_on(stage, receipt.opening.canonical.clone(),
+            receipt.opening.recording.clone(), charts, prepared, next, &chart,boundary)?;
         Ok(receipt)
     }
 

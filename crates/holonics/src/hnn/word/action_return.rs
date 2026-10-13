@@ -11,6 +11,17 @@ use crate::hnn::port::{ChangeCovector, Deposit, WordReturn, WorldPort};
 use crate::hnn::ratio::{Face, ReceivingFaceRatio};
 use crate::hnn::retention::Diamond;
 use num_bigint::BigInt;
+use num_traits::One;
+
+/// Only the receiving matrix is linear in this actual recorded/World comparison.
+/// No absent contact derivative is represented as an exact zero historical gradient.
+#[derive(Debug)]
+pub struct RecordedReceivingReturn {
+    pub ratio: ReceivingFaceRatio,
+    pub deposit: Option<Deposit>,
+    pub features: Vec<Vec<Rat>>,
+    pub station_ticks: Vec<usize>,
+}
 
 #[derive(Debug)]
 pub struct NativeReceivingReturn {
@@ -33,6 +44,108 @@ pub struct NativeReceivingReturn {
 }
 
 impl Word<'_> {
+    pub(crate) fn return_observed_recorded_receiving(
+        &self,
+        receiver: usize,
+        applied: &action::AppliedNativePortPreparation,
+        observed: Vec<Option<Face>>,
+    ) -> Result<RecordedReceivingReturn, HnnError> {
+        applied.verify(self)?;
+        self.recording_carry()?;
+        let (theta, current, _, support) =
+            self.native_source.as_ref().ok_or(HnnError::Unadmitted {
+                reason: "the recorded receiving comparison consumes its actual native source",
+            })?;
+        let (phases, faces) = self.contact_receiving(receiver)?;
+        if &phases != applied.phases()
+            || observed.len() != applied.compared().len()
+            || observed
+                .iter()
+                .zip(applied.compared())
+                .any(|(q, yes)| q.is_some() != *yes)
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "the recorded comparison uses the same full native station partition",
+            });
+        }
+        let branch = self
+            .field
+            .ring(phases.ring())
+            .clock_at(&current.lift()[phases.ring()])?
+            .winding()
+            .clone();
+        let ratio = ReceivingFaceRatio::compare_partition(faces, observed, BigInt::from(branch))?;
+        let covector = ratio.covector()?;
+        let diamond = Diamond::opened(self.field, &phases, support);
+        let locus = Locus::ReceivingMap(phases.ring());
+        let mut samples = Vec::new();
+        let mut features = Vec::new();
+        let mut station_ticks = Vec::new();
+        for &station in ratio.stations() {
+            let epoch = phases.first_epoch() + station;
+            let anchor = self
+                .anchor(epoch, phases.ring())
+                .ok_or(HnnError::WordEnded {
+                    ticks: self.ticks(),
+                })?;
+            let feature = self
+                .field
+                .ring(phases.ring())
+                .rotate(anchor, &current.lift()[phases.ring()]);
+            let g = covector.descent(station);
+            features.push(feature.clone());
+            station_ticks.push(self.opened_at + epoch);
+            if feature.iter().any(|x| !x.is_zero()) && g.iter().any(|x| !x.is_zero()) {
+                samples.push(crate::hnn::constitution::Sample {
+                    weight: Rat::one(),
+                    feature,
+                    covector: g,
+                    masses: Some(ratio.faces().faces[station].odometer_masses()?),
+                });
+            }
+        }
+        let deposit = if samples.is_empty() {
+            None
+        } else {
+            if !diamond.retains(self.field, locus) || theta.released().contains(&locus) {
+                return Err(HnnError::Unadmitted {
+                    reason: "the actual recorded receiving comparison reaches its retained matrix",
+                });
+            }
+            let cut = self.contact_cut()?;
+            let scope = cut.recorded_selector_scope()?;
+            Some(
+                Deposit::new(
+                    theta,
+                    vec![crate::hnn::constitution::LinearStep {
+                        locus: LinearLocus::Receiving(phases.ring()),
+                        samples,
+                    }],
+                    vec![],
+                    vec![locus],
+                )
+                .with_reach(Reach {
+                    receiver: phases.ring(),
+                    stations: ratio
+                        .stations()
+                        .iter()
+                        .map(|j| (phases.first_epoch() + j) as u64)
+                        .collect(),
+                    entries: vec![0],
+                    phases: phases.aperture() as u64,
+                    loci: diamond.retained(self.field),
+                })
+                .with_contact_candidate_scope(scope)?,
+            )
+        };
+        Ok(RecordedReceivingReturn {
+            ratio,
+            deposit,
+            features,
+            station_ticks,
+        })
+    }
+
     pub(crate) fn return_observed_receiving(
         self,
         receiver: usize,
@@ -40,7 +153,7 @@ impl Word<'_> {
         observed: Vec<Option<Face>>,
         world: Option<&WorldPort>,
     ) -> Result<NativeReceivingReturn, HnnError> {
-        self.admit_unrecorded("the observed receiving return through a recording's disconnected loaded drive")?;
+        self.admit_unrecorded("the observed receiving return through a recording's disconnected loaded drive",)?;
         applied.verify_producer(&self)?;
         let (theta, current, source, support) = self
             .native_source
@@ -118,7 +231,7 @@ impl Word<'_> {
             &covector,
             &map,
             &current.lift()[phases.ring()],
-            &phases,
+            &phases
         )?;
         let composed = crate::hnn::reference::compose_return(
             field,

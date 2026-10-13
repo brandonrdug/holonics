@@ -17,6 +17,20 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October13 recorded pressure with a participating World, receiving-only.** Distinct loaded
+recording and nonloaded World ports now share the actual source-bound native pressure/free
+passage. Raw Robin work and signed source-wave codec defect stay separate; the contemporary
+source-wave fibre projects through independent complete encoded intake without moving the
+native, recording or World clocks. Actual post-step observations condition the model, and
+the actual received face alone supplies receiving-map correction after blind acknowledgement.
+Frozen v7 passes three public pressure/World/intake controls; v8 passes World15/input13 and
+required workspace/lints/all77 docs on413 bound inputs with committed optionalCUDA14e.
+Independent review accepts this receiving-only scope. Active contact J/E remains refused; the
+fixture explicitly ends earlier response and does not separately numerically test an active-J
+bind. Coupled World-state/material/finite derivative, later packet/section/GPU work, useful
+output, full generating or active-J cold, and #62 remain open. See [the record](research/records/2026-10-13_RECORDED_PRESSURE_AND_A_PARTICIPATING_WORLD_SHARE_THE_NATIVE_ACTION.md).
+
+
 **October 13 observed World consequences.** The optional actual-face consumer now binds each
 observation to its producing post-step crossing, after exact port restriction and before subsequent
 motion. A constant raw face over the entire affine fibre can keep or exclude a discrete key; a

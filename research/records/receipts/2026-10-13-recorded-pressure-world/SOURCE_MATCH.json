@@ -1,0 +1,34 @@
+{
+  "cuda_inputs": 33,
+  "later_work": "packet/recording/Word changes and resident GPU files are not inherited by these receipts",
+  "native_groups": "v7 three public receiving-only controls; v8 World15/input13/required Gate77docs; groups remain separate",
+  "owned_host_paths": [
+    "crates/holonics/src/hnn/encoding.rs",
+    "crates/holonics/src/hnn/physical/action.rs",
+    "crates/holonics/src/hnn/physical/action/model.rs",
+    "crates/holonics/src/hnn/physical/action/recorded.rs",
+    "crates/holonics/src/hnn/physical/action/world.rs",
+    "crates/holonics/src/hnn/physical/contact.rs",
+    "crates/holonics/src/hnn/reference/ingress.rs",
+    "crates/holonics/src/hnn/reference/interaction.rs",
+    "crates/holonics/src/hnn/wave/input.rs",
+    "crates/holonics/src/hnn/word.rs",
+    "crates/holonics/src/hnn/word/action.rs",
+    "crates/holonics/src/hnn/word/action_return.rs",
+    "crates/holonics/src/hnn/word/continuation.rs",
+    "crates/holonics/src/hnn/word/recording.rs",
+    "crates/holonics/src/hnn/word/world_boundary.rs",
+    "crates/holonics/tests/recorded_world.rs"
+  ],
+  "staging": "exact immutable v8 blobs, no whole-live-tree adoption or working-source reset",
+  "v7_base": "6454feb7c1ae1cfa23e7e7d903ddbe10984ab4e7",
+  "v7_to_v8_delta": [
+    "crates/holonics-cuda/src/hnn/conditional_columns.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/native.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/tests.rs"
+  ],
+  "v7_v8_owned_host_source_equal": true,
+  "v8_base": "14e582b2770cba924b8d362665cc49eda8d1b670",
+  "v8_cuda_equals_committed14e": true
+}

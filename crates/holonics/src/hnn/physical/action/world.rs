@@ -89,6 +89,10 @@ pub struct BoundJointWorld {
     world_origin: u64,
     /// A copied diagnostic current cannot become another active World execution.
     executable: bool,
+    /// A recorded native boundary retains only its current signed wave-codec fibre.
+    boundary: Option<crate::hnn::word::SourceBoundaryCarry>,
+    /// Successful native/World execution is unavailable until the Resident acknowledges it.
+    pending_native_ack: bool,
 }
 
 /// Constructed only by the actual native encounter, never by an observation callback.
@@ -150,6 +154,8 @@ impl Clone for BoundJointWorld {
             native_origin: self.native_origin,
             world_origin: self.world_origin,
             executable: false,
+            boundary: self.boundary.clone(),
+            pending_native_ack: self.pending_native_ack,
         }
     }
 }
@@ -167,6 +173,26 @@ impl BoundJointWorld {
         common_chart: Encoded,
         native_origin: usize,
     ) -> Result<Self, HnnError> {
+        Self::new_on(law,state,face,receipt,admittance,common_chart,native_origin,None)
+    }
+
+    /// Explicitly bind the source label/class chart of the actual native driven entrance.
+    /// Its D reads moment coordinates; the World's face separately declares the complete
+    /// receiving log-amplitude/phase axes. D is never applied to those axes or inverted.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new_recorded(field:&crate::hnn::field::Field,law:JointLaw,state:HolonState,
+        face:ReceiverFace,receipt:ReceiptLaw,admittance:Vec<Rat>,common_chart:Encoded,native_origin:usize,
+    )->Result<Self,HnnError> {
+        common_chart.admit_native_driven_chart(field)?;
+        field.admit(&common_chart)?;
+        Self::new_on(law,state,face,receipt,admittance,common_chart,native_origin,Some(field))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn new_on(law:JointLaw,state:HolonState,face:ReceiverFace,receipt:ReceiptLaw,
+        admittance:Vec<Rat>,common_chart:Encoded,native_origin:usize,
+        driven:Option<&crate::hnn::field::Field>,
+    )->Result<Self,HnnError> {
         let counts = law.law().holon().counts();
         if law.law().scheme() != Scheme::Midpoint
             || law.law().holon().loaded_parametron().is_some()
@@ -181,7 +207,7 @@ impl BoundJointWorld {
             || common_chart.classes() == 0
             || common_chart.located().is_some()
             || !common_chart.fibre().is_empty()
-            || *common_chart.decoder() != ExactRatMatrix::identity(common_chart.classes())?
+            || (driven.is_none() && *common_chart.decoder() != ExactRatMatrix::identity(common_chart.classes())?)
         {
             return Err(HnnError::Unadmitted {
                 reason: "a two-participant exact midpoint world, positive wave chart and fixed common identity receiving chart",
@@ -207,6 +233,8 @@ impl BoundJointWorld {
             native_origin,
             world_origin,
             executable: true,
+            boundary: None,
+            pending_native_ack: false,
         })
     }
 
@@ -215,6 +243,53 @@ impl BoundJointWorld {
     }
     pub fn common_chart(&self) -> &Encoded {
         &self.common_chart
+    }
+    pub fn is_available(&self) -> bool {
+        self.executable && !self.pending_native_ack
+    }
+    pub fn source_boundary(&self) -> Option<&crate::hnn::word::SourceBoundaryCarry> {
+        self.boundary.as_ref()
+    }
+    pub(crate) fn bind_recorded_port(
+        &mut self,
+        word: &crate::hnn::word::Word<'_>,
+        ring: usize,
+    ) -> Result<(), HnnError> {
+        if self.boundary.is_some() || !word.is_recorded() || !self.is_available() {
+            return Err(HnnError::Unadmitted {
+                reason: "one actual recorded World boundary binds before execution",
+            });
+        }
+        self.admit(
+            self.common_chart(),
+            word.source_wave(ring)?,
+            word.field().ring(ring).admittance(),
+            word.field().step(),
+            word.opened_at(),
+        )?;
+        self.boundary = Some(word.source_boundary_carry(ring)?);
+        Ok(())
+    }
+    pub(crate) fn invalidate(&mut self) {
+        self.executable = false;
+    }
+    pub(crate) fn admit_boundary_candidate(
+        &self,
+        next: &crate::hnn::word::SourceBoundaryCarry,
+    ) -> Result<(), HnnError> {
+        let old = self.boundary.as_ref().ok_or(HnnError::Unadmitted {
+            reason: "an actual recorded World wave boundary",
+        })?;
+        if !old.same_mesh(next) || next.tick() != self.native_tick()? {
+            return Err(HnnError::Unadmitted {
+                reason: "the actual World publication keeps its wave decoder and reached clock",
+            });
+        }
+        Ok(())
+    }
+    pub(crate) fn acknowledge(&mut self, next: crate::hnn::word::SourceBoundaryCarry) {
+        self.boundary = Some(next);
+        self.pending_native_ack = false;
     }
     pub fn native_tick(&self) -> Result<usize, HnnError> {
         let elapsed = self
@@ -235,7 +310,7 @@ impl BoundJointWorld {
         h: &Rat,
         native_tick: usize,
     ) -> Result<(), HnnError> {
-        if !self.executable
+        if !self.is_available()
             || &self.common_chart != chart
             || source_wave.len() != self.admittance.len()
             || self.admittance.iter().any(|actual| actual != y)
@@ -385,6 +460,57 @@ impl BoundJointWorld {
             &WaveJointStep,
         ) -> Result<(), HnnError>,
     ) -> Result<NativeEncounter, NativeEncounterFailure> {
+        self.execute_on(
+            word,
+            source_ring,
+            ticks,
+            epochs,
+            compared,
+            grain,
+            observer,
+            None,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn execute_recorded_word(
+        &mut self,
+        word: &mut crate::hnn::word::Word<'_>,
+        source_ring: usize,
+        ticks: usize,
+        epochs: &[usize],
+        compared: &[bool],
+        grain: u64,
+        drive: &crate::hnn::word::RecordedDrive,
+    ) -> Result<NativeEncounter, NativeEncounterFailure> {
+        self.execute_on(
+            word,
+            source_ring,
+            ticks,
+            epochs,
+            compared,
+            grain,
+            &mut |_, _, _| Ok(()),
+            Some(drive),
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn execute_on(
+        &mut self,
+        word: &mut crate::hnn::word::Word<'_>,
+        source_ring: usize,
+        ticks: usize,
+        epochs: &[usize],
+        compared: &[bool],
+        grain: u64,
+        observer: &mut dyn FnMut(
+            &crate::hnn::word::Word<'_>,
+            usize,
+            &WaveJointStep,
+        ) -> Result<(), HnnError>,
+        drive: Option<&crate::hnn::word::RecordedDrive>,
+    ) -> Result<NativeEncounter, NativeEncounterFailure> {
         let before_native_tick = word.opened_at();
         let before_world_tick = self.state.commit;
         let mut encounter = NativeEncounter {
@@ -397,7 +523,7 @@ impl BoundJointWorld {
             observed: vec![None; epochs.len()],
             observation_ticks: vec![None; epochs.len()],
         };
-        if epochs.len() != compared.len()
+        if !self.is_available() || epochs.len() != compared.len()
             || epochs
                 .iter()
                 .zip(compared)
@@ -416,7 +542,12 @@ impl BoundJointWorld {
             // A failure does not rewind either participant. The owning consumer publishes
             // the reached native carry, retains this World and returns this partial receipt.
             let result = (|| {
+                if let Some(drive) = drive {
+                    self.pending_native_ack = true;
+                    drive.tick(word, t - 1)?;
+                } else {
                 word.tick()?;
+                }
                 encounter.after_native_tick = word.opened_at() + word.ticks();
                 let incident = word.source_wave(source_ring)?.to_vec();
                 let step = self.interact_wave(&incident)?;
@@ -450,6 +581,10 @@ impl BoundJointWorld {
                 Ok::<_, HnnError>(())
             })();
             if let Err(error) = result {
+                if drive.is_some() && (word.ticks() != 0 || self.state.commit != before_world_tick)
+                {
+                    self.invalidate();
+                }
                 return Err(NativeEncounterFailure {
                     error,
                     partial: encounter,
@@ -483,5 +618,7 @@ impl BoundJointWorld {
             + u64::from(u64::BITS - self.state.commit.leading_zeros())
             + u64::from(usize::BITS - self.native_origin.leading_zeros())
             + u64::from(u64::BITS - self.world_origin.leading_zeros())
+            + self.boundary.as_ref().map_or(0, |b| b.bits())
+            + 2
     }
 }

@@ -48,7 +48,7 @@
 
 use std::sync::Arc;
 
-use num_traits::{One, Zero};
+use num_traits::{One, Signed, Zero};
 
 use super::{EndChange, FieldBalance, PowerForm, Word, WordBalance};
 use crate::hnn::HnnError;
@@ -140,10 +140,13 @@ struct ActionProducer {
     operands: Operands,
     opening: EndChange,
     opened_at: usize,
+    carried: super::Carried,
+    recording: Option<super::recording::Recording>,
+    resonators: Vec<Option<super::Resonance>>,
 }
 
 impl ActionProducer {
-    fn of(word: &Word<'_>) -> Result<Self, HnnError> {
+    fn native(word: &Word<'_>) -> Result<Self, HnnError> {
         if word.ticks() != 0 || word.is_ended() {
             return Err(HnnError::Unadmitted {
                 reason: "a prospective preparation starts at the actual unrun source opening",
@@ -153,6 +156,32 @@ impl ActionProducer {
             word.native_source.as_ref().ok_or(HnnError::Unadmitted {
                 reason: "a prospective preparation requires its native source producer",
             })?;
+        word.admit_completed_recording()?;
+        if word.execution.is_some()
+            || word.ring_run.is_some()
+            || word.recording.as_ref().is_some_and(|r| r.staged.is_some())
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "a native port preparation precedes execution issuance, staged pressure and per-Word derivative runs",
+            });
+        }
+        Ok(Self {
+            field: word.field.clone(),
+            constitution: constitution.clone(),
+            current: current.clone(),
+            source: source.clone(),
+            support: support.clone(),
+            operands: word.operands.clone(),
+            opening: word.change()?,
+            opened_at: word.opened_at(),
+            carried: word.carried.clone(),
+            recording: word.recording.clone(),
+            resonators: word.resonators.clone(),
+        })
+    }
+
+    fn of(word: &Word<'_>) -> Result<Self, HnnError> {
+        let producer = Self::native(word)?;
         if word.operands().lattice().is_some()
             || word.operands().rings().iter().any(|r| r.chart().is_some())
             || word
@@ -171,16 +200,7 @@ impl ActionProducer {
                 reason: "an affine control fibre requires the exact unsplit quadratic Word",
             });
         }
-        Ok(Self {
-            field: word.field.clone(),
-            constitution: constitution.clone(),
-            current: current.clone(),
-            source: source.clone(),
-            support: support.clone(),
-            operands: word.operands.clone(),
-            opening: word.change()?,
-            opened_at: word.opened_at(),
-        })
+        Ok(producer)
     }
 
     fn matches(&self, word: &Word<'_>) -> bool {
@@ -195,6 +215,274 @@ impl ActionProducer {
                         && current == &self.current
                         && Arc::ptr_eq(source, &self.source)
                         && support == &self.support
+                })
+    }
+}
+
+/// Actual port preparation/work, independent of an affine readout derivative. The complete
+/// unrun native point/codec/recording is held only by this transient preparation.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NativePortPreparation {
+    producer: ActionProducer,
+    preparation: PortPreparation,
+    phases: ReceivingPhases,
+    compared: Vec<bool>,
+    form: PowerForm,
+}
+
+impl NativePortPreparation {
+    pub(crate) fn same_producer(&self, other: &Self) -> bool {
+        self == other && Arc::ptr_eq(&self.producer.source, &other.producer.source)
+    }
+    pub fn preparation(&self) -> &PortPreparation {
+        &self.preparation
+    }
+    pub fn phases(&self) -> &ReceivingPhases {
+        &self.phases
+    }
+    pub fn compared(&self) -> &[bool] {
+        &self.compared
+    }
+    pub fn current(&self) -> &Current {
+        &self.producer.current
+    }
+    pub fn producing_commit(&self) -> u64 {
+        self.producer.constitution.commit()
+    }
+    pub fn opened_at(&self) -> usize {
+        self.producer.opened_at
+    }
+    pub fn station(&self) -> usize {
+        self.compared
+            .iter()
+            .position(|yes| *yes)
+            .expect("one admitted section")
+    }
+    pub fn source_wave(&self) -> &[Rat] {
+        &self.producer.opening.storage[self.preparation.ring]
+    }
+    pub fn storage_power(&self, wave: &[Rat]) -> Rat {
+        self.form.ring_power(self.preparation.ring, wave)
+    }
+    pub fn preparation_work(&self, control: &[Rat]) -> Result<Rat, HnnError> {
+        let added = self.preparation.map.apply(control)?;
+        let wave = self
+            .source_wave()
+            .iter()
+            .zip(added)
+            .map(|(m, d)| m + d)
+            .collect::<Vec<_>>();
+        Ok(self.storage_power(&wave) - self.storage_power(self.source_wave()))
+    }
+    /// The declared control lattice preserves the actual wave mesh. No mesh is refined to
+    /// fit a request, and no rounded preparation is priced as an exact quadratic action.
+    pub(crate) fn admit_control_lattice(&self, exponent: u32) -> Result<(), HnnError> {
+        if let Some(lattice) = self.producer.operands.lattice().map(|w| w.transient()) {
+            let grain = Rat::new(1.into(), num_bigint::BigInt::from(1) << exponent as usize);
+            if self
+                .preparation
+                .map
+                .entries()
+                .iter()
+                .any(|b| (b * &grain / lattice.unit()).denom() != &num_bigint::BigInt::one())
+            {
+                return Err(HnnError::Unadmitted {
+                    reason: "the admitted control basis/lattice preserves the actual native wave mesh",
+                });
+            }
+        }
+        Ok(())
+    }
+
+    pub(crate) fn prepare<'w>(
+        &self,
+        baseline: &Word<'w>,
+        control: &[Rat],
+    ) -> Result<(Word<'w>, PortPreparationReceipt), HnnError> {
+        if !self.producer.matches(baseline)
+            || baseline.ticks() != 0
+            || baseline.is_ended()
+            || baseline.change()? != self.producer.opening
+            || baseline.carried != self.producer.carried
+            || baseline.recording != self.producer.recording
+            || baseline.resonators != self.producer.resonators
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "a native port preparation consumes its complete actual unrun point and codec",
+            });
+        }
+        let mut word = baseline.unrun_native_copy()?;
+        let added = self.preparation.map.apply(control)?;
+        let ring = self.preparation.ring;
+        let before =
+            self.form.power(&word.change()?)? + self.form.resonator_power(&word.change()?)?;
+        let old = word.storage[ring].clone();
+        let image = old
+            .iter()
+            .zip(&added)
+            .map(|(m, d)| m + d)
+            .collect::<Vec<_>>();
+        let lattice = word.operands.lattice().map(|w| w.transient());
+        let (actual, remainder) =
+            super::split(lattice.as_ref(), image.clone(), &word.carried.storage[ring]);
+        let work = self.storage_power(&image) - self.storage_power(&old);
+        let split = self.storage_power(&actual) - self.storage_power(&image);
+        if !split.is_zero() || actual != image {
+            return Err(HnnError::Unadmitted {
+                reason: "the actual native port preparation stays on its admitted wave mesh",
+            });
+        }
+        let quadratic = self.storage_power(&added);
+        let cross = &work - &quadratic;
+        word.storage[ring] = actual;
+        word.carried.storage[ring] = remainder;
+        let after =
+            self.form.power(&word.change()?)? + self.form.resonator_power(&word.change()?)?;
+        let receipt = PortPreparationReceipt {
+            before,
+            after,
+            work,
+            cross,
+            quadratic,
+            added,
+            split: split.clone(),
+            bound: split.abs(),
+        };
+        if !receipt.closes() {
+            return Err(HnnError::Realization {
+                what: "native port preparation and its actual wave codec close",
+            });
+        }
+        if let Some((_, _, _, support)) = word.native_source.as_mut() {
+            if !support.contains(&ring) {
+                support.push(ring);
+                support.sort_unstable();
+            }
+        }
+        word.peak_bits = word.peak_bits.max(word.state_bits());
+        Ok((word, receipt))
+    }
+}
+
+/// A native controlled Word's own execution witness; no affine response is asserted.
+#[derive(Debug)]
+pub struct AppliedNativePortPreparation {
+    producer: ActionProducer,
+    preparation: PortPreparation,
+    phases: ReceivingPhases,
+    compared: Vec<bool>,
+    control: Vec<Rat>,
+    witness: super::StationExecutionWitness,
+}
+impl AppliedNativePortPreparation {
+    pub fn control(&self) -> &[Rat] {
+        &self.control
+    }
+    pub fn ring(&self) -> usize {
+        self.preparation.ring
+    }
+    pub fn phases(&self) -> &ReceivingPhases {
+        &self.phases
+    }
+    pub fn compared(&self) -> &[bool] {
+        &self.compared
+    }
+    pub(crate) fn verify(&self, word: &Word<'_>) -> Result<(), HnnError> {
+        if !self.producer.matches(word)
+            || word.ticks() != self.phases.junction_steps()
+            || word
+                .station_execution_issuance()
+                .is_none_or(|issued| !self.witness.witnesses(issued))
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "the native action comparison consumes its own controlled execution occurrence",
+            });
+        }
+        Ok(())
+    }
+}
+impl NativePortPreparation {
+    pub(crate) fn apply<'w>(
+        &self,
+        baseline: &Word<'w>,
+        control: &[Rat],
+        drive: &super::RecordedDrive,
+    ) -> Result<
+        (
+            Word<'w>,
+            PortPreparationReceipt,
+            AppliedNativePortPreparation,
+        ),
+        HnnError,
+    > {
+        let (mut word, receipt) = self.prepare(baseline, control)?;
+        drive.admit(&mut word, self.phases.junction_steps())?;
+        let producer = ActionProducer::native(&word)?;
+        let witness = word.issue_station_execution(&self.phases)?;
+        let applied = AppliedNativePortPreparation {
+            producer,
+            preparation: self.preparation.clone(),
+            phases: self.phases.clone(),
+            compared: self.compared.clone(),
+            control: control.to_vec(),
+            witness,
+        };
+        Ok((word, receipt, applied))
+    }
+}
+
+impl<'w> Word<'w> {
+    /// Exact transient copy of a complete unrun point; no history/issuance is copied.
+    pub(crate) fn unrun_native_copy(&self) -> Result<Word<'w>, HnnError> {
+        ActionProducer::native(self)?;
+        let mut word = Word::on_change(
+            self.field,
+            self.operands.clone(),
+            self.change()?,
+            self.opened_at,
+        )?;
+        word.clock = self.clock.clone();
+        word.storage = self.storage.clone();
+        word.arrivals = self.arrivals.clone();
+        word.states = self.states.clone();
+        word.carried = self.carried.clone();
+        word.resonators = self.resonators.clone();
+        word.recording = self.recording.clone();
+        word.native_source = self.native_source.clone();
+        word.opened_on = self.opened_on.clone();
+        word.settled = self.settled.clone();
+        word.peak_bits = word.peak_bits.max(self.peak_bits);
+        Ok(word)
+    }
+
+    pub(crate) fn native_port_preparation(
+        &self,
+        preparation: &PortPreparation,
+        phases: &ReceivingPhases,
+        compared: &[bool],
+    ) -> Result<NativePortPreparation, HnnError> {
+        let producer = ActionProducer::native(self)?;
+        if &preparation.field != self.field
+            || !self.field.is_source(preparation.ring)
+            || self.operands.resonators()[preparation.ring].is_some()
+            || self
+                .recording
+                .as_ref()
+                .is_some_and(|r| r.ring == preparation.ring)
+            || compared.len() != phases.aperture()
+            || compared.iter().filter(|yes| **yes).count() != 1
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "one nonloaded nonrecorded native action port and one complete receiving section",
+            });
+        }
+        let form = PowerForm::read(self.field, &producer.constitution, &producer.current)?;
+        Ok(NativePortPreparation {
+            producer,
+            preparation: preparation.clone(),
+            phases: phases.clone(),
+            compared: compared.to_vec(),
+            form,
                 })
     }
 }
@@ -366,6 +654,8 @@ fn apply_control<'c>(
         cross,
         quadratic,
         added,
+        split: Rat::zero(),
+        bound: Rat::zero(),
     };
     if !receipt.closes() {
         return Err(HnnError::Realization {
@@ -404,11 +694,15 @@ pub struct PortPreparationReceipt {
     pub cross: Rat,
     pub quadratic: Rat,
     pub added: Vec<Rat>,
+    /// Native wave-codec energy defect, distinct from supplied preparation work.
+    pub split: Rat,
+    pub bound: Rat,
 }
 
 impl PortPreparationReceipt {
     pub fn closes(&self) -> bool {
-        &self.after - &self.before == self.work && &self.cross + &self.quadratic == self.work
+        &self.after - &self.before == & self.work + &self.split && &self.cross + &self.quadratic == self.work
+            && self.split.abs() <= self.bound
     }
 }
 
@@ -1058,7 +1352,42 @@ impl<'f> Word<'f> {
         returns: &mut WaveReturns<'_>,
         observer: &mut PassageObserver<'_>,
     ) -> Result<(CoupledPassage, Word<'f>), HnnError> {
-        let producer = ActionProducer::of(self)?;
+        self.prospective_coupled_on(source_ring, phases, compared, returns, observer, None)
+    }
+
+    pub(crate) fn prospective_recorded_coupled_passage(
+        &self,
+        source_ring: usize,
+        phases: &ReceivingPhases,
+        compared: &[bool],
+        returns: &mut WaveReturns<'_>,
+        observer: &mut PassageObserver<'_>,
+        drive: &super::RecordedDrive,
+    ) -> Result<(CoupledPassage, Word<'f>), HnnError> {
+        self.prospective_coupled_on(
+            source_ring,
+            phases,
+            compared,
+            returns,
+            observer,
+            Some(drive),
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn prospective_coupled_on(
+        &self,
+        source_ring: usize,
+        phases: &ReceivingPhases,
+        compared: &[bool],
+        returns: &mut WaveReturns<'_>,
+        observer: &mut PassageObserver<'_>,
+        drive: Option<&super::RecordedDrive>,
+    ) -> Result<(CoupledPassage, Word<'f>), HnnError> {
+        let producer = if drive.is_some() {
+            ActionProducer::native(self)?
+        } else { ActionProducer::of(self)?
+        };
         if compared.len() != phases.aperture() {
             return Err(HnnError::Shape {
                 what: "the complete receiving partition",
@@ -1066,12 +1395,17 @@ impl<'f> Word<'f> {
                 found: compared.len(),
             });
         }
-        let mut word = Word::on_change(
+        let mut word = if let Some(drive) = drive {
+            let mut word = self.unrun_native_copy()?;
+            drive.admit(&mut word, phases.junction_steps())?;
+            word
+        } else { Word::on_change(
             self.field,
             self.operands.clone(),
             producer.opening.clone(),
             self.opened_at,
-        )?;
+        )?
+        };
         // The passage is this Word's own, re-run: it keeps this Word's source binding, so the observed
         // receiving return can consume it as it consumes an executed Word.
         word.native_source = self.native_source.clone();
@@ -1081,7 +1415,11 @@ impl<'f> Word<'f> {
         let squares = |wave: &[Rat]| wave.iter().map(|x| x * x).sum::<Rat>();
         let mut waves = Vec::with_capacity(phases.junction_steps());
         for t in 1..=phases.junction_steps() {
+            if let Some(drive) = drive {
+                drive.tick(&mut word, t - 1)?;
+            } else {
             word.tick()?;
+            }
             let incident = word.source_wave(source_ring)?.to_vec();
             let reflected = returns(t, &incident)?;
             if reflected.len() != incident.len() {

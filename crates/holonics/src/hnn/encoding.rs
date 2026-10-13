@@ -1667,6 +1667,18 @@ impl Encoded {
         &self.chart.decoder
     }
 
+    /// The actual driven entrance already certified this whole Field and moment decoder.
+    /// This admits its label/class chart at a participating boundary, not an inverse of D
+    /// or a reinterpretation of moment coordinates as receiving logits.
+    pub(crate) fn admit_native_driven_chart(&self,field:&Field)->Result<(),EncodingError> {
+        if self.chart.producer.as_ref()!=Some(field) || self.chart.founded.is_some()
+            || self.chart.advances.is_some() || !self.chart.fibre.is_empty()
+            || self.chart.classes!=field.alphabet() {
+            return Err(chart_refusal("the full native class chart of this actual driven entrance"));
+        }
+        Ok(())
+    }
+
     /// **The Preimage Fibre**: the reached directions the encoding merges (`ker E ∩ R`, as chart
     /// states; empty for a known truth's identity).
     pub fn fibre(&self) -> &[Vec<Rat>] {

@@ -112,6 +112,16 @@ The remaining dependency is broader grain preimages and plural coupled material 
 then useful unfamiliar output and measured later-work reduction, with actual recorded/World
 composition still requiring its separate source/clock/differential join.
 
+The recorded pressure/World source and clock term now has a scoped receiving-only host
+consumer: two actual source ports, signed source-wave codec fibre, actual World/model return,
+blind acknowledgement, R correction, independent intake and a later requested consequence.
+Frozen v7/v8 source and native groups are independently accepted and indexed. This binding
+refuses active held contact variation; it does not carry World-state columns through the
+contact differential. The next coupled material/finite derivative and native resident section
+must consume the same actual codec, observer and canonical publication before they receive
+that grade. Later live packet and GPU source is outside this seal, and useful unfamiliar
+output or reduced later work still requires its own measured product read.
+
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,
 release and persistence progress. They are coordination points, with no completion-time promise.

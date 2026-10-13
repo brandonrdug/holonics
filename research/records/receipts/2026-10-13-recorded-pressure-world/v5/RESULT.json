@@ -1,0 +1,29 @@
+{
+  "base": "6454feb7c1ae1cfa23e7e7d903ddbe10984ab4e7",
+  "purpose": "TEST-ONLY standalone recording oracle exact operand correction to v4; native coupled law/guards unchanged; two actual public consuming controls",
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 180000,
+  "projection_upper_ns": 180000000000,
+  "projection_basis": "initial focused native law read within three minutes; v2 compile17,763,340,923ns/2619867136B, prior15World+Gate93,997,282,679ns; fixed4threads8GiB",
+  "target": "<canonical>/.local/athena-continuation-01a130a8/contact-coordinates-v2/target",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "-p",
+      "holonics",
+      "--test",
+      "recorded_world",
+      "--",
+      "--nocapture"
+    ]
+  ],
+  "exit": 101,
+  "wall_ns": 24620808125,
+  "source_unchanged": true,
+  "peak_bytes": 3081609216,
+  "children_maxrss_KiB": 2886488,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "cfacd821933f3f527c6d6cc3eec3dbf3a5cf4fd51a9e5498e00a8c959c2a2e13"
+}

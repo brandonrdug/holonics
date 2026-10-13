@@ -239,6 +239,7 @@ impl<'p> PacketInput<'p> {
 pub enum RecordedInputLaw {
     Phased,
     CompleteContact,
+    CompleteWorld,
 }
 
 /// A source matched to a declared recording port. `fetch` bounds an I/O request, not the corpus,
@@ -570,5 +571,87 @@ impl<S: ExactChunkSource> MatchedInput<S> {
             self.ready.as_ref().expect("a complete Word is prepared"), 0).map_err(InputError::Native)?;
         let span = self.acknowledge(next, tick..reception.recording.ticks(), RecordedInputLaw::CompleteContact);
         Ok(BlindContactInputReception { span, reception })
+    }
+}
+
+/// Actual supplied pressure acknowledged by a native World publication. A partial stopped
+/// passage carries its consumed prefix; remaining amplitudes stay buffered and are never EOF.
+pub struct WorldInputReception {
+    pub span: AcceptedSpan,
+    pub reception: crate::hnn::physical::action::RecordedWorldReception,
+}
+
+pub struct WorldConsequenceInputReception {
+    /// Absent after Hold: the prepared backing section has not crossed or been acknowledged.
+    pub span: Option<AcceptedSpan>,
+    pub returned: crate::hnn::physical::action::RecordedWorldConsequenceReturn,
+}
+
+impl<S: ExactChunkSource> MatchedInput<S> {
+    fn prepare_world_input(&mut self,medium:&PhysicalReceiver<'_>,receiver:&ReceiverDeclaration)
+        ->Result<(usize,usize),InputError<S::Error>> {
+        let (tick,bind)=self.admission(medium.resident())?;
+        if bind.is_some() {return Err(InputError::Interface {what:"a World pressure passage continues the actually bound recording"});}
+        let count=medium.declared_recorded_world_steps(receiver).map_err(InputError::Native)?;
+        self.offset.checked_add(count).ok_or(InputError::CursorOverflow)?;
+        tick.checked_add(count).ok_or(InputError::CursorOverflow)?;
+        self.prepare(count,RecordedInputLaw::CompleteWorld)?;
+        Ok((tick,count))
+    }
+
+    fn acknowledge_world_prefix(&mut self,tick:usize,count:usize,after:usize)
+        ->Result<AcceptedSpan,InputError<S::Error>> {
+        let consumed=after.checked_sub(tick).filter(|n|*n>0 && *n<=count)
+            .ok_or(InputError::Interface {what:"World intake acknowledges only its actual published recording prefix"})?;
+        let next=self.offset.checked_add(consumed).ok_or(InputError::CursorOverflow)?;
+        if consumed==count {return Ok(self.acknowledge(next,tick..after,RecordedInputLaw::CompleteWorld));}
+        let wave=self.ready.as_ref().expect("the supplied section");
+        let remaining=MatchedWave::new(self.admittance.clone(),self.hop.clone(),wave.samples()[consumed..].to_vec())
+            .map_err(InputError::Native)?;
+        let span=AcceptedSpan {source:self.identity.clone(),samples:self.offset..next,
+            recording:self.recording,ticks:tick..after,hop:self.hop.clone(),law:RecordedInputLaw::CompleteWorld};
+        self.offset=next;self.ready=Some(remaining);self.required=Some(count-consumed);
+        Ok(span)
+    }
+
+    /// Fetch boundaries do not choose physical ticks. The work declaration/control closure
+    /// reads the SAME prepared native port; only its actual World reception can acknowledge.
+    pub fn encounter_recorded_world(&mut self,medium:&mut PhysicalReceiver<'_>,chart:&Encoded,
+        receiver:&ReceiverDeclaration,preparation:&crate::hnn::word::action::PortPreparation,
+        compared:&[bool],declare:impl FnOnce(&crate::hnn::word::action::NativePortPreparation)
+            ->Result<(crate::hnn::physical::action::AdmittedWaves,Vec<Rat>),HnnError>,
+    )->Result<WorldInputReception,InputError<S::Error>> {
+        let (tick,count)=self.prepare_world_input(medium,receiver)?;
+        let prepared=medium.prepare_recorded_world(chart,receiver,preparation,compared,
+            crate::hnn::word::RecordedDrive::Supplied {wave:self.ready.as_ref().expect("prepared pressure").clone(),from:0})
+            .map_err(InputError::Native)?;
+        let (admitted,control)=declare(prepared.preparation()).map_err(InputError::Native)?;
+        let reception=prepared.encounter(&admitted,&control).map_err(InputError::Native)?;
+        let span=self.acknowledge_world_prefix(tick,count,reception.recording.ticks())?;
+        Ok(WorldInputReception {span,reception})
+    }
+
+    /// Requested consequence uses the common native release owner, never a backing codec's
+    /// authored predictor. Hold keeps the entire prepared section unacknowledged. The actual
+    /// returned face alone teaches; comparison/material refusal still acknowledges blind passage.
+    #[allow(clippy::too_many_arguments)]
+    pub fn encounter_recorded_world_consequence(&mut self,medium:&mut PhysicalReceiver<'_>,chart:&Encoded,
+        receiver:&ReceiverDeclaration,preparation:&crate::hnn::word::action::PortPreparation,
+        compared:&[bool],requested:&crate::hnn::ratio::FaceObservation,
+        declare:impl FnOnce(&crate::hnn::word::action::NativePortPreparation)
+            ->Result<crate::hnn::physical::action::AdmittedWaves,HnnError>,
+    )->Result<WorldConsequenceInputReception,InputError<S::Error>> {
+        let (tick,count)=self.prepare_world_input(medium,receiver)?;
+        let prepared=medium.prepare_recorded_world(chart,receiver,preparation,compared,
+            crate::hnn::word::RecordedDrive::Supplied {wave:self.ready.as_ref().expect("prepared pressure").clone(),from:0})
+            .map_err(InputError::Native)?;
+        let admitted=declare(prepared.preparation()).map_err(InputError::Native)?;
+        let returned=prepared.encounter_world_consequence(&admitted,requested).map_err(InputError::Native)?;
+        let span=match &returned {
+            crate::hnn::physical::action::RecordedWorldConsequenceReturn::Held(_)=>None,
+            crate::hnn::physical::action::RecordedWorldConsequenceReturn::Executed {reception,..}=>
+                Some(self.acknowledge_world_prefix(tick,count,reception.recording.ticks())?),
+        };
+        Ok(WorldConsequenceInputReception {span,returned})
     }
 }

@@ -1258,6 +1258,68 @@ impl WorldModel {
         compared: &[bool],
         observer: &mut crate::hnn::word::action::PassageObserver<'_>,
     ) -> Result<KeyPassage<'w>, HnnError> {
+        self.coupled_at_on(
+            model,
+            start,
+            tick,
+            word,
+            source_ring,
+            phases,
+            compared,
+            observer,
+            None,
+        )
+    }
+
+    /// The nonlinear native codec is evaluated only at an already located key state.
+    /// A plural state fibre remains retained and is refused; it is never sampled or linearized.
+    pub(crate) fn recorded_coupled_prospect(
+        &self,
+        key: usize,
+        word: &Word<'_>,
+        source_ring: usize,
+        phases: &ReceivingPhases,
+        compared: &[bool],
+        drive: &crate::hnn::word::RecordedDrive,
+    ) -> Result<CoupledProspect, HnnError> {
+        let (model, fibre) = self.live(key)?;
+        if !fibre.directions.is_empty() {
+            return Err(HnnError::Unadmitted {
+                reason: "the recorded nonlinear codec prospect requires a located state for each retained key",
+            });
+        }
+        let point = self.coupled_at_on(
+            model,
+            &fibre.point,
+            self.tick,
+            word,
+            source_ring,
+            phases,
+            compared,
+            &mut |_, _| Ok(()),
+            Some(drive),
+        )?;
+        Ok(CoupledProspect {
+            tick: self.tick,
+            point: point.passage,
+            faces: point.faces,
+            directions: Vec::new(),
+        })
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn coupled_at_on<'w>(
+        &self,
+        model: &ModelKey,
+        start: &[Rat],
+        tick: u64,
+        word: &Word<'w>,
+        source_ring: usize,
+        phases: &ReceivingPhases,
+        compared: &[bool],
+        observer: &mut crate::hnn::word::action::PassageObserver<'_>,
+        drive: Option<&crate::hnn::word::RecordedDrive>,
+    ) -> Result<KeyPassage<'w>, HnnError> {
         let mut state = start.to_vec();
         let mut states = vec![start.to_vec()];
         let mut returns = |t: usize, incident: &[Rat]| -> Result<Vec<Rat>, HnnError> {
@@ -1272,13 +1334,23 @@ impl WorldModel {
             states.push(state.clone());
             Ok(reflected)
         };
-        let (passage, executed) = word.prospective_coupled_passage(
+        let (passage, executed) = if let Some(drive) = drive {
+            word.prospective_recorded_coupled_passage(
+                source_ring,
+                phases,
+                compared,
+                &mut returns,
+                observer,
+                drive,
+            )?
+        } else { word.prospective_coupled_passage(
             source_ring,
             phases,
             compared,
             &mut returns,
-            observer,
-        )?;
+            observer
+        )?
+        };
         let mut faces = Vec::new();
         if let Some(face) = model.face() {
             for (station, epoch) in phases.epochs().enumerate() {

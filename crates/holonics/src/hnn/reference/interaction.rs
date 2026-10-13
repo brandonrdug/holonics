@@ -30,8 +30,8 @@ pub struct ForgottenReceivingResponse {
 
 #[derive(Clone, Debug)]
 pub enum ForgottenRecordedSource {
-    Entered { moment: MomentId, current: Current },
-    Present { moment: Arc<SourceMoment>, current: Current },
+    Entered { moment: MomentId, current: Current, },
+    Present { moment: Arc<SourceMoment>, current: Current, },
 }
 
 impl Resident {
@@ -87,6 +87,10 @@ impl Resident {
                 reason: "the recorded contact passage has no participating World transport",
             });
         }
+        self.admit_recorded_point()
+    }
+
+    fn admit_recorded_point(&self) -> Result<(), HnnError> {
         self.admit_exact_current_point()?;
         if let Some(held) = &self.held_contact_variation {
             let carry = self.carried.as_ref().ok_or(HnnError::Unadmitted {
@@ -105,6 +109,97 @@ impl Resident {
                 });
             }
         }
+        Ok(())
+    }
+
+    /// Separate from the contact-only passage: the real World and recording share every hop.
+    pub(crate) fn admit_recorded_world_current(&self) -> Result<(), HnnError> {
+        self.admit_recorded_point()?;
+        let world = self
+            .participating_world
+            .as_ref()
+            .ok_or(HnnError::Unadmitted {
+                reason: "an actual recorded participating World",
+            })?;
+        let boundary = world.source_boundary().ok_or(HnnError::Unadmitted {
+            reason: "the recorded World's actual source-wave codec",
+        })?;
+        let recording = self.recording.as_ref().ok_or(HnnError::Unadmitted {
+            reason: "the actual independent pressure recording",
+        })?;
+        let carry = self.carried.as_ref().ok_or(HnnError::Unadmitted {
+            reason: "the recorded World's actual native point",
+        })?;
+        if self.held_contact_variation.is_some()
+            || !self.pending.is_empty()
+            || !self.staged.is_empty()
+            || self.opens != Opens::OnMotion
+            || !world.is_available()
+            || world.native_tick()? != carry.ticks
+            || boundary.tick() != carry.ticks
+            || boundary.ring() == recording.ring()
+            || self
+                .world_model
+                .as_ref()
+                .is_some_and(|model| model.tick() != world.state().commit)
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "the recorded World keeps one acknowledged current without an unsupported contact derivative or pending return",
+            });
+        }
+        self.recorded_continuation_source()?;
+        Ok(())
+    }
+
+    pub(crate) fn admit_recorded_ingress_current(&self) -> Result<(), HnnError> {
+        if self.participating_world.is_some() {
+            self.admit_recorded_world_current()
+        } else {
+            self.admit_recorded_contact_current()
+        }
+    }
+
+    pub(crate) fn bind_recorded_participating_world(
+        &mut self,
+        mut world: crate::hnn::physical::action::BoundJointWorld,
+        ring: usize,
+    ) -> Result<(), HnnError> {
+        self.admit_recorded_contact_current()?;
+        self.admit_receiving_chart(world.common_chart())?;
+        if self.held_contact_variation.is_some()
+            || !self.pending.is_empty()
+            || !self.staged.is_empty()
+            || self.opens != Opens::OnMotion
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "binding a recorded World preserves the source and point and requires an explicitly ended differential",
+            });
+        }
+        let carry = self.carried.as_ref().ok_or(HnnError::Unadmitted {
+            reason: "a recorded World binds the existing carried point",
+        })?;
+        let recording = self.recording.as_ref().ok_or(HnnError::Unadmitted {
+            reason: "a recorded World binds beside the existing pressure port",
+        })?;
+        if ring == recording.ring() {
+            return Err(HnnError::Unadmitted {
+                reason: "the World and pressure recording use distinct actual source ports",
+            });
+        }
+        let mut charts = self.charts.clone();
+        let mut prepared = self.prepared_recorded.clone();
+        let (word, _) = Word::continue_source_received_recorded_prepared(
+            &self.field,
+            &self.constitution,
+            &self.current,
+            self.recorded_continuation_source_arc()?,
+            &mut charts,
+            carry,
+            recording,
+            &mut prepared,
+        )?;
+        world.bind_recorded_port(&word, ring)?;
+        self.participating_world = Some(world);
         Ok(())
     }
 
@@ -143,17 +238,22 @@ impl Resident {
     /// World admits on its external ports), its admittance on every port, and the field's step
     /// (`physical::action::model`, Admission).
     pub(crate) fn bind_world_model(&mut self,
-        model: crate::hnn::physical::action::WorldModel) -> Result<(), HnnError>
+        model: crate::hnn::physical::action::WorldModel,) -> Result<(), HnnError>
     {
         let world = self.participating_world.as_ref().ok_or(HnnError::Unadmitted {
             reason: "a World model is bound beside an actual retained participating World",
         })?;
-        let [source] = self.field.sources() else {
+        let source = if let Some(boundary) = world.source_boundary() {
+            boundary.ring()
+        } else {
+            let [source] = self.field.sources() else {
             return Err(HnnError::Unadmitted {
-                reason: "a World model reads one bound source ring's wave frame",
+                reason: "a World model reads one actual bound source ring's wave frame",
             });
+            };
+            *source
         };
-        let ring = self.field.ring(*source);
+        let ring = self.field.ring(source);
         if self.world_model.is_some() || model.tick() != world.state().commit {
             return Err(HnnError::Unadmitted {
                 reason: "one World model, founded at the bound World's actual tick",
@@ -186,7 +286,7 @@ impl Resident {
         }
     }
 
-    pub(crate) fn participating_world_mut(&mut self)
+    pub(crate) fn participating_world_mut(&mut self,)
         -> Result<&mut crate::hnn::physical::action::BoundJointWorld, HnnError>
     {
         self.participating_world.as_mut().ok_or(HnnError::Unadmitted {
@@ -195,7 +295,7 @@ impl Resident {
     }
 
     pub(crate) fn bind_participating_world(&mut self,
-        world: crate::hnn::physical::action::BoundJointWorld) -> Result<(), HnnError>
+        world: crate::hnn::physical::action::BoundJointWorld,) -> Result<(), HnnError>
     {
         self.admit_exact_current()?;
         self.admit_receiving_chart(world.common_chart())?;
@@ -209,9 +309,9 @@ impl Resident {
         let source = self.field.sources()[0];
         let wave = vec![Rat::zero(); self.field.ring(source).width()];
         world.admit(world.common_chart(), &wave, self.field.ring(source).admittance(),
-            self.field.step(), self.carried.as_ref().map_or(0, |c| c.ticks))?;
+            self.field.step(), self.carried.as_ref().map_or(0, |c| c.ticks),)?;
         let ops = crate::hnn::propagation::Operands::exact_at_cut(&self.field,
-            &self.constitution, &self.current)?;
+            &self.constitution, &self.current,)?;
         if ops.resonators()[source].is_some() {
             return Err(HnnError::Unadmitted {
                 reason: "the actual World return requires a nonloaded source storage port",
@@ -257,14 +357,14 @@ impl Resident {
             });
         }
         let held = crate::hnn::word::variation::HeldContactVariation::begin(
-            &self.field,&self.constitution,&self.current,self.carried.as_ref(),budget)?;
+            &self.field,&self.constitution,&self.current,self.carried.as_ref(),budget,)?;
         let held = if translations { held.with_realized_translations()? } else { held };
         let reading = held.reading().clone();
         self.held_contact_variation = Some(held);
         Ok(reading)
     }
 
-    pub fn held_contact_variation(&self) -> Option<&crate::hnn::word::variation::HeldContactVariation> {
+    pub fn held_contact_variation(&self,) -> Option<&crate::hnn::word::variation::HeldContactVariation> {
         self.held_contact_variation.as_ref()
     }
 
@@ -292,12 +392,17 @@ impl Resident {
         let source_value = self.recorded_continuation_source()?;
         let source = match self.recorded_source.as_ref() {
             Some(super::ingress::RecordedSourceBinding::PresentArc { moment, current })
-                if current == &self.current => moment.clone(),
+                if current == &self.current =>
+            { moment.clone()
+            }
             Some(super::ingress::RecordedSourceBinding::EnteredId { current, .. })
-                if current == &self.current => Arc::new(source_value.clone()),
-            _ => return Err(HnnError::Unadmitted {
+                if current == &self.current =>
+            { Arc::new(source_value.clone())
+            }
+            _ => { return Err(HnnError::Unadmitted {
                 reason: "a new recorded response keeps its actual present or entered source frame",
-            }),
+            });
+            }
         };
         let mut charts = self.charts.clone();
         let mut prepared = self.prepared_recorded.clone();
@@ -439,7 +544,7 @@ impl Resident {
 
     /// Explicitly end this differential future while keeping the physical current. Starting
     /// another prospective domain later grants no derivative through this discarded one.
-    pub fn end_held_contact_variation(&mut self) -> Option<crate::hnn::word::variation::VariationReading> {
+    pub fn end_held_contact_variation(&mut self,) -> Option<crate::hnn::word::variation::VariationReading> {
         self.held_contact_variation.take().map(|held| held.reading().clone())
     }
 
@@ -457,10 +562,12 @@ impl Resident {
         }
         let variation = self.held_contact_variation.take();
         let source = self.recorded_source.take().map(|binding| match binding {
-            ingress::RecordedSourceBinding::EnteredId { moment, current } =>
-                ForgottenRecordedSource::Entered { moment, current },
-            ingress::RecordedSourceBinding::PresentArc { moment, current } =>
-                ForgottenRecordedSource::Present { moment, current },
+            ingress::RecordedSourceBinding::EnteredId { moment, current } => {
+                ForgottenRecordedSource::Entered { moment, current }
+            }
+            ingress::RecordedSourceBinding::PresentArc { moment, current } => {
+                ForgottenRecordedSource::Present { moment, current }
+            }
         });
         Ok(ForgottenReceivingResponse {
             chart: self.receiving_chart.take(),
@@ -503,7 +610,7 @@ impl Resident {
                 reason:"an observer translation keeps the already executed full blind current",
             });
         }
-        let old_ops = crate::hnn::propagation::Operands::exact_at_cut(&self.field,&self.constitution,&self.current)?;
+        let old_ops = crate::hnn::propagation::Operands::exact_at_cut(&self.field,&self.constitution,&self.current,)?;
         let new_ops = crate::hnn::propagation::Operands::exact_at_cut(&self.field,&material,&self.current)?;
         if old_ops != new_ops
             || crate::hnn::word::PowerForm::read(&self.field,&self.constitution,&self.current)?
@@ -513,11 +620,12 @@ impl Resident {
                 reason:"an observer translation changes no producing propagation or physical power form",
             });
         }
-        let variation = self.held_contact_variation.as_ref().map(|held|
+        let variation = self.held_contact_variation.as_ref().map(|held| {
             held.rebound_receiving(&self.field,&self.current,&material,&point.configuration)
+            }
         ).transpose()?;
         let reading = variation.as_ref().map(|held| held.reading().clone());
-        self.publish_reception_with_variation_kind(Some(material),point,None,None,chart,variation,true,false)?;
+        self.publish_reception_with_variation_kind(Some(material),point,None,None,chart,variation,true,false,)?;
         Ok(reading)
     }
 
@@ -547,7 +655,7 @@ impl Resident {
         chart: &Encoded,
         variation: Option<crate::hnn::word::variation::HeldContactVariation>,
     ) -> Result<(), HnnError> {
-        self.publish_reception_with_variation_kind(material,point,charts,error,chart,variation,false,false)
+        self.publish_reception_with_variation_kind(material,point,charts,error,chart,variation,false,false,)
     }
 
     /// Publish the actual complete-tick recorded point, its immutable port law and
@@ -566,7 +674,52 @@ impl Resident {
         variation: Option<crate::hnn::word::variation::HeldContactVariation>,
         source: crate::hnn::word::continuation::RecordedSourceOperand,
     ) -> Result<(), HnnError> {
-        self.admit_recorded_contact_current()?;
+        self.publish_recorded_reception_on(
+            material, point, charts, error, chart, recording, variation, source, false,
+        )
+    }
+
+    pub(crate) fn publish_recorded_world_reception(
+        &mut self,
+        point: HolonState<ReceptionCarry>,
+        chart: &Encoded,
+        recording: crate::hnn::word::RecordingCarry,
+        source: crate::hnn::word::continuation::RecordedSourceOperand,
+    ) -> Result<(), HnnError> {
+        self.publish_recorded_reception_on(
+            None, point, None, None, chart, recording, None, source, true,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn publish_recorded_reception_on(
+        &mut self,
+        material: Option<Constitution>,
+        point: HolonState<ReceptionCarry>,
+        charts: Option<Charts>,
+        error: Option<EndChange>,
+        chart: &Encoded,
+        recording: crate::hnn::word::RecordingCarry,
+        variation: Option<crate::hnn::word::variation::HeldContactVariation>,
+        source: crate::hnn::word::continuation::RecordedSourceOperand,
+        world: bool,
+    ) -> Result<(), HnnError> {
+        if world {
+            self.admit_recorded_point()?;
+            if self.held_contact_variation.is_some()
+                || variation.is_some()
+                || self
+                    .participating_world
+                    .as_ref()
+                    .is_none_or(|w| w.native_tick().ok() != Some(point.configuration.ticks))
+            {
+                return Err(HnnError::Unadmitted {
+                    reason: "the native recorded point acknowledges the actual World crossing with no fabricated derivative",
+                });
+            }
+        } else {
+            self.admit_recorded_contact_current()?;
+        }
         let next = material.as_ref().unwrap_or(&self.constitution);
         let ring = recording.ring();
         if recording.ticks() != point.configuration.ticks
@@ -599,9 +752,9 @@ impl Resident {
                 reason: "recorded publication keeps the actual port state in the joined current",
             });
         }
-        let source = self.prepare_recorded_source_publication(source, next, &recording, &point.configuration)?;
+        let source = self.prepare_recorded_source_publication(source, next, &recording, &point.configuration,)?;
         self.publish_reception_with_variation_kind(material, point, charts, error, chart,
-            variation, false, true)?;
+            variation, false, true,)?;
         self.recording = Some(recording);
         self.recorded_source = Some(source);
         Ok(())
@@ -712,8 +865,9 @@ impl Resident {
     }
 
     pub(crate) fn carry_error_bits(&self) -> u64 {
-        self.carried_error.as_ref().map_or(0, |e| coefficients(e)
-            .filter(|x| !x.is_zero()).map(|x| x.numer().bits() + x.denom().bits()).sum())
+        self.carried_error.as_ref().map_or(0, |e| { coefficients(e)
+            .filter(|x| !x.is_zero()).map(|x| x.numer().bits() + x.denom().bits()).sum()
+        })
     }
 
     /// A native receiver stages its chart operations before publication.
@@ -725,7 +879,7 @@ impl Resident {
 
     /// Only derived coefficients: semantic publication already succeeded. Its next
     /// use independently compares every actual producing dependency.
-    pub(crate) fn publish_prepared_operands(&mut self, prepared: crate::hnn::propagation::PreparedOperands) {
+    pub(crate) fn publish_prepared_operands(&mut self, prepared: crate::hnn::propagation::PreparedOperands,) {
         self.prepared_recorded = prepared;
     }
 }
@@ -739,8 +893,8 @@ impl Reference {
         let reference = Self::campaign_one();
         match opening {
             WordOpening::Rest => reference.mount_with(field, current, material),
-            WordOpening::Received { carry, absorption: Absorption::Nothing } =>
-                reference.mount_carried(field, current, material, crate::hnn::word::DeclaredCarry::declared(carry)),
+            WordOpening::Received { carry, absorption: Absorption::Nothing, } =>
+                reference.mount_carried(field, current, material, crate::hnn::word::DeclaredCarry::declared(carry),),
             WordOpening::Received { .. } => Err(HnnError::Unadmitted {
                 reason: "this receiving view admits the continuing opening without absorption",
             }),

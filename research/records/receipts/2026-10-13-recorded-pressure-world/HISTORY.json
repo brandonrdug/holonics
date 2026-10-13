@@ -1,0 +1,239 @@
+[
+  {
+    "ceiling_bytes": 8589934592,
+    "commands": [
+      [
+        "cargo",
+        "check",
+        "-p",
+        "holonics",
+        "--all-targets"
+      ]
+    ],
+    "compiler_inputs": 412,
+    "deadline_ms": 120000,
+    "exit": null,
+    "native_started": false,
+    "peak_bytes": null,
+    "projection_upper_ns": 120000000000,
+    "purpose": "UNVALIDATED recorded pressure and actual World composition: compiler-only first boundary read; concurrent four CUDA optimization paths excluded, committed baseline frozen",
+    "stage": "v1",
+    "status": "PREPARATION_ONLY",
+    "threads": 4,
+    "wall_ns": null
+  },
+  {
+    "ceiling_bytes": 8589934592,
+    "commands": [
+      [
+        "cargo",
+        "check",
+        "-p",
+        "holonics",
+        "--all-targets"
+      ]
+    ],
+    "compiler_inputs": 412,
+    "deadline_ms": 120000,
+    "exit": 101,
+    "log_sha256": "6689d17ec17be7823a98c22ed0df76035685884ec41589f8e4f679f265ee6588",
+    "measured_over_projected": "17763340923/120000000000",
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+    "peak_bytes": 2619867136,
+    "projection_upper_ns": 120000000000,
+    "purpose": "UNVALIDATED native recorded pressure/World compiler-only read; v1 was preparation-only; committed CUDA baseline frozen, peer optimization excluded",
+    "source_unchanged": true,
+    "stage": "v2",
+    "status": "FAILED",
+    "threads": 4,
+    "wall_ns": 17763340923
+  },
+  {
+    "ceiling_bytes": 8589934592,
+    "commands": [
+      [
+        "cargo",
+        "test",
+        "-p",
+        "holonics",
+        "--test",
+        "recorded_world",
+        "--",
+        "--nocapture"
+      ]
+    ],
+    "compiler_inputs": 413,
+    "deadline_ms": 180000,
+    "exit": 101,
+    "log_sha256": "81603130f5ecff18f6ca2ac8776afd82504bdf062bf63ef83e4c7bf039fbd733",
+    "measured_over_projected": "24161301155/180000000000",
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+    "peak_bytes": 3163734016,
+    "projection_upper_ns": 180000000000,
+    "purpose": "actual recorded pressure/World two public consuming laws: recording parity, retained-fibre refusal, actual correction, source ingress and later consequence; type-only v2 compile repairs; committed CUDA baseline excluded peer optimization",
+    "source_unchanged": true,
+    "stage": "v3",
+    "status": "FAILED",
+    "threads": 4,
+    "wall_ns": 24161301155
+  },
+  {
+    "ceiling_bytes": 8589934592,
+    "commands": [
+      [
+        "cargo",
+        "test",
+        "-p",
+        "holonics",
+        "--test",
+        "recorded_world",
+        "--",
+        "--nocapture"
+      ]
+    ],
+    "compiler_inputs": 413,
+    "deadline_ms": 180000,
+    "exit": 101,
+    "log_sha256": "9f1110d9c9f99a90096ea95e51d43a45598fa6705b476ca313622a7a34d2e21c",
+    "measured_over_projected": "25648851144/180000000000",
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+    "peak_bytes": 2872770560,
+    "projection_upper_ns": 180000000000,
+    "purpose": "TEST-ONLY trait import correction to v3 (which compiled production but ran no tests); same two recorded pressure/World native consuming controls, exact committed6454 CUDA baseline",
+    "source_unchanged": true,
+    "stage": "v4",
+    "status": "FAILED",
+    "threads": 4,
+    "wall_ns": 25648851144
+  },
+  {
+    "ceiling_bytes": 8589934592,
+    "commands": [
+      [
+        "cargo",
+        "test",
+        "-p",
+        "holonics",
+        "--test",
+        "recorded_world",
+        "--",
+        "--nocapture"
+      ]
+    ],
+    "compiler_inputs": 413,
+    "deadline_ms": 180000,
+    "exit": 101,
+    "log_sha256": "cfacd821933f3f527c6d6cc3eec3dbf3a5cf4fd51a9e5498e00a8c959c2a2e13",
+    "measured_over_projected": "24620808125/180000000000",
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+    "peak_bytes": 3081609216,
+    "projection_upper_ns": 180000000000,
+    "purpose": "TEST-ONLY standalone recording oracle exact operand correction to v4; native coupled law/guards unchanged; two actual public consuming controls",
+    "source_unchanged": true,
+    "stage": "v5",
+    "status": "FAILED",
+    "threads": 4,
+    "wall_ns": 24620808125
+  },
+  {
+    "ceiling_bytes": 8589934592,
+    "commands": [
+      [
+        "cargo",
+        "test",
+        "-p",
+        "holonics",
+        "--test",
+        "recorded_world",
+        "--",
+        "--nocapture"
+      ]
+    ],
+    "compiler_inputs": 413,
+    "deadline_ms": 180000,
+    "exit": 101,
+    "log_sha256": "113d9034fd922b6ac4bc43beaab47a9ab925a7e28f32ec089c799ab09f4ff7a5",
+    "measured_over_projected": "28483359600/180000000000",
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+    "peak_bytes": 3043512320,
+    "projection_upper_ns": 180000000000,
+    "purpose": "actual driven entrance chart binding via separately named recorded World constructor, immutable old identity guard; actual MatchedInput supplied pressure ACK/PacketInput independent ingress with explicit material refusal, backing parity; three focused native laws",
+    "source_unchanged": true,
+    "stage": "v6",
+    "status": "FAILED",
+    "threads": 4,
+    "wall_ns": 28483359600
+  },
+  {
+    "ceiling_bytes": 8589934592,
+    "commands": [
+      [
+        "cargo",
+        "test",
+        "-p",
+        "holonics",
+        "--test",
+        "recorded_world",
+        "--",
+        "--nocapture"
+      ]
+    ],
+    "compiler_inputs": 413,
+    "deadline_ms": 180000,
+    "exit": 0,
+    "log_sha256": "c8cb1524aec00cdca10fb4293a109b1302c2b9802b609e31073ddaa35b7a6467",
+    "measured_over_projected": "30163002364/180000000000",
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+    "peak_bytes": 2892951552,
+    "projection_upper_ns": 180000000000,
+    "purpose": "TEST-ONLY correct recording-source no-symbol-lock domain; old native immutable recording-navigator refusal preserved; three public pressure/World/intake law controls",
+    "source_unchanged": true,
+    "stage": "v7",
+    "status": "PASS",
+    "threads": 4,
+    "wall_ns": 30163002364
+  },
+  {
+    "ceiling_bytes": 8589934592,
+    "commands": [
+      [
+        "cargo",
+        "test",
+        "-p",
+        "holonics",
+        "--test",
+        "world_model",
+        "--",
+        "--nocapture"
+      ],
+      [
+        "cargo",
+        "test",
+        "-p",
+        "holonics",
+        "--test",
+        "recorded_input",
+        "--",
+        "--nocapture"
+      ],
+      [
+        "bash",
+        "tools/gate.sh"
+      ]
+    ],
+    "compiler_inputs": 413,
+    "deadline_ms": 180000,
+    "exit": 0,
+    "log_sha256": "eb67fe6a87b8621a89fc72ed011b7cd9f74175f800c931e0a96c6ce501f88ce5",
+    "measured_over_projected": "142374644296/180000000000",
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+    "peak_bytes": 3134652416,
+    "projection_upper_ns": 180000000000,
+    "purpose": "Source-bound required Gate + inherited actualWorld15/recordedInput13 on focused v7 production/test source; committed optionalCUDA14e baseline, new hardware resident physicalWord excluded",
+    "source_unchanged": true,
+    "stage": "v8",
+    "status": "PASS",
+    "threads": 4,
+    "wall_ns": 142374644296
+  }
+]

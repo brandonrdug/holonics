@@ -1,0 +1,5 @@
+{
+  "native_started": false,
+  "source_preserved": true,
+  "reason": "systemd user bus unavailable in default sandbox; no compiler or tests executed"
+}

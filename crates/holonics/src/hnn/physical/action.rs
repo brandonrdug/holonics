@@ -82,11 +82,16 @@
 
 mod cycle;
 mod model;
+mod recorded;
 mod world;
 pub use cycle::CycleReading;
 pub use model::{
     CoupledChange, CoupledProspect, HeldReason, KeyFace, KeyState, ModelCharts, ModelKey,
     ReturnImage, StateFibre, WorldModel,
+};
+pub use recorded::{
+    PreparedRecordedWorld, RecordedWorldComparison, RecordedWorldConsequenceReturn,
+    RecordedWorldReception,
 };
 pub use world::{BoundJointWorld, NativeEncounter, NativeEncounterFailure, WaveJointStep};
 
@@ -108,7 +113,7 @@ use crate::hnn::propagation::Operands;
 use crate::hnn::ratio::{Face, FaceObservation, Faces, ReceivingFaceRatio};
 use crate::hnn::receiving::{ReceivingPhases, ReceivingRead};
 use crate::hnn::word::action::{
-    AppliedPortPreparation, PortPreparation, PortPreparationReceipt, ProspectiveControl,
+    AppliedPortPreparation, NativePortPreparation, PortPreparation, PortPreparationReceipt, ProspectiveControl,
     ProspectiveFeature,
 };
 use crate::hnn::word::continuation::{
@@ -2036,7 +2041,51 @@ pub struct AdmittedWaves {
     supply: Rat,
     controls: Vec<Vec<Rat>>,
     enumerated: usize,
-    declared_for: DeclaredFor,
+    declared_for: DeclaredWaveOwner,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum DeclaredWaveOwner {
+    Affine( DeclaredFor),
+    Native(NativePortPreparation),
+}
+
+/// The same storage-power owner admits waves with or without an affine response chart.
+enum PortWork<'a> {
+    Affine(&'a ProspectiveFeature),
+    Native(&'a NativePortPreparation),
+}
+impl PortWork<'_> {
+    fn owner(&self) -> DeclaredWaveOwner {
+        match self {
+            Self::Affine(f) => DeclaredWaveOwner::Affine(DeclaredFor::of(f)),
+            Self::Native(f) => DeclaredWaveOwner::Native((*f).clone()),
+        }
+    }
+    fn preparation(&self) -> &PortPreparation {
+        match self {
+            Self::Affine(f) => f.preparation(),
+            Self::Native(f) => f.preparation(),
+        }
+    }
+    fn source_wave(&self) -> &[Rat] {
+        match self {
+            Self::Affine(f) => f.source_wave(),
+            Self::Native(f) => f.source_wave(),
+        }
+    }
+    fn storage_power(&self, wave: &[Rat]) -> Rat {
+        match self {
+            Self::Affine(f) => f.storage_power(wave),
+            Self::Native(f) => f.storage_power(wave),
+        }
+    }
+    fn preparation_work(&self, control: &[Rat]) -> Result<Rat, HnnError> {
+        match self {
+            Self::Affine(f) => f.preparation_work(control),
+            Self::Native(f) => f.preparation_work(control),
+        }
+    }
 }
 
 /// The producing feature an admitted declaration was read from, by everything that decides the
@@ -2089,8 +2138,29 @@ impl AdmittedWaves {
         supply: Rat,
         capacity: usize,
     ) -> Result<Self, HnnError> {
-        let declared_for = DeclaredFor::of(feature);
-        let preparation = feature.preparation();
+        Self::declare_on(PortWork::Affine(feature), exponent, supply, capacity)
+    }
+
+    /// The SAME work sublevel/capacity law on the complete actual native preparation,
+    /// without claiming an affine received image. Its control lattice preserves the wave codec.
+    pub fn declare_native(
+        preparation: &NativePortPreparation,
+        exponent: u32,
+        supply: Rat,
+        capacity: usize,
+    ) -> Result<Self, HnnError> {
+        preparation.admit_control_lattice(exponent)?;
+        Self::declare_on(PortWork::Native(preparation), exponent, supply, capacity)
+    }
+
+    fn declare_on(
+        work: PortWork<'_>,
+        exponent: u32,
+        supply: Rat,
+        capacity: usize,
+    ) -> Result<Self, HnnError> {
+        let declared_for = work.owner();
+        let preparation = work.preparation();
         let map = preparation.map();
         let controls = preparation.controls();
         if map.rank()? != controls {
@@ -2105,7 +2175,7 @@ impl AdmittedWaves {
                     reason: "the declared finite lattice's bounding box exceeds its declared enumeration capacity",
                 });
             }
-            let admitted = feature.preparation_work(&[])? <= supply;
+            let admitted = work.preparation_work(&[])? <= supply;
             return Ok(Self {
                 exponent,
                 declared_for: declared_for.clone(),
@@ -2114,7 +2184,7 @@ impl AdmittedWaves {
                 enumerated: 1,
             });
         }
-        let source = feature.source_wave();
+        let source = work.source_wave();
         // c = P(e): the owner's storage power of a unit wave.
         let mut unit = vec![Rat::zero(); source.len()];
         let Some(first) = unit.first_mut() else {
@@ -2123,7 +2193,7 @@ impl AdmittedWaves {
             });
         };
         *first = Rat::one();
-        let unit_power = feature.storage_power(&unit);
+        let unit_power = work.storage_power(&unit);
         if !unit_power.is_positive() {
             return Err(HnnError::Unadmitted {
                 reason: "the storage power of a unit wave is positive",
@@ -2178,7 +2248,7 @@ impl AdmittedWaves {
                 .iter()
                 .map(|z| Rat::new(z.clone(), denominator.clone()))
                 .collect();
-            if feature.preparation_work(&control)? <= supply {
+            if work.preparation_work(&control)? <= supply {
                 admitted.push(control);
             }
             let mut position = controls;
@@ -2235,7 +2305,12 @@ impl AdmittedWaves {
     /// Whether this declaration was read from `feature`: the same material commit, opening,
     /// station, preparation and source wave ([`DeclaredFor`]).
     pub fn declared_for(&self, feature: &ProspectiveFeature) -> bool {
-        self.declared_for == DeclaredFor::of(feature)
+        matches!(&
+        self.declared_for,DeclaredWaveOwner::Affine(found) if found ==& DeclaredFor::of(feature))
+    }
+
+    pub fn declared_for_native(&self, preparation: &NativePortPreparation) -> bool {
+        matches!(&self.declared_for,DeclaredWaveOwner::Native(found) if found.same_producer(preparation))
     }
 }
 
@@ -2570,7 +2645,6 @@ impl PreparedPhysicalProbe<'_, '_> {
         }
         let station = self.feature.station();
         let mut outcomes: Vec<WorldProbeOutcome> = Vec::new();
-        let mut best: Option<(usize, ProbePartition)> = None;
         for control in admitted.controls() {
             let word = self.feature.controlled_word(&self.word, control)?;
             let mut keys = Vec::new();
@@ -2612,32 +2686,43 @@ impl PreparedPhysicalProbe<'_, '_> {
                     .observation(),
                 ));
             }
+            outcomes.push(WorldProbeOutcome {
+                control: control.clone(),
+                keys,
+                classes: Vec::new(),
+            });
+        }
+        world_probe_decision(outcomes, station, live.len())
+    }
+}
+
+fn world_probe_decision(
+    mut outcomes: Vec<WorldProbeOutcome>,
+    station: usize,
+    live_count: usize,
+) -> Result<WorldProbeDecision, HnnError> {
+    if outcomes.iter().any(|o| o.keys.is_empty()) {
+        return Err(foreign_declaration());
+    }
+    let mut best: Option<(usize, ProbePartition)> = None;
+    for (index, outcome) in outcomes.iter_mut().enumerate() {
             let mut groups: Vec<(&FaceObservation, usize)> = Vec::new();
-            for (_, observation) in &keys {
-                if let Some((_, count)) = groups.iter_mut().find(|(value, _)| *value == observation)
+            for (_, observation) in &outcome.keys {
+                if let Some((_, n)) = groups.iter_mut().find(|(held, _)| *held == observation)
                 {
-                    *count += 1;
+                    *n += 1;
                 } else {
                     groups.push((observation, 1));
                 }
             }
-            let classes = groups.iter().map(|(_, count)| *count).collect::<Vec<_>>();
-            if classes.len() > 1 {
-                let partition = ProbePartition::new(classes.clone(), vec![live.len()])?;
-                let better = best.as_ref().is_none_or(|(index, held)| {
-                    partition.product() < held.product()
-                        || (partition.product() == held.product()
-                            && control < &outcomes[*index].control)
-                });
-                if better {
-                    best = Some((outcomes.len(), partition));
+        outcome. classes = groups.iter().map(|(_, n)| *n).collect();
+            if outcome. classes.len() > 1 {
+                let partition = ProbePartition::new(outcome.classes.clone(), vec![live_count])?;
+            if best.as_ref().is_none_or(|(_, held)|
+                    partition.product() < held.product()) {
+                    best = Some((index, partition));
                 }
             }
-            outcomes.push(WorldProbeOutcome {
-                control: control.clone(),
-                keys,
-                classes,
-            });
         }
         let (diameter, witness, offered) = if let Some((index, partition)) = &best {
             let keys = &outcomes[*index].keys;
@@ -2665,7 +2750,7 @@ impl PreparedPhysicalProbe<'_, '_> {
             DiameterNorm::Supremum,
             diameter,
             witness,
-            live.len(),
+        live_count,
         )?;
         let options = LawfulOptions::assemble(&width, Rat::zero(), offered, false)?;
         let release = release(
@@ -2684,37 +2769,35 @@ impl PreparedPhysicalProbe<'_, '_> {
             control,
             outcomes,
         })
-    }
-
-    /// [agent-inferred] Reuse the existing coupled key reading and release law. A control is
-    /// releasable only if EVERY compatible key's whole supported fibre gives the requested
-    /// observation. Otherwise the existing counted-information Ask/Hold remains the decision.
-    /// No point is selected from a fibre, and unsupported images retain their existing refusal.
-    pub fn release_world_consequence(
-        &self, admitted: &AdmittedWaves, requested: &FaceObservation,
+    } fn world_consequence_decision(
+    probe: WorldProbeDecision, requested: &FaceObservation,
+    grain: u64,
+    realified_width: usize,
+    station: usize,
+    work_of: impl Fn(&[Rat]) -> Result<Rat, HnnError>,
     ) -> Result<WorldConsequenceDecision, HnnError> {
-        let width = self.feature.baseline_logits().len() / 2;
-        if requested.grain != self.feature.phases().grain() || width == 0
-            || self.feature.baseline_logits().len() % 2 != 0
+        let width = realified_width / 2;
+        if requested.grain !=grain || width == 0
+            || realified_width % 2 != 0
             || requested.relative_cells.len() != width - 1 || requested.phase_blocks.len() != width {
             return Err(HnnError::Unadmitted {
                 reason: "a World consequence uses the prepared receiver's complete grain observation",
             });
         }
-        let probe = self.ask_world_keys(admitted)?;
         let mut best: Option<(Vec<Rat>, Rat)> = None;
         for outcome in &probe.outcomes {
             if outcome.keys.iter().all(|(_, face)| face == requested) {
-                let work = self.feature.preparation_work(&outcome.control)?;
-                if best.as_ref().is_none_or(|(control, held)| work < *held
-                    || (work == *held && &outcome.control < control)) {
+                let work = work_of(&outcome.control)?;
+                if best.as_ref().is_none_or(|(control, held)| { work < *held
+                    || (work == *held && &outcome.control < control)
+            }) {
                     best = Some((outcome.control.clone(), work));
                 }
             }
         }
         let (release, control, preparation_work) = if let Some((control, work)) = best {
             let reading = ReceiverWidth::issued(
-                format!("requested World consequence at station {}", self.feature.station()),
+                format!("requested World consequence at station {}",station),
                 "the requested observation and every compatible key's entire supported state fibre agree at this admitted control",
                 DiameterNorm::Supremum, Rat::zero(), WidthWitness::Point,
                 probe.outcomes[0].keys.len().checked_add(1).ok_or(HnnError::CountOverflow)?,
@@ -2723,16 +2806,35 @@ impl PreparedPhysicalProbe<'_, '_> {
             let release = release(&DecisionRule::new(
                 "the common requested World consequence", WithinTolerance::Release,
                 BeyondTolerance::Hold,
-            ), &options)?;
+            ), &options,)?;
             (release, Some(control), Some(work))
         } else {
-            let work = probe.control.as_ref().map(|control|
-                self.feature.preparation_work(control)).transpose()?;
+            let work = probe.control.as_ref().map(|control| work_of(control)).transpose()?;
             (probe.release, probe.control, work)
         };
         Ok(WorldConsequenceDecision {
             release, requested: requested.clone(), control, preparation_work, outcomes: probe.outcomes,
         })
+}
+
+impl PreparedPhysicalProbe<'_, '_> {
+    /// [agent-inferred] Reuse the existing coupled key reading and release law. A control is
+    /// releasable only if EVERY compatible key's whole supported fibre gives the requested
+    /// observation. Otherwise the existing counted-information Ask/Hold remains the decision.
+    /// No point is selected from a fibre, and unsupported images retain their existing refusal.
+    pub fn release_world_consequence(
+        &self,
+        admitted: &AdmittedWaves,
+        requested: &FaceObservation,
+    ) -> Result<WorldConsequenceDecision, HnnError> {
+        let probe = self.ask_world_keys(admitted)?;
+        world_consequence_decision(
+            probe,
+            requested,
+            self.feature.phases().grain(),
+            self.feature.baseline_logits().len(),
+            self.feature.station(),
+            |u| self.feature.preparation_work(u),)
     }
 
     /// Consume this prepared Word's freshly computed decision once. The request chooses an
@@ -2754,7 +2856,7 @@ impl PreparedPhysicalProbe<'_, '_> {
         let observed = encounter.and_then(|encounter| encounter.observed().get(station))
             .and_then(Option::as_ref).map(Face::observation);
         let fulfilled = observed.as_ref().map(|actual| actual == requested);
-        Ok(WorldConsequenceReturn::Executed { decision, reception, observed, fulfilled })
+        Ok(WorldConsequenceReturn::Executed { decision, reception, observed, fulfilled, })
     }
 
     /// The native prediction of one control at the present material: `None` without phase

@@ -113,10 +113,10 @@ mod feedback;
 pub use feedback::ContactSolveFeedback;
 mod action_return;
 mod world_boundary;
-pub use world_boundary::SourceWaveReturn;
+pub use world_boundary::{SourceBoundaryCarry,SourceWaveReturn};
 mod recording;
-pub use recording::{RecordedTick, RecordingCarry, RecordingInputKind, RecordingOpening};
-pub use action_return::NativeReceivingReturn;
+pub use recording::{RecordedDrive,RecordedTick, RecordingCarry, RecordingInputKind, RecordingOpening};
+pub use action_return::{NativeReceivingReturn, RecordedReceivingReturn};
 
 use std::collections::BTreeSet;
 use std::sync::Arc;

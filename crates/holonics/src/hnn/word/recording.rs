@@ -37,10 +37,53 @@
 //! unaffected.
 
 use super::*;
-use crate::hnn::ring::ResonatorOperands;
 use crate::hnn::chart::Charts;
 use crate::hnn::field::ConstitutionRead;
+use crate::hnn::ring::ResonatorOperands;
 use crate::hnn::wave::{MatchedWave, WavePort};
+
+/// A declared complete native pressure span, or the existing still-bound free termination.
+/// Preparation and prospects read it without acknowledging samples or moving the recording.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum RecordedDrive {
+    Supplied { wave: MatchedWave, from: usize },
+    FreeTermination,
+}
+
+impl RecordedDrive {
+    pub(crate) fn admit(&self, word: &mut Word<'_>, ticks: usize) -> Result<(), HnnError> {
+        let record = word.recording_carry()?;
+        match self {
+            Self::Supplied { wave, from } => {
+                if from.checked_add(ticks).is_none_or(|end| end > wave.len())
+                    || wave.admittance() != record.operands().admittance()
+                    || wave.hop() != record.operands().hop()
+                    || word.recording_input_kind() != Some(RecordingInputKind::SuppliedPressure)
+                {
+                    return Err(HnnError::Unadmitted {
+                        reason: "every supplied native pressure hop has its actual amplitude and recording frame",
+                    });
+                }
+            }
+            Self::FreeTermination => word.declare_recorded_free_termination()?,
+        }
+        Ok(())
+    }
+    pub(crate) fn tick(&self, word: &mut Word<'_>, offset: usize) -> Result<(), HnnError> {
+        match self {
+            Self::Supplied { wave, from } => {
+                word.receive_recorded(
+                    wave,
+                    from.checked_add(offset).ok_or(HnnError::CountOverflow)?,
+                )?;
+            }
+            Self::FreeTermination => {
+                word.receive_recorded_free_with(None)?;
+            }
+        }
+        Ok(())
+    }
+}
 
 /// The recording bound to a Word: its ring and coordinate, the pressure staged for the next full tick,
 /// and the receipts of the ticks it drove.
@@ -215,7 +258,7 @@ impl RecordingCarry {
 
     /// The next hop's executed step under `incident`, on `lattice` (the carry's own, or `None`: the exact unsplit
     /// law from the same state), read-only, with each step's certificates enforced.
-    pub(crate) fn prospect_step(&self, incident: &Rat, lattice: Option<&Lattice>) -> Result<ResonatorStep, HnnError> {
+    pub(crate) fn prospect_step(&self, incident: &Rat, lattice: Option<&Lattice>,) -> Result<ResonatorStep, HnnError> {
         let step = self.operands.step(
             self.ticks,
             &self.drive(incident),
@@ -240,7 +283,7 @@ impl RecordingCarry {
         match &self.lattice {
             Some(lattice) => {
                 let unit = lattice.unit();
-                ((self.operands.hop().abs() + integer(1)) * &unit, integer(3) * unit)
+                ((self.operands.hop().abs() + integer(1)) * &unit, integer(3) * unit,)
             }
             None => (Rat::zero(), Rat::zero()),
         }
@@ -252,7 +295,7 @@ impl RecordingCarry {
 /// tick failed after the Word began to change, and unless the circulation receipts, the full ticks' balances
 /// and the crossings agree (one receipt per full tick, one crossing per full tick and one for an ended Word's
 /// last junction). Nothing otherwise.
-fn completed(recording: Option<&Recording>, passage: usize, balances: usize, ended: bool) -> Result<(), HnnError> {
+fn completed(recording: Option<&Recording>, passage: usize, balances: usize, ended: bool,) -> Result<(), HnnError> {
     let Some(recording) = recording else {
         return Ok(());
     };
@@ -337,7 +380,7 @@ impl<'c> Word<'c> {
     ) -> Result<(), HnnError> {
         let refused = |reason| HnnError::Unadmitted { reason };
         if !self.keeps_record() {
-            return Err(refused("a recorded refine keeps its Word's record; a live Word keeps none"));
+            return Err(refused("a recorded refine keeps its Word's record; a live Word keeps none",));
         }
         if self.recording.is_some()
             || self.ended
@@ -477,7 +520,7 @@ impl<'c> Word<'c> {
             });
         }
         if self.ended {
-            return Err(HnnError::WordEnded { ticks: self.passage.len() });
+            return Err(HnnError::WordEnded { ticks: self.passage.len(), });
         }
         self.admit_completed_recording()?;
         let recording = self.recording.as_mut().expect("the admitted matched termination");
@@ -498,7 +541,7 @@ impl<'c> Word<'c> {
     /// ticks' balances and the crossings agree (one receipt per full tick, one crossing per full tick
     /// and one for an ended Word's last junction). Nothing otherwise.
     pub(crate) fn admit_completed_recording(&self) -> Result<(), HnnError> {
-        completed(self.recording.as_ref(), self.passage.len(), self.balances.len(), self.ended)
+        completed(self.recording.as_ref(), self.passage.len(), self.balances.len(), self.ended,)
     }
 
     /// The circulation receipts of the ticks the recording drove, in order.
@@ -623,7 +666,7 @@ impl<'c> Word<'c> {
         let operands = next_prepared.prepare(field, constitution, current, &mut next_charts,
             Some(crate::hnn::propagation::PreparedRecording {
                 ring: recording.ring(), coordinate: recording.coordinate(), lattice: recording.lattice(),
-            }))?.0;
+            }),)?.0;
         let conductances: Vec<_> = operands.contacts().iter().map(|c| c.conductance().clone()).collect();
         let capacities: Vec<_> = operands.contacts().iter().map(|c| c.forms().0).collect();
         let resonators: Vec<_> = operands.resonators().iter()
@@ -679,7 +722,7 @@ impl<'c> Word<'c> {
         recording: RecordingOpening<'_>,
     ) -> Result<Self, HnnError> {
         Self::open_received_recorded_prepared(field, constitution, current, moment,
-            charts, opening, recording, None)
+            charts, opening, recording, None,)
     }
 
     /// Recorded reception through one bounded prepared coefficient representation.
@@ -706,13 +749,13 @@ impl<'c> Word<'c> {
             });
         }
         if let RecordingOpening::Continue(recorded) = recording {
-            let WordOpening::Received { carry, absorption: Absorption::Nothing } = opening else {
+            let WordOpening::Received { carry, absorption: Absorption::Nothing, } = opening else {
                 return Err(HnnError::Unadmitted {
                     reason: "a recording continues on its carried motion, absorbing nothing",
                 });
             };
             if carry.ticks != recorded.ticks {
-                return Err(HnnError::Unadmitted { reason: "a recording continues at its own clock" });
+                return Err(HnnError::Unadmitted { reason: "a recording continues at its own clock", });
             }
         }
         let operands = match prepared {
@@ -722,7 +765,7 @@ impl<'c> Word<'c> {
                     RecordingOpening::Continue(carry) => (carry.coordinate(), carry.lattice()),
                 };
                 prepared.prepare(field, constitution, current, charts,
-                    Some(crate::hnn::propagation::PreparedRecording { ring, coordinate, lattice }))?.0
+                    Some(crate::hnn::propagation::PreparedRecording { ring, coordinate, lattice, }),)?.0
             }
             None => Operands::at_cut_charted(field, constitution, current, charts)?,
         };
