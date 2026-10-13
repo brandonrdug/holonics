@@ -83,11 +83,11 @@
 mod cycle;
 mod model;
 mod world;
+pub use cycle::CycleReading;
 pub use model::{
     CoupledChange, CoupledProspect, HeldReason, KeyFace, KeyState, ModelCharts, ModelKey,
     ReturnImage, StateFibre, WorldModel,
 };
-pub use cycle::CycleReading;
 pub use world::{BoundJointWorld, NativeEncounter, NativeEncounterFailure, WaveJointStep};
 
 use super::{PhysicalReceiver, communication::PhysicalBoundary};
@@ -105,7 +105,7 @@ use crate::hnn::prediction::{
     DamagedSection, PhysicalRepair, RepairedCell, StationRead, Unresolved,
 };
 use crate::hnn::propagation::Operands;
-use crate::hnn::ratio::{Face, Faces, ReceivingFaceRatio};
+use crate::hnn::ratio::{Face, FaceObservation, Faces, ReceivingFaceRatio};
 use crate::hnn::receiving::{ReceivingPhases, ReceivingRead};
 use crate::hnn::word::action::{
     AppliedPortPreparation, PortPreparation, PortPreparationReceipt, ProspectiveControl,
@@ -128,7 +128,7 @@ use crate::ratio::linear::vector::sub;
 use crate::receiver::face::{DiameterNorm, ReceiverWidth, WidthWitness};
 use crate::receiver::release::{
     BeyondTolerance, DecisionRule, LawfulOptions, LeverageSeparation, ObservationProbe,
-    ProbeSeparation, ReleaseReturn, WithinTolerance, release,
+    ProbePartition, ProbeSeparation, ReleaseReturn, WithinTolerance, release,
 };
 use num_bigint::BigInt;
 use num_traits::{One, Signed, ToPrimitive, Zero};
@@ -678,9 +678,10 @@ impl<'f> PhysicalReceiver<'f> {
                     == before.encounter.after_native_tick
                     && observed.encounter.before_world_tick == before.encounter.after_world_tick;
                 let continued = tangents.len() == before_tangents.len()
-                    && tangents.iter().zip(before_tangents).all(|(t, b)| {
-                        t.direction() == b.direction() && t.origin() == b.origin()
-                    });
+                    && tangents
+                        .iter()
+                        .zip(before_tangents)
+                        .all(|(t, b)| t.direction() == b.direction() && t.origin() == b.origin());
                 if !consecutive || !continued {
                     return Err(HnnError::Unadmitted {
                         reason: "a chain of observations is consecutive on both clocks and carries the earlier tangents continued",
@@ -1423,7 +1424,14 @@ impl<'f> PhysicalReceiver<'f> {
                 AdmittedFuture::Waves(controls) => controls
                     .iter()
                     .map(|control| {
-                        self.world_prospect_ratio(material, source, receiver, preparation, compared, control)
+                        self.world_prospect_ratio(
+                            material,
+                            source,
+                            receiver,
+                            preparation,
+                            compared,
+                            control,
+                        )
                     })
                     .collect(),
                 AdmittedFuture::Schedule(schedule) => Ok(self
@@ -1440,7 +1448,15 @@ impl<'f> PhysicalReceiver<'f> {
                     .map(|scheduled| scheduled.ratio)
                     .collect()),
                 AdmittedFuture::Cycle(schedule) => Ok(self
-                    .world_cycle(material, source, receiver, preparation, compared, schedule, &[])?
+                    .world_cycle(
+                        material,
+                        source,
+                        receiver,
+                        preparation,
+                        compared,
+                        schedule,
+                        &[],
+                    )?
                     .encounters
                     .into_iter()
                     .map(|encounter| encounter.ratio)
@@ -1507,7 +1523,9 @@ impl<'f> PhysicalReceiver<'f> {
         let decision = decide_over(&decisions);
         let deposition_work = match decision {
             Err(_) => None,
-            Ok(_) => Some(self.publish_landed(&candidate, source, receiver, preparation, compared)?),
+            Ok(_) => {
+                Some(self.publish_landed(&candidate, source, receiver, preparation, compared)?)
+            }
         };
         Ok(WorldLanding::Read(Box::new(WorldLandingReading {
             declared,
@@ -1700,9 +1718,9 @@ impl<'f> PhysicalReceiver<'f> {
         // The World model absorbs every actually executed step, completed or interrupted, before
         // any later exit, so its tick never lags the actual World's and no later refusal rolls it
         // back (`model`, the receiving-phase record §7).
-        self.resident.absorb_world_steps(match &encounter {
-            Ok(encounter) => encounter.steps(),
-            Err(failure) => failure.partial.steps(),
+        self.resident.absorb_world_encounter(match &encounter {
+            Ok(encounter) => encounter,
+            Err(failure) => &failure.partial,
         });
         // Keep every actually executed physical state, including an interrupted interaction.
         // Neither a rejected comparison nor a World refusal is permission to rewind a trial.
@@ -2388,7 +2406,10 @@ fn predict_native(
 /// October 8: two blocks need not be a unit phase apart, and one block can hold a nonzero image).
 /// The existing release law at tolerance zero `Hold`s inside the tolerance and `Ask`s beyond it,
 /// only for the probe offered.
-fn decide_probe(station: usize, offered: Option<ObservationProbe>) -> Result<ReleaseReturn, HnnError> {
+fn decide_probe(
+    station: usize,
+    offered: Option<ObservationProbe>,
+) -> Result<ReleaseReturn, HnnError> {
     let (diameter, attaining, read) = if offered.is_some() {
         (Rat::one(), WidthWitness::Pair { left: 0, right: 1 }, 2)
     } else {
@@ -2450,6 +2471,23 @@ pub struct PreparedPhysicalProbe<'r, 'f> {
     opening: SourceOpeningReceipt,
 }
 
+/// One admitted control's correlated outcome over the current, uniformly counted discrete keys.
+/// Each key's ENTIRE retained state fibre must give this same observation; no state-volume or
+/// probability over an affine fibre is inferred. These are transient future readings, not history.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WorldProbeOutcome {
+    pub control: Vec<Rat>,
+    pub keys: Vec<(usize, FaceObservation)>,
+    pub classes: Vec<usize>,
+}
+
+#[derive(Debug)]
+pub struct WorldProbeDecision {
+    pub release: ReleaseReturn,
+    pub control: Option<Vec<Rat>>,
+    pub outcomes: Vec<WorldProbeOutcome>,
+}
+
 impl PreparedPhysicalProbe<'_, '_> {
     pub fn feature(&self) -> &ProspectiveFeature {
         &self.feature
@@ -2472,6 +2510,153 @@ impl PreparedPhysicalProbe<'_, '_> {
     /// The material this probe meets (frozen while the probe is held).
     pub fn constitution(&self) -> &Constitution {
         self.owner.constitution()
+    }
+
+    /// Choose a probe by the continuing coupled consequences of the uniformly counted LIVE key
+    /// family. At every admitted control the native source interacts with each key through the
+    /// existing exact unsplit prospect. The whole retained fibre must predict one grain observation
+    /// at this station; held keys, missing faces and mixed-cell images refuse without motion.
+    /// Minimize the existing counted-partition product, then the lexicographic control. This is a
+    /// declared finite key-count convention, not a probability or volume over model states.
+    pub fn ask_world_keys(&self, admitted: &AdmittedWaves) -> Result<WorldProbeDecision, HnnError> {
+        if !admitted.declared_for(&self.feature) {
+            return Err(foreign_declaration());
+        }
+        let model = self.owner.world_model().ok_or(HnnError::Unadmitted {
+            reason: "a World-key probe consumes the bound current World model",
+        })?;
+        if model.states().iter().any(|state| matches!(state, KeyState::Held { .. })) {
+            return Err(HnnError::Unadmitted {
+                reason: "a World-key probe has no unresolved held key",
+            });
+        }
+        let live: Vec<usize> = model
+            .states()
+            .iter()
+            .enumerate()
+            .filter_map(|(key, state)| matches!(state, KeyState::Live(_)).then_some(key))
+            .collect();
+        if live.is_empty() {
+            return Err(HnnError::Unadmitted {
+                reason: "a World-key probe has at least one current compatible key",
+            });
+        }
+        let station = self.feature.station();
+        let mut outcomes: Vec<WorldProbeOutcome> = Vec::new();
+        let mut best: Option<(usize, ProbePartition)> = None;
+        for control in admitted.controls() {
+            let word = self.feature.controlled_word(&self.word, control)?;
+            let mut keys = Vec::new();
+            for &key in &live {
+                let prospect = model.coupled_prospect(
+                    key,
+                    &word,
+                    self.feature.preparation().ring(),
+                    self.feature.phases(),
+                    self.feature.compared(),
+                )?;
+                let raw = prospect.faces.iter().find(|(at, _)| *at == station).ok_or(
+                    HnnError::Unadmitted {
+                        reason: "every live key declares the compared World face of the probe",
+                    },
+                )?;
+                if raw.1.is_empty() || raw.1.len() != self.feature.baseline_logits().len() {
+                    return Err(HnnError::Unadmitted {
+                        reason: "every prospective key face has the actual receiving chart's full realified width",
+                    });
+                }
+                if prospect.directions.iter().any(|direction| {
+                    direction
+                        .faces
+                        .iter()
+                        .find(|(at, _)| *at == station)
+                        .is_none_or(|(_, change)| change.iter().any(|v| !v.is_zero()))
+                }) {
+                    return Err(HnnError::Unadmitted {
+                        reason: "the entire retained state fibre has one constant face at the prospective station",
+                    });
+                }
+                keys.push((
+                    key,
+                    Face::of_read(
+                        &ReceivingRead::of_logits(raw.1.clone(), self.feature.phases().grain()),
+                        self.feature.phases().grain(),
+                    )?
+                    .observation(),
+                ));
+            }
+            let mut groups: Vec<(&FaceObservation, usize)> = Vec::new();
+            for (_, observation) in &keys {
+                if let Some((_, count)) = groups.iter_mut().find(|(value, _)| *value == observation)
+                {
+                    *count += 1;
+                } else {
+                    groups.push((observation, 1));
+                }
+            }
+            let classes = groups.iter().map(|(_, count)| *count).collect::<Vec<_>>();
+            if classes.len() > 1 {
+                let partition = ProbePartition::new(classes.clone(), vec![live.len()])?;
+                let better = best.as_ref().is_none_or(|(index, held)| {
+                    partition.product() < held.product()
+                        || (partition.product() == held.product()
+                            && control < &outcomes[*index].control)
+                });
+                if better {
+                    best = Some((outcomes.len(), partition));
+                }
+            }
+            outcomes.push(WorldProbeOutcome {
+                control: control.clone(),
+                keys,
+                classes,
+            });
+        }
+        let (diameter, witness, offered) = if let Some((index, partition)) = &best {
+            let keys = &outcomes[*index].keys;
+            let right = keys
+                .iter()
+                .position(|(_, face)| face != &keys[0].1)
+                .expect("a checked partition has two different key observations");
+            (
+                Rat::one(),
+                WidthWitness::Pair { left: 0, right },
+                Some(ObservationProbe {
+                    observation: format!(
+                        "World grain face at native station {station} after control {:?}",
+                        outcomes[*index].control
+                    ),
+                    partition: ProbeSeparation::Counted(partition.clone()),
+                }),
+            )
+        } else {
+            (Rat::zero(), WidthWitness::Point, None)
+        };
+        let width = ReceiverWidth::issued(
+            format!("World keys at station {station}"),
+            "the entire compatible state fibre of each live discrete key, partitioned by its actual coupled future grain observation",
+            DiameterNorm::Supremum,
+            diameter,
+            witness,
+            live.len(),
+        )?;
+        let options = LawfulOptions::assemble(&width, Rat::zero(), offered, false)?;
+        let release = release(
+            &DecisionRule::new(
+                "the uniformly counted World-key consequence probe",
+                WithinTolerance::Hold,
+                BeyondTolerance::Ask,
+            ),
+            &options,
+        )?;
+        let control = best
+            .filter(|_| matches!(release, ReleaseReturn::Ask { .. }))
+            .map(|(index, _)| outcomes[index].control.clone());
+        Ok(WorldProbeDecision {
+            release,
+            control,
+            outcomes,
+        })
     }
 
     /// The native prediction of one control at the present material: `None` without phase

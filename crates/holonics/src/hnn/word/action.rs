@@ -677,6 +677,31 @@ impl ProspectiveFeature {
     /// opening: the probe's counterpart of [`ProspectiveControl::prepare`], with its producer,
     /// opening and shape checks and the one shared physical application ([`apply_control`]), and
     /// without any fibre or request. The applied preparation carries an empty `requested`.
+    pub(crate) fn controlled_word<'c>(
+        &self,
+        baseline: &Word<'c>,
+        control: &[Rat],
+    ) -> Result<Word<'c>, HnnError> {
+        if !self.producer.matches(baseline)
+            || baseline.ticks() != 0
+            || baseline.is_ended()
+            || baseline.change()? != self.producer.opening
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "a prospective control reads its own whole unrun source opening",
+            });
+        }
+        if control.len() != self.preparation.controls() {
+            return Err(HnnError::Shape {
+                what: "the admitted source wave control",
+                expected: self.preparation.controls(),
+                found: control.len(),
+            });
+        }
+        Ok(apply_control(self.producer.clone(), &self.preparation, baseline, control)?.0)
+    }
+
+    /// Apply and consume that same actual source-opening control for execution.
     pub(crate) fn prepare_control<'c>(
         self,
         baseline: Word<'c>,

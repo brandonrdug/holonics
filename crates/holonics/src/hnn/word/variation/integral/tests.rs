@@ -2788,6 +2788,155 @@ fn resident_installs_finite_future_atomically_then_uses_it_on_the_next_common_pa
         .any(|radius| !radius.is_zero()));
 }
 
+struct MatchedPanelReference {
+    calls: usize,
+    invalidated: bool,
+    malformed: bool,
+}
+
+impl ConditionalColumnRealization for MatchedPanelReference {
+    fn advance(&mut self, tick: &ConditionalColumnTick<'_>) -> Result<ConditionalColumnImage, HnnError> {
+        self.calls += 1;
+        assert!(!self.invalidated);
+        assert_eq!(tick.operator().recorded_ring(), Some(0));
+        assert_eq!(tick.centers().len(), tick.directions().len());
+        assert!(tick.center_meshes().iter().flatten().all(Rat::is_positive));
+        assert_eq!(tick.center_meshes(), tick.radius_meshes());
+        let mut image = tick.reference_image()?;
+        if self.malformed { image.centers.pop(); }
+        Ok(image)
+    }
+    fn additional_bits(&self) -> Result<u64, HnnError> { Ok(0) }
+    fn invalidate(&mut self) { self.invalidated = true; }
+}
+
+/// The public common-machine seam, not a coefficient-only export. An explicit host
+/// control realization returns the SAME old native finite image; the actual native
+/// importer, current/carried ratio, cut, joint publication and later free Word consume it.
+#[test]
+fn realized_panel_is_consumed_by_the_native_comparison_publication_and_next_free_word() {
+    let (field, theta, current) = crate::hnn::physical::contact::recorded_contact_tests::fixture();
+    let receiver = field.receivers()[0].clone();
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &receiver).unwrap();
+    let ticks = phases.junction_steps();
+    let empty = crate::hnn::tests::support::encoded(&field, &[]);
+    let wave = MatchedWave::new(integer(2), field.step().clone(),
+        (0..3*ticks).map(|k| rat((k as i64 % 3)+1,7)).collect()).unwrap();
+    let mut host = PhysicalReceiver::new(&field, theta.clone(), current.clone(), WordOpening::Rest).unwrap();
+    let (probe, _, _) = native_recorded_word(&field, &theta, &current);
+    let p = parameter_coordinates(&probe);
+    let s = values(&probe.change().unwrap()).count();
+    let rows = phases.aperture() * theta.receiving_map(receiver.ring).unwrap().rows();
+    let budget = VariationBudget {
+        ratios: (6*p*s+s+p+1).max(rows*(2*p+s)), bits: CAMPAIGN_ONE_BUDGET,
+        column_ticks: 3*ticks*(p+s),
+    };
+    host.receive_recorded_contact_blind(&empty, &receiver, &wave, 0,
+        Some(RecordingDeclaration { ring:0, coordinate:0, lattice:Some(Lattice::new(32)) }),
+        Some(budget)).unwrap();
+    let held = host.resident().held_contact_variation().unwrap();
+    let columns = held.columns();
+    let ops = Operands::at_cut_charted(&field, host.constitution(), host.current(), &mut Charts::new()).unwrap();
+    let quantum = dual_scales(&ops, &columns[0]).into_iter()
+        .map(|scale| ops.lattice().unwrap().transient().unit()*scale).collect::<Vec<_>>();
+    let raw = held.coordinates().iter().map(|d|
+        host.constitution().lattice(Locus::Channel(d.contact)).unwrap().unit()).collect::<Vec<_>>();
+    let grain = rat(1,65536);
+    let envelopes = finite_future_envelopes(&ops.clone().unsplit().unwrap(), &columns,
+        &quantum, &raw, &grain, 2*ticks, Some(0));
+    host.declare_finite_contact_error_future(grain, envelopes).unwrap();
+    let seed = host.resident().fork().unwrap();
+    let mut realized = PhysicalReceiver::from_resident(&field, seed.fork().unwrap()).unwrap();
+    let mut bad = PhysicalReceiver::from_resident(&field, seed).unwrap();
+    let mut reference = MatchedPanelReference { calls:0, invalidated:false, malformed:false };
+    let mut malformed = MatchedPanelReference { calls:0, invalidated:false, malformed:true };
+    let before_carry = bad.resident().carried().cloned();
+    let before_recording = bad.resident().recording().cloned();
+    let before_columns = bad.resident().held_contact_variation().unwrap().columns();
+    let before_radii = bad.resident().held_contact_variation().unwrap().column_radii();
+    let before_theta = bad.constitution().clone();
+    assert!(bad.receive_recorded_contact_continuing_blind_with_realization(&empty, &receiver,
+        &wave, ticks, &mut malformed).is_err());
+    assert_eq!(malformed.calls,1);
+    assert!(malformed.invalidated);
+    assert_eq!(bad.resident().carried(),before_carry.as_ref());
+    assert_eq!(bad.resident().recording(),before_recording.as_ref());
+    assert_eq!(bad.constitution(),&before_theta);
+    assert_eq!(bad.resident().held_contact_variation().unwrap().columns(),before_columns);
+    assert_eq!(bad.resident().held_contact_variation().unwrap().column_radii(),before_radii);
+    // These return fully valid images for every tick. The actual native publisher
+    // then refuses a wrong recording clock; executor-only invalidation cannot see it.
+    for observed in [false, true] {
+        let mut late = PhysicalReceiver::from_resident(&field, bad.resident().fork().unwrap()).unwrap();
+        let before = format!("{:?}", late.resident());
+        let mut advanced = MatchedPanelReference { calls:0, invalidated:false, malformed:false };
+        let outcome = crate::hnn::physical::contact::with_realized_publication_clock_mismatch(|| {
+            if observed {
+                late.communicate_recorded_contact_region_continuing_with_realization(
+                    &empty, &receiver, &wave, ticks, &mut advanced,
+                    |_| Err(HnnError::Unadmitted { reason:"test comparison refusal before blind acknowledgement" }))
+                    .map(|_| ())
+            } else {
+                late.receive_recorded_contact_continuing_blind_with_realization(
+                    &empty, &receiver, &wave, ticks, &mut advanced).map(|_| ())
+            }
+        });
+        assert!(matches!(outcome, Err(HnnError::Unadmitted {
+            reason:"recorded publication keeps its actual crossing and immutable recording law",
+        })));
+        assert_eq!(advanced.calls,ticks, "every actual native image was completed");
+        assert!(advanced.invalidated, "an unacknowledged native point cannot reuse its panel");
+        assert_eq!(format!("{:?}", late.resident()),before, "late native refusal publishes no Resident field");
+    }
+    // An observer refusal that DOES publish its completed blind future is acknowledged.
+    let mut no_score = PhysicalReceiver::from_resident(&field, bad.resident().fork().unwrap()).unwrap();
+    let mut acknowledged = MatchedPanelReference { calls:0, invalidated:false, malformed:false };
+    let completed = no_score.communicate_recorded_contact_region_continuing_with_realization(
+        &empty, &receiver, &wave, ticks, &mut acknowledged,
+        |_| Err(HnnError::Unadmitted { reason:"test comparison refusal with successful blind acknowledgement" })).unwrap();
+    assert!(completed.closes());
+    assert!(completed.held_comparison.is_err());
+    assert!(completed.held_publication.as_ref().unwrap().is_none());
+    assert_eq!(acknowledged.calls,ticks);
+    assert!(!acknowledged.invalidated);
+    assert_eq!(no_score.resident().recording().unwrap().ticks(),2*ticks);
+    let target = crate::hnn::tests::support::encoded(&field, &[0]);
+    let ordinary = host.communicate_recorded_contact_continuing(&empty,&receiver,&wave,ticks,
+        |_| Some(ContactObservation { observed:target.clone(), compared:vec![true] })).unwrap();
+    let returned = realized.communicate_recorded_contact_continuing_with_realization(
+        &empty,&receiver,&wave,ticks,&mut reference,
+        |_| Some(ContactObservation { observed:target.clone(), compared:vec![true] })).unwrap();
+    assert!(ordinary.closes() && returned.closes());
+    assert_eq!(returned.carry,ordinary.carry);
+    assert_eq!(returned.recording,ordinary.recording);
+    assert_eq!(returned.station_response,ordinary.station_response);
+    let a=ordinary.held_comparison.as_ref().unwrap().as_ref().unwrap();
+    let b=returned.held_comparison.as_ref().unwrap().as_ref().unwrap();
+    assert_eq!(b.total,a.total);
+    assert_eq!(b.carried,a.carried);
+    assert_eq!(b.within_word,a.within_word);
+    assert_eq!(b.total_radius,a.total_radius);
+    assert!(returned.held_publication.as_ref().unwrap().is_some());
+    assert_eq!(realized.constitution(),host.constitution());
+    assert_eq!(raw_contact_family_moves(&field, &theta, host.constitution()),3);
+    assert!(raw_receiver_moves(&theta,host.constitution(),receiver.ring));
+    assert_eq!(realized.resident().held_contact_variation().unwrap().columns(),
+        host.resident().held_contact_variation().unwrap().columns());
+    assert_eq!(realized.resident().held_contact_variation().unwrap().column_radii(),
+        host.resident().held_contact_variation().unwrap().column_radii());
+    let ordinary=host.receive_recorded_contact_free(&empty,&receiver).unwrap();
+    let returned=realized.receive_recorded_contact_free_with_realization(&empty,&receiver,&mut reference).unwrap();
+    assert!(ordinary.closes() && returned.closes());
+    assert_eq!(returned.carry,ordinary.carry);
+    assert_eq!(returned.recording,ordinary.recording);
+    assert_eq!(reference.calls,2*ticks);
+    assert!(!reference.invalidated);
+    assert_eq!(realized.resident().held_contact_variation().unwrap().columns(),
+        host.resident().held_contact_variation().unwrap().columns());
+    assert_eq!(realized.resident().held_contact_variation().unwrap().column_radii(),
+        host.resident().held_contact_variation().unwrap().column_radii());
+}
+
 #[test]
 fn midgrain_native_overlap_refusal_preserves_the_blind_future_and_later_reads_it() {
     let (field, theta, current) =

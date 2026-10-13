@@ -175,12 +175,13 @@ impl Resident {
     /// **Absorb an encounter's actually executed steps** into the World model, completed or
     /// interrupted. It cannot fail: a key's own failure holds that key, and the memory's tick
     /// advances with every step.
-    pub(crate) fn absorb_world_steps(&mut self,
-        steps: &[crate::hnn::physical::action::WaveJointStep])
-    {
+    pub(crate) fn absorb_world_encounter(
+        &mut self,
+        encounter: &crate::hnn::physical::action::NativeEncounter,
+    ) {
         if let Some(model) = self.world_model.as_mut() {
-            for step in steps {
-                model.absorb(step);
+            for step in encounter.steps() {
+                model.absorb(step, &encounter.observations_at(step.native_tick));
             }
         }
     }

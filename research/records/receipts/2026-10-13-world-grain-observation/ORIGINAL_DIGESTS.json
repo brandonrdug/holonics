@@ -1,0 +1,62 @@
+{
+  "v1/CONFIG.json": {
+    "sha256": "af1a1fe07879192a6cfccb2e617c56bc92a46f110ad9e77d02a166a6f03d6372",
+    "bytes": 49232,
+    "private_custody": "world-observation-v1/CONFIG.json"
+  },
+  "v1/RESULT.json": {
+    "sha256": "3fbdb1b5f4f09e2b8d83def57f69b76a61733017bc93d0e9d74b80386dc5b046",
+    "bytes": 1398,
+    "private_custody": "world-observation-v1/RESULT.json"
+  },
+  "v1/check.log": {
+    "sha256": "cb4ace95557b37b8db15af38ea604e4f8ca95c5d84d88c2e27da6bab6e4fb97e",
+    "bytes": 13143,
+    "private_custody": "world-observation-v1/check.log"
+  },
+  "v1/run.py": {
+    "sha256": "f0d1031d5eafa05e5932b3f23135a2f9352bd08836e339a9c6e5452148afa19d",
+    "bytes": 1920,
+    "private_custody": "world-observation-v1/run.py"
+  },
+  "v3/CONFIG.json": {
+    "sha256": "3d1d9b64f59a8b3c830539ffb2c17afce8e86b3bcf982d33f6228ddab7b20c86",
+    "bytes": 49509,
+    "private_custody": "world-observation-v3/CONFIG.json"
+  },
+  "v3/RESULT.json": {
+    "sha256": "d03b48647a3ac180ed4871a444b44f98445097c9c57861420ec6a7b5e8ebe67e",
+    "bytes": 1676,
+    "private_custody": "world-observation-v3/RESULT.json"
+  },
+  "v3/check.log": {
+    "sha256": "5e488e03acf3a8ced754415fbb4b88b1b0364b6285afac3c3d1e101a523ebf5a",
+    "bytes": 1457591,
+    "private_custody": "world-observation-v3/check.log"
+  },
+  "v3/run.py": {
+    "sha256": "0c13c1cce49fec85644200d6dd163c99f9633ddeef7e71e5bac215cc2a9bd1ba",
+    "bytes": 1920,
+    "private_custody": "world-observation-v3/run.py"
+  },
+  "cold-v1/CONFIG.json": {
+    "sha256": "1fe105c6bf032d2c307ec504a7282b2980f0a7158483ee7b303a5a99f4d256c9",
+    "bytes": 49465,
+    "private_custody": "world-cold-v1/CONFIG.json"
+  },
+  "cold-v1/RESULT.json": {
+    "sha256": "2f307aa6244ccc58be984d4d84c0f07f1dcec42aa7198a1f237b60c116c87082",
+    "bytes": 1631,
+    "private_custody": "world-cold-v1/RESULT.json"
+  },
+  "cold-v1/run.py": {
+    "sha256": "7b72c4341d9332c40f760fb215f70d1bca779c9f9f908fe56d979318a510be38",
+    "bytes": 1927,
+    "private_custody": "world-cold-v1/run.py"
+  },
+  "cold-v1/check.log": {
+    "sha256": "1c5326dd41420a94d13216b4bba44c6247b6347ada3277140a4271b2083e0ee6",
+    "bytes": 7445,
+    "private_custody": "world-cold-v1/check.log"
+  }
+}

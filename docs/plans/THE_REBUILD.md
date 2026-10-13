@@ -76,6 +76,48 @@ measured, and keeps every inherited gate below verbatim.
 
 #### The usable local Athena priority (October 12)
 
+**October 13 continuing campaign, after the contact-coordinate seal `25caee123`.**
+The Rust library is the product; Athena tests its useful local perception, action and correction.
+The next consumer joins the actual World encounter's observed grain face to its retained key/state
+alternatives, then makes a later admitted probe consume the changed family. `WorldModel::absorb`,
+`NativeEncounter` and the Resident's encounter absorption own the first join; prepared action/probe
+and the existing admitted-wave law own the second. A grain preimage may be a strip or a union, so
+it must not be stored as an unrestricted affine `StateFibre`. The first increment certifies constant
+faces over existing affine fibres and holds unsupported mixed-cell cases. Point-key teaching and
+exact unsplit prospect guards remain until their broader consuming laws are supplied.
+
+[agent-inferred] Dependency order: actual observation and complete/partial encounter absorption;
+retained alternatives changing a later probe; reached material correction and once-only release;
+supported cold continuation and a useful unfamiliar repository/conversation request. Each increment
+keeps the completed physical passage on comparison or material refusal. Recorded pressure/World
+composition needs its actual source, clock and differential join; sharing a Resident is insufficient.
+Law fixtures establish these joins, while complete actual outputs and later related-task improvement
+establish usefulness. The accepted pressure-dependent R bootstrap and later raw-logit separation do
+not yet establish class improvement, prefix CKD learning or useful generation.
+
+External observations, rejected actions and computed continuations are the receiver's foil: they
+reorganize retained distinctions and subsequent access to possible actions. The immediate control
+compares the next choice under the same actual passage with face conditioning enabled and with the
+port-only matched memory. It must change selection through retained hypotheses, without appending
+an externally authored answer. Cheaper later navigation is a subsequent amortized work measurement,
+not inferred from eliminating a key or changing one `Ask` to `Hold`.
+
+Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
+observation changing a subsequent probe; measured scaling/backend path; integrated correction,
+release and persistence progress. They are coordination points, with no completion-time promise.
+CUDA/NVIDIA is the default implementation target, with the CPU as its reference. The parallel
+cost join realizes the contemporary conditional contact column/radius operator on the device under
+full numerical coefficient/phase/shape/recording/radius-mode equality, with fresh actual forcing and
+counted cache/workspace. Actual recording coefficients exceed the old single-word carrier already
+at founding; consume exact limb composition and actual packet widths, rather than silently narrowing
+or falling back to the host. Inclusive host/device parity remains required; legacy full-Word CUDA
+guards stay until their own consuming continuation law is joined.
+The live finite panel now passes the public native pressure/comparison/ContactCut/publication and later free-read consumer with exact per-tick CPU-reference parity on the GPU. Native raw units transport every column into its shared state mesh; runtime uncertainty makes the device unavailable. The combined411-source numerical groups, workspace/lints and unchanged-source77-doc partition pass, with both earlier failed receipts retained. This is the source-bound consuming bridge, not a default accuracy switch, whole primal-on-card or throughput grade; [the record](../../research/records/2026-10-13_THE_NATIVE_CONDITIONAL_COLUMN_OWNER_CONSUMES_ITS_DEVICE_REALIZATION.md) fixes its boundary.
+One native benchmark lane preserves measurement comparability. Independent commuting work may use
+the host and card's measured capacity; prior 8 GiB validation reservations are not a permanent cap.
+Large exposure follows measured cost, correct release/persistence and workload-derived capacity,
+not a larger limit in response to a refusal. No alpha/beta date is inferred from these checkpoints.
+
 [project-postulate; Brandon's latest direct direction] Build a usable local, personal, continually
 learning interface that extends the user and what they do. Athena helps build subsequent capabilities.
 Keep local control, multimodal perception/action, responsiveness and computational efficiency in the

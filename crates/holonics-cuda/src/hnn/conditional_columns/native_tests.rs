@@ -1,0 +1,383 @@
+use super::*;
+use holonics::compression::landmark::context::{BaseMeasure, StopPrior};
+use holonics::geometry::{RatVec3, screw::ScrewGenerator};
+use holonics::hnn::constitution::{CAMPAIGN_ONE_BUDGET, Lattice, Locus};
+use holonics::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
+use holonics::hnn::field::{
+    ConstitutionRead, ContactDeclaration, CribDeclaration, ReceiverDeclaration,
+};
+use holonics::hnn::physical::PhysicalReceiver;
+use holonics::hnn::physical::contact::ContactObservation;
+use holonics::hnn::propagation::Operands;
+use holonics::hnn::reference::{RecordingDeclaration, Reference};
+use holonics::hnn::ring::ResonatorMaterial;
+use holonics::hnn::wave::MatchedWave;
+use holonics::hnn::word::EndChange;
+use holonics::hnn::word::variation::{
+    ConditionalColumnImage, ConditionalColumnRealization, ConditionalColumnTick, VariationBudget,
+};
+use holonics::hnn::{Constitution, Current, Field, FieldDeclaration, HnnError, RingDeclaration};
+use holonics::ratio::rat;
+
+// Existing recorded-input fixture, with two native channel rebases producing
+// heterogeneous actual raw units. No authored numeric image or task predictor.
+fn fixture() -> (Field, Constitution, Current, RecordingDeclaration) {
+    let ring = |period: u64, lock: Vec<u64>| RingDeclaration {
+        period,
+        screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
+        placements: (0..period)
+            .map(|node| FieldDeclaration::quarter_turn(node, period))
+            .collect(),
+        lock,
+        reflector: (0..period)
+            .map(|p| ((period - p) % period) as usize)
+            .collect(),
+        admittance: integer(2),
+        initial: 0,
+    };
+    let field = Field::declare(
+        FieldDeclaration {
+            rings: vec![ring(2, vec![]), ring(2, vec![0, 1]), ring(7, vec![])],
+            contacts: vec![0, 1]
+                .into_iter()
+                .map(|from| ContactDeclaration {
+                    from,
+                    to: 2,
+                    channel: vec![(0, 0)],
+                    admittance: integer(2),
+                    exponent: integer(0),
+                })
+                .collect(),
+            loops: vec![],
+            sources: vec![0, 1],
+            offsets: vec![],
+            alphabet: 2,
+            step: integer(1),
+            exponent_grain: 1,
+            receivers: vec![ReceiverDeclaration {
+                ring: 2,
+                aperture: 2,
+                tolerance: rat(1, 16),
+                depth: 2,
+                prior: StopPrior::half(),
+                mass: 1,
+                base: BaseMeasure::Even,
+                receiving_prior: 0,
+            }],
+            crib: CribDeclaration {
+                window: 16,
+                offset: 1,
+            },
+            population: 1 << 16,
+            lattice: Default::default(),
+        }
+        .by_lattice_rule(),
+    )
+    .unwrap();
+    let mut theta = Constitution::initial(&field, CAMPAIGN_ONE_BUDGET).unwrap();
+    for ring in 0..field.rings().len() {
+        let n = field.ring(ring).width();
+        theta = theta
+            .with_element(
+                ring,
+                ExactRatMatrix::identity(n).unwrap(),
+                ExactRatMatrix::zero(n, n).unwrap(),
+                (0..n)
+                    .map(|_| (vec![integer(0); n], vec![integer(0); n]))
+                    .collect(),
+            )
+            .unwrap();
+    }
+    for contact in 0..field.contacts().len() {
+        let eye = ExactRatMatrix::identity(field.contact(contact).width()).unwrap();
+        theta = theta
+            .with_channel(contact, eye.clone(), eye.clone(), eye)
+            .unwrap();
+    }
+    let n = field.ring(0).width();
+    let eye = ExactRatMatrix::identity(n).unwrap();
+    theta = theta
+        .with_ring_resonator(
+            &field,
+            0,
+            ResonatorMaterial::new(eye.clone(), eye, ExactRatMatrix::zero(n, n).unwrap(), None)
+                .unwrap(),
+        )
+        .unwrap();
+    let source = theta.source_port(1).unwrap().scaled(&rat(2, 3));
+    theta = theta.with_ports(1, None, Some(source), None).unwrap();
+    let retained = holonics::hnn::retention::loci(&field).into_iter().collect();
+    theta = theta
+        .rebased(Locus::Channel(0), 8, &retained)
+        .unwrap()
+        .rebased(Locus::Channel(1), 7, &retained)
+        .unwrap();
+    let current = Current::at_rest(&field);
+    (
+        field,
+        theta,
+        current,
+        RecordingDeclaration {
+            ring: 0,
+            coordinate: 0,
+            lattice: Some(Lattice::new(32)),
+        },
+    )
+}
+
+fn values(x: &EndChange) -> Vec<Rat> {
+    x.storage
+        .iter()
+        .flatten()
+        .chain(x.arrivals.iter().flatten().flatten())
+        .chain(x.states.iter().flatten().flatten())
+        .chain(x.resonators.iter().flatten().flatten().flatten())
+        .cloned()
+        .collect()
+}
+
+struct CheckedNative<'c> {
+    device: NativeConditionalColumns<'c>,
+    calls: usize,
+    oracle_ns: u128,
+}
+impl ConditionalColumnRealization for CheckedNative<'_> {
+    fn advance(
+        &mut self,
+        tick: &ConditionalColumnTick<'_>,
+    ) -> Result<ConditionalColumnImage, HnnError> {
+        let units = tick.raw_basis_units();
+        assert!(
+            units.iter().any(|u| u != &units[0]),
+            "actual native rebases supply heterogeneous units"
+        );
+        let start = Instant::now();
+        let expected = tick.reference_image()?;
+        self.oracle_ns += start.elapsed().as_nanos();
+        let actual = self.device.advance(tick)?;
+        assert_eq!(actual.centers, expected.centers);
+        assert_eq!(actual.radii, expected.radii);
+        // The actual recording's immutable internal direction has zero J and E.
+        let mut mask = tick.operator().output_shape().clone();
+        let recorded = tick.operator().recorded_ring().unwrap();
+        for x in mask.resonators[recorded]
+            .as_mut()
+            .unwrap()
+            .iter_mut()
+            .flatten()
+        {
+            *x = integer(1);
+        }
+        let mask = values(&mask);
+        for (center, radius) in actual.centers.iter().zip(&actual.radii) {
+            for ((c, r), mark) in center.iter().zip(radius).zip(&mask) {
+                if !mark.is_zero() {
+                    assert!(c.is_zero() && r.is_zero());
+                }
+            }
+        }
+        self.calls += 1;
+        Ok(actual)
+    }
+    fn invalidate(&mut self) {
+        self.device.invalidate();
+    }
+
+    fn additional_bits(&self) -> Result<u64, HnnError> {
+        self.device.additional_bits()
+    }
+}
+
+#[test]
+#[ignore = "requires an NVIDIA GPU and the single native lease"]
+fn gpu_actual_native_panel_reaches_comparison_publication_and_free_continuation() {
+    let card = Card::open(0).unwrap();
+    let (field, theta, current, recording) = fixture();
+    let receiver = field.receivers()[0].clone();
+    let reference = Reference::new(4, CAMPAIGN_ONE_BUDGET);
+    let resident = reference
+        .mount_with(&field, &current, theta.clone())
+        .unwrap();
+    let mut host = PhysicalReceiver::from_resident(&field, resident).unwrap();
+    let ticks = host.declared_contact_steps(&receiver).unwrap();
+    let entrance =
+        DrivenEntrance::found(&field, 1, BoundaryIncidence::declared(vec![0, 1]).unwrap()).unwrap();
+    let target = entrance.admit(&field, &[vec![1, 0]]).unwrap().remove(0);
+    let empty = target.part(0..0).unwrap();
+    let ops = Operands::at_cut(&field, &theta, &current).unwrap();
+    let s = values(&EndChange::rest(&field, &ops)).len();
+    let p: usize = (0..field.contacts().len())
+        .map(|a| {
+            [
+                theta.contact_storage(a),
+                theta.contact_stiffness(a),
+                theta.contact_dissipation(a),
+            ]
+            .iter()
+            .map(|f| f.rows() * f.columns())
+            .sum::<usize>()
+        })
+        .sum();
+    let rows = receiver.aperture * 2 * field.alphabet();
+    let budget = VariationBudget {
+        ratios: (6 * p * s + s + p + 1).max(rows * (2 * p + s)),
+        bits: CAMPAIGN_ONE_BUDGET,
+        column_ticks: 3 * ticks * (p + s),
+    };
+    let wave = MatchedWave::new(
+        integer(2),
+        field.step().clone(),
+        (0..2 * ticks).map(|k| rat((k as i64 % 3) + 1, 7)).collect(),
+    )
+    .unwrap();
+    host.receive_recorded_contact_blind(&empty, &receiver, &wave, 0, Some(recording), Some(budget))
+        .unwrap();
+    assert!(
+        host.resident()
+            .held_contact_variation()
+            .unwrap()
+            .columns()
+            .iter()
+            .flat_map(values)
+            .any(|x| !x.is_zero()),
+        "the supplied warm Word carries actual nonzero J"
+    );
+    // A predeclared diagnostic radius-only domain, not a derived capacity or
+    // accuracy guarantee. The finite policy and every realized radius are checked.
+    host.declare_finite_contact_error_box(
+        rat(1, 65536),
+        Rat::from_integer(BigInt::one() << 32usize),
+    )
+    .unwrap();
+    assert!(
+        host.resident()
+            .held_contact_variation()
+            .unwrap()
+            .column_radii()
+            .iter()
+            .flatten()
+            .any(|x| x.is_positive()),
+        "the native installation carries nonzero E"
+    );
+    let receiving_before = host
+        .constitution()
+        .receiving_map(receiver.ring)
+        .unwrap()
+        .clone();
+    let seed = host.resident().fork().unwrap();
+    let mut realized = PhysicalReceiver::from_resident(&field, seed).unwrap();
+    let mut device = NativeConditionalColumns::new(&card);
+    device.measure_cost();
+    let mut checked = CheckedNative {
+        device,
+        calls: 0,
+        oracle_ns: 0,
+    };
+    let start = Instant::now();
+    let ordinary = host
+        .communicate_recorded_contact_continuing(&empty, &receiver, &wave, ticks, |_| {
+            Some(ContactObservation {
+                observed: target.clone(),
+                compared: vec![true; receiver.aperture],
+            })
+        })
+        .unwrap();
+    let host_ns = start.elapsed().as_nanos();
+    let start = Instant::now();
+    let returned = realized
+        .communicate_recorded_contact_continuing_with_realization(
+            &empty,
+            &receiver,
+            &wave,
+            ticks,
+            &mut checked,
+            |_| {
+                Some(ContactObservation {
+                    observed: target.clone(),
+                    compared: vec![true; receiver.aperture],
+                })
+            },
+        )
+        .unwrap();
+    let realized_ns = start.elapsed().as_nanos();
+    assert!(ordinary.closes() && returned.closes());
+    assert_eq!(returned.carry, ordinary.carry);
+    assert_eq!(returned.recording, ordinary.recording);
+    assert_eq!(returned.station_response, ordinary.station_response);
+    let a = ordinary.held_comparison.as_ref().unwrap().as_ref().unwrap();
+    let b = returned.held_comparison.as_ref().unwrap().as_ref().unwrap();
+    assert_eq!(b.total, a.total);
+    assert_eq!(b.carried, a.carried);
+    assert_eq!(b.within_word, a.within_word);
+    assert_eq!(b.total_radius, a.total_radius);
+    assert!(returned.held_publication.as_ref().unwrap().is_some());
+    assert_eq!(realized.constitution(), host.constitution());
+    assert_ne!(
+        host.constitution().receiving_map(receiver.ring).unwrap(),
+        &receiving_before,
+        "publication moves the actual raw receiving map, beyond statistics or a commit count"
+    );
+    assert_eq!(
+        realized
+            .resident()
+            .held_contact_variation()
+            .unwrap()
+            .columns(),
+        host.resident().held_contact_variation().unwrap().columns()
+    );
+    assert_eq!(
+        realized
+            .resident()
+            .held_contact_variation()
+            .unwrap()
+            .column_radii(),
+        host.resident()
+            .held_contact_variation()
+            .unwrap()
+            .column_radii()
+    );
+    let ordinary = host
+        .communicate_recorded_contact_region_free(&empty, &receiver, |_| Ok(None))
+        .unwrap();
+    let returned = realized
+        .communicate_recorded_contact_region_free_with_realization(
+            &empty,
+            &receiver,
+            &mut checked,
+            |_| Ok(None),
+        )
+        .unwrap();
+    assert!(ordinary.closes() && returned.closes());
+    assert_eq!(returned.carry, ordinary.carry);
+    assert_eq!(returned.recording, ordinary.recording);
+    assert_eq!(returned.boundary, ordinary.boundary);
+    assert_eq!(returned.station_features, ordinary.station_features);
+    assert_eq!(returned.station_response, ordinary.station_response);
+    assert_eq!(
+        realized
+            .resident()
+            .held_contact_variation()
+            .unwrap()
+            .columns(),
+        host.resident().held_contact_variation().unwrap().columns()
+    );
+    assert_eq!(
+        realized
+            .resident()
+            .held_contact_variation()
+            .unwrap()
+            .column_radii(),
+        host.resident()
+            .held_contact_variation()
+            .unwrap()
+            .column_radii()
+    );
+    assert_eq!(checked.calls, 2 * ticks);
+    assert!(checked.device.is_available());
+    println!(
+        "native CUDA conditional cost: states={s} parameters={p} ticks={} host_comparison_ns={host_ns} realized_comparison_ns={realized_ns} explicit_oracle_ns={} reading={:?}",
+        2 * ticks,
+        checked.oracle_ns,
+        checked.device.cost_reading()
+    );
+}

@@ -1,0 +1,22 @@
+{
+  "source_inputs": 411,
+  "overall": "FAILED exit1, preserved",
+  "passing_groups": {
+    "CUDA": {
+      "passed": 10,
+      "CPU": 3,
+      "actual_GPU": 7
+    },
+    "host_public_panel": 1,
+    "face_laws": 2,
+    "world_model": 13
+  },
+  "gate": {
+    "check": "PASS",
+    "guard_lints": "PASS",
+    "guard_doctests": "FAILED70PASS7runtime-helper-thread-failures; no promoted gate"
+  },
+  "failure": "WouldBlock helper-thread creation/compiler ICE; TasksMax128 and uncontrolled default doc test workers; no OOM or source/native/GPU failure",
+  "next_partition": "only unchanged77docs with explicit four test threads",
+  "wall_over_projection": "127777195969/240000000000"
+}

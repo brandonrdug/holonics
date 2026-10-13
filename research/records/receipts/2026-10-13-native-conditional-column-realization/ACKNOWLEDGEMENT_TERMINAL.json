@@ -1,0 +1,44 @@
+{
+  "snapshot": "conditional-ack-v3/source",
+  "compiler_inputs": 411,
+  "delta_from_combined_v2": [
+    "crates/holonics/src/hnn/physical/contact.rs",
+    "crates/holonics/src/hnn/word/variation/integral/tests.rs"
+  ],
+  "exit": 0,
+  "wall_ns": 114264654009,
+  "peak_bytes": 4155420672,
+  "source_unchanged": true,
+  "memory_events": "all zero",
+  "original_log_sha256": "a83ce630b0b32697fbd28d24166538c96e613103f14e36d7f869d9d010289d78",
+  "config_sha256": "090ba8802828bfd857fa31d6f4574a77ee9b4798b9cde46dd62afadbf8347caa",
+  "fixed_deadline_ms": 180000,
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "realized_panel_is_consumed_by_the_native_comparison_publication_and_next_free_word",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    [
+      "bash",
+      "tools/gate.sh"
+    ]
+  ],
+  "environment": "RUST_TEST_THREADS=4; CARGO_BUILD_JOBS=4; RAYON_NUM_THREADS=4",
+  "passed": "focused actual native consumer1, workspace/all-target check, guard lints, all77 doctests",
+  "late_refusal": "each blind/observed arm completed every valid native image, then the actual publisher refused immutable recording clock; whole Resident Debug equality and backend invalidation asserted",
+  "acknowledged_refusal": "handled comparison refusal followed by successful blind publication kept backend available and advanced recording once",
+  "earlier_scopes": "combined-v2 GPU10/host1/face2/World13 numerical scope preserved, original overall FAILED status and docs-v1 source-proven partition unchanged",
+  "remaining": "independent final correction/evidence review and serialized Git seal; no default policy, speedup, full-Word GPU, useful-output or active-J cold claim",
+  "custody": "all original source, CONFIG, RESULT, check.log, target and earlier failed attempts retained in canonical per-agent .local; no cleanup authorized",
+  "packaging": "final manifest/index refreshed after temporary terminal transport recovery; no native rerun"
+}

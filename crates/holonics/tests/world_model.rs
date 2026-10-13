@@ -17,8 +17,9 @@ use holonics::hnn::field::{ContactDeclaration, CribDeclaration, ReceiverDeclarat
 use holonics::hnn::phase_family::PhaseImage;
 use holonics::hnn::physical::PhysicalReceiver;
 use holonics::hnn::physical::action::{
-    ActionCommunication, ActionReception, BoundJointWorld, CoupledChange, CoupledProspect,
-    HeldReason, KeyState, ModelKey, PreparedPhysicalAction, StateFibre, WaveJointStep, WorldModel,
+    ActionCommunication, ActionReception, AdmittedWaves, BoundJointWorld, CoupledChange,
+    CoupledProspect, HeldReason, KeyState, ModelKey, PreparedPhysicalAction, StateFibre,
+    WaveJointStep, WorldModel,
 };
 use holonics::hnn::ratio::Face;
 use holonics::hnn::ring::ResonatorMaterial;
@@ -230,6 +231,20 @@ fn key(field: &Field, holon: Holon) -> ModelKey {
 
 /// The fixture's actual World on a declared law, from the source coordinate `e_0` at commit 0.
 fn world(field: &Field, chart: Encoded, holon: Holon) -> BoundJointWorld {
+    world_with_face(
+        field,
+        chart,
+        holon,
+        ReceiverFace::receiver_state(N, N).unwrap(),
+    )
+}
+
+fn world_with_face(
+    field: &Field,
+    chart: Encoded,
+    holon: Holon,
+    face: ReceiverFace,
+) -> BoundJointWorld {
     let law = JointLaw::new(
         ReferenceHolon::new(holon, field.step().clone(), Scheme::Midpoint).unwrap(),
         N,
@@ -253,13 +268,184 @@ fn world(field: &Field, chart: Encoded, holon: Holon) -> BoundJointWorld {
     BoundJointWorld::new(
         law,
         HolonState::at(initial, 0),
-        ReceiverFace::receiver_state(N, N).unwrap(),
+        face,
         receipt,
         admittance(),
         chart,
         0,
     )
     .unwrap()
+}
+
+/// The actual received grain observation changes the next admitted decision, without learning
+/// an authored answer or choosing a point of a plural state fibre. The declared terrain supplies
+/// a constant face; two discrete keys share its observed cell and a third is incompatible.
+#[test]
+fn an_actual_face_eliminates_a_wrong_key_and_changes_the_next_coupled_probe() {
+    use holonics::receiver::release::ReleaseReturn;
+    let (field, theta, source) = fixture();
+    let constant = |offset: Vec<Rat>| {
+        ReceiverFace::new(
+            ExactRatMatrix::zero(N, N).unwrap(),
+            ExactRatMatrix::zero(N, N).unwrap(),
+            offset,
+            vec![Rat::zero(); N],
+        )
+        .unwrap()
+    };
+    let raw = vec![rat(1, 8), rat(1, 16), rat(3, 8), rat(1, 16)];
+    let actual = constant(raw.clone());
+    let mut within = raw.clone();
+    within[0] += rat(1, 128);
+    let mut wrong = raw;
+    wrong[0] += integer(1);
+    let faces = [actual.clone(), constant(within), constant(wrong)];
+    let keys = faces
+        .into_iter()
+        .map(|face| {
+            key(&field, medium(&unit_storage(), source_input(true)))
+                .with_face(face, N)
+                .unwrap()
+        })
+        .collect::<Vec<_>>();
+    let mut passive = receiver(&field, theta.clone());
+    let mut read = receiver(&field, theta);
+    read.bind_world(world_with_face(
+        &field,
+        source.part(0..0).unwrap(),
+        medium(&unit_storage(), source_input(true)),
+        actual.clone(),
+    ))
+    .unwrap();
+    passive.bind_world(world_with_face(&field, source.part(0..0).unwrap(),
+        medium(&unit_storage(), source_input(true)), actual)).unwrap();
+    read.bind_world_model(
+        WorldModel::found(keys.clone(), 0)
+            .unwrap()
+            .with_face_observations(),
+    )
+    .unwrap();
+    passive.bind_world_model(WorldModel::found(keys.clone(), 0).unwrap()).unwrap();
+    // The singleton admitted control adds no authored drive. The existing source opening and
+    // native World response still execute; its future face partitions the discrete key family.
+    let preparation = PortPreparation::new(
+        &field,
+        0,
+        ExactRatMatrix::shaped(N, 0, vec![vec![]; N]).unwrap(),
+    )
+    .unwrap();
+    let probe = read
+        .prepare_probe(&source, &field.receivers()[0], &preparation, &[false, true])
+        .unwrap();
+    let supply = probe.feature().preparation_work(&[]).unwrap();
+    let admitted = AdmittedWaves::declare(probe.feature(), 0, supply, 1).unwrap();
+    let before = probe.ask_world_keys(&admitted).unwrap();
+    assert!(matches!(before.release, ReleaseReturn::Ask { .. }));
+    assert_eq!(before.control, Some(vec![]));
+    assert_eq!(before.outcomes[0].classes, vec![2, 1]);
+    let reception = probe.encounter(&admitted, &[]).unwrap();
+    let ActionCommunication::Received(received) = reception.reception else {
+        panic!("the actual singleton source control executes and receives its face");
+    };
+    let passive_probe = passive.prepare_probe(&source, &field.receivers()[0], &preparation, &[false, true]).unwrap();
+    let passive_admitted = AdmittedWaves::declare(passive_probe.feature(), 0,
+        passive_probe.feature().preparation_work(&[]).unwrap(), 1).unwrap();
+    let passive_before = passive_probe.ask_world_keys(&passive_admitted).unwrap();
+    assert_eq!(before.outcomes, passive_before.outcomes);
+    assert!(matches!(passive_before.release, ReleaseReturn::Ask { .. }));
+    let passive_received = passive_probe.encounter(&passive_admitted, &[]).unwrap();
+    let ActionCommunication::Received(passive_received) = passive_received.reception else {
+        panic!("the matched port-only control completes the same physical passage");
+    };
+    assert_eq!(received.carry, passive_received.carry);
+    assert_eq!(received.encounter.steps().len(), passive_received.encounter.steps().len());
+    assert_eq!(received.encounter.observation_ticks(), passive_received.encounter.observation_ticks());
+    assert_eq!(received.encounter.observed(), passive_received.encounter.observed());
+    assert_eq!(received.encounter.after_native_tick, passive_received.encounter.after_native_tick);
+    assert_eq!(received.encounter.after_world_tick, passive_received.encounter.after_world_tick);
+    for (left, right) in received.encounter.steps().iter().zip(passive_received.encounter.steps()) {
+        assert_eq!(left.incident, right.incident);
+        assert_eq!(left.reflected, right.reflected);
+        assert_eq!(left.joint.next_state(), right.joint.next_state());
+    }
+    assert_eq!(read.constitution(), passive.constitution());
+    assert_eq!(read.current(), passive.current());
+    assert!(!received.encounter.steps().is_empty());
+    assert!(received.encounter.observed()[1].is_some());
+    let observed_at = received.encounter.observation_ticks()[1].unwrap();
+    let world_at = received.encounter.before_world_tick
+        + u64::try_from(observed_at - received.encounter.before_native_tick).unwrap();
+    let model = read.world_model().unwrap();
+    assert_eq!(model.tick(), received.encounter.after_world_tick);
+    assert!(matches!(model.states()[0], KeyState::Live(_)));
+    assert!(matches!(model.states()[1], KeyState::Live(_)));
+    let KeyState::FaceIncompatible {
+        tick,
+        predicted,
+        observed,
+    } = &model.states()[2]
+    else {
+        panic!("actual face obstruction, not a fabricated port annihilator");
+    };
+    assert_eq!(*tick, world_at);
+    assert_ne!(predicted, observed);
+    let restored = WorldModel::restored(keys, &model.to_text()).unwrap();
+    assert_eq!(&restored, model);
+    let probe = read
+        .prepare_probe(&source, &field.receivers()[0], &preparation, &[false, true])
+        .unwrap();
+    let admitted = AdmittedWaves::declare(
+        probe.feature(),
+        0,
+        probe.feature().preparation_work(&[]).unwrap(),
+        1,
+    )
+    .unwrap();
+    let after = probe.ask_world_keys(&admitted).unwrap();
+    assert!(matches!(after.release, ReleaseReturn::Hold));
+    assert!(after.control.is_none());
+    assert_eq!(after.outcomes[0].classes, vec![2]);
+    drop(probe);
+    assert!(matches!(passive.world_model().unwrap().states()[2], KeyState::Live(_)));
+    let passive_probe = passive.prepare_probe(&source, &field.receivers()[0], &preparation, &[false, true]).unwrap();
+    let passive_admitted = AdmittedWaves::declare(passive_probe.feature(), 0,
+        passive_probe.feature().preparation_work(&[]).unwrap(), 1).unwrap();
+    let passive_after = passive_probe.ask_world_keys(&passive_admitted).unwrap();
+    assert!(matches!(passive_after.release, ReleaseReturn::Ask { .. }));
+    assert_eq!(passive_after.outcomes[0].classes, vec![2, 1]);
+}
+
+#[test]
+fn a_plural_or_undeclared_world_face_refuses_the_probe_without_moving_either_participant() {
+    let (field, theta, source) = fixture();
+    let preparation = PortPreparation::new(&field, 0,
+        ExactRatMatrix::shaped(N, 0, vec![vec![]; N]).unwrap()).unwrap();
+    for declare_face in [false, true] {
+        let mut read = receiver(&field, theta.clone());
+        read.bind_world(world(&field, source.part(0..0).unwrap(),
+            medium(&unit_storage(), source_input(true)))).unwrap();
+        let mut declared = key(&field, medium(&unit_storage(), source_input(true)));
+        if declare_face {
+            declared = declared.with_face(ReceiverFace::receiver_state(N, N).unwrap(), N).unwrap();
+        }
+        read.bind_world_model(WorldModel::found(vec![declared], 0).unwrap().with_face_observations()).unwrap();
+        let world_before = read.resident().participating_world().unwrap().state().clone();
+        let model_before = read.world_model().unwrap().clone();
+        let current_before = read.current().clone();
+        let theta_before = read.constitution().clone();
+        let probe = read.prepare_probe(&source, &field.receivers()[0], &preparation, &[false, true]).unwrap();
+        let admitted = AdmittedWaves::declare(probe.feature(), 0,
+            probe.feature().preparation_work(&[]).unwrap(), 1).unwrap();
+        let error = probe.ask_world_keys(&admitted).unwrap_err();
+        assert!(matches!(error, HnnError::Unadmitted { reason } if reason ==
+            if declare_face { "the entire retained state fibre has one constant face at the prospective station" }
+            else { "every live key declares the compared World face of the probe" }));
+        drop(probe);
+        assert_eq!(read.resident().participating_world().unwrap().state(), &world_before);
+        assert_eq!(read.world_model().unwrap(), &model_before);
+        assert_eq!(read.current(), &current_before);
+        assert_eq!(read.constitution(), &theta_before);
+    }
 }
 
 fn receiver<'f>(field: &'f Field, theta: Constitution) -> PhysicalReceiver<'f> {
@@ -438,14 +624,16 @@ fn declared_bits(model: &WorldModel) -> u64 {
                     fibre: f,
                     certified_tick,
                     ..
-                } => fibre(f) + clock(*certified_tick) + 1,
+                } => fibre(f) + clock(*certified_tick) + 2,
                 KeyState::Incompatible { tick, annihilator } => {
                     clock(*tick) + annihilator.iter().map(value).sum::<u64>()
                 }
+                KeyState::FaceIncompatible { .. } => panic!("this control is explicitly port-only"),
             }
         })
         .sum::<u64>()
         + clock(model.tick())
+        + 1
 }
 
 #[test]
@@ -1559,7 +1747,7 @@ fn retained_world_history_fixes_the_next_reading_that_its_state_only_control_lea
         };
         match retained {
             KeyState::Live(retained) => assert!(fibre_within(retained, carried)),
-            KeyState::Incompatible { .. } => {}
+            KeyState::Incompatible { .. } | KeyState::FaceIncompatible { .. } => {}
             KeyState::Held { .. } => panic!("no declared key is held: {retained:?}"),
         }
     }

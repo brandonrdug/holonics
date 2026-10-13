@@ -1,0 +1,13 @@
+Structural compile-failure excerpt; no tests ran.
+Original SHA256 d1b5a5d57a917c41c46f7353a60b7df465406ee1f89bc6473c0ce58013e67a02
+stage ["cargo", "test", "--offline", "-p", "holonics-cuda", "--lib", "hnn::conditional_columns", "--", "--include-ignored", "--nocapture", "--test-threads=1"]
+warning: holonics-cuda@0.1.0: compiled the HNN kernels, sources 0fd543d4bd8f91c9eccc708eaad99cf49c0c25f1410c1d8d31f39a1e28fd5aa9
+error[E0599]: no method named `source_port` found for struct `Constitution` in the current scope
+error[E0599]: no method named `contact_storage` found for struct `Constitution` in the current scope
+error[E0599]: no method named `contact_stiffness` found for struct `Constitution` in the current scope
+error[E0599]: no method named `contact_dissipation` found for struct `Constitution` in the current scope
+error[E0282]: type annotations needed
+error[E0599]: no method named `receiving_map` found for reference `&Constitution` in the current scope
+error[E0599]: no method named `receiving_map` found for reference `&Constitution` in the current scope
+warning: holonics-cuda@0.1.0: compiled the HNN kernels, sources 0fd543d4bd8f91c9eccc708eaad99cf49c0c25f1410c1d8d31f39a1e28fd5aa9
+error: could not compile `holonics-cuda` (lib test) due to 7 previous errors

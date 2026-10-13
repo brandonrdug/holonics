@@ -133,6 +133,28 @@ pub struct Face {
     normalizer: PhaseField,
 }
 
+/// A declared observation of a grain face: relative real cell indices and lifted phase blocks.
+/// It excludes the unresolved real fibres. Only a common offset of whole real cells is removed;
+/// a common raw shift across unequal cell boundaries can change this observation.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FaceObservation {
+    pub grain: u64,
+    pub relative_cells: Vec<BigInt>,
+    pub phase_blocks: Vec<BigInt>,
+}
+
+impl FaceObservation {
+    pub(crate) fn bits(&self) -> u64 {
+        u64::from(u64::BITS - self.grain.leading_zeros())
+            + self
+                .relative_cells
+                .iter()
+                .chain(&self.phase_blocks)
+                .map(|value| value.bits() + 1)
+                .sum::<u64>()
+    }
+}
+
 impl Face {
     /// The face of one receiving read at grain `L_R`.
     pub fn of_read(read: &ReceivingRead, grain: u64) -> Result<Self, HnnError> {
@@ -181,6 +203,29 @@ impl Face {
     /// `φ^H_c` in turns.
     pub fn phases(&self) -> &[Rat] {
         &self.phases
+    }
+
+    /// The observed cell relation, with its lifted phase/winding scope and no real fibre value.
+    pub fn observation(&self) -> FaceObservation {
+        let index =
+            |cell: &GrainCell| &cell.carry * BigInt::from(self.grain) + BigInt::from(cell.phase);
+        let first = index(&self.cells[0]);
+        FaceObservation {
+            grain: self.grain,
+            relative_cells: self.cells[1..]
+                .iter()
+                .map(|cell| index(cell) - &first)
+                .collect(),
+            phase_blocks: self
+                .phases
+                .iter()
+                .map(|phase| {
+                    (phase * Rat::from_integer(BigInt::from(self.grain)))
+                        .floor()
+                        .to_integer()
+                })
+                .collect(),
+        }
     }
 
     /// The normalizer `Z` in `ℚ(θ)`.

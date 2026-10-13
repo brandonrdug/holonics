@@ -88,6 +88,26 @@
 //! face eliminates no face hypothesis: the memory is filtered by the port observations `(a, b)` alone,
 //! so no face key is thereby consistent with the observed faces, and none of this is learning.
 //!
+//! **Declared grain observations (October 13).** The preceding port-only filter remains the
+//! matched control. `with_face_observations` additionally conditions each actual post-step fibre
+//! at the encounter's own observed tick, before its next step. The observable is
+//! `(floor(L Re f_c)-floor(L Re f_0), floor(L Im f_c/2))`: it consumes neither the unresolved real
+//! fibre nor a raw-logit equality. The supported carrier requires the declared raw face to be
+//! constant on the entire affine fibre (every face direction zero). A different observed cell then
+//! eliminates the key with `FaceIncompatible`, distinct from a port annihilator. A nonconstant
+//! face has a strip/union preimage this carrier cannot retain: the post-port fibre is Held at that
+//! crossing with `FacePreimage`, and is unavailable as a current alternative. No observed face or
+//! an undeclared key face adds no constraint. The actual World coefficients stay private.
+//!
+//! `PreparedPhysicalProbe::ask_world_keys` consumes the continuing coupled prospects of the
+//! surviving discrete keys. Each whole state fibre must give one observed cell at that future
+//! station; held keys, missing faces and nonconstant images refuse. Keys are uniformly counted
+//! for the existing `ProbePartition` order, not state points assigned a volume. The declared
+//! admitted source controls retain their physical work bound and exact unsplit Word domain.
+//! The model's optional observation scope and current face obstructions save in version two;
+//! neither actual encounters nor prepared prospect histories are retained. General plural grain
+//! preimages, broader teaching and native recorded/World composition remain separate joins.
+//!
 //! **The state-only matched control** (C2, [`WorldModel::carried`]). The consequence of retained actual
 //! World history is read at one common crossing, between the bound memory and a matched control: the
 //! memory from before an absorbed passage, carried through that passage's actual incident waves with
@@ -122,7 +142,9 @@
 
 use crate::hnn::HnnError;
 use crate::hnn::physical::action::WaveJointStep;
+use crate::hnn::ratio::{Face, FaceObservation};
 use crate::hnn::receiving::ReceivingPhases;
+use crate::hnn::receiving::ReceivingRead;
 use crate::hnn::word::Word;
 use crate::hnn::word::action::CoupledPassage;
 use crate::holon::HolonState;
@@ -420,6 +442,9 @@ pub enum HeldReason {
     Charts,
     /// An exact operation refused (an extent or shape the carrier cannot hold).
     Arithmetic,
+    /// The actual grain preimage is not represented by this affine carrier. Its post-port fibre
+    /// remains at the observed crossing; it is never replaced by an affine hull or chosen point.
+    FacePreimage,
 }
 
 /// [definition] **One key's state in the memory** (the module header).
@@ -435,11 +460,17 @@ pub enum KeyState {
     },
     /// Eliminated at `tick` by the exact annihilator of its observation's preimage.
     Incompatible { tick: u64, annihilator: Vec<Rat> },
+    /// A constant declared face on the entire post-port fibre disagreed with the received grain
+    /// observation. This is a face obstruction, not a port annihilator.
+    FaceIncompatible {
+        tick: u64,
+        predicted: FaceObservation,
+        observed: FaceObservation,
+    },
 }
 
 impl KeyState {
-    /// Its exact bits: two for its variant among three, then its values and its cut (and one for a
-    /// held key's reason among two).
+    /// Two variant bits, then its current operands/cut; a held reason among three takes two bits.
     pub fn bits(&self) -> u64 {
         2 + match self {
             Self::Live(fibre) => fibre.bits(),
@@ -447,10 +478,15 @@ impl KeyState {
                 fibre,
                 certified_tick,
                 ..
-            } => fibre.bits() + clock_bits(*certified_tick) + 1,
+            } => fibre.bits() + clock_bits(*certified_tick) + 2,
             Self::Incompatible { tick, annihilator } => {
                 clock_bits(*tick) + annihilator.iter().map(value_bits).sum::<u64>()
             }
+            Self::FaceIncompatible {
+                tick,
+                predicted,
+                observed,
+            } => clock_bits(*tick) + predicted.bits() + observed.bits(),
         }
     }
 }
@@ -598,12 +634,72 @@ pub struct WorldModel {
     keys: Vec<ModelKey>,
     states: Vec<KeyState>,
     tick: u64,
+    face_observations: bool,
 }
 
 /// One step's outcome for a live key.
 enum Stepped {
     Live(StateFibre),
     Incompatible(Vec<Rat>),
+}
+
+/// Intersect at this actual post-step crossing, before any later port step. Only a face constant
+/// over the ENTIRE affine fibre can be accepted or excluded here. Testing its point alone would
+/// discard compatible states; testing only relative slopes would miss common-shift cell crossings.
+fn condition_faces(
+    face: Option<&KeyFace>,
+    fibre: StateFibre,
+    observations: &[&Face],
+    tick: u64,
+) -> KeyState {
+    let Some(face) = face else {
+        return KeyState::Live(fibre);
+    };
+    if observations.is_empty() {
+        return KeyState::Live(fibre);
+    }
+    let result = (|| -> Result<Option<(FaceObservation, FaceObservation)>, HeldReason> {
+        let point = face
+            .read(&fibre.point)
+            .map_err(|_| HeldReason::Arithmetic)?;
+        for direction in &fibre.directions {
+            let moved = face
+                .read(&add(&fibre.point, direction))
+                .map_err(|_| HeldReason::Arithmetic)?;
+            if moved != point {
+                return Err(HeldReason::FacePreimage);
+            }
+        }
+        for observed in observations {
+            if point.is_empty() || point.len() != 2 * observed.cells().len() {
+                return Err(HeldReason::Arithmetic);
+            }
+            let predicted = Face::of_read(
+                &ReceivingRead::of_logits(point.clone(), observed.grain()),
+                observed.grain(),
+            )
+            .map_err(|_| HeldReason::Arithmetic)?
+            .observation();
+            let actual = observed.observation();
+            if predicted != actual {
+                return Ok(Some((predicted, actual)));
+            }
+        }
+        Ok(None)
+    })();
+    match result {
+        Ok(None) => KeyState::Live(fibre),
+        Ok(Some((predicted, observed))) => KeyState::FaceIncompatible {
+            tick,
+            predicted,
+            observed,
+        },
+        Err(reason) => KeyState::Held {
+            fibre,
+            certified_tick: tick,
+            reason,
+        },
+    }
 }
 
 impl WorldModel {
@@ -618,7 +714,25 @@ impl WorldModel {
             .iter()
             .map(|key| KeyState::Live(StateFibre::whole(key.extent())))
             .collect();
-        Ok(Self { keys, states, tick })
+        Ok(Self {
+            keys,
+            states,
+            tick,
+            face_observations: false,
+        })
+    }
+
+    /// Declare conditioning by actual grain observations beside the port observations. The
+    /// supported affine domain is a raw face constant over the whole current fibre. Other face
+    /// preimages hold explicitly until their strips/unions have a retained carrier. No observation
+    /// or undeclared key face adds a constraint. Port-only models remain an explicit matched control.
+    pub fn with_face_observations(mut self) -> Self {
+        self.face_observations = true;
+        self
+    }
+
+    pub fn observes_faces(&self) -> bool {
+        self.face_observations
     }
 
     /// [definition; agent-inferred, October 9; the held-carry record §5e] **The memory's learned part
@@ -640,7 +754,16 @@ impl WorldModel {
                 *out += &format!("direction {}\n", row(direction));
             }
         };
-        let mut out = format!("world-model v1\ntick {}\nkeys {}\n", self.tick, self.states.len());
+        let mut out = format!(
+            "world-model v2\ntick {}\nkeys {}\nobservations {}\n",
+            self.tick,
+            self.states.len(),
+            if self.face_observations {
+                "grain-face"
+            } else {
+                "port-only"
+            }
+        );
         for state in &self.states {
             match state {
                 KeyState::Live(f) => {
@@ -657,12 +780,34 @@ impl WorldModel {
                         match reason {
                             HeldReason::Charts => "charts",
                             HeldReason::Arithmetic => "arithmetic",
+                            HeldReason::FacePreimage => "face-preimage",
                         }
                     );
                     fibre(&mut out, f);
                 }
                 KeyState::Incompatible { tick, annihilator } => {
                     out += &format!("incompatible {tick}\nannihilator {}\n", row(annihilator));
+                }
+                KeyState::FaceIncompatible {
+                    tick,
+                    predicted,
+                    observed,
+                } => {
+                    let integers = |values: &[num_bigint::BigInt]| {
+                        values
+                            .iter()
+                            .map(ToString::to_string)
+                            .collect::<Vec<_>>()
+                            .join(" ")
+                    };
+                    out += &format!(
+                        "face-incompatible {tick} {}\npredicted-cells {}\npredicted-phases {}\nobserved-cells {}\nobserved-phases {}\n",
+                        predicted.grain,
+                        integers(&predicted.relative_cells),
+                        integers(&predicted.phase_blocks),
+                        integers(&observed.relative_cells),
+                        integers(&observed.phase_blocks)
+                    );
                 }
             }
             out += "end\n";
@@ -683,7 +828,7 @@ impl WorldModel {
                 .collect()
         };
         let mut lines = text.lines();
-        if lines.next() != Some("world-model v1") {
+        if lines.next() != Some("world-model v2") {
             return Err(refuse());
         }
         let tick: u64 = lines
@@ -699,6 +844,11 @@ impl WorldModel {
         if count != keys.len() {
             return Err(refuse());
         }
+        let face_observations = match lines.next() {
+            Some("observations grain-face") => true,
+            Some("observations port-only") => false,
+            _ => return Err(refuse()),
+        };
         let mut states = Vec::with_capacity(count);
         for key in &keys {
             let head = lines.next().ok_or_else(refuse)?;
@@ -731,6 +881,7 @@ impl WorldModel {
                 let reason = match parts.next() {
                     Some("charts") => HeldReason::Charts,
                     Some("arithmetic") => HeldReason::Arithmetic,
+                    Some("face-preimage") => HeldReason::FacePreimage,
                     _ => return Err(refuse()),
                 };
                 KeyState::Held {
@@ -753,6 +904,52 @@ impl WorldModel {
                     tick: eliminated,
                     annihilator,
                 }
+            } else if let Some(rest) = head.strip_prefix("face-incompatible ") {
+                let mut parts = rest.split_whitespace();
+                let tick = parts
+                    .next()
+                    .and_then(|t| t.parse().ok())
+                    .ok_or_else(refuse)?;
+                let grain = parts
+                    .next()
+                    .and_then(|t| t.parse::<u64>().ok())
+                    .filter(|g| *g > 0)
+                    .ok_or_else(refuse)?;
+                if parts.next().is_some() || !face_observations {
+                    return Err(refuse());
+                }
+                let mut integers = |prefix: &str| -> Result<Vec<num_bigint::BigInt>, HnnError> {
+                    lines
+                        .next()
+                        .and_then(|line| line.strip_prefix(prefix))
+                        .ok_or_else(refuse)?
+                        .split_whitespace()
+                        .map(|v| v.parse().map_err(|_| refuse()))
+                        .collect()
+                };
+                let predicted = FaceObservation {
+                    grain,
+                    relative_cells: integers("predicted-cells")?,
+                    phase_blocks: integers("predicted-phases")?,
+                };
+                let observed = FaceObservation {
+                    grain,
+                    relative_cells: integers("observed-cells")?,
+                    phase_blocks: integers("observed-phases")?,
+                };
+                if predicted.relative_cells.len() != observed.relative_cells.len()
+                    || predicted.phase_blocks.len() != observed.phase_blocks.len()
+                    || predicted.phase_blocks.len() != predicted.relative_cells.len() + 1
+                    || predicted == observed
+                    || lines.next() != Some("end")
+                {
+                    return Err(refuse());
+                }
+                KeyState::FaceIncompatible {
+                    tick,
+                    predicted,
+                    observed,
+                }
             } else {
                 return Err(refuse());
             };
@@ -761,7 +958,12 @@ impl WorldModel {
         if lines.next().is_some() {
             return Err(refuse());
         }
-        Ok(Self { keys, states, tick })
+        Ok(Self {
+            keys,
+            states,
+            tick,
+            face_observations,
+        })
     }
 
     /// The declared keys.
@@ -781,7 +983,7 @@ impl WorldModel {
 
     /// **The memory's current bits** (the module header): every key state's and the reached tick's.
     pub fn current_bits(&self) -> u64 {
-        self.states.iter().map(KeyState::bits).sum::<u64>() + clock_bits(self.tick)
+        self.states.iter().map(KeyState::bits).sum::<u64>() + clock_bits(self.tick) + 1
     }
 
     /// **Predict a live key's returns** over a declared future incident word, one incident wave per
@@ -1030,7 +1232,16 @@ impl WorldModel {
         compared: &[bool],
         observer: &mut crate::hnn::word::action::PassageObserver<'_>,
     ) -> Result<KeyPassage<'w>, HnnError> {
-        self.coupled_at(model, start, self.tick, word, source_ring, phases, compared, observer)
+        self.coupled_at(
+            model,
+            start,
+            self.tick,
+            word,
+            source_ring,
+            phases,
+            compared,
+            observer,
+        )
     }
 
     /// The coupled passage from model state `start` at model clock `tick` (as
@@ -1094,7 +1305,7 @@ impl WorldModel {
     /// memory's tick advances in every case. It cannot fail: a key's own failure holds that key.
     /// Only the Resident calls it, with the encounter's executed steps in their order, so a replayed
     /// or misclocked receipt has no path in.
-    pub(crate) fn absorb(&mut self, step: &WaveJointStep) {
+    pub(crate) fn absorb(&mut self, step: &WaveJointStep, observations: &[&Face]) {
         let commit = self.tick;
         for (key, state) in self.keys.iter().zip(self.states.iter_mut()) {
             let KeyState::Live(fibre) = state else {
@@ -1108,7 +1319,13 @@ impl WorldModel {
                         .map_err(|_| HeldReason::Arithmetic)
                 });
             *state = match outcome {
-                Ok(Stepped::Live(next)) => KeyState::Live(next),
+                Ok(Stepped::Live(next)) => {
+                    if self.face_observations {
+                        condition_faces(key.face(), next, observations, commit.saturating_add(1))
+                    } else {
+                        KeyState::Live(next)
+                    }
+                }
                 Ok(Stepped::Incompatible(annihilator)) => KeyState::Incompatible {
                     tick: commit,
                     annihilator,
@@ -1241,4 +1458,74 @@ fn stepped(
         point,
         directions: basis(sigma, &carried)?,
     }))
+}
+
+#[cfg(test)]
+mod face_tests {
+    use super::*;
+    use crate::ratio::{integer, rat};
+    use crate::receiver::reception::ReceiverFace;
+
+    fn observed(logits: Vec<Rat>, grain: u64) -> Face {
+        Face::of_read(&ReceivingRead::of_logits(logits, grain), grain).unwrap()
+    }
+
+    #[test]
+    fn a_grain_observation_excludes_real_fibres_but_keeps_cell_crossings_and_lifted_phase() {
+        let face = |real, imaginary| observed(vec![Rat::zero(), Rat::zero(), real, imaginary], 2);
+        let baseline = face(rat(1, 8), rat(1, 8));
+        let within = face(rat(3, 8), rat(3, 8));
+        assert_ne!(baseline, within);
+        assert_eq!(baseline.observation(), within.observation());
+        assert_ne!(
+            baseline.observation(),
+            face(rat(1, 2), rat(1, 8)).observation()
+        );
+        assert_ne!(
+            baseline.observation(),
+            face(rat(1, 8), integer(1)).observation()
+        );
+        let raw = observed(vec![Rat::zero(), Rat::zero(), rat(1, 2), Rat::zero()], 1);
+        let shifted = observed(vec![rat(1, 2), Rat::zero(), integer(1), Rat::zero()], 1);
+        assert_ne!(raw.observation(), shifted.observation());
+    }
+
+    #[test]
+    fn unsupported_grain_preimages_hold_the_actual_fibre_instead_of_its_point_or_affine_hull() {
+        let key_face = KeyFace {
+            source: 0,
+            face: ReceiverFace::new(
+                ExactRatMatrix::zero(4, 0).unwrap(),
+                ExactRatMatrix::new(vec![
+                    vec![Rat::zero()],
+                    vec![Rat::zero()],
+                    vec![Rat::one()],
+                    vec![Rat::zero()],
+                ])
+                .unwrap(),
+                vec![Rat::zero(); 4],
+                vec![Rat::zero(); 4],
+            )
+            .unwrap(),
+        };
+        let fibre = StateFibre::whole(1);
+        let actual = observed(vec![Rat::zero(); 4], 1);
+        let held = condition_faces(Some(&key_face), fibre.clone(), &[&actual], 7);
+        assert_eq!(
+            held,
+            KeyState::Held {
+                fibre: fibre.clone(),
+                certified_tick: 7,
+                reason: HeldReason::FacePreimage
+            }
+        );
+        assert_eq!(
+            condition_faces(Some(&key_face), fibre.clone(), &[], 7),
+            KeyState::Live(fibre.clone())
+        );
+        assert_eq!(
+            condition_faces(None, fibre.clone(), &[&actual], 7),
+            KeyState::Live(fibre)
+        );
+    }
 }

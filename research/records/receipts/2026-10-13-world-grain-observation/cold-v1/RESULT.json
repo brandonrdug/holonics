@@ -1,0 +1,35 @@
+{
+  "base": "6bab30aeb9c3610dcb448de1cf1b2d3d4e10c27f",
+  "purpose": "one unchanged existing landed-material/WorldModel text cold-restore consumer at frozen World-v3; no whole generating cold or active-J/device grade",
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 180000,
+  "projection_upper_ns": 180000000000,
+  "projection_basis": "single newly affected serialization consumer, at most six admitted landing rounds; first one-to-three-minute read; original World-v1 compile/focused 72207241497ns and measured compiler peaks fit fourthreads8GiB",
+  "target": "<canonical>/.local/athena-continuation-01a130a8/contact-coordinates-v2/target",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "material_tangent_world",
+      "the_landed_material_survives_a_cold_restore",
+      "--",
+      "--exact",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ],
+  "parallel_extent": "Every crates/holonics-cuda compiler input is the committed6bab30ae baseline. Live CUDA candidate and its untracked source are EXCLUDED. No candidate GPU or whole-current-tree claim.",
+  "snapshot": "<canonical>/.local/athena-continuation-01a130a8/world-observation-v3/source",
+  "exit": 0,
+  "wall_ns": 27701256777,
+  "source_unchanged": true,
+  "peak_bytes": 3253796864,
+  "children_maxrss_KiB": 2904528,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "1c5326dd41420a94d13216b4bba44c6247b6347ada3277140a4271b2083e0ee6"
+}

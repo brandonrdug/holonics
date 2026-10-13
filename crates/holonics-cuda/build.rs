@@ -35,9 +35,10 @@ use std::process::Command;
 /// lowers its PTX for any newer card.
 const UNATTENDED_FLOOR: &str = "compute_75";
 
-const SOURCES: [&str; 4] = [
+const SOURCES: [&str; 5] = [
     "kernels/hnn.cu",
     "kernels/exact_integer.cuh",
+    "kernels/conditional_columns.cuh",
     "kernels/hnn_word.cuh",
     "kernels/tree.cu",
 ];

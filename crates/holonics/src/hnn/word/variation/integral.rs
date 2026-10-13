@@ -273,6 +273,102 @@ fn rebase_center_from_values(
     Ok(output)
 }
 
+/// Numerical coefficients exported by the actual admitted conditional tick owner.
+/// This is a realization operand, not a comparison Issuance or a source handle.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ConditionalColumnOperator {
+    recorded: Option<usize>,
+    phases: Vec<Option<usize>>,
+    operands: Operands,
+    input_shape: EndChange,
+    output_shape: EndChange,
+    signed: ExactRatMatrix,
+    absolute: ExactRatMatrix,
+}
+
+impl ConditionalColumnOperator {
+    pub fn signed(&self) -> &ExactRatMatrix { &self.signed }
+    pub fn absolute(&self) -> &ExactRatMatrix { &self.absolute }
+    pub fn recorded_ring(&self) -> Option<usize> { self.recorded }
+    pub fn input_shape(&self) -> &EndChange { &self.input_shape }
+    pub fn output_shape(&self) -> &EndChange { &self.output_shape }
+    pub fn same_point(&self, other: &Self) -> bool { self == other }
+
+    pub fn stored_bits(&self) -> Result<u64, HnnError> {
+        let mut bits = [matrix_bits(&self.signed)?, matrix_bits(&self.absolute)?,
+            operand_bits(&self.operands)?, shape_bits(&self.input_shape)?,
+            shape_bits(&self.output_shape)?].into_iter().try_fold(0u64, |n, x|
+                n.checked_add(x).ok_or(HnnError::CountOverflow))?;
+        add_bits(&mut bits, u64::try_from(self.phases.len()).map_err(|_| HnnError::CountOverflow)?)?;
+        for phase in self.phases.iter().flatten().chain(self.recorded.iter()) {
+            add_bits(&mut bits, u64::from(usize::BITS-phase.leading_zeros()))?;
+        }
+        Ok(bits)
+    }
+}
+
+/// The full native panel at ONE executed tick, minted after coefficient/phase/shape
+/// admission. Each parameter retains its own positive center/radius meshes and envelope.
+/// Forcing is freshly read from that tick's actual material coordinate and primal transit.
+pub struct ConditionalColumnTick<'a> {
+    operator: ConditionalColumnOperator,
+    clock: usize,
+    directions: &'a [ContactCoordinate],
+    columns: &'a [IntegralEndChange],
+    compiled: &'a CompiledTick,
+    centers: Vec<Vec<Rat>>,
+    radii: Vec<Vec<Rat>>,
+    center_meshes: Vec<Vec<Rat>>,
+    radius_meshes: Vec<Vec<Rat>>,
+    envelopes: Vec<Vec<Rat>>,
+    forcing: &'a [Vec<Rat>],
+    raw_basis_units: &'a [Rat],
+}
+
+impl ConditionalColumnTick<'_> {
+    pub fn operator(&self) -> &ConditionalColumnOperator { &self.operator }
+    pub fn clock(&self) -> usize { self.clock }
+    pub fn directions(&self) -> &[ContactCoordinate] { self.directions }
+    pub fn centers(&self) -> &[Vec<Rat>] { &self.centers }
+    pub fn radii(&self) -> &[Vec<Rat>] { &self.radii }
+    pub fn center_meshes(&self) -> &[Vec<Rat>] { &self.center_meshes }
+    pub fn radius_meshes(&self) -> &[Vec<Rat>] { &self.radius_meshes }
+    pub fn envelopes(&self) -> &[Vec<Rat>] { &self.envelopes }
+    pub fn forcing(&self) -> &[Vec<Rat>] { self.forcing }
+    pub fn raw_basis_units(&self) -> &[Rat] { self.raw_basis_units }
+
+    /// The existing host law on these SAME actual operands, for explicit matched
+    /// reference/control execution. Device refusal never invokes this implicitly.
+    pub fn reference_image(&self) -> Result<ConditionalColumnImage, HnnError> {
+        let images = self.columns.iter().zip(self.forcing).map(|(column, forcing)| {
+            self.compiled.apply(column, &IntegralVector::from_exact(forcing)).map(|x| x.0)
+        }).collect::<Result<Vec<_>, _>>()?;
+        Ok(ConditionalColumnImage {
+            centers: images.iter().map(|x| x.coordinates.decode()).collect(),
+            radii: images.iter().map(IntegralEndChange::decoded_radius).collect(),
+        })
+    }
+}
+
+/// Numerical successor of a complete panel. Native shape, mesh, immutable recording
+/// directions, envelope and publication remain checked by the native importing owner.
+pub struct ConditionalColumnImage {
+    pub centers: Vec<Vec<Rat>>,
+    pub radii: Vec<Vec<Rat>>,
+}
+
+/// A realization of the SAME admitted finite conditional law, not a policy selector.
+/// Implementations must return `Q(T center+b)` and `ceil(|T| radius+defect)` using
+/// each supplied column's own meshes, or refuse. No backend fallback is performed.
+pub trait ConditionalColumnRealization {
+    fn advance(&mut self, tick: &ConditionalColumnTick<'_>) -> Result<ConditionalColumnImage, HnnError>;
+    /// Additional present backend/stamp/carrier buffers and staging, charged beside
+    /// the native exported packet and decoded panel. No workspace is zero-cost.
+    fn additional_bits(&self) -> Result<u64, HnnError>;
+    /// An unacknowledged device/native boundary must never be reused as a valid future.
+    fn invalidate(&mut self);
+}
+
 /// The exact homogeneous image compiled from the actual native basis at one executed tick. Its
 /// stamp contains the exact immutable actual operands, native pump phases, input/output shape,
 /// and immutable recording termination. Only one point is held by `ContactColumns`.
@@ -287,6 +383,17 @@ struct CompiledTick {
 }
 
 impl CompiledTick {
+    fn export_operator(&self) -> Result<ConditionalColumnOperator, HnnError> {
+        let absolute = self.absolute_map.as_ref().ok_or(HnnError::Unadmitted {
+            reason: "a conditional realization consumes an already declared finite error future",
+        })?;
+        Ok(ConditionalColumnOperator {
+            recorded: self.recorded, phases: self.phases.clone(),
+            operands: self.operands.clone(), input_shape: self.input_shape.clone(),
+            output_shape: self.shape.clone(), signed: ExactRatMatrix::new(self.map.to_rows())?,
+            absolute: ExactRatMatrix::new(absolute.to_rows())?,
+        })
+    }
     fn matches(
         &self,
         ops: &Operands,
@@ -540,6 +647,98 @@ impl TickOperatorCache {
         self.transient_bits_peak
             .set(self.transient_bits_peak.get().max(transient_bits));
         Ok(image)
+    }
+
+    pub(super) fn apply_realized_panel(
+        &self,
+        ops: &Operands,
+        tick: &ExecutedTick<'_>,
+        template: &EndChange,
+        directions: &[ContactCoordinate],
+        columns: &[IntegralEndChange],
+        forcing: &[Vec<Rat>],
+        raw_basis_units: &[Rat],
+        realization: &mut dyn ConditionalColumnRealization,
+    ) -> Result<Vec<IntegralEndChange>, HnnError> {
+        let dimension = values(template).count();
+        if columns.is_empty() || columns.len() != directions.len() || forcing.len() != columns.len()
+            || raw_basis_units.len() != columns.len() || raw_basis_units.iter().any(|x| !x.is_positive())
+            || forcing.iter().any(|b| b.len() != dimension)
+            || columns.iter().any(|c| !same_shape(&c.shape, template)
+                || c.coordinates.dimension() != dimension || !c.has_radius()
+                || c.radius.as_ref().is_none_or(|r| r.dimension() != dimension)
+                || c.center_mesh.as_ref().is_none_or(|q| q.dimension() != dimension)
+                || c.radius_mesh.as_ref().is_none_or(|q| q.dimension() != dimension)
+                || c.envelope.as_ref().is_none_or(|q| q.dimension() != dimension))
+        {
+            return refuse("a realized conditional panel keeps every native parameter, finite policy and full input frame");
+        }
+        let mut held = self.point.borrow_mut();
+        if !held.as_ref().is_some_and(|point| point.matches(ops, tick, template, true)) {
+            let point = CompiledTick::compile(ops, tick, template, true)?;
+            self.basis_evaluations.set(self.basis_evaluations.get().checked_add(dimension)
+                .ok_or(HnnError::CountOverflow)?);
+            *held = Some(point);
+            self.transient_bits_peak.set(0);
+        }
+        let point = held.as_ref().expect("compiled above");
+        // Export is consumed here only after the SAME existing native matches admission.
+        let request = ConditionalColumnTick {
+            operator: point.export_operator()?, clock: tick.clock, directions, columns,
+            compiled: point,
+            centers: columns.iter().map(|x| x.coordinates.decode()).collect(),
+            radii: columns.iter().map(IntegralEndChange::decoded_radius).collect(),
+            center_meshes: columns.iter().map(|x| x.center_mesh.as_ref().expect("checked").decode()).collect(),
+            radius_meshes: columns.iter().map(|x| x.radius_mesh.as_ref().expect("checked").decode()).collect(),
+            envelopes: columns.iter().map(|x| x.envelope.as_ref().expect("checked").decode()).collect(),
+            forcing,
+            raw_basis_units,
+        };
+        let mut temporary_bits = request.operator.stored_bits()?;
+        for rows in [&request.centers, &request.radii, &request.center_meshes,
+            &request.radius_meshes, &request.envelopes] {
+            for row in rows {
+                add_bits(&mut temporary_bits, rat_slice_bits(row)?)?;
+            }
+        }
+        for row in forcing { add_bits(&mut temporary_bits, rat_slice_bits(row)?)?; }
+        add_bits(&mut temporary_bits, rat_slice_bits(raw_basis_units)?)?;
+        for column in columns { add_bits(&mut temporary_bits, column.stored_bits()?)?; }
+        let image = realization.advance(&request)?;
+        add_bits(&mut temporary_bits, realization.additional_bits()?)?;
+        if image.centers.len() != columns.len() || image.radii.len() != columns.len() {
+            return refuse("a realized conditional successor contains the complete native parameter population");
+        }
+        let mut output = Vec::with_capacity(columns.len());
+        for (j, (center, radius)) in image.centers.iter().zip(&image.radii).enumerate() {
+            if center.len() != dimension || radius.len() != dimension
+                || center.iter().zip(&request.center_meshes[j]).any(|(x,q)| !(x/q).is_integer())
+                || radius.iter().zip(&request.radius_meshes[j]).zip(&request.envelopes[j])
+                    .any(|((e,q),bound)| e.is_negative() || !(e/q).is_integer() || e > bound)
+            {
+                return refuse("a realized finite successor preserves its exact meshes, nonnegative radius and declared envelope");
+            }
+            add_bits(&mut temporary_bits, rat_slice_bits(center)?)?;
+            add_bits(&mut temporary_bits, rat_slice_bits(radius)?)?;
+            let mut next = IntegralEndChange::from_result(&point.shape, IntegralVector::from_exact(center))?;
+            next.radius = Some(IntegralVector::from_exact(radius));
+            next.center_mesh = columns[j].center_mesh.clone();
+            next.radius_mesh = columns[j].radius_mesh.clone();
+            next.envelope = columns[j].envelope.clone();
+            if let Some(ring) = tick.recorded {
+                let center = next.decode();
+                let error = rebase_center_from_values(&point.shape, radius)?;
+                if center.resonators.get(ring).is_none_or(|r| r.iter().flatten().flatten().any(|x| !x.is_zero()))
+                    || error.resonators.get(ring).is_none_or(|r| r.iter().flatten().flatten().any(|x| !x.is_zero()))
+                {
+                    return refuse("a realized conditional panel keeps the immutable recording material direction and radius exactly zero");
+                }
+            }
+            add_bits(&mut temporary_bits, next.stored_bits()?)?;
+            output.push(next);
+        }
+        self.transient_bits_peak.set(self.transient_bits_peak.get().max(temporary_bits));
+        Ok(output)
     }
 
     pub(super) fn stored_bits(&self) -> Result<u64, HnnError> {

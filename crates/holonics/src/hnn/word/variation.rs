@@ -33,6 +33,8 @@ use integral::{IntegralEndChange, TickOperatorCache};
 
 pub mod gain;
 mod integral;
+pub use integral::{ConditionalColumnImage, ConditionalColumnOperator, ConditionalColumnRealization,
+    ConditionalColumnTick};
 mod rebase;
 pub mod region;
 pub mod ring;
@@ -1059,6 +1061,32 @@ impl HeldContactVariation {
         })
     }
 
+    pub(crate) fn run_recorded_tick_only_realized(
+        &self, word: &mut Word<'_>, ticks: usize, opened: &[EndChange],
+        input: Option<(&crate::hnn::wave::MatchedWave, usize)>,
+        realization: &mut dyn ConditionalColumnRealization,
+    ) -> Result<Self, HnnError> {
+        let end = input.map(|(wave, from)| {
+            let end = from.checked_add(ticks).ok_or(HnnError::CountOverflow)?;
+            if end > wave.samples().len() || word.recording.is_none() {
+                return refuse("a realized blind passage consumes its actual bound pressure extent");
+            }
+            Ok(end)
+        }).transpose()?;
+        if input.is_none() { word.declare_recorded_free_termination()?; }
+        self.run_live_with_column_realization_work(word, ticks, opened, |_| false,
+            |_, _| Ok(0), |word, hook| {
+                if let Some((wave, from)) = input {
+                    for sample in from..end.expect("checked supplied span") {
+                        word.receive_recorded_with(wave, sample, Some(&mut *hook))?;
+                    }
+                } else {
+                    for _ in 0..ticks { word.receive_recorded_free_with(Some(&mut *hook))?; }
+                }
+                Ok(())
+            }, Some(realization))
+    }
+
     /// The same column law with the producing Word's own executor. A recorded consumer stages
     /// each actual pressure and calls its pressure-aware tick hook here; no pressure is synthesized
     /// by this owner. The executor must finish exactly the predeclared full ticks.
@@ -1143,13 +1171,30 @@ impl HeldContactVariation {
         word: &mut Word<'_>,
         ticks: usize,
         opened: &[EndChange],
-        mut needs_columns: impl FnMut(&ExecutedTick<'_>) -> bool,
-        mut observe: impl FnMut(
+        needs_columns: impl FnMut(&ExecutedTick<'_>) -> bool,
+        observe: impl FnMut(
             &ExecutedTick<'_>,
             Option<&[IntegralEndChange]>,
         ) -> Result<usize, HnnError>,
         execute: impl FnOnce(&mut Word<'_>, &mut TickHook<'_>) -> Result<(), HnnError>,
     ) -> Result<Self, HnnError> {
+        self.run_live_with_column_realization_work(word, ticks, opened, needs_columns, observe,
+            execute, None)
+    }
+
+    fn run_live_with_column_realization_work(
+        &self,
+        word: &mut Word<'_>,
+        ticks: usize,
+        opened: &[EndChange],
+        mut needs_columns: impl FnMut(&ExecutedTick<'_>) -> bool,
+        mut observe: impl FnMut(&ExecutedTick<'_>, Option<&[IntegralEndChange]>) -> Result<usize, HnnError>,
+        execute: impl FnOnce(&mut Word<'_>, &mut TickHook<'_>) -> Result<(), HnnError>,
+        mut realization: Option<&mut dyn ConditionalColumnRealization>,
+    ) -> Result<Self, HnnError> {
+        if realization.is_some() && self.finite_error_future.is_none() {
+            return refuse("a realized finite panel requires the already admitted native finite error future");
+        }
         if opened.len() != self.columns.directions().len() {
             return refuse(
                 "the contact column transport preserves its complete parameter population",
@@ -1202,6 +1247,7 @@ impl HeldContactVariation {
         };
         let mut executed = 0usize;
         let mut basis_count = 0usize;
+        let completed = (|| {
         execute(word, &mut |tick| {
             if tick.index != executed
                 || tick.clock != self.reading.next_tick + executed
@@ -1223,7 +1269,13 @@ impl HeldContactVariation {
                     "the admitted observer and contact column work exceeds its fixed column-tick budget",
                 );
             }
-            next.columns.advance(&law, tick)?;
+            match realization.as_deref_mut() {
+                Some(realization) => next.columns.advance_panel(|directions, columns|
+                    law.transport_realized_panel(tick, directions, columns,
+                        &self.finite_error_future.as_ref().expect("realization preflight").raw_basis_units,
+                        realization))?,
+                None => next.columns.advance(&law, tick)?,
+            }
             executed += 1;
             let current_basis_count = law.operator.basis_evaluations();
             let basis_delta = current_basis_count
@@ -1246,6 +1298,11 @@ impl HeldContactVariation {
             next.read_bits()?;
         }
         Ok(next)
+        })();
+        if completed.is_err() {
+            if let Some(realization) = realization { realization.invalidate(); }
+        }
+        completed
     }
 }
 
@@ -1316,6 +1373,25 @@ struct ContactColumns<'a> {
     /// The same executed solves and junction weights, with transient splits read as identity.
     operands: Operands,
     operator: TickOperatorCache,
+}
+
+impl ContactColumns<'_> {
+    fn transport_realized_panel(
+        &self, tick: &ExecutedTick<'_>, directions: &[ContactCoordinate],
+        columns: &[IntegralEndChange], raw_basis_units: &[Rat],
+        realization: &mut dyn ConditionalColumnRealization,
+    ) -> Result<Vec<IntegralEndChange>, HnnError> {
+        let mut actual_input = EndChange::rest(self.field, &self.operands);
+        actual_input.resonator_phases = self.operands.resonators().iter().map(|r|
+            r.as_ref().map(|r| r.phase_at(tick.clock.saturating_sub(1)))).collect();
+        let forcing = directions.iter().map(|coordinate| {
+            let forms = coordinate_forms(self.field, self.theta, coordinate)?;
+            let b = tick.contact_forcing_on(&self.operands, &actual_input, coordinate.contact, &forms)?;
+            Ok(values(&b).cloned().collect::<Vec<_>>())
+        }).collect::<Result<Vec<_>, HnnError>>()?;
+        self.operator.apply_realized_panel(&self.operands, tick, &actual_input, directions,
+            columns, &forcing, raw_basis_units, realization)
+    }
 }
 
 impl ColumnLaw<ExecutedTick<'_>> for ContactColumns<'_> {

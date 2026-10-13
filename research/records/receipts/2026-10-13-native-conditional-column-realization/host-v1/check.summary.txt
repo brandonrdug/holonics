@@ -1,0 +1,7 @@
+Structural excerpt; full fixture covectors/candidate rows retained in private custody.
+Original SHA256 1e2c46b12841284791442c3377a0caf7a58e3c58fa961b646d1d64b701e3604a
+stage ["cargo", "test", "--offline", "-p", "holonics", "--lib", "realized_panel_is_consumed_by_the_native_comparison_publication_and_next_free_word", "--", "--nocapture", "--test-threads=1"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 42.02s
+running 1 test
+test hnn::word::variation::integral::tests::realized_panel_is_consumed_by_the_native_comparison_publication_and_next_free_word ... unit certificate begin elapsed_ms=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1486 filtered out; finished in 0.70s

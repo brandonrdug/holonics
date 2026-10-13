@@ -132,6 +132,7 @@
 #![deny(clippy::float_arithmetic)]
 
 pub mod card;
+pub mod conditional_columns;
 mod carry;
 mod dyadic;
 mod execute;

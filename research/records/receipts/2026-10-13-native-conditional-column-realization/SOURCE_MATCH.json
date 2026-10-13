@@ -1,0 +1,11 @@
+{
+  "combined_v1": "compiler-only test import failure, preserved",
+  "combined_v2": "only CUDA native_tests ConstitutionRead import/linewrap change at that snapshot; later ack-v3 changes exactly physical/contact.rs and integral/tests.rs",
+  "docs_v1": "exact SAME411 map; only harness concurrency changes; source unchanged",
+  "passing_groups": "combined-v2 CUDA10 (3CPU/7ACTUALGPU), host1, face2, World13, workspace/all-target check and guard-lints; docs-v1 all77",
+  "gate": "completed by source-matched partitions; combined-v2 OVERALL status remains FAILED; no numerical replay or cap increase",
+  "world_cold": "earlier landed-material/model-text consumer at unchanged World-v3 is separate; no broad generating/active-J cold",
+  "host_v1": "earlier native reference panel consumer, unrelabeled for later interface additions",
+  "ack_v3": "source411 unchanged: exact two host-file delta; focused consumer1 and fresh workspace/all-target check/lints77docs PASS. Final public VERIFIED_SOURCE is exactly ack-v3/CONFIG.source. No duplicate unchanged CUDA/World numerical suite.",
+  "inherited_groups": "CUDA10/face2/World13 remain their actual combined-v2 scopes; CUDA eight files and World seven files byte-identical, late physical Some(realization) acknowledgement correction checked by native reference-realization consumer; no new direct GPU late-refusal injection claim"
+}

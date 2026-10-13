@@ -1,0 +1,102 @@
+{
+  "host-v1/CONFIG.json": {
+    "sha256": "678b4513071330ca3cb7942cbad79d39d097523dbba3700102c56376d08b0750",
+    "bytes": 49694,
+    "private_custody": "conditional-host-v1/CONFIG.json"
+  },
+  "host-v1/RESULT.json": {
+    "sha256": "b67d048b946a4ee09dbe1862e60451f8be387cb6d1b96636c98c528f535c8f22",
+    "bytes": 1860,
+    "private_custody": "conditional-host-v1/RESULT.json"
+  },
+  "host-v1/run.py": {
+    "sha256": "e50f465c0935cfcb141d4f86471b86477ba81d5dde1e6bb8fce1e7af7c739b67",
+    "bytes": 1919,
+    "private_custody": "conditional-host-v1/run.py"
+  },
+  "host-v1/check.summary.txt": {
+    "sha256": "1e2c46b12841284791442c3377a0caf7a58e3c58fa961b646d1d64b701e3604a",
+    "bytes": 7201,
+    "private_custody": "conditional-host-v1/check.log"
+  },
+  "combined-v1/CONFIG.json": {
+    "sha256": "e690d36464078a248c405bffd29901d6c9bc93320ed01ccd4f832733b9f4bc64",
+    "bytes": 50694,
+    "private_custody": "conditional-combined-v1/CONFIG.json"
+  },
+  "combined-v1/RESULT.json": {
+    "sha256": "d844ce5a6a86e14f5544c18dd6706402f5b94cba05fab71ad5892b6ee74ea473",
+    "bytes": 2200,
+    "private_custody": "conditional-combined-v1/RESULT.json"
+  },
+  "combined-v1/run.py": {
+    "sha256": "73d022fd13d05eaba7e014c4f3abbace99216772c43f9d73caec8f50d10461b2",
+    "bytes": 1923,
+    "private_custody": "conditional-combined-v1/run.py"
+  },
+  "combined-v1/check.summary.txt": {
+    "sha256": "d1b5a5d57a917c41c46f7353a60b7df465406ee1f89bc6473c0ce58013e67a02",
+    "bytes": 11661,
+    "private_custody": "conditional-combined-v1/check.log"
+  },
+  "combined-v2/CONFIG.json": {
+    "sha256": "a6d9f0ee341c484c66be140c92d282f1499e4d800994139b917d8e41d499c7e9",
+    "bytes": 50972,
+    "private_custody": "conditional-combined-v2/CONFIG.json"
+  },
+  "combined-v2/RESULT.json": {
+    "sha256": "94d522f6e5df1f46cb639f8b1f291bb49ecfb920525a42f75cb568e5935f49f7",
+    "bytes": 2477,
+    "private_custody": "conditional-combined-v2/RESULT.json"
+  },
+  "combined-v2/run.py": {
+    "sha256": "0e3f10a187a6769b75fb2ba2892d54a1cc4e2239c8b299a185a9ab0035b409a9",
+    "bytes": 1923,
+    "private_custody": "conditional-combined-v2/run.py"
+  },
+  "combined-v2/check.summary.txt": {
+    "sha256": "f96a1a6d6eaf21e2a0a2f14b652fd75ef05054685ad1ce04f3ccd87d222a9fb1",
+    "bytes": 1517951,
+    "private_custody": "conditional-combined-v2/check.log"
+  },
+  "docs-v1/CONFIG.json": {
+    "sha256": "010d831e701264c3be40d942876ecd0ffbf07f07610403c6c3d7fee0d51414b4",
+    "bytes": 50380,
+    "private_custody": "conditional-docs-v1/CONFIG.json"
+  },
+  "docs-v1/RESULT.json": {
+    "sha256": "b181cbfb45d535668f04e9ad9c4cab0da9eaddc91e578a378b194c1e2a36e8f8",
+    "bytes": 1882,
+    "private_custody": "conditional-docs-v1/RESULT.json"
+  },
+  "docs-v1/run.py": {
+    "sha256": "261f656dc2b846ac14b37976671aff3a295e16fede3e20d6bcf2bd2432a50c14",
+    "bytes": 1933,
+    "private_custody": "conditional-docs-v1/run.py"
+  },
+  "docs-v1/check.summary.txt": {
+    "sha256": "db7ee71b3c622bd69e6043e8206a8b70c8b312242540c249cb0bce6e76393a05",
+    "bytes": 13852,
+    "private_custody": "conditional-docs-v1/check.log"
+  },
+  "ack-v3/CONFIG.json": {
+    "sha256": "090ba8802828bfd857fa31d6f4574a77ee9b4798b9cde46dd62afadbf8347caa",
+    "bytes": 50574,
+    "private_custody": "conditional-ack-v3/CONFIG.json"
+  },
+  "ack-v3/RESULT.json": {
+    "sha256": "b30b7d31eaead29cf62ec9971f4afe778d82fbb8c086d2479530ef33a4a87c8e",
+    "bytes": 2079,
+    "private_custody": "conditional-ack-v3/RESULT.json"
+  },
+  "ack-v3/run.py": {
+    "sha256": "85a77589068a0f0940b76e86630368d7c5d0910707fee29e2218d45611e13ddb",
+    "bytes": 1940,
+    "private_custody": "conditional-ack-v3/run.py"
+  },
+  "ack-v3/check.summary.txt": {
+    "sha256": "a83ce630b0b32697fbd28d24166538c96e613103f14e36d7f869d9d010289d78",
+    "bytes": 1467249,
+    "private_custody": "conditional-ack-v3/check.log"
+  }
+}

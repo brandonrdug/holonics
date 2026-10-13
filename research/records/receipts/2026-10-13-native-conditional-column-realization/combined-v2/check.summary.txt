@@ -1,0 +1,52 @@
+Structural stage/test excerpt; fixture numeric/candidate rows and compiler stack traces kept in private custody.
+Original SHA256 f96a1a6d6eaf21e2a0a2f14b652fd75ef05054685ad1ce04f3ccd87d222a9fb1
+stage ["cargo", "test", "--offline", "-p", "holonics-cuda", "--lib", "hnn::conditional_columns", "--", "--include-ignored", "--nocapture", "--test-threads=1"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.32s
+running 10 tests
+test hnn::conditional_columns::native_tests::gpu_actual_native_panel_reaches_comparison_publication_and_free_continuation ...
+test hnn::conditional_columns::tests::actual_recording_mesh_cancels_raw_width_before_row_selection ... ok
+test hnn::conditional_columns::tests::gpu_distinct_center_radius_meshes_preserve_the_native_quotients ... ok
+test hnn::conditional_columns::tests::gpu_negative_half_ties_and_actual_absolute_map_match ... ok
+test hnn::conditional_columns::tests::gpu_recording_operator_matches_native_mesh_law_and_cold_panel ... ok
+test hnn::conditional_columns::tests::gpu_refusal_is_whole_panel_atomic_and_stale_operator_is_held ... ok
+test hnn::conditional_columns::tests::gpu_uncertain_commit_is_unavailable_until_explicit_numeric_restore ... ok
+test hnn::conditional_columns::tests::gpu_wide_product_and_bounded_product_keep_cancellation_exact ... ok
+test hnn::conditional_columns::tests::nonpositive_mesh_and_out_of_carrier_coefficients_refuse ... ok
+test hnn::conditional_columns::tests::row_charts_keep_unrelated_denominators_separate ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 45 filtered out; finished in 3.63s
+stage ["cargo", "test", "--offline", "-p", "holonics", "--lib", "realized_panel_is_consumed_by_the_native_comparison_publication_and_next_free_word", "--", "--nocapture", "--test-threads=1"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 41.46s
+running 1 test
+test hnn::word::variation::integral::tests::realized_panel_is_consumed_by_the_native_comparison_publication_and_next_free_word ... unit certificate begin elapsed_ms=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1486 filtered out; finished in 0.67s
+stage ["cargo", "test", "--offline", "-p", "holonics", "--lib", "face_tests", "--", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+running 2 tests
+test hnn::physical::action::model::face_tests::unsupported_grain_preimages_hold_the_actual_fibre_instead_of_its_point_or_affine_hull ... ok
+test hnn::physical::action::model::face_tests::a_grain_observation_excludes_real_fibres_but_keeps_cell_crossings_and_lifted_phase ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1485 filtered out; finished in 0.00s
+stage ["cargo", "test", "--offline", "-p", "holonics", "--test", "world_model", "--", "--test-threads=4"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.03s
+running 13 tests
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.67s
+stage ["bash", "tools/gate.sh"]
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.18s
+gate check: ok (17236 ms)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 25.94s
+gate guard-lints: ok (26068 ms)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.58s
+running 77 tests
+error: the compiler unexpectedly panicked. this is a bug.
+error: the compiler unexpectedly panicked. this is a bug.
+error: the compiler unexpectedly panicked. this is a bug.
+failed to create helper thread: Os { code: 11, kind: WouldBlock, message: "Resource temporarily unavailable" }
+error: the compiler unexpectedly panicked. this is a bug.
+error: the compiler unexpectedly panicked. this is a bug.
+failed to create helper thread: Os { code: 11, kind: WouldBlock, message: "Resource temporarily unavailable" }
+error: the compiler unexpectedly panicked. this is a bug.
+failed to spawn work thread: Os { code: 11, kind: WouldBlock, message: "Resource temporarily unavailable" }
+error: the compiler unexpectedly panicked. this is a bug.
+error: the compiler unexpectedly panicked. this is a bug.
+test result: FAILED. 70 passed; 7 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+error: doctest failed, to rerun pass `-p holonics --doc`
+gate guard-doctests: FAILED (26302 ms)

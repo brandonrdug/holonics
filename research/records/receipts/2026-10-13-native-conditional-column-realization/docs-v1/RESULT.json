@@ -1,0 +1,36 @@
+{
+  "base": "6bab30aeb9c3610dcb448de1cf1b2d3d4e10c27f",
+  "purpose": "close ONLY unchanged combined Gate doctests with explicitly four test threads after prior runtime helper-thread resource refusal; no numerical tests replay",
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 60000,
+  "projection_upper_ns": 60000000000,
+  "projection_basis": "prior failed Gate doc stage26302ms dominated unchanged library compilation; fixed60s accommodates four-way doc partition and postflight; same8GiB and TasksMax128, no source/compiler/limit upgrade",
+  "target": "<canonical>/.local/athena-continuation-01a130a8/contact-coordinates-v2/target",
+  "commands": [
+    [
+      "env",
+      "RUSTC_BOOTSTRAP=1",
+      "RUST_TEST_THREADS=4",
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--doc",
+      "--",
+      "--test-threads=4"
+    ]
+  ],
+  "parallel_extent": "All411 current compiler inputs are frozen together; no committed CUDA substitution. One serialized native lane, fourthreads/8GiB; all GPU ignored tests explicitly included.",
+  "parent_extent": "combined-v2 numerical10CUDA+host1+face2+World13 and workspace/lints PASS; overall FAILED due7rustc helper-thread creation failures in77doc stage",
+  "changes": "harness only: RUST_TEST_THREADS=4 and explicit --test-threads=4, exactly matching declared thread budget; all411 compiler inputs unchanged",
+  "snapshot": "<canonical>/.local/athena-continuation-01a130a8/conditional-combined-v2/source",
+  "exit": 0,
+  "wall_ns": 2242932903,
+  "source_unchanged": true,
+  "peak_bytes": 1176768512,
+  "children_maxrss_KiB": 839728,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "db7ee71b3c622bd69e6043e8206a8b70c8b312242540c249cb0bce6e76393a05"
+}

@@ -17,6 +17,20 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October 13 observed World consequences.** The optional actual-face consumer now binds each
+observation to its producing post-step crossing, after exact port restriction and before subsequent
+motion. A constant raw face over the entire affine fibre can keep or exclude a discrete key; a
+mixed-cell preimage holds explicitly rather than becoming an affine hull or chosen state. The
+next admitted coupled-key probe consumes the surviving family through the existing counted
+partition/release law. Frozen v1 passes its two new face laws and all twelve World-model checks,
+including an actual observation changing the next `Ask` to `Hold` and current-model restore.
+The strengthened same-passage port-only foil control, fresh guards and required Gate pass at
+frozen v3: thirteen World-model checks, two face laws, workspace/lints and all 77 doctests, with
+the separate CUDA candidate excluded. Independent review/sealing and amortized work remain
+separate. General plural grain covers, partial material teaching, recorded
+World composition, useful release and generating cold continuation are not established by this
+[record](research/records/2026-10-13_ACTUAL_WORLD_GRAIN_OBSERVATIONS_CONDITION_THE_NEXT_COUPLED_PROBE.md).
+
 **October 13 shared contact decoder and continuing response.** The actual contact codec now
 splits in the existing wave coordinates `(zeta/h,u/(hG),w/G)`, preserving signed solved-output
 feedback through native cuts/source/material publication. A new prospective canonical response
@@ -742,3 +756,5 @@ physical/canonical/recording carries; TOTAL is 17578356778 ns. Error boxes are n
 responses, no comparison occurs in that profile, and no sustained-learning claim follows. The scope is RecordedConditional executed-gradient selection,
 not a new finite-ray theorem, indefinite capacity or useful output. See
 [the consuming record](research/records/2026-10-13_THE_CONTACT_RETURN_CARRIES_AN_ERROR_FIBRE_AND_READS_ITS_ACTUAL_JOINT_ACTION.md).
+
+October13 native conditional realization: the actual finite HeldContactVariation panel is now exported only after native cache admission and imported through the same live station/current+carried/cut/joint material/publication owner. Combined-v2 executes10 CUDA controls including7 actual GPU checks and the heterogeneous-unit native consumer, plus host1/face2/World13 and workspace/lints. A source-identical four-thread doc partition closes all77 after the original worker-thread resource failure; failed statuses remain. The GPU image equals the old native finite image at every actual tick, real R moves, and post-R free readings/J/E agree. Review's late native acknowledgement gap is corrected in ack-v3: valid-image late publisher refusals preserve Resident and invalidate the backend, successful blind publication acknowledges it; focused consumer and fresh workspace/lints77docs PASS. Final correction/evidence review and Git seal remain pending; final manifest/index is refreshed after a temporary terminal transport interruption. Inclusive matched cost is separate; no throughput/default finite/whole-primal-on-device/useful-output or active-J cold grade. See [the consuming record](research/records/2026-10-13_THE_NATIVE_CONDITIONAL_COLUMN_OWNER_CONSUMES_ITS_DEVICE_REALIZATION.md).

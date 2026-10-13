@@ -1,0 +1,71 @@
+{
+  "base": "6bab30aeb9c3610dcb448de1cf1b2d3d4e10c27f",
+  "purpose": "combined LIVE native/device finite panel, per-column units/separate meshes, uncertain-commit unavailability, actual source-bound pressure/current-carried/cut/publication/later free read parity; affected World foil + required combined Gate; no throughput/adoption claim",
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 240000,
+  "projection_upper_ns": 240000000000,
+  "projection_basis": "host-v1 42811566020 + CUDA-v2 28667895462 + World-v3/Gate147391180870 =218870642352ns, new initial240s with postflight margin, fourthreads8GiB from measured compiler peaks; no failed-deadline raise",
+  "target": "<canonical>/.local/athena-continuation-01a130a8/contact-coordinates-v2/target",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics-cuda",
+      "--lib",
+      "hnn::conditional_columns",
+      "--",
+      "--include-ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "realized_panel_is_consumed_by_the_native_comparison_publication_and_next_free_word",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "face_tests",
+      "--",
+      "--test-threads=4"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "world_model",
+      "--",
+      "--test-threads=4"
+    ],
+    [
+      "bash",
+      "tools/gate.sh"
+    ]
+  ],
+  "parallel_extent": "All411 current compiler inputs are frozen together; no committed CUDA substitution. One serialized native lane, fourthreads/8GiB; all GPU ignored tests explicitly included.",
+  "exit": 101,
+  "wall_ns": 24116229665,
+  "source_unchanged": true,
+  "peak_bytes": 3196776448,
+  "children_maxrss_KiB": 2923664,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "d1b5a5d57a917c41c46f7353a60b7df465406ee1f89bc6473c0ce58013e67a02"
+}

@@ -602,6 +602,35 @@ impl HeldContactVariation {
         })
     }
 
+    /// The same live observer/cut owner with the held finite population realized
+    /// by its declared device. `None` is the Word's typed free termination.
+    pub(crate) fn run_recorded_station_response_realized(
+        &self, word: &mut Word<'_>, opened: &[EndChange], phases: &ReceivingPhases,
+        budget: StationResponseBudget, input: Option<(&crate::hnn::wave::MatchedWave, usize)>,
+        realization: &mut dyn super::ConditionalColumnRealization,
+    ) -> Result<CompletedStationPassage, HnnError> {
+        let end = input.map(|(wave, from)| {
+            let end = from.checked_add(phases.junction_steps()).ok_or(HnnError::CountOverflow)?;
+            if end > wave.samples().len() || word.recording.is_none() {
+                return refuse("a realized recorded station response consumes its actual pressure extent");
+            }
+            Ok(end)
+        }).transpose()?;
+        if input.is_none() { word.declare_recorded_free_termination()?; }
+        self.run_with_station_response_realization(word, opened, phases, budget, |word, hook| {
+            if let Some((wave, from)) = input {
+                for sample in from..end.expect("checked supplied span") {
+                    word.receive_recorded_with(wave, sample, Some(&mut *hook))?;
+                }
+            } else {
+                for _ in 0..phases.junction_steps() {
+                    word.receive_recorded_free_with(Some(&mut *hook))?;
+                }
+            }
+            Ok(())
+        }, Some(realization))
+    }
+
     /// Chosen BEFORE any movement when only the transient observer is unadmitted. The same
     /// executor advances native motion and J exactly once, reading its primal station anchors;
     /// no opening-state population, matrix or comparison issuance is allocated or attempted.
@@ -613,13 +642,15 @@ impl HeldContactVariation {
         phases: &ReceivingPhases,
         refusal: HnnError,
         execute: impl FnOnce(&mut Word<'_>, &mut TickHook<'_>) -> Result<(), HnnError>,
+        realization: Option<&mut dyn super::ConditionalColumnRealization>,
     ) -> Result<CompletedStationPassage, HnnError> {
         let mut station_anchors = Vec::with_capacity(phases.aperture());
-        let next = self.run_live_tick_only(
+        let next = self.run_live_with_column_realization_work(
             word,
             phases.junction_steps(),
             opened,
-            |tick| {
+            |_| false,
+            |tick, _| {
                 if tick.index >= phases.first_epoch() && tick.index <= phases.last_epoch() {
                     station_anchors.push(tick.anchors.get(phases.ring()).cloned().ok_or(
                         HnnError::Unadmitted {
@@ -627,9 +658,10 @@ impl HeldContactVariation {
                         },
                     )?);
                 }
-                Ok(())
+                Ok(0)
             },
             execute,
+            realization,
         )?;
         Ok(CompletedStationPassage {
             next,
@@ -645,6 +677,15 @@ impl HeldContactVariation {
         phases: &ReceivingPhases,
         budget: StationResponseBudget,
         execute: impl FnOnce(&mut Word<'_>, &mut TickHook<'_>) -> Result<(), HnnError>,
+    ) -> Result<CompletedStationPassage, HnnError> {
+        self.run_with_station_response_realization(word, opened, phases, budget, execute, None)
+    }
+
+    fn run_with_station_response_realization(
+        &self, word: &mut Word<'_>, opened: &[EndChange], phases: &ReceivingPhases,
+        budget: StationResponseBudget,
+        execute: impl FnOnce(&mut Word<'_>, &mut TickHook<'_>) -> Result<(), HnnError>,
+        realization: Option<&mut dyn super::ConditionalColumnRealization>,
     ) -> Result<CompletedStationPassage, HnnError> {
         if word.ticks() != 0
             || word.station_execution_issuance().is_some()
@@ -720,6 +761,7 @@ impl HeldContactVariation {
                     reason: "the realized response exceeds its predeclared transient matrix extent",
                 },
                 execute,
+                realization,
             ),
             None => {
                 return self.run_without_station_observer(
@@ -728,6 +770,7 @@ impl HeldContactVariation {
                     phases,
                     HnnError::CountOverflow,
                     execute,
+                    realization,
                 );
             }
         }
@@ -748,9 +791,9 @@ impl HeldContactVariation {
             Some(_) => return self.run_without_station_observer(word, opened, phases,
                 HnnError::Unadmitted {
                     reason: "the held and opening-state columns exceed their fixed column-tick budget",
-                }, execute),
+                }, execute, realization),
             None => return self.run_without_station_observer(word, opened, phases,
-                HnnError::CountOverflow, execute),
+                HnnError::CountOverflow, execute, realization),
         }
         let law = OpeningColumns {
             operands: word.operands.clone().unsplit()?,
@@ -794,7 +837,7 @@ impl HeldContactVariation {
             .iter()
             .map(super::integral::IntegralEndChange::decoded_radius)
             .collect::<Vec<_>>();
-        let next = self.run_live_with_column_demand_work(
+        let next = self.run_live_with_column_realization_work(
             word,
             steps,
             opened,
@@ -896,6 +939,7 @@ impl HeldContactVariation {
                 Ok(law.work.get() - work_before)
             },
             execute,
+            realization,
         )?;
         // All actual observer work has already joined J's admitted metadata in the live ticks.
         // These remaining failures belong to the transient response, never to native/J replay.

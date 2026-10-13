@@ -1,0 +1,20 @@
+{
+  "compiled_base": "6bab30aeb9c3610dcb448de1cf1b2d3d4e10c27f",
+  "snapshot": "world-observation-v3",
+  "inputs": 406,
+  "owned_rust_paths": [
+    "crates/holonics/src/hnn/physical/action/model.rs",
+    "crates/holonics/src/hnn/physical/action/world.rs",
+    "crates/holonics/src/hnn/physical/action.rs",
+    "crates/holonics/src/hnn/ratio.rs",
+    "crates/holonics/src/hnn/reference/interaction.rs",
+    "crates/holonics/src/hnn/word/action.rs",
+    "crates/holonics/tests/world_model.rs"
+  ],
+  "owned_current_matches": true,
+  "cuda": "committed6bab30ae baseline only in World snapshots; independently tested parallel CUDA candidate remains EXCLUDED from these receipts",
+  "public_manifest": "v3/PIN_SOURCE.json",
+  "private_custody": "existing canonical .local/athena-continuation-01a130a8; no retirement authorized",
+  "scope": "constant raw face over entire affine state fibres; same-passage matched discrete-key foil selection, not general grain-strip/union cover",
+  "cold_consumer": "cold-v1 uses exactly v3/PIN_SOURCE.json without source mutation; new host seam and live CUDA draft excluded"
+}

@@ -12,6 +12,12 @@ recovers the actual wave/solved/state decoders, signed present feedback, prospec
 return and independent intake. Its mapped pressure/bootstrap controls are a boundary witness;
 the broader partial-World/action/probe loop uses the existing common owners.
 
+The October 13 [actual World grain observation](2026-10-13_ACTUAL_WORLD_GRAIN_OBSERVATIONS_CONDITION_THE_NEXT_COUPLED_PROBE.md)
+joins a declared fibre-free cell observable to the actual producing crossing and the next coupled
+key probe. Constant-face affine fibres are supported; mixed-cell preimages remain explicitly held.
+Affected controls, the strengthened matched foil control and required Gate pass at frozen v3;
+independent review/sealing and amortized work measurements remain separate.
+
 Records are dated history. Many name code retired at the September 24 reset; that code is in
 history at [`13f8c734`](https://github.com/brandonrdug/holonics/tree/13f8c734), and a record's
 law is ported from there only when a rebuild step needs it. Record titles keep their original
@@ -588,3 +594,5 @@ This page grows by useful connections rather than by reproducing the entire file
 
 - [The ring material adjoint at its actual HNN and Framework consumers](2026-10-12_RING_MATERIAL_ADJOINT_ACCEPTED_AT_ITS_ACTUAL_HNN_AND_FRAMEWORK_CONSUMERS.md): conditional implicit tangent pairing accepted with standard axioms; Rust production/publication scope remains separate.
 - [Recorded lattice contact response preserves the common medium](2026-10-12_RECORDED_LATTICE_CONTACT_RESPONSE_PRESERVES_THE_COMMON_MEDIUM.md): executed conditional coefficients, common comparison/publication, bounded backing input, source scope and explicit future forgetting; required gate and full library regression accepted at the sealed source, with development failures preserved and complete-packet corpus learning still open.
+
+- [The native conditional column owner consumes its device realization](2026-10-13_THE_NATIVE_CONDITIONAL_COLUMN_OWNER_CONSUMES_ITS_DEVICE_REALIZATION.md): actual full-panel native import and existing comparison/publication; host and combined actual GPU consumer checked; independent review/inclusive cost remain separate.

@@ -101,6 +101,9 @@ pub struct NativeEncounter {
     chart: Encoded,
     steps: Vec<WaveJointStep>,
     observed: Vec<Option<Face>>,
+    /// The actual native full tick that constructed each observation; absent after an unreached
+    /// section or a failure before face construction. This is a transient encounter operand.
+    observation_ticks: Vec<Option<usize>>,
 }
 
 impl NativeEncounter {
@@ -112,6 +115,16 @@ impl NativeEncounter {
     }
     pub fn observed(&self) -> &[Option<Face>] {
         &self.observed
+    }
+    pub fn observation_ticks(&self) -> &[Option<usize>] {
+        &self.observation_ticks
+    }
+    pub(crate) fn observations_at(&self, tick: usize) -> Vec<&Face> {
+        self.observed
+            .iter()
+            .zip(&self.observation_ticks)
+            .filter_map(|(face, at)| (*at == Some(tick)).then_some(face.as_ref()).flatten())
+            .collect()
     }
 }
 
@@ -366,7 +379,11 @@ impl BoundJointWorld {
         epochs: &[usize],
         compared: &[bool],
         grain: u64,
-        observer: &mut dyn FnMut(&crate::hnn::word::Word<'_>, usize, &WaveJointStep) -> Result<(), HnnError>,
+        observer: &mut dyn FnMut(
+            &crate::hnn::word::Word<'_>,
+            usize,
+            &WaveJointStep,
+        ) -> Result<(), HnnError>,
     ) -> Result<NativeEncounter, NativeEncounterFailure> {
         let before_native_tick = word.opened_at();
         let before_world_tick = self.state.commit;
@@ -378,6 +395,7 @@ impl BoundJointWorld {
             chart: self.common_chart.clone(),
             steps: Vec::with_capacity(ticks),
             observed: vec![None; epochs.len()],
+            observation_ticks: vec![None; epochs.len()],
         };
         if epochs.len() != compared.len()
             || epochs
@@ -426,6 +444,7 @@ impl BoundJointWorld {
                             &ReceivingRead::of_logits(step.joint.face().to_vec(), grain),
                             grain,
                         )?);
+                        encounter.observation_ticks[j] = Some(step.native_tick);
                     }
                 }
                 Ok::<_, HnnError>(())

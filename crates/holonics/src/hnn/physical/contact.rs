@@ -26,7 +26,7 @@ use crate::hnn::word::{ EndChange, FieldBalance, ReceptionCarry, RecordingCarry,
 use crate::hnn::reference::RecordingDeclaration;
 use crate::hnn::wave::MatchedWave;
 use crate::hnn::word::variation::{ContactVariationAction, HeldContactComparison,
-    HeldContactVariation, VariationBudget, VariationReading};
+    HeldContactVariation, VariationBudget, VariationReading, ConditionalColumnRealization};
 use crate::hnn::word::variation::gain::{ContactStationResponse, StationResponseReading};
 use crate::hnn::word::variation::region::{ContactRegionAnswer, ContactRegionIssuance,
     NativeContactDeclaration, NativeContactScope, RegionContactReaction};
@@ -35,6 +35,65 @@ use std::sync::Arc;
 use crate::ratio::linear::ExactRatMatrix;
 use crate::ratio::Rat;
 use num_traits::Zero;
+
+/// A realized panel advances before its native point is published. The backend is
+/// usable again only after that SAME passage has been acknowledged by Resident.
+/// This covers outer receipt/source/publication errors as well as executor errors.
+struct NativeRealizationTransaction<'a> {
+    realization: Option<&'a mut dyn ConditionalColumnRealization>,
+    armed: bool,
+}
+
+impl<'a> NativeRealizationTransaction<'a> {
+    fn new(realization: Option<&'a mut dyn ConditionalColumnRealization>) -> Self {
+        Self { realization, armed: false }
+    }
+
+    fn for_execution(&mut self) -> Option<&mut (dyn ConditionalColumnRealization + 'a)> {
+        match self.realization.as_mut() {
+            Some(realization) => {
+                self.armed = true;
+                Some(&mut **realization)
+            },
+            None => None,
+        }
+    }
+
+    fn acknowledged(&mut self) { self.armed = false; }
+
+    #[cfg(test)]
+    fn check_publication_clock(&self, point: &mut HolonState<ReceptionCarry>) {
+        if self.armed && REALIZED_PUBLICATION_CLOCK_MISMATCH.with(|flag| flag.replace(false)) {
+            // Exercise the publisher's actual immutable recording-clock refusal,
+            // after valid images/ticks and before any Resident publication writes.
+            point.configuration.ticks += 1;
+        }
+    }
+}
+
+impl Drop for NativeRealizationTransaction<'_> {
+    fn drop(&mut self) {
+        if self.armed {
+            if let Some(realization) = self.realization.as_mut() { realization.invalidate(); }
+        }
+    }
+}
+
+#[cfg(test)]
+std::thread_local! {
+    static REALIZED_PUBLICATION_CLOCK_MISMATCH: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+#[cfg(test)]
+pub(crate) fn with_realized_publication_clock_mismatch<T>(run: impl FnOnce() -> T) -> T {
+    struct Clear;
+    impl Drop for Clear {
+        fn drop(&mut self) { REALIZED_PUBLICATION_CLOCK_MISMATCH.with(|flag| flag.set(false)); }
+    }
+    REALIZED_PUBLICATION_CLOCK_MISMATCH.with(|flag| assert!(!flag.replace(true)));
+    let _clear = Clear;
+    run()
+}
 
 /// The observed full consequence and its receiving partition. Prefix cells remain unclamped
 /// by the comparison: they certify the producing source, not an additional desired answer.
@@ -492,6 +551,16 @@ impl PhysicalReceiver<'_> {
             Some(ContactObservationKind::Whole(Box::new(observation))))?.communicated()
     }
 
+    pub fn communicate_recorded_contact_continuing_with_realization(
+        &mut self, chart: &Encoded, receiver: &ReceiverDeclaration, wave: &MatchedWave,
+        from: usize, realization: &mut dyn ConditionalColumnRealization,
+        observation: impl FnOnce(&PhysicalBoundary) -> Option<ContactObservation>,
+    ) -> Result<ContactCommunication, HnnError> {
+        self.communicate_contact_realized_on(chart, receiver,
+            Some(RecordedContactInput::supplied(wave, from, None, None)), true,
+            Some(ContactObservationKind::Whole(Box::new(observation))), Some(realization))?.communicated()
+    }
+
     /// The same bound-source pressure continuation without observing or comparing this Word.
     pub fn receive_recorded_contact_continuing_blind(
         &mut self,
@@ -544,6 +613,60 @@ impl PhysicalReceiver<'_> {
             Some(ContactObservationKind::Region(Box::new(observation))))?.communicated()
     }
 
+    /// The SAME native region/comparison/publication with an explicitly selected finite
+    /// column realization. The finite policy must already be installed at this source-bound
+    /// point. A device refusal is a native transport refusal, never a host fallback.
+    pub fn communicate_recorded_contact_region_continuing_with_realization<'t>(
+        &mut self, chart: &Encoded, receiver: &ReceiverDeclaration, wave: &MatchedWave,
+        from: usize, realization: &mut dyn ConditionalColumnRealization,
+        observation: impl FnOnce(&RecordedRegionBoundary<'_, '_>)
+            -> Result<Option<RecordedRegionAnswer<'t>>, HnnError>,
+    ) -> Result<ContactCommunication, HnnError> {
+        self.communicate_contact_realized_on(chart, receiver,
+            Some(RecordedContactInput::supplied(wave, from, None, None)), true,
+            Some(ContactObservationKind::Region(Box::new(observation))), Some(realization))?.communicated()
+    }
+
+    pub fn communicate_recorded_contact_region_free_with_realization<'t>(
+        &mut self, chart: &Encoded, receiver: &ReceiverDeclaration,
+        realization: &mut dyn ConditionalColumnRealization,
+        observation: impl FnOnce(&RecordedRegionBoundary<'_, '_>)
+            -> Result<Option<RecordedRegionAnswer<'t>>, HnnError>,
+    ) -> Result<ContactCommunication, HnnError> {
+        self.communicate_contact_realized_on(chart, receiver,
+            Some(RecordedContactInput { drive: RecordedContactDrive::FreeTermination,
+                bind: None, begin: None }), true,
+            Some(ContactObservationKind::Region(Box::new(observation))), Some(realization))?.communicated()
+    }
+
+    pub fn receive_recorded_contact_continuing_blind_with_realization(
+        &mut self, chart: &Encoded, receiver: &ReceiverDeclaration, wave: &MatchedWave,
+        from: usize, realization: &mut dyn ConditionalColumnRealization,
+    ) -> Result<RecordedContactBlindReception, HnnError> {
+        match self.communicate_contact_realized_on(chart, receiver,
+            Some(RecordedContactInput::supplied(wave, from, None, None)), true,
+            None, Some(realization))? {
+            ContactPassage::Blind(receipt) => Ok(receipt),
+            ContactPassage::Communicated(_) => Err(HnnError::Realization {
+                what: "a realized blind passage carries no observation",
+            }),
+        }
+    }
+
+    pub fn receive_recorded_contact_free_with_realization(
+        &mut self, chart: &Encoded, receiver: &ReceiverDeclaration,
+        realization: &mut dyn ConditionalColumnRealization,
+    ) -> Result<RecordedContactBlindReception, HnnError> {
+        match self.communicate_contact_realized_on(chart, receiver,
+            Some(RecordedContactInput { drive: RecordedContactDrive::FreeTermination,
+                bind: None, begin: None }), true, None, Some(realization))? {
+            ContactPassage::Blind(receipt) => Ok(receipt),
+            ContactPassage::Communicated(_) => Err(HnnError::Realization {
+                what: "a realized free blind passage carries no observation",
+            }),
+        }
+    }
+
     /// Observe a new actual complete Word on the explicitly connected matched termination.
     /// It fetches no amplitude and continues the present source without projection/imposition.
     pub fn communicate_recorded_contact_region_free<'t>(
@@ -593,6 +716,16 @@ impl PhysicalReceiver<'_> {
         continuing_source: bool,
         observation: Option<ContactObservationKind<'_, '_>>,
     ) -> Result<ContactPassage, HnnError> {
+        self.communicate_contact_realized_on(source, receiver, recorded, continuing_source,
+            observation, None)
+    }
+
+    fn communicate_contact_realized_on(
+        &mut self, source: &Encoded, receiver: &ReceiverDeclaration,
+        recorded: Option<RecordedContactInput<'_>>, continuing_source: bool,
+        observation: Option<ContactObservationKind<'_, '_>>,
+        realization: Option<&mut dyn ConditionalColumnRealization>,
+    ) -> Result<ContactPassage, HnnError> {
         if recorded.is_some() {
             self.resident.admit_recorded_contact_current()?;
         } else {
@@ -612,6 +745,12 @@ impl PhysicalReceiver<'_> {
             });
         }
         let mut held = self.resident.held_contact_variation().cloned();
+        if realization.is_some() && (!continuing_source || recorded.is_none()
+            || held.as_ref().is_none_or(|j| j.finite_error_future().is_none())) {
+            return Err(HnnError::Unadmitted {
+                reason: "the realized recorded consumer continues an already declared source-bound finite differential",
+            });
+        }
         if continuing_source && (recorded.is_none() || !source.is_empty()) {
             return Err(HnnError::Unadmitted {
                 reason: "a bound recorded pressure continuation supplies its empty producing chart, not a fresh symbolic imposition",
@@ -737,6 +876,7 @@ impl PhysicalReceiver<'_> {
             j.admit_ticks(phases.junction_steps())?;
             j.opened(&word)
         }).transpose()?;
+        let mut realization = NativeRealizationTransaction::new(realization);
         if observation.is_none() {
             let input = recorded.as_ref().ok_or(HnnError::Unadmitted {
                 reason: "the blind native contact path has an actual recorded pressure law",
@@ -745,12 +885,19 @@ impl PhysicalReceiver<'_> {
                 reason: "the blind recorded passage carries its admitted contact variation",
             })?;
             let opened = held_opening.as_ref().expect("the admitted blind opening");
-            let next = match input.drive {
+            let next = if let Some(realization) = realization.for_execution() {
+                let drive = match input.drive {
+                    RecordedContactDrive::Supplied { wave, from } => Some((wave, from)),
+                    RecordedContactDrive::FreeTermination => None,
+                };
+                held.run_recorded_tick_only_realized(&mut word, phases.junction_steps(), opened,
+                    drive, realization)?
+            } else { match input.drive {
                 RecordedContactDrive::Supplied { wave, from } => held.run_recorded_tick_only(
                     &mut word, wave, from, phases.junction_steps(), opened, |_| Ok(()))?,
                 RecordedContactDrive::FreeTermination => held.run_recorded_free_tick_only(
                     &mut word, phases.junction_steps(), opened, |_| Ok(()))?,
-            };
+            }};
             let balances = word.field_record().clone();
             let balance = WordBalance::of(&word.released()?);
             let carry = word.reception_end()?;
@@ -768,16 +915,29 @@ impl PhysicalReceiver<'_> {
             }
             let commit = self.resident.constitution().commit();
             let source_operand = word.recorded_source_operand()?;
+            #[allow(unused_mut)]
+            let mut point = HolonState::at(carry, commit);
+            #[cfg(test)]
+            realization.check_publication_clock(&mut point);
             self.resident.publish_recorded_reception_with_variation(None,
-                HolonState::at(carry, commit), Some(opening_charts), None, section.chart(),
+                point, Some(opening_charts), None, section.chart(),
                 recording, Some(next), source_operand)?;
+            realization.acknowledged();
             self.resident.publish_prepared_operands(prepared);
             return Ok(ContactPassage::Blind(receipt));
         }
         // The held columns advance in the Word's live ticks (`run_with_station_response`); with no
         // held variation the Word simply runs.
         let held_response = match held.as_ref().zip(held_opening.as_ref()) {
-            Some((j, opened)) => Some(match &recorded {
+            Some((j, opened)) => Some(if let Some(realization) = realization.for_execution() {
+                let input = recorded.as_ref().expect("realization preflight requires recording");
+                let drive = match input.drive {
+                    RecordedContactDrive::Supplied { wave, from } => Some((wave, from)),
+                    RecordedContactDrive::FreeTermination => None,
+                };
+                j.run_recorded_station_response_realized(&mut word, opened, &phases,
+                    j.station_response_budget(), drive, realization)?
+            } else { match &recorded {
                 Some(input) => match input.drive {
                     RecordedContactDrive::Supplied { wave, from } =>
                         j.run_recorded_with_station_response_preserving(&mut word, opened, &phases,
@@ -788,7 +948,7 @@ impl PhysicalReceiver<'_> {
                 },
                 None => j.run_with_station_response_preserving(&mut word, opened, &phases,
                     j.station_response_budget())?,
-            }),
+            }}),
             None => {
                 word.run(phases.junction_steps())?;
                 None
@@ -977,14 +1137,21 @@ impl PhysicalReceiver<'_> {
         if !matches!(comparison, Ok(Some(_))) && !matches!(held_publication, Ok(Some(_))) {
             let commit = self.resident.constitution().commit();
             if let Some(recording) = &blind_recording {
+                #[allow(unused_mut)]
+                let mut point = HolonState::at(blind.carry.clone(), commit);
+                #[cfg(test)]
+                realization.check_publication_clock(&mut point);
                 self.resident.publish_recorded_reception_with_variation(None,
-                    HolonState::at(blind.carry.clone(), commit),Some(opening_charts),None,section.chart(),
+                    point,Some(opening_charts),None,section.chart(),
                     recording.clone(),next_held,blind_source.expect("the actual blind source producer"))?;
             } else {
                 self.resident.publish_reception_with_variation(None,
                     HolonState::at(blind.carry.clone(), commit),None,None,section.chart(),next_held)?;
             }
         }
+        // Either the exact native material return or its completed blind fallback
+        // has published. A handled comparison/material refusal is not an escape.
+        realization.acknowledged();
         if recorded.is_some() {
             if self.resident.constitution() != &prepared_material {
                 prepared.invalidate();

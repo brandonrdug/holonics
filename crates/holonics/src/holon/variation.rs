@@ -167,6 +167,28 @@ impl<D, C> TickColumns<D, C> {
     {
         self.advance_read(law, tick, |_, _| Ok(())).map(|_| ())
     }
+
+    /// The same all-or-none owner when co-present columns execute as one panel.
+    /// The realization consumes the entire present population; its complete successor
+    /// replaces that population only after its shape and tick count are admitted.
+    pub fn advance_panel<E>(
+        &mut self,
+        transport: impl FnOnce(&[D], &[C]) -> Result<Vec<C>, E>,
+    ) -> Result<(), E>
+    where
+        E: From<ColumnError>,
+    {
+        let ticks = self.ticks.checked_add(1).ok_or(ColumnError::TickCount)?;
+        let next = transport(&self.directions, &self.columns)?;
+        if next.len() != self.directions.len() {
+            return Err(ColumnError::Population {
+                directions: self.directions.len(), columns: next.len(),
+            }.into());
+        }
+        self.columns = next;
+        self.ticks = ticks;
+        Ok(())
+    }
 }
 
 #[cfg(test)]
