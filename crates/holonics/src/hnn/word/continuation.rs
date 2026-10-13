@@ -1100,16 +1100,32 @@ impl ContactCut {
                 (successor, publication, Some((end, tick)))
             }
             None => {
+                let conditional_deposit = if self.operands.lattice().is_some() || self.recording.is_some() {
+                    deposit.clone().with_contact_candidate_scope(
+                        crate::hnn::constitution::ContactCandidateScope::recorded_conditional(
+                            Arc::as_ptr(&self.source) as usize,
+                            deposit.cut(),
+                            self.producing.commit(),
+                            self.opened_at,
+                            self.next_tick,
+                            self.operands.lattice().map(|lattice| lattice.transient_exponent()),
+                            self.recording.as_ref().map(RecordingCarry::ring),
+                            self.recording_kind,
+                        ),
+                    )?
+                } else {
+                    deposit.clone()
+                };
                 let (successor, publication) = if self.operands.lattice().is_none() && self.recording.is_none() {
                     let spans = super::finite_gain::FiniteContactSpans::of(&self.operands, self.opened_at,
-                        deposit.reach().ok_or(HnnError::MissingReach)?)?
+                        conditional_deposit.reach().ok_or(HnnError::MissingReach)?)?
                         .holding(self.held_displacements());
-                    self.producing.deposited_with_contact_spans(deposit, &spans)?
+                    self.producing.deposited_with_contact_spans(&conditional_deposit, &spans)?
                 } else {
                     // The charted or conditional recorded consumer keeps the native deposit's
                     // conditional gates. It issues no exact unrecorded loaded-ray witness:
                     // recording termination and rounding/split residuals have their own scope.
-                    self.producing.deposited(deposit)?
+                    self.producing.deposited(&conditional_deposit)?
                 };
                 (successor, publication, None)
             }

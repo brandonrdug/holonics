@@ -10,7 +10,7 @@
 use super::communication::PhysicalBoundary;
 use super::PhysicalReceiver;
 use crate::hnn::HnnError;
-use crate::hnn::constitution::{Constitution, DepositReading, LinearLocus};
+use crate::hnn::constitution::{ContactCandidateScope, Constitution, DepositReading, LinearLocus};
 use crate::hnn::field::ConstitutionRead;
 use crate::hnn::encoding::Encoded;
 use crate::hnn::field::ReceiverDeclaration;
@@ -81,6 +81,9 @@ pub struct HeldContactPublication {
     /// Actual applied observer movement on the same producing station features and clocks.
     /// Normal-law statistics or a changed commit alone are not observer movement.
     pub receiving: Option<ReceivingMaterialMove>,
+    /// Provenance and selector grade for a charted/recorded conditional candidate, retained even
+    /// when the comparison radii are zero. This scope does not claim a native finite-ray decrease.
+    pub contact_candidate_scope: Option<ContactCandidateScope>,
 }
 
 /// A declared fixed applied receiving-map translation, separate from canonical physical work.
@@ -341,6 +344,18 @@ impl PhysicalReceiver<'_> {
 
     pub fn end_held_contact_variation(&mut self) -> Option<VariationReading> {
         self.resident.end_held_contact_variation()
+    }
+
+    /// Declare a finite differential representation at the actual recorded current.
+    /// The dimensionless grain scales native reference units; the full shaped envelopes
+    /// bound error only. Source, material, primal, recording and physical clocks continue
+    /// unchanged. This declaration is admitted once and cannot narrow an existing radius.
+    pub fn declare_finite_contact_error_future(
+        &mut self,
+        differential_grain: Rat,
+        envelopes: Vec<EndChange>,
+    ) -> Result<VariationReading, HnnError> {
+        self.resident.declare_finite_contact_error_future(differential_grain, envelopes)
     }
 
     /// A declared Field receiver observes a full-tick native passage, then optionally changes
@@ -1040,13 +1055,15 @@ impl PhysicalReceiver<'_> {
             self.resident.publish_reception_with_variation(Some(material.clone()),
                 HolonState::at(carry, material.commit()), Some(charts), None, chart, Some(rebased))?;
         }
+        let contact_candidate_scope = publication.contact_candidate_scope;
         Ok(HeldContactPublication { comparison_return: deposit, publication,
-            continuation: returned.receipt, parameter_transport, rebase, receiving })
+            continuation: returned.receipt, parameter_transport, rebase, receiving,
+            contact_candidate_scope })
     }
 }
 
 #[cfg(test)]
-mod recorded_contact_tests {
+pub(crate) mod recorded_contact_tests {
     use super::*;
     use crate::hnn::constitution::{CAMPAIGN_ONE_BUDGET, Lattice, Locus};
     use crate::hnn::field::{ConstitutionRead, Current, Field};
@@ -1057,7 +1074,7 @@ mod recorded_contact_tests {
     use crate::hnn::word::WordOpening;
     use crate::ratio::{integer, rat};
 
-    fn fixture() -> (Field, crate::hnn::constitution::Constitution, Current) {
+    pub(crate) fn fixture() -> (Field, crate::hnn::constitution::Constitution, Current) {
         let mut coupled = support::contact(0, 1, 1, 0);
         // With Y_ring=2 and G_contact=1, the declared junction weights are 2/3 and 1/3.
         // The realized solve is of the normalized operator

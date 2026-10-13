@@ -267,6 +267,83 @@ impl Resident {
         self.held_contact_variation.as_ref()
     }
 
+    /// Admit one finite differential grain on the actual recorded continuation point. The
+    /// temporary zero-tick Word validates its canonical source/carry/recording opening using
+    /// cloned chart owners; only the held contemporary J is published after all checks pass.
+    pub fn declare_finite_contact_error_future(
+        &mut self,
+        grain: Rat,
+        envelopes: Vec<EndChange>,
+    ) -> Result<crate::hnn::word::variation::VariationReading, HnnError> {
+        self.admit_recorded_contact_current()?;
+        if self.opens != Opens::OnMotion || !self.pending.is_empty() || !self.staged.is_empty() {
+            return Err(HnnError::Unadmitted {
+                reason: "a finite contact error future is declared at a recorded point without pending or staged returns",
+            });
+        }
+        let held = self.held_contact_variation.as_ref().ok_or(HnnError::Unadmitted {
+            reason: "a finite error future refines an already admitted contemporary contact variation",
+        })?;
+        let carry = self.carried.as_ref().ok_or(HnnError::Unadmitted {
+            reason: "a finite contact error future binds its actual carried canonical point",
+        })?;
+        let recording = self.recording.as_ref().ok_or(HnnError::Unadmitted {
+            reason: "a finite contact error future binds its actual immutable recording",
+        })?;
+        if !held.matches(&self.constitution, carry) {
+            return Err(HnnError::Unadmitted {
+                reason: "a finite contact error future remains bound to its actual canonical carried point",
+            });
+        }
+        let source_value = self.recorded_continuation_source()?;
+        let source = match self.recorded_source.as_ref() {
+            Some(super::ingress::RecordedSourceBinding::PresentArc { moment, current })
+                if current == &self.current =>
+            {
+                moment.clone()
+            }
+            Some(super::ingress::RecordedSourceBinding::EnteredId { current, .. })
+                if current == &self.current =>
+            {
+                Arc::new(source_value.clone())
+            }
+            _ => {
+                return Err(HnnError::Unadmitted {
+                    reason: "a finite contact error future uses the actual present or entered recorded source and frame",
+                });
+            }
+        };
+        let mut charts = self.charts.clone();
+        let mut prepared = self.prepared_recorded.clone();
+        let (word, receipt) = Word::continue_source_received_recorded_prepared(
+            &self.field,
+            &self.constitution,
+            &self.current,
+            source,
+            &mut charts,
+            carry,
+            recording,
+            &mut prepared,
+        )?;
+        if &receipt.canonical != carry || &receipt.recording != recording {
+            return Err(HnnError::Unadmitted {
+                reason: "the zero-tick recorded source opening preserves the canonical carry and recording",
+            });
+        }
+        let (state_quantum, raw_basis_units) = held.finite_error_reference_units(&word)?;
+        let next = held.clone().with_finite_error_future(
+            &word,
+            state_quantum,
+            raw_basis_units,
+            grain,
+            envelopes,
+            Some(recording.ring()),
+        )?;
+        let reading = next.reading().clone();
+        self.held_contact_variation = Some(next);
+        Ok(reading)
+    }
+
     /// Explicitly end this differential future while keeping the physical current. Starting
     /// another prospective domain later grants no derivative through this discarded one.
     pub fn end_held_contact_variation(&mut self) -> Option<crate::hnn::word::variation::VariationReading> {

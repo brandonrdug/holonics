@@ -87,7 +87,8 @@ use crate::hnn::HnnError;
 use crate::hnn::encoding::Encoded;
 use crate::hnn::chart::{ChartReading, Remainders, carry};
 use crate::hnn::constitution::{
-    Constitution, DepositReading, FactorStep, LandmarkStep, Lattice, LinearStep, Locus, Reach, Sample,
+    Constitution, ContactCandidateScope, DepositReading, FactorStep, JointDeltaUncertainty, LandmarkStep, Lattice,
+    LinearStep, Locus, Reach, Sample,
 };
 use crate::hnn::field::{ConstitutionRead, Current, Field, Ring};
 use crate::hnn::keys::KeyLocation;
@@ -131,6 +132,10 @@ pub struct Occurrence(u64);
 static OCCURRENCES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 impl Occurrence {
+    fn stored_bits(self) -> u64 {
+        u64::from(u64::BITS - self.0.leading_zeros()).max(1)
+    }
+
     /// A new occurrence, refused once the process has drawn `2^64 − 1`.
     fn drawn() -> Result<Self, HnnError> {
         use std::sync::atomic::Ordering::Relaxed;
@@ -869,6 +874,12 @@ pub struct Deposit {
     receiving: Vec<ReceivingStep>,
     reached: Vec<Locus>,
     reach: Option<Reach>,
+    /// Exact comparison-covector radii paired with this deposit's center and producer.
+    joint_uncertainties: std::collections::BTreeMap<
+        (Locus, crate::hnn::constitution::Family),
+        JointDeltaUncertainty,
+    >,
+    contact_candidate_scope: Option<ContactCandidateScope>,
     producer: Producer,
 }
 
@@ -904,6 +915,8 @@ impl PartialEq for Deposit {
             && self.receiving == other.receiving
             && self.reached == other.reached
             && self.reach == other.reach
+            && self.joint_uncertainties == other.joint_uncertainties
+            && self.contact_candidate_scope == other.contact_candidate_scope
     }
 }
 
@@ -925,6 +938,8 @@ impl Deposit {
             receiving: Vec::new(),
             reached,
             reach: None,
+            joint_uncertainties: std::collections::BTreeMap::new(),
+            contact_candidate_scope: None,
             producer: Producer {
                 material: std::sync::Arc::new(producing.clone()),
                 request: None,
@@ -949,6 +964,8 @@ impl Deposit {
             receiving: Vec::new(),
             reached,
             reach: None,
+            joint_uncertainties: std::collections::BTreeMap::new(),
+            contact_candidate_scope: None,
             producer: Producer {
                 material,
                 request: None,
@@ -965,6 +982,16 @@ impl Deposit {
         factors: Vec<FactorStep>,
         reached: Vec<Locus>,
     ) -> Self {
+        let joint_uncertainties = self
+            .joint_uncertainties
+            .iter()
+            .filter(|((locus, family), _)| {
+                factors
+                    .iter()
+                    .any(|step| step.gradient.locus() == *locus && step.gradient.family() == *family)
+            })
+            .map(|(key, uncertainty)| (*key, uncertainty.clone()))
+            .collect();
         Self {
             commit: self.commit,
             linear,
@@ -973,8 +1000,76 @@ impl Deposit {
             receiving: Vec::new(),
             reached,
             reach: None,
+            joint_uncertainties,
+            contact_candidate_scope: self.contact_candidate_scope.clone(),
             producer: self.producer.clone(),
         }
+    }
+
+    /// Bind exact componentwise covector radii to the factor steps of this same producer-bound
+    /// deposit. A radius without its center step, or two radii for one family, is refused.
+    pub(crate) fn with_joint_uncertainties(
+        mut self,
+        uncertainties: Vec<JointDeltaUncertainty>,
+    ) -> Result<Self, HnnError> {
+        let mut bound = std::collections::BTreeMap::new();
+        for uncertainty in uncertainties {
+            let key = uncertainty.key();
+            if !self
+                .factors
+                .iter()
+                .any(|step| (step.gradient.locus(), step.gradient.family()) == key)
+            {
+                return Err(HnnError::Unadmitted {
+                    reason: "a joint contact uncertainty is bound to a factor step in its deposit",
+                });
+            }
+            if bound.insert(key, uncertainty).is_some() {
+                return Err(HnnError::Unadmitted {
+                    reason: "a joint contact factor has one comparison uncertainty radius",
+                });
+            }
+        }
+        self.joint_uncertainties = bound;
+        Ok(self)
+    }
+
+    /// Bind a charted/recorded conditional selector authorization issued by the actual ContactCut.
+    /// This is a selector scope only; it carries no differential or finite-decrease proof.
+    pub(crate) fn with_contact_candidate_scope(
+        mut self,
+        scope: ContactCandidateScope,
+    ) -> Result<Self, HnnError> {
+        if self.contact_candidate_scope.is_some()
+            || !matches!(scope, ContactCandidateScope::RecordedConditional { .. })
+        {
+            return Err(HnnError::Unadmitted {
+                reason: "a deposit has one source-issued recorded conditional contact selector scope",
+            });
+        }
+        self.contact_candidate_scope = Some(scope);
+        Ok(self)
+    }
+
+    /// The source-issued candidate selector scope, when the actual ContactCut supplied one.
+    pub(crate) fn contact_candidate_scope(&self) -> Option<&ContactCandidateScope> {
+        self.contact_candidate_scope.as_ref()
+    }
+
+    /// Exact producer material, the raw-factor baseline for every actual-delta certificate,
+    /// including a budget retry whose predecessor forgot precision.
+    pub(crate) fn producer_material(&self) -> &Constitution {
+        self.producer.material.as_ref()
+    }
+
+    /// The exact comparison uncertainty radii bound to this deposit's center.
+    pub(crate) fn joint_uncertainties(
+        &self,
+    ) -> &std::collections::BTreeMap<
+        (Locus, crate::hnn::constitution::Family),
+        JointDeltaUncertainty,
+    > {
+        &self.joint_uncertainties
     }
 
     /// The pending handle whose loan's comparison composed it, when one did.
@@ -1123,7 +1218,37 @@ impl Deposit {
             .iter()
             .map(|step| bits(&step.tree) + bits(&step.combined.lower) + bits(&step.combined.upper))
             .sum();
-        linear + factors + landmarks + receiving
+        let uncertainty: u64 = self
+            .joint_uncertainties
+            .values()
+            .fold(0u64, |bits, bound| {
+                bits.saturating_add(bound.stored_bits_checked().unwrap_or(u64::MAX))
+            });
+        let scope_bits = self.contact_candidate_scope.as_ref().map_or(0, |scope| {
+            match scope {
+                ContactCandidateScope::RecordedConditional {
+                    source_identity, cut, producer_commit, opened_at, next_tick,
+                    word_lattice_exponent, recording_ring, recording_kind,
+                } => {
+                    let natural = |x: usize| u64::from(usize::BITS - x.leading_zeros()).max(1);
+                    let natural_u64 = |x: u64| u64::from(u64::BITS - x.leading_zeros()).max(1);
+                    natural(*source_identity)
+                        .saturating_add(cut.map_or(0, |cut| cut.stored_bits()))
+                        .saturating_add(natural_u64(*producer_commit))
+                        .saturating_add(natural(*opened_at))
+                        .saturating_add(natural(*next_tick))
+                        .saturating_add(word_lattice_exponent.map_or(0, |e| natural_u64(u64::from(e))))
+                        .saturating_add(recording_ring.map_or(0, |r| natural(r)))
+                        .saturating_add(u64::from(recording_kind.is_some()))
+                }
+            }
+        });
+        linear
+            .saturating_add(factors)
+            .saturating_add(landmarks)
+            .saturating_add(receiving)
+            .saturating_add(uncertainty)
+            .saturating_add(scope_bits)
     }
 }
 
