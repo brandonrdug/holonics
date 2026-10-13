@@ -1,0 +1,200 @@
+stage start cargo test -p holonics --lib hnn::word::variation -- --nocapture --test-threads=4
+   Compiling holonics v0.1.0 (<producer-worktree>/.local/takeover-01a130a8/integral-codec-v20/source/crates/holonics)
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `current`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:197:28
+    |
+197 |     let (field, mut theta, current) = gain::tests::fixture();
+    |                            ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_current`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4253:5
+     |
+4253 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4265:1
+     |
+4265 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: `holonics` (lib test) generated 3 warnings (run `cargo fix --lib -p holonics --tests` to apply 2 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 37.92s
+     Running unittests src/lib.rs (<producer-worktree>/.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 43 tests
+test hnn::word::variation::gain::tests::a_held_run_binds_only_its_own_words_producing_context ... ok
+test hnn::word::variation::gain::tests::opening_column_work_metadata_is_charged_before_a_response_can_be_issued ... ok
+test hnn::word::variation::gain::tests::forward_station_rows_match_the_full_current_and_delayed_adjoint ... ok
+test hnn::word::variation::gain::tests::station_execution_refuses_an_equal_run_from_another_null_mode_opening ... ok
+test hnn::word::variation::gain::tests::recorded_station_run_cannot_bind_a_word_with_different_actual_pressure ... ok
+test hnn::word::variation::gain::tests::a_postpassage_observer_refusal_preserves_actual_primal_recording_and_nonzero_j ... ok
+test hnn::word::variation::integral::tests::cache_rebuilds_for_equal_shape_and_clock_when_actual_native_operators_differ ... ok
+test hnn::word::variation::integral::tests::cache_rebuilds_when_actual_material_changes_at_the_same_operand_address ... ok
+within-Word return at Rest under [true, true]: 12 of 12 entries nonzero
+test hnn::word::variation::gain::tests::the_live_columns_equal_the_columns_advanced_from_the_recorded_ticks ... ok
+test hnn::word::variation::integral::tests::decoded_columns_follow_the_actual_all_source_projection_at_recorded_ingress ... ok
+
+thread 'hnn::word::variation::integral::tests::decoded_columns_equal_the_exact_oracle_through_pressure_and_free_conditional_ticks' (511353) panicked at crates/holonics/src/hnn/word/variation/integral/tests.rs:146:5:
+assertion failed: next.columns().iter().flat_map(values).any(|value| !value.is_zero())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test hnn::word::variation::integral::tests::decoded_columns_equal_the_exact_oracle_through_pressure_and_free_conditional_ticks ... FAILED
+test hnn::word::variation::integral::tests::full_decoded_columns_survive_the_native_held_rebase ... ok
+test hnn::word::variation::integral::tests::foreign_flat_shape_and_phase_refuse_before_the_column_or_word_changes ... ok
+within-Word return at Rest under [true, false]: 9 of 12 entries nonzero
+test hnn::word::variation::gain::tests::a_live_word_reads_as_the_recording_word_and_keeps_no_record ... ok
+test hnn::word::variation::integral_budget_tests::cache_peak_metadata_width_is_charged_at_its_exact_budget_boundary ... ok
+test hnn::word::variation::rebase::tests::a_lattice_opening_keeps_its_canonical_input_residual_separate_from_columns ... ok
+test hnn::word::variation::rebase::tests::a_realized_factor_translation_refuses_a_nonidentity_parameter_action ... ok
+test hnn::word::variation::rebase::tests::fixed_factor_translation_differentiates_the_native_held_rate ... ok
+test hnn::word::variation::rebase::tests::identity_crossing_keeps_a_singular_compatible_rate_tangent ... ok
+test hnn::word::variation::integral::tests::unchanged_unpumped_conditional_operator_is_reused_across_actual_ticks ... ok
+test hnn::word::variation::rebase::tests::parameter_rechart_refuses_a_truncated_or_mismatched_phase_column ... ok
+test hnn::word::variation::rebase::tests::parameter_rechart_transforms_full_hidden_credit_by_the_inverse_dual ... ok
+test hnn::word::variation::rebase::tests::native_canonical_state_and_current_parameter_columns_survive_two_rebases ... ok
+test hnn::word::variation::recorded_lattice_tests::executed_contact_stream_bound_keeps_actual_chart_solves_out_of_native_ray_authority ... ok
+test hnn::word::variation::recorded_lattice_tests::recorded_lattice_columns_follow_actual_pressure_ticks_and_keep_the_recording_fixed ... ok
+test hnn::word::variation::integral::tests::signed_factor_representatives_keep_their_distinct_conditional_forcing ... ok
+test hnn::word::variation::recorded_lattice_tests::recorded_lattice_contact_columns_pair_with_the_conditional_executed_transpose ... ok
+within-Word return at Received (Nothing) under [true, false]: 9 of 12 entries nonzero
+test hnn::word::variation::recorded_lattice_tests::the_same_recorded_comparison_returns_receiving_samples_from_zero_map ... ok
+within-Word return at Received (Complete) under [true, false]: 9 of 12 entries nonzero
+test hnn::word::variation::recorded_lattice_tests::two_recorded_lattice_words_pair_total_and_carried_columns_with_independent_transposes ... ok
+test hnn::word::variation::rebase::tests::recorded_source_ingress_projects_all_source_columns_and_reopens_its_raw_point ... ok
+within-Word return at Rest under [false, true]: 12 of 12 entries nonzero
+test hnn::word::variation::region::tests::native_region_answer_and_publication_keep_frame_chart_and_exact_witness ... ok
+within-Word return at Received (Nothing) under [false, true]: 12 of 12 entries nonzero
+test hnn::word::variation::region::tests::native_region_full_comparison_equals_the_existing_full_native_return ... ok
+recorded resident from rest: the free ring's gain gradients Some([Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }])
+within-Word return at Received (Complete) under [false, true]: 12 of 12 entries nonzero
+recorded resident: the free ring's gain gradients [Ratio { numer: -636646407085394329037519420308698811886249563, denom: 961959555677231609879533150708599830923237368960000 }, Ratio { numer: -43302020134684011457987586681945220571114813703, denom: 49569574527651226273985605189493066971889848320000 }, Ratio { numer: -13445595575022928254869664424454145336737092779563, denom: 30782705781671411516145060822675194589543595806720000 }, Ratio { numer: 7786068995719750750964429599619017739662356547, denom: 1231308231266856460645802432907007783581743832268800 }]
+test hnn::word::variation::region::tests::native_region_sparse_tail_returns_the_independent_two_word_transpose ... ok
+within-Word return at Rest under [true, true]: 12 of 12 entries nonzero
+test hnn::word::variation::region::tests::native_region_issuance_refuses_equal_replacement_and_foreign_actual_pressure ... ok
+unpumped free ring: landed ["Element(1)/Map η=4", "Element(1)/Passive η=4", "Element(1)/Slices η=4", "Channel(0)/Factor(1) η=1", "Resonator(1)/Resonator(1) η=4", "ReceivingMap(1)/Map η=1"]; vanished [(Channel(0), Factor(0)), (Channel(0), Factor(2)), (Standing(0), Standing), (Standing(1), Standing), (Resonator(1), Resonator(0)), (Resonator(1), Resonator(2))]
+unpumped free ring: gains [Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }] -> [Ratio { numer: 1, denom: 1 }, Ratio { numer: 129, denom: 128 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }]
+recorded Word, contact family 0 (0, 1): return -2479134935111/1307830544294400; error 13806630551790691/27770040885637128153600 at 2^-10, 14125308909840574819/29118991534905772373286873600 at 2^-20
+recorded Word, contact family 1 (0, 1): return -2479134935111/5231322177177600; error 3093497381847259/11108014784858198108160 at 2^-10, 15836170440019347527/58237983069803697763307980800 at 2^-20
+recorded Word, contact family 2 (0, 1): return -2479134935111/2615661088588800; error 288305892918623/634743746831801410560 at 2^-10, 7378094703678130247/16639423734230748929983104000 at 2^-20
+test hnn::word::variation::ring::tests::a_recorded_words_opening_and_contacts_return_their_finite_differences ... ok
+within-Word return at Received (Nothing) under [true, true]: 12 of 12 entries nonzero
+test hnn::word::variation::ring::tests::a_recorded_resident_lands_an_unpumped_free_rings_gains ... ok
+recorded Word, RingCoordinate { ring: 1, family: Passive, row: 0, column: 0 }: finite-difference error 1538008541578387060943363550486860711098/53938172555777797469539177781575573725009375 at 2^-10, 447445265475993753169961776421565298613729421266662/16058633888716544405751055854169991421706477103982216740625 at 2^-20
+recorded Word, RingCoordinate { ring: 1, family: Passive, row: 1, column: 2 }: finite-difference error 1954402747074865371051590675546153980993688/100187903371388174685178748537672399294555353125 at 2^-10, 14687595443985174726294430362594709911545693030382632/770814091345350000599149791479095687309150701720425013871875 at 2^-20
+cycle 0 A contacts: 2 shared transit ticks, conductance [Ratio { numer: -703020858842355894103, denom: 578661508357349173020000 }]
+cycle 0 ring 0: gains' per-return covector scale 531302473783936/19657395326064375
+cycle 0 ring 1: gains' per-return covector scale 59192/484825
+cycle 0 A population: 8 parameter columns, 2 swept ticks, 16 of 24 admitted column-ticks, peak column bits 11356, station bits 1709
+cycle 0 ring 0: per-return covector scale 798809747801774127088/22101654833093197580625
+cycle 0 ring 1: per-return covector scale 12461488219175178512/74416346239371035625
+recorded Word, RingCoordinate { ring: 1, family: Contrast, row: 0, column: 1 }: finite-difference error 2535302540800633/4911478851798488351250 at 2^-10, 2535302540800633/5029354344241652071680000 at 2^-20
+within-Word return at Received (Complete) under [true, true]: 12 of 12 entries nonzero
+test hnn::word::variation::gain::tests::zero_columns_return_the_within_word_factor_pullback_entry_by_entry ... ok
+recorded Word, RingCoordinate { ring: 1, family: SliceU, row: 1, column: 0 }: finite-difference error 73922253483466622651605392178451593240394/91192609345994057340911947376596433956400390625 at 2^-10, 117565784811776389760627278723735104525380015662/148545869258264668485087910144608978474912301837407208875 at 2^-20
+recorded Word, RingCoordinate { ring: 1, family: SliceV, row: 2, column: 3 }: finite-difference error 3417647734451548721158439620492048264022/1068723739876508631617236130820102306591796875 at 2^-10, 3668384611431130018400224086457704494684459242838/1175021100852085510984977350913288086379986985946556596875 at 2^-20
+recorded Word, RingCoordinate { ring: 1, family: Gain, row: 0, column: 0 }: finite-difference error 686310643571543340419745894260971587822393088/7094179409133385978628297456590308427046397103125 at 2^-10, 7145099347553734880939154682572163506345722588776434588535552/75587801081276137636926249471825411823093554617955216331576785290625 at 2^-20
+recorded Word, RingCoordinate { ring: 1, family: Gain, row: 1, column: 0 }: finite-difference error 20974094464683169562130068375538916634084599953352/7396002669667032743748166789756484844934496167830703125 at 2^-10, 382612668403821424017801100357374966496996087857624600004025665112/138137301689649689401512880642149413966567605306507652984435610288874569375 at 2^-20
+recorded Word, RingCoordinate { ring: 1, family: Gain, row: 2, column: 0 }: finite-difference error 16345347361437510907698625461208970543394657153352/7396002669667032743748166789756484844934496167830703125 at 2^-10, 298168422254737535136017410277701787432077916965838288683298833112/138137301689649689401512880642149413966567605306507652984435610288874569375 at 2^-20
+recorded Word, RingCoordinate { ring: 1, family: Gain, row: 3, column: 0 }: finite-difference error 18358070525930808309222577701352974479468766728408/7394592816635102398146169382614237901181254635005103125 at 2^-10, 2344159851185666970535529400810326965408030088211071245484430695608/966960931892653925931220167328845237341372530677106600513391398593478145625 at 2^-20
+test hnn::word::variation::ring::tests::a_recorded_words_ring_columns_converge_to_its_finite_differences ... ok
+test hnn::word::variation::ring::tests::the_transposed_signed_tick_pairs_with_the_signed_tick ... ok
+within-Word ring return at Rest under [true, true]: nonzero per family {Passive: 32, Contrast: 24, SliceU: 32, SliceV: 24, Sheet: 8, Gain: 8} of 144
+recorded resident: 4 gain steps staged; landed ["Element(1)/Map η=4", "Element(1)/Passive η=2", "Element(1)/Slices η=4", "ReceivingMap(1)/Map η=1"]
+recorded resident: the free ring's gains [Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }] -> [Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }, Ratio { numer: 1, denom: 1 }]
+recorded resident: held [(Resonator(1), Resonator(0)), (Resonator(1), Resonator(1)), (Resonator(1), Resonator(2)), (Resonator(1), Resonator(3))]
+test hnn::word::variation::ring::tests::a_recorded_resident_deposits_a_free_rings_gains ... ok
+within-Word ring return at Rest under [true, false]: nonzero per family {} of 144
+cycle 0 A: landed ["Element(1)/Map η=1", "Element(1)/Passive η=1/8", "SourcePort(0)/Map η=1/32", "ReceivingMap(1)/Map η=1"]
+cycle 0 B: landed ["Element(1)/Map η=1", "Element(1)/Passive η=1/8", "SourcePort(0)/Map η=1/32", "ReceivingMap(1)/Map η=1"]
+cycle 0 A contacts: 2 shared transit ticks, 2 moved by the split residual; conductance equal false, opening equal false
+cycle 0 ring 0: gains' covector scale reverse 111/4096, forward 43875074046229512923/1623313478486440542208; gains moved by the split residual 4
+cycle 0 ring 1: gains' covector scale reverse 125/1024, forward 180252079/1476395008; gains moved by the split residual 4
+cycle 0 A population: 8 parameter columns, 2 swept ticks, 16 of 24 admitted column-ticks, peak column bits 17042, station bits 2180
+cycle 0 ring 0: reverse covector scale 37/1024, forward 3937321741106728136178788075/108938723457113464191122931712; entries moved by the split residual 64
+cycle 0 ring 1: reverse covector scale 687/4096, forward 135917032045610493717/811656739243220271104; entries moved by the split residual 56
+within-Word ring return at Received (Nothing) under [true, false]: nonzero per family {Passive: 16, Contrast: 16, SliceU: 16, SliceV: 12, Sheet: 4, Gain: 4} of 144
+within-Word ring return at Received (Complete) under [true, false]: nonzero per family {} of 144
+within-Word ring return at Rest under [false, true]: nonzero per family {Passive: 32, Contrast: 24, SliceU: 32, SliceV: 24, Sheet: 8, Gain: 8} of 144
+cycle 0 B: landed ["Element(1)/Map η=1", "Element(1)/Passive η=1/8", "SourcePort(0)/Map η=1/32", "ReceivingMap(1)/Map η=1"]
+cycle 0 A: landed ["Element(1)/Map η=1", "Element(1)/Passive η=1/8", "SourcePort(0)/Map η=1/32", "ReceivingMap(1)/Map η=1"]
+cycle 0: staged deposits equal false; deposit readings equal false; constitutions equal true; carried changes equal true
+cycle 0 ring 0: passive equal true; slices equal true; contrast port equal true
+cycle 0 ring 0: contrast law equal true
+cycle 0 ring 1: passive equal true; slices equal true; contrast port equal true
+cycle 0 ring 1: contrast law equal true
+cycle 0: carried remainders differing 0 []
+cycle 1 A contacts: 2 shared transit ticks, conductance [Ratio { numer: -205319573189615886634853281939372247501932157358554401974430536150001319044139650746809141953, denom: 102210886985536979465033478759220177889675656940101316035563662416807389652636925952000000000000 }]
+cycle 1 ring 0: gains' per-return covector scale 63551/5553450
+cycle 1 ring 1: gains' per-return covector scale 108812053359562470851770803443152556920952440638484503289369/1506331226965014579429237918230937964344157316943360000000000
+cycle 1 A population: 8 parameter columns, 2 swept ticks, 16 of 24 admitted column-ticks, peak column bits 37788, station bits 9711
+cycle 1 ring 0: per-return covector scale 1894535827/115629308025
+cycle 1 ring 1: per-return covector scale 2375055481709873570893790428379698409250395085774186577271446107209132579/26679252012517692632626457695441998999415665111507727970182103040000000000
+within-Word ring return at Received (Nothing) under [false, true]: nonzero per family {Passive: 32, Contrast: 32, SliceU: 32, SliceV: 24, Sheet: 8, Gain: 8} of 144
+within-Word ring return at Received (Complete) under [false, true]: nonzero per family {Passive: 32, Contrast: 24, SliceU: 32, SliceV: 24, Sheet: 8, Gain: 8} of 144
+within-Word ring return at Rest under [true, true]: nonzero per family {Passive: 32, Contrast: 24, SliceU: 32, SliceV: 24, Sheet: 8, Gain: 8} of 144
+cycle 1 B: landed ["Element(0)/Map η=32", "Element(1)/Map η=8", "Element(1)/Passive η=2", "Element(1)/Slices η=4", "SourcePort(0)/Map η=1/8", "ReceivingMap(1)/Map η=1"]
+cycle 1 A contacts: 2 shared transit ticks, 2 moved by the split residual; conductance equal false, opening equal false
+cycle 1 ring 0: gains' covector scale reverse 47/4096, forward 23088572654968481/2017612633061982208; gains moved by the split residual 4
+cycle 1 ring 1: gains' covector scale reverse 37/512, forward 500775755118976458423369833049/6932464219998129539435095654400; gains moved by the split residual 4
+cycle 1 A population: 8 parameter columns, 2 swept ticks, 16 of 24 admitted column-ticks, peak column bits 28206, station bits 6398
+cycle 1 ring 0: reverse covector scale 67/4096, forward 8665865576236691001275/528905046081400263933952; entries moved by the split residual 64
+cycle 1 ring 1: reverse covector scale 365/4096, forward 331324484724245442524791162340785841237/3721838388197764444130659768784964812800; entries moved by the split residual 64
+cycle 1 A: landed ["Element(0)/Map η=32", "Element(1)/Map η=8", "Element(1)/Passive η=2", "Element(1)/Slices η=4", "SourcePort(0)/Map η=1/8", "ReceivingMap(1)/Map η=1"]
+within-Word ring return at Received (Nothing) under [true, true]: nonzero per family {Passive: 32, Contrast: 32, SliceU: 32, SliceV: 24, Sheet: 8, Gain: 8} of 144
+within-Word ring return at Received (Complete) under [true, true]: nonzero per family {Passive: 32, Contrast: 24, SliceU: 32, SliceV: 24, Sheet: 8, Gain: 8} of 144
+test hnn::word::variation::ring::tests::zero_element_columns_return_the_within_word_ring_pullback_entry_by_entry ... ok
+cycle 1 A: landed ["Element(0)/Map η=32", "Element(1)/Map η=8", "Element(1)/Passive η=2", "Element(1)/Slices η=4", "SourcePort(0)/Map η=1/8", "ReceivingMap(1)/Map η=1"]
+cycle 1: staged deposits equal false; deposit readings equal false; constitutions equal false; carried changes equal true
+cycle 1 ring 0: passive equal true; slices equal true; contrast port equal true
+cycle 1 ring 0: contrast law equal false
+cycle 1 ring 1: passive equal true; slices equal true; contrast port equal true
+cycle 1 ring 1: contrast law equal true
+cycle 1: carried remainders differing 0 []
+cycle 1 B: landed ["Element(0)/Map η=32", "Element(1)/Map η=8", "Element(1)/Passive η=2", "Element(1)/Slices η=4", "SourcePort(0)/Map η=1/8", "ReceivingMap(1)/Map η=1"]
+cycle 2 A contacts: 2 shared transit ticks, conductance [Ratio { numer: 17942871621387044167214854168787146144110339548024055183836978382261113945987139399790201501457336144097312756840799502064074651128556879777893016710324823552697639811112685122787509891, denom: 8209593643698559830360317413322927334775185404667527555551098951362917832363827260239757110764710596883307309242204253952106448337034231319476819277099308329891864248320000000000000000000 }]
+cycle 2 ring 0: gains' per-return covector scale 1426182677427447982469557075812124718020317692564716497181910078477641382051859120418970669891659/189761203786063211182660087310352498118052772295788256390661562771855389607821520389799936000000000
+cycle 2 ring 1: gains' per-return covector scale 2030865120674758208958364396519394692593848246568859688403490211649164358296315551780776943486502749669394754127/12571093336960816034706795328828416130470681382645072124311196215679309257217706426473402046977163264000000000000
+cycle 2 A population: 8 parameter columns, 2 swept ticks, 16 of 24 admitted column-ticks, peak column bits 78218, station bits 21822
+cycle 2 ring 0: per-return covector scale 35596962545912690492855576288927469682780647456305111917300857339794474138725909168961381615181936587/3232676987097479834102205917375509981690088002444900841743115052599942489664043510600436809728000000000
+cycle 2 ring 1: per-return covector scale 48787058972958275327800538439376348659275591568038823618611878335631278002900868333452895205183215587285490719627531170311245633/557467709904232893103766345971388112799987251798775368364710441655685993287874888916280570724707147844774997109309440000000000000
+cycle 2 B: landed ["Element(0)/Map η=2", "Element(1)/Map η=8", "Element(1)/Passive η=1/4", "Element(1)/Slices η=1/2", "SourcePort(0)/Map η=1/16", "ReceivingMap(1)/Map η=1"]
+cycle 2 A contacts: 2 shared transit ticks, 2 moved by the split residual; conductance equal false, opening equal false
+cycle 2 ring 0: gains' covector scale reverse 31/4096, forward 190803432376974040056197/25387442211907212668829696; gains moved by the split residual 4
+cycle 2 ring 1: gains' covector scale reverse 331/2048, forward 4844167609008816437098999148760250177/29985514358038629554763616301246054400; gains moved by the split residual 4
+cycle 2 A population: 8 parameter columns, 2 swept ticks, 16 of 24 admitted column-ticks, peak column bits 28582, station bits 6977
+cycle 2 ring 0: reverse covector scale 45/4096, forward 893365390365742624354561493935/81129638414606681695789005144064; entries moved by the split residual 64
+cycle 2 ring 1: reverse covector scale 179/2048, forward 211328393322872297770966839987435253850309459/2414752566028394037044414494210205394319441920; entries moved by the split residual 67
+cycle 2 A: landed ["Element(0)/Map η=2", "Element(1)/Map η=8", "Element(1)/Passive η=1/4", "Element(1)/Slices η=1/2", "SourcePort(0)/Map η=1/16", "ReceivingMap(1)/Map η=1"]
+cycle 2 A: landed ["Element(0)/Map η=2", "Element(1)/Map η=8", "Element(1)/Passive η=1/4", "Element(1)/Slices η=1/2", "SourcePort(0)/Map η=1/16", "ReceivingMap(1)/Map η=1"]
+cycle 2: staged deposits equal false; deposit readings equal false; constitutions equal false; carried changes equal true
+cycle 2 ring 0: passive equal true; slices equal true; contrast port equal true
+cycle 2 ring 0: contrast law equal false
+cycle 2 ring 1: passive equal true; slices equal true; contrast port equal true
+cycle 2 ring 1: contrast law equal true
+cycle 2: carried remainders differing 1 ["Element(0)/Map/5"]
+lattice: ring factor families landed forward 5 and reverse control 5; entries moved by split residuals 379
+test hnn::word::variation::ring::tests::the_lattice_reference_chain_reads_its_ring_return_beside_the_split_reverse ... ok
+cycle 2 B: landed ["Element(0)/Map η=2", "Element(1)/Map η=8", "Element(1)/Passive η=1/4", "Element(1)/Slices η=1/2", "SourcePort(0)/Map η=1/16", "ReceivingMap(1)/Map η=1"]
+ring factor families landed over three cycles: forward 5 and reverse control 5
+test hnn::word::variation::ring::tests::the_exact_reference_chain_publishes_through_the_ring_columns ... ok
+
+failures:
+
+failures:
+    hnn::word::variation::integral::tests::decoded_columns_equal_the_exact_oracle_through_pressure_and_free_conditional_ticks
+
+test result: FAILED. 42 passed; 1 failed; 0 ignored; 0 measured; 1419 filtered out; finished in 17.88s
+
+error: test failed, to rerun pass `-p holonics --lib`
+stage exit 101 wall_ns 55858725921

@@ -1,0 +1,109 @@
+   Compiling holonics v0.1.0 (<producer-worktree>/.local/takeover-01a130a8/integral-codec-v23/source/crates/holonics)
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> <producer-worktree>/.local/takeover-01a130a8/integral-codec-v23/source/crates/holonics/src/hnn/ring.rs:4253:5
+     |
+4253 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> <producer-worktree>/.local/takeover-01a130a8/integral-codec-v23/source/crates/holonics/src/hnn/ring.rs:4265:1
+     |
+4265 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `anchor_differential_joined` is never used
+    --> <producer-worktree>/.local/takeover-01a130a8/integral-codec-v23/source/crates/holonics/src/hnn/port.rs:2017:19
+     |
+1902 | impl<'c> Word<'c> {
+     | ----------------- method in this implementation
+...
+2017 |     pub(crate) fn anchor_differential_joined(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `seeds` is never used
+    --> <producer-worktree>/.local/takeover-01a130a8/integral-codec-v23/source/crates/holonics/src/hnn/receiving.rs:1891:19
+     |
+1595 | impl SourceObserverView {
+     | ----------------------- method in this implementation
+...
+1891 |     pub(crate) fn seeds(
+     |                   ^^^^^
+
+warning: method `opens` is never used
+    --> <producer-worktree>/.local/takeover-01a130a8/integral-codec-v23/source/crates/holonics/src/hnn/reference.rs:1169:19
+     |
+1116 | impl Resident {
+     | ------------- method in this implementation
+...
+1169 |     pub(crate) fn opens(&self) -> Opens {
+     |                   ^^^^^
+
+warning: function `compose_raw` is never used
+    --> <producer-worktree>/.local/takeover-01a130a8/integral-codec-v23/source/crates/holonics/src/hnn/reference.rs:4731:15
+     |
+4731 | pub(crate) fn compose_raw(
+     |               ^^^^^^^^^^^
+
+warning: methods `run_live`, `run_recorded_live`, `run_recorded_free_live`, `run_live_with`, and `run_live_with_observer_work` are never used
+   --> <producer-worktree>/.local/takeover-01a130a8/integral-codec-v23/source/crates/holonics/src/hnn/word/variation.rs:646:19
+    |
+287 | impl HeldContactVariation {
+    | ------------------------- methods in this implementation
+...
+646 |     pub(crate) fn run_live(
+    |                   ^^^^^^^^
+...
+661 |     pub(crate) fn run_recorded_live(
+    |                   ^^^^^^^^^^^^^^^^^
+...
+686 |     pub(crate) fn run_recorded_free_live(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+...
+748 |     pub(crate) fn run_live_with(
+    |                   ^^^^^^^^^^^^^
+...
+772 |     pub(crate) fn run_live_with_observer_work(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `run_with_station_response` and `run_recorded_with_station_response` are never used
+   --> <producer-worktree>/.local/takeover-01a130a8/integral-codec-v23/source/crates/holonics/src/hnn/word/variation/gain.rs:394:19
+    |
+377 | impl HeldContactVariation {
+    | ------------------------- methods in this implementation
+...
+394 |     pub(crate) fn run_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+419 |     pub(crate) fn run_recorded_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated items `from_parts`, `numerators`, and `denominator` are never used
+  --> <producer-worktree>/.local/takeover-01a130a8/integral-codec-v23/source/crates/holonics/src/ratio/linear/vector.rs:45:19
+   |
+31 | impl IntegralVector {
+   | ------------------- associated items in this implementation
+...
+45 |     pub(crate) fn from_parts(numerators: Vec<BigInt>, denominator: BigInt) -> Option<Self> {
+   |                   ^^^^^^^^^^
+...
+53 |     pub(crate) fn numerators(&self) -> &[BigInt] {
+   |                   ^^^^^^^^^^
+...
+58 |     pub(crate) fn denominator(&self) -> &BigInt {
+   |                   ^^^^^^^^^^^
+
+warning: method `apply_vector` is never used
+   --> <producer-worktree>/.local/takeover-01a130a8/integral-codec-v23/source/crates/holonics/src/ratio/linear/vector.rs:240:19
+    |
+100 | impl IntegralMatrix {
+    | ------------------- method in this implementation
+...
+240 |     pub(crate) fn apply_vector(
+    |                   ^^^^^^^^^^^^
+
+warning: `holonics` (lib) generated 9 warnings
+   Compiling holonics-full29-profile v0.0.0 (<producer-worktree>/.local/takeover-01a130a8/codec-profile-candidate-v4)
+    Finished `release` profile [optimized] target(s) in 56.57s

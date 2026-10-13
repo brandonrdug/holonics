@@ -1,0 +1,42 @@
+stage start cargo check --workspace --all-targets
+   Compiling holonics-cuda v0.1.0 (<producer-worktree>/.local/takeover-01a130a8/integral-codec-v18/source/crates/holonics-cuda)
+    Checking holonics v0.1.0 (<producer-worktree>/.local/takeover-01a130a8/integral-codec-v18/source/crates/holonics)
+error[E0252]: the name `Cell` is defined multiple times
+  --> crates/holonics/src/hnn/word/variation/gain.rs:18:5
+   |
+17 | use std::cell::Cell;
+   |     --------------- previous import of the type `Cell` here
+18 | use std::cell::Cell;
+   |     ^^^^^^^^^^^^^^^ `Cell` reimported here
+   |
+   = note: `Cell` must be defined only once in the type namespace of this module
+
+warning: unused import: `std::cell::Cell`
+  --> crates/holonics/src/hnn/word/variation/gain.rs:18:5
+   |
+18 | use std::cell::Cell;
+   |     ^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `std::cell::Cell`
+  --> crates/holonics/src/hnn/word/variation/gain.rs:18:5
+   |
+18 | use std::cell::Cell;
+   |     ^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0252`.
+warning: `holonics` (lib) generated 1 warning
+error: could not compile `holonics` (lib) due to 1 previous error; 1 warning emitted
+warning: build failed, waiting for other jobs to finish...
+warning: `holonics` (lib test) generated 2 warnings
+error: could not compile `holonics` (lib test) due to 1 previous error; 2 warnings emitted
+stage exit 101 wall_ns 14645235676

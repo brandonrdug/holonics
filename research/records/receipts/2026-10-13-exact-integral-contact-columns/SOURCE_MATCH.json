@@ -1,0 +1,9 @@
+{
+  "science": "27724326f66809140a80da0af2980a49b3d585de",
+  "base": "7d5fef5554de0dd57c6f04ab290ad088347943a5",
+  "verified_compiler_files": 405,
+  "git_blob_mismatches": [],
+  "focused_receipt": "v23",
+  "cost_receipt": "candidatev4 vs referencev2",
+  "full_host": "v24 running at identical405 source; base stamp7d5fef before science seal, exact blobs match"
+}
