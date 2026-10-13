@@ -644,8 +644,15 @@ require sequential token prediction or a separately imposed universal settling c
 The [model formula](HNN_FORMULA.md) is the consuming specification; these physical equations
 provide concrete realizations and expose the terms a purported implementation would lose.
 
+### The implementation consequence
+
 [definition] The next absent implementation operation for the explicit extension in §7 is
 the same A_Q in both momentum and material rates, including its adjoint stress and thermal
-return; rebuild step 4 builds the HNN's current/material/encoded-action join. Neither operation
+return ([#30](https://github.com/brandonrdug/holonics/issues/30),
+[#31](https://github.com/brandonrdug/holonics/issues/31),
+[#62](https://github.com/brandonrdug/holonics/issues/62),
+[#146](https://github.com/brandonrdug/holonics/issues/146)); the existing pressure/velocity
+`FluidMedium::tick` and acoustic `CrossMediumPassage` do not yet retain this internal `Q`
+or execute its coupled rates. Rebuild step 4 builds the HNN's current/material/encoded-action join. Neither operation
 is replaced by another boundary wrapper or by proving that a state changes later. Their completion is judged by their actual equations
 and generated physical/application faces.

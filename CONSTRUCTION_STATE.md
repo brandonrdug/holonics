@@ -17,6 +17,12 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+The October 12 [consumer reconciliation](research/records/2026-10-11_THE_LIBRARY_ENDGAME_ONE_CATEGORY_OF_HOLONS_ONE_MOTION_AND_NOTHING_FROZEN.md#3l-current-consumers-and-proposed-issue-reconciliation-october-12-maintenance-join)
+updates the older architecture diagnoses against local source, preserves scoped paired/World
+and repeated-publication receipts, and separates the remaining fluid `Q`/`A_Q`, release,
+thermal-return and CUDA joins from scalar source-bound acceptance. Its issue wording is a
+local proposal, not a remote update or new validation result.
+
 **October 12 native packet regions and independent whole intake, bounded accepted.**
 The [source-matched receipt](research/records/receipts/2026-10-12-native-packet-region/README.md)
 checks actual pre-execution Word/run/cut issuance, sparse current+carried returns and atomic

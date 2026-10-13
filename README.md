@@ -135,6 +135,23 @@ later records, and each states its own scope.
 | Lean mathematics and the expression atlas | [`lean/`](lean/README.md), [`docs/atlas/`](docs/atlas/README.md); each law keeps its hypotheses, consumer and epistemic grade. |
 | Two current scoped Lean acceptances: the declared future-read score on the continuing source, and the affine Hodge source family entering the geometric degree-four current | Future read: [record](research/records/2026-10-06_A_CURRENTLY_HIDDEN_MODE_CAN_REACH_A_FUTURE_RECEIVER.md), [scoped receipt](research/records/receipts/2026-10-06-future-receiver-score/accepted-terminal-v26/SCOPED_ACCEPTANCE.v1.json); declared finite composed reads and positive receiver metrics only, with no physical-energy or performance claim. Hodge: [record](research/records/2026-10-07_THE_ACCEPTED_DEGREE_THREE_CONE_ENTERS_THE_ACTUAL_GEOMETRIC_DEGREE_FOUR_CURRENT.md), which links its canonical acceptance receipt; sphere filling, unconditional six-pair independence, whole-power spanning and the algebraic-cycle square stay open. This README infers no whole-library build, runtime result, target resolution or product from either. |
 
+**Later local construction, reviewed on October 12 at `07f1a655`.** This local integration follows
+the published snapshot above and has not been pushed. The remote audit pin was
+[`337f351e`](https://github.com/brandonrdug/holonics/commit/337f351e9fb675c5e2498ca6750180542147db29);
+local and published source are distinct. The [paired-deposit receipt](research/records/receipts/2026-10-09-paired-deposit/PUBLICATION.md),
+[World receipt](research/records/receipts/2026-10-09-world-model/PUBLICATION.md) and
+[second-publication receipt](research/records/receipts/2026-10-09-second-publication/PUBLICATION.md)
+give their own earlier source pins and bounded acceptances. The
+[recorded-medium record](research/records/2026-10-12_RECORDED_LATTICE_CONTACT_RESPONSE_PRESERVES_THE_COMMON_MEDIUM.md)
+and [exact integral-contact receipts](research/records/receipts/2026-10-13-exact-integral-contact-columns/README.md)
+join native source ingress, free continuation, sparse comparisons and contact-plus-receiving
+publication to their producing operands. The exact integral representation has a source-matched
+host-library pass and one finite matched cost/equality result. It establishes no indefinite
+capacity, useful acoustic output, active-response cold restoration or new CUDA/Lean acceptance.
+The [architecture's current consumer distinctions](research/records/2026-10-11_THE_LIBRARY_ENDGAME_ONE_CATEGORY_OF_HOLONS_ONE_MOTION_AND_NOTHING_FROZEN.md#3k-physical-memory-and-the-admitted-material-derivative-october-12-source-join)
+separate physical memory and local learning from the conditional historical derivative required
+by delayed contact credit. No smaller adaptive retention quotient is certified.
+
 **Athena remains incomplete.** Meaningful autonomous physical repair and a useful decoded boundary
 have not passed their acceptance. A native response must join its producing chart, source clock,
 learned receiving material, preserved remainder and continuing carry. Teacher-forced next-cell
@@ -165,9 +182,11 @@ symmetric quartic component establishes neither as a generic adaptive HNN consum
 | Open workstream | Existing issue and acceptance |
 |---|---|
 | Host HNN: capacity, rekey, save and continuation | [#73](https://github.com/brandonrdug/holonics/issues/73), formal obligations [#62](https://github.com/brandonrdug/holonics/issues/62); continuation must preserve the source/clock/remainder relation. |
+| Helical code, paired deposition and participating-world return | [#386](https://github.com/brandonrdug/holonics/issues/386), [#73](https://github.com/brandonrdug/holonics/issues/73); the [paired carrier](research/records/receipts/2026-10-09-paired-deposit/PUBLICATION.md), [World](research/records/receipts/2026-10-09-world-model/PUBLICATION.md) and [repeated observation](research/records/receipts/2026-10-09-second-publication/PUBLICATION.md) retain distinct scopes. A paired normal-law fixture is not an end-to-end participating-world partner consumer. |
 | Device consumers | [#76](https://github.com/brandonrdug/holonics/issues/76); consume the same host relation, with actual capacity, refusal parity and card restore receipts. |
 | Physical repair: producing chart, source clock and receiver decoding | [#73](https://github.com/brandonrdug/holonics/issues/73), product acceptance [#148](https://github.com/brandonrdug/holonics/issues/148); show the learned physical output and its receipt. |
 | Targets and equation extraction | [Equation extraction #146](https://github.com/brandonrdug/holonics/issues/146), [Hodge spectrum #20](https://github.com/brandonrdug/holonics/issues/20), [Weierstrass division #22](https://github.com/brandonrdug/holonics/issues/22), [Israel junction #23](https://github.com/brandonrdug/holonics/issues/23), [neck sources #32](https://github.com/brandonrdug/holonics/issues/32); exact formal scope stays in [#62](https://github.com/brandonrdug/holonics/issues/62). |
+| Coupled fluid material, stress and thermal return | [#30](https://github.com/brandonrdug/holonics/issues/30), [#31](https://github.com/brandonrdug/holonics/issues/31), [#62](https://github.com/brandonrdug/holonics/issues/62), [#146](https://github.com/brandonrdug/holonics/issues/146); the [fluid guide](docs/HOLONIC_FLUID_CONSTRUCTION.md#the-implementation-consequence) names the absent shared `A_Q` consumer. The [additive-source receipt](research/records/2026-10-09_THE_ADDITIVE_SOURCE_BUDGET_ENTERS_THE_EXISTING_FLUID_RECEIVER.md) checks a scalar receiving bound, not that coupled join or NS regularity. |
 
 RH, Hodge, complex Euler/Navier–Stokes and BSD remain attached to the same construction, and none
 is solved here. The [comma/ghost record](research/records/2026-10-05_THE_GHOST_LIVES_IN_THE_GAP_THE_JOINTS_OF_THE_LENS.md)
@@ -186,6 +205,10 @@ Failures are published with the same care as results.
 - **The loaded resonator** closes its power balances, but loses to the default HNN by `8/16 + ε`
   bits over the development cells, before its own `887`-bit material description is charged.
   [Record](research/records/2026-09-26_THE_RESONATOR_RETURNS_ITS_WAVE_AND_THE_COMPARISON_REACHES_ITS_MATERIAL.md)
+- **The recorded acoustic pilot** did not produce useful transcription. Its zero-pressure and
+  shuffled-pressure controls emitted the same outputs as the held read; this does not establish
+  equal internal fields or the cause. The [sanitized control receipt](research/records/receipts/2026-10-12-athena-held-and-controls/README.md)
+  preserves that source scope. Later library changes receive no retrospective output grade.
 - **Rejected receivers.** Each is listed with its receipt among the
   [retired choices](research/records/2026-09-28_THE_REBUILDS_CONSTRUCTION_RECORD_STEPS_ZERO_TO_FIVE_THE_CAMPAIGNS_AND_THE_FORWARD_PLAN.md#h-retired-choices):
   - a Born-rule receiver failed its development criterion, and stays only as a measured receiver;
@@ -274,6 +297,8 @@ git grep -n 'NormalizedKernel' 13f8c734            # the pre-reset tree
   [landmark tree](research/records/2026-09-26_THE_LANDMARK_TREE_AT_SCALE_THE_STOP_PRIOR_LOCAL_WEIGHING_THE_WIDE_CUT_AND_THE_STORAGE_WHERE_PATHS_PART.md)
   and the [population](research/records/2026-09-27_THE_EGG_IS_A_GENERATORS_GENOME_SELECTION_IS_BAYES_AND_THE_FACES_OF_INTEGERS_ARE_MOIRES_OF_GRATINGS.md).
   Historical authored arithmetic families were retired under the no-catered-machinery law.
+  The [library architecture](research/records/2026-10-11_THE_LIBRARY_ENDGAME_ONE_CATEGORY_OF_HOLONS_ONE_MOTION_AND_NOTHING_FROZEN.md)
+  connects the existing consumers, their derivative claims and the remaining material/receiver joins.
 - **Mathematics.** Start with [ELEMENTARY_OBJECTS](docs/ELEMENTARY_OBJECTS.md), its
   [targets](docs/ELEMENTARY_OBJECTS.md#the-targets) and the
   [RH upper-bound record](research/records/2026-09-14_THE_HALF_CENTRED_FACE_AND_THE_DE_BRUIJN_NEWMAN_UPPER_BOUND.md). To find any expression by name, search

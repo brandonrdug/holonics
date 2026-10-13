@@ -740,10 +740,57 @@ rebase and actual joint-publication uncertainty joins are not accepted by this s
 No certified smaller adaptive quotient has been found, and no theorem here makes the measured
 large exact representation a universal learning prerequisite.
 
+## 3l. Current consumers and proposed issue reconciliation (October 12 maintenance join)
+
+[source-inspected at `07f1a655c8d9ff9da2394efb4d0ab968a0237c4e`; no new run] The older
+inventory in §4 is dated source evidence. Its broadcast-only source, absent fluid advance,
+single-implementation Holon law and tests-only physical receiver diagnoses are superseded
+below at their actual owners. The changed diagnosis is not broader mathematical or product
+acceptance. HNN wave-digital stages and the staggered wave scheme remain different schemes.
+
+[`FluidState` and `FluidMaterial`](../../crates/holonics/src/physics/fluid/medium.rs) carry
+pressure/velocity/clock and bulk modulus/density/viscosity. They contain no internal `Q`
+field or shared `A_Q` in momentum and material rates, its adjoint stress or Q-relaxation heat.
+[`CrossMediumPassage`](../../crates/holonics/src/physics/fluid/medium/passage.rs) is a real acoustic
+fluid/bank passage; its contract excludes nonlinear `B(u,s)`, moving charts and delayed material
+credit. The [fluid guide's implementation consequence](../../docs/HOLONIC_FLUID_CONSTRUCTION.md#the-implementation-consequence)
+names the remaining coupled operation. The additive-source scalar theorem does not implement it.
+
+[`ReceptionCarry`](../../crates/holonics/src/hnn/word.rs) preserves the physical
+interior between Words. The old retirement prose in `hnn/mod.rs` saying ring state leaves at
+every Word end is consequently stale; it cannot justify release. The future-equivalent native
+mode-release consumer remains absent, as does the actual erased-fibre/bath return of confidence
+forgetting. Those are separate from explicit narrowing of an admitted response future (§3k).
+The [CUDA execution port](../../crates/holonics-cuda/src/hnn/port.rs) retains no held-contact
+response columns or current error enclosure; sharing publication owners gives no device
+acceptance for the new host recorded-contact response and ingress. [`SourceReceiverReturn`](../../lean/Holonics/HNN/SourceReceiverReturn.lean)
+still marks its own kernel check pending and distinguishes source innovation from a declared
+comparison covector; its presence is not an accepted native deposition shortcut.
+
+[proposed issue wording; **not posted**] Reconcile dated issue bodies to these source/receipt
+scopes rather than replacing their failures or assigning a new implementation campaign:
+
+| Issue route | Concise proposed reconciliation |
+|---|---|
+| #386, #62 | The [paired source/deposit publication](receipts/2026-10-09-paired-deposit/PUBLICATION.md) records 44 requested native fixtures and the later conditional `PairedDeposit.projection_quadratic` owner/import check. The [native paired owner](../../crates/holonics/src/hnn/paired.rs) is present. This closes those scoped carrier/normal-law statements, not a participating-world partner consumer. Partner faces retain unit tick/transport, one source, no offsets and their plain-clock hypotheses; damped/leaky, located/reframed and multi-source extensions remain outside that claim. |
+| #73, #63, #148 | Preserve the earlier landing failures, then route the [second-publication receipt](receipts/2026-10-09-second-publication/PUBLICATION.md): one repeated-observation fixture supplies four of four readings, eight changed response coordinates, energy closure and cold restoration. It excludes historical-opening credit, World, card and generation. The later recorded-contact and integral-response receipts have their separate conditional derivative and finite-cost scopes (§3k); no useful output or general learning follows. |
+| #73, #386 | The [World publication](receipts/2026-10-09-world-model/PUBLICATION.md) owns its entered/returned comparison and bounded C2 scope. It does not turn the paired normal-law fixture or the repeated-observation fixture into a general participating-world learning claim. |
+| #32, #62, #146 | The [additive-source owner](2026-10-09_THE_ADDITIVE_SOURCE_BUDGET_ENTERS_THE_EXISTING_FLUID_RECEIVER.md) passes twelve focused selectors at its exact source. It consumes `theta <= M + A(t) - A(a)` and the strict-event budget under the supplied scalar inequality. No importing-consumer/full-library build, fluid Q consumer or NS regularity follows. |
+| #30, #31, #62, #146 | Keep the shared `A_Q` momentum/material-rate, adjoint stress and thermal return open at the fluid guide and the actual medium. The existing acoustic passage and scalar source bound are distinct consumers. |
+| #76, #146 | The new host held-contact response/ingress needs its own card consumer and receipts. The requested bra/ket/loop-diagram equation-extraction consumer remains unowned; notation and source-return laws do not supply that application. |
+
+The remote audit read main `337f351e9fb675c5e2498ca6750180542147db29`; the local source
+review above is a later, unpushed integration. October 6 issue references to main `3c67beee`
+and PR #385 being open/draft are historical: that PR is closed, unmerged, with superseded
+integration history. Earlier task assignments likewise do not govern current ownership.
+Closed #74/#75/#145 transfer their remaining obligations to #62. Recheck #147 before repeating
+historical duplicate counts. No remote issue edit or publication accompanies this proposal.
+
 ## 4. Where the source contradicts the ontology
 
-[definition; source-inspected at `62f38ff73`] Each item is a concrete line, not an inference about absent
-mathematics.
+[definition; original inventory source-inspected at `62f38ff73`] Each original item was a concrete
+line. The explicitly updated rows below use the October 12 source join in §3l; unchanged rows
+retain their historical inspection pin and are not new findings of that join.
 
 **What is frozen.**
 
@@ -761,9 +808,9 @@ mathematics.
 
 | # | Composition gap | Source |
 |---|---|---|
-| G1 | **One source partition.** A passage must carry exactly every source ring of the field, and each occurrence is counted on every source ring at the same class. Two strands broadcast into one another rather than staying addressed. | `hnn/field.rs:1540–1549`; `hnn/moment.rs:1427–1447`; `open_storage` at `:2365` |
+| G1 | **Broadcast-only diagnosis superseded.** A driven entrance carries its one source-ring incidence; `SourceMoment::open_with_on` counts that ring, `synchronize_clock` accounts for sibling clocks, and `joined` combines addressed strands on one Current. General revisable source/clock transport retains its own admission and quotient obligations. | [`hnn::encoding::DrivenEntrance`](../../crates/holonics/src/hnn/encoding.rs), [`hnn::moment`](../../crates/holonics/src/hnn/moment.rs); §3l |
 | G2 | **The loaded parametron does not interconnect.** "Joining loaded quartic elements" is refused, so the Holarchy certificate covers the linear ring, not the executing nonlinear one. | `holarchy/mod.rs:153–157` |
-| G3 | **The passage port's object is the HNN `Field`, not a Holarchy of media.** No physical medium has a passage interface, and the fluid has no time advance ("A native source-conforming fluid solver … owed"). | `hnn/port.rs:632`; `physics/fluid.rs:36–38` |
+| G3 | **No-advance/no-passage diagnosis superseded.** `FluidMedium::tick`/`tick_with_port` and acoustic `CrossMediumPassage` execute actual continuation. The remaining fluid join is internal Q with shared A_Q, stress and relaxation heat; nonlinear cross-medium transport, moving charts and delayed credit remain outside the passage's scope. | [`fluid::medium`](../../crates/holonics/src/physics/fluid/medium.rs), [`medium::passage`](../../crates/holonics/src/physics/fluid/medium/passage.rs), fluid guide §7 and implementation consequence; §3l |
 | G4 | **The receiving tree is not a Holon at ports.** | THE_MACHINE, "The top", the open item |
 | G5 | **Comparison is one-sided in the HNN path.** The producer's loci deposit; the general mutual reception exists but is not the HNN's comparison. | `ExecutionPort::compare`; `receiver::reception` |
 
@@ -772,8 +819,8 @@ mathematics.
 | # | Duplicate or unconsumed owner | Source |
 |---|---|---|
 | G8 | **The physics layer is an island.** Nothing outside `physics/` imports `crate::physics`. The fluid's `ControlVolume` feeds only `physics::thermal` and `physics::spacetime`, and the complex advection has no caller outside tests. | grep of `crate::physics`; `physics/fluid/complex.rs` |
-| G9 | **The HNN does not implement the Holon law.** `HolonLaw` has one implementation, `ReferenceHolon`. The HNN tick re-implements the ring and contact stepping and reuses holon types only as values: the mount-time `Field::holarchy` certificate, and `ReferenceHolon` inside the quartic loaded ring. `physics::wave` is a second integrator (staggered telegrapher) beside the HNN's midpoint. | `holon/law.rs:160, 479`; `hnn/field.rs:1885–2196`; `hnn/ring.rs:1040` |
-| G10 | **The physical-receiver layer is reachable only from tests.** `PhysicalReceiver` has no non-test caller, so neither do `HeldContactVariation`, `MaterialTangent`, the recording path, `PairedCarrier` or the pumped `ReceivingBank`. `dynamic_section`, `section_lock` and `drive_interval` have consumers in `examples/acoustic_release.rs` and `examples/d1/mod.rs`, and the new lane connects them rather than replacing them (Epime's review). The wave port refuses a pumped ring ("the pumped port is owed"). | `hnn/physical.rs:80`; `hnn/wave.rs:318–335` |
+| G9 | **One-implementation diagnosis superseded.** `RingElementLaw`, `ContactTransitLaw` and `JunctionLaw` implement `HolonLaw` at the HNN's local executing stages, beside `ReferenceHolon` and `WaveChain`. They reuse the executed kernels. The ordered wave-digital HNN tick is not the midpoint advance of the joined Holarchy; the wave chain's staggered scheme stays distinct. | [`hnn::propagation::law`](../../crates/holonics/src/hnn/propagation/law.rs), [`physics::wave::chain`](../../crates/holonics/src/physics/wave/chain.rs); §3l |
+| G10 | **Tests-only diagnosis superseded for the physical receiver.** `examples/athena_corpus.rs` consumes `PhysicalReceiver` and the recorded-region path outside tests. This gives no useful corpus output or a non-test participating-world partner-face consumer. Each other named owner's reached consumer and scope must be checked separately. | [`athena_corpus`](../../crates/holonics/examples/athena_corpus.rs), [`hnn::physical`](../../crates/holonics/src/hnn/physical.rs); §3l |
 | G6 | **Parallel implementations of one object.** | see the list below |
 | G7 | **Owners the executing HNN never consumes.** | see the list below |
 
