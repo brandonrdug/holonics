@@ -1,0 +1,1 @@
+Reference arm: science66b10/v14; same32freshWord/64sample/policies asC4. Private all-boundary component file permits bytewise exact comparison. Native timing printed separately from exact evidence serialization; TOTALwall includesboth. Build120s/runtime300s/8GiB/4threads/solelease. No raw input/state bytes committed.

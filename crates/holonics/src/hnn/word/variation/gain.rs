@@ -122,14 +122,17 @@ impl HeldRun {
         let Some((theta, _, _, _)) = &word.native_source else {
             return false;
         };
-        word.station_execution_issuance().is_some_and(|execution|
-                self.execution.witnesses(execution))
+        word.station_execution_issuance()
+            .is_some_and(|execution| self.execution.witnesses(execution))
             && self.rides.binds(word)
             && &self.producing == theta
             && self.response.opened_at == word.opened_at()
             && self.opened == opened
             && self.recorded_input.as_deref()
-                == word.recording.as_ref().map(|recording| recording.ticks.as_slice())
+                == word
+                    .recording
+                    .as_ref()
+                    .map(|recording| recording.ticks.as_slice())
     }
 }
 
@@ -153,9 +156,18 @@ impl ColumnLaw<ExecutedTick<'_>> for OpeningColumns {
         _coordinate: &usize,
         column: &EndChange,
     ) -> Result<EndChange, HnnError> {
-        self.work.set(self.work.get().checked_add(1).ok_or(HnnError::CountOverflow)?);
+        self.work.set(
+            self.work
+                .get()
+                .checked_add(1)
+                .ok_or(HnnError::CountOverflow)?,
+        );
         crate::hnn::prediction::physical_signed_tick_driven(
-            &self.operands, column, tick.clock, None, tick.recorded,
+            &self.operands,
+            column,
+            tick.clock,
+            None,
+            tick.recorded,
         )
     }
 }
@@ -257,7 +269,9 @@ impl StationResponseReading {
 impl ContactStationResponse {
     /// Independent test reading of the actual opening response, without its costate consumer.
     #[cfg(test)]
-    pub(super) fn opening_matrix(&self) -> &ExactRatMatrix { &self.opening }
+    pub(super) fn opening_matrix(&self) -> &ExactRatMatrix {
+        &self.opening
+    }
 
     /// Restrict only the observer's actual compared station partition.
     pub fn select(&self, compared: &[bool]) -> Result<StationResponseReading, HnnError> {
@@ -389,11 +403,15 @@ impl HeldContactVariation {
     }
 
     pub(crate) fn run_with_station_response_preserving(
-        &self, word: &mut Word<'_>, opened: &[EndChange], phases: &ReceivingPhases,
+        &self,
+        word: &mut Word<'_>,
+        opened: &[EndChange],
+        phases: &ReceivingPhases,
         budget: StationResponseBudget,
     ) -> Result<CompletedStationPassage, HnnError> {
-        self.run_with_station_response_with(word, opened, phases, budget, |word, hook|
-            word.run_live(phases.junction_steps(), hook))
+        self.run_with_station_response_with(word, opened, phases, budget, |word, hook| {
+            word.run_live(phases.junction_steps(), hook)
+        })
     }
 
     /// The same receiving observation and total/held columns beside actual recording pressures.
@@ -407,16 +425,24 @@ impl HeldContactVariation {
         wave: &crate::hnn::wave::MatchedWave,
         from: usize,
     ) -> Result<(Self, HeldRun), HnnError> {
-        let completed = self.run_recorded_with_station_response_preserving(word, opened,
-            phases, budget, wave, from)?;
+        let completed = self.run_recorded_with_station_response_preserving(
+            word, opened, phases, budget, wave, from,
+        )?;
         Ok((completed.next, completed.response?))
     }
 
     pub(crate) fn run_recorded_with_station_response_preserving(
-        &self, word: &mut Word<'_>, opened: &[EndChange], phases: &ReceivingPhases,
-        budget: StationResponseBudget, wave: &crate::hnn::wave::MatchedWave, from: usize,
+        &self,
+        word: &mut Word<'_>,
+        opened: &[EndChange],
+        phases: &ReceivingPhases,
+        budget: StationResponseBudget,
+        wave: &crate::hnn::wave::MatchedWave,
+        from: usize,
     ) -> Result<CompletedStationPassage, HnnError> {
-        let end = from.checked_add(phases.junction_steps()).ok_or(HnnError::CountOverflow)?;
+        let end = from
+            .checked_add(phases.junction_steps())
+            .ok_or(HnnError::CountOverflow)?;
         if end > wave.samples().len() || word.recording.is_none() {
             return refuse("a recorded station response consumes its actual bound pressure extent");
         }
@@ -432,7 +458,10 @@ impl HeldContactVariation {
     /// constructing a pressure input or replaying a previous passage. Its boundary kind is bound
     /// before the common execution issuance, separately from numerical zero incident amplitude.
     pub(crate) fn run_recorded_free_with_station_response_preserving(
-        &self, word: &mut Word<'_>, opened: &[EndChange], phases: &ReceivingPhases,
+        &self,
+        word: &mut Word<'_>,
+        opened: &[EndChange],
+        phases: &ReceivingPhases,
         budget: StationResponseBudget,
     ) -> Result<CompletedStationPassage, HnnError> {
         word.declare_recorded_free_termination()?;
@@ -449,21 +478,35 @@ impl HeldContactVariation {
     /// no opening-state population, matrix or comparison issuance is allocated or attempted.
     /// Errors from the actual native/J executor remain outer errors, never observer fallback.
     fn run_without_station_observer(
-        &self, word: &mut Word<'_>, opened: &[EndChange], phases: &ReceivingPhases,
+        &self,
+        word: &mut Word<'_>,
+        opened: &[EndChange],
+        phases: &ReceivingPhases,
         refusal: HnnError,
         execute: impl FnOnce(&mut Word<'_>, &mut TickHook<'_>) -> Result<(), HnnError>,
     ) -> Result<CompletedStationPassage, HnnError> {
         let mut station_anchors = Vec::with_capacity(phases.aperture());
-        let next = self.run_live_with(word, phases.junction_steps(), opened, |tick, _| {
-            if tick.index >= phases.first_epoch() && tick.index <= phases.last_epoch() {
-                station_anchors.push(tick.anchors.get(phases.ring()).cloned()
-                    .ok_or(HnnError::Unadmitted {
-                        reason: "the live tick reads its receiving ring's anchor",
-                    })?);
-            }
-            Ok(())
-        }, execute)?;
-        Ok(CompletedStationPassage { next, response: Err(refusal), station_anchors })
+        let next = self.run_live_tick_only(
+            word,
+            phases.junction_steps(),
+            opened,
+            |tick| {
+                if tick.index >= phases.first_epoch() && tick.index <= phases.last_epoch() {
+                    station_anchors.push(tick.anchors.get(phases.ring()).cloned().ok_or(
+                        HnnError::Unadmitted {
+                            reason: "the live tick reads its receiving ring's anchor",
+                        },
+                    )?);
+                }
+                Ok(())
+            },
+            execute,
+        )?;
+        Ok(CompletedStationPassage {
+            next,
+            response: Err(refusal),
+            station_anchors,
+        })
     }
 
     fn run_with_station_response_with(
@@ -474,7 +517,8 @@ impl HeldContactVariation {
         budget: StationResponseBudget,
         execute: impl FnOnce(&mut Word<'_>, &mut TickHook<'_>) -> Result<(), HnnError>,
     ) -> Result<CompletedStationPassage, HnnError> {
-        if word.ticks() != 0 || word.station_execution_issuance().is_some()
+        if word.ticks() != 0
+            || word.station_execution_issuance().is_some()
             || phases.ring() >= word.field.rings().len()
             || word.field.first_epoch(phases.ring()) != Some(phases.first_epoch())
             || !phases.is_declared_restriction(word.field)?
@@ -533,12 +577,24 @@ impl HeldContactVariation {
             .and_then(|n| n.checked_mul(rows));
         match extent {
             Some(extent) if extent <= budget.ratios => {}
-            Some(_) => return self.run_without_station_observer(word, opened, phases,
+            Some(_) => return self.run_without_station_observer(
+                word,
+                opened,
+                phases,
                 HnnError::Unadmitted {
                     reason: "the realized response exceeds its predeclared transient matrix extent",
-                }, execute),
-            None => return self.run_without_station_observer(word, opened, phases,
-                HnnError::CountOverflow, execute),
+                },
+                execute,
+            ),
+            None => {
+                return self.run_without_station_observer(
+                    word,
+                    opened,
+                    phases,
+                    HnnError::CountOverflow,
+                    execute,
+                );
+            }
         }
         // [definition; agent-inferred, October 12; the held comparison's live-columns record §3]
         // **The opening-state population** `O`: one unit column per coordinate of the Word's opening
@@ -561,7 +617,10 @@ impl HeldContactVariation {
             None => return self.run_without_station_observer(word, opened, phases,
                 HnnError::CountOverflow, execute),
         }
-        let law = OpeningColumns { operands: word.operands.clone().unsplit()?, work: Cell::new(0) };
+        let law = OpeningColumns {
+            operands: word.operands.clone().unsplit()?,
+            work: Cell::new(0),
+        };
         let mut opening_state =
             TickColumns::new((0..coordinates).collect(), unit_columns(&opened[0]))?;
         let mut entries = vec![vec![Rat::zero(); parameters]; rows];
@@ -580,114 +639,160 @@ impl HeldContactVariation {
         let diamond = Diamond::opened(field, phases, &support);
         let half_h = field.step() / integer(2);
         let mut sums: Vec<Option<[Rat; 3]>> = vec![None; field.contacts().len()];
-        let station_ticks = phases.epochs().map(|t|
-            opened_at.checked_add(t).ok_or(HnnError::CountOverflow))
+        let station_ticks = phases
+            .epochs()
+            .map(|t| opened_at.checked_add(t).ok_or(HnnError::CountOverflow))
             .collect::<Result<Vec<_>, _>>()?;
         let mut observer_error = None;
+        let observer_live = Cell::new(true);
         // The common provenance owner captures THIS physical opening before movement. The
         // native Word installs it lazily, so a blind run does not allocate an observation
         // issuance. It names the actual opening state/remainders, not an empty ticket or a
         // context hash; the response's numerical law still comes from the live columns below.
         let execution = word.issue_station_execution(phases)?;
-        let next = self.run_live_with_observer_work(word, steps, opened, |tick, columns| {
-            let t = tick.index;
-            // These are primal station readings, independently of the transient O/matrix
-            // observer's admission. A missing native anchor remains a physical-structure error.
-            if t >= phases.first_epoch() && t <= phases.last_epoch() {
-                station_anchors.push(tick.anchors.get(phases.ring()).cloned()
-                    .ok_or(HnnError::Unadmitted {
-                        reason: "the live tick reads its receiving ring's anchor",
-                    })?);
-            }
-            if observer_error.is_some() { return Ok(0); }
-            let work_before = law.work.get();
-            let observed = (|| -> Result<(), HnnError> {
-            for (a, sum) in sums.iter_mut().enumerate() {
-                if !diamond.channel_window(field, a, t) {
-                    continue;
+        let next = self.run_live_with_column_demand_work(
+            word,
+            steps,
+            opened,
+            |tick| {
+                observer_live.get()
+                    && tick.index >= phases.first_epoch()
+                    && tick.index <= phases.last_epoch()
+            },
+            |tick, columns| {
+                let t = tick.index;
+                // These are primal station readings, independently of the transient O/matrix
+                // observer's admission. A missing native anchor remains a physical-structure error.
+                if t >= phases.first_epoch() && t <= phases.last_epoch() {
+                    station_anchors.push(tick.anchors.get(phases.ring()).cloned().ok_or(
+                        HnnError::Unadmitted {
+                            reason: "the live tick reads its receiving ring's anchor",
+                        },
+                    )?);
                 }
-                let [u, w] = &tick.contact_states[a];
-                let omega = &tick.contact_midpoints[a];
-                let slip = sub(w, omega);
-                let strain = add(u, &omega.iter().map(|x| x * &half_h).collect::<Vec<_>>());
-                let terms = [dot(&slip, &slip), dot(&strain, &strain), dot(omega, omega)];
-                let total = sum.get_or_insert_with(|| [Rat::zero(), Rat::zero(), Rat::zero()]);
-                for (total, term) in total.iter_mut().zip(terms) {
-                    *total += term;
-                }
-            }
-            if t >= phases.first_epoch() && t <= phases.last_epoch() {
-                let row_offset = (t - phases.first_epoch()) * rows_per_station;
-                // Each population's columns entering the station's tick, read through the anchor.
-                let read_into = |columns: &[EndChange],
-                                     rows: &mut Vec<Vec<Rat>>|
-                 -> Result<(), HnnError> {
-                    for (j, chi) in columns.iter().enumerate() {
-                        let read =
-                            station_read(tick.field, tick.operands, phases.ring(), map, &current, chi)?;
-                        for (i, value) in read.into_iter().enumerate() {
-                            rows[row_offset + i][j] = value;
+                let work_before = law.work.get();
+                if observer_error.is_none() {
+                    let observed = (|| -> Result<(), HnnError> {
+                    for (a, sum) in sums.iter_mut().enumerate() {
+                        if !diamond.channel_window(field, a, t) {
+                            continue;
+                        }
+                        let [u, w] = &tick.contact_states[a];
+                        let omega = &tick.contact_midpoints[a];
+                        let slip = sub(w, omega);
+                        let strain = add(u, &omega.iter().map(|x| x * &half_h).collect::<Vec<_>>());
+                        let terms = [dot(&slip, &slip), dot(&strain, &strain), dot(omega, omega)];
+                        let total =
+                            sum.get_or_insert_with(|| [Rat::zero(), Rat::zero(), Rat::zero()]);
+                        for (total, term) in total.iter_mut().zip(terms) {
+                            *total += term;
                         }
                     }
+                    if t >= phases.first_epoch() && t <= phases.last_epoch() {
+                        let columns = columns.ok_or(HnnError::Unadmitted {
+                            reason: "a station response demands packed-column decoding only at an actual station tick",
+                        })?;
+                        let row_offset = (t - phases.first_epoch()) * rows_per_station;
+                        // Each population's columns entering the station's tick, read through the anchor.
+                        let read_into = |columns: &[EndChange],
+                                         rows: &mut Vec<Vec<Rat>>|
+                         -> Result<(), HnnError> {
+                            for (j, chi) in columns.iter().enumerate() {
+                                let read = station_read(
+                                    tick.field,
+                                    tick.operands,
+                                    phases.ring(),
+                                    map,
+                                    &current,
+                                    chi,
+                                )?;
+                                for (i, value) in read.into_iter().enumerate() {
+                                    rows[row_offset + i][j] = value;
+                                }
+                            }
+                            Ok(())
+                        };
+                        read_into(columns, &mut entries)?;
+                        read_into(opening_state.columns(), &mut opening_rows)?;
+                    }
                     Ok(())
-                };
-                read_into(columns, &mut entries)?;
-                read_into(opening_state.columns(), &mut opening_rows)?;
-            }
-            opening_state.advance(&law, tick)?;
-            Ok(())
-            })();
-            if let Err(error) = observed { observer_error = Some(error); }
-            // Charge even direction attempts preceding an O population refusal. Work stops
-            // after that refusal; the actual primal/J tick continues and admits this metadata.
-            Ok(law.work.get() - work_before)
-        }, execute)?;
+                    })();
+                    if let Err(error) = observed {
+                        observer_live.set(false);
+                        observer_error = Some(error);
+                    }
+                }
+                // O is the station observer's native opening population. It follows every
+                // actual tick, including ticks after its station reads have refused.
+                if let Err(error) = opening_state.advance(&law, tick) {
+                    observer_live.set(false);
+                    if observer_error.is_none() {
+                        observer_error = Some(error);
+                    }
+                }
+                // Charge direction attempts preceding an observer refusal; the actual primal/J
+                // tick and the opening population continue through the declared full passage.
+                Ok(law.work.get() - work_before)
+            },
+            execute,
+        )?;
         // All actual observer work has already joined J's admitted metadata in the live ticks.
         // These remaining failures belong to the transient response, never to native/J replay.
         let response = (|| -> Result<HeldRun, HnnError> {
-        if let Some(error) = observer_error { return Err(error); }
-        let matrix = ExactRatMatrix::shaped(rows, parameters, entries)?;
-        let opening = ExactRatMatrix::shaped(rows, coordinates, opening_rows)?;
-        let mut matrix_bits = 0u64;
-        for x in matrix.entries().iter().chain(opening.entries()) {
-            matrix_bits = matrix_bits
-                .checked_add(x.numer().bits())
-                .and_then(|n| n.checked_add(x.denom().bits()))
-                .ok_or(HnnError::CountOverflow)?;
-        }
-        if matrix_bits > budget.bits {
-            return refuse("the realized response exceeds its predeclared exact matrix bit budget");
-        }
-        let window_energies = sums
-            .into_iter()
-            .enumerate()
-            .map(|(a, sum)| sum.filter(|_| diamond.retains(field, Locus::Channel(a))))
-            .collect();
-        let response = ContactStationResponse {
-            producing_commit: theta.commit(),
-            current,
-            opened_at,
-            receiver: phases.ring(),
-            grain: phases.grain(),
-            station_ticks,
-            coordinates: self.coordinates().to_vec(),
-            matrix,
-            matrix_bits,
-            rows_per_station,
-            window_energies,
-            opening,
-        };
-        Ok(HeldRun {
+            if let Some(error) = observer_error {
+                return Err(error);
+            }
+            let matrix = ExactRatMatrix::shaped(rows, parameters, entries)?;
+            let opening = ExactRatMatrix::shaped(rows, coordinates, opening_rows)?;
+            let mut matrix_bits = 0u64;
+            for x in matrix.entries().iter().chain(opening.entries()) {
+                matrix_bits = matrix_bits
+                    .checked_add(x.numer().bits())
+                    .and_then(|n| n.checked_add(x.denom().bits()))
+                    .ok_or(HnnError::CountOverflow)?;
+            }
+            if matrix_bits > budget.bits {
+                return refuse(
+                    "the realized response exceeds its predeclared exact matrix bit budget",
+                );
+            }
+            let window_energies = sums
+                .into_iter()
+                .enumerate()
+                .map(|(a, sum)| sum.filter(|_| diamond.retains(field, Locus::Channel(a))))
+                .collect();
+            let response = ContactStationResponse {
+                producing_commit: theta.commit(),
+                current,
+                opened_at,
+                receiver: phases.ring(),
+                grain: phases.grain(),
+                station_ticks,
+                coordinates: self.coordinates().to_vec(),
+                matrix,
+                matrix_bits,
+                rows_per_station,
+                window_energies,
+                opening,
+            };
+            Ok(HeldRun {
                 response,
                 execution,
                 rides,
                 station_anchors: station_anchors.clone(),
                 producing: self.producing.clone(),
                 opened: opened.to_vec(),
-                recorded_input: word.recording.as_ref().map(|recording| recording.ticks.clone()),
+                recorded_input: word
+                    .recording
+                    .as_ref()
+                    .map(|recording| recording.ticks.clone()),
             })
         })();
-        Ok(CompletedStationPassage { next, response, station_anchors })
+        Ok(CompletedStationPassage {
+            next,
+            response,
+            station_anchors,
+        })
     }
 }
 
@@ -796,9 +901,19 @@ pub(super) mod tests {
     fn recorded_station_run_cannot_bind_a_word_with_different_actual_pressure() {
         let (field, theta, current) = fixture();
         let identity = ExactRatMatrix::identity(field.ring(0).width()).unwrap();
-        let theta = theta.with_ring_resonator(&field, 0, ResonatorMaterial::new(
-            identity.clone(), identity.scaled(&rat(1, 8)), identity.scaled(&rat(1, 16)),
-            None).unwrap()).unwrap();
+        let theta = theta
+            .with_ring_resonator(
+                &field,
+                0,
+                ResonatorMaterial::new(
+                    identity.clone(),
+                    identity.scaled(&rat(1, 8)),
+                    identity.scaled(&rat(1, 16)),
+                    None,
+                )
+                .unwrap(),
+            )
+            .unwrap();
         let source = Arc::new(SourceMoment::open(&field, &current));
         let make = || {
             let ops = Operands::at_cut(&field, &theta, &current).unwrap();
@@ -811,28 +926,52 @@ pub(super) mod tests {
         };
         let mut produced = make();
         let mut different = make();
-        let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+        let phases =
+            ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
         let shape = produced.change().unwrap();
         let state_coordinates = values(&shape).count();
         let parameters = 12;
         let rows = phases.aperture() * 4;
-        let held = HeldContactVariation::begin_on_word(&produced, VariationBudget {
-            ratios: (parameters * state_coordinates).max((parameters + state_coordinates) * rows),
-            bits: CAMPAIGN_ONE_BUDGET,
-            column_ticks: (parameters + state_coordinates) * phases.junction_steps(),
-        }, ContactVariationAction::RealizedFactorTranslation).unwrap();
+        let held = HeldContactVariation::begin_on_word(
+            &produced,
+            VariationBudget {
+                ratios: (parameters * state_coordinates)
+                    .max((parameters + state_coordinates) * rows),
+                bits: CAMPAIGN_ONE_BUDGET,
+                column_ticks: (parameters + state_coordinates) * phases.junction_steps(),
+            },
+            ContactVariationAction::RealizedFactorTranslation,
+        )
+        .unwrap();
         let opened = held.opened(&produced).unwrap();
         let port = produced.operands.resonators()[0].as_ref().unwrap();
-        let matched = |pressure: Rat| MatchedWave::new(port.admittance().clone(),
-            port.hop().clone(), vec![pressure; phases.junction_steps()]).unwrap();
+        let matched = |pressure: Rat| {
+            MatchedWave::new(
+                port.admittance().clone(),
+                port.hop().clone(),
+                vec![pressure; phases.junction_steps()],
+            )
+            .unwrap()
+        };
         let a = matched(rat(3, 8));
         let b = matched(rat(-1, 4));
-        let (_, run) = held.run_recorded_with_station_response(&mut produced, &opened,
-            &phases, held.station_response_budget(), &a, 0).unwrap();
+        let (_, run) = held
+            .run_recorded_with_station_response(
+                &mut produced,
+                &opened,
+                &phases,
+                held.station_response_budget(),
+                &a,
+                0,
+            )
+            .unwrap();
         for sample in 0..phases.junction_steps() {
             different.receive_recorded(&b, sample).unwrap();
         }
-        assert!(run.rides.binds(&different), "context/declaration identity alone is insufficient");
+        assert!(
+            run.rides.binds(&different),
+            "context/declaration identity alone is insufficient"
+        );
         assert!(run.binds(&produced, &opened));
         assert!(!run.binds(&different, &opened));
     }
@@ -841,9 +980,19 @@ pub(super) mod tests {
     fn a_postpassage_observer_refusal_preserves_actual_primal_recording_and_nonzero_j() {
         let (field, theta, current) = fixture();
         let loaded = ExactRatMatrix::identity(field.ring(0).width()).unwrap();
-        let theta = theta.with_ring_resonator(&field, 0, ResonatorMaterial::new(
-            loaded.clone(), loaded.scaled(&rat(1, 8)), loaded.scaled(&rat(1, 16)),
-            None).unwrap()).unwrap();
+        let theta = theta
+            .with_ring_resonator(
+                &field,
+                0,
+                ResonatorMaterial::new(
+                    loaded.clone(),
+                    loaded.scaled(&rat(1, 8)),
+                    loaded.scaled(&rat(1, 16)),
+                    None,
+                )
+                .unwrap(),
+            )
+            .unwrap();
         let source = Arc::new(SourceMoment::open(&field, &current));
         let make = || {
             let ops = Operands::at_cut(&field, &theta, &current).unwrap();
@@ -854,73 +1003,158 @@ pub(super) mod tests {
             word.native_source = Some((theta.clone(), current.clone(), source.clone(), support));
             word
         };
-        let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+        let phases =
+            ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
         let steps = phases.junction_steps();
         let mut successful = make();
         let states = values(&successful.change().unwrap()).count();
         let parameters = 12;
-        let held = HeldContactVariation::begin_on_word(&successful, VariationBudget {
-            ratios: (parameters * states).max((parameters + states) * phases.aperture() * 4),
-            bits: CAMPAIGN_ONE_BUDGET * (2 * steps) as u64,
-            column_ticks: (parameters + states) * 2 * steps,
-        }, ContactVariationAction::RealizedFactorTranslation).unwrap();
+        let held = HeldContactVariation::begin_on_word(
+            &successful,
+            VariationBudget {
+                ratios: (parameters * states).max((parameters + states) * phases.aperture() * 4),
+                bits: CAMPAIGN_ONE_BUDGET * (2 * steps) as u64,
+                column_ticks: (parameters + states) * 2 * steps,
+            },
+            ContactVariationAction::RealizedFactorTranslation,
+        )
+        .unwrap();
         let opened = held.opened(&successful).unwrap();
         let wave = MatchedWave::new(integer(2), integer(1), vec![rat(3, 8); 2 * steps]).unwrap();
-        let complete = held.run_recorded_with_station_response_preserving(&mut successful,
-            &opened, &phases, held.station_response_budget(), &wave, 0).unwrap();
+        let complete = held
+            .run_recorded_with_station_response_preserving(
+                &mut successful,
+                &opened,
+                &phases,
+                held.station_response_budget(),
+                &wave,
+                0,
+            )
+            .unwrap();
         let response_bits = complete.response.as_ref().unwrap().response().matrix_bits;
         assert!(response_bits > 0);
         let mut blind = make();
         let mut blind_anchors = Vec::new();
-        let blind_j = held.run_recorded_live(&mut blind, &wave, 0, steps, &opened,
-            |tick, _| {
+        let blind_j = held
+            .run_recorded_live(&mut blind, &wave, 0, steps, &opened, |tick, _| {
                 if tick.index >= phases.first_epoch() && tick.index <= phases.last_epoch() {
                     blind_anchors.push(tick.anchors[phases.ring()].clone());
                 }
                 Ok(())
-            }).unwrap();
+            })
+            .unwrap();
         let mut refused_word = make();
-        let completed = held.run_recorded_with_station_response_preserving(&mut refused_word,
-            &opened, &phases, StationResponseBudget {
-                ratios: held.station_response_budget().ratios, bits: response_bits - 1,
-            }, &wave, 0).unwrap();
-        assert!(matches!(completed.response, Err(HnnError::Unadmitted {
-            reason: "the realized response exceeds its predeclared exact matrix bit budget",
-        })));
-        assert_eq!(refused_word.ticks(), steps, "the refused observer did not interrupt or replay motion");
-        assert_eq!(refused_word.reception_end().unwrap(), blind.reception_end().unwrap());
-        assert_eq!(refused_word.recording_carry().unwrap(), blind.recording_carry().unwrap());
+        let completed = held
+            .run_recorded_with_station_response_preserving(
+                &mut refused_word,
+                &opened,
+                &phases,
+                StationResponseBudget {
+                    ratios: held.station_response_budget().ratios,
+                    bits: response_bits - 1,
+                },
+                &wave,
+                0,
+            )
+            .unwrap();
+        assert!(matches!(
+            completed.response,
+            Err(HnnError::Unadmitted {
+                reason: "the realized response exceeds its predeclared exact matrix bit budget",
+            })
+        ));
+        assert_eq!(
+            refused_word.ticks(),
+            steps,
+            "the refused observer did not interrupt or replay motion"
+        );
+        assert_eq!(
+            refused_word.reception_end().unwrap(),
+            blind.reception_end().unwrap()
+        );
+        assert_eq!(
+            refused_word.recording_carry().unwrap(),
+            blind.recording_carry().unwrap()
+        );
         assert_eq!(completed.station_anchors, blind_anchors);
         assert_eq!(completed.next.columns(), blind_j.columns());
         assert_eq!(completed.next.columns(), complete.next.columns());
         assert_eq!(completed.next.reading, complete.next.reading);
-        assert_eq!(completed.next.reading.column_ticks - blind_j.reading.column_ticks, states * steps,
-            "every actually consumed observer direction remains charged");
-        assert!(completed.next.columns().iter().flat_map(values).any(|x| !x.is_zero()));
+        assert_eq!(
+            completed.next.reading.column_ticks - blind_j.reading.column_ticks,
+            states * steps,
+            "every actually consumed observer direction remains charged"
+        );
+        assert!(
+            completed
+                .next
+                .columns()
+                .iter()
+                .flat_map(values)
+                .any(|x| !x.is_zero())
+        );
         let carry = refused_word.reception_end().unwrap();
         let recording = refused_word.recording_carry().unwrap();
         assert!(completed.next.matches(&theta, &carry));
-        let nothing = carry.change.storage.iter().map(|wave| zeros(wave.len())).collect::<Vec<_>>();
-        let mut later = Word::continuing_recorded(&field, refused_word.operands.clone(),
-            &carry.change, &nothing, &recording).unwrap();
+        let nothing = carry
+            .change
+            .storage
+            .iter()
+            .map(|wave| zeros(wave.len()))
+            .collect::<Vec<_>>();
+        let mut later = Word::continuing_recorded(
+            &field,
+            refused_word.operands.clone(),
+            &carry.change,
+            &nothing,
+            &recording,
+        )
+        .unwrap();
         later.native_source = refused_word.native_source.clone();
         let later_opening = completed.next.opened(&later).unwrap();
-        let later_j = completed.next.run_recorded_live(&mut later, &wave, steps, steps,
-            &later_opening, |_, _| Ok(())).unwrap();
+        let later_j = completed
+            .next
+            .run_recorded_live(&mut later, &wave, steps, steps, &later_opening, |_, _| {
+                Ok(())
+            })
+            .unwrap();
         assert_eq!(later.recording_carry().unwrap().ticks(), 2 * steps);
-        assert!(later_j.columns().iter().flat_map(values).any(|x| !x.is_zero()),
-            "completed J remains available to an actual later reception");
+        assert!(
+            later_j
+                .columns()
+                .iter()
+                .flat_map(values)
+                .any(|x| !x.is_zero()),
+            "completed J remains available to an actual later reception"
+        );
 
         // An observer-only extent refusal selects ONE J-only passage before movement. There
         // is no O work/issuance, but the actual admitted motion/J and anchors still arrive.
         let mut preflight = make();
-        let preflight_complete = held.run_recorded_with_station_response_preserving(&mut preflight,
-            &opened, &phases, StationResponseBudget { ratios: 0, bits: 0 }, &wave, 0).unwrap();
-        assert!(matches!(preflight_complete.response, Err(HnnError::Unadmitted {
-            reason: "the realized response exceeds its predeclared transient matrix extent",
-        })));
-        assert_eq!(preflight.reception_end().unwrap(), blind.reception_end().unwrap());
-        assert_eq!(preflight.recording_carry().unwrap(), blind.recording_carry().unwrap());
+        let preflight_complete = held
+            .run_recorded_with_station_response_preserving(
+                &mut preflight,
+                &opened,
+                &phases,
+                StationResponseBudget { ratios: 0, bits: 0 },
+                &wave,
+                0,
+            )
+            .unwrap();
+        assert!(matches!(
+            preflight_complete.response,
+            Err(HnnError::Unadmitted {
+                reason: "the realized response exceeds its predeclared transient matrix extent",
+            })
+        ));
+        assert_eq!(
+            preflight.reception_end().unwrap(),
+            blind.reception_end().unwrap()
+        );
+        assert_eq!(
+            preflight.recording_carry().unwrap(),
+            blind.recording_carry().unwrap()
+        );
         assert_eq!(preflight_complete.next.columns(), blind_j.columns());
         assert_eq!(preflight_complete.next.reading, blind_j.reading);
         assert_eq!(preflight_complete.station_anchors, blind_anchors);
@@ -930,16 +1164,33 @@ pub(super) mod tests {
         let mut j_only = held.clone();
         j_only.budget.column_ticks = parameters * steps;
         let mut no_o_word = make();
-        let no_o_complete = j_only.run_recorded_with_station_response_preserving(&mut no_o_word,
-            &opened, &phases, j_only.station_response_budget(), &wave, 0).unwrap();
-        assert!(matches!(no_o_complete.response, Err(HnnError::Unadmitted {
-            reason: "the held and opening-state columns exceed their fixed column-tick budget",
-        })));
+        let no_o_complete = j_only
+            .run_recorded_with_station_response_preserving(
+                &mut no_o_word,
+                &opened,
+                &phases,
+                j_only.station_response_budget(),
+                &wave,
+                0,
+            )
+            .unwrap();
+        assert!(matches!(
+            no_o_complete.response,
+            Err(HnnError::Unadmitted {
+                reason: "the held and opening-state columns exceed their fixed column-tick budget",
+            })
+        ));
         assert_eq!(no_o_complete.next.columns(), blind_j.columns());
         assert_eq!(no_o_complete.next.reading, blind_j.reading);
         assert_eq!(no_o_complete.station_anchors, blind_anchors);
-        assert_eq!(no_o_word.reception_end().unwrap(), blind.reception_end().unwrap());
-        assert_eq!(no_o_word.recording_carry().unwrap(), blind.recording_carry().unwrap());
+        assert_eq!(
+            no_o_word.reception_end().unwrap(),
+            blind.reception_end().unwrap()
+        );
+        assert_eq!(
+            no_o_word.recording_carry().unwrap(),
+            blind.recording_carry().unwrap()
+        );
         assert!(no_o_word.station_execution_issuance().is_none());
 
         // A native opening/domain failure remains zero-motion, even when the observer is
@@ -947,9 +1198,17 @@ pub(super) mod tests {
         let mut wrong_native = make();
         let initial = wrong_native.reception_end().unwrap();
         let initial_recording = wrong_native.recording_carry().unwrap();
-        assert!(held.run_recorded_with_station_response_preserving(&mut wrong_native,
-            &opened[..opened.len()-1], &phases, StationResponseBudget { ratios: 0, bits: 0 },
-            &wave, 0).is_err());
+        assert!(
+            held.run_recorded_with_station_response_preserving(
+                &mut wrong_native,
+                &opened[..opened.len() - 1],
+                &phases,
+                StationResponseBudget { ratios: 0, bits: 0 },
+                &wave,
+                0
+            )
+            .is_err()
+        );
         assert_eq!(wrong_native.reception_end().unwrap(), initial);
         assert_eq!(wrong_native.recording_carry().unwrap(), initial_recording);
         assert_eq!(wrong_native.ticks(), 0);
@@ -958,11 +1217,19 @@ pub(super) mod tests {
         let mut limited = held.clone();
         limited.budget.bits = limited.reading.retained_bits;
         let mut invalid_j = make();
-        assert!(matches!(limited.run_recorded_with_station_response_preserving(&mut invalid_j,
-            &opened, &phases, limited.station_response_budget(), &wave, 0),
+        assert!(matches!(
+            limited.run_recorded_with_station_response_preserving(
+                &mut invalid_j,
+                &opened,
+                &phases,
+                limited.station_response_budget(),
+                &wave,
+                0
+            ),
             Err(HnnError::Unadmitted {
                 reason: "the held contact variation exceeded its fixed exact-bit budget",
-            })));
+            })
+        ));
         assert_eq!(limited.columns(), held.columns());
         assert_eq!(limited.reading, held.reading);
     }
@@ -973,28 +1240,64 @@ pub(super) mod tests {
         let ring = || RingDeclaration {
             period: 2,
             screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
-            placements: (0..2).map(|node| FieldDeclaration::quarter_turn(node, 2)).collect(),
-            lock: vec![0], reflector: vec![0, 1], admittance: integer(2), initial: 0,
+            placements: (0..2)
+                .map(|node| FieldDeclaration::quarter_turn(node, 2))
+                .collect(),
+            lock: vec![0],
+            reflector: vec![0, 1],
+            admittance: integer(2),
+            initial: 0,
         };
-        let field = Field::declare(FieldDeclaration {
-            rings: vec![ring(), ring(), ring()],
-            contacts: vec![support::contact(0, 1, 1, 0)],
-            loops: vec![], sources: vec![0, 2], offsets: vec![1], alphabet: 2,
-            step: integer(1), exponent_grain: 1,
-            receivers: vec![ReceiverDeclaration {
-                ring: 1, aperture: 1, tolerance: rat(1, 16), depth: 2,
-                prior: StopPrior::half(), mass: 1, base: BaseMeasure::Even, receiving_prior: 0,
-            }],
-            crib: CribDeclaration { window: 16, offset: 1 }, population: 1 << 16,
-            lattice: Default::default(),
-        }.by_lattice_rule()).unwrap();
+        let field = Field::declare(
+            FieldDeclaration {
+                rings: vec![ring(), ring(), ring()],
+                contacts: vec![support::contact(0, 1, 1, 0)],
+                loops: vec![],
+                sources: vec![0, 2],
+                offsets: vec![1],
+                alphabet: 2,
+                step: integer(1),
+                exponent_grain: 1,
+                receivers: vec![ReceiverDeclaration {
+                    ring: 1,
+                    aperture: 1,
+                    tolerance: rat(1, 16),
+                    depth: 2,
+                    prior: StopPrior::half(),
+                    mass: 1,
+                    base: BaseMeasure::Even,
+                    receiving_prior: 0,
+                }],
+                crib: CribDeclaration {
+                    window: 16,
+                    offset: 1,
+                },
+                population: 1 << 16,
+                lattice: Default::default(),
+            }
+            .by_lattice_rule(),
+        )
+        .unwrap();
         let identity = ExactRatMatrix::identity(2).unwrap();
         let loaded = ExactRatMatrix::identity(field.ring(0).width()).unwrap();
-        let theta = Constitution::initial(&field, CAMPAIGN_ONE_BUDGET).unwrap()
-            .with_channel(0, identity.clone(), identity.clone(), identity).unwrap()
-            .with_ports(1, None, None, Some(ExactRatMatrix::identity(4).unwrap())).unwrap()
-            .with_ring_resonator(&field, 0, ResonatorMaterial::new(loaded.clone(),
-                loaded.scaled(&rat(1, 8)), loaded.scaled(&rat(1, 16)), None).unwrap()).unwrap();
+        let theta = Constitution::initial(&field, CAMPAIGN_ONE_BUDGET)
+            .unwrap()
+            .with_channel(0, identity.clone(), identity.clone(), identity)
+            .unwrap()
+            .with_ports(1, None, None, Some(ExactRatMatrix::identity(4).unwrap()))
+            .unwrap()
+            .with_ring_resonator(
+                &field,
+                0,
+                ResonatorMaterial::new(
+                    loaded.clone(),
+                    loaded.scaled(&rat(1, 8)),
+                    loaded.scaled(&rat(1, 16)),
+                    None,
+                )
+                .unwrap(),
+            )
+            .unwrap();
         let current = Current::at_rest(&field);
         let source = Arc::new(SourceMoment::open(&field, &current));
         let make = |amplitude: Rat| {
@@ -1015,41 +1318,90 @@ pub(super) mod tests {
         let mut actual = make(rat(1, 4));
         let mut foreign = make(rat(3, 4));
         assert_ne!(actual.change().unwrap(), foreign.change().unwrap());
-        let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+        let phases =
+            ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
         let coordinates = values(&actual.change().unwrap()).count();
         let parameters = 12;
         let rows = phases.aperture() * 4;
-        let held = HeldContactVariation::begin_on_word(&actual, VariationBudget {
-            ratios: (parameters * coordinates).max((parameters + coordinates) * rows),
-            bits: CAMPAIGN_ONE_BUDGET * phases.junction_steps() as u64,
-            column_ticks: (parameters + coordinates) * phases.junction_steps(),
-        }, ContactVariationAction::RealizedFactorTranslation).unwrap();
+        let held = HeldContactVariation::begin_on_word(
+            &actual,
+            VariationBudget {
+                ratios: (parameters * coordinates).max((parameters + coordinates) * rows),
+                bits: CAMPAIGN_ONE_BUDGET * phases.junction_steps() as u64,
+                column_ticks: (parameters + coordinates) * phases.junction_steps(),
+            },
+            ContactVariationAction::RealizedFactorTranslation,
+        )
+        .unwrap();
         let opened = held.opened(&actual).unwrap();
         assert_eq!(opened, held.opened(&foreign).unwrap());
-        let wave = MatchedWave::new(integer(2), integer(1),
-            vec![rat(3, 8); phases.junction_steps()]).unwrap();
-        let (next, run) = held.run_recorded_with_station_response(&mut actual, &opened,
-            &phases, held.station_response_budget(), &wave, 0).unwrap();
-        let (_, foreign_run) = held.run_recorded_with_station_response(&mut foreign, &opened,
-            &phases, held.station_response_budget(), &wave, 0).unwrap();
-        assert!(run.rides.binds(&foreign), "equal producer context does not bind its physical opening");
+        let wave = MatchedWave::new(
+            integer(2),
+            integer(1),
+            vec![rat(3, 8); phases.junction_steps()],
+        )
+        .unwrap();
+        let (next, run) = held
+            .run_recorded_with_station_response(
+                &mut actual,
+                &opened,
+                &phases,
+                held.station_response_budget(),
+                &wave,
+                0,
+            )
+            .unwrap();
+        let (_, foreign_run) = held
+            .run_recorded_with_station_response(
+                &mut foreign,
+                &opened,
+                &phases,
+                held.station_response_budget(),
+                &wave,
+                0,
+            )
+            .unwrap();
+        assert!(
+            run.rides.binds(&foreign),
+            "equal producer context does not bind its physical opening"
+        );
         assert_eq!(run.recorded_input, foreign_run.recorded_input);
-        assert_eq!(actual.recording_carry().unwrap(), foreign.recording_carry().unwrap());
+        assert_eq!(
+            actual.recording_carry().unwrap(),
+            foreign.recording_carry().unwrap()
+        );
         assert_eq!(run.station_anchors(), foreign_run.station_anchors());
-        assert_eq!(run.response(), foreign_run.response(),
-            "the isolated mode is in the executed receiving kernel");
+        assert_eq!(
+            run.response(),
+            foreign_run.response(),
+            "the isolated mode is in the executed receiving kernel"
+        );
         assert!(run.binds(&actual, &opened));
         assert!(foreign_run.binds(&foreign, &opened));
-        assert!(!run.binds(&foreign, &opened),
-            "the common pre-run execution issuance refuses the substituted Word");
+        assert!(
+            !run.binds(&foreign, &opened),
+            "the common pre-run execution issuance refuses the substituted Word"
+        );
         assert!(!foreign_run.binds(&actual, &opened));
         let before_columns = held.columns().to_vec();
         let targets = support::encoded(&field, &[1]);
-        assert!(matches!(foreign.compare_contacts_held(0, &targets, &[true], &held,
-            &opened, run, next.reading().clone()), Err(HnnError::Unadmitted {
-                reason: "the held comparison consumes the live run of its own Word and held opening",
-            })),
-            "a foreign opening is refused before comparison or material publication");
+        assert!(
+            matches!(
+                foreign.compare_contacts_held(
+                    0,
+                    &targets,
+                    &[true],
+                    &held,
+                    &opened,
+                    run,
+                    next.reading().clone()
+                ),
+                Err(HnnError::Unadmitted {
+                    reason: "the held comparison consumes the live run of its own Word and held opening",
+                })
+            ),
+            "a foreign opening is refused before comparison or material publication"
+        );
         assert_eq!(held.columns(), before_columns);
     }
 
@@ -1061,51 +1413,128 @@ pub(super) mod tests {
         // isolates actual work metadata from a growing numerical column or pump-tag change.
         for ring in 0..field.rings().len() {
             let identity = ExactRatMatrix::identity(field.ring(ring).width()).unwrap();
-            theta = theta.with_ring_resonator(&field, ring, ResonatorMaterial::new(
-                identity.clone(), identity.scaled(&rat(1, 8)), identity.scaled(&rat(1, 16)),
-                None).unwrap()).unwrap();
+            theta = theta
+                .with_ring_resonator(
+                    &field,
+                    ring,
+                    ResonatorMaterial::new(
+                        identity.clone(),
+                        identity.scaled(&rat(1, 8)),
+                        identity.scaled(&rat(1, 16)),
+                        None,
+                    )
+                    .unwrap(),
+                )
+                .unwrap();
         }
         let source = Arc::new(SourceMoment::open(&field, &current));
-        let make = || Word::open_source_exact_received(&field, &theta, &current,
-            source.clone(), &WordOpening::Rest).unwrap().0;
-        let phases = ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
+        let make = || {
+            Word::open_source_exact_received(
+                &field,
+                &theta,
+                &current,
+                source.clone(),
+                &WordOpening::Rest,
+            )
+            .unwrap()
+            .0
+        };
+        let phases =
+            ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
         let mut full_word = make();
         let states = values(&full_word.change().unwrap()).count();
         let parameters = 12;
-        let held = HeldContactVariation::begin_on_word(&full_word, VariationBudget {
-            ratios: (parameters*states).max((parameters+states)*phases.aperture()*4),
-            bits: CAMPAIGN_ONE_BUDGET,
-            column_ticks: (parameters+states)*phases.junction_steps(),
-        }, ContactVariationAction::FixedMaterial).unwrap();
+        let held = HeldContactVariation::begin_on_word(
+            &full_word,
+            VariationBudget {
+                ratios: (parameters * states).max((parameters + states) * phases.aperture() * 4),
+                bits: CAMPAIGN_ONE_BUDGET,
+                column_ticks: (parameters + states) * phases.junction_steps(),
+            },
+            ContactVariationAction::FixedMaterial,
+        )
+        .unwrap();
         let opened = held.opened(&full_word).unwrap();
         let mut contact_word = make();
-        let contact = held.run_live(&mut contact_word, phases.junction_steps(), &opened,
-            |_, _| Ok(())).unwrap();
-        let (complete, _) = held.run_with_station_response(&mut full_word, &opened,
-            &phases, held.station_response_budget()).unwrap();
+        let contact = held
+            .run_live(
+                &mut contact_word,
+                phases.junction_steps(),
+                &opened,
+                |_, _| Ok(()),
+            )
+            .unwrap();
+        let (complete, _) = held
+            .run_with_station_response(
+                &mut full_word,
+                &opened,
+                &phases,
+                held.station_response_budget(),
+            )
+            .unwrap();
         assert_eq!(contact.columns(), complete.columns());
-        assert!(complete.columns().iter().flat_map(values).all(Zero::is_zero));
-        let bits_of = |count: usize| u64::from(usize::BITS-count.leading_zeros());
-        let added_bits = bits_of(complete.reading.column_ticks)-bits_of(contact.reading.column_ticks);
+        assert!(
+            complete
+                .columns()
+                .iter()
+                .flat_map(values)
+                .all(Zero::is_zero)
+        );
+        let bits_of = |count: usize| u64::from(usize::BITS - count.leading_zeros());
+        let added_bits =
+            bits_of(complete.reading.column_ticks) - bits_of(contact.reading.column_ticks);
         assert!(added_bits > 0);
-        assert_eq!(complete.reading.retained_bits, contact.reading.retained_bits + added_bits);
+        let contact_max_admission = contact
+            .reading
+            .retained_bits
+            .checked_add(contact.reading.operator_cache_bits_peak)
+            .unwrap();
+        let complete_max_admission = complete
+            .reading
+            .retained_bits
+            .checked_add(complete.reading.operator_cache_bits_peak)
+            .unwrap();
+        assert_eq!(
+            complete.reading.operator_cache_bits_peak,
+            contact.reading.operator_cache_bits_peak
+        );
+        assert_eq!(
+            complete_max_admission - contact_max_admission,
+            added_bits
+        );
 
         // The successful native read derives the boundary: one bit below its complete work
         // metadata still admits the contact-only transport, but may issue no full response.
         let mut limited = held.clone();
-        limited.budget.bits = complete.reading.retained_bits-1;
+        limited.budget.bits = complete_max_admission - 1;
         limited.read_bits().unwrap();
         let original_columns = limited.columns().to_vec();
         let original_reading = limited.reading.clone();
         let mut admitted_word = make();
-        limited.run_live(&mut admitted_word, phases.junction_steps(), &opened,
-            |_, _| Ok(())).unwrap();
+        limited
+            .run_live(
+                &mut admitted_word,
+                phases.junction_steps(),
+                &opened,
+                |_, _| Ok(()),
+            )
+            .unwrap();
         let mut refused_word = make();
-        let refused = limited.run_with_station_response(&mut refused_word, &opened, &phases,
-            StationResponseBudget { ratios: limited.budget.ratios, bits: CAMPAIGN_ONE_BUDGET });
-        assert!(matches!(refused, Err(HnnError::Unadmitted {
-            reason: "the held contact variation exceeded its fixed exact-bit budget"
-        })));
+        let refused = limited.run_with_station_response(
+            &mut refused_word,
+            &opened,
+            &phases,
+            StationResponseBudget {
+                ratios: limited.budget.ratios,
+                bits: CAMPAIGN_ONE_BUDGET,
+            },
+        );
+        assert!(matches!(
+            refused,
+            Err(HnnError::Unadmitted {
+                reason: "the held contact variation exceeded its fixed exact-bit budget"
+            })
+        ));
         assert_eq!(limited.columns(), original_columns);
         assert_eq!(limited.reading, original_reading);
         assert_eq!(limited.producing, theta);
@@ -1329,14 +1758,23 @@ pub(super) mod tests {
             .chain(dual.resonators.iter().flatten().flatten().flatten())
             .cloned()
             .collect();
-        assert_eq!(costate, reverse, "the opening costate, read forward, is the reverse law's");
+        assert_eq!(
+            costate, reverse,
+            "the opening costate, read forward, is the reverse law's"
+        );
         assert!(costate.iter().any(|x| !x.is_zero()));
         let forward = response.pullback(&covector).unwrap();
         for (j, coordinate) in response.coordinates.iter().enumerate() {
-            let paired: Rat = values(&opening[j]).zip(&costate).map(|(x, mu)| x * mu).sum();
+            let paired: Rat = values(&opening[j])
+                .zip(&costate)
+                .map(|(x, mu)| x * mu)
+                .sum();
             assert_eq!(paired, carried[j]);
             let factor = [&pull.storage, &pull.stiffness, &pull.dissipation][coordinate.family];
-            assert_eq!(&(&forward[j] - &paired), factor.get(coordinate.row, coordinate.column).unwrap());
+            assert_eq!(
+                &(&forward[j] - &paired),
+                factor.get(coordinate.row, coordinate.column).unwrap()
+            );
         }
 
         let selected = response.select(&compared).unwrap();
@@ -1389,22 +1827,41 @@ pub(super) mod tests {
         // One Word from zero columns at `opening`: its forward pullback against the reverse law's,
         // every coordinate; returns the Word's carry and the count of nonzero returned entries.
         let check = |opening: WordOpening, carry: Option<&ReceptionCarry>, compared: [bool; 2]| {
-            let zero = HeldContactVariation::begin(&field, &theta, &current, carry, budget).unwrap();
-            let mut word =
-                Word::open_source_exact_received(&field, &theta, &current, source.clone(), &opening)
-                    .unwrap()
-                    .0;
+            let zero =
+                HeldContactVariation::begin(&field, &theta, &current, carry, budget).unwrap();
+            let mut word = Word::open_source_exact_received(
+                &field,
+                &theta,
+                &current,
+                source.clone(),
+                &opening,
+            )
+            .unwrap()
+            .0;
             let opened = zero.opened(&word).unwrap();
-            assert!(opened.iter().flat_map(values).all(Zero::is_zero), "zero columns at the opening");
+            assert!(
+                opened.iter().flat_map(values).all(Zero::is_zero),
+                "zero columns at the opening"
+            );
             let (_, run) = zero
-                .run_with_station_response(&mut word, &opened, &phases, zero.station_response_budget())
+                .run_with_station_response(
+                    &mut word,
+                    &opened,
+                    &phases,
+                    zero.station_response_budget(),
+                )
                 .unwrap();
             let response = run.response();
             let reads = phases
                 .epochs()
                 .map(|t| {
                     phases
-                        .read(&field, &theta, &current, word.anchor(t, phases.ring()).unwrap())
+                        .read(
+                            &field,
+                            &theta,
+                            &current,
+                            word.anchor(t, phases.ring()).unwrap(),
+                        )
                         .unwrap()
                 })
                 .collect::<Vec<_>>();
@@ -1457,7 +1914,9 @@ pub(super) mod tests {
                 WordOpening::Rest => "Rest".to_string(),
                 WordOpening::Received { absorption, .. } => format!("Received ({absorption:?})"),
             };
-            println!("within-Word return at {kind} under {compared:?}: {nonzero} of {parameters} entries nonzero");
+            println!(
+                "within-Word return at {kind} under {compared:?}: {nonzero} of {parameters} entries nonzero"
+            );
             (carry_out, nonzero)
         };
         // Every nonempty compared partition of the two stations, at every opening.
@@ -1465,14 +1924,20 @@ pub(super) mod tests {
         let carry = check(WordOpening::Rest, None, [true, true]).0;
         for compared in masks {
             let (_, rest) = check(WordOpening::Rest, None, compared);
-            assert!(rest > 0, "the Rest opening returns a nonzero within-Word covector");
+            assert!(
+                rest > 0,
+                "the Rest opening returns a nonzero within-Word covector"
+            );
             for absorption in [Absorption::Nothing, Absorption::Complete] {
                 let opening = WordOpening::Received {
                     carry: carry.clone(),
                     absorption,
                 };
                 let (_, received) = check(opening, Some(&carry), compared);
-                assert!(received > 0, "the received opening returns a nonzero within-Word covector");
+                assert!(
+                    received > 0,
+                    "the received opening returns a nonzero within-Word covector"
+                );
             }
         }
     }
@@ -1510,9 +1975,15 @@ pub(super) mod tests {
                 * phases.junction_steps(),
         };
         let open = |theta: &Constitution, source: &Arc<SourceMoment>| {
-            Word::open_source_exact_received(&field, theta, &current, source.clone(), &WordOpening::Rest)
-                .unwrap()
-                .0
+            Word::open_source_exact_received(
+                &field,
+                theta,
+                &current,
+                source.clone(),
+                &WordOpening::Rest,
+            )
+            .unwrap()
+            .0
         };
         let held = HeldContactVariation::begin(&field, &theta, &current, None, budget).unwrap();
         let mut word = open(&theta, &source);
@@ -1527,34 +1998,68 @@ pub(super) mod tests {
             .clone()
             .with_channel(0, factor.scaled(&integer(2)), factor.clone(), factor)
             .unwrap();
-        assert_eq!(other.commit(), theta.commit(), "the commit alone does not stamp the material");
+        assert_eq!(
+            other.commit(),
+            theta.commit(),
+            "the commit alone does not stamp the material"
+        );
         let mut foreign = open(&other, &source);
         foreign.run(phases.junction_steps()).unwrap();
-        assert!(!run.binds(&foreign, &opened), "another material at the same commit");
+        assert!(
+            !run.binds(&foreign, &opened),
+            "another material at the same commit"
+        );
         // The same executed operands, commit and coordinates from another raw factor: contact 0's
         // storage factor `−I` gives the same `C = FFᵀ`, but the factor coordinates' response changes sign.
         let negated = theta
             .clone()
-            .with_channel(0, factor_negated(), ExactRatMatrix::identity(2).unwrap(), ExactRatMatrix::identity(2).unwrap())
+            .with_channel(
+                0,
+                factor_negated(),
+                ExactRatMatrix::identity(2).unwrap(),
+                ExactRatMatrix::identity(2).unwrap(),
+            )
             .unwrap();
         assert_eq!(negated.commit(), theta.commit());
         let mut mirrored = open(&negated, &source);
-        assert_eq!(mirrored.operands(), word.operands(), "equal executed operands");
+        assert_eq!(
+            mirrored.operands(),
+            word.operands(),
+            "equal executed operands"
+        );
         mirrored.run(phases.junction_steps()).unwrap();
-        assert!(!run.binds(&mirrored, &opened), "another raw factor with the same operands");
+        assert!(
+            !run.binds(&mirrored, &opened),
+            "another raw factor with the same operands"
+        );
         // Another receiving map at the same commit: the observer is not an executed operand.
         let observer = theta
             .clone()
-            .with_ports(1, None, None, Some(ExactRatMatrix::identity(4).unwrap().scaled(&integer(2))))
+            .with_ports(
+                1,
+                None,
+                None,
+                Some(ExactRatMatrix::identity(4).unwrap().scaled(&integer(2))),
+            )
             .unwrap();
         assert_eq!(observer.commit(), theta.commit());
         let mut observed = open(&observer, &source);
-        assert_eq!(observed.operands(), word.operands(), "equal executed operands");
+        assert_eq!(
+            observed.operands(),
+            word.operands(),
+            "equal executed operands"
+        );
         observed.run(phases.junction_steps()).unwrap();
-        assert!(!run.binds(&observed, &opened), "another receiving map with the same operands");
+        assert!(
+            !run.binds(&observed, &opened),
+            "another receiving map with the same operands"
+        );
         let mut twin = open(&theta, &moment());
         twin.run(phases.junction_steps()).unwrap();
-        assert!(!run.binds(&twin, &opened), "an equal, separately opened source");
+        assert!(
+            !run.binds(&twin, &opened),
+            "an equal, separately opened source"
+        );
         let mut moved = opened.clone();
         moved[0].states[0][0][0] = integer(1);
         assert!(!run.binds(&word, &moved), "other opening columns");
@@ -1572,8 +2077,8 @@ pub(super) mod tests {
     /// anchors, the reverse sweep, a material tangent, a recording, and a second shedding.
     #[test]
     fn a_live_word_reads_as_the_recording_word_and_keeps_no_record() {
-        use crate::hnn::word::kept::Folds;
         use crate::hnn::word::WordBalance;
+        use crate::hnn::word::kept::Folds;
         let (field, theta, current) = fixture();
         let phases =
             ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
@@ -1625,17 +2130,30 @@ pub(super) mod tests {
             let opened_l = held_l.opened(&live).unwrap();
             assert_eq!(opened_r, opened_l);
             let (next_r, run_r) = held_r
-                .run_with_station_response(&mut recorded, &opened_r, &phases, held_r.station_response_budget())
+                .run_with_station_response(
+                    &mut recorded,
+                    &opened_r,
+                    &phases,
+                    held_r.station_response_budget(),
+                )
                 .unwrap();
             let (next_l, run_l) = held_l
-                .run_with_station_response(&mut live, &opened_l, &phases, held_l.station_response_budget())
+                .run_with_station_response(
+                    &mut live,
+                    &opened_l,
+                    &phases,
+                    held_l.station_response_budget(),
+                )
                 .unwrap();
             // The live stations are the record's, and the live Word keeps none of its own.
             for (station, epoch) in phases.epochs().enumerate() {
                 let recorded_anchor = recorded.anchor(epoch, phases.ring()).unwrap();
                 assert_eq!(run_l.station_anchors()[station], recorded_anchor);
                 assert_eq!(run_r.station_anchors()[station], recorded_anchor);
-                assert!(live.anchor(epoch, phases.ring()).is_none(), "a live Word keeps no anchor");
+                assert!(
+                    live.anchor(epoch, phases.ring()).is_none(),
+                    "a live Word keeps no anchor"
+                );
             }
             assert_eq!(live.ticks(), steps);
             assert_eq!(live.ticks(), recorded.ticks());
@@ -1653,10 +2171,17 @@ pub(super) mod tests {
                 folded.fold(tick);
             }
             // The live Word's field balances are read as their count and fold, never as history.
-            assert!(live.field_balances().is_err() && live.balances().is_err() && live.partings().is_err());
+            assert!(
+                live.field_balances().is_err()
+                    && live.balances().is_err()
+                    && live.partings().is_err()
+            );
             assert_eq!(
                 live.field_record(),
-                &crate::hnn::word::kept::Kept::Folded { count: steps, fold: Some(folded.clone()) }
+                &crate::hnn::word::kept::Kept::Folded {
+                    count: steps,
+                    fold: Some(folded.clone())
+                }
             );
             // The public record refuses history: no empty slice reads as an absent tick.
             assert!(live.field_record().whole().is_err() && live.field_record().get(0).is_none());
@@ -1666,20 +2191,45 @@ pub(super) mod tests {
             assert_eq!(next_l.columns(), next_r.columns());
             assert_eq!(next_l.reading(), next_r.reading());
             assert_eq!(run_l.response(), run_r.response());
-            assert!(recorded.stored_records() >= 4 * steps, "a recording Word keeps every tick");
-            assert!(live.stored_records() <= 4 + field.rings().len(), "a live Word holds one of each");
+            assert!(
+                recorded.stored_records() >= 4 * steps,
+                "a recording Word keeps every tick"
+            );
+            assert!(
+                live.stored_records() <= 4 + field.rings().len(),
+                "a live Word holds one of each"
+            );
             // The held comparison through each.
             let credit_r = recorded
-                .compare_contacts_held(0, &targets, &compared, &held_r, &opened_r, run_r, next_r.reading().clone())
+                .compare_contacts_held(
+                    0,
+                    &targets,
+                    &compared,
+                    &held_r,
+                    &opened_r,
+                    run_r,
+                    next_r.reading().clone(),
+                )
                 .unwrap();
             let credit_l = live
-                .compare_contacts_held(0, &targets, &compared, &held_l, &opened_l, run_l, next_l.reading().clone())
+                .compare_contacts_held(
+                    0,
+                    &targets,
+                    &compared,
+                    &held_l,
+                    &opened_l,
+                    run_l,
+                    next_l.reading().clone(),
+                )
                 .unwrap();
             assert_eq!(credit_l.total, credit_r.total);
             assert_eq!(credit_l.within_word, credit_r.within_word);
             assert_eq!(credit_l.carried, credit_r.carried);
             assert_eq!(credit_l.metric, credit_r.metric);
-            assert_eq!(format!("{:?}", credit_l.ratio), format!("{:?}", credit_r.ratio));
+            assert_eq!(
+                format!("{:?}", credit_l.ratio),
+                format!("{:?}", credit_r.ratio)
+            );
             assert!(credit_l.total.iter().any(|x| !x.is_zero()));
             let deposit = |credit: &HeldContactComparison| {
                 credit.reaction.as_ref().map(|(_, deposit)| {
@@ -1691,13 +2241,35 @@ pub(super) mod tests {
             // Every reader of an earlier tick refuses a live Word, before it changes anything.
             let mut refused = open(&opening).without_record().unwrap();
             refused.run(steps).unwrap();
-            assert!(refused.recorded().is_err(), "the record is refused, not read as empty");
-            assert!(refused.without_record().is_err(), "a Word sheds its record only unrun");
+            assert!(
+                refused.recorded().is_err(),
+                "the record is refused, not read as empty"
+            );
+            assert!(
+                refused.without_record().is_err(),
+                "a Word sheds its record only unrun"
+            );
             let mut forward = open(&opening).without_record().unwrap();
-            let before = (forward.ticks(), forward.clock().clone(), forward.change().unwrap(), forward.is_ended());
-            assert!(forward.forward(&phases).is_err(), "the forward word reads its record");
-            let after = (forward.ticks(), forward.clock().clone(), forward.change().unwrap(), forward.is_ended());
-            assert_eq!(before, after, "refused before any tick runs: count, clock, change and end unchanged");
+            let before = (
+                forward.ticks(),
+                forward.clock().clone(),
+                forward.change().unwrap(),
+                forward.is_ended(),
+            );
+            assert!(
+                forward.forward(&phases).is_err(),
+                "the forward word reads its record"
+            );
+            let after = (
+                forward.ticks(),
+                forward.clock().clone(),
+                forward.change().unwrap(),
+                forward.is_ended(),
+            );
+            assert_eq!(
+                before, after,
+                "refused before any tick runs: count, clock, change and end unchanged"
+            );
             // The carry of a Word ended at its last junction: the live fold keeps that crossing exactly.
             let mut ended_recorded = open(&opening);
             let mut ended_live = open(&opening).without_record().unwrap();
@@ -1706,7 +2278,10 @@ pub(super) mod tests {
                 word.last_junction().unwrap();
             }
             assert!(ended_recorded.is_ended() && ended_live.is_ended());
-            assert_eq!(ended_live.reception_end().unwrap(), ended_recorded.reception_end().unwrap());
+            assert_eq!(
+                ended_live.reception_end().unwrap(),
+                ended_recorded.reception_end().unwrap()
+            );
             assert_eq!(
                 WordBalance::of(&ended_live.released().unwrap()),
                 WordBalance::of(&ended_recorded.released().unwrap())
@@ -1726,7 +2301,10 @@ pub(super) mod tests {
                 .is_err(),
                 "a material tangent follows a recording Word"
             );
-            assert!(refused.admit_recording(0, 0, None).is_err(), "a recording keeps its record");
+            assert!(
+                refused.admit_recording(0, 0, None).is_err(),
+                "a recording keeps its record"
+            );
             refused.run(steps).unwrap();
             let covector = credit_l.ratio.covector().unwrap();
             assert!(
@@ -1826,19 +2404,37 @@ pub(super) mod tests {
                 field: &field,
                 theta: &theta,
                 operands: word.operands.clone().unsplit().unwrap(),
+                operator: TickOperatorCache::new(),
             };
-            let mut recorded = opened.clone();
+            let mut recorded: Vec<_> = opened.iter().map(IntegralEndChange::encode).collect();
             for (t, seen) in entering.iter().enumerate() {
-                assert_eq!(&recorded, seen, "the columns entering tick {t}");
+                assert_eq!(
+                    recorded
+                        .iter()
+                        .map(IntegralEndChange::decode)
+                        .collect::<Vec<_>>()
+                        .as_slice(),
+                    seen.as_slice(),
+                    "the columns entering tick {t}"
+                );
                 let tick = word.executed_at(t);
                 for (coordinate, chi) in held.coordinates().iter().zip(&mut recorded) {
                     *chi = law.transport(&tick, coordinate, chi).unwrap();
                 }
             }
-            assert_eq!(recorded.as_slice(), next.columns());
+            assert_eq!(
+                recorded
+                    .iter()
+                    .map(IntegralEndChange::decode)
+                    .collect::<Vec<_>>(),
+                next.columns()
+            );
             readings.push((
-                nonzero(next.columns()),
-                entering.iter().map(|columns| nonzero(columns)).sum::<usize>(),
+                nonzero(&next.columns()),
+                entering
+                    .iter()
+                    .map(|columns| nonzero(columns))
+                    .sum::<usize>(),
             ));
             carry = Some(word.reception_end().unwrap());
             held = next;

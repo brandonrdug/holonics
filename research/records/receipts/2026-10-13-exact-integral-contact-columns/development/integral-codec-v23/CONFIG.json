@@ -1,0 +1,9 @@
+{
+  "development_projection_ms": 240000,
+  "deadline_ms": 240000,
+  "basis": "Fixed240s unchanged. Test-only reuses accepted recorded_lattice_tests::{fixture,word} and exact first complete pressure Word/clock/waveform from independently paired two-Word test, rather than duplicating/rederiving timing. Continuous oracle then reads actual free continuation, counts full declared Words. v19vector5/v20positive42 inherited unchanged production. v22 first-hop-zero failure retained. Codec8/recorded/input/Gate fresh.",
+  "compiler_jobs": 4,
+  "test_threads": 4,
+  "ceiling_bytes": 8589934592,
+  "source_base": "7d5fef5554de0dd57c6f04ab290ad088347943a5"
+}

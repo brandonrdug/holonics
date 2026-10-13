@@ -2658,3 +2658,13 @@ them now state their law (`depth_one_is_the_whole_cell_table`, `first_arrival_is
 | 37 | Stored at the faces where paths part | `compression::landmark::context`, "Stored at the faces where paths part"; [record](../../research/records/2026-09-26_THE_LANDMARK_TREE_AT_SCALE_THE_STOP_PRIOR_LOCAL_WEIGHING_THE_WIDE_CUT_AND_THE_STORAGE_WHERE_PATHS_PART.md) §6 |
 | 38 | The loaded resonator | `hnn::ring` module doc; [THE_MACHINE](../THE_MACHINE.md), the egg paragraph; [record](../../research/records/2026-09-26_THE_RESONATOR_RETURNS_ITS_WAVE_AND_THE_COMPARISON_REACHES_ITS_MATERIAL.md) |
 | 39 | A landmark's storage has a capacity | `compression::landmark::context`, "A landmark's storage has a capacity"; [record](../../research/records/2026-09-27_A_LANDMARKS_STORAGE_HAS_A_CAPACITY_AT_ITS_CEILING_IT_CARRIES.md) |
+
+
+October13 exact contact-column representation: the native consumer uses positive-D integral
+columns, actual conditional coefficient basis/fresh forcing, complete canonical/source transport
+and demand-only decoding. Independent review and v23 codec8/recorded39/input12/Gate77docs pass.
+Matched32Word/64sample full ordered component equality passes; TOTAL runtime26185655747ns versus
+101332271645ns, including separately measured release builds saves46281583132ns. This finite
+cost step is adopted; full host v24 remains pending at the source seal. Indefinite capacity,
+uncertain-column robust actual-joint-delta/curvature admission, active-J cold and useful output
+remain unestablished. Evidence: research/records/receipts/2026-10-13-exact-integral-contact-columns/README.md.

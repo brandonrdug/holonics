@@ -719,10 +719,10 @@ impl PhysicalReceiver<'_> {
             })?;
             let opened = held_opening.as_ref().expect("the admitted blind opening");
             let next = match input.drive {
-                RecordedContactDrive::Supplied { wave, from } => held.run_recorded_live(&mut word,
-                    wave, from, phases.junction_steps(), opened, |_, _| Ok(()))?,
-                RecordedContactDrive::FreeTermination => held.run_recorded_free_live(&mut word,
-                    phases.junction_steps(), opened, |_, _| Ok(()))?,
+                RecordedContactDrive::Supplied { wave, from } => held.run_recorded_tick_only(
+                    &mut word, wave, from, phases.junction_steps(), opened, |_| Ok(()))?,
+                RecordedContactDrive::FreeTermination => held.run_recorded_free_tick_only(
+                    &mut word, phases.junction_steps(), opened, |_| Ok(()))?,
             };
             let balances = word.field_record().clone();
             let balance = WordBalance::of(&word.released()?);

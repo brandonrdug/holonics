@@ -1,0 +1,9 @@
+{
+  "development_projection_ms": 240000,
+  "deadline_ms": 240000,
+  "basis": "Fixed240000ms frompriorchanged-law114373+Gate48993+compile39001=202367ms; unchangedoverallguard afterv17compilerfailure, newsource correctsimports/borrows/numericscope/accounting andexplicitNoColumnblind demand. Snapshotv18 independentreviewedlive demand; testsinclude exactcodec/oracle/cache/factorSign/sourcePi/rebase/nativeobserver/sourceinput. Groups overlap.",
+  "compiler_jobs": 4,
+  "test_threads": 4,
+  "ceiling_bytes": 8589934592,
+  "source_base": "7d5fef5554de0dd57c6f04ab290ad088347943a5"
+}

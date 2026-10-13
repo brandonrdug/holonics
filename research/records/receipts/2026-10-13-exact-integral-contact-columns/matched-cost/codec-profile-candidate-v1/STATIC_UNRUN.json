@@ -1,0 +1,4 @@
+{
+  "status": "unrun",
+  "reason": "v20 test fixture failed; declaration preserved, no build/runtime/equality output"
+}

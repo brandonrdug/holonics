@@ -1,0 +1,7 @@
+{
+  "changed_files": [
+    "crates/holonics/src/hnn/word/variation/integral/tests.rs"
+  ],
+  "v19_vector5": "PASS unchanged",
+  "v20_variation": "42PASS1FAIL, preserve full failure; inherit unchanged positive scopes, new warm-free fixture fresh"
+}

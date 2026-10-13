@@ -531,3 +531,13 @@ The reusable hearing, carry-word and scale-zeta laws live in `Foundation/Fractal
 `Aeon/Clock/CarryWord`, `Aeon/Production/Zeta`, `Holarchy/Hearing` and the Swing owners.
 [Record](research/records/2026-09-25_THE_MUSIC_IS_IN_THE_HOLES_HEARING_MULTIPLIES_BY_ZETA_AND_A_QUASICRYSTAL_IS_A_HELIX_THAT_NEVER_LOCKS.md).
 `Holonics.Framework.Objects` and the [expression atlas](docs/atlas/README.md) locate their owners.
+
+
+October13 exact contact-column representation: the native consumer uses positive-D integral
+columns, actual conditional coefficient basis/fresh forcing, complete canonical/source transport
+and demand-only decoding. Independent review and v23 codec8/recorded39/input12/Gate77docs pass.
+Matched32Word/64sample full ordered component equality passes; TOTAL runtime26185655747ns versus
+101332271645ns, including separately measured release builds saves46281583132ns. This finite
+cost step is adopted; full host v24 remains pending at the source seal. Indefinite capacity,
+uncertain-column robust actual-joint-delta/curvature admission, active-J cold and useful output
+remain unestablished. Evidence: research/records/receipts/2026-10-13-exact-integral-contact-columns/README.md.
