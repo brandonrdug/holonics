@@ -18,6 +18,12 @@ key probe. Constant-face affine fibres are supported; mixed-cell preimages remai
 Affected controls, the strengthened matched foil control and required Gate pass at frozen v3;
 independent review/sealing and amortized work measurements remain separate.
 
+The October13 [requested World consequence](2026-10-13_A_REQUESTED_WORLD_CONSEQUENCE_RELEASES_THROUGH_THE_RETAINED_FAMILY.md)
+consumes the complete supported family through the existing release/action owners. Nonconstant
+state observation changes a multi-wave decision, the actual return corrects material, and a new
+actual encounter matches after supported cold material/carry/model restoration. All15 World
+controls and Gate77docs pass on the explicit committed-CUDA baseline; review/sealing remain separate.
+
 Records are dated history. Many name code retired at the September 24 reset; that code is in
 history at [`13f8c734`](https://github.com/brandonrdug/holonics/tree/13f8c734), and a record's
 law is ported from there only when a rebuild step needs it. Record titles keep their original

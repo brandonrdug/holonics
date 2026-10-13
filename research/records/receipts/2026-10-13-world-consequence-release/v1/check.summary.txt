@@ -1,0 +1,6 @@
+Structural excerpt; exact component readings omitted. Original full-log SHA256 70d17d0fb0baacc1a1354f57f2602504010167b147e82ae9c85bee21c2ca73fc; bytes 6651.
+stage ["cargo", "test", "--offline", "-p", "holonics", "--test", "world_model", "state_observation_releases_an_actual_consequence_and_its_correction_survives_cold", "--", "--nocapture", "--test-threads=1"]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 25.49s
+running 1 test
+test state_observation_releases_an_actual_consequence_and_its_correction_survives_cold ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 13.18s

@@ -2488,6 +2488,33 @@ pub struct WorldProbeDecision {
     pub outcomes: Vec<WorldProbeOutcome>,
 }
 
+/// A requested grain consequence read over every compatible key's entire supported fibre.
+/// A released control minimizes its actual native preparation work, then lexicographic order.
+/// These readings are transient; they grant no authority to replay an old prepared action.
+#[derive(Debug)]
+pub struct WorldConsequenceDecision {
+    pub release: ReleaseReturn,
+    pub requested: FaceObservation,
+    pub control: Option<Vec<Rat>>,
+    pub preparation_work: Option<Rat>,
+    pub outcomes: Vec<WorldProbeOutcome>,
+}
+
+/// The same native encounter consumes either a released consequence or an informative Ask.
+/// Its actual returned face, not the request, conditions the model and supplies correction.
+#[derive(Debug)]
+pub enum WorldConsequenceReturn {
+    Held(WorldConsequenceDecision),
+    Executed {
+        decision: WorldConsequenceDecision,
+        reception: ProbeReception,
+        /// Absent when the actual passage did not construct its compared face.
+        observed: Option<FaceObservation>,
+        /// A miss is a measured consequence, never permission to rewind either participant.
+        fulfilled: Option<bool>,
+    },
+}
+
 impl PreparedPhysicalProbe<'_, '_> {
     pub fn feature(&self) -> &ProspectiveFeature {
         &self.feature
@@ -2657,6 +2684,77 @@ impl PreparedPhysicalProbe<'_, '_> {
             control,
             outcomes,
         })
+    }
+
+    /// [agent-inferred] Reuse the existing coupled key reading and release law. A control is
+    /// releasable only if EVERY compatible key's whole supported fibre gives the requested
+    /// observation. Otherwise the existing counted-information Ask/Hold remains the decision.
+    /// No point is selected from a fibre, and unsupported images retain their existing refusal.
+    pub fn release_world_consequence(
+        &self, admitted: &AdmittedWaves, requested: &FaceObservation,
+    ) -> Result<WorldConsequenceDecision, HnnError> {
+        let width = self.feature.baseline_logits().len() / 2;
+        if requested.grain != self.feature.phases().grain() || width == 0
+            || self.feature.baseline_logits().len() % 2 != 0
+            || requested.relative_cells.len() != width - 1 || requested.phase_blocks.len() != width {
+            return Err(HnnError::Unadmitted {
+                reason: "a World consequence uses the prepared receiver's complete grain observation",
+            });
+        }
+        let probe = self.ask_world_keys(admitted)?;
+        let mut best: Option<(Vec<Rat>, Rat)> = None;
+        for outcome in &probe.outcomes {
+            if outcome.keys.iter().all(|(_, face)| face == requested) {
+                let work = self.feature.preparation_work(&outcome.control)?;
+                if best.as_ref().is_none_or(|(control, held)| work < *held
+                    || (work == *held && &outcome.control < control)) {
+                    best = Some((outcome.control.clone(), work));
+                }
+            }
+        }
+        let (release, control, preparation_work) = if let Some((control, work)) = best {
+            let reading = ReceiverWidth::issued(
+                format!("requested World consequence at station {}", self.feature.station()),
+                "the requested observation and every compatible key's entire supported state fibre agree at this admitted control",
+                DiameterNorm::Supremum, Rat::zero(), WidthWitness::Point,
+                probe.outcomes[0].keys.len().checked_add(1).ok_or(HnnError::CountOverflow)?,
+            )?;
+            let options = LawfulOptions::assemble(&reading, Rat::zero(), None, true)?;
+            let release = release(&DecisionRule::new(
+                "the common requested World consequence", WithinTolerance::Release,
+                BeyondTolerance::Hold,
+            ), &options)?;
+            (release, Some(control), Some(work))
+        } else {
+            let work = probe.control.as_ref().map(|control|
+                self.feature.preparation_work(control)).transpose()?;
+            (probe.release, probe.control, work)
+        };
+        Ok(WorldConsequenceDecision {
+            release, requested: requested.clone(), control, preparation_work, outcomes: probe.outcomes,
+        })
+    }
+
+    /// Consume this prepared Word's freshly computed decision once. The request chooses an
+    /// admitted control; only the ACTUAL returned World face supplies model/receiving correction.
+    pub fn encounter_world_consequence(
+        self, admitted: &AdmittedWaves, requested: &FaceObservation,
+    ) -> Result<WorldConsequenceReturn, HnnError> {
+        let decision = self.release_world_consequence(admitted, requested)?;
+        let Some(control) = decision.control.as_ref() else {
+            return Ok(WorldConsequenceReturn::Held(decision));
+        };
+        let station = self.feature.station();
+        let reception = self.encounter(admitted, control)?;
+        let encounter = match &reception.reception {
+            ActionCommunication::Received(received) => Some(&received.encounter),
+            ActionCommunication::Interrupted(interrupted) => Some(&interrupted.encounter.partial),
+            ActionCommunication::Held { .. } => None,
+        };
+        let observed = encounter.and_then(|encounter| encounter.observed().get(station))
+            .and_then(Option::as_ref).map(Face::observation);
+        let fulfilled = observed.as_ref().map(|actual| actual == requested);
+        Ok(WorldConsequenceReturn::Executed { decision, reception, observed, fulfilled })
     }
 
     /// The native prediction of one control at the present material: `None` without phase

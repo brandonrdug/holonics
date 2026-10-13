@@ -31,6 +31,18 @@ separate. General plural grain covers, partial material teaching, recorded
 World composition, useful release and generating cold continuation are not established by this
 [record](research/records/2026-10-13_ACTUAL_WORLD_GRAIN_OBSERVATIONS_CONDITION_THE_NEXT_COUPLED_PROBE.md).
 
+**October13 requested World consequence.** The prepared coupled-key consumer can now release
+an admitted source control when every compatible key's whole supported fibre agrees on the
+requested grain face, or use the existing informative Ask/Hold. Its own fresh decision executes
+once; only the actual returned World face conditions the model and supplies material correction.
+A nonconstant state-face control changes action after observation, attains its request with an
+actual receiving-map correction, and repeats an actual consequence after supported cold
+material/carry/model restoration. A false consequence preserves the actual passage and corrects
+identically to a same-control actual-only arm. Frozen v2 all15 World controls and fresh
+workspace/lints77docs PASS with committedada938 CUDA baseline; active device optimization is
+excluded. Review/sealing, broad grain preimages/plural material tangents, active-J cold, amortized
+work and useful Athena output remain separate. See [the consuming record](research/records/2026-10-13_A_REQUESTED_WORLD_CONSEQUENCE_RELEASES_THROUGH_THE_RETAINED_FAMILY.md).
+
 **October 13 shared contact decoder and continuing response.** The actual contact codec now
 splits in the existing wave coordinates `(zeta/h,u/(hG),w/G)`, preserving signed solved-output
 feedback through native cuts/source/material publication. A new prospective canonical response

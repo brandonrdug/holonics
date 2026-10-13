@@ -20,6 +20,7 @@ use holonics::hnn::physical::action::{
     ActionCommunication, ActionReception, AdmittedWaves, BoundJointWorld, CoupledChange,
     CoupledProspect, HeldReason, KeyState, ModelKey, PreparedPhysicalAction, StateFibre,
     WaveJointStep, WorldModel,
+    WorldConsequenceReturn,
 };
 use holonics::hnn::ratio::Face;
 use holonics::hnn::ring::ResonatorMaterial;
@@ -275,6 +276,200 @@ fn world_with_face(
         0,
     )
     .unwrap()
+}
+
+/// The same exterior World rebound at its actual contemporary state after a supported cold
+/// restore. This is not a replay or a model key chosen as the actual World.
+fn world_with_face_at(
+    field: &Field, chart: Encoded, face: ReceiverFace, state: HolonState, origin: usize,
+) -> BoundJointWorld {
+    let law = JointLaw::new(ReferenceHolon::new(
+        medium(&unit_storage(), source_input(true)), field.step().clone(), Scheme::Midpoint,
+    ).unwrap(), N).unwrap();
+    let readers = (0..2*N).map(|i| (0..2*N).map(|j|
+        if i==j { integer(1) } else { Rat::zero() }).collect()).collect();
+    let receipt = ReceiptLaw::new(2*N,readers,
+        vec![RegionChart::new(integer(1),field.step().clone(),0).unwrap();2*N]).unwrap();
+    BoundJointWorld::new(law,state,face,receipt,admittance(),chart,origin).unwrap()
+}
+
+/// A nonconstant attained state face distinguishes hypotheses, then a requested consequence
+/// releases a genuinely controlled action. Only the actual returned face teaches the receiver.
+/// The same material/carry/model and next decision survive the existing supported cold format.
+#[test]
+fn state_observation_releases_an_actual_consequence_and_its_correction_survives_cold() {
+    use holonics::hnn::{Reference, constitution::ContinuingState};
+    use holonics::receiver::release::ReleaseReturn;
+    let (field,theta,source)=fixture();
+    let actual=ReceiverFace::receiver_state(N,N).unwrap();
+    let shifted=|amount: i64, common: bool| {
+        let mut offset=vec![Rat::zero();N];offset[0]=integer(amount);
+        if common { offset[2]=integer(amount); }
+        ReceiverFace::new(ExactRatMatrix::zero(N,N).unwrap(),
+            ExactRatMatrix::identity(N).unwrap(),offset,vec![Rat::zero();N]).unwrap()
+    };
+    let keys=[actual.clone(),shifted(1,true),shifted(100,false)].into_iter().map(|face|
+        key(&field,medium(&unit_storage(),source_input(true))).with_face(face,N).unwrap()
+    ).collect::<Vec<_>>();
+    let mut live=receiver(&field,theta.clone());
+    let mut passive=receiver(&field,theta.clone());
+    for arm in [&mut live,&mut passive] {
+        arm.bind_world(world_with_face(&field,source.part(0..0).unwrap(),
+            medium(&unit_storage(),source_input(true)),actual.clone())).unwrap();
+    }
+    live.bind_world_model(WorldModel::found(keys.clone(),0).unwrap().with_face_observations()).unwrap();
+    passive.bind_world_model(WorldModel::found(keys.clone(),0).unwrap()).unwrap();
+    let first=encounter(&mut live,&field,&source).unwrap();
+    let twin=encounter(&mut passive,&field,&source).unwrap();
+    let ActionCommunication::Received(first)=first else { panic!("the actual first passage completes"); };
+    let ActionCommunication::Received(twin)=twin else { panic!("the matched passage completes"); };
+    assert!(first.closes() && twin.closes());
+    assert_eq!(first.carry,twin.carry);
+    assert_eq!(live.constitution(),passive.constitution());
+    assert_eq!(live.participating_world().unwrap().state(),passive.participating_world().unwrap().state());
+    assert!(matches!(live.world_model().unwrap().states()[2],KeyState::FaceIncompatible { .. }));
+    assert!(matches!(passive.world_model().unwrap().states()[2],KeyState::Live(_)));
+    for state in &live.world_model().unwrap().states()[..2] {
+        assert!(matches!(state,KeyState::Live(fibre) if fibre.directions.is_empty()));
+    }
+    let observed_at=first.encounter.observation_ticks()[1].unwrap();
+    let at=observed_at-first.encounter.before_native_tick-1;
+    let raw=first.encounter.steps()[at].joint.face();
+    assert_eq!(first.encounter.observed()[1].as_ref().unwrap().observation(),
+        Face::of_read(&ReceivingRead::of_logits(raw.to_vec(),first.encounter.observed()[1].as_ref().unwrap().grain()),
+            first.encounter.observed()[1].as_ref().unwrap().grain()).unwrap().observation());
+    assert_ne!(raw,first.encounter.steps().last().unwrap().joint.face(),
+        "the observed crossing precedes a changed final World state");
+
+    let preparation=PortPreparation::new(&field,0,
+        ExactRatMatrix::new(vec![vec![integer(1)],vec![Rat::zero()],vec![Rat::zero()],vec![Rat::zero()]]).unwrap()).unwrap();
+    let no_motion=(live.constitution().clone(),live.resident().carried().cloned(),
+        live.participating_world().unwrap().state().clone(),live.world_model().cloned());
+    let probe=live.prepare_probe(&source,&field.receivers()[0],&preparation,&[false,true]).unwrap();
+    let waves=AdmittedWaves::declare(probe.feature(),0,integer(8),32).unwrap();
+    let outcomes=probe.ask_world_keys(&waves).unwrap().outcomes;
+    let mut foreign=outcomes[0].keys[0].1.clone();foreign.grain+=1;
+    assert!(probe.release_world_consequence(&waves,&foreign).is_err());
+    let mut unreachable=outcomes[0].keys[0].1.clone();
+    unreachable.phase_blocks[0]=outcomes.iter().flat_map(|o|&o.keys)
+        .map(|(_,o)|o.phase_blocks[0].clone()).max().unwrap()+BigInt::one();
+    let WorldConsequenceReturn::Held(held)=probe.encounter_world_consequence(&waves,&unreachable).unwrap()
+        else { panic!("no admitted wave reaches this declared consequence"); };
+    assert!(matches!(held.release,ReleaseReturn::Hold));
+    assert!(held.control.is_none());
+    assert_eq!(no_motion,(live.constitution().clone(),live.resident().carried().cloned(),
+        live.participating_world().unwrap().state().clone(),live.world_model().cloned()));
+    let before=live.constitution().clone();
+    let probe=live.prepare_probe(&source,&field.receivers()[0],&preparation,&[false,true]).unwrap();
+    let waves=AdmittedWaves::declare(probe.feature(),0,integer(8),32).unwrap();
+    assert!(waves.len()>1,"a genuine control family, not the empty singleton");
+    let outcomes=probe.ask_world_keys(&waves).unwrap().outcomes;
+    assert!(outcomes.iter().any(|entry| entry.keys[0].1!=outcomes[0].keys[0].1),
+        "the coupled attained face depends on the control");
+    let goal=outcomes.iter().find(|entry| entry.keys[0].1!=outcomes[0].keys[0].1)
+        .unwrap().keys[0].1.clone();
+    let decision=probe.release_world_consequence(&waves,&goal).unwrap();
+    assert!(matches!(decision.release,ReleaseReturn::Released { .. }));
+    let control=decision.control.clone().unwrap();
+    let passive_probe=passive.prepare_probe(&source,&field.receivers()[0],&preparation,&[false,true]).unwrap();
+    let passive_waves=AdmittedWaves::declare(passive_probe.feature(),0,integer(8),32).unwrap();
+    let unresolved=passive_probe.release_world_consequence(&passive_waves,&goal).unwrap();
+    assert!(matches!(unresolved.release,ReleaseReturn::Ask { .. }));
+    assert_ne!(unresolved.control,Some(control.clone()),"the actual observation changes the released control");
+    drop(passive_probe);
+    let WorldConsequenceReturn::Executed { decision,reception,observed,fulfilled }=
+        probe.encounter_world_consequence(&waves,&goal).unwrap() else { panic!("the consequence is consumed"); };
+    assert_eq!(decision.control,Some(control));
+    assert_eq!(observed,Some(goal.clone()));assert_eq!(fulfilled,Some(true));
+    let ActionCommunication::Received(received)=reception.reception else { panic!("the consequence's native passage completes"); };
+    assert!(received.closes());
+    let correction=received.comparison.as_ref().unwrap();
+    assert!(correction.publication.is_some());
+    assert_ne!(correction.receiving_before,correction.receiving_after);
+    assert_ne!(live.constitution(),&before);
+
+    let text=live.constitution().continuing_state(field.sources()[0]).unwrap()
+        .with_carry(live.resident().carried().cloned()).to_text();
+    let state=ContinuingState::from_text(&text).unwrap();
+    let restored=Reference::campaign_one().mount_continued(&field,&Current::at_rest(&field),theta,&state).unwrap();
+    assert_eq!(restored.constitution(),live.constitution());assert_eq!(restored.carried(),live.resident().carried());
+    let mut cold=PhysicalReceiver::from_resident(&field,restored).unwrap();
+    cold.bind_world(world_with_face_at(&field,source.part(0..0).unwrap(),actual,
+        live.participating_world().unwrap().state().clone(),live.resident().carried().unwrap().ticks)).unwrap();
+    cold.bind_world_model(WorldModel::restored(keys,&live.world_model().unwrap().to_text()).unwrap()).unwrap();
+    assert_eq!(cold.world_model(),live.world_model());
+    let next_goal={
+        let probe=live.prepare_probe(&source,&field.receivers()[0],&preparation,&[false,true]).unwrap();
+        let waves=AdmittedWaves::declare(probe.feature(),0,integer(8),32).unwrap();
+        probe.ask_world_keys(&waves).unwrap().outcomes[0].keys[0].1.clone()
+    };
+    let before_next_tick=live.resident().carried().unwrap().ticks;
+    let read=|arm:&mut PhysicalReceiver<'_>| {
+        let probe=arm.prepare_probe(&source,&field.receivers()[0],&preparation,&[false,true]).unwrap();
+        let waves=AdmittedWaves::declare(probe.feature(),0,integer(8),32).unwrap();
+        let result=probe.encounter_world_consequence(&waves,&next_goal).unwrap();
+        match result {
+            WorldConsequenceReturn::Held(_)=>panic!("the declared common next consequence executes after cold restore"),
+            WorldConsequenceReturn::Executed {decision,reception,observed,fulfilled}=> {
+                let ActionCommunication::Received(r)=reception.reception else { panic!("the continuing actual action completes"); };
+                assert!(r.closes());assert_eq!(fulfilled,Some(true));
+                (decision.control,decision.outcomes,observed,fulfilled)
+            },
+        }
+    };
+    assert_eq!(read(&mut cold),read(&mut live));
+    assert!(live.resident().carried().unwrap().ticks>before_next_tick);
+    assert_eq!(cold.resident().carried(),live.resident().carried());
+    assert_eq!(cold.constitution(),live.constitution());
+    assert_eq!(cold.world_model(),live.world_model());
+}
+
+/// A false hypothesis can release a requested consequence and then be falsified. The actual
+/// passage and correction agree with a same-control model-free arm; the request never teaches.
+#[test]
+fn a_missed_world_consequence_keeps_actual_passage_and_corrects_only_from_its_return() {
+    let (field,theta,source)=fixture();
+    let mut release=receiver(&field,theta.clone());
+    let mut actual_only=receiver(&field,theta);
+    let raw=vec![integer(100),Rat::zero(),Rat::zero(),Rat::zero()];
+    let false_face=ReceiverFace::new(ExactRatMatrix::zero(N,N).unwrap(),
+        ExactRatMatrix::zero(N,N).unwrap(),raw.clone(),vec![Rat::zero();N]).unwrap();
+    let false_key=key(&field,medium(&unit_storage(),source_input(true))).with_face(false_face,N).unwrap();
+    for arm in [&mut release,&mut actual_only] {
+        arm.bind_world(world(&field,source.part(0..0).unwrap(),
+            medium(&unit_storage(),source_input(true)))).unwrap();
+    }
+    release.bind_world_model(WorldModel::found(vec![false_key],0).unwrap().with_face_observations()).unwrap();
+    let preparation=PortPreparation::new(&field,0,
+        ExactRatMatrix::new(vec![vec![integer(1)],vec![Rat::zero()],vec![Rat::zero()],vec![Rat::zero()]]).unwrap()).unwrap();
+    let probe=release.prepare_probe(&source,&field.receivers()[0],&preparation,&[false,true]).unwrap();
+    let goal=Face::of_read(&ReceivingRead::of_logits(raw,probe.receiving_phases().grain()),
+        probe.receiving_phases().grain()).unwrap().observation();
+    let waves=AdmittedWaves::declare(probe.feature(),0,integer(8),32).unwrap();
+    let control=probe.release_world_consequence(&waves,&goal).unwrap().control.unwrap();
+    let matched=actual_only.prepare_probe(&source,&field.receivers()[0],&preparation,&[false,true]).unwrap();
+    let matched_waves=AdmittedWaves::declare(matched.feature(),0,integer(8),32).unwrap();
+    let matched=matched.encounter(&matched_waves,&control).unwrap();
+    let WorldConsequenceReturn::Executed {reception,observed,fulfilled,..}=
+        probe.encounter_world_consequence(&waves,&goal).unwrap() else { panic!("the falsely predicted consequence executes once"); };
+    assert_eq!(fulfilled,Some(false));assert_ne!(observed,Some(goal.clone()));
+    let ActionCommunication::Received(received)=reception.reception else {panic!("actual passage completes");};
+    let ActionCommunication::Received(matched)=matched.reception else {panic!("matched actual passage completes");};
+    assert!(received.closes() && matched.closes());assert!(!received.encounter.steps().is_empty());
+    assert_eq!(received.encounter.observed(),matched.encounter.observed());
+    assert_eq!(received.carry,matched.carry);
+    assert_eq!(received.comparison.as_ref().unwrap().receiving_after,
+        matched.comparison.as_ref().unwrap().receiving_after);
+    assert_eq!(release.constitution(),actual_only.constitution());
+    assert_eq!(release.participating_world().unwrap().state(),actual_only.participating_world().unwrap().state());
+    assert!(matches!(release.world_model().unwrap().states()[0],KeyState::FaceIncompatible {..}));
+    let before=(release.constitution().clone(),release.resident().carried().cloned(),
+        release.participating_world().unwrap().state().clone(),release.world_model().cloned());
+    let probe=release.prepare_probe(&source,&field.receivers()[0],&preparation,&[false,true]).unwrap();
+    let waves=AdmittedWaves::declare(probe.feature(),0,integer(8),32).unwrap();
+    assert!(probe.encounter_world_consequence(&waves,&goal).is_err(),"an empty family cannot invent a replacement key");
+    assert_eq!(before,(release.constitution().clone(),release.resident().carried().cloned(),
+        release.participating_world().unwrap().state().clone(),release.world_model().cloned()));
 }
 
 /// The actual received grain observation changes the next admitted decision, without learning

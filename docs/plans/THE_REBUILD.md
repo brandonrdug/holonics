@@ -102,6 +102,16 @@ port-only matched memory. It must change selection through retained hypotheses, 
 an externally authored answer. Cheaper later navigation is a subsequent amortized work measurement,
 not inferred from eliminating a key or changing one `Ask` to `Hold`.
 
+The October13 consequence consumer now joins the next term: a requested grain face shared by
+all compatible whole supported fibres releases a source control through the existing native
+preparation work and release law; otherwise the counted-information Ask/Hold remains. Its actual
+return supplies correction, including a falsified request, and supported cold material/carry/model
+restoration repeats a new actual consequence. All15 World controls and Gate pass at frozen v2
+against committedada938 CUDA baseline; independent source review/sealing precede acceptance.
+The remaining dependency is broader grain preimages and plural coupled material authority,
+then useful unfamiliar output and measured later-work reduction, with actual recorded/World
+composition still requiring its separate source/clock/differential join.
+
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,
 release and persistence progress. They are coordination points, with no completion-time promise.
