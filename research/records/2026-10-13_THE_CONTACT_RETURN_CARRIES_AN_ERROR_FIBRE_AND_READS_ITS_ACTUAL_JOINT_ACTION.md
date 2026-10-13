@@ -85,8 +85,16 @@ compiler inputs. Its wall was 47646731440 ns and peak 4415483904 bytes, with no 
 the fixed 180000 ms / four-thread / 8589934592-byte development declaration. Independent source,
 receipt and numerical review accepted that extent. The same-source v27 workspace check, lints,
 77 doctests and 12 bounded-input tests passed in 97357395184 ns, peaking at 3990736896 bytes.
-These groups overlap and are not summed. Full host regression and the finite profile remain
-pending; passing execution is not useful-learning evidence.
+These groups overlap and are not summed. Full host v28 ended with 1471 passes, one failure and
+three ignored tests in 483401731133 ns, peaking at 4423229440 bytes with no memory event. The
+matched rich/blind test compared source-bound deposit receipts as identical values: their only
+difference was each actual producer's source identity. Its correction checks each receipt against
+its own retained source, then compares every other field while keeping native identity guards
+unchanged. This failed receipt is retained. Corrected v29 passes its named rich/blind control,
+required workspace/lints/77 doctests and 12 bounded-input tests in 140977185437 ns, peaking at
+4488941568 bytes with no memory event. Its only code difference is inside that test. The new
+full-host v30 result and finite profile remain pending; passing execution is not useful-learning
+evidence.
 
 The strict matched fixture at delta = 1/65536 retains nonzero E and publishes actual changes of
 all three C/K/D factors and R. Before publication the independent exact gradient is paired with

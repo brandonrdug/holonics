@@ -2081,7 +2081,39 @@ pub(crate) mod recorded_contact_tests {
         let expected_publication = expected.held_publication.as_ref().unwrap().as_ref().unwrap();
         let actual_publication = actual.held_publication.as_ref().unwrap().as_ref().unwrap();
         assert_eq!(expected_publication.comparison_return, actual_publication.comparison_return);
-        assert_eq!(expected_publication.publication, actual_publication.publication);
+        // These are two actual producers, so their source identities must differ even when
+        // all executed coefficients, returned covectors and material actions agree. Check
+        // each receipt against its own retained source before comparing the numerical read.
+        let rich_source = rich.resident().recorded_continuation_source().unwrap()
+            as *const SourceMoment as usize;
+        let blind_source = blind.resident().recorded_continuation_source().unwrap()
+            as *const SourceMoment as usize;
+        assert_ne!(rich_source, blind_source);
+        let numerical_publication = |publication: &HeldContactPublication, own_source: usize| {
+            let scope = publication.contact_candidate_scope.unwrap();
+            let ContactCandidateScope::RecordedConditional { source_identity, .. } = scope;
+            assert_eq!(source_identity, own_source);
+            assert_eq!(publication.publication.contact_candidate_scope, Some(scope));
+            for (_, step) in &publication.publication.steps {
+                assert_eq!(step.contact_candidate_scope, Some(scope));
+            }
+            let mut reading = publication.publication.clone();
+            if let Some(ContactCandidateScope::RecordedConditional { source_identity, .. }) =
+                &mut reading.contact_candidate_scope
+            {
+                *source_identity = 0;
+            }
+            for (_, step) in &mut reading.steps {
+                if let Some(ContactCandidateScope::RecordedConditional { source_identity, .. }) =
+                    &mut step.contact_candidate_scope
+                {
+                    *source_identity = 0;
+                }
+            }
+            reading
+        };
+        assert_eq!(numerical_publication(expected_publication, rich_source),
+            numerical_publication(actual_publication, blind_source));
         assert_eq!(expected_publication.continuation, actual_publication.continuation);
         assert_eq!(expected_publication.receiving, actual_publication.receiving);
         assert!(actual_publication.receiving.as_ref().is_some_and(ReceivingMaterialMove::moved),
