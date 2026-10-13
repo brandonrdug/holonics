@@ -1,0 +1,135 @@
+stage start cargo test -p holonics --lib hnn::word::variation::integral:: -- --nocapture --test-threads=4
+   Compiling holonics v0.1.0 (<PRODUCER>/.local/takeover-01a130a8/finite-contact-error-v4/source/crates/holonics)
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:7778:51
+     |
+7778 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:7856:47
+     |
+7856 | ...                   let (locus, kind, prepared, samples) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:7856:57
+     |
+7856 | ...                   let (locus, kind, prepared, samples) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:675:9
+    |
+675 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+error[E0382]: borrow of moved value: `later.native_source`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:955:25
+    |
+897 |     let mut later = Word::continuing_recorded(
+    |         --------- move occurs because `later` has type `hnn::word::Word<'_>`, which does not implement the `Copy` trait
+...
+926 |     let mut later_comparison = later
+    |                                ----- value moved here
+...
+955 |     let finite_source = later.native_source.as_ref().unwrap().2.clone();
+    |                         ^^^^^^^^^^^^^^^^^^^ value borrowed here after move
+
+error[E0382]: borrow of moved value: `exact_later.native_source`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1100:24
+     |
+1058 |     let mut exact_later = Word::continuing_recorded(
+     |         --------------- move occurs because `exact_later` has type `hnn::word::Word<'_>`, which does not implement the `Copy` trait
+...
+1080 |     let exact_comparison = exact_later
+     |                            ----------- value moved here
+...
+1100 |     let exact_source = exact_later.native_source.as_ref().unwrap().2.clone();
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^^^ value borrowed here after move
+
+error[E0596]: cannot borrow data in a `&` reference as mutable
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1178:13
+     |
+1178 |             &mut finite_post_opening,
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^ cannot borrow as mutable
+
+error[E0507]: cannot move out of `*finite_post_opening` which is behind a shared reference
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1189:34
+     |
+1189 |     let finite_post_comparison = finite_post_opening
+     |                                  ^^^^^^^^^^^^^^^^^^^ move occurs because `*finite_post_opening` has type `hnn::word::Word<'_>`, which does not implement the `Copy` trait
+     |
+note: if `hnn::word::Word<'_>` implemented `Clone`, you could clone the value
+    --> crates/holonics/src/hnn/word.rs:279:1
+     |
+ 279 | pub struct Word<'c> {
+     | ^^^^^^^^^^^^^^^^^^^ consider implementing `Clone` for this type
+     |
+    ::: crates/holonics/src/hnn/word/variation/integral/tests.rs:1189:34
+     |
+1189 |     let finite_post_comparison = finite_post_opening
+     |                                  ------------------- you could clone this value
+
+error[E0596]: cannot borrow data in a `&` reference as mutable
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1227:13
+     |
+1227 |             &mut exact_post_opening,
+     |             ^^^^^^^^^^^^^^^^^^^^^^^ cannot borrow as mutable
+
+error[E0507]: cannot move out of `*exact_post_opening` which is behind a shared reference
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1237:33
+     |
+1237 |     let exact_post_comparison = exact_post_opening
+     |                                 ^^^^^^^^^^^^^^^^^^ move occurs because `*exact_post_opening` has type `hnn::word::Word<'_>`, which does not implement the `Copy` trait
+     |
+note: if `hnn::word::Word<'_>` implemented `Clone`, you could clone the value
+    --> crates/holonics/src/hnn/word.rs:279:1
+     |
+ 279 | pub struct Word<'c> {
+     | ^^^^^^^^^^^^^^^^^^^ consider implementing `Clone` for this type
+     |
+    ::: crates/holonics/src/hnn/word/variation/integral/tests.rs:1237:33
+     |
+1237 |     let exact_post_comparison = exact_post_opening
+     |                                 ------------------ you could clone this value
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1040:22
+     |
+1040 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1756:52
+     |
+1756 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:469:9
+    |
+469 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+Some errors have detailed explanations: E0382, E0507, E0596.
+For more information about an error, try `rustc --explain E0382`.
+warning: `holonics` (lib test) generated 8 warnings
+error: could not compile `holonics` (lib test) due to 6 previous errors; 8 warnings emitted
+stage exit 101 wall_ns 16111770269

@@ -1,0 +1,393 @@
+stage start cargo check --workspace --all-targets
+    Checking thiserror v2.0.19
+   Compiling holonics-cuda v0.1.0 (<PRODUCER>/.local/takeover-01a130a8/finite-contact-error-v1/source/crates/holonics-cuda)
+    Checking holonics v0.1.0 (<PRODUCER>/.local/takeover-01a130a8/finite-contact-error-v1/source/crates/holonics)
+error[E0432]: unresolved import `num_integer`
+ --> crates/holonics/src/hnn/word/variation/integral.rs:9:5
+  |
+9 | use num_integer::Integer;
+  |     ^^^^^^^^^^^ use of unresolved module or unlinked crate `num_integer`
+  |
+  = help: if you wanted to use a crate named `num_integer`, use `cargo add num_integer` to add it to your `Cargo.toml`
+
+error[E0106]: missing lifetime specifier
+    --> crates/holonics/src/hnn/constitution.rs:7217:21
+     |
+7214 |             parts: &[(Locus, Family, Part)],
+     |                    ------------------------
+7215 |             place: &BTreeMap<(Locus, Family), usize>,
+     |                    ---------------------------------
+7216 |             key: (Locus, Family),
+7217 |         ) -> Option<&FactorPrepared> {
+     |                     ^ expected named lifetime parameter
+     |
+     = help: this function's return type contains a borrowed value, but the signature does not say whether it is borrowed from `parts` or `place`
+help: consider introducing a named lifetime parameter
+     |
+7213 ~         fn factor_at<'a>(
+7214 ~             parts: &'a [(Locus, Family, Part)],
+7215 ~             place: &'a BTreeMap<(Locus, Family), usize>,
+7216 |             key: (Locus, Family),
+7217 ~         ) -> Option<&'a FactorPrepared> {
+     |
+
+error[E0425]: cannot find value `current` in this scope
+   --> crates/holonics/src/hnn/word/variation/gain.rs:254:30
+    |
+254 |             .rotate(&basis, &current.lift()[ring])
+    |                              ^^^^^^^ not found in this scope
+    |
+help: consider importing this function
+    |
+ 11 + use std::thread::current;
+    |
+
+error[E0603]: module `recording` is private
+    --> crates/holonics/src/hnn/constitution.rs:4021:50
+     |
+4021 |         recording_kind: Option<crate::hnn::word::recording::RecordingInputKind>,
+     |                                                  ^^^^^^^^^ private module
+     |
+note: the module `recording` is defined here
+    --> crates/holonics/src/hnn/word.rs:111:1
+     |
+ 111 | mod recording;
+     | ^^^^^^^^^^^^^^
+help: consider importing this enum through its public re-export instead
+     |
+4021 -         recording_kind: Option<crate::hnn::word::recording::RecordingInputKind>,
+4021 +         recording_kind: Option<crate::hnn::word::RecordingInputKind>,
+     |
+
+error[E0603]: module `recording` is private
+    --> crates/holonics/src/hnn/constitution.rs:4034:50
+     |
+4034 |         recording_kind: Option<crate::hnn::word::recording::RecordingInputKind>,
+     |                                                  ^^^^^^^^^ private module
+     |
+note: the module `recording` is defined here
+    --> crates/holonics/src/hnn/word.rs:111:1
+     |
+ 111 | mod recording;
+     | ^^^^^^^^^^^^^^
+help: consider importing this enum through its public re-export instead
+     |
+4034 -         recording_kind: Option<crate::hnn::word::recording::RecordingInputKind>,
+4034 +         recording_kind: Option<crate::hnn::word::RecordingInputKind>,
+     |
+
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0277]: a value of type `Vec<Vec<Ratio<num_bigint::BigInt>>>` cannot be built from an iterator over elements of type `Ratio<num_bigint::BigInt>`
+    --> crates/holonics/src/hnn/constitution.rs:7164:91
+     |
+7164 |             endpoint.entries().iter().zip(baseline.entries()).map(|(new, old)| new - old).collect(),
+     |                                                                                           ^^^^^^^ value of type `Vec<Vec<Ratio<num_bigint::BigInt>>>` cannot be built from `std::iter::Iterator<Item=Ratio<num_bigint::BigInt>>`
+     |
+     = help: the trait `FromIterator<Ratio<_>>` is not implemented for `Vec<Vec<Ratio<num_bigint::BigInt>>>`
+             but trait `FromIterator<Vec<Ratio<_>>>` is implemented for it
+     = help: for that trait implementation, expected `Vec<Ratio<num_bigint::BigInt>>`, found `Ratio<num_bigint::BigInt>`
+note: the method call chain might not have had the expected associated types
+    --> crates/holonics/src/hnn/constitution.rs:7164:63
+     |
+7152 |         let candidate_law = prepared.map_successor(eta, &mut at)?;
+     |                             ------------------------------------- this expression has type `NormalLaw`
+...
+7164 |             endpoint.entries().iter().zip(baseline.entries()).map(|(new, old)| new - old).collect(),
+     |                                ------ ----------------------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Iterator::Item` changed to `Ratio<BigInt>` here
+     |                                |      |
+     |                                |      `Iterator::Item` changed to `(&Ratio<BigInt>, &Ratio<BigInt>)` here
+     |                                `Iterator::Item` is `&Ratio<BigInt>` here
+note: required by a bound in `std::iter::Iterator::collect`
+    --> /home/b/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/iter/traits/iterator.rs:2015:19
+     |
+2015 |     fn collect<B: FromIterator<Self::Item>>(self) -> B
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Iterator::collect`
+
+error[E0277]: a value of type `Vec<Vec<Ratio<num_bigint::BigInt>>>` cannot be built from an iterator over elements of type `Ratio<num_bigint::BigInt>`
+    --> crates/holonics/src/hnn/constitution.rs:7169:61
+     |
+7169 |             delta.entries().iter().map(|entry| entry / eta).collect(),
+     |                                                             ^^^^^^^ value of type `Vec<Vec<Ratio<num_bigint::BigInt>>>` cannot be built from `std::iter::Iterator<Item=Ratio<num_bigint::BigInt>>`
+     |
+     = help: the trait `FromIterator<Ratio<_>>` is not implemented for `Vec<Vec<Ratio<num_bigint::BigInt>>>`
+             but trait `FromIterator<Vec<Ratio<_>>>` is implemented for it
+     = help: for that trait implementation, expected `Vec<Ratio<num_bigint::BigInt>>`, found `Ratio<num_bigint::BigInt>`
+note: the method call chain might not have had the expected associated types
+    --> crates/holonics/src/hnn/constitution.rs:7169:36
+     |
+7161 |           let delta = ExactRatMatrix::shaped(
+     |  _____________________-
+7162 | |             baseline.rows(),
+7163 | |             baseline.columns(),
+7164 | |             endpoint.entries().iter().zip(baseline.entries()).map(|(new, old)| new - old).collect(),
+7165 | |         )?;
+     | |__________- this expression has type `ExactRatMatrix`
+...
+7169 |               delta.entries().iter().map(|entry| entry / eta).collect(),
+     |                               ------ ^^^^^^^^^^^^^^^^^^^^^^^^ `Iterator::Item` changed to `Ratio<BigInt>` here
+     |                               |
+     |                               `Iterator::Item` is `&Ratio<BigInt>` here
+note: required by a bound in `std::iter::Iterator::collect`
+    --> /home/b/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/iter/traits/iterator.rs:2015:19
+     |
+2015 |     fn collect<B: FromIterator<Self::Item>>(self) -> B
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Iterator::collect`
+
+error[E0308]: mismatched types
+    --> crates/holonics/src/hnn/constitution.rs:7224:13
+     |
+7224 |         for (locus, kind, prepared) in linear {
+     |             ^^^^^^^^^^^^^^^^^^^^^^^    ------ this is an iterator with items of type `&(constitution::Locus, LinearLocus, &PreparedStep, &[Sample])`
+     |             |
+     |             expected a tuple with 4 elements, found one with 3 elements
+     |
+     = note: expected tuple `(constitution::Locus, LinearLocus, &PreparedStep, &[Sample])`
+                found tuple `(_, _, _)`
+
+error[E0308]: mismatched types
+    --> crates/holonics/src/hnn/constitution.rs:7272:67
+     |
+7272 |                 parts.push((*locus, prepared.family, Part::Factor(part)));
+     |                                                      ------------ ^^^^ expected `FactorPrepared`, found `&FactorPrepared`
+     |                                                      |
+     |                                                      arguments to this enum variant are incorrect
+     |
+note: tuple variant defined here
+    --> crates/holonics/src/hnn/constitution.rs:7210:13
+     |
+7210 |             Factor(FactorPrepared),
+     |             ^^^^^^
+help: consider using clone here
+     |
+7272 |                 parts.push((*locus, prepared.family, Part::Factor(part.clone())));
+     |                                                                       ++++++++
+
+error[E0308]: mismatched types
+     --> crates/holonics/src/hnn/constitution.rs:7575:53
+      |
+ 7575 | ...                   (ray_product(u, du, &step), ray_product(v, dv, &step))
+      |                        -----------    ^^ expected `&(Ratio<BigInt>, Ratio<BigInt>)`, found `(Ratio<BigInt>, Ratio<BigInt>)`
+      |                        |
+      |                        arguments to this function are incorrect
+      |
+      = note: expected reference `&(Ratio<_>, Ratio<_>)`
+                     found tuple `(Ratio<_>, Ratio<_>)`
+note: function defined here
+     --> crates/holonics/src/hnn/constitution.rs:10277:4
+      |
+10277 | fn ray_product(base: &(Rat, Rat), unit: &(Rat, Rat), step: &Rat) -> Rat {
+      |    ^^^^^^^^^^^                    -----------------
+help: consider borrowing here
+      |
+ 7575 |                                     (ray_product(u, &du, &step), ray_product(v, dv, &step))
+      |                                                     +
+
+error[E0308]: mismatched types
+     --> crates/holonics/src/hnn/constitution.rs:7575:80
+      |
+ 7575 | ...                   (ray_product(u, du, &step), ray_product(v, dv, &step))
+      |                                                   -----------    ^^ expected `&(Ratio<BigInt>, Ratio<BigInt>)`, found `(Ratio<BigInt>, Ratio<BigInt>)`
+      |                                                   |
+      |                                                   arguments to this function are incorrect
+      |
+      = note: expected reference `&(Ratio<_>, Ratio<_>)`
+                     found tuple `(Ratio<_>, Ratio<_>)`
+note: function defined here
+     --> crates/holonics/src/hnn/constitution.rs:10277:4
+      |
+10277 | fn ray_product(base: &(Rat, Rat), unit: &(Rat, Rat), step: &Rat) -> Rat {
+      |    ^^^^^^^^^^^                    -----------------
+help: consider borrowing here
+      |
+ 7575 |                                     (ray_product(u, du, &step), ray_product(v, &dv, &step))
+      |                                                                                +
+
+error[E0308]: mismatched types
+    --> crates/holonics/src/hnn/constitution.rs:7719:33
+     |
+7719 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^   --------- this expression has type `Vec<Ratio<num_bigint::BigInt>>`
+     |                           |
+     |                           expected `Vec<Ratio<BigInt>>`, found `(_, _, _)`
+     |
+     = note: expected struct `Vec<Ratio<num_bigint::BigInt>>`
+                 found tuple `(_, _, _)`
+
+error[E0308]: mismatched types
+    --> crates/holonics/src/hnn/constitution.rs:7732:37
+     |
+7730 | ...                   self.preview_contact_factor_delta(
+     |                            ---------------------------- arguments to this method are incorrect
+7731 | ...                       deposit.producer_material(),
+7732 | ...                       candidate,
+     |                           ^^^^^^^^^ expected `&(Locus, &FactorPrepared, ..., ..., ...)`, found `Vec<Ratio<BigInt>>`
+     |
+     = note: expected reference `&(constitution::Locus, &FactorPrepared, &FactorStep, &std::collections::BTreeMap<(constitution::Locus, constitution::Carrier), Carry>, &Option<BudgetedCarry>)`
+                   found struct `Vec<Ratio<num_bigint::BigInt>>`
+note: method defined here
+    --> crates/holonics/src/hnn/constitution.rs:7042:8
+     |
+7042 |     fn preview_contact_factor_delta(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+7045 |         candidate: &FactorCandidateInput<'_>,
+     |         ------------------------------------
+
+error[E0308]: mismatched types
+   --> crates/holonics/src/hnn/word/variation/gain.rs:324:13
+    |
+323 |         let response_radius = match &self.radius_matrix {
+    |                                     ------------------- this expression has type `&ratio::linear::ExactRatMatrix`
+324 |             Some(radius) => radius.apply(&direction.iter().map(|x| x.abs()).collect::<Vec<_>>())?,
+    |             ^^^^^^^^^^^^ expected `ExactRatMatrix`, found `Option<_>`
+    |
+    = note: expected struct `ratio::linear::ExactRatMatrix`
+                 found enum `Option<_>`
+
+error[E0308]: mismatched types
+   --> crates/holonics/src/hnn/word/variation/gain.rs:325:13
+    |
+323 |         let response_radius = match &self.radius_matrix {
+    |                                     ------------------- this expression has type `&ratio::linear::ExactRatMatrix`
+324 |             Some(radius) => radius.apply(&direction.iter().map(|x| x.abs()).collect::<Vec<_>>())?,
+325 |             None => vec![Rat::zero(); self.matrix.rows()],
+    |             ^^^^ expected `ExactRatMatrix`, found `Option<_>`
+    |
+    = note: expected struct `ratio::linear::ExactRatMatrix`
+                 found enum `Option<_>`
+
+error[E0282]: type annotations needed
+   --> crates/holonics/src/hnn/word/variation/integral.rs:228:17
+    |
+228 |     let whole = (n * 2 + d).div_floor(&(d * 2));
+    |                 ^^^^^^^^^^^ cannot infer type
+
+error[E0599]: no method named `ok` found for enum `Option<T>` in the current scope
+    --> crates/holonics/src/hnn/word/variation/integral.rs:497:63
+     |
+ 497 |             .and_then(|n| n.checked_add(forcing.stored_bits().ok()?))
+     |                                                               ^^
+     |
+help: there is a method `or` with a similar name, but with different arguments
+    --> /home/b/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/option.rs:1620:5
+     |
+1620 | /     pub const fn or(self, optb: Option<T>) -> Option<T>
+1621 | |     where
+1622 | |         T: [const] Destruct,
+     | |____________________________^
+
+error[E0308]: mismatched types
+   --> crates/holonics/src/hnn/word/variation/rebase.rs:954:25
+    |
+952 |                     packed_columns[j].reencoded_finite(
+    |                                       ---------------- arguments to this method are incorrect
+953 |                         center,
+954 |                         values(&raw_radii[j]).cloned().collect::<Vec<_>>(),
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&[Ratio<BigInt>]`, found `Vec<Ratio<BigInt>>`
+    |
+    = note: expected reference `&[Ratio<num_bigint::BigInt>]`
+                  found struct `Vec<Ratio<num_bigint::BigInt>>`
+note: method defined here
+   --> crates/holonics/src/hnn/word/variation/integral.rs:144:19
+    |
+144 |     pub(super) fn reencoded_finite(
+    |                   ^^^^^^^^^^^^^^^^
+...
+147 |         radius: &[Rat],
+    |         --------------
+help: consider borrowing here
+    |
+954 |                         &values(&raw_radii[j]).cloned().collect::<Vec<_>>(),
+    |                         +
+
+error[E0308]: mismatched types
+    --> crates/holonics/src/hnn/constitution.rs:7224:13
+     |
+7224 |         for (locus, kind, prepared) in linear {
+     |             ^^^^^^^^^^^^^^^^^^^^^^^    ------ this is an iterator with items of type `&(hnn::constitution::Locus, hnn::constitution::LinearLocus, &PreparedStep, &[Sample])`
+     |             |
+     |             expected a tuple with 4 elements, found one with 3 elements
+     |
+     = note: expected tuple `(hnn::constitution::Locus, hnn::constitution::LinearLocus, &PreparedStep, &[Sample])`
+                found tuple `(_, _, _)`
+
+error[E0308]: mismatched types
+    --> crates/holonics/src/hnn/constitution.rs:7732:37
+     |
+7730 | ...                   self.preview_contact_factor_delta(
+     |                            ---------------------------- arguments to this method are incorrect
+7731 | ...                       deposit.producer_material(),
+7732 | ...                       candidate,
+     |                           ^^^^^^^^^ expected `&(Locus, &FactorPrepared, ..., ..., ...)`, found `Vec<Ratio<BigInt>>`
+     |
+     = note: expected reference `&(hnn::constitution::Locus, &FactorPrepared, &FactorStep, &std::collections::BTreeMap<(hnn::constitution::Locus, hnn::constitution::Carrier), Carry>, &Option<BudgetedCarry>)`
+                   found struct `Vec<Ratio<num_bigint::BigInt>>`
+note: method defined here
+    --> crates/holonics/src/hnn/constitution.rs:7042:8
+     |
+7042 |     fn preview_contact_factor_delta(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+7045 |         candidate: &FactorCandidateInput<'_>,
+     |         ------------------------------------
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:469:9
+    |
+469 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+Some errors have detailed explanations: E0106, E0277, E0282, E0308, E0425, E0432, E0599, E0603.
+For more information about an error, try `rustc --explain E0106`.
+warning: `holonics` (lib) generated 1 warning
+error: could not compile `holonics` (lib) due to 18 previous errors; 1 warning emitted
+warning: build failed, waiting for other jobs to finish...
+error[E0502]: cannot borrow `previous_centers` as immutable because it is also borrowed as mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:551:5
+    |
+486 |     let mut observe = |tick: &ExecutedTick<'_>, decoded: &[EndChange]| {
+    |                       ------------------------------------------------ mutable borrow occurs here
+...
+542 |         previous_centers.clone_from_slice(decoded);
+    |         ---------------- first borrow occurs due to use of `previous_centers` in closure
+...
+551 |     assert_eq!(warm.columns(), previous_centers);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ immutable borrow occurs here
+...
+573 |         .run_recorded_free_live(&mut later, ticks, &later_opened, &mut observe)
+    |                                                                   ------------ mutable borrow later used here
+    |
+    = note: this error originates in the macro `assert_eq` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0502]: cannot borrow `radii` as immutable because it is also borrowed as mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:552:5
+    |
+486 |     let mut observe = |tick: &ExecutedTick<'_>, decoded: &[EndChange]| {
+    |                       ------------------------------------------------ mutable borrow occurs here
+...
+543 |         radii = next_radii;
+    |         ----- first borrow occurs due to use of `radii` in closure
+...
+552 |     assert_eq!(warm.column_radii(), radii);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ immutable borrow occurs here
+...
+573 |         .run_recorded_free_live(&mut later, ticks, &later_opened, &mut observe)
+    |                                                                   ------------ mutable borrow later used here
+    |
+    = note: this error originates in the macro `assert_eq` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0106, E0277, E0282, E0308, E0425, E0432, E0502, E0599, E0603.
+warning: `holonics` (lib test) generated 2 warnings (1 duplicate)
+error: could not compile `holonics` (lib test) due to 20 previous errors; 2 warnings emitted
+stage exit 101 wall_ns 15659212765

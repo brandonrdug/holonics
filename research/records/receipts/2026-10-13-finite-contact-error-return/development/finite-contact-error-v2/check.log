@@ -1,0 +1,197 @@
+stage start cargo check --workspace --all-targets
+   Compiling holonics-cuda v0.1.0 (<PRODUCER>/.local/takeover-01a130a8/finite-contact-error-v2/source/crates/holonics-cuda)
+    Checking holonics v0.1.0 (<PRODUCER>/.local/takeover-01a130a8/finite-contact-error-v2/source/crates/holonics)
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0308]: mismatched types
+    --> crates/holonics/src/hnn/constitution.rs:7283:67
+     |
+7283 |                 parts.push((*locus, prepared.family, Part::Factor(part)));
+     |                                                      ------------ ^^^^ expected `FactorPrepared`, found `&FactorPrepared`
+     |                                                      |
+     |                                                      arguments to this enum variant are incorrect
+     |
+note: tuple variant defined here
+    --> crates/holonics/src/hnn/constitution.rs:7221:13
+     |
+7221 |             Factor(FactorPrepared),
+     |             ^^^^^^
+help: consider using clone here
+     |
+7283 |                 parts.push((*locus, prepared.family, Part::Factor(part.clone())));
+     |                                                                       ++++++++
+
+error[E0308]: mismatched types
+    --> crates/holonics/src/hnn/constitution.rs:7457:23
+     |
+7457 |               return Ok(source
+     |  ____________________--_^
+     | |                    |
+     | |                    arguments to this enum variant are incorrect
+7458 | |                 .unstepped()
+7459 | |                 .map(|()| (BTreeMap::new(), None, pumped_reading, None, BTreeMap::new())));
+     | |_________________________________________________________________________________________^ expected a tuple with 6 elements, found one with 5 elements
+     |
+     = note: expected enum `Result<(BTreeMap<(Locus, Family), ...>, ..., ..., ..., ..., ...), ...>`
+                found enum `Result<(std::collections::BTreeMap<_, _>, Option<_>, Option<PumpedReading>, Option<_>, std::collections::BTreeMap<_, _>), _>`
+help: the type constructed contains `Result<(std::collections::BTreeMap<_, _>, Option<_>, Option<PumpedReading>, Option<_>, std::collections::BTreeMap<_, _>), DeclaredStepRefusal>` due to the type of the argument passed
+    --> crates/holonics/src/hnn/constitution.rs:7457:20
+     |
+7457 |                return Ok(source
+     |   ____________________^  -
+     |  |_______________________|
+7458 | ||                 .unstepped()
+7459 | ||                 .map(|()| (BTreeMap::new(), None, pumped_reading, None, BTreeMap::new())));
+     | ||_________________________________________________________________________________________-^
+     | |__________________________________________________________________________________________|
+     |                                                                                            this argument influences the type of `Ok`
+note: tuple variant defined here
+    --> /home/b/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/result.rs:561:5
+     |
+ 561 |     Ok(#[stable(feature = "rust1", since = "1.0.0")] T),
+     |     ^^
+     = note: the full name for the type has been written to '<PRODUCER>/.local/target/debug/deps/holonics-395939f2e77a5cb0.long-type-2176149254081701033.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error[E0308]: mismatched types
+    --> crates/holonics/src/hnn/constitution.rs:7771:33
+     |
+7771 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^   --------- this expression has type `Vec<Ratio<num_bigint::BigInt>>`
+     |                           |
+     |                           expected `Vec<Ratio<BigInt>>`, found `(_, _, _)`
+     |
+     = note: expected struct `Vec<Ratio<num_bigint::BigInt>>`
+                 found tuple `(_, _, _)`
+
+error[E0308]: mismatched types
+    --> crates/holonics/src/hnn/constitution.rs:7784:37
+     |
+7782 | ...                   self.preview_contact_factor_delta(
+     |                            ---------------------------- arguments to this method are incorrect
+7783 | ...                       deposit.producer_material(),
+7784 | ...                       candidate,
+     |                           ^^^^^^^^^ expected `&(Locus, &FactorPrepared, ..., ..., ...)`, found `Vec<Ratio<BigInt>>`
+     |
+     = note: expected reference `&(constitution::Locus, &FactorPrepared, &FactorStep, &std::collections::BTreeMap<(constitution::Locus, constitution::Carrier), Carry>, &Option<BudgetedCarry>)`
+                   found struct `Vec<Ratio<num_bigint::BigInt>>`
+note: method defined here
+    --> crates/holonics/src/hnn/constitution.rs:7048:8
+     |
+7048 |     fn preview_contact_factor_delta(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+7051 |         candidate: &FactorCandidateInput<'_>,
+     |         ------------------------------------
+
+error[E0599]: no method named `expect` found for reference `&Reach` in the current scope
+    --> crates/holonics/src/hnn/constitution.rs:7862:70
+     |
+7862 | ...                   if *kind != LinearLocus::Receiving(reach.expect("a stepping contact has its reach").receiver)
+     |                                                                ^^^^^^ method not found in `&Reach`
+
+error[E0599]: no method named `expect` found for reference `&Reach` in the current scope
+    --> crates/holonics/src/hnn/constitution.rs:7863:72
+     |
+7863 | ...                   || *locus != Locus::ReceivingMap(reach.expect("a stepping contact has its reach").receiver)
+     |                                                              ^^^^^^ method not found in `&Reach`
+
+error[E0282]: type annotations needed
+   --> crates/holonics/src/hnn/word/variation/integral.rs:101:17
+    |
+101 |                 Ok(outward)
+    |                 ^^ cannot infer type of the type parameter `E` declared on the enum `Result`
+    |
+help: consider specifying the generic arguments
+    |
+101 |                 Ok::<Ratio<num_bigint::BigInt>, E>(outward)
+    |                   ++++++++++++++++++++++++++++++++
+
+error[E0308]: mismatched types
+    --> crates/holonics/src/hnn/constitution.rs:7457:23
+     |
+7457 |               return Ok(source
+     |  ____________________--_^
+     | |                    |
+     | |                    arguments to this enum variant are incorrect
+7458 | |                 .unstepped()
+7459 | |                 .map(|()| (BTreeMap::new(), None, pumped_reading, None, BTreeMap::new())));
+     | |_________________________________________________________________________________________^ expected a tuple with 6 elements, found one with 5 elements
+     |
+     = note: expected enum `Result<(BTreeMap<(Locus, Family), ...>, ..., ..., ..., ..., ...), ...>`
+                found enum `Result<(std::collections::BTreeMap<_, _>, Option<_>, Option<PumpedReading>, Option<_>, std::collections::BTreeMap<_, _>), _>`
+help: the type constructed contains `Result<(std::collections::BTreeMap<_, _>, Option<_>, Option<PumpedReading>, Option<_>, std::collections::BTreeMap<_, _>), DeclaredStepRefusal>` due to the type of the argument passed
+    --> crates/holonics/src/hnn/constitution.rs:7457:20
+     |
+7457 |                return Ok(source
+     |   ____________________^  -
+     |  |_______________________|
+7458 | ||                 .unstepped()
+7459 | ||                 .map(|()| (BTreeMap::new(), None, pumped_reading, None, BTreeMap::new())));
+     | ||_________________________________________________________________________________________-^
+     | |__________________________________________________________________________________________|
+     |                                                                                            this argument influences the type of `Ok`
+note: tuple variant defined here
+    --> /home/b/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/result.rs:561:5
+     |
+ 561 |     Ok(#[stable(feature = "rust1", since = "1.0.0")] T),
+     |     ^^
+     = note: the full name for the type has been written to '<PRODUCER>/.local/target/debug/deps/holonics-0c90fc7ae0eb2dc7.long-type-6827878607683165661.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error[E0308]: mismatched types
+    --> crates/holonics/src/hnn/constitution.rs:7784:37
+     |
+7782 | ...                   self.preview_contact_factor_delta(
+     |                            ---------------------------- arguments to this method are incorrect
+7783 | ...                       deposit.producer_material(),
+7784 | ...                       candidate,
+     |                           ^^^^^^^^^ expected `&(Locus, &FactorPrepared, ..., ..., ...)`, found `Vec<Ratio<BigInt>>`
+     |
+     = note: expected reference `&(hnn::constitution::Locus, &FactorPrepared, &FactorStep, &std::collections::BTreeMap<(hnn::constitution::Locus, hnn::constitution::Carrier), Carry>, &Option<BudgetedCarry>)`
+                   found struct `Vec<Ratio<num_bigint::BigInt>>`
+note: method defined here
+    --> crates/holonics/src/hnn/constitution.rs:7048:8
+     |
+7048 |     fn preview_contact_factor_delta(
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+7051 |         candidate: &FactorCandidateInput<'_>,
+     |         ------------------------------------
+
+error[E0599]: no method named `expect` found for reference `&hnn::constitution::Reach` in the current scope
+    --> crates/holonics/src/hnn/constitution.rs:7862:70
+     |
+7862 | ...                   if *kind != LinearLocus::Receiving(reach.expect("a stepping contact has its reach").receiver)
+     |                                                                ^^^^^^ method not found in `&hnn::constitution::Reach`
+
+error[E0599]: no method named `expect` found for reference `&hnn::constitution::Reach` in the current scope
+    --> crates/holonics/src/hnn/constitution.rs:7863:72
+     |
+7863 | ...                   || *locus != Locus::ReceivingMap(reach.expect("a stepping contact has its reach").receiver)
+     |                                                              ^^^^^^ method not found in `&hnn::constitution::Reach`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:469:9
+    |
+469 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+Some errors have detailed explanations: E0282, E0308, E0599.
+For more information about an error, try `rustc --explain E0282`.
+warning: `holonics` (lib) generated 1 warning
+error: could not compile `holonics` (lib) due to 7 previous errors; 1 warning emitted
+warning: build failed, waiting for other jobs to finish...
+warning: `holonics` (lib test) generated 2 warnings (1 duplicate)
+error: could not compile `holonics` (lib test) due to 7 previous errors; 2 warnings emitted
+stage exit 101 wall_ns 15442595330

@@ -1,0 +1,159 @@
+stage start cargo test -p holonics --lib hnn::word::variation::integral:: -- --nocapture --test-threads=4
+   Compiling holonics v0.1.0 (<PRODUCER>/.local/takeover-01a130a8/finite-contact-error-v7/source/crates/holonics)
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:7778:51
+     |
+7778 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:7856:47
+     |
+7856 | ...                   let (locus, kind, prepared, samples) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:7856:57
+     |
+7856 | ...                   let (locus, kind, prepared, samples) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:691:9
+    |
+691 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1057:22
+     |
+1057 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+error: implementation of `FnMut` is not general enough
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1822:12
+     |
+1822 |       held = held
+     |  ____________^
+1823 | |         .run_recorded_live(
+1824 | |             &mut first,
+1825 | |             &warm_wave,
+...    |
+1829 | |             &mut |_, _| Ok(()),
+1830 | |         )
+     | |_________^ implementation of `FnMut` is not general enough
+     |
+     = note: closure with signature `fn(&'2 hnn::word::ExecutedTick<'_>, &[hnn::word::EndChange]) -> Result<(), hnn::HnnError>` must implement `FnMut<(&'1 hnn::word::ExecutedTick<'_>, &[hnn::word::EndChange])>`, for any lifetime `'1`...
+     = note: ...but it actually implements `FnMut<(&'2 hnn::word::ExecutedTick<'_>, &[hnn::word::EndChange])>`, for some specific lifetime `'2`
+
+error: implementation of `FnMut` is not general enough
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1822:12
+     |
+1822 |       held = held
+     |  ____________^
+1823 | |         .run_recorded_live(
+1824 | |             &mut first,
+1825 | |             &warm_wave,
+...    |
+1829 | |             &mut |_, _| Ok(()),
+1830 | |         )
+     | |_________^ implementation of `FnMut` is not general enough
+     |
+     = note: closure with signature `fn(&hnn::word::ExecutedTick<'2>, &[hnn::word::EndChange]) -> Result<(), hnn::HnnError>` must implement `FnMut<(&hnn::word::ExecutedTick<'1>, &[hnn::word::EndChange])>`, for any lifetime `'1`...
+     = note: ...but it actually implements `FnMut<(&hnn::word::ExecutedTick<'2>, &[hnn::word::EndChange])>`, for some specific lifetime `'2`
+
+error: implementation of `FnMut` is not general enough
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1822:12
+     |
+1822 |       held = held
+     |  ____________^
+1823 | |         .run_recorded_live(
+1824 | |             &mut first,
+1825 | |             &warm_wave,
+...    |
+1829 | |             &mut |_, _| Ok(()),
+1830 | |         )
+     | |_________^ implementation of `FnMut` is not general enough
+     |
+     = note: closure with signature `fn(&hnn::word::ExecutedTick<'_>, &'2 [hnn::word::EndChange]) -> Result<(), hnn::HnnError>` must implement `FnMut<(&hnn::word::ExecutedTick<'_>, &'1 [hnn::word::EndChange])>`, for any lifetime `'1`...
+     = note: ...but it actually implements `FnMut<(&hnn::word::ExecutedTick<'_>, &'2 [hnn::word::EndChange])>`, for some specific lifetime `'2`
+
+error: implementation of `FnOnce` is not general enough
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1822:12
+     |
+1822 |       held = held
+     |  ____________^
+1823 | |         .run_recorded_live(
+1824 | |             &mut first,
+1825 | |             &warm_wave,
+...    |
+1829 | |             &mut |_, _| Ok(()),
+1830 | |         )
+     | |_________^ implementation of `FnOnce` is not general enough
+     |
+     = note: closure with signature `fn(&'2 hnn::word::ExecutedTick<'_>, &[hnn::word::EndChange]) -> Result<(), hnn::HnnError>` must implement `FnOnce<(&'1 hnn::word::ExecutedTick<'_>, &[hnn::word::EndChange])>`, for any lifetime `'1`...
+     = note: ...but it actually implements `FnOnce<(&'2 hnn::word::ExecutedTick<'_>, &[hnn::word::EndChange])>`, for some specific lifetime `'2`
+
+error: implementation of `FnOnce` is not general enough
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1822:12
+     |
+1822 |       held = held
+     |  ____________^
+1823 | |         .run_recorded_live(
+1824 | |             &mut first,
+1825 | |             &warm_wave,
+...    |
+1829 | |             &mut |_, _| Ok(()),
+1830 | |         )
+     | |_________^ implementation of `FnOnce` is not general enough
+     |
+     = note: closure with signature `fn(&hnn::word::ExecutedTick<'2>, &[hnn::word::EndChange]) -> Result<(), hnn::HnnError>` must implement `FnOnce<(&hnn::word::ExecutedTick<'1>, &[hnn::word::EndChange])>`, for any lifetime `'1`...
+     = note: ...but it actually implements `FnOnce<(&hnn::word::ExecutedTick<'2>, &[hnn::word::EndChange])>`, for some specific lifetime `'2`
+
+error: implementation of `FnOnce` is not general enough
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1822:12
+     |
+1822 |       held = held
+     |  ____________^
+1823 | |         .run_recorded_live(
+1824 | |             &mut first,
+1825 | |             &warm_wave,
+...    |
+1829 | |             &mut |_, _| Ok(()),
+1830 | |         )
+     | |_________^ implementation of `FnOnce` is not general enough
+     |
+     = note: closure with signature `fn(&hnn::word::ExecutedTick<'_>, &'2 [hnn::word::EndChange]) -> Result<(), hnn::HnnError>` must implement `FnOnce<(&hnn::word::ExecutedTick<'_>, &'1 [hnn::word::EndChange])>`, for any lifetime `'1`...
+     = note: ...but it actually implements `FnOnce<(&hnn::word::ExecutedTick<'_>, &'2 [hnn::word::EndChange])>`, for some specific lifetime `'2`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1898:52
+     |
+1898 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:469:9
+    |
+469 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: `holonics` (lib test) generated 8 warnings
+error: could not compile `holonics` (lib test) due to 6 previous errors; 8 warnings emitted
+stage exit 101 wall_ns 16560107466

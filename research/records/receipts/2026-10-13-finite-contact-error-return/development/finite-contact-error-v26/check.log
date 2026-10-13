@@ -1,0 +1,237 @@
+stage start cargo test -p holonics --lib hnn::word::variation::integral::tests -- --nocapture --test-threads=4
+   Compiling holonics v0.1.0 (<PRODUCER>/.local/takeover-01a130a8/finite-contact-error-v26/source/crates/holonics)
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7333:14
+     |
+7333 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8055:51
+     |
+8055 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8166:47
+     |
+8166 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8166:57
+     |
+8166 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `run`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:143:16
+    |
+143 |     let (next, run) = held
+    |                ^^^ help: if this is intentional, prefix it with an underscore: `_run`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:888:9
+    |
+888 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1146:22
+     |
+1146 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:3215:52
+     |
+3215 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:513:9
+    |
+513 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:549:38
+    |
+549 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4253:5
+     |
+4253 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4265:1
+     |
+4265 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:813:5
+    |
+813 |     drop(observe);
+    |     ^^^^^-------^
+    |          |
+    |          argument has type `{closure@crates/holonics/src/hnn/word/variation/integral/tests.rs:708:23: 708:71}`
+    |
+    = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+    |
+813 -     drop(observe);
+813 +     let _ = observe;
+    |
+
+warning: `holonics` (lib test) generated 13 warnings (run `cargo fix --lib -p holonics --tests` to apply 11 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 38.88s
+     Running unittests src/lib.rs (<PRODUCER>/.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 21 tests
+test hnn::word::variation::integral::tests::cache_rebuilds_when_actual_material_changes_at_the_same_operand_address ... ok
+test hnn::word::variation::integral::tests::cache_rebuilds_for_equal_shape_and_clock_when_actual_native_operators_differ ... ok
+test hnn::word::variation::integral::tests::cache_recompiles_when_the_same_conditional_map_switches_between_exact_and_finite_columns ... ok
+test hnn::word::variation::integral::tests::finite_center_mesh_uses_signed_native_ties_up_rounding ... ok
+test hnn::word::variation::integral::tests::finite_future_shape_refusal_leaves_the_actual_word_and_columns_unchanged ... ok
+test hnn::word::variation::integral::tests::finite_radius_mesh_rounds_nonnegative_error_outward ... ok
+unit certificate begin elapsed_ms=0
+unit certificate end elapsed_ms=9
+unit successor-operands elapsed_ms=10
+unit next-word-open elapsed_ms=11
+test hnn::word::variation::integral::tests::decoded_columns_follow_the_actual_all_source_projection_at_recorded_ingress ... ok
+test hnn::word::variation::integral::tests::foreign_flat_shape_and_phase_refuse_before_the_column_or_word_changes ... ok
+test hnn::word::variation::integral::tests::full_decoded_columns_survive_the_native_held_rebase ... ok
+test hnn::word::variation::integral::tests::joint_delta_uncertainty_refuses_empty_or_mismatched_native_shapes ... ok
+unit certificate begin elapsed_ms=0
+unit certificate end elapsed_ms=4
+unit successor-operands elapsed_ms=5
+unit next-word-open elapsed_ms=6
+test hnn::word::variation::integral::tests::decoded_columns_equal_the_exact_oracle_through_pressure_and_free_conditional_ticks ... ok
+unit certificate begin elapsed_ms=0
+robust_contact_candidate locus=Channel(0) family=Factor(0) eta=1/4 center_pairing=114895960725/144115188075855872 epsilon_dot_abs_delta=1659448449685/36028797018963968 robust_lower_unit=0 nonzero_delta_entries=2
+robust_contact_candidate locus=Channel(0) family=Factor(1) eta=1/4 center_pairing=802381492185/72057594037927936 epsilon_dot_abs_delta=3284791590873/18014398509481984 robust_lower_unit=0 nonzero_delta_entries=3
+robust_contact_candidate locus=Channel(0) family=Factor(2) eta=1/4 center_pairing=6074364055305/144115188075855872 epsilon_dot_abs_delta=11479717913807/36028797018963968 robust_lower_unit=0 nonzero_delta_entries=3
+midgrain_contact_attempt grain=1/256 center=[Ratio { numer: 0, denom: 1 }, Ratio { numer: -22979192145, denom: 17592186044416 }, Ratio { numer: -22979192145, denom: 17592186044416 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: -114605155665, denom: 17592186044416 }, Ratio { numer: -22979192145, denom: 17592186044416 }, Ratio { numer: -22979192145, denom: 17592186044416 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: -114605155665, denom: 8796093022208 }, Ratio { numer: -22979192145, denom: 17592186044416 }, Ratio { numer: -22979192145, denom: 17592186044416 }, Ratio { numer: 0, denom: 1 }] radius=[Ratio { numer: 377702671697, denom: 4398046511104 }, Ratio { numer: 331889689937, denom: 4398046511104 }, Ratio { numer: 331889689937, denom: 4398046511104 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 377702671697, denom: 4398046511104 }, Ratio { numer: 331889689937, denom: 4398046511104 }, Ratio { numer: 331889689937, denom: 4398046511104 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 377702671697, denom: 4398046511104 }, Ratio { numer: 331889689937, denom: 4398046511104 }, Ratio { numer: 331889689937, denom: 4398046511104 }, Ratio { numer: 0, denom: 1 }] overlap=Some((Channel(0), Factor(0), Ratio { numer: 1, denom: 4 }, Ratio { numer: 114895960725, denom: 144115188075855872 }, Ratio { numer: 1659448449685, denom: 36028797018963968 }, Ratio { numer: 0, denom: 1 })) publication=Err(Unadmitted { reason: "the actual joint contact candidate has positive robust alignment" })
+unit certificate begin elapsed_ms=0
+robust_contact_candidate locus=Channel(0) family=Factor(0) eta=1/4 center_pairing=375334921366295/36893488147419103232 epsilon_dot_abs_delta=14661175867897/18446744073709551616 robust_lower_unit=346012569630501/9223372036854775808 nonzero_delta_entries=3
+robust_contact_candidate locus=Channel(0) family=Factor(1) eta=1/4 center_pairing=168407484940487/9223372036854775808 epsilon_dot_abs_delta=4040196934267/4611686018427387904 robust_lower_unit=160327091071953/2305843009213693952 nonzero_delta_entries=3
+robust_contact_candidate locus=Channel(0) family=Factor(2) eta=1/4 center_pairing=470169584523579/18446744073709551616 epsilon_dot_abs_delta=9877281263499/9223372036854775808 robust_lower_unit=450415021996581/4611686018427387904 nonzero_delta_entries=3
+unit certificate end elapsed_ms=5
+unit successor-operands elapsed_ms=6
+unit next-word-open elapsed_ms=7
+strict_finite_before_publication grain=1/65536 accepted=true center=[Ratio { numer: -12510000819613, denom: 2251799813685248 }, Ratio { numer: -2433469514311, denom: 1125899906842624 }, Ratio { numer: -2433469514311, denom: 1125899906842624 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: -37971831832429, denom: 4503599627370496 }, Ratio { numer: -5621759722131, denom: 4503599627370496 }, Ratio { numer: -5621759722131, denom: 4503599627370496 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: -1380488686621, denom: 140737488355328 }, Ratio { numer: -4059029257837, denom: 2251799813685248 }, Ratio { numer: -4059029257837, denom: 2251799813685248 }, Ratio { numer: 0, denom: 1 }] radius=[Ratio { numer: 377702671697, denom: 1125899906842624 }, Ratio { numer: 331889689937, denom: 1125899906842624 }, Ratio { numer: 331889689937, denom: 1125899906842624 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 377702671697, denom: 1125899906842624 }, Ratio { numer: 331889689937, denom: 1125899906842624 }, Ratio { numer: 331889689937, denom: 1125899906842624 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 377702671697, denom: 1125899906842624 }, Ratio { numer: 331889689937, denom: 1125899906842624 }, Ratio { numer: 331889689937, denom: 1125899906842624 }, Ratio { numer: 0, denom: 1 }] factor_families=3 candidate_terms=4
+strict_finer_same_delta_exact_pairing grain=1/65536 locus=Channel(0) family=Factor(0) eta=1/4 delta=[Ratio { numer: 23, denom: 16384 }, Ratio { numer: 9, denom: 16384 }, Ratio { numer: 9, denom: 16384 }, Ratio { numer: 0, denom: 1 }] exact_pairing=884471214390783382683041141248421775/87112285931760246646623899502532662132736 center_pairing=375334921366295/36893488147419103232 error_defect=14661175867897/18446744073709551616
+strict_finite_published raw_CKD_families=3 raw_R_maps=1 previewed_CKD_families=3 previewed_R_maps=1
+unit certificate begin elapsed_ms=0
+robust_contact_candidate locus=Channel(0) family=Factor(0) eta=1/32 center_pairing=173571473985/18014398509481984 epsilon_dot_abs_delta=480581950567/2251799813685248 robust_lower_unit=0 nonzero_delta_entries=3
+robust_contact_candidate locus=Channel(0) family=Factor(1) eta=1/16 center_pairing=1532386136037/18014398509481984 epsilon_dot_abs_delta=18226605190111/18014398509481984 robust_lower_unit=0 nonzero_delta_entries=3
+robust_contact_candidate locus=Channel(0) family=Factor(2) eta=1/16 center_pairing=32083627485/36028797018963968 epsilon_dot_abs_delta=4101755261285/36028797018963968 robust_lower_unit=0 nonzero_delta_entries=3
+test hnn::word::variation::integral::tests::midgrain_native_overlap_refusal_preserves_the_blind_future_and_later_reads_it ... ok
+strict_finer_third_word ticks=6 finite_E_nonzero=true full_J_and_total_current_carried_enclosed=true
+unit certificate begin elapsed_ms=0
+robust_contact_candidate locus=Channel(0) family=Factor(0) eta=1/2 center_pairing=1012289779994061391/37778931862957161709568 epsilon_dot_abs_delta=68648227259900275/18889465931478580854784 robust_lower_unit=874993325474260841/18889465931478580854784 nonzero_delta_entries=4
+robust_contact_candidate locus=Channel(0) family=Factor(1) eta=1/2 center_pairing=2366564427487064167/18889465931478580854784 epsilon_dot_abs_delta=312020275525742377/37778931862957161709568 robust_lower_unit=4421108579448385957/18889465931478580854784 nonzero_delta_entries=3
+robust_contact_candidate locus=Channel(0) family=Factor(2) eta=1/2 center_pairing=206345307612010905/18889465931478580854784 epsilon_dot_abs_delta=100304741884259191/37778931862957161709568 robust_lower_unit=312385873339762619/18889465931478580854784 nonzero_delta_entries=4
+unit certificate end elapsed_ms=5
+unit successor-operands elapsed_ms=6
+unit next-word-open elapsed_ms=8
+strict_finer_later_publication raw_CKD_families=3 raw_R_moved=true candidate_terms=4
+test hnn::word::variation::integral::tests::finer_predeclared_differential_mesh_exposes_the_strict_contact_direction ... ok
+test hnn::word::variation::integral::tests::signed_factor_representatives_keep_their_distinct_conditional_forcing ... ok
+unit certificate begin elapsed_ms=0
+unit certificate end elapsed_ms=1
+unit successor-operands elapsed_ms=2
+unit next-word-open elapsed_ms=3
+test hnn::word::variation::integral::tests::resident_installs_finite_future_atomically_then_uses_it_on_the_next_common_passage ... ok
+unit certificate begin elapsed_ms=0
+unit certificate end elapsed_ms=4
+unit successor-operands elapsed_ms=5
+unit next-word-open elapsed_ms=6
+test hnn::word::variation::integral::tests::finite_recorded_columns_enclose_the_exact_oracle_at_every_actual_tick ... ok
+unit certificate begin elapsed_ms=0
+unit certificate end elapsed_ms=1
+unit successor-operands elapsed_ms=2
+unit next-word-open elapsed_ms=3
+strict_finite_before_publication grain=1 accepted=true center=[Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }] radius=[Ratio { numer: 377702671697, denom: 17179869184 }, Ratio { numer: 331889689937, denom: 17179869184 }, Ratio { numer: 331889689937, denom: 17179869184 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 377702671697, denom: 17179869184 }, Ratio { numer: 331889689937, denom: 17179869184 }, Ratio { numer: 331889689937, denom: 17179869184 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 377702671697, denom: 17179869184 }, Ratio { numer: 331889689937, denom: 17179869184 }, Ratio { numer: 331889689937, denom: 17179869184 }, Ratio { numer: 0, denom: 1 }] factor_families=0 candidate_terms=0
+strict_finite_published raw_CKD_families=0 raw_R_maps=1 previewed_CKD_families=0 previewed_R_maps=0
+strict_finite_preview_grade=unpreviewed; raw producer-to-successor matrices are authoritative
+test hnn::word::variation::integral::tests::strict_recorded_contact_baseline_precedes_positive_finite_joint_publication ... ok
+test hnn::word::variation::integral::tests::unchanged_unpumped_conditional_operator_is_reused_across_actual_ticks ... ok
+unit certificate begin elapsed_ms=0
+unit certificate begin elapsed_ms=0
+test hnn::word::variation::integral::tests::two_matrix_observer_budget_keeps_the_finite_j_for_a_later_full_station_read ... ok
+robust_contact_candidate locus=Channel(0) family=Factor(0) eta=1/64 center_pairing=0 epsilon_dot_abs_delta=0 robust_lower_unit=0 nonzero_delta_entries=0
+robust_contact_candidate locus=Channel(0) family=Factor(1) eta=1/16 center_pairing=0 epsilon_dot_abs_delta=0 robust_lower_unit=0 nonzero_delta_entries=0
+robust_contact_candidate locus=Channel(0) family=Factor(2) eta=1/16 center_pairing=0 epsilon_dot_abs_delta=0 robust_lower_unit=0 nonzero_delta_entries=0
+unit certificate end elapsed_ms=643
+unit successor-operands elapsed_ms=644
+unit next-word-open elapsed_ms=645
+finite_final_receiver_preview expected=None actual=None candidates=[RobustContactCandidateTerm { locus: Channel(0), family: Factor(0), eta: Ratio { numer: 1, denom: 64 }, actual_raw_delta: [Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }], center_pairing: Ratio { numer: 0, denom: 1 }, error_defect: Ratio { numer: 0, denom: 1 }, robust_lower_unit: Ratio { numer: 0, denom: 1 }, receiver_prior: None }, RobustContactCandidateTerm { locus: Channel(0), family: Factor(1), eta: Ratio { numer: 1, denom: 16 }, actual_raw_delta: [Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }], center_pairing: Ratio { numer: 0, denom: 1 }, error_defect: Ratio { numer: 0, denom: 1 }, robust_lower_unit: Ratio { numer: 0, denom: 1 }, receiver_prior: None }, RobustContactCandidateTerm { locus: Channel(0), family: Factor(2), eta: Ratio { numer: 1, denom: 16 }, actual_raw_delta: [Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }], center_pairing: Ratio { numer: 0, denom: 1 }, error_defect: Ratio { numer: 0, denom: 1 }, robust_lower_unit: Ratio { numer: 0, denom: 1 }, receiver_prior: None }, RobustContactCandidateTerm { locus: ReceivingMap(1), family: Map, eta: Ratio { numer: 1, denom: 1 }, actual_raw_delta: [Ratio { numer: -65, denom: 128 }, Ratio { numer: -1, denom: 128 }, Ratio { numer: 3, denom: 128 }, Ratio { numer: 1, denom: 64 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: -1, denom: 2 }, Ratio { numer: 1, denom: 128 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 1, denom: 128 }, Ratio { numer: 1, denom: 64 }, Ratio { numer: -67, denom: 128 }, Ratio { numer: -1, denom: 128 }, Ratio { numer: 1, denom: 128 }, Ratio { numer: 1, denom: 128 }, Ratio { numer: 1, denom: 128 }, Ratio { numer: -65, denom: 128 }], center_pairing: Ratio { numer: 3654761217998875803, denom: 147573952589676412928 }, error_defect: Ratio { numer: 0, denom: 1 }, robust_lower_unit: Ratio { numer: 3654761217998875803, denom: 147573952589676412928 }, receiver_prior: Some(PriorMove { from: 0, to: 1, held: None, certificate: Some(Ratio { numer: 1, denom: 65536 }) }) }]
+finite_same_candidate_oracle locus=Channel(0) family=Factor(0) eta=1/64 actual_raw_delta=[Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }] center_pairing=0 exact_pairing=0 epsilon_dot_abs_delta=0 robust_lower_unit=0
+finite_first_publication_grade receiver-only; reached_factor_families=3 unresolved_contact_carries=9
+unit certificate begin elapsed_ms=0
+robust_contact_candidate locus=Channel(0) family=Factor(0) eta=1/64 center_pairing=0 epsilon_dot_abs_delta=0 robust_lower_unit=0 nonzero_delta_entries=0
+robust_contact_candidate locus=Channel(0) family=Factor(1) eta=1/16 center_pairing=0 epsilon_dot_abs_delta=0 robust_lower_unit=0 nonzero_delta_entries=0
+robust_contact_candidate locus=Channel(0) family=Factor(2) eta=1/16 center_pairing=0 epsilon_dot_abs_delta=0 robust_lower_unit=0 nonzero_delta_entries=0
+unit certificate end elapsed_ms=627
+unit successor-operands elapsed_ms=629
+unit next-word-open elapsed_ms=630
+sparse_arm=mixed raw_CKD_families=0 raw_R_moved=true
+unit certificate end elapsed_ms=602
+unit successor-operands elapsed_ms=603
+unit next-word-open elapsed_ms=604
+unit certificate begin elapsed_ms=0
+unit certificate begin elapsed_ms=0
+robust_contact_candidate locus=Channel(0) family=Factor(0) eta=1/64 center_pairing=0 epsilon_dot_abs_delta=0 robust_lower_unit=0 nonzero_delta_entries=0
+robust_contact_candidate locus=Channel(0) family=Factor(1) eta=1/32 center_pairing=0 epsilon_dot_abs_delta=0 robust_lower_unit=0 nonzero_delta_entries=0
+robust_contact_candidate locus=Channel(0) family=Factor(2) eta=1/32 center_pairing=0 epsilon_dot_abs_delta=0 robust_lower_unit=0 nonzero_delta_entries=0
+unit certificate end elapsed_ms=599
+unit successor-operands elapsed_ms=600
+unit next-word-open elapsed_ms=601
+finite_later_publication accepted=true exact_covector_families=3 candidate_terms=4
+finite_coarse_carry_subthreshold key=(Channel(0), Factor(0), 0) unit=1/64 eta=1/64 h_prime=177/64 exact_gradient=-2232668597/1082331758592 native_update=-2232668597/191572721270784 old_r=2328541/2456813568 new_r=140062867946191/149618295312482304 split_old_q=0 split_moving_q=0 split_new_q=0 actual_delta=0
+test hnn::word::variation::integral::tests::no_score_keeps_the_finite_future_for_a_later_nonzero_station_return ... ok
+unit certificate end elapsed_ms=597
+unit successor-operands elapsed_ms=599
+unit next-word-open elapsed_ms=600
+sparse_arm=receiving_only raw_CKD_families=0 raw_R_moved=true
+unit certificate begin elapsed_ms=0
+robust_contact_candidate locus=Channel(0) family=Factor(0) eta=1/64 center_pairing=0 epsilon_dot_abs_delta=0 robust_lower_unit=0 nonzero_delta_entries=0
+robust_contact_candidate locus=Channel(0) family=Factor(1) eta=1/16 center_pairing=0 epsilon_dot_abs_delta=0 robust_lower_unit=0 nonzero_delta_entries=0
+robust_contact_candidate locus=Channel(0) family=Factor(2) eta=1/16 center_pairing=0 epsilon_dot_abs_delta=0 robust_lower_unit=0 nonzero_delta_entries=0
+unit certificate end elapsed_ms=592
+unit successor-operands elapsed_ms=593
+unit next-word-open elapsed_ms=594
+sparse_arm=contact_only raw_CKD_families=0 raw_R_moved=false
+unit certificate begin elapsed_ms=0
+robust_contact_candidate locus=Channel(0) family=Factor(0) eta=1/64 center_pairing=0 epsilon_dot_abs_delta=0 robust_lower_unit=0 nonzero_delta_entries=0
+unit certificate end elapsed_ms=593
+unit successor-operands elapsed_ms=594
+unit next-word-open elapsed_ms=595
+sparse_arm=all_null raw_CKD_families=0 raw_R_moved=false eta=1/64 retained_carry=true scope=RecordedConditional
+test hnn::word::variation::integral::tests::sparse_joint_returns_preserve_the_actual_cut_and_grade_raw_material_moves ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 1454 filtered out; finished in 8.60s
+
+stage exit 0 wall_ns 47522425658
