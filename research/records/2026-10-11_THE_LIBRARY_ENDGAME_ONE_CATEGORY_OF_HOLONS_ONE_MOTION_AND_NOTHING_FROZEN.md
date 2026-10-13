@@ -669,6 +669,77 @@ Those scoped consumers do not close this general coupled contract, active-J cold
 complete-packet corpus learning or useful output. The open joins remain attached to the owners
 above, with their own consuming equations and acceptance.
 
+## 3k. Physical memory and the admitted material derivative (October 12 source join)
+
+[source-inspected at `3750e84e75e8f74a6112e22ece445c13c85f984b`; agent-inferred for the
+necessity distinction] Full historical conditional `J` belongs to the current **delayed
+contact-credit contract**, not to every Holonic learning mechanism. Physical carry and the
+derivative of its earlier production are separate claims. A participating Holon can retain
+motion, recording state, source moments, clocks and contemporary material while returning a
+comparison through only its current Word or local relation.
+
+The actual continuing contact owner, [`word::variation`](../../crates/holonics/src/hnn/word/variation.rs),
+retains contemporary first-variation columns with
+`J_next = T_t J + b_t` and returns
+`g_total = g_Word + J_open* mu_open`. It credits every admitted raw contact-factor direction,
+including motion produced before the observed Word. Fixed material and realized factor
+translations have parameter action `P = I`; [`variation::rebase`](../../crates/holonics/src/hnn/word/variation/rebase.rs)
+binds the actual canonical material crossing and subsequent opening. On lattice Words the
+linearization uses executed solved coefficients and junction weights, with transient splits
+read as identity. It differentiates neither rounding, observation selection nor learner policy,
+and certifies no finite decrease of the historical comparison.
+
+The historical contribution is a real capability. The existing
+[`native_region_sparse_tail_returns_the_independent_two_word_transpose`](../../crates/holonics/src/hnn/word/variation/region.rs)
+test independently reverses two producing Words, checks a **nonzero** earlier-pressure return,
+and checks `current + carried = total` at the later sparse comparison. Dropping `J_open` changes
+that contract whenever its pairing with `mu_open` is nonzero. If every state dual and raw
+parameter direction is admitted, their pairings determine the whole linear map `J`; equivalent
+information must remain, without requiring a dense matrix or a particular codec.
+
+The proposal consumes more than that pairing. `ReachedContactMetric` and the factor-step
+construction in [`variation.rs`](../../crates/holonics/src/hnn/word/variation.rs) add the declared
+opening-column squared norms to current feature energy and the opening-dual bound to the
+covector ceiling. Preserving only `J_open* mu_open` can therefore change the selected step.
+These are first-variation metric readings, not a reconstructed historical Gauss–Newton Hessian.
+
+| Existing local consumer | Retained motion and declared derivative scope |
+|---|---|
+| [`PhysicalLearning::Receiving`](../../crates/holonics/src/hnn/physical.rs) and [`PhysicalPrediction::observe`](../../crates/holonics/src/hnn/prediction.rs) | Physical carry continues; the reached station feature and covector supply the receiving-map return `g_j f_j^T`. No derivative through the feature's earlier production is asserted. |
+| [`observe_source_ports`, `observe_pair_outputs`](../../crates/holonics/src/hnn/prediction.rs) | The current Word and source moments supply the declared affine source/output ray through its actual operands, with the other relations fixed. Their exact-linear admissions and refusal scopes remain in force. |
+| [`variation::ring::RingRun`](../../crates/holonics/src/hnn/word/variation/ring.rs) and the ordinary Word material return | Incoming opening is the comparison input. The current Word's producing states and forcing receive the paired return; delayed ring sensitivity through earlier Words is not carried. |
+| [`constitution::NormalLaw`](../../crates/holonics/src/hnn/constitution.rs), [`HNN/Normal`](../../lean/Holonics/HNN/Normal.lean) | Current map, carried Gram, remainders and solved chart continue into the next reached sample. Fixed arrived samples have sufficient statistics `(H,B,C_data)` in the proof; internal Rust carries `H` and the prox iterate, not accumulated `B` or an old sample sequence. Neither scope reevaluates earlier features after their upstream producer changes. |
+
+Those local contracts remain learning contracts. They do not acquire delayed material credit
+merely because physical memory survives. Beginning prospective columns at zero is lawful when
+the derivative claim starts at that boundary; clearing an admitted historical response to meet
+a budget while keeping the delayed-credit claim is not. Publication through
+[`reference::arrived`](../../crates/holonics/src/hnn/reference/arrived.rs) binds the producer,
+comparison, phases and candidate and re-reads the contemporary comparison; it does not enlarge
+the derivative claim. [`HNN/FiniteDecrease`](../../lean/Holonics/HNN/FiniteDecrease.lean) certifies
+its declared candidate on the Word's own opening, with its separate exclusions and #62 obligations.
+
+An exact receiver-restricted response `VJ` requires every admitted tick and reading to factor:
+`V T_t = Tbar_t V`, `rho_t = rhobar_t V`, hence
+`(VJ)_next = Tbar_t (VJ) + V b_t`. Actual source ingress, the complete affine material crossing,
+parameter rechart, admitted material changes and deposition must also descend. The current
+proposal's consumed column-norm metric must be preserved; replacing it with another certified
+bound changes the declared proposal. [`ModeQuotient.descended_costate`, `descended_gain`,
+`learning_chart_le_kernel`](../../lean/Holonics/HNN/ModeQuotient.lean) state the existing descent
+conditions and explicitly admit deposition as a receiver. Present `R`'s kernel alone is
+insufficient: later phases or deposited material can reopen it. The owner's
+`standing_pump_threshold_reads_release` counterexample separates a presently silent displacement
+by stiffness and pump learning.
+
+Directional `JH`, for a declared parameter-family map `H`, restricts delayed credit to that
+family; it is not the unrestricted raw-factor return. Packed positive-denominator `N/D` instead
+preserves the full exact response and its existing claim, as the
+[integral-contact receipts](receipts/2026-10-13-exact-integral-contact-columns/README.md) show.
+The centre/radius consumer is still under implementation: its station, ingress, full affine
+rebase and actual joint-publication uncertainty joins are not accepted by this source pin.
+No certified smaller adaptive quotient has been found, and no theorem here makes the measured
+large exact representation a universal learning prerequisite.
+
 ## 4. Where the source contradicts the ontology
 
 [definition; source-inspected at `62f38ff73`] Each item is a concrete line, not an inference about absent
@@ -1075,7 +1146,8 @@ owners. Each criterion is an equation or an executable comparison, never a score
      Publication is ordered: each `θ_(i+1)` is validated against a covector regenerated on `θ_i` through one
      finite comparator. The rebase is `J_after = (H_x J_before + H_before + H_after P) P⁻¹`.
    - **Acceptance:** a delayed comparison credits the earlier material it actually reached, through held
-     publication, with no tape.
+     publication, with no tape. This is the delayed material-derivative contract qualified in §3k;
+     the existing Word-local and receiving/source/output contracts do not require historical `J`.
 5. **L5, the passage over any Holarchy (G2, G3, G8, G9, G10).**
    - **Owner:** `holon::law`, `hnn::port`, `holarchy`.
    - **Law:** `HolonLaw` states a descriptor mass, a charted solve and the declared scheme, so the HNN's
