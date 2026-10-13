@@ -131,6 +131,15 @@ fn row_charts_keep_unrelated_denominators_separate() {
 
 #[test]
 fn nonpositive_mesh_and_out_of_carrier_coefficients_refuse() {
+    assert!(matches!(
+        counters(&[vec![integer(1)]], &[integer(0)], false),
+        Err(ColumnError::Domain(_))
+    ));
+    assert!(matches!(
+        counters(&[vec![integer(1)]], &[integer(-1)], false),
+        Err(ColumnError::Domain(_))
+    ));
+
     assert!(rows(&matrix(vec![vec![integer(1)]]), &[integer(0)]).is_err());
     let wide = Rat::from_integer(BigInt::one() << 256usize);
     assert!(matches!(

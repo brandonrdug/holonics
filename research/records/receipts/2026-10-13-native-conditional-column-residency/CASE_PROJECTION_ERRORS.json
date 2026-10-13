@@ -1,0 +1,45 @@
+{
+  "status": "forecast telemetry; native cases and fixed overall guards complete, no per-unit forecast abort or cap raise",
+  "cases": {
+    "residency-scaling-v2": [
+      {
+        "arm": "prior",
+        "matches": 2,
+        "words": 8,
+        "repeat": 1,
+        "wall_ns": 10617409984,
+        "case_upper_ns": 10000000000,
+        "excess_ns": 617409984
+      },
+      {
+        "arm": "prior",
+        "matches": 2,
+        "words": 8,
+        "repeat": 2,
+        "wall_ns": 10540073290,
+        "case_upper_ns": 10000000000,
+        "excess_ns": 540073290
+      }
+    ],
+    "residency-release-scaling-v1": [
+      {
+        "arm": "prior",
+        "matches": 2,
+        "words": 8,
+        "repeat": 1,
+        "wall_ns": 3035045051,
+        "case_upper_ns": 3000000000,
+        "excess_ns": 35045051
+      },
+      {
+        "arm": "prior",
+        "matches": 2,
+        "words": 8,
+        "repeat": 2,
+        "wall_ns": 3125839391,
+        "case_upper_ns": 3000000000,
+        "excess_ns": 125839391
+      }
+    ]
+  }
+}

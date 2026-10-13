@@ -1,0 +1,182 @@
+stage ["cargo", "test", "--offline", "-p", "holonics-cuda", "--lib", "hnn::conditional_columns", "--", "--include-ignored", "--nocapture", "--test-threads=1"]
+   Compiling proc-macro2 v1.0.107
+   Compiling thiserror v2.0.19
+   Compiling holonics-cuda v0.1.0 ($WORKSPACE/.local/athena-cuda-01a12df7/residency-validation-v1/source/crates/holonics-cuda)
+   Compiling quote v1.0.47
+   Compiling syn v3.0.3
+   Compiling thiserror-impl v2.0.19
+   Compiling holonics v0.1.0 ($WORKSPACE/.local/athena-cuda-01a12df7/residency-validation-v1/source/crates/holonics)
+warning: holonics-cuda@0.1.0: compiled the HNN kernels, sources 13d1f48c4a71bfe142f6f0cfa644ba10076e27d2d3f93770f865e2bea32d63c3
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7346:14
+     |
+7346 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8070:51
+     |
+8070 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8181:47
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8181:57
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `prior_reading`
+    --> crates/holonics/src/hnn/constitution.rs:8211:33
+     |
+8211 | ...                   prior_reading,
+     |                       ^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prior_reading`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:570:9
+    |
+570 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:606:38
+    |
+606 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4253:5
+     |
+4253 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4265:1
+     |
+4265 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `anchor_differential_joined` is never used
+    --> crates/holonics/src/hnn/port.rs:2144:19
+     |
+2029 | impl<'c> Word<'c> {
+     | ----------------- method in this implementation
+...
+2144 |     pub(crate) fn anchor_differential_joined(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `seeds` is never used
+    --> crates/holonics/src/hnn/receiving.rs:1891:19
+     |
+1595 | impl SourceObserverView {
+     | ----------------------- method in this implementation
+...
+1891 |     pub(crate) fn seeds(
+     |                   ^^^^^
+
+warning: method `opens` is never used
+    --> crates/holonics/src/hnn/reference.rs:1170:19
+     |
+1117 | impl Resident {
+     | ------------- method in this implementation
+...
+1170 |     pub(crate) fn opens(&self) -> Opens {
+     |                   ^^^^^
+
+warning: function `compose_raw` is never used
+    --> crates/holonics/src/hnn/reference.rs:4732:15
+     |
+4732 | pub(crate) fn compose_raw(
+     |               ^^^^^^^^^^^
+
+warning: methods `run_live`, `run_recorded_live`, `run_recorded_free_live`, `run_live_with`, and `run_live_with_observer_work` are never used
+    --> crates/holonics/src/hnn/word/variation.rs:965:19
+     |
+ 363 | impl HeldContactVariation {
+     | ------------------------- methods in this implementation
+...
+ 965 |     pub(crate) fn run_live(
+     |                   ^^^^^^^^
+...
+ 980 |     pub(crate) fn run_recorded_live(
+     |                   ^^^^^^^^^^^^^^^^^
+...
+1005 |     pub(crate) fn run_recorded_free_live(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^
+...
+1093 |     pub(crate) fn run_live_with(
+     |                   ^^^^^^^^^^^^^
+...
+1117 |     pub(crate) fn run_live_with_observer_work(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `run_with_station_response` and `run_recorded_with_station_response` are never used
+   --> crates/holonics/src/hnn/word/variation/gain.rs:523:19
+    |
+506 | impl HeldContactVariation {
+    | ------------------------- methods in this implementation
+...
+523 |     pub(crate) fn run_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+548 |     pub(crate) fn run_recorded_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated items `from_parts`, `numerators`, and `denominator` are never used
+  --> crates/holonics/src/ratio/linear/vector.rs:45:19
+   |
+31 | impl IntegralVector {
+   | ------------------- associated items in this implementation
+...
+45 |     pub(crate) fn from_parts(numerators: Vec<BigInt>, denominator: BigInt) -> Option<Self> {
+   |                   ^^^^^^^^^^
+...
+53 |     pub(crate) fn numerators(&self) -> &[BigInt] {
+   |                   ^^^^^^^^^^
+...
+58 |     pub(crate) fn denominator(&self) -> &BigInt {
+   |                   ^^^^^^^^^^^
+
+warning: `holonics` (lib) generated 15 warnings (run `cargo fix --lib -p holonics` to apply 7 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 28.41s
+     Running unittests src/lib.rs ($WORKSPACE/.local/athena-continuation-01a130a8/contact-coordinates-v2/target/debug/deps/holonics_cuda-162b84abbaed056d)
+
+running 11 tests
+test hnn::conditional_columns::native_tests::gpu_actual_native_panel_reaches_comparison_publication_and_free_continuation ... native CUDA conditional cost: states=74 parameters=24 ticks=6 host_comparison_ns=272166155 realized_comparison_ns=357277582 explicit_oracle_ns=90337151 reading=NativeColumnCostReading { calls: 6, total_ns: 78543871, scale_and_decode_ns: 32606020, operator_remounts: 2, descriptor_reuses: 5, opening_uploads_avoided: 4, resident_bytes_peak: 379040, kernel_workspace_bytes_bound: 215040, scaled_copy_bits_peak: 6954, device: ColumnCostReading { mount_ns: 32619053, mount_upload_bytes: 402872, forcing_prepare_ns: 6258870, opening_prepare_ns: 0, opening_upload_ns: 0, forcing_upload_ns: 809476, kernel_phase_ns: 364692, status_read_ns: 161531, panel_read_ns: 253465, forcing_upload_bytes: 852504, opening_upload_bytes: 0, readback_bytes: 170520, advances: 6, panel_reads: 6, opening_refreshes: 0 } }
+ok
+test hnn::conditional_columns::native_tests::gpu_native_residency_scaling_case ... scaling unit matches=2 columns=96 word=1 ticks=3 host_ns=520252375 device_ns=533126320
+scaling unit matches=2 columns=96 word=2 ticks=3 host_ns=515684393 device_ns=475719386
+scaling unit matches=2 columns=96 word=3 ticks=3 host_ns=500191706 device_ns=464211460
+scaling unit matches=2 columns=96 word=4 ticks=3 host_ns=511581523 device_ns=475958073
+scaling unit matches=2 columns=96 word=5 ticks=3 host_ns=512834139 device_ns=479384339
+scaling unit matches=2 columns=96 word=6 ticks=3 host_ns=519425480 device_ns=479010970
+scaling unit matches=2 columns=96 word=7 ticks=3 host_ns=513853207 device_ns=475417943
+scaling unit matches=2 columns=96 word=8 ticks=3 host_ns=593361965 device_ns=559909130
+SCALING matches=2 states=82 columns=96 words=8 ticks=24 shared_setup_ns=279425177 host_fork_ns=2815952 device_fork_ns=1841808 card_open_ns=77076673 host_consumer_ns=4187184788 device_consumer_ns=3942737621 host_first_ns=520252375 device_first_ns=533126320 host_free_ns=523127062 device_free_ns=525561841 cost=NativeColumnCostReading { calls: 27, total_ns: 700077379, scale_and_decode_ns: 549270940, operator_remounts: 2, descriptor_reuses: 26, opening_uploads_avoided: 25, resident_bytes_peak: 1580000, kernel_workspace_bytes_bound: 952320, scaled_copy_bits_peak: 20210, device: ColumnCostReading { mount_ns: 57118986, mount_upload_bytes: 1585592, forcing_prepare_ns: 60310712, opening_prepare_ns: 0, opening_upload_ns: 0, forcing_upload_ns: 6984387, kernel_phase_ns: 2805851, status_read_ns: 911768, panel_read_ns: 1445096, forcing_upload_bytes: 17003628, opening_upload_bytes: 0, readback_bytes: 3400812, advances: 27, panel_reads: 27, opening_refreshes: 0 } }
+ok
+test hnn::conditional_columns::tests::actual_recording_mesh_cancels_raw_width_before_row_selection ... ok
+test hnn::conditional_columns::tests::gpu_distinct_center_radius_meshes_preserve_the_native_quotients ... ok
+test hnn::conditional_columns::tests::gpu_negative_half_ties_and_actual_absolute_map_match ... ok
+test hnn::conditional_columns::tests::gpu_recording_operator_matches_native_mesh_law_and_cold_panel ... ok
+test hnn::conditional_columns::tests::gpu_refusal_is_whole_panel_atomic_and_stale_operator_is_held ... ok
+test hnn::conditional_columns::tests::gpu_uncertain_commit_is_unavailable_until_explicit_numeric_restore ... ok
+test hnn::conditional_columns::tests::gpu_wide_product_and_bounded_product_keep_cancellation_exact ... ok
+test hnn::conditional_columns::tests::nonpositive_mesh_and_out_of_carrier_coefficients_refuse ... ok
+test hnn::conditional_columns::tests::row_charts_keep_unrelated_denominators_separate ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 45 filtered out; finished in 12.01s
+

@@ -1,0 +1,1158 @@
+diff --git a/crates/holonics-cuda/src/hnn/conditional_columns.rs b/crates/holonics-cuda/src/hnn/conditional_columns.rs
+index 9d52f63ff..42ef04d36 100644
+--- a/crates/holonics-cuda/src/hnn/conditional_columns.rs
++++ b/crates/holonics-cuda/src/hnn/conditional_columns.rs
+@@ -306,6 +306,11 @@ pub struct ResidentConditionalColumns<'c, S> {
+ }
+ 
+ fn counters(values: &[Vec<Rat>], mesh: &[Rat], nonnegative: bool) -> Result<Vec<i64>, ColumnError> {
++    if mesh.is_empty() || mesh.iter().any(|q| !q.is_positive()) {
++        return Err(ColumnError::Domain(
++            "mesh counts require a nonempty positive mesh",
++        ));
++    }
+     let mut result = Vec::new();
+     for column in values {
+         if column.len() != mesh.len() {
+@@ -340,6 +345,38 @@ impl<'c, S: Clone + PartialEq> ResidentConditionalColumns<'c, S> {
+         envelope: Vec<Vec<Rat>>,
+         center: Vec<Vec<Rat>>,
+         radius: Vec<Vec<Rat>>,
++    ) -> Result<Self, ColumnError> {
++        if center.len() != envelope.len() || radius.len() != envelope.len() {
++            return Err(ColumnError::Domain(
++                "the opening has the complete population",
++            ));
++        }
++        let centers = counters(&center, &center_mesh, false)?;
++        let radii = counters(&radius, &radius_mesh, true)?;
++        Self::mount_counts(
++            card,
++            stamp,
++            operator,
++            center_mesh,
++            radius_mesh,
++            envelope,
++            centers,
++            radii,
++        )
++    }
++
++    // Native positive raw units cancel in each count: (u*x)/(u*q)=x/q.
++    // The native adapter validates its own per-column mesh before calling here.
++    #[allow(clippy::too_many_arguments)]
++    fn mount_counts(
++        card: &'c Card,
++        stamp: S,
++        operator: ExactRatMatrix,
++        center_mesh: Vec<Rat>,
++        radius_mesh: Vec<Rat>,
++        envelope: Vec<Vec<Rat>>,
++        centers: Vec<i64>,
++        radii: Vec<i64>,
+     ) -> Result<Self, ColumnError> {
+         let mount_started = Instant::now();
+         let encoded = rows(&operator, &center_mesh)?;
+@@ -366,30 +403,28 @@ impl<'c, S: Clone + PartialEq> ResidentConditionalColumns<'c, S> {
+             mesh_ratio_n.push(wire(ratio.numer())?);
+             mesh_ratio_d.push(wire(ratio.denom())?);
+         }
+-        let vectors = center.len();
++        let vectors = envelope.len();
+         let count = n
+             .checked_mul(vectors)
+             .filter(|&x| x > 0 && u32::try_from(x).is_ok())
+             .ok_or(ColumnError::Domain(
+                 "the complete panel fits the positive device wire",
+             ))?;
+-        if radius.len() != vectors || envelope.len() != vectors {
++        if centers.len() != count || radii.len() != count || radii.iter().any(|&r| r < 0) {
+             return Err(ColumnError::Domain(
+-                "center, radius and envelope have the same complete population",
++                "the integer opening has the complete nonnegative-radius population",
+             ));
+         }
+-        let centers = counters(&center, &center_mesh, false)?;
+-        let radii = counters(&radius, &radius_mesh, true)?;
+         let mut bound_n = Vec::with_capacity(count);
+         let mut bound_d = Vec::with_capacity(count);
+-        for (errors, bounds) in radius.iter().zip(&envelope) {
++        for (errors, bounds) in radii.chunks(n).zip(&envelope) {
+             if bounds.len() != n {
+                 return Err(ColumnError::Domain(
+                     "each envelope keeps the complete state shape",
+                 ));
+             }
+             for ((error, bound), q) in errors.iter().zip(bounds).zip(&radius_mesh) {
+-                if bound.is_negative() || error > bound {
++                if bound.is_negative() || integer(*error) * q > *bound {
+                     return Err(ColumnError::Envelope);
+                 }
+                 let ratio = bound / q;
+@@ -504,23 +539,35 @@ impl<'c, S: Clone + PartialEq> ResidentConditionalColumns<'c, S> {
+     /// resetting the advance count. It grants no native producing authority.
+     pub fn refresh(&mut self, center: &[Vec<Rat>], radius: &[Vec<Rat>]) -> Result<(), ColumnError> {
+         let started = Instant::now();
++        let centers = counters(center, &self.center_mesh, false)?;
++        let radii = counters(radius, &self.radius_mesh, true)?;
++        self.refresh_counts(&centers, &radii, started)
++    }
++
++    fn refresh_counts(
++        &mut self,
++        centers: &[i64],
++        radii: &[i64],
++        started: Instant,
++    ) -> Result<(), ColumnError> {
+         if !self.available.get() {
+             return Err(ColumnError::Unavailable);
+         }
+-        if center.len() != self.vectors || radius.len() != self.vectors {
++        let count = self.vectors * self.center_mesh.len();
++        if centers.len() != count || radii.len() != count || radii.iter().any(|&r| r < 0) {
+             return Err(ColumnError::Domain(
+-                "a native refresh preserves the full panel population",
++                "a native refresh preserves the complete integer population",
+             ));
+         }
+-        let centers = counters(center, &self.center_mesh, false)?;
+-        let radii = counters(radius, &self.radius_mesh, true)?;
+-        if radius.iter().zip(&self.envelope).any(|(errors, bounds)| {
+-            errors
++        for (errors, bounds) in radii.chunks(self.radius_mesh.len()).zip(&self.envelope) {
++            if errors
+                 .iter()
+                 .zip(bounds)
+-                .any(|(error, bound)| error > bound)
+-        }) {
+-            return Err(ColumnError::Envelope);
++                .zip(&self.radius_mesh)
++                .any(|((&r, b), q)| integer(r) * q > *b)
++            {
++                return Err(ColumnError::Envelope);
++            }
+         }
+         let mut cost = self.cost.get();
+         if self.measure_cost {
+@@ -528,8 +575,8 @@ impl<'c, S: Clone + PartialEq> ResidentConditionalColumns<'c, S> {
+         }
+         let uploaded = Instant::now();
+         self.available.set(false);
+-        self.card.write(&self.center, 0, &centers)?;
+-        self.card.write(&self.radius, 0, &radii)?;
++        self.card.write(&self.center, 0, centers)?;
++        self.card.write(&self.radius, 0, radii)?;
+         self.available.set(true);
+         if self.measure_cost {
+             cost.opening_upload_ns += uploaded.elapsed().as_nanos();
+@@ -598,10 +645,6 @@ impl<'c, S: Clone + PartialEq> ResidentConditionalColumns<'c, S> {
+                 "forcing has the actual complete panel shape",
+             ));
+         }
+-        let next_tick = self
+-            .ticks
+-            .checked_add(1)
+-            .ok_or(ColumnError::Domain("column tick count fits"))?;
+         let mut fnumer = Vec::new();
+         let mut fdenom = Vec::new();
+         for column in forcing {
+@@ -611,6 +654,65 @@ impl<'c, S: Clone + PartialEq> ResidentConditionalColumns<'c, S> {
+                 fdenom.push(wire(value.denom())?);
+             }
+         }
++        self.advance_wires(
++            stamp,
++            operator,
++            &fnumer,
++            &fdenom,
++            preparation_started,
++            acknowledge,
++        )
++    }
++
++    fn advance_normalized(
++        &mut self,
++        stamp: &S,
++        operator: &ExactRatMatrix,
++        forcing: &[Vec<Rat>],
++    ) -> Result<(), ColumnError> {
++        let started = Instant::now();
++        if forcing.len() != self.vectors
++            || forcing.iter().any(|x| x.len() != self.center_mesh.len())
++        {
++            return Err(ColumnError::Domain(
++                "normalized forcing keeps the complete panel shape",
++            ));
++        }
++        let mut numerator = Vec::new();
++        let mut denominator = Vec::new();
++        for value in forcing.iter().flatten() {
++            numerator.push(wire(value.numer())?);
++            denominator.push(wire(value.denom())?);
++        }
++        self.advance_wires(
++            stamp,
++            operator,
++            &numerator,
++            &denominator,
++            started,
++            |panel| Ok(panel.card.fetch(&panel.joined)?[0]),
++        )
++    }
++
++    fn advance_wires(
++        &mut self,
++        stamp: &S,
++        operator: &ExactRatMatrix,
++        fnumer: &[WireInteger],
++        fdenom: &[WireInteger],
++        preparation_started: Instant,
++        acknowledge: impl FnOnce(&Self) -> Result<u32, ColumnError>,
++    ) -> Result<(), ColumnError> {
++        if !self.available.get() {
++            return Err(ColumnError::Unavailable);
++        }
++        if stamp != &self.stamp || operator != &self.operator {
++            return Err(ColumnError::StaleOperator);
++        }
++        let next_tick = self
++            .ticks
++            .checked_add(1)
++            .ok_or(ColumnError::Domain("column tick count fits"))?;
+         // Until acknowledgement, no read or retry may call this the prior panel.
+         // The stream may have committed even when a launch/synchronization/fetch
+         // reports a runtime error. Numeric preflight refusals above stay usable.
+@@ -620,8 +722,8 @@ impl<'c, S: Clone + PartialEq> ResidentConditionalColumns<'c, S> {
+         }
+         let upload_started = Instant::now();
+         self.available.set(false);
+-        self.card.write(&self.forcing_n, 0, &fnumer)?;
+-        self.card.write(&self.forcing_d, 0, &fdenom)?;
++        self.card.write(&self.forcing_n, 0, fnumer)?;
++        self.card.write(&self.forcing_d, 0, fdenom)?;
+         self.card.write(&self.joined, 0, &[0u32])?;
+         if self.measure_cost {
+             cost.forcing_upload_ns += upload_started.elapsed().as_nanos();
+@@ -751,6 +853,20 @@ impl<'c, S: Clone + PartialEq> ResidentConditionalColumns<'c, S> {
+     // A native consuming read needs the numeric image, not a duplicate cold
+     // operator/stamp/envelope checkpoint at every tick.
+     fn read_panel(&self) -> Result<(Vec<Vec<Rat>>, Vec<Vec<Rat>>), ColumnError> {
++        let (centers, radii) = self.read_counts()?;
++        let decode = |values: Vec<i64>, mesh: &[Rat]| {
++            values
++                .chunks(mesh.len())
++                .map(|row| row.iter().zip(mesh).map(|(&x, q)| integer(x) * q).collect())
++                .collect()
++        };
++        Ok((
++            decode(centers, &self.center_mesh),
++            decode(radii, &self.radius_mesh),
++        ))
++    }
++
++    fn read_counts(&self) -> Result<(Vec<i64>, Vec<i64>), ColumnError> {
+         if !self.available.get() {
+             return Err(ColumnError::Unavailable);
+         }
+@@ -775,16 +891,7 @@ impl<'c, S: Clone + PartialEq> ResidentConditionalColumns<'c, S> {
+             cost.panel_reads += 1;
+             self.cost.set(cost);
+         }
+-        let decode = |values: Vec<i64>, mesh: &[Rat]| {
+-            values
+-                .chunks(mesh.len())
+-                .map(|row| row.iter().zip(mesh).map(|(&x, q)| integer(x) * q).collect())
+-                .collect()
+-        };
+-        Ok((
+-            decode(centers, &self.center_mesh),
+-            decode(radii, &self.radius_mesh),
+-        ))
++        Ok((centers, radii))
+     }
+ 
+     pub fn restore(
+diff --git a/crates/holonics-cuda/src/hnn/conditional_columns/native.rs b/crates/holonics-cuda/src/hnn/conditional_columns/native.rs
+index 5e30a66b3..9989155fd 100644
+--- a/crates/holonics-cuda/src/hnn/conditional_columns/native.rs
++++ b/crates/holonics-cuda/src/hnn/conditional_columns/native.rs
+@@ -5,7 +5,7 @@ use super::*;
+ use holonics::hnn::HnnError;
+ use holonics::hnn::word::variation::{
+     ConditionalColumnImage, ConditionalColumnOperator, ConditionalColumnRealization,
+-    ConditionalColumnTick,
++    ConditionalColumnTick, ContactCoordinate,
+ };
+ 
+ #[derive(Clone, Debug, Default)]
+@@ -14,9 +14,12 @@ pub struct NativeColumnCostReading {
+     pub total_ns: u128,
+     pub scale_and_decode_ns: u128,
+     pub operator_remounts: usize,
++    pub descriptor_reuses: usize,
++    pub opening_uploads_avoided: usize,
+     pub resident_bytes_peak: usize,
+     pub kernel_workspace_bytes_bound: usize,
+     pub scaled_copy_bits_peak: u64,
++    pub descriptor_staging_bits_peak: u64,
+     pub device: ColumnCostReading,
+ }
+ 
+@@ -49,14 +52,126 @@ fn rat_bits<'a>(values: impl IntoIterator<Item = &'a Rat>) -> Result<u64, HnnErr
+     })
+ }
+ 
++// Only the contemporary descriptor is retained. Exact native equality is checked
++// before reuse; no stamp hash or collection of former producing points is used.
++struct NativeDescriptor {
++    units: Vec<Rat>,
++    directions: Vec<ContactCoordinate>,
++    center_meshes: Vec<Vec<Rat>>,
++    radius_meshes: Vec<Vec<Rat>>,
++    envelopes: Vec<Vec<Rat>>,
++    center_mesh: Vec<Rat>,
++    radius_mesh: Vec<Rat>,
++    envelope: Vec<Vec<Rat>>,
++}
++impl NativeDescriptor {
++    fn matches(&self, tick: &ConditionalColumnTick<'_>) -> bool {
++        self.units == tick.raw_basis_units()
++            && self.directions == tick.directions()
++            && self.center_meshes == tick.center_meshes()
++            && self.radius_meshes == tick.radius_meshes()
++            && self.envelopes == tick.envelopes()
++    }
++    fn from_tick(tick: &ConditionalColumnTick<'_>) -> Result<Self, ColumnError> {
++        let units = tick.raw_basis_units();
++        let center_mesh: Vec<_> = tick.center_meshes()[0]
++            .iter()
++            .map(|q| q * &units[0])
++            .collect();
++        let radius_mesh: Vec<_> = tick.radius_meshes()[0]
++            .iter()
++            .map(|q| q * &units[0])
++            .collect();
++        for (meshes, common) in [
++            (tick.center_meshes(), &center_mesh),
++            (tick.radius_meshes(), &radius_mesh),
++        ] {
++            for (column, unit) in meshes.iter().zip(units) {
++                if column.len() != common.len()
++                    || column.iter().zip(common).any(|(q, c)| q * unit != *c)
++                {
++                    return Err(ColumnError::Domain(
++                        "native raw-unit scaling preserves each distinct center/radius mesh exactly",
++                    ));
++                }
++            }
++        }
++        let envelope = tick
++            .envelopes()
++            .iter()
++            .zip(units)
++            .map(|(column, u)| column.iter().map(|x| x * u).collect())
++            .collect();
++        Ok(Self {
++            units: units.to_vec(),
++            directions: tick.directions().to_vec(),
++            center_meshes: tick.center_meshes().to_vec(),
++            radius_meshes: tick.radius_meshes().to_vec(),
++            envelopes: tick.envelopes().to_vec(),
++            center_mesh,
++            radius_mesh,
++            envelope,
++        })
++    }
++    fn stored_bits(&self) -> Result<u64, HnnError> {
++        let numeric = rat_bits(
++            self.units
++                .iter()
++                .chain(&self.center_mesh)
++                .chain(&self.radius_mesh)
++                .chain(self.center_meshes.iter().flatten())
++                .chain(self.radius_meshes.iter().flatten())
++                .chain(self.envelopes.iter().flatten())
++                .chain(self.envelope.iter().flatten()),
++        )?;
++        let directions = u64::try_from(self.directions.len())
++            .ok()
++            .and_then(|n| n.checked_mul((4 * usize::BITS) as u64))
++            .ok_or(HnnError::CountOverflow)?;
++        numeric
++            .checked_add(directions)
++            .ok_or(HnnError::CountOverflow)
++    }
++}
++
++fn native_counts(
++    values: &[Vec<Rat>],
++    meshes: &[Vec<Rat>],
++    nonnegative: bool,
++) -> Result<Vec<i64>, ColumnError> {
++    let mut result = Vec::new();
++    for (column, mesh) in values.iter().zip(meshes) {
++        if column.len() != mesh.len() || mesh.iter().any(|q| !q.is_positive()) {
++            return Err(ColumnError::Domain(
++                "native mesh counts keep the full positive coordinate descriptor",
++            ));
++        }
++        for (x, q) in column.iter().zip(mesh) {
++            if nonnegative && x.is_negative() {
++                return Err(ColumnError::Envelope);
++            }
++            let count = x / q;
++            if !count.is_integer() {
++                return Err(ColumnError::Domain(
++                    "native input lies on its own exact mesh",
++                ));
++            }
++            result.push(count.to_integer().to_i64().ok_or(ColumnError::Counter)?);
++        }
++    }
++    Ok(result)
++}
++
+ /// The native owner calls this at the tick it just executed. This first join
+-/// transfers the current panel in and its image out at each native publication;
+-/// the buffers are retained, and those transfers are measured explicitly.
++/// retains the checked contemporary descriptor and acknowledged integer panel.
++/// Inputs are rechecked on their native meshes; equal integers omit the refresh
++/// upload, and each actual output still returns to the native importing owner.
+ /// `invalidate` forbids implicit reuse after an unacknowledged native boundary.
+ pub struct NativeConditionalColumns<'c> {
+     card: &'c Card,
+     panel: Option<ResidentConditionalColumns<'c, ConditionalColumnOperator>>,
+-    units: Option<Vec<Rat>>,
++    descriptor: Option<NativeDescriptor>,
++    acknowledged_counts: Option<(Vec<i64>, Vec<i64>)>,
+     next_clock: Option<usize>,
+     unavailable: bool,
+     last_error: Option<ColumnError>,
+@@ -69,7 +184,8 @@ impl<'c> NativeConditionalColumns<'c> {
+         Self {
+             card,
+             panel: None,
+-            units: None,
++            descriptor: None,
++            acknowledged_counts: None,
+             next_clock: None,
+             unavailable: false,
+             last_error: None,
+@@ -160,86 +276,100 @@ impl<'c> NativeConditionalColumns<'c> {
+                 "the native CUDA descriptor carries complete positive raw parameter units",
+             ));
+         }
+-        if self.units.as_ref().is_some_and(|held| held != units) {
++        let dimension = tick.operator().signed().rows();
++        if dimension == 0
++            || [
++                tick.centers(),
++                tick.radii(),
++                tick.center_meshes(),
++                tick.radius_meshes(),
++                tick.envelopes(),
++                tick.forcing(),
++            ]
++            .iter()
++            .any(|rows| rows.iter().any(|row| row.len() != dimension))
++        {
++            return Err(ColumnError::Domain(
++                "the native CUDA descriptor keeps the complete state partition",
++            ));
++        }
++        if self
++            .descriptor
++            .as_ref()
++            .is_some_and(|d| d.units != units || d.directions != tick.directions())
++        {
+             return Err(ColumnError::Domain(
+                 "a changing raw parameter basis requires its native transport before CUDA reuse",
+             ));
+         }
+         let started = Instant::now();
+-        let center_mesh: Vec<Rat> = tick.center_meshes()[0]
+-            .iter()
+-            .map(|q| q * &units[0])
+-            .collect();
+-        let radius_mesh: Vec<Rat> = tick.radius_meshes()[0]
+-            .iter()
+-            .map(|q| q * &units[0])
+-            .collect();
+-        let scale = |values: &[Vec<Rat>]| -> Result<Vec<Vec<Rat>>, ColumnError> {
+-            values
+-                .iter()
+-                .zip(units)
+-                .map(|(column, unit)| {
+-                    if column.len() != center_mesh.len() {
+-                        return Err(ColumnError::Domain(
+-                            "a CUDA native panel keeps the complete state partition",
+-                        ));
+-                    }
+-                    Ok(column.iter().map(|x| x * unit).collect())
+-                })
+-                .collect()
++        let descriptor_changed = self.descriptor.as_ref().is_none_or(|d| !d.matches(tick));
++        let changed_descriptor = if descriptor_changed {
++            Some(NativeDescriptor::from_tick(tick)?)
++        } else {
++            self.cost.descriptor_reuses += 1;
++            None
+         };
+-        if scale(tick.center_meshes())?
++        // While a descriptor changes, the prior descriptor and its candidate
++        // coexist. Charge that extra candidate as peak staging as well.
++        if let Some(changed) = &changed_descriptor {
++            let bits = changed
++                .stored_bits()
++                .map_err(|_| ColumnError::Domain("descriptor staging fits its bit carrier"))?;
++            self.cost.descriptor_staging_bits_peak =
++                self.cost.descriptor_staging_bits_peak.max(bits);
++        }
++        // Admission failure cannot replace the current descriptor before remount.
++        let descriptor = changed_descriptor
++            .as_ref()
++            .or(self.descriptor.as_ref())
++            .expect("checked above");
++        let center = native_counts(tick.centers(), &descriptor.center_meshes, false)?;
++        let radius = native_counts(tick.radii(), &descriptor.radius_meshes, true)?;
++        if tick
++            .radii()
+             .iter()
+-            .any(|q| q != &center_mesh)
+-            || scale(tick.radius_meshes())?
+-                .iter()
+-                .any(|q| q != &radius_mesh)
++            .zip(&descriptor.envelopes)
++            .any(|(e, b)| e.iter().zip(b).any(|(e, b)| e > b))
+         {
+-            return Err(ColumnError::Domain(
+-                "native raw-unit scaling must preserve each distinct center/radius mesh exactly",
+-            ));
++            return Err(ColumnError::Envelope);
+         }
+-        let center = scale(tick.centers())?;
+-        let radius = scale(tick.radii())?;
+-        let envelope = scale(tick.envelopes())?;
+-        let forcing = scale(tick.forcing())?;
+-        let scaled_bits = rat_bits(
+-            center
+-                .iter()
+-                .flatten()
+-                .chain(radius.iter().flatten())
+-                .chain(envelope.iter().flatten())
+-                .chain(forcing.iter().flatten())
+-                .chain(&center_mesh)
+-                .chain(&radius_mesh),
+-        )
+-        .map_err(|_| ColumnError::Domain("the scaled native copies fit their bit-count carrier"))?;
+-        self.cost.scaled_copy_bits_peak = self.cost.scaled_copy_bits_peak.max(scaled_bits);
++        // (u*b)/(u*q)=b/q. No scaled rational forcing/current panel is materialized.
++        let forcing: Vec<Vec<Rat>> = tick
++            .forcing()
++            .iter()
++            .zip(&descriptor.center_meshes)
++            .map(|(column, mesh)| column.iter().zip(mesh).map(|(b, q)| b / q).collect())
++            .collect();
++        let copies_bits = rat_bits(forcing.iter().flatten()).map_err(|_| {
++            ColumnError::Domain("native conversion copies fit their bit-count carrier")
++        })?;
++        self.cost.scaled_copy_bits_peak = self.cost.scaled_copy_bits_peak.max(copies_bits);
+         if self.measure {
+             self.cost.scale_and_decode_ns += started.elapsed().as_nanos();
+         }
+         let operator = tick.operator();
+         let signed = operator.signed();
+         let absolute = operator.absolute();
+-        if absolute.rows() != signed.rows()
+-            || absolute.columns() != signed.columns()
+-            || (0..signed.rows()).any(|row| {
+-                (0..signed.columns()).any(|column| {
+-                    absolute.get(row, column).expect("shape checked")
+-                        != &signed.get(row, column).expect("declared shape").abs()
+-                })
+-            })
++        let point_changed = self
++            .panel
++            .as_ref()
++            .is_none_or(|panel| !panel.stamp.same_point(operator));
++        if point_changed
++            && (absolute.rows() != signed.rows()
++                || absolute.columns() != signed.columns()
++                || (0..signed.rows()).any(|row| {
++                    (0..signed.columns()).any(|column| {
++                        absolute.get(row, column).expect("shape checked")
++                            != &signed.get(row, column).expect("declared shape").abs()
++                    })
++                }))
+         {
+             return Err(ColumnError::Domain(
+                 "the native exported radius map is the absolute full signed conditional operator",
+             ));
+         }
+-        let remount = self.panel.as_ref().is_none_or(|panel| {
+-            !panel.stamp.same_point(operator)
+-                || panel.center_mesh != center_mesh
+-                || panel.radius_mesh != radius_mesh
+-                || panel.envelope != envelope
+-        });
++        let remount = point_changed || descriptor_changed;
+         if remount {
+             let followed = if let Some(prior) = self.panel.take() {
+                 add_cost(&mut self.cost.device, prior.cost_reading());
+@@ -247,13 +377,13 @@ impl<'c> NativeConditionalColumns<'c> {
+             } else {
+                 0
+             };
+-            let mut panel = ResidentConditionalColumns::mount(
++            let mut panel = ResidentConditionalColumns::mount_counts(
+                 self.card,
+                 operator.clone(),
+                 operator.signed().clone(),
+-                center_mesh,
+-                radius_mesh,
+-                envelope,
++                descriptor.center_mesh.clone(),
++                descriptor.radius_mesh.clone(),
++                descriptor.envelope.clone(),
+                 center,
+                 radius,
+             )?;
+@@ -276,31 +406,49 @@ impl<'c> NativeConditionalColumns<'c> {
+             self.cost.kernel_workspace_bytes_bound =
+                 self.cost.kernel_workspace_bytes_bound.max(workspace);
+             self.panel = Some(panel);
++        } else if self
++            .acknowledged_counts
++            .as_ref()
++            .is_some_and(|(c, r)| c == &center && r == &radius)
++        {
++            self.cost.opening_uploads_avoided += 1;
+         } else {
+-            self.panel
+-                .as_mut()
+-                .expect("held above")
+-                .refresh(&center, &radius)?;
++            self.panel.as_mut().expect("held above").refresh_counts(
++                &center,
++                &radius,
++                Instant::now(),
++            )?;
+         }
+         let panel = self.panel.as_mut().expect("mounted above");
+-        panel.advance(operator, operator.signed(), &forcing)?;
+-        let (centers, radii) = panel.read_panel()?;
++        panel.advance_normalized(operator, operator.signed(), &forcing)?;
++        let (centers, radii) = panel.read_counts()?;
+         let started = Instant::now();
+-        let decode = |values: &[Vec<Rat>]| {
+-            values
+-                .iter()
+-                .zip(units)
+-                .map(|(column, unit)| column.iter().map(|x| x / unit).collect())
++        let decode = |counts: &[i64], meshes: &[Vec<Rat>]| {
++            counts
++                .chunks(dimension)
++                .zip(meshes)
++                .map(|(column, mesh)| {
++                    column
++                        .iter()
++                        .zip(mesh)
++                        .map(|(&x, q)| integer(x) * q)
++                        .collect()
++                })
+                 .collect()
+         };
+         let image = ConditionalColumnImage {
+-            centers: decode(&centers),
+-            radii: decode(&radii),
++            centers: decode(&centers, &descriptor.center_meshes),
++            radii: decode(&radii, &descriptor.radius_meshes),
+         };
+         if self.measure {
+             self.cost.scale_and_decode_ns += started.elapsed().as_nanos();
+         }
+-        self.units = Some(units.to_vec());
++        // One contemporary numeric mirror, obtained from the acknowledged read.
++        // Native publication still owns acceptance; invalidate makes this unusable.
++        self.acknowledged_counts = Some((centers, radii));
++        if let Some(descriptor) = changed_descriptor {
++            self.descriptor = Some(descriptor);
++        }
+         self.next_clock = Some(next_clock);
+         Ok(image)
+     }
+@@ -327,8 +475,20 @@ impl ConditionalColumnRealization for NativeConditionalColumns<'_> {
+     }
+ 
+     fn additional_bits(&self) -> Result<u64, HnnError> {
++        let descriptor_bits = self
++            .descriptor
++            .as_ref()
++            .map_or(Ok(0), NativeDescriptor::stored_bits)?;
++        let mirror_bits = self.acknowledged_counts.as_ref().map_or(Ok(0), |(c, r)| {
++            u64::try_from(c.len() + r.len())
++                .ok()
++                .and_then(|n| n.checked_mul(64))
++                .ok_or(HnnError::CountOverflow)
++        })?;
+         let Some(panel) = &self.panel else {
+-            return Ok(0);
++            return descriptor_bits
++                .checked_add(mirror_bits)
++                .ok_or(HnnError::CountOverflow);
+         };
+         // Count physical device words and a full mirrored host wire staging bound,
+         // the actual lowered per-thread workspace bound, scaled numeric copies,
+@@ -361,8 +521,14 @@ impl ConditionalColumnRealization for NativeConditionalColumns<'_> {
+                     .chain(&panel.radius_mesh)
+                     .chain(panel.envelope.iter().flatten()),
+             )?,
+-            rat_bits(self.units.iter().flatten())?,
++            descriptor_bits,
++            mirror_bits,
++            self.cost.descriptor_staging_bits_peak,
+             self.cost.scaled_copy_bits_peak,
++            u64::try_from(panel.vectors * panel.center_mesh.len())
++                .ok()
++                .and_then(|n| n.checked_mul(128))
++                .ok_or(HnnError::CountOverflow)?,
+         ] {
+             bits = bits.checked_add(extra).ok_or(HnnError::CountOverflow)?;
+         }
+diff --git a/crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs b/crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs
+index 4bb74d25f..9d609105a 100644
+--- a/crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs
++++ b/crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs
+@@ -22,6 +22,10 @@ use holonics::ratio::rat;
+ // Existing recorded-input fixture, with two native channel rebases producing
+ // heterogeneous actual raw units. No authored numeric image or task predictor.
+ fn fixture() -> (Field, Constitution, Current, RecordingDeclaration) {
++    fixture_channels(1)
++}
++
++fn fixture_channels(matches: usize) -> (Field, Constitution, Current, RecordingDeclaration) {
+     let ring = |period: u64, lock: Vec<u64>| RingDeclaration {
+         period,
+         screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
+@@ -43,7 +47,7 @@ fn fixture() -> (Field, Constitution, Current, RecordingDeclaration) {
+                 .map(|from| ContactDeclaration {
+                     from,
+                     to: 2,
+-                    channel: vec![(0, 0)],
++                    channel: (0..matches).map(|i| (i, i)).collect(),
+                     admittance: integer(2),
+                     exponent: integer(0),
+                 })
+@@ -374,6 +378,11 @@ fn gpu_actual_native_panel_reaches_comparison_publication_and_free_continuation(
+     );
+     assert_eq!(checked.calls, 2 * ticks);
+     assert!(checked.device.is_available());
++    let reuse = checked.device.cost_reading();
++    assert!(reuse.descriptor_reuses > 0);
++    assert!(reuse.opening_uploads_avoided > 0);
++    checked.device.invalidate();
++    assert!(!checked.device.is_available());
+     println!(
+         "native CUDA conditional cost: states={s} parameters={p} ticks={} host_comparison_ns={host_ns} realized_comparison_ns={realized_ns} explicit_oracle_ns={} reading={:?}",
+         2 * ticks,
+@@ -381,3 +390,380 @@ fn gpu_actual_native_panel_reaches_comparison_publication_and_free_continuation(
+         checked.device.cost_reading()
+     );
+ }
++
++// A matched actual native consumer. The diagnostic declaration has all of its
++// C/K/D directions; column scaling never subsamples that native population.
++#[test]
++#[ignore = "requires an NVIDIA GPU and the single native lease"]
++fn gpu_native_residency_scaling_case() {
++    let matches: usize = std::env::var("SCALING_MATCHES")
++        .unwrap_or_else(|_| "1".into())
++        .parse()
++        .unwrap();
++    let words: usize = std::env::var("SCALING_WORDS")
++        .unwrap_or_else(|_| "2".into())
++        .parse()
++        .unwrap();
++    assert!([1, 2].contains(&matches) && [2, 8].contains(&words));
++    let setup_start = Instant::now();
++    let (field, theta, current, recording) = fixture_channels(matches);
++    let receiver = field.receivers()[0].clone();
++    let reference = Reference::new(4, CAMPAIGN_ONE_BUDGET);
++    let resident = reference
++        .mount_with(&field, &current, theta.clone())
++        .unwrap();
++    let mut warm = PhysicalReceiver::from_resident(&field, resident).unwrap();
++    let ticks = warm.declared_contact_steps(&receiver).unwrap();
++    let entrance =
++        DrivenEntrance::found(&field, 1, BoundaryIncidence::declared(vec![0, 1]).unwrap()).unwrap();
++    let target = entrance.admit(&field, &[vec![1, 0]]).unwrap().remove(0);
++    let empty = target.part(0..0).unwrap();
++    let ops = Operands::at_cut(&field, &theta, &current).unwrap();
++    let s = values(&EndChange::rest(&field, &ops)).len();
++    let p: usize = (0..field.contacts().len())
++        .map(|a| {
++            [
++                theta.contact_storage(a),
++                theta.contact_stiffness(a),
++                theta.contact_dissipation(a),
++            ]
++            .iter()
++            .map(|f| f.rows() * f.columns())
++            .sum::<usize>()
++        })
++        .sum();
++    let rows = receiver.aperture * 2 * field.alphabet();
++    let budget = VariationBudget {
++        ratios: (6 * p * s + s + p + 1).max(rows * (2 * p + s)),
++        bits: CAMPAIGN_ONE_BUDGET,
++        column_ticks: (words + 2) * ticks * (p + s),
++    };
++    let wave = MatchedWave::new(
++        integer(2),
++        field.step().clone(),
++        (0..(words + 1) * ticks)
++            .map(|k| rat((k as i64 % 3) + 1, 7))
++            .collect(),
++    )
++    .unwrap();
++    warm.receive_recorded_contact_blind(&empty, &receiver, &wave, 0, Some(recording), Some(budget))
++        .unwrap();
++    warm.declare_finite_contact_error_box(
++        rat(1, 65536),
++        Rat::from_integer(BigInt::one() << 32usize),
++    )
++    .unwrap();
++    let shared_setup_ns = setup_start.elapsed().as_nanos();
++    let start = Instant::now();
++    let mut host =
++        PhysicalReceiver::from_resident(&field, warm.resident().fork().unwrap()).unwrap();
++    let host_fork_ns = start.elapsed().as_nanos();
++    let start = Instant::now();
++    let mut realized =
++        PhysicalReceiver::from_resident(&field, warm.resident().fork().unwrap()).unwrap();
++    let device_fork_ns = start.elapsed().as_nanos();
++    let start = Instant::now();
++    let card = Card::open(0).unwrap();
++    let card_open_ns = start.elapsed().as_nanos();
++    let mut device = NativeConditionalColumns::new(&card);
++    device.measure_cost();
++    let mut host_ns = 0;
++    let mut device_ns = 0;
++    let mut host_first_ns = 0;
++    let mut device_first_ns = 0;
++    let mut final_reading = None;
++    for index in 0..words {
++        let from = (index + 1) * ticks;
++        let observation = || {
++            (index + 1 == words).then(|| ContactObservation {
++                observed: target.clone(),
++                compared: vec![true; receiver.aperture],
++            })
++        };
++        let start = Instant::now();
++        let expected = host
++            .communicate_recorded_contact_continuing(&empty, &receiver, &wave, from, |_| {
++                observation()
++            })
++            .unwrap();
++        let h = start.elapsed().as_nanos();
++        let start = Instant::now();
++        let actual = realized
++            .communicate_recorded_contact_continuing_with_realization(
++                &empty,
++                &receiver,
++                &wave,
++                from,
++                &mut device,
++                |_| observation(),
++            )
++            .unwrap();
++        let d = start.elapsed().as_nanos();
++        host_ns += h;
++        device_ns += d;
++        if index == 0 {
++            host_first_ns = h;
++            device_first_ns = d;
++        }
++        assert!(expected.closes() && actual.closes());
++        assert_eq!(actual.carry, expected.carry);
++        assert_eq!(actual.recording, expected.recording);
++        assert_eq!(actual.boundary, expected.boundary);
++        assert_eq!(actual.station_response, expected.station_response);
++        assert_eq!(actual.station_features, expected.station_features);
++        assert_eq!(realized.constitution(), host.constitution());
++        let hj = host.resident().held_contact_variation().unwrap();
++        let dj = realized.resident().held_contact_variation().unwrap();
++        assert_eq!(dj.columns(), hj.columns());
++        assert_eq!(dj.column_radii(), hj.column_radii());
++        if index + 1 == words {
++            let hc = expected.held_comparison.as_ref().unwrap().as_ref().unwrap();
++            let dc = actual.held_comparison.as_ref().unwrap().as_ref().unwrap();
++            assert_eq!(dc.total, hc.total);
++            assert_eq!(dc.carried, hc.carried);
++            assert_eq!(dc.within_word, hc.within_word);
++            assert_eq!(dc.total_radius, hc.total_radius);
++            assert!(expected.held_publication.as_ref().unwrap().is_some());
++            assert!(actual.held_publication.as_ref().unwrap().is_some());
++            final_reading = Some(actual);
++        }
++        println!(
++            "scaling unit matches={matches} columns={p} word={} ticks={ticks} host_ns={h} device_ns={d}",
++            index + 1
++        );
++    }
++    // The subsequent free continuation is the same actual native control in both
++    // arms; its cost is a separate interval and is never hidden in timed totals.
++    let start = Instant::now();
++    let expected = host
++        .communicate_recorded_contact_region_free(&empty, &receiver, |_| Ok(None))
++        .unwrap();
++    let host_free_ns = start.elapsed().as_nanos();
++    let start = Instant::now();
++    let actual = realized
++        .communicate_recorded_contact_region_free_with_realization(
++            &empty,
++            &receiver,
++            &mut device,
++            |_| Ok(None),
++        )
++        .unwrap();
++    let device_free_ns = start.elapsed().as_nanos();
++    assert!(expected.closes() && actual.closes());
++    assert_eq!(actual.carry, expected.carry);
++    assert_eq!(actual.recording, expected.recording);
++    assert_eq!(actual.boundary, expected.boundary);
++    assert_eq!(actual.station_response, expected.station_response);
++    assert_eq!(realized.constitution(), host.constitution());
++    assert_eq!(
++        realized
++            .resident()
++            .held_contact_variation()
++            .unwrap()
++            .columns(),
++        host.resident().held_contact_variation().unwrap().columns()
++    );
++    assert_eq!(
++        realized
++            .resident()
++            .held_contact_variation()
++            .unwrap()
++            .column_radii(),
++        host.resident()
++            .held_contact_variation()
++            .unwrap()
++            .column_radii()
++    );
++    assert!(device.is_available());
++    // Capture execution memory before constructing the exterior evidence text.
++    if let Ok(path) = std::env::var("SCALING_PROCESS_READ") {
++        let status = std::fs::read_to_string("/proc/self/status").unwrap();
++        let selected = status
++            .lines()
++            .filter(|line| line.starts_with("VmHWM:") || line.starts_with("VmRSS:"))
++            .collect::<Vec<_>>()
++            .join("\n");
++        std::fs::write(path, selected + "\n").unwrap();
++    }
++    if let Ok(path) = std::env::var("SCALING_EVIDENCE") {
++        let final_word = final_reading.unwrap();
++        std::fs::write(path,format!("material={:?}\nfinal_carry={:?}\nfinal_recording={:?}\nfinal_response={:?}\nfinal_comparison={:?}\nfree_carry={:?}\nfree_recording={:?}\nfree_J={:?}\nfree_E={:?}\nfree_response={:?}\n",
++            realized.constitution(),final_word.carry,final_word.recording,final_word.station_response,final_word.held_comparison,
++            actual.carry,actual.recording,realized.resident().held_contact_variation().unwrap().columns(),
++            realized.resident().held_contact_variation().unwrap().column_radii(),actual.station_response)).unwrap();
++    }
++    let reading = device.cost_reading();
++    println!(
++        "SCALING matches={matches} states={s} columns={p} words={words} ticks={} shared_setup_ns={shared_setup_ns} host_fork_ns={host_fork_ns} device_fork_ns={device_fork_ns} card_open_ns={card_open_ns} host_consumer_ns={host_ns} device_consumer_ns={device_ns} host_first_ns={host_first_ns} device_first_ns={device_first_ns} host_free_ns={host_free_ns} device_free_ns={device_free_ns} cost={reading:?}",
++        words * ticks
++    );
++}
++
++// Native source ingress changes the admitted present columns before the next
++// pressure tick. A stamp match alone must never skip that actual refresh.
++#[test]
++#[ignore = "requires an NVIDIA GPU and the single native lease"]
++fn gpu_native_source_ingress_refreshes_the_changed_actual_panel() {
++    let card = Card::open(0).unwrap();
++    let (field, theta, current, recording) = fixture();
++    let receiver = field.receivers()[0].clone();
++    let reference = Reference::new(4, CAMPAIGN_ONE_BUDGET);
++    let resident = reference
++        .mount_with(&field, &current, theta.clone())
++        .unwrap();
++    let mut host = PhysicalReceiver::from_resident(&field, resident).unwrap();
++    let ticks = host.declared_contact_steps(&receiver).unwrap();
++    let entrance =
++        DrivenEntrance::found(&field, 1, BoundaryIncidence::declared(vec![0, 1]).unwrap()).unwrap();
++    let target = entrance.admit(&field, &[vec![1, 0]]).unwrap().remove(0);
++    let empty = target.part(0..0).unwrap();
++    let ops = Operands::at_cut(&field, &theta, &current).unwrap();
++    let s = values(&EndChange::rest(&field, &ops)).len();
++    let p: usize = (0..field.contacts().len())
++        .map(|a| {
++            [
++                theta.contact_storage(a),
++                theta.contact_stiffness(a),
++                theta.contact_dissipation(a),
++            ]
++            .iter()
++            .map(|f| f.rows() * f.columns())
++            .sum::<usize>()
++        })
++        .sum();
++    let rows = receiver.aperture * 2 * field.alphabet();
++    let budget = VariationBudget {
++        ratios: (6 * p * s + s + p + 1).max(rows * (2 * p + s)),
++        bits: CAMPAIGN_ONE_BUDGET,
++        column_ticks: 4 * ticks * (p + s),
++    };
++    let wave = MatchedWave::new(
++        integer(2),
++        field.step().clone(),
++        (0..4 * ticks).map(|k| rat((k as i64 % 3) + 1, 7)).collect(),
++    )
++    .unwrap();
++    host.receive_recorded_contact_blind(&empty, &receiver, &wave, 0, Some(recording), Some(budget))
++        .unwrap();
++    assert!(
++        host.resident()
++            .held_contact_variation()
++            .unwrap()
++            .columns()
++            .iter()
++            .flat_map(values)
++            .any(|x| !x.is_zero()),
++        "the supplied warm Word carries actual nonzero J"
++    );
++    // A predeclared diagnostic radius-only domain, not a derived capacity or
++    // accuracy guarantee. The finite policy and every realized radius are checked.
++    host.declare_finite_contact_error_box(
++        rat(1, 65536),
++        Rat::from_integer(BigInt::one() << 32usize),
++    )
++    .unwrap();
++    assert!(
++        host.resident()
++            .held_contact_variation()
++            .unwrap()
++            .column_radii()
++            .iter()
++            .flatten()
++            .any(|x| x.is_positive()),
++        "the native installation carries nonzero E"
++    );
++
++    let mut realized =
++        PhysicalReceiver::from_resident(&field, host.resident().fork().unwrap()).unwrap();
++    let mut device = NativeConditionalColumns::new(&card);
++    device.measure_cost();
++    let mut checked = CheckedNative {
++        device,
++        calls: 0,
++        oracle_ns: 0,
++    };
++    let expected = host
++        .receive_recorded_contact_continuing_blind(&empty, &receiver, &wave, ticks)
++        .unwrap();
++    let actual = realized
++        .receive_recorded_contact_continuing_blind_with_realization(
++            &empty,
++            &receiver,
++            &wave,
++            ticks,
++            &mut checked,
++        )
++        .unwrap();
++    assert!(expected.closes() && actual.closes());
++    assert_eq!(actual.carry, expected.carry);
++    let before = realized
++        .resident()
++        .held_contact_variation()
++        .unwrap()
++        .columns();
++    let h = host.ingest_recorded_contact_source(None, &target).unwrap();
++    let d = realized
++        .ingest_recorded_contact_source(None, &target)
++        .unwrap();
++    assert!(h.opening.source.closes() && d.opening.source.closes());
++    assert_eq!(h.opening.canonical, d.opening.canonical);
++    assert_eq!(h.opening.recording, d.opening.recording);
++    assert_eq!(
++        realized
++            .resident()
++            .held_contact_variation()
++            .unwrap()
++            .columns(),
++        host.resident().held_contact_variation().unwrap().columns()
++    );
++    assert_ne!(
++        before,
++        realized
++            .resident()
++            .held_contact_variation()
++            .unwrap()
++            .columns(),
++        "native source ingress changes the admitted panel"
++    );
++    let expected = host
++        .receive_recorded_contact_continuing_blind(&empty, &receiver, &wave, 2 * ticks)
++        .unwrap();
++    let actual = realized
++        .receive_recorded_contact_continuing_blind_with_realization(
++            &empty,
++            &receiver,
++            &wave,
++            2 * ticks,
++            &mut checked,
++        )
++        .unwrap();
++    assert!(expected.closes() && actual.closes());
++    assert_eq!(actual.carry, expected.carry);
++    assert_eq!(actual.recording, expected.recording);
++    assert_eq!(
++        realized
++            .resident()
++            .held_contact_variation()
++            .unwrap()
++            .columns(),
++        host.resident().held_contact_variation().unwrap().columns()
++    );
++    assert_eq!(
++        realized
++            .resident()
++            .held_contact_variation()
++            .unwrap()
++            .column_radii(),
++        host.resident()
++            .held_contact_variation()
++            .unwrap()
++            .column_radii()
++    );
++    let cost = checked.device.cost_reading();
++    assert!(
++        cost.device.opening_refreshes > 0,
++        "the actual changed native input is refreshed instead of silently reusing an equal operator stamp"
++    );
++    assert!(checked.device.is_available());
++    println!("native source ingress refresh: {cost:?}");
++}
+diff --git a/crates/holonics-cuda/src/hnn/conditional_columns/tests.rs b/crates/holonics-cuda/src/hnn/conditional_columns/tests.rs
+index 5b69cb645..24f5d1254 100644
+--- a/crates/holonics-cuda/src/hnn/conditional_columns/tests.rs
++++ b/crates/holonics-cuda/src/hnn/conditional_columns/tests.rs
+@@ -131,6 +131,15 @@ fn row_charts_keep_unrelated_denominators_separate() {
+ 
+ #[test]
+ fn nonpositive_mesh_and_out_of_carrier_coefficients_refuse() {
++    assert!(matches!(
++        counters(&[vec![integer(1)]], &[integer(0)], false),
++        Err(ColumnError::Domain(_))
++    ));
++    assert!(matches!(
++        counters(&[vec![integer(1)]], &[integer(-1)], false),
++        Err(ColumnError::Domain(_))
++    ));
++
+     assert!(rows(&matrix(vec![vec![integer(1)]]), &[integer(0)]).is_err());
+     let wide = Rat::from_integer(BigInt::one() << 256usize);
+     assert!(matches!(

@@ -1,0 +1,18 @@
+{
+  "exit": 1,
+  "stage": "exterior runtime wrapper before first native case",
+  "reason": "/usr/bin/time is absent; timeout exits127, then harness failed while reading absent maxrss output",
+  "build_pass": true,
+  "native_cases_executed": 0,
+  "deadline_ms": 240000,
+  "projection_upper_ns": 216820000000,
+  "wall_ns": null,
+  "peak_bytes": null,
+  "unavailable_readings": "the crashed harness did not seal total wall/cgrouppeak; no reading inferred",
+  "source_unchanged": {
+    "prior": true,
+    "candidate": true
+  },
+  "build_log_sha256": "c720c3ad0073752399785c6ceb012479acb255066a9d5329b32e52b292d67b8d",
+  "first_case_log_sha256": "edbe47204943cdd0e2c73b656876576a393789ba9a090b2cef9ce504500c3189"
+}

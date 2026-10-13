@@ -306,6 +306,11 @@ pub struct ResidentConditionalColumns<'c, S> {
 }
 
 fn counters(values: &[Vec<Rat>], mesh: &[Rat], nonnegative: bool) -> Result<Vec<i64>, ColumnError> {
+    if mesh.is_empty() || mesh.iter().any(|q| !q.is_positive()) {
+        return Err(ColumnError::Domain(
+            "mesh counts require a nonempty positive mesh",
+        ));
+    }
     let mut result = Vec::new();
     for column in values {
         if column.len() != mesh.len() {
@@ -341,6 +346,38 @@ impl<'c, S: Clone + PartialEq> ResidentConditionalColumns<'c, S> {
         center: Vec<Vec<Rat>>,
         radius: Vec<Vec<Rat>>,
     ) -> Result<Self, ColumnError> {
+        if center.len() != envelope.len() || radius.len() != envelope.len() {
+            return Err(ColumnError::Domain(
+                "the opening has the complete population",
+            ));
+        }
+        let centers = counters(&center, &center_mesh, false)?;
+        let radii = counters(&radius, &radius_mesh, true)?;
+        Self::mount_counts(
+            card,
+            stamp,
+            operator,
+            center_mesh,
+            radius_mesh,
+            envelope,
+            centers,
+            radii,
+        )
+    }
+
+    // Native positive raw units cancel in each count: (u*x)/(u*q)=x/q.
+    // The native adapter validates its own per-column mesh before calling here.
+    #[allow(clippy::too_many_arguments)]
+    fn mount_counts(
+        card: &'c Card,
+        stamp: S,
+        operator: ExactRatMatrix,
+        center_mesh: Vec<Rat>,
+        radius_mesh: Vec<Rat>,
+        envelope: Vec<Vec<Rat>>,
+        centers: Vec<i64>,
+        radii: Vec<i64>,
+    ) -> Result<Self, ColumnError> {
         let mount_started = Instant::now();
         let encoded = rows(&operator, &center_mesh)?;
         let radius_encoded = rows(&operator, &radius_mesh)?;
@@ -366,30 +403,28 @@ impl<'c, S: Clone + PartialEq> ResidentConditionalColumns<'c, S> {
             mesh_ratio_n.push(wire(ratio.numer())?);
             mesh_ratio_d.push(wire(ratio.denom())?);
         }
-        let vectors = center.len();
+        let vectors = envelope.len();
         let count = n
             .checked_mul(vectors)
             .filter(|&x| x > 0 && u32::try_from(x).is_ok())
             .ok_or(ColumnError::Domain(
                 "the complete panel fits the positive device wire",
             ))?;
-        if radius.len() != vectors || envelope.len() != vectors {
+        if centers.len() != count || radii.len() != count || radii.iter().any(|&r| r < 0) {
             return Err(ColumnError::Domain(
-                "center, radius and envelope have the same complete population",
+                "the integer opening has the complete nonnegative-radius population",
             ));
         }
-        let centers = counters(&center, &center_mesh, false)?;
-        let radii = counters(&radius, &radius_mesh, true)?;
         let mut bound_n = Vec::with_capacity(count);
         let mut bound_d = Vec::with_capacity(count);
-        for (errors, bounds) in radius.iter().zip(&envelope) {
+        for (errors, bounds) in radii.chunks(n).zip(&envelope) {
             if bounds.len() != n {
                 return Err(ColumnError::Domain(
                     "each envelope keeps the complete state shape",
                 ));
             }
             for ((error, bound), q) in errors.iter().zip(bounds).zip(&radius_mesh) {
-                if bound.is_negative() || error > bound {
+                if bound.is_negative() || integer(*error) * q > *bound {
                     return Err(ColumnError::Envelope);
                 }
                 let ratio = bound / q;
@@ -504,23 +539,35 @@ impl<'c, S: Clone + PartialEq> ResidentConditionalColumns<'c, S> {
     /// resetting the advance count. It grants no native producing authority.
     pub fn refresh(&mut self, center: &[Vec<Rat>], radius: &[Vec<Rat>]) -> Result<(), ColumnError> {
         let started = Instant::now();
+        let centers = counters(center, &self.center_mesh, false)?;
+        let radii = counters(radius, &self.radius_mesh, true)?;
+        self.refresh_counts(&centers, &radii, started)
+    }
+
+    fn refresh_counts(
+        &mut self,
+        centers: &[i64],
+        radii: &[i64],
+        started: Instant,
+    ) -> Result<(), ColumnError> {
         if !self.available.get() {
             return Err(ColumnError::Unavailable);
         }
-        if center.len() != self.vectors || radius.len() != self.vectors {
+        let count = self.vectors * self.center_mesh.len();
+        if centers.len() != count || radii.len() != count || radii.iter().any(|&r| r < 0) {
             return Err(ColumnError::Domain(
-                "a native refresh preserves the full panel population",
+                "a native refresh preserves the complete integer population",
             ));
         }
-        let centers = counters(center, &self.center_mesh, false)?;
-        let radii = counters(radius, &self.radius_mesh, true)?;
-        if radius.iter().zip(&self.envelope).any(|(errors, bounds)| {
-            errors
+        for (errors, bounds) in radii.chunks(self.radius_mesh.len()).zip(&self.envelope) {
+            if errors
                 .iter()
                 .zip(bounds)
-                .any(|(error, bound)| error > bound)
-        }) {
-            return Err(ColumnError::Envelope);
+                .zip(&self.radius_mesh)
+                .any(|((&r, b), q)| integer(r) * q > *b)
+            {
+                return Err(ColumnError::Envelope);
+            }
         }
         let mut cost = self.cost.get();
         if self.measure_cost {
@@ -528,8 +575,8 @@ impl<'c, S: Clone + PartialEq> ResidentConditionalColumns<'c, S> {
         }
         let uploaded = Instant::now();
         self.available.set(false);
-        self.card.write(&self.center, 0, &centers)?;
-        self.card.write(&self.radius, 0, &radii)?;
+        self.card.write(&self.center, 0, centers)?;
+        self.card.write(&self.radius, 0, radii)?;
         self.available.set(true);
         if self.measure_cost {
             cost.opening_upload_ns += uploaded.elapsed().as_nanos();
@@ -598,10 +645,6 @@ impl<'c, S: Clone + PartialEq> ResidentConditionalColumns<'c, S> {
                 "forcing has the actual complete panel shape",
             ));
         }
-        let next_tick = self
-            .ticks
-            .checked_add(1)
-            .ok_or(ColumnError::Domain("column tick count fits"))?;
         let mut fnumer = Vec::new();
         let mut fdenom = Vec::new();
         for column in forcing {
@@ -611,6 +654,65 @@ impl<'c, S: Clone + PartialEq> ResidentConditionalColumns<'c, S> {
                 fdenom.push(wire(value.denom())?);
             }
         }
+        self.advance_wires(
+            stamp,
+            operator,
+            &fnumer,
+            &fdenom,
+            preparation_started,
+            acknowledge,
+        )
+    }
+
+    fn advance_normalized(
+        &mut self,
+        stamp: &S,
+        operator: &ExactRatMatrix,
+        forcing: &[Vec<Rat>],
+    ) -> Result<(), ColumnError> {
+        let started = Instant::now();
+        if forcing.len() != self.vectors
+            || forcing.iter().any(|x| x.len() != self.center_mesh.len())
+        {
+            return Err(ColumnError::Domain(
+                "normalized forcing keeps the complete panel shape",
+            ));
+        }
+        let mut numerator = Vec::new();
+        let mut denominator = Vec::new();
+        for value in forcing.iter().flatten() {
+            numerator.push(wire(value.numer())?);
+            denominator.push(wire(value.denom())?);
+        }
+        self.advance_wires(
+            stamp,
+            operator,
+            &numerator,
+            &denominator,
+            started,
+            |panel| Ok(panel.card.fetch(&panel.joined)?[0]),
+        )
+    }
+
+    fn advance_wires(
+        &mut self,
+        stamp: &S,
+        operator: &ExactRatMatrix,
+        fnumer: &[WireInteger],
+        fdenom: &[WireInteger],
+        preparation_started: Instant,
+        acknowledge: impl FnOnce(&Self) -> Result<u32, ColumnError>,
+    ) -> Result<(), ColumnError> {
+        if !self.available.get() {
+            return Err(ColumnError::Unavailable);
+        }
+        if stamp != &self.stamp || operator != &self.operator {
+            return Err(ColumnError::StaleOperator);
+        }
+        let next_tick = self
+            .ticks
+            .checked_add(1)
+            .ok_or(ColumnError::Domain("column tick count fits"))?;
         // Until acknowledgement, no read or retry may call this the prior panel.
         // The stream may have committed even when a launch/synchronization/fetch
         // reports a runtime error. Numeric preflight refusals above stay usable.
@@ -620,8 +722,8 @@ impl<'c, S: Clone + PartialEq> ResidentConditionalColumns<'c, S> {
         }
         let upload_started = Instant::now();
         self.available.set(false);
-        self.card.write(&self.forcing_n, 0, &fnumer)?;
-        self.card.write(&self.forcing_d, 0, &fdenom)?;
+        self.card.write(&self.forcing_n, 0, fnumer)?;
+        self.card.write(&self.forcing_d, 0, fdenom)?;
         self.card.write(&self.joined, 0, &[0u32])?;
         if self.measure_cost {
             cost.forcing_upload_ns += upload_started.elapsed().as_nanos();
@@ -751,6 +853,20 @@ impl<'c, S: Clone + PartialEq> ResidentConditionalColumns<'c, S> {
     // A native consuming read needs the numeric image, not a duplicate cold
     // operator/stamp/envelope checkpoint at every tick.
     fn read_panel(&self) -> Result<(Vec<Vec<Rat>>, Vec<Vec<Rat>>), ColumnError> {
+        let (centers, radii) = self.read_counts()?;
+        let decode = |values: Vec<i64>, mesh: &[Rat]| {
+            values
+                .chunks(mesh.len())
+                .map(|row| row.iter().zip(mesh).map(|(&x, q)| integer(x) * q).collect())
+                .collect()
+        };
+        Ok((
+            decode(centers, &self.center_mesh),
+            decode(radii, &self.radius_mesh),
+        ))
+    }
+
+    fn read_counts(&self) -> Result<(Vec<i64>, Vec<i64>), ColumnError> {
         if !self.available.get() {
             return Err(ColumnError::Unavailable);
         }
@@ -775,16 +891,7 @@ impl<'c, S: Clone + PartialEq> ResidentConditionalColumns<'c, S> {
             cost.panel_reads += 1;
             self.cost.set(cost);
         }
-        let decode = |values: Vec<i64>, mesh: &[Rat]| {
-            values
-                .chunks(mesh.len())
-                .map(|row| row.iter().zip(mesh).map(|(&x, q)| integer(x) * q).collect())
-                .collect()
-        };
-        Ok((
-            decode(centers, &self.center_mesh),
-            decode(radii, &self.radius_mesh),
-        ))
+        Ok((centers, radii))
     }
 
     pub fn restore(

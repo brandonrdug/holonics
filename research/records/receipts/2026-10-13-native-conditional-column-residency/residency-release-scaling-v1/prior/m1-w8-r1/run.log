@@ -1,0 +1,15 @@
+
+running 1 test
+test hnn::conditional_columns::native_tests::gpu_native_residency_scaling_case ... scaling unit matches=1 columns=24 word=1 ticks=3 host_ns=71071717 device_ns=90036654
+scaling unit matches=1 columns=24 word=2 ticks=3 host_ns=69573999 device_ns=79490216
+scaling unit matches=1 columns=24 word=3 ticks=3 host_ns=67862522 device_ns=75844412
+scaling unit matches=1 columns=24 word=4 ticks=3 host_ns=64663685 device_ns=77795410
+scaling unit matches=1 columns=24 word=5 ticks=3 host_ns=62914617 device_ns=81812549
+scaling unit matches=1 columns=24 word=6 ticks=3 host_ns=66469560 device_ns=81237071
+scaling unit matches=1 columns=24 word=7 ticks=3 host_ns=68448550 device_ns=81230188
+scaling unit matches=1 columns=24 word=8 ticks=3 host_ns=81620940 device_ns=94074042
+SCALING matches=1 states=74 columns=24 words=8 ticks=24 shared_setup_ns=30565121 host_fork_ns=128671 device_fork_ns=147457 card_open_ns=101575503 host_consumer_ns=552625590 device_consumer_ns=661520542 host_first_ns=71071717 device_first_ns=90036654 host_free_ns=75406632 device_free_ns=92243941 cost=NativeColumnCostReading { calls: 27, total_ns: 160270803, scale_and_decode_ns: 79950275, operator_remounts: 2, resident_bytes_peak: 379040, kernel_workspace_bytes_bound: 215040, scaled_copy_bits_peak: 64006, device: ColumnCostReading { mount_ns: 12636175, mount_upload_bytes: 402872, forcing_prepare_ns: 13617654, opening_prepare_ns: 18869560, opening_upload_ns: 5784794, forcing_upload_ns: 3753527, kernel_phase_ns: 3144927, status_read_ns: 674537, panel_read_ns: 1006588, forcing_upload_bytes: 3836268, opening_upload_bytes: 710400, readback_bytes: 767340, advances: 27, panel_reads: 27, opening_refreshes: 25 } }
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 55 filtered out; finished in 1.58s
+

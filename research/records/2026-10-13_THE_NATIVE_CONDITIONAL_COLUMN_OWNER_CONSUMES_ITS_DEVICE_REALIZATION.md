@@ -1,11 +1,11 @@
 # The native conditional column owner consumes its device realization
 
-**Date:** October 13. **Issues:** #76, #73, #62. **Grade:** the first explicit host
-reference consumer passes at frozen `conditional-host-v1`; combined-v2's actual native GPU
-consumer and affected tests pass, and its failed doc concurrency is closed on unchanged source
-by the docs-v1 partition. Independent review found one outer native acknowledgement
-boundary; its focused correction passes at ack-v3. Final independent correction/evidence
-review and sealing remain pending. This is a
+**Date:** October13. **Issues:** #76, #73, #62. **Grade:** the initial native device
+join and late Resident acknowledgement guard are sealed at `ada9382099acb23b99d14fb34af9fccec8c10674`.
+The contemporary descriptor/integer-panel realization passes12 numerical controls and required
+Gate, then the joined World source passes its native consumers and fresh Gate. Matched
+production-release costs improve prior CUDA but remain above the host in all four diagnostic
+case families. Independent final residency review/sealing remain pending. This is a
 realization of the existing finite conditional response, not another learner or finite policy.
 
 The recovered owners are `holon::variation::TickColumns`,
@@ -143,6 +143,71 @@ host `259616267 ns`, realized `363969850 ns` including that Word's oracle work. 
 reading `89808609 ns`, adapter total `129471824 ns` and kernel-phase `1948108 ns` cover BOTH
 Words, so they cannot be subtracted from the comparison timer or added as disjoint costs.
 Two operator remounts,379040 resident device bytes and a215040-byte lowered workspace bound
-are fixture readings, not a whole-device/host memory peak. Inclusive matched cost remains owed.
+are fixture readings, not a whole-device/host memory peak. The later matched inclusive costs are stated below.
 No throughput, default finite adoption, useful learning, whole active-J cold,
 arbitrary changing-frame derivative, indefinite capacity or new #62 theorem is claimed here.
+
+## Contemporary descriptor and integer-panel reuse
+
+[agent-inferred, October13] The next realization change fixes the repeated transport at the
+native consumer while preserving the exact law above. For the actual positive native raw unit
+`u_a`, shared device mesh is `u_a q_a`. Consequently native integer centers and fresh forcing
+can enter directly:
+
+```text
+(u_a Jhat_a)/(u_a q_center,a) = Jhat_a/q_center,a,
+(u_a b_actual,a)/(u_a q_center,a) = b_actual,a/q_center,a,
+(u_a E_a)/(u_a q_radius,a) = E_a/q_radius,a,
+decode_a(n_i) = q_a,i n_i.
+```
+
+Only one contemporary descriptor is kept: actual units, ordered raw directions, positive
+center/radius meshes and envelopes, with the complete numerical operator/phase/shape/recording
+point. Full equality and consecutive actual clock are checked. Integer inputs are newly
+checked on their native meshes every tick. An upload is omitted only when those integers equal
+the acknowledged current panel; an equal operator cannot substitute for current equality.
+Changed point or descriptor still remounts, and unsupported raw-basis changes still refuse.
+The full absolute signed-map check is reused only on exact complete-point equality. No bank
+of historical operators, stamp hash, source replay or automatic numeric/native restoration
+is introduced. Fresh forcing and every returned image still cross the native consuming seam.
+
+Descriptor and simultaneous descriptor staging, acknowledged current words and transient
+integer/forcing copies are charged beside native exports/imports and device/host wire staging.
+Generic mesh counting now refuses a nonpositive mesh before division. Runtime uncertainty and
+escaped late native publication still invalidate; handled comparison refusal with successful
+blind Resident acknowledgement remains available.
+
+Actual source-ingress control reaches the previously unchecked reuse branch: the same operator
+has one mount, four omitted current uploads and one required28,416-byte refresh after native
+source projection changes the current J/E. Every image matches the old reference, and actual
+carry/source/recording/J/E are preserved through the same publishing owner. The complete final
+suite runs12 controls (nine actual GPU, three CPU) and required workspace/lints/all77 docs;
+wall77,344,583,758 ns, peak3,151,683,584 bytes, source411 unchanged, no events. The exact four
+CUDA inputs then join sealed World6454feb and pass the three actual native consumers and
+fresh Gate/all77 docs, wall100,710,210,491 ns, peak3,336,724,480 bytes, source411 unchanged.
+No numerical implementation change is made after these controls.
+
+The matched all-column diagnostic usesP24/S74 andP96/S82 for two/eight complete native Words
+(six/24 supplied ticks), plus actual comparison/publication and three free ticks, with two
+fresh repetitions. Prior CUDA, candidate CUDA and host share the identical numerical law,
+pressure, warm finite point and native meshes. All Word and full endpoint/source/material/
+current-carried-total covector/J/E comparisons pass. Only the two explicitly identified backend
+workspace readings differ in serialized evidence; raw values and hashes are preserved.
+
+The candidate improves prior CUDA in both development and production-release profiles, but
+the production host remains faster in all four complete case families. In the largest release
+case the candidate consumer takes1,132,251,903 and1,164,868,622 ns versus matched host
+1,112,620,718 and1,131,245,613 ns; including setup/Card/free, CUDA costs118,076,261 and
+132,441,554 ns more. Prior CUDA consumers take1,398,449,986 and1,429,979,840 ns. The longer
+P96 development-profile case favored CUDA, which is not a production adoption result. The
+backend stays explicitly selected; no default finite policy/runtime selector is installed.
+
+Current sizes fit local hardware. Maximum pre-evidence execution VmHWM is159,223,808 bytes
+in development and145,354,752 bytes in release; compiler/cgroup peaks and the8GiB reservation
+are separate. Device numeric residency is1,580,000 bytes with952,320-byte lowered workspace
+bound. Release calibration conversion/decoding187,098,754 ns dominates its2,861,214-ns
+stream-fenced kernel phase. Native export/import/conversion is the concrete next cost seam;
+these short diagnostics do not establish broader Athena/library capacity or justify Colab
+allocation. Full receipts, failed wrapper/cfgtest attempts, both compiler extents, forecasts,
+profiles and numerical evidence are [indexed here](receipts/2026-10-13-native-conditional-column-residency/README.md).
+Independent final residency review and Git sealing remain separate acceptance steps.

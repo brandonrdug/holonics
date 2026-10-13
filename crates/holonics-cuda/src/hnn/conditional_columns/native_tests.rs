@@ -22,6 +22,10 @@ use holonics::ratio::rat;
 // Existing recorded-input fixture, with two native channel rebases producing
 // heterogeneous actual raw units. No authored numeric image or task predictor.
 fn fixture() -> (Field, Constitution, Current, RecordingDeclaration) {
+    fixture_channels(1)
+}
+
+fn fixture_channels(matches: usize) -> (Field, Constitution, Current, RecordingDeclaration) {
     let ring = |period: u64, lock: Vec<u64>| RingDeclaration {
         period,
         screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
@@ -43,7 +47,7 @@ fn fixture() -> (Field, Constitution, Current, RecordingDeclaration) {
                 .map(|from| ContactDeclaration {
                     from,
                     to: 2,
-                    channel: vec![(0, 0)],
+                    channel: (0..matches).map(|i| (i, i)).collect(),
                     admittance: integer(2),
                     exponent: integer(0),
                 })
@@ -374,10 +378,392 @@ fn gpu_actual_native_panel_reaches_comparison_publication_and_free_continuation(
     );
     assert_eq!(checked.calls, 2 * ticks);
     assert!(checked.device.is_available());
+    let reuse = checked.device.cost_reading();
+    assert!(reuse.descriptor_reuses > 0);
+    assert!(reuse.opening_uploads_avoided > 0);
+    checked.device.invalidate();
+    assert!(!checked.device.is_available());
     println!(
         "native CUDA conditional cost: states={s} parameters={p} ticks={} host_comparison_ns={host_ns} realized_comparison_ns={realized_ns} explicit_oracle_ns={} reading={:?}",
         2 * ticks,
         checked.oracle_ns,
         checked.device.cost_reading()
     );
+}
+
+// A matched actual native consumer. The diagnostic declaration has all of its
+// C/K/D directions; column scaling never subsamples that native population.
+#[test]
+#[ignore = "requires an NVIDIA GPU and the single native lease"]
+fn gpu_native_residency_scaling_case() {
+    let matches: usize = std::env::var("SCALING_MATCHES")
+        .unwrap_or_else(|_| "1".into())
+        .parse()
+        .unwrap();
+    let words: usize = std::env::var("SCALING_WORDS")
+        .unwrap_or_else(|_| "2".into())
+        .parse()
+        .unwrap();
+    assert!([1, 2].contains(&matches) && [2, 8].contains(&words));
+    let setup_start = Instant::now();
+    let (field, theta, current, recording) = fixture_channels(matches);
+    let receiver = field.receivers()[0].clone();
+    let reference = Reference::new(4, CAMPAIGN_ONE_BUDGET);
+    let resident = reference
+        .mount_with(&field, &current, theta.clone())
+        .unwrap();
+    let mut warm = PhysicalReceiver::from_resident(&field, resident).unwrap();
+    let ticks = warm.declared_contact_steps(&receiver).unwrap();
+    let entrance =
+        DrivenEntrance::found(&field, 1, BoundaryIncidence::declared(vec![0, 1]).unwrap()).unwrap();
+    let target = entrance.admit(&field, &[vec![1, 0]]).unwrap().remove(0);
+    let empty = target.part(0..0).unwrap();
+    let ops = Operands::at_cut(&field, &theta, &current).unwrap();
+    let s = values(&EndChange::rest(&field, &ops)).len();
+    let p: usize = (0..field.contacts().len())
+        .map(|a| {
+            [
+                theta.contact_storage(a),
+                theta.contact_stiffness(a),
+                theta.contact_dissipation(a),
+            ]
+            .iter()
+            .map(|f| f.rows() * f.columns())
+            .sum::<usize>()
+        })
+        .sum();
+    let rows = receiver.aperture * 2 * field.alphabet();
+    let budget = VariationBudget {
+        ratios: (6 * p * s + s + p + 1).max(rows * (2 * p + s)),
+        bits: CAMPAIGN_ONE_BUDGET,
+        column_ticks: (words + 2) * ticks * (p + s),
+    };
+    let wave = MatchedWave::new(
+        integer(2),
+        field.step().clone(),
+        (0..(words + 1) * ticks)
+            .map(|k| rat((k as i64 % 3) + 1, 7))
+            .collect(),
+    )
+    .unwrap();
+    warm.receive_recorded_contact_blind(&empty, &receiver, &wave, 0, Some(recording), Some(budget))
+        .unwrap();
+    warm.declare_finite_contact_error_box(
+        rat(1, 65536),
+        Rat::from_integer(BigInt::one() << 32usize),
+    )
+    .unwrap();
+    let shared_setup_ns = setup_start.elapsed().as_nanos();
+    let start = Instant::now();
+    let mut host =
+        PhysicalReceiver::from_resident(&field, warm.resident().fork().unwrap()).unwrap();
+    let host_fork_ns = start.elapsed().as_nanos();
+    let start = Instant::now();
+    let mut realized =
+        PhysicalReceiver::from_resident(&field, warm.resident().fork().unwrap()).unwrap();
+    let device_fork_ns = start.elapsed().as_nanos();
+    let start = Instant::now();
+    let card = Card::open(0).unwrap();
+    let card_open_ns = start.elapsed().as_nanos();
+    let mut device = NativeConditionalColumns::new(&card);
+    device.measure_cost();
+    let mut host_ns = 0;
+    let mut device_ns = 0;
+    let mut host_first_ns = 0;
+    let mut device_first_ns = 0;
+    let mut final_reading = None;
+    for index in 0..words {
+        let from = (index + 1) * ticks;
+        let observation = || {
+            (index + 1 == words).then(|| ContactObservation {
+                observed: target.clone(),
+                compared: vec![true; receiver.aperture],
+            })
+        };
+        let start = Instant::now();
+        let expected = host
+            .communicate_recorded_contact_continuing(&empty, &receiver, &wave, from, |_| {
+                observation()
+            })
+            .unwrap();
+        let h = start.elapsed().as_nanos();
+        let start = Instant::now();
+        let actual = realized
+            .communicate_recorded_contact_continuing_with_realization(
+                &empty,
+                &receiver,
+                &wave,
+                from,
+                &mut device,
+                |_| observation(),
+            )
+            .unwrap();
+        let d = start.elapsed().as_nanos();
+        host_ns += h;
+        device_ns += d;
+        if index == 0 {
+            host_first_ns = h;
+            device_first_ns = d;
+        }
+        assert!(expected.closes() && actual.closes());
+        assert_eq!(actual.carry, expected.carry);
+        assert_eq!(actual.recording, expected.recording);
+        assert_eq!(actual.boundary, expected.boundary);
+        assert_eq!(actual.station_response, expected.station_response);
+        assert_eq!(actual.station_features, expected.station_features);
+        assert_eq!(realized.constitution(), host.constitution());
+        let hj = host.resident().held_contact_variation().unwrap();
+        let dj = realized.resident().held_contact_variation().unwrap();
+        assert_eq!(dj.columns(), hj.columns());
+        assert_eq!(dj.column_radii(), hj.column_radii());
+        if index + 1 == words {
+            let hc = expected.held_comparison.as_ref().unwrap().as_ref().unwrap();
+            let dc = actual.held_comparison.as_ref().unwrap().as_ref().unwrap();
+            assert_eq!(dc.total, hc.total);
+            assert_eq!(dc.carried, hc.carried);
+            assert_eq!(dc.within_word, hc.within_word);
+            assert_eq!(dc.total_radius, hc.total_radius);
+            assert!(expected.held_publication.as_ref().unwrap().is_some());
+            assert!(actual.held_publication.as_ref().unwrap().is_some());
+            final_reading = Some(actual);
+        }
+        println!(
+            "scaling unit matches={matches} columns={p} word={} ticks={ticks} host_ns={h} device_ns={d}",
+            index + 1
+        );
+    }
+    // The subsequent free continuation is the same actual native control in both
+    // arms; its cost is a separate interval and is never hidden in timed totals.
+    let start = Instant::now();
+    let expected = host
+        .communicate_recorded_contact_region_free(&empty, &receiver, |_| Ok(None))
+        .unwrap();
+    let host_free_ns = start.elapsed().as_nanos();
+    let start = Instant::now();
+    let actual = realized
+        .communicate_recorded_contact_region_free_with_realization(
+            &empty,
+            &receiver,
+            &mut device,
+            |_| Ok(None),
+        )
+        .unwrap();
+    let device_free_ns = start.elapsed().as_nanos();
+    assert!(expected.closes() && actual.closes());
+    assert_eq!(actual.carry, expected.carry);
+    assert_eq!(actual.recording, expected.recording);
+    assert_eq!(actual.boundary, expected.boundary);
+    assert_eq!(actual.station_response, expected.station_response);
+    assert_eq!(realized.constitution(), host.constitution());
+    assert_eq!(
+        realized
+            .resident()
+            .held_contact_variation()
+            .unwrap()
+            .columns(),
+        host.resident().held_contact_variation().unwrap().columns()
+    );
+    assert_eq!(
+        realized
+            .resident()
+            .held_contact_variation()
+            .unwrap()
+            .column_radii(),
+        host.resident()
+            .held_contact_variation()
+            .unwrap()
+            .column_radii()
+    );
+    assert!(device.is_available());
+    // Capture execution memory before constructing the exterior evidence text.
+    if let Ok(path) = std::env::var("SCALING_PROCESS_READ") {
+        let status = std::fs::read_to_string("/proc/self/status").unwrap();
+        let selected = status
+            .lines()
+            .filter(|line| line.starts_with("VmHWM:") || line.starts_with("VmRSS:"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        std::fs::write(path, selected + "\n").unwrap();
+    }
+    if let Ok(path) = std::env::var("SCALING_EVIDENCE") {
+        let final_word = final_reading.unwrap();
+        std::fs::write(path,format!("material={:?}\nfinal_carry={:?}\nfinal_recording={:?}\nfinal_response={:?}\nfinal_comparison={:?}\nfree_carry={:?}\nfree_recording={:?}\nfree_J={:?}\nfree_E={:?}\nfree_response={:?}\n",
+            realized.constitution(),final_word.carry,final_word.recording,final_word.station_response,final_word.held_comparison,
+            actual.carry,actual.recording,realized.resident().held_contact_variation().unwrap().columns(),
+            realized.resident().held_contact_variation().unwrap().column_radii(),actual.station_response)).unwrap();
+    }
+    let reading = device.cost_reading();
+    println!(
+        "SCALING matches={matches} states={s} columns={p} words={words} ticks={} shared_setup_ns={shared_setup_ns} host_fork_ns={host_fork_ns} device_fork_ns={device_fork_ns} card_open_ns={card_open_ns} host_consumer_ns={host_ns} device_consumer_ns={device_ns} host_first_ns={host_first_ns} device_first_ns={device_first_ns} host_free_ns={host_free_ns} device_free_ns={device_free_ns} cost={reading:?}",
+        words * ticks
+    );
+}
+
+// Native source ingress changes the admitted present columns before the next
+// pressure tick. A stamp match alone must never skip that actual refresh.
+#[test]
+#[ignore = "requires an NVIDIA GPU and the single native lease"]
+fn gpu_native_source_ingress_refreshes_the_changed_actual_panel() {
+    let card = Card::open(0).unwrap();
+    let (field, theta, current, recording) = fixture();
+    let receiver = field.receivers()[0].clone();
+    let reference = Reference::new(4, CAMPAIGN_ONE_BUDGET);
+    let resident = reference
+        .mount_with(&field, &current, theta.clone())
+        .unwrap();
+    let mut host = PhysicalReceiver::from_resident(&field, resident).unwrap();
+    let ticks = host.declared_contact_steps(&receiver).unwrap();
+    let entrance =
+        DrivenEntrance::found(&field, 1, BoundaryIncidence::declared(vec![0, 1]).unwrap()).unwrap();
+    let target = entrance.admit(&field, &[vec![1, 0]]).unwrap().remove(0);
+    let empty = target.part(0..0).unwrap();
+    let ops = Operands::at_cut(&field, &theta, &current).unwrap();
+    let s = values(&EndChange::rest(&field, &ops)).len();
+    let p: usize = (0..field.contacts().len())
+        .map(|a| {
+            [
+                theta.contact_storage(a),
+                theta.contact_stiffness(a),
+                theta.contact_dissipation(a),
+            ]
+            .iter()
+            .map(|f| f.rows() * f.columns())
+            .sum::<usize>()
+        })
+        .sum();
+    let rows = receiver.aperture * 2 * field.alphabet();
+    let budget = VariationBudget {
+        ratios: (6 * p * s + s + p + 1).max(rows * (2 * p + s)),
+        bits: CAMPAIGN_ONE_BUDGET,
+        column_ticks: 4 * ticks * (p + s),
+    };
+    let wave = MatchedWave::new(
+        integer(2),
+        field.step().clone(),
+        (0..4 * ticks).map(|k| rat((k as i64 % 3) + 1, 7)).collect(),
+    )
+    .unwrap();
+    host.receive_recorded_contact_blind(&empty, &receiver, &wave, 0, Some(recording), Some(budget))
+        .unwrap();
+    assert!(
+        host.resident()
+            .held_contact_variation()
+            .unwrap()
+            .columns()
+            .iter()
+            .flat_map(values)
+            .any(|x| !x.is_zero()),
+        "the supplied warm Word carries actual nonzero J"
+    );
+    // A predeclared diagnostic radius-only domain, not a derived capacity or
+    // accuracy guarantee. The finite policy and every realized radius are checked.
+    host.declare_finite_contact_error_box(
+        rat(1, 65536),
+        Rat::from_integer(BigInt::one() << 32usize),
+    )
+    .unwrap();
+    assert!(
+        host.resident()
+            .held_contact_variation()
+            .unwrap()
+            .column_radii()
+            .iter()
+            .flatten()
+            .any(|x| x.is_positive()),
+        "the native installation carries nonzero E"
+    );
+
+    let mut realized =
+        PhysicalReceiver::from_resident(&field, host.resident().fork().unwrap()).unwrap();
+    let mut device = NativeConditionalColumns::new(&card);
+    device.measure_cost();
+    let mut checked = CheckedNative {
+        device,
+        calls: 0,
+        oracle_ns: 0,
+    };
+    let expected = host
+        .receive_recorded_contact_continuing_blind(&empty, &receiver, &wave, ticks)
+        .unwrap();
+    let actual = realized
+        .receive_recorded_contact_continuing_blind_with_realization(
+            &empty,
+            &receiver,
+            &wave,
+            ticks,
+            &mut checked,
+        )
+        .unwrap();
+    assert!(expected.closes() && actual.closes());
+    assert_eq!(actual.carry, expected.carry);
+    let before = realized
+        .resident()
+        .held_contact_variation()
+        .unwrap()
+        .columns();
+    let h = host.ingest_recorded_contact_source(None, &target).unwrap();
+    let d = realized
+        .ingest_recorded_contact_source(None, &target)
+        .unwrap();
+    assert!(h.opening.source.closes() && d.opening.source.closes());
+    assert_eq!(h.opening.canonical, d.opening.canonical);
+    assert_eq!(h.opening.recording, d.opening.recording);
+    assert_eq!(
+        realized
+            .resident()
+            .held_contact_variation()
+            .unwrap()
+            .columns(),
+        host.resident().held_contact_variation().unwrap().columns()
+    );
+    assert_ne!(
+        before,
+        realized
+            .resident()
+            .held_contact_variation()
+            .unwrap()
+            .columns(),
+        "native source ingress changes the admitted panel"
+    );
+    let expected = host
+        .receive_recorded_contact_continuing_blind(&empty, &receiver, &wave, 2 * ticks)
+        .unwrap();
+    let actual = realized
+        .receive_recorded_contact_continuing_blind_with_realization(
+            &empty,
+            &receiver,
+            &wave,
+            2 * ticks,
+            &mut checked,
+        )
+        .unwrap();
+    assert!(expected.closes() && actual.closes());
+    assert_eq!(actual.carry, expected.carry);
+    assert_eq!(actual.recording, expected.recording);
+    assert_eq!(
+        realized
+            .resident()
+            .held_contact_variation()
+            .unwrap()
+            .columns(),
+        host.resident().held_contact_variation().unwrap().columns()
+    );
+    assert_eq!(
+        realized
+            .resident()
+            .held_contact_variation()
+            .unwrap()
+            .column_radii(),
+        host.resident()
+            .held_contact_variation()
+            .unwrap()
+            .column_radii()
+    );
+    let cost = checked.device.cost_reading();
+    assert!(
+        cost.device.opening_refreshes > 0,
+        "the actual changed native input is refreshed instead of silently reusing an equal operator stamp"
+    );
+    assert!(checked.device.is_available());
+    println!("native source ingress refresh: {cost:?}");
 }

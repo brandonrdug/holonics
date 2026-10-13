@@ -1,0 +1,46 @@
+{
+  "residency-validation-v1": {
+    "CONFIG.json": "4bbe46b1c465ce9f0f908c4d5367d927b0b30e191ec867141a317124b22c9bdd",
+    "run.py": "2af6c4d24117d4d167fe1a3be69ca58835fa69b7002964f95c012bb77becbbdf",
+    "check.log": "731ad61ad2c8d89f0324372ed50c604beec784d1eeca5d0f7cc58b5b193fffc0",
+    "RESULT.json": "8986eb786b64182f7bbd20bd236c22a976d136d752e67eada024ee05342f207c"
+  },
+  "residency-scaling-v1": {
+    "CONFIG.json": "39a0877cea538d16e0a9c21713cedecc80cc2cd0d1d93dca74f86bf69b6bdb04",
+    "run.py": "6d4a4f95a8c76ff76986d958fbf256365682ee798cb91828502c201b5eaafeb5",
+    "RESULT.json": "d7a0338a7630df02399b7da2d5d9a62547e87ce698d74f53c15c68e7d5f169e7"
+  },
+  "residency-scaling-v2": {
+    "CONFIG.json": "098d1fdbf3fcc3edaa5691e1949199f86a34dff2996037f5d0f9e2b2481637b1",
+    "run.py": "df6c6602fdba5f9a59d9daab98bce7db64b0a08322a4babd903f363f90079cc2",
+    "RESULT.json": "8ca4c7cbb0e574cd6830db464dcf48d58f4a900baa750ff832407f15c7678a3f"
+  },
+  "residency-final-v1": {
+    "CONFIG.json": "08ab881ca04952f13e892c381b09770f5a92ccefaa9ad7a774896ebf2628666f",
+    "run.py": "c1fc8361795716acfb7fd07a296b38460bcac60c7bac88498c8cce3ddf220375",
+    "check.log": "5090654646d6674b1812b6479d39b70601e4fadcd6ec8553f702b42c927a5567",
+    "RESULT.json": "d93d5327b82e3d3c07fc581d52fa1d205ddc5dd80a323106adff9dc6478bb798"
+  },
+  "residency-final-v2": {
+    "CONFIG.json": "d3c56ba868daa74b6763a169abac76a803f1d4bfe64338c4a2a50d6cc5bcf5a3",
+    "run.py": "d87ab086a9936fbc88b742c33d72bb2c95b98855d1d886883b2066046f37c5f6",
+    "check.log": "dfb5eb4e2e213155b00844b7509ce01ad0c59665cc3e8ba23b3cd962fe5a422e",
+    "RESULT.json": "8d327376d8c03fba6e48085a105577319e5ba625d1bd246d93437d6abff959df"
+  },
+  "residency-joined-v1": {
+    "CONFIG.json": "4410a841844dfba0db58be990afd9c72f1468600dd477d51cd939b820de680d4",
+    "RESULT.json": "63cc965f8726f271c6e1857ca2df8bc054c5ea8cf2372419c2e03de5e460e4c3",
+    "run.py": "41560eb0c4e8941cfe1a567652c7e8ba460bc2011a671989ea17f0c0222425d4",
+    "check.log": "b377db380aeac715ac40b94b4babcab4524cac3152d1b270c4a72aeaf4657a31"
+  },
+  "residency-release-calibration-v1": {
+    "CONFIG.json": "ff8da0e46dee9e2b37eea05198356cf880429aa07a288c446d1eb8cb90a573c3",
+    "RESULT.json": "335d58e5bd6e19718bd3f2c737ad772a892427dde04104d50920463f18b1e989",
+    "run.py": "10d56bed066b5d85df4ef2eae015d13873f468fd64d567e7e93f30cd3ffa7e0c"
+  },
+  "residency-release-scaling-v1": {
+    "CONFIG.json": "e3d1e6e7c5cca05f103288a7c0da88556214221b1c074f3660eb66d3f7fee185",
+    "RESULT.json": "e8c45b49c13a638bb52701751260b12bc8170f963dc57a92b3b48d4080c4ec3e",
+    "run.py": "96d60370f99faa3d62e34a642b3925b5e4194aaa1b62096301ee33d7d05e3407"
+  }
+}

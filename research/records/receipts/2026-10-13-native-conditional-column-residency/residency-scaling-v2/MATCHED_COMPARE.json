@@ -1,0 +1,507 @@
+{
+  "base": "ada9382099acb23b99d14fb34af9fccec8c10674",
+  "grid_wall_ns": 91262420979,
+  "projection_upper_ns": 216820000000,
+  "deadline_ms": 240000,
+  "mixed_cgroup_peak_bytes": 1292587008,
+  "builds": [
+    {
+      "arm": "prior",
+      "wall_ns": 4145077393,
+      "maxrss_KiB": 1001412,
+      "exit": 0,
+      "log_sha256": "eeef67525ef9ac75d375a84f41e5f341f7e027af1f37f45011fb7b2d8c3e9d9d"
+    },
+    {
+      "arm": "candidate",
+      "wall_ns": 3429032857,
+      "maxrss_KiB": 1002760,
+      "exit": 0,
+      "log_sha256": "615703029b0780a2ebb2f41971bff1c39f6b2dbfc4165f3cd17218a7e7860659"
+    }
+  ],
+  "cases": [
+    {
+      "columns": 24,
+      "states": 74,
+      "words": 2,
+      "ticks": 6,
+      "readings": [
+        {
+          "repeat": 1,
+          "host_at_prior_consumer_ns": 515610602,
+          "prior_cuda_consumer_ns": 578403073,
+          "host_at_candidate_consumer_ns": 533472788,
+          "candidate_cuda_consumer_ns": 551116528,
+          "prior_minus_candidate_cuda_consumer_ns": 27286545,
+          "candidate_host_minus_cuda_consumer_ns": -17643740,
+          "candidate_host_inclusive_ns": 888392488,
+          "candidate_cuda_inclusive_ns": 1024245230,
+          "prior_cuda_inclusive_ns": 1084916256,
+          "candidate_host_minus_cuda_inclusive_ns": -135852742,
+          "all_numerical_endpoint_hash": "d132f025d9bcfb90222b68d5c67ae3c14ef072246042cd5f452c2a6d1edebfa6",
+          "raw_endpoint_hashes": {
+            "prior": "049a263dc93139a42e277428d3e73828ef590d90c3df63b253ff85d03f1c72c8",
+            "candidate": "ca11849908de6425166a1b86ca5af49a9685ad4b1f655cdfa7368a30b7c49cca"
+          },
+          "workspace_fields": {
+            "prior": [
+              [
+                "retained_bits",
+                "125791"
+              ],
+              [
+                "operator_cache_bits_peak",
+                "8332627"
+              ]
+            ],
+            "candidate": [
+              [
+                "retained_bits",
+                "125792"
+              ],
+              [
+                "operator_cache_bits_peak",
+                "9053629"
+              ]
+            ]
+          },
+          "memory": {
+            "prior": {
+              "pre_evidence_process": {
+                "VmHWM": 137707520,
+                "VmRSS": 137707520
+              },
+              "wait4_case_wrapper_and_artifact_peak_bytes": 272236544
+            },
+            "candidate": {
+              "pre_evidence_process": {
+                "VmHWM": 135852032,
+                "VmRSS": 135852032
+              },
+              "wait4_case_wrapper_and_artifact_peak_bytes": 272777216
+            }
+          }
+        },
+        {
+          "repeat": 2,
+          "host_at_prior_consumer_ns": 510572777,
+          "prior_cuda_consumer_ns": 587196291,
+          "host_at_candidate_consumer_ns": 511426941,
+          "candidate_cuda_consumer_ns": 530721465,
+          "prior_minus_candidate_cuda_consumer_ns": 56474826,
+          "candidate_host_minus_cuda_consumer_ns": -19294524,
+          "candidate_host_inclusive_ns": 863409881,
+          "candidate_cuda_inclusive_ns": 985769757,
+          "prior_cuda_inclusive_ns": 1095567475,
+          "candidate_host_minus_cuda_inclusive_ns": -122359876,
+          "all_numerical_endpoint_hash": "d132f025d9bcfb90222b68d5c67ae3c14ef072246042cd5f452c2a6d1edebfa6",
+          "raw_endpoint_hashes": {
+            "prior": "049a263dc93139a42e277428d3e73828ef590d90c3df63b253ff85d03f1c72c8",
+            "candidate": "ca11849908de6425166a1b86ca5af49a9685ad4b1f655cdfa7368a30b7c49cca"
+          },
+          "workspace_fields": {
+            "prior": [
+              [
+                "retained_bits",
+                "125791"
+              ],
+              [
+                "operator_cache_bits_peak",
+                "8332627"
+              ]
+            ],
+            "candidate": [
+              [
+                "retained_bits",
+                "125792"
+              ],
+              [
+                "operator_cache_bits_peak",
+                "9053629"
+              ]
+            ]
+          },
+          "memory": {
+            "prior": {
+              "pre_evidence_process": {
+                "VmHWM": 135581696,
+                "VmRSS": 135581696
+              },
+              "wait4_case_wrapper_and_artifact_peak_bytes": 272236544
+            },
+            "candidate": {
+              "pre_evidence_process": {
+                "VmHWM": 137965568,
+                "VmRSS": 137965568
+              },
+              "wait4_case_wrapper_and_artifact_peak_bytes": 272777216
+            }
+          }
+        }
+      ]
+    },
+    {
+      "columns": 24,
+      "states": 74,
+      "words": 8,
+      "ticks": 24,
+      "readings": [
+        {
+          "repeat": 1,
+          "host_at_prior_consumer_ns": 1917031628,
+          "prior_cuda_consumer_ns": 2116095404,
+          "host_at_candidate_consumer_ns": 1963878398,
+          "candidate_cuda_consumer_ns": 1991251528,
+          "prior_minus_candidate_cuda_consumer_ns": 124843876,
+          "candidate_host_minus_cuda_consumer_ns": -27373130,
+          "candidate_host_inclusive_ns": 2330944755,
+          "candidate_cuda_inclusive_ns": 2463407818,
+          "prior_cuda_inclusive_ns": 2612024910,
+          "candidate_host_minus_cuda_inclusive_ns": -132463063,
+          "all_numerical_endpoint_hash": "b49e79319cb05203c188097e7c6b5891b19c71446011215631938cbb1a62b0d1",
+          "raw_endpoint_hashes": {
+            "prior": "9deaf4391f3edeabdfa077297de84aa1752178e13b99b75da88b5371f80014c1",
+            "candidate": "1de0bca93d83a0a7fc5df34006d22e80e4b42ed027ebd6716b36b0961bd50a47"
+          },
+          "workspace_fields": {
+            "prior": [
+              [
+                "retained_bits",
+                "127292"
+              ],
+              [
+                "operator_cache_bits_peak",
+                "8339740"
+              ]
+            ],
+            "candidate": [
+              [
+                "retained_bits",
+                "127293"
+              ],
+              [
+                "operator_cache_bits_peak",
+                "9059368"
+              ]
+            ]
+          },
+          "memory": {
+            "prior": {
+              "pre_evidence_process": {
+                "VmHWM": 137703424,
+                "VmRSS": 137703424
+              },
+              "wait4_case_wrapper_and_artifact_peak_bytes": 272236544
+            },
+            "candidate": {
+              "pre_evidence_process": {
+                "VmHWM": 137928704,
+                "VmRSS": 137928704
+              },
+              "wait4_case_wrapper_and_artifact_peak_bytes": 272777216
+            }
+          }
+        },
+        {
+          "repeat": 2,
+          "host_at_prior_consumer_ns": 1922735031,
+          "prior_cuda_consumer_ns": 2185457146,
+          "host_at_candidate_consumer_ns": 1944322077,
+          "candidate_cuda_consumer_ns": 1956631247,
+          "prior_minus_candidate_cuda_consumer_ns": 228825899,
+          "candidate_host_minus_cuda_consumer_ns": -12309170,
+          "candidate_host_inclusive_ns": 2308851644,
+          "candidate_cuda_inclusive_ns": 2423202669,
+          "prior_cuda_inclusive_ns": 2683835338,
+          "candidate_host_minus_cuda_inclusive_ns": -114351025,
+          "all_numerical_endpoint_hash": "b49e79319cb05203c188097e7c6b5891b19c71446011215631938cbb1a62b0d1",
+          "raw_endpoint_hashes": {
+            "prior": "9deaf4391f3edeabdfa077297de84aa1752178e13b99b75da88b5371f80014c1",
+            "candidate": "1de0bca93d83a0a7fc5df34006d22e80e4b42ed027ebd6716b36b0961bd50a47"
+          },
+          "workspace_fields": {
+            "prior": [
+              [
+                "retained_bits",
+                "127292"
+              ],
+              [
+                "operator_cache_bits_peak",
+                "8339740"
+              ]
+            ],
+            "candidate": [
+              [
+                "retained_bits",
+                "127293"
+              ],
+              [
+                "operator_cache_bits_peak",
+                "9059368"
+              ]
+            ]
+          },
+          "memory": {
+            "prior": {
+              "pre_evidence_process": {
+                "VmHWM": 135761920,
+                "VmRSS": 135761920
+              },
+              "wait4_case_wrapper_and_artifact_peak_bytes": 272236544
+            },
+            "candidate": {
+              "pre_evidence_process": {
+                "VmHWM": 138104832,
+                "VmRSS": 138104832
+              },
+              "wait4_case_wrapper_and_artifact_peak_bytes": 272777216
+            }
+          }
+        }
+      ]
+    },
+    {
+      "columns": 96,
+      "states": 82,
+      "words": 2,
+      "ticks": 6,
+      "readings": [
+        {
+          "repeat": 1,
+          "host_at_prior_consumer_ns": 1127675386,
+          "prior_cuda_consumer_ns": 1271178543,
+          "host_at_candidate_consumer_ns": 1134698689,
+          "candidate_cuda_consumer_ns": 1106755281,
+          "prior_minus_candidate_cuda_consumer_ns": 164423262,
+          "candidate_host_minus_cuda_consumer_ns": 27943408,
+          "candidate_host_inclusive_ns": 1941131653,
+          "candidate_cuda_inclusive_ns": 1999437454,
+          "prior_cuda_inclusive_ns": 2246890337,
+          "candidate_host_minus_cuda_inclusive_ns": -58305801,
+          "all_numerical_endpoint_hash": "c932454de15ac10a2538cf1bae78da96e3e1cef25534e80462a96e3b0057989d",
+          "raw_endpoint_hashes": {
+            "prior": "68905c8d810eec699205cafb648ebad6ff10374f2ae4b5de71ef40d292c86059",
+            "candidate": "7b5d5ad6906fb404ebe1abce5fb4357f3dd92e1105809cf635072b9f073bc0e8"
+          },
+          "workspace_fields": {
+            "prior": [
+              [
+                "retained_bits",
+                "560624"
+              ],
+              [
+                "operator_cache_bits_peak",
+                "34686924"
+              ]
+            ],
+            "candidate": [
+              [
+                "retained_bits",
+                "560624"
+              ],
+              [
+                "operator_cache_bits_peak",
+                "37881224"
+              ]
+            ]
+          },
+          "memory": {
+            "prior": {
+              "pre_evidence_process": {
+                "VmHWM": 157863936,
+                "VmRSS": 157863936
+              },
+              "wait4_case_wrapper_and_artifact_peak_bytes": 272236544
+            },
+            "candidate": {
+              "pre_evidence_process": {
+                "VmHWM": 159223808,
+                "VmRSS": 159223808
+              },
+              "wait4_case_wrapper_and_artifact_peak_bytes": 272777216
+            }
+          }
+        },
+        {
+          "repeat": 2,
+          "host_at_prior_consumer_ns": 1153968546,
+          "prior_cuda_consumer_ns": 1275568045,
+          "host_at_candidate_consumer_ns": 1136826094,
+          "candidate_cuda_consumer_ns": 1117419061,
+          "prior_minus_candidate_cuda_consumer_ns": 158148984,
+          "candidate_host_minus_cuda_consumer_ns": 19407033,
+          "candidate_host_inclusive_ns": 1945227715,
+          "candidate_cuda_inclusive_ns": 2023415558,
+          "prior_cuda_inclusive_ns": 2247534145,
+          "candidate_host_minus_cuda_inclusive_ns": -78187843,
+          "all_numerical_endpoint_hash": "c932454de15ac10a2538cf1bae78da96e3e1cef25534e80462a96e3b0057989d",
+          "raw_endpoint_hashes": {
+            "prior": "68905c8d810eec699205cafb648ebad6ff10374f2ae4b5de71ef40d292c86059",
+            "candidate": "7b5d5ad6906fb404ebe1abce5fb4357f3dd92e1105809cf635072b9f073bc0e8"
+          },
+          "workspace_fields": {
+            "prior": [
+              [
+                "retained_bits",
+                "560624"
+              ],
+              [
+                "operator_cache_bits_peak",
+                "34686924"
+              ]
+            ],
+            "candidate": [
+              [
+                "retained_bits",
+                "560624"
+              ],
+              [
+                "operator_cache_bits_peak",
+                "37881224"
+              ]
+            ]
+          },
+          "memory": {
+            "prior": {
+              "pre_evidence_process": {
+                "VmHWM": 155889664,
+                "VmRSS": 155889664
+              },
+              "wait4_case_wrapper_and_artifact_peak_bytes": 272236544
+            },
+            "candidate": {
+              "pre_evidence_process": {
+                "VmHWM": 157392896,
+                "VmRSS": 157392896
+              },
+              "wait4_case_wrapper_and_artifact_peak_bytes": 272777216
+            }
+          }
+        }
+      ]
+    },
+    {
+      "columns": 96,
+      "states": 82,
+      "words": 8,
+      "ticks": 24,
+      "readings": [
+        {
+          "repeat": 1,
+          "host_at_prior_consumer_ns": 4221722825,
+          "prior_cuda_consumer_ns": 4757707033,
+          "host_at_candidate_consumer_ns": 4246942291,
+          "candidate_cuda_consumer_ns": 4017572549,
+          "prior_minus_candidate_cuda_consumer_ns": 740134484,
+          "candidate_host_minus_cuda_consumer_ns": 229369742,
+          "candidate_host_inclusive_ns": 5056521197,
+          "candidate_cuda_inclusive_ns": 4891979018,
+          "prior_cuda_inclusive_ns": 5733487688,
+          "candidate_host_minus_cuda_inclusive_ns": 164542179,
+          "all_numerical_endpoint_hash": "ad60b11f0eb33e4a5d5c15465e3d8f8d9ab45f7bee305c71ee2b8704167f5536",
+          "raw_endpoint_hashes": {
+            "prior": "0a783458407ed513d146532d5403cdd3039e608abe43c7c25457925df9a1c8fa",
+            "candidate": "8107e12cac88fd7574b3f1dc9276e09b5931265f168257bfe12d664236bfa4aa"
+          },
+          "workspace_fields": {
+            "prior": [
+              [
+                "retained_bits",
+                "564129"
+              ],
+              [
+                "operator_cache_bits_peak",
+                "34704374"
+              ]
+            ],
+            "candidate": [
+              [
+                "retained_bits",
+                "564129"
+              ],
+              [
+                "operator_cache_bits_peak",
+                "37895391"
+              ]
+            ]
+          },
+          "memory": {
+            "prior": {
+              "pre_evidence_process": {
+                "VmHWM": 157937664,
+                "VmRSS": 157937664
+              },
+              "wait4_case_wrapper_and_artifact_peak_bytes": 272236544
+            },
+            "candidate": {
+              "pre_evidence_process": {
+                "VmHWM": 157765632,
+                "VmRSS": 157765632
+              },
+              "wait4_case_wrapper_and_artifact_peak_bytes": 272777216
+            }
+          }
+        },
+        {
+          "repeat": 2,
+          "host_at_prior_consumer_ns": 4169031147,
+          "prior_cuda_consumer_ns": 4740253698,
+          "host_at_candidate_consumer_ns": 4262837388,
+          "candidate_cuda_consumer_ns": 4066002684,
+          "prior_minus_candidate_cuda_consumer_ns": 674251014,
+          "candidate_host_minus_cuda_consumer_ns": 196834704,
+          "candidate_host_inclusive_ns": 5065882922,
+          "candidate_cuda_inclusive_ns": 4951403565,
+          "prior_cuda_inclusive_ns": 5710515662,
+          "candidate_host_minus_cuda_inclusive_ns": 114479357,
+          "all_numerical_endpoint_hash": "ad60b11f0eb33e4a5d5c15465e3d8f8d9ab45f7bee305c71ee2b8704167f5536",
+          "raw_endpoint_hashes": {
+            "prior": "0a783458407ed513d146532d5403cdd3039e608abe43c7c25457925df9a1c8fa",
+            "candidate": "8107e12cac88fd7574b3f1dc9276e09b5931265f168257bfe12d664236bfa4aa"
+          },
+          "workspace_fields": {
+            "prior": [
+              [
+                "retained_bits",
+                "564129"
+              ],
+              [
+                "operator_cache_bits_peak",
+                "34704374"
+              ]
+            ],
+            "candidate": [
+              [
+                "retained_bits",
+                "564129"
+              ],
+              [
+                "operator_cache_bits_peak",
+                "37895391"
+              ]
+            ]
+          },
+          "memory": {
+            "prior": {
+              "pre_evidence_process": {
+                "VmHWM": 156270592,
+                "VmRSS": 156270592
+              },
+              "wait4_case_wrapper_and_artifact_peak_bytes": 272236544
+            },
+            "candidate": {
+              "pre_evidence_process": {
+                "VmHWM": 157810688,
+                "VmRSS": 157810688
+              },
+              "wait4_case_wrapper_and_artifact_peak_bytes": 272777216
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "comparison_rule": "same native host law, complete population, full public entry through Resident acknowledgement; normalize ONLY backend retained_bits/operator_cache_bits_peak in evidence, keep raw hashes; workspace readings remain separate",
+  "units": "exact integer ns and bytes, paired differences"
+}

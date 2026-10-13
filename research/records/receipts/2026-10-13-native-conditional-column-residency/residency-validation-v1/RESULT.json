@@ -1,0 +1,37 @@
+{
+  "base": "ada9382099acb23b99d14fb34af9fccec8c10674",
+  "purpose": "direct native mesh/count normalization, exact contemporary descriptor/current-panel equality reuse, same native authority/runtime and late acknowledgement guards; focused parity and expanded actual native calibration",
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 180000,
+  "projection_upper_ns": 180000000000,
+  "projection_basis": "prior affected build and controls under127777195969ns total combined gate; focused11 numerical controls plus initial expanded actualP96/24tick calibration under initial180s; priorcompilerpeak4155420672B, device dense upper2266492B, reserve8GiB",
+  "target": "$WORKSPACE/.local/athena-continuation-01a130a8/contact-coordinates-v2/target",
+  "env": {
+    "SCALING_MATCHES": "2",
+    "SCALING_WORDS": "8",
+    "SCALING_EVIDENCE": "$WORKSPACE/.local/athena-cuda-01a12df7/residency-validation-v1/endpoint.txt"
+  },
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics-cuda",
+      "--lib",
+      "hnn::conditional_columns",
+      "--",
+      "--include-ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ],
+  "exit": 0,
+  "wall_ns": 40527874366,
+  "source_unchanged": true,
+  "peak_bytes": 3563905024,
+  "children_maxrss_KiB": 2998112,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "731ad61ad2c8d89f0324372ed50c604beec784d1eeca5d0f7cc58b5b193fffc0"
+}

@@ -1,0 +1,9 @@
+
+running 1 test
+test hnn::conditional_columns::native_tests::gpu_native_residency_scaling_case ... scaling unit matches=2 columns=96 word=1 ticks=3 host_ns=541540162 device_ns=603926001
+scaling unit matches=2 columns=96 word=2 ticks=3 host_ns=612428384 device_ns=671642044
+SCALING matches=2 states=82 columns=96 words=2 ticks=6 shared_setup_ns=269143354 host_fork_ns=1602430 device_fork_ns=1499618 card_open_ns=90365157 host_consumer_ns=1153968546 device_consumer_ns=1275568045 host_first_ns=541540162 device_first_ns=603926001 host_free_ns=522345937 device_free_ns=610957971 cost=NativeColumnCostReading { calls: 9, total_ns: 561242619, scale_and_decode_ns: 306577806, operator_remounts: 2, resident_bytes_peak: 1580000, kernel_workspace_bytes_bound: 952320, scaled_copy_bits_peak: 225088, device: ColumnCostReading { mount_ns: 66298587, mount_upload_bytes: 1585592, forcing_prepare_ns: 51908280, opening_prepare_ns: 55737249, opening_upload_ns: 1578076, forcing_upload_ns: 2204137, kernel_phase_ns: 914304, status_read_ns: 279835, panel_read_ns: 460360, forcing_upload_bytes: 5667876, opening_upload_bytes: 881664, readback_bytes: 1133604, advances: 9, panel_reads: 9, opening_refreshes: 7 } }
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 55 filtered out; finished in 4.01s
+

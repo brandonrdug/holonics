@@ -1,0 +1,31 @@
+{
+  "arm": "candidate",
+  "matches": 2,
+  "words": 8,
+  "repeat": 1,
+  "exit": 0,
+  "wall_ns": 9807592237,
+  "readings": {
+    "matches": 2,
+    "states": 82,
+    "columns": 96,
+    "words": 8,
+    "ticks": 24,
+    "shared_setup_ns": 267929022,
+    "host_fork_ns": 1916980,
+    "device_fork_ns": 1588325,
+    "card_open_ns": 84335776,
+    "host_consumer_ns": 4246942291,
+    "device_consumer_ns": 4017572549,
+    "host_first_ns": 513369590,
+    "device_first_ns": 533857860,
+    "host_free_ns": 539732904,
+    "device_free_ns": 520553346
+  },
+  "cost_text": "SCALING matches=2 states=82 columns=96 words=8 ticks=24 shared_setup_ns=267929022 host_fork_ns=1916980 device_fork_ns=1588325 card_open_ns=84335776 host_consumer_ns=4246942291 device_consumer_ns=4017572549 host_first_ns=513369590 device_first_ns=533857860 host_free_ns=539732904 device_free_ns=520553346 cost=NativeColumnCostReading { calls: 27, total_ns: 706282594, scale_and_decode_ns: 549346173, operator_remounts: 2, descriptor_reuses: 26, opening_uploads_avoided: 25, resident_bytes_peak: 1580000, kernel_workspace_bytes_bound: 952320, scaled_copy_bits_peak: 20210, descriptor_staging_bits_peak: 692348, device: ColumnCostReading { mount_ns: 59064300, mount_upload_bytes: 1585592, forcing_prepare_ns: 63814939, opening_prepare_ns: 0, opening_upload_ns: 0, forcing_upload_ns: 6852600, kernel_phase_ns: 3233123, status_read_ns: 834032, panel_read_ns: 1367238, forcing_upload_bytes: 17003628, opening_upload_bytes: 0, readback_bytes: 3400812, advances: 27, panel_reads: 27, opening_refreshes: 0 } }",
+  "executable_sha256": "be1bc63365ad5507c33e21a5d9a426d0641e69c96f4976f5f91f575123592081",
+  "log_sha256": "22ec7f2c8ff8139b418396db3f08b54e8f0401e51022a0d61bfe82391ca3974b",
+  "maxrss_KiB": 266384,
+  "process_read": "VmHWM:\t  154068 kB\nVmRSS:\t  154068 kB\n",
+  "endpoint_sha256": "8107e12cac88fd7574b3f1dc9276e09b5931265f168257bfe12d664236bfa4aa"
+}

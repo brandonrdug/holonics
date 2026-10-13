@@ -1,0 +1,171 @@
+stage ["cargo", "test", "--offline", "-p", "holonics-cuda", "--lib", "hnn::conditional_columns", "--", "--include-ignored", "--nocapture", "--test-threads=1"]
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7346:14
+     |
+7346 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8070:51
+     |
+8070 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8181:47
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8181:57
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `prior_reading`
+    --> crates/holonics/src/hnn/constitution.rs:8211:33
+     |
+8211 | ...                   prior_reading,
+     |                       ^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prior_reading`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:570:9
+    |
+570 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:606:38
+    |
+606 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4253:5
+     |
+4253 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4265:1
+     |
+4265 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `anchor_differential_joined` is never used
+    --> crates/holonics/src/hnn/port.rs:2144:19
+     |
+2029 | impl<'c> Word<'c> {
+     | ----------------- method in this implementation
+...
+2144 |     pub(crate) fn anchor_differential_joined(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `seeds` is never used
+    --> crates/holonics/src/hnn/receiving.rs:1891:19
+     |
+1595 | impl SourceObserverView {
+     | ----------------------- method in this implementation
+...
+1891 |     pub(crate) fn seeds(
+     |                   ^^^^^
+
+warning: method `opens` is never used
+    --> crates/holonics/src/hnn/reference.rs:1170:19
+     |
+1117 | impl Resident {
+     | ------------- method in this implementation
+...
+1170 |     pub(crate) fn opens(&self) -> Opens {
+     |                   ^^^^^
+
+warning: function `compose_raw` is never used
+    --> crates/holonics/src/hnn/reference.rs:4732:15
+     |
+4732 | pub(crate) fn compose_raw(
+     |               ^^^^^^^^^^^
+
+warning: methods `run_live`, `run_recorded_live`, `run_recorded_free_live`, `run_live_with`, and `run_live_with_observer_work` are never used
+    --> crates/holonics/src/hnn/word/variation.rs:965:19
+     |
+ 363 | impl HeldContactVariation {
+     | ------------------------- methods in this implementation
+...
+ 965 |     pub(crate) fn run_live(
+     |                   ^^^^^^^^
+...
+ 980 |     pub(crate) fn run_recorded_live(
+     |                   ^^^^^^^^^^^^^^^^^
+...
+1005 |     pub(crate) fn run_recorded_free_live(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^
+...
+1093 |     pub(crate) fn run_live_with(
+     |                   ^^^^^^^^^^^^^
+...
+1117 |     pub(crate) fn run_live_with_observer_work(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `run_with_station_response` and `run_recorded_with_station_response` are never used
+   --> crates/holonics/src/hnn/word/variation/gain.rs:523:19
+    |
+506 | impl HeldContactVariation {
+    | ------------------------- methods in this implementation
+...
+523 |     pub(crate) fn run_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+548 |     pub(crate) fn run_recorded_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated items `from_parts`, `numerators`, and `denominator` are never used
+  --> crates/holonics/src/ratio/linear/vector.rs:45:19
+   |
+31 | impl IntegralVector {
+   | ------------------- associated items in this implementation
+...
+45 |     pub(crate) fn from_parts(numerators: Vec<BigInt>, denominator: BigInt) -> Option<Self> {
+   |                   ^^^^^^^^^^
+...
+53 |     pub(crate) fn numerators(&self) -> &[BigInt] {
+   |                   ^^^^^^^^^^
+...
+58 |     pub(crate) fn denominator(&self) -> &BigInt {
+   |                   ^^^^^^^^^^^
+
+   Compiling holonics-cuda v0.1.0 ($WORKSPACE/.local/athena-cuda-01a12df7/residency-final-v1/source/crates/holonics-cuda)
+warning: `holonics` (lib) generated 15 warnings (run `cargo fix --lib -p holonics` to apply 7 suggestions)
+error[E0599]: no method named `closes` found for struct `RecordedSourceIngressReceipt` in the current scope
+   --> crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs:708:15
+    |
+708 |     assert!(h.closes() && d.closes());
+    |               ^^^^^^ method not found in `RecordedSourceIngressReceipt`
+    |
+help: one of the expressions' fields has a method of the same name
+    |
+708 |     assert!(h.opening.source.closes() && d.closes());
+    |               +++++++++++++++
+
+error[E0599]: no method named `closes` found for struct `RecordedSourceIngressReceipt` in the current scope
+   --> crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs:708:29
+    |
+708 |     assert!(h.closes() && d.closes());
+    |                             ^^^^^^ method not found in `RecordedSourceIngressReceipt`
+    |
+help: one of the expressions' fields has a method of the same name
+    |
+708 |     assert!(h.closes() && d.opening.source.closes());
+    |                             +++++++++++++++
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `holonics-cuda` (lib test) due to 2 previous errors
