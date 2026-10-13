@@ -484,6 +484,13 @@ An asymptotic version requires its scale/domain limit. A fixed finite matrix has
 small-time continuum power law by default. Transcendental powers and logarithms specify
 these constraints; an observed decimal slope is a receiver estimate of them.
 
+[source-inspected; conditional operator derivation, October 13] The
+[analytic MHD chart integration](../research/records/2026-10-06_COMPLEX_FLUID_RECEIVERS_RETAIN_HIDDEN_STRETCHING_AND_MOVING_BOUNDARY_WORK.md#october-13-analytic-mhd-charts-as-transport-and-dissipation-owners)
+joins an attributed equilibrium source to scalar-advection intertwining, volume adjoints,
+parallel diffusion and the existing elliptic-period coefficients. Its moving nonlinear
+chart and physical-time constitutive/induction returns remain consuming obligations;
+equilibrium existence supplies no stability or native time-advance acceptance.
+
 [proved-derived; formal-checked] Hodge's existing heat/Green construction retains harmonic
 classes while evolving exact/coexact components. The RH source has an actual, separately
 normalized heat relation:

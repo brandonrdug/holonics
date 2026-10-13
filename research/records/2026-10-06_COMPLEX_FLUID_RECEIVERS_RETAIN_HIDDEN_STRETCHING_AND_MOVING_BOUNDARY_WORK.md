@@ -90,3 +90,76 @@ terminal estimates; moving-domain/Piola, pressure/traction and kinetic-stress at
 their original hypotheses. The concrete NS compiler/return/detector instance remains owed.
 Rust `FluidMedium::tick` exists since October 11; its declared periodic cubical scheme is no
 compiled-forcing instance or full incompressible continuum solver. No validation is repeated.
+
+## October 13 analytic MHD charts as transport and dissipation owners
+
+[external-source; attributed] Opal Issan, Jonathan Citrin, Matt Landreman and Brendan Tracey,
+[Analytic non-axisymmetric 3D MHD equilibria without stellarator symmetry](https://arxiv.org/html/2610.07304v1),
+arXiv:2610.07304v1, October 5, 2026 (CC BY 4.0), supply two equilibrium families. Their
+Eqs. 8–11 give the first field-line chart `Phi(u,v,zeta)` with
+`B = Omega partial_zeta Phi` and signed Jacobian `J = -ab/Omega^3`.
+The second family's displayed flux chart has variable Jacobian; Eqs. 21 and the following
+closed-line integral supply its sheared transport and elliptic period. These are equilibrium
+and coordinate claims, not a physical-time evolution or perturbation-stability result.
+
+[agent-derived; conditional, no new formal/native acceptance] For scalar pullback
+`P_Phi f = f o Phi`, the chain rule gives the actual operator intertwiner
+
+```text
+P_Phi L_B = Omega partial_zeta P_Phi,       L_B f = B dot grad f.
+```
+
+At fixed parameters, `dV = |J| du dv dzeta`; periodicity or the declared zero boundary
+flux gives `L_B^dagger = -L_B` in physical volume. Prescribed scalar advection can therefore
+be conducted by a phase shift after its velocity, time and units are declared. The `1:2`
+harmonics are geometric winding. Constant volume density does not make the pullback metric
+`g = DPhi^T DPhi` constant: transverse derivatives, the Hodge star and area normals retain
+their actual metric/cofactor maps. Square-root branches and the paper's open chart domain
+remain part of admission; a periodic cubical quotient is not an embedded solid torus.
+
+[agent-derived; conditional] For `div B = 0`, `kappa >= 0` and compatible boundaries,
+
+```text
+div(kappa B B^T grad f) = L_B(kappa L_B f),
+<f, L_B(kappa L_B f)> = -integral kappa (L_B f)^2 dV + boundary return.
+```
+
+Thus the finite constitutive form is `D_B^dagger W_kappa D_B >= 0`, with its declared
+volume pairing. Its kernel retains field-line-constant functions; it is parallel diffusion,
+not the full transverse Laplacian. Heat and boundary power must be returned at their ports.
+
+[agent-derived; convention explicit] For the sheared family set `m = 2 psi` and use the
+**parameter** convention `K_parameter(m) = K_modulus(sqrt(m))`. With incomplete elliptic
+phase `eta = F(chi | m)`, the paper's along-field relation gives `L_B eta = 1` on each
+admitted flux surface. A full poloidal turn carries period `4 K_parameter(m)` and its
+winding; this does not determine toroidal advance without Eq. 21. The coefficient relation
+`K_parameter(m) = (pi/2) 2F1(1/2,1/2;1;m)` names an existing analytic mode, not a frozen
+evaluated table. The symmetry-breaking parameter changes the surrounding transport while
+the second family's axis stays fixed; its vertical scale parameter is distinct from `m`.
+
+[source-inspected at `25caee12381805e656429e73b2f2e41d20d9a7a8`]
+The consuming owner map is:
+
+| Operation | Existing owner and retained limit |
+|---|---|
+| Advection and phase | [`SkewAdvection`](../../crates/holonics/src/physics/fluid/complex.rs), [`FluidMedium`](../../crates/holonics/src/physics/fluid/medium.rs), [`RationalPhase`](../../crates/holonics/src/geometry/screw.rs), [`winding`](../../crates/holonics/src/geometry/winding.rs), Lean [`HelicalPairInteraction`](../../lean/Holonics/Transport/HelicalPairInteraction.lean) and [`HolonicTorusFlow`](../../lean/HolonicsResearch/Fluid/HolonicTorusFlow.lean). Their centred/Cayley/coloured schemes are not automatically the continuous phase shift; consume `E T = U E` with the actual decoder/domain or its defect. |
+| Dissipation and heat | [`PortHolon::medium`](../../crates/holonics/src/holon/mod.rs), [`ResistiveRelation`](../../crates/holonics/src/holon/element.rs), [`ViscousWork`](../../crates/holonics/src/physics/thermal/port.rs), Lean [`Conformance.diffusion_dissipates`](../../lean/Holonics/Holon/Conformance.lean). Supply the positive form, storage, volume pairing and boundary return. |
+| Elliptic coefficients | Lean [`EggModular`](../../lean/HolonicsResearch/Geometry/EggModular.lean), `halfPochhammer_div_factorial`, `egg_hypergeometric_coefficient`, `egg_period_coefficient`. Coefficients and Wallis terms are proved; full series/integral interchange, `F`/`K` execution and certified transform readings remain separate. |
+| Moving chart | Lean [`NavierStokesAnisotropicFrame`](../../lean/HolonicsResearch/Fluid/NavierStokesAnisotropicFrame.lean), `gridRate` and inverse-frame derivatives; [`NavierStokesAnisotropicDynamics`](../../lean/HolonicsResearch/Fluid/NavierStokesAnisotropicDynamics.lean), `anisotropic_momentum`; [`NavierStokesAnisotropicViscousClock`](../../lean/HolonicsResearch/Fluid/NavierStokesAnisotropicViscousClock.lean), pressure/diffusion pullbacks. These cover moving linear charts, not this nonlinear embedding. |
+| Constitutive and magnetic return | [`PumpSchedule`, `Pump`, `deposition_work`](../../crates/holonics/src/holon/element.rs), Lean [`Conformance`](../../lean/Holonics/Holon/Conformance.lean) Maxwell/Gauss/power relations and [`ConductiveFluidReflection`](../../lean/Holonics/Physics/ConductiveFluidReflection.lean). MHD induction and complex Euler/NS retain their distinct signs. |
+
+[open; concrete consuming term] Moving parameters require the actual chart velocity
+`w = partial_t Phi`, relative pullback velocity `DPhi^-1(u-w)`, Jacobian/metric jets and
+boundary transport. Physical magnetic modulation additionally requires Faraday, Ohm and
+boundary closure; a spatial phase parameter supplies none of those time laws. In the
+normalized steady Euler correspondence the pressure is `Q = C - p - |B|^2/2`, not the MHD
+pressure `p`; viscosity requires its actual forcing return. The native fluid's bulk-pressure
+constitution is not automatically that Bernoulli relation.
+
+The next consuming operator is the declared scalar `-L_B + L_B kappa L_B` through this
+chart: check conjugacy, volume adjoint, finite constitutive balance and retained kernel at
+the existing owners, carrying the executed scheme's residual. A perturbed chart and an
+asymmetric member separate coordinate correctness from a symmetry-only fixture. This is
+an operator/geometry verification obligation, not a launched benchmark, a separate solver,
+an Athena prerequisite or a claim of stability. No source implementation or validation is
+added by this integration note.
