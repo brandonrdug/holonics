@@ -14,7 +14,7 @@
     "active-J cold restoration",
     "new formal/device acceptance"
   ],
-  "review": "independent reviewed405files, native v23 logs/gates and finite source/harness/binary/build/runtime/metadata/equality receipt bindings; no remaining finite adoption source/native blocker; full host pending",
+  "review": "independent reviewed405files, native v23 logs/gates and finite source/harness/binary/build/runtime/metadata/equality receipt bindings; no remaining finite adoption source/native blocker; terminal full-host1459PASS0FAIL3ignored independently checked; no remaining source/evidence/native/finite-cost condition",
   "full_host": {
     "passed": 1459,
     "failed": 0,
