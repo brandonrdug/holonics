@@ -5,5 +5,14 @@
   "git_blob_mismatches": [],
   "focused_receipt": "v23",
   "cost_receipt": "candidatev4 vs referencev2",
-  "full_host": "v24 running at identical405 source; base stamp7d5fef before science seal, exact blobs match"
+  "full_host": {
+    "receipt": "full-host/integral-codec-full-v24",
+    "source405_exact_match": true,
+    "passed": 1459,
+    "failed": 0,
+    "ignored": 3,
+    "base_stamp_before_science_seal": "7d5fef5554de0dd57c6f04ab290ad088347943a5",
+    "science": "27724326f66809140a80da0af2980a49b3d585de",
+    "original_log_sha256": "5e3e335bee37bff7124014444801200a9b07aa2a5062cda7b0c3cb936f37b29d"
+  }
 }

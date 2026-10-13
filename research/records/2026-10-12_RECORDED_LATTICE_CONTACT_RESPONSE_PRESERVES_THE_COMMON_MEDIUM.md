@@ -328,7 +328,9 @@ combined build+runtime difference is46281583132ns. Measured run peaks are3054673
 318910464bytes. Final retained bits50479902 versus98965975 reflect the exact codec, while decoded
 coordinate bits98934518 are unchanged. This single finite matched read includes coefficient
 basis/cache construction, normalization and actual decoding/equality reads. Full host regression
-is pending at this source seal; no broad speedup or indefinite-capacity claim follows. The
+then passes1459tests, zero failures and three ignored at identical405source inputs, with wall
+493298569390ns/peak4214038528bytes and no memory event under the fixed630s guard. No broad
+speedup or indefinite-capacity claim follows. The
 [sanitized receipts](receipts/2026-10-13-exact-integral-contact-columns/README.md) preserve every
 compiler/causal-fixture failure, source extent and scope.
 

@@ -128,5 +128,12 @@
   "matched-cost/codec-profile-candidate-v4/build_lane.py": "e34839cdc2548096cffdbc04d66f9ccd05a38fad8ca49cd2d3cb19e19cc58ab6",
   "matched-cost/codec-profile-candidate-v4/profile.rs": "2ce186175d0a6d45c5574c5f9059f628e37dfa901ab82f3ff6ad5a68614b418e",
   "matched-cost/codec-profile-candidate-v4/run.py": "26ba7f7d6a548fce2ff40211263ebb6bbda2bc27fe000eb1ed58bf10542adf49",
-  "matched-cost/codec-profile-candidate-v4/run_lane.py": "de7f4ddc3aadb235bcc31433f1ddbdd5b377b473c49eae3316999d480ab57353"
+  "matched-cost/codec-profile-candidate-v4/run_lane.py": "de7f4ddc3aadb235bcc31433f1ddbdd5b377b473c49eae3316999d480ab57353",
+  "full-host/integral-codec-full-v24/CONFIG.json": "ada2ca76752800b3ada8b15795bfe5c158f2e04cf1a9fe8550f1098d7a198245",
+  "full-host/integral-codec-full-v24/PIN.json": "2ce7ae2c7aec6890c2f27984a68714b66127f1a70e82529126704c7f8109a23b",
+  "full-host/integral-codec-full-v24/RESULT.json": "a82ffed9ab6e4097023017660f00e9b3187cada227c2ee3a758dd225298d5f25",
+  "full-host/integral-codec-full-v24/TARGETS.json": "5291f354c9f49f90290b9149486274f87fee40549c618b0439018a0e67461b41",
+  "full-host/integral-codec-full-v24/commands.py": "f2d3803dc33ae2bcf843319fc5e0a24d72c5e4faef26960ea672ae4358a3ce8b",
+  "full-host/integral-codec-full-v24/run.py": "933fc146c132f8b05286a1de6852409a2c41cc69bc20e9a4055aad016d84c80c",
+  "full-host/integral-codec-full-v24/check.log": "5e3e335bee37bff7124014444801200a9b07aa2a5062cda7b0c3cb936f37b29d"
 }

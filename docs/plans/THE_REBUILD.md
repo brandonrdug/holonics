@@ -2665,6 +2665,6 @@ columns, actual conditional coefficient basis/fresh forcing, complete canonical/
 and demand-only decoding. Independent review and v23 codec8/recorded39/input12/Gate77docs pass.
 Matched32Word/64sample full ordered component equality passes; TOTAL runtime26185655747ns versus
 101332271645ns, including separately measured release builds saves46281583132ns. This finite
-cost step is adopted; full host v24 remains pending at the source seal. Indefinite capacity,
+cost step is adopted; full host v24 passes1459/0failed/3ignored at the same405 source inputs. Indefinite capacity,
 uncertain-column robust actual-joint-delta/curvature admission, active-J cold and useful output
 remain unestablished. Evidence: research/records/receipts/2026-10-13-exact-integral-contact-columns/README.md.

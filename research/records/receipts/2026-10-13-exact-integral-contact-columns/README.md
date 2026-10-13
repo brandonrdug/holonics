@@ -42,8 +42,10 @@ the mathematical authority; the hash records the finite comparison.
 `matched-cost/codec-profile-candidate-v4/MATCHED_COMPARE.json` gives the complete finite result.
 `ORIGINAL_DIGESTS.json` binds each original receipt to its sanitized counterpart. Host paths
 in wrappers/logs are replaced by role placeholders; wrappers are evidence, not direct replay
-instructions. `VERIFIED_SOURCE.json` binds the compiler extent. The full host regression v24
-is pending at this source seal, under fixed 630,000,000,000 ns, four threads and 8 GiB.
+instructions. `VERIFIED_SOURCE.json` binds the compiler extent. Full host regression v24 passes 1,459 tests, zero failures and three ignored at identical source.
+Its wall reading is 493,298,569,390 ns against fixed 630,000,000,000 ns, peak 4,214,038,528 bytes,
+with zero memory events, four threads and 8 GiB. `SOURCE_MATCH.json` connects the original
+pre-seal base stamp to science `27724326f66809140a80da0af2980a49b3d585de` by all 405 Git blobs.
 
 This accepts the finite exact representation and measured workload benefit. It does not bound
 denominator/numerator growth for an indefinite passage, establish useful output/acoustic

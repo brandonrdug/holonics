@@ -1,19 +1,19 @@
 {
   "ORIGINAL_DIGESTS.json": {
-    "sha256": "6f4442097daa92ccec26746a399a5bce8a130129215cafede491e1511c60a50b",
-    "bytes": 15727
+    "sha256": "8a23c287d5ae19cf0464d16dcf39bb3cf346500e14a0e3ad4aec28ee88d6779c",
+    "bytes": 16551
   },
   "README.md": {
-    "sha256": "5c391b01a287189493c00d105ee7b4d89857e0508a751945828e5e36639c0242",
-    "bytes": 3530
+    "sha256": "1d8def6c4ac247bf0498de39aa64dcd837d537e4028e998a340dd1886bc64a3e",
+    "bytes": 3797
   },
   "REVIEW_SCOPE.json": {
-    "sha256": "021b4bf353b183883560ff5929bfd0c934b45ceff03bba11d062a1e92c8f0998",
-    "bytes": 1316
+    "sha256": "56e640271f2dbe0637be7bdc031a78cf7ac5759a42dae7a202007175ad95a5e6",
+    "bytes": 1514
   },
   "SOURCE_MATCH.json": {
-    "sha256": "45d992ad19f7de8f6cd3465bcc1b802ebc29b9617bd3719f720ad4be3e89bb4e",
-    "bytes": 363
+    "sha256": "68402862ec7dfe4aaf12e8612d96b6889969421fd35fb33d981a5c3d90230e15",
+    "bytes": 652
   },
   "VERIFIED_SOURCE.json": {
     "sha256": "b1381ee91e5d3a357b0842f307aa4a475c844f40532fbc084cd9a2ea5d60601f",
@@ -236,6 +236,34 @@
     "bytes": 600
   },
   "development/integral-codec-v23/run.py": {
+    "sha256": "1d79d87ac05a5f000e2c5b083f99ba0613d1e809b7501bb09ea903a54b6f65cb",
+    "bytes": 2139
+  },
+  "full-host/integral-codec-full-v24/CONFIG.json": {
+    "sha256": "ada2ca76752800b3ada8b15795bfe5c158f2e04cf1a9fe8550f1098d7a198245",
+    "bytes": 653
+  },
+  "full-host/integral-codec-full-v24/PIN.json": {
+    "sha256": "2ce7ae2c7aec6890c2f27984a68714b66127f1a70e82529126704c7f8109a23b",
+    "bytes": 48765
+  },
+  "full-host/integral-codec-full-v24/RESULT.json": {
+    "sha256": "a82ffed9ab6e4097023017660f00e9b3187cada227c2ee3a758dd225298d5f25",
+    "bytes": 1048
+  },
+  "full-host/integral-codec-full-v24/TARGETS.json": {
+    "sha256": "5291f354c9f49f90290b9149486274f87fee40549c618b0439018a0e67461b41",
+    "bytes": 1209
+  },
+  "full-host/integral-codec-full-v24/check.log": {
+    "sha256": "b1a867cd8a259199d3310885ffe5ed682b9416f9897574bed8bd1bb08e8db729",
+    "bytes": 141542
+  },
+  "full-host/integral-codec-full-v24/commands.py": {
+    "sha256": "f2d3803dc33ae2bcf843319fc5e0a24d72c5e4faef26960ea672ae4358a3ce8b",
+    "bytes": 348
+  },
+  "full-host/integral-codec-full-v24/run.py": {
     "sha256": "1d79d87ac05a5f000e2c5b083f99ba0613d1e809b7501bb09ea903a54b6f65cb",
     "bytes": 2139
   },
