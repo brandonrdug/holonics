@@ -1,0 +1,82 @@
+{
+  "ORIGINAL_DIGESTS.json": {
+    "sha256": "f0d75b0800d51325d1874b9c7f72c94251701e6c8108b204e2cd13986a6c1cc3",
+    "bytes": 1956
+  },
+  "README.md": {
+    "sha256": "f20b350b2fe53b4259a5d5c2e785894cbae00d3a6325ab66e4e360fed23f114f",
+    "bytes": 1168
+  },
+  "RECEIPT.json": {
+    "sha256": "d387aac0ce91eba2935e2a1b7871362b9d88ed3af5eb08069d7a5a3a4ea23954",
+    "bytes": 14644
+  },
+  "checked-source/lean/HolonicsResearch/Hodge/HodgeCausalLengthBridge.lean": {
+    "sha256": "4f075f47fba239f59c8cff344e8f3a435a66d7cccf4e520fc51ab38c8c07d806",
+    "bytes": 8267
+  },
+  "checked-source/lean/HolonicsResearch/Hodge/HodgeDivisorExponentialPassage.lean": {
+    "sha256": "a5bb95bd3a576e61dbaf832e5aa6438d26f1f49d49b50a938936e3a42ba87909",
+    "bytes": 28209
+  },
+  "checked-source/lean/HolonicsResearch/Hodge/HodgeHolonicCutFalsifier.lean": {
+    "sha256": "248009cb310f9ef29f4706b51b08792cb71ca31f6f4b9c1ff2d669720cd50ed7",
+    "bytes": 11399
+  },
+  "native-v1/CONFIG.json": {
+    "sha256": "e7bdcc3858679673169cf76a150b56ffd8a95d7dcf56c719ab50167e4367e8aa",
+    "bytes": 102235
+  },
+  "native-v1/RESULT.json": {
+    "sha256": "cf2f92c1e34644cbde4c363090698e712261a40b75a60d39c08bc165981e2ae6",
+    "bytes": 6432
+  },
+  "native-v1/divisor-owner.stderr": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "native-v1/divisor-owner.stdout": {
+    "sha256": "c69a8ca1d3392aad14d63e802bb0ce33f91f1f6b998af4f625709813a6fc4b27",
+    "bytes": 4460
+  },
+  "native-v1/run.py": {
+    "sha256": "5d77c2f6c4e508a9b642353f8dcd2de16e2b4f3f02d149e8681c906ac152d8cc",
+    "bytes": 5875
+  },
+  "native-v2/CONFIG.json": {
+    "sha256": "66ce057b640961e51bdf89f11baa7f8fe31888b3ea5e362e21e9992117581ef0",
+    "bytes": 102369
+  },
+  "native-v2/RESULT.json": {
+    "sha256": "ee65399a6bfe67b7d5936a21efd27a235d0bfed486ee0e111b90900cb752d172",
+    "bytes": 11049
+  },
+  "native-v2/causal-length-importer.stderr": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "native-v2/causal-length-importer.stdout": {
+    "sha256": "c12af019b72be97253ece93ba6a5d21de431c03fec0af2de9edc9265867243bf",
+    "bytes": 1225
+  },
+  "native-v2/divisor-owner.stderr": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "native-v2/divisor-owner.stdout": {
+    "sha256": "fd879489412388f1652c64d0b20b910928b68eaa997502efcbd9100e8a71777a",
+    "bytes": 2876
+  },
+  "native-v2/falsifier-owner.stderr": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "native-v2/falsifier-owner.stdout": {
+    "sha256": "891c8941d64bdf2d422e01713765207c93d79322cc030c535b0cd42e3752fe50",
+    "bytes": 1489
+  },
+  "native-v2/run.py": {
+    "sha256": "a5ef145e1366ff8aa8e20655a194e16fc5e783a4ba13ae15d3e89ced49a9bba6",
+    "bytes": 5875
+  }
+}

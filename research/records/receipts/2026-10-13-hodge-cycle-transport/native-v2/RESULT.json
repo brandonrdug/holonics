@@ -1,0 +1,337 @@
+{
+  "status": "passed",
+  "config_sha256": "ca1baf499c26d88f37c37c14238e4d247682cd857e6d04cdcd1df1390b556efa",
+  "stages": [
+    {
+      "label": "divisor-owner",
+      "argv": [
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=3s",
+        "60s",
+        "TOOLCHAIN/bin/lean",
+        "-j1",
+        "-o",
+        "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeDivisorExponentialPassage.olean",
+        "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/source/lean/HolonicsResearch/Hodge/HodgeDivisorExponentialPassage.lean"
+      ],
+      "exit_code": 0,
+      "wall_ns": 5445556700,
+      "passed": true,
+      "axioms": {
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.DivisorExponentialPassage.firstChern_preimage": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.DivisorExponentialPassage.cycleLiftFibre_nonempty": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.DivisorExponentialPassage.hodgeConclusion": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.DivisorExponentialPassage.divisorCombinationLift": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.SurfaceDivisorKernelCorrespondence.codimension_balance": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.SurfaceDivisorKernelCorrespondence.normalizedCycle_returns": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.SurfaceDivisorKernelCorrespondence.tensorVectorLift": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.SurfaceDivisorKernelCorrespondence.tensorLine_hasCycleSources": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.codimensionOnePrimitiveLiftable": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.lowerPrimitiveLiftable_of_dimension_lt_four": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.allConclusions_of_dimension_lt_four": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.theHodgeConjecture_of_divisorExponentialPassage_dimension_lt_four": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.lowerPrimitiveLiftable_iff_higher_of_divisors": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.theHodgeConjecture_iff_higherPrimitiveLiftable_of_divisors": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.higherPrimitiveLiftable_iff_rankComplete": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.HigherFiniteRankPrimitiveSources.higherPrimitiveLiftable": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.theHodgeConjecture_of_higherFiniteRankPrimitiveSources": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.theHodgeConjecture_iff_higherPrimitiveRankComplete_of_divisors": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "unexpected_axioms": {},
+      "missing_selectors": [],
+      "stdout": {
+        "path": "divisor-owner.stdout",
+        "bytes": 2876,
+        "sha256": "fd879489412388f1652c64d0b20b910928b68eaa997502efcbd9100e8a71777a"
+      },
+      "stderr": {
+        "path": "divisor-owner.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "falsifier-owner",
+      "argv": [
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=3s",
+        "60s",
+        "TOOLCHAIN/bin/lean",
+        "-j1",
+        "-o",
+        "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeHolonicCutFalsifier.olean",
+        "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/source/lean/HolonicsResearch/Hodge/HodgeHolonicCutFalsifier.lean"
+      ],
+      "exit_code": 0,
+      "wall_ns": 3147876340,
+      "passed": true,
+      "axioms": {
+        "Holonics.Hodge.HodgeHolonicCutFalsifier.signedPolarization": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeHolonicCutFalsifier.missingPrimitive_ne_zero": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeHolonicCutFalsifier.missingCycleLiftFibre_empty": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeHolonicCutFalsifier.missingHolonFibre_empty": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeHolonicCutFalsifier.signedPolarization_does_not_detect": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeHolonicCutFalsifier.algebraicSource_mixed_pairing": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeHolonicCutFalsifier.mixedCycleLiftFibre_empty": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeHolonicCutFalsifier.nonzeroAlgebraicPairing_without_cycleSource": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "unexpected_axioms": {},
+      "missing_selectors": [],
+      "stdout": {
+        "path": "falsifier-owner.stdout",
+        "bytes": 1507,
+        "sha256": "6159bb7aae0bf8a0f2ba24aa016aed61f1b63cc0c1a34c6e9779d196b2a7cd97"
+      },
+      "stderr": {
+        "path": "falsifier-owner.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "causal-length-importer",
+      "argv": [
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=3s",
+        "60s",
+        "TOOLCHAIN/bin/lean",
+        "-j1",
+        "-o",
+        "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeCausalLengthBridge.olean",
+        "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/source/lean/HolonicsResearch/Hodge/HodgeCausalLengthBridge.lean"
+      ],
+      "exit_code": 0,
+      "wall_ns": 2322261824,
+      "passed": true,
+      "axioms": {
+        "Holonics.Hodge.HodgeCausalLengthBridge.cycleClassHistory_source": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeCausalLengthBridge.cycleClassHistory_target": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeCausalLengthBridge.cycleClassHistory_clockLength": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeCausalLengthBridge.cycleClassBoundaryLength_exact": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeCausalLengthBridge.cycleClassTowerPreimageFibreEquiv": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeCausalLengthBridge.primitiveDetectionTowerPreimageFibreEquiv": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeCausalLengthBridge.detectsEveryNonzero_iff_towerFibreOccupied": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeCausalLengthBridge.towerFibreOccupation_iff_primitiveLiftable": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Holonics.Hodge.HodgeCausalLengthBridge.missingCycleClassTowerFibre_empty": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "unexpected_axioms": {},
+      "missing_selectors": [],
+      "stdout": {
+        "path": "causal-length-importer.stdout",
+        "bytes": 1225,
+        "sha256": "c12af019b72be97253ece93ba6a5d21de431c03fec0af2de9edc9265867243bf"
+      },
+      "stderr": {
+        "path": "causal-length-importer.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "lease": {
+    "device": 54,
+    "inode": 55954599
+  },
+  "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/holonics-hodge-join-01a130ac-v2.service",
+  "before": {
+    "memory.peak": 10395648,
+    "memory.max": 8589934592,
+    "memory.swap.max": 0,
+    "memory.events": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0,
+      "sock_throttled": 0
+    },
+    "cpu.stat": {
+      "usage_usec": 23766,
+      "user_usec": 13878,
+      "system_usec": 9887,
+      "nice_usec": 0,
+      "core_sched.force_idle_usec": 0,
+      "nr_periods": 0,
+      "nr_throttled": 0,
+      "throttled_usec": 0,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    }
+  },
+  "started_utc": "2026-10-13T08:08:08.731986+00:00",
+  "owned_child_quiescent": true,
+  "source_unchanged_after": true,
+  "wall_ns": 10938772544,
+  "completed_utc": "2026-10-13T08:08:19.669587+00:00",
+  "after": {
+    "memory.peak": 2141536256,
+    "memory.max": 8589934592,
+    "memory.swap.max": 0,
+    "memory.events": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0,
+      "sock_throttled": 0
+    },
+    "cpu.stat": {
+      "usage_usec": 9203113,
+      "user_usec": 5296516,
+      "system_usec": 3906597,
+      "nice_usec": 0,
+      "core_sched.force_idle_usec": 0,
+      "nr_periods": 110,
+      "nr_throttled": 7,
+      "throttled_usec": 2679,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    }
+  },
+  "lease_released": true
+}

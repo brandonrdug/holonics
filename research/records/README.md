@@ -27,6 +27,8 @@ records derive its laws and measure the prototype, whose code is in history.
 
 ### Current (September 24 onward)
 
+- [A Hodge functional requires its actual cycle transport](2026-10-13_A_HODGE_FUNCTIONAL_REQUIRES_ITS_ACTUAL_CYCLE_TRANSPORT.md) (#62, #63): scalar-extended divisor sources, conditional cycle-class commuting/rank-one surface normalization, and the mixed-line obstruction; no universal geometry construction.
+
 - [The contact return carries an error fibre and reads its actual joint action](2026-10-13_THE_CONTACT_RETURN_CARRIES_AN_ERROR_FIBRE_AND_READS_ITS_ACTUAL_JOINT_ACTION.md) (#73, #148, #62): finite centre/error transport on the actual conditional native operator; complete R/C/K/D candidate and null/inactive actions, with scoped publication and same-action oracle controls; gates/profile remain distinct.
 
 - [The recovered relations join at their receivers and keep their remainders](2026-10-09_THE_RECOVERED_RELATIONS_JOIN_AT_THEIR_RECEIVERS_AND_KEEP_THEIR_REMAINDERS.md) (#63, #62, #73, #146, #147; #27, #28, #30, #31): the navigation, packing and spectral relations recovered on October 9, each placed at its consumer with its remainder kept: C2 first at the World and action consumer; a finite torus subgroup receiver and the modular scattering residual as two bounded Lean lanes whose native consumers are undeclared; the turn menu's disjoint-coset fit as the existing packing law to formalize first; foil as encountered material whose relevance depends on its reader

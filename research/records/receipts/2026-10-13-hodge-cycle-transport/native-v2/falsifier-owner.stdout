@@ -1,0 +1,29 @@
+WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/source/lean/HolonicsResearch/Hodge/HodgeHolonicCutFalsifier.lean:150:6: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+'Holonics.Hodge.HodgeHolonicCutFalsifier.signedPolarization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Holonics.Hodge.HodgeHolonicCutFalsifier.missingPrimitive_ne_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeHolonicCutFalsifier.missingCycleLiftFibre_empty' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeHolonicCutFalsifier.missingHolonFibre_empty' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeHolonicCutFalsifier.signedPolarization_does_not_detect' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeHolonicCutFalsifier.algebraicSource_mixed_pairing' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeHolonicCutFalsifier.mixedCycleLiftFibre_empty' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeHolonicCutFalsifier.nonzeroAlgebraicPairing_without_cycleSource' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

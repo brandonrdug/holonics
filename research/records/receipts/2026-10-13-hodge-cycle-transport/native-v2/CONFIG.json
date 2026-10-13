@@ -1,0 +1,1800 @@
+{
+  "main": "846cf7c84ecfd0a6fb94159c85134dbe8808add4",
+  "source_inputs": [
+    {
+      "module": "HolonicsResearch.Hodge.HodgeDivisorExponentialPassage",
+      "path": "lean/HolonicsResearch/Hodge/HodgeDivisorExponentialPassage.lean",
+      "sha256": "a5bb95bd3a576e61dbaf832e5aa6438d26f1f49d49b50a938936e3a42ba87909",
+      "bytes": 28209
+    },
+    {
+      "module": "HolonicsResearch.Foundation.EuclideanResidueTransport",
+      "path": "lean/HolonicsResearch/Foundation/EuclideanResidueTransport.lean",
+      "sha256": "34f36ce5c663a3d69d562f7ab9cf8ca394fd9f59731efab1fc887d0a6e7b48b4",
+      "bytes": 16970
+    },
+    {
+      "module": "HolonicsResearch.Foundation.ExactPartition",
+      "path": "lean/HolonicsResearch/Foundation/ExactPartition.lean",
+      "sha256": "f61e2b593c080feccb21b902fe4e236954c6d693be3d2d2b1519835e83cea0b0",
+      "bytes": 6113
+    },
+    {
+      "module": "Holonics.Foundation.TransportLift",
+      "path": "lean/Holonics/Foundation/TransportLift.lean",
+      "sha256": "1de68847c8ec65e16088eaa89d09fc6b60546e9c32e5d2c865d26191ea54b113",
+      "bytes": 5724
+    },
+    {
+      "module": "Holonics.Foundation.Receiver",
+      "path": "lean/Holonics/Foundation/Receiver.lean",
+      "sha256": "32695757b94827663d9ad6547a125b2a8b0700ab99b890a64c9bf662da7c69c0",
+      "bytes": 10544
+    },
+    {
+      "module": "Holonics.Foundation.Holon",
+      "path": "lean/Holonics/Foundation/Holon.lean",
+      "sha256": "2be19f90c9ed0bfff5e67e270b940f314b308c44564460508732ea7b40d1cf53",
+      "bytes": 16898
+    },
+    {
+      "module": "Holonics.Foundation.AddressedBoundary",
+      "path": "lean/Holonics/Foundation/AddressedBoundary.lean",
+      "sha256": "e1970e501c02440c44cbdd9944df292e669140475844179dc524f23d3900d1d7",
+      "bytes": 3973
+    },
+    {
+      "module": "Holonics.Foundation.Lineage",
+      "path": "lean/Holonics/Foundation/Lineage.lean",
+      "sha256": "d0120d764009f01c3d718fbbbafd1861b07b3710743a85daf8335982f6509577",
+      "bytes": 9458
+    },
+    {
+      "module": "Holonics.Foundation.ReceiverQuotient",
+      "path": "lean/Holonics/Foundation/ReceiverQuotient.lean",
+      "sha256": "809fbecf8473cb11b4d1b3ba81f23c81520cd34044b2d50ed89f4cd835c53a74",
+      "bytes": 4766
+    },
+    {
+      "module": "Holonics.Foundation.MeasuredDifferenceReceiver",
+      "path": "lean/Holonics/Foundation/MeasuredDifferenceReceiver.lean",
+      "sha256": "deff0e22262afb15828cfc8cd27c9965462a44ede68090df5e1e1deacc9e9bd6",
+      "bytes": 10298
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeFinitePrimitiveRank",
+      "path": "lean/HolonicsResearch/Hodge/HodgeFinitePrimitiveRank.lean",
+      "sha256": "bc3ba11d5c54e8167cc4de5f960f7a1708b213c61fce93bf13c4e7fa51e8bbcf",
+      "bytes": 11957
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeDimensionBoundedLefschetz",
+      "path": "lean/HolonicsResearch/Hodge/HodgeDimensionBoundedLefschetz.lean",
+      "sha256": "37efe0ee9ff22c006c656294a2099454ae26ea6a7959bb76cdd142179960777c",
+      "bytes": 17597
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeSmoothProjectiveReceiver",
+      "path": "lean/HolonicsResearch/Hodge/HodgeSmoothProjectiveReceiver.lean",
+      "sha256": "7adef626517bccb88d2e1515395829ae35eef6ca8a8d7b206b74d31931778397",
+      "bytes": 62120
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeConstructivePassage",
+      "path": "lean/HolonicsResearch/Hodge/HodgeConstructivePassage.lean",
+      "sha256": "12407e6d12e10598183eb3e64c63fa9f4eeca3a3a95605e0f706601ce142471f",
+      "bytes": 29469
+    },
+    {
+      "module": "HolonicsResearch.Geometry.DivisorAtlas",
+      "path": "lean/HolonicsResearch/Geometry/DivisorAtlas.lean",
+      "sha256": "e6124e395f762632e77052eb8ec03efa631e385c5da0d2a49970d4230f6ed77c",
+      "bytes": 7335
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeConjecture",
+      "path": "lean/HolonicsResearch/Hodge/HodgeConjecture.lean",
+      "sha256": "34434503c36f7afef71fc912b1fa2b3004867c28cd52e12b916400f737c73161",
+      "bytes": 4143
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineSingularReduction",
+      "path": "lean/HolonicsResearch/Hodge/HodgeProjectiveLineSingularReduction.lean",
+      "sha256": "7e245ed5230c4456e9c7a53dc2214b71327c8df5470f1a50b18effbbc528ebfe",
+      "bytes": 5919
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineSegre",
+      "path": "lean/HolonicsResearch/Hodge/HodgeProjectiveLineSegre.lean",
+      "sha256": "d8c56c00be70e3330202a87b65ac775f1ed9cc2cd9eb7053cd858025f8dc4b4f",
+      "bytes": 11657
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineTopology",
+      "path": "lean/HolonicsResearch/Hodge/HodgeProjectiveLineTopology.lean",
+      "sha256": "fb50b81304eccd8ad8da2b7ae41fc2cc893b39b40f73a2b6de40f902f9c2be45",
+      "bytes": 5430
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineCellularCohomology",
+      "path": "lean/HolonicsResearch/Hodge/HodgeProjectiveLineCellularCohomology.lean",
+      "sha256": "7050654bfbf281ccfd5ff5f5e589a6b84dba5b6df0e98e8871e709b6cadf3568",
+      "bytes": 12389
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineHolomorphicAtlas",
+      "path": "lean/HolonicsResearch/Hodge/HodgeProjectiveLineHolomorphicAtlas.lean",
+      "sha256": "b6612f95cbc888c19155362c33568d85935c71274d5915363310cac0337e9c01",
+      "bytes": 9119
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineDivisors",
+      "path": "lean/HolonicsResearch/Hodge/HodgeProjectiveLineDivisors.lean",
+      "sha256": "e0dd0c09ab73c7c4d80075571de98c9bd22b69684d2b59cbe55ee9c1a5718ff5",
+      "bytes": 11215
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineAtlas",
+      "path": "lean/HolonicsResearch/Hodge/HodgeProjectiveLineAtlas.lean",
+      "sha256": "468dcf0fa8f03be69d6b9132925a07579820377bcd43421dbe12413b83cc75aa",
+      "bytes": 13142
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineProduct",
+      "path": "lean/HolonicsResearch/Hodge/HodgeProjectiveLineProduct.lean",
+      "sha256": "12260eab695684c91b9760b6c47df91596c319112a94baca483dc51904cb9181",
+      "bytes": 17399
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeHolonicCutFalsifier",
+      "path": "lean/HolonicsResearch/Hodge/HodgeHolonicCutFalsifier.lean",
+      "sha256": "248009cb310f9ef29f4706b51b08792cb71ca31f6f4b9c1ff2d669720cd50ed7",
+      "bytes": 11399
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeHolonicPrimitiveCut",
+      "path": "lean/HolonicsResearch/Hodge/HodgeHolonicPrimitiveCut.lean",
+      "sha256": "f22525ce19ffd482dd01ac3ccf30b26d04462f5d9dc74b1f613d187e579a87c0",
+      "bytes": 14306
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeCausalLengthBridge",
+      "path": "lean/HolonicsResearch/Hodge/HodgeCausalLengthBridge.lean",
+      "sha256": "4f075f47fba239f59c8cff344e8f3a435a66d7cccf4e520fc51ab38c8c07d806",
+      "bytes": 8267
+    },
+    {
+      "module": "HolonicsResearch.Computation.HolonStagedCausalLength",
+      "path": "lean/HolonicsResearch/Computation/HolonStagedCausalLength.lean",
+      "sha256": "fdbb3dfc1ec162b3b02a730800f4e384a28bbf95ca9ca25327debf37a0b5c65b",
+      "bytes": 9568
+    },
+    {
+      "module": "HolonicsResearch.Computation.ReceiverIndexedCausalLengthTower",
+      "path": "lean/HolonicsResearch/Computation/ReceiverIndexedCausalLengthTower.lean",
+      "sha256": "fc062f0b4495b64ced5d750bfcdfbbd395d3a2594d3bd7b1174122c8bb51e618",
+      "bytes": 52140
+    },
+    {
+      "module": "Holonics.Foundation.ComparisonCell",
+      "path": "lean/Holonics/Foundation/ComparisonCell.lean",
+      "sha256": "dd07b6282073c562917fbe7fe66fafb1c4c509f6b8df6148ba59a471144b6020",
+      "bytes": 2735
+    },
+    {
+      "module": "Holonics.Geometry.HolonicClockedPantographicSwing",
+      "path": "lean/Holonics/Geometry/HolonicClockedPantographicSwing.lean",
+      "sha256": "5bb312b48c16e8a83829b8dd42081ac36254d329639b88b487afc7046f8c28bf",
+      "bytes": 32441
+    },
+    {
+      "module": "Holonics.Transport.WorldTube",
+      "path": "lean/Holonics/Transport/WorldTube.lean",
+      "sha256": "228513f830b91a54a47caee583f7c744b2a22a7bcedec65787927bc0c08a4549",
+      "bytes": 14968
+    },
+    {
+      "module": "Holonics.Foundation.HolonicDirectedPassage",
+      "path": "lean/Holonics/Foundation/HolonicDirectedPassage.lean",
+      "sha256": "21062227a09719bb6bb27a825eac9b16ccf515bd01d08b9644af076a0bf014ec",
+      "bytes": 15691
+    },
+    {
+      "module": "Holonics.Foundation.HolonicDifferenceCalculus",
+      "path": "lean/Holonics/Foundation/HolonicDifferenceCalculus.lean",
+      "sha256": "addc8fef4d287cc4ce5df708e99dccd278a4a94e2e3f15a5bb44326ad97b0977",
+      "bytes": 17435
+    },
+    {
+      "module": "Holonics.Geometry.AffineSwing",
+      "path": "lean/Holonics/Geometry/AffineSwing.lean",
+      "sha256": "09ce73d5bc9766c152c3ccfc3b16a5f9627e5a4b3cda828ef9f1cf9e91b5805f",
+      "bytes": 2184
+    },
+    {
+      "module": "Holonics.Geometry.Telescoping",
+      "path": "lean/Holonics/Geometry/Telescoping.lean",
+      "sha256": "ff8783996008207d980f6d64cc144544825304bd23cd09428ec1cae43bc8e5cc",
+      "bytes": 929
+    },
+    {
+      "module": "Holonics.Geometry.Horizon",
+      "path": "lean/Holonics/Geometry/Horizon.lean",
+      "sha256": "1ed9894a917aba66e69e4552297c3fb1f193e618ab4b089643e16d9e85f8c215",
+      "bytes": 15792
+    },
+    {
+      "module": "Holonics.Geometry.CrossRatio",
+      "path": "lean/Holonics/Geometry/CrossRatio.lean",
+      "sha256": "2fe42c8b97bfe226a82605777d1febc53843747c711dccda276e56938b3f1512",
+      "bytes": 6014
+    },
+    {
+      "module": "Holonics.Geometry.Polarisation",
+      "path": "lean/Holonics/Geometry/Polarisation.lean",
+      "sha256": "15141a0dd8489645a133e10f3c537b624bc01479295d25df73cdf363b25f74d2",
+      "bytes": 5472
+    },
+    {
+      "module": "Holonics.Geometry.Swing",
+      "path": "lean/Holonics/Geometry/Swing.lean",
+      "sha256": "945876159a3560dbb8417aaccff4f9e79917004f06cd1369a80a3e94957444c3",
+      "bytes": 11469
+    },
+    {
+      "module": "Holonics.Foundation.Gluing",
+      "path": "lean/Holonics/Foundation/Gluing.lean",
+      "sha256": "5f90c401cae7aa7f40fe42b8dc0a1f181a62e5f44e9bf6dd760bcdb8ccd06828",
+      "bytes": 6717
+    },
+    {
+      "module": "Holonics.Foundation.GluingPassage",
+      "path": "lean/Holonics/Foundation/GluingPassage.lean",
+      "sha256": "966612dd5ba3888bd8e57f2ea8c405f8ad188c877430b0c12b42ab301ef09719",
+      "bytes": 2831
+    },
+    {
+      "module": "Holonics.Foundation.ReceiverHistoryCompression",
+      "path": "lean/Holonics/Foundation/ReceiverHistoryCompression.lean",
+      "sha256": "404e28dfd7526c51d9711ccc975228b3cfab493a4d112def762469fe5b441ee0",
+      "bytes": 7347
+    },
+    {
+      "module": "Holonics.Foundation.TransportWord",
+      "path": "lean/Holonics/Foundation/TransportWord.lean",
+      "sha256": "345ece634e00c2b38d0eebf903074e1cd24715a6f3d4b22cb4aaeb09f906c72a",
+      "bytes": 10118
+    },
+    {
+      "module": "Holonics.Transport.SituatedReturnedDifference",
+      "path": "lean/Holonics/Transport/SituatedReturnedDifference.lean",
+      "sha256": "a8d1d4a933eae5f2ea504fac1cb8712eea4c8746da20309f3589205ac7d4f2e4",
+      "bytes": 3087
+    },
+    {
+      "module": "Holonics.Geometry.HolonicPantographicSwingJets",
+      "path": "lean/Holonics/Geometry/HolonicPantographicSwingJets.lean",
+      "sha256": "51c34caac9bd16deed9e31c4c1e3ed4c5c5680c5bc62d4438c8d9a6715b55939",
+      "bytes": 12278
+    },
+    {
+      "module": "Holonics.Transport.HolonicComposition",
+      "path": "lean/Holonics/Transport/HolonicComposition.lean",
+      "sha256": "b2c95f51ec8c6d23e03df8e489d9233edc29073fa2bc314ec824eef88eb1912e",
+      "bytes": 18005
+    },
+    {
+      "module": "Holonics.Physics.PhysicalRealization",
+      "path": "lean/Holonics/Physics/PhysicalRealization.lean",
+      "sha256": "dd127e8b32c942fb416e80bd8bf9af1612ab65ff7af8125a8d139fbf6139bed7",
+      "bytes": 14756
+    },
+    {
+      "module": "Holonics.Geometry.SwingBridges",
+      "path": "lean/Holonics/Geometry/SwingBridges.lean",
+      "sha256": "876cf7a4ffa0e3640ec123caa288364f448889050e9e99889c96c449e8b38219",
+      "bytes": 6278
+    },
+    {
+      "module": "Holonics.Foundation.Chronology",
+      "path": "lean/Holonics/Foundation/Chronology.lean",
+      "sha256": "04b9d61c7ad9ed64d1cff5cb6c6d8ed9532db9cadc58ab90efb52181bc149be7",
+      "bytes": 9049
+    },
+    {
+      "module": "Holonics.Coupling.Paying",
+      "path": "lean/Holonics/Coupling/Paying.lean",
+      "sha256": "f26f25213437284cbe5510183133f1fc09d03cd52e3dab010eda00587964c071",
+      "bytes": 20663
+    },
+    {
+      "module": "Holonics.Geometry.WindingLedger",
+      "path": "lean/Holonics/Geometry/WindingLedger.lean",
+      "sha256": "4401d26a1ea939a23d5d2e8cb91c4783bd91c558b60f1e9a0562950275a72f87",
+      "bytes": 29361
+    },
+    {
+      "module": "Holonics.Foundation.ConnectionLineage",
+      "path": "lean/Holonics/Foundation/ConnectionLineage.lean",
+      "sha256": "c9327dc5d51be4fde0dd81462888edf760227d1566a606a947145b48157203d9",
+      "bytes": 11342
+    }
+  ],
+  "provider_objects": [
+    {
+      "module": "HolonicsResearch.Foundation.EuclideanResidueTransport",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Foundation/EuclideanResidueTransport.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Foundation/EuclideanResidueTransport.olean",
+      "sha256": "ab430be737df8537d3b21115c125006dde7739fbb765ffe9057fa82d54a65629",
+      "bytes": 246856
+    },
+    {
+      "module": "HolonicsResearch.Foundation.EuclideanResidueTransport",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Foundation/EuclideanResidueTransport.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Foundation/EuclideanResidueTransport.ilean",
+      "sha256": "2fb7d97e550d241ec440953ee80c7eb41b72032423da688a96e4f2befb84eca5",
+      "bytes": 51766
+    },
+    {
+      "module": "HolonicsResearch.Foundation.EuclideanResidueTransport",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Foundation/EuclideanResidueTransport.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Foundation/EuclideanResidueTransport.olean.hash",
+      "sha256": "83adddbb8c599f4b59195b35905c5ca73d167ff38a73c4871abafdc0a0e55758",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Foundation.EuclideanResidueTransport",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Foundation/EuclideanResidueTransport.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Foundation/EuclideanResidueTransport.ilean.hash",
+      "sha256": "69c8b85a85e551c3245509414bd9edbbf5c440a5874b040c8080aa69cd987186",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Foundation.ExactPartition",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Foundation/ExactPartition.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Foundation/ExactPartition.olean",
+      "sha256": "20a292801136cd0f6b16226ccdb591871bd17491cfbefa4859940606f29ca239",
+      "bytes": 187552
+    },
+    {
+      "module": "HolonicsResearch.Foundation.ExactPartition",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Foundation/ExactPartition.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Foundation/ExactPartition.ilean",
+      "sha256": "75219828b75a3f9641934254c9a66810615821699c8bfd7b53a75ff2617260c2",
+      "bytes": 12380
+    },
+    {
+      "module": "HolonicsResearch.Foundation.ExactPartition",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Foundation/ExactPartition.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Foundation/ExactPartition.olean.hash",
+      "sha256": "b7eaa5ab9189b9e599fe1a9d0cd69ee2aae0e7facf6aed8ccd81205a668a6cd8",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Foundation.ExactPartition",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Foundation/ExactPartition.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Foundation/ExactPartition.ilean.hash",
+      "sha256": "9ba3f26a389799b128c2c12e1d752ba75365237edd079f48ce7b87628755ec7f",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.TransportLift",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/TransportLift.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/TransportLift.olean",
+      "sha256": "d26a7833a1b1bafc2ddbb50f6ee69d8ac1692c3e39fa4c2aac0caf4b2b968431",
+      "bytes": 146552
+    },
+    {
+      "module": "Holonics.Foundation.TransportLift",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/TransportLift.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/TransportLift.ilean",
+      "sha256": "af8c03012ff4306f8d3fa68fd198fbc44501f6fbd220277730a99ce79a4fea1d",
+      "bytes": 9364
+    },
+    {
+      "module": "Holonics.Foundation.TransportLift",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/TransportLift.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/TransportLift.olean.hash",
+      "sha256": "529d6b8e40fdbb987e75b303453758e3cef6e9b687a862fa70a50bdb77f8b3ca",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.TransportLift",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/TransportLift.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/TransportLift.ilean.hash",
+      "sha256": "cec0e455159e8282477e41c91f79e30514be690916e9148dff8004109322f651",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.Receiver",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/Receiver.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/Receiver.olean",
+      "sha256": "813c23690a648d08ce7754bd736d4647a48b44aadf4b59df334e69b649543e15",
+      "bytes": 475152
+    },
+    {
+      "module": "Holonics.Foundation.Receiver",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/Receiver.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/Receiver.ilean",
+      "sha256": "08e19c5d6e1960a0c2f129fcd503243a60f297a680b499c30f54ccc6b7a187d0",
+      "bytes": 18808
+    },
+    {
+      "module": "Holonics.Foundation.Receiver",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/Receiver.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/Receiver.olean.hash",
+      "sha256": "8784b97508147eff69b8d8c719da8b414ad657371023347eff67ef4d86c9d72f",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.Receiver",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/Receiver.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/Receiver.ilean.hash",
+      "sha256": "da6b4317bed303cd4a22ff433b07d3c5f9ae6321865a4247723bf4e3ba234f12",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.Holon",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/Holon.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/Holon.olean",
+      "sha256": "14c03d1ea953c8401614855017c9d6ebd1257f3ce7682e1e1ad6a96070ec8bf6",
+      "bytes": 1126128
+    },
+    {
+      "module": "Holonics.Foundation.Holon",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/Holon.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/Holon.ilean",
+      "sha256": "c6250b8dce12454692fcd98539cfcdd4780d225e9f6fe70102603bb1c0b59712",
+      "bytes": 28452
+    },
+    {
+      "module": "Holonics.Foundation.Holon",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/Holon.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/Holon.olean.hash",
+      "sha256": "5b140a1ceb2c026d8be8a2094845ecb51c6a2f463ab477c913d40a61e4149eef",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.Holon",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/Holon.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/Holon.ilean.hash",
+      "sha256": "e444ceb777638f3f8aa43e2b395b180df0deb6b856ea97f674ee5f462f5a05ef",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.AddressedBoundary",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/AddressedBoundary.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/AddressedBoundary.olean",
+      "sha256": "a028ad2c9a759a8e02a2cc9a64fc7f709cad8046ee43de72368f82ec9c1f541c",
+      "bytes": 57688
+    },
+    {
+      "module": "Holonics.Foundation.AddressedBoundary",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/AddressedBoundary.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/AddressedBoundary.ilean",
+      "sha256": "e6166300a81977a14cfaa25dcb12dc7e22130941ca3e4522638e3b34f20819e5",
+      "bytes": 10145
+    },
+    {
+      "module": "Holonics.Foundation.AddressedBoundary",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/AddressedBoundary.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/AddressedBoundary.olean.hash",
+      "sha256": "ed71cfbe60455e73ff37a95a29525718a67cbbd6ca57c3f5776ffea0c0c081b7",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.AddressedBoundary",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/AddressedBoundary.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/AddressedBoundary.ilean.hash",
+      "sha256": "3719e5518af35e39dc233032f7cd46c3c06221f943e0b90272df78b3d9992503",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.Lineage",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/Lineage.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/Lineage.olean",
+      "sha256": "51f0524c62efa20f8d102fd7df2a1aab47fe635b51f6b6a273fdb73c30b41026",
+      "bytes": 571656
+    },
+    {
+      "module": "Holonics.Foundation.Lineage",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/Lineage.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/Lineage.ilean",
+      "sha256": "224276f65e7aa071a4c02989fde319f77b025d04fb50181eb4012958c1dd8e34",
+      "bytes": 20390
+    },
+    {
+      "module": "Holonics.Foundation.Lineage",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/Lineage.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/Lineage.olean.hash",
+      "sha256": "bb624d3830a1a2bc941394b74c42959aed6d15d7de2ff807d0ba6cb05c4e3078",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.Lineage",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/Lineage.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/Lineage.ilean.hash",
+      "sha256": "960e812c8fc3e50a2e7728368f4837a9293f0e1a638aec34db48c04208b75cd6",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.ReceiverQuotient",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/ReceiverQuotient.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/ReceiverQuotient.olean",
+      "sha256": "04fcd601a349e35ebfc96e896380ae764dd6bfa93ced857710bf843d817202db",
+      "bytes": 136056
+    },
+    {
+      "module": "Holonics.Foundation.ReceiverQuotient",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/ReceiverQuotient.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/ReceiverQuotient.ilean",
+      "sha256": "e733787e312c4f3525111a3565968ae0ed7d2949408bacc2acb05067e470eb9e",
+      "bytes": 10529
+    },
+    {
+      "module": "Holonics.Foundation.ReceiverQuotient",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/ReceiverQuotient.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/ReceiverQuotient.olean.hash",
+      "sha256": "3139f01aafa2d3a55e42f59bd25505a7c8095682ee0d4dfde8f08875ca1fa48f",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.ReceiverQuotient",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/ReceiverQuotient.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/ReceiverQuotient.ilean.hash",
+      "sha256": "d01ec796573a34f2f4252570a344beff88c922a4715c942d9d310444dc8848e5",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.MeasuredDifferenceReceiver",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/MeasuredDifferenceReceiver.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/MeasuredDifferenceReceiver.olean",
+      "sha256": "997f0b782b08cd870ad005f5403f4c50520ee469fccccfcae5bc6ef103c78b9a",
+      "bytes": 235952
+    },
+    {
+      "module": "Holonics.Foundation.MeasuredDifferenceReceiver",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/MeasuredDifferenceReceiver.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/MeasuredDifferenceReceiver.ilean",
+      "sha256": "4ccc7fcbf37a9b939d65e62c1d79993f631c5499ffb4364a5795ce5f2d7f7df7",
+      "bytes": 23269
+    },
+    {
+      "module": "Holonics.Foundation.MeasuredDifferenceReceiver",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/MeasuredDifferenceReceiver.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/MeasuredDifferenceReceiver.olean.hash",
+      "sha256": "0fb6db4a453b04a852f5ed38f1688e68e6151eea00238e07abcfb4e3fa43d62e",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.MeasuredDifferenceReceiver",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/MeasuredDifferenceReceiver.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/MeasuredDifferenceReceiver.ilean.hash",
+      "sha256": "2d1f6c25f97e94ca1b5d96e6282e7fb6b9cf15d68f866f6bb846ae373d24b7ec",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeFinitePrimitiveRank",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeFinitePrimitiveRank.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeFinitePrimitiveRank.olean",
+      "sha256": "1377ac35e65adea2a494f016ed93c020c1e76d8bf7f4ddf3b8cd37745d7a0bee",
+      "bytes": 385656
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeFinitePrimitiveRank",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeFinitePrimitiveRank.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeFinitePrimitiveRank.ilean",
+      "sha256": "fc812c1a79304072076a6bf2e099470611120c2cdf81881df06705245eede168",
+      "bytes": 31092
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeFinitePrimitiveRank",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeFinitePrimitiveRank.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeFinitePrimitiveRank.olean.hash",
+      "sha256": "d662958b2b4ea4b645a2771e0d5b755e3a2abe27b150a1dbe7c0e4497136b193",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeFinitePrimitiveRank",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeFinitePrimitiveRank.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeFinitePrimitiveRank.ilean.hash",
+      "sha256": "7c9b86565652a0104a6a155930e3d7c1a81c4ca9390520405cc1d26aed1d7d78",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeDimensionBoundedLefschetz",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeDimensionBoundedLefschetz.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeDimensionBoundedLefschetz.olean",
+      "sha256": "9d4d5c31625aae14adb029a279d110b43f9b1fed7bb5526b9cf9a604fd137fd1",
+      "bytes": 405752
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeDimensionBoundedLefschetz",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeDimensionBoundedLefschetz.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeDimensionBoundedLefschetz.ilean",
+      "sha256": "6cc4409d74d3d4f3f475879c486191e65ac7d547ce6d6f5ea614f87516573422",
+      "bytes": 42096
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeDimensionBoundedLefschetz",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeDimensionBoundedLefschetz.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeDimensionBoundedLefschetz.olean.hash",
+      "sha256": "aa1604e9bbfb3b7e20d45e35a10edf7f20bcb1faf5aa8d422330526d2a1ccab6",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeDimensionBoundedLefschetz",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeDimensionBoundedLefschetz.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeDimensionBoundedLefschetz.ilean.hash",
+      "sha256": "686572b804b000f09b400809f502fb879cb91bee7546b50d87c0bd131fb64a81",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeSmoothProjectiveReceiver",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeSmoothProjectiveReceiver.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeSmoothProjectiveReceiver.olean",
+      "sha256": "9a9c704107625d19902d9f1e9afea010c993b2084dbfad8f419979a694b2e444",
+      "bytes": 1914616
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeSmoothProjectiveReceiver",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeSmoothProjectiveReceiver.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeSmoothProjectiveReceiver.ilean",
+      "sha256": "813628fea22ed5e237a6552ecc78d18579fed03f647ddbfb7689955c72c1e026",
+      "bytes": 183602
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeSmoothProjectiveReceiver",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeSmoothProjectiveReceiver.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeSmoothProjectiveReceiver.olean.hash",
+      "sha256": "aa49db5daa1e3871f859e1f4e842e3f9e074287393d65eb820c3cfa6ebaf47bb",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeSmoothProjectiveReceiver",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeSmoothProjectiveReceiver.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeSmoothProjectiveReceiver.ilean.hash",
+      "sha256": "5fba978e3b869a8b19ba5b0119a3a5f22e9a6f72c1ff0975dfab5725adbc652b",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeConstructivePassage",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeConstructivePassage.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeConstructivePassage.olean",
+      "sha256": "786d8d52e0fe6627f4160dddb442cbb3f4ab30d42400f389ba312ca550e36542",
+      "bytes": 870240
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeConstructivePassage",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeConstructivePassage.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeConstructivePassage.ilean",
+      "sha256": "0c9b38965416d3f9c6e5667e22b4cbb856e6869c01e6dae7662212eaee26294b",
+      "bytes": 65707
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeConstructivePassage",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeConstructivePassage.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeConstructivePassage.olean.hash",
+      "sha256": "e7d6672d98187e84bc15fbccc729adadafb0f8e26cf87e88bc7ade7338d650c4",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeConstructivePassage",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeConstructivePassage.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeConstructivePassage.ilean.hash",
+      "sha256": "46761fe0508977d622644decba9ec968e6d02ac28c66c7bae311ca2fb91aa6cf",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Geometry.DivisorAtlas",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Geometry/DivisorAtlas.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Geometry/DivisorAtlas.olean",
+      "sha256": "bd28a6ff88f843fc7666a622efdc3301a2a77be51f48c3106bd96e192b456151",
+      "bytes": 346688
+    },
+    {
+      "module": "HolonicsResearch.Geometry.DivisorAtlas",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Geometry/DivisorAtlas.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Geometry/DivisorAtlas.ilean",
+      "sha256": "e837b95bb40efc4bc0a67d96f32a8886fb46f90f063dd424da7eabb5c0efc58e",
+      "bytes": 13727
+    },
+    {
+      "module": "HolonicsResearch.Geometry.DivisorAtlas",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Geometry/DivisorAtlas.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Geometry/DivisorAtlas.olean.hash",
+      "sha256": "32a835d38de9ac05048c399801fb803db2e6d0717d17d5c7f95f20744c27b706",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Geometry.DivisorAtlas",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Geometry/DivisorAtlas.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Geometry/DivisorAtlas.ilean.hash",
+      "sha256": "c0c7eecc89a002dbc0f96cf21355ae6cc4b54afa2248cb762e1781bccb80b850",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeConjecture",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeConjecture.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeConjecture.olean",
+      "sha256": "53db231149638acca974537248ec810fb16de7bc8f2939f821e91f5112314a7b",
+      "bytes": 139864
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeConjecture",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeConjecture.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeConjecture.ilean",
+      "sha256": "6f70bd956256683cd886af63a88eb9a094da941a4d53f1b00888f53e6022ab34",
+      "bytes": 6948
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeConjecture",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeConjecture.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeConjecture.olean.hash",
+      "sha256": "2046fa11b2df175f3a6d5539fa003cd760352992b436cf90be4d858154bebde3",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeConjecture",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeConjecture.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeConjecture.ilean.hash",
+      "sha256": "6e82bc0724415da28bc0dd388a338cb7344cf0d41452d5377d01796d941c76c3",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineSingularReduction",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineSingularReduction.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineSingularReduction.olean",
+      "sha256": "332e589fc8dc3ddcc335862c65653e243c8f189b176c8c93031c3e21adaf39d6",
+      "bytes": 74816
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineSingularReduction",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineSingularReduction.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineSingularReduction.ilean",
+      "sha256": "9e5f112eb6464e96b694caf7b46601bc4b5658a15ae203daad4302e1b80c40c6",
+      "bytes": 18021
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineSingularReduction",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineSingularReduction.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineSingularReduction.olean.hash",
+      "sha256": "03020f707f6f4cb6a5d6d1c8b6931bc71080772e2e5e9041992c5a6899569b37",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineSingularReduction",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineSingularReduction.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineSingularReduction.ilean.hash",
+      "sha256": "54f4657f07cd9887686d549911be45312b2a41bc05eed96f2c397a306e2e37f2",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineSegre",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineSegre.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineSegre.olean",
+      "sha256": "7d466fee32787c3c824eccc3d741590da6400a53195659bc4e95d099172ec865",
+      "bytes": 461816
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineSegre",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineSegre.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineSegre.ilean",
+      "sha256": "8feaad42e14b983a05e2446ab5490f724ea0bbc5f9b4c9881cc33949fe451da8",
+      "bytes": 28454
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineSegre",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineSegre.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineSegre.olean.hash",
+      "sha256": "9c3dd0187784a5dfbe726bf941c4519e829df3d48b6bfbc6945c2275260d1f04",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineSegre",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineSegre.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineSegre.ilean.hash",
+      "sha256": "da26a5540e91b391a5fd8a8222c4678c84df9314fbe0a2987a863e34580bede1",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineTopology",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineTopology.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineTopology.olean",
+      "sha256": "aaf23b75189d26efb8411773d3812d876484ff432960927c915d6e39f7180d68",
+      "bytes": 73216
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineTopology",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineTopology.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineTopology.ilean",
+      "sha256": "84632e83b6150f90b2017a76dae28efd8fc887d7c9588e9444674d86e54e93c2",
+      "bytes": 16781
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineTopology",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineTopology.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineTopology.olean.hash",
+      "sha256": "a2509284fdbb3d206f19ed72b07dfef28cfb7f54b088d4c9c4c3ec0c39b0584b",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineTopology",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineTopology.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineTopology.ilean.hash",
+      "sha256": "aa8e64d43cf9fd78b964e11dc1da3e146d1b684d6e9993ad303270e922e87604",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineCellularCohomology",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineCellularCohomology.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineCellularCohomology.olean",
+      "sha256": "f960be2972f3375f739075996a8acd6527a7e4a241367a902253e4853a345677",
+      "bytes": 583368
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineCellularCohomology",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineCellularCohomology.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineCellularCohomology.ilean",
+      "sha256": "e75e626c0ad73153760c7c67dc67d7e156eb58c17661da870ad6549d2dfe2db5",
+      "bytes": 55824
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineCellularCohomology",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineCellularCohomology.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineCellularCohomology.olean.hash",
+      "sha256": "2c6c1f5906f368716b4fbeed18c9bf5f840df82b420bb938338a9beb4907a4d8",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineCellularCohomology",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineCellularCohomology.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineCellularCohomology.ilean.hash",
+      "sha256": "4590d61fd2e4382608f272acd8cb4da2c439f51264756a0064512b1174f889d8",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineHolomorphicAtlas",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineHolomorphicAtlas.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineHolomorphicAtlas.olean",
+      "sha256": "75e5bbce5b21e7dfc6feb51f0fe1b7685e8b01c6c522cf9adf4fb617a580780b",
+      "bytes": 232136
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineHolomorphicAtlas",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineHolomorphicAtlas.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineHolomorphicAtlas.ilean",
+      "sha256": "4b7c99b7bad3544ff837ecd2640b84f720d8caea7e5345809fa98789583641f7",
+      "bytes": 30938
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineHolomorphicAtlas",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineHolomorphicAtlas.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineHolomorphicAtlas.olean.hash",
+      "sha256": "36b7dbc7491ebccfb3e6f8fc920bfd750d9aeb735dc518bfb836c010d1847f05",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineHolomorphicAtlas",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineHolomorphicAtlas.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineHolomorphicAtlas.ilean.hash",
+      "sha256": "564aac830e4d67261d54a6ba5556a4504f6aa36215463778042bd68d4dee4e67",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineDivisors",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineDivisors.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineDivisors.olean",
+      "sha256": "a59b90a98ccecb9c7d6b7ae3648552a415cbe76e61ec27befa50195f4bffa994",
+      "bytes": 414968
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineDivisors",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineDivisors.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineDivisors.ilean",
+      "sha256": "139aec0720a52ba21be205dee9fa62800ba87042393798c5f574b3ca95af09b6",
+      "bytes": 45447
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineDivisors",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineDivisors.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineDivisors.olean.hash",
+      "sha256": "635077ceead8d714b5ee7f17009ab2229e298f39a542b99e3cd7c240b24f7828",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineDivisors",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineDivisors.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineDivisors.ilean.hash",
+      "sha256": "5539442750f56143f13d861ee6f4a4414acd03bbbbf62d3ec6c169ceaf1678aa",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineAtlas",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineAtlas.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineAtlas.olean",
+      "sha256": "06698ec5d569cdd2203535ea7ab90f34f5546923e7a0dee8a3592103724c8fe5",
+      "bytes": 307128
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineAtlas",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineAtlas.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineAtlas.ilean",
+      "sha256": "3746654c51e03fd6257139da87895cfa4b2a5a086b935d0738a0cd6ce4765c00",
+      "bytes": 42246
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineAtlas",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineAtlas.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineAtlas.olean.hash",
+      "sha256": "c28a7176e7119adb7fe68b4b046ac89958954761ae0e290b486ba23d16d9525e",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineAtlas",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineAtlas.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineAtlas.ilean.hash",
+      "sha256": "5a35b5fd1a75a04ff3b945a4f5cef3ca8e90591cd37db399b3ad6eb8f5be09af",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineProduct",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineProduct.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineProduct.olean",
+      "sha256": "c44c25f8919c533cddd9350c0bbfda3895a8712a495e5a29e06ddeec3af27e61",
+      "bytes": 727672
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineProduct",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineProduct.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineProduct.ilean",
+      "sha256": "25b3213ba7f99d0fb64059a0d0e923f963d6435161bd17d133e4aaba033708f9",
+      "bytes": 53894
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineProduct",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineProduct.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineProduct.olean.hash",
+      "sha256": "8b7b3422e008fa4f15746bb00eea006ba1cdfea586c546ab2de4bd6b280e0167",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeProjectiveLineProduct",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeProjectiveLineProduct.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeProjectiveLineProduct.ilean.hash",
+      "sha256": "c5a254405a1eee8d58d3812ed6fd3d42c6cf895061956410bbb51cd1f671ce86",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeHolonicPrimitiveCut",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeHolonicPrimitiveCut.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeHolonicPrimitiveCut.olean",
+      "sha256": "ccf67ecdf9bafe1c8b2e6f75ee440a0af675602266c15ce7233d0ee17ef57d70",
+      "bytes": 508720
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeHolonicPrimitiveCut",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeHolonicPrimitiveCut.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeHolonicPrimitiveCut.ilean",
+      "sha256": "59fdaffb10ece755c1f2ade7b84f428fdc3ca0d0be4b97e090c2b18a27831aa4",
+      "bytes": 37037
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeHolonicPrimitiveCut",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeHolonicPrimitiveCut.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeHolonicPrimitiveCut.olean.hash",
+      "sha256": "9f8c006018c2102fa4be67023eeb10860dce22f0297b35b60b8f1957a4e8cbbf",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Hodge.HodgeHolonicPrimitiveCut",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Hodge/HodgeHolonicPrimitiveCut.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeHolonicPrimitiveCut.ilean.hash",
+      "sha256": "ce6baa456ee6614f15f15bc594b26cfc53c81dba23b2536fda629eec757a92aa",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Computation.HolonStagedCausalLength",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Computation/HolonStagedCausalLength.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Computation/HolonStagedCausalLength.olean",
+      "sha256": "b2aba7917a31372a9bdd4c0b59834714b8dd2ffb0fd6d4b8caf133fd541ce6a2",
+      "bytes": 486408
+    },
+    {
+      "module": "HolonicsResearch.Computation.HolonStagedCausalLength",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Computation/HolonStagedCausalLength.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Computation/HolonStagedCausalLength.ilean",
+      "sha256": "d63ed1a5b82c59e86522df1de8040b569ad34aa44fd602e34bffba9a8385f0e5",
+      "bytes": 36222
+    },
+    {
+      "module": "HolonicsResearch.Computation.HolonStagedCausalLength",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Computation/HolonStagedCausalLength.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Computation/HolonStagedCausalLength.olean.hash",
+      "sha256": "724932300bf468aad20d3491488135c3fd60016dfd9d1f71af86f29e562eef32",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Computation.HolonStagedCausalLength",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Computation/HolonStagedCausalLength.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Computation/HolonStagedCausalLength.ilean.hash",
+      "sha256": "bb561ab08edb6d5a788fd80a7d3b4b351dddb70cb969bfc7b5637f5c9ed1a681",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Computation.ReceiverIndexedCausalLengthTower",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Computation/ReceiverIndexedCausalLengthTower.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Computation/ReceiverIndexedCausalLengthTower.olean",
+      "sha256": "d457ec29e3567bf4eea9c5d71c08d605286c2973e8695331004d54e90bf55522",
+      "bytes": 2611232
+    },
+    {
+      "module": "HolonicsResearch.Computation.ReceiverIndexedCausalLengthTower",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Computation/ReceiverIndexedCausalLengthTower.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Computation/ReceiverIndexedCausalLengthTower.ilean",
+      "sha256": "e68a85ceea7d440321a95bddf40f69e8c146b3029911d5fda84f57ea8278e6c2",
+      "bytes": 190473
+    },
+    {
+      "module": "HolonicsResearch.Computation.ReceiverIndexedCausalLengthTower",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Computation/ReceiverIndexedCausalLengthTower.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Computation/ReceiverIndexedCausalLengthTower.olean.hash",
+      "sha256": "f0f2832199b90c7bbf607eea51ffc5475281dd84c151c236017f866c8efce192",
+      "bytes": 16
+    },
+    {
+      "module": "HolonicsResearch.Computation.ReceiverIndexedCausalLengthTower",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/HolonicsResearch/Computation/ReceiverIndexedCausalLengthTower.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Computation/ReceiverIndexedCausalLengthTower.ilean.hash",
+      "sha256": "f40fb7e21bf50c69562030fea98d52777eb8e54e13d44c25e0052f9f8ee91cdf",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.ComparisonCell",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/ComparisonCell.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/ComparisonCell.olean",
+      "sha256": "c5bbac5c7979cf53473b82fa4e4d36f2b26462f18e7ccbd2498819c76284cd32",
+      "bytes": 111048
+    },
+    {
+      "module": "Holonics.Foundation.ComparisonCell",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/ComparisonCell.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/ComparisonCell.ilean",
+      "sha256": "52b704eb0bb71f45e9d7da4a3a972c33c298a8c85b55cf177edc562462f02025",
+      "bytes": 6317
+    },
+    {
+      "module": "Holonics.Foundation.ComparisonCell",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/ComparisonCell.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/ComparisonCell.olean.hash",
+      "sha256": "2647de4e90fe67e9a2d6369209c5aee86ca0af90866db9738e1975d42d65f159",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.ComparisonCell",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/ComparisonCell.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/ComparisonCell.ilean.hash",
+      "sha256": "ccbf8667c2d780aff9bda085b7a274a25a671b1455ced7a120f725a7306b1f58",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Geometry.HolonicClockedPantographicSwing",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/HolonicClockedPantographicSwing.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/HolonicClockedPantographicSwing.olean",
+      "sha256": "1244f95a622314c40001b3d91adc57d91fdafcf4294d913424cf1a0023920b74",
+      "bytes": 1842488
+    },
+    {
+      "module": "Holonics.Geometry.HolonicClockedPantographicSwing",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/HolonicClockedPantographicSwing.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/HolonicClockedPantographicSwing.ilean",
+      "sha256": "45cc6b5a09b25bd7393ba2c2c33cde1485f37b4504f05f10f2ac84e97e99f589",
+      "bytes": 96184
+    },
+    {
+      "module": "Holonics.Geometry.HolonicClockedPantographicSwing",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/HolonicClockedPantographicSwing.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/HolonicClockedPantographicSwing.olean.hash",
+      "sha256": "7e73d385cce075a3b8339416d8f6e789eaadb655df275c5bd0d4ff9efd2fc875",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Geometry.HolonicClockedPantographicSwing",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/HolonicClockedPantographicSwing.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/HolonicClockedPantographicSwing.ilean.hash",
+      "sha256": "2b3a9027d655d058466ebf7d45a62d0775afb4e0e0f8719a0a7498e5ad09a90a",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Transport.WorldTube",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Transport/WorldTube.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Transport/WorldTube.olean",
+      "sha256": "398a313c79070dbbd965971343972d1d94b9084f384d8a6ec61b6742d1060889",
+      "bytes": 705248
+    },
+    {
+      "module": "Holonics.Transport.WorldTube",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Transport/WorldTube.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Transport/WorldTube.ilean",
+      "sha256": "175e2a914afa8193ac97d53fb2a992df3c34a8cedd2d5c154a861db78d2c11ae",
+      "bytes": 37500
+    },
+    {
+      "module": "Holonics.Transport.WorldTube",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Transport/WorldTube.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Transport/WorldTube.olean.hash",
+      "sha256": "88e5c830fb552fc82f04a7c12f0a98ce44426691163bb82f1ac0444b2790e324",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Transport.WorldTube",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Transport/WorldTube.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Transport/WorldTube.ilean.hash",
+      "sha256": "273cd9fbe56a3bfdc9802a4ff764b9dd7f14cd7cddb367785118f67076ee5a16",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.HolonicDirectedPassage",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/HolonicDirectedPassage.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/HolonicDirectedPassage.olean",
+      "sha256": "a1ded9144b7c7a8df68804b11787d8298f10752f272d8085c4aa690cda391f77",
+      "bytes": 338200
+    },
+    {
+      "module": "Holonics.Foundation.HolonicDirectedPassage",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/HolonicDirectedPassage.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/HolonicDirectedPassage.ilean",
+      "sha256": "b6fee686e79bc11ea27f246d862991e29a3914e5e3622d50514eba48bc0b4afe",
+      "bytes": 33854
+    },
+    {
+      "module": "Holonics.Foundation.HolonicDirectedPassage",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/HolonicDirectedPassage.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/HolonicDirectedPassage.olean.hash",
+      "sha256": "de32e676e305103f90e4104884caf964c6efccf710ed09eeae880677c39f1e58",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.HolonicDirectedPassage",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/HolonicDirectedPassage.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/HolonicDirectedPassage.ilean.hash",
+      "sha256": "90c4f28e2e386950de8fbd710e255ac179c5eb8a24ee67da4ad9a81e5076f2de",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.HolonicDifferenceCalculus",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/HolonicDifferenceCalculus.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/HolonicDifferenceCalculus.olean",
+      "sha256": "ba23d8d2a54829cc10b5147e6348a851aae309585c27272f3620dac7f06ae909",
+      "bytes": 457160
+    },
+    {
+      "module": "Holonics.Foundation.HolonicDifferenceCalculus",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/HolonicDifferenceCalculus.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/HolonicDifferenceCalculus.ilean",
+      "sha256": "205a022ea5e803420ad3fc027d85d3295288eab9cfd585ba2fafb529a00945bb",
+      "bytes": 38226
+    },
+    {
+      "module": "Holonics.Foundation.HolonicDifferenceCalculus",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/HolonicDifferenceCalculus.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/HolonicDifferenceCalculus.olean.hash",
+      "sha256": "3246d3aecaac8ade24b2d1ece77d4706b120e3ff70fc4da7f7c0bc44b5e33eaf",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.HolonicDifferenceCalculus",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/HolonicDifferenceCalculus.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/HolonicDifferenceCalculus.ilean.hash",
+      "sha256": "0f24e99fef0cd669168efcd1fc281a265ee05f38b2a1e7f0ac4032ad6c01ef40",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Geometry.AffineSwing",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/AffineSwing.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/AffineSwing.olean",
+      "sha256": "5bb3f1fc695741756d16e04e35ad714e485f1cb762f43e87fcf46054e7d0cdd9",
+      "bytes": 76576
+    },
+    {
+      "module": "Holonics.Geometry.AffineSwing",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/AffineSwing.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/AffineSwing.ilean",
+      "sha256": "46c974837d0a73f09394ba640474b0774f508ff6ac93297d4836277dadf21ee8",
+      "bytes": 2852
+    },
+    {
+      "module": "Holonics.Geometry.AffineSwing",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/AffineSwing.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/AffineSwing.olean.hash",
+      "sha256": "2b2e22b472741a08238cfb9150b88cf6dad518d2be2560ea2322a5a8b27d284f",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Geometry.AffineSwing",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/AffineSwing.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/AffineSwing.ilean.hash",
+      "sha256": "0b90d26e5953cba2124b3bae6dc4a71525a126d930018caea310a86ccbeeb4a8",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Geometry.Telescoping",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/Telescoping.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/Telescoping.olean",
+      "sha256": "4d3a1f9e210f369ef47aac722254978eea59aca59b63b938deeed088bedd30b2",
+      "bytes": 53592
+    },
+    {
+      "module": "Holonics.Geometry.Telescoping",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/Telescoping.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/Telescoping.ilean",
+      "sha256": "8cf9d09f7f5bdebb385124e1dc3fceafddf452d0806949963281ae8874f611ed",
+      "bytes": 2557
+    },
+    {
+      "module": "Holonics.Geometry.Telescoping",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/Telescoping.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/Telescoping.olean.hash",
+      "sha256": "ac705e57174b4cff4cb24e994091c79b8cbadb588f8e67841a6c5ad75049205e",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Geometry.Telescoping",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/Telescoping.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/Telescoping.ilean.hash",
+      "sha256": "dc782721ceb9305db530995444246765ed513e278ef62c49b2f94c2e8812d631",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Geometry.Horizon",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/Horizon.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/Horizon.olean",
+      "sha256": "a6d7973e2396461956ac5773f6d0d799a5479e6d4d9fe2a9ccad2818a72c6f3a",
+      "bytes": 724016
+    },
+    {
+      "module": "Holonics.Geometry.Horizon",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/Horizon.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/Horizon.ilean",
+      "sha256": "2d7ea83de64381c2b4e54800733f3561563eabf485180a040e068dbf1fb0f1b6",
+      "bytes": 26645
+    },
+    {
+      "module": "Holonics.Geometry.Horizon",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/Horizon.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/Horizon.olean.hash",
+      "sha256": "63e056e5b329c6dc8a2f91f8196e4f504d49f9eb7617915751f342536537a80a",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Geometry.Horizon",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/Horizon.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/Horizon.ilean.hash",
+      "sha256": "cb713821fa261b26895d59dd68eda0a82e6de74695a09070b3bfe5a4cf21ad8e",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Geometry.CrossRatio",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/CrossRatio.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/CrossRatio.olean",
+      "sha256": "9bd8920bea8c848791567bb3a3c27321b228716e40914c915e9d177ba269ebf6",
+      "bytes": 387032
+    },
+    {
+      "module": "Holonics.Geometry.CrossRatio",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/CrossRatio.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/CrossRatio.ilean",
+      "sha256": "f649879273ed877c2f7fa5dfcca46686eb485180106f62e1ec9ea7196ec26177",
+      "bytes": 10474
+    },
+    {
+      "module": "Holonics.Geometry.CrossRatio",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/CrossRatio.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/CrossRatio.olean.hash",
+      "sha256": "31aeeea11f784a227483abb9ab23ecd0b17c74a5b6ff6feee34011ea58e91889",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Geometry.CrossRatio",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/CrossRatio.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/CrossRatio.ilean.hash",
+      "sha256": "6bd872b72ea4faaba9a7dd1ba1ef63d2ff356f45a487bcf7b4b4a8a42e4bcb7f",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Geometry.Polarisation",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/Polarisation.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/Polarisation.olean",
+      "sha256": "cc7808af8391a0b676bd1668293d41f60b239127d31133712184787c43abd87f",
+      "bytes": 174152
+    },
+    {
+      "module": "Holonics.Geometry.Polarisation",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/Polarisation.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/Polarisation.ilean",
+      "sha256": "a470db326d58f8090d3d285a70ac3a2fb28165ce3805a1e94ef15c79631b5dc8",
+      "bytes": 10298
+    },
+    {
+      "module": "Holonics.Geometry.Polarisation",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/Polarisation.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/Polarisation.olean.hash",
+      "sha256": "c2fc6b7cf783311c6df6baa82f283e6f9b382756aa870fcf515ee2f4355213ca",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Geometry.Polarisation",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/Polarisation.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/Polarisation.ilean.hash",
+      "sha256": "6c6b12c9b474b5f8172277b805c93c1e6707f4a764dd6caa14e8afd06193a1ec",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Geometry.Swing",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/Swing.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/Swing.olean",
+      "sha256": "73e83321888969f228fddca517f31d8ee848332bf4777ebbb75fa328248e3356",
+      "bytes": 673128
+    },
+    {
+      "module": "Holonics.Geometry.Swing",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/Swing.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/Swing.ilean",
+      "sha256": "b7a3f313e31a271f1d1290b156d7412f93ad5dc747011103337830f8745893da",
+      "bytes": 20985
+    },
+    {
+      "module": "Holonics.Geometry.Swing",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/Swing.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/Swing.olean.hash",
+      "sha256": "c58c4767811377d7e677e1e954143f164c18305b9c0065c8debe1e96486369bc",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Geometry.Swing",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/Swing.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/Swing.ilean.hash",
+      "sha256": "d7a5f2f4838b31981ad68ddc5bb849cb7330e1e99f994af0926a633c395f45f3",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.Gluing",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/Gluing.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/Gluing.olean",
+      "sha256": "af6f425d9cbbd6fc31c53263f4953bd3a54b56cbd8b0e5301de48096d55f99cf",
+      "bytes": 178288
+    },
+    {
+      "module": "Holonics.Foundation.Gluing",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/Gluing.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/Gluing.ilean",
+      "sha256": "e2c202f18371c790526f0bd58048bf1efbd6c32b0ac902e889c89a11f3a109a9",
+      "bytes": 10408
+    },
+    {
+      "module": "Holonics.Foundation.Gluing",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/Gluing.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/Gluing.olean.hash",
+      "sha256": "ec38f115baf2fecb41ebb56c3fe423835f5da7c0e459017e9a3212054dd3fa77",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.Gluing",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/Gluing.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/Gluing.ilean.hash",
+      "sha256": "e553b8c96750ba96d3bea5ef47faf717d9f64685e88a4672d43189306c89dd28",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.GluingPassage",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/GluingPassage.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/GluingPassage.olean",
+      "sha256": "4025653894b0f3195c4912ba0ba3923eb0fc400d6b4943c332a4fdd92d485836",
+      "bytes": 70584
+    },
+    {
+      "module": "Holonics.Foundation.GluingPassage",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/GluingPassage.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/GluingPassage.ilean",
+      "sha256": "3a4e7a7f039e76aa0f826130fc298be04963475b329fbe6e2ba9fef186c20364",
+      "bytes": 5487
+    },
+    {
+      "module": "Holonics.Foundation.GluingPassage",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/GluingPassage.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/GluingPassage.olean.hash",
+      "sha256": "b31e51f8695eb7680ef7da792e13efc834485dc0013dd0a900f5cb5a41cc7116",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.GluingPassage",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/GluingPassage.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/GluingPassage.ilean.hash",
+      "sha256": "d3724fbf438ef4306c357ef6238ecbf53222378bf9c904328ece2485fcf108e9",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.ReceiverHistoryCompression",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/ReceiverHistoryCompression.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/ReceiverHistoryCompression.olean",
+      "sha256": "8182c551b68a3bd107c6f1e6a254222e0450becb4ee4cd1bd1a819bdf0bb7179",
+      "bytes": 194128
+    },
+    {
+      "module": "Holonics.Foundation.ReceiverHistoryCompression",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/ReceiverHistoryCompression.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/ReceiverHistoryCompression.ilean",
+      "sha256": "236ec991c92fd1af671e2ef11400ba28e3ebd090835b4cd4013b2941b03d0b49",
+      "bytes": 23828
+    },
+    {
+      "module": "Holonics.Foundation.ReceiverHistoryCompression",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/ReceiverHistoryCompression.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/ReceiverHistoryCompression.olean.hash",
+      "sha256": "d78a719d5a0b940b90756f59bdfc1682e7d2d48f6a864ae4357692b0a99ba5f0",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.ReceiverHistoryCompression",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/ReceiverHistoryCompression.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/ReceiverHistoryCompression.ilean.hash",
+      "sha256": "e03258238c34b79db93a58edd2da6972a18f449638071e851c395557b13f4d14",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.TransportWord",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/TransportWord.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/TransportWord.olean",
+      "sha256": "9d516bb503727dab1bf150f8982f6f871f27e23a21ec0612013d495c5faa9f93",
+      "bytes": 331688
+    },
+    {
+      "module": "Holonics.Foundation.TransportWord",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/TransportWord.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/TransportWord.ilean",
+      "sha256": "447ae4311cb944fec1e6c57c2d7c937e93119fa20dd6bec472cb4da31cb9ad48",
+      "bytes": 20310
+    },
+    {
+      "module": "Holonics.Foundation.TransportWord",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/TransportWord.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/TransportWord.olean.hash",
+      "sha256": "649ff54e20613e8a405539d4ddccbf538d741fae2abf4a63ff7a10a2efcc88e6",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.TransportWord",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/TransportWord.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/TransportWord.ilean.hash",
+      "sha256": "2db3df77c0d1880a787325e615b99d93f59b65295ecfa8b3afc6e8a7e92df9cd",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Transport.SituatedReturnedDifference",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Transport/SituatedReturnedDifference.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Transport/SituatedReturnedDifference.olean",
+      "sha256": "5bd7cc997bb1b50a9ba5061453d2561ec93e8632d91a7edf5ce67df4a51dd9ee",
+      "bytes": 232928
+    },
+    {
+      "module": "Holonics.Transport.SituatedReturnedDifference",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Transport/SituatedReturnedDifference.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Transport/SituatedReturnedDifference.ilean",
+      "sha256": "f267280416744614f1d8e3d5f35678f808dd0f2dbb35de96b5d0c2fd3629d743",
+      "bytes": 3539
+    },
+    {
+      "module": "Holonics.Transport.SituatedReturnedDifference",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Transport/SituatedReturnedDifference.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Transport/SituatedReturnedDifference.olean.hash",
+      "sha256": "1e8dc0d07ab5f19803342f89d7c107e5d69d4cbe722e186926b8168471829703",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Transport.SituatedReturnedDifference",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Transport/SituatedReturnedDifference.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Transport/SituatedReturnedDifference.ilean.hash",
+      "sha256": "85a7aacd80f08e996526a0dd9d70772fba7d91d55daed58799fbb402deca0483",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Geometry.HolonicPantographicSwingJets",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/HolonicPantographicSwingJets.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/HolonicPantographicSwingJets.olean",
+      "sha256": "c7729d8d4d59161f39f92908d1603553657d8a233e55c9982ce0918ae67e385c",
+      "bytes": 397632
+    },
+    {
+      "module": "Holonics.Geometry.HolonicPantographicSwingJets",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/HolonicPantographicSwingJets.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/HolonicPantographicSwingJets.ilean",
+      "sha256": "125fb0e943920fdf120c362593b0a1f24c6af3c3fbaf8867fcaa7d8936f71a22",
+      "bytes": 23799
+    },
+    {
+      "module": "Holonics.Geometry.HolonicPantographicSwingJets",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/HolonicPantographicSwingJets.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/HolonicPantographicSwingJets.olean.hash",
+      "sha256": "75a2abf1cfa213b58fa9aa83fe7090e2c436c1f5316ce78aa500935835ec878e",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Geometry.HolonicPantographicSwingJets",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/HolonicPantographicSwingJets.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/HolonicPantographicSwingJets.ilean.hash",
+      "sha256": "0c882adec1797dedc9efc7cd7ca21eb4010f54e13c225d60c0d7d9c71b048b85",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Transport.HolonicComposition",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Transport/HolonicComposition.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Transport/HolonicComposition.olean",
+      "sha256": "746f9f00a380a548a25fe4e178a1f43b1e9a50278028ad887fa33f3c0bf8b886",
+      "bytes": 461120
+    },
+    {
+      "module": "Holonics.Transport.HolonicComposition",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Transport/HolonicComposition.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Transport/HolonicComposition.ilean",
+      "sha256": "05720fd9662d2c96aeede9e6f6f57a6a5ab321b6a319986a9331c54306e67bf4",
+      "bytes": 64517
+    },
+    {
+      "module": "Holonics.Transport.HolonicComposition",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Transport/HolonicComposition.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Transport/HolonicComposition.olean.hash",
+      "sha256": "7d39fcde67bd71329322e244e6ab697fd693bb70f14d7c8457c50fbe7808d2c0",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Transport.HolonicComposition",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Transport/HolonicComposition.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Transport/HolonicComposition.ilean.hash",
+      "sha256": "1b5c6dba85537b0652db0f7320138d9569f2d6ce983dfc6cf73f8d1b0860df67",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Physics.PhysicalRealization",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Physics/PhysicalRealization.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Physics/PhysicalRealization.olean",
+      "sha256": "d4990f8717738786ef0752d0bda8ac39f98cec674ce47861c457c699170f1d82",
+      "bytes": 718616
+    },
+    {
+      "module": "Holonics.Physics.PhysicalRealization",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Physics/PhysicalRealization.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Physics/PhysicalRealization.ilean",
+      "sha256": "91bf91a985d53a48ed6bc30a1624bd1718fd0dae8d8e11eb7f96223c076bca66",
+      "bytes": 41496
+    },
+    {
+      "module": "Holonics.Physics.PhysicalRealization",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Physics/PhysicalRealization.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Physics/PhysicalRealization.olean.hash",
+      "sha256": "f31ee1b813ab0ce44aba2c360195f19e70e472b0ef51fb652448d79ad93ce2ed",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Physics.PhysicalRealization",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Physics/PhysicalRealization.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Physics/PhysicalRealization.ilean.hash",
+      "sha256": "fff671b5a86f9a9a58ecdf5ecd41889caf03099857e6b72fe35d41bf33e37b8c",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Geometry.SwingBridges",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/SwingBridges.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/SwingBridges.olean",
+      "sha256": "693e9811b76a904aee4b9da727ee0e76a96921b370bf381c98b9f8227ddb5e0f",
+      "bytes": 1090152
+    },
+    {
+      "module": "Holonics.Geometry.SwingBridges",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/SwingBridges.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/SwingBridges.ilean",
+      "sha256": "7ab5d88b9fa69de0ff8704533429112757dca5925512f0d83d4ff6fc6412be6c",
+      "bytes": 14591
+    },
+    {
+      "module": "Holonics.Geometry.SwingBridges",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/SwingBridges.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/SwingBridges.olean.hash",
+      "sha256": "8e4b9da18b9e1547dc3d82f40246401c9d1e9614a6180de31450047d89dfeca1",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Geometry.SwingBridges",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/SwingBridges.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/SwingBridges.ilean.hash",
+      "sha256": "e20ffa5dc50ca56a545f671e5b2de6a866d43d21f133ea02d051ba10ca88f3a1",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.Chronology",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/Chronology.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/Chronology.olean",
+      "sha256": "fefc9a2c7cc9fc93e613867772e445bdb8b6d5effa8850b42cd5a5840889b41b",
+      "bytes": 331992
+    },
+    {
+      "module": "Holonics.Foundation.Chronology",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/Chronology.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/Chronology.ilean",
+      "sha256": "6172e3b6a4462ad6d17a7dc7c753e3f4d167f895d34d4cfd858086e04b17cd7b",
+      "bytes": 19291
+    },
+    {
+      "module": "Holonics.Foundation.Chronology",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/Chronology.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/Chronology.olean.hash",
+      "sha256": "9f05c409e47d27fcd3d6b94f67aabea40b27bb58cacfca3713a14ce75ac95e8c",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.Chronology",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/Chronology.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/Chronology.ilean.hash",
+      "sha256": "df992ac95d86f45ffb1d296c774fe731b2cb391cd2aeecc43dc051148e2fee38",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Coupling.Paying",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Coupling/Paying.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Coupling/Paying.olean",
+      "sha256": "b2f5cda815c705fcd69595f84e22596bda38d8f5fb9a2511a74ecb381c397ba1",
+      "bytes": 748240
+    },
+    {
+      "module": "Holonics.Coupling.Paying",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Coupling/Paying.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Coupling/Paying.ilean",
+      "sha256": "2999b1a41ed921f50880e0a926c1dba3b6598df5599c416219ffdb6f6c126a86",
+      "bytes": 42895
+    },
+    {
+      "module": "Holonics.Coupling.Paying",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Coupling/Paying.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Coupling/Paying.olean.hash",
+      "sha256": "ad040927b86cdce24b9cfafcb6b7b5aff6993965bf42d064d6a60aa2c47007f6",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Coupling.Paying",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Coupling/Paying.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Coupling/Paying.ilean.hash",
+      "sha256": "f66f10688894522e3e33a1410debd9e93af5821f6c0c34d43f2a2f3de013418d",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Geometry.WindingLedger",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/WindingLedger.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/WindingLedger.olean",
+      "sha256": "6206f2e4b2666b548fade26c9be543c87539a2418017701dbdeeef7f45bba23c",
+      "bytes": 793856
+    },
+    {
+      "module": "Holonics.Geometry.WindingLedger",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/WindingLedger.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/WindingLedger.ilean",
+      "sha256": "bd80efc6c7763fca7801707e28593683527e0c3ae72ad1303679085fa3e15429",
+      "bytes": 66200
+    },
+    {
+      "module": "Holonics.Geometry.WindingLedger",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/WindingLedger.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/WindingLedger.olean.hash",
+      "sha256": "f3edeb3a5bcc081bdf4dc51d16115d9e8c5a8674a29aef3b00c2ef7745b9a49e",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Geometry.WindingLedger",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Geometry/WindingLedger.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Geometry/WindingLedger.ilean.hash",
+      "sha256": "c869c812448150c0c3fe414373ca8fc05e9a812ff4343df244a0dc75aa7b84d2",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.ConnectionLineage",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/ConnectionLineage.olean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/ConnectionLineage.olean",
+      "sha256": "4525815e05eed9267fbac1dc47979b62de3ec2db0f0fb4be90fde85b38c36acb",
+      "bytes": 312640
+    },
+    {
+      "module": "Holonics.Foundation.ConnectionLineage",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/ConnectionLineage.ilean",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/ConnectionLineage.ilean",
+      "sha256": "dcc57632bb74d760994166d5a6e6ee50f232761e78c500578f157a6048388047",
+      "bytes": 31273
+    },
+    {
+      "module": "Holonics.Foundation.ConnectionLineage",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/ConnectionLineage.olean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/ConnectionLineage.olean.hash",
+      "sha256": "16cfc075af3ff5debff0d5e200d4fbc724d08b6df8cc6843866c30505131a279",
+      "bytes": 16
+    },
+    {
+      "module": "Holonics.Foundation.ConnectionLineage",
+      "path": "WORKSPACE/lean/.lake/build/lib/lean/Holonics/Foundation/ConnectionLineage.ilean.hash",
+      "copied": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/Holonics/Foundation/ConnectionLineage.ilean.hash",
+      "sha256": "f674539185bd17395c8159480a5a1b8a1f580cad8137c2489b90333fce0eaa80",
+      "bytes": 16
+    }
+  ],
+  "lean": "TOOLCHAIN/bin/lean",
+  "environment": {
+    "PATH": "TOOLCHAIN/bin:/usr/bin",
+    "HOME": "USER_HOME",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "LEAN_PATH": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects:WORKSPACE/lean/.lake/packages/MD4Lean/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/BibtexQuery/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/UnicodeBasic/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/Cli/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/leansqlite/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/batteries/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/Qq/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/aesop/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/importGraph/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/plausible/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/doc-gen4/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/mathlib/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/cslib/.lake/build/lib/lean:WORKSPACE/lean/.lake/packages/physlib/.lake/build/lib/lean:TOOLCHAIN/lib/lean",
+    "LEAN_NUM_THREADS": "1"
+  },
+  "stages": [
+    {
+      "label": "divisor-owner",
+      "source": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/source/lean/HolonicsResearch/Hodge/HodgeDivisorExponentialPassage.lean",
+      "object": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeDivisorExponentialPassage.olean",
+      "selectors": [
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.DivisorExponentialPassage.firstChern_preimage",
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.DivisorExponentialPassage.cycleLiftFibre_nonempty",
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.DivisorExponentialPassage.hodgeConclusion",
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.DivisorExponentialPassage.divisorCombinationLift",
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.SurfaceDivisorKernelCorrespondence.codimension_balance",
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.SurfaceDivisorKernelCorrespondence.normalizedCycle_returns",
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.SurfaceDivisorKernelCorrespondence.tensorVectorLift",
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.SurfaceDivisorKernelCorrespondence.tensorLine_hasCycleSources",
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.codimensionOnePrimitiveLiftable",
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.lowerPrimitiveLiftable_of_dimension_lt_four",
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.allConclusions_of_dimension_lt_four",
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.theHodgeConjecture_of_divisorExponentialPassage_dimension_lt_four",
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.lowerPrimitiveLiftable_iff_higher_of_divisors",
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.theHodgeConjecture_iff_higherPrimitiveLiftable_of_divisors",
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.higherPrimitiveLiftable_iff_rankComplete",
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.HigherFiniteRankPrimitiveSources.higherPrimitiveLiftable",
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.theHodgeConjecture_of_higherFiniteRankPrimitiveSources",
+        "Holonics.Hodge.HodgeDivisorExponentialPassage.theHodgeConjecture_iff_higherPrimitiveRankComplete_of_divisors"
+      ]
+    },
+    {
+      "label": "falsifier-owner",
+      "source": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/source/lean/HolonicsResearch/Hodge/HodgeHolonicCutFalsifier.lean",
+      "object": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeHolonicCutFalsifier.olean",
+      "selectors": [
+        "Holonics.Hodge.HodgeHolonicCutFalsifier.signedPolarization",
+        "Holonics.Hodge.HodgeHolonicCutFalsifier.missingPrimitive_ne_zero",
+        "Holonics.Hodge.HodgeHolonicCutFalsifier.missingCycleLiftFibre_empty",
+        "Holonics.Hodge.HodgeHolonicCutFalsifier.missingHolonFibre_empty",
+        "Holonics.Hodge.HodgeHolonicCutFalsifier.signedPolarization_does_not_detect",
+        "Holonics.Hodge.HodgeHolonicCutFalsifier.algebraicSource_mixed_pairing",
+        "Holonics.Hodge.HodgeHolonicCutFalsifier.mixedCycleLiftFibre_empty",
+        "Holonics.Hodge.HodgeHolonicCutFalsifier.nonzeroAlgebraicPairing_without_cycleSource"
+      ]
+    },
+    {
+      "label": "causal-length-importer",
+      "source": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/source/lean/HolonicsResearch/Hodge/HodgeCausalLengthBridge.lean",
+      "object": "WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v2/objects/HolonicsResearch/Hodge/HodgeCausalLengthBridge.olean",
+      "selectors": [
+        "Holonics.Hodge.HodgeCausalLengthBridge.cycleClassHistory_source",
+        "Holonics.Hodge.HodgeCausalLengthBridge.cycleClassHistory_target",
+        "Holonics.Hodge.HodgeCausalLengthBridge.cycleClassHistory_clockLength",
+        "Holonics.Hodge.HodgeCausalLengthBridge.cycleClassBoundaryLength_exact",
+        "Holonics.Hodge.HodgeCausalLengthBridge.cycleClassTowerPreimageFibreEquiv",
+        "Holonics.Hodge.HodgeCausalLengthBridge.primitiveDetectionTowerPreimageFibreEquiv",
+        "Holonics.Hodge.HodgeCausalLengthBridge.detectsEveryNonzero_iff_towerFibreOccupied",
+        "Holonics.Hodge.HodgeCausalLengthBridge.towerFibreOccupation_iff_primitiveLiftable",
+        "Holonics.Hodge.HodgeCausalLengthBridge.missingCycleClassTowerFibre_empty"
+      ]
+    }
+  ],
+  "projection_ns": 180000000000,
+  "deadline_seconds": 180,
+  "per_unit_seconds": 60,
+  "thread_budget": 1,
+  "memory_max_bytes": 8589934592,
+  "projection_basis": "Three bounded serial source/import units, new tensor lifting scope unmeasured; repository1-3minute allowance, 60s maximum per unit/180s fixed aggregate. Prior focused largest15840602094ns and peak4957941760B inform expected services. No unchanged provider/fullFramework/native Rust/device replay.",
+  "scope": "two source-reviewed Hodge owners and actual direct HodgeCausalLengthBridge importer; commuting square, rank-one class transport and nonzero period remain explicit hypotheses",
+  "prior_failure": "v1 LinearMap/AddMonoidHom rewrite transparency only; receipt preserved; no hypothesis, operator or limit change"
+}

@@ -212,6 +212,49 @@ theorem signedPolarization_does_not_detect :
     signedPolarization.primitiveLiftable_of_detectsEveryNonzero detects
   exact missingCycleLiftFibre_empty (primitiveLiftable missingPrimitive)
 
+/-! ## A nonzero algebraic functional is not a vector on its tested line
+
+The CM surface criterion explicitly needs a divisor correspondence after finding a nonzero
+surface pairing.  The same two-direction source gives an exact obstruction to skipping that step:
+the source axis detects the mixed line although the mixed line has no algebraic cycle source.
+-/
+
+/-- The tested line has both the reached and the missing direction. -/
+def mixedHodgeClass : upperDatum.rationalHodgeClasses := by
+  change (⊤ : Submodule ℚ Plane)
+  exact ⟨sourceAxis + missingAxis, Submodule.mem_top⟩
+
+/-- [counterexample; formal-checked] An actual algebraic source has a nonzero pairing with the
+mixed direction.  This is a functional on that line, not a cycle class spanning it. -/
+theorem algebraicSource_mixed_pairing :
+    negativeDot (axisCycleClass 1) (show Plane from mixedHodgeClass.1) = -1 := by
+  change negativeDot (1 • sourceAxis) (sourceAxis + missingAxis) = -1
+  rw [one_smul]
+  change -(sourceAxis 0 * (sourceAxis + missingAxis) 0 +
+    sourceAxis 1 * (sourceAxis + missingAxis) 1) = -1
+  norm_num [sourceAxis, missingAxis, Pi.single_apply]
+
+/-- [counterexample; formal-checked] Despite its nonzero algebraic pairing, the mixed direction
+has no cycle antecedent.  A source-bearing divisor-kernel transport cannot be omitted. -/
+theorem mixedCycleLiftFibre_empty :
+    ¬ Nonempty (CycleLiftFibre upperDatum mixedHodgeClass) := by
+  rintro ⟨⟨coefficient, hreturns⟩⟩
+  change ℚ at coefficient
+  change axisCycleClass coefficient = sourceAxis + missingAxis at hreturns
+  have hcoordinate := congrFun hreturns (1 : Fin 2)
+  change (coefficient • sourceAxis) 1 = (sourceAxis + missingAxis) 1 at hcoordinate
+  norm_num [sourceAxis, missingAxis, Pi.single_apply] at hcoordinate
+
+/-- [counterexample; formal-checked] One nonzero functional on a line does not prove line
+algebraicity even under the already constructed negative-definite polarization. -/
+theorem nonzeroAlgebraicPairing_without_cycleSource :
+    negativeDot (axisCycleClass 1) (show Plane from mixedHodgeClass.1) ≠ 0 ∧
+      ¬ Nonempty (CycleLiftFibre upperDatum mixedHodgeClass) := by
+  constructor
+  · rw [algebraicSource_mixed_pairing]
+    norm_num
+  · exact mixedCycleLiftFibre_empty
+
 section Audit
 
 #print axioms signedPolarization
@@ -219,6 +262,9 @@ section Audit
 #print axioms missingCycleLiftFibre_empty
 #print axioms missingHolonFibre_empty
 #print axioms signedPolarization_does_not_detect
+#print axioms algebraicSource_mixed_pairing
+#print axioms mixedCycleLiftFibre_empty
+#print axioms nonzeroAlgebraicPairing_without_cycleSource
 
 end Audit
 

@@ -1,0 +1,27 @@
+'Holonics.Hodge.HodgeCausalLengthBridge.cycleClassHistory_source' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeCausalLengthBridge.cycleClassHistory_target' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeCausalLengthBridge.cycleClassHistory_clockLength' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeCausalLengthBridge.cycleClassBoundaryLength_exact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeCausalLengthBridge.cycleClassTowerPreimageFibreEquiv' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeCausalLengthBridge.primitiveDetectionTowerPreimageFibreEquiv' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeCausalLengthBridge.detectsEveryNonzero_iff_towerFibreOccupied' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeCausalLengthBridge.towerFibreOccupation_iff_primitiveLiftable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeCausalLengthBridge.missingCycleClassTowerFibre_empty' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

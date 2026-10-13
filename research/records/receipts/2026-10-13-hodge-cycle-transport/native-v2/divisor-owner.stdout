@@ -1,0 +1,54 @@
+'Holonics.Hodge.HodgeDivisorExponentialPassage.DivisorExponentialPassage.firstChern_preimage' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.DivisorExponentialPassage.cycleLiftFibre_nonempty' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.DivisorExponentialPassage.hodgeConclusion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.DivisorExponentialPassage.divisorCombinationLift' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.SurfaceDivisorKernelCorrespondence.codimension_balance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.SurfaceDivisorKernelCorrespondence.normalizedCycle_returns' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.SurfaceDivisorKernelCorrespondence.tensorVectorLift' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.SurfaceDivisorKernelCorrespondence.tensorLine_hasCycleSources' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.codimensionOnePrimitiveLiftable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.lowerPrimitiveLiftable_of_dimension_lt_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.allConclusions_of_dimension_lt_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.theHodgeConjecture_of_divisorExponentialPassage_dimension_lt_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.lowerPrimitiveLiftable_iff_higher_of_divisors' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.theHodgeConjecture_iff_higherPrimitiveLiftable_of_divisors' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.higherPrimitiveLiftable_iff_rankComplete' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.HigherFiniteRankPrimitiveSources.higherPrimitiveLiftable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.theHodgeConjecture_of_higherFiniteRankPrimitiveSources' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.theHodgeConjecture_iff_higherPrimitiveRankComplete_of_divisors' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

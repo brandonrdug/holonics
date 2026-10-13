@@ -1,0 +1,86 @@
+WORKSPACE/.local/wt/canonical/.local/hodge-join/native-v1/source/lean/HolonicsResearch/Hodge/HodgeDivisorExponentialPassage.lean:143:33: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (ModuleCat.Hom.hom D.cycleClass).toAddMonoidHom ↑(sourceCycle index)
+in the target expression
+  coefficient index ⊗ₜ[ℚ] (ModuleCat.Hom.hom D.cycleClass) ↑(sourceCycle index) =
+    coefficient index ⊗ₜ[ℚ] ↑(hodgeClass index)
+
+D : Datum
+K : Type u_1
+inst✝² : Field K
+inst✝¹ : Algebra ℚ K
+Index : Type u_2
+inst✝ : Fintype Index
+passage : DivisorExponentialPassage D
+coefficient : Index → K
+hodgeClass : Index → ↥D.rationalHodgeClasses
+sourceCycle : (index : Index) → CycleLiftFibre D (hodgeClass index) := fun index => ⋯.some
+index : Index
+a✝ : index ∈ Finset.univ
+⊢ coefficient index ⊗ₜ[ℚ] (ModuleCat.Hom.hom D.cycleClass) ↑(sourceCycle index) =
+    coefficient index ⊗ₜ[ℚ] ↑(hodgeClass index)
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    sourceCycle index
+  has type
+    CycleLiftFibre D (hodgeClass index)
+  but is expected to have type
+    { source // (ModuleCat.Hom.hom D.cycleClass).toAddMonoidHom source = ↑(hodgeClass index) }
+  in the application
+    ↑(sourceCycle index)
+'Holonics.Hodge.HodgeDivisorExponentialPassage.DivisorExponentialPassage.firstChern_preimage' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.DivisorExponentialPassage.cycleLiftFibre_nonempty' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.DivisorExponentialPassage.hodgeConclusion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.DivisorExponentialPassage.divisorCombinationLift' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.SurfaceDivisorKernelCorrespondence.codimension_balance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.SurfaceDivisorKernelCorrespondence.normalizedCycle_returns' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.SurfaceDivisorKernelCorrespondence.tensorVectorLift' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.SurfaceDivisorKernelCorrespondence.tensorLine_hasCycleSources' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.codimensionOnePrimitiveLiftable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.lowerPrimitiveLiftable_of_dimension_lt_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.allConclusions_of_dimension_lt_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.theHodgeConjecture_of_divisorExponentialPassage_dimension_lt_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.lowerPrimitiveLiftable_iff_higher_of_divisors' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.theHodgeConjecture_iff_higherPrimitiveLiftable_of_divisors' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.higherPrimitiveLiftable_iff_rankComplete' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.HigherFiniteRankPrimitiveSources.higherPrimitiveLiftable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.theHodgeConjecture_of_higherFiniteRankPrimitiveSources' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Holonics.Hodge.HodgeDivisorExponentialPassage.theHodgeConjecture_iff_higherPrimitiveRankComplete_of_divisors' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

@@ -1,0 +1,58 @@
+{
+  "native-v1/CONFIG.json": {
+    "bytes": 109910,
+    "sha256": "458c250bf6103d0361a2ff99a13d46e80433191f0109395ffef9cdb5b914f869"
+  },
+  "native-v1/RESULT.json": {
+    "bytes": 6489,
+    "sha256": "c76d2f5a3e6c9bc054d04bcca90e2b2d8131ca093241db3e55680de24b118af9"
+  },
+  "native-v1/run.py": {
+    "bytes": 5893,
+    "sha256": "11fa9875b99e8a22b7583acc1327c5790cba0d4a8ea3552f9228629b135d7ffe"
+  },
+  "native-v1/divisor-owner.stdout": {
+    "bytes": 4478,
+    "sha256": "a96ac5a1122f7df1e54d9b3112631cfa363f4930fc1fa2d2cd763350a6eb9060"
+  },
+  "native-v1/divisor-owner.stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-v2/CONFIG.json": {
+    "bytes": 110044,
+    "sha256": "ca1baf499c26d88f37c37c14238e4d247682cd857e6d04cdcd1df1390b556efa"
+  },
+  "native-v2/RESULT.json": {
+    "bytes": 11220,
+    "sha256": "dd13ee35508a89ad68198557d48848e88aa8797bee2388bbfaab4389e38895f3"
+  },
+  "native-v2/run.py": {
+    "bytes": 5893,
+    "sha256": "f14547bf7300b982c31646d37be1f4fcb230eaf85dfc369f4c874918486ade3a"
+  },
+  "native-v2/divisor-owner.stdout": {
+    "bytes": 2876,
+    "sha256": "fd879489412388f1652c64d0b20b910928b68eaa997502efcbd9100e8a71777a"
+  },
+  "native-v2/falsifier-owner.stdout": {
+    "bytes": 1507,
+    "sha256": "6159bb7aae0bf8a0f2ba24aa016aed61f1b63cc0c1a34c6e9779d196b2a7cd97"
+  },
+  "native-v2/causal-length-importer.stdout": {
+    "bytes": 1225,
+    "sha256": "c12af019b72be97253ece93ba6a5d21de431c03fec0af2de9edc9265867243bf"
+  },
+  "native-v2/divisor-owner.stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-v2/falsifier-owner.stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native-v2/causal-length-importer.stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

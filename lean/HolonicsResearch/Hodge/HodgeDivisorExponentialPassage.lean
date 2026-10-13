@@ -1,5 +1,6 @@
 import HolonicsResearch.Foundation.EuclideanResidueTransport
 import HolonicsResearch.Hodge.HodgeFinitePrimitiveRank
+import Mathlib.LinearAlgebra.TensorProduct.Tower
 
 /-!
 # The divisor exponential passage into the Hodge receiver
@@ -28,6 +29,20 @@ open Holonics.Hodge.HodgeDimensionBoundedLefschetz
 open Holonics.Hodge.HodgeDimensionBoundedLefschetz.DimensionBoundedLefschetzSystem
 open Holonics.Hodge.HodgeFinitePrimitiveRank
 open Holonics.Foundation.EuclideanResidueTransport
+open scoped TensorProduct
+
+/-! ## Coefficients retain the divisor source
+
+The CM surface criterion uses algebraic Betti coefficients, so its pure divisor classes need
+not be rational individually.  A finite scalar combination of rational Hodge classes is lifted
+by the same combination of their Picard-derived cycles.  The scalar extension is explicit.
+-/
+
+/-- The complete cycle fibre after extending rational coefficients to a declared field. -/
+abbrev ScalarCycleLiftFibre (K : Type*) [Field K] [Algebra ℚ K]
+    (D : Datum) (target : K ⊗[ℚ] D.Cohomology) :=
+  Holonics.Foundation.Lift.PreimageFibre
+    (D.cycleClass.hom.baseChange K).toAddMonoidHom target
 
 /-! ## One exact divisor source passage -/
 
@@ -108,7 +123,122 @@ theorem hodgeConclusion (passage : DivisorExponentialPassage D) : D.Conclusion :
   (hodgeConclusion_iff_every_cycleLiftFibre_nonempty D).mpr
     passage.cycleLiftFibre_nonempty
 
+/-- [proved-derived; formal-checked] A finite coefficient-extended Hodge combination has an
+actual divisor-cycle antecedent.  In the CM criterion, scalar descent supplies this finite
+presentation for each *entire* pure `(1,1)` class; no projection of an arbitrary divisor is used. -/
+noncomputable def divisorCombinationLift
+    {K : Type*} [Field K] [Algebra ℚ K] {Index : Type*} [Fintype Index]
+    (passage : DivisorExponentialPassage D) (coefficient : Index → K)
+    (hodgeClass : Index → D.rationalHodgeClasses) :
+    ScalarCycleLiftFibre K D
+      (∑ index, coefficient index ⊗ₜ[ℚ] (hodgeClass index : D.Cohomology)) := by
+  let sourceCycle : ∀ index, CycleLiftFibre D (hodgeClass index) :=
+    fun index ↦ (passage.cycleLiftFibre_nonempty (hodgeClass index)).some
+  refine ⟨∑ index, coefficient index ⊗ₜ[ℚ] (sourceCycle index).1, ?_⟩
+  change (D.cycleClass.hom.baseChange K)
+      (∑ index, coefficient index ⊗ₜ[ℚ] (sourceCycle index).1) = _
+  rw [map_sum]
+  apply Finset.sum_congr rfl
+  intro index _
+  rw [LinearMap.baseChange_tmul]
+  -- The lift equation is an AddMonoidHom projection; expose its LinearMap application
+  -- before transporting it through the tensor constructor.
+  have cycle_returns : D.cycleClass.hom (sourceCycle index).1 =
+      (hodgeClass index : D.Cohomology) := (sourceCycle index).2
+  exact congrArg (fun value : D.Cohomology => coefficient index ⊗ₜ[ℚ] value)
+    cycle_returns
+
 end DivisorExponentialPassage
+
+/-! ## A surface functional returns a tensor vector through its divisor kernel
+
+For a source surface in an ambient variety of dimension `n`, the source has codimension `n-2`.
+Four divisor factors give a codimension-four kernel; pull, cup and push return codimension two.
+The geometric cycle-class square and the rank-one kernel equation are separate hypotheses.
+Nonzero evaluation alone supplies neither of them.
+
+The source-specific interpretation is the surface criterion in the pinned CM manuscript:
+`cycleTransport z = p'_*(p^* z · K)` and `classTransport Z = (∫ Z ∪ tα) tβ`.
+No rationality of `tα`, `tβ` or their nonzero pairing is imposed after scalar extension.
+-/
+
+/-- [definition] A graded algebraic correspondence with its actual cycle-class square.
+The cycle transport is an operation on algebraic sources, not a cohomology lift field. -/
+structure SurfaceDivisorKernelCorrespondence (K : Type*) [Field K] [Algebra ℚ K]
+    (source target : Datum) where
+  ambientDimension : ℕ
+  source_codimension : source.codimension + 2 = ambientDimension
+  target_codimension : target.codimension = 2
+  cycleTransport : K ⊗[ℚ] source.CycleSpace →ₗ[K] K ⊗[ℚ] target.CycleSpace
+  classTransport : K ⊗[ℚ] source.Cohomology →ₗ[K] K ⊗[ℚ] target.Cohomology
+  cycleClass_commutes : ∀ sourceCycle,
+    (target.cycleClass.hom.baseChange K) (cycleTransport sourceCycle) =
+      classTransport ((source.cycleClass.hom.baseChange K) sourceCycle)
+
+namespace SurfaceDivisorKernelCorrespondence
+
+variable {K : Type*} [Field K] [Algebra ℚ K] {source target : Datum}
+
+/-- [proved-derived; formal-checked] The four divisors and ambient pushforward have the
+declared target codimension.  Subtraction is avoided so no natural-number truncation is hidden. -/
+theorem codimension_balance (C : SurfaceDivisorKernelCorrespondence K source target) :
+    source.codimension + 4 = target.codimension + C.ambientDimension := by
+  rw [C.target_codimension, ← C.source_codimension]
+  omega
+
+/-- Normalize the transported *cycle*, retaining its complete source carrier. -/
+noncomputable def normalizedCycle
+    (C : SurfaceDivisorKernelCorrespondence K source target)
+    (test : K ⊗[ℚ] source.Cohomology →ₗ[K] K)
+    (sourceCycle : K ⊗[ℚ] source.CycleSpace) : K ⊗[ℚ] target.CycleSpace :=
+  (test ((source.cycleClass.hom.baseChange K) sourceCycle))⁻¹ •
+    C.cycleTransport sourceCycle
+
+/-- [proved-derived; formal-checked] The rank-one divisor kernel converts a nonzero surface
+functional into an explicit target-cycle vector.  The cycle-class square is used before division;
+the nonzero field coefficient permits division without dropping its algebraic coefficients. -/
+theorem normalizedCycle_returns
+    (C : SurfaceDivisorKernelCorrespondence K source target)
+    (test : K ⊗[ℚ] source.Cohomology →ₗ[K] K)
+    (tensorVector : K ⊗[ℚ] target.Cohomology)
+    (kernel_returns : ∀ current, C.classTransport current = test current • tensorVector)
+    (sourceCycle : K ⊗[ℚ] source.CycleSpace)
+    (period_ne_zero : test ((source.cycleClass.hom.baseChange K) sourceCycle) ≠ 0) :
+    (target.cycleClass.hom.baseChange K) (C.normalizedCycle test sourceCycle) =
+      tensorVector := by
+  rw [normalizedCycle, map_smul, C.cycleClass_commutes, kernel_returns,
+    smul_smul, inv_mul_cancel₀ period_ne_zero, one_smul]
+
+/-- [proved-derived; formal-checked] The surface construction inhabits the full target fibre,
+so unresolved cycle-kernel directions are retained by the existing transport-lift owner. -/
+noncomputable def tensorVectorLift
+    (C : SurfaceDivisorKernelCorrespondence K source target)
+    (test : K ⊗[ℚ] source.Cohomology →ₗ[K] K)
+    (tensorVector : K ⊗[ℚ] target.Cohomology)
+    (kernel_returns : ∀ current, C.classTransport current = test current • tensorVector)
+    (sourceCycle : K ⊗[ℚ] source.CycleSpace)
+    (period_ne_zero : test ((source.cycleClass.hom.baseChange K) sourceCycle) ≠ 0) :
+    ScalarCycleLiftFibre K target tensorVector :=
+  ⟨C.normalizedCycle test sourceCycle,
+    C.normalizedCycle_returns test tensorVector kernel_returns sourceCycle period_ne_zero⟩
+
+/-- [proved-derived; formal-checked] Every coefficient on the returned tensor line has an
+algebraic source.  This proves line algebraicity from one nonzero surface period, rather than
+requiring detection of every direction in the ambient Hodge carrier. -/
+theorem tensorLine_hasCycleSources
+    (C : SurfaceDivisorKernelCorrespondence K source target)
+    (test : K ⊗[ℚ] source.Cohomology →ₗ[K] K)
+    (tensorVector : K ⊗[ℚ] target.Cohomology)
+    (kernel_returns : ∀ current, C.classTransport current = test current • tensorVector)
+    (sourceCycle : K ⊗[ℚ] source.CycleSpace)
+    (period_ne_zero : test ((source.cycleClass.hom.baseChange K) sourceCycle) ≠ 0)
+    (coefficient : K) :
+    coefficient • tensorVector ∈ LinearMap.range (target.cycleClass.hom.baseChange K) := by
+  refine ⟨coefficient • C.normalizedCycle test sourceCycle, ?_⟩
+  rw [map_smul,
+    C.normalizedCycle_returns test tensorVector kernel_returns sourceCycle period_ne_zero]
+
+end SurfaceDivisorKernelCorrespondence
 
 /-! ## The exact low-dimensional consequence -/
 
@@ -413,6 +543,11 @@ section Audit
 #print axioms DivisorExponentialPassage.firstChern_preimage
 #print axioms DivisorExponentialPassage.cycleLiftFibre_nonempty
 #print axioms DivisorExponentialPassage.hodgeConclusion
+#print axioms DivisorExponentialPassage.divisorCombinationLift
+#print axioms SurfaceDivisorKernelCorrespondence.codimension_balance
+#print axioms SurfaceDivisorKernelCorrespondence.normalizedCycle_returns
+#print axioms SurfaceDivisorKernelCorrespondence.tensorVectorLift
+#print axioms SurfaceDivisorKernelCorrespondence.tensorLine_hasCycleSources
 #print axioms codimensionOnePrimitiveLiftable
 #print axioms lowerPrimitiveLiftable_of_dimension_lt_four
 #print axioms allConclusions_of_dimension_lt_four
