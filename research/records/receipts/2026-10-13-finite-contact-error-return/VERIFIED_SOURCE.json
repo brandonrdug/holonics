@@ -80,7 +80,7 @@
   "crates/holonics/src/hnn/physical/action/world.rs": "1866cefaf011dbdaae34ddfbdf5f2cd226bd5ad2acd00d33badc1bca581a27da",
   "crates/holonics/src/hnn/physical/action.rs": "87cc9b304067abcabe1773e5a26c6b68da05263412822740237a745c307856d7",
   "crates/holonics/src/hnn/physical/communication.rs": "679bab3daa1575074528d1484a591260e840b0b16f5d1900dda576a19bbce220",
-  "crates/holonics/src/hnn/physical/contact.rs": "f57fcfe8688f3d632bbe4fe79a104006fcef917c91375c5ff88f182495cc7697",
+  "crates/holonics/src/hnn/physical/contact.rs": "943a1873a852a527bd50a89c29b5177c92e2cbf61a72eda5518ada68bbc2b942",
   "crates/holonics/src/hnn/physical.rs": "9b414391a1bfc77c4d2d7e3894f49f9a39e9f0e9d2b31d39c7551551cd26bcaa",
   "crates/holonics/src/hnn/port.rs": "e94cf8ba29f58077123795959ed3eaa4173d5592811bdcf8e83c04308190102e",
   "crates/holonics/src/hnn/prediction/charted/linear_radius.rs": "aa54bb088760db2bc3dccac49fa9eab9aa40005496fac725e9804083d4d91337",

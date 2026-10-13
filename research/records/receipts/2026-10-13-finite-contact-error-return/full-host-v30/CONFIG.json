@@ -1,0 +1,9 @@
+{
+  "development_projection_ms": 630000,
+  "deadline_ms": 630000,
+  "basis": "SAME fixed630s whole-host guard, same max prior496787946188ns + entire finitev26stage47646731440ns +1s=545434677628ns upper. v28 measured483401731133ns1471PASS1FAIL3ignored; sole failure is own-source identity equality in test. Source-reviewed correction is TEST ONLY; production unchanged. Changed focused/Gatev29 must PASS before this launch. Fourthreads8GiB/noSwap, sole lane; no profile/compiler overlap.",
+  "compiler_jobs": 4,
+  "test_threads": 4,
+  "ceiling_bytes": 8589934592,
+  "source_base": "fb9d38cf72d7b7a41d55e7597262bb748bdc8f20"
+}

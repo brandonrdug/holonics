@@ -1,0 +1,53 @@
+{
+  "source_pin": "UNSEALED-finite-contact-error-v25",
+  "science_pin": "003622fb76bb30f4aff829ff0c49521651590379",
+  "accepted_library_manifest_sha256": "7cf2285e3c860af93f6a12a9977fdf7fd0059001dbb622768fffbc5f2eee6a6c",
+  "harness_source_sha256": "0b117ebba2b685abb2c863c13b13606ca2509ef49d325cbf6ab91af8079223e8",
+  "policy_source_sha256": "bcde181fdd9de24d1fe8a55a90aad06be581041ba21387b38c11dd4012a384d4",
+  "verifier_source_sha256": "2384997ece22754aa5c52103b90e7de3efb5d904c91923f3f1d550045bc172a2",
+  "binary_sha256": "2fccfc07a3b03a554d85a4e6ed660db637fda0d71447daa1ef31ac99b9be585e",
+  "cargo_lock_sha256": "e9af720035a73c131a60e52cf643c915a4ac8c365678d52cecf0fe42fffc3540",
+  "outputs": {
+    "CALIBRATION.log": {
+      "sha256": "52813d1759a970c0058b4ccd04e3a9f74f8355bd69f13b68a75c6ad54c617bb7",
+      "bytes": 22940
+    },
+    "CENTRE.private.bin": {
+      "sha256": "ed4af62d16413e432f04ca714a751cf2a3eb76518483b34a007b865ff2d43ad7",
+      "bytes": 10190714
+    },
+    "RADIUS.private.bin": {
+      "sha256": "b96b481eec798ac9078db98e6843ca59fa803614e2444d3c538fdafbc7fa7416",
+      "bytes": 10984786
+    },
+    "VERIFY.log": {
+      "sha256": "29e8037d9bdbf6bfa7082bc087857ad1c3255e5a6952024b92d9c87724627450",
+      "bytes": 901
+    },
+    "VERIFY.RESULT.json": {
+      "sha256": "5245f143ddf2dbae6b1d74528a7ffcf737fdfde388623166907cd8609cdbd730",
+      "bytes": 967
+    }
+  },
+  "deadline_ns": 300000000000,
+  "projection_ns": 241191600650,
+  "reservation_bytes": 8589934592,
+  "threads": 4,
+  "samples_requested": 64,
+  "words_requested": 32,
+  "native_exit": 0,
+  "verifier_exit": 0,
+  "native_process_wall_ns": 11865029589,
+  "postrun_verifier_wall_ns": 5377081256,
+  "postrun_hash_wall_ns": 10700542,
+  "TOTAL_wall_ns": 17578356778,
+  "status": "complete",
+  "scope": "finite differential blind cost and oracle containment only; no comparison, deposition, useful output or sustained capacity acceptance",
+  "private_input_binding": "opaque selection byte-identical to final matched codec candidate; no path/input/component emitted",
+  "allocation_scope": "derived native logical bit admission and separate preflight limb/body MODEL; measured RSS/HWM/cgroup peak authoritative",
+  "lane_wall_ns": 17601938236,
+  "cgroup_peak_bytes": 629334016,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "lease_inode": 55954599,
+  "input_selection": "opaque matched real contiguous64sample span; no input/label/component emitted"
+}

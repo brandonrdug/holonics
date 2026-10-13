@@ -93,8 +93,9 @@ its own retained source, then compares every other field while keeping native id
 unchanged. This failed receipt is retained. Corrected v29 passes its named rich/blind control,
 required workspace/lints/77 doctests and 12 bounded-input tests in 140977185437 ns, peaking at
 4488941568 bytes with no memory event. Its only code difference is inside that test. The new
-full-host v30 result and finite profile remain pending; passing execution is not useful-learning
-evidence.
+full-host v30 passes 1472 tests, zero failures, three ignored, at the identical corrected source
+in 487996456713 ns, peaking at 4212973568 bytes with no memory event. Independent review
+verified that terminal scope. Passing execution is not useful-learning evidence.
 
 The strict matched fixture at delta = 1/65536 retains nonzero E and publishes actual changes of
 all three C/K/D factors and R. Before publication the independent exact gradient is paired with
@@ -134,7 +135,30 @@ The actual finite meshes, centre, radius, envelope, numeric cache and transient 
 charged; the finite station extent is rows*(2P+S), versus rows*(P+S) on the exact path.
 
 No useful transcription, broad acoustic grounding, autonomous output length, indefinite exposure,
-active-J cold restoration, arbitrary changing-frame/pump/source-control derivative, new Lean or
-CUDA/device acceptance, or measured finite-policy cost is claimed here. A bounded matched profile
-must account for installation, signed and absolute operators, normalization, decoding, error and
-actual physical peak; its oracle criterion is enclosure, not exact centre equality.
+active-J cold restoration, arbitrary changing-frame/pump/source-control derivative, or new Lean
+or CUDA/device acceptance is claimed here.
+
+The finite profile completed at the same declared blind 32 Words and 64 supplied ticks: one exact
+Word, one canonical install at differential grain 1/65536, then 62 ticks. All 491520 response
+coordinates enclosed the independent exact oracle; all 5120 primal and 448 canonical quantities
+and 32 recording carries matched. It contains no material comparison or deposition, so it does
+not read whether the later broad error boxes justify useful contact learning. Literal v25
+production is explicitly associated with science 003622 and corrected test seal 3add; their two
+test-only differences do not enter release production. Actual private input arguments match the
+saved opaque selection; an independent old PCM byte digest was never recorded.
+
+Native work took 11865029589 ns; TOTAL including source/input binding, streams, hashing and
+verifier took 17578356778 ns. The prior exact N/D native wrapper read took 26185655747 ns. This
+is one finite observed cost difference, with enclosure replacing exact response equality. The
+successful build took 30550169538 ns; its earlier type-inference failure cost 29918532093 ns and
+is retained. Their build series plus TOTAL is 78047058409 ns; no build speed theorem follows
+from cache reuse. Final response retention is 12855036 bits, including centre/error policy,
+versus 50479902 on the exact N/D control. Its series includes 280332 centre-coordinate bits
+and 968398 radius-coordinate bits.
+
+Native high-water memory was 211709952 bytes versus the prior 210190336; final native RSS was
+67981312 versus 81403904. The full finite runtime group peaked at 629334016 bytes, including
+old-oracle file binding/hash and streamed verification absent from the old native group. No
+native heap-MODEL exceedance or memory event occurred. Semantic bit reduction is not a claim
+of lower total heap or indefinite capacity. MATCHED_COST and the indexed receipts retain these
+different measurement boundaries. The profile's explicit radius envelope stays radius-only.

@@ -1,0 +1,26 @@
+{
+  "reference": {
+    "directory": "codec-profile-reference-v2",
+    "source_pin": "66b10d720fd02770f45f29fe4ec52411de8f7019",
+    "library_manifest_sha256": "9d1bd33244a1d4bf47a0873d10f526266001214512318573a212a801c7e1a013",
+    "build_receipt_sha256": "b69b9888491a15c1fcf2cf6d027555dbf59365d6fca68b76db3b05059737cb48",
+    "execution_receipt_sha256": "020fe1f5a1631f7c22f2db913051cbdb14fcc1ea743ffcee7e90ef0a1b1bde17",
+    "binary_sha256": "8f52e5ff2c8819557c6450f113fcfb38cb9935a44e83239dd8a7ba9604f63793",
+    "build_binary_sha256": "8f52e5ff2c8819557c6450f113fcfb38cb9935a44e83239dd8a7ba9604f63793",
+    "runtime_ns": 101332271645,
+    "exit": 0,
+    "stream_sha256": "f29f5837e023d6778c56ddad5a93fabc6a33f6b250fddab8460b97b830b0bd36"
+  },
+  "candidate": {
+    "directory": "codec-profile-candidate-v4",
+    "source_pin": "UNSEALED-integral-codec-v23",
+    "library_manifest_sha256": "cee1dddfff35a0c8526384687e2e35e21d6870ab84aaae06e4a8fcc12c75d7d5",
+    "build_receipt_sha256": "affa394b9fff94034513f9673aad19e6837bda72e4dc67e2401bdaa7f7c02992",
+    "execution_receipt_sha256": "52888aca3594baf3113e8af71ef91b51daa06122d58daefd60b117c17e8a19da",
+    "binary_sha256": "e2e1bdadede7921d66516d02a3d8ab2d5736285c505f52a0641a5dfb53c47900",
+    "build_binary_sha256": "e2e1bdadede7921d66516d02a3d8ab2d5736285c505f52a0641a5dfb53c47900",
+    "runtime_ns": 26185655747,
+    "exit": 0,
+    "stream_sha256": "f29f5837e023d6778c56ddad5a93fabc6a33f6b250fddab8460b97b830b0bd36"
+  }
+}

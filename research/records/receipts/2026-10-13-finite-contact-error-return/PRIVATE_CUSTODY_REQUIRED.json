@@ -1,0 +1,18 @@
+{
+  "policy": "Preserve these ignored artifacts privately before this producer checkout is retired; they are exterior evidence, never machine retention. No cleanup performed by producer.",
+  "producer_branch": "claude/ring-columns-20261012",
+  "source_science": "003622fb76bb30f4aff829ff0c49521651590379",
+  "corrected_source": "3add45d527769950acaec86e23190b71dcef0821",
+  "roots_to_preserve_intact": [
+    ".local/takeover-01a130a8",
+    ".local/target-release/release/finite-profile"
+  ],
+  "private_roles": [
+    "Original native v1-v30 receipts/frozen inputs/wrappers",
+    "Both finite-profile loops with failed/successful build receipts and binary source bindings",
+    "Exact oracle/reference and old candidate private component streams",
+    "Finite centre/radius private streams plus source/opaque selection metadata"
+  ],
+  "no_private_input_or_components_published": true,
+  "public_copies": "All cited sanitized metadata/source/logs indexed in this receipt; originals carry digests in ORIGINAL_DIGESTS. Opaque source input remains with its existing data owner."
+}

@@ -1,0 +1,16 @@
+{
+  "exit": 0,
+  "wall_ns": 30550169538,
+  "projection_ns": 120000000000,
+  "deadline_ns": 120000000000,
+  "projection_basis": "Prior matched release maximum56628664796ns times2changedcompilationunits, rounded beforelaunch to120000000000ns",
+  "peak_bytes": 1226354688,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "threads": 4,
+  "reservation_bytes": 8589934592,
+  "source_manifest_sha256": "7cf2285e3c860af93f6a12a9977fdf7fd0059001dbb622768fffbc5f2eee6a6c",
+  "harness_sha256": "0b117ebba2b685abb2c863c13b13606ca2509ef49d325cbf6ab91af8079223e8",
+  "policy_sha256": "bcde181fdd9de24d1fe8a55a90aad06be581041ba21387b38c11dd4012a384d4",
+  "log_sha256": "a43fa2de16250fd5c7f13cd80fbebc92dfc7cfb2ae413c48ebd61016831b3821",
+  "binary_sha256": "2fccfc07a3b03a554d85a4e6ed660db637fda0d71447daa1ef31ac99b9be585e"
+}

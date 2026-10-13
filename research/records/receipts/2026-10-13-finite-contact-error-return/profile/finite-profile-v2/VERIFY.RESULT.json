@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "boundaries": 32,
+  "pressure_ticks": 64,
+  "contained_material_components": 491520,
+  "equal_actual_primal_components": 5120,
+  "equal_native_reference_and_canonical_components": 448,
+  "zero_recording_J_and_E_components": 24576,
+  "equal_immutable_recording_boundaries": 32,
+  "reference": {
+    "sha256": "f29f5837e023d6778c56ddad5a93fabc6a33f6b250fddab8460b97b830b0bd36",
+    "bytes": 201863275
+  },
+  "centre": {
+    "sha256": "ed4af62d16413e432f04ca714a751cf2a3eb76518483b34a007b865ff2d43ad7",
+    "bytes": 10190714
+  },
+  "radius": {
+    "sha256": "b96b481eec798ac9078db98e6843ca59fa803614e2444d3c538fdafbc7fa7416",
+    "bytes": 10984786
+  },
+  "wall_ns": 5347508957,
+  "memory_scope": "three rational component pairs at a time;4096-byte opaque recording chunks; no oracle vectors retained",
+  "claim": "exact executed oracle containment and unchanged physical/canonical/recording carries, not exactJ equality or learning acceptance"
+}

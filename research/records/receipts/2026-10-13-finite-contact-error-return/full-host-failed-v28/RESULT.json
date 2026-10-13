@@ -1,0 +1,18 @@
+{
+  "development_projection_ms": 630000,
+  "deadline_ms": 630000,
+  "basis": "Fixed630s inherited whole-host guard. Largest prior whole-library496787946188ns plus entire finite v26 changed-law stage47646731440ns including compilation plus strengthened test allowance1000000000ns =545434677628ns conservative upper. Finite21PASS + Gate77docs/input12 exact405.4threads8GiB/noSwap, sole native lane. Lean/CUDA and manifests/config unchanged; no new formal/device grade.",
+  "compiler_jobs": 4,
+  "test_threads": 4,
+  "ceiling_bytes": 8589934592,
+  "source_base": "69fa4350c662192bc5982243a457d934b79bf707",
+  "base": "69fa4350c662192bc5982243a457d934b79bf707",
+  "lease_inode": 55954599,
+  "exit": 101,
+  "source_unchanged": true,
+  "wall_ns": 483401731133,
+  "peak_bytes": 4423229440,
+  "children_maxrss_KiB": 4059844,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "6ed80a86afc1af18ad155a6164162df906d967087aa4bf3af50a545529aa7ae6"
+}

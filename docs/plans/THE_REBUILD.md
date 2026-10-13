@@ -2675,8 +2675,12 @@ and component error at a separately declared differential grain, with native sou
 complete canonical crossing, actual station return and full original-producer C/K/D+R candidate.
 Affected v26 passes 21 strengthened controls with nonzero-error joint publication, same-action
 later exact enclosure and a genuine gradient-refusal blind continuation. The exact-source v27
-workspace/lints/77 doctests and 12 bounded-input tests pass. Coarse three-Word motion stays
+workspace/lints/77 doctests and 12 bounded-input tests pass. Corrected v29 also passes the
+rich/blind own-producer regression, required gate and input group; v30 full host passes
+1472/0/3. Coarse three-Word motion stays
 subthreshold with its issued-update carry identity checked, and no eventual landing promise.
-Full host regression and matched cost/profile remain pending. The scope is RecordedConditional executed-gradient selection,
+Finite 32-Word/64-tick profile containment passes all 491520 response coordinates with unchanged
+physical/canonical/recording carries; TOTAL is 17578356778 ns. Error boxes are not exact
+responses, no comparison occurs in that profile, and no sustained-learning claim follows. The scope is RecordedConditional executed-gradient selection,
 not a new finite-ray theorem, indefinite capacity or useful output. See
 [the consuming record](../../research/records/2026-10-13_THE_CONTACT_RETURN_CARRIES_AN_ERROR_FIBRE_AND_READS_ITS_ACTUAL_JOINT_ACTION.md).

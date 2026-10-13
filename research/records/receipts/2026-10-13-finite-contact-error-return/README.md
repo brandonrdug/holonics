@@ -28,7 +28,16 @@ agent traffic or private conversation is included.
 
 Required same-source Gate v27 passed workspace checks, lints, 77 doctests and 12 bounded-input
 tests: wall 97357395184 ns, peak 3990736896 bytes, no memory event. SOURCE_MATCH binds every
-compiler blob to science 003622fb76bb30f4aff829ff0c49521651590379. Full host regression and the
-finite-policy profile remain pending; no completion grade is assigned to those running/unrun reads. Radius-only finite envelopes give no amplitude/numerator-width/indefinite-capacity
+compiler blob to science 003622fb76bb30f4aff829ff0c49521651590379. Corrected test source 3add45d527769950acaec86e23190b71dcef0821 passes Gate v29 and full host
+v30: 1472 passes, zero failures, three ignored, wall 487996456713 ns, peak 4212973568 bytes.
+The original v28 identity-only failure remains under full-host-failed-v28.
+
+Profile v2 completes all 32 boundaries/64 ticks and 491520 response-component enclosures, with
+unchanged physical/canonical/recording carries. TOTAL is 17578356778 ns; successful build
+30550169538 ns, prior failed type build 29918532093 ns, both retained. MATCHED_COST separates
+these from old exact-default timings, native HWM/RSS and all-stage group peak. Containment is
+not exact J equality or a useful-learning grade. profile/ preserves the source-only derivation,
+explicit science/corrected source association, binary binding, per-unit series and bounded
+verifier; native raw input/component streams remain private. Radius-only finite envelopes give no amplitude/numerator-width/indefinite-capacity
 claim. Useful output/acoustic grounding, active-J cold, arbitrary changing-frame/pump/source
 control derivatives and new formal/device acceptance remain outside this receipt.
