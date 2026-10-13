@@ -1,0 +1,50 @@
+{
+  "scope": "One matched finite blind 32-Word/64-supplied-sample read. Containment replaces exact J equality; no learning comparison/deposition in this profile. Build cache and verification scopes differ, so no general speed/build/memory theorem.",
+  "source_science": "003622fb76bb30f4aff829ff0c49521651590379",
+  "corrected_source": "3add45d527769950acaec86e23190b71dcef0821",
+  "literal_dependency": "UNSEALED-finite-contact-error-v25; explicit two test-only differences",
+  "exact_default_previous": {
+    "native_wrapper_wall_ns": 26185655747,
+    "build_wall_ns": 56628664796,
+    "native_final_retained_bits": 50479902,
+    "native_final_coordinate_bits": 98934518,
+    "native_high_water_bytes": 210190336,
+    "native_final_rss_bytes": 81403904,
+    "runtime_group_peak_bytes": 305467392,
+    "output_contract": "Full exact J/carry/recording ordered component equality; oracle postcomparison separate"
+  },
+  "finite": {
+    "native_process_wall_ns": 11865029589,
+    "TOTAL_wall_ns": 17578356778,
+    "successful_build_wall_ns": 30550169538,
+    "failed_type_build_wall_ns": 29918532093,
+    "build_attempt_series_ns": [
+      29918532093,
+      30550169538
+    ],
+    "complete_build_attempt_series_plus_TOTAL_ns": 78047058409,
+    "successful_build_plus_TOTAL_ns": 48128526316,
+    "native_high_water_bytes": 211709952,
+    "native_final_rss_bytes": 67981312,
+    "all_stage_runtime_group_peak_bytes": 629334016,
+    "final_retained_bits": 12855036,
+    "final_centre_coordinate_bits": 280332,
+    "final_radius_coordinate_bits": 968398,
+    "retained_ratios": 92417,
+    "column_ticks": 6144,
+    "max_native_unit_ns": 407278047,
+    "declared_native_unit_upper_ns": 6891188590,
+    "heap_MODEL_extra_bytes": 255175936,
+    "native_heap_MODEL_exceeded_units": 0,
+    "output_contract": "All491520 exact J components enclosed;5120primal+448canonical equal;24576record J/Ezero;32recording carries equal. TOTAL includes old oracle bindings/hash/verifier I/O."
+  },
+  "exact_differences": {
+    "native_process_ns_saved": 14320626158,
+    "finite_TOTAL_below_previous_native_wrapper_ns": 8607298969,
+    "retained_bits_reduced": 37624866,
+    "native_final_RSS_bytes_reduced": 13422592,
+    "native_HWM_bytes_increased": 1519616,
+    "runtime_group_peak_bytes_increased": 323866624
+  },
+  "qualification": "The finite all-stage group includes old oracle file binding/hash and streamed verifier, absent from the old native group; distinguish group peak from native HWM. Prior failed type build warmed the successful build dependency; all build attempts are shown. Same opaque selection privately checked against argv; no old independently hash-authenticated PCM."
+}

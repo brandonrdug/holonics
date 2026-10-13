@@ -1,0 +1,111 @@
+{
+  "reviewed_source": "corrected3add45d527769950acaec86e23190b71dcef0821 / Gatev29 and fullv30",
+  "compiler_files": 405,
+  "accepted_source_scope": "Prospective typed centre/error future on actual fixed conditional executed signed coefficients; source Pi and complete affine canonical held/opening rebase; actual before-tick station and total/current/carried interval returns; complete same-native R prior action and original-producer CKD/R candidate; null and inactive action handling; atomic public Resident installer and completed gradient-refusal native continuation",
+  "numerical": {
+    "run": "finite-contact-error-v26",
+    "passed": 21,
+    "failed": 0,
+    "wall_ns": 47646731440,
+    "peak_bytes": 4415483904,
+    "deadline_ns": 180000000000,
+    "measured_to_deadline": {
+      "numerator": 47646731440,
+      "denominator": 180000000000
+    },
+    "log_sha256": "e95e6c06556d5eae88236c8c1f860406f4ca79b91628dde27c3b9b28bf2aa753"
+  },
+  "controls": [
+    "fine grain1/65536 actual three CKD factors and R move, same attempted-Delta exact oracle",
+    "same applied successor complete canonical rebase, actual third supplied Word full J and total/current/carried enclosures, later three CKD factors and R move",
+    "grain1 strict fixture R-only outcome, contact centre erased",
+    "MIDgrain1/256 genuine positive-centre/error-overlap robust-gradient refusal, independent exact old-producer gradient paired with same rejected Delta, completed blind future equality and later comparison",
+    "source-private issued subset controls: mixed R/null CKD; R-only; contact-only fixed R/null CKD; actual all-null eta/carry retained",
+    "same full carry key independent native equation with issued gradient, selected eta and actual hprime; q0/subthreshold, no eventual landing claim",
+    "native full shape/phase/cache/recording/source projection and three-matrix observer extent controls"
+  ],
+  "scope_grade": "RecordedConditional robust executed-gradient alignment under inherited conditional selector; not native ST finite-ray or historical score decrease",
+  "prior_failures": "All26 development receipts preserved; failed coarse landing grades retained separately from scoped subthreshold result",
+  "gate": {
+    "exit": 0,
+    "source_unchanged": true,
+    "wall_ns": 140977185437,
+    "peak_bytes": 4488941568,
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+    "log_sha256": "bb159c8739ec9addc3741e67166ef3fa74ca15d4405333da5599da64554b8fe4",
+    "status": "PASS",
+    "deadline_ns": 180000000000,
+    "groups": "namedblind1, workspace/lints,77docs,input12; overlap not summed"
+  },
+  "host_regression": {
+    "exit": 0,
+    "source_unchanged": true,
+    "wall_ns": 487996456713,
+    "peak_bytes": 4212973568,
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+    "log_sha256": "d26369080dc5ccb35d8e25abec1cf84b196e5e0d66fe18e80e15fda4f696ce8d",
+    "status": "PASS",
+    "deadline_ns": 630000000000,
+    "passed": 1472,
+    "failed": 0,
+    "ignored": 3
+  },
+  "profile": {
+    "status": "PASS; independent read-only terminal/source/receipt acceptance",
+    "run": "finite-profile-v2",
+    "build_exit": 0,
+    "runtime_exit": 0,
+    "verifier_exit": 0,
+    "source_hashes_unchanged_after_execution": true,
+    "TOTAL_wall_ns": 17578356778,
+    "deadline_ns": 300000000000,
+    "native_HWM_bytes": 211709952,
+    "group_peak_bytes": 629334016,
+    "oracle_containment_components": 491520,
+    "exact_primal_components": 5120,
+    "exact_canonical_components": 448,
+    "recording_boundaries": 32,
+    "matched_cost": "MATCHED_COST.json",
+    "private_components": "Not published; exact triple-wise verifier only. Private custody required before checkout retirement.",
+    "review": "Verifier metadata/hash checked without opening private vectors; finite blind cost and oracle containment only, no precision-response-quality or default-adoption grade"
+  },
+  "obligation": "#62 generic finite-error joint and clocked/held native transport theorem; inherited conditional selection is not that theorem",
+  "excluded": [
+    "indefinite capacity or exposure",
+    "radius envelope as amplitude/coefficient/forcing/numerator-width bound",
+    "useful transcription or broad acoustic grounding",
+    "autonomous length",
+    "active-J cold restore",
+    "arbitrary changing-frame/pump/source-control derivatives",
+    "new Lean/CUDA/device acceptance",
+    "General speed/build/memory benefit; only finite matched cost read",
+    "Future response quality after64 blind ticks; no material comparison in profile",
+    "Finite policy as new exact default; opt-in finite read only"
+  ],
+  "review": "Independent exact source/numerical21, corrected Gatev29, terminal fullhost1472/0/3 and finite profile containment/cost accepted. Final committed index/source association acceptance requested.",
+  "gate_original_v27": {
+    "exit": 0,
+    "source_unchanged": true,
+    "wall_ns": 97357395184,
+    "peak_bytes": 3990736896,
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+    "log_sha256": "dc3155458208bdfae54d69dda34cdac5e7aa57b33924669ce1bf90bf2c742832",
+    "scope": "Required workspace check/lints/77 doctests and bounded input12 PASS at exact v26 source405",
+    "deadline_ns": 180000000000,
+    "later_test_correction": "finite-contact-error-gate-v29 active; old Gatev27 not relabelled for the changed test"
+  },
+  "host_regression_failed_v28": {
+    "status": "FAIL; test-only own-producer identity correction pending validation",
+    "run": "finite-contact-error-full-v28",
+    "passed": 1471,
+    "failed": 1,
+    "ignored": 3,
+    "wall_ns": 483401731133,
+    "peak_bytes": 4423229440,
+    "deadline_ns": 630000000000,
+    "source_unchanged": true,
+    "log_sha256": "6ed80a86afc1af18ad155a6164162df906d967087aa4bf3af50a545529aa7ae6",
+    "diagnostic": "physical/contact.rs2084 literal rich/blind DepositReading equality; entire structs differ ONLY in own source_identity fields",
+    "future_scope": "Numerical/source v26 and Gatev27 remain partial accepted evidence. No clean full-host claim yet."
+  }
+}

@@ -36,6 +36,8 @@ pub struct ContactStationResponse {
     pub coordinates: Vec<ContactCoordinate>,
     /// Rows: all actual stations, then all realified receiving coordinates.
     pub matrix: ExactRatMatrix,
+    /// Componentwise station enclosure due to the carried column radii.
+    pub radius_matrix: Option<ExactRatMatrix>,
     pub matrix_bits: u64,
     rows_per_station: usize,
     /// [definition; agent-inferred, October 12; the held comparison's live-columns record §3] **Each
@@ -78,6 +80,7 @@ pub struct HeldRun {
     /// operand).
     producing: Constitution,
     opened: Vec<EndChange>,
+    opened_radius: Vec<Vec<Rat>>,
     /// Transient input binding of this one producing Word, released with the comparison. This is
     /// never retained by HeldContactVariation or replayed as a source/history carrier.
     recorded_input: Option<Vec<RecordedTick>>,
@@ -97,6 +100,9 @@ pub(crate) struct CompletedStationPassage {
 }
 
 impl HeldRun {
+    pub(super) fn opening_radius(&self) -> &[Vec<Rat>] {
+        &self.opened_radius
+    }
     /// The common witness captured on the actual native Word before its first station tick.
     /// It only binds provenance; the response matrix remains this owner's numerical law.
     pub(super) fn execution_witness(&self) -> &super::super::StationExecutionWitness {
@@ -216,6 +222,58 @@ pub(super) fn station_read(
     Ok(map.apply(&field.ring(ring).rotate(&anchor, &current.lift()[ring]))?)
 }
 
+fn station_radius_read(
+    field: &Field,
+    operands: &Operands,
+    ring: usize,
+    map: &ExactRatMatrix,
+    current: &Current,
+    packed: &super::integral::IntegralEndChange,
+) -> Result<Vec<Rat>, HnnError> {
+    let mut radius = packed.shape.clone();
+    for (slot, value) in super::rebase::values_mut(&mut radius).zip(packed.decoded_radius()) {
+        *slot = value;
+    }
+    let weights = operands.weights(ring);
+    let mut anchor = vec![Rat::zero(); radius.storage[ring].len()];
+    for (x, w) in anchor.iter_mut().zip(&radius.storage[ring]) {
+        *x += weights[0].abs() * w;
+    }
+    for (index, &contact) in operands.incident(ring).iter().enumerate() {
+        let arrival = &radius.arrivals[contact][operands.end_slot(contact, ring)];
+        for (x, w) in anchor.iter_mut().zip(arrival) {
+            *x += weights[index + 1].abs() * w;
+        }
+    }
+    let width = field.ring(ring).width();
+    let mut rotation = vec![vec![Rat::zero(); width]; width];
+    for j in 0..width {
+        let mut basis = vec![Rat::zero(); width];
+        basis[j] = integer(1);
+        for (i, value) in field
+            .ring(ring)
+            .rotate(&basis, &current.lift()[ring])
+            .into_iter()
+            .enumerate()
+        {
+            rotation[i][j] = value.abs();
+        }
+    }
+    let rotated = ExactRatMatrix::shaped(width, width, rotation)?.apply(&anchor)?;
+    let absolute_map = ExactRatMatrix::shaped(
+        map.rows(),
+        map.columns(),
+        (0..map.rows())
+            .map(|i| {
+                (0..map.columns())
+                    .map(|j| map.get(i, j).map(|x| x.abs()))
+                    .collect::<Result<Vec<_>, _>>()
+            })
+            .collect::<Result<Vec<_>, _>>()?,
+    )?;
+    Ok(absolute_map.apply(&rotated)?)
+}
+
 /// Exact sufficient enclosure of the squared norm in the declared coordinate metrics.
 /// Both ends are ratios. This has no finite admission authority.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -223,6 +281,7 @@ pub struct StationResponseReading {
     pub station_ticks: Vec<usize>,
     pub coordinates: Vec<ContactCoordinate>,
     pub matrix: ExactRatMatrix,
+    pub radius_matrix: ExactRatMatrix,
     pub lower_squared: Rat,
     pub upper_squared: Rat,
     pub schur_squared: Rat,
@@ -236,6 +295,7 @@ pub struct StationDirectionReading {
     pub receiving_squared: Rat,
     pub gain_squared: Rat,
     pub response: Vec<Rat>,
+    pub response_radius: Vec<Rat>,
 }
 
 fn squared_values(values: &[Rat]) -> Rat {
@@ -250,9 +310,30 @@ impl StationResponseReading {
         if parameter_squared.is_zero() {
             return refuse("a zero parameter direction has no defined gain ratio");
         }
+        let absolute = ExactRatMatrix::shaped(
+            self.matrix.rows(),
+            self.matrix.columns(),
+            (0..self.matrix.rows())
+                .map(|i| {
+                    (0..self.matrix.columns())
+                        .map(|j| self.matrix.get(i, j).map(|x| x.abs()))
+                        .collect::<Result<Vec<_>, _>>()
+                })
+                .collect::<Result<Vec<_>, _>>()?,
+        )?;
+        let response_radius = self
+            .radius_matrix
+            .apply(&direction.iter().map(|x| x.abs()).collect::<Vec<_>>())?;
+        let bound = absolute.apply(&direction.iter().map(|x| x.abs()).collect::<Vec<_>>())?;
+        let upper_value = bound
+            .iter()
+            .zip(&response_radius)
+            .map(|(x, e)| (x + e) * (x + e))
+            .sum::<Rat>()
+            / &parameter_squared;
         let receiving_squared = squared_values(&response);
         let gain_squared = &receiving_squared / &parameter_squared;
-        if gain_squared > self.upper_squared {
+        if upper_value > self.upper_squared {
             return refuse(
                 "the actual directional response stays within its certified point-operator norm",
             );
@@ -262,6 +343,7 @@ impl StationResponseReading {
             receiving_squared,
             gain_squared,
             response,
+            response_radius,
         })
     }
 }
@@ -279,6 +361,7 @@ impl ContactStationResponse {
             return refuse("a realized response reads its complete producing station partition");
         }
         let mut rows = Vec::new();
+        let mut radius_rows = Vec::new();
         let mut station_ticks = Vec::new();
         for (station, selected) in compared.iter().enumerate() {
             if !selected {
@@ -292,13 +375,34 @@ impl ContactStationResponse {
                         .map(|j| self.matrix.get(row, j).cloned())
                         .collect::<Result<Vec<_>, _>>()?,
                 );
+                radius_rows.push(match &self.radius_matrix {
+                    Some(radius) => (0..radius.columns())
+                        .map(|j| radius.get(row, j).cloned())
+                        .collect::<Result<Vec<_>, _>>()?,
+                    None => vec![Rat::zero(); self.matrix.columns()],
+                });
             }
         }
         let matrix = ExactRatMatrix::shaped(rows.len(), self.coordinates.len(), rows)?;
-        let (column, row) = schur_norms(&matrix);
+        let radius_matrix =
+            ExactRatMatrix::shaped(radius_rows.len(), self.coordinates.len(), radius_rows)?;
+        let mut bound_rows = Vec::new();
+        for i in 0..matrix.rows() {
+            let mut row = Vec::new();
+            for j in 0..matrix.columns() {
+                row.push(matrix.get(i, j)?.abs() + radius_matrix.get(i, j)?);
+            }
+            bound_rows.push(row);
+        }
+        let bound_matrix = ExactRatMatrix::shaped(matrix.rows(), matrix.columns(), bound_rows)?;
+        let (column, row) = schur_norms(&bound_matrix);
         let schur_squared = column * row;
-        let frobenius_squared = squared_values(matrix.entries());
-        let spectral = spectral_norm(matrix.rows(), matrix.columns(), matrix.entries());
+        let frobenius_squared = squared_values(bound_matrix.entries());
+        let spectral = spectral_norm(
+            bound_matrix.rows(),
+            bound_matrix.columns(),
+            bound_matrix.entries(),
+        );
         let spectral_squared = &spectral * &spectral;
         let upper_squared = schur_squared
             .clone()
@@ -307,10 +411,11 @@ impl ContactStationResponse {
         // Each basis vector is unit in the declared raw coordinate chart.
         let mut lower_squared = Rat::zero();
         for j in 0..matrix.columns() {
-            let values = (0..matrix.rows())
-                .map(|i| matrix.get(i, j).cloned())
-                .collect::<Result<Vec<_>, _>>()?;
-            lower_squared = lower_squared.max(squared_values(&values));
+            let mut lower = Vec::with_capacity(matrix.rows());
+            for i in 0..matrix.rows() {
+                lower.push((matrix.get(i, j)?.abs() - radius_matrix.get(i, j)?).max(Rat::zero()));
+            }
+            lower_squared = lower_squared.max(squared_values(&lower));
         }
         if lower_squared > upper_squared {
             return refuse("the realized station operator's exact norm enclosure is consistent");
@@ -319,6 +424,7 @@ impl ContactStationResponse {
             station_ticks,
             coordinates: self.coordinates.clone(),
             matrix,
+            radius_matrix,
             lower_squared,
             upper_squared,
             schur_squared,
@@ -342,6 +448,29 @@ impl ContactStationResponse {
             .matrix
             .transpose()?
             .apply(&covector.logits().concat())?)
+    }
+
+    pub fn pullback_radius(&self, covector: &RatioCovector) -> Result<Vec<Rat>, HnnError> {
+        if covector.logits().len() != self.station_ticks.len()
+            || covector
+                .logits()
+                .iter()
+                .any(|x| x.len() != self.rows_per_station)
+        {
+            return refuse(
+                "the realized radius response and ratio use the same complete receiving chart",
+            );
+        }
+        let flat = covector
+            .logits()
+            .concat()
+            .iter()
+            .map(|x| x.abs())
+            .collect::<Vec<_>>();
+        match &self.radius_matrix {
+            Some(radius) => Ok(radius.transpose()?.apply(&flat)?),
+            None => Ok(vec![Rat::zero(); self.coordinates.len()]),
+        }
     }
 
     /// [definition; agent-inferred, October 12] **The opening costate** `μ_open = A(O)ᵀg`: the same
@@ -572,8 +701,14 @@ impl HeldContactVariation {
         // turn a native admission failure into a completed passage or silently clear J.
         self.admit_ticks(phases.junction_steps())?;
         // Two matrices: the held total's `A(J)` and the opening state's `A(O)`.
-        let extent = parameters
-            .checked_add(coordinates)
+        let held_multiplier = if self.finite_error_future.is_some() {
+            2
+        } else {
+            1
+        };
+        let held_columns = parameters.checked_mul(held_multiplier);
+        let extent = held_columns
+            .and_then(|n| n.checked_add(coordinates))
             .and_then(|n| n.checked_mul(rows));
         match extent {
             Some(extent) if extent <= budget.ratios => {}
@@ -624,6 +759,10 @@ impl HeldContactVariation {
         let mut opening_state =
             TickColumns::new((0..coordinates).collect(), unit_columns(&opened[0]))?;
         let mut entries = vec![vec![Rat::zero(); parameters]; rows];
+        let mut radius_entries = self
+            .finite_error_future
+            .as_ref()
+            .map(|_| vec![vec![Rat::zero(); parameters]; rows]);
         let mut opening_rows = vec![vec![Rat::zero(); coordinates]; rows];
         // The Word's own receiving anchor at each station, read in the live tick: what its record
         // would hold at that tick (`Word::anchor`), and the only station reading a live Word has.
@@ -650,6 +789,11 @@ impl HeldContactVariation {
         // issuance. It names the actual opening state/remainders, not an empty ticket or a
         // context hash; the response's numerical law still comes from the live columns below.
         let execution = word.issue_station_execution(phases)?;
+        let opened_radius = self
+            .opened_packed(word)?
+            .iter()
+            .map(super::integral::IntegralEndChange::decoded_radius)
+            .collect::<Vec<_>>();
         let next = self.run_live_with_column_demand_work(
             word,
             steps,
@@ -689,9 +833,10 @@ impl HeldContactVariation {
                         }
                     }
                     if t >= phases.first_epoch() && t <= phases.last_epoch() {
-                        let columns = columns.ok_or(HnnError::Unadmitted {
+                        let packed = columns.ok_or(HnnError::Unadmitted {
                             reason: "a station response demands packed-column decoding only at an actual station tick",
                         })?;
+                        let columns = packed.iter().map(super::integral::IntegralEndChange::decode).collect::<Vec<_>>();
                         let row_offset = (t - phases.first_epoch()) * rows_per_station;
                         // Each population's columns entering the station's tick, read through the anchor.
                         let read_into = |columns: &[EndChange],
@@ -712,7 +857,23 @@ impl HeldContactVariation {
                             }
                             Ok(())
                         };
-                        read_into(columns, &mut entries)?;
+                        read_into(&columns, &mut entries)?;
+                        if let Some(radius_rows) = radius_entries.as_mut() {
+                            for (j, column) in packed.iter().enumerate() {
+                                if !column.has_radius() { continue; }
+                                let read = station_radius_read(
+                                    tick.field,
+                                    tick.operands,
+                                    phases.ring(),
+                                    map,
+                                    &current,
+                                    column,
+                                )?;
+                                for (i, value) in read.into_iter().enumerate() {
+                                    radius_rows[row_offset + i][j] = value;
+                                }
+                            }
+                        }
                         read_into(opening_state.columns(), &mut opening_rows)?;
                     }
                     Ok(())
@@ -743,9 +904,17 @@ impl HeldContactVariation {
                 return Err(error);
             }
             let matrix = ExactRatMatrix::shaped(rows, parameters, entries)?;
+            let radius_matrix = radius_entries
+                .map(|entries| ExactRatMatrix::shaped(rows, parameters, entries))
+                .transpose()?;
             let opening = ExactRatMatrix::shaped(rows, coordinates, opening_rows)?;
             let mut matrix_bits = 0u64;
-            for x in matrix.entries().iter().chain(opening.entries()) {
+            for x in matrix
+                .entries()
+                .iter()
+                .chain(radius_matrix.iter().flat_map(|matrix| matrix.entries()))
+                .chain(opening.entries())
+            {
                 matrix_bits = matrix_bits
                     .checked_add(x.numer().bits())
                     .and_then(|n| n.checked_add(x.denom().bits()))
@@ -770,6 +939,7 @@ impl HeldContactVariation {
                 station_ticks,
                 coordinates: self.coordinates().to_vec(),
                 matrix,
+                radius_matrix,
                 matrix_bits,
                 rows_per_station,
                 window_energies,
@@ -782,6 +952,7 @@ impl HeldContactVariation {
                 station_anchors: station_anchors.clone(),
                 producing: self.producing.clone(),
                 opened: opened.to_vec(),
+                opened_radius,
                 recorded_input: word
                     .recording
                     .as_ref()
@@ -1498,10 +1669,7 @@ pub(super) mod tests {
             complete.reading.operator_cache_bits_peak,
             contact.reading.operator_cache_bits_peak
         );
-        assert_eq!(
-            complete_max_admission - contact_max_admission,
-            added_bits
-        );
+        assert_eq!(complete_max_admission - contact_max_admission, added_bits);
 
         // The successful native read derives the boundary: one bit below its complete work
         // metadata still admits the contact-only transport, but may issue no full response.

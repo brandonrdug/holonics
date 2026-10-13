@@ -1,0 +1,18 @@
+{
+  "development_projection_ms": 180000,
+  "deadline_ms": 180000,
+  "basis": "Fixed180s corrected positive-control native development read. v4 failed at test ownership compile before numerical execution; actual consuming returned.forward/receipt.held/rebound_opening law now reused. Same full envelope and native guard, no eta-order assertion. Three-matrix observer/mode-cache counters tested; natural robust-negative remains pending.",
+  "compiler_jobs": 4,
+  "test_threads": 4,
+  "ceiling_bytes": 8589934592,
+  "source_base": "69fa4350c662192bc5982243a457d934b79bf707",
+  "base": "69fa4350c662192bc5982243a457d934b79bf707",
+  "lease_inode": 55954599,
+  "exit": 101,
+  "source_unchanged": true,
+  "wall_ns": 39988353612,
+  "peak_bytes": 4375134208,
+  "children_maxrss_KiB": 3976608,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "5bebb8797eb32574dc624f542e1324c986efd8776dc1d3c56c7a6a60b06b34d6"
+}

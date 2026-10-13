@@ -538,6 +538,7 @@
 //! | `HNN/LatticeDeposit.lattice_deposit_descends` | [`Constitution::deposited`] with `hnn::retention::collapse` |
 //! | `HNN/Ring.gain_backtrack_midpoint` | [`GainBacktrack`], [`DepositReading::backtracks`] |
 
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 
 use num_bigint::BigInt;
@@ -2664,6 +2665,8 @@ impl NormalLaw {
             .unwrap_or_else(Rat::zero);
         let shares = terms.iter().map(|(_, _, _, share, _)| share).sum::<Rat>();
         Ok(Some(PreparedStep {
+            source_map: self.map.clone(),
+            source_pair_unit: self.pair_unit(),
             unit_norms: unit.schur_norms(),
             law,
             unit,
@@ -3405,6 +3408,10 @@ pub(crate) fn absorb_phase(
 /// covector scale `c`, the Schur norms of `D`, the released residual's factor at the unit step, and
 /// the chart's refinement.
 pub(crate) struct PreparedStep {
+    /// The map and pair grain before pass one carried the Gram/chart. Pass two's phase absorption
+    /// and located-prior move read these source values while applying the prepared successor.
+    source_map: ExactRatMatrix,
+    source_pair_unit: Rat,
     law: NormalLaw,
     unit: IntegralMatrix,
     alignment: Rat,
@@ -3418,22 +3425,20 @@ pub(crate) struct PreparedStep {
 }
 
 impl PreparedStep {
-    /// **The step taken at `η`** (module header, "The certified step"): `ΔW = η D` carried onto `W`
-    /// at the locus's budgeted carry, with the chart's reading: its certificate and the released prox
-    /// residual `ρ = ηG(1 − X̂H')` by `‖ρ‖∞ ≤ η Σ_t |w| ‖g_t‖∞ ‖f_t‖₁ · δ`.
-    pub(crate) fn stepped(
-        self,
+    /// The native map component of pass two's successor. The complete receiving action is
+    /// `native_successor`, which adds the phase and located-prior operations as well.
+    fn map_successor(
+        &self,
         step: &Rat,
         at: &mut BudgetedCarry,
-    ) -> Result<(NormalLaw, ChartReading), HnnError> {
+    ) -> Result<NormalLaw, HnnError> {
         let (m, n) = (self.law.map.rows(), self.law.map.columns());
-        let mut next = self.law;
+        let mut next = self.law.clone();
         let update: Vec<Rat> = self.unit.scaled_rows(step).into_iter().flatten().collect();
         let mut map = next.map.entries().to_vec();
         next.map_carry
             .deposit_all(at, Carrier::Map, &mut map, &update);
         next.map = flat_matrix(m, n, map)?;
-        // A paired port is re-admitted after every step (Lean `HNN/PairedDeposit.deposit_stays_equivariant`).
         if let Some(symmetry) = &next.symmetry
             && let Some((column, partner, row)) = symmetry.first_failure(&next.map)?
         {
@@ -3443,11 +3448,81 @@ impl PreparedStep {
                 row,
             });
         }
+        Ok(next)
+    }
+
+    /// The complete native normal-law action shared by pass two and finite candidate preview:
+    /// carried Gram/chart and map step, receiving phase absorption through the source map, then
+    /// located-pair read and prior movement through the same staged locus carry.
+    fn native_successor(
+        &self,
+        step: &Rat,
+        at: &mut BudgetedCarry,
+        kind: LinearLocus,
+        samples: &[Sample],
+        terms: &Option<Option<(Rat, Rat)>>,
+        prior: PriorStep,
+    ) -> Result<(NormalLaw, ChartReading), HnnError> {
+        let (mut next, mut reading) = self.stepped(step, at)?;
+        if matches!(kind, LinearLocus::Receiving(_))
+            && let Some(phase) = next.phase.as_mut()
+        {
+            absorb_phase(phase, &self.source_map, samples)?;
+        }
+        match (&mut next.located, terms) {
+            (Some(pair), Some(Some(window))) => {
+                pair.read(window, &self.source_pair_unit);
+                match prior {
+                    PriorStep::Move => {
+                        if let Some((moved, read)) = next.moved_prior(&self.rule, at)? {
+                            next = moved;
+                            reading.prior = Some(read);
+                        }
+                    }
+                    PriorStep::Hold => {
+                        let k = next.chart.scale;
+                        let (j, held) = pair.member(k)?;
+                        reading.prior = Some(PriorMove {
+                            from: k,
+                            to: k,
+                            held: if j == 0 {
+                                held
+                            } else {
+                                Some(PriorHeld::Comparison)
+                            },
+                            certificate: None,
+                        });
+                    }
+                }
+            }
+            (Some(_), _) => {
+                let k = next.chart.scale;
+                reading.prior = Some(PriorMove {
+                    from: k,
+                    to: k,
+                    held: Some(PriorHeld::Unread),
+                    certificate: None,
+                });
+            }
+            (None, _) => {}
+        }
+        Ok((next, reading))
+    }
+
+    /// **The step taken at `η`** (module header, "The certified step"): `ΔW = η D` carried onto `W`
+    /// at the locus's budgeted carry, with the chart's reading: its certificate and the released prox
+    /// residual `ρ = ηG(1 − X̂H')` by `‖ρ‖∞ ≤ η Σ_t |w| ‖g_t‖∞ ‖f_t‖₁ · δ`.
+    pub(crate) fn stepped(
+        &self,
+        step: &Rat,
+        at: &mut BudgetedCarry,
+    ) -> Result<(NormalLaw, ChartReading), HnnError> {
+        let next = self.map_successor(step, at)?;
         let released = next.chart.certificate() * step * &self.shares;
         let reading = ChartReading {
             exponent: next.chart.exponent(),
-            target: self.target,
-            warm: self.refinement.warm,
+            target: self.target.clone(),
+            warm: self.refinement.warm.clone(),
             certificate: next.chart.certificate().clone(),
             refinements: self.refinement.refinements,
             cold: self.refinement.cold,
@@ -3619,6 +3694,60 @@ struct ContactMaterial {
     boost: Option<Boost>,
     /// The declared surface-storage density `γ` of the contact's break law (#31).
     surface: Option<Rat>,
+}
+
+fn factor_matrix(material: &ContactMaterial, family: usize) -> Result<&ExactRatMatrix, HnnError> {
+    match family {
+        0 => Ok(&material.storage),
+        1 => Ok(&material.stiffness),
+        2 => Ok(&material.dissipation),
+        _ => Err(HnnError::Realization {
+            what: "a channel factor family is storage, stiffness or dissipation",
+        }),
+    }
+}
+
+fn same_joint_raw_material(
+    a: &Constitution,
+    b: &Constitution,
+    deposit: &Deposit,
+) -> Result<bool, HnnError> {
+    let contacts: BTreeSet<usize> = deposit
+        .factors()
+        .iter()
+        .filter_map(|step| match step.gradient.locus() {
+            Locus::Channel(contact) => Some(contact),
+            _ => None,
+        })
+        .collect();
+    for contact in contacts {
+        let (Some(a_contact), Some(b_contact)) = (a.contacts.get(contact), b.contacts.get(contact)) else {
+            return Err(HnnError::Unadmitted {
+                reason: "a joint raw-material comparison names an existing contact",
+            });
+        };
+        for family in 0..3 {
+            if factor_matrix(a_contact, family)? != factor_matrix(b_contact, family)? {
+                return Ok(false);
+            }
+        }
+    }
+    if let Some(reach) = deposit.reach() {
+        let map_a = a
+            .rings
+            .get(reach.receiver)
+            .and_then(|ring| ring.receiving.as_ref())
+            .map(NormalLaw::map);
+        let map_b = b
+            .rings
+            .get(reach.receiver)
+            .and_then(|ring| ring.receiving.as_ref())
+            .map(NormalLaw::map);
+        if map_a != map_b {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 /// [definition] **A declared boost**: the signature `σ` of the stiffness factor's columns
@@ -3927,6 +4056,257 @@ pub enum Family {
     Factor(usize),
 }
 
+/// [definition; agent-inferred] A comparison covector's exact componentwise radius on one
+/// channel-factor family, in that factor's native row-major entry order. The value is bound to
+/// the same `Deposit` as its centre; it is consumed by the joint step certificate against the
+/// exact factor displacement that the carry actually applies.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct JointDeltaUncertainty {
+    locus: Locus,
+    family: Family,
+    raw_shape: [usize; 2],
+    epsilon: Vec<Rat>,
+}
+
+/// One bounded test-only observation of the last finite C/K/D candidate before admission.
+/// This is transient test instrumentation, not a deposition history or production reading.
+#[cfg(test)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct RobustContactCandidateTerm {
+    pub(crate) locus: Locus,
+    pub(crate) family: Family,
+    pub(crate) eta: Rat,
+    pub(crate) actual_raw_delta: Vec<Rat>,
+    pub(crate) center_pairing: Rat,
+    pub(crate) error_defect: Rat,
+    pub(crate) robust_lower_unit: Rat,
+    pub(crate) receiver_prior: Option<PriorMove>,
+}
+
+#[cfg(test)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct RobustContactCandidateProbe {
+    /// Last candidate, retained as a convenient direct read for one-family falsifiers.
+    pub(crate) locus: Locus,
+    pub(crate) family: Family,
+    pub(crate) eta: Rat,
+    pub(crate) actual_raw_delta: Vec<Rat>,
+    pub(crate) center_pairing: Rat,
+    pub(crate) error_defect: Rat,
+    pub(crate) robust_lower_unit: Rat,
+    /// All C/K/D and R candidates re-previewed together in this selector pass.
+    pub(crate) candidates: Vec<RobustContactCandidateTerm>,
+    /// Scoped CKD families for which the shared selector had no selected step and therefore
+    /// verified the identity action, without inventing an eta or gradient.
+    pub(crate) unselected_identities: Vec<(Locus, Family, Vec<Rat>)>,
+    pub(crate) aggregate_nonzero_contact_delta: bool,
+    pub(crate) aggregate_nonzero_receiver_delta: bool,
+    pub(crate) joint_holds: Option<bool>,
+    /// One final producer-relative receiving-map comparison captured immediately before a
+    /// publication mismatch refusal. Test-only, one candidate, no production history.
+    pub(crate) final_receiver_expected: Option<Vec<Rat>>,
+    pub(crate) final_receiver_actual: Option<Vec<Rat>>,
+    pub(crate) preview_receiver_prior: Option<PriorMove>,
+    pub(crate) final_receiver_prior: Option<PriorMove>,
+}
+
+#[cfg(test)]
+thread_local! {
+    static LAST_ROBUST_CONTACT_CANDIDATE: std::cell::RefCell<Option<RobustContactCandidateProbe>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Clear the one-slot observer before a focused test attempt.
+#[cfg(test)]
+pub(crate) fn reset_last_robust_contact_candidate() {
+    LAST_ROBUST_CONTACT_CANDIDATE.with_borrow_mut(|slot| *slot = None);
+}
+
+/// Take the one-slot observer after an attempted deposit, including typed refusal.
+#[cfg(test)]
+pub(crate) fn take_last_robust_contact_candidate() -> Option<RobustContactCandidateProbe> {
+    LAST_ROBUST_CONTACT_CANDIDATE.with_borrow_mut(Option::take)
+}
+
+#[cfg(test)]
+fn record_robust_contact_candidate(term: RobustContactCandidateTerm) {
+    LAST_ROBUST_CONTACT_CANDIDATE.with_borrow_mut(|slot| {
+        let nonzero = term.actual_raw_delta.iter().any(|entry| !entry.is_zero());
+        let is_contact = matches!(term.locus, Locus::Channel(_))
+            && matches!(term.family, Family::Factor(0..=2));
+        let is_receiver = matches!(term.locus, Locus::ReceivingMap(_))
+            && term.family == Family::Map;
+        if let Some(probe) = slot.as_mut() {
+            if is_receiver {
+                probe.preview_receiver_prior = term.receiver_prior.clone();
+            }
+            probe.locus = term.locus;
+            probe.family = term.family;
+            probe.eta = term.eta.clone();
+            probe.actual_raw_delta = term.actual_raw_delta.clone();
+            probe.center_pairing = term.center_pairing.clone();
+            probe.error_defect = term.error_defect.clone();
+            probe.robust_lower_unit = term.robust_lower_unit.clone();
+            probe.aggregate_nonzero_contact_delta |= is_contact && nonzero;
+            probe.aggregate_nonzero_receiver_delta |= is_receiver && nonzero;
+            probe.candidates.push(term);
+        } else {
+            let receiver_prior = term.receiver_prior.clone();
+            *slot = Some(RobustContactCandidateProbe {
+                locus: term.locus,
+                family: term.family,
+                eta: term.eta.clone(),
+                actual_raw_delta: term.actual_raw_delta.clone(),
+                center_pairing: term.center_pairing.clone(),
+                error_defect: term.error_defect.clone(),
+                robust_lower_unit: term.robust_lower_unit.clone(),
+                candidates: vec![term],
+                unselected_identities: Vec::new(),
+                aggregate_nonzero_contact_delta: is_contact && nonzero,
+                aggregate_nonzero_receiver_delta: is_receiver && nonzero,
+                joint_holds: None,
+                final_receiver_expected: None,
+                final_receiver_actual: None,
+                preview_receiver_prior: receiver_prior,
+                final_receiver_prior: None,
+            });
+        }
+    });
+}
+
+#[cfg(test)]
+fn record_robust_contact_final_receiver_delta(
+    expected: &[Rat],
+    actual: &[Rat],
+    actual_prior: Option<PriorMove>,
+) {
+    LAST_ROBUST_CONTACT_CANDIDATE.with_borrow_mut(|slot| {
+        if let Some(probe) = slot.as_mut() {
+            probe.final_receiver_expected = Some(expected.to_vec());
+            probe.final_receiver_actual = Some(actual.to_vec());
+            probe.final_receiver_prior = actual_prior;
+        }
+    });
+}
+
+#[cfg(test)]
+fn record_robust_contact_identity(locus: Locus, family: Family, delta: Vec<Rat>) {
+    LAST_ROBUST_CONTACT_CANDIDATE.with_borrow_mut(|slot| {
+        if let Some(probe) = slot.as_mut() {
+            probe.unselected_identities.push((locus, family, delta));
+        }
+    });
+}
+
+/// The selector authority carried by a source-bound contact comparison. A recorded or
+/// charted ContactCut may use the existing conditional native selector, but this grade does
+/// not assert an executed finite-ray or historical-score decrease.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ContactCandidateScope {
+    /// The actual ContactCut issued the conditional selector for its recorded/charted pass.
+    RecordedConditional {
+        source_identity: usize,
+        cut: Option<crate::hnn::port::Occurrence>,
+        producer_commit: u64,
+        opened_at: usize,
+        next_tick: usize,
+        word_lattice_exponent: Option<u32>,
+        recording_ring: Option<usize>,
+        recording_kind: Option<crate::hnn::word::RecordingInputKind>,
+    },
+}
+
+impl ContactCandidateScope {
+    pub(crate) fn recorded_conditional(
+        source_identity: usize,
+        cut: Option<crate::hnn::port::Occurrence>,
+        producer_commit: u64,
+        opened_at: usize,
+        next_tick: usize,
+        word_lattice_exponent: Option<u32>,
+        recording_ring: Option<usize>,
+        recording_kind: Option<crate::hnn::word::RecordingInputKind>,
+    ) -> Self {
+        Self::RecordedConditional {
+            source_identity,
+            cut,
+            producer_commit,
+            opened_at,
+            next_tick,
+            word_lattice_exponent,
+            recording_ring,
+            recording_kind,
+        }
+    }
+}
+
+impl JointDeltaUncertainty {
+    /// A checked componentwise covector radius for one native contact factor.
+    pub fn new(
+        locus: Locus,
+        family: Family,
+        raw_shape: [usize; 2],
+        epsilon: Vec<Rat>,
+    ) -> Result<Self, HnnError> {
+        if !matches!(locus, Locus::Channel(_)) || !matches!(family, Family::Factor(0..=2)) {
+            return Err(HnnError::Unadmitted {
+                reason: "a joint contact uncertainty names one channel C/K/D factor",
+            });
+        }
+        if raw_shape.contains(&0) {
+            return Err(HnnError::Unadmitted {
+                reason: "a joint contact uncertainty has a nonempty native factor shape",
+            });
+        }
+        let expected = raw_shape[0]
+            .checked_mul(raw_shape[1])
+            .ok_or(HnnError::CountOverflow)?;
+        if epsilon.len() != expected {
+            return Err(HnnError::Shape {
+                what: "a joint contact uncertainty's row-major native factor entries",
+                expected,
+                found: epsilon.len(),
+            });
+        }
+        if epsilon.iter().any(|radius| radius.is_negative()) {
+            return Err(HnnError::Unadmitted {
+                reason: "a joint contact uncertainty has nonnegative exact radii",
+            });
+        }
+        Ok(Self {
+            locus,
+            family,
+            raw_shape,
+            epsilon,
+        })
+    }
+
+    /// The channel and factor family to which this radius is bound.
+    pub fn key(&self) -> (Locus, Family) {
+        (self.locus, self.family)
+    }
+
+    /// The factor's declared native `(rows, columns)` shape.
+    pub fn raw_shape(&self) -> [usize; 2] {
+        self.raw_shape
+    }
+
+    /// Exact nonnegative radius in row-major native factor entry order.
+    pub fn epsilon(&self) -> &[Rat] {
+        &self.epsilon
+    }
+
+    pub(crate) fn stored_bits_checked(&self) -> Option<u64> {
+        let shape_bits = self.raw_shape.iter().try_fold(1u64, |total, dimension| {
+            total.checked_add(u64::from(usize::BITS - dimension.leading_zeros()).max(1))
+        })?;
+        self.epsilon.iter().try_fold(shape_bits, |total, value| {
+            total
+                .checked_add(value.numer().bits())?
+                .checked_add(value.denom().bits())
+        })
+    }
+}
+
 impl Family {
     /// Whether a carrier holds this family's moved entries (its values, not its scale or Gram).
     fn carries(self, carrier: &Carrier) -> bool {
@@ -4070,6 +4450,13 @@ pub struct StepReading {
     pub bound: Rat,
     pub readout: Rat,
     pub amplitude: Rat,
+    /// `Some(true)` when the bounded actual-candidate preview retained this step and its carry but
+    /// changed no raw material coordinate; `Some(false)` when that preview moved it, `None` on a
+    /// selector path that does not preview an actual raw displacement.
+    pub actual_null: Option<bool>,
+    /// The source-issued selector grade. RecordedConditional inherits the old conditional
+    /// selector and carries no finite-ray or historical-score decrease authority.
+    pub contact_candidate_scope: Option<ContactCandidateScope>,
 }
 
 /// [definition; agent-inferred, September 30] **A carried source step's reading**
@@ -4182,6 +4569,15 @@ pub struct DepositReading {
     /// this positive wave-coordinate metric, not signed physical storage or a local
     /// undriven Floquet state map. None for the older generic deposition route.
     pub loaded: Option<crate::hnn::word::finite_gain::LoadedSpanReading>,
+    /// Candidate selector grade used by a source-bound finite-error contact deposit. A recorded
+    /// conditional scope inherits the native selector only; it is not a finite-ray certificate.
+    pub contact_candidate_scope: Option<ContactCandidateScope>,
+    /// Exact raw C/K/D differences from the comparison's original producer to the candidate that
+    /// passed the robust joint certificate. Empty on the legacy exact-radius path.
+    pub joint_contact_deltas: Vec<(Locus, Family, Vec<Rat>)>,
+    /// Exact receiving-map differences from the same original producer to that joint candidate.
+    /// This keeps the applied ray visible alongside its selector grade and certificate.
+    pub joint_receiver_deltas: Vec<(Locus, ExactRatMatrix)>,
     /// The receiving comparison's certificate where a located prior moved and the port read it
     /// ([`PriorCertificate`]); `None` from the constitution alone.
     pub prior_certificate: Option<PriorCertificate>,
@@ -6846,17 +7242,189 @@ impl Constitution {
     /// ([`DeclaredStepRefusal::Undeclared`]). A declared step's curvature, bound and joint
     /// readings are read at its own ray and recorded, never enforced: the a posteriori admission
     /// (`hnn::word::continuation::FiniteDecrease`) is its certificate.
+    fn preview_contact_factor_delta(
+        &self,
+        producer: &Constitution,
+        candidate: &FactorCandidateInput<'_>,
+        eta: &Rat,
+    ) -> Result<(Vec<Rat>, ExactRatMatrix, (Rat, Rat), (Rat, Rat)), HnnError> {
+        let (locus, prepared, step, initial_carries, initial_stroke) = candidate;
+        let (Locus::Channel(contact), Family::Factor(family)) = (*locus, prepared.family) else {
+            return Err(HnnError::Unadmitted {
+                reason: "an actual finite contact ray contains only channel C/K/D factors",
+            });
+        };
+        if !eta.is_positive() {
+            return Err(HnnError::Unadmitted {
+                reason: "an actual finite contact ray has a positive candidate exponent",
+            });
+        }
+        let source = producer.contacts.get(contact).ok_or(HnnError::Unadmitted {
+            reason: "an actual contact factor ray names an existing producer contact",
+        })?;
+        let base = factor_matrix(source, family)?;
+        let mut actual = self.contacts.get(contact).cloned().ok_or(HnnError::Unadmitted {
+            reason: "an actual contact factor ray names an existing retry contact",
+        })?;
+        let mut carries = (*initial_carries).clone();
+        let mut stroke = (*initial_stroke).clone();
+        let at = self.stroke(*locus, &mut stroke)?;
+        let mut material = LocusMaterial::Channel(&mut actual);
+        factor_step(&mut material, &mut carries, step, &(eta / &prepared.scale), at)?;
+        let after = factor_matrix(&actual, family)?;
+        if (base.rows(), base.columns()) != (after.rows(), after.columns()) {
+            return Err(HnnError::Shape {
+                what: "an actual contact factor ray preserves its producer's raw shape",
+                expected: base.rows().checked_mul(base.columns()).ok_or(HnnError::CountOverflow)?,
+                found: after.rows().checked_mul(after.columns()).ok_or(HnnError::CountOverflow)?,
+            });
+        }
+        let delta: Vec<Rat> = after
+            .entries()
+            .iter()
+            .zip(base.entries())
+            .map(|(new, old)| new - old)
+            .collect();
+        let unit = flat_matrix(
+            base.rows(),
+            base.columns(),
+            delta.iter().map(|entry| entry / eta).collect(),
+        )?;
+        let actual_boost = self.contacts.get(contact).ok_or(HnnError::Unadmitted {
+            reason: "an actual contact factor ray reads its current contact frame",
+        })?;
+        let gradient = match &step.gradient {
+            FactorGradient::Storage { gradient, .. } if family == 0 => gradient.clone(),
+            FactorGradient::Stiffness { gradient, .. } if family == 1 => match &actual_boost.boost {
+                Some(boost) => signed_columns(gradient, &boost.signature)?,
+                None => gradient.clone(),
+            },
+            FactorGradient::Dissipation { gradient, .. } if family == 2 => gradient.clone(),
+            _ => return Err(HnnError::Unadmitted {
+                reason: "an actual contact ray uses the matching center gradient family",
+            }),
+        };
+        if (gradient.rows(), gradient.columns()) != (base.rows(), base.columns()) {
+            return Err(HnnError::Shape {
+                what: "a contact factor's center gradient matches its native raw matrix",
+                expected: base.rows().checked_mul(base.columns()).ok_or(HnnError::CountOverflow)?,
+                found: gradient.rows().checked_mul(gradient.columns()).ok_or(HnnError::CountOverflow)?,
+            });
+        }
+        Ok((
+            delta,
+            gradient,
+            ceilings(&schur_norms(&unit)),
+            ceilings(&schur_norms(base)),
+        ))
+    }
+
+    /// Preview the receiving normal law with the complete native successor pass two uses,
+    /// including the staged pass-one carry, phase absorption and located-prior movement. The
+    /// candidate is compared with the original producer map; the returned unit matrix is
+    /// `Delta_R / eta` for that full successor.
+    fn preview_receiving_map_delta(
+        &self,
+        producer: &Constitution,
+        candidate: &LinearCandidateInput<'_>,
+        eta: &Rat,
+        prior: PriorStep,
+    ) -> Result<(ExactRatMatrix, ExactRatMatrix, Rat, Rat, Rat, (Rat, Rat), Rat, Option<PriorMove>), HnnError> {
+        let (locus, kind, prepared, samples, staged, terms) = candidate;
+        let LinearLocus::Receiving(ring) = kind else {
+            return Err(HnnError::Unadmitted {
+                reason: "the finite contact candidate's linear companion is its receiving map",
+            });
+        };
+        if !eta.is_positive() {
+            return Err(HnnError::Unadmitted {
+                reason: "an actual receiving-map candidate has a positive dyadic step",
+            });
+        }
+        let baseline = producer
+            .rings
+            .get(*ring)
+            .and_then(|material| material.receiving.as_ref())
+            .ok_or(HnnError::MissingReceivingMap { ring: *ring })?
+            .map()
+            .clone();
+        if baseline != prepared.source_map || baseline != *prepared.law.map() {
+            return Err(HnnError::Unadmitted {
+                reason: "a finite contact candidate previews the producer's unchanged receiving map",
+            });
+        }
+        let mut at = Option::clone(*staged).ok_or(HnnError::Unadmitted {
+            reason: "a finite receiving candidate retains its pass-one staged budgeted carry",
+        })?;
+        let (candidate_law, chart_reading) = prepared.native_successor(
+            eta,
+            &mut at,
+            *kind,
+            samples,
+            terms,
+            prior,
+        )?;
+        let endpoint = candidate_law.map().clone();
+        if (endpoint.rows(), endpoint.columns()) != (baseline.rows(), baseline.columns()) {
+            return Err(HnnError::Shape {
+                what: "a finite receiving-map candidate preserves its producer's matrix shape",
+                expected: baseline.rows().checked_mul(baseline.columns()).ok_or(HnnError::CountOverflow)?,
+                found: endpoint.rows().checked_mul(endpoint.columns()).ok_or(HnnError::CountOverflow)?,
+            });
+        }
+        let delta_rows: Vec<Vec<Rat>> = endpoint
+            .to_rows()
+            .iter()
+            .zip(baseline.to_rows())
+            .map(|(new_row, old_row)| {
+                new_row.iter().zip(old_row).map(|(new, old)| new - old).collect()
+            })
+            .collect();
+        let delta = ExactRatMatrix::shaped(baseline.rows(), baseline.columns(), delta_rows)?;
+        let unit = ExactRatMatrix::shaped(
+            delta.rows(),
+            delta.columns(),
+            delta.to_rows().iter().map(|row| row.iter().map(|entry| entry / eta).collect()).collect(),
+        )?;
+        let (moves, oscillation, alignment) = receiving_fisher_face(samples, &unit.to_rows())
+            .ok_or(HnnError::Unadmitted {
+                reason: "a finite receiving-map candidate has its exact comparison face masses",
+            })?;
+        let defect = odometer_alignment_defect(samples, &unit.to_rows()).ok_or(HnnError::Unadmitted {
+            reason: "a finite receiving-map candidate has a bounded odometer alignment defect",
+        })?;
+        let robust_alignment = if alignment > defect { alignment - defect } else { Rat::zero() };
+        let covector = oscillation.max(Rat::one());
+        let (unit_one, unit_infinity) = ceilings(&schur_norms(&unit));
+        let delta_unit_norm = ceiling(&spectral_norm(unit.rows(), unit.columns(), unit.entries()));
+        // `readout_base + eta * endpoint_norm(Delta_R/eta)` is the triangle bound
+        // `||R_0|| + ||Delta_R||` used by every mixed CKD/R gain.
+        Ok((
+            delta,
+            unit,
+            robust_alignment,
+            covector,
+            moves,
+            (unit_one, unit_infinity),
+            delta_unit_norm,
+            chart_reading.prior,
+        ))
+    }
+
     fn certify_steps(
         &self,
         reach: Option<&Reach>,
-        linear: &[(Locus, LinearLocus, &PreparedStep)],
-        factors: &[(Locus, &FactorPrepared)],
+        linear: &[LinearCandidateInput<'_>],
+        factors: &[FactorCandidateInput<'_>],
         loaded: Option<&crate::hnn::word::finite_gain::FiniteContactSpans>,
         source: StepSource<'_>,
+        deposit: &Deposit,
+        prior: PriorStep,
     ) -> Result<Result<CertifiedSteps, DeclaredStepRefusal>, HnnError> {
         /// A normal law's readings at the certificate's faces: its alignment at its floor, its
         /// covector scale, feature moves and unit step's Schur norms at their ceilings, and (the
         /// receiving map's only) its unit step's certified spectral norm.
+        #[derive(Clone)]
         struct LinearFace {
             kind: LinearLocus,
             alignment: Rat,
@@ -6866,23 +7434,23 @@ impl Constitution {
             norm: Rat,
         }
         /// A family stepping in the deposit.
-        enum Part<'p> {
+        enum Part {
             Linear(LinearFace),
-            Factor(&'p FactorPrepared),
+            Factor(FactorPrepared),
         }
         /// The prepared factor family at a key, when it steps.
-        fn factor_at<'p>(
-            parts: &'p [(Locus, Family, Part<'p>)],
+        fn factor_at<'a>(
+            parts: &'a [(Locus, Family, Part)],
             place: &BTreeMap<(Locus, Family), usize>,
             key: (Locus, Family),
-        ) -> Option<&'p FactorPrepared> {
+        ) -> Option<&'a FactorPrepared> {
             place.get(&key).and_then(|&index| match &parts[index].2 {
-                Part::Factor(prepared) => Some(*prepared),
+                Part::Factor(prepared) => Some(prepared),
                 Part::Linear(..) => None,
             })
         }
-        let mut parts: Vec<(Locus, Family, Part<'_>)> = Vec::new();
-        for (locus, kind, prepared) in linear {
+        let mut parts: Vec<(Locus, Family, Part)> = Vec::new();
+        for (locus, kind, prepared, ..) in linear {
             let alignment = floor(&prepared.alignment);
             let covector = ceiling(&prepared.covector);
             if CertifiedStep::certify(&alignment, &Rat::zero(), &covector)?.is_none() {
@@ -6916,17 +7484,179 @@ impl Constitution {
             };
             parts.push((*locus, Family::Map, Part::Linear(face)));
         }
-        for (locus, prepared) in factors {
-            if CertifiedStep::certify(&prepared.alignment, &Rat::zero(), &prepared.covector)?
-                .is_some()
-            {
-                parts.push((*locus, prepared.family, Part::Factor(prepared)));
+        let uncertainty = deposit.joint_uncertainties();
+        let positive_uncertainty = uncertainty
+            .values()
+            .any(|bound| bound.epsilon.iter().any(|radius| !radius.is_zero()));
+        for (locus, prepared, ..) in factors {
+            let epsilon = uncertainty
+                .get(&(*locus, prepared.family))
+                .map(|bound| bound.epsilon.iter().max().cloned().unwrap_or_else(Rat::zero))
+                .unwrap_or_else(Rat::zero);
+            let covector = ceiling(&(&prepared.covector + &epsilon));
+            let certified = CertifiedStep::certify(&prepared.alignment, &Rat::zero(), &covector)?;
+            if certified.is_some() {
+                let mut part = (*prepared).clone();
+                part.covector = covector;
+                parts.push((*locus, prepared.family, Part::Factor(part)));
             }
         }
-        if parts.is_empty() {
+        if parts.is_empty() && !positive_uncertainty {
             return Ok(source
                 .unstepped()
-                .map(|()| (BTreeMap::new(), None, None, None)));
+                .map(|()| (BTreeMap::new(), None, None, None, BTreeMap::new(), BTreeMap::new())));
+        }
+        if positive_uncertainty {
+            if loaded.is_none() {
+                let valid_scope = matches!(
+                    deposit.contact_candidate_scope(),
+                    Some(ContactCandidateScope::RecordedConditional {
+                        source_identity,
+                        cut,
+                        producer_commit,
+                        opened_at,
+                        next_tick,
+                        word_lattice_exponent,
+                        recording_ring,
+                        recording_kind,
+                    }) if *source_identity != 0
+                        && *cut == deposit.cut()
+                        && *producer_commit == deposit.commit()
+                        && *next_tick > *opened_at
+                        && (word_lattice_exponent.is_some()
+                            || recording_ring.is_some()
+                            || recording_kind.is_some())
+                );
+                if !valid_scope {
+                    return Err(HnnError::Unadmitted {
+                        reason: "a finite contact uncertainty is consumed only under its actual recorded conditional ContactCut scope",
+                    });
+                }
+            }
+            if loaded.is_none() && deposit.contact_candidate_scope().is_none() {
+                return Err(HnnError::Unadmitted {
+                    reason: "a finite contact uncertainty is consumed by a loaded or source-issued conditional joint selector",
+                });
+            }
+            if matches!(source, StepSource::Declared(_)) {
+                return Err(HnnError::Unadmitted {
+                    reason: "finite contact uncertainty requires the shared certified joint candidate, not a declared exponent",
+                });
+            }
+            for ((locus, family), bound) in uncertainty {
+                let Some((_, _, _, _, _)) = factors
+                    .iter()
+                    .find(|(at, prepared, ..)| *at == *locus && prepared.family == *family)
+                else {
+                    return Err(HnnError::Unadmitted {
+                        reason: "a finite contact uncertainty has a matching prepared factor step",
+                    });
+                };
+                let (Locus::Channel(contact), Family::Factor(index)) = (*locus, *family) else {
+                    return Err(HnnError::Unadmitted {
+                        reason: "a finite contact uncertainty names a channel C/K/D family",
+                    });
+                };
+                let matrix = factor_matrix(&deposit.producer_material().contacts[contact], index)?;
+                if bound.raw_shape != [matrix.rows(), matrix.columns()] {
+                    return Err(HnnError::Unadmitted {
+                        reason: "a finite contact uncertainty matches the producer's certified raw factor shape",
+                    });
+                }
+            }
+            let reach = reach.expect("a stepped contact has its reach");
+            let producer = deposit.producer_material();
+            let receiver = reach.receiver;
+            let original_readout = producer
+                .rings
+                .get(receiver)
+                .and_then(|ring| ring.receiving.as_ref())
+                .map(NormalLaw::map);
+            let retry_readout = self
+                .rings
+                .get(receiver)
+                .and_then(|ring| ring.receiving.as_ref())
+                .map(NormalLaw::map);
+            if original_readout != retry_readout {
+                return Err(HnnError::Unadmitted {
+                    reason: "a finite contact certificate does not transport across a forgotten receiving map",
+                });
+            }
+            for (locus, ..) in factors {
+                if let Locus::Channel(contact) = *locus {
+                    for family in 0..3 {
+                        if factor_matrix(&self.contacts[contact], family)?
+                            != factor_matrix(&producer.contacts[contact], family)?
+                        {
+                            return Err(HnnError::Unadmitted {
+                                reason: "a finite contact certificate does not transport across a forgotten C/K/D matrix",
+                            });
+                        }
+                    }
+                }
+            }
+        }
+        // A robust contact comparison can legitimately have no selected update. Preserve the
+        // attempted action as an identity through the shared producer/retry/publication read;
+        // do not manufacture a zero-size step or a positive certificate.
+        if parts.is_empty() {
+            let reach = reach.ok_or(HnnError::MissingReach)?;
+            let producer = deposit.producer_material();
+            let contacts: BTreeSet<usize> = factors
+                .iter()
+                .filter_map(|(locus, ..)| match locus {
+                    Locus::Channel(contact) => Some(*contact),
+                    _ => None,
+                })
+                .collect();
+            let mut factor_identities = BTreeMap::new();
+            for contact in contacts {
+                for family in 0..3 {
+                    let before = factor_matrix(&producer.contacts[contact], family)?;
+                    let retry = factor_matrix(&self.contacts[contact], family)?;
+                    if before != retry {
+                        return Err(HnnError::Unadmitted {
+                            reason: "an inactive scoped C/K/D family keeps the producer's identity action at retry",
+                        });
+                    }
+                    factor_identities.insert(
+                        (Locus::Channel(contact), Family::Factor(family)),
+                        vec![Rat::zero(); before.entries().len()],
+                    );
+                }
+            }
+            let receiver = reach.receiver;
+            let before = producer
+                .rings
+                .get(receiver)
+                .and_then(|ring| ring.receiving.as_ref())
+                .ok_or(HnnError::MissingReceivingMap { ring: receiver })?
+                .map();
+            let retry = self
+                .rings
+                .get(receiver)
+                .and_then(|ring| ring.receiving.as_ref())
+                .ok_or(HnnError::MissingReceivingMap { ring: receiver })?
+                .map();
+            if before != retry {
+                return Err(HnnError::Unadmitted {
+                    reason: "an inactive scoped receiving map keeps the producer's identity action at retry",
+                });
+            }
+            let receiver_identities = BTreeMap::from([(
+                Locus::ReceivingMap(receiver),
+                ExactRatMatrix::zero(before.rows(), before.columns())?,
+            )]);
+            return Ok(source.unstepped().map(|()| {
+                (
+                    BTreeMap::new(),
+                    None,
+                    None,
+                    None,
+                    factor_identities,
+                    receiver_identities,
+                )
+            }));
         }
         let reach = reach.ok_or(HnnError::MissingReach)?;
         // A declared boost is refused where the word reads its channel's transit (`Reach::loci`,
@@ -6970,7 +7700,7 @@ impl Constitution {
                         .as_ref()
                         .is_some_and(|law| law.saturation().is_some() && !pumped(law)))
         })? };
-        let factors = (!rings.is_empty()).then(|| Self::factors_of(&rings, span));
+        let amplitude_factors = (!rings.is_empty()).then(|| Self::factors_of(&rings, span));
         let mut held = Vec::new();
         if !rings.is_empty() {
             let silent = readout_base.is_zero()
@@ -6991,7 +7721,7 @@ impl Constitution {
                 .collect();
             parts.retain(|(locus, ..)| !holds(locus));
         }
-        let pumped_reading = factors.as_ref().map(|factors| PumpedReading {
+        let pumped_reading = amplitude_factors.as_ref().map(|factors| PumpedReading {
             rings: rings.clone(),
             span,
             factor: factors.last().cloned().unwrap_or_else(Rat::one),
@@ -7000,7 +7730,14 @@ impl Constitution {
         if parts.is_empty() {
             return Ok(source
                 .unstepped()
-                .map(|()| (BTreeMap::new(), None, pumped_reading, None)));
+                .map(|()| (
+                    BTreeMap::new(),
+                    None,
+                    pumped_reading,
+                    None,
+                    BTreeMap::new(),
+                    BTreeMap::new(),
+                )));
         }
         let place: BTreeMap<(Locus, Family), usize> = parts
             .iter()
@@ -7027,6 +7764,9 @@ impl Constitution {
             .collect();
         // Each channel's storage and stiffness factors' Schur norms, at their ceilings.
         let channel_base = self.channel_bases();
+        let actual_factor_moves: RefCell<BTreeMap<(Locus, Family), Moves>> = RefCell::new(BTreeMap::new());
+        let actual_linear_faces: RefCell<BTreeMap<(Locus, Family), LinearFace>> =
+            RefCell::new(BTreeMap::new());
         // Each loaded resonator's gains and its storage bases' Schur products.
         let resonator_base: Vec<Option<(Vec<Rat>, Rat, Rat)>> = self
             .rings
@@ -7064,7 +7804,10 @@ impl Constitution {
             let moved = |key: (Locus, Family)| {
                 place.get(&key).and_then(|&index| match &parts[index].2 {
                     Part::Linear(face) => {
-                        steps[index].as_ref().map(|step| (&step.step, &face.unit))
+                        let step = steps[index].as_ref()?;
+                        let faces = actual_linear_faces.borrow();
+                        let face = faces.get(&key).unwrap_or(face);
+                        Some((step.step.clone(), face.unit.clone()))
                     }
                     Part::Factor(_) => None,
                 })
@@ -7075,7 +7818,11 @@ impl Constitution {
             let reached = place
                 .get(&key)
                 .and_then(|&index| match (&parts[index].2, steps[index].as_ref()) {
-                    (Part::Linear(face), Some(step)) => Some(&step.step * &face.norm),
+                    (Part::Linear(face), Some(step)) => {
+                        let faces = actual_linear_faces.borrow();
+                        let face = faces.get(&key).unwrap_or(face);
+                        Some(&step.step * &face.norm)
+                    }
                     _ => None,
                 })
                 .map_or_else(|| readout_base.clone(), |moved| &readout_base + moved);
@@ -7083,8 +7830,9 @@ impl Constitution {
             let omega = (0..self.rings.len())
                 .filter(|&r| reach.reads_ring(r))
                 .map(|r| {
+                    let moved = moved((Locus::Element(r), Family::Map));
                     sqrt_ceiling(
-                        &ray(&contrast_base[r], moved((Locus::Element(r), Family::Map))),
+                        &ray(&contrast_base[r], moved.as_ref().map(|(step, unit)| (step, unit))),
                         grains[r],
                     )
                 })
@@ -7096,7 +7844,8 @@ impl Constitution {
         // when it does not step).
         let square_ray =
             |steps: &[Option<CertifiedStep>], key: (Locus, Family), base: &(Rat, Rat)| {
-                match factor_at(&parts, &place, key).map(|prepared| &prepared.moves) {
+                let actual = actual_factor_moves.borrow();
+                match actual.get(&key).or_else(|| factor_at(&parts, &place, key).map(|p| &p.moves)) {
                     Some(Moves::Square { unit, factor, .. }) => {
                         ray_product(factor, unit, &taken(steps, key))
                     }
@@ -7122,16 +7871,23 @@ impl Constitution {
             let (locus, family, part) = &parts[index];
             let prepared = match part {
                 Part::Linear(face) => {
+                    let faces = actual_linear_faces.borrow();
+                    let face = faces.get(&(*locus, *family)).unwrap_or(face);
                     return Ok((
                         self.gain(face.kind, reach, readout, sums),
                         face.moves.clone(),
                     ));
                 }
-                Part::Factor(prepared) => *prepared,
+                Part::Factor(prepared) => prepared,
             };
             let own = &taken(steps, (*locus, *family));
             let tick = || sums.0.clone();
-            match (*locus, &prepared.moves) {
+            let candidate_moves = actual_factor_moves
+                .borrow()
+                .get(&(*locus, *family))
+                .cloned()
+                .unwrap_or_else(|| prepared.moves.clone());
+            match (*locus, &candidate_moves) {
                 (Locus::Standing(_), Moves::Standing { unit, reach: rings }) => {
                     let tick = tick();
                     let (mut moves, mut widest, mut terms) = (Rat::zero(), Rat::zero(), 0u64);
@@ -7220,8 +7976,8 @@ impl Constitution {
         // pass.
         let sums = |amplitude: &Rat| {
             (
-                ceiling(&reach.tick_gain(amplitude, factors.as_deref())),
-                ceiling(&reach.entry_gain(amplitude, factors.as_deref())),
+                ceiling(&reach.tick_gain(amplitude, amplitude_factors.as_deref())),
+                ceiling(&reach.entry_gain(amplitude, amplitude_factors.as_deref())),
             )
         };
         let reading = |steps: &[Option<CertifiedStep>]| -> Result<Vec<(Rat, Rat)>, HnnError> {
@@ -7232,7 +7988,7 @@ impl Constitution {
                 .map(|index| curvature(index, steps, &readout, &sums, loaded.as_ref()))
                 .collect()
         };
-        let alignment = |part: &Part<'_>| -> (Rat, Rat) {
+        let alignment = |part: &Part| -> (Rat, Rat) {
             match part {
                 Part::Linear(face) => (face.alignment.clone(), face.covector.clone()),
                 Part::Factor(prepared) => (prepared.alignment.clone(), prepared.covector.clone()),
@@ -7264,7 +8020,7 @@ impl Constitution {
             )
         };
         // The exponent source, the only part of the certificate the two sources do not share.
-        let (steps, read, bounds, joint) = match source {
+        let (steps, read, bounds, joint, actual_deltas, actual_receiver_deltas) = match source {
             StepSource::Certified => {
                 // The first steps: each family's own certificate at the current constitution (its
                 // curvature `C = s κ² b`, the largest dyadic with `ηC ≤ a` and `ηc ≤ 1`).
@@ -7278,7 +8034,248 @@ impl Constitution {
                         CertifiedStep::certify(&a, &(&score * gain * moves), &c)
                     })
                     .collect::<Result<_, _>>()?;
+                let mut actual_deltas = BTreeMap::new();
+                let mut actual_receiver_deltas = BTreeMap::new();
                 loop {
+                    if positive_uncertainty {
+                        if loaded.is_none() && deposit.contact_candidate_scope().is_none() {
+                            return Err(HnnError::Unadmitted {
+                                reason: "finite contact radii require the loaded or source-issued conditional joint candidate",
+                            });
+                        }
+                        actual_deltas.clear();
+                        actual_receiver_deltas.clear();
+                        actual_factor_moves.borrow_mut().clear();
+                        actual_linear_faces.borrow_mut().clear();
+                        #[cfg(test)]
+                        reset_last_robust_contact_candidate();
+                        let mut changed_exponent = false;
+                        let mut robust_alignment_refused = false;
+                        for candidate in factors {
+                            let (locus, prepared, step, ..) = candidate;
+                            let key = (*locus, prepared.family);
+                            let Some(index) = place.get(&key).copied() else {
+                                continue;
+                            };
+                            let Some(current) = steps[index].as_ref() else {
+                                continue;
+                            };
+                            let eta = current.step.clone();
+                            let prior_curvature = current.curvature.clone();
+                            let (delta, gradient, unit_norms, base_norms) =
+                                self.preview_contact_factor_delta(
+                                    deposit.producer_material(),
+                                    candidate,
+                                    &eta,
+                                )?;
+                            let bound = uncertainty.get(&key);
+                            if bound.is_some_and(|bound| bound.epsilon.len() != delta.len()) {
+                                return Err(HnnError::Shape {
+                                    what: "a joint contact uncertainty matches actual raw factor entries",
+                                    expected: delta.len(),
+                                    found: bound.map_or(0, |bound| bound.epsilon.len()),
+                                });
+                            }
+                            let center: Rat = gradient
+                                .entries()
+                                .iter()
+                                .zip(&delta)
+                                .map(|(g, d)| g * d)
+                                .sum();
+                            let defect: Rat = bound.map_or_else(Rat::zero, |bound| {
+                                bound.epsilon.iter().zip(&delta).map(|(e, d)| e * d.abs()).sum()
+                            });
+                            let lower_unit = floor(&((&center - &defect) / &eta));
+                            let radius_peak = bound
+                                .and_then(|bound| bound.epsilon.iter().max().cloned())
+                                .unwrap_or_else(Rat::zero);
+                            let covector = ceiling(&(&prepared.covector + radius_peak));
+                            #[cfg(test)]
+                            {
+                                record_robust_contact_candidate(RobustContactCandidateTerm {
+                                    locus: *locus,
+                                    family: prepared.family,
+                                    eta: eta.clone(),
+                                    actual_raw_delta: delta.clone(),
+                                    center_pairing: center.clone(),
+                                    error_defect: defect.clone(),
+                                    robust_lower_unit: lower_unit.clone(),
+                                    receiver_prior: None,
+                                });
+                                eprintln!(
+                                    "robust_contact_candidate locus={locus:?} family={:?} eta={eta} center_pairing={center} epsilon_dot_abs_delta={defect} robust_lower_unit={lower_unit} nonzero_delta_entries={}",
+                                    prepared.family,
+                                    delta.iter().filter(|entry| !entry.is_zero()).count(),
+                                );
+                            }
+                            let actual_null = delta.iter().all(Rat::is_zero);
+                            if actual_null {
+                                if &eta * &covector > Rat::one() {
+                                    steps[index] = Some(current.halved());
+                                    changed_exponent = true;
+                                } else {
+                                    steps[index] = Some(CertifiedStep {
+                                        exponent: current.exponent,
+                                        step: eta.clone(),
+                                        alignment: Rat::zero(),
+                                        curvature: Rat::zero(),
+                                        covector: covector.clone(),
+                                    });
+                                }
+                            } else if !lower_unit.is_positive() {
+                                // Defer the typed refusal until every family and the receiving
+                                // map have exposed this same attempted joint candidate.
+                                robust_alignment_refused = true;
+                            } else {
+                                let Some(mut replacement) =
+                                    CertifiedStep::certify(&lower_unit, &Rat::zero(), &covector)?
+                                else {
+                                    return Err(HnnError::Unadmitted {
+                                        reason: "the actual joint contact candidate satisfies its robust covector scale",
+                                    });
+                                };
+                                // Curvature/joint backtracking is monotone. The actual lattice
+                                // preview can only retain or lower the current eta, never reset it
+                                // to the larger covector-only maximum on the next loop.
+                                if replacement.step > eta {
+                                    replacement.step = eta.clone();
+                                    replacement.exponent = current.exponent;
+                                }
+                                if replacement.step != eta {
+                                    steps[index] = Some(replacement);
+                                    changed_exponent = true;
+                                } else {
+                                    replacement.curvature = prior_curvature;
+                                    steps[index] = Some(replacement);
+                                }
+                            }
+                            let moved = match &prepared.moves {
+                                Moves::Square { weight, .. } => Moves::Square {
+                                    weight: weight.clone(),
+                                    unit: unit_norms,
+                                    factor: base_norms,
+                                },
+                                _ => return Err(HnnError::Unadmitted {
+                                    reason: "a bounded contact ray has its native square-factor move law",
+                                }),
+                            };
+                            actual_factor_moves.borrow_mut().insert(key, moved);
+                            actual_deltas.insert(key, delta);
+                        }
+                        for candidate in linear {
+                            let (locus, kind, prepared, samples, _, _) = candidate;
+                            let key = (*locus, Family::Map);
+                            let Some(index) = place.get(&key).copied() else {
+                                continue;
+                            };
+                            let Some(current) = steps[index].as_ref() else {
+                                continue;
+                            };
+                            if !matches!(kind, LinearLocus::Receiving(_)) {
+                                return Err(HnnError::Unadmitted {
+                                    reason: "a robust contact joint candidate previews only its participating receiving map",
+                                });
+                            }
+                            if *kind != LinearLocus::Receiving(reach.receiver)
+                                || *locus != Locus::ReceivingMap(reach.receiver)
+                            {
+                                return Err(HnnError::Unadmitted {
+                                    reason: "a robust contact joint candidate binds the actual comparison receiver's map",
+                                });
+                            }
+                            let eta = current.step.clone();
+                            let prior_curvature = current.curvature.clone();
+                            let (
+                                delta,
+                                _unit,
+                                alignment,
+                                covector,
+                                moves,
+                                unit_norms,
+                                norm,
+                                prior_reading,
+                            ) =
+                                self.preview_receiving_map_delta(
+                                    deposit.producer_material(),
+                                    candidate,
+                                    &eta,
+                                    prior,
+                                )?;
+                            let alignment = floor(&alignment);
+                            let covector = ceiling(&covector);
+                            #[cfg(test)]
+                            record_robust_contact_candidate(RobustContactCandidateTerm {
+                                locus: *locus,
+                                family: Family::Map,
+                                eta: eta.clone(),
+                                actual_raw_delta: delta.entries().to_vec(),
+                                center_pairing: &alignment * &eta,
+                                error_defect: Rat::zero(),
+                                robust_lower_unit: alignment.clone(),
+                                receiver_prior: prior_reading.clone(),
+                            });
+                            if delta.entries().iter().all(Rat::is_zero) {
+                                if &eta * &covector > Rat::one() {
+                                    steps[index] = Some(current.halved());
+                                    changed_exponent = true;
+                                } else {
+                                    steps[index] = Some(CertifiedStep {
+                                        exponent: current.exponent,
+                                        step: eta.clone(),
+                                        alignment: Rat::zero(),
+                                        curvature: Rat::zero(),
+                                        covector: covector.clone(),
+                                    });
+                                }
+                                actual_linear_faces.borrow_mut().insert(key, LinearFace {
+                                    kind: *kind,
+                                    alignment: Rat::zero(),
+                                    covector,
+                                    moves: Rat::zero(),
+                                    unit: (Rat::zero(), Rat::zero()),
+                                    norm: Rat::zero(),
+                                });
+                            } else if !alignment.is_positive() {
+                                robust_alignment_refused = true;
+                            } else {
+                                let Some(mut replacement) =
+                                    CertifiedStep::certify(&alignment, &Rat::zero(), &covector)?
+                                else {
+                                    return Err(HnnError::Unadmitted {
+                                        reason: "the actual receiving-map candidate satisfies its covector scale",
+                                    });
+                                };
+                                if replacement.step > eta {
+                                    replacement.step = eta.clone();
+                                    replacement.exponent = current.exponent;
+                                }
+                                if replacement.step != eta {
+                                    steps[index] = Some(replacement);
+                                    changed_exponent = true;
+                                } else {
+                                    replacement.curvature = prior_curvature;
+                                    steps[index] = Some(replacement);
+                                }
+                                actual_linear_faces.borrow_mut().insert(key, LinearFace {
+                                    kind: *kind,
+                                    alignment,
+                                    covector,
+                                    moves,
+                                    unit: unit_norms,
+                                    norm,
+                                });
+                            }
+                            actual_receiver_deltas.insert(*locus, delta);
+                        }
+                        if changed_exponent {
+                            continue;
+                        }
+                        if robust_alignment_refused {
+                            return Err(HnnError::Unadmitted {
+                                reason: "the actual joint contact candidate has positive robust alignment",
+                            });
+                        }
+                    }
                     let read = reading(&steps)?;
                     // Each family's own certificate at the rays' ends: a step it no longer admits
                     // is halved.
@@ -7307,6 +8304,12 @@ impl Constitution {
                         })
                         .collect();
                     let joint = joint_of(&certified, &bounds);
+                    #[cfg(test)]
+                    LAST_ROBUST_CONTACT_CANDIDATE.with_borrow_mut(|slot| {
+                        if let Some(probe) = slot.as_mut() {
+                            probe.joint_holds = Some(joint.holds());
+                        }
+                    });
                     if !joint.holds() {
                         // The family whose halving gains the joint certificate most,
                         // `½ η (s m (2 Σ η m − ½ η m) − a)`; the first in the deposit's order at a
@@ -7338,7 +8341,7 @@ impl Constitution {
                         *step = step.halved();
                         continue;
                     }
-                    break (steps, read, bounds, joint);
+                    break (steps, read, bounds, joint, actual_deltas, actual_receiver_deltas);
                 }
             }
             StepSource::Declared(declared) => {
@@ -7384,7 +8387,7 @@ impl Constitution {
                 let bounds = bounds_of(&read);
                 let certified: Vec<&CertifiedStep> = steps.iter().flatten().collect();
                 let joint = joint_of(&certified, &bounds);
-                (steps, read, bounds, joint)
+                (steps, read, bounds, joint, BTreeMap::new(), BTreeMap::new())
             }
         };
         let (readout, amplitude) = gains(&steps);
@@ -7404,11 +8407,20 @@ impl Constitution {
                         bound,
                         readout: readout.clone(),
                         amplitude: amplitude.clone(),
+                        actual_null: actual_deltas
+                            .get(&(*locus, *family))
+                            .map(|delta| delta.iter().all(Rat::is_zero))
+                            .or_else(|| {
+                                actual_receiver_deltas
+                                    .get(locus)
+                                    .map(|delta| delta.entries().iter().all(Rat::is_zero))
+                            }),
+                        contact_candidate_scope: deposit.contact_candidate_scope().copied(),
                     },
                 )
             })
             .collect();
-        Ok(Ok((readings, Some(joint), pumped_reading, loaded_read(&steps)?)))
+        Ok(Ok((readings, Some(joint), pumped_reading, loaded_read(&steps)?, actual_deltas, actual_receiver_deltas)))
     }
 
     /// **The successor of a staged deposit** (design (c), `deposit`): each linear locus's step
@@ -7574,6 +8586,10 @@ impl Constitution {
         loaded: Option<&crate::hnn::word::finite_gain::FiniteContactSpans>,
         prior: PriorStep,
     ) -> Result<(Self, DepositReading), HnnError> {
+        let robust = deposit
+            .joint_uncertainties()
+            .values()
+            .any(|bound| bound.epsilon.iter().any(|radius| !radius.is_zero()));
         let attempt = |base: &Self| {
             base.deposited_in(deposit, retained, loaded, DepositMode::Certified, prior)?
                 .published()
@@ -7604,6 +8620,11 @@ impl Constitution {
         moves.extend(taken);
         let bits = reduced.bits_within(retained);
         if bits <= self.budget {
+            if robust && !same_joint_raw_material(&next, &reduced, deposit)? {
+                return Err(HnnError::Unadmitted {
+                    reason: "a finite joint candidate is refused when successor forgetting changes its certified R/C/K/D ray",
+                });
+            }
             return Ok(Self::answered(reduced, reading, moves, &unanswered));
         }
         Err(HnnError::ConstitutionBudget {
@@ -8098,36 +9119,57 @@ impl Constitution {
             return Err(refusal);
         }
         // The certificate reads every prepared step at once.
-        let (certified, joint, pumped, loaded) = {
-            let linear: Vec<(Locus, LinearLocus, &PreparedStep)> = regions
+        let (certified, joint, pumped, loaded, mut actual_factor_deltas, mut actual_receiver_deltas) = {
+            let linear: Vec<LinearCandidateInput<'_>> = regions
                 .iter()
                 .zip(&ready)
-                .filter_map(|((locus, ..), region)| {
+                .filter_map(|((locus, steps, ..), region)| {
                     region
                         .linear
                         .as_ref()
-                        .and_then(|(_, locus_kind, prepared)| {
+                        .and_then(|(index, locus_kind, prepared)| {
+                            let samples = steps.iter().find_map(|(at, step)| match step {
+                                LocusStep::Linear(step) if at == index => Some(step.samples.as_slice()),
+                                _ => None,
+                            })?;
                             prepared
                                 .as_ref()
-                                .map(|prepared| (*locus, *locus_kind, prepared))
+                                .map(|prepared| {
+                                    (
+                                        *locus,
+                                        *locus_kind,
+                                        prepared,
+                                        samples,
+                                        &region.stroke,
+                                        &region.terms,
+                                    )
+                                })
                         })
                 })
                 .collect();
-            let factors: Vec<(Locus, &FactorPrepared)> = regions
-                .iter()
-                .zip(&ready)
-                .flat_map(|((locus, ..), region)| {
-                    region
-                        .factors
-                        .iter()
-                        .map(move |prepared| (*locus, prepared))
-                })
-                .collect();
+            let mut factors: Vec<FactorCandidateInput<'_>> = Vec::new();
+            for ((locus, steps, _, carries), region) in regions.iter().zip(&ready) {
+                for prepared in &region.factors {
+                    let factor_step = steps.iter().find_map(|(at, step)| match step {
+                        LocusStep::Factor(step) if *at == prepared.index => Some(*step),
+                        _ => None,
+                    }).ok_or(HnnError::Lattice { locus: *locus })?;
+                    factors.push((*locus, prepared, factor_step, carries, &region.stroke));
+                }
+            }
             let source = match mode {
                 DepositMode::Declared(declared) => StepSource::Declared(declared),
                 DepositMode::Certified | DepositMode::FirstReach => StepSource::Certified,
             };
-            match self.certify_steps(deposit.reach(), &linear, &factors, loaded, source)? {
+            match self.certify_steps(
+                deposit.reach(),
+                &linear,
+                &factors,
+                loaded,
+                source,
+                deposit,
+                prior,
+            )? {
                 Ok(steps) => steps,
                 Err(refusal) => return Ok(DepositOutcome::Refused(refusal)),
             }
@@ -8267,6 +9309,173 @@ impl Constitution {
         }
         if let Some((_, refusal)) = refusals.into_iter().min_by_key(|(index, _)| *index) {
             return Err(refusal);
+        }
+        let robust_contact = deposit
+            .joint_uncertainties()
+            .values()
+            .any(|bound| bound.epsilon.iter().any(|epsilon| !epsilon.is_zero()));
+        if robust_contact {
+            let producer = deposit.producer_material();
+            let receiver = deposit.reach().ok_or(HnnError::MissingReach)?.receiver;
+            let participating_contacts: BTreeSet<usize> = deposit
+                .factors()
+                .iter()
+                .filter_map(|step| match step.gradient.locus() {
+                    Locus::Channel(contact) => Some(contact),
+                    _ => None,
+                })
+                .collect();
+            for contact in participating_contacts {
+                for family in 0..3 {
+                    let key = (Locus::Channel(contact), Family::Factor(family));
+                    if actual_factor_deltas.contains_key(&key) {
+                        continue;
+                    }
+                    let before = factor_matrix(&producer.contacts[contact], family)?;
+                    let retry = self
+                        .contacts
+                        .get(contact)
+                        .ok_or(HnnError::Unadmitted {
+                            reason: "an inactive scoped contact family keeps its retry-base address",
+                        })?;
+                    let retry = factor_matrix(retry, family)?;
+                    let after = factor_matrix(&next.contacts[contact], family)?;
+                    if before != retry || before != after {
+                        return Err(HnnError::Unadmitted {
+                            reason: "an unselected scoped C/K/D family remains the producer's identity action through publication",
+                        });
+                    }
+                    let identity = vec![Rat::zero(); before.entries().len()];
+                    #[cfg(test)]
+                    record_robust_contact_identity(
+                        Locus::Channel(contact),
+                        Family::Factor(family),
+                        identity.clone(),
+                    );
+                    actual_factor_deltas.insert(key, identity);
+                }
+            }
+            let receiver_key = Locus::ReceivingMap(receiver);
+            if !actual_receiver_deltas.contains_key(&receiver_key) {
+                // An absent/unselected R direction is fixed in this candidate. Retain its
+                // producer-to-successor zero delta explicitly for the mixed bound and final
+                // equality check; do not invent an R step, covector, or feature move.
+                let before = producer
+                    .rings
+                    .get(receiver)
+                    .and_then(|material| material.receiving.as_ref())
+                    .ok_or(HnnError::MissingReceivingMap { ring: receiver })?
+                    .map();
+                let current = self
+                    .rings
+                    .get(receiver)
+                    .and_then(|material| material.receiving.as_ref())
+                    .ok_or(HnnError::MissingReceivingMap { ring: receiver })?
+                    .map();
+                let after = next
+                    .rings
+                    .get(receiver)
+                    .and_then(|material| material.receiving.as_ref())
+                    .ok_or(HnnError::MissingReceivingMap { ring: receiver })?
+                    .map();
+                if current != before || after != before {
+                    return Err(HnnError::Unadmitted {
+                        reason: "an absent receiving-map candidate remains exactly fixed from producer through publication",
+                    });
+                }
+                actual_receiver_deltas.insert(
+                    receiver_key,
+                    ExactRatMatrix::zero(before.rows(), before.columns())?,
+                );
+            }
+            if actual_receiver_deltas.len() != 1 {
+                return Err(HnnError::Unadmitted {
+                    reason: "a robust contact joint candidate certifies exactly its actual receiving map",
+                });
+            }
+            for (key, expected) in &actual_factor_deltas {
+                let (Locus::Channel(contact), Family::Factor(family)) = *key else {
+                    return Err(HnnError::Unadmitted {
+                        reason: "a finite contact preview names a native channel factor",
+                    });
+                };
+                let before = factor_matrix(&producer.contacts[contact], family)?;
+                let after = factor_matrix(&next.contacts[contact], family)?;
+                if (before.rows(), before.columns()) != (after.rows(), after.columns()) {
+                    return Err(HnnError::Unadmitted {
+                        reason: "the actual finite contact successor preserves its producer's factor shape",
+                    });
+                }
+                let actual: Vec<Rat> = after
+                    .entries()
+                    .iter()
+                    .zip(before.entries())
+                    .map(|(new, old)| new - old)
+                    .collect();
+                if &actual != expected {
+                    return Err(HnnError::Unadmitted {
+                        reason: "the published finite contact factor equals its certified actual candidate ray",
+                    });
+                }
+            }
+            if deposit
+                .joint_uncertainties()
+                .keys()
+                .any(|key| !actual_factor_deltas.contains_key(key))
+            {
+                return Err(HnnError::Unadmitted {
+                    reason: "every nonzero joint contact radius has an actual certified factor move",
+                });
+            }
+            for (locus, expected) in &actual_receiver_deltas {
+                let Locus::ReceivingMap(ring) = *locus else {
+                    return Err(HnnError::Unadmitted {
+                        reason: "a robust joint receiving preview names its receiving-map locus",
+                    });
+                };
+                let before = producer
+                    .rings
+                    .get(ring)
+                    .and_then(|material| material.receiving.as_ref())
+                    .ok_or(HnnError::MissingReceivingMap { ring })?
+                    .map();
+                let after = next
+                    .rings
+                    .get(ring)
+                    .and_then(|material| material.receiving.as_ref())
+                    .ok_or(HnnError::MissingReceivingMap { ring })?
+                    .map();
+                if (before.rows(), before.columns()) != (after.rows(), after.columns()) {
+                    return Err(HnnError::Unadmitted {
+                        reason: "the published finite receiving map preserves its producer shape",
+                    });
+                }
+                let actual: Vec<Rat> = after
+                    .entries()
+                    .iter()
+                    .zip(before.entries())
+                    .map(|(new, old)| new - old)
+                    .collect();
+                if &actual != expected.entries() {
+                    #[cfg(test)]
+                    {
+                        let actual_prior = deposited
+                            .iter()
+                            .find(|(at, ..)| *at == Locus::ReceivingMap(ring))
+                            .and_then(|(_, _, (_, readings))| {
+                                readings.iter().find_map(|reading| reading.prior.clone())
+                            });
+                        record_robust_contact_final_receiver_delta(
+                            expected.entries(),
+                            &actual,
+                            actual_prior,
+                        );
+                    }
+                    return Err(HnnError::Unadmitted {
+                        reason: "the published receiving map equals its certified actual joint candidate",
+                    });
+                }
+            }
         }
         let mut strokes: BTreeMap<Locus, BudgetedCarry> = BTreeMap::new();
         let mut charts: Vec<(Locus, ChartReading)> = Vec::new();
@@ -8469,6 +9678,15 @@ impl Constitution {
             lock,
             pumped,
             loaded,
+            contact_candidate_scope: deposit.contact_candidate_scope().copied(),
+            joint_contact_deltas: actual_factor_deltas
+                .iter()
+                .map(|((locus, family), delta)| (*locus, *family, delta.clone()))
+                .collect(),
+            joint_receiver_deltas: actual_receiver_deltas
+                .iter()
+                .map(|(locus, delta)| (*locus, delta.clone()))
+                .collect(),
             prior_certificate: None,
             forgotten: Vec::new(),
             answer_change: Vec::new(),
@@ -8944,64 +10162,16 @@ impl Constitution {
                     // certified step (zero when its alignment was zero: the Gram and chart move,
                     // the map does not).
                     if let Some((_, _, Some(prepared))) = linear.take() {
-                        // The carried pair reads at the grain of the law in force.
-                        let unit = law.pair_unit();
-                        let (mut next, mut reading) = prepared
-                            .stepped(&step_of(Family::Map), at)
+                        let (next, reading) = prepared
+                            .native_successor(
+                                &step_of(Family::Map),
+                                at,
+                                step.locus,
+                                &step.samples,
+                                &terms,
+                                prior,
+                            )
                             .map_err(refused)?;
-                        // The receiving map's window of phase comparisons is absorbed into the same
-                        // successor, read through the map in force before this deposit (`law` is not
-                        // yet replaced; the map `prequential_terms` read in pass 1), so a refused
-                        // deposit absorbs nothing: the constitution publishes the successor whole
-                        // or not at all.
-                        if let (LinearLocus::Receiving(_), Some(phase)) =
-                            (step.locus, next.phase.as_mut())
-                        {
-                            absorb_phase(phase, law.map(), &step.samples).map_err(refused)?;
-                        }
-                        // A located prior reads its window's terms and moves (the prior carry's
-                        // design §3), one atomic successor of the stepped law; the holding pass
-                        // locates the member and moves nothing (the prior certificate record §2).
-                        match (&mut next.located, &terms) {
-                            (Some(pair), Some(Some(window))) => {
-                                pair.read(window, &unit);
-                                match prior {
-                                    PriorStep::Move => {
-                                        let rule = self.chart_rule(locus).map_err(refused)?;
-                                        if let Some((moved, read)) =
-                                            next.moved_prior(&rule, at).map_err(refused)?
-                                        {
-                                            next = moved;
-                                            reading.prior = Some(read);
-                                        }
-                                    }
-                                    PriorStep::Hold => {
-                                        let k = next.chart.scale;
-                                        let (j, held) = pair.member(k).map_err(refused)?;
-                                        reading.prior = Some(PriorMove {
-                                            from: k,
-                                            to: k,
-                                            held: if j == 0 {
-                                                held
-                                            } else {
-                                                Some(PriorHeld::Comparison)
-                                            },
-                                            certificate: None,
-                                        });
-                                    }
-                                }
-                            }
-                            (Some(_), _) => {
-                                let k = next.chart.scale;
-                                reading.prior = Some(PriorMove {
-                                    from: k,
-                                    to: k,
-                                    held: Some(PriorHeld::Unread),
-                                    certificate: None,
-                                });
-                            }
-                            (None, _) => {}
-                        }
                         *law = next;
                         charts.push(reading);
                     }
@@ -9305,6 +10475,28 @@ type CertifiedSteps = (
     Option<JointReading>,
     Option<PumpedReading>,
     Option<crate::hnn::word::finite_gain::LoadedSpanReading>,
+    BTreeMap<(Locus, Family), Vec<Rat>>,
+    BTreeMap<Locus, ExactRatMatrix>,
+);
+
+/// A channel factor's unit-step source and the exact carry state from pass one, used to preview
+/// the same `factor_step` law for each candidate exponent.
+type FactorCandidateInput<'a> = (
+    Locus,
+    &'a FactorPrepared,
+    &'a FactorStep,
+    &'a Carries,
+    &'a Option<BudgetedCarry>,
+);
+
+/// A prepared linear normal law and the exact samples its own map changes.
+type LinearCandidateInput<'a> = (
+    Locus,
+    LinearLocus,
+    &'a PreparedStep,
+    &'a [Sample],
+    &'a Option<BudgetedCarry>,
+    &'a Option<Option<(Rat, Rat)>>,
 );
 
 // -------------------------------------------------------------------------------------------
@@ -9582,6 +10774,7 @@ struct Prepared {
 /// carried statistic `h_x′` (the metric of the unit step `D = G_x / h_x′`), the unit step's alignment
 /// `a = |G_x|² / h_x′`, the covector scale `c`, the feature energy `e`, and the norms its output's
 /// moves read.
+#[derive(Clone)]
 pub(crate) struct FactorPrepared {
     index: usize,
     family: Family,
@@ -9594,6 +10787,7 @@ pub(crate) struct FactorPrepared {
 
 /// **The norms a factor family's output moves read** (module header's table), each Schur pair
 /// `(‖X‖₁, ‖X‖_∞)` exact.
+#[derive(Clone)]
 enum Moves {
     /// A square carrier `w x xᵀ` read at its feature: `weight = 4w²`, the unit step's and the
     /// factor's Schur norms; `b(η) = weight S(D) S(x + ηD) e`.

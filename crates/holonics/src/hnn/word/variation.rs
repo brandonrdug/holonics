@@ -11,7 +11,8 @@
 use super::continuation::ContactCut;
 use super::*;
 use crate::hnn::constitution::{
-    Constitution, FactorGradient, FactorStep, Family, LinearLocus, LinearStep, Locus, Reach,
+    Constitution, FactorGradient, FactorStep, Family, JointDeltaUncertainty, LinearLocus,
+    LinearStep, Locus, Reach,
 };
 use crate::hnn::field::ConstitutionRead;
 use crate::hnn::port::Deposit;
@@ -118,6 +119,51 @@ pub struct VariationReading {
     pub next_tick: usize,
 }
 
+/// A declared finite differential future for one native Word domain. The state quanta are in
+/// the chart's ordered EndChange coordinates; raw units are in ContactCoordinate order, and the
+/// positive dimensionless grain multiplies their quotient to form each actual state mesh. Each
+/// column has its own complete shaped radius envelope. This bounds only the differential error;
+/// it is not an amplitude or numerator-width bound. The policy is opt-in; absence means exact N/D.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FiniteContactErrorFuture {
+    /// Dimensionless differential grain multiplying the unchanged state/raw reference mesh.
+    pub differential_grain: Rat,
+    pub state_quantum: Vec<Rat>,
+    pub raw_basis_units: Vec<Rat>,
+    pub envelopes: Vec<EndChange>,
+    pub recording_ring: Option<usize>,
+}
+
+/// The native state quantum and raw-factor reference units for one actual Word domain. The
+/// finite differential grain multiplies their quotient but never changes either reference unit.
+pub(crate) fn native_finite_error_reference_units(
+    word: &Word<'_>,
+    producing: &Constitution,
+    coordinates: &[ContactCoordinate],
+    opening: &EndChange,
+) -> Result<(Vec<Rat>, Vec<Rat>), HnnError> {
+    let native_lattice = word
+        .operands()
+        .lattice()
+        .copied()
+        .ok_or(HnnError::Unadmitted {
+            reason: "a finite error future binds the actual native Word state lattice",
+        })?;
+    let state_quantum = dual_scales(word.operands(), opening)
+        .into_iter()
+        .map(|scale| native_lattice.transient().unit() * scale)
+        .collect();
+    let raw_basis_units = coordinates
+        .iter()
+        .map(|coordinate| {
+            producing
+                .lattice(Locus::Channel(coordinate.contact))
+                .map(|lattice| lattice.unit())
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok((state_quantum, raw_basis_units))
+}
+
 /// One contemporary material identity and its forward differential, with no past Word.
 /// The equality operand is solely an identity check, never used to replay a prior trajectory.
 /// Its duplicate exact bits are counted. Zero initial columns mean a fixed prospective initial
@@ -132,6 +178,7 @@ pub struct HeldContactVariation {
     reading: VariationReading,
     action: ContactVariationAction,
     linearization: ContactLinearization,
+    finite_error_future: Option<FiniteContactErrorFuture>,
 }
 
 /// The transient comparison through the held material and actual carried current. Both terms
@@ -146,6 +193,9 @@ pub struct HeldContactComparison {
     pub within_word: Vec<Rat>,
     pub carried: Vec<Rat>,
     pub total: Vec<Rat>,
+    pub within_word_radius: Vec<Rat>,
+    pub carried_radius: Vec<Rat>,
+    pub total_radius: Vec<Rat>,
     pub reading: VariationReading,
     pub metric: Vec<ReachedContactMetric>,
     pub action: ContactVariationAction,
@@ -426,6 +476,7 @@ impl HeldContactVariation {
                 ContactLinearization::Exact,
                 ContactLinearization::ExecutedStraightThrough,
             ),
+            finite_error_future: None,
         };
         retained.read_bits()?;
         Ok(retained)
@@ -443,6 +494,142 @@ impl HeldContactVariation {
     pub fn linearization(&self) -> ContactLinearization {
         self.linearization
     }
+
+    pub(crate) fn finite_error_reference_units(
+        &self,
+        word: &Word<'_>,
+    ) -> Result<(Vec<Rat>, Vec<Rat>), HnnError> {
+        let opening = self.opened(word)?;
+        let opening = opening.first().ok_or(HnnError::Unadmitted {
+            reason: "a finite error future has its actual opening shape",
+        })?;
+        native_finite_error_reference_units(word, &self.producing, self.coordinates(), opening)
+    }
+
+    /// Admit one explicitly finite, full-shaped differential future. The exact policy remains
+    /// the default. State and raw-coordinate units are separate typed inputs; the resulting
+    /// per-column mesh is `differential_grain * state_quantum_i / |raw_basis_unit_j|`.
+    pub(crate) fn with_finite_error_future(
+        mut self,
+        word: &Word<'_>,
+        state_quantum: Vec<Rat>,
+        raw_basis_units: Vec<Rat>,
+        differential_grain: Rat,
+        envelopes: Vec<EndChange>,
+        recording_ring: Option<usize>,
+    ) -> Result<Self, HnnError> {
+        if self.finite_error_future.is_some() {
+            return refuse(
+                "a finite differential future is issued once at its actual source opening",
+            );
+        }
+        // Validate this actual opening through its owner, but keep the canonical point columns
+        // below. `opened_packed` is the sole owner that applies source Pi to center and radius.
+        let opened = self.opened(word)?;
+        let point_columns = self
+            .columns
+            .columns()
+            .iter()
+            .map(IntegralEndChange::decode)
+            .collect::<Vec<_>>();
+        if opened.len() != point_columns.len()
+            || opened
+                .iter()
+                .zip(&point_columns)
+                .any(|(opening, point)| !integral::same_shape(opening, point))
+        {
+            return refuse(
+                "finite policy installation preserves its actual canonical point and opened shape",
+            );
+        }
+        let opening = point_columns.first().ok_or(HnnError::Unadmitted {
+            reason: "a finite differential future has its existing canonical point columns",
+        })?;
+        let state_len = values(opening).count();
+        let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+            word,
+            &self.producing,
+            self.coordinates(),
+            opening,
+        )?;
+        if state_quantum.len() != state_len
+            || raw_basis_units.len() != self.columns.directions().len()
+            || envelopes.len() != self.columns.directions().len()
+            || !differential_grain.is_positive()
+            || state_quantum.iter().any(|x| !x.is_positive())
+            || raw_basis_units.iter().any(|x| !x.is_positive())
+            || state_quantum != expected_state_quantum
+            || envelopes.iter().any(|e| !integral::same_shape(e, opening))
+            || envelopes.iter().any(|e| values(e).any(Rat::is_negative))
+        {
+            return refuse(
+                "a finite differential future binds positive typed state/raw units and one complete nonnegative envelope per raw coordinate",
+            );
+        }
+        if recording_ring.is_some_and(|ring| {
+            word.recording.as_ref().map(|recording| recording.ring) != Some(ring)
+                || envelopes.iter().any(|e| {
+                    e.resonators
+                        .get(ring)
+                        .and_then(Option::as_ref)
+                        .is_some_and(|state| state.iter().flatten().any(|x| !x.is_zero()))
+                })
+        }) {
+            return refuse(
+                "the finite differential future has zero radius on the immutable recording fibre",
+            );
+        }
+        if recording_ring.is_none() && word.recording.is_some() {
+            return refuse("a recorded source opening binds its actual immutable recording ring");
+        }
+        let mut next = self.clone();
+        let mut packed = Vec::with_capacity(opened.len());
+        for (index, center) in point_columns.iter().enumerate() {
+            let mesh = state_quantum
+                .iter()
+                .map(|q| &differential_grain * q / &raw_basis_units[index])
+                .collect::<Vec<_>>();
+            let envelope = values(&envelopes[index]).cloned().collect::<Vec<_>>();
+            packed.push(
+                IntegralEndChange::encode(center).with_finite_policy(&mesh, &mesh, &envelope)?,
+            );
+        }
+        next.columns.set(packed)?;
+        // Admission is tested after the actual source opening has applied its projection to
+        // both quantized center and radius. Erased point coordinates remain owned unchanged.
+        let _ = next.opened_packed(word)?;
+        let base = self.reading.retained_ratios;
+        let finite_extra = self
+            .reading
+            .state_coordinates
+            .checked_add(self.reading.parameters)
+            .and_then(|n| n.checked_add(1))
+            .and_then(|n| {
+                self.reading
+                    .retained_ratios
+                    .checked_mul(5)
+                    .and_then(|m| n.checked_add(m))
+            })
+            .ok_or(HnnError::CountOverflow)?;
+        let finite_ratios = base
+            .checked_add(finite_extra)
+            .ok_or(HnnError::CountOverflow)?;
+        if finite_ratios > next.budget.ratios {
+            return refuse(
+                "the finite center, radius, meshes, envelope and typed units fit the predeclared ratio allocation",
+            );
+        }
+        next.reading.retained_ratios = finite_ratios;
+        next.finite_error_future = Some(FiniteContactErrorFuture {
+            differential_grain,
+            state_quantum,
+            raw_basis_units,
+            envelopes,
+            recording_ring,
+        });
+        next.read_bits()?;
+        Ok(next)
+    }
     pub(crate) fn with_realized_translations(mut self) -> Result<Self, HnnError> {
         self.action = ContactVariationAction::RealizedFactorTranslation;
         self.read_bits()?;
@@ -454,6 +641,15 @@ impl HeldContactVariation {
             .columns()
             .iter()
             .map(IntegralEndChange::decode)
+            .collect()
+    }
+
+    /// Outward radius coordinates paired with [`Self::columns`]. Empty/zero for the exact mode.
+    pub fn column_radii(&self) -> Vec<Vec<Rat>> {
+        self.columns
+            .columns()
+            .iter()
+            .map(IntegralEndChange::decoded_radius)
             .collect()
     }
 
@@ -497,6 +693,28 @@ impl HeldContactVariation {
             bits = bits
                 .checked_add(column.stored_bits()?)
                 .ok_or(HnnError::CountOverflow)?;
+        }
+        if let Some(policy) = &self.finite_error_future {
+            for envelope in &policy.envelopes {
+                bits = bits
+                    .checked_add(integral::shape_bits(&envelope)?)
+                    .ok_or(HnnError::CountOverflow)?;
+            }
+            for value in std::iter::once(&policy.differential_grain)
+                .chain(&policy.state_quantum)
+                .chain(&policy.raw_basis_units)
+                .chain(policy.envelopes.iter().flat_map(values))
+            {
+                bits = bits
+                    .checked_add(value.numer().bits())
+                    .and_then(|n| n.checked_add(value.denom().bits()))
+                    .ok_or(HnnError::CountOverflow)?;
+            }
+            if let Some(ring) = policy.recording_ring {
+                bits = bits
+                    .checked_add(u64::from(usize::BITS - ring.leading_zeros()))
+                    .ok_or(HnnError::CountOverflow)?;
+            }
         }
         // Numerical metadata as exact integer readings; heap capacity/allocations remain
         // a separate measured peak resident set, not inferred from this bit count.
@@ -631,6 +849,50 @@ impl HeldContactVariation {
             }
         }
         Ok(columns)
+    }
+
+    fn opened_packed(&self, word: &Word<'_>) -> Result<Vec<IntegralEndChange>, HnnError> {
+        // Run the complete existing opening admission before transporting the radius. This keeps
+        // its source, material, phase and immutable-recording guards as the authority.
+        let centers = self.opened(word)?;
+        let mut packed = Vec::with_capacity(centers.len());
+        for (source, center) in self.columns.columns().iter().zip(&centers) {
+            let mut ones = source.shape.clone();
+            for value in rebase::values_mut(&mut ones) {
+                *value = integer(1);
+            }
+            let mask = match word.opened_on.as_ref() {
+                Some(WordOpening::Received {
+                    absorption: Absorption::Complete,
+                    ..
+                }) => zeroed(&ones),
+                Some(WordOpening::Received {
+                    absorption: Absorption::Nothing,
+                    ..
+                }) if word.recording.is_some() => {
+                    let ring = word.recording.as_ref().expect("guarded above").ring;
+                    let mut interior = interior_of(word.field, ones);
+                    interior.storage[ring].fill(integer(1));
+                    interior
+                }
+                Some(_) => interior_of(word.field, ones),
+                None => ones,
+            };
+            let current = source.projected(center, &mask)?;
+            if let Some(recording) = &word.recording
+                && current.decode().resonators[recording.ring]
+                    .iter()
+                    .flatten()
+                    .flatten()
+                    .any(|v| !v.is_zero())
+            {
+                return refuse(
+                    "the immutable recording trajectory has zero contact-material direction",
+                );
+            }
+            packed.push(current);
+        }
+        Ok(packed)
     }
 
     /// [definition; agent-inferred, October 11] **Run the Word with these columns advancing in its
@@ -783,12 +1045,14 @@ impl HeldContactVariation {
             opened,
             |_| true,
             |tick, columns| {
-                observe(
-                    tick,
-                    columns.ok_or(HnnError::Unadmitted {
-                        reason: "the all-column observer receives its demanded full column population",
-                    })?,
-                )
+                let packed = columns.ok_or(HnnError::Unadmitted {
+                    reason: "the all-column observer receives its demanded full column population",
+                })?;
+                let decoded = packed
+                    .iter()
+                    .map(IntegralEndChange::decode)
+                    .collect::<Vec<_>>();
+                observe(tick, &decoded)
             },
             execute,
         )
@@ -825,7 +1089,10 @@ impl HeldContactVariation {
         ticks: usize,
         opened: &[EndChange],
         mut needs_columns: impl FnMut(&ExecutedTick<'_>) -> bool,
-        mut observe: impl FnMut(&ExecutedTick<'_>, Option<&[EndChange]>) -> Result<usize, HnnError>,
+        mut observe: impl FnMut(
+            &ExecutedTick<'_>,
+            Option<&[IntegralEndChange]>,
+        ) -> Result<usize, HnnError>,
         execute: impl FnOnce(&mut Word<'_>, &mut TickHook<'_>) -> Result<(), HnnError>,
     ) -> Result<Self, HnnError> {
         if opened.len() != self.columns.directions().len() {
@@ -850,8 +1117,18 @@ impl HeldContactVariation {
             return refuse("the held contact variation exceeds its fixed column-tick budget");
         }
         let mut next = self.clone();
-        next.columns
-            .set(opened.iter().map(IntegralEndChange::encode).collect())?;
+        let packed_opening = self.opened_packed(word)?;
+        if packed_opening
+            .iter()
+            .map(IntegralEndChange::decode)
+            .collect::<Vec<_>>()
+            != opened
+        {
+            return refuse(
+                "the finite and exact opening centers agree with the actual source projection",
+            );
+        }
+        next.columns.set(packed_opening)?;
         next.reading.column_ticks = column_ticks;
         next.reading.words = next
             .reading
@@ -879,14 +1156,8 @@ impl HeldContactVariation {
                     "the live contact columns follow each declared full tick exactly once",
                 );
             }
-            let observer_columns = needs_columns(tick).then(|| {
-                next.columns
-                    .columns()
-                    .iter()
-                    .map(IntegralEndChange::decode)
-                    .collect::<Vec<_>>()
-            });
-            let observer_work = observe(tick, observer_columns.as_deref())?;
+            let observer_columns = needs_columns(tick).then(|| next.columns.columns());
+            let observer_work = observe(tick, observer_columns)?;
             next.reading.column_ticks = next
                 .reading
                 .column_ticks
@@ -1927,6 +2198,7 @@ impl Word<'_> {
         let ratio = compare(field, &current, &phases, faces)?;
         let covector = ratio.covector()?;
         let total = response.pullback(&covector)?;
+        let total_radius = response.pullback_radius(&covector)?;
         // The opening costate read forward; its pairing with each held opening column is the delayed
         // return, and the total less it the within-Word return.
         let costate = response.opening_costate(&covector)?;
@@ -1934,7 +2206,23 @@ impl Word<'_> {
             .iter()
             .map(|chi| values(chi).zip(&costate).map(|(x, mu)| x * mu).sum())
             .collect();
+        let carried_radius: Vec<Rat> = run
+            .opening_radius()
+            .iter()
+            .map(|column| {
+                column
+                    .iter()
+                    .zip(&costate)
+                    .map(|(epsilon, mu)| epsilon * mu.abs())
+                    .sum()
+            })
+            .collect();
         let within_word: Vec<Rat> = total.iter().zip(&carried).map(|(t, c)| t - c).collect();
+        let within_word_radius: Vec<Rat> = total_radius
+            .iter()
+            .zip(&carried_radius)
+            .map(|(t, c)| t + c)
+            .collect();
         let covector_squared: Rat = covector.logits().iter().flatten().map(|x| x * x).sum();
         let occupied = field
             .sources()
@@ -2078,10 +2366,18 @@ impl Word<'_> {
                 };
                 let mut descent = vec![vec![Rat::zero(); factor.columns()]; factor.rows()];
                 let mut column_power = Rat::zero();
+                let mut gradient_radius = Rat::zero();
                 for (i, coordinate) in held.coordinates().iter().enumerate() {
                     if coordinate.contact == a && coordinate.family == family {
                         descent[coordinate.row][coordinate.column] = -total[i].clone();
-                        column_power += opening_power(&ops, &opened[i])?;
+                        let mut upper_column = opened[i].clone();
+                        for (value, epsilon) in rebase::values_mut(&mut upper_column)
+                            .zip(run.opening_radius()[i].iter())
+                        {
+                            *value = value.abs() + epsilon;
+                        }
+                        column_power += opening_power(&ops, &upper_column)?;
+                        gradient_radius += &total_radius[i];
                     }
                 }
                 let reading = ReachedContactMetric {
@@ -2117,7 +2413,7 @@ impl Word<'_> {
                     steps.push(FactorStep {
                         gradient,
                         energy: energy + column_power,
-                        covector: covector + &dual_bound,
+                        covector: covector + &dual_bound + &gradient_radius,
                     });
                     loci.insert(Locus::Channel(a));
                 }
@@ -2132,7 +2428,43 @@ impl Word<'_> {
                 .map(|step| step.gradient.locus())
                 .chain(linear.iter().map(|step| step.locus.locus()))
                 .collect();
+            let uncertainties = if held.finite_error_future.is_some() {
+                let mut uncertainties = Vec::new();
+                for a in 0..field.contacts().len() {
+                    for family in 0..3 {
+                        let factor = factors(&theta, a)[family];
+                        let mut epsilon = vec![Rat::zero(); factor.rows() * factor.columns()];
+                        let mut present = false;
+                        for (i, coordinate) in held.coordinates().iter().enumerate() {
+                            if coordinate.contact == a && coordinate.family == family {
+                                epsilon[coordinate.row * factor.columns() + coordinate.column] =
+                                    total_radius[i].clone();
+                                present |= steps.iter().any(|step| {
+                                    step.gradient.locus() == Locus::Channel(a)
+                                        && step.gradient.family() == Family::Factor(family)
+                                });
+                            }
+                        }
+                        if present {
+                            uncertainties.push(JointDeltaUncertainty::new(
+                                Locus::Channel(a),
+                                Family::Factor(family),
+                                [factor.rows(), factor.columns()],
+                                epsilon,
+                            )?);
+                        }
+                    }
+                }
+                uncertainties
+            } else {
+                Vec::new()
+            };
             let deposit = Deposit::new(&theta, linear, steps, reached).with_reach(reach(loci));
+            let deposit = if held.finite_error_future.is_some() {
+                deposit.with_joint_uncertainties(uncertainties)?
+            } else {
+                deposit
+            };
             Some((cut.bind_comparison(deposit.clone()), deposit))
         } else {
             None
@@ -2144,6 +2476,9 @@ impl Word<'_> {
             within_word,
             carried,
             total,
+            within_word_radius,
+            carried_radius,
+            total_radius,
             reading,
             metric,
             action: held.action,

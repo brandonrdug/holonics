@@ -311,8 +311,9 @@ impl HeldContactVariation {
             );
         }
         let mut next = self.rebound_opening(word, admitted_input)?;
-        let mut columns = self.columns().to_vec();
-        for column in &mut columns {
+        let centers = self.columns();
+        let mut columns = Vec::with_capacity(centers.len());
+        for (packed, mut column) in self.columns.columns().iter().zip(centers) {
             if column.storage[ring].iter().any(|value| !value.is_zero())
                 || column.resonators[ring]
                     .iter()
@@ -329,9 +330,23 @@ impl HeldContactVariation {
                     column.storage[source].fill(Rat::zero());
                 }
             }
+            let mut mask = packed.shape.clone();
+            for value in values_mut(&mut mask) {
+                *value = integer(1);
+            }
+            for &source_ring in word.field.sources() {
+                if source_ring != ring {
+                    mask.storage[source_ring].fill(Rat::zero());
+                }
+            }
+            if let Some(modes) = mask.resonators[ring].as_mut() {
+                for value in modes.iter_mut().flatten() {
+                    *value = Rat::zero();
+                }
+            }
+            columns.push(packed.projected(&column, &mask)?);
         }
-        next.columns
-            .set(columns.iter().map(IntegralEndChange::encode).collect())?;
+        next.columns.set(columns)?;
         // Retained bits may shrink at the actual boundary projection; elapsed work is unchanged.
         next.read_bits()?;
         Ok(next)
@@ -716,6 +731,11 @@ impl HeldContactVariation {
                 "a realized fixed factor translation has identity parameter action, not a learner-policy derivative",
             );
         }
+        if self.finite_error_future.is_some() && parameter_transport != &identity {
+            return refuse(
+                "a finite shaped radius future currently admits only its declared identity raw-coordinate action",
+            );
+        }
         let inverse_parameter = match if parameter_transport == &identity {
             Ok(identity.clone())
         } else {
@@ -851,10 +871,24 @@ impl HeldContactVariation {
             .iter()
             .map(|contact| contact.forms().0.inverse().ok())
             .collect();
+        let packed_columns = self.columns.columns().to_vec();
+        let mut raw_radii = packed_columns
+            .iter()
+            .map(|packed| {
+                let mut radius = packed.shape.clone();
+                let values = packed.decoded_radius();
+                for (slot, value) in values_mut(&mut radius).zip(values) {
+                    *slot = value;
+                }
+                radius
+            })
+            .collect::<Vec<_>>();
         let mut raw_columns = self.columns();
         for (j, chi) in raw_columns.iter_mut().enumerate() {
             let old_coordinate = &self.coordinates()[j];
             for a in 0..field.contacts().len() {
+                let c_before = old_ops.contacts()[a].forms().0;
+                let c_after = new_ops.contacts()[a].forms().0;
                 let old_factor = self.producing.contact_storage(a);
                 let new_factor = successor.contact_storage(a);
                 let mut old_entries =
@@ -888,12 +922,43 @@ impl HeldContactVariation {
                     &chi.states[a][1],
                     inverse_storage[a].as_ref(),
                 )?;
+                if c_before != c_after {
+                    let inverse = inverse_storage[a].as_ref().ok_or(HnnError::Unadmitted {
+                        reason: "a nonidentity canonical radius rebase requires the actual invertible storage crossing",
+                    })?;
+                    let transport = inverse.multiply(c_before)?;
+                    let absolute = ExactRatMatrix::shaped(
+                        transport.rows(),
+                        transport.columns(),
+                        (0..transport.rows())
+                            .map(|i| {
+                                (0..transport.columns())
+                                    .map(|j| transport.get(i, j).map(|x| x.abs()))
+                                    .collect::<Result<Vec<_>, _>>()
+                            })
+                            .collect::<Result<Vec<_>, _>>()?,
+                    )?;
+                    raw_radii[j].states[a][1] = absolute.apply(&raw_radii[j].states[a][1])?;
+                }
             }
         }
         let mut next = self.clone();
         let rebased = reindex_columns(&raw_columns, &inverse_parameter)?;
-        next.columns
-            .set(rebased.iter().map(IntegralEndChange::encode).collect())?;
+        let packed_rebased = rebased
+            .iter()
+            .enumerate()
+            .map(|(j, center)| {
+                if self.finite_error_future.is_some() {
+                    packed_columns[j].reencoded_finite(
+                        center,
+                        &values(&raw_radii[j]).cloned().collect::<Vec<_>>(),
+                    )
+                } else {
+                    Ok(IntegralEndChange::encode(center))
+                }
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        next.columns.set(packed_rebased)?;
         next.producing = successor.clone();
         // Time has not elapsed at a material crossing. Keep work/tick admissions and all phase
         // tags; the actual next Word's live tick recomputes its forcing at successor factors (`run_live`).

@@ -1,0 +1,174 @@
+stage start cargo test -p holonics --lib hnn::word::variation::integral::tests -- --nocapture --test-threads=4
+   Compiling holonics v0.1.0 (<PRODUCER>/.local/takeover-01a130a8/finite-contact-error-v21/source/crates/holonics)
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7333:14
+     |
+7333 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8055:51
+     |
+8055 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8166:47
+     |
+8166 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8166:57
+     |
+8166 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:754:9
+    |
+754 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1012:22
+     |
+1012 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:2583:52
+     |
+2583 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:513:9
+    |
+513 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:549:38
+    |
+549 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4253:5
+     |
+4253 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4265:1
+     |
+4265 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:679:5
+    |
+679 |     drop(observe);
+    |     ^^^^^-------^
+    |          |
+    |          argument has type `{closure@crates/holonics/src/hnn/word/variation/integral/tests.rs:574:23: 574:71}`
+    |
+    = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+    |
+679 -     drop(observe);
+679 +     let _ = observe;
+    |
+
+warning: `holonics` (lib test) generated 12 warnings (run `cargo fix --lib -p holonics --tests` to apply 10 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 40.62s
+     Running unittests src/lib.rs (<PRODUCER>/.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 18 tests
+test hnn::word::variation::integral::tests::cache_rebuilds_when_actual_material_changes_at_the_same_operand_address ... ok
+test hnn::word::variation::integral::tests::cache_rebuilds_for_equal_shape_and_clock_when_actual_native_operators_differ ... ok
+test hnn::word::variation::integral::tests::finite_center_mesh_uses_signed_native_ties_up_rounding ... ok
+test hnn::word::variation::integral::tests::cache_recompiles_when_the_same_conditional_map_switches_between_exact_and_finite_columns ... ok
+test hnn::word::variation::integral::tests::finite_radius_mesh_rounds_nonnegative_error_outward ... ok
+test hnn::word::variation::integral::tests::finite_future_shape_refusal_leaves_the_actual_word_and_columns_unchanged ... ok
+test hnn::word::variation::integral::tests::foreign_flat_shape_and_phase_refuse_before_the_column_or_word_changes ... ok
+test hnn::word::variation::integral::tests::full_decoded_columns_survive_the_native_held_rebase ... ok
+test hnn::word::variation::integral::tests::joint_delta_uncertainty_refuses_empty_or_mismatched_native_shapes ... ok
+test hnn::word::variation::integral::tests::decoded_columns_follow_the_actual_all_source_projection_at_recorded_ingress ... ok
+test hnn::word::variation::integral::tests::decoded_columns_equal_the_exact_oracle_through_pressure_and_free_conditional_ticks ... ok
+test hnn::word::variation::integral::tests::signed_factor_representatives_keep_their_distinct_conditional_forcing ... ok
+unit certificate begin elapsed_ms=0
+unit certificate end elapsed_ms=9
+unit successor-operands elapsed_ms=10
+unit next-word-open elapsed_ms=11
+unit certificate begin elapsed_ms=0
+unit certificate end elapsed_ms=2
+unit successor-operands elapsed_ms=2
+unit next-word-open elapsed_ms=3
+test hnn::word::variation::integral::tests::resident_installs_finite_future_atomically_then_uses_it_on_the_next_common_passage ... ok
+unit certificate begin elapsed_ms=0
+unit certificate end elapsed_ms=1
+unit successor-operands elapsed_ms=2
+unit next-word-open elapsed_ms=3
+strict_finite_before_publication accepted=true center=[Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }] radius=[Ratio { numer: 377702671697, denom: 17179869184 }, Ratio { numer: 331889689937, denom: 17179869184 }, Ratio { numer: 331889689937, denom: 17179869184 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 377702671697, denom: 17179869184 }, Ratio { numer: 331889689937, denom: 17179869184 }, Ratio { numer: 331889689937, denom: 17179869184 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 377702671697, denom: 17179869184 }, Ratio { numer: 331889689937, denom: 17179869184 }, Ratio { numer: 331889689937, denom: 17179869184 }, Ratio { numer: 0, denom: 1 }] factor_families=0 candidate_terms=0
+strict_finite_published raw_CKD_families=0 raw_R_maps=1 previewed_CKD_families=0 previewed_R_maps=0
+strict_finite_preview_grade=unpreviewed; raw producer-to-successor matrices are authoritative
+test hnn::word::variation::integral::tests::strict_recorded_contact_baseline_precedes_positive_finite_joint_publication ... ok
+test hnn::word::variation::integral::tests::unchanged_unpumped_conditional_operator_is_reused_across_actual_ticks ... ok
+test hnn::word::variation::integral::tests::finite_recorded_columns_enclose_the_exact_oracle_at_every_actual_tick ... ok
+test hnn::word::variation::integral::tests::two_matrix_observer_budget_keeps_the_finite_j_for_a_later_full_station_read ... ok
+unit certificate begin elapsed_ms=0
+robust_contact_candidate locus=Channel(0) family=Factor(0) eta=1/64 center_pairing=0 epsilon_dot_abs_delta=0 robust_lower_unit=0 nonzero_delta_entries=0
+robust_contact_candidate locus=Channel(0) family=Factor(1) eta=1/16 center_pairing=0 epsilon_dot_abs_delta=0 robust_lower_unit=0 nonzero_delta_entries=0
+robust_contact_candidate locus=Channel(0) family=Factor(2) eta=1/16 center_pairing=0 epsilon_dot_abs_delta=0 robust_lower_unit=0 nonzero_delta_entries=0
+unit certificate end elapsed_ms=590
+unit successor-operands elapsed_ms=591
+unit next-word-open elapsed_ms=592
+finite_final_receiver_preview expected=None actual=None candidates=[RobustContactCandidateTerm { locus: Channel(0), family: Factor(0), eta: Ratio { numer: 1, denom: 64 }, actual_raw_delta: [Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }], center_pairing: Ratio { numer: 0, denom: 1 }, error_defect: Ratio { numer: 0, denom: 1 }, robust_lower_unit: Ratio { numer: 0, denom: 1 }, receiver_prior: None }, RobustContactCandidateTerm { locus: Channel(0), family: Factor(1), eta: Ratio { numer: 1, denom: 16 }, actual_raw_delta: [Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }], center_pairing: Ratio { numer: 0, denom: 1 }, error_defect: Ratio { numer: 0, denom: 1 }, robust_lower_unit: Ratio { numer: 0, denom: 1 }, receiver_prior: None }, RobustContactCandidateTerm { locus: Channel(0), family: Factor(2), eta: Ratio { numer: 1, denom: 16 }, actual_raw_delta: [Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }], center_pairing: Ratio { numer: 0, denom: 1 }, error_defect: Ratio { numer: 0, denom: 1 }, robust_lower_unit: Ratio { numer: 0, denom: 1 }, receiver_prior: None }, RobustContactCandidateTerm { locus: ReceivingMap(1), family: Map, eta: Ratio { numer: 1, denom: 1 }, actual_raw_delta: [Ratio { numer: -65, denom: 128 }, Ratio { numer: -1, denom: 128 }, Ratio { numer: 3, denom: 128 }, Ratio { numer: 1, denom: 64 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: -1, denom: 2 }, Ratio { numer: 1, denom: 128 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 1, denom: 128 }, Ratio { numer: 1, denom: 64 }, Ratio { numer: -67, denom: 128 }, Ratio { numer: -1, denom: 128 }, Ratio { numer: 1, denom: 128 }, Ratio { numer: 1, denom: 128 }, Ratio { numer: 1, denom: 128 }, Ratio { numer: -65, denom: 128 }], center_pairing: Ratio { numer: 3654761217998875803, denom: 147573952589676412928 }, error_defect: Ratio { numer: 0, denom: 1 }, robust_lower_unit: Ratio { numer: 3654761217998875803, denom: 147573952589676412928 }, receiver_prior: Some(PriorMove { from: 0, to: 1, held: None, certificate: Some(Ratio { numer: 1, denom: 65536 }) }) }]
+finite_same_candidate_oracle locus=Channel(0) family=Factor(0) eta=1/64 actual_raw_delta=[Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }, Ratio { numer: 0, denom: 1 }] center_pairing=0 exact_pairing=0 epsilon_dot_abs_delta=0 robust_lower_unit=0
+finite_first_publication_grade receiver-only; reached_factor_families=3 unresolved_contact_carries=9
+unit certificate begin elapsed_ms=0
+unit certificate end elapsed_ms=590
+unit successor-operands elapsed_ms=592
+unit next-word-open elapsed_ms=593
+unit certificate begin elapsed_ms=0
+robust_contact_candidate locus=Channel(0) family=Factor(0) eta=1/64 center_pairing=0 epsilon_dot_abs_delta=0 robust_lower_unit=0 nonzero_delta_entries=0
+robust_contact_candidate locus=Channel(0) family=Factor(1) eta=1/32 center_pairing=0 epsilon_dot_abs_delta=0 robust_lower_unit=0 nonzero_delta_entries=0
+robust_contact_candidate locus=Channel(0) family=Factor(2) eta=1/32 center_pairing=0 epsilon_dot_abs_delta=0 robust_lower_unit=0 nonzero_delta_entries=0
+unit certificate end elapsed_ms=590
+unit successor-operands elapsed_ms=592
+unit next-word-open elapsed_ms=593
+finite_later_publication accepted=true exact_covector_families=3 candidate_terms=4
+
+thread 'hnn::word::variation::integral::tests::no_score_keeps_the_finite_future_for_a_later_nonzero_station_return' (811889) panicked at crates/holonics/src/hnn/word/variation/integral/tests.rs:1531:5:
+the later publication lands coarse material through an actual raw factor-matrix change
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test hnn::word::variation::integral::tests::no_score_keeps_the_finite_future_for_a_later_nonzero_station_return ... FAILED
+
+failures:
+
+failures:
+    hnn::word::variation::integral::tests::no_score_keeps_the_finite_future_for_a_later_nonzero_station_return
+
+test result: FAILED. 17 passed; 1 failed; 0 ignored; 0 measured; 1454 filtered out; finished in 4.36s
+
+error: test failed, to rerun pass `-p holonics --lib`
+stage exit 101 wall_ns 45051453612

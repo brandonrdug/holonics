@@ -1,0 +1,139 @@
+stage start cargo test -p holonics --lib hnn::word::variation::integral:: -- --nocapture --test-threads=4
+   Compiling holonics v0.1.0 (<PRODUCER>/.local/takeover-01a130a8/finite-contact-error-v5/source/crates/holonics)
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:7778:51
+     |
+7778 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:7856:47
+     |
+7856 | ...                   let (locus, kind, prepared, samples) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:7856:57
+     |
+7856 | ...                   let (locus, kind, prepared, samples) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:675:9
+    |
+675 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1041:22
+     |
+1041 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1794:52
+     |
+1794 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:469:9
+    |
+469 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4253:5
+     |
+4253 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4265:1
+     |
+4265 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:601:5
+    |
+601 |     drop(observe);
+    |     ^^^^^-------^
+    |          |
+    |          argument has type `{closure@crates/holonics/src/hnn/word/variation/integral/tests.rs:504:23: 504:71}`
+    |
+    = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+    |
+601 -     drop(observe);
+601 +     let _ = observe;
+    |
+
+warning: `holonics` (lib test) generated 10 warnings (run `cargo fix --lib -p holonics --tests` to apply 8 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 39.50s
+     Running unittests src/lib.rs (<PRODUCER>/.local/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 16 tests
+
+thread 'hnn::word::variation::integral::tests::cache_recompiles_when_the_same_conditional_map_switches_between_exact_and_finite_columns' (636580) panicked at crates/holonics/src/hnn/word/variation/integral/tests.rs:1488:81:
+called `Result::unwrap()` on an `Err` value: Unadmitted { reason: "the finite contact differential remains inside its declared full-state envelope" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test hnn::word::variation::integral::tests::cache_recompiles_when_the_same_conditional_map_switches_between_exact_and_finite_columns ... FAILED
+test hnn::word::variation::integral::tests::cache_rebuilds_for_equal_shape_and_clock_when_actual_native_operators_differ ... ok
+test hnn::word::variation::integral::tests::finite_center_mesh_uses_signed_native_ties_up_rounding ... ok
+test hnn::word::variation::integral::tests::cache_rebuilds_when_actual_material_changes_at_the_same_operand_address ... ok
+test hnn::word::variation::integral::tests::finite_radius_mesh_rounds_nonnegative_error_outward ... ok
+test hnn::word::variation::integral::tests::finite_future_shape_refusal_leaves_the_actual_word_and_columns_unchanged ... ok
+
+thread 'hnn::word::variation::integral::tests::decoded_columns_follow_the_actual_all_source_projection_at_recorded_ingress' (636586) panicked at crates/holonics/src/hnn/word/variation/integral/tests.rs:1788:10:
+called `Result::unwrap()` on an `Err` value: Unadmitted { reason: "the finite center, radius, meshes, envelope and typed units fit the predeclared ratio allocation" }
+test hnn::word::variation::integral::tests::decoded_columns_follow_the_actual_all_source_projection_at_recorded_ingress ... FAILED
+test hnn::word::variation::integral::tests::foreign_flat_shape_and_phase_refuse_before_the_column_or_word_changes ... ok
+test hnn::word::variation::integral::tests::joint_delta_uncertainty_refuses_empty_or_mismatched_native_shapes ... ok
+test hnn::word::variation::integral::tests::full_decoded_columns_survive_the_native_held_rebase ... ok
+
+thread 'hnn::word::variation::integral::tests::finite_recorded_columns_enclose_the_exact_oracle_at_every_actual_tick' (636590) panicked at crates/holonics/src/hnn/word/variation/integral/tests.rs:214:17:
+assertion failed: u.iter().chain(w).all(Rat::is_zero)
+test hnn::word::variation::integral::tests::finite_recorded_columns_enclose_the_exact_oracle_at_every_actual_tick ... FAILED
+
+thread 'hnn::word::variation::integral::tests::no_score_keeps_the_finite_future_for_a_later_nonzero_station_return' (636594) panicked at crates/holonics/src/hnn/word/variation/integral/tests.rs:214:17:
+assertion failed: u.iter().chain(w).all(Rat::is_zero)
+test hnn::word::variation::integral::tests::no_score_keeps_the_finite_future_for_a_later_nonzero_station_return ... FAILED
+test hnn::word::variation::integral::tests::signed_factor_representatives_keep_their_distinct_conditional_forcing ... ok
+
+thread 'hnn::word::variation::integral::tests::two_matrix_observer_budget_keeps_the_finite_j_for_a_later_full_station_read' (636596) panicked at crates/holonics/src/hnn/word/variation/integral/tests.rs:214:17:
+assertion failed: u.iter().chain(w).all(Rat::is_zero)
+test hnn::word::variation::integral::tests::two_matrix_observer_budget_keeps_the_finite_j_for_a_later_full_station_read ... FAILED
+test hnn::word::variation::integral::tests::unchanged_unpumped_conditional_operator_is_reused_across_actual_ticks ... ok
+test hnn::word::variation::integral::tests::decoded_columns_equal_the_exact_oracle_through_pressure_and_free_conditional_ticks ... ok
+
+failures:
+
+failures:
+    hnn::word::variation::integral::tests::cache_recompiles_when_the_same_conditional_map_switches_between_exact_and_finite_columns
+    hnn::word::variation::integral::tests::decoded_columns_follow_the_actual_all_source_projection_at_recorded_ingress
+    hnn::word::variation::integral::tests::finite_recorded_columns_enclose_the_exact_oracle_at_every_actual_tick
+    hnn::word::variation::integral::tests::no_score_keeps_the_finite_future_for_a_later_nonzero_station_return
+    hnn::word::variation::integral::tests::two_matrix_observer_budget_keeps_the_finite_j_for_a_later_full_station_read
+
+test result: FAILED. 11 passed; 5 failed; 0 ignored; 0 measured; 1454 filtered out; finished in 0.32s
+
+error: test failed, to rerun pass `-p holonics --lib`
+stage exit 101 wall_ns 39866202430

@@ -1,0 +1,18 @@
+{
+  "development_projection_ms": 180000,
+  "deadline_ms": 180000,
+  "basis": "Fixed180s focused validation: known strictly admitted actual exact joint physical consumer FIRST; then corrected pre-tick enclosure and SAME-attempted-Delta exact oracle before finite publication. Measured prior numeric stage44s/peak4790411264B; no precision, targets, native law or selector changes.",
+  "compiler_jobs": 4,
+  "test_threads": 4,
+  "ceiling_bytes": 8589934592,
+  "source_base": "69fa4350c662192bc5982243a457d934b79bf707",
+  "base": "69fa4350c662192bc5982243a457d934b79bf707",
+  "lease_inode": 55954599,
+  "exit": 101,
+  "source_unchanged": true,
+  "wall_ns": 58451454796,
+  "peak_bytes": 4414267392,
+  "children_maxrss_KiB": 4030464,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "e99b56246d1c2af05eeb801502fb85c0e534a0ba2e4fcdc507fac95c48303954"
+}

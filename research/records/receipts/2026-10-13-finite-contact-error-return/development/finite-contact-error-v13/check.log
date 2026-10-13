@@ -1,0 +1,123 @@
+stage start cargo test -p holonics --lib hnn::word::variation::integral::tests -- --nocapture --test-threads=4
+   Compiling holonics v0.1.0 (<PRODUCER>/.local/takeover-01a130a8/finite-contact-error-v13/source/crates/holonics)
+error[E0433]: failed to resolve: could not find `learning` in `hnn`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:2116:30
+     |
+2116 |     let phases = crate::hnn::learning::phases(&field, &theta, &current);
+     |                              ^^^^^^^^ could not find `learning` in `hnn`
+     |
+help: consider importing this module
+     |
+   1 + use crate::hnn::tests::learning;
+     |
+help: if you import `learning`, refer to it directly
+     |
+2116 -     let phases = crate::hnn::learning::phases(&field, &theta, &current);
+2116 +     let phases = learning::phases(&field, &theta, &current);
+     |
+
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:7940:51
+     |
+7940 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8050:47
+     |
+8050 | ...                   let (locus, kind, prepared, samples) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8050:57
+     |
+8050 | ...                   let (locus, kind, prepared, samples) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+error[E0596]: cannot borrow `actual_receiver_deltas` as mutable, as it is not declared as mutable
+    --> crates/holonics/src/hnn/constitution.rs:9242:17
+     |
+9242 |                 actual_receiver_deltas.insert(
+     |                 ^^^^^^^^^^^^^^^^^^^^^^ cannot borrow as mutable
+     |
+help: consider changing this to be mutable
+     |
+8995 |         let (certified, joint, pumped, loaded, mut actual_factor_deltas, mut actual_receiver_deltas) = {
+     |                                                                          +++
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:754:9
+    |
+754 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+error[E0382]: borrow of moved value: `finite_post_opening`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1438:30
+     |
+1351 |       let mut finite_post_opening = finite_post_word;
+     |           ----------------------- move occurs because `finite_post_opening` has type `hnn::word::Word<'_>`, which does not implement the `Copy` trait
+...
+1366 |       let mut finite_post_comparison = finite_post_opening
+     |                                        ------------------- value moved here
+...
+1438 |       let finite_post_source = finite_post_opening
+     |  ______________________________^
+1439 | |         .native_source
+     | |______________________^ value borrowed here after move
+     |
+note: if `hnn::word::Word<'_>` implemented `Clone`, you could clone the value
+    --> crates/holonics/src/hnn/word.rs:279:1
+     |
+ 279 | pub struct Word<'c> {
+     | ^^^^^^^^^^^^^^^^^^^ consider implementing `Clone` for this type
+     |
+    ::: crates/holonics/src/hnn/word/variation/integral/tests.rs:1366:38
+     |
+1366 |     let mut finite_post_comparison = finite_post_opening
+     |                                      ------------------- you could clone this value
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1012:22
+     |
+1012 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:2473:52
+     |
+2473 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:513:9
+    |
+513 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:549:38
+    |
+549 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+Some errors have detailed explanations: E0382, E0433, E0596.
+For more information about an error, try `rustc --explain E0382`.
+warning: `holonics` (lib test) generated 9 warnings
+error: could not compile `holonics` (lib test) due to 3 previous errors; 9 warnings emitted
+stage exit 101 wall_ns 21692417165
