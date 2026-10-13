@@ -231,7 +231,7 @@ receiver `R`. Each swing has coordinates `(θ, α, u)` and each passage has `φ 
   sites, `d log r/ds = ż/W − ż₁/(z − z₁) + ż₂/(z − z₂)`.
   - Held sites leave `ż/W`, the held-site navigator clock. Along an orbit of the pair's navigator it reads
     `λ`, and held sites can still boost, turn or spiral (`pair_kind_boost`, `pair_kind_rotation`,
-    `pair_kind_loxodromic`). Vanishing site velocities make the passage neither a shear nor powerless.
+    `pair_kind_loxodromic`). Vanishing site velocities alone neither classify the move as a shear nor establish zero power; the physical power reading needs its constitution, metric and ports.
   - Moving sites change the clock only through their velocities.
   - This is the held foil's relative frame
     ([the departure record](2026-10-10_A_DEPARTURE_IS_FLOW_SEPARATION_AT_THE_HELD_FOIL_AND_MEETS_THE_FIELD_AT_ITS_OWN_TICK.md),
@@ -246,8 +246,7 @@ receiver `R`. Each swing has coordinates `(θ, α, u)` and each passage has `φ 
 - **What the starting point does change.** The displacement `transportWord swing w 0` depends on the order
   and on where the reading starts. An even word is a translation and an odd word is a point reflection
   (`Motion.even_swing_word_is_translation`, `odd_swing_word_is_point_reflection`). Starting the cycle
-  elsewhere conjugates the word, which can reverse the translation's sign by the prefix's hand. The
-  magnitude is the invariant (`Foundation/Chronology.theHandIsTheParityOfTheWord`).
+  elsewhere conjugates the word, which can reverse the translation's sign by the prefix's hand. In a receiving norm invariant under negation, the translation magnitude is unchanged. The abstract additive-group theorem states the scalar hand and displacement law, and supplies no norm.
 - "None end nor begin, but there is parity" is therefore exact: no beginning is privileged, and the hand
   survives every choice of beginning.
 - **Scope of the hand.** The anchor words are supplied half-turn words. They realize only translations and
