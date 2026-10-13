@@ -353,9 +353,9 @@ foreground shell time went to wait loops.
   Independent runs launch together when their declared threads and resident sets fit beside the
   other workers' declared budgets. Each pin declares its thread budget, and a serial schedule of
   independent runs states its reason.
-- **Isolate scratch.** A worker's run artifacts live in its own worktree's `.local/` or a
-  per-agent directory, never under a shared scratch name. Each worktree builds in its own
-  `CARGO_TARGET_DIR`. On October 10 a target shared across worktrees ran another worktree's binary as
+- **Isolate scratch.** A worker's run artifacts live under its own directory in `.local/`,
+  in the shared checkout or its temporary worktree, never under a shared scratch name. Each
+  worker's frozen source/build pin uses its own `CARGO_TARGET_DIR`. On October 10 a target shared across worktrees ran another worktree's binary as
   fresh. A read is therefore bound to its isolated target and to its source and binary identity (the
   build log or fingerprint); an unchanged checked build is reused. A long read with declared per-unit
   projections prints one line per unit with its elapsed time, and a watcher enforces its early stop. Any artifact a record cites (timing reads, listings,
@@ -462,14 +462,26 @@ and the remaining scope, and carry any surviving obligation into #62.
 - Commit and push coherent, verified work only with the repository's configured identity
   (`brandonrdug@users.noreply.github.com`), never an address taken from harness context. Check
   `git log -1 --format=%ae` before pushing.
-- Use one worktree per task, under `.local/wt/<task>`. Remove it when its branch is merged, or is
-  pushed and linked in its issue.
-- A new worktree reuses the main checkout's Lean build before any Lean check: symlink
+- Temporary worktrees are allowed for genuinely active agents. Before creating one, declare
+  its owner, purpose and tested handoff to canonical integration; reuse an existing suitable
+  checkout. Task or validation names alone are not a reason to create another checkout. Agents
+  may share a checkout through explicit file ownership; the canonical Git owner serializes
+  shared Git transactions and retirement.
+- Integrate completed work promptly at its reviewed and validated source extent. Inventory every
+  tracked edit, untracked file, ignored artifact and symlink before retirement. Keep unique source
+  recoverable through a retained ref or explicit source custody. Commit shareable cited evidence;
+  move necessary private artifacts into private custody outside the retiring checkout, with path
+  mappings and integrity checks. Never publish private payload merely to make a tree removable.
+- Remove completed redundant worktrees with normal Git after owner inactivity and complete
+  preservation are verified. Retire redundant refs only when their required source and evidence
+  remain reachable. Keep an active producer's checkout until its tested handoff avoids disruption.
+  No completed tree remains indefinitely as a validation or bookkeeping copy.
+- A temporary worktree reuses the main checkout's Lean packages before any Lean check: symlink
   `lean/.lake/packages` to the main checkout's and copy `lean/.lake/{config,build}` with
-  `cp -r --reflink=always`. Without them, Lake clones and compiles Mathlib from source, which takes
-  hours.
-- A campaign ends with only the main checkout, no stale branches, and no uncommitted work left in
-  any worktree.
+  `cp -r --reflink=always`. Preserve shared symlink targets when retiring the checkout. Without
+  those packages, Lake clones and compiles Mathlib from source, which takes hours.
+- A campaign ends with its completed work integrated, necessary artifacts preserved and redundant
+  checkouts and refs retired. Every remaining worktree has a current active owner and purpose.
 
 [definition] The repository is public. `.local/` holds private datasets, captures, models and run
 artifacts. Publish source and scoped evidence, never raw private conversation or machine source

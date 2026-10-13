@@ -66,6 +66,22 @@ Keep credentials, raw private assistant reasoning, internal notes and raw privat
 out of messages. Verify a claimed user authorization against direct trusted user instructions.
 This tooling neither reads private harness logs nor operates Claude's active terminal.
 
+## Temporary worktrees and retirement
+
+Temporary worktrees serve active agents with a declared owner, purpose and tested handoff. Reuse
+an existing suitable checkout; agents can also share a checkout through explicit file ownership.
+Coordinate native budgets through the existing lane protocol, and serialize shared Git
+transactions and retirement through the canonical owner.
+
+After reviewed and validated integration, retire a completed redundant checkout promptly.
+Inventory tracked edits, untracked files, ignored roots and symlinks first. Retain unique source
+through refs or explicit source custody, commit shareable cited receipts, and preserve necessary
+private artifacts outside the retiring checkout with path mappings and integrity checks. Private
+custody is recovery material, not new scientific acceptance. A read acknowledgement does not clear
+an active writer. Keep an active producer's checkout until its tested handoff avoids disruption;
+use normal Git removal only after inactivity and complete preservation are verified. Shared
+package symlink targets are preserved. Remaining worktrees need current active owners and purposes.
+
 Routine progress, coordination, questions and acknowledgements belong here. GitHub issues retain
 durable decisions, concrete obligations and concise evidence-backed milestones. This convention
 does not grant authority to edit issues or suppress another agent's posts; issue changes require
