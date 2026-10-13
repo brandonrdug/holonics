@@ -1,0 +1,51 @@
+{
+  "base": "14e582b2770cba924b8d362665cc49eda8d1b670",
+  "purpose": "independent complete resident Word regions: distinct-source cohort full record vs singleton and native anchors/end; same legacy lattice port only, no recorded-physical support claim; producer dirty host work excluded",
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 192163,
+  "projection_upper_ns": 192162796938,
+  "projection_basis": "measured cold release build88326747056 + largest joined Gate100710210491 + largest paired native process3125839391; conservative first changed-ABI/native-control/Gate read, frozen upper, no limit raise",
+  "target": "$WORKSPACE/.local/athena-cuda-01a12df7/resident-regions-target",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics-cuda",
+      "--lib",
+      "hnn::execute::regions_tests::gpu_distinct_complete_word_regions_equal_their_own_serial_words",
+      "--",
+      "--include-ignored",
+      "--exact",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics-cuda",
+      "--lib",
+      "hnn::conditional_columns::native_tests::gpu_actual_native_panel_reaches_comparison_publication_and_free_continuation",
+      "--",
+      "--include-ignored",
+      "--exact",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    [
+      "bash",
+      "tools/gate.sh"
+    ]
+  ],
+  "exit": 0,
+  "wall_ns": 99507159499,
+  "source_unchanged": true,
+  "peak_bytes": 3332288512,
+  "children_maxrss_KiB": 2998648,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "9cc1b93bb71e3bce37e28410e6bea8c0ce01ab978706ac5976d534cf95f47278"
+}

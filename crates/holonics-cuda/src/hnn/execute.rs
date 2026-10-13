@@ -40,6 +40,10 @@ use crate::hnn::moment::MomentSnapshot;
 use crate::hnn::publication::Publication;
 use crate::hnn::store::{ChartStore, Refined, copy_words};
 
+#[cfg(test)]
+#[path = "execute_regions_tests.rs"]
+mod regions_tests;
+
 pub const FORWARD_ENTRY: &str = "hnn_word_forward";
 pub const REVERSE_ENTRY: &str = "hnn_word_reverse";
 pub const PAIR_ENTRY: &str = "hnn_pair_weights";
@@ -380,9 +384,15 @@ impl WordPlan {
         // The present kernel splits raw zeta/u/w at one exponent. Host contacts
         // now split in (zeta/h,u/(hG),w/G); until those exact decoders are joined
         // on the card, admit only the domain where the two meshes coincide.
-        if field.contacts().iter().zip(&conductances).any(|(contact,g)|
-            contact.width() != 0 && (!step.is_one() || !g.is_one())) {
-            return Err(refused("the device contact codec does not yet transport the host wave-coordinate meshes"));
+        if field
+            .contacts()
+            .iter()
+            .zip(&conductances)
+            .any(|(contact, g)| contact.width() != 0 && (!step.is_one() || !g.is_one()))
+        {
+            return Err(refused(
+                "the device contact codec does not yet transport the host wave-coordinate meshes",
+            ));
         }
         let mut plan = vec![0i64; WP_HEADER];
         let mut operands: Vec<i64> = Vec::new();
@@ -1254,19 +1264,54 @@ macro_rules! arguments {
     };
 }
 
-impl<'c> ResidentWord<'c> {
-    /// **Run a word's forward on the card** (module header): its plan and operands written, its
-    /// charts gathered from the store's workspace, the pair ports' weights read against the moment,
-    /// one launch of the word, and one read of its record.
-    pub(crate) fn forward(
+/// One complete Word staged without a host numerical read. Its borrowed source and
+/// store cannot change or disappear before its queued execution is acknowledged.
+pub(crate) struct PreparedWord<'w, 'c> {
+    card: &'c Card,
+    plan: WordPlan,
+    layout: WordLayout,
+    plan_words: CardBuffer<'c, i64>,
+    operands: CardBuffer<'c, i64>,
+    buffer: CardBuffer<'c, u8>,
+    offsets: CardBuffer<'c, u64>,
+    publication: Rc<Publication<'c>>,
+    moment: &'w MomentSnapshot<'c>,
+    _store: &'w ChartStore<'c>,
+    weights: CardBuffer<'c, i128>,
+    weight_status: CardBuffer<'c, u32>,
+    launches: Launches,
+    octets: usize,
+}
+
+/// Complete independent Words sharing one Card. Each Word owns disjoint mutable
+/// buffers and reads immutable publication/source/chart operands. No native
+/// constitution or publication is changed by this numerical execution.
+pub(crate) struct PreparedWords<'w, 'c> {
+    words: Vec<PreparedWord<'w, 'c>>,
+    regions: CardBuffer<'c, [u64; 7]>,
+    layout: Layout,
+}
+
+/// An ordered device passage awaiting its one host-facing acknowledgement.
+/// Consuming this owner prevents retrying an uncertain launch as its predecessor.
+pub(crate) struct EnqueuedWords<'w, 'c> {
+    words: Vec<PreparedWord<'w, 'c>>,
+    _regions: CardBuffer<'c, [u64; 7]>,
+}
+
+impl<'w, 'c> PreparedWord<'w, 'c> {
+    pub(crate) fn new(
         card: &'c Card,
         plan: WordPlan,
         publication: Rc<Publication<'c>>,
-        moment: &MomentSnapshot<'c>,
-        store: &ChartStore<'c>,
+        moment: &'w MomentSnapshot<'c>,
+        store: &'w ChartStore<'c>,
         refined: &Refined,
         carried: Option<&CardBuffer<'c, u8>>,
-    ) -> Result<(Self, Launches), HnnError> {
+    ) -> Result<Self, HnnError> {
+        card.owns(&publication.words).map_err(device)?;
+        card.owns(store.workspace()).map_err(device)?;
+        moment.admit_card(card).map_err(device)?;
         let launches = Launches::derive(card, &plan)?;
         let layout = WordLayout::new(&plan, plan.contacts.len());
         let plan_words = card.upload(&plan.plan).map_err(device)?;
@@ -1290,7 +1335,7 @@ impl<'c> ResidentWord<'c> {
                 ));
             }
         }
-        let mut octets = 8 * (plan.plan.len() + plan.operands.len() + WL_ENTRIES);
+        let octets = 8 * (plan.plan.len() + plan.operands.len() + WL_ENTRIES);
         // The word's own charts, gathered from the workspace.
         let table: Vec<[u64; 3]> = refined
             .charts
@@ -1306,6 +1351,46 @@ impl<'c> ResidentWord<'c> {
         let weight_status = card
             .alloc::<u32>(plan.pair_weights.max(1))
             .map_err(device)?;
+        Ok(Self {
+            card,
+            plan,
+            layout,
+            plan_words,
+            operands,
+            buffer,
+            offsets,
+            publication,
+            moment,
+            _store: store,
+            weights,
+            weight_status,
+            launches,
+            octets,
+        })
+    }
+
+    fn region(&self) -> [u64; 7] {
+        [
+            self.plan_words.device_ptr(),
+            self.operands.device_ptr(),
+            self.publication.words.device_ptr(),
+            self.moment.first_pointer(),
+            self.weights.device_ptr(),
+            self.buffer.device_ptr(),
+            self.offsets.device_ptr(),
+        ]
+    }
+
+    fn enqueue_pairs(&self) -> Result<(), HnnError> {
+        let Self {
+            card,
+            plan,
+            publication,
+            moment,
+            weights,
+            weight_status,
+            ..
+        } = self;
         for &(s, o, phases, rank, at, nu) in &plan.pairs {
             let pair = &publication.loci.sources[s].pairs[o];
             let entry = card.entry(PAIR_ENTRY).map_err(device)?;
@@ -1335,24 +1420,24 @@ impl<'c> ResidentWord<'c> {
             card.launch(PAIR_ENTRY, &layout, &mut params)
                 .map_err(device)?;
         }
-        let mut plan_ptr = plan_words.device_ptr();
-        let mut operands_ptr = operands.device_ptr();
-        let mut published = publication.words.device_ptr();
-        let mut moment_ptr = moment.first_pointer();
-        let mut weights_ptr = weights.device_ptr();
-        let mut word_ptr = buffer.device_ptr();
-        let mut offsets_ptr = offsets.device_ptr();
-        let mut params = arguments![
-            plan_ptr,
-            operands_ptr,
-            published,
-            moment_ptr,
-            weights_ptr,
-            word_ptr,
-            offsets_ptr
-        ];
-        card.launch(FORWARD_ENTRY, &launches.forward, &mut params)
-            .map_err(device)?;
+        Ok(())
+    }
+
+    fn acknowledge(self) -> Result<(ResidentWord<'c>, Launches), HnnError> {
+        let Self {
+            card,
+            plan,
+            layout,
+            plan_words,
+            operands,
+            buffer,
+            offsets,
+            publication,
+            weight_status,
+            launches,
+            mut octets,
+            ..
+        } = self;
         if plan.pair_weights > 0 {
             let statuses = card.fetch(&weight_status).map_err(device)?;
             if statuses.iter().take(plan.pair_weights).any(|s| *s != 0) {
@@ -1384,7 +1469,7 @@ impl<'c> ResidentWord<'c> {
         };
         let record = decode_forward(&plan, &layout, &octets_read, resonator_octets.as_deref());
         Ok((
-            Self {
+            ResidentWord {
                 card,
                 plan,
                 layout,
@@ -1398,6 +1483,107 @@ impl<'c> ResidentWord<'c> {
             },
             launches,
         ))
+    }
+}
+
+impl<'w, 'c> PreparedWords<'w, 'c> {
+    pub(crate) fn new(mut words: Vec<PreparedWord<'w, 'c>>) -> Result<Self, HnnError> {
+        let card = words
+            .first()
+            .ok_or_else(|| refused("a resident Word region population is nonempty"))?
+            .card;
+        if words.iter().any(|word| !core::ptr::eq(word.card, card)) {
+            return Err(device(DeviceError::ForeignBuffer));
+        }
+        let count = u32::try_from(words.len())
+            .map_err(|_| refused("the Word region count fits its device wire"))?;
+        let rows = words
+            .iter()
+            .map(|word| word.plan.widest())
+            .max()
+            .expect("nonempty above");
+        let mut layout = word_layout(
+            card.census(),
+            &card.entry(FORWARD_ENTRY).map_err(device)?,
+            rows,
+        )
+        .map_err(device)?;
+        if count > card.census().max_grid.x {
+            return Err(refused("the complete Word regions fit the device grid"));
+        }
+        layout.grid = crate::cuda::Dim3::x(count);
+        layout.realization = crate::hnn::card::Realization::IndependentWords {
+            words: u64::from(count),
+            threads: layout.block.x,
+            rows_per_thread: u32::try_from(rows)
+                .map_err(|_| HnnError::CountOverflow)?
+                .div_ceil(layout.block.x),
+        };
+        // Seven pointers are the kernel's declared region ports, never numeric state.
+        let descriptors = words.iter().map(PreparedWord::region).collect::<Vec<_>>();
+        let regions = card.upload(&descriptors).map_err(device)?;
+        for word in &mut words {
+            word.octets = word
+                .octets
+                .checked_add(core::mem::size_of::<[u64; 7]>())
+                .ok_or(HnnError::CountOverflow)?;
+            word.launches.forward = layout;
+        }
+        Ok(Self {
+            words,
+            regions,
+            layout,
+        })
+    }
+
+    pub(crate) fn launch(self) -> Result<EnqueuedWords<'w, 'c>, HnnError> {
+        let Self {
+            words,
+            regions,
+            layout,
+        } = self;
+        let card = words[0].card;
+        for word in &words {
+            word.enqueue_pairs()?;
+        }
+        let mut region_ptr = regions.device_ptr();
+        let mut count = words.len() as u32; // checked at construction
+        let mut params = arguments![region_ptr, count];
+        card.launch(FORWARD_ENTRY, &layout, &mut params)
+            .map_err(device)?;
+        Ok(EnqueuedWords {
+            words,
+            _regions: regions,
+        })
+    }
+}
+
+impl<'c> EnqueuedWords<'_, 'c> {
+    pub(crate) fn acknowledge(self) -> Result<Vec<(ResidentWord<'c>, Launches)>, HnnError> {
+        // No partial host result escapes if any Word's numerical acknowledgement fails.
+        self.words
+            .into_iter()
+            .map(PreparedWord::acknowledge)
+            .collect()
+    }
+}
+
+impl<'c> ResidentWord<'c> {
+    /// **Run a word's forward on the card** (module header): its plan and operands written, its
+    /// charts gathered from the store's workspace, the pair ports' weights read against the moment,
+    /// one launch of the word, and one read of its record.
+    pub(crate) fn forward(
+        card: &'c Card,
+        plan: WordPlan,
+        publication: Rc<Publication<'c>>,
+        moment: &MomentSnapshot<'c>,
+        store: &ChartStore<'c>,
+        refined: &Refined,
+        carried: Option<&CardBuffer<'c, u8>>,
+    ) -> Result<(Self, Launches), HnnError> {
+        let staged = PreparedWord::new(card, plan, publication, moment, store, refined, carried)?;
+        let mut words = PreparedWords::new(vec![staged])?.launch()?.acknowledge()?;
+        Ok(words.remove(0))
     }
 
     /// [definition; the reception carry §2.1, §2.4] **The word's last crossing, kept on the

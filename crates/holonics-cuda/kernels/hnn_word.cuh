@@ -576,10 +576,20 @@ extern "C" __global__ void hnn_pair_weights(
 #define STAGE_RESONATOR 10
 
 extern "C" __global__ void hnn_word_forward(
-    const long long *plan, const int64_t *operands, const int64_t *published,
-    const unsigned long long *moment, const wide *pair_weights,
-    unsigned char *word, const unsigned long long *layout
+    const unsigned long long *regions, uint32_t region_count
 ) {
+    // One full independent Word per block. The seven immutable pointer ports
+    // address disjoint mutable Word/status buffers; ticks/stages stay ordered
+    // inside their own block, with no inter-Word barrier or host tick dispatch.
+    if (blockIdx.x >= region_count) return;
+    const unsigned long long *region = regions + 7ull * blockIdx.x;
+    const long long *plan = (const long long *)region[0];
+    const int64_t *operands = (const int64_t *)region[1];
+    const int64_t *published = (const int64_t *)region[2];
+    const unsigned long long *moment = (const unsigned long long *)region[3];
+    const wide *pair_weights = (const wide *)region[4];
+    unsigned char *word = (unsigned char *)region[5];
+    const unsigned long long *layout = (const unsigned long long *)region[6];
     __shared__ uint32_t bits;
     __shared__ unsigned long long first;
     const uint32_t t = threadIdx.x, T = blockDim.x;

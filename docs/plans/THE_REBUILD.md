@@ -122,6 +122,15 @@ must consume the same actual codec, observer and canonical publication before th
 that grade. Later live packet and GPU source is outside this seal, and useful unfamiliar
 output or reduced later work still requires its own measured product read.
 
+The existing h=G=1 lattice resident Word now has a separately accepted independent
+complete-region path: prepare all members, enqueue one block per Word on one Card,
+then acknowledge the whole cohort without a partial host result on a refused member.
+Its frozen412-input ACKv2 controls/Gate bind base14e and five CUDA overrides; canonical
+receiving-only World source is a separate acceptance, not a joined runtime read.
+The physical section must still consume actual rational source/recording/primal/J/E
+codecs and publication. The independent component neither relaxes those domains nor
+measures achieved overlap, occupancy or performance. Later source drafts are excluded.
+
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,
 release and persistence progress. They are coordination points, with no completion-time promise.

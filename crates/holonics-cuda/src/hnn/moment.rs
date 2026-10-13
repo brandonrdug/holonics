@@ -534,6 +534,12 @@ pub struct MomentSnapshot<'c> {
 }
 
 impl MomentSnapshot<'_> {
+    /// Admit both immutable operand populations to the executing Card's context.
+    pub(crate) fn admit_card(&self, card: &Card) -> Result<(), DeviceError> {
+        card.owns(&self.first)?;
+        card.owns(&self.paired)
+    }
+
     /// The cells the frozen counts count.
     pub fn cells(&self) -> u64 {
         self.cells

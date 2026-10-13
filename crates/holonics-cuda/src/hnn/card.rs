@@ -174,6 +174,13 @@ pub enum Realization {
     /// divide each stage's rows (`row ≡ t mod threads`), each looping over at most
     /// `rows_per_thread` rows of the widest stage; the stages are ordered by the block's barriers.
     WordPerBlock { threads: u32, rows_per_thread: u32 },
+    /// One complete independent Word per block, each with disjoint mutable
+    /// state/status and shared immutable operands in the same Card context.
+    IndependentWords {
+        words: u64,
+        threads: u32,
+        rows_per_thread: u32,
+    },
     /// Each block is one copy of `copies`; its `threads` stride the copy's words.
     CopyPerBlock { copies: u64, threads: u32 },
     /// Each block is one entry `(i, j)` of a normal law's map update (campaign 2,

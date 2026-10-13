@@ -17,6 +17,19 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October13 independent resident lattice-Word regions.** Prepared/enqueued/acknowledged
+owners now let complete independent Words share one Card with disjoint mutable
+buffers and borrowed immutable operands. One Word occupies one block; actual full
+records and native receiving anchors/end states match singleton execution. An injected
+second-member device-status refusal after complete execution prevents every cohort
+host result. Frozen ACKv2 three native controls and required Gate/all77 docs pass on
+412 inputs based on14e plus five CUDA overrides, with unchanged forward numerical
+body. Independent architecture review accepts that h=G=1 lattice component.
+Acknowledgement remains synchronous; physical middle-stage/runtime failure, recorded
+rational support, physical-section and coupled World/J, performance/occupancy and a
+combined newer-host grade remain unestablished. See [the record](research/records/2026-10-13_THE_RESIDENT_PHYSICAL_WORD_KEEPS_ITS_CURRENT_ACROSS_CERTIFIED_PARALLEL_REGIONS.md).
+
+
 **October13 recorded pressure with a participating World, receiving-only.** Distinct loaded
 recording and nonloaded World ports now share the actual source-bound native pressure/free
 passage. Raw Robin work and signed source-wave codec defect stay separate; the contemporary

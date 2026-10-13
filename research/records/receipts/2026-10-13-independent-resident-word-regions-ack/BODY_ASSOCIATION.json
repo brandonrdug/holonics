@@ -1,0 +1,6 @@
+{
+  "base": "14e582b2770cba924b8d362665cc49eda8d1b670",
+  "forward_numeric_body_unchanged": true,
+  "body_sha256": "af278a6e2e2af4c0071018cf1dcbe50933add0832fb50cfc926f02ca6cbc7085",
+  "scope": "from forward shared status declarations through unchanged forward arithmetic/barriers/record writes and reverse-entry boundary; pointer-binding header differs"
+}
