@@ -17,6 +17,21 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October 13 Pacific prepared coupled return.** The exclusive prepared probe now reuses
+the existing native closed coupled recurrence with one correlated fibre through waves,
+features/logits and raw faces. Exact-unsplit quadratic source and midpoint/linear key
+charts bound this relation; numeric reuse confers no observation/publication authority.
+Independent acceptance binds four Rust paths over443750b2,37 indexed payloads and the
+1214-file inventory (not a compile count). V2 World17+foreign-opening1 and fresh final
+Gate/77docs pass; V3 changes only the ignored cost workload/comment. The finite serial
+unoptimized CPU complete setup+three Ask read costs311663748ns versus17755648876ns,
+with its exact series/units/carry and separately cache-qualified Cargo costs in
+[the record](research/records/2026-10-14_THE_PREPARED_PROBE_REUSES_ITS_COUPLED_RETURN_WITH_ONE_FIBRE.md).
+Teardown/post-read assertions/final receipts are outside that timer. No general speed,
+GPU/default/useful, active World derivative/material-return or #62 theorem grade follows.
+Prior failure/forecast/launch receipts and active World/cohort/recorded source are preserved.
+
+
 **October 13 Pacific recorded receiving peers.** A distinct recorded identity capability
 now consumes each own actual pressure, Word, recording end and native pump frame at a
 common crossing. Arrived successor reread selects its actual source BEFORE its paired

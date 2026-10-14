@@ -1,0 +1,31 @@
+{
+  "base": "443750b2c189f2845faeea3d3f52fb3a278a8b9e",
+  "source": "<workspace>/.local/coupled-probe-01a13886/v2/source",
+  "source_manifest_sha256": "127b5c880d47f78748dfecb553b499e91c6ade87211f87b9b188e9b382771121",
+  "target": "<workspace>/.local/coupled-probe-01a13886/v2/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "projection": "Exact checked V2 source/isolated target reused; corrected World17+foreign1 complete131293881059ns peak2472156KiB. RequiredGate prior neighboring frozen source29837271009ns with checked target; new workspacealltarget/lints/77docs measured guard loop projected30s..180s, fixed180s/CPU2/8GiB. Same accepted Rust source, no native/GPU/purchase or increased limits.",
+  "commands": [
+    [
+      "bash",
+      "tools/gate.sh"
+    ]
+  ],
+  "exit": 0,
+  "units": [
+    {
+      "command": [
+        "bash",
+        "tools/gate.sh"
+      ],
+      "exit": 0,
+      "elapsed_ns": 106653328660
+    }
+  ],
+  "elapsed_ns": 106696409386,
+  "peak_child_rss_KiB": 1916964,
+  "source_unchanged": true,
+  "log_sha256": "28b583e6731de9096be858a3771880f9a76b176004146237d4274a03afc40a23"
+}

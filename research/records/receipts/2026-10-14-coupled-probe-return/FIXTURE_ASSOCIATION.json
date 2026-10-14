@@ -1,0 +1,10 @@
+{
+  "path": "research/records/receipts/source-observer-20261007/affine-witness.tsv",
+  "base": "443750b2c189f2845faeea3d3f52fb3a278a8b9e",
+  "git_sha256": "f4e0e4af6303a5d9fdc361fc8309194bc3387afbd20aa8fb434e7f668c4059ea",
+  "snapshots": {
+    "v1": "f4e0e4af6303a5d9fdc361fc8309194bc3387afbd20aa8fb434e7f668c4059ea",
+    "v2": "f4e0e4af6303a5d9fdc361fc8309194bc3387afbd20aa8fb434e7f668c4059ea",
+    "final-v3": "f4e0e4af6303a5d9fdc361fc8309194bc3387afbd20aa8fb434e7f668c4059ea"
+  }
+}

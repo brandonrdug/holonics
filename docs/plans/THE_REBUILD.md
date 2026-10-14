@@ -199,6 +199,17 @@ prepare before either material commit. World/generating and nonidentity peers, p
 joint finite decrease/power neutrality/#62 and useful output require their own consuming
 laws. Active World/cohort/probe and current-tree correctness receive no inherited grade.
 
+The prepared coupled return now reuses one native affine relation per bound probe,
+keeping the same correlated fibre through every numeric carrier before grain reading.
+Independent four-path acceptance at original443750b2 binds World17+foreign-opening1,
+fresh final Gate/77docs and [37 indexed artifacts](../../research/records/receipts/2026-10-14-coupled-probe-return/README.md).
+Complete setup plus three Ask reads is lower in the matched finite unoptimized CPU
+measurement; teardown/final assertions are excluded and Cargo/build costs remain separately
+cache-qualified. This is no general host/device speed ordering, performance default,
+active World derivative/material return, useful output or affine-tick/#62 theorem grade.
+Preserve the actual V1 feedback failure and forecast/launch corrections. Existing recorded
+peers/station/co-writing and active World/cohort work retain their own source scopes.
+
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,
 release and persistence progress. They are coordination points, with no completion-time promise.

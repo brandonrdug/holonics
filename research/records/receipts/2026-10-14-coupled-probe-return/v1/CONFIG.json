@@ -1,0 +1,36 @@
+{
+  "base": "443750b2c189f2845faeea3d3f52fb3a278a8b9e",
+  "source": "<workspace>/.local/coupled-probe-01a13886/v1/source",
+  "source_manifest_sha256": "406bf025b1119942db967ab53202ce0f6ff0418896821a72cabd9c4c29ce34c5",
+  "target": "<workspace>/.local/coupled-probe-01a13886/v1/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "projection": "First unmeasured bounded CPU correctness loop: two new every-carrier/fresh-clock controls, fifteen existing World-model laws and one foreign-opening native unit;120s..180s complete build+checks,8GiB job from unmeasured compiler/native peak. No GPU. Deadline180s fixed once; incompleteness changes workload/law, never cap.",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "world_model",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "equal_valued_foreign_openings_are_refused_before_coupled_setup",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ]
+}

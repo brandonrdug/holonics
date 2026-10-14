@@ -22,6 +22,9 @@ use holonics::hnn::physical::action::{
     WaveJointStep, WorldModel,
     WorldConsequenceReturn,
 };
+
+// Coupled return-map controls below deliberately use this existing World fixture and reference
+// prospect. They establish representation/continuation, not useful output or key truth membership.
 use holonics::hnn::ratio::Face;
 use holonics::hnn::ring::ResonatorMaterial;
 use holonics::hnn::word::action::{PortPreparation, ProspectiveControl};
@@ -47,6 +50,10 @@ use num_traits::{One, Zero};
 const N: usize = 4;
 
 fn fixture() -> (Field, Constitution, Encoded) {
+    fixture_at_contact_admittance(integer(2))
+}
+
+fn fixture_at_contact_admittance(contact_admittance: Rat) -> (Field, Constitution, Encoded) {
     let ring = |source| RingDeclaration {
         period: 2,
         screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
@@ -65,7 +72,7 @@ fn fixture() -> (Field, Constitution, Encoded) {
                 from: 0,
                 to: 1,
                 channel: vec![(0, 0), (1, 1)],
-                admittance: integer(2),
+                admittance: contact_admittance,
                 exponent: integer(0),
             }],
             loops: vec![],
@@ -2084,4 +2091,174 @@ fn retained_world_history_fixes_the_next_reading_that_its_state_only_control_lea
             .unwrap(),
         receiver.resident().carried().unwrap().ticks
     );
+}
+
+fn cached_probe_keys(field: &Field) -> Vec<ModelKey> {
+    [true, false].into_iter().enumerate().map(|(which, connected)| {
+        let mut offset = vec![Rat::zero(); N];
+        offset[0] = integer(which as i64);
+        key(field, medium(&unit_storage(), source_input(connected)))
+            .with_face(ReceiverFace::new(
+                ExactRatMatrix::zero(N, N).unwrap(), ExactRatMatrix::zero(N, N).unwrap(),
+                offset, vec![Rat::zero(); N],
+            ).unwrap(), N).unwrap()
+    }).collect()
+}
+
+/// Every kept carrier equals the old closed-loop prospect, including its correlated fibre.
+/// Here Y_source=2 and Y_contact=1, so the native self return is (2-1)/(2+1)=1/3.
+/// The two laws' FIRST returned wave changes the SECOND emitted wave: a declared incident-word
+/// response would fail this check. Later controls and decision reads must do no native work.
+#[test]
+fn a_prepared_coupled_return_matches_every_reference_carrier_and_reuses_its_setup() {
+    use holonics::receiver::release::ReleaseReturn;
+    let (field, theta, source) = fixture_at_contact_admittance(integer(1));
+    let mut read = receiver(&field, theta);
+    read.bind_world(world(&field, source.part(0..0).unwrap(),
+        medium(&unit_storage(), source_input(true)))).unwrap();
+    read.bind_world_model(WorldModel::found(cached_probe_keys(&field), 0).unwrap()).unwrap();
+    let preparation = PortPreparation::new(&field, 0,
+        from_columns(N, &[vec![Rat::one(), Rat::zero(), Rat::zero(), Rat::zero()]])).unwrap();
+    let before_model = read.world_model().unwrap().clone();
+    let before_world = read.participating_world().unwrap().state().clone();
+    let before_theta = read.constitution().clone();
+    let before_current = read.current().clone();
+    let probe = read.prepare_probe(&source, &field.receivers()[0], &preparation, &[false,true]).unwrap();
+    assert!(probe.world_probe_setup().unwrap().is_none());
+    let supply = [integer(-1), integer(1)].iter().map(|u|
+        probe.feature().preparation_work(&[u.clone()]).unwrap()).max().unwrap();
+    let admitted = AdmittedWaves::declare(probe.feature(), 0, supply, 16).unwrap();
+    assert!(admitted.len() >= 3);
+    assert!(probe.world_key_image(&admitted,2,&admitted.controls()[0]).is_err());
+    assert!(probe.world_key_image(&admitted,0,&[integer(100)]).is_err());
+    assert!(probe.world_key_image(&admitted,0,&[]).is_err());
+    assert!(probe.world_probe_setup().unwrap().is_none());
+    let baseline = probe.feature().baseline().to_vec();
+    let response = probe.feature().response().clone();
+    let images = admitted.controls().iter().map(|u| (u.clone(), (0..2).map(|k|
+        probe.world_key_image(&admitted,k,u).unwrap()).collect::<Vec<_>>())).collect::<Vec<_>>();
+    let setup = probe.world_probe_setup().unwrap().unwrap();
+    let ticks = probe.receiving_phases().junction_steps();
+    assert_eq!(setup.keys,vec![0,1]);
+    assert_eq!(setup.chart_constructions,2*ticks);
+    assert_eq!(setup.native_passages, before_model.states().iter().map(|state| {
+        let KeyState::Live(fibre) = state else { panic!("live keys"); };
+        1 + preparation.controls() + fibre.directions.len() + 1
+    }).sum::<usize>());
+    assert!(setup.coefficient_values > 0 && setup.coefficient_bits > 0);
+    let decision = probe.ask_world_keys(&admitted).unwrap();
+    assert!(matches!(decision.release,ReleaseReturn::Ask { .. }));
+    assert_eq!(decision.control,Some(admitted.controls()[0].clone()));
+    for (outcome,(_,keys)) in decision.outcomes.iter().zip(&images) {
+        assert_eq!(outcome.classes,vec![1,1]);
+        for (key,image) in keys.iter().enumerate() {
+            let raw = &image.faces[0].1;
+            assert_eq!(outcome.keys[key],(key,Face::of_read(
+                &ReceivingRead::of_logits(raw.clone(),probe.receiving_phases().grain()),
+                probe.receiving_phases().grain()).unwrap().observation()));
+        }
+    }
+    assert_eq!(probe.ask_world_keys(&admitted).unwrap().outcomes,decision.outcomes);
+    assert_eq!(probe.world_probe_setup().unwrap().unwrap(),setup);
+    assert!(probe.world_key_image(&admitted,0,&[integer(100)]).is_err());
+    assert!(probe.world_key_image(&admitted,0,&[]).is_err());
+    assert_eq!(probe.world_probe_setup().unwrap().unwrap(),setup);
+    drop(probe);
+    let mut feedback = false;
+    for (u,images) in images {
+        let mut requested = baseline.clone();
+        requested[1] = plus(&requested[1],&response.apply(&u).unwrap());
+        let action = prepare(&mut read,&field,&source,&preparation,&requested);
+        assert_eq!(action.prospective().unique_control(),Some(u.as_slice()));
+        let references = action.world_prospect().unwrap();
+        for (key,image) in images.iter().enumerate() {
+            let reference = references[key].as_ref().unwrap();
+            assert!(reference.point.word.closes());
+            assert_eq!(image.tick,reference.tick);
+            assert_eq!(image.waves,reference.point.waves);
+            assert_eq!(image.features,reference.point.features);
+            assert_eq!(image.faces,reference.faces);
+            assert_eq!(image.directions,reference.directions);
+        }
+        let (connected,disconnected) = (&images[0].waves,&images[1].waves);
+        if connected.len() >= 2 && connected[0].1 != disconnected[0].1
+            && connected[1].0 != disconnected[1].0 { feedback = true; }
+    }
+    assert!(feedback,"the first Robin return changes the next native emission");
+    assert_eq!(read.world_model().unwrap(),&before_model);
+    assert_eq!(read.participating_world().unwrap().state(),&before_world);
+    assert_eq!(read.constitution(),&before_theta);
+    assert_eq!(read.current(),&before_current);
+}
+
+#[test]
+fn a_fresh_coupled_return_reads_only_the_survivors_at_the_actual_new_clock() {
+    let (field,theta,source) = fixture();
+    let keys = cached_probe_keys(&field);
+    let actual = keys[0].face().unwrap().face().clone();
+    let mut read = receiver(&field,theta);
+    read.bind_world(world_with_face(&field,source.part(0..0).unwrap(),
+        medium(&unit_storage(),source_input(true)),actual)).unwrap();
+    read.bind_world_model(WorldModel::found(keys,0).unwrap().with_face_observations()).unwrap();
+    let preparation = PortPreparation::new(&field,0,ExactRatMatrix::shaped(N,0,vec![vec![];N]).unwrap()).unwrap();
+    let probe = read.prepare_probe(&source,&field.receivers()[0],&preparation,&[false,true]).unwrap();
+    let admitted = AdmittedWaves::declare(probe.feature(),0,probe.feature().preparation_work(&[]).unwrap(),1).unwrap();
+    probe.ask_world_keys(&admitted).unwrap();
+    let old = probe.world_probe_setup().unwrap().unwrap();
+    let reception = probe.encounter(&admitted,&[]).unwrap();
+    let ActionCommunication::Received(reception) = reception.reception else { panic!("actual passage"); };
+    assert!(reception.closes());
+    assert!(matches!(read.world_model().unwrap().states()[0],KeyState::Live(_)));
+    assert!(!matches!(read.world_model().unwrap().states()[1],KeyState::Live(_)));
+    let tick = read.world_model().unwrap().tick();
+    assert!(tick > old.tick);
+    let probe = read.prepare_probe(&source,&field.receivers()[0],&preparation,&[false,true]).unwrap();
+    assert!(probe.world_probe_setup().unwrap().is_none());
+    let admitted = AdmittedWaves::declare(probe.feature(),0,probe.feature().preparation_work(&[]).unwrap(),1).unwrap();
+    let decision = probe.ask_world_keys(&admitted).unwrap();
+    assert!(matches!(decision.release,holonics::receiver::release::ReleaseReturn::Hold));
+    let new = probe.world_probe_setup().unwrap().unwrap();
+    assert_eq!(new.tick,tick);
+    assert_eq!(new.keys,vec![0]);
+    assert_eq!(new.chart_constructions,probe.receiving_phases().junction_steps());
+}
+
+/// Same complete setup and two further Ask reads for old and compiled return owners. The
+/// harness freezes both exact sources and isolated targets; no fixture or future is selected by
+/// the timing. This is a bounded apparatus measurement, not a correctness gate or default policy.
+#[test]
+#[ignore = "exclusive complete prepared-key cost measurement"]
+fn measure_prepared_world_key_return_complete_cost() {
+    use std::time::Instant;
+    let started = Instant::now();
+    let (field,theta,source) = fixture_at_contact_admittance(integer(1));
+    let mut read = receiver(&field,theta);
+    read.bind_world(world(&field,source.part(0..0).unwrap(),
+        medium(&unit_storage(),source_input(true)))).unwrap();
+    read.bind_world_model(WorldModel::found(cached_probe_keys(&field),0).unwrap()).unwrap();
+    let preparation = PortPreparation::new(&field,0,
+        from_columns(N,&[vec![Rat::one(),Rat::zero(),Rat::zero(),Rat::zero()]])).unwrap();
+    let model_before = read.world_model().unwrap().clone();
+    let world_before = read.participating_world().unwrap().state().clone();
+    let probe = read.prepare_probe(&source,&field.receivers()[0],&preparation,&[false,true]).unwrap();
+    let prepared_ns = started.elapsed().as_nanos();
+    let supply = [integer(-1),integer(1)].iter().map(|u|
+        probe.feature().preparation_work(&[u.clone()]).unwrap()).max().unwrap();
+    let admitted = AdmittedWaves::declare(probe.feature(),0,supply,16).unwrap();
+    let admitted_ns = started.elapsed().as_nanos();
+    let first = probe.ask_world_keys(&admitted).unwrap();
+    let setup_ns = started.elapsed().as_nanos();
+    for read_index in 0..2 {
+        let read_started = Instant::now();
+        let next = probe.ask_world_keys(&admitted).unwrap();
+        assert_eq!(next.outcomes,first.outcomes);assert_eq!(next.control,first.control);
+        println!("probe_cost_read index={read_index} elapsed_ns={}",read_started.elapsed().as_nanos());
+    }
+    let total_ns = started.elapsed().as_nanos();
+    println!("probe_cost_complete prepared_ns={prepared_ns} admitted_ns={admitted_ns} setup_ns={setup_ns} total_ns={total_ns} controls={} read_count=3 setup={:?}",
+        admitted.len(),probe.world_probe_setup().unwrap());
+    println!("probe_cost_decision control={:?} outcomes={:?}",first.control,first.outcomes);
+    drop(probe);
+    assert_eq!(read.world_model().unwrap(),&model_before);
+    assert_eq!(read.participating_world().unwrap().state(),&world_before);
 }

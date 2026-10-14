@@ -140,6 +140,10 @@
 //! receiving phase family at the native feature; learning through the model; and the World/Robin and
 //! all-material first and second variation.
 
+mod probe;
+pub use probe::{CoupledProbeImage, CoupledProbeSetup};
+pub(super) use probe::ProbeReturns;
+
 use crate::hnn::HnnError;
 use crate::hnn::physical::action::WaveJointStep;
 use crate::hnn::ratio::{Face, FaceObservation};

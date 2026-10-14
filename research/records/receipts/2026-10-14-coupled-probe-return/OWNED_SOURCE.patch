@@ -1,0 +1,787 @@
+--- a/crates/holonics/src/hnn/physical/action.rs
++++ b/crates/holonics/src/hnn/physical/action.rs
+@@ -86,7 +86,7 @@
+ mod world;
+ pub use cycle::CycleReading;
+ pub use model::{
+-    CoupledChange, CoupledProspect, HeldReason, KeyFace, KeyState, ModelCharts, ModelKey,
++    CoupledChange, CoupledProbeImage, CoupledProbeSetup, CoupledProspect, HeldReason, KeyFace, KeyState, ModelCharts, ModelKey,
+     ReturnImage, StateFibre, WorldModel,
+ };
+ pub use recorded::{
+@@ -623,6 +623,7 @@
+             owner: self,
+             word,
+             feature,
++            world_returns: std::sync::Mutex::new(None),
+             section,
+             source_length: source.len(),
+             receiver_index,
+@@ -2540,6 +2541,9 @@
+     owner: &'r mut PhysicalReceiver<'f>,
+     word: Word<'f>,
+     feature: ProspectiveFeature,
++    // The exclusive prepared borrow fixes the complete source/material/clock and World family.
++    // One lock also prevents concurrent numeric readers from compiling the same opening twice.
++    world_returns: std::sync::Mutex<Option<model::ProbeReturns>>,
+     section: DamagedSection,
+     source_length: usize,
+     receiver_index: usize,
+@@ -2614,6 +2618,62 @@
+         self.owner.constitution()
+     }
+ 
++    fn coupled_returns(
++        &self,
++    ) -> Result<std::sync::MutexGuard<'_, Option<model::ProbeReturns>>, HnnError> {
++        let mut held = self.world_returns.lock().map_err(|_| HnnError::Unadmitted {
++            reason: "the prepared coupled return's setup lock is available",
++        })?;
++        if held.is_none() {
++            let model = self.owner.world_model().ok_or(HnnError::Unadmitted {
++                reason: "a World-key probe consumes the bound current World model",
++            })?;
++            *held = Some(model::ProbeReturns::build(model, &self.word, &self.feature)?);
++        }
++        Ok(held)
++    }
++
++    /// Read the predicted linear carriers of a live key at one admitted source control.
++    /// Setup uses this borrow's full unrun native opening and current World family once. Further
++    /// controls read `Y0 + A u + D h`, with one correlated `h` throughout. This numerical image
++    /// carries no actual observation, work balance, end carry or execution/publication authority.
++    pub fn world_key_image(
++        &self,
++        admitted: &AdmittedWaves,
++        key: usize,
++        control: &[Rat],
++    ) -> Result<CoupledProbeImage, HnnError> {
++        if !admitted.declared_for(&self.feature) {
++            return Err(foreign_declaration());
++        }
++        if control.len() != self.feature.preparation().controls() {
++            return Err(HnnError::Shape {
++                what: "the coupled return's source controls",
++                expected: self.feature.preparation().controls(), found: control.len(),
++            });
++        }
++        if !admitted.contains(control) {
++            return Err(HnnError::Unadmitted {
++                reason: "the control is not a member of its admitted wave declaration",
++            });
++        }
++        if self.owner.world_model().is_some_and(|model|
++            !matches!(model.states().get(key), Some(KeyState::Live(_)))) {
++            return Err(HnnError::Unadmitted {
++                reason: "a coupled probe image names a current compatible key of its prepared family",
++            });
++        }
++        self.coupled_returns()?.as_ref().expect("setup succeeded").image(key, control)
++    }
++
++    /// Work already performed by this probe's coupled setup. Reading this receipt does not
++    /// construct an operator or run a passage. Coefficient bits do not measure process memory.
++    pub fn world_probe_setup(&self) -> Result<Option<CoupledProbeSetup>, HnnError> {
++        Ok(self.world_returns.lock().map_err(|_| HnnError::Unadmitted {
++            reason: "the prepared coupled return's setup lock is available",
++        })?.as_ref().map(|returns| returns.setup().clone()))
++    }
++
+     /// Choose a probe by the continuing coupled consequences of the uniformly counted LIVE key
+     /// family. At every admitted control the native source interacts with each key through the
+     /// existing exact unsplit prospect. The whole retained fibre must predict one grain observation
+@@ -2645,17 +2705,15 @@
+         }
+         let station = self.feature.station();
+         let mut outcomes: Vec<WorldProbeOutcome> = Vec::new();
++        if admitted.is_empty() {
++            return world_probe_decision(outcomes, station, live.len());
++        }
++        let held = self.coupled_returns()?;
++        let returns = held.as_ref().expect("setup succeeded");
+         for control in admitted.controls() {
+-            let word = self.feature.controlled_word(&self.word, control)?;
+             let mut keys = Vec::new();
+             for &key in &live {
+-                let prospect = model.coupled_prospect(
+-                    key,
+-                    &word,
+-                    self.feature.preparation().ring(),
+-                    self.feature.phases(),
+-                    self.feature.compared(),
+-                )?;
++                let prospect = returns.image(key, control)?;
+                 let raw = prospect.faces.iter().find(|(at, _)| *at == station).ok_or(
+                     HnnError::Unadmitted {
+                         reason: "every live key declares the compared World face of the probe",
+@@ -3010,6 +3068,7 @@
+             owner,
+             word,
+             feature,
++            world_returns: _,
+             section,
+             source_length,
+             receiver_index,
+--- a/crates/holonics/src/hnn/physical/action/model.rs
++++ b/crates/holonics/src/hnn/physical/action/model.rs
+@@ -140,6 +140,10 @@
+ //! receiving phase family at the native feature; learning through the model; and the World/Robin and
+ //! all-material first and second variation.
+ 
++mod probe;
++pub use probe::{CoupledProbeImage, CoupledProbeSetup};
++pub(super) use probe::ProbeReturns;
++
+ use crate::hnn::HnnError;
+ use crate::hnn::physical::action::WaveJointStep;
+ use crate::hnn::ratio::{Face, FaceObservation};
+--- /dev/null
++++ b/crates/holonics/src/hnn/physical/action/model/probe.rs
+@@ -0,0 +1,441 @@
++//! A prepared probe's coupled return on its admitted exact quadratic domain (Refs #73, #62).
++//!
++//! [agent-inferred] The native tick is linear on the unsplit domain admitted by
++//! `ProspectiveFeature::controlled_word` and `ActionProducer::of`. Its source storage opens at
++//! `m + B u`; at each native tick the emitted wave is answered by the key's actual Robin charts:
++//! `b_t = P_t xi_t + Q_t a_t`, `xi_(t+1) = F_t xi_t + G_t a_t`. Therefore waves, native station
++//! features/logits and declared raw faces satisfy `Y(u,h) = Y0 + A u + D h`. Unit columns below
++//! come from THAT coupled native passage, with each tick's charts constructed once and shared.
++//! One `h` moves every carrier together. The joint summed-column read is a guard, not a proof
++//! replacing the native admission law. #62 retains the concrete affine-tick/decoder obligation.
++//!
++//! This is a transient numerical return owned only by the exclusive prepared probe. It retains
++//! no completed Word, end carry or work balance: those are nonlinear readings and stay with
++//! their existing execution owners. Every setup passage passes the existing closed-work guard.
++//! Grain reading and release follow the raw image, without linearizing their quotient. Nothing
++//! depends on a modality's exterior alphabet or supplies a task's answer routine (lessons 2/5).
++
++use super::*;
++use crate::hnn::word::action::ProspectiveFeature;
++
++/// Predicted linear carriers at one admitted control of one prepared key. No execution,
++/// comparison, observation or material authority is carried by this reading.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct CoupledProbeImage {
++    pub tick: u64,
++    pub key: usize,
++    pub waves: Vec<(Vec<Rat>, Vec<Rat>)>,
++    pub features: Vec<(usize, Vec<Rat>, Vec<Rat>)>,
++    pub faces: Vec<(usize, Vec<Rat>)>,
++    /// One coordinate per retained fibre direction, shared by all the carriers above.
++    pub directions: Vec<CoupledChange>,
++}
++
++/// Actual setup work of this prepared borrow, together with its kept rational coefficients.
++/// Process memory and elapsed time are separate apparatus readings, not coefficient bits.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct CoupledProbeSetup {
++    pub tick: u64,
++    pub keys: Vec<usize>,
++    pub chart_constructions: usize,
++    pub native_passages: usize,
++    pub coefficient_values: usize,
++    pub coefficient_bits: u64,
++}
++
++struct KeyReturn {
++    key: usize,
++    origin: Values,
++    controls: Vec<CoupledChange>,
++    directions: Vec<CoupledChange>,
++}
++
++/// Only the linear part of a native prospect; never an affine WordBalance or end carry.
++struct Values {
++    waves: Vec<(Vec<Rat>, Vec<Rat>)>,
++    features: Vec<(usize, Vec<Rat>, Vec<Rat>)>,
++    faces: Vec<(usize, Vec<Rat>)>,
++}
++
++impl Values {
++    fn difference(&self, other: &Self) -> Result<CoupledChange, HnnError> {
++        let zero = self.as_change();
++        // Native setup has one common shape. Check it before subtracting any coordinate.
++        zero.plus(&other.as_change())?;
++        Ok(CoupledChange {
++            waves: self
++                .waves
++                .iter()
++                .zip(&other.waves)
++                .map(|((a, b), (c, d))| (sub(a, c), sub(b, d)))
++                .collect(),
++            features: self
++                .features
++                .iter()
++                .zip(&other.features)
++                .map(|((at, f, l), (_, g, m))| (*at, sub(f, g), sub(l, m)))
++                .collect(),
++            faces: self
++                .faces
++                .iter()
++                .zip(&other.faces)
++                .map(|((at, f), (_, g))| (*at, sub(f, g)))
++                .collect(),
++        })
++    }
++
++    fn as_change(&self) -> CoupledChange {
++        CoupledChange {
++            waves: self.waves.clone(),
++            features: self.features.clone(),
++            faces: self.faces.clone(),
++        }
++    }
++}
++
++impl KeyReturn {
++    fn evaluate(&self, tick: u64, control: &[Rat]) -> Result<CoupledProbeImage, HnnError> {
++        if control.len() != self.controls.len() {
++            return Err(HnnError::Shape {
++                what: "the coupled return's source controls",
++                expected: self.controls.len(),
++                found: control.len(),
++            });
++        }
++        let mut value = self.origin.as_change();
++        for (column, weight) in self.controls.iter().zip(control) {
++            if weight.is_zero() {
++                continue;
++            }
++            let scale = |row: &[Rat]| row.iter().map(|x| x * weight).collect::<Vec<_>>();
++            value = value.plus(&CoupledChange {
++                waves: column
++                    .waves
++                    .iter()
++                    .map(|(a, b)| (scale(a), scale(b)))
++                    .collect(),
++                features: column
++                    .features
++                    .iter()
++                    .map(|(at, f, l)| (*at, scale(f), scale(l)))
++                    .collect(),
++                faces: column.faces.iter().map(|(at, f)| (*at, scale(f))).collect(),
++            })?;
++        }
++        Ok(CoupledProbeImage {
++            tick,
++            key: self.key,
++            waves: value.waves,
++            features: value.features,
++            faces: value.faces,
++            directions: self.directions.clone(),
++        })
++    }
++}
++
++pub(in crate::hnn::physical::action) struct ProbeReturns {
++    keys: Vec<KeyReturn>,
++    setup: CoupledProbeSetup,
++}
++
++impl ProbeReturns {
++    pub(in crate::hnn::physical::action) fn build(
++        model: &WorldModel,
++        word: &Word<'_>,
++        feature: &ProspectiveFeature,
++    ) -> Result<Self, HnnError> {
++        if model
++            .states
++            .iter()
++            .any(|state| matches!(state, KeyState::Held { .. }))
++        {
++            return Err(HnnError::Unadmitted {
++                reason: "a World-key probe has no unresolved held key",
++            });
++        }
++        let live: Vec<usize> = model
++            .states
++            .iter()
++            .enumerate()
++            .filter_map(|(key, state)| matches!(state, KeyState::Live(_)).then_some(key))
++            .collect();
++        if live.is_empty() {
++            return Err(HnnError::Unadmitted {
++                reason: "a World-key probe has at least one current compatible key",
++            });
++        }
++        // Admission and the complete producer/opening equality precede chart construction.
++        let zero = vec![Rat::zero(); feature.preparation().controls()];
++        let baseline = feature.controlled_word(word, &zero)?;
++        for &key in &live {
++            if model.keys[key].face().is_none() {
++                return Err(HnnError::Unadmitted {
++                    reason: "every live key declares the compared World face of the probe",
++                });
++            }
++        }
++        let mut setup = CoupledProbeSetup {
++            tick: model.tick,
++            keys: live.clone(),
++            chart_constructions: 0,
++            native_passages: 0,
++            coefficient_values: 0,
++            coefficient_bits: 0,
++        };
++        let mut keys = Vec::with_capacity(live.len());
++        for key in live {
++            let (law, fibre) = model.live(key)?;
++            let mut charts = Vec::with_capacity(feature.phases().junction_steps());
++            for offset in 0..feature.phases().junction_steps() {
++                let commit = model
++                    .tick
++                    .checked_add(u64::try_from(offset).map_err(|_| HnnError::CountOverflow)?)
++                    .ok_or(HnnError::CountOverflow)?;
++                charts.push(law.charts(commit)?);
++                setup.chart_constructions = setup
++                    .chart_constructions
++                    .checked_add(1)
++                    .ok_or(HnnError::CountOverflow)?;
++            }
++            let mut read = |opening: &Word<'_>, start: &[Rat]| {
++                setup.native_passages = setup
++                    .native_passages
++                    .checked_add(1)
++                    .ok_or(HnnError::CountOverflow)?;
++                passage(law, &charts, start, opening, feature)
++            };
++            let origin = read(&baseline, &fibre.point)?;
++            let mut controls = Vec::with_capacity(zero.len());
++            for coordinate in 0..zero.len() {
++                let mut unit = zero.clone();
++                unit[coordinate] = Rat::one();
++                controls.push(
++                    read(&feature.controlled_word(word, &unit)?, &fibre.point)?
++                        .difference(&origin)?,
++                );
++            }
++            let mut directions = Vec::with_capacity(fibre.directions.len());
++            for direction in &fibre.directions {
++                directions
++                    .push(read(&baseline, &add(&fibre.point, direction))?.difference(&origin)?);
++            }
++            // Joint guard covers source controls and the SAME fibre coordinates, including their
++            // later feedback. Its energy is read by the native owner, never interpolated here.
++            if let Some((first, rest)) = controls
++                .iter()
++                .chain(&directions)
++                .collect::<Vec<_>>()
++                .split_first()
++            {
++                let sum = rest
++                    .iter()
++                    .try_fold((**first).clone(), |sum, next| sum.plus(next))?;
++                let start = fibre
++                    .directions
++                    .iter()
++                    .fold(fibre.point.clone(), |x, d| add(&x, d));
++                let opening = feature.controlled_word(word, &vec![Rat::one(); zero.len()])?;
++                if read(&opening, &start)?.difference(&origin)? != sum {
++                    return Err(HnnError::Unadmitted {
++                        reason: "the coupled return is affine jointly in controls and model state",
++                    });
++                }
++            }
++            let returned = KeyReturn {
++                key,
++                origin,
++                controls,
++                directions,
++            };
++            for column in std::iter::once(returned.origin.as_change())
++                .chain(returned.controls.iter().cloned())
++                .chain(returned.directions.iter().cloned())
++            {
++                for value in column
++                    .waves
++                    .iter()
++                    .flat_map(|(a, b)| a.iter().chain(b))
++                    .chain(
++                        column
++                            .features
++                            .iter()
++                            .flat_map(|(_, f, l)| f.iter().chain(l)),
++                    )
++                    .chain(column.faces.iter().flat_map(|(_, f)| f.iter()))
++                {
++                    setup.coefficient_values = setup
++                        .coefficient_values
++                        .checked_add(1)
++                        .ok_or(HnnError::CountOverflow)?;
++                    setup.coefficient_bits = setup
++                        .coefficient_bits
++                        .checked_add(value_bits(value))
++                        .ok_or(HnnError::CountOverflow)?;
++                }
++            }
++            keys.push(returned);
++        }
++        Ok(Self { keys, setup })
++    }
++
++    pub(in crate::hnn::physical::action) fn setup(&self) -> &CoupledProbeSetup {
++        &self.setup
++    }
++
++    pub(in crate::hnn::physical::action) fn image(
++        &self,
++        key: usize,
++        control: &[Rat],
++    ) -> Result<CoupledProbeImage, HnnError> {
++        self.keys.iter().find(|returned| returned.key == key).ok_or(HnnError::Unadmitted {
++            reason: "a coupled probe image names a current compatible key of its prepared family",
++        })?.evaluate(self.setup.tick,control)
++    }
++}
++
++/// The original native recurrence, sharing already constructed Robin charts at their actual
++/// model commits. Post-step faces are read beside the returned Word, at the same station ranks
++/// as `WorldModel::coupled_at_on`. The native owner checks all work/shape/admission laws.
++fn passage(
++    law: &ModelKey,
++    charts: &[ModelCharts],
++    start: &[Rat],
++    word: &Word<'_>,
++    feature: &ProspectiveFeature,
++) -> Result<Values, HnnError> {
++    let mut state = start.to_vec();
++    let mut faces = Vec::new();
++    if let Some(face) = law.face() {
++        for (station, epoch) in feature.phases().epochs().enumerate() {
++            if feature.compared()[station] && epoch == 0 {
++                faces.push((station, face.read(&state)?));
++            }
++        }
++    }
++    let mut returns = |t: usize, incident: &[Rat]| {
++        let at = charts
++            .get(t.checked_sub(1).ok_or(HnnError::CountOverflow)?)
++            .ok_or(HnnError::CountOverflow)?;
++        let reflected = add(&at.p.apply(&state)?, &at.q.apply(incident)?);
++        state = add(&at.f.apply(&state)?, &at.g.apply(incident)?);
++        if let Some(face) = law.face() {
++            for (station, epoch) in feature.phases().epochs().enumerate() {
++                if feature.compared()[station] && epoch == t {
++                    faces.push((station, face.read(&state)?));
++                }
++            }
++        }
++        Ok(reflected)
++    };
++    let (native, _) = word.prospective_coupled_passage(
++        feature.preparation().ring(),
++        feature.phases(),
++        feature.compared(),
++        &mut returns,
++        &mut |_, _| Ok(()),
++    )?;
++    Ok(Values {
++        waves: native.waves,
++        features: native.features,
++        faces,
++    })
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::hnn::tests::support::{contact, small_field};
++    use crate::hnn::word::action::PortPreparation;
++    use crate::hnn::{Constitution, Current, SourceMoment, WordOpening};
++    use crate::holon::{Holon, PortHolon};
++    use crate::ratio::{integer, linear::inertia::SymmetricForm};
++    use std::sync::Arc;
++
++    #[test]
++    fn equal_valued_foreign_openings_are_refused_before_coupled_setup() {
++        let field = small_field(&[2, 2], vec![contact(0, 1, 2, 0)], 1);
++        let theta = Constitution::initial(&field, crate::hnn::constitution::CAMPAIGN_ONE_BUDGET)
++            .unwrap()
++            .with_ports(1, None, None, Some(ExactRatMatrix::identity(4).unwrap()))
++            .unwrap();
++        let current = Current::at_rest(&field);
++        let moment = SourceMoment::open(&field, &current);
++        let first = Word::open_source_exact_received(
++            &field,
++            &theta,
++            &current,
++            Arc::new(moment.clone()),
++            &WordOpening::Rest,
++        )
++        .unwrap()
++        .0;
++        let foreign = Word::open_source_exact_received(
++            &field,
++            &theta,
++            &current,
++            Arc::new(moment),
++            &WordOpening::Rest,
++        )
++        .unwrap()
++        .0;
++        assert_eq!(first.change().unwrap(), foreign.change().unwrap());
++        assert_eq!(first.operands(), foreign.operands());
++        assert_eq!(first.opened_at(), foreign.opened_at());
++        let phases =
++            ReceivingPhases::declare(&field, &theta, &current, &field.receivers()[0]).unwrap();
++        let preparation = PortPreparation::new(
++            &field,
++            0,
++            ExactRatMatrix::shaped(4, 0, vec![vec![]; 4]).unwrap(),
++        )
++        .unwrap();
++        let feature = first
++            .prospective_feature(&phases, &preparation, &[true])
++            .unwrap();
++        let holon = Holon::new(
++            PortHolon::medium(
++                &ExactRatMatrix::zero(4, 4).unwrap(),
++                &ExactRatMatrix::zero(4, 4).unwrap(),
++                SymmetricForm::from_rows(
++                    (0..4)
++                        .map(|i| {
++                            (0..4)
++                                .map(|j| if i == j { Rat::one() } else { Rat::zero() })
++                                .collect()
++                        })
++                        .collect(),
++                )
++                .unwrap(),
++                &ExactRatMatrix::identity(4).unwrap(),
++                false,
++            )
++            .unwrap(),
++        )
++        .unwrap();
++        let key = ModelKey::declare(
++            ReferenceHolon::new(holon, integer(1), Scheme::Midpoint).unwrap(),
++            vec![integer(2); 4],
++        )
++        .unwrap()
++        .with_face(
++            ReceiverFace::new(
++                ExactRatMatrix::zero(4, 0).unwrap(),
++                ExactRatMatrix::zero(4, 4).unwrap(),
++                vec![Rat::zero(); 4],
++                vec![Rat::zero(); 4],
++            )
++            .unwrap(),
++            0,
++        )
++        .unwrap();
++        let model = WorldModel::found(vec![key], 0).unwrap();
++        let error = match ProbeReturns::build(&model, &foreign, &feature) {
++            Err(error) => error,
++            Ok(_) => panic!("equal coordinates do not confer a producing identity"),
++        };
++        assert!(matches!(error,HnnError::Unadmitted { reason } if reason ==
++            "a prospective control reads its own whole unrun source opening"));
++        assert_eq!(first.ticks(), 0);
++        assert_eq!(foreign.ticks(), 0);
++    }
++}
+--- a/crates/holonics/tests/world_model.rs
++++ b/crates/holonics/tests/world_model.rs
+@@ -22,6 +22,9 @@
+     WaveJointStep, WorldModel,
+     WorldConsequenceReturn,
+ };
++
++// Coupled return-map controls below deliberately use this existing World fixture and reference
++// prospect. They establish representation/continuation, not useful output or key truth membership.
+ use holonics::hnn::ratio::Face;
+ use holonics::hnn::ring::ResonatorMaterial;
+ use holonics::hnn::word::action::{PortPreparation, ProspectiveControl};
+@@ -47,6 +50,10 @@
+ const N: usize = 4;
+ 
+ fn fixture() -> (Field, Constitution, Encoded) {
++    fixture_at_contact_admittance(integer(2))
++}
++
++fn fixture_at_contact_admittance(contact_admittance: Rat) -> (Field, Constitution, Encoded) {
+     let ring = |source| RingDeclaration {
+         period: 2,
+         screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
+@@ -65,7 +72,7 @@
+                 from: 0,
+                 to: 1,
+                 channel: vec![(0, 0), (1, 1)],
+-                admittance: integer(2),
++                admittance: contact_admittance,
+                 exponent: integer(0),
+             }],
+             loops: vec![],
+@@ -2085,3 +2092,173 @@
+         receiver.resident().carried().unwrap().ticks
+     );
+ }
++
++fn cached_probe_keys(field: &Field) -> Vec<ModelKey> {
++    [true, false].into_iter().enumerate().map(|(which, connected)| {
++        let mut offset = vec![Rat::zero(); N];
++        offset[0] = integer(which as i64);
++        key(field, medium(&unit_storage(), source_input(connected)))
++            .with_face(ReceiverFace::new(
++                ExactRatMatrix::zero(N, N).unwrap(), ExactRatMatrix::zero(N, N).unwrap(),
++                offset, vec![Rat::zero(); N],
++            ).unwrap(), N).unwrap()
++    }).collect()
++}
++
++/// Every kept carrier equals the old closed-loop prospect, including its correlated fibre.
++/// Here Y_source=2 and Y_contact=1, so the native self return is (2-1)/(2+1)=1/3.
++/// The two laws' FIRST returned wave changes the SECOND emitted wave: a declared incident-word
++/// response would fail this check. Later controls and decision reads must do no native work.
++#[test]
++fn a_prepared_coupled_return_matches_every_reference_carrier_and_reuses_its_setup() {
++    use holonics::receiver::release::ReleaseReturn;
++    let (field, theta, source) = fixture_at_contact_admittance(integer(1));
++    let mut read = receiver(&field, theta);
++    read.bind_world(world(&field, source.part(0..0).unwrap(),
++        medium(&unit_storage(), source_input(true)))).unwrap();
++    read.bind_world_model(WorldModel::found(cached_probe_keys(&field), 0).unwrap()).unwrap();
++    let preparation = PortPreparation::new(&field, 0,
++        from_columns(N, &[vec![Rat::one(), Rat::zero(), Rat::zero(), Rat::zero()]])).unwrap();
++    let before_model = read.world_model().unwrap().clone();
++    let before_world = read.participating_world().unwrap().state().clone();
++    let before_theta = read.constitution().clone();
++    let before_current = read.current().clone();
++    let probe = read.prepare_probe(&source, &field.receivers()[0], &preparation, &[false,true]).unwrap();
++    assert!(probe.world_probe_setup().unwrap().is_none());
++    let supply = [integer(-1), integer(1)].iter().map(|u|
++        probe.feature().preparation_work(&[u.clone()]).unwrap()).max().unwrap();
++    let admitted = AdmittedWaves::declare(probe.feature(), 0, supply, 16).unwrap();
++    assert!(admitted.len() >= 3);
++    assert!(probe.world_key_image(&admitted,2,&admitted.controls()[0]).is_err());
++    assert!(probe.world_key_image(&admitted,0,&[integer(100)]).is_err());
++    assert!(probe.world_key_image(&admitted,0,&[]).is_err());
++    assert!(probe.world_probe_setup().unwrap().is_none());
++    let baseline = probe.feature().baseline().to_vec();
++    let response = probe.feature().response().clone();
++    let images = admitted.controls().iter().map(|u| (u.clone(), (0..2).map(|k|
++        probe.world_key_image(&admitted,k,u).unwrap()).collect::<Vec<_>>())).collect::<Vec<_>>();
++    let setup = probe.world_probe_setup().unwrap().unwrap();
++    let ticks = probe.receiving_phases().junction_steps();
++    assert_eq!(setup.keys,vec![0,1]);
++    assert_eq!(setup.chart_constructions,2*ticks);
++    assert_eq!(setup.native_passages, before_model.states().iter().map(|state| {
++        let KeyState::Live(fibre) = state else { panic!("live keys"); };
++        1 + preparation.controls() + fibre.directions.len() + 1
++    }).sum::<usize>());
++    assert!(setup.coefficient_values > 0 && setup.coefficient_bits > 0);
++    let decision = probe.ask_world_keys(&admitted).unwrap();
++    assert!(matches!(decision.release,ReleaseReturn::Ask { .. }));
++    assert_eq!(decision.control,Some(admitted.controls()[0].clone()));
++    for (outcome,(_,keys)) in decision.outcomes.iter().zip(&images) {
++        assert_eq!(outcome.classes,vec![1,1]);
++        for (key,image) in keys.iter().enumerate() {
++            let raw = &image.faces[0].1;
++            assert_eq!(outcome.keys[key],(key,Face::of_read(
++                &ReceivingRead::of_logits(raw.clone(),probe.receiving_phases().grain()),
++                probe.receiving_phases().grain()).unwrap().observation()));
++        }
++    }
++    assert_eq!(probe.ask_world_keys(&admitted).unwrap().outcomes,decision.outcomes);
++    assert_eq!(probe.world_probe_setup().unwrap().unwrap(),setup);
++    assert!(probe.world_key_image(&admitted,0,&[integer(100)]).is_err());
++    assert!(probe.world_key_image(&admitted,0,&[]).is_err());
++    assert_eq!(probe.world_probe_setup().unwrap().unwrap(),setup);
++    drop(probe);
++    let mut feedback = false;
++    for (u,images) in images {
++        let mut requested = baseline.clone();
++        requested[1] = plus(&requested[1],&response.apply(&u).unwrap());
++        let action = prepare(&mut read,&field,&source,&preparation,&requested);
++        assert_eq!(action.prospective().unique_control(),Some(u.as_slice()));
++        let references = action.world_prospect().unwrap();
++        for (key,image) in images.iter().enumerate() {
++            let reference = references[key].as_ref().unwrap();
++            assert!(reference.point.word.closes());
++            assert_eq!(image.tick,reference.tick);
++            assert_eq!(image.waves,reference.point.waves);
++            assert_eq!(image.features,reference.point.features);
++            assert_eq!(image.faces,reference.faces);
++            assert_eq!(image.directions,reference.directions);
++        }
++        let (connected,disconnected) = (&images[0].waves,&images[1].waves);
++        if connected.len() >= 2 && connected[0].1 != disconnected[0].1
++            && connected[1].0 != disconnected[1].0 { feedback = true; }
++    }
++    assert!(feedback,"the first Robin return changes the next native emission");
++    assert_eq!(read.world_model().unwrap(),&before_model);
++    assert_eq!(read.participating_world().unwrap().state(),&before_world);
++    assert_eq!(read.constitution(),&before_theta);
++    assert_eq!(read.current(),&before_current);
++}
++
++#[test]
++fn a_fresh_coupled_return_reads_only_the_survivors_at_the_actual_new_clock() {
++    let (field,theta,source) = fixture();
++    let keys = cached_probe_keys(&field);
++    let actual = keys[0].face().unwrap().face().clone();
++    let mut read = receiver(&field,theta);
++    read.bind_world(world_with_face(&field,source.part(0..0).unwrap(),
++        medium(&unit_storage(),source_input(true)),actual)).unwrap();
++    read.bind_world_model(WorldModel::found(keys,0).unwrap().with_face_observations()).unwrap();
++    let preparation = PortPreparation::new(&field,0,ExactRatMatrix::shaped(N,0,vec![vec![];N]).unwrap()).unwrap();
++    let probe = read.prepare_probe(&source,&field.receivers()[0],&preparation,&[false,true]).unwrap();
++    let admitted = AdmittedWaves::declare(probe.feature(),0,probe.feature().preparation_work(&[]).unwrap(),1).unwrap();
++    probe.ask_world_keys(&admitted).unwrap();
++    let old = probe.world_probe_setup().unwrap().unwrap();
++    let reception = probe.encounter(&admitted,&[]).unwrap();
++    let ActionCommunication::Received(reception) = reception.reception else { panic!("actual passage"); };
++    assert!(reception.closes());
++    assert!(matches!(read.world_model().unwrap().states()[0],KeyState::Live(_)));
++    assert!(!matches!(read.world_model().unwrap().states()[1],KeyState::Live(_)));
++    let tick = read.world_model().unwrap().tick();
++    assert!(tick > old.tick);
++    let probe = read.prepare_probe(&source,&field.receivers()[0],&preparation,&[false,true]).unwrap();
++    assert!(probe.world_probe_setup().unwrap().is_none());
++    let admitted = AdmittedWaves::declare(probe.feature(),0,probe.feature().preparation_work(&[]).unwrap(),1).unwrap();
++    let decision = probe.ask_world_keys(&admitted).unwrap();
++    assert!(matches!(decision.release,holonics::receiver::release::ReleaseReturn::Hold));
++    let new = probe.world_probe_setup().unwrap().unwrap();
++    assert_eq!(new.tick,tick);
++    assert_eq!(new.keys,vec![0]);
++    assert_eq!(new.chart_constructions,probe.receiving_phases().junction_steps());
++}
++
++/// Same complete setup and two further Ask reads for old and compiled return owners. The
++/// harness freezes both exact sources and isolated targets; no fixture or future is selected by
++/// the timing. This is a bounded apparatus measurement, not a correctness gate or default policy.
++#[test]
++#[ignore = "exclusive complete prepared-key cost measurement"]
++fn measure_prepared_world_key_return_complete_cost() {
++    use std::time::Instant;
++    let started = Instant::now();
++    let (field,theta,source) = fixture_at_contact_admittance(integer(1));
++    let mut read = receiver(&field,theta);
++    read.bind_world(world(&field,source.part(0..0).unwrap(),
++        medium(&unit_storage(),source_input(true)))).unwrap();
++    read.bind_world_model(WorldModel::found(cached_probe_keys(&field),0).unwrap()).unwrap();
++    let preparation = PortPreparation::new(&field,0,
++        from_columns(N,&[vec![Rat::one(),Rat::zero(),Rat::zero(),Rat::zero()]])).unwrap();
++    let model_before = read.world_model().unwrap().clone();
++    let world_before = read.participating_world().unwrap().state().clone();
++    let probe = read.prepare_probe(&source,&field.receivers()[0],&preparation,&[false,true]).unwrap();
++    let prepared_ns = started.elapsed().as_nanos();
++    let supply = [integer(-1),integer(1)].iter().map(|u|
++        probe.feature().preparation_work(&[u.clone()]).unwrap()).max().unwrap();
++    let admitted = AdmittedWaves::declare(probe.feature(),0,supply,16).unwrap();
++    let admitted_ns = started.elapsed().as_nanos();
++    let first = probe.ask_world_keys(&admitted).unwrap();
++    let setup_ns = started.elapsed().as_nanos();
++    for read_index in 0..2 {
++        let read_started = Instant::now();
++        let next = probe.ask_world_keys(&admitted).unwrap();
++        assert_eq!(next.outcomes,first.outcomes);assert_eq!(next.control,first.control);
++        println!("probe_cost_read index={read_index} elapsed_ns={}",read_started.elapsed().as_nanos());
++    }
++    let total_ns = started.elapsed().as_nanos();
++    println!("probe_cost_complete prepared_ns={prepared_ns} admitted_ns={admitted_ns} setup_ns={setup_ns} total_ns={total_ns} controls={} read_count=3 setup={:?}",
++        admitted.len(),probe.world_probe_setup().unwrap());
++    println!("probe_cost_decision control={:?} outcomes={:?}",first.control,first.outcomes);
++    drop(probe);
++    assert_eq!(read.world_model().unwrap(),&model_before);
++    assert_eq!(read.participating_world().unwrap().state(),&world_before);
++}

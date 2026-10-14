@@ -1,0 +1,16 @@
+{
+  "base": "443750b2c189f2845faeea3d3f52fb3a278a8b9e",
+  "source": "<workspace>/.local/coupled-probe-01a13886/final-v3/source",
+  "source_manifest_sha256": "ddbbba7adf3e09f0ca8b8f2c8541c6bfefa3f47ad9fe31f662c9d9ae28501d7a",
+  "target": "<workspace>/.local/coupled-probe-01a13886/v2/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "projection": "V2 nativeWorld17+foreign1 passed on identical3production overrides; v3 ONLY reduces ignored cost workload beforelaunch fromnineAsk/17controls tothreeAsk/3controls, from measured31.26s aggregateWorldbody upper bound threequeries<=93780000000ns plus measured coldbuild37000000000ns<180s. No performance run launched with old larger workload. RequiredGate onfinalv3 source, sameisolated checkedtarget and fixed180s/CPU2/8GiB; no changedguard orbudgetraise.",
+  "commands": [
+    [
+      "bash",
+      "tools/gate.sh"
+    ]
+  ]
+}

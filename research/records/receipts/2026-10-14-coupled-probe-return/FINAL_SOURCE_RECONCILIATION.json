@@ -1,0 +1,24 @@
+{
+  "base": "443750b2c189f2845faeea3d3f52fb3a278a8b9e",
+  "files": {
+    "crates/holonics/src/hnn/physical/action.rs": {
+      "sha256": "a237ccdd53a5aacc475039625db2af259800ddbd590979cce5892dcedd52bf7f",
+      "v2_v3_equal": true
+    },
+    "crates/holonics/src/hnn/physical/action/model.rs": {
+      "sha256": "94aa621dd0a575661842a8fca996020eee9c78b5c033a9ad7b4099f2bb30e9a2",
+      "v2_v3_equal": true
+    },
+    "crates/holonics/src/hnn/physical/action/model/probe.rs": {
+      "sha256": "b7c02e515e3969465837cb09ab16db07bbb2cf40dcc2fb0b318444947640f269",
+      "v2_v3_equal": true
+    },
+    "crates/holonics/tests/world_model.rs": {
+      "nonignored_prefix_sha256": "13dfc58d05ff30600d09dc0d354a07541db0ad35a2f62819d1a60f8b21d8680b",
+      "v3_change": "ignored cost workload only"
+    }
+  },
+  "live_owned_extent_matches_final": true,
+  "all_published_original_bindings_verify": true,
+  "shared_native_reexports_preserved_and_excluded": true
+}

@@ -1,0 +1,30 @@
+{
+  "base": "443750b2c189f2845faeea3d3f52fb3a278a8b9e",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "projection": "Beforelaunch bounded samegrain0/work declaration ofV2 everycarrier test;3completeAsk queries perarm, each bounded by largest measured full17World testbody31260000000ns, plus largest measured World buildunit68508977678ns less its31260000000ns body=37248977678ns. Candidate checkedrlib reused; baseline sameowned target clone recompiles only restoredoldask producer. Total worstcase(3*31260000000)+37248977678+37248977678=168277955356ns within fixed180000000000ns; observed first query must not exceed31260000000ns. Actual controls are derived from m,B,grain0/supply and declared16point capacity, no exact3 assumption. Sharedperformanceinputs require serial arms/exclusive existingnative lane, no GPU/paid runtime or limitraise.",
+  "unit_upper_ns": 31260000000,
+  "candidate_source": "<workspace>/.local/coupled-probe-01a13886/final-v3/source",
+  "candidate_target": "<workspace>/.local/coupled-probe-01a13886/v2/target",
+  "baseline_source": "<workspace>/.local/coupled-probe-01a13886/cost-v3/baseline-source",
+  "baseline_target": "<workspace>/.local/coupled-probe-01a13886/cost-v3/baseline-target",
+  "baseline_source_manifest_sha256": "bae27ff2d8fdb881ed8fabbddc463963e82cce2b61112979abdb78bfbd14ef86",
+  "candidate_source_manifest_sha256": "ddbbba7adf3e09f0ca8b8f2c8541c6bfefa3f47ad9fe31f662c9d9ae28501d7a",
+  "baseline_difference": "ONLY ask_world_keys restored byte-for-byte from committedbase443750b2; no separate foreign predictor, no changednative recurrence/feature/opening/law",
+  "command": [
+    "cargo",
+    "test",
+    "--offline",
+    "-p",
+    "holonics",
+    "--test",
+    "world_model",
+    "measure_prepared_world_key_return_complete_cost",
+    "--",
+    "--exact",
+    "--ignored",
+    "--nocapture",
+    "--test-threads=1"
+  ]
+}

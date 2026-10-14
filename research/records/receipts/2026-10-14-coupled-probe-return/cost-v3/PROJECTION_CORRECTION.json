@@ -1,0 +1,12 @@
+{
+  "status": "forecast correction, completed measurements remain source-bound",
+  "cost_projection_issue": "Cost projection used rounded exterior Rust aggregate-body duration as if it were an exact measured per-Ask upper bound. No per-Ask calibration preceded this first bounded cost read. Read the stated projection as an agent-inferred estimate, not a certified bound. The first unmeasured cost read completed at fixed180s, with actual exact timers; no deadline/cap was raised or unchanged cost retry run.",
+  "prior_v3_cardinality_issue": "Beforelaunch text assumed exactly3 grain0 controls. Work derives4 controls from m/B/supply; separate original correction preserved. Cost CONFIG already removed exact3 assumption beforelaunch.",
+  "actual_cost_ns": 99906015358,
+  "fixed_deadline_seconds": 180,
+  "declared_estimate_ns": 168277955356,
+  "measured_to_estimate_ratio": {
+    "numerator": 49953007679,
+    "denominator": 84138977678
+  }
+}

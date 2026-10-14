@@ -1,0 +1,56 @@
+{
+  "base": "443750b2c189f2845faeea3d3f52fb3a278a8b9e",
+  "agreement": "dd0a172c2d9f4d7398142dff03ac984d",
+  "owned_paths": [
+    "crates/holonics/src/hnn/physical/action.rs",
+    "crates/holonics/src/hnn/physical/action/model.rs",
+    "crates/holonics/src/hnn/physical/action/model/probe.rs",
+    "crates/holonics/tests/world_model.rs"
+  ],
+  "patch_sha256": "282363a5c64fdc248b78f4e35f4de7a098f8bd06843bc38a30efe406e769f80d",
+  "candidate_source_manifest_sha256": "ddbbba7adf3e09f0ca8b8f2c8541c6bfefa3f47ad9fe31f662c9d9ae28501d7a",
+  "native_derivative_seams_excluded": [
+    "CoupledRecordedWorldReception reexport",
+    "PreparedWorldFutureStep/ProspectiveWorldFuture/RecordedWorldColumnHook reexport"
+  ],
+  "results": {
+    "world_nonignored": 17,
+    "foreign_opening": 1,
+    "gate_doctests": 77,
+    "cost_arms_pass": 2,
+    "decisions_equal": true,
+    "counts": {
+      "keys": 2,
+      "controls": 4,
+      "reads": 3,
+      "actual_setup_charts": 6,
+      "actual_setup_passages": 22,
+      "coefficient_values": 720,
+      "coefficient_bits": 10983,
+      "subsequent_native_passages": 0,
+      "subsequent_robin_chart_constructions": 0
+    }
+  },
+  "contextual_cost_ratio_old_over_compiled": {
+    "numerator": 4438912219,
+    "denominator": 77915937
+  },
+  "runtime_ns": {
+    "candidate": 311663748,
+    "original": 17755648876
+  },
+  "complete_command_ns": {
+    "candidate": 39946545855,
+    "original": 58717140652
+  },
+  "no_worktree_created": true,
+  "no_git_transaction_or_push": true,
+  "no_gpu_or_paid_runtime": true,
+  "ownership_released": true,
+  "remaining": "independent source/evidence review and canonical exact extent/atlas integration; concrete affine tick/decoder formal obligation remains #62; no useful output/general speed dominance, active recorded/World derivative or GPU grade",
+  "preserved_failures": [
+    "v1 false demanded immediate feedback under equal-admittance fixture; all carrier equalities passed before failing witness",
+    "systemd launch failed before native; detached child did not begin native; supported exec session launched same unchanged pin",
+    "v3 prelaunch wrong control-count forecast and cost uncalibrated per-Ask estimate correction"
+  ]
+}

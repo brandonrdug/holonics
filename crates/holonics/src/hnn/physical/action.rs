@@ -86,7 +86,7 @@ mod recorded;
 mod world;
 pub use cycle::CycleReading;
 pub use model::{
-    CoupledChange, CoupledProspect, HeldReason, KeyFace, KeyState, ModelCharts, ModelKey,
+    CoupledChange, CoupledProbeImage, CoupledProbeSetup, CoupledProspect, HeldReason, KeyFace, KeyState, ModelCharts, ModelKey,
     ReturnImage, StateFibre, WorldModel,
 };
 pub use recorded::{
@@ -623,6 +623,7 @@ impl<'f> PhysicalReceiver<'f> {
             owner: self,
             word,
             feature,
+            world_returns: std::sync::Mutex::new(None),
             section,
             source_length: source.len(),
             receiver_index,
@@ -2540,6 +2541,9 @@ pub struct PreparedPhysicalProbe<'r, 'f> {
     owner: &'r mut PhysicalReceiver<'f>,
     word: Word<'f>,
     feature: ProspectiveFeature,
+    // The exclusive prepared borrow fixes the complete source/material/clock and World family.
+    // One lock also prevents concurrent numeric readers from compiling the same opening twice.
+    world_returns: std::sync::Mutex<Option<model::ProbeReturns>>,
     section: DamagedSection,
     source_length: usize,
     receiver_index: usize,
@@ -2614,6 +2618,62 @@ impl PreparedPhysicalProbe<'_, '_> {
         self.owner.constitution()
     }
 
+    fn coupled_returns(
+        &self,
+    ) -> Result<std::sync::MutexGuard<'_, Option<model::ProbeReturns>>, HnnError> {
+        let mut held = self.world_returns.lock().map_err(|_| HnnError::Unadmitted {
+            reason: "the prepared coupled return's setup lock is available",
+        })?;
+        if held.is_none() {
+            let model = self.owner.world_model().ok_or(HnnError::Unadmitted {
+                reason: "a World-key probe consumes the bound current World model",
+            })?;
+            *held = Some(model::ProbeReturns::build(model, &self.word, &self.feature)?);
+        }
+        Ok(held)
+    }
+
+    /// Read the predicted linear carriers of a live key at one admitted source control.
+    /// Setup uses this borrow's full unrun native opening and current World family once. Further
+    /// controls read `Y0 + A u + D h`, with one correlated `h` throughout. This numerical image
+    /// carries no actual observation, work balance, end carry or execution/publication authority.
+    pub fn world_key_image(
+        &self,
+        admitted: &AdmittedWaves,
+        key: usize,
+        control: &[Rat],
+    ) -> Result<CoupledProbeImage, HnnError> {
+        if !admitted.declared_for(&self.feature) {
+            return Err(foreign_declaration());
+        }
+        if control.len() != self.feature.preparation().controls() {
+            return Err(HnnError::Shape {
+                what: "the coupled return's source controls",
+                expected: self.feature.preparation().controls(), found: control.len(),
+            });
+        }
+        if !admitted.contains(control) {
+            return Err(HnnError::Unadmitted {
+                reason: "the control is not a member of its admitted wave declaration",
+            });
+        }
+        if self.owner.world_model().is_some_and(|model|
+            !matches!(model.states().get(key), Some(KeyState::Live(_)))) {
+            return Err(HnnError::Unadmitted {
+                reason: "a coupled probe image names a current compatible key of its prepared family",
+            });
+        }
+        self.coupled_returns()?.as_ref().expect("setup succeeded").image(key, control)
+    }
+
+    /// Work already performed by this probe's coupled setup. Reading this receipt does not
+    /// construct an operator or run a passage. Coefficient bits do not measure process memory.
+    pub fn world_probe_setup(&self) -> Result<Option<CoupledProbeSetup>, HnnError> {
+        Ok(self.world_returns.lock().map_err(|_| HnnError::Unadmitted {
+            reason: "the prepared coupled return's setup lock is available",
+        })?.as_ref().map(|returns| returns.setup().clone()))
+    }
+
     /// Choose a probe by the continuing coupled consequences of the uniformly counted LIVE key
     /// family. At every admitted control the native source interacts with each key through the
     /// existing exact unsplit prospect. The whole retained fibre must predict one grain observation
@@ -2645,17 +2705,15 @@ impl PreparedPhysicalProbe<'_, '_> {
         }
         let station = self.feature.station();
         let mut outcomes: Vec<WorldProbeOutcome> = Vec::new();
+        if admitted.is_empty() {
+            return world_probe_decision(outcomes, station, live.len());
+        }
+        let held = self.coupled_returns()?;
+        let returns = held.as_ref().expect("setup succeeded");
         for control in admitted.controls() {
-            let word = self.feature.controlled_word(&self.word, control)?;
             let mut keys = Vec::new();
             for &key in &live {
-                let prospect = model.coupled_prospect(
-                    key,
-                    &word,
-                    self.feature.preparation().ring(),
-                    self.feature.phases(),
-                    self.feature.compared(),
-                )?;
+                let prospect = returns.image(key, control)?;
                 let raw = prospect.faces.iter().find(|(at, _)| *at == station).ok_or(
                     HnnError::Unadmitted {
                         reason: "every live key declares the compared World face of the probe",
@@ -3010,6 +3068,7 @@ impl PreparedPhysicalProbe<'_, '_> {
             owner,
             word,
             feature,
+            world_returns: _,
             section,
             source_length,
             receiver_index,

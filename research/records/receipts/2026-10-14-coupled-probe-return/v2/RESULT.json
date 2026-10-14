@@ -1,0 +1,75 @@
+{
+  "base": "443750b2c189f2845faeea3d3f52fb3a278a8b9e",
+  "source": "<workspace>/.local/coupled-probe-01a13886/v2/source",
+  "source_manifest_sha256": "127b5c880d47f78748dfecb553b499e91c6ade87211f87b9b188e9b382771121",
+  "target": "<workspace>/.local/coupled-probe-01a13886/v2/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "projection": "V1 measured69492813689ns complete compile+17World controls, peak2190608KiB;16PASS, solefailure was absent b1->a2 discrimination in equal-admittance native junction (self coefficient0), allcarrier equalitiespassed. V2 uses actualYsource2/Ycontact1 selfcoefficient1/3 for genuineb1->a2, preserves all old fixtures; adds empty-admitted behavior preservation and before-setup invalidcontrol/key guard plus ignoredcostunit. Fixed180s/CPU2/8GiB unchanged; first2commands same workload, no budgetraise.",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "world_model",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "equal_valued_foreign_openings_are_refused_before_coupled_setup",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ],
+  "exit": 0,
+  "units": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "world_model",
+        "--",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "elapsed_ns": 68508977678
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "equal_valued_foreign_openings_are_refused_before_coupled_setup",
+        "--",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "elapsed_ns": 62576545396
+    }
+  ],
+  "elapsed_ns": 131293881059,
+  "peak_child_rss_KiB": 2472156,
+  "source_unchanged": true,
+  "log_sha256": "24d3e87ba3e7577c7cce6730841ed4fc7d82a9dd5310ada64b22e0c51a2c1ae2"
+}
