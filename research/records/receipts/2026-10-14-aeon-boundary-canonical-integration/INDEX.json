@@ -1,0 +1,14 @@
+{
+  "CANONICAL_ASSOCIATION.json": {
+    "bytes": 6764,
+    "sha256": "ca073e427327cc38be2eed9fba9a39eb033a4d19c6a9e46b15aac6c411ccc045"
+  },
+  "CONSUMER_GATE_RUNNER.py": {
+    "bytes": 3657,
+    "sha256": "cf808323128709dbeabe0b922a886ac9bc72c9f338fd2ad8feec49519049aa64"
+  },
+  "README.md": {
+    "bytes": 2645,
+    "sha256": "2782ba1a4fc4b3a9f93dc711bf10361ffe2ca7774d0193a87c84e9cdef54ffe3"
+  }
+}

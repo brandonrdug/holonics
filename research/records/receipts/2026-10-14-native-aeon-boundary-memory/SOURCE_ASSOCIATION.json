@@ -1,0 +1,75 @@
+{
+  "base": "83ece6a0a941d75497a34770d219789ed35c93c1",
+  "status": "consumer4+existingcold4+actualingress1 PASS; same frozen source Gate/workspace/lints/all77doctests PASS; independent native6+originalglobe8 receipt reused only at exact unchanged numerical scope",
+  "frozen_source_manifest_sha256": "081db4116228b35c7a8493cfa199b5f1b1fa3199716b5d79275309bb7f717100",
+  "frozen_inventory_count": 487,
+  "inventory_qualification": "source/build/fixture inventory, not a claim that every listed path is a compiler input",
+  "source_patch_sha256": "bfc5ff6da0dee90f5f1f6c2eb85101239c8cc8e4e29f0a733587e4285fd1d0e6",
+  "paths": [
+    {
+      "path": "crates/holonics/src/hnn/reference.rs",
+      "preimage_sha256": "7ea81fa6fd47b3d7961722b64ce28da8ca29e458514fef5704c9b122b2c90b4e",
+      "postimage_sha256": "b8baf3e755e013845b250f005dfdfea36fdd4aae79f2b84dc23de634b7659cf3"
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/folding.rs",
+      "preimage_sha256": null,
+      "postimage_sha256": "2f12a805a5575db2cb5f9c918038de55b0fcbeaf88faf4933b124241ca763ab3"
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/folding/tests.rs",
+      "preimage_sha256": null,
+      "postimage_sha256": "19969f1d36b5b56168e4c03c52061f6c9a9147ea800c6b7475e7da3ba7998542"
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/folding/admission.rs",
+      "preimage_sha256": null,
+      "postimage_sha256": "15d3f6ccb64d2dcf75e745bb97330898d7bed93d7c28eeeea86907e8e07693a4"
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/ingress.rs",
+      "preimage_sha256": "8259a67afd52e088228d608560664466621c6434a70039568b5a6a0e489a51c5",
+      "postimage_sha256": "627eb4e69ed9f374512ac2e5c18a5540b097c27fb83c474d9c470421628388b1"
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/interaction.rs",
+      "preimage_sha256": "0f470d895955127a7d84cdfec137e3b482494a0749cf22eeb7c836103d9c2998",
+      "postimage_sha256": "d49b13ac29111f8f28d6a3dd2bd823050bb9576a60ac3fc556af476e099cf9b5"
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/passage.rs",
+      "preimage_sha256": "c1784ad78c98233fe9378db588dfcec1bc1abaa8ec7ab5e351130c3cad0a3ab6",
+      "postimage_sha256": "0aec05e8538c5f223867506ad19ed5ada045deed3ba6c8773e8af6aeed4c3bd4"
+    },
+    {
+      "path": "crates/holonics/src/receiver/globe.rs",
+      "preimage_sha256": "d0afa9424ad6f9ff12d1b6e2fa3159e76646b4a8b3ec767e1c49a9e04f2c3cbb",
+      "postimage_sha256": "617a89bb74a654b5ef89b84396f2cadc9dd6e47f286c2277e325d4021607ce19"
+    },
+    {
+      "path": "crates/holonics/src/receiver/globe/memory.rs",
+      "preimage_sha256": null,
+      "postimage_sha256": "6eb6a544d01440640e63a0c15fae9748fdd1007c56ea2e5667e5e6403c279cf5"
+    },
+    {
+      "path": "crates/holonics/src/receiver/globe/memory/tests.rs",
+      "preimage_sha256": null,
+      "postimage_sha256": "972ae4495f080fc5ed24c458e2c6d13e035c27c7e8838be9ced904f14bcec637"
+    }
+  ],
+  "native_receipt_source_sha256": "43bd60c9a3274237e5062c2cb0dc0f3df101a01dad302866c80e7f7cea19e341",
+  "native_three_paths_equal_combined_source": true,
+  "component_admission_sha256": "15d3f6ccb64d2dcf75e745bb97330898d7bed93d7c28eeeea86907e8e07693a4",
+  "record": "research/records/2026-10-14_THE_AEON_RETAINS_ITS_NATIVE_BOUNDARY_AND_EVOLVED_KERNEL_BEFORE_NEW_ARRIVAL.md",
+  "exclusions": [
+    "contacts and signed contact feedback",
+    "loaded/pumped resonators",
+    "World/World-model/station/CKD-heard continuation",
+    "nonzero lattice splits, arbitrary changing laws, driving input while folded",
+    "general performance/bit savings/default-capacity/useful product/GPU grade",
+    "formal general relative completeness #62"
+  ],
+  "no_Git_transaction_push_new_worktree_or_private_payload_read": true,
+  "record_sha256": "d183e884a03459d554773431870aa14e45a7bfd9f58bb47e2d7cc419a15af829",
+  "proposed_row_sha256": "0047157da932c456205e4beff1f33a77871189be85beac97978e420120ed3ab7"
+}

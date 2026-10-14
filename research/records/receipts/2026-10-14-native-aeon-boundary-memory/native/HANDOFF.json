@@ -1,0 +1,48 @@
+{
+  "status": "numeric6+originalglobe8 PASS; combinedResident/admission/Gate stillpending",
+  "base": "83ece6a0a941d75497a34770d219789ed35c93c1",
+  "owned_source": {
+    "crates/holonics/src/receiver/globe.rs": "617a89bb74a654b5ef89b84396f2cadc9dd6e47f286c2277e325d4021607ce19",
+    "crates/holonics/src/receiver/globe/memory.rs": "6eb6a544d01440640e63a0c15fae9748fdd1007c56ea2e5667e5e6403c279cf5",
+    "crates/holonics/src/receiver/globe/memory/tests.rs": "972ae4495f080fc5ed24c458e2c6d13e035c27c7e8838be9ced904f14bcec637"
+  },
+  "source_manifest_sha256": "43bd60c9a3274237e5062c2cb0dc0f3df101a01dad302866c80e7f7cea19e341",
+  "source_inventory_count": 476,
+  "inventory_qualification": "selected publicbuild closure including tools/fixtures, notcompilerinputcount",
+  "patch_sha256": "81e23ac0efa7ec0e6e1d497b9a40608263ab2fe487e45c5bc7b5bb8da4fa2b5a",
+  "log_sha256": "aa723455a01424870ae869dbd0cbab70c660238454717c97a17a99a58708fe10",
+  "result_sha256": "2a087e89105a906e6ac19bf65dc280bbb5f5281115a1638cc30b4e23601c59f7",
+  "wall_ns": 59895567374,
+  "peak_child_resident_KiB": 2571364,
+  "binary": {
+    "executed_path": "<isolated-target>/debug/deps/holonics-4ca36bb3d7db439e",
+    "postrun_custody_path": "<private-evidence>/boundary-memory-numeric-v2/CUSTODY/holonics-4ca36bb3d7db439e",
+    "sha256": "166d47a8ef3c86fde854fcc423d904309cc1a8113b621ffe18588b5cd5508627",
+    "size": 395593312,
+    "qualification": "postrun custody of actual invoked binary, not an at-launch digest claim"
+  },
+  "new_controls": [
+    "receiver::globe::memory::tests::a_quiet_clocked_memory_cold_reopens_before_a_new_reader_hears_it",
+    "receiver::globe::memory::tests::initialized_latent_motion_and_driven_port_faces_reopen_at_each_actual_clock",
+    "receiver::globe::memory::tests::chord_midpoint_conversion_keeps_free_response_and_zero_lag_feedthrough",
+    "receiver::globe::memory::tests::native_clock_carrier_and_cayley_pole_refuse_before_any_point_write",
+    "receiver::globe::memory::tests::redundant_coarse_faces_are_checked_on_their_actual_image",
+    "receiver::globe::memory::tests::static_or_partial_squares_never_authorize_the_dynamic_fold"
+  ],
+  "legacy_globe_controls": [
+    "receiver::globe::tests::a_cancelled_line_stays_with_order_zero",
+    "receiver::globe::tests::a_gain_is_not_a_response",
+    "receiver::globe::tests::a_face_preserving_rechart_moves_no_reading",
+    "receiver::globe::tests::a_pinhole_neck_is_read_as_rank_one",
+    "receiver::globe::tests::an_irrational_line_carries_its_residue_in_its_own_field",
+    "receiver::globe::tests::a_two_mode_arrival_on_a_three_mode_globe_reports_its_two_modes_and_nothing_else",
+    "receiver::globe::tests::the_modal_projectors_read_the_chord_partial_fractions",
+    "receiver::globe::tests::two_arrivals_of_equal_colour_are_one_class_with_their_difference_in_the_kernel"
+  ],
+  "semantics": "actualfixeddiscreteT/B/C/D, statekerE andinvariantsection, initializednonzeroautonomouslatentlawwithclock; current-port observe hasnotick; completepaired/coarse/latent read andstrictnumericforeign/shape/clock/refusals; directCayley convenienceONEconversion+feedthrough",
+  "math_grade": "exact numerical existingquotient/ReflectedBoundaryMemory specialization, notformalnewproof oractualNativeWord parity",
+  "cost_grade": "completedmatrix/RREFExactWork counters andfullnumericalcarrierbits; errorattemptworknotexposed, nozero-costrefusalclaim; notheap/RSS/speed/bit-savings/defaultcapacitygrade",
+  "history": "V1fivecompilererrorsfrom2omitteddeclaredinclude fixtures,zeroexecutedtests,unchanged474source+own3 afterrepair; wall21184478588ns retained; V2twoexactfixturesonly",
+  "remaining": "Consumer e98/486 ownsfullWord/latticebasis/signedcarry/privateeligibility/close/cold/arrivalreopen andonecombinedGate; no standaloneGate orduplicateparenttests fromnativeowner",
+  "exclusions": "World/station/CKD-heard/changinglaw unsupportedinfirstconsumerdomain; no present-nullfutureirrelevance, eventarchive, useful/performance/GPU/full-library claim"
+}

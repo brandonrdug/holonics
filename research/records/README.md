@@ -670,3 +670,9 @@ Its final51/Gate77 packet retains both failures and component test-domain repair
 prior-relative feature precision is not predictive certainty. Computational fixed-tick
 grouping, arbitrary edited-save exclusions and the narrower primitive scratch contract
 remain explicit in the [canonical association](receipts/2026-10-14-one-observer-canonical-integration/README.md).
+
+The October14 [clocked numerical boundary memory](2026-10-14_THE_CLOCKED_BOUNDARY_MEMORY_REOPENS_ITS_EVOLVED_KERNEL.md)
+and [actual native aeon consumer](2026-10-14_THE_AEON_RETAINS_ITS_NATIVE_BOUNDARY_AND_EVOLVED_KERNEL_BEFORE_NEW_ARRIVAL.md)
+join initialized latent evolution to unloaded certified-lattice Word close, quiet/cold
+continuation and one real new ingress. Separate numerical/consumer grades, larger folded
+storage and exact timing boundaries are retained in the [canonical association](receipts/2026-10-14-aeon-boundary-canonical-integration/README.md).

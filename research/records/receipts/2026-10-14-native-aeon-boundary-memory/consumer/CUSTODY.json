@@ -1,0 +1,22 @@
+{
+  "executables": [
+    {
+      "executable": "holonics-8e112ef085be1452",
+      "sha256": "781235d7084bacf8abaade93a6d5c18a76a6475cb87cde177dcba0e1a219c661",
+      "bytes": 92265536,
+      "scope": "post-run custody of actually invoked executable; no at-launch digest claim"
+    },
+    {
+      "executable": "resident_cold_restore-2c761d4aaed42402",
+      "sha256": "e110dde1a520df1b883e0d1ee5e157fb0743e4ce21862dbff9e76ef05e9ddd0f",
+      "bytes": 24255792,
+      "scope": "post-run custody of actually invoked executable; no at-launch digest claim"
+    },
+    {
+      "executable": "joint_stream_full_learning-f627f0db8770ef25",
+      "sha256": "861c7c11ea74de490ca51920067d17be013fbcc1f6a22cf95e2a4bc1d2a08e9f",
+      "bytes": 30595944,
+      "scope": "post-run custody of actually invoked executable; no at-launch digest claim"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "base": "83ece6a0a941d75497a34770d219789ed35c93c1",
+  "source": "<frozen-source>",
+  "target": "<isolated-target>",
+  "threads": 2,
+  "cpu_affinity": [
+    2,
+    3
+  ],
+  "reservation_bytes": 4294967296,
+  "address_space_bytes": 8589934592,
+  "deadline_seconds": 120,
+  "source_manifest_sha256": "43bd60c9a3274237e5062c2cb0dc0f3df101a01dad302866c80e7f7cea19e341",
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2"
+  },
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "receiver::globe::memory::tests",
+      "--",
+      "--test-threads=2"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "receiver::globe::tests",
+      "--",
+      "--test-threads=2"
+    ]
+  ],
+  "owned_overlay": [
+    "crates/holonics/src/receiver/globe.rs",
+    "crates/holonics/src/receiver/globe/memory.rs",
+    "crates/holonics/src/receiver/globe/memory/tests.rs"
+  ],
+  "projection": {
+    "prior_largest_changed_numeric_ns": 68713743862,
+    "prior_peak_child_resident_KiB": 3150492,
+    "fixed_numeric_seconds": 120,
+    "scope": "same owned warm target; one changed library module with six small exact laws +original globe laws; compiler included, no product trajectory/privateinput/GPU/performance test"
+  },
+  "concurrency_admission": {
+    "observed_mem_available_bytes": 10410758144,
+    "other_reservation_bytes": 4294967296,
+    "including_own_bytes": 8589934592,
+    "scope": "conservative separateconsumer4GiB plus ownmeasured4GiB, CPU2 on2,3; childAS8GiB is not aggregate memory cap"
+  },
+  "source_inventory_count": 476,
+  "scope": "V1 build-closure repair ONLY adds two exact committed compile fixtures; all474 previous files/owned3 unchanged, no law/test/resource changes",
+  "history": {
+    "v1_exit": 101,
+    "v1_wall_ns": 21184478588,
+    "v1_log_sha256": "5e191e2f16b37774b2cecb8b040c7f1b3b16ccd65e9208ab09e2fea3f050ba56",
+    "classification": "compile fixture omissions and consequent type errors; zero numerical tests executed"
+  },
+  "fixture_repair": {
+    "docs/THE_MACHINE.md": "75c69782c93a508c7758af0ad184003d441a57521ee630dca5d8e650988bacdf",
+    "research/records/receipts/source-observer-20261007/affine-witness.tsv": "f4e0e4af6303a5d9fdc361fc8309194bc3387afbd20aa8fb434e7f668c4059ea"
+  }
+}

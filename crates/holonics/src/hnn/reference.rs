@@ -796,6 +796,8 @@ pub struct Resident {
     /// mount, whose first reception opens with zero carry; a saved state brings its carried end
     /// back through [`Reference::mount_continued`].
     carried: Option<ReceptionCarry>,
+    /// The current in a certified boundary/kernel representation; no stale fine carry is held.
+    folded: Option<folding::NativeBoundaryMemory>,
     /// The charted current's enclosure at that same carried crossing. A receiver view cannot
     /// discard it; consumers without its transport refuse before changing the resident.
     carried_error: Option<EndChange>,
@@ -1481,6 +1483,7 @@ impl Resident {
             tally: self.tally.clone(),
             wall: self.wall,
             carried: self.carried.clone(),
+            folded: self.folded.clone(),
             carried_error: self.carried_error.clone(),
             held_contact_variation: self.held_contact_variation.clone(),
             receiving_chart: self.receiving_chart.clone(),
@@ -1551,6 +1554,7 @@ impl Resident {
         });
         lift + moments
             + carried
+            + self.folded.as_ref().map_or(0, folding::NativeBoundaryMemory::bits)
             + recording
             + self.carry_error_bits()
             + self.held_contact_variation.as_ref().map_or(0, |j| j.reading().retained_bits)
@@ -1612,6 +1616,7 @@ pub struct Reference {
     refining: bool,
     reception: Reception,
     consolidation: Option<ConsolidationContact>,
+    boundary_memory: bool,
 }
 
 /// [definition; agent-inferred, October 3; the
@@ -3606,6 +3611,7 @@ impl Reference {
             refining: false,
             reception: Reception::Carry(Absorption::Nothing),
             consolidation: None,
+            boundary_memory: false,
         }
     }
 
@@ -3716,6 +3722,7 @@ impl Reference {
             tally: ChartTally::new(field),
             wall: WallTimes::default(),
             carried: None,
+            folded: None,
             carried_error: None,
             held_contact_variation: None,
             receiving_chart: None,
@@ -3872,6 +3879,9 @@ impl ExecutionPort for Reference {
         moment: Option<&MomentId>,
         cells: &Encoded,
     ) -> Result<(MomentId, IngestReturn), HnnError> {
+        if resident.folded.is_some() {
+            return self.ingest_boundary_current(resident, moment, cells);
+        }
         // [definition; agent-inferred, October 12; the R6 contract's J1, continuing input] A held recording
         // admits an ingest that neither enters its ring nor moves that ring's lift: the recording's continuing
         // point stays in its own frame, and its next Word crosses the carried change into the moved cut
@@ -7990,6 +8000,8 @@ mod local_response;
 mod observation;
 pub use observation::{ArrivedObservation, PendingContributionObservation};
 mod consolidation;
+mod folding;
+pub use folding::BoundaryContinuation;
 pub use consolidation::ConsolidationContact;
 pub use local_response::{LocalResponseAudit, LocalResponseAuditRequest, LocalResponseAuditWork, LocalResponseReturn};
 pub use local_response::{AeonReturnOf, ObservedCloseAeonReturn};
@@ -8037,17 +8049,27 @@ impl Reference {
         // carried motion's release with its material, the handles' separators and the first law's
         // re-read are formed on copies and published together, so a refusal leaves the aeon
         // awaiting its boundary as it stood.
+        let (folded, fold_work) = if self.boundary_memory {
+            let (folded, work) = folding::NativeBoundaryMemory::prepare(resident, admitted)?;
+            (Some(folded), work)
+        } else { (None, ExactWork::nothing()) };
         let mut constitution = resident.constitution.clone();
         // The staged deposits the collapse carries, re-bound to the collapsed material (G14 §3).
         let staged: Vec<(StagedId, &Deposit)> =
             resident.staged.iter().map(|(id, slot)| (*id, &slot.deposit)).collect();
-        let (collapsed, carried) = crate::hnn::retention::collapse_carrying(
+        let (collapsed, carried) = if folded.is_some() {
+            // Reopening is an admitted future of the boundary representation.
+            // Its decoder therefore retains the actual material, including
+            // currently unheard loci; an ordinary erasure cannot stand in
+            // for this reversible representation.
+            (folding::retaining_material(&field, &constitution), Vec::new())
+        } else { crate::hnn::retention::collapse_carrying(
             &field,
             &mut constitution,
             admitted,
             self.reception.opens(),
             &staged.iter().map(|(_, deposit)| *deposit).collect::<Vec<_>>(),
-        )?;
+        )? };
         if let Some(ring) = recorded
             && collapsed
                 .released
@@ -8148,7 +8170,8 @@ impl Reference {
         // Published together.
         resident.constitution = constitution;
         resident.prepared_recorded.invalidate();
-        resident.carried = carry;
+        resident.carried = if folded.is_some() { None } else { carry };
+        resident.folded = folded;
         resident.carried_error = None;
         resident.forget_kept_reads();
         for (id, _) in &refused {
@@ -8220,7 +8243,7 @@ impl Reference {
                 &field,
                 &zero_ticks,
                 &Rat::one(),
-                ExactWork::nothing(),
+                fold_work,
                 ReceiptDetail::Boundary,
             )?,
         }

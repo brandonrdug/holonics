@@ -1,0 +1,162 @@
+{
+  "source_manifest_sha256": "081db4116228b35c7a8493cfa199b5f1b1fa3199716b5d79275309bb7f717100",
+  "quiet_series": [
+    {
+      "quiet_ticks": 1,
+      "native_ns": 395220,
+      "folded_ns": 271108,
+      "text_encode_parse_ns": 823353,
+      "cold_mount_ns": 6959260,
+      "saved_bytes": 3308,
+      "native_state_bits": 926,
+      "folded_state_bits": 6601,
+      "numerical_work": {
+        "additions": 36,
+        "multiplications": 32,
+        "divisions": 0,
+        "entries_written": 44,
+        "cumulative_bits": 96,
+        "peak_bits": 3,
+        "resident_entries": 280,
+        "dependency_span": 3
+      }
+    },
+    {
+      "quiet_ticks": 2,
+      "native_ns": 500418,
+      "folded_ns": 264916,
+      "text_encode_parse_ns": 755957,
+      "cold_mount_ns": 6989567,
+      "saved_bytes": 3308,
+      "native_state_bits": 927,
+      "folded_state_bits": 6602,
+      "numerical_work": {
+        "additions": 100,
+        "multiplications": 96,
+        "divisions": 0,
+        "entries_written": 60,
+        "cumulative_bits": 116,
+        "peak_bits": 3,
+        "resident_entries": 280,
+        "dependency_span": 4
+      }
+    },
+    {
+      "quiet_ticks": 5,
+      "native_ns": 878145,
+      "folded_ns": 279654,
+      "text_encode_parse_ns": 798867,
+      "cold_mount_ns": 6930627,
+      "saved_bytes": 3308,
+      "native_state_bits": 929,
+      "folded_state_bits": 6604,
+      "numerical_work": {
+        "additions": 180,
+        "multiplications": 176,
+        "divisions": 0,
+        "entries_written": 84,
+        "cumulative_bits": 160,
+        "peak_bits": 3,
+        "resident_entries": 280,
+        "dependency_span": 6
+      }
+    }
+  ],
+  "native_owner_deltas": [
+    {
+      "quiet_ticks": 1,
+      "native": {
+        "material_cut_attempts": 1,
+        "material_cuts": 1,
+        "word_open_attempts": 1,
+        "words_opened": 1,
+        "junction_attempts": 1,
+        "junctions": 1,
+        "full_ticks": 1,
+        "return_attempts": 0,
+        "returns": 0
+      },
+      "folded": {
+        "material_cut_attempts": 1,
+        "material_cuts": 1,
+        "word_open_attempts": 0,
+        "words_opened": 0,
+        "junction_attempts": 0,
+        "junctions": 0,
+        "full_ticks": 0,
+        "return_attempts": 0,
+        "returns": 0
+      }
+    },
+    {
+      "quiet_ticks": 2,
+      "native": {
+        "material_cut_attempts": 1,
+        "material_cuts": 1,
+        "word_open_attempts": 1,
+        "words_opened": 1,
+        "junction_attempts": 2,
+        "junctions": 2,
+        "full_ticks": 2,
+        "return_attempts": 0,
+        "returns": 0
+      },
+      "folded": {
+        "material_cut_attempts": 1,
+        "material_cuts": 1,
+        "word_open_attempts": 0,
+        "words_opened": 0,
+        "junction_attempts": 0,
+        "junctions": 0,
+        "full_ticks": 0,
+        "return_attempts": 0,
+        "returns": 0
+      }
+    },
+    {
+      "quiet_ticks": 5,
+      "native": {
+        "material_cut_attempts": 1,
+        "material_cuts": 1,
+        "word_open_attempts": 1,
+        "words_opened": 1,
+        "junction_attempts": 5,
+        "junctions": 5,
+        "full_ticks": 5,
+        "return_attempts": 0,
+        "returns": 0
+      },
+      "folded": {
+        "material_cut_attempts": 1,
+        "material_cuts": 1,
+        "word_open_attempts": 0,
+        "words_opened": 0,
+        "junction_attempts": 0,
+        "junctions": 0,
+        "full_ticks": 0,
+        "return_attempts": 0,
+        "returns": 0
+      }
+    }
+  ],
+  "original_unit_lines": [
+    "fold-unit construction elapsed_ns=12307402 native_basis_ticks=8 state_bits=6601",
+    "fold-unit quiet ticks=1 native_ns=395220 folded_ns=271108 save_ns=823353 cold_ns=6959260 saved_bytes=3308 native_bits=926 folded_bits=6601 work=ExactWork { additions: 36, multiplications: 32, divisions: 0, entries_written: 44, cumulative_bits: 96, peak_bits: 3, resident_entries: 280, dependency_span: 3 }",
+    "fold-unit owners ticks=1 native=WorkRead { material_cut_attempts: 1, material_cuts: 1, word_open_attempts: 1, words_opened: 1, junction_attempts: 1, junctions: 1, full_ticks: 1, return_attempts: 0, returns: 0, overflowed: false } folded=WorkRead { material_cut_attempts: 1, material_cuts: 1, word_open_attempts: 0, words_opened: 0, junction_attempts: 0, junctions: 0, full_ticks: 0, return_attempts: 0, returns: 0, overflowed: false }",
+    "fold-unit quiet ticks=2 native_ns=500418 folded_ns=264916 save_ns=755957 cold_ns=6989567 saved_bytes=3308 native_bits=927 folded_bits=6602 work=ExactWork { additions: 100, multiplications: 96, divisions: 0, entries_written: 60, cumulative_bits: 116, peak_bits: 3, resident_entries: 280, dependency_span: 4 }",
+    "fold-unit owners ticks=2 native=WorkRead { material_cut_attempts: 1, material_cuts: 1, word_open_attempts: 1, words_opened: 1, junction_attempts: 2, junctions: 2, full_ticks: 2, return_attempts: 0, returns: 0, overflowed: false } folded=WorkRead { material_cut_attempts: 1, material_cuts: 1, word_open_attempts: 0, words_opened: 0, junction_attempts: 0, junctions: 0, full_ticks: 0, return_attempts: 0, returns: 0, overflowed: false }",
+    "fold-unit quiet ticks=5 native_ns=878145 folded_ns=279654 save_ns=798867 cold_ns=6930627 saved_bytes=3308 native_bits=929 folded_bits=6604 work=ExactWork { additions: 180, multiplications: 176, divisions: 0, entries_written: 84, cumulative_bits: 160, peak_bits: 3, resident_entries: 280, dependency_span: 6 }",
+    "fold-unit owners ticks=5 native=WorkRead { material_cut_attempts: 1, material_cuts: 1, word_open_attempts: 1, words_opened: 1, junction_attempts: 5, junctions: 5, full_ticks: 5, return_attempts: 0, returns: 0, overflowed: false } folded=WorkRead { material_cut_attempts: 1, material_cuts: 1, word_open_attempts: 0, words_opened: 0, junction_attempts: 0, junctions: 0, full_ticks: 0, return_attempts: 0, returns: 0, overflowed: false }",
+    "fold-unit actual-arrival reopen_and_ingest_ns=569838 total_ns=56149426"
+  ],
+  "qualifications": [
+    "Each quiet timer includes the method, current native-descriptor checking and owner-counter reads; source navigator lift remains unchanged.",
+    "text_encode_parse_ns is to_text plus from_text of an ALREADY captured ContinuingState; it excludes Resident::continuing_state capture/validation.",
+    "construction line includes complete fixture/mount/actual intake/refine/close/fork/initial reopen setup, not an isolated matrix constructor.",
+    "cold_mount_ns includes the fresh mount, actual decoder rebuilding, structural/lattice/state squares and whole passage restore.",
+    "actual-arrival reopen_and_ingest_ns includes the one folded actual intake call.",
+    "Whole-command RESULT wall_ns includes compilation, all intervening validation, output and framework overhead. Timers are contextual individual readings, not a crossover/performance claim.",
+    "Word owner counters and ExactWork count different deeds; nonmetered native arithmetic, Encoding and restriction formation are not zero-cost claims.",
+    "Full live constitution, native decoder descriptors, matrix law and latent point are priced; observed folded bits exceed the fine representation."
+  ]
+}

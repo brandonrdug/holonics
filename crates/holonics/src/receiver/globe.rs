@@ -86,6 +86,11 @@ use crate::ratio::polynomial::{
     irreducible_factorization,
 };
 
+pub mod memory;
+pub use memory::{
+    BoundaryMemoryPairing, BoundaryMemoryPoint, BoundaryMemoryReading, ReflectedBoundaryMemory,
+};
+
 /// [definition] **A matrix of polynomials over `ℚ`**, row-major.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PolynomialMatrix {

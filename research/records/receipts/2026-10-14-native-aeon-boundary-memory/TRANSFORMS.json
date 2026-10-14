@@ -1,0 +1,202 @@
+{
+  "transformations": [
+    {
+      "payload": "consumer/RESULT.json",
+      "original_sha256": "68752907e338feccdb00572494b633a79aed8ab925095202f5b6233b46b52d61",
+      "published_sha256": "68752907e338feccdb00572494b633a79aed8ab925095202f5b6233b46b52d61",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "consumer/CONFIG.json",
+      "original_sha256": "a4bac7d75fc9f91e8df992f9b91eef416d7a0dcac9b9d6853e3cad93eca82145",
+      "published_sha256": "04a4b23eb3ad60879be1577ee925c2965acd544a601e95480276be818b608f7a",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "consumer/SOURCE.json",
+      "original_sha256": "081db4116228b35c7a8493cfa199b5f1b1fa3199716b5d79275309bb7f717100",
+      "published_sha256": "081db4116228b35c7a8493cfa199b5f1b1fa3199716b5d79275309bb7f717100",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "consumer/check.log",
+      "original_sha256": "17664092116c94a39cc3c878cdb3cdb6b0c9581ac03f76adb52d11e7809d0e13",
+      "published_sha256": "54296dbc27a0bc6d6915ef0bdc9b7a069b9ebabfd05ad4a6330aebd0f90fca70",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "gate/RESULT.json",
+      "original_sha256": "34ab1df1468e0dba695368ec63bc06bf24dc96966a63980db4e21f248ce6cb9d",
+      "published_sha256": "34ab1df1468e0dba695368ec63bc06bf24dc96966a63980db4e21f248ce6cb9d",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "gate/CONFIG.json",
+      "original_sha256": "5346fc7106e6a48cc72352990bb3ac158898a59803e332461b2997f5151fdd5f",
+      "published_sha256": "53e7c51350449eb3ac6fe8e256440ca52e01d021902374c90235e4b6c17f1069",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "gate/SOURCE.json",
+      "original_sha256": "081db4116228b35c7a8493cfa199b5f1b1fa3199716b5d79275309bb7f717100",
+      "published_sha256": "081db4116228b35c7a8493cfa199b5f1b1fa3199716b5d79275309bb7f717100",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "gate/check.log",
+      "original_sha256": "5082946d778926a6a16f6e7059205a735254fff51b7154ec24e105d281f1313f",
+      "published_sha256": "f74bc51cd015a7c599c69f9e3e03639bee1f25a809fb2e9e4a3b25c32d15ff05",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "native/RESULT.json",
+      "original_sha256": "2a087e89105a906e6ac19bf65dc280bbb5f5281115a1638cc30b4e23601c59f7",
+      "published_sha256": "2a087e89105a906e6ac19bf65dc280bbb5f5281115a1638cc30b4e23601c59f7",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "native/CONFIG.json",
+      "original_sha256": "d6cc48d2b25ceb5128502fceea7da2bfc0beca9c5664d2c3b21b273bd8d71d89",
+      "published_sha256": "6d3aae4dac4b8c8b3bd4e46be1883d7e8abc6870365a55cbed5c9a085c451466",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "native/SOURCE.json",
+      "original_sha256": "43bd60c9a3274237e5062c2cb0dc0f3df101a01dad302866c80e7f7cea19e341",
+      "published_sha256": "43bd60c9a3274237e5062c2cb0dc0f3df101a01dad302866c80e7f7cea19e341",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "native/check.log",
+      "original_sha256": "aa723455a01424870ae869dbd0cbab70c660238454717c97a17a99a58708fe10",
+      "published_sha256": "40c891d0e54978a13c54407acf64567d6190993a030adad5ab67ae889097ebab",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "history/consumer-compile-v1/RESULT.json",
+      "original_sha256": "beae437ed77667801d27d3886e54192d0db4c9e669aedb642c00f25843931a81",
+      "published_sha256": "beae437ed77667801d27d3886e54192d0db4c9e669aedb642c00f25843931a81",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "history/consumer-compile-v1/CONFIG.json",
+      "original_sha256": "38056c550ff64b99a2e89596fd71c50572217f65a8776557397dabb539adc4c4",
+      "published_sha256": "26e5376d21efec1b10512c9cbd594bcae17a52593b93490fca03690cc6ac3ce0",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "history/consumer-compile-v1/SOURCE.json",
+      "original_sha256": "e98c5100cb2f07a432a29d8407e1d9a2ec240d2505e3f4d0bb60d4357f2d8286",
+      "published_sha256": "e98c5100cb2f07a432a29d8407e1d9a2ec240d2505e3f4d0bb60d4357f2d8286",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "history/consumer-compile-v1/check.log",
+      "original_sha256": "ea47935c466a7d24858373b04491f22974997c6e66aaf54ae01715e046f2655e",
+      "published_sha256": "6d55e484d339431ae4efb9037e2f8b731f48c08444c08816ffd7ebd6fc3efd1b",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "history/consumer-v2/RESULT.json",
+      "original_sha256": "1ad8dd21df101098b956f87996237e3e517ab946e1d9b91bdd8b870a884095be",
+      "published_sha256": "1ad8dd21df101098b956f87996237e3e517ab946e1d9b91bdd8b870a884095be",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "history/consumer-v2/CONFIG.json",
+      "original_sha256": "fe31a41bd0570b404fb67718edbc79f41b0735861000fe18fda167c9693e993e",
+      "published_sha256": "6cf00d25bad0bbad953f56c6a0a46389325ae13c8004aad4128204dbd7f28da8",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "history/consumer-v2/SOURCE.json",
+      "original_sha256": "b86b627efba120659bfee51f967cd0764cf4da686643b70f4cd7a0fbe53d2e20",
+      "published_sha256": "b86b627efba120659bfee51f967cd0764cf4da686643b70f4cd7a0fbe53d2e20",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "history/consumer-v2/check.log",
+      "original_sha256": "c47b9fa77de2d32221b87153787edfec9aadc6da09174bb13c30f99fb6858cac",
+      "published_sha256": "57233efac71867e0f4fe47e6cdfbbc4eb1a41e5b0df7814c0ff88b6d7d7a6007",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "history/native-missing-fixtures-v1/RESULT.json",
+      "original_sha256": "0413e65e5b3958aa3ccee62c0cb616633c1c922c1bfeafd6e4243f1d5cca6acf",
+      "published_sha256": "0413e65e5b3958aa3ccee62c0cb616633c1c922c1bfeafd6e4243f1d5cca6acf",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "history/native-missing-fixtures-v1/CONFIG.json",
+      "original_sha256": "3d220285d11bebed30849e51badce7b98837945c158867dfbfa179683f482730",
+      "published_sha256": "cf8a3c7ecd895460a1ea34b2df99ceb273743b019b498458ed3f547b93d19071",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "history/native-missing-fixtures-v1/SOURCE.json",
+      "original_sha256": "00009388965b76bb453d8cad8ee7d351d513f7336d5b3f998acf389e4ae73292",
+      "published_sha256": "00009388965b76bb453d8cad8ee7d351d513f7336d5b3f998acf389e4ae73292",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "history/native-missing-fixtures-v1/check.log",
+      "original_sha256": "5e191e2f16b37774b2cecb8b040c7f1b3b16ccd65e9208ab09e2fea3f050ba56",
+      "published_sha256": "86aaea4693e4618662ade09ecda6643b76ee8b762aa26c6d1da7e042cf6f0b6b",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "native/HANDOFF.json",
+      "original_sha256": "423d34e4d235c0d7555378e392ec91f04b945a2adf410064859b1109d252c353",
+      "published_sha256": "86678fffe2a5cf705c20e6d936a173761f04c4268c5b8a11b55c40a2ea19c2b5",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    },
+    {
+      "payload": "native/OWNED_SOURCE.patch",
+      "original_sha256": "81e23ac0efa7ec0e6e1d497b9a40608263ab2fe487e45c5bc7b5bb8da4fa2b5a",
+      "published_sha256": "81e23ac0efa7ec0e6e1d497b9a40608263ab2fe487e45c5bc7b5bb8da4fa2b5a",
+      "transform": "ordered exact UTF-8 path replacements; all numerical/compiler/test text otherwise preserved"
+    }
+  ],
+  "replacements": [
+    {
+      "old_sha256": "e5ab32e34af7cc8980935dd01c738faa834ac0ac00d77a70a4dcbcc56e39f5c1",
+      "replacement": "<isolated-target>"
+    },
+    {
+      "old_sha256": "51aa3c637b49623038cc188243800ba6448a1b0fb173906b4072176d6ed7e226",
+      "replacement": "<frozen-source>"
+    },
+    {
+      "old_sha256": "74b8dcba4a2ccfc30c722566ffdfca57008f54acd162f72f2b60a82513651d08",
+      "replacement": "<frozen-source>"
+    },
+    {
+      "old_sha256": "ef5f8c248a5f57ed0d8c0ad9e47bc386dcc34f6afbc8644341820617eb99814b",
+      "replacement": "<frozen-source>"
+    },
+    {
+      "old_sha256": "39d74b321c220f2a782beffdaf5004a75700d434e0fab4ff0734f2b3a5d6debe",
+      "replacement": "<frozen-source>"
+    },
+    {
+      "old_sha256": "b3ad22ccfb7337c9217570f4a4ecbdc646fdd52612ddb86d46dc04ec27d464ac",
+      "replacement": "<isolated-target>"
+    },
+    {
+      "old_sha256": "d00a89c98611523e7fba07929aab478dacd85bfff461e5478fd9e62d66d8aa6c",
+      "replacement": "<frozen-source>"
+    },
+    {
+      "old_sha256": "420af7df498c60cdf573d37164681459a4e00b1d9b75dc8006695c290c8b186a",
+      "replacement": "<private-evidence>"
+    },
+    {
+      "old_sha256": "7250ce2661075e1c7fe3f735e966c48ddcf13b3ced018073b0ae52e801261c29",
+      "replacement": "<repository>"
+    },
+    {
+      "old_sha256": "af98dc0defa8a9741b4ea6e13df56659e4f2d1ab65344249771c0dbce91a148b",
+      "replacement": "<repository>"
+    }
+  ]
+}

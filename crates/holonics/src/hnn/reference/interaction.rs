@@ -48,6 +48,13 @@ impl Resident {
     /// A receiving view opens the shared current with no absorption. Its constructor admits
     /// this future; the absolute crossing index already distinguishes complete and partial words.
     pub fn reception_opening(&self) -> WordOpening {
+        if let Some(memory) = &self.folded {
+            // A boundary current is never advertised as rest. Operations that
+            // change its admitted future first use explicit atomic reopening;
+            // this value-only view decodes the contemporary point.
+            let (carry, _) = memory.carry(self).expect("an issued boundary current has its checked native decoder");
+            return WordOpening::Received { carry, absorption: Absorption::Nothing };
+        }
         match &self.carried {
             Some(carry) => WordOpening::Received {
                 carry: carry.clone(), absorption: Absorption::Nothing,
@@ -340,6 +347,11 @@ impl Resident {
     }
 
     pub(crate) fn admit_exact_current_point(&self) -> Result<(), HnnError> {
+        if self.folded.is_some() {
+            return Err(HnnError::Unadmitted {
+                reason: "this future reopens the contemporary native boundary memory before reading or changing its current",
+            });
+        }
         if self.carried_error.as_ref().is_some_and(|e| coefficients(e).any(|x| !x.is_zero())) {
             return Err(HnnError::Unadmitted {
                 reason: "this current carries an enclosure whose transport this consumer does not admit",

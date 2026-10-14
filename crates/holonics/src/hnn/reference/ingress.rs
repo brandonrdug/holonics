@@ -72,6 +72,16 @@ impl Resident {
                 reason: "native source ingress does not impose on the immutable recorded ring",
             });
         }
+        self.prepare_source_ingress_on(moment, cells, Some(recorded))
+    }
+
+    /// The common detached actual-prefix owner. `recorded` adds the existing
+    /// held recording's stationary source-clock condition; no second intake
+    /// law is introduced by the boundary-memory consumer.
+    pub(super) fn prepare_source_ingress_on(
+        &self, moment: Option<&MomentId>, cells: &Encoded, recorded: Option<usize>,
+    ) -> Result<PreparedSourceIngress, HnnError> {
+        self.field.admit(cells)?;
         if !cells.is_translation() {
             return Err(HnnError::Unadmitted {
                 reason: "the native address admits external translation occurrences",
@@ -115,7 +125,7 @@ impl Resident {
                 .map_err(|_| HnnError::CountOverflow)
             })
             .collect::<Result<_, _>>()?;
-        if current.lift()[recorded] != before[recorded] {
+        if recorded.is_some_and(|ring| current.lift()[ring] != before[ring]) {
             return Err(HnnError::Unadmitted {
                 reason: "native source ingress leaves the recorded navigator lift unchanged",
             });
@@ -190,12 +200,18 @@ impl Resident {
     /// Called only after every physical/source preflight. The exact exclusive preview is
     /// rechecked above, so publishing its handle and replacing detached owners cannot fail.
     pub(crate) fn commit_source_ingress(&mut self, stage: PreparedSourceIngress) {
+        self.commit_source_ingress_on(stage, true);
+    }
+
+    pub(super) fn commit_source_ingress_on(&mut self, stage: PreparedSourceIngress, recorded: bool) {
         if stage.new_handle {
             self.issuer.publish(&stage.id).expect("the exclusively admitted source preview");
         }
-        self.recorded_source = Some(RecordedSourceBinding::EnteredId {
-            moment: stage.id, current: stage.current.clone(),
-        });
+        if recorded {
+            self.recorded_source = Some(RecordedSourceBinding::EnteredId {
+                moment: stage.id, current: stage.current.clone(),
+            });
+        }
         self.current = stage.current;
         self.moments = stage.moments;
         self.address = stage.address;

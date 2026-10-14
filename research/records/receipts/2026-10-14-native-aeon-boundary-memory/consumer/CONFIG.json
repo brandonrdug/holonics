@@ -1,0 +1,66 @@
+{
+  "base": "83ece6a0a941d75497a34770d219789ed35c93c1",
+  "source": "<frozen-source>",
+  "target": "<isolated-target>",
+  "source_manifest_sha256": "081db4116228b35c7a8493cfa199b5f1b1fa3199716b5d79275309bb7f717100",
+  "threads": 2,
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "resident_reservation_bytes": 4294967296,
+  "reservation_bytes": 8589934592,
+  "combined_resident_reserved_bytes": 8589934592,
+  "deadline_seconds": 120,
+  "projection": "New bounded loop fixed120s; prior own same-target complete51+compile42285916121ns/max2159064KiB, earlier largest own compile+controls41332885977ns/max3047828KiB. New3 small native-consuming controls plus existing4cold controls and1actual-ingress regression; new law discovery CPU work unmeasured, provisional1-3minute planning rule. No runtime/GPU/performance trajectory or deadline raise. Native numerical owner uses distinct target and CPU2/4GiB resident. V2 measured full8controls+build67661004491ns; V3 bound is unchanged120s for final4fold+4cold+1ingress.",
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "RUST_BACKTRACE": "1",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "reference::folding::tests",
+      "--",
+      "--test-threads=1",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "resident_cold_restore",
+      "--",
+      "--test-threads=2",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "joint_stream_full_learning",
+      "--",
+      "--test-threads=1",
+      "--nocapture"
+    ]
+  ],
+  "correction": "V2 terminal PASS:3fold+4cold+1actual-ingress/67661004491ns/2436104KiB. V3 joins agreed component structural admission15d3 (replacing parent placeholder), actual native decoder coefficients/all locus clocks bind rather than commit alone, adds same-commit substitution refusal and actual owner fulltick0-vs-ticks counter assertions. Same120s fixeddeadline/CPU/memory/target/fixtures. This new changed join needs its own receipt; V2 readings remain historical."
+}

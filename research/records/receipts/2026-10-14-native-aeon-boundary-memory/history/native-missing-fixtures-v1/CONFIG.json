@@ -1,0 +1,63 @@
+{
+  "base": "83ece6a0a941d75497a34770d219789ed35c93c1",
+  "source": "<frozen-source>",
+  "target": "<isolated-target>",
+  "threads": 2,
+  "cpu_affinity": [
+    2,
+    3
+  ],
+  "reservation_bytes": 4294967296,
+  "address_space_bytes": 8589934592,
+  "deadline_seconds": 120,
+  "source_manifest_sha256": "00009388965b76bb453d8cad8ee7d351d513f7336d5b3f998acf389e4ae73292",
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2"
+  },
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "receiver::globe::memory::tests",
+      "--",
+      "--test-threads=2"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "receiver::globe::tests",
+      "--",
+      "--test-threads=2"
+    ]
+  ],
+  "owned_overlay": [
+    "crates/holonics/src/receiver/globe.rs",
+    "crates/holonics/src/receiver/globe/memory.rs",
+    "crates/holonics/src/receiver/globe/memory/tests.rs"
+  ],
+  "projection": {
+    "prior_largest_changed_numeric_ns": 68713743862,
+    "prior_peak_child_resident_KiB": 3150492,
+    "fixed_numeric_seconds": 120,
+    "scope": "same owned warm target; one changed library module with six small exact laws +original globe laws; compiler included, no product trajectory/privateinput/GPU/performance test"
+  },
+  "concurrency_admission": {
+    "observed_mem_available_bytes": 10410758144,
+    "other_reservation_bytes": 4294967296,
+    "including_own_bytes": 8589934592,
+    "scope": "conservative separateconsumer4GiB plus ownmeasured4GiB, CPU2 on2,3; childAS8GiB is not aggregate memory cap"
+  },
+  "source_inventory_count": 474,
+  "scope": "exact committed base public build closure plus own3; activeReference/admission/component/docs edits excluded; inventory includes tools/fixtures and is not a compiler-count grade"
+}

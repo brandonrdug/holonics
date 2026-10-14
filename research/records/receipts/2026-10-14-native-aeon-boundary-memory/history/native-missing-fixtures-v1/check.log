@@ -1,0 +1,135 @@
+command ["cargo", "test", "--locked", "--offline", "-p", "holonics", "--lib", "receiver::globe::memory::tests", "--", "--test-threads=2"]
+   Compiling holonics v0.1.0 (<frozen-source>/crates/holonics)
+error: couldn't read `<frozen-source>/crates/holonics/../../docs/THE_MACHINE.md`: No such file or directory (os error 2)
+   --> crates/holonics/src/hnn/reference/generation/stream/tests.rs:161:17
+    |
+161 |       let bytes = include_bytes!(concat!(
+    |  _________________^
+162 | |         env!("CARGO_MANIFEST_DIR"),
+163 | |         "/../../docs/THE_MACHINE.md"
+164 | |     ));
+    | |______^
+
+error: couldn't read `<frozen-source>/crates/holonics/../../docs/THE_MACHINE.md`: No such file or directory (os error 2)
+   --> crates/holonics/src/hnn/reference/generation/stream/tests.rs:382:17
+    |
+382 |       let bytes = include_bytes!(concat!(
+    |  _________________^
+383 | |         env!("CARGO_MANIFEST_DIR"),
+384 | |         "/../../docs/THE_MACHINE.md"
+385 | |     ));
+    | |______^
+
+error: couldn't read `<frozen-source>/crates/holonics/../../research/records/receipts/source-observer-20261007/affine-witness.tsv`: No such file or directory (os error 2)
+   --> crates/holonics/src/hnn/tests/physical.rs:460:19
+    |
+460 |       let fixture = include_str!(concat!(
+    |  ___________________^
+461 | |         env!("CARGO_MANIFEST_DIR"),
+462 | |         "/../../research/records/receipts/source-observer-20261007/affine-witness.tsv"
+463 | |     ));
+    | |______^
+
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0282]: type annotations needed
+   --> crates/holonics/src/hnn/tests/physical.rs:468:40
+    |
+468 |     for row in fixture.lines().filter(|row| !row.starts_with('#')) {
+    |                                        ^^^   --- type must be known at this point
+    |
+help: consider giving this closure parameter an explicit type
+    |
+468 |     for row in fixture.lines().filter(|row: /* Type */| !row.starts_with('#')) {
+    |                                           ++++++++++++
+
+error[E0282]: type annotations needed
+   --> crates/holonics/src/hnn/tests/physical.rs:469:29
+    |
+469 |         let parts: Vec<_> = row.split_whitespace().collect();
+    |                             ^^^ cannot infer type
+
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7468:14
+     |
+7468 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8210:51
+     |
+8210 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8321:47
+     |
+8321 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8321:57
+     |
+8321 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `n2`
+   --> crates/holonics/src/hnn/physical/contact/../../../../tests/native_physical_cohort.rs:560:9
+    |
+560 |     let n2 = b.declared_contact_steps(r2).unwrap();
+    |         ^^ help: if this is intentional, prefix it with an underscore: `_n2`
+
+warning: unused variable: `run`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:143:16
+    |
+143 |     let (next, run) = held
+    |                ^^^ help: if this is intentional, prefix it with an underscore: `_run`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:888:9
+    |
+888 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1146:22
+     |
+1146 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:3371:52
+     |
+3371 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:589:9
+    |
+589 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:625:38
+    |
+625 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+For more information about this error, try `rustc --explain E0282`.
+warning: `holonics` (lib test) generated 12 warnings
+error: could not compile `holonics` (lib test) due to 5 previous errors; 12 warnings emitted
+unit_completed {"command": ["cargo", "test", "--locked", "--offline", "-p", "holonics", "--lib", "receiver::globe::memory::tests", "--", "--test-threads=2"], "exit": 101, "elapsed_ns": 21170960720}

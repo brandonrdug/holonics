@@ -1,0 +1,10 @@
+{
+  "executables": [
+    {
+      "executable": "holonics-4ca36bb3d7db439e",
+      "sha256": "166d47a8ef3c86fde854fcc423d904309cc1a8113b621ffe18588b5cd5508627",
+      "bytes": 395593312,
+      "scope": "post-run custody of actually invoked executable; no at-launch digest claim"
+    }
+  ]
+}

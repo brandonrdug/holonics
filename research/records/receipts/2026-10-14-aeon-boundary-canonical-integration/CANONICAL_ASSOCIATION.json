@@ -1,0 +1,115 @@
+{
+  "status": "independently accepted exact bounded ten-path source/evidence and native/consumer joins; canonical seal authorized",
+  "canonical_parent": "83ece6a0a941d75497a34770d219789ed35c93c1",
+  "source_manifest_sha256": "081db4116228b35c7a8493cfa199b5f1b1fa3199716b5d79275309bb7f717100",
+  "source_inventory_entries": 487,
+  "inventory_semantics": "source/build/fixtures inventory, not compiler-input count",
+  "science_paths": [
+    "crates/holonics/src/hnn/reference.rs",
+    "crates/holonics/src/hnn/reference/folding.rs",
+    "crates/holonics/src/hnn/reference/folding/tests.rs",
+    "crates/holonics/src/hnn/reference/folding/admission.rs",
+    "crates/holonics/src/hnn/reference/ingress.rs",
+    "crates/holonics/src/hnn/reference/interaction.rs",
+    "crates/holonics/src/hnn/reference/passage.rs",
+    "crates/holonics/src/receiver/globe.rs",
+    "crates/holonics/src/receiver/globe/memory.rs",
+    "crates/holonics/src/receiver/globe/memory/tests.rs"
+  ],
+  "science_hashes": {
+    "crates/holonics/src/hnn/reference.rs": "b8baf3e755e013845b250f005dfdfea36fdd4aae79f2b84dc23de634b7659cf3",
+    "crates/holonics/src/hnn/reference/folding.rs": "2f12a805a5575db2cb5f9c918038de55b0fcbeaf88faf4933b124241ca763ab3",
+    "crates/holonics/src/hnn/reference/folding/tests.rs": "19969f1d36b5b56168e4c03c52061f6c9a9147ea800c6b7475e7da3ba7998542",
+    "crates/holonics/src/hnn/reference/folding/admission.rs": "15d3f6ccb64d2dcf75e745bb97330898d7bed93d7c28eeeea86907e8e07693a4",
+    "crates/holonics/src/hnn/reference/ingress.rs": "627eb4e69ed9f374512ac2e5c18a5540b097c27fb83c474d9c470421628388b1",
+    "crates/holonics/src/hnn/reference/interaction.rs": "d49b13ac29111f8f28d6a3dd2bd823050bb9576a60ac3fc556af476e099cf9b5",
+    "crates/holonics/src/hnn/reference/passage.rs": "0aec05e8538c5f223867506ad19ed5ada045deed3ba6c8773e8af6aeed4c3bd4",
+    "crates/holonics/src/receiver/globe.rs": "617a89bb74a654b5ef89b84396f2cadc9dd6e47f286c2277e325d4021607ce19",
+    "crates/holonics/src/receiver/globe/memory.rs": "6eb6a544d01440640e63a0c15fae9748fdd1007c56ea2e5667e5e6403c279cf5",
+    "crates/holonics/src/receiver/globe/memory/tests.rs": "972ae4495f080fc5ed24c458e2c6d13e035c27c7e8838be9ced904f14bcec637"
+  },
+  "source_patch_sha256": "bfc5ff6da0dee90f5f1f6c2eb85101239c8cc8e4e29f0a733587e4285fd1d0e6",
+  "original_packet_INDEX": "2dbba5dd421da7831549584126574ff8c6977e42d11ab819433c54af1f7703aa",
+  "all_inventory_blobs_reconstruct_parent_plus_exact_ten": true,
+  "consumer_controls": {
+    "new_folding": 4,
+    "existing_cold": 4,
+    "actual_ingress": 1,
+    "total": 9
+  },
+  "same_source_Gate_doctests": 77,
+  "native_reuse": {
+    "new_memory_laws": 6,
+    "legacy_globe_laws": 8,
+    "native_inventory_sha256": "43bd60c9a3274237e5062c2cb0dc0f3df101a01dad302866c80e7f7cea19e341",
+    "exact_three_numerical_blobs": {
+      "crates/holonics/src/receiver/globe.rs": "617a89bb74a654b5ef89b84396f2cadc9dd6e47f286c2277e325d4021607ce19",
+      "crates/holonics/src/receiver/globe/memory.rs": "6eb6a544d01440640e63a0c15fae9748fdd1007c56ea2e5667e5e6403c279cf5",
+      "crates/holonics/src/receiver/globe/memory/tests.rs": "972ae4495f080fc5ed24c458e2c6d13e035c27c7e8838be9ced904f14bcec637"
+    },
+    "no_new_combined_runtime_grade": true
+  },
+  "scope": "unloaded no-contact rings, whole native lattice-generator split-zero certificate, full state/port/restriction squares, initialized latent clock evolution, atomic aeon close retaining material, contemporary residual before actual ingress and own-state cold persistence",
+  "source_bound_originals": {
+    "consumer": {
+      "log_sha256": "17664092116c94a39cc3c878cdb3cdb6b0c9581ac03f76adb52d11e7809d0e13",
+      "result_sha256": "68752907e338feccdb00572494b633a79aed8ab925095202f5b6233b46b52d61"
+    },
+    "gate": {
+      "log_sha256": "5082946d778926a6a16f6e7059205a735254fff51b7154ec24e105d281f1313f",
+      "result_sha256": "34ab1df1468e0dba695368ec63bc06bf24dc96966a63980db4e21f248ce6cb9d"
+    },
+    "native": {
+      "log_sha256": "aa723455a01424870ae869dbd0cbab70c660238454717c97a17a99a58708fe10",
+      "result_sha256": "2a087e89105a906e6ac19bf65dc280bbb5f5281115a1638cc30b4e23601c59f7"
+    }
+  },
+  "native_doc_original_sha256": "1c499c06a0241520b74bceec9a223161a2f828b2251a47c20ff51404063d4589",
+  "native_atlas_original_sha256": "5e3641e4676f8633a3926b7816064db3df853041998ff0a4041fdf7366e4f34b",
+  "numeric": {
+    "wall_ns": 70280774883,
+    "peak_child_KiB": 2319112,
+    "fixed_seconds": 120
+  },
+  "Gate": {
+    "wall_ns": 85774576727,
+    "peak_child_KiB": 1684096,
+    "fixed_seconds": 180
+  },
+  "resource_extent": "CPU2, 2^32-byte measured resident reservation, 2^33-byte per-child RLIMIT_AS; child maxima include compilation, not aggregate cgroup/native heap",
+  "wall_timer_boundary": "consumer/Gate wall_ns starts before headroom/binding and stops before final source/input binding, log hashing, RESULT/reservation/emission postflight; omitted tail duration unmeasured. Original whole-command labels mean these measured harness spans, not fully inclusive process/agent elapsed time.",
+  "unit_cost_qualification": "setup, decoder/deep material checks, copy, cold rebuild and reopen remain charged/qualified in original WORK_SERIES; save_ns starts after state capture; ExactWork is not total CPU/runtime",
+  "retained_bits": {
+    "fine": [
+      926,
+      927,
+      929
+    ],
+    "folded": [
+      6601,
+      6602,
+      6604
+    ],
+    "order": "folded larger in all three measured spans"
+  },
+  "historical_grade": "native missing-fixture and consumer compile failures preserved; intermediate8 consumer pass stays original source; native handoff pending-consumer wording historical, superseded only by final consumer/Gate",
+  "exclusions": [
+    "contacts and signed contact feedback",
+    "loaded/pumped resonators",
+    "World/World-model/station/CKD-heard continuation",
+    "nonzero lattice splits, arbitrary changing laws, driving input while folded",
+    "general performance/bit savings/default-capacity/useful product/GPU grade",
+    "formal general relative completeness #62"
+  ],
+  "no_new_validation_archive_build_push_cleanup": true,
+  "no_private_checkpoint_generated_payload_or_session_log_opened": true,
+  "independent_acceptance": {
+    "source_manifest_sha256": "081db4116228b35c7a8493cfa199b5f1b1fa3199716b5d79275309bb7f717100",
+    "source_inventory_entries": 487,
+    "inventory_semantics": "not compiler-input count",
+    "packet_INDEX": "2dbba5dd421da7831549584126574ff8c6977e42d11ab819433c54af1f7703aa",
+    "source_evidence_conditions": "closed within declared unloaded/contact-free/no-driving domain",
+    "cold_scope": "own-source semantic continuation, not arbitrary edited-save/origin-history authentication",
+    "reviewer_no_jobs_or_edits": true
+  }
+}

@@ -1128,3 +1128,16 @@ and [canonical association](research/records/receipts/2026-10-14-one-observer-ca
 Earlier partial/pending statements name their earlier seals. Physical step-size refinement,
 arbitrary edited-save admission, primitive caller-scratch rollback, useful output, World,
 GPU, universal refinement and current-live-union/whole-library grades remain excluded.
+
+**October14 native aeon boundary memory.** Frozen081db4's ten-path join admits only
+unloaded no-contact rings after actual full native generator/lattice and split-zero
+certification. Atomic close retains contemporary material and initialized latent motion;
+cold restoration and one new actual arrival reopen the evolved residual with the actual
+source/physical clocks before joint publication. Consumer4new+4cold+1ingress and same-source
+Gate77 pass; unchanged numerical6+legacy8 remain their separate reused receipt. All487
+entries form a build/source/fixture inventory, not a compiler-input count. Folded bits
+[6601,6602,6604] exceed fine[926,927,929]; no general savings/speed/default claim follows.
+See [the record](research/records/2026-10-14_THE_AEON_RETAINS_ITS_NATIVE_BOUNDARY_AND_EVOLVED_KERNEL_BEFORE_NEW_ARRIVAL.md)
+and [canonical receipt](research/records/receipts/2026-10-14-aeon-boundary-canonical-integration/README.md).
+Contacts/pumps/World/station/CKD, arbitrary changing laws/nonzero splits/driving while
+folded, useful product/device and general relative completeness#62 remain excluded.

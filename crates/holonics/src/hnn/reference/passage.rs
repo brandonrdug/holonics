@@ -33,7 +33,7 @@ impl Resident {
     /// Save between windows, refusing open pending/staged handles and multiple open moments. A passage is retained even when no moment is open.
     pub fn continuing_state(&self, ring: usize) -> Result<ContinuingState, HnnError> {
         // A held recording saves its continuing point (version 5).
-        self.admit_recorded_current()?;
+        if self.folded.is_none() { self.admit_recorded_current()?; }
         if self.arrived.as_ref().is_some_and(|arrived| arrived.comparison.is_paired()) {
             return refused("a paired face arrival whose complete passage serialization is not admitted");
         }
@@ -51,7 +51,12 @@ impl Resident {
         }
         let mut s = String::new();
         let observational = self.ledger.has_observations();
-        line(&mut s, "resident-passage", [if observational { 7 } else { 6 }]);
+        // A folded passage declares its additional current explicitly. The
+        // nonfolded 6/7 writers remain current formats, not inferred fold data.
+        line(&mut s, "resident-passage", [match (self.folded.is_some(), observational) {
+            (false, false) => 6, (false, true) => 7,
+            (true, false) => 8, (true, true) => 9,
+        }]);
         line(&mut s, "opens", [match self.opens {
             Opens::AtRest => "rest",
             Opens::OnMotion => "motion",
@@ -96,6 +101,7 @@ impl Resident {
             }
         }
         write_recording(&mut s, "recording", self.recording.as_ref());
+        if let Some(memory) = &self.folded { memory.write(self, &mut s)?; }
         Ok(self.constitution.continuing_state(ring)?
             .with_carry(self.carried.clone()).with_passage(Some(s)))
     }
@@ -159,7 +165,7 @@ impl Resident {
         )?;
         Current::at(&field, opening.clone())?;
         let balance = read_balance(&mut next)?;
-        let ledger = if version == 7 {
+        let ledger = if version == 7 || version == 9 {
             EnclosedLedger::resumed_observed(read_observed_balance(balance, &mut next)?)
         } else {
             EnclosedLedger::resumed(balance)
@@ -224,9 +230,6 @@ impl Resident {
         if arrived.as_ref().is_some_and(|arrived| arrived.recorded.is_some()) && recording.is_none() {
             return refused("a recorded arrival without the recording it continued");
         }
-        if next("the passage's end").is_ok() {
-            return refused("the passage's end");
-        }
         self.current = current;
         self.moments.clear();
         if let Some((id, moment)) = moment {
@@ -245,6 +248,13 @@ impl Resident {
         self.admitted = admitted;
         self.arrived = arrived;
         self.recording = recording;
+        if version == 8 || version == 9 {
+            self.folded = folding::NativeBoundaryMemory::read(&self, &mut next)?;
+            if self.folded.is_none() { return refused("a folded passage carries its explicit current"); }
+        }
+        if next("the passage's end").is_ok() {
+            return refused("the passage's end");
+        }
         Ok(self)
     }
 }
@@ -255,8 +265,8 @@ fn read_opening<'a>(
 ) -> Result<(Current, Vec<ReceivingPhases>, Opens, u64), HnnError> {
     let version: Vec<u64> = counted(next("the resident passage version")?,
         "resident-passage", 1, "the resident passage version")?;
-    if version[0] != 6 && version[0] != 7 {
-        return refused("the resident passage version (expected 6 or 7)");
+    if !matches!(version[0], 6..=9) {
+        return refused("the resident passage version (expected 6, 7, 8 or 9)");
     }
     let opens = match keyed(next("the declared opening")?, "opens", "the declared opening")?.as_slice() {
         ["rest"] => Opens::AtRest,

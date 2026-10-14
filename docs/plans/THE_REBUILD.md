@@ -3168,3 +3168,11 @@ certainty or action permission. Same-tick grouping is the measured subdivision; 
 step refinement, arbitrary edited save and primitive scratch rollback stay outside the seal.
 No useful/current-union/device/performance or new formal grade follows. Both failed stages
 and exact test-domain repairs remain source-bound in the canonical association.
+
+The bounded [native aeon boundary-memory join](../../research/records/2026-10-14_THE_AEON_RETAINS_ITS_NATIVE_BOUNDARY_AND_EVOLVED_KERNEL_BEFORE_NEW_ARRIVAL.md)
+is source-bound at081db4 with consumer9/Gate77 and unchanged numerical6+legacy8 evidence.
+Use its full native lattice-generator certificate and contemporary residual reopening at
+actual new ingress; it is not authorization for omitted driving/contact/World dynamics.
+Construction, cold rebuild, decoder checks and larger folded storage remain charged.
+No universal reduction, generic performance/default/useful or new formal/device grade is
+established; source extension must supply its own state/input/read/cold/publication squares.

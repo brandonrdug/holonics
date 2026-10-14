@@ -1,0 +1,75 @@
+{
+  "base": "83ece6a0a941d75497a34770d219789ed35c93c1",
+  "source_manifest_sha256": "081db4116228b35c7a8493cfa199b5f1b1fa3199716b5d79275309bb7f717100",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "reference::folding::tests",
+        "--",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 41363136482
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "resident_cold_restore",
+        "--",
+        "--test-threads=2",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 24409218049
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "joint_stream_full_learning",
+        "--",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 4433956364
+    }
+  ],
+  "wall_ns": 70280774883,
+  "peak_child_resident_KiB": 2319112,
+  "source_unchanged": true,
+  "inputs_unchanged": true,
+  "log_sha256": "17664092116c94a39cc3c878cdb3cdb6b0c9581ac03f76adb52d11e7809d0e13",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+  "fixed_deadline_seconds": 120,
+  "started_at_utc": "2026-10-14T23:03:33.437643+00:00",
+  "ended_at_utc": "2026-10-14T23:04:43.814746+00:00",
+  "child_user_cpu_ns": 76986694000,
+  "child_system_cpu_ns": 11859453000,
+  "cpu_usage_scope": "terminatedchildren aggregate; OS timeval precision; notwholeagent/modeltime",
+  "cpu_affinity": [
+    0,
+    1
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "base": "83ece6a0a941d75497a34770d219789ed35c93c1",
+  "source_manifest_sha256": "00009388965b76bb453d8cad8ee7d351d513f7336d5b3f998acf389e4ae73292",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "receiver::globe::memory::tests",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 101,
+      "elapsed_ns": 21170960720
+    }
+  ],
+  "wall_ns": 21184478588,
+  "peak_child_resident_KiB": 2043220,
+  "source_unchanged": true,
+  "inputs_unchanged": true,
+  "log_sha256": "5e191e2f16b37774b2cecb8b040c7f1b3b16ccd65e9208ab09e2fea3f050ba56",
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+  "fixed_deadline_seconds": 120
+}

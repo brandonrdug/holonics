@@ -1,0 +1,577 @@
+command ["cargo", "test", "--locked", "--offline", "-p", "holonics", "--lib", "reference::folding::tests", "--", "--test-threads=1", "--nocapture"]
+   Compiling holonics v0.1.0 (<frozen-source>/crates/holonics)
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7468:14
+     |
+7468 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8210:51
+     |
+8210 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8321:47
+     |
+8321 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8321:57
+     |
+8321 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `n2`
+   --> crates/holonics/src/hnn/physical/contact/../../../../tests/native_physical_cohort.rs:560:9
+    |
+560 |     let n2 = b.declared_contact_steps(r2).unwrap();
+    |         ^^ help: if this is intentional, prefix it with an underscore: `_n2`
+
+warning: unused variable: `run`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:143:16
+    |
+143 |     let (next, run) = held
+    |                ^^^ help: if this is intentional, prefix it with an underscore: `_run`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:888:9
+    |
+888 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1146:22
+     |
+1146 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:3371:52
+     |
+3371 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:589:9
+    |
+589 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:625:38
+    |
+625 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4257:5
+     |
+4257 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4269:1
+     |
+4269 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `extent` is never used
+   --> crates/holonics/src/hnn/reference/section_binding.rs:178:19
+    |
+ 25 | impl SectionSourceBinding {
+    | ------------------------- method in this implementation
+...
+178 |     pub(crate) fn extent(&self) -> usize {
+    |                   ^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `confidence` is never used
+   --> crates/holonics/src/hnn/reference/consolidation.rs:564:8
+    |
+564 |     fn confidence(resident: &Resident, ring: usize) -> Rat {
+    |        ^^^^^^^^^^
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:813:5
+    |
+813 |     drop(observe);
+    |     ^^^^^-------^
+    |          |
+    |          argument has type `{closure@crates/holonics/src/hnn/word/variation/integral/tests.rs:708:23: 708:71}`
+    |
+    = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+    |
+813 -     drop(observe);
+813 +     let _ = observe;
+    |
+
+warning: `holonics` (lib test) generated 16 warnings (run `cargo fix --lib -p holonics --tests` to apply 12 suggestions)
+    Finished `test` profile [unoptimized] target(s) in 41.16s
+     Running unittests src/lib.rs (<isolated-target>/debug/deps/holonics-8e112ef085be1452)
+
+running 4 tests
+test hnn::reference::folding::tests::actual_aeon_fold_cold_quiet_span_and_single_new_arrival_match_native_word ... fold-unit construction elapsed_ns=12307402 native_basis_ticks=8 state_bits=6601
+fold-unit quiet ticks=1 native_ns=395220 folded_ns=271108 save_ns=823353 cold_ns=6959260 saved_bytes=3308 native_bits=926 folded_bits=6601 work=ExactWork { additions: 36, multiplications: 32, divisions: 0, entries_written: 44, cumulative_bits: 96, peak_bits: 3, resident_entries: 280, dependency_span: 3 }
+fold-unit owners ticks=1 native=WorkRead { material_cut_attempts: 1, material_cuts: 1, word_open_attempts: 1, words_opened: 1, junction_attempts: 1, junctions: 1, full_ticks: 1, return_attempts: 0, returns: 0, overflowed: false } folded=WorkRead { material_cut_attempts: 1, material_cuts: 1, word_open_attempts: 0, words_opened: 0, junction_attempts: 0, junctions: 0, full_ticks: 0, return_attempts: 0, returns: 0, overflowed: false }
+fold-unit quiet ticks=2 native_ns=500418 folded_ns=264916 save_ns=755957 cold_ns=6989567 saved_bytes=3308 native_bits=927 folded_bits=6602 work=ExactWork { additions: 100, multiplications: 96, divisions: 0, entries_written: 60, cumulative_bits: 116, peak_bits: 3, resident_entries: 280, dependency_span: 4 }
+fold-unit owners ticks=2 native=WorkRead { material_cut_attempts: 1, material_cuts: 1, word_open_attempts: 1, words_opened: 1, junction_attempts: 2, junctions: 2, full_ticks: 2, return_attempts: 0, returns: 0, overflowed: false } folded=WorkRead { material_cut_attempts: 1, material_cuts: 1, word_open_attempts: 0, words_opened: 0, junction_attempts: 0, junctions: 0, full_ticks: 0, return_attempts: 0, returns: 0, overflowed: false }
+fold-unit quiet ticks=5 native_ns=878145 folded_ns=279654 save_ns=798867 cold_ns=6930627 saved_bytes=3308 native_bits=929 folded_bits=6604 work=ExactWork { additions: 180, multiplications: 176, divisions: 0, entries_written: 84, cumulative_bits: 160, peak_bits: 3, resident_entries: 280, dependency_span: 6 }
+fold-unit owners ticks=5 native=WorkRead { material_cut_attempts: 1, material_cuts: 1, word_open_attempts: 1, words_opened: 1, junction_attempts: 5, junctions: 5, full_ticks: 5, return_attempts: 0, returns: 0, overflowed: false } folded=WorkRead { material_cut_attempts: 1, material_cuts: 1, word_open_attempts: 0, words_opened: 0, junction_attempts: 0, junctions: 0, full_ticks: 0, return_attempts: 0, returns: 0, overflowed: false }
+fold-unit actual-arrival reopen_and_ingest_ns=569838 total_ns=56149426
+ok
+test hnn::reference::folding::tests::refused_close_and_malformed_cold_publish_no_partial_boundary_state ... ok
+test hnn::reference::folding::tests::same_commit_material_substitution_refuses_before_any_tick_or_publication ... ok
+test hnn::reference::folding::tests::unsupported_future_refuses_until_contemporary_reopen ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 1589 filtered out; finished in 0.10s
+
+unit_completed {"command": ["cargo", "test", "--locked", "--offline", "-p", "holonics", "--lib", "reference::folding::tests", "--", "--test-threads=1", "--nocapture"], "exit": 0, "elapsed_ns": 41363136482}
+command ["cargo", "test", "--locked", "--offline", "-p", "holonics", "--test", "resident_cold_restore", "--", "--test-threads=2", "--nocapture"]
+   Compiling holonics v0.1.0 (<frozen-source>/crates/holonics)
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7468:14
+     |
+7468 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8210:51
+     |
+8210 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8321:47
+     |
+8321 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8321:57
+     |
+8321 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `prior_reading`
+    --> crates/holonics/src/hnn/constitution.rs:8351:33
+     |
+8351 | ...                   prior_reading,
+     |                       ^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prior_reading`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:589:9
+    |
+589 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:625:38
+    |
+625 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4257:5
+     |
+4257 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4269:1
+     |
+4269 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `local_response_on` is never used
+   --> crates/holonics/src/hnn/constitution/response.rs:198:8
+    |
+166 | impl Constitution {
+    | ----------------- method in this implementation
+...
+198 |     fn local_response_on(
+    |        ^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `anchor_differential_joined` is never used
+    --> crates/holonics/src/hnn/port.rs:2182:19
+     |
+2067 | impl<'c> Word<'c> {
+     | ----------------- method in this implementation
+...
+2182 |     pub(crate) fn anchor_differential_joined(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `seeds` is never used
+    --> crates/holonics/src/hnn/receiving.rs:1891:19
+     |
+1595 | impl SourceObserverView {
+     | ----------------------- method in this implementation
+...
+1891 |     pub(crate) fn seeds(
+     |                   ^^^^^
+
+warning: method `opens` is never used
+    --> crates/holonics/src/hnn/reference.rs:1331:19
+     |
+1278 | impl Resident {
+     | ------------- method in this implementation
+...
+1331 |     pub(crate) fn opens(&self) -> Opens {
+     |                   ^^^^^
+
+warning: function `compose_raw` is never used
+    --> crates/holonics/src/hnn/reference.rs:4651:15
+     |
+4651 | pub(crate) fn compose_raw(
+     |               ^^^^^^^^^^^
+
+warning: method `publish_recorded_source_ingress` is never used
+   --> crates/holonics/src/hnn/reference/ingress.rs:288:19
+    |
+ 52 | impl Resident {
+    | ------------- method in this implementation
+...
+288 |     pub(crate) fn publish_recorded_source_ingress(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `extent` is never used
+   --> crates/holonics/src/hnn/reference/section_binding.rs:178:19
+    |
+ 25 | impl SectionSourceBinding {
+    | ------------------------- method in this implementation
+...
+178 |     pub(crate) fn extent(&self) -> usize {
+    |                   ^^^^^^
+
+warning: methods `run_live`, `run_recorded_live`, `run_recorded_free_live`, `run_live_with`, and `run_live_with_observer_work` are never used
+    --> crates/holonics/src/hnn/word/variation.rs:1000:19
+     |
+ 379 | impl HeldContactVariation {
+     | ------------------------- methods in this implementation
+...
+1000 |     pub(crate) fn run_live(
+     |                   ^^^^^^^^
+...
+1015 |     pub(crate) fn run_recorded_live(
+     |                   ^^^^^^^^^^^^^^^^^
+...
+1040 |     pub(crate) fn run_recorded_free_live(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^
+...
+1184 |     pub(crate) fn run_live_with(
+     |                   ^^^^^^^^^^^^^
+...
+1208 |     pub(crate) fn run_live_with_observer_work(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `run_with_station_response` and `run_recorded_with_station_response` are never used
+   --> crates/holonics/src/hnn/word/variation/gain.rs:593:19
+    |
+576 | impl HeldContactVariation {
+    | ------------------------- methods in this implementation
+...
+593 |     pub(crate) fn run_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+618 |     pub(crate) fn run_recorded_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated items `from_parts`, `numerators`, and `denominator` are never used
+  --> crates/holonics/src/ratio/linear/vector.rs:45:19
+   |
+31 | impl IntegralVector {
+   | ------------------- associated items in this implementation
+...
+45 |     pub(crate) fn from_parts(numerators: Vec<BigInt>, denominator: BigInt) -> Option<Self> {
+   |                   ^^^^^^^^^^
+...
+53 |     pub(crate) fn numerators(&self) -> &[BigInt] {
+   |                   ^^^^^^^^^^
+...
+58 |     pub(crate) fn denominator(&self) -> &BigInt {
+   |                   ^^^^^^^^^^^
+
+warning: `holonics` (lib) generated 18 warnings (run `cargo fix --lib -p holonics` to apply 7 suggestions)
+    Finished `test` profile [unoptimized] target(s) in 23.81s
+     Running tests/resident_cold_restore.rs (<isolated-target>/debug/deps/resident_cold_restore-2c761d4aaed42402)
+
+running 4 tests
+test cold_restore_preserves_an_immediate_arrived_release ... ok
+test cold_restore_preserves_arrived_through_ingest_to_close ... ok
+test cold_restore_preserves_arrived_without_an_open_moment ... ok
+test post_close_save_remounts ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+
+unit_completed {"command": ["cargo", "test", "--locked", "--offline", "-p", "holonics", "--test", "resident_cold_restore", "--", "--test-threads=2", "--nocapture"], "exit": 0, "elapsed_ns": 24409218049}
+command ["cargo", "test", "--locked", "--offline", "-p", "holonics", "--test", "joint_stream_full_learning", "--", "--test-threads=1", "--nocapture"]
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7468:14
+     |
+7468 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8210:51
+     |
+8210 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8321:47
+     |
+8321 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8321:57
+     |
+8321 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `prior_reading`
+    --> crates/holonics/src/hnn/constitution.rs:8351:33
+     |
+8351 | ...                   prior_reading,
+     |                       ^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prior_reading`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:589:9
+    |
+589 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:625:38
+    |
+625 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4257:5
+     |
+4257 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4269:1
+     |
+4269 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: method `local_response_on` is never used
+   --> crates/holonics/src/hnn/constitution/response.rs:198:8
+    |
+166 | impl Constitution {
+    | ----------------- method in this implementation
+...
+198 |     fn local_response_on(
+    |        ^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `anchor_differential_joined` is never used
+    --> crates/holonics/src/hnn/port.rs:2182:19
+     |
+2067 | impl<'c> Word<'c> {
+     | ----------------- method in this implementation
+...
+2182 |     pub(crate) fn anchor_differential_joined(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `seeds` is never used
+    --> crates/holonics/src/hnn/receiving.rs:1891:19
+     |
+1595 | impl SourceObserverView {
+     | ----------------------- method in this implementation
+...
+1891 |     pub(crate) fn seeds(
+     |                   ^^^^^
+
+warning: method `opens` is never used
+    --> crates/holonics/src/hnn/reference.rs:1331:19
+     |
+1278 | impl Resident {
+     | ------------- method in this implementation
+...
+1331 |     pub(crate) fn opens(&self) -> Opens {
+     |                   ^^^^^
+
+warning: function `compose_raw` is never used
+    --> crates/holonics/src/hnn/reference.rs:4651:15
+     |
+4651 | pub(crate) fn compose_raw(
+     |               ^^^^^^^^^^^
+
+warning: method `publish_recorded_source_ingress` is never used
+   --> crates/holonics/src/hnn/reference/ingress.rs:288:19
+    |
+ 52 | impl Resident {
+    | ------------- method in this implementation
+...
+288 |     pub(crate) fn publish_recorded_source_ingress(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `extent` is never used
+   --> crates/holonics/src/hnn/reference/section_binding.rs:178:19
+    |
+ 25 | impl SectionSourceBinding {
+    | ------------------------- method in this implementation
+...
+178 |     pub(crate) fn extent(&self) -> usize {
+    |                   ^^^^^^
+
+warning: methods `run_live`, `run_recorded_live`, `run_recorded_free_live`, `run_live_with`, and `run_live_with_observer_work` are never used
+    --> crates/holonics/src/hnn/word/variation.rs:1000:19
+     |
+ 379 | impl HeldContactVariation {
+     | ------------------------- methods in this implementation
+...
+1000 |     pub(crate) fn run_live(
+     |                   ^^^^^^^^
+...
+1015 |     pub(crate) fn run_recorded_live(
+     |                   ^^^^^^^^^^^^^^^^^
+...
+1040 |     pub(crate) fn run_recorded_free_live(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^
+...
+1184 |     pub(crate) fn run_live_with(
+     |                   ^^^^^^^^^^^^^
+...
+1208 |     pub(crate) fn run_live_with_observer_work(
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `run_with_station_response` and `run_recorded_with_station_response` are never used
+   --> crates/holonics/src/hnn/word/variation/gain.rs:593:19
+    |
+576 | impl HeldContactVariation {
+    | ------------------------- methods in this implementation
+...
+593 |     pub(crate) fn run_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+618 |     pub(crate) fn run_recorded_with_station_response(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated items `from_parts`, `numerators`, and `denominator` are never used
+  --> crates/holonics/src/ratio/linear/vector.rs:45:19
+   |
+31 | impl IntegralVector {
+   | ------------------- associated items in this implementation
+...
+45 |     pub(crate) fn from_parts(numerators: Vec<BigInt>, denominator: BigInt) -> Option<Self> {
+   |                   ^^^^^^^^^^
+...
+53 |     pub(crate) fn numerators(&self) -> &[BigInt] {
+   |                   ^^^^^^^^^^
+...
+58 |     pub(crate) fn denominator(&self) -> &BigInt {
+   |                   ^^^^^^^^^^^
+
+warning: `holonics` (lib) generated 18 warnings (run `cargo fix --lib -p holonics` to apply 7 suggestions)
+   Compiling holonics v0.1.0 (<frozen-source>/crates/holonics)
+warning: function `bits` is never used
+   --> crates/holonics/tests/joint_stream_full_learning.rs:109:4
+    |
+109 | fn bits(text: &str) -> Vec<usize> {
+    |    ^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `holonics` (test "joint_stream_full_learning") generated 1 warning
+    Finished `test` profile [unoptimized] target(s) in 0.39s
+     Running tests/joint_stream_full_learning.rs (<isolated-target>/debug/deps/joint_stream_full_learning-f627f0db8770ef25)
+
+running 1 test
+test prepared_public_native_ingress_keeps_full_learning_after_codec_publication ... combined_declaration cells=[Native, Fixed(Lattice { exponent: 0 }), Fixed(Lattice { exponent: 8 })] box=[Ratio { numer: 9, denom: 1024 }, Ratio { numer: 37, denom: 4096 }, Ratio { numer: 35, denom: 4096 }, Ratio { numer: 37, denom: 4096 }] preview_units=24 product_budget=7634432 workspace_bits=7569216 phase_margin=0
+combined_full_candidate section=0 index=0 cell=Native prior=true eta=1 price=Some(ExactInterval { lower: Ratio { numer: 33953339106874905086861603130515, denom: 1237940039285380274899124224 }, upper: Ratio { numer: 1086506851419996962779632949452407, denom: 39614081257132168796771975168 } }) phase=Some(Ratio { numer: 1648993780001, denom: 2199023255552 }) refusal=None
+combined_full_candidate section=0 index=1 cell=Native prior=false eta=1 price=Some(ExactInterval { lower: Ratio { numer: 33953339106874905086861603130515, denom: 1237940039285380274899124224 }, upper: Ratio { numer: 1086506851419996962779632949452407, denom: 39614081257132168796771975168 } }) phase=Some(Ratio { numer: 1648993780001, denom: 2199023255552 }) refusal=None
+combined_full_candidate section=0 index=2 cell=Fixed(Lattice { exponent: 0 }) prior=true eta=1 price=Some(ExactInterval { lower: Ratio { numer: 2180148358291379288311366015831317, denom: 79228162514264337593543950336 }, upper: Ratio { numer: 272518544786422411038935675078073, denom: 9903520314283042199192993792 } }) phase=Some(Ratio { numer: 3, denom: 4 }) refusal=None
+combined_full_candidate section=0 index=3 cell=Fixed(Lattice { exponent: 0 }) prior=false eta=1 price=Some(ExactInterval { lower: Ratio { numer: 2180148358291379288311366015831317, denom: 79228162514264337593543950336 }, upper: Ratio { numer: 272518544786422411038935675078073, denom: 9903520314283042199192993792 } }) phase=Some(Ratio { numer: 3, denom: 4 }) refusal=None
+combined_full_candidate section=0 index=4 cell=Fixed(Lattice { exponent: 8 }) prior=true eta=1 price=Some(ExactInterval { lower: Ratio { numer: 33559674174382154159443681627283, denom: 1237940039285380274899124224 }, upper: Ratio { numer: 1073909573580228933102259461348983, denom: 39614081257132168796771975168 } }) phase=Some(Ratio { numer: 3297992802433, denom: 4398046511104 }) refusal=None
+combined_full_action section=0 selected=Some(4) hold=None work=[("complete issued comparison/old owners/Arrived+Charts setup", 1), ("same actual complete native successor/target/tree/population reread", 2992), ("all native chart/unit/statistic preparations and staged owners", 1271), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 1), ("actual full-certificate gain/move/step rational workspace", 1), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 16), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("same actual complete native successor/target/tree/population reread", 2992), ("full candidate complete description, actual R pairings and exact endpoint metadata", 128), ("simultaneously retained complete detached successors", 0), ("all native chart/unit/statistic preparations and staged owners", 1271), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 1), ("actual full-certificate gain/move/step rational workspace", 1), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 16), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("same actual complete native successor/target/tree/population reread", 2992), ("full candidate complete description, actual R pairings and exact endpoint metadata", 128), ("simultaneously retained complete detached successors", 0), ("all native chart/unit/statistic preparations and staged owners", 1271), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 1), ("actual full-certificate gain/move/step rational workspace", 1), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 16), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("same actual complete native successor/target/tree/population reread", 2992), ("full candidate complete description, actual R pairings and exact endpoint metadata", 128), ("simultaneously retained complete detached successors", 0), ("all native chart/unit/statistic preparations and staged owners", 1271), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 1), ("actual full-certificate gain/move/step rational workspace", 1), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 16), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("same actual complete native successor/target/tree/population reread", 2992), ("full candidate complete description, actual R pairings and exact endpoint metadata", 128), ("simultaneously retained complete detached successors", 0), ("all native chart/unit/statistic preparations and staged owners", 1271), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 1), ("actual full-certificate gain/move/step rational workspace", 1), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 16), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("same actual complete native successor/target/tree/population reread", 2992), ("full candidate complete description, actual R pairings and exact endpoint metadata", 128), ("simultaneously retained complete detached successors", 0), ("all native chart/unit/statistic preparations and staged owners", 1271), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 1), ("actual full-certificate gain/move/step rational workspace", 1), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 16), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("same actual complete native successor/target/tree/population reread", 2992), ("full candidate complete description, actual R pairings and exact endpoint metadata", 128), ("simultaneously retained complete detached successors", 0)]
+combined_full_reached_series section=0 tree_passed=0->4 population_cells=0->4 tree_faces=[LandmarkFace { grain: 16, probabilities: [Ratio { numer: 1, denom: 2 }, Ratio { numer: 1, denom: 2 }], exponents: [-16, -16] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 1, denom: 2 }, Ratio { numer: 1, denom: 2 }], exponents: [-16, -16] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 1, denom: 2 }, Ratio { numer: 1, denom: 2 }], exponents: [-16, -16] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 1, denom: 2 }, Ratio { numer: 1, denom: 2 }], exponents: [-16, -16] }]->[LandmarkFace { grain: 16, probabilities: [Ratio { numer: 1, denom: 4 }, Ratio { numer: 3, denom: 4 }], exponents: [-32, -7] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 1, denom: 4 }, Ratio { numer: 3, denom: 4 }], exponents: [-32, -7] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 1, denom: 4 }, Ratio { numer: 3, denom: 4 }], exponents: [-32, -7] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 1, denom: 4 }, Ratio { numer: 3, denom: 4 }], exponents: [-32, -7] }] population_reading=PortReading { members: [((Bound { mantissa: 1, exponent: 0 }, Bound { mantissa: 1, exponent: 0 }), None), ((Bound { mantissa: 1, exponent: 0 }, Bound { mantissa: 1, exponent: 0 }), None)], cells: 0 }->PortReading { members: [((Bound { mantissa: 3923188584616675477397368389504791510063972152790021570560, exponent: -196 }, Bound { mantissa: 3923188584616675477397368389504791510063972152790021570560, exponent: -196 }), None), ((Bound { mantissa: 3982611633247461767114197583113125998236782507102674536430, exponent: -196 }, Bound { mantissa: 3982611633247461767560799186694923118516029101443789750392, exponent: -196 }), None)], cells: 4 }
+native_stream_pair section=0 reached=false moved=false had_codec=false
+combined_full_publication section=0 cell=Fixed(Lattice { exponent: 8 }) had_codec=false landmarks=4 other_native_moved=false loci=[Element(0), Junction(0), Standing(0), Resonator(0), SourcePort(0), Element(1), Junction(1), Standing(1), Resonator(1), ReceivingMap(1), Channel(0), Conductance(0)]
+combined_declaration cells=[Native, Fixed(Lattice { exponent: 0 }), Fixed(Lattice { exponent: 10 })] box=[Ratio { numer: 5, denom: 512 }, Ratio { numer: 7, denom: 512 }, Ratio { numer: 5, denom: 512 }, Ratio { numer: 7, denom: 512 }] preview_units=24 product_budget=34236032 workspace_bits=34702848 phase_margin=0
+combined_full_candidate section=1 index=0 cell=Fixed(Lattice { exponent: 0 }) prior=true eta=0 price=None phase=None refusal=Some(NonpositiveActualAlignment)
+combined_full_candidate section=1 index=1 cell=Fixed(Lattice { exponent: 0 }) prior=false eta=0 price=None phase=None refusal=Some(NonpositiveActualAlignment)
+combined_full_candidate section=1 index=2 cell=Native prior=true eta=1 price=Some(ExactInterval { lower: Ratio { numer: 4184335459601720299777408554985159, denom: 79228162514264337593543950336 }, upper: Ratio { numer: 2092167729800860149888808797436389, denom: 39614081257132168796771975168 } }) phase=Some(Ratio { numer: 6596176465845, denom: 8796093022208 }) refusal=None
+combined_full_candidate section=1 index=3 cell=Native prior=false eta=1 price=Some(ExactInterval { lower: Ratio { numer: 4184335459601720299777408554985159, denom: 79228162514264337593543950336 }, upper: Ratio { numer: 2092167729800860149888808797436389, denom: 39614081257132168796771975168 } }) phase=Some(Ratio { numer: 6596176465845, denom: 8796093022208 }) refusal=None
+combined_full_candidate section=1 index=4 cell=Fixed(Lattice { exponent: 10 }) prior=true eta=1 price=Some(ExactInterval { lower: Ratio { numer: 4181324789426178254948853884872391, denom: 79228162514264337593543950336 }, upper: Ratio { numer: 2090662394713089127474531462380005, denom: 39614081257132168796771975168 } }) phase=Some(Ratio { numer: 105539142027399, denom: 140737488355328 }) refusal=None
+combined_full_action section=1 selected=Some(4) hold=None work=[("complete issued comparison/old owners/Arrived+Charts setup", 1), ("same actual complete native successor/target/tree/population reread", 2992), ("all native chart/unit/statistic preparations and staged owners", 1319), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 16), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("same actual complete native successor/target/tree/population reread", 5680), ("full candidate complete description, actual R pairings and exact endpoint metadata", 128), ("simultaneously retained complete detached successors", 0), ("all native chart/unit/statistic preparations and staged owners", 1319), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 16), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("same actual complete native successor/target/tree/population reread", 5680), ("full candidate complete description, actual R pairings and exact endpoint metadata", 128), ("simultaneously retained complete detached successors", 0), ("all native chart/unit/statistic preparations and staged owners", 1319), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("all native chart/unit/statistic preparations and staged owners", 1319), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("all native chart/unit/statistic preparations and staged owners", 1319), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 16), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("same actual complete native successor/target/tree/population reread", 5680), ("full candidate complete description, actual R pairings and exact endpoint metadata", 128), ("simultaneously retained complete detached successors", 0), ("all native chart/unit/statistic preparations and staged owners", 1319), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 16), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("same actual complete native successor/target/tree/population reread", 5680), ("full candidate complete description, actual R pairings and exact endpoint metadata", 128), ("simultaneously retained complete detached successors", 0)]
+combined_full_reached_series section=1 tree_passed=4->8 population_cells=4->8 tree_faces=[LandmarkFace { grain: 16, probabilities: [Ratio { numer: 879609302221, denom: 2199023255552 }, Ratio { numer: 1319413953331, denom: 2199023255552 }], exponents: [-22, -12] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 879609302221, denom: 2199023255552 }, Ratio { numer: 1319413953331, denom: 2199023255552 }], exponents: [-22, -12] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 879609302221, denom: 2199023255552 }, Ratio { numer: 1319413953331, denom: 2199023255552 }], exponents: [-22, -12] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 879609302221, denom: 2199023255552 }, Ratio { numer: 1319413953331, denom: 2199023255552 }], exponents: [-22, -12] }]->[LandmarkFace { grain: 16, probabilities: [Ratio { numer: 602113510449, denom: 1099511627776 }, Ratio { numer: 497398117327, denom: 1099511627776 }], exponents: [-14, -19] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 602113510449, denom: 1099511627776 }, Ratio { numer: 497398117327, denom: 1099511627776 }], exponents: [-14, -19] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 602113510449, denom: 1099511627776 }, Ratio { numer: 497398117327, denom: 1099511627776 }], exponents: [-14, -19] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 602113510449, denom: 1099511627776 }, Ratio { numer: 497398117327, denom: 1099511627776 }], exponents: [-14, -19] }] population_reading=PortReading { members: [((Bound { mantissa: 3923188584616675477397368389504791510063972152790021570560, exponent: -196 }, Bound { mantissa: 3923188584616675477397368389504791510063972152790021570560, exponent: -196 }), None), ((Bound { mantissa: 3982611633247461767114197583113125998236782507102674536430, exponent: -196 }, Bound { mantissa: 3982611633247461767560799186694923118516029101443789750392, exponent: -196 }), None)], cells: 4 }->PortReading { members: [((Bound { mantissa: 5149185017308895073150650072412236163879009341363611238400, exponent: -202 }, Bound { mantissa: 5149185017308895073150650072412236163879009341363611238400, exponent: -202 }), None), ((Bound { mantissa: 5572714949712758289392444271681868547846344465578564042181, exponent: -202 }, Bound { mantissa: 5572714949712758291266059608927248954282813371723500773526, exponent: -202 }), None)], cells: 8 }
+native_stream_pair section=1 reached=true moved=true had_codec=true
+combined_full_publication section=1 cell=Fixed(Lattice { exponent: 10 }) had_codec=true landmarks=4 other_native_moved=true loci=[Element(0), Junction(0), Standing(0), Resonator(0), SourcePort(0), Element(1), Junction(1), Standing(1), Resonator(1), ReceivingMap(1), Channel(0), Conductance(0)]
+combined_declaration cells=[Native, Fixed(Lattice { exponent: 0 }), Fixed(Lattice { exponent: 10 })] box=[Ratio { numer: 47, denom: 4096 }, Ratio { numer: 23, denom: 2048 }, Ratio { numer: 3, denom: 256 }, Ratio { numer: 47, denom: 4096 }] preview_units=24 product_budget=84914432 workspace_bits=86394816 phase_margin=0
+combined_full_candidate section=2 index=0 cell=Fixed(Lattice { exponent: 0 }) prior=true eta=0 price=None phase=None refusal=Some(NonpositiveActualAlignment)
+combined_full_candidate section=2 index=1 cell=Fixed(Lattice { exponent: 0 }) prior=false eta=0 price=None phase=None refusal=Some(NonpositiveActualAlignment)
+combined_full_candidate section=2 index=2 cell=Native prior=true eta=1 price=Some(ExactInterval { lower: Ratio { numer: 610342834973785540178333874819589, denom: 9903520314283042199192993792 }, upper: Ratio { numer: 4882742679790284321427042479281259, denom: 79228162514264337593543950336 } }) phase=Some(Ratio { numer: 52765902202075, denom: 70368744177664 }) refusal=None
+combined_full_candidate section=2 index=3 cell=Fixed(Lattice { exponent: 10 }) prior=true eta=1 price=Some(ExactInterval { lower: Ratio { numer: 610362642014414106262732260807173, denom: 9903520314283042199192993792 }, upper: Ratio { numer: 4882901136115312850102229567181931, denom: 79228162514264337593543950336 } }) phase=Some(Ratio { numer: 52765902202075, denom: 70368744177664 }) refusal=None
+combined_full_candidate section=2 index=4 cell=Fixed(Lattice { exponent: 10 }) prior=false eta=1 price=Some(ExactInterval { lower: Ratio { numer: 610362642014414106262732260807173, denom: 9903520314283042199192993792 }, upper: Ratio { numer: 4882901136115312850102229567181931, denom: 79228162514264337593543950336 } }) phase=Some(Ratio { numer: 52765902202075, denom: 70368744177664 }) refusal=None
+combined_full_action section=2 selected=Some(2) hold=None work=[("complete issued comparison/old owners/Arrived+Charts setup", 1), ("same actual complete native successor/target/tree/population reread", 2992), ("all native chart/unit/statistic preparations and staged owners", 1319), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 16), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("same actual complete native successor/target/tree/population reread", 5296), ("full candidate complete description, actual R pairings and exact endpoint metadata", 128), ("simultaneously retained complete detached successors", 0), ("all native chart/unit/statistic preparations and staged owners", 1319), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 16), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("same actual complete native successor/target/tree/population reread", 5296), ("full candidate complete description, actual R pairings and exact endpoint metadata", 128), ("simultaneously retained complete detached successors", 0), ("all native chart/unit/statistic preparations and staged owners", 1319), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("all native chart/unit/statistic preparations and staged owners", 1319), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("all native chart/unit/statistic preparations and staged owners", 1319), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 16), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("same actual complete native successor/target/tree/population reread", 5296), ("full candidate complete description, actual R pairings and exact endpoint metadata", 128), ("simultaneously retained complete detached successors", 0), ("all native chart/unit/statistic preparations and staged owners", 1319), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 16), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("same actual complete native successor/target/tree/population reread", 5296), ("full candidate complete description, actual R pairings and exact endpoint metadata", 128), ("simultaneously retained complete detached successors", 0)]
+combined_full_reached_series section=2 tree_passed=8->12 population_cells=8->12 tree_faces=[LandmarkFace { grain: 16, probabilities: [Ratio { numer: 1, denom: 2 }, Ratio { numer: 1, denom: 2 }], exponents: [-16, -16] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 1, denom: 2 }, Ratio { numer: 1, denom: 2 }], exponents: [-16, -16] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 1, denom: 2 }, Ratio { numer: 1, denom: 2 }], exponents: [-16, -16] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 1, denom: 2 }, Ratio { numer: 1, denom: 2 }], exponents: [-16, -16] }]->[LandmarkFace { grain: 16, probabilities: [Ratio { numer: 872026463053, denom: 2199023255552 }, Ratio { numer: 1326996792499, denom: 2199023255552 }], exponents: [-22, -12] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 872026463053, denom: 2199023255552 }, Ratio { numer: 1326996792499, denom: 2199023255552 }], exponents: [-22, -12] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 872026463053, denom: 2199023255552 }, Ratio { numer: 1326996792499, denom: 2199023255552 }], exponents: [-22, -12] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 872026463053, denom: 2199023255552 }, Ratio { numer: 1326996792499, denom: 2199023255552 }], exponents: [-22, -12] }] population_reading=PortReading { members: [((Bound { mantissa: 5149185017308895073150650072412236163879009341363611238400, exponent: -202 }, Bound { mantissa: 5149185017308895073150650072412236163879009341363611238400, exponent: -202 }), None), ((Bound { mantissa: 5572714949712758289392444271681868547846344465578564042181, exponent: -202 }, Bound { mantissa: 5572714949712758291266059608927248954282813371723500773526, exponent: -202 }), None)], cells: 8 }->PortReading { members: [((Bound { mantissa: 6044162414008607687724694102479911337993265475503790532730, exponent: -206 }, Bound { mantissa: 6044162414008607687724694102479911337993265475503790532732, exponent: -206 }), None), ((Bound { mantissa: 3472894039565219366092177691335264470152750257486592147261, exponent: -205 }, Bound { mantissa: 3472894039565219368097360132373715087020964122966324390325, exponent: -205 }), None)], cells: 12 }
+native_stream_pair section=2 reached=true moved=true had_codec=true
+combined_full_publication section=2 cell=Native had_codec=true landmarks=4 other_native_moved=true loci=[Element(0), Junction(0), Standing(0), Resonator(0), SourcePort(0), Element(1), Junction(1), Standing(1), Resonator(1), ReceivingMap(1), Channel(0), Conductance(0)]
+combined_declaration cells=[Native, Fixed(Lattice { exponent: 0 }), Fixed(Lattice { exponent: 12 })] box=[Ratio { numer: 55, denom: 4096 }, Ratio { numer: 57, denom: 4096 }, Ratio { numer: 7, denom: 512 }, Ratio { numer: 57, denom: 4096 }] preview_units=24 product_budget=110940032 workspace_bits=112940928 phase_margin=0
+combined_full_candidate section=3 index=0 cell=Fixed(Lattice { exponent: 0 }) prior=true eta=1 price=Some(ExactInterval { lower: Ratio { numer: 5221559846509639932585034808402563, denom: 79228162514264337593543950336 }, upper: Ratio { numer: 1274794884401767561666401054177, denom: 19342813113834066795298816 } }) phase=Some(Ratio { numer: 3, denom: 4 }) refusal=Some(PriceOrPhase)
+combined_full_candidate section=3 index=1 cell=Fixed(Lattice { exponent: 0 }) prior=false eta=1 price=Some(ExactInterval { lower: Ratio { numer: 5221559846509639932585034808402563, denom: 79228162514264337593543950336 }, upper: Ratio { numer: 1274794884401767561666401054177, denom: 19342813113834066795298816 } }) phase=Some(Ratio { numer: 3, denom: 4 }) refusal=Some(PriceOrPhase)
+combined_full_candidate section=3 index=2 cell=Native prior=true eta=1 price=Some(ExactInterval { lower: Ratio { numer: 5374152774196844233809819680957681, denom: 79228162514264337593543950336 }, upper: Ratio { numer: 5374152774196844233810365303166177, denom: 79228162514264337593543950336 } }) phase=Some(Ratio { numer: 105516471783879, denom: 140737488355328 }) refusal=None
+combined_full_candidate section=3 index=3 cell=Fixed(Lattice { exponent: 12 }) prior=true eta=1 price=Some(ExactInterval { lower: Ratio { numer: 5381917134123242138893986988090609, denom: 79228162514264337593543950336 }, upper: Ratio { numer: 5381917134123242138894532610299105, denom: 79228162514264337593543950336 } }) phase=Some(Ratio { numer: 844136957191795, denom: 1125899906842624 }) refusal=None
+combined_full_candidate section=3 index=4 cell=Fixed(Lattice { exponent: 12 }) prior=false eta=1 price=Some(ExactInterval { lower: Ratio { numer: 5381917134123242138893986988090609, denom: 79228162514264337593543950336 }, upper: Ratio { numer: 5381917134123242138894532610299105, denom: 79228162514264337593543950336 } }) phase=Some(Ratio { numer: 844136957191795, denom: 1125899906842624 }) refusal=None
+combined_full_action section=3 selected=Some(2) hold=None work=[("complete issued comparison/old owners/Arrived+Charts setup", 1), ("same actual complete native successor/target/tree/population reread", 2992), ("all native chart/unit/statistic preparations and staged owners", 1319), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 16), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("same actual complete native successor/target/tree/population reread", 5680), ("full candidate complete description, actual R pairings and exact endpoint metadata", 128), ("simultaneously retained complete detached successors", 0), ("all native chart/unit/statistic preparations and staged owners", 1319), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 16), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("same actual complete native successor/target/tree/population reread", 5680), ("full candidate complete description, actual R pairings and exact endpoint metadata", 128), ("simultaneously retained complete detached successors", 0), ("all native chart/unit/statistic preparations and staged owners", 1319), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 16), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("same actual complete native successor/target/tree/population reread", 5296), ("full candidate complete description, actual R pairings and exact endpoint metadata", 128), ("simultaneously retained complete detached successors", 0), ("all native chart/unit/statistic preparations and staged owners", 1319), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 16), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("same actual complete native successor/target/tree/population reread", 5296), ("full candidate complete description, actual R pairings and exact endpoint metadata", 128), ("simultaneously retained complete detached successors", 0), ("all native chart/unit/statistic preparations and staged owners", 1319), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 16), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("same actual complete native successor/target/tree/population reread", 5680), ("full candidate complete description, actual R pairings and exact endpoint metadata", 128), ("simultaneously retained complete detached successors", 0), ("all native chart/unit/statistic preparations and staged owners", 1319), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("shared all-family gain/own/joint certificate pass", 14), ("actual full-certificate gain/move/step rational workspace", 14), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 32), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 16), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native prox/phase/pair and actual prospective prior-chart work upper", 96), ("actual native ChartReading including moved/held prior certificate serialized scratch", 0), ("complete native Map reexpression/splits/normal-residual products and wide images", 96), ("same actual complete native successor/target/tree/population reread", 5680), ("full candidate complete description, actual R pairings and exact endpoint metadata", 128), ("simultaneously retained complete detached successors", 0)]
+combined_full_reached_series section=3 tree_passed=12->16 population_cells=12->16 tree_faces=[LandmarkFace { grain: 16, probabilities: [Ratio { numer: 872026463053, denom: 2199023255552 }, Ratio { numer: 1326996792499, denom: 2199023255552 }], exponents: [-22, -12] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 872026463053, denom: 2199023255552 }, Ratio { numer: 1326996792499, denom: 2199023255552 }], exponents: [-22, -12] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 872026463053, denom: 2199023255552 }, Ratio { numer: 1326996792499, denom: 2199023255552 }], exponents: [-22, -12] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 872026463053, denom: 2199023255552 }, Ratio { numer: 1326996792499, denom: 2199023255552 }], exponents: [-22, -12] }]->[LandmarkFace { grain: 16, probabilities: [Ratio { numer: 894993564351, denom: 2199023255552 }, Ratio { numer: 1304029691201, denom: 2199023255552 }], exponents: [-21, -13] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 894993564351, denom: 2199023255552 }, Ratio { numer: 1304029691201, denom: 2199023255552 }], exponents: [-21, -13] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 894993564351, denom: 2199023255552 }, Ratio { numer: 1304029691201, denom: 2199023255552 }], exponents: [-21, -13] }, LandmarkFace { grain: 16, probabilities: [Ratio { numer: 894993564351, denom: 2199023255552 }, Ratio { numer: 1304029691201, denom: 2199023255552 }], exponents: [-21, -13] }] population_reading=PortReading { members: [((Bound { mantissa: 6044162414008607687724694102479911337993265475503790532730, exponent: -206 }, Bound { mantissa: 6044162414008607687724694102479911337993265475503790532732, exponent: -206 }), None), ((Bound { mantissa: 3472894039565219366092177691335264470152750257486592147261, exponent: -205 }, Bound { mantissa: 3472894039565219368097360132373715087020964122966324390325, exponent: -205 }), None)], cells: 12 }->PortReading { members: [((Bound { mantissa: 3478860667927261356059962523096329354663294894668222077377, exponent: -209 }, Bound { mantissa: 3478860667927261356059962523096329354663294894668222077381, exponent: -209 }), None), ((Bound { mantissa: 4107960504883463385567985198253651358612476178955178543179, exponent: -209 }, Bound { mantissa: 4107960504883463389404713452531407683377576339171300942806, exponent: -209 }), None)], cells: 16 }
+native_stream_pair section=3 reached=true moved=true had_codec=true
+combined_full_publication section=3 cell=Native had_codec=true landmarks=4 other_native_moved=true loci=[Element(0), Junction(0), Standing(0), Resonator(0), SourcePort(0), Element(1), Junction(1), Standing(1), Resonator(1), ReceivingMap(1), Channel(0), Conductance(0)]
+combined_full_completed arm=true publications=4 codec_publications=3 non_native_at=Some(0) other_native_movements=3 held_only_publications=0
+native_stream_full_extent arm=true additional_external_bytes=2 seeded_public_bytes=32 independent_sections=4 source_cells=272 pair_comparisons=3 post_codec_pair_movements=3 warm_parities=3
+combined_declaration cells=[Native, Fixed(Lattice { exponent: 0 }), Fixed(Lattice { exponent: 8 })] box=[Ratio { numer: 9, denom: 1024 }, Ratio { numer: 37, denom: 4096 }, Ratio { numer: 35, denom: 4096 }, Ratio { numer: 37, denom: 4096 }] preview_units=24 product_budget=7634432 workspace_bits=7569216 phase_margin=0
+combined_declaration cells=[Native, Fixed(Lattice { exponent: 0 }), Fixed(Lattice { exponent: 8 })] box=[Ratio { numer: 5, denom: 512 }, Ratio { numer: 7, denom: 512 }, Ratio { numer: 5, denom: 512 }, Ratio { numer: 7, denom: 512 }] preview_units=24 product_budget=7548032 workspace_bits=7481088 phase_margin=0
+combined_declaration cells=[Native, Fixed(Lattice { exponent: 0 }), Fixed(Lattice { exponent: 8 })] box=[Ratio { numer: 45, denom: 4096 }, Ratio { numer: 49, denom: 4096 }, Ratio { numer: 47, denom: 4096 }, Ratio { numer: 49, denom: 4096 }] preview_units=24 product_budget=7816832 workspace_bits=7755264 phase_margin=0
+combined_declaration cells=[Native, Fixed(Lattice { exponent: 0 }), Fixed(Lattice { exponent: 8 })] box=[Ratio { numer: 21, denom: 2048 }, Ratio { numer: 39, denom: 4096 }, Ratio { numer: 43, denom: 4096 }, Ratio { numer: 39, denom: 4096 }] preview_units=24 product_budget=7624832 workspace_bits=7559424 phase_margin=0
+combined_full_completed arm=false publications=0 codec_publications=0 non_native_at=None other_native_movements=0 held_only_publications=0
+native_stream_full_extent arm=false additional_external_bytes=2 seeded_public_bytes=32 independent_sections=4 source_cells=272 pair_comparisons=0 post_codec_pair_movements=0 warm_parities=0
+combined_full_generation_precision first_action_matched=true independent_returns=4 full_tree_population_native=true later_codec_learning=true later_whole_conduct_changed=true
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.99s
+
+unit_completed {"command": ["cargo", "test", "--locked", "--offline", "-p", "holonics", "--test", "joint_stream_full_learning", "--", "--test-threads=1", "--nocapture"], "exit": 0, "elapsed_ns": 4433956364}

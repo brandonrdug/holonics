@@ -1,0 +1,31 @@
+{
+  "base": "83ece6a0a941d75497a34770d219789ed35c93c1",
+  "source": "<frozen-source>",
+  "target": "<isolated-target>",
+  "source_manifest_sha256": "081db4116228b35c7a8493cfa199b5f1b1fa3199716b5d79275309bb7f717100",
+  "threads": 2,
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "resident_reservation_bytes": 4294967296,
+  "reservation_bytes": 8589934592,
+  "combined_resident_reserved_bytes": 4294967296,
+  "deadline_seconds": 180,
+  "projection": "Fixed180s same-source Gate; last own full Gate74603179789ns/1819376KiB, new consumer9controls+compile70280774883ns/2319112KiB. Same frozen487source/source081db4, CPU2affinity0,1/resident4GiB/AS8GiB/ownwarmtarget. Native owner CPU now released, no duplicate native runtime.",
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "RUST_BACKTRACE": "1",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "commands": [
+    [
+      "bash",
+      "tools/gate.sh"
+    ]
+  ],
+  "correction": "V2 terminal PASS:3fold+4cold+1actual-ingress/67661004491ns/2436104KiB. V3 joins agreed component structural admission15d3 (replacing parent placeholder), actual native decoder coefficients/all locus clocks bind rather than commit alone, adds same-commit substitution refusal and actual owner fulltick0-vs-ticks counter assertions. Same120s fixeddeadline/CPU/memory/target/fixtures. This new changed join needs its own receipt; V2 readings remain historical."
+}

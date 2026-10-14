@@ -1,0 +1,16 @@
+{
+  "consumer": {
+    "measured_ns": 70280774883,
+    "fixed_deadline_ns": 120000000000,
+    "measured_to_projected": "23426924961/40000000000",
+    "measured_ns_factorization": "3 3 11 367 1934351",
+    "fixed_deadline_ns_factorization": "2 2 2 2 2 2 2 2 2 2 2 2 3 5 5 5 5 5 5 5 5 5 5"
+  },
+  "gate": {
+    "measured_ns": 85774576727,
+    "fixed_deadline_ns": 180000000000,
+    "measured_to_projected": "85774576727/180000000000",
+    "measured_ns_factorization": "7 41 5381 55541",
+    "fixed_deadline_ns_factorization": "2 2 2 2 2 2 2 2 2 2 2 3 3 5 5 5 5 5 5 5 5 5 5"
+  }
+}
