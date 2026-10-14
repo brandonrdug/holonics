@@ -1,0 +1,56 @@
+{
+  "base": "3d22f01056612ebb9b1606c31e14cf327bc37f46",
+  "purpose": "final narrow native loaded-fold/circulation/work import join plus actual GPU prepared-cache missing/foreign negatives and honest wire-bound metric name; numerical kernel/law unchanged from v5",
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 94776,
+  "projection_upper_ns": 94775910528,
+  "projection_basis": "largest preceding full v5 compile+4GPU+6native group84122093450ns, plus added loaded12arm control bounded by preceding full physical two-GPU group10653817078ns; fixed before launch; original limits unchanged",
+  "target": "<canonical>/.local/athena-cuda-01a12df7/physical-section-target",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics-cuda",
+      "--lib",
+      "hnn::conditional_columns::native_tests::gpu_whole_physical",
+      "--",
+      "--include-ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "resident_physical_sections_publish_pressure_and_free_with_the_same_native_future",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "resident_physical_section_loaded_fold_and_copied_work_refuse_before_publication",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ],
+  "exit": 0,
+  "wall_ns": 78827222235,
+  "source_unchanged": true,
+  "peak_bytes": 4326838272,
+  "children_maxrss_KiB": 4093140,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "022544020146f0dc570f23d5b96d21e554752c8475822ce73d36b157137081e4"
+}

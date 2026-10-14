@@ -1,0 +1,340 @@
+{
+  "base": "764b62a170a6500552f97e5da7de960ad4d03609",
+  "scope": "Supplemental source/artifact association for native-section-v7; source hash checks only, no native execution or active-output inspection.",
+  "frozen_source_count": 414,
+  "frozen_source_mismatches": [],
+  "owned_paths": [
+    "crates/holonics/src/hnn/word/realization.rs",
+    "crates/holonics/examples/bank_kernel.rs",
+    "crates/holonics/src/hnn/physical/contact.rs",
+    "crates/holonics/src/hnn/ring.rs",
+    "crates/holonics/src/hnn/tests/recording.rs",
+    "crates/holonics/src/hnn/word.rs",
+    "crates/holonics/src/hnn/word/recording.rs",
+    "crates/holonics/src/hnn/word/variation.rs",
+    "crates/holonics/src/hnn/word/variation/gain.rs",
+    "crates/holonics/src/hnn/word/variation/integral.rs",
+    "crates/holonics/src/hnn/word/variation/integral/tests.rs"
+  ],
+  "owned_current_mismatches": [],
+  "frozen_compiler_delta_from_base": [
+    "crates/holonics/examples/bank_kernel.rs",
+    "crates/holonics/src/hnn/physical/contact.rs",
+    "crates/holonics/src/hnn/ring.rs",
+    "crates/holonics/src/hnn/tests/recording.rs",
+    "crates/holonics/src/hnn/word.rs",
+    "crates/holonics/src/hnn/word/realization.rs",
+    "crates/holonics/src/hnn/word/recording.rs",
+    "crates/holonics/src/hnn/word/variation.rs",
+    "crates/holonics/src/hnn/word/variation/gain.rs",
+    "crates/holonics/src/hnn/word/variation/integral.rs",
+    "crates/holonics/src/hnn/word/variation/integral/tests.rs"
+  ],
+  "frozen_cuda_baseline_files": 33,
+  "frozen_cuda_baseline_mismatches": [],
+  "live_configured_source_differences_excluded": [
+    "crates/holonics-cuda/build.rs",
+    "crates/holonics-cuda/kernels/hnn.cu",
+    "crates/holonics-cuda/kernels/hnn_word.cuh",
+    "crates/holonics-cuda/src/hnn/card.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+    "crates/holonics-cuda/src/hnn/execute.rs",
+    "crates/holonics-cuda/src/hnn/moment.rs"
+  ],
+  "additional_native_rust_delta_outside_handoff": [],
+  "artifacts": {
+    "CONFIG.json": {
+      "sha256": "bdd2c7d0b742e1ee61f6baef2959af36aa293297dac18c6062e1fc55a04e29ff",
+      "bytes": 50103
+    },
+    "RESULT.json": {
+      "sha256": "677c676276d3cbfe31b8a1bf50b3427fc3b3f866a6da8bf275ebdf1d9be580cd",
+      "bytes": 1247
+    },
+    "check.log": {
+      "sha256": "eab50453548a5e32987c6becdd9156ea3c1441a9042ce147f91b6eda9a006c5c",
+      "bytes": 1530093
+    },
+    "run.py": {
+      "sha256": "74dec52de2fd25175f55138a04f99aa5d009e17a42d8deb112eecc0e5109a28f",
+      "bytes": 1729
+    },
+    "HANDOFF.json": {
+      "sha256": "709d391439c034134d4abc2e4c27e729c3a33efb355dc543e91c76cf188c4c0c",
+      "bytes": 4052
+    }
+  },
+  "original_attempts": [
+    {
+      "version": 1,
+      "directory": ".local/athena-continuation-01a130a8/native-section-v1",
+      "exit": 0,
+      "source_unchanged": true,
+      "original_log_binding_matches": true,
+      "artifacts": {
+        "CONFIG.json": {
+          "sha256": "8ac53aa77437d6d07b46a0f5552ebd883af8bf64e5dea98d347e869e068a6af6",
+          "bytes": 49936
+        },
+        "RESULT.json": {
+          "sha256": "ef0983d56877b2699ed3809e7a5d4410d18127f3c5c1c2cecbe1a309eecdf0aa",
+          "bytes": 1079
+        },
+        "check.log": {
+          "sha256": "cc2a19b5e7e04bdc479398d9e68e36be6c3cfab4ccfdd80f2f705976ae2f0ef8",
+          "bytes": 9530
+        },
+        "run.py": {
+          "sha256": "74dec52de2fd25175f55138a04f99aa5d009e17a42d8deb112eecc0e5109a28f",
+          "bytes": 1729
+        }
+      }
+    },
+    {
+      "version": 2,
+      "directory": ".local/athena-continuation-01a130a8/native-section-v2",
+      "exit": 101,
+      "source_unchanged": true,
+      "original_log_binding_matches": true,
+      "artifacts": {
+        "CONFIG.json": {
+          "sha256": "433422cb82ec5d91db96c3cb911cbd80faf10bb2bfe9e7a55c56aa3b6dd701a4",
+          "bytes": 50043
+        },
+        "RESULT.json": {
+          "sha256": "29d1099c8fd57734b9226ab56b18a7e5fc19b96bec37b2af815c5fcfab0000c5",
+          "bytes": 1188
+        },
+        "check.log": {
+          "sha256": "11ecb6c840ba48fb10505d6778a150707fde4c49062136ba527e795442cbe27d",
+          "bytes": 6289
+        },
+        "run.py": {
+          "sha256": "74dec52de2fd25175f55138a04f99aa5d009e17a42d8deb112eecc0e5109a28f",
+          "bytes": 1729
+        }
+      }
+    },
+    {
+      "version": 3,
+      "directory": ".local/athena-continuation-01a130a8/native-section-v3",
+      "exit": 101,
+      "source_unchanged": true,
+      "original_log_binding_matches": true,
+      "artifacts": {
+        "CONFIG.json": {
+          "sha256": "9d88272baeb0b348e426accd44e232a8fed224645a113e13e8fe92c0622631f7",
+          "bytes": 50120
+        },
+        "RESULT.json": {
+          "sha256": "59ba46d1a5ce1f1da63f7cc027b6690af6eada9910924433914950d9076c4a6a",
+          "bytes": 1265
+        },
+        "check.log": {
+          "sha256": "3184183ab8246aa2800c37ad6db92d6aa98ab01baf73cee71403cc11ab5fe79f",
+          "bytes": 6125
+        },
+        "run.py": {
+          "sha256": "74dec52de2fd25175f55138a04f99aa5d009e17a42d8deb112eecc0e5109a28f",
+          "bytes": 1729
+        }
+      }
+    },
+    {
+      "version": 4,
+      "directory": ".local/athena-continuation-01a130a8/native-section-v4",
+      "exit": 0,
+      "source_unchanged": true,
+      "original_log_binding_matches": true,
+      "artifacts": {
+        "CONFIG.json": {
+          "sha256": "58cc230c690f92f28cd40c17f41d98c6246b60954392e383992560347b4051d1",
+          "bytes": 50126
+        },
+        "RESULT.json": {
+          "sha256": "5c6db6134add9e6a55efa65e673a8f7cd7a2d10ff2c29e89327aa7f709337deb",
+          "bytes": 1269
+        },
+        "check.log": {
+          "sha256": "fd7f59ea6b7e34a8c08f716703f2151e486462b3be62776c2a602f68d0482c50",
+          "bytes": 5586
+        },
+        "run.py": {
+          "sha256": "74dec52de2fd25175f55138a04f99aa5d009e17a42d8deb112eecc0e5109a28f",
+          "bytes": 1729
+        }
+      }
+    },
+    {
+      "version": 5,
+      "directory": ".local/athena-continuation-01a130a8/native-section-v5",
+      "exit": 0,
+      "source_unchanged": true,
+      "original_log_binding_matches": true,
+      "artifacts": {
+        "CONFIG.json": {
+          "sha256": "e8f9bacca4605bd4509f4ada2d09b750d3ae9074ca7c303f5d577cf3d6c8c873",
+          "bytes": 50194
+        },
+        "RESULT.json": {
+          "sha256": "09101edd57b52e8de0fffde2a4bd81c8a8e001c90fdd73331c6a347e8ec441f7",
+          "bytes": 1337
+        },
+        "check.log": {
+          "sha256": "5f2f7de008b8801ae9fdfc1ae71b16a779f3c31fe45314affa964cb9872af40f",
+          "bytes": 17141
+        },
+        "run.py": {
+          "sha256": "74dec52de2fd25175f55138a04f99aa5d009e17a42d8deb112eecc0e5109a28f",
+          "bytes": 1729
+        }
+      }
+    },
+    {
+      "version": 6,
+      "directory": ".local/athena-continuation-01a130a8/native-section-v6",
+      "exit": 101,
+      "source_unchanged": true,
+      "original_log_binding_matches": true,
+      "artifacts": {
+        "CONFIG.json": {
+          "sha256": "f5edf83e3657a564ef01dc52532fee3fcd8a7b75bc306fad512e39f9f1779765",
+          "bytes": 50157
+        },
+        "RESULT.json": {
+          "sha256": "a3b146f6576b44572756ef3e4875efc0cad849f0dd3f2177cc19a7e489fdf0aa",
+          "bytes": 1302
+        },
+        "check.log": {
+          "sha256": "dad4b4a093c85155c709acc711de02621d23be9658d76109843ba2279818c9bb",
+          "bytes": 4144
+        },
+        "run.py": {
+          "sha256": "74dec52de2fd25175f55138a04f99aa5d009e17a42d8deb112eecc0e5109a28f",
+          "bytes": 1729
+        }
+      }
+    },
+    {
+      "version": 7,
+      "directory": ".local/athena-continuation-01a130a8/native-section-v7",
+      "exit": 0,
+      "source_unchanged": true,
+      "original_log_binding_matches": true,
+      "artifacts": {
+        "CONFIG.json": {
+          "sha256": "bdd2c7d0b742e1ee61f6baef2959af36aa293297dac18c6062e1fc55a04e29ff",
+          "bytes": 50103
+        },
+        "RESULT.json": {
+          "sha256": "677c676276d3cbfe31b8a1bf50b3427fc3b3f866a6da8bf275ebdf1d9be580cd",
+          "bytes": 1247
+        },
+        "check.log": {
+          "sha256": "eab50453548a5e32987c6becdd9156ea3c1441a9042ce147f91b6eda9a006c5c",
+          "bytes": 1530093
+        },
+        "run.py": {
+          "sha256": "74dec52de2fd25175f55138a04f99aa5d009e17a42d8deb112eecc0e5109a28f",
+          "bytes": 1729
+        }
+      }
+    }
+  ],
+  "outside_handoff_working_paths": [
+    "crates/holonics-cuda/build.rs",
+    "crates/holonics-cuda/kernels/hnn.cu",
+    "crates/holonics-cuda/kernels/hnn_word.cuh",
+    "crates/holonics-cuda/src/hnn/card.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+    "crates/holonics-cuda/src/hnn/execute.rs",
+    "crates/holonics-cuda/src/hnn/moment.rs",
+    "docs/atlas/objects.tsv",
+    "research/records/2026-10-13_RECORDED_PRESSURE_AND_A_PARTICIPATING_WORLD_SHARE_THE_NATIVE_ACTION.md",
+    "research/records/README.md",
+    "crates/holonics-cuda/kernels/physical_section.cuh",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/law.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/tests.rs",
+    "crates/holonics-cuda/src/hnn/execute_regions_tests.rs",
+    "research/records/2026-10-13_THE_NATIVE_RECORDED_SECTION_IMPORTS_ITS_COMPLETE_CURRENT_ONCE.md",
+    "research/records/2026-10-13_THE_RESIDENT_PHYSICAL_WORD_KEEPS_ITS_CURRENT_ACROSS_CERTIFIED_PARALLEL_REGIONS.md",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/BODY_ASSOCIATION.json",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/CONFIG.json",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/INDEX.tsv",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/ORIGINAL_HASHES.json",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/README.md",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/RESULT.json",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/SOURCE.tsv",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/run.py",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/source/crates/holonics-cuda/kernels/hnn_word.cuh",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/source/crates/holonics-cuda/src/hnn/card.rs",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/source/crates/holonics-cuda/src/hnn/execute.rs",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/source/crates/holonics-cuda/src/hnn/execute_regions_tests.rs",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/source/crates/holonics-cuda/src/hnn/moment.rs",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-review/ACCEPTANCE.json",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-review/INDEX.tsv",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-review/README.md",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/BODY_ASSOCIATION.json",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/CONFIG.json",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/INDEX.tsv",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/ORIGINAL_HASHES.json",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/README.md",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/RESULT.json",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/SOURCE.tsv",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/run.py",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/source/crates/holonics-cuda/kernels/hnn_word.cuh",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/source/crates/holonics-cuda/src/hnn/card.rs",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/source/crates/holonics-cuda/src/hnn/execute.rs",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/source/crates/holonics-cuda/src/hnn/execute_regions_tests.rs",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/source/crates/holonics-cuda/src/hnn/moment.rs"
+  ],
+  "outside_compiler_handoff_documentation_and_receipt_paths": [
+    "docs/atlas/objects.tsv",
+    "research/records/2026-10-13_RECORDED_PRESSURE_AND_A_PARTICIPATING_WORLD_SHARE_THE_NATIVE_ACTION.md",
+    "research/records/README.md",
+    "research/records/2026-10-13_THE_NATIVE_RECORDED_SECTION_IMPORTS_ITS_COMPLETE_CURRENT_ONCE.md",
+    "research/records/2026-10-13_THE_RESIDENT_PHYSICAL_WORD_KEEPS_ITS_CURRENT_ACROSS_CERTIFIED_PARALLEL_REGIONS.md",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/BODY_ASSOCIATION.json",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/CONFIG.json",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/INDEX.tsv",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/ORIGINAL_HASHES.json",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/README.md",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/RESULT.json",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/SOURCE.tsv",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/run.py",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/source/crates/holonics-cuda/kernels/hnn_word.cuh",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/source/crates/holonics-cuda/src/hnn/card.rs",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/source/crates/holonics-cuda/src/hnn/execute.rs",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/source/crates/holonics-cuda/src/hnn/execute_regions_tests.rs",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-ack/source/crates/holonics-cuda/src/hnn/moment.rs",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-review/ACCEPTANCE.json",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-review/INDEX.tsv",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions-review/README.md",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/BODY_ASSOCIATION.json",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/CONFIG.json",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/INDEX.tsv",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/ORIGINAL_HASHES.json",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/README.md",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/RESULT.json",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/SOURCE.tsv",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/run.py",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/source/crates/holonics-cuda/kernels/hnn_word.cuh",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/source/crates/holonics-cuda/src/hnn/card.rs",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/source/crates/holonics-cuda/src/hnn/execute.rs",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/source/crates/holonics-cuda/src/hnn/execute_regions_tests.rs",
+    "research/records/receipts/2026-10-13-independent-resident-word-regions/source/crates/holonics-cuda/src/hnn/moment.rs"
+  ],
+  "documentation_authority": "Shared atlas/README and live record differences are outside frozen compiler acceptance; new native section record is a producer draft, not a final reviewed documentation/index seal.",
+  "seal_status": "No committed native-section INDEX or Git evidence seal yet; v1-v7 originals retained in private scratch. The 764b62a receiving-only recorded-World seal is separate.",
+  "remaining_conditions": [
+    "Independent source review",
+    "Joined actual CUDA numeric/runtime/ingress/pump controls",
+    "Station-response section O/before-advance J/E/metrics and observer fallback",
+    "Coupled World \u039e and material derivative",
+    "Full library and final evidence seal"
+  ],
+  "native_lane": "No job launched/read in this association check; producer v7 is terminal and released to hardware per HANDOFF."
+}

@@ -352,6 +352,7 @@ impl ConditionalColumnTick<'_> {
 
 /// Numerical successor of a complete panel. Native shape, mesh, immutable recording
 /// directions, envelope and publication remain checked by the native importing owner.
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ConditionalColumnImage {
     pub centers: Vec<Vec<Rat>>,
     pub radii: Vec<Vec<Rat>>,
@@ -367,6 +368,180 @@ pub trait ConditionalColumnRealization {
     fn additional_bits(&self) -> Result<u64, HnnError>;
     /// An unacknowledged device/native boundary must never be reused as a valid future.
     fn invalidate(&mut self);
+    /// Explicit whole-physical-section capability. A failed attempted section never
+    /// falls back to the per-tick realization. The default retains the explicit tick adapter.
+    fn realizes_physical_sections(&self) -> bool { false }
+    /// Prepare this actual immutable section WITHOUT executing native/device motion. Any
+    /// compiled program, descriptor, buffers and setup peak must be reflected in
+    /// `additional_bits` on return, before the native workspace admission. A prepared
+    /// owner must match this packet's `preparation_key` before later execution. The
+    /// default has no additional preparation; it retains existing explicit implementations.
+    fn prepare_physical_section(&mut self, _section: &crate::hnn::word::realization::PhysicalSectionPacket<'_>)
+        -> Result<(), HnnError> {
+        Ok(())
+    }
+    fn execute_physical_section(&mut self, _section: &crate::hnn::word::realization::PhysicalSectionPacket<'_>)
+        -> Result<crate::hnn::word::realization::PhysicalSectionImage,HnnError> {
+        refuse("this declared realization does not execute native physical sections")
+    }
+}
+
+/// Finite J/E at the actual opening, with its immutable numerical phase family and raw
+/// Gram-factor directions. A backend forms fresh forcing from resident pre-transit states
+/// and executed midpoints using these forms; no host future tick or b_t is exported.
+pub struct SectionColumnPanel {
+    directions: Vec<ContactCoordinate>,
+    forms: Vec<[ExactRatMatrix;3]>,
+    opening: Vec<IntegralEndChange>,
+    centers: Vec<Vec<Rat>>,
+    radii: Vec<Vec<Rat>>,
+    center_meshes: Vec<Vec<Rat>>,
+    radius_meshes: Vec<Vec<Rat>>,
+    envelopes: Vec<Vec<Rat>>,
+    raw_units: Vec<Rat>,
+    operators: Vec<ConditionalColumnOperator>,
+    basis_evaluations: usize,
+    final_shape: EndChange,
+    recorded: usize,
+    action: ContactVariationAction,
+    linearization: ContactLinearization,
+    setup_peak_bits: u64,
+}
+impl SectionColumnPanel {
+    pub fn directions(&self)->&[ContactCoordinate] { &self.directions }
+    pub fn forms(&self)->&[[ExactRatMatrix;3]] { &self.forms }
+    pub fn centers(&self)->&[Vec<Rat>] { &self.centers }
+    pub fn radii(&self)->&[Vec<Rat>] { &self.radii }
+    pub fn center_meshes(&self)->&[Vec<Rat>] { &self.center_meshes }
+    pub fn radius_meshes(&self)->&[Vec<Rat>] { &self.radius_meshes }
+    pub fn envelopes(&self)->&[Vec<Rat>] { &self.envelopes }
+    pub fn raw_basis_units(&self)->&[Rat] { &self.raw_units }
+    pub fn operators(&self)->&[ConditionalColumnOperator] { &self.operators }
+    pub fn action(&self)->ContactVariationAction { self.action }
+    pub fn linearization(&self)->ContactLinearization { self.linearization }
+    pub fn operator_at(&self,clock:usize)->Result<&ConditionalColumnOperator,HnnError> {
+        self.operators.iter().find(|op|op.phases==pump_phases(&op.operands,clock)
+            && op.input_shape.resonator_phases==pump_phases(&op.operands,clock.saturating_sub(1)))
+            .ok_or(HnnError::Unadmitted { reason:"the resident tick uses its admitted numerical conditional phase family" })
+    }
+    pub fn basis_evaluations(&self)->usize { self.basis_evaluations }
+    /// Explicit native reference realization on the same actual current. It is never
+    /// invoked by device refusal or by native import.
+    pub(crate) fn reference_run(&self,word:&mut Word<'_>,ticks:usize,
+        input:Option<&crate::hnn::wave::MatchedWave>)
+        ->Result<(ConditionalColumnImage,Vec<Option<[Vec<Rat>;2]>>),HnnError> {
+        let mut columns=self.opening.clone();
+        let ops=word.operands.clone().unsplit()?;
+        let mut count=0usize;
+        let mut last_loaded=Vec::new();
+        let mut hook=|tick:&ExecutedTick<'_>| {
+            if tick.index!=count || tick.recorded!=Some(self.recorded) {
+                return refuse("the declared section reference follows the same complete native recorded ticks");
+            }
+            let template=columns[0].shape.clone();
+            let compiled=CompiledTick::compile(&ops,tick,&template,true)?;
+            columns=columns.iter().zip(&self.directions).zip(&self.forms).map(|((c,d),forms)| {
+                let b=tick.contact_forcing_on(&ops,&template,d.contact,forms)?;
+                let forcing=IntegralVector::from_exact(&values(&b).cloned().collect::<Vec<_>>());
+                compiled.apply(c,&forcing).map(|x|x.0)
+            }).collect::<Result<Vec<_>,_>>()?;
+            last_loaded=tick.resonators.iter().map(|r|r.as_ref().map(|r|[r.displacement.clone(),r.velocity.clone()])).collect();
+            count+=1;Ok(())
+        };
+        for t in 0..ticks { match input {
+            Some(wave)=>{word.receive_recorded_with(wave,t,Some(&mut hook))?;},
+            None=>{word.receive_recorded_free_with(Some(&mut hook))?;},
+        } }
+        if count!=ticks { return refuse("the explicit section reference completed all admitted native hops"); }
+        Ok((ConditionalColumnImage { centers:columns.iter().map(|c|c.coordinates.decode()).collect(),
+            radii:columns.iter().map(IntegralEndChange::decoded_radius).collect() },last_loaded))
+    }
+    pub fn stored_bits(&self)->Result<u64,HnnError> {
+        let mut bits=self.setup_peak_bits;
+        for op in &self.operators { add_bits(&mut bits,op.stored_bits()?)?; }
+        for c in &self.opening { add_bits(&mut bits,c.stored_bits()?)?; }
+        for rows in [&self.centers,&self.radii,&self.center_meshes,&self.radius_meshes,&self.envelopes] {
+            for row in rows { add_bits(&mut bits,rat_slice_bits(row)?)?; }
+        }
+        for forms in &self.forms { for form in forms { add_bits(&mut bits,matrix_bits(form)?)?; } }
+        add_bits(&mut bits,rat_slice_bits(&self.raw_units)?)?;
+        add_bits(&mut bits,shape_bits(&self.final_shape)?)?;
+        for c in &self.directions { for n in [c.contact,c.family,c.row,c.column] {
+            add_bits(&mut bits,u64::from(usize::BITS-n.leading_zeros())+1)?; } }
+        Ok(bits)
+    }
+    pub(super) fn mint(field:&Field,theta:&Constitution,ops:&Operands,recorded:usize,
+        clock:usize,ticks:usize,directions:&[ContactCoordinate],opening:Vec<IntegralEndChange>,
+        raw_units:&[Rat],action:ContactVariationAction,linearization:ContactLinearization)->Result<Self,HnnError> {
+        if ticks==0 || opening.is_empty() || opening.len()!=directions.len()
+            || raw_units.len()!=directions.len() || raw_units.iter().any(|x|!x.is_positive())
+            || opening.iter().any(|c|c.center_mesh.is_none()||c.radius_mesh.is_none()
+                || c.envelope.is_none()||!c.has_radius()) {
+            return refuse("a resident finite section retains its complete admitted J/E population and policy");
+        }
+        let ops=ops.clone().unsplit()?;
+        let mut template=EndChange::rest(field,&ops);
+        let dimension=values(&template).count();
+        let mut operators=Vec::new();
+        let mut setup_peak_bits=0u64;
+        let mut final_shape=template.clone();
+        for t in 0..ticks {
+            let at=clock.checked_add(t).ok_or(HnnError::CountOverflow)?;
+            template.resonator_phases=pump_phases(&ops,at.saturating_sub(1));
+            let phase=pump_phases(&ops,at);
+            if !operators.iter().any(|op:&ConditionalColumnOperator|op.phases==phase
+                && op.input_shape.resonator_phases==template.resonator_phases) {
+                let compiled=CompiledTick::compile_at(&ops,Some(recorded),at,&template,true)?;
+                let exported=compiled.export_operator()?;
+                // Setup temporarily owns integral maps, rational rows, basis/image vectors,
+                // both coefficient stamps and the exported map. Admit their complete bound;
+                // do not charge only the final packet. RSS/allocation is a separate read.
+                let mut setup=compiled.map.stored_bits().ok_or(HnnError::CountOverflow)?;
+                add_bits(&mut setup,compiled.absolute_map.as_ref().expect("finite map")
+                    .stored_bits().ok_or(HnnError::CountOverflow)?)?;
+                add_bits(&mut setup,exported.stored_bits()?.checked_mul(3).ok_or(HnnError::CountOverflow)?)?;
+                add_bits(&mut setup,u64::try_from(dimension).map_err(|_|HnnError::CountOverflow)?
+                    .checked_mul(3).ok_or(HnnError::CountOverflow)?)?;
+                setup_peak_bits=setup_peak_bits.max(setup);
+                operators.push(exported);
+            }
+            final_shape=template.clone();final_shape.resonator_phases=phase;
+        }
+        let basis_evaluations=operators.len().checked_mul(dimension).ok_or(HnnError::CountOverflow)?;
+        let forms=directions.iter().map(|c|coordinate_forms(field,theta,c)).collect::<Result<Vec<_>,_>>()?;
+        let centers=opening.iter().map(|c|c.coordinates.decode()).collect();
+        let radii=opening.iter().map(IntegralEndChange::decoded_radius).collect();
+        let center_meshes=opening.iter().map(|c|c.center_mesh.as_ref().expect("admitted").decode()).collect();
+        let radius_meshes=opening.iter().map(|c|c.radius_mesh.as_ref().expect("admitted").decode()).collect();
+        let envelopes=opening.iter().map(|c|c.envelope.as_ref().expect("admitted").decode()).collect();
+        Ok(Self { directions:directions.to_vec(),forms,opening,centers,radii,center_meshes,
+            radius_meshes,envelopes,raw_units:raw_units.to_vec(),operators,basis_evaluations,final_shape,recorded,
+            action,linearization,setup_peak_bits })
+    }
+    pub(super) fn import(&self,image:&ConditionalColumnImage)->Result<Vec<IntegralEndChange>,HnnError> {
+        let dimension=values(&self.final_shape).count();
+        if image.centers.len()!=self.opening.len()||image.radii.len()!=self.opening.len() {
+            return refuse("a resident panel imports every admitted parameter exactly once");
+        }
+        image.centers.iter().zip(&image.radii).enumerate().map(|(j,(center,radius))| {
+            if center.len()!=dimension||radius.len()!=dimension
+                || center.iter().zip(&self.center_meshes[j]).any(|(x,q)|!(x/q).is_integer())
+                || radius.iter().zip(&self.radius_meshes[j]).zip(&self.envelopes[j])
+                    .any(|((e,q),b)|e.is_negative()||!(e/q).is_integer()||e>b) {
+                return refuse("a resident J/E image preserves exact meshes, nonnegative radii and the admitted envelope");
+            }
+            let mut c=IntegralEndChange::from_result(&self.final_shape,IntegralVector::from_exact(center))?;
+            c.radius=Some(IntegralVector::from_exact(radius));
+            c.center_mesh=self.opening[j].center_mesh.clone();
+            c.radius_mesh=self.opening[j].radius_mesh.clone();c.envelope=self.opening[j].envelope.clone();
+            let e=rebase_center_from_values(&self.final_shape,radius)?;
+            if c.decode().resonators[self.recorded].iter().flatten().flatten().any(|x|!x.is_zero())
+                || e.resonators[self.recorded].iter().flatten().flatten().any(|x|!x.is_zero()) {
+                return refuse("resident recording material directions and radii remain exactly zero");
+            }
+            Ok(c)
+        }).collect()
+    }
 }
 
 /// The exact homogeneous image compiled from the actual native basis at one executed tick. Its
@@ -415,16 +590,19 @@ impl CompiledTick {
         template: &EndChange,
         finite: bool,
     ) -> Result<Self, HnnError> {
+        if executed_phases(tick) != pump_phases(ops, tick.clock) {
+            return refuse("the actual executed resonator phase agrees with its native conditional clock");
+        }
+        Self::compile_at(ops, tick.recorded, tick.clock, template, finite)
+    }
+
+    fn compile_at(ops: &Operands, recorded: Option<usize>, clock: usize,
+        template: &EndChange, finite: bool) -> Result<Self,HnnError> {
         let dimension = values(template).count();
         let mut rows = vec![vec![Rat::zero(); dimension]; dimension];
         let mut image_shape = None;
         let mut expected_output = template.clone();
-        let phases = executed_phases(tick);
-        if phases != pump_phases(ops, tick.clock) {
-            return refuse(
-                "the actual executed resonator phase agrees with its native conditional clock",
-            );
-        }
+        let phases = pump_phases(ops, clock);
         expected_output.resonator_phases = phases.clone();
         for column in 0..dimension {
             let mut basis = template.clone();
@@ -437,9 +615,9 @@ impl CompiledTick {
             let image = crate::hnn::prediction::physical_signed_tick_driven(
                 ops,
                 &basis,
-                tick.clock,
+                clock,
                 None,
-                tick.recorded,
+                recorded,
             )?;
             if !same_shape(&expected_output, &image) {
                 return refuse(
@@ -480,7 +658,7 @@ impl CompiledTick {
             None
         };
         Ok(Self {
-            recorded: tick.recorded,
+            recorded: recorded,
             phases,
             operands: ops.clone(),
             input_shape,
@@ -871,7 +1049,7 @@ fn add_bits(total: &mut u64, amount: u64) -> Result<(), HnnError> {
 
 /// Exact numeric payload of the one resident operand clone. Equality uses the complete native
 /// `Operands`; this charge covers its visible rational material, executed solves, and weights.
-fn operand_bits(ops: &Operands) -> Result<u64, HnnError> {
+pub(super) fn operand_bits(ops: &Operands) -> Result<u64, HnnError> {
     let mut bits = rat_bits(ops.step())?;
     for ring in ops.rings() {
         add_bits(&mut bits, rat_bits(ring.admittance())?)?;

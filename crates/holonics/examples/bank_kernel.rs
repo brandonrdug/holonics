@@ -1111,7 +1111,7 @@ fn joined_pass(b: u32, samples: &[i16], chunks: &[usize]) -> String {
         for n in at..end {
             let balance = word.receive_recorded(&wave, n).unwrap();
             let tick = receiving.next().unwrap().unwrap();
-            let circulated = word.recorded_ticks().last().unwrap();
+            let circulated = word.recorded_ticks().unwrap().last().unwrap();
             let resonance = word.resonances()[source].as_ref().unwrap();
             assert!(balance.closes() && word.field_balances().unwrap().last().unwrap().closes(), "ring {b}: tick {n}'s balances close");
             assert!(circulated.closes() && circulated.tick == n && balance.boundary == circulated.work, "ring {b}: tick {n}'s circulation closes on the actual clock");

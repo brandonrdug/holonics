@@ -96,6 +96,8 @@ pub(crate) struct Recording {
     pub(crate) kind: RecordingInputKind,
     pub(crate) staged: Option<StagedInput>,
     pub(crate) ticks: Vec<RecordedTick>,
+    /// A resident section returns the circulation's count and fold, not a fabricated history.
+    pub(crate) section: Option<super::realization::SectionCirculation>,
     /// Set when a recorded tick failed after the Word began to change (Codex's review, c2742a32): the
     /// Word's clock may then claim a hop the ring did not complete, so receiving, the carry and the
     /// release refuse.
@@ -299,7 +301,12 @@ fn completed(recording: Option<&Recording>, passage: usize, balances: usize, end
     let Some(recording) = recording else {
         return Ok(());
     };
-    if recording.broken || recording.ticks.len() != balances || passage != balances + usize::from(ended) {
+    let count = recording.section.as_ref().map_or(recording.ticks.len(), |s| s.count);
+    if recording.broken || count != balances || passage != balances + usize::from(ended)
+        || recording.section.as_ref().is_some_and(|s| !recording.ticks.is_empty()
+            || !s.closes() || s.kind != recording.kind || s.last.ring != recording.ring
+            || s.last.coordinate != recording.coordinate)
+    {
         return Err(HnnError::Unadmitted {
             reason: "a recorded Word whose tick failed partway publishes no carry, receipt or release",
         });
@@ -414,6 +421,7 @@ impl<'c> Word<'c> {
             kind: RecordingInputKind::SuppliedPressure,
             staged: None,
             ticks: Vec::new(),
+            section: None,
             broken: false,
         });
         Ok(())
@@ -441,6 +449,11 @@ impl<'c> Word<'c> {
         sample: usize,
         hook: Option<&mut super::TickHook<'_>>,
     ) -> Result<TickBalance, HnnError> {
+        if self.recording.as_ref().is_some_and(|r|r.section.is_some()) {
+            return Err(HnnError::Unadmitted {
+                reason:"an imported complete resident section continues through its native carry, not an unavailable tick history",
+            });
+        }
         if self.recording_input_kind() != Some(RecordingInputKind::SuppliedPressure) {
             return Err(HnnError::Unadmitted {
                 reason: "a supplied pressure cannot replace a declared free-termination Word",
@@ -514,6 +527,11 @@ impl<'c> Word<'c> {
     pub(crate) fn receive_recorded_free_with(
         &mut self, hook: Option<&mut super::TickHook<'_>>,
     ) -> Result<TickBalance, HnnError> {
+        if self.recording.as_ref().is_some_and(|r|r.section.is_some()) {
+            return Err(HnnError::Unadmitted {
+                reason:"an imported complete resident section continues through its native carry, not an unavailable tick history",
+            });
+        }
         if self.recording_input_kind() != Some(RecordingInputKind::FreeTermination) {
             return Err(HnnError::Unadmitted {
                 reason: "an actual free hop requires the declared matched-termination relation",
@@ -545,8 +563,18 @@ impl<'c> Word<'c> {
     }
 
     /// The circulation receipts of the ticks the recording drove, in order.
-    pub fn recorded_ticks(&self) -> &[RecordedTick] {
-        self.recording.as_ref().map_or(&[], |r| r.ticks.as_slice())
+    pub fn recorded_ticks(&self) -> Result<&[RecordedTick], HnnError> {
+        if self.recording.as_ref().is_some_and(|r| r.section.is_some()) {
+            return Err(HnnError::Unadmitted {
+                reason: "a resident section keeps circulation count and fold, not individual earlier ticks",
+            });
+        }
+        Ok(self.recording.as_ref().map_or(&[], |r| r.ticks.as_slice()))
+    }
+
+    /// The actual resident circulation fold, when this Word was imported as a section.
+    pub fn recorded_section(&self) -> Option<&super::realization::SectionCirculation> {
+        self.recording.as_ref().and_then(|r| r.section.as_ref())
     }
 
     /// Whether a recording drives this Word.

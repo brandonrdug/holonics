@@ -131,6 +131,16 @@ The physical section must still consume actual rational source/recording/primal/
 codecs and publication. The independent component neither relaxes those domains nor
 measures achieved overlap, occupancy or performance. Later source drafts are excluded.
 
+The blind recorded supplied-pressure/free physical section is now independently
+accepted at exact loaded-v6/final-Gate-v7 (419 compiler inputs). Its prepared owner
+is admitted before motion and consumed under the same common issuance; full native
+current/recording/fibres/finite J/E and exact loaded/work joins publish once. Four
+named native/GPU controls and fresh Gate/77 docs pass, with the twelve malformed
+import arms preserving whole Resident and invalidating the backend. The [packet](../../research/records/receipts/2026-10-14-native-resident-physical-section-loaded/README.md)
+preserves earlier failed/source-rejected extents. Device station and participating
+World/coupled derivative remain consuming joins; performance, whole-library and
+useful output are separate acceptances. Later accounting/profile changes are excluded.
+
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,
 release and persistence progress. They are coordination points, with no completion-time promise.

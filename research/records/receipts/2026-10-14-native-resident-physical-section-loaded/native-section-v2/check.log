@@ -1,0 +1,126 @@
+stage ["cargo", "test", "-p", "holonics", "--lib", "resident_physical_section", "--", "--nocapture"]
+   Compiling thiserror v2.0.19
+   Compiling holonics v0.1.0 (<canonical>/.local/athena-continuation-01a130a8/native-section-v2/source/crates/holonics)
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0277]: `&&[Ratio<num_bigint::BigInt>]` is not an iterator
+    --> crates/holonics/src/hnn/word/realization.rs:210:61
+     |
+ 210 |         add_values(&mut point,self.recording.state().iter().flatten())?;
+     |                                                             ^^^^^^^ `&&[Ratio<num_bigint::BigInt>]` is not an iterator
+     |
+     = help: the trait `Iterator` is not implemented for `&&[Ratio<num_bigint::BigInt>]`
+     = help: the following other types implement trait `IntoIterator`:
+               &[T; N]
+               &[T]
+               &mut [T; N]
+               &mut [T]
+               [T; N]
+     = note: required for `&&[Ratio<num_bigint::BigInt>]` to implement `IntoIterator`
+note: required by a bound in `std::iter::Iterator::flatten`
+    --> /home/b/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/iter/traits/iterator.rs:1560:21
+     |
+1557 |     fn flatten(self) -> Flatten<Self>
+     |        ------- required by a bound in this associated function
+...
+1560 |         Self::Item: IntoIterator,
+     |                     ^^^^^^^^^^^^ required by this bound in `Iterator::flatten`
+
+error[E0277]: `&&[Ratio<num_bigint::BigInt>]` is not an iterator
+   --> crates/holonics/src/hnn/word/realization.rs:210:31
+    |
+210 |         add_values(&mut point,self.recording.state().iter().flatten())?;
+    |         ----------            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `&&[Ratio<num_bigint::BigInt>]` is not an iterator
+    |         |
+    |         required by a bound introduced by this call
+    |
+    = help: the trait `Iterator` is not implemented for `&&[Ratio<num_bigint::BigInt>]`
+    = note: required for `std::iter::Flatten<std::slice::Iter<'_, &[Ratio<num_bigint::BigInt>]>>` to implement `Iterator`
+note: required by a bound in `add_values`
+   --> crates/holonics/src/hnn/word/realization.rs:413:54
+    |
+413 | fn add_values<'a>(bits:&mut u64,xs:impl IntoIterator<Item=&'a Rat>)->Result<(),HnnError> {
+    |                                                      ^^^^^^^^^^^^ required by this bound in `add_values`
+help: consider removing this method call, as the receiver has type `std::slice::Iter<'_, &[Ratio<num_bigint::BigInt>]>` and `std::slice::Iter<'_, &[Ratio<num_bigint::BigInt>]>: Iterator` trivially holds
+    |
+210 -         add_values(&mut point,self.recording.state().iter().flatten())?;
+210 +         add_values(&mut point,self.recording.state().iter())?;
+    |
+
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7346:14
+     |
+7346 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8070:51
+     |
+8070 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8181:47
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8181:57
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `run`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:143:16
+    |
+143 |     let (next, run) = held
+    |                ^^^ help: if this is intentional, prefix it with an underscore: `_run`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:888:9
+    |
+888 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1146:22
+     |
+1146 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:3371:52
+     |
+3371 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:570:9
+    |
+570 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:606:38
+    |
+606 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+For more information about this error, try `rustc --explain E0277`.
+warning: `holonics` (lib test) generated 11 warnings
+error: could not compile `holonics` (lib test) due to 2 previous errors; 11 warnings emitted

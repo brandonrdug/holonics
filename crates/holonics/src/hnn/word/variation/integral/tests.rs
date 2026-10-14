@@ -3637,3 +3637,447 @@ fn sparse_joint_returns_preserve_the_actual_cut_and_grade_raw_material_moves() {
             null_actual.eta);
     }
 }
+
+
+struct NativeSectionReference {
+    sections: usize,
+    invalidated: bool,
+    malformed_count: bool,
+    malformed_mesh: bool,
+    foreign: Option<crate::hnn::word::realization::PhysicalSectionImage>,
+    capture_foreign: bool,
+}
+impl ConditionalColumnRealization for NativeSectionReference {
+    fn advance(&mut self,_:&ConditionalColumnTick<'_>)->Result<ConditionalColumnImage,HnnError> {
+        panic!("a declared section does not round-trip through the per-tick adapter")
+    }
+    fn realizes_physical_sections(&self)->bool { true }
+    fn execute_physical_section(&mut self,p:&crate::hnn::word::realization::PhysicalSectionPacket<'_>)
+        ->Result<crate::hnn::word::realization::PhysicalSectionImage,HnnError> {
+        assert!(!self.invalidated);self.sections+=1;
+        assert_eq!(p.panel().centers().len(),p.panel().directions().len());
+        assert_eq!(p.recording().ticks(),p.opened_at());
+        assert!(p.stored_bits()? > p.panel().stored_bits()?);
+        if let Some(foreign)=self.foreign.take() { return Ok(foreign); }
+        let mut image=p.reference_image()?;
+        if self.capture_foreign { self.foreign=Some(p.image(image.output.clone()));self.capture_foreign=false; }
+        if self.malformed_count { image.output.circulation.count+=1; }
+        if self.malformed_mesh { let [_,us,_]=p.operands().contacts()[0].wave_scales(p.operands().step());
+            image.output.end.states[0][0][0]+=p.operands().lattice().unwrap().transient().unit()*us/integer(3); }
+        Ok(image)
+    }
+    fn additional_bits(&self)->Result<u64,HnnError> { Ok(0) }
+    fn invalidate(&mut self) { self.invalidated=true; }
+}
+
+fn native_section_seed<'a>(field:&'a Field,theta:Constitution,current:Current,
+    wave:&MatchedWave)->PhysicalReceiver<'a> {
+    let receiver=field.receivers()[0].clone();
+    let phases=ReceivingPhases::declare(field,&theta,&current,&receiver).unwrap();
+    let ticks=phases.junction_steps();
+    let (probe,_,_)=native_recorded_word(field,&theta,&current);
+    let p=parameter_coordinates(&probe);let s=values(&probe.change().unwrap()).count();
+    let rows=phases.aperture()*theta.receiving_map(receiver.ring).unwrap().rows();
+    let declared=VariationBudget { ratios:(6*p*s+s+p+1).max(rows*(2*p+s)),
+        bits:CAMPAIGN_ONE_BUDGET,column_ticks:4*ticks*(p+s) };
+    let empty=crate::hnn::tests::support::encoded(field,&[]);
+    let mut host=PhysicalReceiver::new(field,theta,current,WordOpening::Rest).unwrap();
+    host.receive_recorded_contact_blind(&empty,&receiver,wave,0,
+        Some(RecordingDeclaration {ring:0,coordinate:0,lattice:Some(Lattice::new(32))}),Some(declared)).unwrap();
+    let held=host.resident().held_contact_variation().unwrap();let columns=held.columns();
+    let ops=Operands::at_cut_charted(field,host.constitution(),host.current(),&mut Charts::new()).unwrap();
+    let quantum=dual_scales(&ops,&columns[0]).into_iter()
+        .map(|scale|ops.lattice().unwrap().transient().unit()*scale).collect::<Vec<_>>();
+    let raw=held.coordinates().iter().map(|d|host.constitution().lattice(Locus::Channel(d.contact)).unwrap().unit())
+        .collect::<Vec<_>>();
+    let grain=rat(1,65536);
+    let envelope=finite_future_envelopes(&ops.clone().unsplit().unwrap(),&columns,&quantum,&raw,&grain,3*ticks,Some(0));
+    host.declare_finite_contact_error_future(grain,envelope).unwrap();host
+}
+
+#[test]
+fn resident_physical_sections_publish_pressure_and_free_with_the_same_native_future() {
+    let (field,theta,current)=crate::hnn::physical::contact::recorded_contact_tests::fixture();
+    let receiver=field.receivers()[0].clone();
+    let phases=ReceivingPhases::declare(&field,&theta,&current,&receiver).unwrap();let ticks=phases.junction_steps();
+    let wave=MatchedWave::new(integer(2),field.step().clone(),
+        (0..2*ticks).map(|k|rat((k as i64%3)+1,7)).collect()).unwrap();
+    let mut host=native_section_seed(&field,theta,current,&wave);
+    let mut section=PhysicalReceiver::from_resident(&field,host.resident().fork().unwrap()).unwrap();
+    let empty=crate::hnn::tests::support::encoded(&field,&[]);
+    let mut backend=NativeSectionReference {sections:0,invalidated:false,malformed_count:false,malformed_mesh:false,foreign:None,capture_foreign:false};
+    let a=host.receive_recorded_contact_continuing_blind(&empty,&receiver,&wave,ticks).unwrap();
+    let b=section.receive_recorded_contact_continuing_blind_with_realization(&empty,&receiver,&wave,ticks,&mut backend).unwrap();
+    assert!(a.closes()&&b.closes());assert_eq!(backend.sections,1);assert!(!backend.invalidated);
+    assert_eq!(a.carry,b.carry);assert_eq!(a.recording,b.recording);assert_eq!(a.word,b.word);
+    assert_eq!(a.balances.reading(),b.balances.reading());
+    assert_eq!(section.resident().held_contact_variation().unwrap().columns(),host.resident().held_contact_variation().unwrap().columns());
+    assert_eq!(section.resident().held_contact_variation().unwrap().column_radii(),host.resident().held_contact_variation().unwrap().column_radii());
+    assert!(section.resident().held_contact_variation().unwrap().column_radii().iter().flatten().any(|e|!e.is_zero()));
+    let a=host.receive_recorded_contact_free(&empty,&receiver).unwrap();
+    let b=section.receive_recorded_contact_free_with_realization(&empty,&receiver,&mut backend).unwrap();
+    assert!(a.closes()&&b.closes());assert_eq!(backend.sections,2);assert!(!backend.invalidated);
+    assert_eq!(a.carry,b.carry);assert_eq!(a.recording,b.recording);assert_eq!(a.word,b.word);
+    assert_eq!(a.balances.reading(),b.balances.reading());
+    assert_eq!(section.current(),host.current());assert_eq!(section.constitution(),host.constitution());
+    assert_eq!(section.resident().held_contact_variation().unwrap().columns(),host.resident().held_contact_variation().unwrap().columns());
+    assert_eq!(section.resident().held_contact_variation().unwrap().column_radii(),host.resident().held_contact_variation().unwrap().column_radii());
+    assert_eq!(section.resident().recording().unwrap().ticks(),3*ticks);
+    // A NEW actual station Word consumes the imported future. This is the existing
+    // host observer, not a station response fabricated from the section's final J.
+    let target=crate::hnn::tests::support::encoded(&field,&[0]);
+    let frame=host.current().clone();
+    let mut a_cursor=crate::hnn::ratio::PacketPhaseCursor::open(&field,&target,&frame,&receiver).unwrap();
+    let mut b_cursor=crate::hnn::ratio::PacketPhaseCursor::open(&field,&target,&frame,&receiver).unwrap();
+    let a=host.communicate_recorded_contact_region_free(&empty,&receiver,|issued| {
+        let region=a_cursor.next_region(&field,issued.scope().current(),&receiver)?.unwrap();
+        let mask=region.observations().iter().map(Option::is_some).collect();
+        issued.answer(region,mask).map(Some)
+    }).unwrap();
+    let b=section.communicate_recorded_contact_region_free(&empty,&receiver,|issued| {
+        let region=b_cursor.next_region(&field,issued.scope().current(),&receiver)?.unwrap();
+        let mask=region.observations().iter().map(Option::is_some).collect();
+        issued.answer(region,mask).map(Some)
+    }).unwrap();
+    assert!(a.closes()&&b.closes());assert_eq!(a.carry,b.carry);assert_eq!(a.recording,b.recording);
+    assert_eq!(a.station_features,b.station_features);assert_eq!(a.station_response,b.station_response);
+    let ca=a.held_comparison.as_ref().unwrap().as_ref().unwrap();
+    let cb=b.held_comparison.as_ref().unwrap().as_ref().unwrap();
+    assert_eq!(ca.total,cb.total);assert_eq!(ca.carried,cb.carried);assert_eq!(ca.within_word,cb.within_word);
+    assert_eq!(ca.total_radius,cb.total_radius);assert_eq!(ca.carried_radius,cb.carried_radius);
+    assert_eq!(ca.within_word_radius,cb.within_word_radius);
+    assert!(ca.total_radius.iter().any(|e|!e.is_zero()));
+    assert_eq!(host.constitution(),section.constitution());assert_eq!(host.resident().carried(),section.resident().carried());
+    assert_eq!(host.resident().held_contact_variation().unwrap().columns(),section.resident().held_contact_variation().unwrap().columns());
+    assert_eq!(host.resident().held_contact_variation().unwrap().column_radii(),section.resident().held_contact_variation().unwrap().column_radii());
+    assert_eq!(backend.sections,2,"later station comparison uses the explicitly selected existing host observer");
+}
+
+#[test]
+fn resident_physical_section_malformed_and_late_native_outputs_publish_nothing() {
+    let (field,theta,current)=crate::hnn::physical::contact::recorded_contact_tests::fixture();
+    let receiver=field.receivers()[0].clone();let phases=ReceivingPhases::declare(&field,&theta,&current,&receiver).unwrap();
+    let ticks=phases.junction_steps();let empty=crate::hnn::tests::support::encoded(&field,&[]);
+    let wave=MatchedWave::new(integer(2),field.step().clone(),
+        (0..2*ticks).map(|k|rat((k as i64%3)+1,7)).collect()).unwrap();
+    let seed=native_section_seed(&field,theta,current,&wave);
+    for late in [false,true] {
+        let mut host=PhysicalReceiver::from_resident(&field,seed.resident().fork().unwrap()).unwrap();
+        let before=format!("{:?}",host.resident());
+        let mut backend=NativeSectionReference {sections:0,invalidated:false,malformed_count:!late,malformed_mesh:false,foreign:None,capture_foreign:false};
+        let mut run=||host.receive_recorded_contact_continuing_blind_with_realization(&empty,&receiver,&wave,ticks,&mut backend);
+        let result=if late {crate::hnn::physical::contact::with_realized_publication_clock_mismatch(run)} else {run()};
+        if late { assert!(matches!(result,Err(HnnError::Unadmitted {
+            reason:"recorded publication keeps its actual crossing and immutable recording law" })),"{result:?}"); }
+        else { assert!(matches!(result,Err(HnnError::Unadmitted {
+            reason:"a resident section preserves full native shape, phases, codecs and circulation counts" })),"{result:?}"); }
+        assert_eq!(backend.sections,1);assert!(backend.invalidated);
+        assert_eq!(format!("{:?}",host.resident()),before);
+    }
+}
+
+
+#[test]
+fn resident_physical_section_foreign_issued_result_preserves_the_current() {
+    let (field,theta,current)=crate::hnn::physical::contact::recorded_contact_tests::fixture();
+    let receiver=field.receivers()[0].clone();let phases=ReceivingPhases::declare(&field,&theta,&current,&receiver).unwrap();
+    let ticks=phases.junction_steps();let empty=crate::hnn::tests::support::encoded(&field,&[]);
+    let wave=MatchedWave::new(integer(2),field.step().clone(),
+        (0..2*ticks).map(|k|rat((k as i64%3)+1,7)).collect()).unwrap();
+    let mut host=native_section_seed(&field,theta,current,&wave);
+    let mut backend=NativeSectionReference {sections:0,invalidated:false,malformed_count:false,malformed_mesh:false,
+        foreign:None,capture_foreign:true};
+    host.receive_recorded_contact_continuing_blind_with_realization(&empty,&receiver,&wave,ticks,&mut backend).unwrap();
+    let before=format!("{:?}",host.resident());
+    let refused=host.receive_recorded_contact_free_with_realization(&empty,&receiver,&mut backend);
+    assert!(matches!(refused,Err(HnnError::Unadmitted {
+        reason:"a resident section imports only into its own unchanged issued native opening" })),"{refused:?}");
+    assert_eq!(backend.sections,2);assert!(backend.invalidated);
+    assert_eq!(format!("{:?}",host.resident()),before);
+}
+
+
+#[test]
+fn resident_physical_section_off_decoder_mesh_refuses_before_native_publication() {
+    let (field,theta,current)=crate::hnn::physical::contact::recorded_contact_tests::fixture();
+    let receiver=field.receivers()[0].clone();let phases=ReceivingPhases::declare(&field,&theta,&current,&receiver).unwrap();
+    let ticks=phases.junction_steps();let empty=crate::hnn::tests::support::encoded(&field,&[]);
+    let wave=MatchedWave::new(integer(2),field.step().clone(),
+        (0..2*ticks).map(|k|rat((k as i64%3)+1,7)).collect()).unwrap();
+    let mut host=native_section_seed(&field,theta,current,&wave);
+    let before=format!("{:?}",host.resident());
+    let mut backend=NativeSectionReference {sections:0,invalidated:false,malformed_count:false,
+        malformed_mesh:true,foreign:None,capture_foreign:false};
+    let refused=host.receive_recorded_contact_continuing_blind_with_realization(&empty,&receiver,&wave,ticks,&mut backend);
+    assert!(matches!(refused,Err(HnnError::Unadmitted {
+        reason:"a resident primal point lies on its actual wave and decoder-scaled contact meshes" })),"{refused:?}");
+    assert_eq!(backend.sections,1);assert!(backend.invalidated);
+    assert_eq!(format!("{:?}",host.resident()),before);
+}
+
+/// A prepared numerical owner reports its workspace only AFTER preparation and checks
+/// the actual common issuance before its explicit host-reference execution. The deliberately
+/// over-budget report is a refusal probe; no huge allocation or native tick is attempted.
+struct NativeSectionPreparationProbe {
+    inner: NativeSectionReference,
+    key: Option<crate::hnn::word::realization::PhysicalSectionPreparationKey>,
+    preparations: usize,
+    declared_workspace_bits: u64,
+    workspace_bits: u64,
+    fail_preparation: bool,
+    retain_foreign_key: bool,
+}
+impl NativeSectionPreparationProbe {
+    fn new(declared_workspace_bits: u64) -> Self {
+        Self {
+            inner: NativeSectionReference { sections: 0, invalidated: false,
+                malformed_count: false, malformed_mesh: false, foreign: None,
+                capture_foreign: false },
+            key: None, preparations: 0, declared_workspace_bits, workspace_bits: 0,
+            fail_preparation: false, retain_foreign_key: false,
+        }
+    }
+}
+impl ConditionalColumnRealization for NativeSectionPreparationProbe {
+    fn advance(&mut self, _: &ConditionalColumnTick<'_>) -> Result<ConditionalColumnImage, HnnError> {
+        panic!("a prepared section does not execute through a per-tick adapter")
+    }
+    fn realizes_physical_sections(&self) -> bool { true }
+    fn prepare_physical_section(&mut self, packet: &crate::hnn::word::realization::PhysicalSectionPacket<'_>)
+        -> Result<(), HnnError> {
+        assert!(!self.inner.invalidated);
+        self.preparations += 1;
+        if self.fail_preparation {
+            return refuse("the test backend refused its actual section preparation before motion");
+        }
+        let own = packet.preparation_key();
+        assert!(own.matches(packet));
+        assert!(own.clone() == packet.preparation_key());
+        if self.retain_foreign_key {
+            assert!(!self.key.as_ref().expect("one prior preparation").matches(packet),
+                "equal native values do not merge separately issued openings");
+        } else {
+            self.key = Some(own);
+        }
+        self.workspace_bits = self.declared_workspace_bits;
+        Ok(())
+    }
+    fn additional_bits(&self) -> Result<u64, HnnError> {
+        assert!(self.key.is_some(), "workspace is read only after the actual preparation hook");
+        Ok(self.workspace_bits)
+    }
+    fn execute_physical_section(&mut self, packet: &crate::hnn::word::realization::PhysicalSectionPacket<'_>)
+        -> Result<crate::hnn::word::realization::PhysicalSectionImage, HnnError> {
+        if !self.key.as_ref().is_some_and(|key| key.matches(packet)) {
+            return refuse("a prepared section belongs to its actual native packet");
+        }
+        self.inner.execute_physical_section(packet)
+    }
+    fn invalidate(&mut self) {
+        self.inner.invalidate();
+        self.key = None;
+    }
+}
+
+#[test]
+fn resident_physical_section_preparation_and_workspace_refuse_before_motion() {
+    let (field, theta, current) = crate::hnn::physical::contact::recorded_contact_tests::fixture();
+    let receiver = field.receivers()[0].clone();
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &receiver).unwrap();
+    let ticks = phases.junction_steps();
+    let empty = crate::hnn::tests::support::encoded(&field, &[]);
+    let wave = MatchedWave::new(integer(2), field.step().clone(),
+        (0..2*ticks).map(|k| rat((k as i64%3)+1,7)).collect()).unwrap();
+    let seed = native_section_seed(&field, theta, current, &wave);
+    // Reporting the entire fixed native allowance as extra workspace necessarily exceeds
+    // it beside the actual nonempty packet/held point. The allowance is not enlarged.
+    let allowance = seed.resident().held_contact_variation().unwrap().budget.bits;
+    for preparation_error in [true, false] {
+        let mut host = PhysicalReceiver::from_resident(&field, seed.resident().fork().unwrap()).unwrap();
+        let before = format!("{:?}", host.resident());
+        let mut backend = NativeSectionPreparationProbe::new(allowance);
+        backend.fail_preparation = preparation_error;
+        let refused = host.receive_recorded_contact_continuing_blind_with_realization(
+            &empty, &receiver, &wave, ticks, &mut backend);
+        let reason = if preparation_error {
+            "the test backend refused its actual section preparation before motion"
+        } else {
+            "the held contact variation exceeded its fixed exact-bit budget"
+        };
+        assert!(matches!(refused, Err(HnnError::Unadmitted { reason: actual }) if actual == reason));
+        assert_eq!(backend.preparations, 1);
+        assert_eq!(backend.inner.sections, 0, "workspace refusal executes no native section");
+        assert!(backend.inner.invalidated);
+        assert!(backend.key.is_none());
+        assert_eq!(format!("{:?}", host.resident()), before);
+    }
+}
+
+#[test]
+fn resident_physical_section_preparation_key_refuses_an_equal_foreign_opening() {
+    let (field, theta, current) = crate::hnn::physical::contact::recorded_contact_tests::fixture();
+    let receiver = field.receivers()[0].clone();
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &receiver).unwrap();
+    let ticks = phases.junction_steps();
+    let empty = crate::hnn::tests::support::encoded(&field, &[]);
+    let wave = MatchedWave::new(integer(2), field.step().clone(),
+        (0..2*ticks).map(|k| rat((k as i64%3)+1,7)).collect()).unwrap();
+    let seed = native_section_seed(&field, theta, current, &wave);
+    let mut own = PhysicalReceiver::from_resident(&field, seed.resident().fork().unwrap()).unwrap();
+    let mut foreign = PhysicalReceiver::from_resident(&field, seed.resident().fork().unwrap()).unwrap();
+    assert_eq!(own.current(), foreign.current());
+    assert_eq!(own.constitution(), foreign.constitution());
+    assert_eq!(own.resident().carried(), foreign.resident().carried());
+    assert_eq!(own.resident().recording(), foreign.resident().recording());
+    assert_eq!(own.resident().held_contact_variation().unwrap().columns(),
+        foreign.resident().held_contact_variation().unwrap().columns());
+    let mut backend = NativeSectionPreparationProbe::new(0);
+    let accepted = own.receive_recorded_contact_continuing_blind_with_realization(
+        &empty, &receiver, &wave, ticks, &mut backend).unwrap();
+    assert!(accepted.closes());
+    assert_eq!(backend.preparations, 1);
+    assert_eq!(backend.inner.sections, 1);
+    assert!(!backend.inner.invalidated);
+    backend.retain_foreign_key = true;
+    let before = format!("{:?}", foreign.resident());
+    let refused = foreign.receive_recorded_contact_continuing_blind_with_realization(
+        &empty, &receiver, &wave, ticks, &mut backend);
+    assert!(matches!(refused, Err(HnnError::Unadmitted {
+        reason: "a prepared section belongs to its actual native packet" })));
+    assert_eq!(backend.preparations, 2);
+    assert_eq!(backend.inner.sections, 1, "foreign preparation refuses before reference execution");
+    assert!(backend.inner.invalidated);
+    assert_eq!(format!("{:?}", foreign.resident()), before);
+}
+
+#[derive(Clone, Copy, Debug)]
+enum LoadedFoldFault {
+    State, Remainder, Phase, Output, ReflectedSign, Drive, Width,
+    FoldedWork, FieldWork, CopiedWork, LoadedPort, Bound,
+}
+impl LoadedFoldFault {
+    fn reason(self) -> &'static str {
+        match self {
+            Self::State | Self::Remainder | Self::Phase | Self::Output | Self::Width =>
+                "a resident loaded fold and its retained last point share exact state, fibre, phase and output coordinates",
+            Self::ReflectedSign | Self::Drive =>
+                "the resident recording binds its actual last pressure, reflected output and folded port work",
+            Self::CopiedWork =>
+                "the actual resident section closes native power and its unsplit recorded circulation",
+            Self::FoldedWork | Self::FieldWork | Self::LoadedPort | Self::Bound =>
+                "the resident loaded work is the same folded work as its native field receipt",
+        }
+    }
+}
+struct NativeSectionLoadedFoldProbe {
+    inner: NativeSectionReference,
+    fault: LoadedFoldFault,
+}
+impl ConditionalColumnRealization for NativeSectionLoadedFoldProbe {
+    fn advance(&mut self, _: &ConditionalColumnTick<'_>) -> Result<ConditionalColumnImage, HnnError> {
+        panic!("a loaded-fold section does not use a per-tick adapter")
+    }
+    fn realizes_physical_sections(&self) -> bool { true }
+    fn execute_physical_section(&mut self, packet: &crate::hnn::word::realization::PhysicalSectionPacket<'_>)
+        -> Result<crate::hnn::word::realization::PhysicalSectionImage, HnnError> {
+        let mut image = self.inner.execute_physical_section(packet)?;
+        let output = &mut image.output;
+        let ring = packet.recording().ring();
+        let coordinate = packet.recording().coordinate();
+        let unit = packet.recording().lattice().unwrap().unit();
+        let last = output.resonators[ring].as_mut().unwrap().steps.last_mut().unwrap();
+        match self.fault {
+            LoadedFoldFault::State => last.state[0][0] += &unit,
+            LoadedFoldFault::Remainder => {
+                last.remainders.rate[0] = if last.remainders.rate[0].is_zero() {
+                    &unit/integer(8)
+                } else { Rat::zero() };
+            },
+            LoadedFoldFault::Phase => last.phase += packet.recording().operands().phases(),
+            LoadedFoldFault::Output => {
+                let value = last.output.iter_mut().find(|x| !x.is_zero())
+                    .expect("the actual pressure fixture has a nonzero last reflected wave");
+                *value = -value.clone();
+            },
+            LoadedFoldFault::ReflectedSign => {
+                let before = dot(&output.circulation.last.reflected, &output.circulation.last.reflected);
+                let value = output.circulation.last.reflected.iter_mut().find(|x| !x.is_zero())
+                    .expect("the actual pressure fixture has a nonzero last reflected wave");
+                *value = -value.clone();
+                assert_eq!(dot(&output.circulation.last.reflected, &output.circulation.last.reflected), before,
+                    "the wrong signed output retains precisely the original energy");
+            },
+            LoadedFoldFault::Drive => {
+                // Preserve b=drive-(2/Y)rate while substituting a foreign last pressure.
+                last.drive[coordinate] += integer(1);
+                last.rate[coordinate] += packet.recording().operands().admittance()/integer(2);
+            },
+            LoadedFoldFault::Width => { last.right.pop(); },
+            LoadedFoldFault::FoldedWork => {
+                last.pump += integer(1);
+                last.dissipation += integer(1);
+            },
+            LoadedFoldFault::FieldWork => {
+                output.field_balance.pump += integer(1);
+                output.field_balance.resonator_dissipation += integer(1);
+            },
+            LoadedFoldFault::CopiedWork => {
+                output.balance.resist += integer(1);
+                output.balance.contrast -= integer(1);
+            },
+            LoadedFoldFault::LoadedPort => {
+                // Both copied balances still close and their terms match each other;
+                // only the actual sum of loaded port work exposes this substitution.
+                output.balance.loaded_port += integer(1);
+                output.balance.resist -= integer(1);
+                output.field_balance.loaded_port += integer(1);
+                output.field_balance.resist -= integer(1);
+                output.field_balance.interconnection += integer(1);
+            },
+            LoadedFoldFault::Bound => output.field_balance.resonator_bound += integer(1),
+        }
+        assert!(output.balance.closes(), "the copied native scalar balance still closes: {:?}", self.fault);
+        assert!(output.field_balance.closes(), "the separate field scalar balance still closes: {:?}", self.fault);
+        assert!(output.circulation.closes());
+        for (g, resonance) in output.resonators.iter().enumerate() {
+            if let Some(resonance) = resonance {
+                assert!(crate::hnn::word::ResonatorBalance::of(g, resonance).closes(),
+                    "the separate resonator scalar balance still closes: {:?}", self.fault);
+            }
+        }
+        Ok(image)
+    }
+    fn additional_bits(&self) -> Result<u64, HnnError> { self.inner.additional_bits() }
+    fn invalidate(&mut self) { self.inner.invalidate(); }
+}
+
+#[test]
+fn resident_physical_section_loaded_fold_and_copied_work_refuse_before_publication() {
+    let (field, theta, current) = crate::hnn::physical::contact::recorded_contact_tests::fixture();
+    let receiver = field.receivers()[0].clone();
+    let phases = ReceivingPhases::declare(&field, &theta, &current, &receiver).unwrap();
+    let ticks = phases.junction_steps();
+    let empty = crate::hnn::tests::support::encoded(&field, &[]);
+    let wave = MatchedWave::new(integer(2), field.step().clone(),
+        (0..2*ticks).map(|k| rat((k as i64%3)+1,7)).collect()).unwrap();
+    let seed = native_section_seed(&field, theta, current, &wave);
+    for fault in [LoadedFoldFault::State, LoadedFoldFault::Remainder, LoadedFoldFault::Phase,
+        LoadedFoldFault::Output, LoadedFoldFault::ReflectedSign, LoadedFoldFault::Drive,
+        LoadedFoldFault::Width, LoadedFoldFault::FoldedWork, LoadedFoldFault::FieldWork,
+        LoadedFoldFault::CopiedWork, LoadedFoldFault::LoadedPort, LoadedFoldFault::Bound] {
+        let mut host = PhysicalReceiver::from_resident(&field, seed.resident().fork().unwrap()).unwrap();
+        let before = format!("{:?}", host.resident());
+        let mut backend = NativeSectionLoadedFoldProbe {
+            inner: NativeSectionReference { sections: 0, invalidated: false,
+                malformed_count: false, malformed_mesh: false, foreign: None,
+                capture_foreign: false }, fault,
+        };
+        let refused = host.receive_recorded_contact_continuing_blind_with_realization(
+            &empty, &receiver, &wave, ticks, &mut backend);
+        assert!(matches!(refused, Err(HnnError::Unadmitted { reason }) if reason == fault.reason()),
+            "the exact loaded consistency guard refuses {:?}", fault);
+        assert_eq!(backend.inner.sections, 1);
+        assert!(backend.inner.invalidated);
+        assert_eq!(format!("{:?}", host.resident()), before, "no Resident write for {:?}", fault);
+    }
+}

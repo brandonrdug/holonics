@@ -34,7 +34,7 @@ use integral::{IntegralEndChange, TickOperatorCache};
 pub mod gain;
 mod integral;
 pub use integral::{ConditionalColumnImage, ConditionalColumnOperator, ConditionalColumnRealization,
-    ConditionalColumnTick};
+    ConditionalColumnTick, SectionColumnPanel};
 mod rebase;
 pub mod region;
 pub mod ring;
@@ -1062,10 +1062,13 @@ impl HeldContactVariation {
     }
 
     pub(crate) fn run_recorded_tick_only_realized(
-        &self, word: &mut Word<'_>, ticks: usize, opened: &[EndChange],
+        &self, word: &mut Word<'_>, ticks: usize, phases: &ReceivingPhases, opened: &[EndChange],
         input: Option<(&crate::hnn::wave::MatchedWave, usize)>,
         realization: &mut dyn ConditionalColumnRealization,
     ) -> Result<Self, HnnError> {
+        if realization.realizes_physical_sections() {
+            return self.run_recorded_physical_section(word,ticks,phases,opened,input,realization);
+        }
         let end = input.map(|(wave, from)| {
             let end = from.checked_add(ticks).ok_or(HnnError::CountOverflow)?;
             if end > wave.samples().len() || word.recording.is_none() {
@@ -1085,6 +1088,54 @@ impl HeldContactVariation {
                 }
                 Ok(())
             }, Some(realization))
+    }
+
+    fn run_recorded_physical_section(&self,word:&mut Word<'_>,ticks:usize,phases:&ReceivingPhases,
+        opened:&[EndChange],input:Option<(&crate::hnn::wave::MatchedWave,usize)>,
+        realization:&mut dyn ConditionalColumnRealization)->Result<Self,HnnError> {
+        if self.finite_error_future.is_none() || word.ticks()!=0 || opened!=self.opened(word)?.as_slice() {
+            return refuse("a resident section starts at its own admitted finite native opening");
+        }
+        self.admit_ticks(ticks)?;
+        let packed=self.opened_packed(word)?;
+        if packed.iter().map(IntegralEndChange::decode).collect::<Vec<_>>()!=opened {
+            return refuse("a resident section's packed and native opening centers agree");
+        }
+        let recorded=word.recording_carry()?.ring();
+        let panel=SectionColumnPanel::mint(word.field,&self.producing,&word.operands,recorded,
+            word.opened_at,ticks,self.columns.directions(),packed,
+            &self.finite_error_future.as_ref().expect("checked policy").raw_basis_units,self.action,self.linearization)?;
+        let packet=super::realization::PhysicalSectionPacket::mint(word,ticks,phases,input,panel)?;
+        let completed=(|| {
+            // Compile/declare the actual backend workspace before admitting it. Preparation
+            // performs no motion; its error is guarded by the same invalidation as execution.
+            realization.prepare_physical_section(&packet)?;
+            // Admit the real packet and prepared backend before attempting device motion.
+            let mut preflight=self.clone();
+            let before_backend_bits=realization.additional_bits()?;
+            preflight.read_bits_with_extra(packet.stored_bits()?.checked_add(self.reading.retained_bits)
+                .and_then(|b|b.checked_add(before_backend_bits))
+                .ok_or(HnnError::CountOverflow)?)?;
+            let image=realization.execute_physical_section(&packet)?;
+            let columns=packet.panel().import(&image.output.columns)?;
+            let mut next=self.clone();next.columns.set(columns)?;
+            next.reading.column_ticks=next.reading.column_ticks.checked_add(
+                ticks.checked_mul(self.columns.directions().len()).ok_or(HnnError::CountOverflow)?)
+                .ok_or(HnnError::CountOverflow)?;
+            next.reading.words=next.reading.words.checked_add(1).ok_or(HnnError::CountOverflow)?;
+            next.reading.next_tick=word.opened_at.checked_add(ticks).ok_or(HnnError::CountOverflow)?;
+            next.reading.operator_basis_evaluations=next.reading.operator_basis_evaluations
+                .checked_add(packet.panel().basis_evaluations()).ok_or(HnnError::CountOverflow)?;
+            let backend_bits=realization.additional_bits()?;
+            next.read_bits_with_extra(packet.stored_bits()?.checked_add(image.output.stored_bits()?)
+                .and_then(|b|b.checked_add(backend_bits))
+                .and_then(|b|b.checked_add(self.reading.retained_bits))
+                .ok_or(HnnError::CountOverflow)?)?;
+            packet.import(word,image)?;
+            Ok(next)
+        })();
+        if completed.is_err() { realization.invalidate(); }
+        completed
     }
 
     /// The same column law with the producing Word's own executor. A recorded consumer stages
@@ -1309,6 +1360,10 @@ impl HeldContactVariation {
 fn cache_peak_metadata_bits(peak: u64) -> Result<u64, HnnError> {
     let peak = usize::try_from(peak).map_err(|_| HnnError::CountOverflow)?;
     Ok(u64::from(usize::BITS - peak.leading_zeros()))
+}
+
+pub(crate) fn section_operand_bits(ops:&Operands)->Result<u64,HnnError> {
+    integral::operand_bits(ops)
 }
 
 fn admitted_bit_total(retained: u64, transient: u64) -> Result<u64, HnnError> {

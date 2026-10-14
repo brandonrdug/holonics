@@ -181,6 +181,10 @@ pub enum Realization {
         threads: u32,
         rows_per_thread: u32,
     },
+    /// One independent exact arithmetic cell per active thread, with the
+    /// preceding stream-ordered level supplying every operand. No thread loops
+    /// over cells and no two cells in a level share a mutable destination.
+    ArithmeticCells { cells: u64, threads: u32 },
     /// Each block is one copy of `copies`; its `threads` stride the copy's words.
     CopyPerBlock { copies: u64, threads: u32 },
     /// Each block is one entry `(i, j)` of a normal law's map update (campaign 2,
@@ -736,6 +740,27 @@ impl Card {
     /// Wait until every launch on the card's stream has completed.
     pub fn synchronize(&self) -> Result<(), DeviceError> {
         Ok(self.stream.synchronize()?)
+    }
+
+    /// Capture already admitted launches on this card's ordered stream. All
+    /// buffers and layouts must be allocated/read before entering the closure;
+    /// a failed capture is ended before its error escapes.
+    pub(crate) fn capture(
+        &self,
+        commands: impl FnOnce() -> Result<(), DeviceError>,
+    ) -> Result<cuda::GraphExec, DeviceError> {
+        self.current()?;
+        self.stream.begin_capture()?;
+        let result = commands();
+        let graph = self.stream.end_capture();
+        result?;
+        Ok(graph?.instantiate()?)
+    }
+
+    /// Submit one complete captured region in the same owning context.
+    pub(crate) fn launch_graph(&self, graph: &cuda::GraphExec) -> Result<(), DeviceError> {
+        self.current()?;
+        Ok(graph.launch(&self.stream)?)
     }
 }
 

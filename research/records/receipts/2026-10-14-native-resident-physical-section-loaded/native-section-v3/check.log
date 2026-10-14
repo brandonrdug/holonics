@@ -1,0 +1,126 @@
+stage ["cargo", "test", "-p", "holonics", "--lib", "resident_physical_section", "--", "--nocapture"]
+   Compiling holonics v0.1.0 (<canonical>/.local/athena-continuation-01a130a8/native-section-v3/source/crates/holonics)
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7346:14
+     |
+7346 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8070:51
+     |
+8070 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8181:47
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8181:57
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `run`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:143:16
+    |
+143 |     let (next, run) = held
+    |                ^^^ help: if this is intentional, prefix it with an underscore: `_run`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:888:9
+    |
+888 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1146:22
+     |
+1146 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:3371:52
+     |
+3371 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:570:9
+    |
+570 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:606:38
+    |
+606 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4253:5
+     |
+4253 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4265:1
+     |
+4265 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:813:5
+    |
+813 |     drop(observe);
+    |     ^^^^^-------^
+    |          |
+    |          argument has type `{closure@crates/holonics/src/hnn/word/variation/integral/tests.rs:708:23: 708:71}`
+    |
+    = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+    |
+813 -     drop(observe);
+813 +     let _ = observe;
+    |
+
+warning: `holonics` (lib test) generated 13 warnings (run `cargo fix --lib -p holonics --tests` to apply 11 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 40.18s
+     Running unittests src/lib.rs (<canonical>/.local/athena-continuation-01a130a8/contact-coordinates-v2/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 2 tests
+
+thread 'hnn::word::variation::integral::tests::resident_physical_sections_publish_pressure_and_free_with_the_same_native_future' (1899040) panicked at crates/holonics/src/hnn/word/variation/integral/tests.rs:3705:121:
+called `Result::unwrap()` on an `Err` value: Unadmitted { reason: "the actual resident section closes native power and its unsplit recorded circulation" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test hnn::word::variation::integral::tests::resident_physical_sections_publish_pressure_and_free_with_the_same_native_future ... FAILED
+test hnn::word::variation::integral::tests::resident_physical_section_malformed_and_late_native_outputs_publish_nothing ... ok
+
+failures:
+
+failures:
+    hnn::word::variation::integral::tests::resident_physical_sections_publish_pressure_and_free_with_the_same_native_future
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 1487 filtered out; finished in 0.78s
+
+error: test failed, to rerun pass `-p holonics --lib`

@@ -1,0 +1,277 @@
+{
+  "native-section-v1": {
+    "CONFIG.json": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v1/CONFIG.json",
+      "sha256": "8ac53aa77437d6d07b46a0f5552ebd883af8bf64e5dea98d347e869e068a6af6",
+      "size_bytes": 49936
+    },
+    "RESULT.json": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v1/RESULT.json",
+      "sha256": "ef0983d56877b2699ed3809e7a5d4410d18127f3c5c1c2cecbe1a309eecdf0aa",
+      "size_bytes": 1079
+    },
+    "check.log": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v1/check.log",
+      "sha256": "cc2a19b5e7e04bdc479398d9e68e36be6c3cfab4ccfdd80f2f705976ae2f0ef8",
+      "size_bytes": 9530
+    },
+    "run.py": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v1/run.py",
+      "sha256": "74dec52de2fd25175f55138a04f99aa5d009e17a42d8deb112eecc0e5109a28f",
+      "size_bytes": 1729
+    }
+  },
+  "native-section-v2": {
+    "CONFIG.json": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v2/CONFIG.json",
+      "sha256": "433422cb82ec5d91db96c3cb911cbd80faf10bb2bfe9e7a55c56aa3b6dd701a4",
+      "size_bytes": 50043
+    },
+    "RESULT.json": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v2/RESULT.json",
+      "sha256": "29d1099c8fd57734b9226ab56b18a7e5fc19b96bec37b2af815c5fcfab0000c5",
+      "size_bytes": 1188
+    },
+    "check.log": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v2/check.log",
+      "sha256": "11ecb6c840ba48fb10505d6778a150707fde4c49062136ba527e795442cbe27d",
+      "size_bytes": 6289
+    },
+    "run.py": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v2/run.py",
+      "sha256": "74dec52de2fd25175f55138a04f99aa5d009e17a42d8deb112eecc0e5109a28f",
+      "size_bytes": 1729
+    }
+  },
+  "native-section-v3": {
+    "CONFIG.json": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v3/CONFIG.json",
+      "sha256": "9d88272baeb0b348e426accd44e232a8fed224645a113e13e8fe92c0622631f7",
+      "size_bytes": 50120
+    },
+    "RESULT.json": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v3/RESULT.json",
+      "sha256": "59ba46d1a5ce1f1da63f7cc027b6690af6eada9910924433914950d9076c4a6a",
+      "size_bytes": 1265
+    },
+    "check.log": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v3/check.log",
+      "sha256": "3184183ab8246aa2800c37ad6db92d6aa98ab01baf73cee71403cc11ab5fe79f",
+      "size_bytes": 6125
+    },
+    "run.py": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v3/run.py",
+      "sha256": "74dec52de2fd25175f55138a04f99aa5d009e17a42d8deb112eecc0e5109a28f",
+      "size_bytes": 1729
+    }
+  },
+  "native-section-v4": {
+    "CONFIG.json": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v4/CONFIG.json",
+      "sha256": "58cc230c690f92f28cd40c17f41d98c6246b60954392e383992560347b4051d1",
+      "size_bytes": 50126
+    },
+    "RESULT.json": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v4/RESULT.json",
+      "sha256": "5c6db6134add9e6a55efa65e673a8f7cd7a2d10ff2c29e89327aa7f709337deb",
+      "size_bytes": 1269
+    },
+    "check.log": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v4/check.log",
+      "sha256": "fd7f59ea6b7e34a8c08f716703f2151e486462b3be62776c2a602f68d0482c50",
+      "size_bytes": 5586
+    },
+    "run.py": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v4/run.py",
+      "sha256": "74dec52de2fd25175f55138a04f99aa5d009e17a42d8deb112eecc0e5109a28f",
+      "size_bytes": 1729
+    }
+  },
+  "native-section-v5": {
+    "CONFIG.json": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v5/CONFIG.json",
+      "sha256": "e8f9bacca4605bd4509f4ada2d09b750d3ae9074ca7c303f5d577cf3d6c8c873",
+      "size_bytes": 50194
+    },
+    "RESULT.json": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v5/RESULT.json",
+      "sha256": "09101edd57b52e8de0fffde2a4bd81c8a8e001c90fdd73331c6a347e8ec441f7",
+      "size_bytes": 1337
+    },
+    "check.log": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v5/check.log",
+      "sha256": "5f2f7de008b8801ae9fdfc1ae71b16a779f3c31fe45314affa964cb9872af40f",
+      "size_bytes": 17141
+    },
+    "run.py": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v5/run.py",
+      "sha256": "74dec52de2fd25175f55138a04f99aa5d009e17a42d8deb112eecc0e5109a28f",
+      "size_bytes": 1729
+    }
+  },
+  "native-section-v6": {
+    "CONFIG.json": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v6/CONFIG.json",
+      "sha256": "f5edf83e3657a564ef01dc52532fee3fcd8a7b75bc306fad512e39f9f1779765",
+      "size_bytes": 50157
+    },
+    "RESULT.json": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v6/RESULT.json",
+      "sha256": "a3b146f6576b44572756ef3e4875efc0cad849f0dd3f2177cc19a7e489fdf0aa",
+      "size_bytes": 1302
+    },
+    "check.log": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v6/check.log",
+      "sha256": "dad4b4a093c85155c709acc711de02621d23be9658d76109843ba2279818c9bb",
+      "size_bytes": 4144
+    },
+    "run.py": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v6/run.py",
+      "sha256": "74dec52de2fd25175f55138a04f99aa5d009e17a42d8deb112eecc0e5109a28f",
+      "size_bytes": 1729
+    }
+  },
+  "native-section-v7": {
+    "CONFIG.json": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v7/CONFIG.json",
+      "sha256": "bdd2c7d0b742e1ee61f6baef2959af36aa293297dac18c6062e1fc55a04e29ff",
+      "size_bytes": 50103
+    },
+    "FINAL_SOURCE_ASSOCIATION.json": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v7/FINAL_SOURCE_ASSOCIATION.json",
+      "sha256": "f0f0165fd01233d2a6cec2408444add316a919573bf89fa2e63c3409b9badcf3",
+      "size_bytes": 17087
+    },
+    "HANDOFF.json": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v7/HANDOFF.json",
+      "sha256": "709d391439c034134d4abc2e4c27e729c3a33efb355dc543e91c76cf188c4c0c",
+      "size_bytes": 4052
+    },
+    "RESULT.json": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v7/RESULT.json",
+      "sha256": "677c676276d3cbfe31b8a1bf50b3427fc3b3f866a6da8bf275ebdf1d9be580cd",
+      "size_bytes": 1247
+    },
+    "check.log": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v7/check.log",
+      "sha256": "eab50453548a5e32987c6becdd9156ea3c1441a9042ce147f91b6eda9a006c5c",
+      "size_bytes": 1530093
+    },
+    "run.py": {
+      "private_relative_path": ".local/athena-continuation-01a130a8/native-section-v7/run.py",
+      "sha256": "74dec52de2fd25175f55138a04f99aa5d009e17a42d8deb112eecc0e5109a28f",
+      "size_bytes": 1729
+    }
+  },
+  "physical-section-final-gate-v7": {
+    "CONFIG.json": {
+      "private_relative_path": ".local/athena-cuda-01a12df7/physical-section-final-gate-v7/CONFIG.json",
+      "sha256": "f3c0c43a3264853eaceffb14f5cf06b126469e1c81dc4f90f19d0534bc752ca4",
+      "size_bytes": 50499
+    },
+    "RESULT.json": {
+      "private_relative_path": ".local/athena-cuda-01a12df7/physical-section-final-gate-v7/RESULT.json",
+      "sha256": "45b414796e743135a8b807ec6d15d8597e5592b1478d241748dc384cf66d3dc1",
+      "size_bytes": 970
+    },
+    "SOURCE.sha256": {
+      "private_relative_path": ".local/athena-cuda-01a12df7/physical-section-final-gate-v7/SOURCE.sha256",
+      "sha256": "c70ed283dc6989e581ea068d1eb1a98c131d32b6bd34c402e8c491b37eb11749",
+      "size_bytes": 46053
+    },
+    "check.log": {
+      "private_relative_path": ".local/athena-cuda-01a12df7/physical-section-final-gate-v7/check.log",
+      "sha256": "d8aad082ce1330485c8fdad0bf9c3e86ce7b3965468511d2c1ad8b8f30316b95",
+      "size_bytes": 1523672
+    },
+    "outer.log": {
+      "private_relative_path": ".local/athena-cuda-01a12df7/physical-section-final-gate-v7/outer.log",
+      "sha256": "2788f4cb3a516aecd50593e8cd5a7f2a3e23340b9ca6514e0fa4e69533fb6ef9",
+      "size_bytes": 1089
+    },
+    "run.py": {
+      "private_relative_path": ".local/athena-cuda-01a12df7/physical-section-final-gate-v7/run.py",
+      "sha256": "ea7db553844047f9ffbdec6c65a77afe3661b0be1a7dbf541d979ffae7b3d480",
+      "size_bytes": 2153
+    }
+  },
+  "physical-section-loaded-v6": {
+    "CONFIG.json": {
+      "private_relative_path": ".local/athena-cuda-01a12df7/physical-section-loaded-v6/CONFIG.json",
+      "sha256": "a71f4d455361d0b9f15e12f45273ec86768d055c059167bb7151d075505a7df0",
+      "size_bytes": 51355
+    },
+    "NATIVE_LOADED_HANDOFF.json": {
+      "private_relative_path": ".local/athena-cuda-01a12df7/physical-section-loaded-v6/NATIVE_LOADED_HANDOFF.json",
+      "sha256": "088ad706e2f3dfa376ee491f2d1b47ba72d19342ebfffbd38208c10aed64ad1f",
+      "size_bytes": 3550
+    },
+    "RESULT.json": {
+      "private_relative_path": ".local/athena-cuda-01a12df7/physical-section-loaded-v6/RESULT.json",
+      "sha256": "e7c023efe00e7bfd518dd32de089faf3d80ca21b7a0deb1e558ea03581f0e727",
+      "size_bytes": 1826
+    },
+    "SOURCE.sha256": {
+      "private_relative_path": ".local/athena-cuda-01a12df7/physical-section-loaded-v6/SOURCE.sha256",
+      "sha256": "c70ed283dc6989e581ea068d1eb1a98c131d32b6bd34c402e8c491b37eb11749",
+      "size_bytes": 46053
+    },
+    "SOURCE_ASSOCIATION_FROM_V3.json": {
+      "private_relative_path": ".local/athena-cuda-01a12df7/physical-section-loaded-v6/SOURCE_ASSOCIATION_FROM_V3.json",
+      "sha256": "e5e9e8708d4232753d55f54b32af2ce9f5d6c8d028cee93d0e99a3c5a23a11b3",
+      "size_bytes": 2374
+    },
+    "check.log": {
+      "private_relative_path": ".local/athena-cuda-01a12df7/physical-section-loaded-v6/check.log",
+      "sha256": "022544020146f0dc570f23d5b96d21e554752c8475822ce73d36b157137081e4",
+      "size_bytes": 19790
+    },
+    "outer.log": {
+      "private_relative_path": ".local/athena-cuda-01a12df7/physical-section-loaded-v6/outer.log",
+      "sha256": "e6b418cdc28d6d29b2d4789b542aab2d997067ec3ba3f0059c12aa4026c990f9",
+      "size_bytes": 1751
+    },
+    "run.py": {
+      "private_relative_path": ".local/athena-cuda-01a12df7/physical-section-loaded-v6/run.py",
+      "sha256": "6363c564502f11e9ae56cc9966c97b7903b6fe349ad7403e6e655e1f939d1cc0",
+      "size_bytes": 2149
+    }
+  },
+  "physical-section-prepared-v5": {
+    "CONFIG.json": {
+      "private_relative_path": ".local/athena-cuda-01a12df7/physical-section-prepared-v5/CONFIG.json",
+      "sha256": "ff8a7de7645b63bb2f72f2ab1a122de7b2c2865a61063f9bf63fb6dd65be068e",
+      "size_bytes": 51361
+    },
+    "NATIVE_PREPARATION_HANDOFF.json": {
+      "private_relative_path": ".local/athena-cuda-01a12df7/physical-section-prepared-v5/NATIVE_PREPARATION_HANDOFF.json",
+      "sha256": "0e3cabb330be92d6308ea7054d6f6f1c83830afcc884f4435f8fef1f5213e392",
+      "size_bytes": 2906
+    },
+    "RESULT.json": {
+      "private_relative_path": ".local/athena-cuda-01a12df7/physical-section-prepared-v5/RESULT.json",
+      "sha256": "7cca90fe97947f3b825023ed57c9fc6a731f2d957222ce348745573a68f6ca33",
+      "size_bytes": 1832
+    },
+    "SOURCE.sha256": {
+      "private_relative_path": ".local/athena-cuda-01a12df7/physical-section-prepared-v5/SOURCE.sha256",
+      "sha256": "83d82b923a83350898741f87ceec971ac3f58896f87eb7b15c738efe02e8802d",
+      "size_bytes": 46053
+    },
+    "check.log": {
+      "private_relative_path": ".local/athena-cuda-01a12df7/physical-section-prepared-v5/check.log",
+      "sha256": "b22cdf6758cc1890aa92b3394c9230e60cd9a4c4511412d1c58dfd91941b0e6c",
+      "size_bytes": 22425
+    },
+    "outer.log": {
+      "private_relative_path": ".local/athena-cuda-01a12df7/physical-section-prepared-v5/outer.log",
+      "sha256": "7383e174c297323bf66f17c5226eec30c3819db926b30663c3f1b34cf49bc1d8",
+      "size_bytes": 1751
+    },
+    "run.py": {
+      "private_relative_path": ".local/athena-cuda-01a12df7/physical-section-prepared-v5/run.py",
+      "sha256": "5a2984350d6919de2730c071dc8d7b7f63dc99866ddcd45e3ad591edc5b26774",
+      "size_bytes": 2151
+    }
+  }
+}

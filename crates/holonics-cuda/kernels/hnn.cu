@@ -8,6 +8,7 @@
 
 #include "exact_integer.cuh"
 #include "conditional_columns.cuh"
+#include "physical_section.cuh"
 
 // Each launch's dynamic shared surface, sized by its layout (`src/hnn/card.rs`).
 extern __shared__ __align__(16) unsigned char hnn_shared[];

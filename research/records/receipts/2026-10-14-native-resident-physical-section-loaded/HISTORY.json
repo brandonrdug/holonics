@@ -1,0 +1,421 @@
+{
+  "native-section-v1": {
+    "deadline_ms": 180000,
+    "exit": 0,
+    "log_sha256_original": "cc2a19b5e7e04bdc479398d9e68e36be6c3cfab4ccfdd80f2f705976ae2f0ef8",
+    "measured_over_projected": [
+      18373896928,
+      180000000000
+    ],
+    "peak_bytes": 2775920640,
+    "projection_upper_ns": 180000000000,
+    "reconstruction": {
+      "compiler_inputs": 414,
+      "override_paths": [
+        "crates/holonics/examples/bank_kernel.rs",
+        "crates/holonics/src/hnn/encoding.rs",
+        "crates/holonics/src/hnn/physical/action.rs",
+        "crates/holonics/src/hnn/physical/action/model.rs",
+        "crates/holonics/src/hnn/physical/action/recorded.rs",
+        "crates/holonics/src/hnn/physical/action/world.rs",
+        "crates/holonics/src/hnn/physical/contact.rs",
+        "crates/holonics/src/hnn/reference/ingress.rs",
+        "crates/holonics/src/hnn/reference/interaction.rs",
+        "crates/holonics/src/hnn/tests/recording.rs",
+        "crates/holonics/src/hnn/wave/input.rs",
+        "crates/holonics/src/hnn/word.rs",
+        "crates/holonics/src/hnn/word/action.rs",
+        "crates/holonics/src/hnn/word/action_return.rs",
+        "crates/holonics/src/hnn/word/continuation.rs",
+        "crates/holonics/src/hnn/word/realization.rs",
+        "crates/holonics/src/hnn/word/recording.rs",
+        "crates/holonics/src/hnn/word/variation.rs",
+        "crates/holonics/src/hnn/word/variation/gain.rs",
+        "crates/holonics/src/hnn/word/variation/integral.rs",
+        "crates/holonics/src/hnn/word/world_boundary.rs",
+        "crates/holonics/tests/recorded_world.rs"
+      ],
+      "reconstruction_base": "14e582b2770cba924b8d362665cc49eda8d1b670",
+      "scope": "historical exact executed extent; final adoption attaches only to loaded-v6/Gate-v7",
+      "source_manifest": "CONFIG.json:source"
+    },
+    "source_unchanged": true,
+    "status": "prior positive receipt; not final source acceptance",
+    "test_result_lines": [],
+    "wall_ns": 18373896928
+  },
+  "native-section-v2": {
+    "deadline_ms": 180000,
+    "exit": 101,
+    "log_sha256_original": "11ecb6c840ba48fb10505d6778a150707fde4c49062136ba527e795442cbe27d",
+    "measured_over_projected": [
+      17042162467,
+      180000000000
+    ],
+    "peak_bytes": 2087047168,
+    "projection_upper_ns": 180000000000,
+    "reconstruction": {
+      "compiler_inputs": 414,
+      "override_paths": [
+        "crates/holonics/examples/bank_kernel.rs",
+        "crates/holonics/src/hnn/encoding.rs",
+        "crates/holonics/src/hnn/physical/action.rs",
+        "crates/holonics/src/hnn/physical/action/model.rs",
+        "crates/holonics/src/hnn/physical/action/recorded.rs",
+        "crates/holonics/src/hnn/physical/action/world.rs",
+        "crates/holonics/src/hnn/physical/contact.rs",
+        "crates/holonics/src/hnn/reference/ingress.rs",
+        "crates/holonics/src/hnn/reference/interaction.rs",
+        "crates/holonics/src/hnn/tests/recording.rs",
+        "crates/holonics/src/hnn/wave/input.rs",
+        "crates/holonics/src/hnn/word.rs",
+        "crates/holonics/src/hnn/word/action.rs",
+        "crates/holonics/src/hnn/word/action_return.rs",
+        "crates/holonics/src/hnn/word/continuation.rs",
+        "crates/holonics/src/hnn/word/realization.rs",
+        "crates/holonics/src/hnn/word/recording.rs",
+        "crates/holonics/src/hnn/word/variation.rs",
+        "crates/holonics/src/hnn/word/variation/gain.rs",
+        "crates/holonics/src/hnn/word/variation/integral.rs",
+        "crates/holonics/src/hnn/word/variation/integral/tests.rs",
+        "crates/holonics/src/hnn/word/world_boundary.rs",
+        "crates/holonics/tests/recorded_world.rs"
+      ],
+      "reconstruction_base": "14e582b2770cba924b8d362665cc49eda8d1b670",
+      "scope": "historical exact executed extent; final adoption attaches only to loaded-v6/Gate-v7",
+      "source_manifest": "CONFIG.json:source"
+    },
+    "source_unchanged": true,
+    "status": "FAILED compiler receipt",
+    "test_result_lines": [],
+    "wall_ns": 17042162467
+  },
+  "native-section-v3": {
+    "deadline_ms": 180000,
+    "exit": 101,
+    "log_sha256_original": "3184183ab8246aa2800c37ad6db92d6aa98ab01baf73cee71403cc11ab5fe79f",
+    "measured_over_projected": [
+      41038979093,
+      180000000000
+    ],
+    "peak_bytes": 4363968512,
+    "projection_upper_ns": 180000000000,
+    "reconstruction": {
+      "compiler_inputs": 414,
+      "override_paths": [
+        "crates/holonics/examples/bank_kernel.rs",
+        "crates/holonics/src/hnn/encoding.rs",
+        "crates/holonics/src/hnn/physical/action.rs",
+        "crates/holonics/src/hnn/physical/action/model.rs",
+        "crates/holonics/src/hnn/physical/action/recorded.rs",
+        "crates/holonics/src/hnn/physical/action/world.rs",
+        "crates/holonics/src/hnn/physical/contact.rs",
+        "crates/holonics/src/hnn/reference/ingress.rs",
+        "crates/holonics/src/hnn/reference/interaction.rs",
+        "crates/holonics/src/hnn/tests/recording.rs",
+        "crates/holonics/src/hnn/wave/input.rs",
+        "crates/holonics/src/hnn/word.rs",
+        "crates/holonics/src/hnn/word/action.rs",
+        "crates/holonics/src/hnn/word/action_return.rs",
+        "crates/holonics/src/hnn/word/continuation.rs",
+        "crates/holonics/src/hnn/word/realization.rs",
+        "crates/holonics/src/hnn/word/recording.rs",
+        "crates/holonics/src/hnn/word/variation.rs",
+        "crates/holonics/src/hnn/word/variation/gain.rs",
+        "crates/holonics/src/hnn/word/variation/integral.rs",
+        "crates/holonics/src/hnn/word/variation/integral/tests.rs",
+        "crates/holonics/src/hnn/word/world_boundary.rs",
+        "crates/holonics/tests/recorded_world.rs"
+      ],
+      "reconstruction_base": "14e582b2770cba924b8d362665cc49eda8d1b670",
+      "scope": "historical exact executed extent; final adoption attaches only to loaded-v6/Gate-v7",
+      "source_manifest": "CONFIG.json:source"
+    },
+    "source_unchanged": true,
+    "status": "FAILED native test receipt, 1 pass / 1 fail",
+    "test_result_lines": [
+      "test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 1487 filtered out; finished in 0.78s"
+    ],
+    "wall_ns": 41038979093
+  },
+  "native-section-v4": {
+    "deadline_ms": 180000,
+    "exit": 0,
+    "log_sha256_original": "fd7f59ea6b7e34a8c08f716703f2151e486462b3be62776c2a602f68d0482c50",
+    "measured_over_projected": [
+      42703283888,
+      180000000000
+    ],
+    "peak_bytes": 4358148096,
+    "projection_upper_ns": 180000000000,
+    "reconstruction": {
+      "compiler_inputs": 414,
+      "override_paths": [
+        "crates/holonics/examples/bank_kernel.rs",
+        "crates/holonics/src/hnn/physical/contact.rs",
+        "crates/holonics/src/hnn/tests/recording.rs",
+        "crates/holonics/src/hnn/word.rs",
+        "crates/holonics/src/hnn/word/realization.rs",
+        "crates/holonics/src/hnn/word/recording.rs",
+        "crates/holonics/src/hnn/word/variation.rs",
+        "crates/holonics/src/hnn/word/variation/gain.rs",
+        "crates/holonics/src/hnn/word/variation/integral.rs",
+        "crates/holonics/src/hnn/word/variation/integral/tests.rs"
+      ],
+      "reconstruction_base": "764b62a170a6500552f97e5da7de960ad4d03609",
+      "scope": "historical exact executed extent; final adoption attaches only to loaded-v6/Gate-v7",
+      "source_manifest": "CONFIG.json:source"
+    },
+    "source_unchanged": true,
+    "status": "prior positive receipt; not final source acceptance",
+    "test_result_lines": [
+      "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1487 filtered out; finished in 1.10s"
+    ],
+    "wall_ns": 42703283888
+  },
+  "native-section-v5": {
+    "deadline_ms": 180000,
+    "exit": 0,
+    "log_sha256_original": "5f2f7de008b8801ae9fdfc1ae71b16a779f3c31fe45314affa964cb9872af40f",
+    "measured_over_projected": [
+      48246555493,
+      180000000000
+    ],
+    "peak_bytes": 4271820800,
+    "projection_upper_ns": 180000000000,
+    "reconstruction": {
+      "compiler_inputs": 414,
+      "override_paths": [
+        "crates/holonics/examples/bank_kernel.rs",
+        "crates/holonics/src/hnn/physical/contact.rs",
+        "crates/holonics/src/hnn/tests/recording.rs",
+        "crates/holonics/src/hnn/word.rs",
+        "crates/holonics/src/hnn/word/realization.rs",
+        "crates/holonics/src/hnn/word/recording.rs",
+        "crates/holonics/src/hnn/word/variation.rs",
+        "crates/holonics/src/hnn/word/variation/gain.rs",
+        "crates/holonics/src/hnn/word/variation/integral.rs",
+        "crates/holonics/src/hnn/word/variation/integral/tests.rs"
+      ],
+      "reconstruction_base": "764b62a170a6500552f97e5da7de960ad4d03609",
+      "scope": "historical exact executed extent; final adoption attaches only to loaded-v6/Gate-v7",
+      "source_manifest": "CONFIG.json:source"
+    },
+    "source_unchanged": true,
+    "status": "prior positive receipt; not final source acceptance",
+    "test_result_lines": [
+      "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1487 filtered out; finished in 1.25s",
+      "test result: ok. 19 passed; 0 failed; 2 ignored; 0 measured; 1469 filtered out; finished in 5.93s"
+    ],
+    "wall_ns": 48246555493
+  },
+  "native-section-v6": {
+    "deadline_ms": 180000,
+    "exit": 101,
+    "log_sha256_original": "dad4b4a093c85155c709acc711de02621d23be9658d76109843ba2279818c9bb",
+    "measured_over_projected": [
+      17077260597,
+      180000000000
+    ],
+    "peak_bytes": 2253127680,
+    "projection_upper_ns": 180000000000,
+    "reconstruction": {
+      "compiler_inputs": 414,
+      "override_paths": [
+        "crates/holonics/examples/bank_kernel.rs",
+        "crates/holonics/src/hnn/physical/contact.rs",
+        "crates/holonics/src/hnn/tests/recording.rs",
+        "crates/holonics/src/hnn/word.rs",
+        "crates/holonics/src/hnn/word/realization.rs",
+        "crates/holonics/src/hnn/word/recording.rs",
+        "crates/holonics/src/hnn/word/variation.rs",
+        "crates/holonics/src/hnn/word/variation/gain.rs",
+        "crates/holonics/src/hnn/word/variation/integral.rs",
+        "crates/holonics/src/hnn/word/variation/integral/tests.rs"
+      ],
+      "reconstruction_base": "764b62a170a6500552f97e5da7de960ad4d03609",
+      "scope": "historical exact executed extent; final adoption attaches only to loaded-v6/Gate-v7",
+      "source_manifest": "CONFIG.json:source"
+    },
+    "source_unchanged": true,
+    "status": "FAILED compiler receipt",
+    "test_result_lines": [],
+    "wall_ns": 17077260597
+  },
+  "native-section-v7": {
+    "deadline_ms": 180000,
+    "exit": 0,
+    "log_sha256_original": "eab50453548a5e32987c6becdd9156ea3c1441a9042ce147f91b6eda9a006c5c",
+    "measured_over_projected": [
+      113915245777,
+      180000000000
+    ],
+    "peak_bytes": 4368261120,
+    "projection_upper_ns": 180000000000,
+    "reconstruction": {
+      "compiler_inputs": 414,
+      "override_paths": [
+        "crates/holonics/examples/bank_kernel.rs",
+        "crates/holonics/src/hnn/physical/contact.rs",
+        "crates/holonics/src/hnn/ring.rs",
+        "crates/holonics/src/hnn/tests/recording.rs",
+        "crates/holonics/src/hnn/word.rs",
+        "crates/holonics/src/hnn/word/realization.rs",
+        "crates/holonics/src/hnn/word/recording.rs",
+        "crates/holonics/src/hnn/word/variation.rs",
+        "crates/holonics/src/hnn/word/variation/gain.rs",
+        "crates/holonics/src/hnn/word/variation/integral.rs",
+        "crates/holonics/src/hnn/word/variation/integral/tests.rs"
+      ],
+      "reconstruction_base": "764b62a170a6500552f97e5da7de960ad4d03609",
+      "scope": "historical exact executed extent; final adoption attaches only to loaded-v6/Gate-v7",
+      "source_manifest": "CONFIG.json:source"
+    },
+    "source_unchanged": true,
+    "status": "native and Gate PASS, independent source acceptance BLOCKED by loaded consistency gaps; superseded correction required",
+    "test_result_lines": [
+      "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 1487 filtered out; finished in 1.44s",
+      "test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.33s"
+    ],
+    "wall_ns": 113915245777
+  },
+  "physical-section-final-gate-v7": {
+    "deadline_ms": 113916,
+    "exit": 0,
+    "log_sha256_original": "d8aad082ce1330485c8fdad0bf9c3e86ce7b3965468511d2c1ad8b8f30316b95",
+    "measured_over_projected": [
+      69361633464,
+      113915245777
+    ],
+    "peak_bytes": 3334258688,
+    "projection_upper_ns": 113915245777,
+    "reconstruction": {
+      "compiler_inputs": 419,
+      "override_paths": [
+        "crates/holonics-cuda/build.rs",
+        "crates/holonics-cuda/kernels/hnn.cu",
+        "crates/holonics-cuda/kernels/physical_section.cuh",
+        "crates/holonics-cuda/src/hnn/card.rs",
+        "crates/holonics-cuda/src/hnn/conditional_columns.rs",
+        "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+        "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+        "crates/holonics-cuda/src/hnn/conditional_columns/physical/law.rs",
+        "crates/holonics-cuda/src/hnn/conditional_columns/physical/tests.rs",
+        "crates/holonics/examples/bank_kernel.rs",
+        "crates/holonics/src/hnn/physical/contact.rs",
+        "crates/holonics/src/hnn/ring.rs",
+        "crates/holonics/src/hnn/tests/recording.rs",
+        "crates/holonics/src/hnn/word.rs",
+        "crates/holonics/src/hnn/word/realization.rs",
+        "crates/holonics/src/hnn/word/recording.rs",
+        "crates/holonics/src/hnn/word/variation.rs",
+        "crates/holonics/src/hnn/word/variation/gain.rs",
+        "crates/holonics/src/hnn/word/variation/integral.rs",
+        "crates/holonics/src/hnn/word/variation/integral/tests.rs"
+      ],
+      "reconstruction_base": "3d22f01056612ebb9b1606c31e14cf327bc37f46",
+      "scope": "historical exact executed extent; final adoption attaches only to loaded-v6/Gate-v7",
+      "source_manifest": "CONFIG.json:source"
+    },
+    "source_unchanged": true,
+    "status": "ACCEPTED fresh required Gate on byte-identical loaded-v6 source; 77 doctests",
+    "test_result_lines": [
+      "test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.39s"
+    ],
+    "wall_ns": 69361633464
+  },
+  "physical-section-loaded-v6": {
+    "deadline_ms": 94776,
+    "exit": 0,
+    "log_sha256_original": "022544020146f0dc570f23d5b96d21e554752c8475822ce73d36b157137081e4",
+    "measured_over_projected": [
+      78827222235,
+      94775910528
+    ],
+    "peak_bytes": 4326838272,
+    "projection_upper_ns": 94775910528,
+    "reconstruction": {
+      "compiler_inputs": 419,
+      "override_paths": [
+        "crates/holonics-cuda/build.rs",
+        "crates/holonics-cuda/kernels/hnn.cu",
+        "crates/holonics-cuda/kernels/physical_section.cuh",
+        "crates/holonics-cuda/src/hnn/card.rs",
+        "crates/holonics-cuda/src/hnn/conditional_columns.rs",
+        "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+        "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+        "crates/holonics-cuda/src/hnn/conditional_columns/physical/law.rs",
+        "crates/holonics-cuda/src/hnn/conditional_columns/physical/tests.rs",
+        "crates/holonics/examples/bank_kernel.rs",
+        "crates/holonics/src/hnn/physical/contact.rs",
+        "crates/holonics/src/hnn/ring.rs",
+        "crates/holonics/src/hnn/tests/recording.rs",
+        "crates/holonics/src/hnn/word.rs",
+        "crates/holonics/src/hnn/word/realization.rs",
+        "crates/holonics/src/hnn/word/recording.rs",
+        "crates/holonics/src/hnn/word/variation.rs",
+        "crates/holonics/src/hnn/word/variation/gain.rs",
+        "crates/holonics/src/hnn/word/variation/integral.rs",
+        "crates/holonics/src/hnn/word/variation/integral/tests.rs"
+      ],
+      "reconstruction_base": "3d22f01056612ebb9b1606c31e14cf327bc37f46",
+      "scope": "historical exact executed extent; final adoption attaches only to loaded-v6/Gate-v7",
+      "source_manifest": "CONFIG.json:source"
+    },
+    "source_unchanged": true,
+    "status": "ACCEPTED final corrected combined source; 4 named tests: 2 actual GPU, 1 native future, 1 native malformed control with 12 arms",
+    "test_result_lines": [
+      "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 62 filtered out; finished in 7.51s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1493 filtered out; finished in 0.94s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1493 filtered out; finished in 1.20s"
+    ],
+    "wall_ns": 78827222235
+  },
+  "physical-section-prepared-v5": {
+    "deadline_ms": 93668,
+    "exit": 0,
+    "log_sha256_original": "b22cdf6758cc1890aa92b3394c9230e60cd9a4c4511412d1c58dfd91941b0e6c",
+    "measured_over_projected": [
+      84122093450,
+      93667105007
+    ],
+    "peak_bytes": 4359610368,
+    "projection_upper_ns": 93667105007,
+    "reconstruction": {
+      "compiler_inputs": 419,
+      "override_paths": [
+        "crates/holonics-cuda/build.rs",
+        "crates/holonics-cuda/kernels/hnn.cu",
+        "crates/holonics-cuda/kernels/physical_section.cuh",
+        "crates/holonics-cuda/src/hnn/card.rs",
+        "crates/holonics-cuda/src/hnn/conditional_columns.rs",
+        "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+        "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+        "crates/holonics-cuda/src/hnn/conditional_columns/physical/law.rs",
+        "crates/holonics-cuda/src/hnn/conditional_columns/physical/tests.rs",
+        "crates/holonics/examples/bank_kernel.rs",
+        "crates/holonics/src/hnn/physical/contact.rs",
+        "crates/holonics/src/hnn/ring.rs",
+        "crates/holonics/src/hnn/tests/recording.rs",
+        "crates/holonics/src/hnn/word.rs",
+        "crates/holonics/src/hnn/word/realization.rs",
+        "crates/holonics/src/hnn/word/recording.rs",
+        "crates/holonics/src/hnn/word/variation.rs",
+        "crates/holonics/src/hnn/word/variation/gain.rs",
+        "crates/holonics/src/hnn/word/variation/integral.rs",
+        "crates/holonics/src/hnn/word/variation/integral/tests.rs"
+      ],
+      "reconstruction_base": "3d22f01056612ebb9b1606c31e14cf327bc37f46",
+      "scope": "historical exact executed extent; final adoption attaches only to loaded-v6/Gate-v7",
+      "source_manifest": "CONFIG.json:source"
+    },
+    "source_unchanged": true,
+    "status": "prior positive receipt; not final source acceptance",
+    "test_result_lines": [
+      "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 62 filtered out; finished in 2.52s",
+      "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 62 filtered out; finished in 6.84s",
+      "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1487 filtered out; finished in 4.44s"
+    ],
+    "wall_ns": 84122093450
+  }
+}

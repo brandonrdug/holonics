@@ -896,7 +896,7 @@ impl PhysicalReceiver<'_> {
                     RecordedContactDrive::Supplied { wave, from } => Some((wave, from)),
                     RecordedContactDrive::FreeTermination => None,
                 };
-                held.run_recorded_tick_only_realized(&mut word, phases.junction_steps(), opened,
+                held.run_recorded_tick_only_realized(&mut word, phases.junction_steps(), &phases, opened,
                     drive, realization)?
             } else { match input.drive {
                 RecordedContactDrive::Supplied { wave, from } => held.run_recorded_tick_only(

@@ -1,0 +1,32 @@
+{
+  "base": "764b62a170a6500552f97e5da7de960ad4d03609",
+  "purpose": "same GPU production as v1; strengthened actual changing-pump, source-ingress, later observed response/publication and actual 256-bit middle-stage refusal controls",
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 69534,
+  "projection_upper_ns": 69533464872,
+  "projection_basis": "two actual native case units, each bounded by largest preceding measured whole compilation+arithmetic+native v1 unit34766732436ns; unchanged production; no failed limit increase",
+  "target": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-section-target",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics-cuda",
+      "--lib",
+      "hnn::conditional_columns::native_tests::gpu_whole_physical",
+      "--",
+      "--include-ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ],
+  "exit": 101,
+  "wall_ns": 7872195083,
+  "source_unchanged": true,
+  "peak_bytes": 1134952448,
+  "children_maxrss_KiB": 1041184,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "ddfe90223aa049371f2c21030358e8f181fe15c571583054daa5b39931c324ef"
+}

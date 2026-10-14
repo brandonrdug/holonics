@@ -90,7 +90,7 @@ fn a_recorded_ring_runs_the_standalone_port_and_its_circulation_closes() {
             let field_balance = word.field_balances().unwrap().last().unwrap();
             assert!(field_balance.closes(), "{field_balance:?}");
             assert!(field_balance.interconnection.is_zero());
-            let circulated = word.recorded_ticks().last().unwrap();
+            let circulated = word.recorded_ticks().unwrap().last().unwrap();
             assert!(circulated.closes());
             assert_eq!(circulated.tick, n);
             assert_eq!(circulated.reflected, tick.reflected);
@@ -104,7 +104,7 @@ fn a_recorded_ring_runs_the_standalone_port_and_its_circulation_closes() {
         }
         // The field heard the ring and returned motion that the termination absorbed.
         assert!(absorbed_any);
-        assert_eq!(word.recorded_ticks().len(), wave.len());
+        assert_eq!(word.recorded_ticks().unwrap().len(), wave.len());
       }
     }
 }
@@ -153,7 +153,7 @@ fn a_recording_continues_across_words_on_the_standalone_trajectory() {
                 let resonance = word.resonances()[ring].as_ref().unwrap();
                 assert_eq!(resonance.state, tick.step.state, "tick {n}");
                 assert_eq!(&resonance.remainders, tick.step.remainders(), "tick {n}");
-                assert_eq!(word.recorded_ticks().last().unwrap().tick, n);
+                assert_eq!(word.recorded_ticks().unwrap().last().unwrap().tick, n);
                 assert!(word.balances().unwrap().last().unwrap().closes());
             }
             at_tick += chunk;

@@ -1179,7 +1179,11 @@ pub struct ResonatorStep {
     /// executed solve and `(u/2)(‖C(ŵ′ + w′)‖₁ + ‖K(û′ + u′)‖₁)` for the state's split; zero under
     /// the exact law.
     pub bound: Rat,
-    remainders: ResonatorRemainders,
+    /// The numerical ending fibre, like this reading's public state/output/work fields.
+    /// A resident realization may construct a numerical fold without replaying a host tick.
+    /// This grants no producer or publication authority: the native section imports it only
+    /// under its own common witness, shape, mesh, clock and loaded-work checks.
+    pub remainders: ResonatorRemainders,
 }
 
 /// The resonator's carried remainders: its solved rate's and its state's.

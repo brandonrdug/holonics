@@ -1,0 +1,11 @@
+{
+  "body": "Frozen-v3 arithmetic/alias review: exact rational cross-cancellation, signed nearest ties-up/ceil, contact h/hG/G fibres, independent recording lattice and unchanged drive remainder, actual pre-transit-state/executed-midpoint forcing, full |T| radii and per-tick balance certificates match the native equations I traced. Last-use allocator is sound: inputs remain live through their consuming level, outputs are unique, and selected result IDs are pinned; ordered captured launches join levels. No further numerical/alias defect identified. All419 frozen hashes verify and all11 native owner hashes exactly match native-section-v7/HANDOFF+CONFIG. Your two corrections are acknowledged as pending fresh frozen acceptance.\n\nAdditional concrete scope/traffic discrepancy: physical.rs:424 calls card.fetch(&values), so the entire reused scratch slab crosses to host, then result indices are filtered there. Module header says only selected last-crossing/fold outputs leave the card; source does not establish that stronger claim. No intermediate/per-tick host read occurs, but the terminal transfer includes unselected scratch. Either gather selected outputs into a terminal contiguous device buffer and charge it before launch, or state/measure full terminal-scratch readback explicitly. This does not imply a tape is retained; it is a source/receipt and bus-boundary precision issue. Completing review without any jobs/edits.",
+  "id": "19897e73bc0d446ebf8df269339e7d4f",
+  "kind": "note",
+  "recipient": "task01a12df7-5e4e-73c6-9176-171fba9c8031",
+  "references": [],
+  "sender": "athena-source-audit",
+  "timestamp": "2026-10-14T00:03:21Z",
+  "topic": "physical-section-source-review",
+  "version": 1
+}

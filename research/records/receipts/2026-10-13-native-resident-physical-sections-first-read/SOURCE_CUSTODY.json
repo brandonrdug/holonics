@@ -1,0 +1,29 @@
+{
+  "reconstruction_base": "3d22f01056612ebb9b1606c31e14cf327bc37f46",
+  "last_source": "physical-section-v3/SOURCE.sha256",
+  "sources": 419,
+  "override_paths": [
+    "crates/holonics-cuda/build.rs",
+    "crates/holonics-cuda/kernels/hnn.cu",
+    "crates/holonics-cuda/kernels/physical_section.cuh",
+    "crates/holonics-cuda/src/hnn/card.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/law.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/tests.rs",
+    "crates/holonics/examples/bank_kernel.rs",
+    "crates/holonics/src/hnn/physical/contact.rs",
+    "crates/holonics/src/hnn/ring.rs",
+    "crates/holonics/src/hnn/tests/recording.rs",
+    "crates/holonics/src/hnn/word.rs",
+    "crates/holonics/src/hnn/word/realization.rs",
+    "crates/holonics/src/hnn/word/recording.rs",
+    "crates/holonics/src/hnn/word/variation.rs",
+    "crates/holonics/src/hnn/word/variation/gain.rs",
+    "crates/holonics/src/hnn/word/variation/integral.rs",
+    "crates/holonics/src/hnn/word/variation/integral/tests.rs"
+  ],
+  "version_relation": "v1,v2,v3 production identical; only native_tests cfg controls differ. Gate-v4 exact v3 source. Overrides in each version reconstruct earlier harnesses.",
+  "scope": "first numeric/Gate evidence, before prepared-workspace/refusal-level/terminal-gather corrections; no final acceptance or performance grade"
+}

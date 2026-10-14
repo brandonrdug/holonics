@@ -1,0 +1,39 @@
+{
+  "source_count": 419,
+  "v3_source_sha256": "ca9ba0e917b83347e9b385540cdb3eb016011a07ee14250e92e6a7783252bce1",
+  "final_source_sha256": "c70ed283dc6989e581ea068d1eb1a98c131d32b6bd34c402e8c491b37eb11749",
+  "changed_paths": {
+    "crates/holonics-cuda/kernels/physical_section.cuh": {
+      "v3": "6cb94613ae0bf95d772dac091fed49af97c57e2a172df930be27bc695b36d5b7",
+      "final": "dc80143bcb15796e265f0657f4cc9b6ab7e083df80214e0ebf326d9f60867679"
+    },
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs": {
+      "v3": "cec4845c51b6001d48520fcefa76bc0950ba302ca6d63b5ace661373897c09c8",
+      "final": "813aaed4a97f6d85d916da98032d75662cda7008b0f3063850a47b0a053d4e68"
+    },
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs": {
+      "v3": "c1625442269f4c87488526e46addf9bd8e6b3639c5ba5e31dd20b24f92511873",
+      "final": "e9343031177b69f5b7e63b16e46cd0667a8e05dab254dafce314871a1a8af089"
+    },
+    "crates/holonics/src/hnn/word/realization.rs": {
+      "v3": "64b0ce7d25aff22b6d79e4f190eafbd0e3346715bc46f3c1fa3b99f385901326",
+      "final": "4f667c24fe198e58e49748d2b9edec210c38c5fdde45a740b76c1596acae6359"
+    },
+    "crates/holonics/src/hnn/word/variation.rs": {
+      "v3": "a3d04bb85e8162ca82b4c77b957e54d83fd8d62008f331c28028d765e1fd3bdd",
+      "final": "2300d5782aed46070606489f6c8a481531f297728ca8d9b8f007cee17ce0a75f"
+    },
+    "crates/holonics/src/hnn/word/variation/integral.rs": {
+      "v3": "0c95f3659b3d8a9167dc3fce2ba8908e855babc91cfe115de55209a7e69efa4c",
+      "final": "d71fb41e062dce85d939a30195b7c92fb35226a957164a64ed8de13671df321c"
+    },
+    "crates/holonics/src/hnn/word/variation/integral/tests.rs": {
+      "v3": "1f11e7157f301fb1be124cc55d5684cccd433b488190c95573754baaa59f0bf8",
+      "final": "008f5ea645ca3a39a23d10659e09ace931e543d206c91d0820275d97f07ee644"
+    }
+  },
+  "law_file_identical": "crates/holonics-cuda/src/hnn/conditional_columns/physical/law.rs",
+  "scalar_allocator_numeric_body_sha256": "f156f8b4c9ccc32b3d9d1849febaf02cc6b781d21bca8509da458c4bd4d7ed56",
+  "device_ratio_helper_body_sha256": "759e9143d06a702972dc2d088ad92f0d7eaeacef1aee5a5e93c3b22a8e832452",
+  "scope": "full physical equations, exact scalar builder/liveness allocator and ratio arithmetic unchanged; prepared ownership/native admission/refusal gating/gather/new consistency guards and cfg controls changed"
+}

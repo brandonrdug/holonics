@@ -1,0 +1,36 @@
+{
+  "base": "3d22f01056612ebb9b1606c31e14cf327bc37f46",
+  "scope": "Narrow native preparation-before-motion source handoff. Existing native-section-v7 receipts remain prior evidence; no compiler/native/device run performed.",
+  "source": {
+    "crates/holonics/src/hnn/word/realization.rs": "394c50f3a10c8c5ece87d00b4d4e9add524a3f3806bb78c021822d40ce75f59c",
+    "crates/holonics/src/hnn/word/variation/integral.rs": "d71fb41e062dce85d939a30195b7c92fb35226a957164a64ed8de13671df321c",
+    "crates/holonics/src/hnn/word/variation.rs": "2300d5782aed46070606489f6c8a481531f297728ca8d9b8f007cee17ce0a75f",
+    "crates/holonics/src/hnn/word/variation/integral/tests.rs": "a7937daeaa9ef75352d6da1c773c7a9479f10a4ff6975badd8bf43f770cd1dd2",
+    "docs/atlas/objects.tsv": "e0d8d8986d3b388dfadc7c0bc7ce909611243c87731051d57caef1fb422603fc",
+    "research/records/2026-10-13_THE_NATIVE_RECORDED_SECTION_IMPORTS_ITS_COMPLETE_CURRENT_ONCE.md": "bdb71b57d4826f5478ef54571f393ee86ed47a4b57bfe676b8db50a5834f8a49"
+  },
+  "prior_native_section_v7_config_sha256": "bdd2c7d0b742e1ee61f6baef2959af36aa293297dac18c6062e1fc55a04e29ff",
+  "unchanged_other_owned_v7_paths": [
+    "crates/holonics/examples/bank_kernel.rs",
+    "crates/holonics/src/hnn/physical/contact.rs",
+    "crates/holonics/src/hnn/ring.rs",
+    "crates/holonics/src/hnn/tests/recording.rs",
+    "crates/holonics/src/hnn/word.rs",
+    "crates/holonics/src/hnn/word/recording.rs",
+    "crates/holonics/src/hnn/word/variation/gain.rs"
+  ],
+  "api": {
+    "trait_hook": "ConditionalColumnRealization::prepare_physical_section(&PhysicalSectionPacket) -> Result<(), HnnError> (default Ok)",
+    "key": "word::realization::PhysicalSectionPreparationKey (private witness field, Clone/PartialEq/Eq)",
+    "packet_key": "PhysicalSectionPacket::preparation_key() -> PhysicalSectionPreparationKey",
+    "matches": "PhysicalSectionPreparationKey::matches(&PhysicalSectionPacket) -> bool (existing IssuanceWitness equality)"
+  },
+  "ordering": "packet mint -> guarded prepare -> additional_bits -> native fixed-bit admission -> execute prepared owner -> native import -> actual Resident acknowledgement",
+  "controls": [
+    "resident_physical_section_preparation_and_workspace_refuse_before_motion",
+    "resident_physical_section_preparation_key_refuses_an_equal_foreign_opening"
+  ],
+  "validation": "git diff --check on six owned source/documentation paths PASS; native/compiler/Gate pending corrected joined hardware receipt",
+  "hardware_lane": "No producer native/compiler job launched or requested; corrected joined run belongs to hardware owner. Run existing resident_physical_section filter to include all six native controls, alongside corrected CUDA controls and Gate.",
+  "excluded": "All concurrent CUDA sources, shared documentation rows other than the native-section row, station sections and coupled World derivative remain separately owned/ungraded."
+}

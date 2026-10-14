@@ -1,0 +1,59 @@
+{
+  "base": "3d22f01056612ebb9b1606c31e14cf327bc37f46",
+  "scope": "Combined native preparation-before-motion plus exact loaded-fold/circulation/retained-point and copied-work consistency corrections; source-only handoff, no producer native/compiler job.",
+  "source": {
+    "crates/holonics/src/hnn/word/realization.rs": "4f667c24fe198e58e49748d2b9edec210c38c5fdde45a740b76c1596acae6359",
+    "crates/holonics/src/hnn/word/variation/integral.rs": "d71fb41e062dce85d939a30195b7c92fb35226a957164a64ed8de13671df321c",
+    "crates/holonics/src/hnn/word/variation.rs": "2300d5782aed46070606489f6c8a481531f297728ca8d9b8f007cee17ce0a75f",
+    "crates/holonics/src/hnn/word/variation/integral/tests.rs": "008f5ea645ca3a39a23d10659e09ace931e543d206c91d0820275d97f07ee644",
+    "docs/atlas/objects.tsv": "b40729091aadd9531d0bd3a05afe272133f31924156f185ec88fe636750002f0",
+    "research/records/2026-10-13_THE_NATIVE_RECORDED_SECTION_IMPORTS_ITS_COMPLETE_CURRENT_ONCE.md": "4772bae84725ff1c47f8c309a07781ff5493d307d672665205bb7e1c3c30590b"
+  },
+  "prior_v7_config_sha256": "bdd2c7d0b742e1ee61f6baef2959af36aa293297dac18c6062e1fc55a04e29ff",
+  "prior_preparation_source_handoff_sha256": "0e3cabb330be92d6308ea7054d6f6f1c83830afcc884f4435f8fef1f5213e392",
+  "delta_from_preparation_v1": "word/realization.rs and integral/tests.rs plus native record/atlas row; preparation trait and guarded consumer bytes unchanged.",
+  "unchanged_other_owned_v7_paths": [
+    "crates/holonics/examples/bank_kernel.rs",
+    "crates/holonics/src/hnn/physical/contact.rs",
+    "crates/holonics/src/hnn/ring.rs",
+    "crates/holonics/src/hnn/tests/recording.rs",
+    "crates/holonics/src/hnn/word.rs",
+    "crates/holonics/src/hnn/word/recording.rs",
+    "crates/holonics/src/hnn/word/variation/gain.rs"
+  ],
+  "joins": [
+    "complete last drive/input/right/output/rate/state and rho widths",
+    "last state/rho/actual phase/input equal retained and selected before-tick point",
+    "last output=drive-(2/Y)rate; recorded one-hot last pressure and last reflected output",
+    "folded recording port equals total circulation port, not last port",
+    "same copied TickBalance/FieldBalance dissipation/resist/contrast/loaded_port/loaded_split",
+    "sum loaded pump/port/dissipation/integration/chart/split/bound equals FieldBalance",
+    "loaded_port=-sum resonator port; interconnection=loaded_port+port"
+  ],
+  "new_native_control": "resident_physical_section_loaded_fold_and_copied_work_refuse_before_publication",
+  "malformed_arms": [
+    "State",
+    "Remainder",
+    "Phase",
+    "Output",
+    "ReflectedSign",
+    "Drive",
+    "Width",
+    "FoldedWork",
+    "FieldWork",
+    "CopiedWork",
+    "LoadedPort",
+    "Bound"
+  ],
+  "expected_native_filter_count": 7,
+  "test_contract": "All twelve independently mounted malformed arms retain the old scalar closure checks, then exact typed importer refusal, whole Resident equality and backend invalidation. Native preparation controls remain included.",
+  "validation": "git diff --check PASS; actual native/GPU/required Gate pending fresh corrected combined source receipt. V7 and active prepared-v5 stay their original source/extents, no section final seal accepted.",
+  "lane": "Producer requests no compiler/native lane. Hardware owns existing lane and forthcoming exact corrected joined freeze.",
+  "exclusions": [
+    "GPU source changes separately owned",
+    "selected station-response sections",
+    "coupled World derivative",
+    "whole library/final seal",
+    "speed/default adoption/useful/active-Jcold/#62"
+  ]
+}

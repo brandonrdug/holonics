@@ -1,0 +1,279 @@
+stage ["cargo", "test", "-p", "holonics", "--lib", "resident_physical_section", "--", "--nocapture"]
+   Compiling holonics v0.1.0 (<canonical>/.local/athena-continuation-01a130a8/native-section-v5/source/crates/holonics)
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7346:14
+     |
+7346 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8070:51
+     |
+8070 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8181:47
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8181:57
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `run`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:143:16
+    |
+143 |     let (next, run) = held
+    |                ^^^ help: if this is intentional, prefix it with an underscore: `_run`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:888:9
+    |
+888 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1146:22
+     |
+1146 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:3371:52
+     |
+3371 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:570:9
+    |
+570 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:606:38
+    |
+606 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4253:5
+     |
+4253 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4265:1
+     |
+4265 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:813:5
+    |
+813 |     drop(observe);
+    |     ^^^^^-------^
+    |          |
+    |          argument has type `{closure@crates/holonics/src/hnn/word/variation/integral/tests.rs:708:23: 708:71}`
+    |
+    = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+    |
+813 -     drop(observe);
+813 +     let _ = observe;
+    |
+
+warning: `holonics` (lib test) generated 13 warnings (run `cargo fix --lib -p holonics --tests` to apply 11 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 40.89s
+     Running unittests src/lib.rs (<canonical>/.local/athena-continuation-01a130a8/contact-coordinates-v2/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 3 tests
+test hnn::word::variation::integral::tests::resident_physical_section_foreign_issued_result_preserves_the_current ... ok
+test hnn::word::variation::integral::tests::resident_physical_section_malformed_and_late_native_outputs_publish_nothing ... ok
+unit certificate begin elapsed_ms=0
+robust_contact_candidate locus=Channel(0) family=Factor(0) eta=1/4 center_pairing=84735840495971/9223372036854775808 epsilon_dot_abs_delta=167963676544897/18446744073709551616 robust_lower_unit=1508004447045/4611686018427387904 nonzero_delta_entries=4
+robust_contact_candidate locus=Channel(0) family=Factor(1) eta=1/8 center_pairing=2753365560381043/18446744073709551616 epsilon_dot_abs_delta=859904467556309/36893488147419103232 robust_lower_unit=4646826653205777/4611686018427387904 nonzero_delta_entries=4
+robust_contact_candidate locus=Channel(0) family=Factor(2) eta=1/4 center_pairing=14541341668927/9223372036854775808 epsilon_dot_abs_delta=35578839222595/9223372036854775808 robust_lower_unit=0 nonzero_delta_entries=3
+unit certificate begin elapsed_ms=0
+robust_contact_candidate locus=Channel(0) family=Factor(0) eta=1/4 center_pairing=84735840495971/9223372036854775808 epsilon_dot_abs_delta=167963676544897/18446744073709551616 robust_lower_unit=1508004447045/4611686018427387904 nonzero_delta_entries=4
+robust_contact_candidate locus=Channel(0) family=Factor(1) eta=1/8 center_pairing=2753365560381043/18446744073709551616 epsilon_dot_abs_delta=859904467556309/36893488147419103232 robust_lower_unit=4646826653205777/4611686018427387904 nonzero_delta_entries=4
+robust_contact_candidate locus=Channel(0) family=Factor(2) eta=1/4 center_pairing=14541341668927/9223372036854775808 epsilon_dot_abs_delta=35578839222595/9223372036854775808 robust_lower_unit=0 nonzero_delta_entries=3
+test hnn::word::variation::integral::tests::resident_physical_sections_publish_pressure_and_free_with_the_same_native_future ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1487 filtered out; finished in 1.25s
+
+stage ["cargo", "test", "-p", "holonics", "--lib", "hnn::tests::recording", "--", "--nocapture"]
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7346:14
+     |
+7346 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8070:51
+     |
+8070 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8181:47
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8181:57
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `run`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:143:16
+    |
+143 |     let (next, run) = held
+    |                ^^^ help: if this is intentional, prefix it with an underscore: `_run`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:888:9
+    |
+888 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1146:22
+     |
+1146 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:3371:52
+     |
+3371 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:570:9
+    |
+570 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:606:38
+    |
+606 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+warning: type `KernelBinding` is more private than the item `ScalarLatticeKernel::binding`
+    --> crates/holonics/src/hnn/ring.rs:4253:5
+     |
+4253 |     pub(crate) binding: std::sync::Arc<KernelBinding>,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field `ScalarLatticeKernel::binding` is reachable at visibility `pub(crate)`
+     |
+note: but type `KernelBinding` is only usable at visibility `pub(self)`
+    --> crates/holonics/src/hnn/ring.rs:4265:1
+     |
+4265 | struct KernelBinding {
+     | ^^^^^^^^^^^^^^^^^^^^
+     = note: `#[warn(private_interfaces)]` on by default
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:813:5
+    |
+813 |     drop(observe);
+    |     ^^^^^-------^
+    |          |
+    |          argument has type `{closure@crates/holonics/src/hnn/word/variation/integral/tests.rs:708:23: 708:71}`
+    |
+    = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+    |
+813 -     drop(observe);
+813 +     let _ = observe;
+    |
+
+warning: `holonics` (lib test) generated 13 warnings (run `cargo fix --lib -p holonics --tests` to apply 11 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (<canonical>/.local/athena-continuation-01a130a8/contact-coordinates-v2/target/debug/deps/holonics-4ca36bb3d7db439e)
+
+running 21 tests
+held control: a strandless commit released Undeclared
+test hnn::tests::recording::a_failed_recorded_refine_leaves_the_recording_carry_and_slots_unchanged ... ok
+test hnn::tests::recording::a_held_first_response_is_corrected_by_its_returned_consequence ... ok
+test hnn::tests::recording::a_held_recording_refuses_the_consumers_without_its_transport ... ok
+failed action: emitted Some(3), the world returned 0
+test hnn::tests::recording::a_recorded_compare_after_a_deposit_reads_its_own_passage_again ... ok
+failed action: landed ["Element(0)/Map", "Element(0)/Passive", "Element(0)/Slices", "Channel(0)/Factor(2)", "SourcePort(2)/Map", "Standing(0)/Standing", "Standing(1)/Standing", "Standing(2)/Standing", "ReceivingMap(0)/Map"]
+recorded compare: landed ["ReceivingMap(2)/Map η=1"]; vanished []
+failed action: emitted Some(2), the world returned 0
+failed action: landed ["Element(0)/Map", "Element(0)/Passive", "Element(0)/Slices", "Channel(0)/Factor(0)", "Channel(0)/Factor(1)", "Channel(0)/Factor(2)", "SourcePort(2)/Map", "Standing(0)/Standing", "Standing(1)/Standing", "Standing(2)/Standing", "ReceivingMap(0)/Map"]
+test hnn::tests::recording::a_failed_action_is_learned_from_through_its_returned_consequence ... ok
+test hnn::tests::recording::a_recorded_compare_deposits_its_ring_families_through_the_forward_return ... ok
+test hnn::tests::recording::a_committed_release_refuses_before_anything_moves_and_guards_by_provenance ... ok
+test hnn::tests::recording::a_recorded_refine_joins_a_transcript_strand_and_keeps_the_standalone_port ... ok
+test hnn::tests::recording::a_recorded_compare_reads_zero_gains_where_its_receiver_cannot_see_them ... ok
+test hnn::tests::recording::a_recorded_tick_that_fails_partway_publishes_no_carry_receipt_or_release ... ok
+test hnn::tests::recording::a_recorded_refine_freezes_its_carrier_and_only_w_phys_learns ... ok
+test hnn::tests::recording::a_recording_refuses_every_mismatch_before_any_change ... ok
+lifecycle: the first read's emission 3 founded its strand
+test hnn::tests::recording::a_recorded_resident_restores_cold_and_continues_its_recording_exactly ... ok
+test hnn::tests::recording::a_release_is_one_action_on_its_own_strand_and_its_return_is_its_window ... ok
+test hnn::tests::recording::the_first_loop_echo_under_repeated_passes ... ignored, a measurement read of the first loop's echo, run explicitly
+test hnn::tests::recording::a_transcript_continues_to_enter_while_the_recording_is_held ... ok
+generation after the whole transcript: emitted arrivals carried out at generation regions [2]
+generation after the whole transcript: releases ["4", "3", "1", "2", "4", "3", "1"]; emitted labels [3, 2, 0, 1, 3, 2, 0]; transcript [0, 2, 1, 3, 2, 0, 1]
+generation after the whole transcript: edit fibre least 3 with splits {EditSplit { matches: 5, substitutions: 1, insertions: 1, deletions: 1 }}
+first loop, region N+0: leaders [4], Released 4; arrived 0; landed [ReceivingMap(0)]
+first loop, region N+1: leaders [4], Released 4; arrived 2; landed [Element(0), Element(0), Element(0), Channel(0), SourcePort(2), Standing(0), Standing(1), Standing(2), ReceivingMap(0)]
+first loop, region N+2: leaders [4], Released 4; arrived 1; landed [Element(0), Element(0), Element(0), Channel(0), SourcePort(2), Standing(0), Standing(1), Standing(2), ReceivingMap(0)]
+first loop, region N+3: leaders [2], Released 2; arrived 3; landed [Element(0), Element(0), Element(0), Channel(0), Channel(0), SourcePort(2), Standing(0), Standing(1), Standing(2), ReceivingMap(0)]
+first loop, region N+4: leaders [4], Released 4; arrived 2; landed [Element(0), Element(0), Element(0), Channel(0), Channel(0), SourcePort(2), Standing(0), Standing(1), Standing(2), ReceivingMap(0)]
+first loop, region N+5: leaders [4], Released 4; arrived 0; landed [Element(0), Element(0), Element(0), Channel(0), Channel(0), Channel(0), Channel(1), Channel(1), SourcePort(2), Standing(0), Standing(1), Standing(2), ReceivingMap(0)]
+first loop, region N+6: leaders [4], Released 4; arrived 1; landed [Element(0), Element(0), Element(0), Channel(0), Channel(0), Channel(1), Channel(1), SourcePort(2), Standing(0), Standing(1), Standing(2), ReceivingMap(0)]
+generation after two characters: releases ["4", "4", "4"]; emitted labels [3, 3, 3]; carried out at [2]
+test hnn::tests::recording::the_first_loop_generates_its_releases_and_reads_their_edit_fibre ... ok
+test hnn::tests::recording::the_first_loop_wave_path_separation ... ignored, a measurement read of the wave path's separation, run explicitly
+test hnn::tests::recording::a_recorded_ring_runs_the_standalone_port_and_its_circulation_closes ... ok
+first loop: the recording's influence reads in the carrier at 7 of 7 regions; taught, in 6 faces and 0 releases
+first loop: deposits changed 6 faces and 1 releases of 7
+test hnn::tests::recording::a_recording_continues_across_words_on_the_standalone_trajectory ... ok
+test hnn::tests::recording::the_first_loop_releases_before_each_character_and_learns_from_it ... ok
+
+test result: ok. 19 passed; 0 failed; 2 ignored; 0 measured; 1469 filtered out; finished in 5.93s
+

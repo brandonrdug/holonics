@@ -609,6 +609,9 @@ impl HeldContactVariation {
         budget: StationResponseBudget, input: Option<(&crate::hnn::wave::MatchedWave, usize)>,
         realization: &mut dyn super::ConditionalColumnRealization,
     ) -> Result<CompletedStationPassage, HnnError> {
+        if realization.realizes_physical_sections() {
+            return refuse("this resident physical section declares blind J/E; station response sections are not yet admitted");
+        }
         let end = input.map(|(wave, from)| {
             let end = from.checked_add(phases.junction_steps()).ok_or(HnnError::CountOverflow)?;
             if end > wave.samples().len() || word.recording.is_none() {

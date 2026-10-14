@@ -1,0 +1,6 @@
+{
+  "id": "e0b91340a60a42f9bd4fd6b5f78d1e65",
+  "path": "/home/b/Workspaces/holonics/.local/agent-mailbox/messages/e0b91340a60a42f9bd4fd6b5f78d1e65.json",
+  "status": "created"
+}
+{"base": "764b62a170a6500552f97e5da7de960ad4d03609", "purpose": "v2 corrected test scope only: native pumped source ingress explicitly refused unchanged; unpumped ingress and pumped pressure/free/observed future parity checked separately; production unchanged", "threads": 4, "ceiling_bytes": 8589934592, "deadline_ms": 69534, "projection_upper_ns": 69533464872, "projection_basis": "two actual native case units, each bounded by largest preceding measured whole compilation+arithmetic+native v1 unit34766732436ns; unchanged production; no failed limit increase", "target": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-section-target", "commands": [["cargo", "test", "--offline", "-p", "holonics-cuda", "--lib", "hnn::conditional_columns::native_tests::gpu_whole_physical", "--", "--include-ignored", "--nocapture", "--test-threads=1"]], "exit": 0, "wall_ns": 10653817078, "source_unchanged": true, "peak_bytes": 1127567360, "children_maxrss_KiB": 1040900, "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n", "log_sha256": "2eb94401c238da441cb1ad17d55558b88660c67b93616fdd1406e73a9e9d24ce"}

@@ -1,0 +1,29 @@
+{
+  "base": "14e582b2770cba924b8d362665cc49eda8d1b670",
+  "purpose": "Two actual native whole-section controls: pressure/free full current+recording+codec+finiteJ/E parity, malformed result and late native publication refusal; explicit host section reference, no GPU grade; type-only recording state iterator correction, v2 compiler refusal retained",
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 180000,
+  "projection_upper_ns": 180000000000,
+  "projection_basis": "Initial exact new-owner compile18373896928ns; two new bounded section controls reuse prior native pressure/free fixture and finite law; fixed180s4threads8GiB",
+  "target": "<canonical>/.local/athena-continuation-01a130a8/contact-coordinates-v2/target",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "-p",
+      "holonics",
+      "--lib",
+      "resident_physical_section",
+      "--",
+      "--nocapture"
+    ]
+  ],
+  "exit": 101,
+  "wall_ns": 41038979093,
+  "source_unchanged": true,
+  "peak_bytes": 4363968512,
+  "children_maxrss_KiB": 4082768,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "3184183ab8246aa2800c37ad6db92d6aa98ab01baf73cee71403cc11ab5fe79f"
+}

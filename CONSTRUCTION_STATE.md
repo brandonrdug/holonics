@@ -17,6 +17,19 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October14 blind resident recorded physical section.** Actual supplied-pressure/free
+primal, carried fibres, independent loaded recording and finite J/E now advance through
+one prepared Card graph and import once through the native common issuance. Current
+workspace is admitted before motion; prior-level refusal gates later work, and only
+selected endings cross the bus. Exact loaded-point/circulation/folded-work and copied
+native balances join before Resident acknowledgement. Both independent reviews accept
+419 frozen inputs: four loaded-v6 named tests (two GPU, one ordinary later native
+future, one twelve-arm malformed control) and fresh same-source Gate/all77 docs pass.
+Earlier compiler/test failures and source-rejected native-v7 remain in the
+[packet](research/records/receipts/2026-10-14-native-resident-physical-section-loaded/README.md). Device station/World, coupled derivative, performance,
+whole-library, useful output, indefinite capacity and active-J cold remain open.
+
+
 **October13 independent resident lattice-Word regions.** Prepared/enqueued/acknowledged
 owners now let complete independent Words share one Card with disjoint mutable
 buffers and borrowed immutable operands. One Word occupies one block; actual full

@@ -109,6 +109,7 @@ pub mod finite_gain;
 pub mod work;
 pub mod variation;
 pub mod action;
+pub mod realization;
 mod feedback;
 pub use feedback::ContactSolveFeedback;
 mod action_return;

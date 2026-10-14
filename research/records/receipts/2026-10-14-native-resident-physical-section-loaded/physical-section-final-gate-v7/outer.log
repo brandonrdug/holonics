@@ -1,0 +1,6 @@
+{
+  "id": "1c5f04dbb0764fe89c5db6e871407852",
+  "path": "<repository>/.local/agent-mailbox/messages/1c5f04dbb0764fe89c5db6e871407852.json",
+  "status": "created"
+}
+{"base": "3d22f01056612ebb9b1606c31e14cf327bc37f46", "purpose": "fresh required Gate on EXACT loaded-v6 final419 source; all native/GPU import/preflight/refusal/selected-gather corrections included", "threads": 4, "ceiling_bytes": 8589934592, "deadline_ms": 113916, "projection_upper_ns": 113915245777, "projection_basis": "fixed largest measured preceding native-v7 Gate+control unit113915245777ns; same guard as preceding Gate-v4, no failed limit raise", "target": "<canonical>/.local/athena-cuda-01a12df7/physical-section-target", "commands": [["bash", "tools/gate.sh"]], "exit": 0, "wall_ns": 69361633464, "source_unchanged": true, "peak_bytes": 3334258688, "children_maxrss_KiB": 3048968, "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n", "log_sha256": "d8aad082ce1330485c8fdad0bf9c3e86ce7b3965468511d2c1ad8b8f30316b95"}
