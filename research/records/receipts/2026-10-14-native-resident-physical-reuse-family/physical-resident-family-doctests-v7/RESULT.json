@@ -1,0 +1,33 @@
+{
+  "base": "23137276d08ec1af4862371605e41c72a11591bd",
+  "purpose": "Only remaining same-source77doctests; reuse V6 native2/workspace/lints positives, preserve V6combined projection timeout",
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 45696,
+  "projection_upper_ns": 45695993810,
+  "projection_basis": "Changed partition: one cold native compile unit bounded by actualV6firstunit43355993810ns, plus largest observed same-core77doctest execution2340000000ns from native-section-v7. Sum45695993810ns;45.696s guard is smaller than V6failed113.916s; unchanged source and target. No native/GPU/check/lint replay.",
+  "target": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-resident-compiler-target",
+  "commands": [
+    [
+      "env",
+      "RUSTC_BOOTSTRAP=1",
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--doc"
+    ]
+  ],
+  "source_root": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-resident-compiler-source",
+  "env": {
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "exit": 0,
+  "wall_ns": 26491745666,
+  "source_unchanged": true,
+  "peak_bytes": 3174318080,
+  "children_maxrss_KiB": 3025320,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "63669f839be9c0b10df2a24da355ecc6eb0562d90a9e3a82a44c845ca3d33692"
+}

@@ -1,0 +1,9 @@
+# Reusable physical law: frozen family and controls
+
+Exact source and original run receipts for the first native-family/GPU join over `23137276d08ec1af4862371605e41c72a11591bd`. The earlier [first-read packet](../2026-10-14-native-resident-physical-reuse-first-read/README.md) retains the initial reusable law control.
+
+`CUSTODY.json` names all nine source overrides. V5 executed all seven GPU controls, including changed native grain and actual carrier refusal through a reused graph. V3 did not run tests because Cargo reused an old dependency; V4 passed arithmetic controls then caught a test fixture that redeclared a finite future. Both failures are retained. V5 changes only the test fixture from V4 and uses a fresh target with a stable compiler source root.
+
+The same-source two native-family controls, workspace check, guard lints and all 77 doctests pass. V6 reached its unchanged deadline during doctest compilation after both native controls/check/lints passed; V7 completes only the remaining doctest partition with a smaller measured deadline. Both original receipts are retained. Independent changed-source acceptance is pending. No native independent-packet consumer, station/World, achieved overlap or sustained consumer performance is inferred. This packet does not supersede the accepted accounting/cost scope at commit231.
+
+The independent Colab L4 run uses the identical V5 420-input map and passes all seven controls (4 + 1 + 2), with original compiler/test/device/toolchain logs, source map, actual command events and binary identity in `colab-l4-v5/`. The controller confirms deallocation. Binary bytes were not downloaded: the retained SHA256 was computed remotely before executing that same test binary. No same-device speed or broader native integration grade follows. Account balances and private runtime state remain outside this scientific packet.

@@ -22,6 +22,9 @@ use std::rc::Rc;
 const ENTRY: &str = "hnn_physical_operations";
 const RESULTS: &str = "hnn_physical_results";
 mod law;
+mod resident;
+use holonics::hnn::word::realization::PhysicalSectionPacket;
+use std::time::Instant;
 #[cfg(test)]
 mod tests;
 
@@ -38,7 +41,7 @@ fn refuse<T>(reason: &'static str) -> Result<T, HnnError> {
 }
 
 #[repr(C)]
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
 struct WireRatio {
     n: WireInteger,
     d: WireInteger,
@@ -51,12 +54,20 @@ struct WireOperation {
     a: u32,
     b: u32,
     out: u32,
+    region: u32,
 }
 
 #[derive(Clone)]
 struct Scalar {
     id: usize,
     program: Rc<RefCell<Arithmetic>>,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct WireResult {
+    slot: u32,
+    region: u32,
 }
 
 struct Operation {
@@ -73,6 +84,7 @@ struct Arithmetic {
     constants: BTreeMap<Rat, usize>,
     levels: Vec<usize>,
     operations: Vec<Operation>,
+    inputs: Vec<(usize, resident::Ingress)>,
 }
 
 impl Scalar {
@@ -88,6 +100,17 @@ impl Scalar {
                 id
             }
         };
+        Self {
+            id,
+            program: self.program.clone(),
+        }
+    }
+    fn input(&self, binding: resident::Ingress, value: &Rat) -> Self {
+        let mut p = self.program.borrow_mut();
+        let id = p.initial.len();
+        p.initial.push(Some(value.clone()));
+        p.levels.push(0);
+        p.inputs.push((id, binding));
         Self {
             id,
             program: self.program.clone(),
@@ -230,12 +253,15 @@ fn split(image: &[Scalar], remainder: &[Scalar], unit: Option<&Rat>) -> (Vec<Sca
     }
 }
 
+#[derive(Clone)]
 struct LoweredArithmetic {
     initial: Vec<WireRatio>,
     operations: Vec<WireOperation>,
     layers: Vec<std::ops::Range<usize>>,
-    result: Vec<u32>,
+    result: Vec<WireResult>,
+    regions: usize,
     host_bits: u64,
+    inputs: Vec<(u32, resident::Ingress)>,
 }
 
 impl Arithmetic {
@@ -302,14 +328,20 @@ impl Arithmetic {
                     a: u32::try_from(mapping[op.a]).map_err(|_| HnnError::CountOverflow)?,
                     b: u32::try_from(mapping[op.b]).map_err(|_| HnnError::CountOverflow)?,
                     out: u32::try_from(slot).map_err(|_| HnnError::CountOverflow)?,
+                    region: 0,
                 });
             }
             layers.push(start..operations.len());
         }
         let result = outputs
             .iter()
-            .map(|s| u32::try_from(mapping[s.id]).map_err(|_| HnnError::CountOverflow))
-            .collect::<Result<Vec<_>, _>>()?;
+            .map(|s| {
+                Ok(WireResult {
+                    slot: u32::try_from(mapping[s.id]).map_err(|_| HnnError::CountOverflow)?,
+                    region: 0,
+                })
+            })
+            .collect::<Result<Vec<_>, HnnError>>()?;
         // Keep the symbolic lowering, its exact constants, allocator maps and
         // device staging in the native additional-workspace admission.
         let host_bits = self
@@ -333,12 +365,28 @@ impl Arithmetic {
                 .ok_or(HnnError::CountOverflow)?,
             )
             .ok_or(HnnError::CountOverflow)?;
+        let inputs = self
+            .inputs
+            .iter()
+            .map(|(id, binding)| {
+                Ok((
+                    u32::try_from(mapping[*id]).map_err(|_| HnnError::CountOverflow)?,
+                    binding.clone(),
+                ))
+            })
+            .collect::<Result<Vec<_>, HnnError>>()?;
+        // A reusable law retains a slot, never the producing opening's value.
+        for (slot, _) in &inputs {
+            cells[*slot as usize] = zero;
+        }
         Ok(LoweredArithmetic {
             initial: cells,
             operations,
             layers,
             result,
+            regions: 1,
             host_bits,
+            inputs,
         })
     }
 }
@@ -359,8 +407,12 @@ fn integer_from_wire(x: WireInteger) -> BigInt {
 }
 
 impl LoweredArithmetic {
-    fn kernel_workspace(&self, card: &Card) -> Result<(u64, [EntryCensus; 2]), DeviceError> {
-        let entries = [card.entry(ENTRY)?, card.entry(RESULTS)?];
+    fn kernel_workspace(&self, card: &Card) -> Result<(u64, [EntryCensus; 3]), DeviceError> {
+        let entries = [
+            card.entry(ENTRY)?,
+            card.entry(RESULTS)?,
+            card.entry(resident::INPUTS)?,
+        ];
         let extent = |cells: usize, entry: &EntryCensus| -> Result<u64, DeviceError> {
             let threads = card
                 .census()
@@ -393,7 +445,9 @@ impl LoweredArithmetic {
         // coexist. Full rounded grid extent is a conservative bound on the
         // resident subset; it is derived from the actual lowered entries.
         let main = self.layers.iter().map(|l| l.len()).max().unwrap_or(0);
-        let bound = extent(main, &entries[0])?.max(extent(self.result.len(), &entries[1])?);
+        let bound = extent(main, &entries[0])?
+            .max(extent(self.result.len(), &entries[1])?)
+            .max(extent(self.inputs.len(), &entries[2])?);
         Ok((bound, entries))
     }
     fn bytes(&self) -> Result<u64, HnnError> {
@@ -407,13 +461,14 @@ impl LoweredArithmetic {
             .and_then(|x| {
                 x.checked_add(
                     self.result.len()
-                        * (core::mem::size_of::<WireRatio>() + core::mem::size_of::<u32>()),
+                        * (core::mem::size_of::<WireRatio>() + core::mem::size_of::<WireResult>()),
                 )
             })
-            .and_then(|x| x.checked_add(8))
+            .and_then(|x| x.checked_add(self.regions * 2 * core::mem::size_of::<u32>()))
             .ok_or(HnnError::CountOverflow)?;
         u64::try_from(raw).map_err(|_| HnnError::CountOverflow)
     }
+    #[cfg(test)]
     fn execute(&self, card: &Card) -> Result<Vec<Rat>, SectionError> {
         let values = card.upload(&self.initial)?;
         let ops = card.upload(&self.operations)?;
@@ -425,7 +480,7 @@ impl LoweredArithmetic {
             };
             self.result.len()
         ])?;
-        let status = card.upload(&[0u32, 0u32])?;
+        let status = card.upload(&vec![0u32; self.regions * 2])?;
         let entry = card.entry(ENTRY)?;
         let result_entry = card.entry(RESULTS)?;
         let threads = card
@@ -473,7 +528,9 @@ impl LoweredArithmetic {
             for layer in &self.layers {
                 // One immutable prior-level obstruction word. Copy stays on
                 // this Card and becomes a graph edge; it is never a bus read.
-                card.copy_within(&status, 0, &status, 1, 1)?;
+                for r in 0..self.regions {
+                    card.copy_within(&status, 2 * r, &status, 2 * r + 1, 1)?;
+                }
                 let mut count = u32::try_from(layer.len()).map_err(|_| DeviceError::Launch {
                     entry: ENTRY,
                     clause: "a level fits its wire",
@@ -534,7 +591,10 @@ impl LoweredArithmetic {
         card.launch_graph(&graph)?;
         // The first read fences the WHOLE section. Runtime uncertainty is an
         // error; the caller poisons its native realization before returning it.
-        let refused = card.fetch(&status)?[0];
+        let refused = card
+            .fetch(&status)?
+            .chunks_exact(2)
+            .fold(0, |a, s| a | s[0]);
         if refused != 0 {
             return Err(SectionError::Numerical { status: refused });
         }
@@ -546,32 +606,55 @@ impl LoweredArithmetic {
     }
 }
 
-// One immutable numerical preparation under the existing native issuance.
+// One execution's mutable ingress and existing native issuance, never cached as a law.
 struct PreparedPhysicalSection {
     key: holonics::hnn::word::realization::PhysicalSectionPreparationKey,
-    section: law::Section,
-    outputs: Vec<Scalar>,
-    program: LoweredArithmetic,
+    slot: usize,
+    ingress: Vec<resident::WireIngress>,
 }
 
-/// Whole-section device realization. The native physical owner is the sole
-/// consumer and publisher. Unsupported station/World sections still refuse at
-/// that owner. No per-tick adapter or implicit host implementation is used.
+/// Exact diagnostic stage readings; none changes a numerical law or its acceptance.
+#[derive(Clone, Debug, Default)]
+pub struct StageAccounting {
+    pub preparations: usize,
+    pub compilations: usize,
+    pub law_reuses: usize,
+    pub resident_builds: usize,
+    pub resident_reuses: usize,
+    pub operations_total: usize,
+    pub levels_total: usize,
+    pub input_values_uploaded: usize,
+    pub input_bytes_uploaded: usize,
+    pub prepare_ns: u128,
+    pub descriptor_ns: u128,
+    pub compile_ns: u128,
+    pub lower_ns: u128,
+    pub allocate_upload_ns: u128,
+    pub capture_ns: u128,
+    pub ingress_upload_ns: u128,
+    pub execute_fetch_ns: u128,
+    pub decode_ns: u128,
+    pub execute_ns: u128,
+}
+
+/// Actual native sections on one Card. One reusable law for each connected recording
+/// kind; changing its exact descriptor replaces that kind's law. No archive grows.
 pub struct NativePhysicalSections<'c> {
     card: &'c Card,
     unavailable: bool,
     workspace_bits: u64,
     last_error: Option<SectionError>,
     prepared: Option<PreparedPhysicalSection>,
+    plans: [Option<resident::ResidentLaw<'c>>; 2],
+    cohort: Option<resident::IndependentPhysicalSections<'c>>,
     pub completed_sections: usize,
+    /// Last prepared section, distinct from cumulative StageAccounting counts.
     pub operation_count: usize,
     pub arithmetic_levels: usize,
-    /// Exact wire-array extent reserved by preparation, including attempted
-    /// sections. This is a software allocation bound, not whole-device VRAM.
     pub wire_bytes_bound_peak: u64,
-    /// Lowered local-memory bound from actual entry census and rounded grids.
     pub kernel_workspace_bytes_bound_peak: u64,
-    pub kernel_census: Option<[EntryCensus; 2]>,
+    pub kernel_census: Option<[EntryCensus; 3]>,
+    pub stages: StageAccounting,
 }
 impl<'c> NativePhysicalSections<'c> {
     pub fn new(card: &'c Card) -> Self {
@@ -581,12 +664,15 @@ impl<'c> NativePhysicalSections<'c> {
             workspace_bits: 0,
             last_error: None,
             prepared: None,
+            plans: [None, None],
+            cohort: None,
             completed_sections: 0,
             operation_count: 0,
             arithmetic_levels: 0,
             wire_bytes_bound_peak: 0,
             kernel_workspace_bytes_bound_peak: 0,
             kernel_census: None,
+            stages: StageAccounting::default(),
         }
     }
     pub fn is_available(&self) -> bool {
@@ -602,8 +688,161 @@ impl<'c> NativePhysicalSections<'c> {
     ) {
         self.prepared
             .as_mut()
-            .expect("the negative control prepared its actual candidate")
+            .expect("the actual candidate is prepared")
             .key = key;
+    }
+    fn prepare(&mut self, packet: &PhysicalSectionPacket<'_>) -> Result<(), HnnError> {
+        if self.unavailable || self.prepared.is_some() || self.cohort.is_some() {
+            return refuse(
+                "a physical section prepares on an available backend with no pending owner",
+            );
+        }
+        self.unavailable = true;
+        let stamp = Instant::now();
+        let descriptor = resident::Descriptor::of(packet)?;
+        self.stages.descriptor_ns += stamp.elapsed().as_nanos();
+        let slot = resident::slot(packet);
+        let reusable = self.plans[slot]
+            .as_ref()
+            .is_some_and(|p| p.descriptor == descriptor);
+        if reusable {
+            self.stages.law_reuses += 1;
+        } else {
+            let stamp = Instant::now();
+            let section = law::Section::compile(packet)?;
+            self.stages.compile_ns += stamp.elapsed().as_nanos();
+            let stamp = Instant::now();
+            let outputs = section.outputs();
+            let program = section.lower(&outputs)?;
+            // Scrub mutable numerical values in the symbolic owner as well as wire initialization.
+            section.clear_ingress();
+            self.stages.lower_ns += stamp.elapsed().as_nanos();
+            self.stages.compilations += 1;
+            self.plans[slot] = Some(resident::ResidentLaw {
+                descriptor,
+                section,
+                outputs,
+                program,
+                resident: None,
+                descriptor_bits: packet.stored_bits()?,
+            });
+        }
+        let plan = self.plans[slot]
+            .as_ref()
+            .expect("the current law was prepared");
+        let ingress = plan
+            .program
+            .inputs
+            .iter()
+            .map(|(slot, b)| {
+                let value = b.read(packet)?;
+                Ok(resident::WireIngress {
+                    slot: *slot,
+                    value: WireRatio {
+                        n: wire(value.numer()).map_err(native_carrier)?,
+                        d: wire(value.denom()).map_err(native_carrier)?,
+                    },
+                })
+            })
+            .collect::<Result<Vec<_>, HnnError>>()?;
+        let bytes = plan.program.bytes()?;
+        let (kernel_workspace, census) = plan.program.kernel_workspace(self.card).map_err(|e| {
+            self.last_error = Some(SectionError::Device(e));
+            HnnError::Unadmitted {
+                reason: "the actual lowered physical kernel refuses before admission",
+            }
+        })?;
+        self.operation_count = plan.program.operations.len();
+        self.arithmetic_levels = plan.program.layers.len();
+        self.wire_bytes_bound_peak = self.wire_bytes_bound_peak.max(bytes);
+        self.kernel_workspace_bytes_bound_peak =
+            self.kernel_workspace_bytes_bound_peak.max(kernel_workspace);
+        self.kernel_census = Some(census);
+        // Both recording-kind laws may be live; charge all of them and current ingress,
+        // including every resident reset, input and result buffer before allocation.
+        let mut bits = (core::mem::size_of::<Self>() as u64) * 8;
+        for p in self.plans.iter().flatten() {
+            bits = bits
+                .checked_add(p.stored_bits(self.card)?)
+                .ok_or(HnnError::CountOverflow)?;
+        }
+        bits = bits
+            .checked_add((ingress.len() * core::mem::size_of::<resident::WireIngress>()) as u64 * 8)
+            .and_then(|b| b.checked_add(core::mem::size_of::<PreparedPhysicalSection>() as u64 * 8))
+            .ok_or(HnnError::CountOverflow)?;
+        self.workspace_bits = bits;
+        self.prepared = Some(PreparedPhysicalSection {
+            key: packet.preparation_key(),
+            slot,
+            ingress,
+        });
+        self.stages.preparations += 1;
+        self.unavailable = false;
+        Ok(())
+    }
+    fn execute(
+        &mut self,
+        packet: &PhysicalSectionPacket<'_>,
+    ) -> Result<holonics::hnn::word::realization::PhysicalSectionImage, HnnError> {
+        if self.unavailable {
+            return refuse("the physical device is unavailable after an unacknowledged boundary");
+        }
+        self.unavailable = true;
+        let prepared = self.prepared.take().ok_or(HnnError::Unadmitted {
+            reason: "the physical section executes only its actual previously prepared and admitted owner",
+        })?;
+        if !prepared.key.matches(packet) {
+            return refuse(
+                "a prepared physical section belongs to this same native common issuance",
+            );
+        }
+        let plan = self.plans[prepared.slot]
+            .as_mut()
+            .expect("prepared law remains owned");
+        if plan.resident.is_none() {
+            plan.resident = Some(
+                resident::ResidentArithmetic::new(self.card, &plan.program, &mut self.stages)
+                    .map_err(|e| {
+                        self.last_error = Some(e);
+                        HnnError::Unadmitted {
+                            reason: "physical resident construction refused",
+                        }
+                    })?,
+            );
+            self.stages.resident_builds += 1;
+        } else {
+            self.stages.resident_reuses += 1;
+        }
+        let values = plan
+            .resident
+            .as_ref()
+            .expect("resident constructed")
+            .execute(self.card, &prepared.ingress, &mut self.stages)
+            .map_err(|e| {
+                self.last_error = Some(e);
+                HnnError::Unadmitted {
+                    reason: "checked resident physical execution refused",
+                }
+            })?;
+        let stamp = Instant::now();
+        let output = plan.section.decode(&plan.outputs, values, packet)?;
+        self.stages.decode_ns += stamp.elapsed().as_nanos();
+        self.stages.operations_total = self
+            .stages
+            .operations_total
+            .checked_add(plan.program.operations.len())
+            .ok_or(HnnError::CountOverflow)?;
+        self.stages.levels_total = self
+            .stages
+            .levels_total
+            .checked_add(plan.program.layers.len())
+            .ok_or(HnnError::CountOverflow)?;
+        self.completed_sections = self
+            .completed_sections
+            .checked_add(1)
+            .ok_or(HnnError::CountOverflow)?;
+        self.unavailable = false;
+        Ok(packet.image(output))
     }
 }
 impl holonics::hnn::word::variation::ConditionalColumnRealization for NativePhysicalSections<'_> {
@@ -611,7 +850,7 @@ impl holonics::hnn::word::variation::ConditionalColumnRealization for NativePhys
         &mut self,
         _: &holonics::hnn::word::variation::ConditionalColumnTick<'_>,
     ) -> Result<holonics::hnn::word::variation::ConditionalColumnImage, HnnError> {
-        refuse("a physical-section realization consumes the complete admitted native section")
+        refuse("a physical-section realization consumes the complete admitted section")
     }
     fn additional_bits(&self) -> Result<u64, HnnError> {
         Ok(self.workspace_bits)
@@ -619,102 +858,25 @@ impl holonics::hnn::word::variation::ConditionalColumnRealization for NativePhys
     fn invalidate(&mut self) {
         self.unavailable = true;
         self.prepared = None;
+        self.plans = [None, None];
+        self.cohort = None;
     }
     fn realizes_physical_sections(&self) -> bool {
         true
     }
-    fn prepare_physical_section(
-        &mut self,
-        packet: &holonics::hnn::word::realization::PhysicalSectionPacket<'_>,
-    ) -> Result<(), HnnError> {
-        if self.unavailable || self.prepared.is_some() {
-            return refuse(
-                "a physical section prepares only on an available backend with no unconsumed prepared owner",
-            );
-        }
-        // This is compilation of immutable coefficients/levels only. No Card
-        // allocation, graph submission or native motion occurs before the
-        // caller admits this ACTUAL packet's complete workspace reading.
-        self.unavailable = true;
-        let section = law::Section::compile(packet)?;
-        let outputs = section.outputs();
-        let program = section.lower(&outputs)?;
-        let bytes = program.bytes()?;
-        let (kernel_workspace,kernel_census)=program.kernel_workspace(self.card).map_err(|error|{
-            self.last_error=Some(SectionError::Device(error));
-            HnnError::Unadmitted {reason:"the physical kernel census/extent refuses before native workspace admission"}
-        })?;
-        // Initial upload and result staging coexist with the device image. The
-        // exact symbolic compiler and its native constants are charged as well.
-        self.workspace_bits = bytes
-            .checked_mul(3)
-            .and_then(|x| x.checked_mul(8))
-            .and_then(|x| x.checked_add(program.host_bits))
-            .and_then(|x| {
-                kernel_workspace
-                    .checked_mul(8)
-                    .and_then(|k| x.checked_add(k))
-            })
-            .and_then(|x| {
-                x.checked_add(
-                    ((core::mem::size_of::<PreparedPhysicalSection>()
-                        + core::mem::size_of::<Self>()) as u64)
-                        * 8,
-                )
-            })
-            .ok_or(HnnError::CountOverflow)?;
-        self.operation_count = program.operations.len();
-        self.arithmetic_levels = program.layers.len();
-        self.wire_bytes_bound_peak = self.wire_bytes_bound_peak.max(bytes);
-        self.kernel_workspace_bytes_bound_peak =
-            self.kernel_workspace_bytes_bound_peak.max(kernel_workspace);
-        self.kernel_census = Some(kernel_census);
-        self.prepared = Some(PreparedPhysicalSection {
-            key: packet.preparation_key(),
-            section,
-            outputs,
-            program,
-        });
-        self.unavailable = false;
-        Ok(())
+    fn prepare_physical_section(&mut self, p: &PhysicalSectionPacket<'_>) -> Result<(), HnnError> {
+        let stamp = Instant::now();
+        let result = self.prepare(p);
+        self.stages.prepare_ns += stamp.elapsed().as_nanos();
+        result
     }
     fn execute_physical_section(
         &mut self,
-        packet: &holonics::hnn::word::realization::PhysicalSectionPacket<'_>,
+        p: &PhysicalSectionPacket<'_>,
     ) -> Result<holonics::hnn::word::realization::PhysicalSectionImage, HnnError> {
-        if self.unavailable {
-            return refuse(
-                "the physical-section device state is unavailable after an unacknowledged boundary",
-            );
-        }
-        self.unavailable = true;
-        let prepared=self.prepared.take().ok_or(HnnError::Unadmitted {
-            reason:"the physical section executes only its actual previously prepared and admitted owner"})?;
-        if !prepared.key.matches(packet) {
-            return refuse(
-                "a prepared physical section belongs to this same native common issuance",
-            );
-        }
-        let PreparedPhysicalSection {
-            key: _,
-            section,
-            outputs,
-            program,
-        } = prepared;
-        // The unique prepared owner is consumed before movement. A runtime or
-        // native import/publication error cannot reuse it as its predecessor.
-        let values = program.execute(self.card).map_err(|error| {
-            self.last_error = Some(error);
-            HnnError::Unadmitted {
-                reason: "the checked resident physical execution or its device runtime refused",
-            }
-        })?;
-        let output = section.decode(&outputs, values)?;
-        self.completed_sections = self
-            .completed_sections
-            .checked_add(1)
-            .ok_or(HnnError::CountOverflow)?;
-        self.unavailable = false;
-        Ok(packet.image(output))
+        let stamp = Instant::now();
+        let result = self.execute(p);
+        self.stages.execute_ns += stamp.elapsed().as_nanos();
+        result
     }
 }

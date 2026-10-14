@@ -1,0 +1,22 @@
+{
+  "source_commit": "23137276d08ec1af4862371605e41c72a11591bd",
+  "source_state": "hardware-owned frozen V5 candidate over accepted base; not canonical accepted",
+  "files_count": 420,
+  "source_bytes": 14480601,
+  "archive_bytes": 3575566,
+  "archive_sha256": "4d6166e74003ad888bb02cab18fccd116e76b31ae5b3b6653b7d9a460b781441",
+  "manifest_sha256": "f6e5bcb3582be4563bc38854c23b009138236ecb7983902ee4308e6a4023b57f",
+  "private_paths_read": false,
+  "worktree_bytes_used": false,
+  "uploaded": false,
+  "checks": [
+    "Every archive source hash matches hardware frozen V5 map",
+    "No private local paths, credential filenames or private-key/token signatures",
+    "Only compiler/library source, mathematical guides and generated public numeric source fixtures; no raw run, account or session logs"
+  ],
+  "expected_test_counts": [
+    4,
+    1,
+    2
+  ]
+}

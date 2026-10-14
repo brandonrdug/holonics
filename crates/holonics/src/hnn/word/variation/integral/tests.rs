@@ -3714,6 +3714,12 @@ fn resident_physical_sections_publish_pressure_and_free_with_the_same_native_fut
     assert_eq!(section.resident().held_contact_variation().unwrap().columns(),host.resident().held_contact_variation().unwrap().columns());
     assert_eq!(section.resident().held_contact_variation().unwrap().column_radii(),host.resident().held_contact_variation().unwrap().column_radii());
     assert!(section.resident().held_contact_variation().unwrap().column_radii().iter().flatten().any(|e|!e.is_zero()));
+    let retained=section.resident().held_contact_variation().unwrap();
+    let family=retained.section_operator_family.as_ref().unwrap().clone();
+    let first_basis_count=retained.reading().operator_basis_evaluations;
+    assert!(first_basis_count>0);
+    assert!(retained.reading().retained_bits>=family.stored_bits().unwrap(),
+        "the immutable resident family is charged beside the contemporary J/E");
     let a=host.receive_recorded_contact_free(&empty,&receiver).unwrap();
     let b=section.receive_recorded_contact_free_with_realization(&empty,&receiver,&mut backend).unwrap();
     assert!(a.closes()&&b.closes());assert_eq!(backend.sections,2);assert!(!backend.invalidated);
@@ -3722,6 +3728,11 @@ fn resident_physical_sections_publish_pressure_and_free_with_the_same_native_fut
     assert_eq!(section.current(),host.current());assert_eq!(section.constitution(),host.constitution());
     assert_eq!(section.resident().held_contact_variation().unwrap().columns(),host.resident().held_contact_variation().unwrap().columns());
     assert_eq!(section.resident().held_contact_variation().unwrap().column_radii(),host.resident().held_contact_variation().unwrap().column_radii());
+    let retained=section.resident().held_contact_variation().unwrap();
+    assert!(Arc::ptr_eq(&family,retained.section_operator_family.as_ref().unwrap()),
+        "full same-law admission reuses the native-owned immutable family allocation");
+    assert_eq!(retained.reading().operator_basis_evaluations,first_basis_count,
+        "a phase-covered next section attempts no new native basis compilation");
     assert_eq!(section.resident().recording().unwrap().ticks(),3*ticks);
     // A NEW actual station Word consumes the imported future. This is the existing
     // host observer, not a station response fabricated from the section's final J.
@@ -3751,6 +3762,43 @@ fn resident_physical_sections_publish_pressure_and_free_with_the_same_native_fut
     assert_eq!(host.resident().held_contact_variation().unwrap().columns(),section.resident().held_contact_variation().unwrap().columns());
     assert_eq!(host.resident().held_contact_variation().unwrap().column_radii(),section.resident().held_contact_variation().unwrap().column_radii());
     assert_eq!(backend.sections,2,"later station comparison uses the explicitly selected existing host observer");
+}
+
+#[test]
+fn resident_physical_section_family_requires_full_recording_shape_and_phase_scope() {
+    let (field,theta,current)=crate::hnn::physical::contact::recorded_contact_tests::fixture();
+    let receiver=field.receivers()[0].clone();
+    let phases=ReceivingPhases::declare(&field,&theta,&current,&receiver).unwrap();
+    let ticks=phases.junction_steps();
+    let wave=MatchedWave::new(integer(2),field.step().clone(),
+        (0..2*ticks).map(|k|rat((k as i64%3)+1,7)).collect()).unwrap();
+    let mut host=native_section_seed(&field,theta,current,&wave);
+    let empty=crate::hnn::tests::support::encoded(&field,&[]);
+    let mut backend=NativeSectionReference {sections:0,invalidated:false,malformed_count:false,
+        malformed_mesh:false,foreign:None,capture_foreign:false};
+    host.receive_recorded_contact_continuing_blind_with_realization(&empty,&receiver,&wave,ticks,&mut backend).unwrap();
+    let held=host.resident().held_contact_variation().unwrap();
+    let family=held.section_operator_family.as_ref().unwrap();
+    let operator=&family.operators[0];
+    let ops=&operator.operands;
+    let recorded=operator.recorded.unwrap();
+    let shape=operator.input_shape.clone();
+    let clock=host.resident().recording().unwrap().ticks();
+    assert!(family.covers(ops,recorded,&shape,clock,ticks).unwrap());
+    assert!(!family.covers(ops,recorded+1,&shape,clock,ticks).unwrap());
+    let mut wrong_shape=shape.clone();
+    let moved=wrong_shape.storage[0].pop().unwrap();
+    wrong_shape.storage[1].push(moved);
+    assert_eq!(values(&wrong_shape).count(),values(&shape).count());
+    assert!(!family.covers(ops,recorded,&wrong_shape,clock,ticks).unwrap(),
+        "equal flat dimensions do not replace native partition equality");
+    let mut wrong_phase=family.as_ref().clone();
+    wrong_phase.operators[0].input_shape.resonator_phases[recorded]=Some(usize::MAX);
+    assert!(!wrong_phase.covers(ops,recorded,&shape,clock,ticks).unwrap());
+    let mut wrong_coefficients=family.as_ref().clone();
+    wrong_coefficients.operators[0].signed=wrong_coefficients.operators[0].signed.scaled(&integer(-1));
+    assert!(!family.same_family(&wrong_coefficients),
+        "complete numeric family equality does not collapse coefficient changes into a label");
 }
 
 #[test]

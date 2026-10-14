@@ -1,0 +1,9 @@
+
+running 4 tests
+test hnn::conditional_columns::physical::tests::gpu_independent_physical_arithmetic_cohort_reuses_and_joins_refusal ... ok
+test hnn::conditional_columns::physical::tests::gpu_physical_arithmetic_preserves_signed_rounding_cross_cancellation_and_reuse ... ok
+test hnn::conditional_columns::physical::tests::gpu_physical_failed_certificate_prevents_any_output ... ok
+test hnn::conditional_columns::physical::tests::gpu_physical_resident_inputs_refresh_constants_and_refuse_without_reuse ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 6.54s
+

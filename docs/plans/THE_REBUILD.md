@@ -156,6 +156,14 @@ keys supplied again passes per arm; it is not wholeWorld or active-J persistence
 This [bounded test/evidence acceptance](../../research/records/2026-10-13_A_RECEIVING_CORRECTION_CHANGES_THE_NEXT_ACTIONS_READING.md)
 changes no production source and does not establish useful unfamiliar output.
 
+Frozen V5 now supplies independently accepted persistent physical law/buffer/graph
+reuse under exact fresh issuance/input/admission checks, with local/L4 seven GPU
+controls and partitioned native2/check/lints/77docs on420 sources. It removes the
+mandatory rebuild from its supported repeated descriptor family, without asserting
+a sustained performance or overlap result. Actual native independent-packet
+publication/atomic batch ACK and device station/World remain consuming joins;
+current later edits are excluded from the [final65-payload packet](../../research/records/receipts/2026-10-14-native-resident-physical-reuse-family/README.md).
+
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,
 release and persistence progress. They are coordination points, with no completion-time promise.

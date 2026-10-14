@@ -1,0 +1,54 @@
+COLAB_EVENT {"stage": "capacity", "elapsed_ms": 308, "vcpus": 12, "compile_jobs": 2, "MemTotal": 56863334400, "MemAvailable": 55282278400}
+COLAB_EVENT {"stage": "gpu-census-start", "elapsed_ms": 308, "command": ["nvidia-smi", "--query-gpu=name,compute_cap,memory.total", "--format=csv,noheader"]}
+COLAB_EVENT {"stage": "gpu-census-done", "elapsed_ms": 331, "name": "gpu-census", "exit_code": 0, "wall_ns": 21698555, "peak_child_rss_bytes": 111161344}
+COLAB_EVENT {"stage": "gpu-census-reading", "elapsed_ms": 331, "reading": "NVIDIA L4, 8.9, 23034 MiB"}
+COLAB_EVENT {"stage": "cuda-version-start", "elapsed_ms": 332, "command": ["nvcc", "--version"]}
+COLAB_EVENT {"stage": "cuda-version-done", "elapsed_ms": 355, "name": "cuda-version", "exit_code": 0, "wall_ns": 22794689, "peak_child_rss_bytes": 111161344}
+COLAB_EVENT {"stage": "rust-toolchain-install-start", "elapsed_ms": 426, "command": ["sh", "/content/rustup-init.sh", "-y", "--profile", "minimal", "--default-toolchain", "1.92.0"]}
+COLAB_EVENT {"stage": "rust-toolchain-install-done", "elapsed_ms": 11715, "name": "rust-toolchain-install", "exit_code": 0, "wall_ns": 11288881291, "peak_child_rss_bytes": 647503872}
+COLAB_EVENT {"stage": "rust-version-start", "elapsed_ms": 11716, "command": ["rustc", "+1.92.0", "--version"]}
+COLAB_EVENT {"stage": "rust-version-done", "elapsed_ms": 11731, "name": "rust-version", "exit_code": 0, "wall_ns": 15042224, "peak_child_rss_bytes": 647503872}
+COLAB_EVENT {"stage": "compile-start", "elapsed_ms": 11732, "command": ["cargo", "+1.92.0", "test", "--locked", "-p", "holonics-cuda", "--lib", "--no-run", "--message-format=json"]}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 12156, "name": "build-script-build", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 12158, "name": "build-script-build", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 12342, "name": "build-script-build", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 12391, "name": "unicode_ident", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 12436, "name": "autocfg", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 12493, "name": "build-script-build", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 12502, "name": "build-script-build", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 12948, "name": "crossbeam_utils", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 12994, "name": "proc_macro2", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 13048, "name": "build-script-build", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 13224, "name": "quote", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 13253, "name": "crossbeam_epoch", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 13313, "name": "build-script-build", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 13803, "name": "num_traits", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 14327, "name": "num_integer", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 14440, "name": "crossbeam_deque", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 14602, "name": "build-script-build", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 15329, "name": "rayon_core", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 15607, "name": "syn", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 16558, "name": "thiserror_impl", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 16684, "name": "either", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 18597, "name": "rayon", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 19265, "name": "num_rational", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 19297, "name": "thiserror", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 19669, "name": "build-script-build", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 21237, "name": "num_bigint", "fresh": false}
+COLAB_EVENT {"stage": "compile-running", "elapsed_ms": 42560}
+COLAB_EVENT {"stage": "compile-running", "elapsed_ms": 72732}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 84721, "name": "holonics", "fresh": false}
+COLAB_EVENT {"stage": "compile-unit", "elapsed_ms": 95866, "name": "holonics_cuda", "fresh": false}
+COLAB_EVENT {"stage": "compile-done", "elapsed_ms": 95876, "name": "compile", "exit_code": 0, "wall_ns": 84143637349, "peak_child_rss_bytes": 2642288640}
+COLAB_EVENT {"stage": "test-inventory-start", "elapsed_ms": 96774, "command": ["/content/holonics-colab-target/debug/deps/holonics_cuda-162b84abbaed056d", "--list"]}
+COLAB_EVENT {"stage": "test-inventory-done", "elapsed_ms": 96784, "name": "test-inventory", "exit_code": 0, "wall_ns": 8707190, "peak_child_rss_bytes": 2642288640}
+COLAB_EVENT {"stage": "gpu-group-1-start", "elapsed_ms": 96784, "command": ["/content/holonics-colab-target/debug/deps/holonics_cuda-162b84abbaed056d", "hnn::conditional_columns::physical::tests::", "--include-ignored", "--test-threads=1", "--nocapture"]}
+COLAB_EVENT {"stage": "gpu-group-1-done", "elapsed_ms": 104337, "name": "gpu-group-1", "exit_code": 0, "wall_ns": 7552163891, "peak_child_rss_bytes": 2642288640}
+COLAB_EVENT {"stage": "test-group-pass", "elapsed_ms": 104338, "filter": "hnn::conditional_columns::physical::tests::", "count": 4}
+COLAB_EVENT {"stage": "gpu-group-2-start", "elapsed_ms": 104338, "command": ["/content/holonics-colab-target/debug/deps/holonics_cuda-162b84abbaed056d", "hnn::conditional_columns::native_tests::gpu_physical_reuses_actual_law_graph_and_buffers_for_changed_native_inputs", "--include-ignored", "--test-threads=1", "--nocapture"]}
+COLAB_EVENT {"stage": "gpu-group-2-done", "elapsed_ms": 117534, "name": "gpu-group-2", "exit_code": 0, "wall_ns": 13195034871, "peak_child_rss_bytes": 2642288640}
+COLAB_EVENT {"stage": "test-group-pass", "elapsed_ms": 117535, "filter": "hnn::conditional_columns::native_tests::gpu_physical_reuses_actual_law_graph_and_buffers_for_changed_native_inputs", "count": 1}
+COLAB_EVENT {"stage": "gpu-group-3-start", "elapsed_ms": 117535, "command": ["/content/holonics-colab-target/debug/deps/holonics_cuda-162b84abbaed056d", "hnn::conditional_columns::native_tests::gpu_whole_physical", "--include-ignored", "--test-threads=1", "--nocapture"]}
+COLAB_EVENT {"stage": "gpu-group-3-done", "elapsed_ms": 138598, "name": "gpu-group-3", "exit_code": 0, "wall_ns": 21062320970, "peak_child_rss_bytes": 2642288640}
+COLAB_EVENT {"stage": "test-group-pass", "elapsed_ms": 138598, "filter": "hnn::conditional_columns::native_tests::gpu_whole_physical", "count": 2}
+COLAB_EVENT {"stage": "terminal", "elapsed_ms": 138657, "complete": true, "source_unchanged": true}

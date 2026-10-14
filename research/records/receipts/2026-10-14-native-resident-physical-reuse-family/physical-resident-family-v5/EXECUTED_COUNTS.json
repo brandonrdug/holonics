@@ -1,0 +1,13 @@
+{
+  "expected": [
+    4,
+    1,
+    2
+  ],
+  "actual": [
+    4,
+    1,
+    2
+  ],
+  "all_named_gpu_controls_executed": true
+}

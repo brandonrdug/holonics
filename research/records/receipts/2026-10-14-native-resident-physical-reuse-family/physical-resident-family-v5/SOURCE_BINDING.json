@@ -1,0 +1,14 @@
+{
+  "immutable_snapshot": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-resident-family-v5/source",
+  "compiler_root": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-resident-compiler-source",
+  "target": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-resident-compiler-target",
+  "manifest_sha256": "f6e5bcb3582be4563bc38854c23b009138236ecb7983902ee4308e6a4023b57f",
+  "files": 420,
+  "change": "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+  "control_counts": [
+    4,
+    1,
+    2
+  ],
+  "rule": "all source bytes written at current mtimes to a new stable compiler root and fresh target; future snapshots remain immutable while same compiler root receives updated bytes"
+}

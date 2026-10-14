@@ -1,0 +1,58 @@
+{
+  "base": "23137276d08ec1af4862371605e41c72a11591bd",
+  "purpose": "same exact6204854 source; fresh isolated target/stable source root, GPU controls partition only; V3stale old dependency failure retained",
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 93668,
+  "projection_upper_ns": 93667105007,
+  "projection_basis": "same93668ms guard/upper93667105007ns for GPU compiled control unit; fresh target removes stale-source dependency; CPUfilters/Gate partition separately with original113916ms guard, no failed limit raise",
+  "target": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-resident-family-target",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics-cuda",
+      "--lib",
+      "hnn::conditional_columns::physical::tests::",
+      "--",
+      "--include-ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics-cuda",
+      "--lib",
+      "hnn::conditional_columns::native_tests::gpu_physical_reuses_actual_law_graph_and_buffers_for_changed_native_inputs",
+      "--",
+      "--include-ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics-cuda",
+      "--lib",
+      "hnn::conditional_columns::native_tests::gpu_whole_physical",
+      "--",
+      "--include-ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ],
+  "exit": 101,
+  "wall_ns": 34753092835,
+  "source_unchanged": true,
+  "peak_bytes": 3398430720,
+  "children_maxrss_KiB": 3065476,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "c7be5ea9f86c5ba2d9f862d6eba74a30f23f92eee146224748a343373d7d3cbc"
+}

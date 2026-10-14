@@ -1,0 +1,107 @@
+{
+  "source_commit": "23137276d08ec1af4862371605e41c72a11591bd",
+  "stages": [
+    {
+      "name": "gpu-census",
+      "exit_code": 0,
+      "wall_ns": 21698555,
+      "peak_child_rss_bytes": 111161344
+    },
+    {
+      "name": "cuda-version",
+      "exit_code": 0,
+      "wall_ns": 22794689,
+      "peak_child_rss_bytes": 111161344
+    },
+    {
+      "name": "rust-toolchain-install",
+      "exit_code": 0,
+      "wall_ns": 11288881291,
+      "peak_child_rss_bytes": 647503872
+    },
+    {
+      "name": "rust-version",
+      "exit_code": 0,
+      "wall_ns": 15042224,
+      "peak_child_rss_bytes": 647503872
+    },
+    {
+      "name": "compile",
+      "exit_code": 0,
+      "wall_ns": 84143637349,
+      "peak_child_rss_bytes": 2642288640
+    },
+    {
+      "name": "test-inventory",
+      "exit_code": 0,
+      "wall_ns": 8707190,
+      "peak_child_rss_bytes": 2642288640
+    },
+    {
+      "name": "gpu-group-1",
+      "exit_code": 0,
+      "wall_ns": 7552163891,
+      "peak_child_rss_bytes": 2642288640
+    },
+    {
+      "name": "gpu-group-2",
+      "exit_code": 0,
+      "wall_ns": 13195034871,
+      "peak_child_rss_bytes": 2642288640
+    },
+    {
+      "name": "gpu-group-3",
+      "exit_code": 0,
+      "wall_ns": 21062320970,
+      "peak_child_rss_bytes": 2642288640
+    }
+  ],
+  "source_state": "hardware-owned frozen V5 candidate; not canonical accepted",
+  "scope": "native immutable family sharing plus numeric reusable law/graph/buffers; no station/World or same-device speed claim",
+  "source_unchanged": true,
+  "complete": true,
+  "source_manifest_sha256": "f6e5bcb3582be4563bc38854c23b009138236ecb7983902ee4308e6a4023b57f",
+  "capacity": {
+    "vcpus": 12,
+    "compile_jobs": 2,
+    "MemTotal": 56863334400,
+    "MemAvailable": 55282278400
+  },
+  "gpu_census": "NVIDIA L4, 8.9, 23034 MiB",
+  "cuda_compiler": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Wed_Aug_20_01:58:59_PM_PDT_2025\nCuda compilation tools, release 13.0, V13.0.88\nBuild cuda_13.0.r13.0/compiler.36424714_0",
+  "rust_version": "rustc 1.92.0 (ded5c06cf 2025-12-08)",
+  "binary_sha256": "83db1f68d14e29036be7b62a96ff26d8680321e6160cc0c7d27c0d8fb37b76ac",
+  "selected_filters": [
+    "hnn::conditional_columns::physical::tests::",
+    "hnn::conditional_columns::native_tests::gpu_physical_reuses_actual_law_graph_and_buffers_for_changed_native_inputs",
+    "hnn::conditional_columns::native_tests::gpu_whole_physical"
+  ],
+  "test_groups_passed": [
+    {
+      "filter": "hnn::conditional_columns::physical::tests::",
+      "count": 4,
+      "tests": [
+        "hnn::conditional_columns::physical::tests::gpu_independent_physical_arithmetic_cohort_reuses_and_joins_refusal",
+        "hnn::conditional_columns::physical::tests::gpu_physical_arithmetic_preserves_signed_rounding_cross_cancellation_and_reuse",
+        "hnn::conditional_columns::physical::tests::gpu_physical_failed_certificate_prevents_any_output",
+        "hnn::conditional_columns::physical::tests::gpu_physical_resident_inputs_refresh_constants_and_refuse_without_reuse"
+      ]
+    },
+    {
+      "filter": "hnn::conditional_columns::native_tests::gpu_physical_reuses_actual_law_graph_and_buffers_for_changed_native_inputs",
+      "count": 1,
+      "tests": [
+        "hnn::conditional_columns::native_tests::gpu_physical_reuses_actual_law_graph_and_buffers_for_changed_native_inputs"
+      ]
+    },
+    {
+      "filter": "hnn::conditional_columns::native_tests::gpu_whole_physical",
+      "count": 2,
+      "tests": [
+        "hnn::conditional_columns::native_tests::gpu_whole_physical_pressure_and_free_sections_preserve_the_native_future",
+        "hnn::conditional_columns::native_tests::gpu_whole_physical_sections_follow_the_actual_changing_pump"
+      ]
+    }
+  ],
+  "wall_ns": 138652465291
+}

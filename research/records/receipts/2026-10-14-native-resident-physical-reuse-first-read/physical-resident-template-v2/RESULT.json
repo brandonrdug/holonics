@@ -1,0 +1,58 @@
+{
+  "base": "83c7c462d84ced0331a7dde6fdefdd13c901d717",
+  "purpose": "corrected explicit Rust result type; public exact independent packet-cohort numeric owner; actual native reuse and inherited pressure/free/pump/ingress/refusal controls; no native batch join grade yet",
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 93668,
+  "projection_upper_ns": 93667105007,
+  "projection_basis": "same original fixed93668ms upper93667105007ns from preceding compiled full control; V1semantic compile failure retained, not deadline/cap failure; no limit increase",
+  "target": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-section-target",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics-cuda",
+      "--lib",
+      "hnn::conditional_columns::physical::tests::",
+      "--",
+      "--include-ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics-cuda",
+      "--lib",
+      "hnn::conditional_columns::native_tests::gpu_physical_reuses_actual_law_graph_and_buffers_for_changed_native_inputs",
+      "--",
+      "--include-ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics-cuda",
+      "--lib",
+      "hnn::conditional_columns::native_tests::gpu_whole_physical",
+      "--",
+      "--include-ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ],
+  "exit": 0,
+  "wall_ns": 19516406015,
+  "source_unchanged": true,
+  "peak_bytes": 1307312128,
+  "children_maxrss_KiB": 1050736,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "79cc2c8e92deb96b801050d4359d7e59d1b1ee3dd13d03447489b2e2610633ad"
+}

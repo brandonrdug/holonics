@@ -1,0 +1,7 @@
+
+running 1 test
+test hnn::conditional_columns::native_tests::gpu_physical_reuses_actual_law_graph_and_buffers_for_changed_native_inputs ... actual_native_resident_reuse=StageAccounting { preparations: 6, compilations: 3, law_reuses: 3, resident_builds: 3, resident_reuses: 3, operations_total: 670030, levels_total: 1190, input_values_uploaded: 22524, input_bytes_uploaded: 1892016, prepare_ns: 1922683705, descriptor_ns: 3918254, compile_ns: 1521420753, lower_ns: 354531037, allocate_upload_ns: 5322885, capture_ns: 6710098, ingress_upload_ns: 1295260, execute_fetch_ns: 281227067, decode_ns: 18426850, execute_ns: 347537250 }
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 66 filtered out; finished in 12.18s
+

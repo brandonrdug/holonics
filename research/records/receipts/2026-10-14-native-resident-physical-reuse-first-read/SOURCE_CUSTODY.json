@@ -1,0 +1,15 @@
+{
+  "base": "23137276d08ec1af4862371605e41c72a11591bd",
+  "manifest_sha256": "6da16342a5284bf4764f5f755d3ec9a00177f6d927c213c0312e799c3b9ab5bd",
+  "source_count": 420,
+  "overrides": {
+    "crates/holonics-cuda/kernels/physical_section.cuh": "dca7c3f46f1da2010560f74863fc4e81d02a869ec17c4945a40f65e1159b0b49",
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs": "d46ea252aae0ae6205baa523262ba542f5fe6a88fb3943dc72f5feefcd2c82ec",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs": "03dc7dafc6b90643193b954a439534ded864afa82bc1ba77eecf9f3c9716c526",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/law.rs": "aca1a876e71aa6505ab54ae7a33e69391db393451add43e0ea13a7af9f031ad4",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs": "ee49328f28d8a9151732564291580f0303638c9d2a0d04ca2e1833b64496f8bc",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/tests.rs": "aa7aacdd02c30014693ba31b09d8254d6b51d38bb061e4b9434739ed5e48fcd9"
+  },
+  "status": "numeric/reuse first read only, independent source review and Gate pending; native cohort consumer not graded",
+  "newer_changes_excluded": "nativefamilyArc descriptor, duplicate issuance negative, full previous/currentphase pair, checked decodedlasttick"
+}

@@ -386,6 +386,38 @@ pub trait ConditionalColumnRealization {
     }
 }
 
+/// The one immutable numerical conditional phase family owned by the native future.
+/// It holds coefficients and zeroed shapes, never a Word, opening, pressure or J/E history.
+/// Full numerical equality is distinct from each new packet's common execution issuance.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SectionOperatorFamily {
+    operators: Vec<ConditionalColumnOperator>,
+}
+impl SectionOperatorFamily {
+    pub fn operators(&self) -> &[ConditionalColumnOperator] { &self.operators }
+    pub fn same_family(&self, other: &Self) -> bool { self == other }
+    pub fn stored_bits(&self) -> Result<u64, HnnError> {
+        let mut bits=u64::from(usize::BITS-self.operators.len().leading_zeros())+1;
+        for operator in &self.operators { add_bits(&mut bits,operator.stored_bits()?)?; }
+        Ok(bits)
+    }
+    fn covers(&self, ops:&Operands, recorded:usize, shape:&EndChange,
+        clock:usize, ticks:usize) -> Result<bool,HnnError> {
+        let mut input=shape.clone();
+        for t in 0..ticks {
+            let at=clock.checked_add(t).ok_or(HnnError::CountOverflow)?;
+            input.resonator_phases=pump_phases(ops,at.saturating_sub(1));
+            let output_phase=pump_phases(ops,at);
+            let mut output=input.clone();output.resonator_phases=output_phase.clone();
+            if !self.operators.iter().any(|op|op.recorded==Some(recorded)
+                && op.operands==*ops && same_shape(&op.input_shape,&input)
+                && same_shape(&op.output_shape,&output)
+                && op.phases==output_phase) { return Ok(false); }
+        }
+        Ok(true)
+    }
+}
+
 /// Finite J/E at the actual opening, with its immutable numerical phase family and raw
 /// Gram-factor directions. A backend forms fresh forcing from resident pre-transit states
 /// and executed midpoints using these forms; no host future tick or b_t is exported.
@@ -399,7 +431,7 @@ pub struct SectionColumnPanel {
     radius_meshes: Vec<Vec<Rat>>,
     envelopes: Vec<Vec<Rat>>,
     raw_units: Vec<Rat>,
-    operators: Vec<ConditionalColumnOperator>,
+    family: Arc<SectionOperatorFamily>,
     basis_evaluations: usize,
     final_shape: EndChange,
     recorded: usize,
@@ -416,11 +448,14 @@ impl SectionColumnPanel {
     pub fn radius_meshes(&self)->&[Vec<Rat>] { &self.radius_meshes }
     pub fn envelopes(&self)->&[Vec<Rat>] { &self.envelopes }
     pub fn raw_basis_units(&self)->&[Rat] { &self.raw_units }
-    pub fn operators(&self)->&[ConditionalColumnOperator] { &self.operators }
+    pub fn operators(&self)->&[ConditionalColumnOperator] { self.family.operators() }
+    /// Shared immutable numerical coefficients. A device may intern constants after full
+    /// descriptor agreement; mutable point/policy and fresh packet issuance remain separate.
+    pub fn operator_family(&self)->&Arc<SectionOperatorFamily> { &self.family }
     pub fn action(&self)->ContactVariationAction { self.action }
     pub fn linearization(&self)->ContactLinearization { self.linearization }
     pub fn operator_at(&self,clock:usize)->Result<&ConditionalColumnOperator,HnnError> {
-        self.operators.iter().find(|op|op.phases==pump_phases(&op.operands,clock)
+        self.family.operators.iter().find(|op|op.phases==pump_phases(&op.operands,clock)
             && op.input_shape.resonator_phases==pump_phases(&op.operands,clock.saturating_sub(1)))
             .ok_or(HnnError::Unadmitted { reason:"the resident tick uses its admitted numerical conditional phase family" })
     }
@@ -458,7 +493,7 @@ impl SectionColumnPanel {
     }
     pub fn stored_bits(&self)->Result<u64,HnnError> {
         let mut bits=self.setup_peak_bits;
-        for op in &self.operators { add_bits(&mut bits,op.stored_bits()?)?; }
+        add_bits(&mut bits,self.family.stored_bits()?)?;
         for c in &self.opening { add_bits(&mut bits,c.stored_bits()?)?; }
         for rows in [&self.centers,&self.radii,&self.center_meshes,&self.radius_meshes,&self.envelopes] {
             for row in rows { add_bits(&mut bits,rat_slice_bits(row)?)?; }
@@ -472,7 +507,8 @@ impl SectionColumnPanel {
     }
     pub(super) fn mint(field:&Field,theta:&Constitution,ops:&Operands,recorded:usize,
         clock:usize,ticks:usize,directions:&[ContactCoordinate],opening:Vec<IntegralEndChange>,
-        raw_units:&[Rat],action:ContactVariationAction,linearization:ContactLinearization)->Result<Self,HnnError> {
+        raw_units:&[Rat],action:ContactVariationAction,linearization:ContactLinearization,
+        cached:Option<&Arc<SectionOperatorFamily>>)->Result<Self,HnnError> {
         if ticks==0 || opening.is_empty() || opening.len()!=directions.len()
             || raw_units.len()!=directions.len() || raw_units.iter().any(|x|!x.is_positive())
             || opening.iter().any(|c|c.center_mesh.is_none()||c.radius_mesh.is_none()
@@ -482,6 +518,10 @@ impl SectionColumnPanel {
         let ops=ops.clone().unsplit()?;
         let mut template=EndChange::rest(field,&ops);
         let dimension=values(&template).count();
+        let reused=match cached {
+            Some(family) if family.covers(&ops,recorded,&template,clock,ticks)?=>Some(family.clone()),
+            _=>None,
+        };
         let mut operators=Vec::new();
         let mut setup_peak_bits=0u64;
         let mut final_shape=template.clone();
@@ -489,7 +529,7 @@ impl SectionColumnPanel {
             let at=clock.checked_add(t).ok_or(HnnError::CountOverflow)?;
             template.resonator_phases=pump_phases(&ops,at.saturating_sub(1));
             let phase=pump_phases(&ops,at);
-            if !operators.iter().any(|op:&ConditionalColumnOperator|op.phases==phase
+            if reused.is_none() && !operators.iter().any(|op:&ConditionalColumnOperator|op.phases==phase
                 && op.input_shape.resonator_phases==template.resonator_phases) {
                 let compiled=CompiledTick::compile_at(&ops,Some(recorded),at,&template,true)?;
                 let exported=compiled.export_operator()?;
@@ -508,6 +548,7 @@ impl SectionColumnPanel {
             final_shape=template.clone();final_shape.resonator_phases=phase;
         }
         let basis_evaluations=operators.len().checked_mul(dimension).ok_or(HnnError::CountOverflow)?;
+        let family=reused.unwrap_or_else(||Arc::new(SectionOperatorFamily {operators}));
         let forms=directions.iter().map(|c|coordinate_forms(field,theta,c)).collect::<Result<Vec<_>,_>>()?;
         let centers=opening.iter().map(|c|c.coordinates.decode()).collect();
         let radii=opening.iter().map(IntegralEndChange::decoded_radius).collect();
@@ -515,7 +556,7 @@ impl SectionColumnPanel {
         let radius_meshes=opening.iter().map(|c|c.radius_mesh.as_ref().expect("admitted").decode()).collect();
         let envelopes=opening.iter().map(|c|c.envelope.as_ref().expect("admitted").decode()).collect();
         Ok(Self { directions:directions.to_vec(),forms,opening,centers,radii,center_meshes,
-            radius_meshes,envelopes,raw_units:raw_units.to_vec(),operators,basis_evaluations,final_shape,recorded,
+            radius_meshes,envelopes,raw_units:raw_units.to_vec(),family,basis_evaluations,final_shape,recorded,
             action,linearization,setup_peak_bits })
     }
     pub(super) fn import(&self,image:&ConditionalColumnImage)->Result<Vec<IntegralEndChange>,HnnError> {

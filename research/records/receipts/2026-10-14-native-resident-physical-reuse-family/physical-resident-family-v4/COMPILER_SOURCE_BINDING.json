@@ -1,0 +1,8 @@
+{
+  "V3": "no controls ran; failed before GPU tests; no joined grade",
+  "cause": "shared Cargo target reused dependency compiled from earlier frozen root with preserved timestamps",
+  "V3_native_handoff_all3_match": true,
+  "V2_cached_native_files_identical_to_V1": 304,
+  "V4": "fresh target; same420inputsource; GPUcontrols only; subsequentCPU+Gate use same source_root/target",
+  "source_sha256": "6204854a1179e17a82c4ddfa02c2292d4eee5e9b9097ed93b4e4fbc2e0aa7c44"
+}

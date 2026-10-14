@@ -1,0 +1,14 @@
+{
+  "physical-resident-template-v1/CONFIG.json": "6ecc486f5b680ea28c41001a7b8ef8cfe6536b7b06b28873402e60b157b5653b",
+  "physical-resident-template-v1/RESULT.json": "9504856c405c477c52d82bbdc4b908b20444e7193c1ef51965990865cbe2359d",
+  "physical-resident-template-v1/SOURCE.sha256": "c8575867f41a0761cd1c812fe3851275fd2fbbf037dc16780983568067968d28",
+  "physical-resident-template-v1/run.py": "a180e93ca19dfd21c61931fb1028bac91b76975e987abd4b1393590e70517eb8",
+  "physical-resident-template-v1/check.log": "a60bc2c154366708d7b164cfc4c3e8fdc1a02d22e9f00a2ab12976b8c499df52",
+  "physical-resident-template-v1/outer.log": "526b2c3fb57375a7400b0185dc1f1e0a732d26803a7ccbcbb023681b64420c24",
+  "physical-resident-template-v2/CONFIG.json": "f88b51802cac243cb2227277c5b9a717ef023ca264a04ccedea2743333ac9dd7",
+  "physical-resident-template-v2/RESULT.json": "f2442e01de5d5d2421a185c0db77a66910e0873f76201a447cc3b03f3f304f05",
+  "physical-resident-template-v2/SOURCE.sha256": "6da16342a5284bf4764f5f755d3ec9a00177f6d927c213c0312e799c3b9ab5bd",
+  "physical-resident-template-v2/run.py": "f54e1e862169b5b44c29c6793bd1eee37490f289941bc917876b38f0a91ae093",
+  "physical-resident-template-v2/check.log": "79cc2c8e92deb96b801050d4359d7e59d1b1ee3dd13d03447489b2e2610633ad",
+  "physical-resident-template-v2/outer.log": "30490e4d38954d846a4f8271a11f8c50416f739d5e5ceeb34b2c51a5ec76d8ab"
+}

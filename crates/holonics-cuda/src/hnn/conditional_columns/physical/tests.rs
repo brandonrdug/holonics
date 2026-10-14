@@ -47,3 +47,84 @@ fn gpu_physical_failed_certificate_prevents_any_output() {
     let lowered = z.program.borrow().lower(&output).unwrap();
     assert!(lowered.execute(&card).is_err());
 }
+
+#[test]
+#[ignore = "requires an NVIDIA GPU and the single native lease"]
+fn gpu_physical_resident_inputs_refresh_constants_and_refuse_without_reuse() {
+    let card = Card::open(0).unwrap();
+    let z = root();
+    let input = z.input(resident::Ingress::Pressure(0), &Rat::zero());
+    let constant = z.c(Rat::zero());
+    assert_ne!(input.id, constant.id);
+    input.at_most(&z.c(integer(8)));
+    let output = vec![input.add(&z.c(integer(1))).add(&constant)];
+    let p = z.program.borrow().lower(&output).unwrap();
+    let mut stages = StageAccounting::default();
+    let r = resident::ResidentArithmetic::new(&card, &p, &mut stages).unwrap();
+    let values = |n| {
+        vec![resident::WireIngress {
+            slot: p.inputs[0].0,
+            value: WireRatio {
+                n: wire(&BigInt::from(n)).unwrap(),
+                d: wire(&BigInt::one()).unwrap(),
+            },
+        }]
+    };
+    assert_eq!(
+        r.execute(&card, &values(2), &mut stages).unwrap(),
+        vec![integer(3)]
+    );
+    assert_eq!(
+        r.execute(&card, &values(5), &mut stages).unwrap(),
+        vec![integer(6)]
+    );
+    assert!(r.execute(&card, &values(9), &mut stages).is_err());
+    assert!(r.execute(&card, &values(2), &mut stages).is_err());
+    assert_eq!(stages.input_values_uploaded, 3);
+}
+
+#[test]
+#[ignore = "requires an NVIDIA GPU and the single native lease"]
+fn gpu_independent_physical_arithmetic_cohort_reuses_and_joins_refusal() {
+    let card = Card::open(0).unwrap();
+    let mut laws = Vec::new();
+    for weight in [3, 7] {
+        let z = root();
+        let x = z.input(resident::Ingress::Pressure(0), &Rat::zero());
+        x.at_most(&z.c(integer(10)));
+        let outputs = vec![x.mul(&z.c(integer(weight)))];
+        laws.push(z.program.borrow().lower(&outputs).unwrap());
+    }
+    let p = LoweredArithmetic::interconnect_independent(&laws.iter().collect::<Vec<_>>()).unwrap();
+    assert_eq!(p.regions, 2);
+    assert_eq!(
+        p.layers[0].len(),
+        laws[0].layers[0].len() + laws[1].layers[0].len()
+    );
+    let mut stages = StageAccounting::default();
+    let r = resident::ResidentArithmetic::new(&card, &p, &mut stages).unwrap();
+    let values = |xs: [i64; 2]| {
+        p.inputs
+            .iter()
+            .zip(xs)
+            .map(|((slot, _), n)| resident::WireIngress {
+                slot: *slot,
+                value: WireRatio {
+                    n: wire(&BigInt::from(n)).unwrap(),
+                    d: wire(&BigInt::one()).unwrap(),
+                },
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        r.execute(&card, &values([2, 5]), &mut stages).unwrap(),
+        vec![integer(6), integer(35)]
+    );
+    assert_eq!(
+        r.execute(&card, &values([4, 1]), &mut stages).unwrap(),
+        vec![integer(12), integer(7)]
+    );
+    // One real numeric region refusal with no cohort result released.
+    assert!(r.execute(&card, &values([2, 11]), &mut stages).is_err());
+    assert!(r.execute(&card, &values([2, 5]), &mut stages).is_err());
+}

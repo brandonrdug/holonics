@@ -1,0 +1,7 @@
+# First native physical law, buffer and graph reuse
+
+FrozenV2 executes four actual native public sections on one Card/backend: two distinct pressures from the same opening, then two free continuations from changed openings. All complete images agree with the explicit cfg-test native reference; actual resident/column/fibre/circulation publication remains native-owned. Exactly two compilations and two resident graph/buffer constructions occur, with two reuses of each. Full actual operator/frame/unit/mesh/envelope/recording descriptors gate reuse; fresh native occurrence identity and distinct mutable input bindings are retained. Both symbolic/wire law templates scrub the first mutable values.
+
+Four arithmetic GPU controls pass, including persistent ingress changes/refusal and two independent numerical regions sharing actual kernel levels; inherited two actual physical pump/ingress/host-station/overflow controls also pass. Wall19516406015ns, mixed peak1307312128B, all memory events0, sourceunchanged. V1 type-inference compile failure is preserved; no test ran, no deadline/cap changed.
+
+This is a first numerical/control receipt, not final source acceptance or Gate. The numeric independent-cohort backend is implemented, but actual native cohort preparation/import/publication is not yet joined or graded. No station/O, World, performance/adoption, cold/all-future/wholeVRAM grade. Timings are internal debug diagnostic stages, not the earlier release matched comparison. New native family sharing and additional guards are later source, excluded here.

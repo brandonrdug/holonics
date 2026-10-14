@@ -1,0 +1,108 @@
+{
+  "provenance": "Exact command events extracted from unchanged REMOTE_OUTPUT.txt; corresponding outputs retained under results/",
+  "remote_output_sha256": "e5397cbc22c7c6897207eb2e4e9249d469c3cc1f8e75415b25a63fc1caa829b7",
+  "source_manifest_sha256": "f6e5bcb3582be4563bc38854c23b009138236ecb7983902ee4308e6a4023b57f",
+  "binary_sha256": "83db1f68d14e29036be7b62a96ff26d8680321e6160cc0c7d27c0d8fb37b76ac",
+  "commands": [
+    {
+      "stage": "gpu-census-start",
+      "elapsed_ms": 308,
+      "command": [
+        "nvidia-smi",
+        "--query-gpu=name,compute_cap,memory.total",
+        "--format=csv,noheader"
+      ]
+    },
+    {
+      "stage": "cuda-version-start",
+      "elapsed_ms": 332,
+      "command": [
+        "nvcc",
+        "--version"
+      ]
+    },
+    {
+      "stage": "rust-toolchain-install-start",
+      "elapsed_ms": 426,
+      "command": [
+        "sh",
+        "/content/rustup-init.sh",
+        "-y",
+        "--profile",
+        "minimal",
+        "--default-toolchain",
+        "1.92.0"
+      ]
+    },
+    {
+      "stage": "rust-version-start",
+      "elapsed_ms": 11716,
+      "command": [
+        "rustc",
+        "+1.92.0",
+        "--version"
+      ]
+    },
+    {
+      "stage": "compile-start",
+      "elapsed_ms": 11732,
+      "command": [
+        "cargo",
+        "+1.92.0",
+        "test",
+        "--locked",
+        "-p",
+        "holonics-cuda",
+        "--lib",
+        "--no-run",
+        "--message-format=json"
+      ]
+    },
+    {
+      "stage": "test-inventory-start",
+      "elapsed_ms": 96774,
+      "command": [
+        "/content/holonics-colab-target/debug/deps/holonics_cuda-162b84abbaed056d",
+        "--list"
+      ]
+    },
+    {
+      "stage": "gpu-group-1-start",
+      "elapsed_ms": 96784,
+      "command": [
+        "/content/holonics-colab-target/debug/deps/holonics_cuda-162b84abbaed056d",
+        "hnn::conditional_columns::physical::tests::",
+        "--include-ignored",
+        "--test-threads=1",
+        "--nocapture"
+      ]
+    },
+    {
+      "stage": "gpu-group-2-start",
+      "elapsed_ms": 104338,
+      "command": [
+        "/content/holonics-colab-target/debug/deps/holonics_cuda-162b84abbaed056d",
+        "hnn::conditional_columns::native_tests::gpu_physical_reuses_actual_law_graph_and_buffers_for_changed_native_inputs",
+        "--include-ignored",
+        "--test-threads=1",
+        "--nocapture"
+      ]
+    },
+    {
+      "stage": "gpu-group-3-start",
+      "elapsed_ms": 117535,
+      "command": [
+        "/content/holonics-colab-target/debug/deps/holonics_cuda-162b84abbaed056d",
+        "hnn::conditional_columns::native_tests::gpu_whole_physical",
+        "--include-ignored",
+        "--test-threads=1",
+        "--nocapture"
+      ]
+    }
+  ],
+  "working_directory": "/content/holonics-colab-source",
+  "target_directory": "/content/holonics-colab-target",
+  "compile_jobs": 2,
+  "runtime_test_threads": 1,
+  "binary_custody": "SHA256 computed on remote binary before inventory/test invocation; binary bytes were not downloaded, and no local binary rehash is asserted"
+}

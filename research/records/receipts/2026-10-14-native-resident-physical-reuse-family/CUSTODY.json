@@ -1,0 +1,66 @@
+{
+  "status": "GPU7/native2/workspace/guard-lints/77doctests passed on same frozen source; independent changed-source acceptance pending",
+  "base": "23137276d08ec1af4862371605e41c72a11591bd",
+  "source_manifest_sha256": "f6e5bcb3582be4563bc38854c23b009138236ecb7983902ee4308e6a4023b57f",
+  "source_files": 420,
+  "overrides": [
+    "crates/holonics-cuda/kernels/physical_section.cuh",
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/law.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/tests.rs",
+    "crates/holonics/src/hnn/word/variation.rs",
+    "crates/holonics/src/hnn/word/variation/integral.rs",
+    "crates/holonics/src/hnn/word/variation/integral/tests.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs"
+  ],
+  "tests_executed_gpu": [
+    4,
+    1,
+    2
+  ],
+  "GPUV5": {
+    "exit": 0,
+    "wall_ns": 44237376265,
+    "source_unchanged": true,
+    "peak_bytes": 3000459264,
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+    "log_sha256": "36a8752d5d8872a327fb899af7659b2193eab32b589100897fe2a06986efe3dc"
+  },
+  "historical_failure_V3": "Stale Cargo target dependency across frozen roots with preserved source mtimes; no test ran; exact native3 handoff matched; V2 cached native owner was checked identical to V1",
+  "historical_failure_V4": "Fresh compiler source binding correct; four arithmetic GPU tests passed; native changed-grain fixture redeclared a finite future. V5 forks before one-time declaration, preserving the law",
+  "grade": "Numeric reusable law/graph/buffers, actual native changed mutable ingress/descriptor/refusal. Native independent packet consumer, station/World, sustained cost and achieved overlap remain ungraded",
+  "custody": "Base231 compiler files plus exact frozen-source overrides reconstruct420mapped compiler sources; historicalV3/V4 use the retained earlier test bytes and their SOURCE maps. Original scratch receipts remain untouched. No active producer station/World drafts included.",
+  "native_control_counts": [
+    1,
+    1
+  ],
+  "Gate": {
+    "source": "f6e5bcb3582be4563bc38854c23b009138236ecb7983902ee4308e6a4023b57f",
+    "V6": "native2/workspace/guard-lints passed; complete combined job incomplete at original deadline during docs compile",
+    "V7": "only remaining77doctests passed; smaller measured partition, no native/GPU/check/lint replay",
+    "V6wall_ns": 113178691834,
+    "V6peak_bytes": 4407574528,
+    "V7wall_ns": 26491745666,
+    "V7peak_bytes": 3174318080,
+    "both_source_unchanged": true,
+    "memory_events_all_zero": true
+  },
+  "ColabL4": {
+    "source_manifest_sha256": "f6e5bcb3582be4563bc38854c23b009138236ecb7983902ee4308e6a4023b57f",
+    "archive_sha256": "4d6166e74003ad888bb02cab18fccd116e76b31ae5b3b6653b7d9a460b781441",
+    "binary_sha256": "83db1f68d14e29036be7b62a96ff26d8680321e6160cc0c7d27c0d8fb37b76ac",
+    "results_archive_sha256": "2d79437fafc4a75bf9621b8acbd52f8ca7bc83dd118926a70f0674583d96c807",
+    "test_counts": [
+      4,
+      1,
+      2
+    ],
+    "source_unchanged": true,
+    "runtime_deallocated": true,
+    "remote_wall_ns": 138652465291,
+    "controller_wall_ns": 159713367561,
+    "peak_child_rss_bytes": 2642288640,
+    "scope": "Same frozen V5 numeric/native reuse/refusal portability; no same-device speed, native cohort, station/World or canonical acceptance"
+  }
+}

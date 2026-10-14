@@ -4,7 +4,8 @@
 #pragma once
 
 struct PhysicalRatio { ColumnInteger n,d; };
-struct PhysicalOperation { uint32_t kind,a,b,out; };
+struct PhysicalOperation { uint32_t kind,a,b,out,region; };
+struct PhysicalResult { uint32_t slot,region; };
 
 __device__ __forceinline__ ColumnInteger physical_gcd(ColumnInteger a,ColumnInteger b) {
     a.negative=b.negative=0;
@@ -66,8 +67,9 @@ extern "C" __global__ void hnn_physical_operations(
     // into word 1. It is immutable during this level. Every current cell still
     // contributes its refusal to word 0 by commutative OR; no same-level error
     // is hidden by a peer's scheduling order.
+    auto op=ops[i];failure+=2*op.region;
     if(failure[1]!=0)return;
-    auto op=ops[i];auto a=values[op.a],b=values[op.b];PhysicalRatio r=a;
+    auto a=values[op.a],b=values[op.b];PhysicalRatio r=a;
     bool overflow=false;uint32_t refused=0;
     switch(op.kind) {
     case 0:r=physical_add(a,b);break;
@@ -102,7 +104,16 @@ extern "C" __global__ void hnn_physical_operations(
 // Only native-selected ending coordinates, fibres and folded receipts cross the
 // bus. Reused unselected arithmetic scratch stays on the device until dropped.
 extern "C" __global__ void hnn_physical_results(const PhysicalRatio *values,
-    const uint32_t *indices,uint32_t count,const uint32_t *failure,PhysicalRatio *result) {
+    const PhysicalResult *indices,uint32_t count,const uint32_t *failure,PhysicalRatio *result) {
     uint32_t i=blockIdx.x*blockDim.x+threadIdx.x;
-    if(i<count&&failure[0]==0)result[i]=values[indices[i]];
+    if(i<count&&failure[2*indices[i].region]==0)result[i]=values[indices[i].slot];
+}
+
+// Distinct mutable slots cannot alias an interned constant even when their
+// present values happen to coincide. Every execution refreshes this ingress.
+struct PhysicalIngress { uint32_t slot; PhysicalRatio value; };
+extern "C" __global__ void hnn_physical_inputs(const PhysicalIngress *input,
+    uint32_t count,PhysicalRatio *values) {
+    uint32_t i=blockIdx.x*blockDim.x+threadIdx.x;
+    if(i<count)values[input[i].slot]=input[i].value;
 }

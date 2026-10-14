@@ -34,7 +34,7 @@ use integral::{IntegralEndChange, TickOperatorCache};
 pub mod gain;
 mod integral;
 pub use integral::{ConditionalColumnImage, ConditionalColumnOperator, ConditionalColumnRealization,
-    ConditionalColumnTick, SectionColumnPanel};
+    ConditionalColumnTick, SectionColumnPanel, SectionOperatorFamily};
 mod rebase;
 pub mod region;
 pub mod ring;
@@ -189,6 +189,9 @@ pub struct HeldContactVariation {
     action: ContactVariationAction,
     linearization: ContactLinearization,
     finite_error_future: Option<FiniteContactErrorFuture>,
+    /// One immutable same-law numerical family, admitted with the contemporary future.
+    /// Every use checks actual coefficients/recording/full shape and both pump phases.
+    section_operator_family: Option<Arc<SectionOperatorFamily>>,
 }
 
 /// The transient comparison through the held material and actual carried current. Both terms
@@ -529,6 +532,7 @@ impl HeldContactVariation {
                 ContactLinearization::ExecutedStraightThrough,
             ),
             finite_error_future: None,
+            section_operator_family: None,
         };
         retained.read_bits()?;
         Ok(retained)
@@ -750,6 +754,9 @@ impl HeldContactVariation {
             bits = bits
                 .checked_add(column.stored_bits()?)
                 .ok_or(HnnError::CountOverflow)?;
+        }
+        if let Some(family)=&self.section_operator_family {
+            bits=bits.checked_add(family.stored_bits()?).ok_or(HnnError::CountOverflow)?;
         }
         if let Some(policy) = &self.finite_error_future {
             for envelope in &policy.envelopes {
@@ -1104,7 +1111,8 @@ impl HeldContactVariation {
         let recorded=word.recording_carry()?.ring();
         let panel=SectionColumnPanel::mint(word.field,&self.producing,&word.operands,recorded,
             word.opened_at,ticks,self.columns.directions(),packed,
-            &self.finite_error_future.as_ref().expect("checked policy").raw_basis_units,self.action,self.linearization)?;
+            &self.finite_error_future.as_ref().expect("checked policy").raw_basis_units,self.action,self.linearization,
+            self.section_operator_family.as_ref())?;
         let packet=super::realization::PhysicalSectionPacket::mint(word,ticks,phases,input,panel)?;
         let completed=(|| {
             // Compile/declare the actual backend workspace before admitting it. Preparation
@@ -1119,6 +1127,7 @@ impl HeldContactVariation {
             let image=realization.execute_physical_section(&packet)?;
             let columns=packet.panel().import(&image.output.columns)?;
             let mut next=self.clone();next.columns.set(columns)?;
+            next.section_operator_family=Some(packet.panel().operator_family().clone());
             next.reading.column_ticks=next.reading.column_ticks.checked_add(
                 ticks.checked_mul(self.columns.directions().len()).ok_or(HnnError::CountOverflow)?)
                 .ok_or(HnnError::CountOverflow)?;

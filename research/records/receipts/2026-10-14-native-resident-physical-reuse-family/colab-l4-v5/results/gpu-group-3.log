@@ -1,0 +1,9 @@
+
+running 2 tests
+test hnn::conditional_columns::native_tests::gpu_whole_physical_pressure_and_free_sections_preserve_the_native_future ... physical_sections=2 last_attempt_operations=134006 last_attempt_levels=238 wire_bytes_bound_peak=4436736
+ok
+test hnn::conditional_columns::native_tests::gpu_whole_physical_sections_follow_the_actual_changing_pump ... physical_sections=2 last_attempt_operations=150134 last_attempt_levels=273 wire_bytes_bound_peak=4966744
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 65 filtered out; finished in 20.05s
+

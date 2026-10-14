@@ -1,0 +1,25 @@
+{
+  "base": "83c7c462d84ced0331a7dde6fdefdd13c901d717",
+  "scope": "Native-owned one immutable conditional family reused by existing physical section; next exact station/World contract. Source-only checkpoint, no native run.",
+  "source": {
+    "crates/holonics/src/hnn/word/variation.rs": "cbe92f4487e2fb8bb04d9fa186238bf15d46c8ddb0b8a2d0b8e588f950574e5d",
+    "crates/holonics/src/hnn/word/variation/integral.rs": "063cc0a63ae8cd1db6ce0fdbc6e2b3d1bcf621192c622e140c0e50e343cfcdaa",
+    "crates/holonics/src/hnn/word/variation/integral/tests.rs": "0fd2375f32345cb7030e904de0d023580ae5df4bfcbacce506c99c718dfe58ff",
+    "research/records/2026-10-13_THE_STATION_RETURN_AND_WORLD_TANGENT_SHARE_THE_NATIVE_SECTION.md": "800a5ee9c9b615971523b9d490c9e90e59c2858149cf20071812e10173dd5387"
+  },
+  "api": [
+    "variation::SectionOperatorFamily::operators/same_family/stored_bits",
+    "SectionColumnPanel::operator_family()->&Arc<SectionOperatorFamily>"
+  ],
+  "reuse": "Full actual unsplit numerical Operands, recorded ring, native zeroed input/output partitions and both phase vectors at every declared clock; one admitted family retained in HeldContactVariation, actual forcing and mutable point fresh.",
+  "authority": "Fresh common execution issuance for each Word; immutable numeric sharing grants no source/native publication authority.",
+  "admission": "Family counts in retained/fork reading, packet still charges descriptor and setup/transient workspace; new family assigned only to provisional next future and acknowledged by original native publisher.",
+  "controls": [
+    "resident_physical_sections_publish_pressure_and_free_with_the_same_native_future (extended: resident bits/family allocation/basis count and later response)",
+    "resident_physical_section_family_requires_full_recording_shape_and_phase_scope"
+  ],
+  "status": "git diff --check PASS; compiler/native/Gate pending explicit shared lane. No GPU edits by native owner.",
+  "station_contract": "Incoming S_t J_t, |S_t|E_t and S_t O_t with O_0=I/O_next=T_t O, actual anchors/windows/absolute pre-advance ticks; native HeldRun/region, folded recording input arm, current/carried/total, NoScore preserve passage; target arrives after forward.",
+  "world_contract": "Actual Robin block solve and post-step F/G/P/Q exchange of J/Xi with radius/boundary fibre/clocks; existing receiving-only active-J refusal remains until coupled consuming derivative is joined.",
+  "checkpoint": "6 PM Pacific progress checkpoint, not deadline. Source implemented/contract fixed; no numerical, speed or station/World grade."
+}

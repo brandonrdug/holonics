@@ -168,6 +168,10 @@ impl ConditionalColumnRealization for CheckedPhysicalSection<'_> {
         &mut self,
         p: &holonics::hnn::word::realization::PhysicalSectionPacket<'_>,
     ) -> Result<(), HnnError> {
+        let mut duplicate = super::physical::NativePhysicalSections::new(self.card);
+        assert!(duplicate.prepare_independent(&[p, p]).is_err());
+        assert!(!duplicate.is_available());
+        assert_eq!(duplicate.completed_sections, 0);
         let mut unprepared = super::physical::NativePhysicalSections::new(self.card);
         assert!(matches!(
             unprepared.execute_physical_section(p),
@@ -339,6 +343,7 @@ fn native_physical_section_inclusive_profile() {
             b.wire_bytes_bound_peak,
             b.kernel_workspace_bytes_bound_peak,
             b.kernel_census.clone(),
+            b.stages.clone(),
         )
     });
     let drop_start = Instant::now();
@@ -1265,4 +1270,211 @@ fn gpu_native_source_ingress_refreshes_the_changed_actual_panel() {
     );
     assert!(checked.device.is_available());
     println!("native source ingress refresh: {cost:?}");
+}
+
+#[test]
+#[ignore = "requires an NVIDIA GPU and the single native lease"]
+fn gpu_physical_reuses_actual_law_graph_and_buffers_for_changed_native_inputs() {
+    let card = Card::open(0).unwrap();
+    let (field, theta, current, recording) = fixture();
+    let receiver = field.receivers()[0].clone();
+    let reference = Reference::new(4, CAMPAIGN_ONE_BUDGET);
+    let mut seed = PhysicalReceiver::from_resident(
+        &field,
+        reference
+            .mount_with(&field, &current, theta.clone())
+            .unwrap(),
+    )
+    .unwrap();
+    let ticks = seed.declared_contact_steps(&receiver).unwrap();
+    let entrance =
+        DrivenEntrance::found(&field, 1, BoundaryIncidence::declared(vec![0, 1]).unwrap()).unwrap();
+    let target = entrance.admit(&field, &[vec![1, 0]]).unwrap().remove(0);
+    let empty = target.part(0..0).unwrap();
+    let ops = Operands::at_cut(&field, &theta, &current).unwrap();
+    let states = values(&EndChange::rest(&field, &ops)).len();
+    let parameters: usize = (0..field.contacts().len())
+        .map(|a| {
+            [
+                theta.contact_storage(a),
+                theta.contact_stiffness(a),
+                theta.contact_dissipation(a),
+            ]
+            .iter()
+            .map(|f| f.rows() * f.columns())
+            .sum::<usize>()
+        })
+        .sum();
+    let rows = receiver.aperture * 2 * field.alphabet();
+    let budget = VariationBudget {
+        ratios: (6 * parameters * states + states + parameters + 1)
+            .max(rows * (2 * parameters + states)),
+        bits: CAMPAIGN_ONE_BUDGET,
+        column_ticks: 5 * ticks * (parameters + states),
+    };
+    let a = MatchedWave::new(
+        integer(2),
+        field.step().clone(),
+        (0..2 * ticks).map(|k| rat((k as i64 % 3) + 1, 7)).collect(),
+    )
+    .unwrap();
+    let b = MatchedWave::new(
+        integer(2),
+        field.step().clone(),
+        (0..2 * ticks).map(|k| rat((k as i64 % 3) + 5, 7)).collect(),
+    )
+    .unwrap();
+    seed.receive_recorded_contact_blind(&empty, &receiver, &a, 0, Some(recording), Some(budget))
+        .unwrap();
+    let unissued_seed = seed.resident().fork().unwrap();
+    seed.declare_finite_contact_error_box(
+        rat(1, 65536),
+        Rat::from_integer(BigInt::one() << 32usize),
+    )
+    .unwrap();
+    let mut h1 = PhysicalReceiver::from_resident(&field, seed.resident().fork().unwrap()).unwrap();
+    let mut h2 = PhysicalReceiver::from_resident(&field, seed.resident().fork().unwrap()).unwrap();
+    let mut d1 = PhysicalReceiver::from_resident(&field, seed.resident().fork().unwrap()).unwrap();
+    let mut d2 = PhysicalReceiver::from_resident(&field, seed.resident().fork().unwrap()).unwrap();
+    let mut backend = CheckedPhysicalSection {
+        device: super::physical::NativePhysicalSections::new(&card),
+        card: &card,
+        previous_key: None,
+        calls: 0,
+    };
+    for (host, device, wave) in [(&mut h1, &mut d1, &a), (&mut h2, &mut d2, &b)] {
+        let expected = host
+            .receive_recorded_contact_continuing_blind(&empty, &receiver, wave, ticks)
+            .unwrap();
+        let actual = device
+            .receive_recorded_contact_continuing_blind_with_realization(
+                &empty,
+                &receiver,
+                wave,
+                ticks,
+                &mut backend,
+            )
+            .unwrap();
+        assert!(expected.closes() && actual.closes());
+        assert_eq!(expected.carry, actual.carry);
+        assert_eq!(expected.recording, actual.recording);
+    }
+    assert_ne!(
+        d1.resident().recording(),
+        d2.resident().recording(),
+        "the reused supplied law consumed changed actual pressure"
+    );
+    for (host, device) in [(&mut h1, &mut d1), (&mut h2, &mut d2)] {
+        let expected = host
+            .receive_recorded_contact_free(&empty, &receiver)
+            .unwrap();
+        let actual = device
+            .receive_recorded_contact_free_with_realization(&empty, &receiver, &mut backend)
+            .unwrap();
+        assert!(expected.closes() && actual.closes());
+        assert_eq!(expected.carry, actual.carry);
+        assert_eq!(expected.recording, actual.recording);
+        assert_eq!(host.current(), device.current());
+        assert_eq!(
+            host.resident().held_contact_variation().unwrap().columns(),
+            device
+                .resident()
+                .held_contact_variation()
+                .unwrap()
+                .columns()
+        );
+        assert_eq!(
+            host.resident()
+                .held_contact_variation()
+                .unwrap()
+                .column_radii(),
+            device
+                .resident()
+                .held_contact_variation()
+                .unwrap()
+                .column_radii()
+        );
+    }
+    assert_eq!(backend.calls, 4);
+    assert_eq!(backend.device.completed_sections, 4);
+    assert_eq!(backend.device.stages.compilations, 2);
+    assert_eq!(backend.device.stages.law_reuses, 2);
+    assert_eq!(backend.device.stages.resident_builds, 2);
+    assert_eq!(backend.device.stages.resident_reuses, 2);
+    assert!(backend.device.stages.operations_total > backend.device.operation_count);
+    // A changed native quantization descriptor must replace the supplied law.
+    let mut h3 = PhysicalReceiver::from_resident(&field, unissued_seed.fork().unwrap()).unwrap();
+    let mut d3 = PhysicalReceiver::from_resident(&field, unissued_seed.fork().unwrap()).unwrap();
+    for medium in [&mut h3, &mut d3] {
+        medium
+            .declare_finite_contact_error_box(
+                rat(1, 131072),
+                Rat::from_integer(BigInt::one() << 32usize),
+            )
+            .unwrap();
+    }
+    let expected = h3
+        .receive_recorded_contact_continuing_blind(&empty, &receiver, &b, ticks)
+        .unwrap();
+    let actual = d3
+        .receive_recorded_contact_continuing_blind_with_realization(
+            &empty,
+            &receiver,
+            &b,
+            ticks,
+            &mut backend,
+        )
+        .unwrap();
+    assert!(expected.closes() && actual.closes());
+    assert_eq!(expected.carry, actual.carry);
+    assert_eq!(expected.recording, actual.recording);
+    assert_eq!(backend.device.stages.compilations, 3);
+    assert_eq!(backend.device.stages.resident_builds, 3);
+    // The same actual descriptor now reaches a genuine carrier refusal through
+    // the REUSED graph; native exact arithmetic accepts the declared input.
+    let mut h4 = PhysicalReceiver::from_resident(&field, unissued_seed.fork().unwrap()).unwrap();
+    let mut d4 = PhysicalReceiver::from_resident(&field, unissued_seed.fork().unwrap()).unwrap();
+    for medium in [&mut h4, &mut d4] {
+        medium
+            .declare_finite_contact_error_box(
+                rat(1, 131072),
+                Rat::from_integer(BigInt::one() << 32usize),
+            )
+            .unwrap();
+    }
+    let huge = MatchedWave::new(
+        integer(2),
+        field.step().clone(),
+        vec![Rat::from_integer(BigInt::one() << 140usize) / integer(7); ticks],
+    )
+    .unwrap();
+    assert!(
+        h4.receive_recorded_contact_continuing_blind(&empty, &receiver, &huge, 0)
+            .unwrap()
+            .closes()
+    );
+    let before = format!("{:?}", d4.resident());
+    assert!(
+        d4.receive_recorded_contact_continuing_blind_with_realization(
+            &empty,
+            &receiver,
+            &huge,
+            0,
+            &mut backend
+        )
+        .is_err()
+    );
+    assert_eq!(before, format!("{:?}", d4.resident()));
+    assert!(
+        matches!(backend.device.last_error(),Some(super::physical::SectionError::Numerical {status}) if status&1!=0),
+        "the reused graph must report its actual arithmetic carrier refusal: {:?}",
+        backend.device.last_error()
+    );
+    assert!(!backend.device.is_available());
+    assert_eq!(backend.device.stages.compilations, 3);
+    assert_eq!(backend.device.stages.resident_builds, 3);
+    assert_eq!(backend.device.stages.law_reuses, 3);
+    assert_eq!(backend.device.stages.resident_reuses, 3);
+    assert_eq!(backend.device.completed_sections, 5);
+    eprintln!("actual_native_resident_reuse={:?}", backend.device.stages);
 }

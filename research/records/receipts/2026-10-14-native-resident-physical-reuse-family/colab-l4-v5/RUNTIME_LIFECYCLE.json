@@ -1,0 +1,53 @@
+{
+  "approved_units": [
+    5,
+    1
+  ],
+  "duration_seconds": 1800,
+  "cleanup_reserve_seconds": 120,
+  "budget_kind": "conservative monitored bound; provider exposes no atomic hard cap",
+  "requested_gpu": "L4",
+  "admitted_rate_hourly": [
+    77,
+    50
+  ],
+  "validation_complete": true,
+  "work_status": "finished",
+  "deallocation_verified": true,
+  "allocation_attempted": true,
+  "wall_ns": 159713367561,
+  "source_archive_sha256": "4d6166e74003ad888bb02cab18fccd116e76b31ae5b3b6653b7d9a460b781441",
+  "events": [
+    {
+      "stage": "allocate-L4-start",
+      "utc_ns": 1791942584144199969
+    },
+    {
+      "stage": "allocate-L4-done",
+      "utc_ns": 1791942587425478278
+    },
+    {
+      "stage": "release-1-start",
+      "utc_ns": 1791942742366620533
+    },
+    {
+      "stage": "release-1-done",
+      "utc_ns": 1791942743203817933
+    },
+    {
+      "stage": "deallocation-check",
+      "utc_ns": 1791942743857370131,
+      "rate_hourly": [
+        0,
+        1
+      ],
+      "assignments": 0
+    },
+    {
+      "stage": "terminal",
+      "utc_ns": 1791942743857560507
+    }
+  ],
+  "original_supervisor_sha256": "df8e9e8842d78a3893e68a9e3192fdee7cffab2899d16360a238c1f51461e32c",
+  "scope": "Selected runtime lifecycle/budget fields; account balances and private runtime state are excluded; original controller receipt preserved in private custody."
+}

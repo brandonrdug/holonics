@@ -17,6 +17,17 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October13 Pacific reusable physical family.** Frozen V5 nine overrides/420 inputs
+now have independent bounded acceptance: persistent law/buffer/graph reuse with fresh
+issuance/input/admission checks. Seven GPU controls pass locally and on Colab L4;
+two native controls/check/lints plus the remaining77docs pass as exact-source
+partitions. The original combined V6 deadline remains incomplete. All65 final
+payloads, uploaded source/archive metadata and remote deallocation are preserved.
+Native batching/atomic cohort ACK, device station/World, sustained performance and
+measured overlap remain outside this seal. Current station/batch drafts are protected.
+See [the packet](research/records/receipts/2026-10-14-native-resident-physical-reuse-family/README.md).
+
+
 **October13 Pacific causal receiving correction.** Two independent public mechanics
 controls now bind an actual received correction to a later action's reading: equal
 completed native futures, admitted R movement versus exact material refusal, then

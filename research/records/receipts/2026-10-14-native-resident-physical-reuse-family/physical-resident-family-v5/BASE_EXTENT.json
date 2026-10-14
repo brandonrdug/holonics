@@ -1,0 +1,17 @@
+{
+  "base": "23137276d08ec1af4862371605e41c72a11591bd",
+  "source_files": 420,
+  "overrides": [
+    "crates/holonics-cuda/kernels/physical_section.cuh",
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/law.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/tests.rs",
+    "crates/holonics/src/hnn/word/variation.rs",
+    "crates/holonics/src/hnn/word/variation/integral.rs",
+    "crates/holonics/src/hnn/word/variation/integral/tests.rs"
+  ],
+  "missing_from_base": [
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs"
+  ]
+}

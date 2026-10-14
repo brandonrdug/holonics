@@ -5,6 +5,7 @@ use holonics::hnn::field::End;
 use holonics::hnn::propagation::Operands;
 use holonics::hnn::propagation::TickBalance;
 use holonics::hnn::ring::{ResonatorOperands, ResonatorRemainders, ResonatorStep};
+use holonics::hnn::word::RecordedTick;
 use holonics::hnn::word::kept::Kept;
 use holonics::hnn::word::realization::{
     PhysicalSectionOutput, PhysicalSectionPacket, SectionCirculation, SectionDrive,
@@ -12,7 +13,6 @@ use holonics::hnn::word::realization::{
 };
 use holonics::hnn::word::variation::ConditionalColumnImage;
 use holonics::hnn::word::{EndChange, FieldBalance, Resonance};
-use holonics::hnn::word::{RecordedTick, RecordingInputKind};
 use num_traits::ToPrimitive;
 
 type Decoded = BTreeMap<usize, Rat>;
@@ -21,9 +21,6 @@ fn read(s: &Scalar, d: &Decoded) -> Rat {
 }
 fn read_vec(xs: &[Scalar], d: &Decoded) -> Vec<Rat> {
     xs.iter().map(|x| read(x, d)).collect()
-}
-fn constants(z: &Scalar, x: &[Rat]) -> Vec<Scalar> {
-    x.iter().map(|x| z.c(x.clone())).collect()
 }
 fn zero_vec(z: &Scalar, n: usize) -> Vec<Scalar> {
     vec![z.c(Rat::zero()); n]
@@ -38,23 +35,46 @@ struct Point {
     phases: Vec<Option<usize>>,
 }
 impl Point {
-    fn of(z: &Scalar, p: &EndChange) -> Self {
+    fn of(z: &Scalar, p: &EndChange, mutable: bool) -> Self {
+        let row = |kind, r, side, x: &[Rat]| {
+            x.iter()
+                .enumerate()
+                .map(|(i, x)| {
+                    if mutable {
+                        z.input(resident::Ingress::Point(kind, r, side, i), x)
+                    } else {
+                        z.c(x.clone())
+                    }
+                })
+                .collect()
+        };
         Self {
-            storage: p.storage.iter().map(|x| constants(z, x)).collect(),
+            storage: p
+                .storage
+                .iter()
+                .enumerate()
+                .map(|(r, x)| row(0, r, 0, x))
+                .collect(),
             arrivals: p
                 .arrivals
                 .iter()
-                .map(|p| p.each_ref().map(|x| constants(z, x)))
+                .enumerate()
+                .map(|(r, x)| [row(1, r, 0, &x[0]), row(1, r, 1, &x[1])])
                 .collect(),
             states: p
                 .states
                 .iter()
-                .map(|p| p.each_ref().map(|x| constants(z, x)))
+                .enumerate()
+                .map(|(r, x)| [row(2, r, 0, &x[0]), row(2, r, 1, &x[1])])
                 .collect(),
             loaded: p
                 .resonators
                 .iter()
-                .map(|p| p.as_ref().map(|p| p.each_ref().map(|x| constants(z, x))))
+                .enumerate()
+                .map(|(r, x)| {
+                    x.as_ref()
+                        .map(|x| [row(3, r, 0, &x[0]), row(3, r, 1, &x[1])])
+                })
                 .collect(),
             phases: p.resonator_phases.clone(),
         }
@@ -103,20 +123,48 @@ struct Fibres {
 }
 impl Fibres {
     fn of(z: &Scalar, f: &SectionRemainders) -> Self {
+        let row = |kind, r, side, x: &[Rat]| {
+            x.iter()
+                .enumerate()
+                .map(|(i, x)| z.input(resident::Ingress::Fibre(kind, r, side, i), x))
+                .collect()
+        };
         Self {
-            anchors: f.anchors.iter().map(|x| constants(z, x)).collect(),
-            storage: f.storage.iter().map(|x| constants(z, x)).collect(),
-            drive: f.element_drive.iter().map(|x| constants(z, x)).collect(),
-            solves: f.solves.iter().map(|x| constants(z, x)).collect(),
+            anchors: f
+                .anchors
+                .iter()
+                .enumerate()
+                .map(|(r, x)| row(0, r, 0, x))
+                .collect(),
+            storage: f
+                .storage
+                .iter()
+                .enumerate()
+                .map(|(r, x)| row(1, r, 0, x))
+                .collect(),
+            drive: f
+                .element_drive
+                .iter()
+                .enumerate()
+                .map(|(r, x)| row(2, r, 0, x))
+                .collect(),
+            solves: f
+                .solves
+                .iter()
+                .enumerate()
+                .map(|(r, x)| row(3, r, 0, x))
+                .collect(),
             arrivals: f
                 .arrivals
                 .iter()
-                .map(|p| p.each_ref().map(|x| constants(z, x)))
+                .enumerate()
+                .map(|(r, x)| [row(4, r, 0, &x[0]), row(4, r, 1, &x[1])])
                 .collect(),
             states: f
                 .states
                 .iter()
-                .map(|p| p.each_ref().map(|x| constants(z, x)))
+                .enumerate()
+                .map(|(r, x)| [row(5, r, 0, &x[0]), row(5, r, 1, &x[1])])
                 .collect(),
             continuing: f.solves_continuing,
         }
@@ -380,7 +428,6 @@ pub(super) struct Section {
     contrasts: Vec<Vec<Scalar>>,
     contact_midpoints: Vec<Vec<Scalar>>,
     loaded: Vec<Option<Loaded>>,
-    loaded_open: Vec<Option<Rat>>,
     tick: [Scalar; 10],
     field: [Scalar; 24],
     circulation: [Scalar; 5],
@@ -392,16 +439,14 @@ pub(super) struct Section {
     radii: Vec<Vec<Scalar>>,
     peak: Scalar,
     ticks: usize,
-    opened_at: usize,
     recorded: usize,
     coordinate: usize,
-    kind: RecordingInputKind,
 }
 
 impl Section {
     pub(super) fn compile(packet: &PhysicalSectionPacket<'_>) -> Result<Self, HnnError> {
         let z = root();
-        let point = Point::of(&z, packet.opening());
+        let point = Point::of(&z, packet.opening(), true);
         let fibres = Fibres::of(&z, packet.remainders());
         let zero = z.c(Rat::zero());
         let recording = packet.recording();
@@ -409,13 +454,25 @@ impl Section {
             .panel()
             .centers()
             .iter()
-            .map(|x| constants(&z, x))
+            .enumerate()
+            .map(|(j, x)| {
+                x.iter()
+                    .enumerate()
+                    .map(|(i, x)| z.input(resident::Ingress::Center(j, i), x))
+                    .collect()
+            })
             .collect();
         let radii = packet
             .panel()
             .radii()
             .iter()
-            .map(|x| constants(&z, x))
+            .enumerate()
+            .map(|(j, x)| {
+                x.iter()
+                    .enumerate()
+                    .map(|(i, x)| z.input(resident::Ingress::Radius(j, i), x))
+                    .collect()
+            })
             .collect();
         let mut section = Self {
             z: z.clone(),
@@ -427,11 +484,6 @@ impl Section {
             contrasts: Vec::new(),
             contact_midpoints: Vec::new(),
             loaded: vec![None; packet.resonators().len()],
-            loaded_open: packet
-                .resonators()
-                .iter()
-                .map(|r| r.as_ref().map(|r| r.open.clone()))
-                .collect(),
             tick: std::array::from_fn(|_| zero.clone()),
             field: std::array::from_fn(|_| zero.clone()),
             circulation: std::array::from_fn(|_| zero.clone()),
@@ -443,21 +495,29 @@ impl Section {
             radii,
             peak: zero,
             ticks: packet.ticks(),
-            opened_at: packet.opened_at(),
             recorded: recording.ring(),
             coordinate: recording.coordinate(),
-            kind: packet.drive().kind(),
         };
         let mut remainders: Vec<_> = packet
             .resonators()
             .iter()
-            .map(|r| {
+            .enumerate()
+            .map(|(ring, r)| {
                 r.as_ref().map(|r| {
-                    [
-                        constants(&z, &r.remainders.rate),
-                        constants(&z, &r.remainders.state[0]),
-                        constants(&z, &r.remainders.state[1]),
-                    ]
+                    let values = [
+                        &r.remainders.rate,
+                        &r.remainders.state[0],
+                        &r.remainders.state[1],
+                    ];
+                    std::array::from_fn(|k| {
+                        values[k]
+                            .iter()
+                            .enumerate()
+                            .map(|(i, x)| {
+                                z.input(resident::Ingress::LoadedRemainder(ring, k, i), x)
+                            })
+                            .collect()
+                    })
                 })
             })
             .collect();
@@ -555,7 +615,7 @@ impl Section {
         let mut midpoints = Vec::new();
         let mut resonator_terms: [Vec<Scalar>; 9] = std::array::from_fn(|_| Vec::new());
         let incident = match p.drive() {
-            SectionDrive::Supplied(xs) => z.c(xs[local].clone()),
+            SectionDrive::Supplied(xs) => z.input(resident::Ingress::Pressure(local), &xs[local]),
             SectionDrive::FreeTermination => zero.clone(),
         };
         let mut circulation: Option<[Scalar; 5]> = None;
@@ -909,7 +969,7 @@ impl Section {
             );
             let dz = apply(z, &contact.solve()?, &right);
             let dw = scale(&dz, &(contact.conductance() / (integer(2) * h)));
-            let mut forcing = Point::of(z, op.input_shape());
+            let mut forcing = Point::of(z, op.input_shape(), false);
             for row in &mut forcing.storage {
                 *row = zero_vec(z, row.len());
             }
@@ -1004,15 +1064,28 @@ impl Section {
     pub(super) fn lower(&self, outputs: &[Scalar]) -> Result<LoweredArithmetic, HnnError> {
         self.z.program.borrow().lower(outputs)
     }
+    pub(super) fn clear_ingress(&self) {
+        let mut program = self.z.program.borrow_mut();
+        let ids: Vec<_> = program.inputs.iter().map(|(id, _)| *id).collect();
+        for id in ids {
+            program.initial[id] = Some(Rat::zero());
+        }
+    }
     pub(super) fn decode(
         &self,
         outputs: &[Scalar],
         values: Vec<Rat>,
+        packet: &PhysicalSectionPacket<'_>,
     ) -> Result<PhysicalSectionOutput, HnnError> {
         if outputs.len() != values.len() {
             return refuse("every selected physical output is returned exactly once");
         }
         let d: Decoded = outputs.iter().map(|s| s.id).zip(values).collect();
+        let last_tick = packet
+            .opened_at()
+            .checked_add(self.ticks)
+            .and_then(|t| t.checked_sub(1))
+            .ok_or(HnnError::CountOverflow)?;
         let t = |i| read(&self.tick[i], &d);
         let f = |i| read(&self.field[i], &d);
         let c = |i| read(&self.circulation[i], &d);
@@ -1020,10 +1093,10 @@ impl Section {
         let loaded = self
             .loaded
             .iter()
-            .zip(&self.loaded_open)
+            .zip(packet.resonators())
             .map(|(step, open)| match (step, open) {
                 (Some(step), Some(open)) => Ok(Some(Resonance {
-                    open: open.clone(),
+                    open: open.open.clone(),
                     state: step.state.each_ref().map(|x| read_vec(x, &d)),
                     remainders: ResonatorRemainders {
                         rate: read_vec(&step.remainder[0], &d),
@@ -1097,18 +1170,18 @@ impl Section {
             },
             circulation: SectionCirculation {
                 count: self.ticks,
-                first_tick: self.opened_at,
-                kind: self.kind,
+                first_tick: packet.opened_at(),
+                kind: packet.drive().kind(),
                 incident_energy: c(0),
                 absorbed_energy: c(1),
                 reflected_energy: c(2),
                 work: c(3),
                 port: c(4),
                 last: RecordedTick {
-                    tick: self.opened_at + self.ticks - 1,
+                    tick: last_tick,
                     ring: self.recorded,
                     coordinate: self.coordinate,
-                    kind: self.kind,
+                    kind: packet.drive().kind(),
                     incident: read(&self.incident, &d),
                     absorbed: read_vec(&self.absorbed, &d),
                     reflected: read_vec(&self.reflected, &d),
