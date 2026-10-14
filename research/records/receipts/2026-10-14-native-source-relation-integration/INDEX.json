@@ -1,0 +1,18 @@
+{
+  "CANONICAL_ASSOCIATION.json": {
+    "bytes": 2523,
+    "sha256": "8f9edfa11a73134042d7d3702a4c348b001de01826f9bddfaaa7d6623e94e9f7"
+  },
+  "FROZEN_COMPILER_DEPENDENCIES.json": {
+    "bytes": 6403,
+    "sha256": "25053893373b253c635b068912eb7cb50356223e50165cc48f799d5162ca2c24"
+  },
+  "README.md": {
+    "bytes": 1907,
+    "sha256": "e969f9d004f19d9fcae3d660fd7890c53b3a776c607b9cf9901fce02439cce74"
+  },
+  "UPSTREAM_FILES.json": {
+    "bytes": 4019,
+    "sha256": "529ff5147e206a7c364575846c0a87d9d53e87f54389ac74f3baf2cfde185b45"
+  }
+}

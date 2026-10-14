@@ -1,0 +1,690 @@
+--- /dev/null
++++ b/crates/holonics/src/hnn/reference/source_relation.rs
+@@ -0,0 +1,229 @@
++//! An ordinary source relation, read and taught through its own native Word.
++//!
++//! [definition; agent-inferred, October 14] The binding is the resident-issued pending ratio,
++//! not a catalogue of relations. Its oriented counts enter the existing pair material as
++//! `Lδ(x,y) = Σ_r e_r a_r(x) b_r(y)`. The Word, comparison and all three pair-factor
++//! pullbacks are the existing native owners. A multi-phase reading is passive: independent
++//! point leaders do not certify a joint completion family or authorize joint generation.
++
++use super::*;
++
++/// A binding to one ordinary moment's native deciding Word. There is no public constructor,
++/// source copy, material copy, or additional retained current in this handle.
++#[derive(Debug)]
++pub struct SourceRelation {
++    moment: MomentId,
++    pending: PendingId,
++}
++
++impl SourceRelation {
++    pub fn moment(&self) -> MomentId {
++        self.moment
++    }
++
++    pub fn pending(&self) -> PendingId {
++        self.pending
++    }
++}
++
++/// One source phase's oriented pair reading. Each normalized entry is `(current, earlier,
++/// weight)`, read by the existing population chart, and `feature` is the native pair port's
++/// contraction before the source phase transport. No held source cell is read.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct SourcePairPhase {
++    pub phase: usize,
++    pub normalized: Vec<(usize, usize, Rat)>,
++    pub feature: Vec<Rat>,
++}
++
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct SourcePairReading {
++    pub ring: usize,
++    pub offset: usize,
++    pub population: u64,
++    pub rank: usize,
++    pub phases: Vec<SourcePairPhase>,
++}
++
++/// A transient reading of the same native producer. The borrowed moment is the pending
++/// ratio's producing counts, not the strand after later ingress. Receiving phases keep their
++/// declaration; faces keep their grain cells, unresolved fibres and remainders. `source_opening`
++/// is the native source injection only; a carried Word's other opening motion stays in its
++/// native pending slot and is included in `faces`, not relabelled as source injection.
++#[derive(Debug)]
++pub struct SourceRelationReading<'a> {
++    pub moment: &'a SourceMoment,
++    pub current: Current,
++    pub commit: u64,
++    pub capacity: SourceCapacity,
++    pub phases: &'a ReceivingPhases,
++    pub pairs: Vec<SourcePairReading>,
++    pub source_opening: Vec<Vec<Rat>>,
++    pub faces: Faces,
++}
++
++impl Reference {
++    /// Prepare an occupied ordinary pair relation through the existing native refine.
++    /// Empty offset populations are not evidence of an oriented relation. All native source,
++    /// clock, lattice, carrier and capacity refusals remain in force. In particular this does
++    /// not open a dyad or certify reversal of the bilinear pair tensor.
++    pub fn prepare_source_relation(
++        &self,
++        resident: &mut Resident,
++        moment: MomentId,
++        phases: &ReceivingPhases,
++    ) -> Result<(SourceRelation, RefineReturn), HnnError> {
++        resident.admit_exact_current()?;
++        resident.issuer.admit(&moment)?;
++        let source = resident
++            .moments
++            .get(&moment)
++            .ok_or(HnnError::UnknownHandle {
++                handle: Handle::Moment(moment),
++            })?;
++        source.capacity(&resident.field, &resident.current)?;
++        let mut occupied = false;
++        for &ring in source.incidence() {
++            for &offset in resident.field.offsets() {
++                occupied |= source.pair_population(ring, offset)? != 0;
++            }
++        }
++        if !occupied {
++            return Err(HnnError::Unadmitted {
++                reason: "a source relation requires an occupied declared oriented pair population",
++            });
++        }
++        let (pending, forward) = self.refine(resident, &moment, phases)?;
++        Ok((SourceRelation { moment, pending }, forward))
++    }
++
++    fn source_relation_slot<'a>(
++        resident: &'a Resident,
++        relation: &SourceRelation,
++    ) -> Result<&'a PendingSlot, HnnError> {
++        resident.issuer.admit(&relation.moment)?;
++        resident.issuer.admit(&relation.pending)?;
++        let slot = resident
++            .pending
++            .get(&relation.pending)
++            .ok_or(HnnError::UnknownHandle {
++                handle: Handle::Pending(relation.pending),
++            })?;
++        if slot.moment != Some(relation.moment) || slot.recorded.is_some() {
++            return Err(HnnError::Unadmitted {
++                reason: "a source relation reads only its own ordinary moment's native pending Word",
++            });
++        }
++        Ok(slot)
++    }
++
++    /// The deciding source's producing counts, even after a boundary has dropped its kept
++    /// Word. This is a source reading only: it supplies no contemporary face or release.
++    pub fn source_relation_moment<'a>(
++        &self,
++        resident: &'a Resident,
++        relation: &SourceRelation,
++    ) -> Result<&'a SourceMoment, HnnError> {
++        Ok(Self::source_relation_slot(resident, relation)?
++            .ratio
++            .moment())
++    }
++
++    /// Read the native kept Word and its actual source pair features at the same material.
++    /// A stale or absent kept Word refuses rather than substituting a bank or another forward.
++    pub fn read_source_relation<'a>(
++        &self,
++        resident: &'a Resident,
++        relation: &SourceRelation,
++    ) -> Result<SourceRelationReading<'a>, HnnError> {
++        let slot = Self::source_relation_slot(resident, relation)?;
++        let faces = self.release_faces(resident, &relation.pending)?;
++        let field = &resident.field;
++        let source = slot.ratio.moment();
++        let current = slot.ratio.current(field)?;
++        let capacity = source.capacity(field, &current)?;
++        let mut pairs = Vec::new();
++        for &ring in source.incidence() {
++            for &offset in field.offsets() {
++                let Some(table) = source.offset_table(field, ring, offset)? else {
++                    continue;
++                };
++                let port = resident
++                    .constitution
++                    .pair_port(ring, offset)
++                    .ok_or(HnnError::Offset { offset })?;
++                let phases = (0..field.ring(ring).period() as usize)
++                    .map(|phase| SourcePairPhase {
++                        phase,
++                        normalized: table
++                            .normalized(phase, field.alphabet())
++                            .into_iter()
++                            .map(|(slot, weight)| {
++                                (slot / field.alphabet(), slot % field.alphabet(), weight)
++                            })
++                            .collect(),
++                        feature: port.apply_table(
++                            &table,
++                            phase,
++                            field.alphabet(),
++                            field.ring(ring).width(),
++                        ),
++                    })
++                    .collect();
++                pairs.push(SourcePairReading {
++                    ring,
++                    offset,
++                    population: table.population,
++                    rank: port.rank(),
++                    phases,
++                });
++            }
++        }
++        let source_opening = source.open_storage(field, &resident.constitution, &current)?;
++        Ok(SourceRelationReading {
++            moment: source,
++            current,
++            commit: resident.constitution.commit(),
++            capacity,
++            phases: slot.ratio.phases(),
++            pairs,
++            source_opening,
++            faces,
++        })
++    }
++
++    /// Admit the actual multi-coordinate return on this relation's own strand. An interrupted
++    /// section resumes only its unentered suffix through the native acknowledgement law.
++    pub fn return_source_relation(
++        &self,
++        resident: &mut Resident,
++        relation: &SourceRelation,
++        actual: &Encoded,
++    ) -> Result<SectionAcknowledgement, HnnError> {
++        Self::source_relation_slot(resident, relation)?;
++        self.return_section(resident, relation.pending, actual)
++    }
++
++    /// Compare only the completely entered exterior return. The native comparison supplies
++    /// the ratio, complete pullback (including output/current/earlier pair factors), and its
++    /// producer-bound staged deposit. Publishing or withholding it is the existing deposit or
++    /// discard operation; this method does not teach a speculative continuation.
++    pub fn compare_source_relation(
++        &self,
++        resident: &mut Resident,
++        relation: &SourceRelation,
++        actual: &Encoded,
++    ) -> Result<(StagedId, CompareReturn), HnnError> {
++        let slot = Self::source_relation_slot(resident, relation)?;
++        if !slot
++            .returned
++            .as_ref()
++            .is_some_and(|returned| returned.acknowledged == Some(returned.cells.len()))
++        {
++            return Err(HnnError::Unadmitted {
++                reason: "a source relation compares only its completely entered actual section",
++            });
++        }
++        self.compare(resident, relation.pending, actual)
++    }
++}
+--- /dev/null
++++ b/crates/holonics/tests/source_relation.rs
+@@ -0,0 +1,433 @@
++//! Ordinary oriented pair sources, their own native Word, and actual returned sections.
++//! Fixture ports are declared probes, not learned semantics or joint generation certificates.
++
++use holonics::compression::landmark::context::{BaseMeasure, StopPrior};
++use holonics::geometry::{RatVec3, screw::ScrewGenerator};
++use holonics::hnn::constitution::{ContinuingState, FactorGradient};
++use holonics::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
++use holonics::hnn::field::{
++    ConstitutionRead, ContactDeclaration, CribDeclaration, ReceiverDeclaration,
++};
++use holonics::hnn::moment::{DyadRefusal, PairPort};
++use holonics::hnn::port::{ExecutionPort, Handle, MomentId};
++use holonics::hnn::receiving::ReceivingPhases;
++use holonics::hnn::reference::{Reference, Resident, SourceRelation};
++use holonics::hnn::{
++    Constitution, Current, Encoded, Field, FieldDeclaration, HnnError, RingDeclaration,
++};
++use holonics::ratio::linear::ExactRatMatrix;
++use holonics::ratio::{integer, rat};
++use num_traits::Zero;
++
++fn fixture() -> (Field, Constitution, DrivenEntrance, ReceivingPhases) {
++    let ring = |lock| RingDeclaration {
++        period: 2,
++        screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
++        placements: (0..2)
++            .map(|node| FieldDeclaration::quarter_turn(node, 2))
++            .collect(),
++        lock,
++        reflector: vec![0, 1],
++        admittance: integer(2),
++        initial: 0,
++    };
++    let field = Field::declare(
++        FieldDeclaration {
++            rings: vec![ring(vec![0, 1]), ring(vec![])],
++            contacts: vec![ContactDeclaration {
++                from: 0,
++                to: 1,
++                channel: vec![(0, 0), (1, 1)],
++                admittance: integer(2),
++                exponent: integer(0),
++            }],
++            loops: vec![],
++            sources: vec![0],
++            offsets: vec![1],
++            alphabet: 2,
++            step: integer(1),
++            exponent_grain: 1,
++            receivers: vec![ReceiverDeclaration {
++                ring: 1,
++                aperture: 4,
++                tolerance: rat(1, 16),
++                depth: 2,
++                prior: StopPrior::half(),
++                mass: 1,
++                base: BaseMeasure::Even,
++                receiving_prior: 0,
++            }],
++            crib: CribDeclaration {
++                window: 16,
++                offset: 1,
++            },
++            population: 1 << 16,
++            lattice: Default::default(),
++        }
++        .by_lattice_rule(),
++    )
++    .unwrap();
++    let width = field.ring(0).width();
++    let mut outputs = vec![vec![integer(0); width]; width];
++    let mut current = vec![vec![integer(0); 2]; width];
++    let mut earlier = current.clone();
++    // Select the actual oriented feature (current 0, earlier 1), keeping all native factor ranks.
++    outputs[0][0] = integer(1);
++    current[0][0] = integer(1);
++    earlier[0][1] = integer(1);
++    // The native founding receiving map is zero. Declare a coordinate probe so this test's
++    // first actual comparison can reach the source, rather than only teaching R itself.
++    let mut receiving = vec![vec![integer(0); width]; 4];
++    receiving[0][0] = integer(1);
++    receiving[1][0] = integer(-1);
++    let theta = Constitution::initial(&field, 1 << 40)
++        .unwrap()
++        .with_ports(0, None, Some(ExactRatMatrix::zero(width, 2).unwrap()), None)
++        .unwrap()
++        .with_pair(0, 1, PairPort::new(outputs, current, earlier).unwrap())
++        .unwrap()
++        .with_ports(1, None, None, Some(ExactRatMatrix::new(receiving).unwrap()))
++        .unwrap();
++    let entrance =
++        DrivenEntrance::found(&field, 0, BoundaryIncidence::declared(vec![0, 1]).unwrap()).unwrap();
++    let phases = ReceivingPhases::declare(
++        &field,
++        &theta,
++        &Current::at_rest(&field),
++        &field.receivers()[0],
++    )
++    .unwrap();
++    (field, theta, entrance, phases)
++}
++
++fn packet(field: &Field, entrance: &DrivenEntrance, labels: &[usize]) -> Encoded {
++    entrance.admit(field, &[labels.to_vec()]).unwrap().remove(0)
++}
++
++fn ingest_all(reference: &Reference, resident: &mut Resident, input: &Encoded) -> MomentId {
++    let mut moment = None;
++    let mut entered = 0;
++    while entered < input.len() {
++        let (id, arrival) = reference
++            .ingest(
++                resident,
++                moment.as_ref(),
++                &input.part(entered..input.len()).unwrap(),
++            )
++            .unwrap();
++        moment = Some(id);
++        entered += arrival.forward.cells as usize;
++        if arrival.forward.carry_out {
++            let family = resident.admitted().to_vec();
++            reference.close_aeon(resident, &family).unwrap();
++        }
++    }
++    moment.unwrap()
++}
++
++fn opened(
++    reference: &Reference,
++    field: &Field,
++    theta: &Constitution,
++    entrance: &DrivenEntrance,
++    phases: &ReceivingPhases,
++    labels: &[usize],
++) -> (Resident, MomentId, SourceRelation) {
++    let mut resident = reference
++        .mount_with(field, &Current::at_rest(field), theta.clone())
++        .unwrap();
++    let moment = ingest_all(reference, &mut resident, &packet(field, entrance, labels));
++    let (relation, _) = reference
++        .prepare_source_relation(&mut resident, moment, phases)
++        .unwrap();
++    (resident, moment, relation)
++}
++
++fn return_all(
++    reference: &Reference,
++    resident: &mut Resident,
++    relation: &SourceRelation,
++    actual: &Encoded,
++) {
++    loop {
++        let acknowledgement = reference
++            .return_source_relation(resident, relation, actual)
++            .unwrap();
++        assert!(acknowledgement.refusal.is_none());
++        if acknowledgement
++            .arrival
++            .as_ref()
++            .is_some_and(|arrival| arrival.forward.carry_out)
++        {
++            let family = resident.admitted().to_vec();
++            reference.close_aeon(resident, &family).unwrap();
++        }
++        if acknowledgement.complete() {
++            break;
++        }
++    }
++}
++
++#[test]
++fn equal_marginals_keep_different_oriented_pairs_and_native_injections() {
++    let (field, theta, entrance, phases) = fixture();
++    let reference = Reference::new(8, u64::MAX);
++    let (a, _, ar) = opened(
++        &reference,
++        &field,
++        &theta,
++        &entrance,
++        &phases,
++        &[0, 0, 1, 1],
++    );
++    let (b, _, br) = opened(
++        &reference,
++        &field,
++        &theta,
++        &entrance,
++        &phases,
++        &[0, 1, 1, 0],
++    );
++    let a = reference.read_source_relation(&a, &ar).unwrap();
++    let b = reference.read_source_relation(&b, &br).unwrap();
++    assert_eq!(a.current, b.current);
++    for phase in 0..2 {
++        assert_eq!(
++            a.moment.phase_counts(0, phase).unwrap(),
++            b.moment.phase_counts(0, phase).unwrap()
++        );
++    }
++    assert_ne!(a.pairs, b.pairs);
++    assert_eq!(a.pairs[0].population, 3);
++    assert!(a.source_opening.iter().flatten().all(Zero::is_zero));
++    assert!(
++        b.source_opening
++            .iter()
++            .flatten()
++            .any(|value| !value.is_zero())
++    );
++    assert_ne!(
++        a.faces.logits, b.faces.logits,
++        "same marginal source, actual pair material changes the native Word"
++    );
++    assert_eq!(b.phases, &phases);
++    assert_eq!(b.faces.faces.len(), 4);
++    assert!(matches!(
++        b.moment.dyad(&field, &b.current, 0, &[Some(1), Some(0)], 0),
++        Err(DyadRefusal::PairOffsets { .. })
++    ));
++}
++
++#[test]
++fn actual_return_preserves_the_producing_counts_and_supplies_all_three_pair_pullbacks() {
++    let (field, theta, entrance, phases) = fixture();
++    let reference = Reference::new(8, u64::MAX);
++    let (mut resident, moment, relation) = opened(
++        &reference,
++        &field,
++        &theta,
++        &entrance,
++        &phases,
++        &[0, 1, 1, 0],
++    );
++    let actual = packet(&field, &entrance, &[1, 0, 1, 0]);
++    let before = resident.state_bits();
++    assert!(
++        reference
++            .compare_source_relation(&mut resident, &relation, &actual)
++            .is_err()
++    );
++    assert_eq!(before, resident.state_bits());
++    return_all(&reference, &mut resident, &relation, &actual);
++    assert_eq!(resident.moment(&moment).unwrap().cells(), 8);
++    assert!(
++        reference
++            .read_source_relation(&resident, &relation)
++            .is_err(),
++        "the actual boundary dropped the kept Word; no replacement face is minted"
++    );
++    let source = reference
++        .source_relation_moment(&resident, &relation)
++        .unwrap();
++    assert_eq!(
++        source.cells(),
++        4,
++        "pending operands remain the actual deciding source"
++    );
++    assert_eq!(source.pair_population(0, 1).unwrap(), 3);
++    let wrong = packet(&field, &entrance, &[0, 0, 1, 0]);
++    assert!(
++        reference
++            .compare_source_relation(&mut resident, &relation, &wrong)
++            .is_err()
++    );
++    let (staged, comparison) = reference
++        .compare_source_relation(&mut resident, &relation, &actual)
++        .unwrap();
++    assert_eq!(comparison.forward.faces().faces.len(), 4);
++    let pair = &comparison
++        .pullback
++        .rings
++        .iter()
++        .find(|ring| ring.ring == 0)
++        .unwrap()
++        .pair[0];
++    assert_eq!(pair.0, 1);
++    assert!(
++        pair.1
++            .iter()
++            .flatten()
++            .flatten()
++            .any(|value| !value.is_zero())
++    );
++    let factor = comparison
++        .deposit
++        .factors()
++        .iter()
++        .find_map(|step| match &step.gradient {
++            FactorGradient::PairPort {
++                ring: 0,
++                offset: 1,
++                outputs,
++                current,
++                earlier,
++            } => Some([outputs, current, earlier]),
++            _ => None,
++        })
++        .expect("the same comparison stages its reached pair factors");
++    for (positive, descent) in pair.1.iter().zip(factor) {
++        assert_eq!(
++            positive
++                .iter()
++                .map(|row| row.iter().map(|x| -x).collect::<Vec<_>>())
++                .collect::<Vec<_>>(),
++            *descent
++        );
++    }
++    reference.deposit(&mut resident, staged).unwrap();
++    assert!(
++        reference
++            .read_source_relation(&resident, &relation)
++            .is_err(),
++        "a consumed pending cannot be reread"
++    );
++}
++
++#[test]
++fn matched_actual_ingress_with_held_publication_has_a_different_later_native_return() {
++    let (field, theta, entrance, phases) = fixture();
++    let reference = Reference::new(8, u64::MAX);
++    let actual = packet(&field, &entrance, &[1, 0, 1, 0]);
++    let mut later = Vec::new();
++    let mut inputs = Vec::new();
++    let mut pair_material = Vec::new();
++    for publish in [true, false] {
++        let (mut resident, moment, relation) = opened(
++            &reference,
++            &field,
++            &theta,
++            &entrance,
++            &phases,
++            &[0, 1, 1, 0],
++        );
++        return_all(&reference, &mut resident, &relation, &actual);
++        let (staged, _) = reference
++            .compare_source_relation(&mut resident, &relation, &actual)
++            .unwrap();
++        if publish {
++            reference.deposit(&mut resident, staged).unwrap();
++        } else {
++            reference
++                .discard(&mut resident, Handle::Staged(staged))
++                .unwrap();
++        }
++        inputs.push((
++            resident.current().clone(),
++            resident.moment(&moment).unwrap().clone(),
++        ));
++        pair_material.push(resident.constitution().pair_port(0, 1).unwrap().clone());
++        let saved =
++            ContinuingState::from_text(&resident.continuing_state(0).unwrap().to_text()).unwrap();
++        let mut cold = reference
++            .mount_continued(&field, &Current::at_rest(&field), theta.clone(), &saved)
++            .unwrap();
++        let cold_moment = cold.moments().next().unwrap();
++        let (cold_relation, _) = reference
++            .prepare_source_relation(&mut cold, cold_moment, &phases)
++            .unwrap();
++        let cold_read = reference
++            .read_source_relation(&cold, &cold_relation)
++            .unwrap();
++        let (next, _) = reference
++            .prepare_source_relation(&mut resident, moment, &phases)
++            .unwrap();
++        let reading = reference.read_source_relation(&resident, &next).unwrap();
++        assert_eq!(
++            reading.faces, cold_read.faces,
++            "admitted cold continuation keeps this source relation"
++        );
++        later.push(reading.faces);
++    }
++    assert_eq!(
++        inputs[0], inputs[1],
++        "the actual source and clock agree; only publication differs"
++    );
++    assert_ne!(
++        pair_material[0], pair_material[1],
++        "actual returned covectors change pair material"
++    );
++    assert_ne!(later[0], later[1]);
++}
++
++#[test]
++fn empty_foreign_short_and_uncertified_release_controls_preserve_the_native_guards() {
++    let (field, theta, entrance, phases) = fixture();
++    let reference = Reference::new(8, u64::MAX);
++    let mut empty = reference
++        .mount_with(&field, &Current::at_rest(&field), theta.clone())
++        .unwrap();
++    let moment = ingest_all(&reference, &mut empty, &packet(&field, &entrance, &[0]));
++    let before = empty.state_bits();
++    assert!(
++        reference
++            .prepare_source_relation(&mut empty, moment, &phases)
++            .is_err()
++    );
++    assert_eq!(before, empty.state_bits());
++    let (mut owner, moment, relation) = opened(
++        &reference,
++        &field,
++        &theta,
++        &entrance,
++        &phases,
++        &[0, 1, 1, 0],
++    );
++    let (mut other, _, _) = opened(
++        &reference,
++        &field,
++        &theta,
++        &entrance,
++        &phases,
++        &[0, 1, 1, 0],
++    );
++    let actual = packet(&field, &entrance, &[1, 0, 1, 0]);
++    let before = other.state_bits();
++    assert!(
++        reference
++            .return_source_relation(&mut other, &relation, &actual)
++            .is_err()
++    );
++    assert_eq!(before, other.state_bits());
++    let before = owner.state_bits();
++    assert!(
++        reference
++            .return_source_relation(&mut owner, &relation, &actual.part(0..3).unwrap())
++            .is_err()
++    );
++    assert_eq!(before, owner.state_bits());
++    assert!(matches!(
++        reference.commit_release(&mut owner, relation.pending(), &entrance, Some(&moment)),
++        Err(HnnError::Unadmitted { .. })
++    ));
++    assert_eq!(before, owner.state_bits());
++}
+--- a/crates/holonics/src/hnn/reference.rs
++++ b/crates/holonics/src/hnn/reference.rs
+@@ -8039,11 +8039,13 @@
+ mod arrived;
+ mod consequence;
+ mod section;
++mod source_relation;
+ mod mutual;
+ 
+ pub use arrived::{ArrivedComparison, ArrivedRatio, ArrivedReading, Successor, Successors};
+ pub use consequence::ConsequenceCorrection;
+ pub use section::SectionAcknowledgement;
++pub use source_relation::{SourcePairPhase, SourcePairReading, SourceRelation, SourceRelationReading};
+ 
+ pub use mutual::{RecordedPairedContact, PairedContact, MutualComparison, MutualDeposition, PairedMaterialRefusal, PairedDisposition, Participant};
+ 
+--- a/docs/atlas/objects.tsv
++++ b/docs/atlas/objects.tsv
+@@ -1273,2 +1273,3 @@
+ hnn.coupled-world-station-return	Holon, contact, receiver, ratio, deposition	O=(native axes,World axes); O_native_next=T O_native; Xi_O_next=F Xi_O+G da_O; db_O=P Xi_O+Q da_O; total=A(J)^Tg; carried=mu_native.J_open+mu_world.Xi_open; E_carried=abs(mu_native).E_J+abs(mu_world).E_Xi; current=total-carried	one actual recorded pressure/free and Robin executor reads INCOMING J/E/O before native advance and issues the full combined opening costate; after blind native/World ACK actual direct R samples alone use the existing ContactCut/normal successor/common publication	fixed quadratic unloaded World and source split-identity/native implicit-defect point scope; future/execution/source/current bindings; full extents and attempted O work; CKD metric absent pending World-feedback bound; no source intake/cold/GPU/whole-library/useful grade	R:holonics::hnn::word::variation::coupled::station; R:holonics::hnn::word::variation::gain::coupled; R:holonics::hnn::physical::PhysicalReceiver::communicate_recorded_coupled_world; T:recorded_world::coupled_station_costate_pairs_world_carry_and_receiving_return_then_later_comparison; T:recorded_world::coupled_station_extent_refusal_keeps_one_completed_blind_future_and_later_comparison; N:2026-10-13_THE_STATION_RETURN_AND_WORLD_TANGENT_SHARE_THE_NATIVE_SECTION.md; T:recorded_world::coupled_station_shared_bits_refusal_releases_only_observer_and_acknowledges_one_passage	source/focused native/fresh Gate PASS pending independent final review/Git; original v1-v5 failures retained; v6/native and same442 Gate-v7 PASS originalscopes; v8 shared-bit control PASS; v9 exact442 actual station3+blind1 plus workspace/lints77docs PASS99780527268ns/2880495616B/events0; new actual LATE shared-bit NoScore drops optional O and preserves one acknowledged future/charged attempts; opening/endclock source admission, no executed opening negative; no blind427/GPU/currentunion/wholelibrary/useful/performance inheritance	uses:hnn.recorded-coupled-world-origin; uses:hnn.native-station-section
+ hnn.actual-section-return	receiver, receipt, deposition, navigator	q[a..n] -> native ingest acknowledges k; a_next=a+k; compare same q iff a_next=n; close actual carry-out through existing aeon owner	one deciding Word receives its actual multi-coordinate boundary return; partial ingress never teaches, replays its prefix or supplies unentered source motion; completed comparison uses contemporary native return/publication	native DrivenEntrance chart on producing field/source incidence; exact admitted aperture; pending cold save refused, complete passive live/cold parity; scalar release unchanged; same-Word correlated joint generation and located span/device consumer owed	R:holonics::hnn::reference::Reference::return_section; R:holonics::hnn::reference::SectionAcknowledgement; T:joint_section_return; N:2026-10-14_THE_ACTUAL_RETURNED_SECTION_ACKNOWLEDGES_ITS_PREFIX_BEFORE_COMPARISON.md	bounded host source native-v6 six controls plus three scalar controls PASS; same frozen Gate workspace/all-targets/lints/77 doctests PASS; no correlated joint generation/device/located span grade; aperture16/rank4 refused and exterior partition corrected, no raised limit	uses:hnn.release-commit; uses:hnn.release-consequence-correction
++hnn.source-relation-consumer	navigator, pair contact, receiver, deposition	Cδ[c,x,y] -> Lδ(x,y)=Σr e_r a_r(x)b_r(y); native PendingRatio -> same Word -> acknowledged actual section -> native ratio/pullback/deposit	an occupied ordinary source relation uses its own oriented phase counts and native Word; only its completely entered actual section supplies comparison, all three pair-factor covectors and producer-bound deposition	resident-issued moment/pending binding; native source capacity and driven-chart ingress; passive multi-phase read only; no joint-generation or bilinear dyad certificate	R:holonics::hnn::reference::Reference::prepare_source_relation; R:holonics::hnn::reference::Reference::read_source_relation; R:holonics::hnn::reference::Reference::source_relation_moment; R:holonics::hnn::reference::Reference::return_source_relation; R:holonics::hnn::reference::Reference::compare_source_relation; R:holonics::hnn::moment::PairPort::apply_table; R:holonics::hnn::reference::compose_return	source-inspected	uses:hnn.encoder-moment-contract

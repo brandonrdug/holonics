@@ -17,6 +17,17 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October13 Pacific native source relation.** Resident-issued Moment/Pending now exposes its
+original oriented source counts through existing pair contraction/opening and its own Word.
+Whole actual section return precedes native ratio/adjoint/guarded deposition; matched actual
+input/clock separates later pair material/Faces and COMPLETE passive cold parity. NativeV3
+four controls pass; FAILED GateV3 docs77 plus GateV4 check/lints are an unchanged-source
+partition, not a clean fullV3 claim. Two owned files/two Reference exports preserve accepted
+station/precision/section prerequisites. Unowned Athena example is compiler-only and excluded.
+No correlated/joint generation/commit/located/bilinear/semantic/useful/GPU/performance/current-
+union grade. See [the record](research/records/2026-10-14_THE_SOURCE_RELATION_RETURNS_THROUGH_ITS_OWN_NATIVE_WORD.md).
+
+
 **October13 Pacific issued receiving precision price.** Immutable ComparisonCore now binds
 actual producing Faces/rawlogits/treeoffset/fibre, full request/material/phases/targets/branch/
 stations and full ratio/covector before native successor. Original400 source/six overrides and

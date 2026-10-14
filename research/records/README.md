@@ -636,3 +636,5 @@ This page grows by useful connections rather than by reproducing the entire file
 - [Coupled native/World station return](receipts/2026-10-14-coupled-world-station-return/README.md): independently accepted exact twelve-path station-v9 O costate/direct-R/later-comparison and optional shared-bit NoScore scope; original442/51payloads,3station+1blind/Gate77, older CUDA compile-only dependencies excluded and all failures retained.
 
 - [Receiving precision consumes its immutable issued face](2026-10-14_THE_RECEIVING_PRECISION_PRICE_CONSUMES_ITS_IMMUTABLE_ISSUED_FACE.md): accepted bounded read-only raw-face/request/phase/ratio provenance; V5 native5 plus identical Gate-onlyV6, aggregate timeout preserved; nonzero actual candidate certificate/map carry and adaptive publication remain separate.
+
+- [The source relation returns through its own native Word](2026-10-14_THE_SOURCE_RELATION_RETURNS_THROUGH_ITS_OWN_NATIVE_WORD.md): accepted bounded ordinary Pending/oriented pair/actual-section/adjoint/deposition and complete passive cold evidence, explicit compiler dependencies, source-proven Gate partition; semantic/joint-generation/device/current-union claims excluded.

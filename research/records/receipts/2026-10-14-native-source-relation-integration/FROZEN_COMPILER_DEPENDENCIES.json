@@ -1,0 +1,111 @@
+{
+  "prerequisite_commits": {
+    "station": "5123504731e674ac0f7b08be16546eaf850ad177",
+    "precision": "88df2be88e2733d9b2cf0414560b4b2db11b71c5",
+    "section": "6ddcb3bdf7032ef65bcccbddd2fdcfea2e75af0d"
+  },
+  "dependencies": [
+    {
+      "path": "crates/holonics/examples/athena_project.rs",
+      "sha256": "2028ef2838344988dadba8aea5ef107b0ab36e7772323533d4cc47b96ad28eaf",
+      "scope": "compiler-only unowned example EXCLUDED from canonical integration/runtime/product grade"
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution.rs",
+      "sha256": "69f4a4b5ad364d0e9088dd8206b5fd16fb62bbe966a04a9a7286000ced128d65",
+      "scope": "exact existing accepted station/precision/section/native source prerequisite; no repeated or broader owner runtime grade"
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution/coarsening.rs",
+      "sha256": "c9520ed141a1eeddf87056b151c0ad2903b5bc6a1921451cd8778c9d100658a8",
+      "scope": "exact existing accepted station/precision/section/native source prerequisite; no repeated or broader owner runtime grade"
+    },
+    {
+      "path": "crates/holonics/src/hnn/physical/action.rs",
+      "sha256": "79c69895a5cdf969bcb8d7cb930032fc7c5518d5fdbd14ea06cb8eeec8b21ad9",
+      "scope": "exact existing accepted station/precision/section/native source prerequisite; no repeated or broader owner runtime grade"
+    },
+    {
+      "path": "crates/holonics/src/hnn/physical/action/recorded.rs",
+      "sha256": "80f45c258124d01b2a76c834db776e5e6417e505ee36dd25994e86ff3e9a23b0",
+      "scope": "exact existing accepted station/precision/section/native source prerequisite; no repeated or broader owner runtime grade"
+    },
+    {
+      "path": "crates/holonics/src/hnn/physical/action/recorded/coupled.rs",
+      "sha256": "7700b05e494308668d91dc652df82ca1e169ba50df026ac9064952b659025cdf",
+      "scope": "exact existing accepted station/precision/section/native source prerequisite; no repeated or broader owner runtime grade"
+    },
+    {
+      "path": "crates/holonics/src/hnn/port.rs",
+      "sha256": "ff5ce046f380fbbd0220054db1315a0526d15b308a5d5835ef9aca0ab890daea",
+      "scope": "exact existing accepted station/precision/section/native source prerequisite; no repeated or broader owner runtime grade"
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/interaction.rs",
+      "sha256": "0f470d895955127a7d84cdfec137e3b482494a0749cf22eeb7c836103d9c2998",
+      "scope": "exact existing accepted station/precision/section/native source prerequisite; no repeated or broader owner runtime grade"
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/section.rs",
+      "sha256": "baedc3d6af24cf1130e4e430edfeacc7c4b318339fadd0f44e6f7c498a0eb221",
+      "scope": "exact existing accepted station/precision/section/native source prerequisite; no repeated or broader owner runtime grade"
+    },
+    {
+      "path": "crates/holonics/src/hnn/word/variation.rs",
+      "sha256": "e448f0bb60f1f885424fcae6dd1d0cd8d8a5d4476f74289378e1f083f8a3ce4b",
+      "scope": "exact existing accepted station/precision/section/native source prerequisite; no repeated or broader owner runtime grade"
+    },
+    {
+      "path": "crates/holonics/src/hnn/word/variation/coupled.rs",
+      "sha256": "0f2059164845c1034fecd61ecd9ec88102536202aeb8b89374b42cf476104736",
+      "scope": "exact existing accepted station/precision/section/native source prerequisite; no repeated or broader owner runtime grade"
+    },
+    {
+      "path": "crates/holonics/src/hnn/word/variation/coupled/station.rs",
+      "sha256": "3d8a2718de40f5d009236dfbc3d03ae8f28438d4c53221bee87ae669b585867a",
+      "scope": "exact existing accepted station/precision/section/native source prerequisite; no repeated or broader owner runtime grade"
+    },
+    {
+      "path": "crates/holonics/src/hnn/word/variation/gain.rs",
+      "sha256": "e78a78f619febc7545a317a9277e7fca7246f3978170a131e39c47540a3e3978",
+      "scope": "exact existing accepted station/precision/section/native source prerequisite; no repeated or broader owner runtime grade"
+    },
+    {
+      "path": "crates/holonics/src/hnn/word/variation/gain/cohort.rs",
+      "sha256": "4e02dd4cc3b3907db5dc3ea82583567fa464787ffbd57e7b937cffdbadcc1383",
+      "scope": "exact existing accepted station/precision/section/native source prerequisite; no repeated or broader owner runtime grade"
+    },
+    {
+      "path": "crates/holonics/src/hnn/word/variation/gain/coupled.rs",
+      "sha256": "89dd5bef4fd7350041e0a1a3ac6d93dcf9506244fe3b999a21f3d470f7b3a13d",
+      "scope": "exact existing accepted station/precision/section/native source prerequisite; no repeated or broader owner runtime grade"
+    },
+    {
+      "path": "crates/holonics/src/hnn/word/variation/gain/section.rs",
+      "sha256": "57e00209c193030f749bc6f064576b91ba52d34b6565402df61aaef178373711",
+      "scope": "exact existing accepted station/precision/section/native source prerequisite; no repeated or broader owner runtime grade"
+    },
+    {
+      "path": "crates/holonics/src/receiver/reception/comparison.rs",
+      "sha256": "f76522e2dc4a11a262e9224a622ea0fc633726a9fa99163ec8ec4c2bffd3b597",
+      "scope": "exact existing accepted station/precision/section/native source prerequisite; no repeated or broader owner runtime grade"
+    },
+    {
+      "path": "crates/holonics/tests/joint_section_return.rs",
+      "sha256": "bff819a346e0e886f33cfa4cec686d05fd3337722b30301810e3108f9bb62947",
+      "scope": "exact existing accepted station/precision/section/native source prerequisite; no repeated or broader owner runtime grade"
+    },
+    {
+      "path": "crates/holonics/tests/priced_receiving_precision.rs",
+      "sha256": "60ce2c8710b7b790188cbe03a4e8d7c5a5a90a9059c49eb1217e8dd346b3d9c5",
+      "scope": "exact existing accepted station/precision/section/native source prerequisite; no repeated or broader owner runtime grade"
+    },
+    {
+      "path": "crates/holonics/tests/recorded_world.rs",
+      "sha256": "47cf18e36371eeb2593a2cffc771797de72e5888a46abba6d67f668811f27fa8",
+      "scope": "exact existing accepted station/precision/section/native source prerequisite; no repeated or broader owner runtime grade"
+    }
+  ],
+  "shared_reference": "parent Reference plus EXACT2 module/export lines equals original4951bbc hash; accepted section and precision guard retained",
+  "unowned_example_not_integrated": true
+}

@@ -1,0 +1,45 @@
+{
+  "base": "5d31bf2100eb6810e8d0345f6ffb7f8cd30885d9",
+  "source_manifest_sha256": "46a634faf743897fea1a0b387c13be2186304bd616953b58a2d1cc9febbfd92c",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "check",
+        "--offline",
+        "--workspace",
+        "--all-targets"
+      ],
+      "exit": 0,
+      "elapsed_ns": 22010869766
+    },
+    {
+      "command": [
+        "cargo",
+        "clippy",
+        "--offline",
+        "-p",
+        "holonics",
+        "--all-targets",
+        "--",
+        "-D",
+        "clippy::disallowed_types",
+        "-D",
+        "clippy::disallowed_methods",
+        "-D",
+        "clippy::float_arithmetic"
+      ],
+      "exit": 0,
+      "elapsed_ns": 30559079942
+    }
+  ],
+  "wall_ns": 52636298516,
+  "peak_child_resident_KiB": 1823184,
+  "source_unchanged": true,
+  "inputs_unchanged": true,
+  "log_sha256": "018bee6edc25f1ceb83625c20d1d36ab7959daa842729bf0129d3ee34538ce6e",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+  "fixed_deadline_seconds": 180
+}

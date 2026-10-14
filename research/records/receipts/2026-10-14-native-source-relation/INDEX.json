@@ -1,0 +1,54 @@
+{
+  "status": "independent read-only ACCEPTED for bounded source/finite evidence scope; canonical seal pending",
+  "base": "5d31bf2100eb6810e8d0345f6ffb7f8cd30885d9",
+  "owned_paths": [
+    "crates/holonics/src/hnn/reference/source_relation.rs",
+    "crates/holonics/tests/source_relation.rs"
+  ],
+  "owned_sha256": {
+    "crates/holonics/src/hnn/reference/source_relation.rs": "b5513d427b5fc240410be0bd8d61aa2d2435b8c0b9061e6bc65ee50b9ac7149c",
+    "crates/holonics/tests/source_relation.rs": "9d7f4f0d6935bc08dd8ba842a8a9a4c96091eb5806a36cfc4c2f53682eb73fb6"
+  },
+  "shared_seam": "reference.rs: mod source_relation + public export; no other hunks owned",
+  "atlas": "objects.tsv: exactly hnn.source-relation-consumer row",
+  "final_native": "native-v3",
+  "final_source_manifest_sha256": "f292226f70d8dffd1b322e09f65a43d43fd19568a9ab65680ccb7cff8a119170",
+  "controls": [
+    "same marginal counts, different oriented pairs, different native injection/Word reading",
+    "complete actual return, original pending counts, all three native pair factor pullbacks and staged descent",
+    "same actual input and clock, held publication, different later pair material/native reading, cold continuation equality",
+    "empty pair/foreign resident/short return/scalar joint-release refusal without motion"
+  ],
+  "preserved_failures": {
+    "native-v1": "test ConstitutionRead import missing; native library compiled",
+    "native-v2": "fixture R=0 and attempted kept-face reread after actual boundary; native guards preserved",
+    "gate-v3": "frozen archive omitted two compile-time fixture inputs;77docPASS, check/lint refused; gate-v4 adds only those files"
+  },
+  "scope": "ordinary resident-issued source/pending binding; complete native driven-chart actual returns; passive multi-phase native faces; existing same-Word compare/adjoint/deposition; no joint generation, located-return, bilinear dyad, semantic-usefulness, performance, GPU or other owner acceptance",
+  "same_native_gate": "all native-v3 inputs identical in gate-v3, only consumed notebook Rust and tools/gate.sh added",
+  "measured_to_projected_native_wall": "26656858301/40872091674",
+  "required_gate": {
+    "check_lints": "gate-v4",
+    "doctests": "gate-v3 unchanged library source association:77PASS",
+    "corrected_freeze_inputs_only": [
+      "accelerators/cuda-smoke/mount_smoke_kernel.ptx",
+      "research/records/receipts/source-observer-20261007/affine-witness.tsv"
+    ],
+    "gate_manifest_sha256": "46a634faf743897fea1a0b387c13be2186304bd616953b58a2d1cc9febbfd92c",
+    "partition_scope": "Gate-v3 overall FAILED;77doctests PASS. Gate-v4 check/lints PASS with only2 extra fixture files. Valid unchanged-source partitioned Gate, not a fresh full clean Gate execution."
+  },
+  "owned_patch_sha256": "0a2dedcb7d5521e157508d61d46c540e4725261026b8af5ab991cac63f92bb95",
+  "required_dependency": "section owner return_section/SectionAcknowledgement plus acknowledged ReturnedTarget comparison seam, exact live source in native-v3/SOURCE.json; source_relation patch owns only two additional reference export lines",
+  "gate_v4_wall_to_largest_prior_same_gate": "52636298516/96144973689",
+  "dependency_association": "DEPENDENCY_ASSOCIATION.json: all changed/new inputs versus5d31, unowned acceptance excluded and independently associated",
+  "custody": "CUSTODY.json: immutable source/private target and retained named binary digest",
+  "independent_acceptance": {
+    "reviewer": "task01a1311e-9ea0-718a-8a19-b0225af4c015",
+    "scope": "only2 source-relation files,2Reference module/export lines and1atlas row; passive original producing Word/oriented source counts, complete actual return/native adjoint/deposition and cold parity",
+    "unowned_library_association": "reviewer verified all unowned native library files against accepted station/precision/section freezes; shared Reference reconstructed exactly from accepted section +accepted precision ComparisonCore +2relation exports",
+    "compiler_example": "athena_project.rs compiler snapshot only, outside runtime/product acceptance",
+    "gate": "native4PASS; partitioned Gate-v3 FAILED with77docs PASS plus Gate-v4 check/lintPASS; unchanged-source association, not fresh clean fullGate",
+    "excluded": "joint generation/commit, located return/bilinear dyad, semantic/useful, GPU/performance/full-library/current-union",
+    "native_reference_sha256": "4951bbc96624bd5326c8355bb78a61e4707492d750f04ba0812352cf7ea71d3e"
+  }
+}

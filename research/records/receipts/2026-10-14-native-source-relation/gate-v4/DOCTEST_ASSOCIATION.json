@@ -1,0 +1,9 @@
+{
+  "same_native_source": true,
+  "added_only": [
+    "accelerators/cuda-smoke/mount_smoke_kernel.ptx",
+    "research/records/receipts/source-observer-20261007/affine-witness.tsv"
+  ],
+  "passed_gate_v3_doctests": 77,
+  "prior_log_sha256": "9ddad8e4b770f9f8b41c3fd38830806fba6235463716f3401821577e57a9594a"
+}

@@ -1,0 +1,29 @@
+{
+  "base": "5d31bf2100eb6810e8d0345f6ffb7f8cd30885d9",
+  "source": "frozen-source",
+  "target": "isolated-owned-target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "source_manifest_sha256": "f341553d15f76a9034c349ab41bc108a427a4469204b095ccb8e2405538a8a32",
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "projection": "Gate1 on exact same378 native-v3 source inputs plus consumed notebook example Rust and tools/gate.sh. Reuse our own terminal target. Prior same Gate largest96,144,973,689ns, latest joint-section gate-v6 measured82,467,295,823ns/1,831,848KiB. Current bounded new source_relation public owner/test seam planned up to3minutes; fixed180s before launch, CPU2/8GiB beside independent precision8GiB, no GPU execution. Test deadline remains60s; this separate Gate workload has workspace-alltargets, guard lints and all77doctests. Never raise failed deadline.",
+  "commands": [
+    [
+      "bash",
+      "tools/gate.sh"
+    ]
+  ],
+  "input_binding": {
+    "crates/holonics/src/hnn/reference.rs": "4951bbc96624bd5326c8355bb78a61e4707492d750f04ba0812352cf7ea71d3e",
+    "crates/holonics/src/hnn/reference/section.rs": "baedc3d6af24cf1130e4e430edfeacc7c4b318339fadd0f44e6f7c498a0eb221",
+    "crates/holonics/src/hnn/reference/source_relation.rs": "b5513d427b5fc240410be0bd8d61aa2d2435b8c0b9061e6bc65ee50b9ac7149c",
+    "crates/holonics/tests/source_relation.rs": "9d7f4f0d6935bc08dd8ba842a8a9a4c96091eb5806a36cfc4c2f53682eb73fb6"
+  }
+}

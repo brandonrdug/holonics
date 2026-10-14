@@ -1,0 +1,37 @@
+{
+  "base": "5d31bf2100eb6810e8d0345f6ffb7f8cd30885d9",
+  "source": "frozen-source",
+  "target": "isolated-owned-target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 60,
+  "source_manifest_sha256": "f292226f70d8dffd1b322e09f65a43d43fd19568a9ab65680ccb7cff8a119170",
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "projection": "Comparable same-core native section cold targeted build maximum 40,872,091,674 ns, native-v1/RESULT.json. Current source relation adds four bounded tests with same two-ring/aperture4 field, pair rank4 and source spans4+4. Fixed60s deadline, two CPU threads, 8GiB; no performance or GPU claim. Peak comparable 1,637,684 KiB in native-v6. Private target and correctness lock; only scoped core test binary. V1 library compiled; test lacked ConstitutionRead trait import (31,294,254,270 ns), preserved failure. V2 fixes only test import, reuses our own target after terminal completion; same60s and8GiB. V2 compiled/failed1,119,968,382ns: probe R was0 so no source covector; actual boundary correctly dropped kept Word. V3 declares nonzero coordinate probe, retains stale-kept refusal and independently reads original counts. Same deadline/reservation. Launch after native coupled-v9 terminal/released; precision8GiB remains independent.",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "source_relation",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ],
+  "input_binding": {
+    "crates/holonics/src/hnn/reference.rs": "4951bbc96624bd5326c8355bb78a61e4707492d750f04ba0812352cf7ea71d3e",
+    "crates/holonics/src/hnn/reference/section.rs": "baedc3d6af24cf1130e4e430edfeacc7c4b318339fadd0f44e6f7c498a0eb221",
+    "crates/holonics/src/hnn/reference/source_relation.rs": "b5513d427b5fc240410be0bd8d61aa2d2435b8c0b9061e6bc65ee50b9ac7149c",
+    "crates/holonics/tests/source_relation.rs": "9d7f4f0d6935bc08dd8ba842a8a9a4c96091eb5806a36cfc4c2f53682eb73fb6"
+  }
+}

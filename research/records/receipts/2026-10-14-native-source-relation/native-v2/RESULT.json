@@ -1,0 +1,31 @@
+{
+  "base": "5d31bf2100eb6810e8d0345f6ffb7f8cd30885d9",
+  "source_manifest_sha256": "5c7ab69f17a31ba82462e037e70d0b5335be7724d9a725f0abb45624c25e18b2",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "source_relation",
+        "--",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 101,
+      "elapsed_ns": 1119968382
+    }
+  ],
+  "wall_ns": 1182554669,
+  "peak_child_resident_KiB": 287740,
+  "source_unchanged": true,
+  "inputs_unchanged": true,
+  "log_sha256": "4b3fe722141042e6ef34cb7a4590e85ee2d86caf3dc5c105e3d870600a161ce5",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+  "fixed_deadline_seconds": 60
+}

@@ -1,0 +1,37 @@
+{
+  "base": "5d31bf2100eb6810e8d0345f6ffb7f8cd30885d9",
+  "source": "frozen-source",
+  "target": "isolated-owned-target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 60,
+  "source_manifest_sha256": "5c7ab69f17a31ba82462e037e70d0b5335be7724d9a725f0abb45624c25e18b2",
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "projection": "Comparable same-core native section cold targeted build maximum 40,872,091,674 ns, native-v1/RESULT.json. Current source relation adds four bounded tests with same two-ring/aperture4 field, pair rank4 and source spans4+4. Fixed60s deadline, two CPU threads, 8GiB; no performance or GPU claim. Peak comparable 1,637,684 KiB in native-v6. Private target and correctness lock; only scoped core test binary. V1 library compiled; test lacked ConstitutionRead trait import (31,294,254,270 ns), preserved failure. V2 fixes only test import, reuses our own target after terminal completion; same60s and8GiB.",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "source_relation",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ],
+  "input_binding": {
+    "crates/holonics/src/hnn/reference.rs": "4951bbc96624bd5326c8355bb78a61e4707492d750f04ba0812352cf7ea71d3e",
+    "crates/holonics/src/hnn/reference/section.rs": "baedc3d6af24cf1130e4e430edfeacc7c4b318339fadd0f44e6f7c498a0eb221",
+    "crates/holonics/src/hnn/reference/source_relation.rs": "edec5a31e7c5eeb78a320bf81511e0cd05ed9663ae8aa854638e33e8dae7af19",
+    "crates/holonics/tests/source_relation.rs": "22cca8d77452a1aa6e23371751049e9ca6682da5eee6542b913a092d8f579514"
+  }
+}

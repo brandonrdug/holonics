@@ -8039,11 +8039,13 @@ pub use interaction::{ForgottenReceivingResponse, ForgottenRecordedSource};
 mod arrived;
 mod consequence;
 mod section;
+mod source_relation;
 mod mutual;
 
 pub use arrived::{ArrivedComparison, ArrivedRatio, ArrivedReading, Successor, Successors};
 pub use consequence::ConsequenceCorrection;
 pub use section::SectionAcknowledgement;
+pub use source_relation::{SourcePairPhase, SourcePairReading, SourceRelation, SourceRelationReading};
 
 pub use mutual::{RecordedPairedContact, PairedContact, MutualComparison, MutualDeposition, PairedMaterialRefusal, PairedDisposition, Participant};
 

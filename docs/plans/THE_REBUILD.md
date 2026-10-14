@@ -243,6 +243,14 @@ preserves actual-section guards. Every nonzero endpoint still requires its SAME 
 candidate certificate and map-specific codec/carry owner; neither a lower price nor old
 positive pairing grants adaptive publication or changes the Gram lattice.
 
+The bounded native source relation now binds original Moment/Pending source counts, exact
+oriented pair contraction and a whole actual returned section to its own native Word/ratio/
+adjoint/guarded deposition. [The source association](../../research/records/receipts/2026-10-14-native-source-relation-integration/README.md)
+names station/precision/section prerequisites and compiler-only Athena example; native4PASS
+and source-proven FAILED GateV3docs77/GateV4check+lints retain actual scopes. Same-Word
+correlated generation/jointcertificate/jointcommit and semantic production remain missing
+consumers; scalar release guard stays exactly1region. Active implementation is protected.
+
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,
 release and persistence progress. They are coordination points, with no completion-time promise.

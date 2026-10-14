@@ -1,0 +1,16 @@
+{
+  "source": ".local/athena-source-relation/native-v3/source",
+  "target": ".local/athena-source-relation/native-v1/target",
+  "native_manifest": ".local/athena-source-relation/native-v3/SOURCE.json",
+  "retained_binary_bindings": [
+    {
+      "path": ".local/athena-source-relation/native-v1/target/debug/deps/source_relation-a31f2759a9d339bb",
+      "sha256": "433e564a14bc452f209936b9d1c2abf5ece52baf93f58209c8f1fd1bf9656e0c",
+      "bytes": 28542448,
+      "modified_ns": 1791959386752052508,
+      "before_native_result": true,
+      "named_in_native_run_log": true
+    }
+  ],
+  "binding_scope": "Retained tested-name binary captured after terminal gates; this is not a separately recorded launch-time cryptographic attestation. Both Gate stages compiled/check-only and did not rerun or replace the source_relation test executable."
+}
