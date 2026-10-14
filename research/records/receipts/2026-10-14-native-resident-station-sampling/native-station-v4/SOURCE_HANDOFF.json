@@ -1,0 +1,31 @@
+{
+  "base": "23137276d08ec1af4862371605e41c72a11591bd",
+  "source_count": 420,
+  "owned_paths": {
+    "crates/holonics/src/hnn/word/realization.rs": "7b09c3035d5aecb6044cd57d5236923f61be91962706820cd24b189aa707d45a",
+    "crates/holonics/src/hnn/word/recording.rs": "d309b80102775f9a3f19c5f7a90413e04eaa2ba3b6b886b165ed54037457afeb",
+    "crates/holonics/src/hnn/word/variation.rs": "e26f9636cb562372b8bb2024011722fb0730ea6e10c00c3be98a9e529e4b13f3",
+    "crates/holonics/src/hnn/word/variation/integral.rs": "e65e98e2dd2a1ea7d25e9d0aaa2a7d65eac3f94f59491ac40b62b23f9f8bbd69",
+    "crates/holonics/src/hnn/word/variation/integral/tests.rs": "07b551ecb597a3255bb1c218c9d4ce18957cec2024da066090fc8879bad93c02",
+    "crates/holonics/src/hnn/word/variation/gain.rs": "dae98f5ac38f3fe0c37f943bfc687de581c8d7b161b32a144a1f5e9b7294184e",
+    "crates/holonics/src/hnn/word/variation/region.rs": "1f1dc54d26f24a2f1a3f19063bb06616380bed862e943b7eb49b7698cda05deb",
+    "crates/holonics/src/hnn/word/variation/gain/section.rs": "b4ae2aa0cc0cb6ad8f42ac8911ff85ee8ecaee0dd1c2ed74081d5b4038ac60eb"
+  },
+  "CONFIG_sha256": "5359e47865ca5e93d571cdb54c69bea5a3ec9cbc6ef4990865d448984dfe7ade",
+  "RESULT_sha256": "239f90bdf5f9c1984cac2e6bece55c88e473009c6d4894934189362feb35a417",
+  "log_sha256": "bda544d6239decd206ffe8fe1428af853853a35cf71f92f15342d38f60c10275",
+  "run_sha256": "d02cb006f7deac1fcda1ecec677042bec938103a8526083cceacf0a88fab3050",
+  "scope": "four actually executed native station controls + fresh workspace/alltargets/guardlints/77docs; explicit host reference realization; source420 over231+native8",
+  "grades_excluded": [
+    "actualGPUstation",
+    "coupledWorldfuture",
+    "nativephysicalbatch/cohort",
+    "wholelibrary",
+    "performance/defaultadoption",
+    "usefuloutput",
+    "activeJcold",
+    "#62/strongfinite-ray"
+  ],
+  "previous": "station-v1 preparation-only,station-v2 compiler-only failed,station-v3 own three-control PASS retained",
+  "live_excluded": "committed/later GPU family/reuse files, independently owned World tangent and parent declaration, sealed causal integration-test source"
+}

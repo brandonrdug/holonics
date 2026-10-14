@@ -98,10 +98,34 @@ pub(crate) struct Recording {
     pub(crate) ticks: Vec<RecordedTick>,
     /// A resident section returns the circulation's count and fold, not a fabricated history.
     pub(crate) section: Option<super::realization::SectionCirculation>,
+    /// The actual BEFORE-execution input declaration of this one aggregate Word.
+    /// It is transient comparison binding, absent from RecordingCarry/Resident retention.
+    pub(crate) section_input: Option<super::realization::SectionDrive>,
     /// Set when a recorded tick failed after the Word began to change (Codex's review, c2742a32): the
     /// Word's clock may then claim a hop the ring did not complete, so receiving, the carry and the
     /// release refuse.
     pub(crate) broken: bool,
+}
+
+/// Actual completed input binding, with individual tick receipts only where they exist.
+/// A section binds its declared supplied extent or free relation and actual circulation fold;
+/// it does not fabricate prior absorbed/reflected waves for an observer or reverse sweep.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum RecordedInputBinding {
+    Ticks(Vec<RecordedTick>),
+    Section { input: super::realization::SectionDrive,
+        circulation: super::realization::SectionCirculation },
+}
+impl RecordedInputBinding {
+    pub(crate) fn of(recording:&Recording) -> Result<Self,HnnError> {
+        match (&recording.section,&recording.section_input) {
+            (None,None)=>Ok(Self::Ticks(recording.ticks.clone())),
+            (Some(circulation),Some(input)) if recording.ticks.is_empty()
+                && input.kind()==recording.kind && circulation.kind==recording.kind =>
+                Ok(Self::Section { input:input.clone(),circulation:circulation.clone() }),
+            _=>Err(HnnError::Unadmitted {reason:"a recorded input binds either actual tick receipts or its declared aggregate section"}),
+        }
+    }
 }
 
 /// The admitted exterior relation for this Word. A matched termination is a physical
@@ -306,6 +330,15 @@ fn completed(recording: Option<&Recording>, passage: usize, balances: usize, end
         || recording.section.as_ref().is_some_and(|s| !recording.ticks.is_empty()
             || !s.closes() || s.kind != recording.kind || s.last.ring != recording.ring
             || s.last.coordinate != recording.coordinate)
+        || match (&recording.section,&recording.section_input) {
+            (None,None)=>false,
+            (Some(section),Some(input))=>input.kind()!=section.kind || match input {
+                super::realization::SectionDrive::Supplied(xs)=>xs.len()!=count
+                    || xs.last()!=Some(&section.last.incident),
+                super::realization::SectionDrive::FreeTermination=>!section.last.incident.is_zero(),
+            },
+            _=>true,
+        }
     {
         return Err(HnnError::Unadmitted {
             reason: "a recorded Word whose tick failed partway publishes no carry, receipt or release",
@@ -422,6 +455,7 @@ impl<'c> Word<'c> {
             staged: None,
             ticks: Vec::new(),
             section: None,
+            section_input: None,
             broken: false,
         });
         Ok(())

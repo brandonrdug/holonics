@@ -164,6 +164,14 @@ a sustained performance or overlap result. Actual native independent-packet
 publication/atomic batch ACK and device station/World remain consuming joins;
 current later edits are excluded from the [final65-payload packet](../../research/records/receipts/2026-10-14-native-resident-physical-reuse-family/README.md).
 
+The corrected declared native/CUDA station component is now independently accepted
+on13 frozen Rust overrides/422 inputs: incoming J/E timing and actual O samples,
+final sample/crossing join, comparison-free zero-write refusals and native ACK.
+Two affected GPU and two native controls plus fresh Gates/77docs pass; older
+receipts retain their own source. CoupledWorld, actual GPU observer-refusal and
+native batch/cohort ACK remain separate consuming joins; active later source is
+excluded from the [station seal](../../research/records/receipts/2026-10-14-native-resident-station-final/README.md).
+
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,
 release and persistence progress. They are coordination points, with no completion-time promise.

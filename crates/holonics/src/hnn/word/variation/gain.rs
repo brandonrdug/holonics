@@ -16,6 +16,9 @@ use crate::hnn::receiving::{ReceivingCarrier, ReceivingPhases};
 use crate::holon::deposition::{schur_norms, spectral_norm};
 use std::cell::Cell;
 
+mod section;
+pub use section::{StationSectionPlan, StationSectionSamples, StationIncomingColumns};
+
 /// The transient matrix's predeclared extent and exact-bit budget. Native CPU/wall
 /// and all temporary workspace remain the sole queue's independently measured budget.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -83,7 +86,7 @@ pub struct HeldRun {
     opened_radius: Vec<Vec<Rat>>,
     /// Transient input binding of this one producing Word, released with the comparison. This is
     /// never retained by HeldContactVariation or replayed as a source/history carrier.
-    recorded_input: Option<Vec<RecordedTick>>,
+    recorded_input: Option<super::super::recording::RecordedInputBinding>,
 }
 
 /// A completed native passage with its admitted current differential, independently of whether
@@ -134,11 +137,8 @@ impl HeldRun {
             && &self.producing == theta
             && self.response.opened_at == word.opened_at()
             && self.opened == opened
-            && self.recorded_input.as_deref()
-                == word
-                    .recording
-                    .as_ref()
-                    .map(|recording| recording.ticks.as_slice())
+            && word.recording.as_ref().map(super::super::recording::RecordedInputBinding::of)
+                .transpose().is_ok_and(|input|input==self.recorded_input)
     }
 }
 
@@ -230,8 +230,18 @@ fn station_radius_read(
     current: &Current,
     packed: &super::integral::IntegralEndChange,
 ) -> Result<Vec<Rat>, HnnError> {
-    let mut radius = packed.shape.clone();
-    for (slot, value) in super::rebase::values_mut(&mut radius).zip(packed.decoded_radius()) {
+    station_radius_values_read(field,operands,ring,map,current,&packed.shape,&packed.decoded_radius())
+}
+
+fn station_radius_values_read(
+    field:&Field, operands:&Operands, ring:usize, map:&ExactRatMatrix, current:&Current,
+    shape:&EndChange, error:&[Rat],
+) -> Result<Vec<Rat>,HnnError> {
+    if values(shape).count()!=error.len() {
+        return refuse("a station radius reads every actual state coordinate");
+    }
+    let mut radius = shape.clone();
+    for (slot, value) in super::rebase::values_mut(&mut radius).zip(error.iter().cloned()) {
         *slot = value;
     }
     let weights = operands.weights(ring);
@@ -610,7 +620,10 @@ impl HeldContactVariation {
         realization: &mut dyn super::ConditionalColumnRealization,
     ) -> Result<CompletedStationPassage, HnnError> {
         if realization.realizes_physical_sections() {
-            return refuse("this resident physical section declares blind J/E; station response sections are not yet admitted");
+            if !realization.realizes_station_sections() {
+                return refuse("this physical realization declares its actual station-section capability before motion");
+            }
+            return self.run_recorded_physical_station_response(word,opened,phases,budget,input,realization);
         }
         let end = input.map(|(wave, from)| {
             let end = from.checked_add(phases.junction_steps()).ok_or(HnnError::CountOverflow)?;
@@ -632,6 +645,31 @@ impl HeldContactVariation {
             }
             Ok(())
         }, Some(realization))
+    }
+
+    fn run_recorded_physical_station_response(&self,word:&mut Word<'_>,opened:&[EndChange],
+        phases:&ReceivingPhases,budget:StationResponseBudget,
+        input:Option<(&crate::hnn::wave::MatchedWave,usize)>,realization:&mut dyn ConditionalColumnRealization)
+        ->Result<CompletedStationPassage,HnnError> {
+        let steps=phases.junction_steps();
+        let mut packet=self.recorded_physical_packet(word,steps,phases,opened,input)?;
+        let rides=super::super::continuation::Rides::of(word)?;
+        let execution=packet.execution_witness();
+        let opened_radius=self.opened_packed(word)?.iter().map(integral::IntegralEndChange::decoded_radius).collect();
+        let (plan,observer_error)=StationSectionPlan::prepare(self,word,opened,phases,budget,&packet)?;
+        packet.declare_station_plan(plan)?;
+        let (next,samples)=self.execute_recorded_physical_packet(word,steps,&packet,realization)?;
+        let samples=samples.ok_or(HnnError::Unadmitted {
+            reason:"an acknowledged station section returns its actual declared crossings" })?;
+        let station_anchors=samples.anchors.clone();
+        let response=(|| {
+            if let Some(error)=observer_error {return Err(error);}
+            let response=packet.station_plan().expect("declared before motion").response(self,budget,&samples)?;
+            Ok(HeldRun {response,execution,rides,station_anchors:station_anchors.clone(),
+                producing:self.producing.clone(),opened:opened.to_vec(),opened_radius,
+                recorded_input:word.recording.as_ref().map(super::super::recording::RecordedInputBinding::of).transpose()?})
+        })();
+        Ok(CompletedStationPassage {next,response,station_anchors})
     }
 
     /// Chosen BEFORE any movement when only the transient observer is unadmitted. The same
@@ -1000,10 +1038,8 @@ impl HeldContactVariation {
                 producing: self.producing.clone(),
                 opened: opened.to_vec(),
                 opened_radius,
-                recorded_input: word
-                    .recording
-                    .as_ref()
-                    .map(|recording| recording.ticks.clone()),
+                recorded_input: word.recording.as_ref()
+                    .map(super::super::recording::RecordedInputBinding::of).transpose()?,
             })
         })();
         Ok(CompletedStationPassage {

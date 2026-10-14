@@ -384,6 +384,14 @@ pub trait ConditionalColumnRealization {
         -> Result<crate::hnn::word::realization::PhysicalSectionImage,HnnError> {
         refuse("this declared realization does not execute native physical sections")
     }
+    /// Selected PRE-advance station carriers of the SAME issued physical section.
+    /// The capability is explicit: numerical final columns cannot stand in for a station.
+    fn realizes_station_sections(&self) -> bool { false }
+    fn execute_physical_station_section(&mut self,
+        _section: &crate::hnn::word::realization::PhysicalSectionPacket<'_>)
+        -> Result<crate::hnn::word::realization::PhysicalStationSectionImage,HnnError> {
+        refuse("this declared realization does not return native station sections")
+    }
 }
 
 /// The one immutable numerical conditional phase family owned by the native future.
@@ -465,6 +473,13 @@ impl SectionColumnPanel {
     pub(crate) fn reference_run(&self,word:&mut Word<'_>,ticks:usize,
         input:Option<&crate::hnn::wave::MatchedWave>)
         ->Result<(ConditionalColumnImage,Vec<Option<[Vec<Rat>;2]>>),HnnError> {
+        self.reference_run_observed(word,ticks,input,None,None)
+    }
+    pub(crate) fn reference_run_observed(&self,word:&mut Word<'_>,ticks:usize,
+        input:Option<&crate::hnn::wave::MatchedWave>,
+        plan:Option<&super::gain::StationSectionPlan>,
+        mut samples:Option<&mut super::gain::StationSectionSamples>)
+        ->Result<(ConditionalColumnImage,Vec<Option<[Vec<Rat>;2]>>),HnnError> {
         let mut columns=self.opening.clone();
         let ops=word.operands.clone().unsplit()?;
         let mut count=0usize;
@@ -472,6 +487,11 @@ impl SectionColumnPanel {
         let mut hook=|tick:&ExecutedTick<'_>| {
             if tick.index!=count || tick.recorded!=Some(self.recorded) {
                 return refuse("the declared section reference follows the same complete native recorded ticks");
+            }
+            // The actual anchor is produced from these INCOMING columns. Observe before
+            // the one native conditional transport, exactly as the ordinary station owner.
+            if let (Some(plan),Some(samples))=(plan,samples.as_deref_mut()) {
+                plan.sample_reference_tick(samples,tick,&columns)?;
             }
             let template=columns[0].shape.clone();
             let compiled=CompiledTick::compile(&ops,tick,&template,true)?;

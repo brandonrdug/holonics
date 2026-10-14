@@ -1,0 +1,80 @@
+{
+  "base": "16b96009507ab907ebedc288bfb92feb9e44b37c",
+  "compiler_inputs": 422,
+  "source_manifest_sha256": "39b183250b80d234a670ccd81b532916a0ae55d39727065d149384f1e1325254",
+  "frozen_overrides": {
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs": "2c4f5fbc8e6031b7318739255e6035a2f6286b7f8317d8a3b3691481de82cafc",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs": "db0876f0d353da7f6edd07590350781a74997a7e33ec0479baad8e2706388195",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/law.rs": "ae6a07efa7ed382eacbb29a23b6e15ecf5c7ae16be8c4e9d50a366253904401f",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs": "740693aa1ce059e4301c70ce5204833ff84adab3eb792beae0e72b1f6b88bc55",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/station.rs": "9c039e1928832eae1cfd0e5a469bf556e41a7714dc991b8febb9690cf2f93cde",
+    "crates/holonics/src/hnn/word/realization.rs": "d80deb98d2d119135474f394ae31b71005acec6c9b3833f359075a19aa75e513",
+    "crates/holonics/src/hnn/word/recording.rs": "d309b80102775f9a3f19c5f7a90413e04eaa2ba3b6b886b165ed54037457afeb",
+    "crates/holonics/src/hnn/word/variation.rs": "cd503f8bf0d1f2fc02bf3913c76b397204a36e33dd28d473baa5b8191c879143",
+    "crates/holonics/src/hnn/word/variation/gain.rs": "dae98f5ac38f3fe0c37f943bfc687de581c8d7b161b32a144a1f5e9b7294184e",
+    "crates/holonics/src/hnn/word/variation/gain/section.rs": "28265e77d311574f8b939b2277180465074fd7d30896689ec974e9e8077c2e9a",
+    "crates/holonics/src/hnn/word/variation/integral.rs": "e65e98e2dd2a1ea7d25e9d0aaa2a7d65eac3f94f59491ac40b62b23f9f8bbd69",
+    "crates/holonics/src/hnn/word/variation/integral/tests.rs": "937cfcf19b7a61ec8af07a1a6595be3ecd50f497a1d532a5e62b291ffbb3d9f0",
+    "crates/holonics/src/hnn/word/variation/region.rs": "1f1dc54d26f24a2f1a3f19063bb06616380bed862e943b7eb49b7698cda05deb"
+  },
+  "native_guard_capture": "Narrow producer-authored correction read-only copied after diff/hashes stable; no own native derivation or live World source",
+  "changed_from_prior_c46d": [
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+    "crates/holonics/src/hnn/word/realization.rs",
+    "crates/holonics/src/hnn/word/variation.rs",
+    "crates/holonics/src/hnn/word/variation/gain/section.rs",
+    "crates/holonics/src/hnn/word/variation/integral/tests.rs"
+  ],
+  "prior_first_read_packet": "../2026-10-14-native-resident-station-sampling",
+  "prior_index_sha256": "576d7f5aae2461f9fa2f25f2f0279bf3a3d9e620dd5a17fe2fb6099adf677d35",
+  "prior_evidence_grade": "Prior9GPU/Gate on c46d retained as their own source; not relabeled with corrected guard",
+  "new_runtime_scope": "Only two affected GPU station controls: positive3actualsections/reuse and malformed4arms, including valid-grain lastanchor disagreement. Unchanged7GPU not rerun.",
+  "compiler_export_scope": "Build exactly422mapped files. Causal integrationtest at crates/holonics/tests/causal_correction_continuation.rs is outside this export and keeps its original231 receipt grade; liveWorld/batch and whole-tree grade excluded.",
+  "status": "Corrected two affected actual GPU controls and fresh full Gate PASS; independent final source acceptance pending.",
+  "native_input_files": 305,
+  "native_owner": "Exact immutable producer station-v5: all305native mapped paths equal; final4 correction consumes last-anchor guard at factory and preimport sites.",
+  "native_config_sha256": "d70cf6e605dd860299a93b9f23ff00cdab38ab39c54d889b293481aa63f0666d",
+  "native_source_handoff_sha256": "3d5c4c4ecfaec3a7b38cc28a9ce6e4917278763813e4895d31575e73cb384f8c",
+  "reconstruction": {
+    "base": "16b96009507ab907ebedc288bfb92feb9e44b37c",
+    "changed_existing": [
+      "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+      "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+      "crates/holonics-cuda/src/hnn/conditional_columns/physical/law.rs",
+      "crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs",
+      "crates/holonics/src/hnn/word/realization.rs",
+      "crates/holonics/src/hnn/word/recording.rs",
+      "crates/holonics/src/hnn/word/variation.rs",
+      "crates/holonics/src/hnn/word/variation/gain.rs",
+      "crates/holonics/src/hnn/word/variation/integral.rs",
+      "crates/holonics/src/hnn/word/variation/integral/tests.rs",
+      "crates/holonics/src/hnn/word/variation/region.rs"
+    ],
+    "new": [
+      "crates/holonics-cuda/src/hnn/conditional_columns/physical/station.rs",
+      "crates/holonics/src/hnn/word/variation/gain/section.rs"
+    ],
+    "exact_map": true
+  },
+  "native_corrected_receipt": {
+    "exit": 0,
+    "wall_ns": 147984851119,
+    "peak_bytes": 3896623104,
+    "source_unchanged": true,
+    "log_sha256": "3cbdfdee80953ff851be3c187a4fb4dae45fdd45d7a3f84fb1976f2a33cfa9fa"
+  },
+  "new_gpu_receipt": {
+    "exit": 0,
+    "wall_ns": 5022024080,
+    "peak_bytes": 147722240,
+    "source_unchanged": true,
+    "log_sha256": "95cde5239b2f3daff847f9adcd4b058de308811a580c6577d8927d9e9ce5a7ed"
+  },
+  "joint_required_Gate": {
+    "exit": 0,
+    "wall_ns": 68521894983,
+    "peak_bytes": 2917998592,
+    "source_unchanged": true,
+    "log_sha256": "c28a9d14b11175cce5ca68ece6ce7fd1bfd02c0c4d01ef3adb35daa6de305c35"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "source_count": 420,
+  "CONFIG_sha256": "d70cf6e605dd860299a93b9f23ff00cdab38ab39c54d889b293481aa63f0666d",
+  "RESULT_sha256": "df7603c4551c2e9da4dbe1997b4d9d6745735901a2f6638572166d880960efbd",
+  "log_sha256": "3cbdfdee80953ff851be3c187a4fb4dae45fdd45d7a3f84fb1976f2a33cfa9fa",
+  "run_sha256": "9660acb9e23c3751c13cc56367d55878a568cf2f0790d4525934ea406f8b70c4",
+  "RUN_HANDOFF_sha256": "f6cc0cb0c1888937cd5c411feb1fd65a2d148868f86d3f38a164ac5b09d727eb",
+  "immutable_SOURCE_HANDOFF_sha256": "3d5c4c4ecfaec3a7b38cc28a9ce6e4917278763813e4895d31575e73cb384f8c",
+  "source_unchanged": true,
+  "exit": 0,
+  "wall_ns": 147984851119,
+  "peak_bytes": 3896623104,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "scope": "two actually executed affected native station controls; malformed control contains four independent corruption arms including final sampled anchor; fresh workspace/alltargets/guardlints77docs. Exact corrected native4 over stationv4; no GPU/World/new publication source included.",
+  "native_lane": "released; service terminal all owned children quiescent",
+  "prior": "v4 exact four controls/Gate retained as own source, reviewer last-anchor source blocker corrected here; v1prep/v2compiler/v3/v4 preserved",
+  "live_excluded": "World tangent/future/coupled executor and origin/publication; new native publication module; co-writing; optional CUDA sampler/reuse files"
+}

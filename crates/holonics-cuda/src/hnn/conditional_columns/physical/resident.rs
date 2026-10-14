@@ -156,6 +156,7 @@ pub(super) struct Descriptor {
     coordinate: usize,
     ticks: usize,
     kind: RecordingInputKind,
+    station: Option<station::SamplingLayout>,
 }
 impl Descriptor {
     pub(super) fn of(p: &PhysicalSectionPacket<'_>) -> Result<Self, HnnError> {
@@ -208,6 +209,7 @@ impl Descriptor {
             coordinate: p.recording().coordinate(),
             ticks: p.ticks(),
             kind: p.drive().kind(),
+            station: station::SamplingLayout::of(p)?,
         })
     }
 }
@@ -549,6 +551,11 @@ impl<'c> NativePhysicalSections<'c> {
             );
         }
         self.unavailable = true;
+        if packets.iter().any(|p| p.station_plan().is_some()) {
+            return refuse(
+                "independent station sections require their complete native station acknowledgement contract",
+            );
+        }
         for (i, packet) in packets.iter().enumerate() {
             if packets[..i]
                 .iter()

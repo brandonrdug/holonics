@@ -1,0 +1,8 @@
+{
+  "native_input_maps_identical": true,
+  "native_source_files": 305,
+  "previous_configuration_sha256": "e64dd33fa346ffef094b72d587140e5f6034891988beec5740d17d54a556641f",
+  "previous_actual_native_controls": 3,
+  "receipt_path": ".local/athena-continuation-01a130a8/station-world-next/station-v3",
+  "scope": "Exact unchanged native code/dependencies; GPU station consuming tests remain separate and pending"
+}

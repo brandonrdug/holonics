@@ -1,0 +1,40 @@
+{
+  "base": "16b96009507ab907ebedc288bfb92feb9e44b37c",
+  "source_manifest_sha256": "c46d643e6afe23adbb5fdae6e1fc2195ef1fdcb58d5960e9d9d78e4216fd7c8b",
+  "compiler_inputs": 422,
+  "frozen_overrides": {
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs": "bc4a6391a0af32f10fc0c7b8ea3a1738119659af008a8417a2903f145d8d96bd",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs": "db0876f0d353da7f6edd07590350781a74997a7e33ec0479baad8e2706388195",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/law.rs": "ae6a07efa7ed382eacbb29a23b6e15ecf5c7ae16be8c4e9d50a366253904401f",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs": "740693aa1ce059e4301c70ce5204833ff84adab3eb792beae0e72b1f6b88bc55",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/station.rs": "9c039e1928832eae1cfd0e5a469bf556e41a7714dc991b8febb9690cf2f93cde",
+    "crates/holonics/src/hnn/word/realization.rs": "7b09c3035d5aecb6044cd57d5236923f61be91962706820cd24b189aa707d45a",
+    "crates/holonics/src/hnn/word/recording.rs": "d309b80102775f9a3f19c5f7a90413e04eaa2ba3b6b886b165ed54037457afeb",
+    "crates/holonics/src/hnn/word/variation.rs": "e26f9636cb562372b8bb2024011722fb0730ea6e10c00c3be98a9e529e4b13f3",
+    "crates/holonics/src/hnn/word/variation/gain.rs": "dae98f5ac38f3fe0c37f943bfc687de581c8d7b161b32a144a1f5e9b7294184e",
+    "crates/holonics/src/hnn/word/variation/gain/section.rs": "b4ae2aa0cc0cb6ad8f42ac8911ff85ee8ecaee0dd1c2ed74081d5b4038ac60eb",
+    "crates/holonics/src/hnn/word/variation/integral.rs": "e65e98e2dd2a1ea7d25e9d0aaa2a7d65eac3f94f59491ac40b62b23f9f8bbd69",
+    "crates/holonics/src/hnn/word/variation/integral/tests.rs": "07b551ecb597a3255bb1c218c9d4ce18957cec2024da066090fc8879bad93c02",
+    "crates/holonics/src/hnn/word/variation/region.rs": "1f1dc54d26f24a2f1a3f19063bb06616380bed862e943b7eb49b7698cda05deb"
+  },
+  "native_input_files": 305,
+  "native_owner": "Exact producer station-v4 freeze, compared equal over all305native source paths; four native consuming controls and its native-only Gate receipt retained, distinct from joint Gate",
+  "gpu_controls": 9,
+  "actual_control_counts": [
+    2,
+    4,
+    1,
+    2
+  ],
+  "new_station_controls": "Three successful actual station sections across supplied/free/fresh-issuance changed-pressure reuse; three malformed sample arms unchangedResident/unavailable; cfgtest native reference checks whole samples and physical successor",
+  "joint_required_Gate": {
+    "source": "c46d643e6afe23adbb5fdae6e1fc2195ef1fdcb58d5960e9d9d78e4216fd7c8b",
+    "exit": 0,
+    "wall_ns": 58095175573,
+    "peak_bytes": 3717017600,
+    "source_unchanged": true,
+    "all77docs": true
+  },
+  "excluded": "active World/batch source and all other live files; actual native cohort publication/atomic ACK; achieved overlap/throughput, performance/default/useful/wholelibrary/activeJcold grades",
+  "status": "GPU9 and full Gate PASS, independent review BLOCKED: native last sampled anchor not joined to physical duplicate last-crossing anchor; producer fix and fourth GPU falsifier pending. This is a first-read packet, not accepted source."
+}

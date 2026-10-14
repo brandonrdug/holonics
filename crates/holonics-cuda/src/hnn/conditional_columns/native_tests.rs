@@ -1478,3 +1478,333 @@ fn gpu_physical_reuses_actual_law_graph_and_buffers_for_changed_native_inputs() 
     assert_eq!(backend.device.completed_sections, 5);
     eprintln!("actual_native_resident_reuse={:?}", backend.device.stages);
 }
+
+struct CheckedStationSection<'c> {
+    device: super::physical::NativePhysicalSections<'c>,
+    card: &'c Card,
+    fault: u8,
+    samples: usize,
+}
+impl ConditionalColumnRealization for CheckedStationSection<'_> {
+    fn advance(
+        &mut self,
+        _: &ConditionalColumnTick<'_>,
+    ) -> Result<ConditionalColumnImage, HnnError> {
+        panic!("a station section consumes the complete actual native packet")
+    }
+    fn additional_bits(&self) -> Result<u64, HnnError> {
+        self.device.additional_bits()
+    }
+    fn invalidate(&mut self) {
+        self.device.invalidate();
+    }
+    fn realizes_physical_sections(&self) -> bool {
+        true
+    }
+    fn realizes_station_sections(&self) -> bool {
+        true
+    }
+    fn prepare_physical_section(
+        &mut self,
+        p: &holonics::hnn::word::realization::PhysicalSectionPacket<'_>,
+    ) -> Result<(), HnnError> {
+        assert!(p.station_plan().is_some());
+        let mut cohort = super::physical::NativePhysicalSections::new(self.card);
+        assert!(cohort.prepare_independent(&[p]).is_err());
+        assert!(!cohort.is_available());
+        self.device.prepare_physical_section(p)
+    }
+    fn execute_physical_station_section(
+        &mut self,
+        p: &holonics::hnn::word::realization::PhysicalSectionPacket<'_>,
+    ) -> Result<holonics::hnn::word::realization::PhysicalStationSectionImage, HnnError> {
+        let expected = p.reference_station_image()?;
+        let actual = self.device.execute_physical_station_section(p)?;
+        assert_eq!(
+            actual.samples(),
+            expected.samples(),
+            "actual incoming anchors/J/E/windows"
+        );
+        let a = actual.output();
+        let b = expected.output();
+        assert_eq!(a.end, b.end);
+        assert_eq!(a.remainders, b.remainders);
+        assert_eq!(a.resonators, b.resonators);
+        assert_eq!(a.last_crossing, b.last_crossing);
+        assert_eq!(a.balance, b.balance);
+        assert_eq!(a.field_balance, b.field_balance);
+        assert_eq!(a.circulation, b.circulation);
+        assert_eq!(a.columns, b.columns);
+        self.samples += actual.samples().station_ticks.len();
+        if self.fault == 0 {
+            return Ok(actual);
+        }
+        let mut samples = actual.samples().clone();
+        match self.fault {
+            1 => samples.station_ticks[0] += 1,
+            2 => {
+                samples.columns.as_mut().unwrap().centers[0].pop();
+            }
+            3 => samples.columns.as_mut().unwrap().radii[0][0][0] = -integer(1),
+            4 => {
+                // Keep a valid native anchor grain, but contradict the duplicate
+                // last-crossing coordinate in the complete physical ending.
+                let unit = p.operands().lattice().unwrap().transient().unit();
+                samples.anchors.last_mut().unwrap()[0] += unit;
+            }
+            _ => unreachable!(),
+        }
+        p.station_image(actual.output().clone(), samples)
+    }
+}
+
+fn station_seed<'a>(
+    field: &'a Field,
+    theta: Constitution,
+    current: Current,
+    recording: RecordingDeclaration,
+    wave: &MatchedWave,
+) -> PhysicalReceiver<'a> {
+    let receiver = &field.receivers()[0];
+    let mut seed = PhysicalReceiver::from_resident(
+        field,
+        Reference::new(4, CAMPAIGN_ONE_BUDGET)
+            .mount_with(field, &current, theta.clone())
+            .unwrap(),
+    )
+    .unwrap();
+    let ticks = seed.declared_contact_steps(receiver).unwrap();
+    let ops = Operands::at_cut(field, &theta, &current).unwrap();
+    let states = values(&EndChange::rest(field, &ops)).len();
+    let parameters: usize = (0..field.contacts().len())
+        .map(|a| {
+            [
+                theta.contact_storage(a),
+                theta.contact_stiffness(a),
+                theta.contact_dissipation(a),
+            ]
+            .iter()
+            .map(|x| x.rows() * x.columns())
+            .sum::<usize>()
+        })
+        .sum();
+    let rows = receiver.aperture * 2 * field.alphabet();
+    let budget = VariationBudget {
+        ratios: (6 * parameters * states + states + parameters + 1)
+            .max(rows * (2 * parameters + states)),
+        bits: CAMPAIGN_ONE_BUDGET,
+        column_ticks: 5 * ticks * (parameters + states),
+    };
+    let entrance =
+        DrivenEntrance::found(field, 1, BoundaryIncidence::declared(vec![0, 1]).unwrap()).unwrap();
+    let empty = entrance
+        .admit(field, &[vec![1, 0]])
+        .unwrap()
+        .remove(0)
+        .part(0..0)
+        .unwrap();
+    seed.receive_recorded_contact_blind(&empty, receiver, wave, 0, Some(recording), Some(budget))
+        .unwrap();
+    seed.declare_finite_contact_error_box(
+        rat(1, 65536),
+        Rat::from_integer(BigInt::one() << 32usize),
+    )
+    .unwrap();
+    seed
+}
+
+#[test]
+#[ignore = "requires an NVIDIA GPU and the single native lease"]
+fn gpu_station_sections_sample_incoming_columns_windows_and_publish_the_native_return() {
+    let card = Card::open(0).unwrap();
+    let (field, theta, current, recording) = fixture();
+    let receiver = field.receivers()[0].clone();
+    let ticks = holonics::hnn::ReceivingPhases::declare(&field, &theta, &current, &receiver)
+        .unwrap()
+        .junction_steps();
+    let wave = MatchedWave::new(
+        integer(2),
+        field.step().clone(),
+        (0..2 * ticks).map(|k| rat((k as i64 % 3) + 1, 7)).collect(),
+    )
+    .unwrap();
+    let mut host = station_seed(&field, theta, current, recording, &wave);
+    let fresh_opening = host.resident().fork().unwrap();
+    let mut device =
+        PhysicalReceiver::from_resident(&field, host.resident().fork().unwrap()).unwrap();
+    let entrance =
+        DrivenEntrance::found(&field, 1, BoundaryIncidence::declared(vec![0, 1]).unwrap()).unwrap();
+    let target = entrance.admit(&field, &[vec![1, 0]]).unwrap().remove(0);
+    let empty = target.part(0..0).unwrap();
+    let frame = host.current().clone();
+    let mut h_cursor =
+        holonics::hnn::ratio::PacketPhaseCursor::open(&field, &target, &frame, &receiver).unwrap();
+    let mut d_cursor =
+        holonics::hnn::ratio::PacketPhaseCursor::open(&field, &target, &frame, &receiver).unwrap();
+    let mut backend = CheckedStationSection {
+        device: super::physical::NativePhysicalSections::new(&card),
+        card: &card,
+        fault: 0,
+        samples: 0,
+    };
+    let expected = host
+        .communicate_recorded_contact_region_continuing(&empty, &receiver, &wave, ticks, |issued| {
+            let region = h_cursor
+                .next_region(&field, issued.scope().current(), &receiver)?
+                .unwrap();
+            let mask = region.observations().iter().map(Option::is_some).collect();
+            issued.answer(region, mask).map(Some)
+        })
+        .unwrap();
+    let actual = device
+        .communicate_recorded_contact_region_continuing_with_realization(
+            &empty,
+            &receiver,
+            &wave,
+            ticks,
+            &mut backend,
+            |issued| {
+                let region = d_cursor
+                    .next_region(&field, issued.scope().current(), &receiver)?
+                    .unwrap();
+                let mask = region.observations().iter().map(Option::is_some).collect();
+                issued.answer(region, mask).map(Some)
+            },
+        )
+        .unwrap();
+    assert!(expected.closes() && actual.closes());
+    assert_eq!(expected.carry, actual.carry);
+    assert_eq!(expected.recording, actual.recording);
+    assert_eq!(expected.station_features, actual.station_features);
+    assert_eq!(expected.station_response, actual.station_response);
+    let a = expected.held_comparison.as_ref().unwrap().as_ref().unwrap();
+    let b = actual.held_comparison.as_ref().unwrap().as_ref().unwrap();
+    assert_eq!(a.total, b.total);
+    assert_eq!(a.carried, b.carried);
+    assert_eq!(a.within_word, b.within_word);
+    assert_eq!(a.total_radius, b.total_radius);
+    assert_eq!(a.carried_radius, b.carried_radius);
+    assert_eq!(a.within_word_radius, b.within_word_radius);
+    assert_eq!(host.constitution(), device.constitution());
+    let expected = host
+        .communicate_recorded_contact_region_free(&empty, &receiver, |_| Ok(None))
+        .unwrap();
+    let actual = device
+        .communicate_recorded_contact_region_free_with_realization(
+            &empty,
+            &receiver,
+            &mut backend,
+            |_| Ok(None),
+        )
+        .unwrap();
+    assert!(expected.closes() && actual.closes());
+    assert_eq!(expected.carry, actual.carry);
+    assert_eq!(expected.recording, actual.recording);
+    assert_eq!(expected.station_features, actual.station_features);
+    assert_eq!(expected.station_response, actual.station_response);
+    assert_eq!(
+        host.resident().held_contact_variation().unwrap().columns(),
+        device
+            .resident()
+            .held_contact_variation()
+            .unwrap()
+            .columns()
+    );
+    assert_eq!(
+        host.resident()
+            .held_contact_variation()
+            .unwrap()
+            .column_radii(),
+        device
+            .resident()
+            .held_contact_variation()
+            .unwrap()
+            .column_radii()
+    );
+    assert_eq!(backend.device.completed_sections, 2);
+    assert!(backend.device.is_available());
+    assert_eq!(backend.samples, 2 * receiver.aperture);
+    let mut host = PhysicalReceiver::from_resident(&field, fresh_opening.fork().unwrap()).unwrap();
+    let mut device =
+        PhysicalReceiver::from_resident(&field, fresh_opening.fork().unwrap()).unwrap();
+    let changed = MatchedWave::new(
+        integer(2),
+        field.step().clone(),
+        (0..2 * ticks).map(|k| rat((k as i64 % 3) + 5, 7)).collect(),
+    )
+    .unwrap();
+    let expected = host
+        .communicate_recorded_contact_region_continuing(&empty, &receiver, &changed, ticks, |_| {
+            Ok(None)
+        })
+        .unwrap();
+    let actual = device
+        .communicate_recorded_contact_region_continuing_with_realization(
+            &empty,
+            &receiver,
+            &changed,
+            ticks,
+            &mut backend,
+            |_| Ok(None),
+        )
+        .unwrap();
+    assert!(expected.closes() && actual.closes());
+    assert_eq!(expected.station_features, actual.station_features);
+    assert_eq!(expected.station_response, actual.station_response);
+    assert_eq!(expected.carry, actual.carry);
+    assert_eq!(expected.recording, actual.recording);
+    assert_eq!(backend.device.completed_sections, 3);
+    assert_eq!(backend.device.stages.compilations, 2);
+    assert_eq!(backend.device.stages.resident_builds, 2);
+    assert_eq!(backend.device.stages.law_reuses, 1);
+    assert_eq!(backend.device.stages.resident_reuses, 1);
+    assert_eq!(backend.samples, 3 * receiver.aperture);
+}
+
+#[test]
+#[ignore = "requires an NVIDIA GPU and the single native lease"]
+fn gpu_station_malformed_samples_publish_nothing_and_invalidate_the_backend() {
+    let card = Card::open(0).unwrap();
+    let (field, theta, current, recording) = fixture();
+    let receiver = field.receivers()[0].clone();
+    let ticks = holonics::hnn::ReceivingPhases::declare(&field, &theta, &current, &receiver)
+        .unwrap()
+        .junction_steps();
+    let wave =
+        MatchedWave::new(integer(2), field.step().clone(), vec![rat(1, 7); 2 * ticks]).unwrap();
+    let seed = station_seed(&field, theta, current, recording, &wave);
+    let entrance =
+        DrivenEntrance::found(&field, 1, BoundaryIncidence::declared(vec![0, 1]).unwrap()).unwrap();
+    let empty = entrance
+        .admit(&field, &[vec![1, 0]])
+        .unwrap()
+        .remove(0)
+        .part(0..0)
+        .unwrap();
+    for fault in [1, 2, 3, 4] {
+        let mut receiver_state =
+            PhysicalReceiver::from_resident(&field, seed.resident().fork().unwrap()).unwrap();
+        let before = format!("{:?}", receiver_state.resident());
+        let mut backend = CheckedStationSection {
+            device: super::physical::NativePhysicalSections::new(&card),
+            card: &card,
+            fault,
+            samples: 0,
+        };
+        assert!(
+            receiver_state
+                .communicate_recorded_contact_region_continuing_with_realization(
+                    &empty,
+                    &receiver,
+                    &wave,
+                    ticks,
+                    &mut backend,
+                    |_| panic!("malformed samples issue no comparison")
+                )
+                .is_err()
+        );
+        assert_eq!(backend.device.completed_sections, 1);
+        assert!(!backend.device.is_available());
+        assert_eq!(before, format!("{:?}", receiver_state.resident()));
+    }
+}

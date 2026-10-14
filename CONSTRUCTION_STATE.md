@@ -17,6 +17,17 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October13 Pacific corrected resident station.** Exact13 Rust overrides/422 inputs
+now have independent acceptance. Declared stations read incoming J/E; final selected
+clock/anchor binds the actual last crossing at factory and pre-import. Native and
+actual GPU malformed-anchor controls write no Resident or comparison and invalidate
+the backend. Two affected GPU tests, two native tests and both fresh Gates/77docs
+pass; earlier controls retain their source-specific scope. Current World/batch/
+co-writing/mutual work is excluded. See the [final packet](research/records/receipts/2026-10-14-native-resident-station-final/README.md).
+No coupledWorld, GPU observer-refusal, atomic cohort ACK, performance, whole-library,
+useful output or active-J cold grade follows.
+
+
 **October13 Pacific reusable physical family.** Frozen V5 nine overrides/420 inputs
 now have independent bounded acceptance: persistent law/buffer/graph reuse with fresh
 issuance/input/admission checks. Seven GPU controls pass locally and on Colab L4;

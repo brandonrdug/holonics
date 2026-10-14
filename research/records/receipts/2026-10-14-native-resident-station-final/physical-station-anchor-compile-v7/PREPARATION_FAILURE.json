@@ -1,0 +1,9 @@
+{
+  "status": "PREPARATION FAILED at source pin assertion; no compiler started",
+  "expected_live_variation_sha256": "cd503f8bf0d1f2fc02bf3913c76b397204a36e33dd28d473baa5b8191c879143",
+  "observed_live_variation_sha256": "273d6e43d85a0644ba68a7c443bfcd23309eecc8adade09a779adc0ad32c9016",
+  "config_exists": false,
+  "run_script_exists": false,
+  "outer_log": "python3: can't open file 'CUDA_SCRATCH/physical-station-anchor-compile-v7/run.py': [Errno 2] No such file or directory\n",
+  "sequencing_error": "wrapper was dispatched after failed preparation; it exited before compilation; future launch is conditional on successful immutable preparation"
+}

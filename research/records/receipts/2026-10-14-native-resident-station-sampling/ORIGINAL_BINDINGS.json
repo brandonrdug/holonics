@@ -1,0 +1,418 @@
+{
+  "original_associations": [
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v4/source/crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+      "retained": "frozen-source/crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+      "bytes": 69396,
+      "sha256": "bc4a6391a0af32f10fc0c7b8ea3a1738119659af008a8417a2903f145d8d96bd"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v4/source/crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+      "retained": "frozen-source/crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+      "bytes": 33014,
+      "sha256": "db0876f0d353da7f6edd07590350781a74997a7e33ec0479baad8e2706388195"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v4/source/crates/holonics-cuda/src/hnn/conditional_columns/physical/law.rs",
+      "retained": "frozen-source/crates/holonics-cuda/src/hnn/conditional_columns/physical/law.rs",
+      "bytes": 46730,
+      "sha256": "ae6a07efa7ed382eacbb29a23b6e15ecf5c7ae16be8c4e9d50a366253904401f"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v4/source/crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs",
+      "retained": "frozen-source/crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs",
+      "bytes": 30410,
+      "sha256": "740693aa1ce059e4301c70ce5204833ff84adab3eb792beae0e72b1f6b88bc55"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v4/source/crates/holonics-cuda/src/hnn/conditional_columns/physical/station.rs",
+      "retained": "frozen-source/crates/holonics-cuda/src/hnn/conditional_columns/physical/station.rs",
+      "bytes": 8820,
+      "sha256": "9c039e1928832eae1cfd0e5a469bf556e41a7714dc991b8febb9690cf2f93cde"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v4/source/crates/holonics/src/hnn/word/realization.rs",
+      "retained": "frozen-source/crates/holonics/src/hnn/word/realization.rs",
+      "bytes": 35882,
+      "sha256": "7b09c3035d5aecb6044cd57d5236923f61be91962706820cd24b189aa707d45a"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v4/source/crates/holonics/src/hnn/word/recording.rs",
+      "retained": "frozen-source/crates/holonics/src/hnn/word/recording.rs",
+      "bytes": 43180,
+      "sha256": "d309b80102775f9a3f19c5f7a90413e04eaa2ba3b6b886b165ed54037457afeb"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v4/source/crates/holonics/src/hnn/word/variation.rs",
+      "retained": "frozen-source/crates/holonics/src/hnn/word/variation.rs",
+      "bytes": 115622,
+      "sha256": "e26f9636cb562372b8bb2024011722fb0730ea6e10c00c3be98a9e529e4b13f3"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v4/source/crates/holonics/src/hnn/word/variation/gain.rs",
+      "retained": "frozen-source/crates/holonics/src/hnn/word/variation/gain.rs",
+      "bytes": 116569,
+      "sha256": "dae98f5ac38f3fe0c37f943bfc687de581c8d7b161b32a144a1f5e9b7294184e"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v4/source/crates/holonics/src/hnn/word/variation/gain/section.rs",
+      "retained": "frozen-source/crates/holonics/src/hnn/word/variation/gain/section.rs",
+      "bytes": 20358,
+      "sha256": "b4ae2aa0cc0cb6ad8f42ac8911ff85ee8ecaee0dd1c2ed74081d5b4038ac60eb"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v4/source/crates/holonics/src/hnn/word/variation/integral.rs",
+      "retained": "frozen-source/crates/holonics/src/hnn/word/variation/integral.rs",
+      "bytes": 54688,
+      "sha256": "e65e98e2dd2a1ea7d25e9d0aaa2a7d65eac3f94f59491ac40b62b23f9f8bbd69"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v4/source/crates/holonics/src/hnn/word/variation/integral/tests.rs",
+      "retained": "frozen-source/crates/holonics/src/hnn/word/variation/integral/tests.rs",
+      "bytes": 204982,
+      "sha256": "07b551ecb597a3255bb1c218c9d4ce18957cec2024da066090fc8879bad93c02"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v4/source/crates/holonics/src/hnn/word/variation/region.rs",
+      "retained": "frozen-source/crates/holonics/src/hnn/word/variation/region.rs",
+      "bytes": 34326,
+      "sha256": "1f1dc54d26f24a2f1a3f19063bb06616380bed862e943b7eb49b7698cda05deb"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v1/CONFIG.json",
+      "retained": "physical-station-sampling-v1/CONFIG.json",
+      "bytes": 52352,
+      "sha256": "86a61119ffaf16384ffe0d5c0f5fcea16fef52a9b36d5d82026ad3400567b975"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v1/NATIVE_SOURCE_HANDOFF.json",
+      "retained": "physical-station-sampling-v1/NATIVE_SOURCE_HANDOFF.json",
+      "bytes": 1815,
+      "sha256": "7bdb12741c4c4ed877934137146453bbe866a249c41db072d1fc8e8c831904fb"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v1/RESULT.json",
+      "retained": "physical-station-sampling-v1/RESULT.json",
+      "bytes": 2406,
+      "sha256": "6461dfe87a2eb4d6a1bce037e653ea1b25367547715832a170141b152c900993"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v1/SOURCE.sha256",
+      "retained": "physical-station-sampling-v1/SOURCE.sha256",
+      "bytes": 46445,
+      "sha256": "4c628589424ae2c8f53926ede6baec46049c63132b3226920385a589e049d186"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v1/check.log",
+      "retained": "physical-station-sampling-v1/check.log",
+      "bytes": 7944,
+      "sha256": "70c9adbd07880196d5e329bd7bd0a0fd156613fc1401b5e4ab733f39fc583ee2"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v1/outer.log",
+      "retained": "physical-station-sampling-v1/outer.log",
+      "bytes": 2241,
+      "sha256": "abefc706a311548ff04bd63645d991325c2d708152b6f6b02f82298cb4e687b9"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v1/run.py",
+      "retained": "physical-station-sampling-v1/run.py",
+      "bytes": 2223,
+      "sha256": "b11b1e453d4bf767413fab53f5963b2123b4a98589c16050544fbb7bdb55bf47"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v1/source/crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+      "retained": "physical-station-sampling-v1/historical-source/crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+      "bytes": 67666,
+      "sha256": "1f6912a0401aa34519916d6db1be7b38e3f6668e570e74735fde6e8fca318f19"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v1/source/crates/holonics-cuda/src/hnn/conditional_columns/physical/law.rs",
+      "retained": "physical-station-sampling-v1/historical-source/crates/holonics-cuda/src/hnn/conditional_columns/physical/law.rs",
+      "bytes": 46706,
+      "sha256": "21db622fec1282dd96f73e1558bbd53438593e0de418ff24355f5d5fd512ad58"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v1/source/crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs",
+      "retained": "physical-station-sampling-v1/historical-source/crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs",
+      "bytes": 30210,
+      "sha256": "baed51384277b2ed6b82ec8e67737453a9b8b603bd244bda4efd275327f6ebef"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v1/source/crates/holonics-cuda/src/hnn/conditional_columns/physical/station.rs",
+      "retained": "physical-station-sampling-v1/historical-source/crates/holonics-cuda/src/hnn/conditional_columns/physical/station.rs",
+      "bytes": 7186,
+      "sha256": "78bc691c332fe20231263674d8f4d9ca93e9b7e5d7bf05b4c40ba9415ef78174"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v1/source/crates/holonics/src/hnn/word/realization.rs",
+      "retained": "physical-station-sampling-v1/historical-source/crates/holonics/src/hnn/word/realization.rs",
+      "bytes": 35668,
+      "sha256": "695fc998a761b9a146d13a0d2bdebc14a8de8f1ae6bb4f010598b4d426cc73a0"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v1/source/crates/holonics/src/hnn/word/variation/gain/section.rs",
+      "retained": "physical-station-sampling-v1/historical-source/crates/holonics/src/hnn/word/variation/gain/section.rs",
+      "bytes": 19506,
+      "sha256": "1774ed85067991b8a1b5c6234df95dfe9c2d1ce6406e6593aa4d680c733f6175"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v1/source/crates/holonics/src/hnn/word/variation/integral/tests.rs",
+      "retained": "physical-station-sampling-v1/historical-source/crates/holonics/src/hnn/word/variation/integral/tests.rs",
+      "bytes": 203120,
+      "sha256": "ed6fd4aa42c645ce753021345f38c89f2623f849fb163ef5a2ad60df2a7293a8"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v2/BASE_EXTENT.json",
+      "retained": "physical-station-sampling-v2/BASE_EXTENT.json",
+      "bytes": 1026,
+      "sha256": "24812c1175c99e85d6a28ef9abb9a5b393617c57ec1fdaf99f5427d887a01eaa"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v2/CONFIG.json",
+      "retained": "physical-station-sampling-v2/CONFIG.json",
+      "bytes": 52384,
+      "sha256": "fae5c11f98004dcd9b285b8ff29740e3ac3299b7f997c50fc2abcfe70b9fd390"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v2/EXECUTED_COUNTS.json",
+      "retained": "physical-station-sampling-v2/EXECUTED_COUNTS.json",
+      "bytes": 203,
+      "sha256": "53229916dcd49fa7f072ecea2d6b8570b11df02bbf6756fa8fd1d2c98b2fb79b"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v2/NATIVE_CONTROL_REUSE.json",
+      "retained": "physical-station-sampling-v2/NATIVE_CONTROL_REUSE.json",
+      "bytes": 414,
+      "sha256": "e1d14e5263c2d86abca7787a8e38b13700836d10ca2c0ab572c3e423dee33071"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v2/NATIVE_SOURCE_HANDOFF.json",
+      "retained": "physical-station-sampling-v2/NATIVE_SOURCE_HANDOFF.json",
+      "bytes": 1815,
+      "sha256": "7bdb12741c4c4ed877934137146453bbe866a249c41db072d1fc8e8c831904fb"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v2/RESULT.json",
+      "retained": "physical-station-sampling-v2/RESULT.json",
+      "bytes": 2436,
+      "sha256": "0211f172b1a58baf35dfedc062b22f82cb29a508b70299f917aa176ce6690805"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v2/SOURCE.sha256",
+      "retained": "physical-station-sampling-v2/SOURCE.sha256",
+      "bytes": 46445,
+      "sha256": "96210b1109e14ef7dc31cef3c8349ab78508c8087d8d9f8a00e92513941d78f6"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v2/check.log",
+      "retained": "physical-station-sampling-v2/check.log",
+      "bytes": 29652,
+      "sha256": "e67c470a716bec15fb3e43741812a592df5bfa73ef349b276422a1ab246bd00c"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v2/outer.log",
+      "retained": "physical-station-sampling-v2/outer.log",
+      "bytes": 2271,
+      "sha256": "9d15aaa59a06552fa4336cecb12fe44c46f1b1d531aa14d09069cf72696c94fb"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v2/run.py",
+      "retained": "physical-station-sampling-v2/run.py",
+      "bytes": 2223,
+      "sha256": "27a080305850306c6f5fbb8f80e11b796b0ecbe5f52c2f121fc08389daadc0c0"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v2/source/crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+      "retained": "physical-station-sampling-v2/historical-source/crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+      "bytes": 67646,
+      "sha256": "c2231c12fcfe1ea60e35299130f17332a9e22e9425cd87073581d0445abe78ed"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v2/source/crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs",
+      "retained": "physical-station-sampling-v2/historical-source/crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs",
+      "bytes": 30437,
+      "sha256": "34b12f5dfeb02d720776cda6c71ff3541dbb54264c0a8b179d68eae35be6955d"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v2/source/crates/holonics-cuda/src/hnn/conditional_columns/physical/station.rs",
+      "retained": "physical-station-sampling-v2/historical-source/crates/holonics-cuda/src/hnn/conditional_columns/physical/station.rs",
+      "bytes": 7443,
+      "sha256": "0a33593aeeb86c8ee7680985d5df915fe7e41258bbcfb24345c8330541108cfc"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v2/source/crates/holonics/src/hnn/word/realization.rs",
+      "retained": "physical-station-sampling-v2/historical-source/crates/holonics/src/hnn/word/realization.rs",
+      "bytes": 35668,
+      "sha256": "695fc998a761b9a146d13a0d2bdebc14a8de8f1ae6bb4f010598b4d426cc73a0"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v2/source/crates/holonics/src/hnn/word/variation/gain/section.rs",
+      "retained": "physical-station-sampling-v2/historical-source/crates/holonics/src/hnn/word/variation/gain/section.rs",
+      "bytes": 19506,
+      "sha256": "1774ed85067991b8a1b5c6234df95dfe9c2d1ce6406e6593aa4d680c733f6175"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v2/source/crates/holonics/src/hnn/word/variation/integral/tests.rs",
+      "retained": "physical-station-sampling-v2/historical-source/crates/holonics/src/hnn/word/variation/integral/tests.rs",
+      "bytes": 203120,
+      "sha256": "ed6fd4aa42c645ce753021345f38c89f2623f849fb163ef5a2ad60df2a7293a8"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-gate-v3/CONFIG.json",
+      "retained": "physical-station-gate-v3/CONFIG.json",
+      "bytes": 51330,
+      "sha256": "61a0e98d92e7dbd6f4e4374ae9e518b308ed82a2cf157fea53d7fd9cced4db1a"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-gate-v3/RESULT.json",
+      "retained": "physical-station-gate-v3/RESULT.json",
+      "bytes": 1382,
+      "sha256": "b2046f170a2310016b7ea6647e267248a97ad2ac5a6dfd6b606f5b64baf6def8"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-gate-v3/SOURCE.sha256",
+      "retained": "physical-station-gate-v3/SOURCE.sha256",
+      "bytes": 46445,
+      "sha256": "96210b1109e14ef7dc31cef3c8349ab78508c8087d8d9f8a00e92513941d78f6"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-gate-v3/check.log",
+      "retained": "physical-station-gate-v3/check.log",
+      "bytes": 1541410,
+      "sha256": "73c7f23a768d45943734c75863b187c81811486ad7ce3ea89a51086db7da843c"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-gate-v3/outer.log",
+      "retained": "physical-station-gate-v3/outer.log",
+      "bytes": 1489,
+      "sha256": "ac4d48032c0478a8a91aa10fc9721d392d29f35f6863cfd776559e83773e9eaa"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-gate-v3/run.py",
+      "retained": "physical-station-gate-v3/run.py",
+      "bytes": 2185,
+      "sha256": "945670b1f0f0a5a535be87df6b7b633f0acc49c33814e5435b5c647d89970454"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v4/CONFIG.json",
+      "retained": "physical-station-sampling-v4/CONFIG.json",
+      "bytes": 52403,
+      "sha256": "64d75dfce2f98e907e292c8a3cc5d961b4d3fcdf6aac9396172e68ee76dc6e64"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v4/EXECUTED_COUNTS.json",
+      "retained": "physical-station-sampling-v4/EXECUTED_COUNTS.json",
+      "bytes": 258,
+      "sha256": "e227d3116452689665dc30751cf639b7c76dcd524637e346dac1ff0c69bd07ff"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v4/NATIVE_CONTROL_REUSE.json",
+      "retained": "physical-station-sampling-v4/NATIVE_CONTROL_REUSE.json",
+      "bytes": 594,
+      "sha256": "8217f19241738bf19628695ed9fa7fe4443e238499211425ff3ae2c88e3d0940"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v4/NATIVE_SOURCE_HANDOFF.json",
+      "retained": "physical-station-sampling-v4/NATIVE_SOURCE_HANDOFF.json",
+      "bytes": 2115,
+      "sha256": "1548457ec4a212be496d72305a085292599c25328f339ed339fe2ce4482db375"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v4/RESULT.json",
+      "retained": "physical-station-sampling-v4/RESULT.json",
+      "bytes": 2455,
+      "sha256": "e5ea757acf01a0d2dd0e06ef86bf71c2849a4460c768fcb0ceb95a40afc01ddf"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v4/SOURCE.sha256",
+      "retained": "physical-station-sampling-v4/SOURCE.sha256",
+      "bytes": 46445,
+      "sha256": "c46d643e6afe23adbb5fdae6e1fc2195ef1fdcb58d5960e9d9d78e4216fd7c8b"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v4/check.log",
+      "retained": "physical-station-sampling-v4/check.log",
+      "bytes": 29805,
+      "sha256": "4a57b6eb716b4a878c8c45b97ad4af724f0f11a7171786c2b793f2113aae3f1a"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v4/outer.log",
+      "retained": "physical-station-sampling-v4/outer.log",
+      "bytes": 2290,
+      "sha256": "aaa6ec7662d0223b37023a50d4e00b244591f6fb36a81e70ae69cbc90224cd5b"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-sampling-v4/run.py",
+      "retained": "physical-station-sampling-v4/run.py",
+      "bytes": 2223,
+      "sha256": "a156aeb6e10d1e550ef7b8560e0e6f8b4701cd212258932efe85912df0992844"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-continuation-01a130a8/station-world-next/station-v4/CONFIG.json",
+      "retained": "native-station-v4/CONFIG.json",
+      "bytes": 52755,
+      "sha256": "5359e47865ca5e93d571cdb54c69bea5a3ec9cbc6ef4990865d448984dfe7ade"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-continuation-01a130a8/station-world-next/station-v4/RESULT.json",
+      "retained": "native-station-v4/RESULT.json",
+      "bytes": 4862,
+      "sha256": "239f90bdf5f9c1984cac2e6bece55c88e473009c6d4894934189362feb35a417"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-continuation-01a130a8/station-world-next/station-v4/check.log",
+      "retained": "native-station-v4/check.log",
+      "bytes": 1565165,
+      "sha256": "bda544d6239decd206ffe8fe1428af853853a35cf71f92f15342d38f60c10275"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-continuation-01a130a8/station-world-next/station-v4/run.py",
+      "retained": "native-station-v4/run.py",
+      "bytes": 2183,
+      "sha256": "d02cb006f7deac1fcda1ecec677042bec938103a8526083cceacf0a88fab3050"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-continuation-01a130a8/station-world-next/station-v4/SOURCE_HANDOFF.json",
+      "retained": "native-station-v4/SOURCE_HANDOFF.json",
+      "bytes": 2115,
+      "sha256": "1548457ec4a212be496d72305a085292599c25328f339ed339fe2ce4482db375"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-gate-v5/CONFIG.json",
+      "retained": "physical-station-gate-v5/CONFIG.json",
+      "bytes": 51341,
+      "sha256": "5432a6af70123041889a968bf84b1fc58f6d6f7d260caaf5872d1b70005bdc6a"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-gate-v5/SOURCE.sha256",
+      "retained": "physical-station-gate-v5/SOURCE.sha256",
+      "bytes": 46445,
+      "sha256": "c46d643e6afe23adbb5fdae6e1fc2195ef1fdcb58d5960e9d9d78e4216fd7c8b"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-gate-v5/run.py",
+      "retained": "physical-station-gate-v5/run.py",
+      "bytes": 2185,
+      "sha256": "d660ed591de1394ee66496da3c0cbfa2472f62439e157d1c086546093f134460"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-gate-v5/outer.log",
+      "retained": "physical-station-gate-v5/outer.log",
+      "bytes": 1500,
+      "sha256": "417f4d379670c45cbc17be793203f6fac1f6defba8a1962afebfe86e218742ba"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-gate-v5/check.log",
+      "retained": "physical-station-gate-v5/check.log",
+      "bytes": 1541411,
+      "sha256": "71d0aa500141206c4945e5dbd35bd6c27fbf7346c50da486e6cd5732597fa598"
+    },
+    {
+      "original": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-station-gate-v5/RESULT.json",
+      "retained": "physical-station-gate-v5/RESULT.json",
+      "bytes": 1393,
+      "sha256": "048354e493a8b3f0ab9d3a302a514223f208c50161bd5f2b223e21f51ed1f9ea"
+    }
+  ]
+}

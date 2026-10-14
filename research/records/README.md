@@ -616,3 +616,5 @@ This page grows by useful connections rather than by reproducing the entire file
 - [A receiving correction changes the next action's reading](2026-10-13_A_RECEIVING_CORRECTION_CHANGES_THE_NEXT_ACTIONS_READING.md): independent causal controls on unchanged production, precise material-refusal foil, actual observation as target and narrow constitution/carry restoration with contemporary World rebound.
 
 - [Frozen reusable physical family and remote L4 controls](receipts/2026-10-14-native-resident-physical-reuse-family/README.md): independently accepted V5 persistent law/buffer/graph reuse and exact fresh-input/issuance admission; all65 payloads retained, local/L4 controls and source-matched native/check/doc partitions, with native batching/station/World/performance excluded.
+
+- [Corrected native/CUDA resident station acceptance](receipts/2026-10-14-native-resident-station-final/README.md): incoming station timing and actual last-anchor/clock join, precise native/GPU zero-write/invalidation controls; exact13/422 scope, prior failures/source grades retained, coupledWorld/batch/observer-refusal/performance excluded.

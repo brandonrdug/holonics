@@ -1,0 +1,7 @@
+# GPU station samples: bounded first read
+
+This packet retains the exact native-v4/GPU sampler join over accepted `16b96009507ab907ebedc288bfb92feb9e44b37c`. `SOURCE_ASSOCIATION.json` lists all 13 source overrides and the 422-input map. The final historical v4 candidate executes nine actual GPU controls and all required Gate checks, including 77 doctests. `BINARY.json` binds the executed CUDA test binary. `ORIGINAL_BINDINGS.json` preserves original receipt associations, including the initial compiler failure and earlier native-v3 GPU/Gate read. Native-v4 consuming controls have their own unchanged 305-native-input association.
+
+Independent review **blocks acceptance**: native acceptance has not yet joined the duplicate last sampled receiving anchor to the complete physical ending's last-crossing anchor. Shared backend algebra, shape equality and common issuance do not replace that native guard. The producer owns the fix; a fourth GPU malformed-anchor arm is prepared in current working source and is excluded from this frozen first-read grade until tested with the corrected native source.
+
+No actual native cohort publication, atomic cohort acknowledgement, coupled World, observer-refusal GPU control, sustained timing, achieved overlap, default adoption, whole-library or useful-output grade is claimed. The independently accepted V5 reuse and earlier cost/host-faster scopes remain unchanged. No additional paid runtime was allocated.

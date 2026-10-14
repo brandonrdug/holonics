@@ -1,0 +1,6 @@
+{
+  "source_handoff_sha256": "3d5c4c4ecfaec3a7b38cc28a9ce6e4917278763813e4895d31575e73cb384f8c",
+  "run_sha256": "9660acb9e23c3751c13cc56367d55878a568cf2f0790d4525934ea406f8b70c4",
+  "original_inherited_runner_sha256": "d02cb006f7deac1fcda1ecec677042bec938103a8526083cceacf0a88fab3050",
+  "delta": "before launch, classify EXNB lane refusal as native_started false and preparation-only; identical native source/commands/budgets"
+}

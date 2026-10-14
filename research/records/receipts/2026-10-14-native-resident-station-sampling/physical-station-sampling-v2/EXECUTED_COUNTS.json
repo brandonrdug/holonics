@@ -1,0 +1,18 @@
+{
+  "actual": [
+    2,
+    4,
+    1,
+    2
+  ],
+  "expected": [
+    2,
+    4,
+    1,
+    2
+  ],
+  "actual_gpu_controls": 9,
+  "station_controls": 2,
+  "accepted_regressions": 7,
+  "all_executed": true
+}

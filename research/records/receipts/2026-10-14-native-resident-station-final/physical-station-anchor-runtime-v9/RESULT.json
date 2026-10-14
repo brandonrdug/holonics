@@ -1,0 +1,31 @@
+{
+  "base": "16b96009507ab907ebedc288bfb92feb9e44b37c",
+  "purpose": "Exact station-v5 four-path correction runtime only: two affected CUDA station controls, including final-anchor duplicate disagreement. No compile, no old seven GPU replay, no World or performance grade.",
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 67033,
+  "projection_upper_ns": 67032471266,
+  "projection_basis": "two affected controls each bounded by prior complete measured station command33516235633ns; compiler excluded into completed v8 partition",
+  "target": "CUDA_SCRATCH/physical-resident-compiler-target",
+  "commands": [
+    [
+      "CUDA_SCRATCH/physical-resident-compiler-target/debug/deps/holonics_cuda-c2bcc2449f8017a4",
+      "hnn::conditional_columns::native_tests::gpu_station_",
+      "--include-ignored",
+      "--test-threads=1",
+      "--nocapture"
+    ]
+  ],
+  "source_root": "CUDA_SCRATCH/physical-resident-compiler-source",
+  "env": {
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_PROFILE_DEV_DEBUG": "0"
+  },
+  "exit": 0,
+  "wall_ns": 5022024080,
+  "source_unchanged": true,
+  "peak_bytes": 147722240,
+  "children_maxrss_KiB": 207356,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "95cde5239b2f3daff847f9adcd4b058de308811a580c6577d8927d9e9ce5a7ed"
+}

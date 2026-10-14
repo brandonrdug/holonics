@@ -23,6 +23,7 @@ const ENTRY: &str = "hnn_physical_operations";
 const RESULTS: &str = "hnn_physical_results";
 mod law;
 mod resident;
+mod station;
 use holonics::hnn::word::realization::PhysicalSectionPacket;
 use std::time::Instant;
 #[cfg(test)]
@@ -783,7 +784,13 @@ impl<'c> NativePhysicalSections<'c> {
     fn execute(
         &mut self,
         packet: &PhysicalSectionPacket<'_>,
-    ) -> Result<holonics::hnn::word::realization::PhysicalSectionImage, HnnError> {
+    ) -> Result<
+        (
+            holonics::hnn::word::realization::PhysicalSectionOutput,
+            Option<holonics::hnn::word::variation::gain::StationSectionSamples>,
+        ),
+        HnnError,
+    > {
         if self.unavailable {
             return refuse("the physical device is unavailable after an unacknowledged boundary");
         }
@@ -825,6 +832,9 @@ impl<'c> NativePhysicalSections<'c> {
                 }
             })?;
         let stamp = Instant::now();
+        let samples = plan
+            .section
+            .decode_station(&plan.outputs, &values, packet)?;
         let output = plan.section.decode(&plan.outputs, values, packet)?;
         self.stages.decode_ns += stamp.elapsed().as_nanos();
         self.stages.operations_total = self
@@ -837,12 +847,7 @@ impl<'c> NativePhysicalSections<'c> {
             .levels_total
             .checked_add(plan.program.layers.len())
             .ok_or(HnnError::CountOverflow)?;
-        self.completed_sections = self
-            .completed_sections
-            .checked_add(1)
-            .ok_or(HnnError::CountOverflow)?;
-        self.unavailable = false;
-        Ok(packet.image(output))
+        Ok((output, samples))
     }
 }
 impl holonics::hnn::word::variation::ConditionalColumnRealization for NativePhysicalSections<'_> {
@@ -875,7 +880,54 @@ impl holonics::hnn::word::variation::ConditionalColumnRealization for NativePhys
         p: &PhysicalSectionPacket<'_>,
     ) -> Result<holonics::hnn::word::realization::PhysicalSectionImage, HnnError> {
         let stamp = Instant::now();
-        let result = self.execute(p);
+        let result = (|| {
+            if p.station_plan().is_some() {
+                self.unavailable = true;
+                return refuse("an admitted station plan releases through its station image");
+            }
+            let (output, samples) = self.execute(p)?;
+            if samples.is_some() {
+                return refuse("a blind physical section has no station declaration");
+            }
+            self.completed_sections = self
+                .completed_sections
+                .checked_add(1)
+                .ok_or(HnnError::CountOverflow)?;
+            self.unavailable = false;
+            Ok(p.image(output))
+        })();
+        self.stages.execute_ns += stamp.elapsed().as_nanos();
+        result
+    }
+    fn realizes_station_sections(&self) -> bool {
+        true
+    }
+    fn execute_physical_station_section(
+        &mut self,
+        p: &PhysicalSectionPacket<'_>,
+    ) -> Result<holonics::hnn::word::realization::PhysicalStationSectionImage, HnnError> {
+        let stamp = Instant::now();
+        let result = (|| {
+            if p.station_plan().is_none() {
+                self.unavailable = true;
+                return refuse(
+                    "a station realization requires the actual before-motion declaration",
+                );
+            }
+            let (output, samples) = self.execute(p)?;
+            let image = p.station_image(
+                output,
+                samples.ok_or(HnnError::Unadmitted {
+                    reason: "the station realization returns every declared crossing",
+                })?,
+            )?;
+            self.completed_sections = self
+                .completed_sections
+                .checked_add(1)
+                .ok_or(HnnError::CountOverflow)?;
+            self.unavailable = false;
+            Ok(image)
+        })();
         self.stages.execute_ns += stamp.elapsed().as_nanos();
         result
     }

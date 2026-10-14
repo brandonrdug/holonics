@@ -54,6 +54,7 @@ pub struct NativeContactScope {
     station_ticks: Vec<usize>,
     recording: Option<RecordingCarry>,
     inputs: Option<Vec<crate::hnn::word::RecordedTick>>,
+    section: Option<crate::hnn::word::realization::SectionCirculation>,
     pressures: Option<Vec<(usize, Rat)>>,
 }
 
@@ -65,11 +66,17 @@ impl NativeContactScope {
     pub fn recording(&self) -> Option<&RecordingCarry> { self.recording.as_ref() }
     /// Actual supplied pressure only; a matched free span carries no supplied samples.
     pub fn pressures(&self) -> Option<&[(usize, Rat)]> { self.pressures.as_deref() }
+    /// Individual receipts when actually kept; an aggregate section exposes its fold below.
     pub fn inputs(&self) -> Option<&[crate::hnn::word::RecordedTick]> { self.inputs.as_deref() }
+    pub fn section(&self) -> Option<&crate::hnn::word::realization::SectionCirculation> {
+        self.section.as_ref()
+    }
     pub fn free_ticks(&self) -> Option<std::ops::Range<usize>> {
-        self.inputs.as_ref().filter(|ticks| !ticks.is_empty() && ticks.iter().all(|tick|
+        let free=self.inputs.as_ref().is_some_and(|ticks| !ticks.is_empty() && ticks.iter().all(|tick|
             tick.kind == crate::hnn::word::RecordingInputKind::FreeTermination))
-            .map(|_| self.opened_at..self.end_tick)
+            || self.section.as_ref().is_some_and(|section|
+                section.kind==crate::hnn::word::RecordingInputKind::FreeTermination);
+        free.then_some(self.opened_at..self.end_tick)
     }
 }
 
@@ -131,25 +138,45 @@ fn native_scope(
         return refuse("a packet-region issuance keeps its actual declaration and absolute station/end clocks");
     }
     let recording = if word.is_recorded() { Some(word.recording_carry()?) } else { None };
-    let inputs = word.recording.as_ref().map(|recording| recording.ticks.clone());
+    let binding=word.recording.as_ref().map(super::super::recording::RecordedInputBinding::of).transpose()?;
+    let (inputs,section,pressures)=match binding {
+        None=>(None,None,None),
+        Some(super::super::recording::RecordedInputBinding::Ticks(ticks))=>{
+            let pressures=word.recording.as_ref()
+                .filter(|bound|bound.kind==crate::hnn::word::RecordingInputKind::SuppliedPressure)
+                .map(|_|ticks.iter().map(|tick|(tick.tick,tick.incident.clone())).collect());
+            (Some(ticks),None,pressures)
+        },
+        Some(super::super::recording::RecordedInputBinding::Section {input,circulation})=>{
+            if circulation.count!=word.ticks() || circulation.first_tick!=word.opened_at()
+                || circulation.last.tick.checked_add(1)!=Some(end_tick) || !circulation.closes() {
+                return refuse("native region binding keeps the actual complete section input and circulation clocks");
+            }
+            let pressures=match input {
+                super::super::realization::SectionDrive::Supplied(xs)=>{
+                    if xs.len()!=word.ticks() { return refuse("the declared section pressure extent is complete"); }
+                    Some(xs.into_iter().enumerate().map(|(i,a)|(word.opened_at()+i,a)).collect())
+                },
+                super::super::realization::SectionDrive::FreeTermination=>None,
+            };
+            (None,Some(circulation),pressures)
+        },
+    };
     if let Some(bound) = &word.recording {
-        if bound.ticks.len() != word.ticks() || bound.ticks.iter().enumerate().any(|(index, tick)|
+        if bound.section.is_none() && (bound.ticks.len() != word.ticks() || bound.ticks.iter().enumerate().any(|(index, tick)|
             tick.tick != word.opened_at() + index || tick.ring != bound.ring
                 || tick.coordinate != bound.coordinate || tick.kind != bound.kind
                 || (tick.kind == crate::hnn::word::RecordingInputKind::FreeTermination
-                    && !tick.incident.is_zero()))
+                    && !tick.incident.is_zero())))
         {
             return refuse("native region binding keeps every actual declared boundary input kind and clock");
         }
     }
-    let pressures = word.recording.as_ref()
-        .filter(|bound| bound.kind == crate::hnn::word::RecordingInputKind::SuppliedPressure)
-        .map(|bound| bound.ticks.iter().map(|tick| (tick.tick, tick.incident.clone())).collect());
     Ok((NativeContactDeclaration { receiver: declaration.clone(), recording: word.recording.as_ref()
             .map(|recording| (recording.ring, recording.coordinate, recording.lattice)),
             input_kind: word.recording_input_kind() },
         NativeContactScope { current: current.clone(), opened_at: word.opened_at(), end_tick,
-            station_ticks, recording, inputs, pressures }))
+            station_ticks, recording, inputs, section, pressures }))
 }
 
 impl<'c> Word<'c> {

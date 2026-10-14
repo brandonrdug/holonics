@@ -441,6 +441,7 @@ pub(super) struct Section {
     ticks: usize,
     recorded: usize,
     coordinate: usize,
+    station: Option<station::Samples>,
 }
 
 impl Section {
@@ -497,6 +498,7 @@ impl Section {
             ticks: packet.ticks(),
             recorded: recording.ring(),
             coordinate: recording.coordinate(),
+            station: station::Samples::new(packet),
         };
         let mut remainders: Vec<_> = packet
             .resonators()
@@ -817,6 +819,19 @@ impl Section {
             self.fibres.solves[a] = solve_rem;
             contact_midpoints.push(omega);
         }
+        // Anchors belong to this actual tick; J/E are still incoming here.
+        if let Some(samples) = &mut self.station {
+            samples.capture(
+                z,
+                p,
+                local,
+                &anchors,
+                &before.states,
+                &contact_midpoints,
+                &self.centers,
+                &self.radii,
+            )?;
+        }
         self.advance_columns(p, tick, &before, &contact_midpoints)?;
         let circulation = circulation.ok_or(HnnError::Unadmitted {
             reason: "the actual recorded ring participates in every resident section tick",
@@ -1058,11 +1073,40 @@ impl Section {
         all.extend(self.absorbed.iter().chain(&self.reflected).cloned());
         all.push(self.incident.clone());
         all.push(self.peak.clone());
+        if let Some(samples) = &self.station {
+            all.extend(samples.values());
+        }
         let unique: BTreeMap<_, _> = all.into_iter().map(|s| (s.id, s)).collect();
         unique.into_values().collect()
     }
     pub(super) fn lower(&self, outputs: &[Scalar]) -> Result<LoweredArithmetic, HnnError> {
-        self.z.program.borrow().lower(outputs)
+        let mut lowered = self.z.program.borrow().lower(outputs)?;
+        if let Some(samples) = &self.station {
+            lowered.host_bits = lowered
+                .host_bits
+                .checked_add(samples.host_bits()?)
+                .ok_or(HnnError::CountOverflow)?;
+        }
+        Ok(lowered)
+    }
+    pub(super) fn decode_station(
+        &self,
+        outputs: &[Scalar],
+        values: &[Rat],
+        packet: &PhysicalSectionPacket<'_>,
+    ) -> Result<Option<holonics::hnn::word::variation::gain::StationSectionSamples>, HnnError> {
+        let Some(samples) = &self.station else {
+            return Ok(None);
+        };
+        if outputs.len() != values.len() {
+            return refuse("every selected station output returns exactly once");
+        }
+        let decoded = outputs
+            .iter()
+            .map(|x| x.id)
+            .zip(values.iter().cloned())
+            .collect();
+        Ok(Some(samples.decode(packet, &decoded)?))
     }
     pub(super) fn clear_ingress(&self) {
         let mut program = self.z.program.borrow_mut();

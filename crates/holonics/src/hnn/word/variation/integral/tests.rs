@@ -4129,3 +4129,174 @@ fn resident_physical_section_loaded_fold_and_copied_work_refuse_before_publicati
         assert_eq!(format!("{:?}", host.resident()), before, "no Resident write for {:?}", fault);
     }
 }
+
+#[derive(Clone, Copy)]
+enum StationSectionFault { None, Clock, MissingColumn, NegativeRadius, LastAnchor }
+struct NativeStationSectionReference {
+    sections: usize,
+    invalidated: bool,
+    fault: StationSectionFault,
+}
+impl ConditionalColumnRealization for NativeStationSectionReference {
+    fn advance(&mut self,_:&ConditionalColumnTick<'_>)->Result<ConditionalColumnImage,HnnError> {
+        panic!("a station section executes one complete physical section, not the tick adapter")
+    }
+    fn realizes_physical_sections(&self)->bool {true}
+    fn realizes_station_sections(&self)->bool {true}
+    fn execute_physical_section(&mut self,p:&crate::hnn::word::realization::PhysicalSectionPacket<'_>)
+        ->Result<crate::hnn::word::realization::PhysicalSectionImage,HnnError> {
+        assert!(!self.invalidated);self.sections+=1;p.reference_image()
+    }
+    fn execute_physical_station_section(&mut self,p:&crate::hnn::word::realization::PhysicalSectionPacket<'_>)
+        ->Result<crate::hnn::word::realization::PhysicalStationSectionImage,HnnError> {
+        assert!(!self.invalidated);self.sections+=1;
+        let image=p.reference_station_image()?;
+        let (image,mut samples)=image.into_parts();
+        match self.fault {
+            StationSectionFault::None=>{},
+            StationSectionFault::Clock=>samples.station_ticks[0]+=1,
+            StationSectionFault::MissingColumn=>{samples.columns.as_mut().unwrap().centers[0].pop();},
+            StationSectionFault::NegativeRadius=>samples.columns.as_mut().unwrap().radii[0][0][0]=-integer(1),
+            StationSectionFault::LastAnchor=>samples.anchors.last_mut().unwrap()[0]+=integer(1),
+        }
+        p.station_image(image.output,samples)
+    }
+    fn additional_bits(&self)->Result<u64,HnnError> {Ok(0)}
+    fn invalidate(&mut self) {self.invalidated=true;}
+}
+
+#[test]
+fn resident_station_sections_read_incoming_columns_and_publish_the_same_current_and_carried_return() {
+    let (field,theta,current)=crate::hnn::physical::contact::recorded_contact_tests::fixture();
+    let receiver=field.receivers()[0].clone();
+    let phases=ReceivingPhases::declare(&field,&theta,&current,&receiver).unwrap();let ticks=phases.junction_steps();
+    let wave=MatchedWave::new(integer(2),field.step().clone(),
+        (0..2*ticks).map(|k|rat((k as i64%3)+1,7)).collect()).unwrap();
+    let mut host=native_section_seed(&field,theta,current,&wave);
+    let mut section=PhysicalReceiver::from_resident(&field,host.resident().fork().unwrap()).unwrap();
+    let empty=crate::hnn::tests::support::encoded(&field,&[]);
+    let target=crate::hnn::tests::support::encoded(&field,&[0]);let frame=host.current().clone();
+    let mut a_cursor=crate::hnn::ratio::PacketPhaseCursor::open(&field,&target,&frame,&receiver).unwrap();
+    let mut b_cursor=crate::hnn::ratio::PacketPhaseCursor::open(&field,&target,&frame,&receiver).unwrap();
+    let mut backend=NativeStationSectionReference {sections:0,invalidated:false,fault:StationSectionFault::None};
+    let a=host.communicate_recorded_contact_region_continuing(&empty,&receiver,&wave,ticks,|issued| {
+        let region=a_cursor.next_region(&field,issued.scope().current(),&receiver)?.unwrap();
+        let mask=region.observations().iter().map(Option::is_some).collect();issued.answer(region,mask).map(Some)
+    }).unwrap();
+    let b=section.communicate_recorded_contact_region_continuing_with_realization(&empty,&receiver,&wave,ticks,&mut backend,|issued| {
+        assert!(issued.scope().inputs().is_none());
+        let circulation=issued.scope().section().expect("actual aggregate input receipt");
+        assert_eq!(circulation.count,ticks);assert_eq!(issued.scope().pressures().unwrap().len(),ticks);
+        let region=b_cursor.next_region(&field,issued.scope().current(),&receiver)?.unwrap();
+        let mask=region.observations().iter().map(Option::is_some).collect();issued.answer(region,mask).map(Some)
+    }).unwrap();
+    assert!(a.closes()&&b.closes());assert_eq!(backend.sections,1);assert!(!backend.invalidated);
+    assert_eq!(a.carry,b.carry);assert_eq!(a.recording,b.recording);assert_eq!(a.station_features,b.station_features);
+    assert_eq!(a.station_response,b.station_response);
+    let ca=a.held_comparison.as_ref().unwrap().as_ref().unwrap();let cb=b.held_comparison.as_ref().unwrap().as_ref().unwrap();
+    assert_eq!(ca.total,cb.total);assert_eq!(ca.carried,cb.carried);assert_eq!(ca.within_word,cb.within_word);
+    assert_eq!(ca.total_radius,cb.total_radius);assert_eq!(ca.carried_radius,cb.carried_radius);
+    assert_eq!(ca.within_word_radius,cb.within_word_radius);
+    assert_eq!(host.constitution(),section.constitution());
+    assert_eq!(host.resident().held_contact_variation().unwrap().columns(),section.resident().held_contact_variation().unwrap().columns());
+    assert_eq!(host.resident().held_contact_variation().unwrap().column_radii(),section.resident().held_contact_variation().unwrap().column_radii());
+    // A NEW actual free Word observes the admitted successor, under new native issuance.
+    let a=host.communicate_recorded_contact_region_free(&empty,&receiver,|_|Ok(None)).unwrap();
+    let b=section.communicate_recorded_contact_region_free_with_realization(&empty,&receiver,&mut backend,|issued| {
+        assert!(issued.scope().free_ticks().is_some());assert!(issued.scope().pressures().is_none());
+        assert!(issued.scope().section().is_some());Ok(None)
+    }).unwrap();
+    assert!(a.closes()&&b.closes());assert_eq!(backend.sections,2);assert!(!backend.invalidated);
+    assert_eq!(a.carry,b.carry);assert_eq!(a.recording,b.recording);assert_eq!(a.station_features,b.station_features);
+    assert_eq!(a.station_response,b.station_response);
+    assert_eq!(host.resident().held_contact_variation().unwrap().columns(),section.resident().held_contact_variation().unwrap().columns());
+    assert_eq!(host.resident().held_contact_variation().unwrap().column_radii(),section.resident().held_contact_variation().unwrap().column_radii());
+}
+
+#[test]
+fn malformed_resident_station_crossings_publish_nothing_and_invalidate_the_backend() {
+    let (field,theta,current)=crate::hnn::physical::contact::recorded_contact_tests::fixture();
+    let receiver=field.receivers()[0].clone();
+    let phases=ReceivingPhases::declare(&field,&theta,&current,&receiver).unwrap();let ticks=phases.junction_steps();
+    let wave=MatchedWave::new(integer(2),field.step().clone(),vec![rat(1,7);2*ticks]).unwrap();
+    let seed=native_section_seed(&field,theta,current,&wave);let empty=crate::hnn::tests::support::encoded(&field,&[]);
+    for fault in [StationSectionFault::Clock,StationSectionFault::MissingColumn,StationSectionFault::NegativeRadius,StationSectionFault::LastAnchor] {
+        let mut receiver_state=PhysicalReceiver::from_resident(&field,seed.resident().fork().unwrap()).unwrap();
+        let before=format!("{:?}",receiver_state.resident());
+        let mut backend=NativeStationSectionReference {sections:0,invalidated:false,fault};
+        assert!(receiver_state.communicate_recorded_contact_region_continuing_with_realization(
+            &empty,&receiver,&wave,ticks,&mut backend,|_|panic!("malformed station samples issue no comparison")).is_err());
+        assert_eq!(backend.sections,1);assert!(backend.invalidated);
+        assert_eq!(format!("{:?}",receiver_state.resident()),before);
+    }
+}
+
+#[test]
+fn resident_station_observer_extent_and_late_bits_preserve_one_completed_finite_passage() {
+    let (field,theta,current)=crate::hnn::physical::contact::recorded_contact_tests::fixture();
+    let receiver=field.receivers()[0].clone();
+    let phases=ReceivingPhases::declare(&field,&theta,&current,&receiver).unwrap();let ticks=phases.junction_steps();
+    let wave=MatchedWave::new(integer(2),field.step().clone(),vec![rat(1,7);2*ticks]).unwrap();
+    let host=native_section_seed(&field,theta,current,&wave);let resident=host.resident();
+    let held=resident.held_contact_variation().unwrap().clone();
+    let make_word=|| {
+        let mut charts=Charts::new();let mut prepared=crate::hnn::propagation::PreparedOperands::default();
+        Word::continue_source_received_recorded_prepared(&field,resident.constitution(),resident.current(),
+            resident.recorded_continuation_source_arc().unwrap(),&mut charts,resident.carried().unwrap(),
+            resident.recording().unwrap(),&mut prepared).unwrap().0
+    };
+    let mut full_word=make_word();let opened=held.opened(&full_word).unwrap();
+    let mut full_backend=NativeStationSectionReference {sections:0,invalidated:false,fault:StationSectionFault::None};
+    let full=held.run_recorded_station_response_realized(&mut full_word,&opened,&phases,held.station_response_budget(),
+        Some((&wave,ticks)),&mut full_backend).unwrap();
+    let response=full.response.as_ref().unwrap().response();
+    let response_only_bits=response.matrix.entries().iter()
+        .chain(response.radius_matrix.as_ref().unwrap().entries()).map(|x|x.numer().bits()+x.denom().bits()).sum::<u64>();
+    let opening_bits=response.matrix_bits-response_only_bits;
+    assert!(response_only_bits>0);
+    let parameters=held.coordinates().len();let coordinates=values(&opened[0]).count();
+    let old_matrix_extent=phases.aperture()*response.matrix.rows()/phases.aperture()*(2*parameters+coordinates);
+    let mut blind_word=make_word();let mut blind_backend=NativeStationSectionReference {sections:0,invalidated:false,fault:StationSectionFault::None};
+    let blind=held.run_recorded_physical_section(&mut blind_word,ticks,&phases,&opened,Some((&wave,ticks)),&mut blind_backend).unwrap();
+    for (budget,expected_extra_work) in [
+        (gain::StationResponseBudget {ratios:old_matrix_extent,bits:held.budget.bits},0),
+        (gain::StationResponseBudget {ratios:held.budget.ratios,bits:opening_bits},ticks*coordinates),
+    ] {
+        let mut word=make_word();let mut backend=NativeStationSectionReference {sections:0,invalidated:false,fault:StationSectionFault::None};
+        let completed=held.run_recorded_station_response_realized(&mut word,&opened,&phases,budget,
+            Some((&wave,ticks)),&mut backend).unwrap();
+        assert!(completed.response.is_err());assert_eq!(backend.sections,1);assert!(!backend.invalidated);
+        assert_eq!(word.change().unwrap(),blind_word.change().unwrap());
+        assert_eq!(word.reception_end().unwrap(),blind_word.reception_end().unwrap());
+        assert_eq!(word.recording_carry().unwrap(),blind_word.recording_carry().unwrap());
+        assert_eq!(completed.next.columns(),blind.columns());assert_eq!(completed.next.column_radii(),blind.column_radii());
+        assert!(completed.next.column_radii().iter().flatten().any(|e|!e.is_zero()));
+        assert_eq!(completed.next.reading().column_ticks,blind.reading().column_ticks+expected_extra_work);
+        assert_eq!(completed.next.reading().words,blind.reading().words);
+        assert_eq!(completed.station_anchors,full.station_anchors);
+    }
+}
+
+#[test]
+fn native_station_plan_refuses_an_equal_foreign_packet_issuance_before_motion() {
+    let (field,theta,current)=crate::hnn::physical::contact::recorded_contact_tests::fixture();
+    let receiver=field.receivers()[0].clone();let phases=ReceivingPhases::declare(&field,&theta,&current,&receiver).unwrap();
+    let ticks=phases.junction_steps();let wave=MatchedWave::new(integer(2),field.step().clone(),vec![rat(1,7);2*ticks]).unwrap();
+    let host=native_section_seed(&field,theta,current,&wave);let resident=host.resident();
+    let held=resident.held_contact_variation().unwrap();
+    let make_word=|| {
+        let mut charts=Charts::new();let mut prepared=crate::hnn::propagation::PreparedOperands::default();
+        Word::continue_source_received_recorded_prepared(&field,resident.constitution(),resident.current(),
+            resident.recorded_continuation_source_arc().unwrap(),&mut charts,resident.carried().unwrap(),
+            resident.recording().unwrap(),&mut prepared).unwrap().0
+    };
+    let mut a=make_word();let mut b=make_word();let opened=held.opened(&a).unwrap();
+    let pa=held.recorded_physical_packet(&mut a,ticks,&phases,&opened,Some((&wave,ticks))).unwrap();
+    let mut pb=held.recorded_physical_packet(&mut b,ticks,&phases,&opened,Some((&wave,ticks))).unwrap();
+    assert_eq!(pa.opening(),pb.opening());assert_eq!(pa.current(),pb.current());assert_eq!(pa.drive(),pb.drive());
+    let (plan,error)=gain::StationSectionPlan::prepare(held,&a,&opened,&phases,held.station_response_budget(),&pa).unwrap();
+    assert!(error.is_none());assert!(plan.matches(&pa));assert!(!plan.matches(&pb));
+    assert!(pb.declare_station_plan(plan).is_err());assert_eq!(a.ticks(),0);assert_eq!(b.ticks(),0);
+    assert_eq!(a.change().unwrap(),b.change().unwrap());
+    assert_eq!(a.recording_carry().unwrap(),b.recording_carry().unwrap());
+}

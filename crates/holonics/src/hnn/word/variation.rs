@@ -1100,6 +1100,13 @@ impl HeldContactVariation {
     fn run_recorded_physical_section(&self,word:&mut Word<'_>,ticks:usize,phases:&ReceivingPhases,
         opened:&[EndChange],input:Option<(&crate::hnn::wave::MatchedWave,usize)>,
         realization:&mut dyn ConditionalColumnRealization)->Result<Self,HnnError> {
+        let packet=self.recorded_physical_packet(word,ticks,phases,opened,input)?;
+        self.execute_recorded_physical_packet(word,ticks,&packet,realization).map(|(next,_)|next)
+    }
+
+    fn recorded_physical_packet<'a>(&self,word:&mut Word<'a>,ticks:usize,phases:&ReceivingPhases,
+        opened:&[EndChange],input:Option<(&crate::hnn::wave::MatchedWave,usize)>)
+        ->Result<super::realization::PhysicalSectionPacket<'a>,HnnError> {
         if self.finite_error_future.is_none() || word.ticks()!=0 || opened!=self.opened(word)?.as_slice() {
             return refuse("a resident section starts at its own admitted finite native opening");
         }
@@ -1113,23 +1120,37 @@ impl HeldContactVariation {
             word.opened_at,ticks,self.columns.directions(),packed,
             &self.finite_error_future.as_ref().expect("checked policy").raw_basis_units,self.action,self.linearization,
             self.section_operator_family.as_ref())?;
-        let packet=super::realization::PhysicalSectionPacket::mint(word,ticks,phases,input,panel)?;
+        super::realization::PhysicalSectionPacket::mint(word,ticks,phases,input,panel)
+    }
+
+    fn execute_recorded_physical_packet(&self,word:&mut Word<'_>,ticks:usize,
+        packet:&super::realization::PhysicalSectionPacket<'_>,realization:&mut dyn ConditionalColumnRealization)
+        ->Result<(Self,Option<gain::StationSectionSamples>),HnnError> {
         let completed=(|| {
             // Compile/declare the actual backend workspace before admitting it. Preparation
             // performs no motion; its error is guarded by the same invalidation as execution.
-            realization.prepare_physical_section(&packet)?;
+            realization.prepare_physical_section(packet)?;
             // Admit the real packet and prepared backend before attempting device motion.
+            let observer_work=packet.station_plan().map_or(0,|p|p.opening_work());
             let mut preflight=self.clone();
+            preflight.reading.column_ticks=preflight.reading.column_ticks.checked_add(observer_work)
+                .ok_or(HnnError::CountOverflow)?;
             let before_backend_bits=realization.additional_bits()?;
             preflight.read_bits_with_extra(packet.stored_bits()?.checked_add(self.reading.retained_bits)
                 .and_then(|b|b.checked_add(before_backend_bits))
                 .ok_or(HnnError::CountOverflow)?)?;
-            let image=realization.execute_physical_section(&packet)?;
+            let (image,samples)=if let Some(plan)=packet.station_plan() {
+                let (image,samples)=realization.execute_physical_station_section(packet)?.into_parts();
+                plan.validate_output(packet,&samples,&image.output)?;
+                (image,Some(samples))
+            } else { (realization.execute_physical_section(packet)?,None) };
+            let samples_bits=samples.as_ref().map(gain::StationSectionSamples::stored_bits).transpose()?.unwrap_or(0);
             let columns=packet.panel().import(&image.output.columns)?;
             let mut next=self.clone();next.columns.set(columns)?;
             next.section_operator_family=Some(packet.panel().operator_family().clone());
             next.reading.column_ticks=next.reading.column_ticks.checked_add(
-                ticks.checked_mul(self.columns.directions().len()).ok_or(HnnError::CountOverflow)?)
+                ticks.checked_mul(self.columns.directions().len()).and_then(|n|n.checked_add(observer_work))
+                    .ok_or(HnnError::CountOverflow)?)
                 .ok_or(HnnError::CountOverflow)?;
             next.reading.words=next.reading.words.checked_add(1).ok_or(HnnError::CountOverflow)?;
             next.reading.next_tick=word.opened_at.checked_add(ticks).ok_or(HnnError::CountOverflow)?;
@@ -1137,11 +1158,12 @@ impl HeldContactVariation {
                 .checked_add(packet.panel().basis_evaluations()).ok_or(HnnError::CountOverflow)?;
             let backend_bits=realization.additional_bits()?;
             next.read_bits_with_extra(packet.stored_bits()?.checked_add(image.output.stored_bits()?)
+                .and_then(|b|b.checked_add(samples_bits))
                 .and_then(|b|b.checked_add(backend_bits))
                 .and_then(|b|b.checked_add(self.reading.retained_bits))
                 .ok_or(HnnError::CountOverflow)?)?;
             packet.import(word,image)?;
-            Ok(next)
+            Ok((next,samples))
         })();
         if completed.is_err() { realization.invalidate(); }
         completed

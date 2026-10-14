@@ -167,12 +167,31 @@ pub struct PhysicalSectionImage {
     pub output: PhysicalSectionOutput,
 }
 
+/// A selected station boundary and complete successor under the SAME common issuance.
+/// Only the packet can bind the numerical samples to its before-execution witness.
+pub struct PhysicalStationSectionImage {
+    image: PhysicalSectionImage,
+    samples: super::variation::gain::StationSectionSamples,
+}
+impl PhysicalStationSectionImage {
+    pub fn output(&self)->&PhysicalSectionOutput { &self.image.output }
+    pub fn samples(&self)->&super::variation::gain::StationSectionSamples { &self.samples }
+    pub(crate) fn into_parts(self) -> (PhysicalSectionImage,super::variation::gain::StationSectionSamples) {
+        (self.image,self.samples)
+    }
+}
+
 /// Equality-only identity for a backend's prepared numerical section. Construction stays
 /// with the actual packet, and equality is the EXISTING common issuance's witness equality.
 /// This neither issues another occurrence nor grants image/import/publication authority.
 #[derive(Clone, PartialEq, Eq)]
 pub struct PhysicalSectionPreparationKey {
     witness: StationExecutionWitness,
+}
+impl std::fmt::Debug for PhysicalSectionPreparationKey {
+    fn fmt(&self,f:&mut std::fmt::Formatter<'_>)->std::fmt::Result {
+        f.debug_struct("PhysicalSectionPreparationKey").finish_non_exhaustive()
+    }
 }
 impl PhysicalSectionPreparationKey {
     /// A numerical preparation may execute only for the very packet that supplied its key.
@@ -198,6 +217,7 @@ pub struct PhysicalSectionPacket<'a> {
     ticks: usize,
     drive: SectionDrive,
     panel: SectionColumnPanel,
+    station_plan: Option<super::variation::gain::StationSectionPlan>,
     witness: StationExecutionWitness,
 }
 impl PhysicalSectionPacket<'_> {
@@ -214,6 +234,14 @@ impl PhysicalSectionPacket<'_> {
     pub fn ticks(&self)->usize { self.ticks }
     pub fn drive(&self)->&SectionDrive { &self.drive }
     pub fn panel(&self)->&SectionColumnPanel { &self.panel }
+    pub fn station_plan(&self)->Option<&super::variation::gain::StationSectionPlan> { self.station_plan.as_ref() }
+    pub(crate) fn declare_station_plan(&mut self,plan:super::variation::gain::StationSectionPlan)->Result<(),HnnError> {
+        if self.station_plan.is_some() || !plan.matches(self) {
+            return refuse("a station declaration belongs to this actual unrun native section");
+        }
+        self.station_plan=Some(plan);Ok(())
+    }
+    pub(crate) fn execution_witness(&self)->StationExecutionWitness { self.witness.clone() }
     /// Identify this immutable packet's existing issuance without cloning its descriptor
     /// or exposing a scalar/pointer stamp. Backends retain this beside prepared workspace.
     pub fn preparation_key(&self) -> PhysicalSectionPreparationKey {
@@ -222,6 +250,9 @@ impl PhysicalSectionPacket<'_> {
     pub fn stored_bits(&self)->Result<u64,HnnError> {
         let mut bits=self.panel.stored_bits()?.checked_add(self.producing.exact_bits())
             .and_then(|b|b.checked_add(self.source.dense_bits())).ok_or(HnnError::CountOverflow)?;
+        if let Some(plan)=&self.station_plan {
+            bits=bits.checked_add(plan.stored_bits()?).ok_or(HnnError::CountOverflow)?;
+        }
         // Actual operands/recording descriptor, plus the common issuance's duplicate opening.
         let ops=super::variation::section_operand_bits(&self.operands)?;
         bits=bits.checked_add(ops.checked_mul(2).ok_or(HnnError::CountOverflow)?)
@@ -233,24 +264,49 @@ impl PhysicalSectionPacket<'_> {
         bits=bits.checked_add(point.checked_mul(2).ok_or(HnnError::CountOverflow)?)
             .ok_or(HnnError::CountOverflow)?;
         for x in self.current.lift() { bits=bits.checked_add(x.bits()+1).ok_or(HnnError::CountOverflow)?; }
-        if let SectionDrive::Supplied(xs)=&self.drive { add_values(&mut bits,xs.iter())?; }
+        if let SectionDrive::Supplied(xs)=&self.drive {
+            // The actual Word keeps one transient declared-input binding through comparison.
+            add_values(&mut bits,xs.iter().chain(xs.iter()))?;
+        }
         add_count(&mut bits,self.opened_at)?;add_count(&mut bits,self.ticks)?;
         Ok(bits)
     }
     pub fn image(&self, output:PhysicalSectionOutput)->PhysicalSectionImage {
         PhysicalSectionImage { witness:self.witness.clone(), output }
     }
+    pub fn station_image(&self,output:PhysicalSectionOutput,
+        samples:super::variation::gain::StationSectionSamples)->Result<PhysicalStationSectionImage,HnnError> {
+        let plan=self.station_plan.as_ref().ok_or(HnnError::Unadmitted {
+            reason:"a numerical station image belongs to an actual declared station section" })?;
+        plan.validate_output(self,&samples,&output)?;
+        Ok(PhysicalStationSectionImage {image:self.image(output),samples})
+    }
     /// An explicitly selected SAME-law host section reference, for controls and a declared
     /// host implementation. Device failures never call this. No imported result is verified
     /// by replaying this reference; parity fixtures compare independent executions.
     pub fn reference_image(&self)->Result<PhysicalSectionImage,HnnError> {
+        if self.station_plan.is_some() {
+            return refuse("a station section executes its selected incoming carriers in the same reference pass");
+        }
+        Ok(self.reference_output()?.0)
+    }
+    /// Explicit one-pass host control of actual station sampling. No production refusal
+    /// invokes this reference; no imported station carrier is verified by replay.
+    pub fn reference_station_image(&self)->Result<PhysicalStationSectionImage,HnnError> {
+        if self.station_plan.is_none() {
+            return refuse("a reference station pass has an actual before-motion declaration");
+        }
+        let (image,samples)=self.reference_output()?;
+        self.station_image(image.output,samples.ok_or(HnnError::CountOverflow)?)
+    }
+    fn reference_output(&self)->Result<(PhysicalSectionImage,Option<super::variation::gain::StationSectionSamples>),HnnError> {
         let mut word=Word::on_change(self.field,self.operands.clone(),self.opening.clone(),self.opened_at)?;
         word.carried=self.remainders.carried();word.resonators=self.resonators.clone();
         word.native_source=Some((self.producing.clone(),self.current.clone(),self.source.clone(),
             self.opening.support(self.field)));
         word.recording=Some(recording::Recording { ring:self.recording.ring(),
             coordinate:self.recording.coordinate(),lattice:self.recording.lattice(),kind:self.drive.kind(),
-            staged:None,ticks:Vec::new(),section:None,broken:false });
+            staged:None,ticks:Vec::new(),section:None,section_input:None,broken:false });
         // The explicit reference retains its bounded local recording; every other additive
         // receipt is folded as it is executed. No earlier Word lives in the native future.
         word.passage=Kept::folded();word.balances=Kept::folded();word.fields=Kept::folded();
@@ -259,7 +315,10 @@ impl PhysicalSectionPacket<'_> {
         let input=match &self.drive { SectionDrive::Supplied(xs)=>Some(crate::hnn::wave::MatchedWave::new(
             self.recording.operands().admittance().clone(),self.operands.step().clone(),xs.clone())?),
             SectionDrive::FreeTermination=>None };
-        let (columns,last_loaded)=self.panel.reference_run(&mut word,self.ticks,input.as_ref())?;
+        let mut samples=self.station_plan.as_ref().map(|plan|plan.empty_samples());
+        let (columns,last_loaded)=if let Some(plan)=&self.station_plan {
+            self.panel.reference_run_observed(&mut word,self.ticks,input.as_ref(),Some(plan),samples.as_mut())?
+        } else { self.panel.reference_run(&mut word,self.ticks,input.as_ref())? };
         let ticks=word.recorded_ticks()?;
         let last=ticks.last().ok_or(HnnError::CountOverflow)?.clone();
         let circulation=SectionCirculation { count:ticks.len(),first_tick:self.opened_at,kind:self.drive.kind(),
@@ -276,12 +335,12 @@ impl PhysicalSectionPacket<'_> {
         let last_crossing=SectionLastCrossing { before,anchors:p.anchors.clone(),
             element_midpoints:p.midpoints.clone(),element_contrasts:p.contrasts.clone(),
             contact_midpoints:p.rates.clone() };
-        Ok(self.image(PhysicalSectionOutput { end:word.change()?,remainders:SectionRemainders::of(&word.carried),
+        Ok((self.image(PhysicalSectionOutput { end:word.change()?,remainders:SectionRemainders::of(&word.carried),
             resonators:word.resonators.clone(),last_crossing,
             last_partings:word.partings.last().ok_or(HnnError::CountOverflow)?.clone(),
             balance:word.balances.reading().ok_or(HnnError::CountOverflow)?,
             field_balance:word.fields.reading().ok_or(HnnError::CountOverflow)?,
-            circulation,columns,peak_bits:word.peak_bits }))
+            circulation,columns,peak_bits:word.peak_bits }),samples))
     }
     pub(crate) fn mint<'a>(word:&mut Word<'a>,ticks:usize,phases:&ReceivingPhases,
         input:Option<(&crate::hnn::wave::MatchedWave,usize)>,panel:SectionColumnPanel)
@@ -316,7 +375,7 @@ impl PhysicalSectionPacket<'_> {
         let witness=word.issue_station_execution(phases)?;
         Ok(PhysicalSectionPacket { field:word.field,operands:word.operands.clone(),source,
             producing,current,opening,remainders,resonators,recording,opened_at:word.opened_at,
-            ticks,drive,panel,witness })
+            ticks,drive,panel,station_plan:None,witness })
     }
 
     pub(crate) fn import(&self,word:&mut Word<'_>,image:PhysicalSectionImage)->Result<(),HnnError> {
@@ -470,7 +529,7 @@ impl PhysicalSectionPacket<'_> {
         word.fields=Kept::Folded {count:self.ticks,fold:Some(field_balance)};
         word.partings=Kept::Folded {count:self.ticks,fold:Some(last_partings)};
         let record=word.recording.as_mut().expect("minted recording");
-        record.section=Some(circulation);record.staged=None;
+        record.section=Some(circulation);record.section_input=Some(self.drive.clone());record.staged=None;
         word.peak_bits=word.peak_bits.max(peak_bits).max(word.state_bits());
         Ok(())
     }

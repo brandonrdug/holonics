@@ -1,0 +1,27 @@
+{
+  "base": "16b96009507ab907ebedc288bfb92feb9e44b37c",
+  "purpose": "Final native station-v4 plus GPU SamplingLayout and fresh-issuance changedpressure reuse: required same-source workspace/alltargets, guard-lints and77docs; exact native305 source reuse association retained",
+  "threads": 4,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 90467,
+  "projection_upper_ns": 90466993810,
+  "projection_basis": "One workspace check19433000000ns + one guardlint25338000000ns + one cold native/doc compile43355993810ns + complete77doc execution2340000000ns =90466993810ns, guard90467ms. Prior V6combined failure included two native-test units not in this Gate-only partition; no previous failed limit raised.",
+  "target": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-resident-compiler-target",
+  "commands": [
+    [
+      "bash",
+      "tools/gate.sh"
+    ]
+  ],
+  "source_root": "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-cuda-01a12df7/physical-resident-compiler-source",
+  "env": {
+    "CARGO_NET_OFFLINE": "true"
+  },
+  "exit": 0,
+  "wall_ns": 58095175573,
+  "source_unchanged": true,
+  "peak_bytes": 3717017600,
+  "children_maxrss_KiB": 2946884,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "71d0aa500141206c4945e5dbd35bd6c27fbf7346c50da486e6cd5732597fa598"
+}

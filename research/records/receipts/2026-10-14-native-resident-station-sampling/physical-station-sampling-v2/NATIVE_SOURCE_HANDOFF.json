@@ -1,0 +1,21 @@
+{
+  "base": "23137276d08ec1af4862371605e41c72a11591bd",
+  "source_count": 420,
+  "owned_paths": {
+    "crates/holonics/src/hnn/word/realization.rs": "695fc998a761b9a146d13a0d2bdebc14a8de8f1ae6bb4f010598b4d426cc73a0",
+    "crates/holonics/src/hnn/word/recording.rs": "d309b80102775f9a3f19c5f7a90413e04eaa2ba3b6b886b165ed54037457afeb",
+    "crates/holonics/src/hnn/word/variation.rs": "e26f9636cb562372b8bb2024011722fb0730ea6e10c00c3be98a9e529e4b13f3",
+    "crates/holonics/src/hnn/word/variation/integral.rs": "e65e98e2dd2a1ea7d25e9d0aaa2a7d65eac3f94f59491ac40b62b23f9f8bbd69",
+    "crates/holonics/src/hnn/word/variation/integral/tests.rs": "ed6fd4aa42c645ce753021345f38c89f2623f849fb163ef5a2ad60df2a7293a8",
+    "crates/holonics/src/hnn/word/variation/gain.rs": "dae98f5ac38f3fe0c37f943bfc687de581c8d7b161b32a144a1f5e9b7294184e",
+    "crates/holonics/src/hnn/word/variation/region.rs": "1f1dc54d26f24a2f1a3f19063bb06616380bed862e943b7eb49b7698cda05deb",
+    "crates/holonics/src/hnn/word/variation/gain/section.rs": "1774ed85067991b8a1b5c6234df95dfe9c2d1ce6406e6593aa4d680c733f6175"
+  },
+  "CONFIG_sha256": "e64dd33fa346ffef094b72d587140e5f6034891988beec5740d17d54a556641f",
+  "RESULT_sha256": "80448ead08f503c3932e5e2fa46969e60c013b581bb217e551eb4231acbac5de",
+  "log_sha256": "68c731536ac077c93b2641821dd18c7b0f127063dbc4cf97b0634bdb8470a788",
+  "run_sha256": "fb36f129dfa278881d587fa4fe49614ab298b4086a58750dad948fa284a44cb1",
+  "acceptance": "three actually executed native controls PASS; isolated host reference realization only, no GPU/Gate/whole-host/World/performance grade",
+  "prior": "station-v1 prep-only and station-v2 compiler-only failure preserved",
+  "excluded": "live hardware six-path reuse/GPU-station edits, independently owned World tangent and parent declaration, causal integration test"
+}

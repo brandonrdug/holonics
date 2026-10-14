@@ -108,7 +108,7 @@ loaded bound. Each arm first requires all the original scalar balances still to 
 requires the specific native consistency refusal, whole Resident equality and backend
 invalidation. The loaded-v6 malformed test executed all twelve independently mounted arms; its precise refusals, whole Resident equality and backend invalidation passed. The same receipt executes two selected GPU controls and one positive native later-future control: four named tests in total, without overlap-summing inherited groups. Both independent architecture and native review accept the exact corrected 419-file map. Station and coupled World sections, performance and whole-library acceptance remain open.
 
-## Current boundary and evidence
+## Historical blind boundary and evidence
 
 The first dispatch is explicitly blind recorded supplied-pressure/free finite J/E continuation.
 Selected station O/J/E responses, their before-advance reads and metric sums, participating World
@@ -150,3 +150,9 @@ The corrected combined loaded-v6 map has source-manifest SHA256 `c70ed283dc6989e
 The [indexed packet](receipts/2026-10-14-native-resident-physical-section-loaded/README.md) binds final source, commands, original custody, independent acceptance and every native v1-v7 failure. Native-v7 remains blocked on its own source extent despite its numeric/Gate pass; it is distinct from the fresh combined physical-section-final-gate-v7. The hardware first-read packet retains earlier numeric/Gate success and the failed pumped-ingress fixture scope. No receipt is promoted to a whole-library grade.
 
 This seal accepts actual blind supplied-pressure/free recorded primal/source/current/fibres/loaded/work/finite-J/E with the supported exact carrier and explicit refusals, plus later ordinary HOST station response parity. Device station sections, World/coupled derivative, performance/default adoption, useful task, indefinite capacity, active-J cold and #62 remain excluded. Original private source/run custody stays protected; later two-file workspace/profile work is outside this scientific seal.
+
+## Accepted station extension
+
+The historical blind-only refusal above is superseded only for the explicitly declared station family by the corrected [station-final packet](receipts/2026-10-14-native-resident-station-final/README.md): base16b plus13 frozen Rust paths, exact422 export. Incoming station J/E is sampled BEFORE advance; actual O response and selected native anchor/clock return through the existing comparison owner. The last selected sample and last physical crossing must agree before image construction AND executor import; an opening sample binds its incoming panel, while last incoming J remains distinct from advanced ending J. Actual malformed native/GPU controls preserve Resident and skip comparison while invalidating the backend.
+
+Independent source acceptance closes that duplicate-anchor blocker. New scope is two affected GPU tests (three positive sections/four malformed arms), two affected native tests/four arms and both fresh Gate77 receipts. Historical broader controls keep their original source scopes. CoupledWorld, native batch/atomic ACK, GPU observer-refusal, performance, whole-library, useful output, active-J cold and a combined causal-test grade remain excluded.

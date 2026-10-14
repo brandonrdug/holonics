@@ -1,0 +1,9 @@
+stage ["CUDA_SCRATCH/physical-resident-compiler-target/debug/deps/holonics_cuda-c2bcc2449f8017a4", "hnn::conditional_columns::native_tests::gpu_station_", "--include-ignored", "--test-threads=1", "--nocapture"]
+
+running 2 tests
+test hnn::conditional_columns::native_tests::gpu_station_malformed_samples_publish_nothing_and_invalidate_the_backend ... ok
+test hnn::conditional_columns::native_tests::gpu_station_sections_sample_incoming_columns_windows_and_publish_the_native_return ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 67 filtered out; finished in 4.93s
+
+unit_completed elapsed_ns=5021988884 exit=0

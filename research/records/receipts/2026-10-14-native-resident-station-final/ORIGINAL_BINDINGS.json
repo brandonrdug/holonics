@@ -1,0 +1,520 @@
+{
+  "original_root_aliases": [
+    "cuda_scratch",
+    "native_scratch"
+  ],
+  "raw_originals_preserved": true,
+  "sanitization": "Machine-local source/home roots are replaced by named aliases; raw and retained byte digests are both preserved. SOURCE.sha256 and frozen law/fixture bytes remain exact. Public runner copies require alias resolution before execution.",
+  "original_associations": [
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-compile-v8/source/crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+      "retained": "frozen-source/crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+      "bytes": 69734,
+      "sha256": "2c4f5fbc8e6031b7318739255e6035a2f6286b7f8317d8a3b3691481de82cafc",
+      "retained_bytes": 69734,
+      "retained_sha256": "2c4f5fbc8e6031b7318739255e6035a2f6286b7f8317d8a3b3691481de82cafc",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-compile-v8/source/crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+      "retained": "frozen-source/crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+      "bytes": 33014,
+      "sha256": "db0876f0d353da7f6edd07590350781a74997a7e33ec0479baad8e2706388195",
+      "retained_bytes": 33014,
+      "retained_sha256": "db0876f0d353da7f6edd07590350781a74997a7e33ec0479baad8e2706388195",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-compile-v8/source/crates/holonics-cuda/src/hnn/conditional_columns/physical/law.rs",
+      "retained": "frozen-source/crates/holonics-cuda/src/hnn/conditional_columns/physical/law.rs",
+      "bytes": 46730,
+      "sha256": "ae6a07efa7ed382eacbb29a23b6e15ecf5c7ae16be8c4e9d50a366253904401f",
+      "retained_bytes": 46730,
+      "retained_sha256": "ae6a07efa7ed382eacbb29a23b6e15ecf5c7ae16be8c4e9d50a366253904401f",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-compile-v8/source/crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs",
+      "retained": "frozen-source/crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs",
+      "bytes": 30410,
+      "sha256": "740693aa1ce059e4301c70ce5204833ff84adab3eb792beae0e72b1f6b88bc55",
+      "retained_bytes": 30410,
+      "retained_sha256": "740693aa1ce059e4301c70ce5204833ff84adab3eb792beae0e72b1f6b88bc55",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-compile-v8/source/crates/holonics-cuda/src/hnn/conditional_columns/physical/station.rs",
+      "retained": "frozen-source/crates/holonics-cuda/src/hnn/conditional_columns/physical/station.rs",
+      "bytes": 8820,
+      "sha256": "9c039e1928832eae1cfd0e5a469bf556e41a7714dc991b8febb9690cf2f93cde",
+      "retained_bytes": 8820,
+      "retained_sha256": "9c039e1928832eae1cfd0e5a469bf556e41a7714dc991b8febb9690cf2f93cde",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-compile-v8/source/crates/holonics/src/hnn/word/realization.rs",
+      "retained": "frozen-source/crates/holonics/src/hnn/word/realization.rs",
+      "bytes": 35897,
+      "sha256": "d80deb98d2d119135474f394ae31b71005acec6c9b3833f359075a19aa75e513",
+      "retained_bytes": 35897,
+      "retained_sha256": "d80deb98d2d119135474f394ae31b71005acec6c9b3833f359075a19aa75e513",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-compile-v8/source/crates/holonics/src/hnn/word/recording.rs",
+      "retained": "frozen-source/crates/holonics/src/hnn/word/recording.rs",
+      "bytes": 43180,
+      "sha256": "d309b80102775f9a3f19c5f7a90413e04eaa2ba3b6b886b165ed54037457afeb",
+      "retained_bytes": 43180,
+      "retained_sha256": "d309b80102775f9a3f19c5f7a90413e04eaa2ba3b6b886b165ed54037457afeb",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-compile-v8/source/crates/holonics/src/hnn/word/variation.rs",
+      "retained": "frozen-source/crates/holonics/src/hnn/word/variation.rs",
+      "bytes": 115643,
+      "sha256": "cd503f8bf0d1f2fc02bf3913c76b397204a36e33dd28d473baa5b8191c879143",
+      "retained_bytes": 115643,
+      "retained_sha256": "cd503f8bf0d1f2fc02bf3913c76b397204a36e33dd28d473baa5b8191c879143",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-compile-v8/source/crates/holonics/src/hnn/word/variation/gain.rs",
+      "retained": "frozen-source/crates/holonics/src/hnn/word/variation/gain.rs",
+      "bytes": 116569,
+      "sha256": "dae98f5ac38f3fe0c37f943bfc687de581c8d7b161b32a144a1f5e9b7294184e",
+      "retained_bytes": 116569,
+      "retained_sha256": "dae98f5ac38f3fe0c37f943bfc687de581c8d7b161b32a144a1f5e9b7294184e",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-compile-v8/source/crates/holonics/src/hnn/word/variation/gain/section.rs",
+      "retained": "frozen-source/crates/holonics/src/hnn/word/variation/gain/section.rs",
+      "bytes": 21881,
+      "sha256": "28265e77d311574f8b939b2277180465074fd7d30896689ec974e9e8077c2e9a",
+      "retained_bytes": 21881,
+      "retained_sha256": "28265e77d311574f8b939b2277180465074fd7d30896689ec974e9e8077c2e9a",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-compile-v8/source/crates/holonics/src/hnn/word/variation/integral.rs",
+      "retained": "frozen-source/crates/holonics/src/hnn/word/variation/integral.rs",
+      "bytes": 54688,
+      "sha256": "e65e98e2dd2a1ea7d25e9d0aaa2a7d65eac3f94f59491ac40b62b23f9f8bbd69",
+      "retained_bytes": 54688,
+      "retained_sha256": "e65e98e2dd2a1ea7d25e9d0aaa2a7d65eac3f94f59491ac40b62b23f9f8bbd69",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-compile-v8/source/crates/holonics/src/hnn/word/variation/integral/tests.rs",
+      "retained": "frozen-source/crates/holonics/src/hnn/word/variation/integral/tests.rs",
+      "bytes": 205123,
+      "sha256": "937cfcf19b7a61ec8af07a1a6595be3ecd50f497a1d532a5e62b291ffbb3d9f0",
+      "retained_bytes": 205123,
+      "retained_sha256": "937cfcf19b7a61ec8af07a1a6595be3ecd50f497a1d532a5e62b291ffbb3d9f0",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-compile-v8/source/crates/holonics/src/hnn/word/variation/region.rs",
+      "retained": "frozen-source/crates/holonics/src/hnn/word/variation/region.rs",
+      "bytes": 34326,
+      "sha256": "1f1dc54d26f24a2f1a3f19063bb06616380bed862e943b7eb49b7698cda05deb",
+      "retained_bytes": 34326,
+      "retained_sha256": "1f1dc54d26f24a2f1a3f19063bb06616380bed862e943b7eb49b7698cda05deb",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-v6/CONFIG.json",
+      "retained": "physical-station-anchor-v6/CONFIG.json",
+      "bytes": 51577,
+      "sha256": "9685cba78481e5241c3e4a997546f957b830f784a2cceb56798082553aeff46d",
+      "retained_bytes": 51451,
+      "retained_sha256": "d0634a8064bf149b48e66989816519cb74df690dbdc99646068864702e44e4c0",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-v6/SOURCE.sha256",
+      "retained": "physical-station-anchor-v6/SOURCE.sha256",
+      "bytes": 46445,
+      "sha256": "c06fc9ff4480b8729854c1725853f1d89066005122a20c09df25680e4a4cd8e3",
+      "retained_bytes": 46445,
+      "retained_sha256": "c06fc9ff4480b8729854c1725853f1d89066005122a20c09df25680e4a4cd8e3",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-v6/NATIVE_CORRECTION_CAPTURE.json",
+      "retained": "physical-station-anchor-v6/NATIVE_CORRECTION_CAPTURE.json",
+      "bytes": 3301,
+      "sha256": "156345a989b46d4442569c3bc9ea145603f128448d0e2c8e4bf61e5f845a9f1f",
+      "retained_bytes": 3301,
+      "retained_sha256": "156345a989b46d4442569c3bc9ea145603f128448d0e2c8e4bf61e5f845a9f1f",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-v6/run.py",
+      "retained": "physical-station-anchor-v6/run.py",
+      "bytes": 2221,
+      "sha256": "2aff9dee277ce70e0a45a8f36c465aa6acfec7c765cc7c3c7fe7788efd9c7bd0",
+      "retained_bytes": 2207,
+      "retained_sha256": "9dda09ce8e7bf2d3188c18ece1b8efb9ca04584d34e0af0a06f69c34ee4341ed",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-v6/outer.log",
+      "retained": "physical-station-anchor-v6/outer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retained_bytes": 0,
+      "retained_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-v6/check.log",
+      "retained": "physical-station-anchor-v6/check.log",
+      "bytes": 6844,
+      "sha256": "964a477bbf3e5ccd7749b2ef77adbb513eb3b320aef908f76d4f4ba9d56bad3b",
+      "retained_bytes": 6718,
+      "retained_sha256": "e3d71124e9428dbec6b75b805218c9831f7e40ae38a12b41d9765509dda388a2",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-v6/INCOMPLETE_CAPTURE.json",
+      "retained": "physical-station-anchor-v6/INCOMPLETE_CAPTURE.json",
+      "bytes": 710,
+      "sha256": "b76a5b345f10328f40c97429bf2be629821705d20b6f2de43e033e9459519e5b",
+      "retained_bytes": 710,
+      "retained_sha256": "b76a5b345f10328f40c97429bf2be629821705d20b6f2de43e033e9459519e5b",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-v6/source/crates/holonics/src/hnn/word/variation.rs",
+      "retained": "physical-station-anchor-v6/historical-source/crates/holonics/src/hnn/word/variation.rs",
+      "bytes": 115622,
+      "sha256": "e26f9636cb562372b8bb2024011722fb0730ea6e10c00c3be98a9e529e4b13f3",
+      "retained_bytes": 115622,
+      "retained_sha256": "e26f9636cb562372b8bb2024011722fb0730ea6e10c00c3be98a9e529e4b13f3",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-compile-v7/outer.log",
+      "retained": "physical-station-anchor-compile-v7/outer.log",
+      "bytes": 182,
+      "sha256": "b4d9058a98e21aac9bba587a564d2ec52d5336f812c259805eb2b4953627a33c",
+      "retained_bytes": 119,
+      "retained_sha256": "fe587bcf5a18c9aca1de83fe146e0645ededdf528e43d11522258d2ed5b0aeeb",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-compile-v7/PREPARATION_FAILURE.json",
+      "retained": "physical-station-anchor-compile-v7/PREPARATION_FAILURE.json",
+      "bytes": 717,
+      "sha256": "45bf5aa1ac39788e38488117fbecffbb8000b16c2c529dfdc7f5b88ff8d762eb",
+      "retained_bytes": 654,
+      "retained_sha256": "bd72f161bec70fd05c196d90856965ac1af57ba9c83dfb94d2f356ad38193fc6",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-compile-v8/CONFIG.json",
+      "retained": "physical-station-anchor-compile-v8/CONFIG.json",
+      "bytes": 51598,
+      "sha256": "ef73f5672e5ebcc96d76c58067e3895ad9d6c629e937ceb34c6bad0dde4748b3",
+      "retained_bytes": 51472,
+      "retained_sha256": "3b1c3cd725b891e3e997154bcb76e42f5506485d87c39339ba0ffd407f3aefb6",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-compile-v8/SOURCE.sha256",
+      "retained": "physical-station-anchor-compile-v8/SOURCE.sha256",
+      "bytes": 46445,
+      "sha256": "39b183250b80d234a670ccd81b532916a0ae55d39727065d149384f1e1325254",
+      "retained_bytes": 46445,
+      "retained_sha256": "39b183250b80d234a670ccd81b532916a0ae55d39727065d149384f1e1325254",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-compile-v8/NATIVE_SOURCE_HANDOFF.json",
+      "retained": "physical-station-anchor-compile-v8/NATIVE_SOURCE_HANDOFF.json",
+      "bytes": 2014,
+      "sha256": "3d5c4c4ecfaec3a7b38cc28a9ce6e4917278763813e4895d31575e73cb384f8c",
+      "retained_bytes": 2014,
+      "retained_sha256": "3d5c4c4ecfaec3a7b38cc28a9ce6e4917278763813e4895d31575e73cb384f8c",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-compile-v8/NATIVE_CONFIG.json",
+      "retained": "physical-station-anchor-compile-v8/NATIVE_CONFIG.json",
+      "bytes": 52064,
+      "sha256": "d70cf6e605dd860299a93b9f23ff00cdab38ab39c54d889b293481aa63f0666d",
+      "retained_bytes": 51968,
+      "retained_sha256": "177597474e4959395b8911d5e1d18c3caa7046380cacd5b996059727d437757d",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-compile-v8/run.py",
+      "retained": "physical-station-anchor-compile-v8/run.py",
+      "bytes": 2195,
+      "sha256": "c053e6332ef94674cddaec8865bc059d947bb08e8d61cc730317df9e501c3455",
+      "retained_bytes": 2181,
+      "retained_sha256": "a348dad2ced0fbc7d86bd2ba85b5826df208df6bb3f914c2b72b5a8387c3fddb",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-compile-v8/outer.log",
+      "retained": "physical-station-anchor-compile-v8/outer.log",
+      "bytes": 1717,
+      "sha256": "8cda44130b42a6637e8425459e07ff792accff99ca2a749047aa6d0d8f2c3d27",
+      "retained_bytes": 1577,
+      "retained_sha256": "c62d5c745df7471e25762f5be7b1bda63933de8f45a1b09e729b6cfd2280995b",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-compile-v8/check.log",
+      "retained": "physical-station-anchor-compile-v8/check.log",
+      "bytes": 66112,
+      "sha256": "f17fe711f199ce00e02f16f21b31af226a4e2c2d03abd2cb77b2858dee9d6e5a",
+      "retained_bytes": 58967,
+      "retained_sha256": "320a4db4c54d038a57633aea65fe15413478660f0b6ec05572eb3a8214f6d439",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-compile-v8/RESULT.json",
+      "retained": "physical-station-anchor-compile-v8/RESULT.json",
+      "bytes": 1650,
+      "sha256": "2a939ed7b9b9cfb9974114b94c37a5f04a41edbea3794b2f2891a3f4dd202e1a",
+      "retained_bytes": 1524,
+      "retained_sha256": "5edcab820166facf6764b7cf0669c5a675f7a01f89a2e092ce3f387015ae9aca",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-runtime-v9/BINARY.json",
+      "retained": "physical-station-anchor-runtime-v9/BINARY.json",
+      "bytes": 691,
+      "sha256": "1933ddbf7c4b890d20ff28bf1db0533e0cd04660472267caec2359534c069723",
+      "retained_bytes": 628,
+      "retained_sha256": "5b1ebba02bdf2cd0b9fcb632ebd1d9632b320adc4c118c295439c478a7ecfad2",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-runtime-v9/CONFIG.json",
+      "retained": "physical-station-anchor-runtime-v9/CONFIG.json",
+      "bytes": 51481,
+      "sha256": "4db76564b8279c03bb72c8282aa595e16053c16d3b98634afc83af3287a22775",
+      "retained_bytes": 51292,
+      "retained_sha256": "6c816f02adee55cf4150ce1361938c6b49bfd524b35fb1c092587926a4b20d03",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-runtime-v9/SOURCE.sha256",
+      "retained": "physical-station-anchor-runtime-v9/SOURCE.sha256",
+      "bytes": 46445,
+      "sha256": "39b183250b80d234a670ccd81b532916a0ae55d39727065d149384f1e1325254",
+      "retained_bytes": 46445,
+      "retained_sha256": "39b183250b80d234a670ccd81b532916a0ae55d39727065d149384f1e1325254",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-runtime-v9/run.py",
+      "retained": "physical-station-anchor-runtime-v9/run.py",
+      "bytes": 2229,
+      "sha256": "f006dedea188d350c16f33fc4148397a495322bc779c7712c98aaf31f32773e4",
+      "retained_bytes": 2215,
+      "retained_sha256": "82d718cd63104121d1b2bfbfd9171d13fbb1f79eca4b389e67a80ad973279ab9",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-runtime-v9/outer.log",
+      "retained": "physical-station-anchor-runtime-v9/outer.log",
+      "bytes": 1615,
+      "sha256": "dba04c1311500772a906de55ff5100402ce18a13e2669c18dd4a6445ac1f523a",
+      "retained_bytes": 1412,
+      "retained_sha256": "f13ef2e5444563ef88f8453538e3cfd5aa2a587088f4d0da78acd21e33cde907",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-runtime-v9/check.log",
+      "retained": "physical-station-anchor-runtime-v9/check.log",
+      "bytes": 692,
+      "sha256": "95cde5239b2f3daff847f9adcd4b058de308811a580c6577d8927d9e9ce5a7ed",
+      "retained_bytes": 629,
+      "retained_sha256": "a5479696ca1aaeec85d7146b64e2ad51467a7aace172891c5e91887679cb247f",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-runtime-v9/RESULT.json",
+      "retained": "physical-station-anchor-runtime-v9/RESULT.json",
+      "bytes": 1530,
+      "sha256": "84af93ab5137c3a3903047a48f4eb97f2d7f6fb56809eb4b20cc229a05f40208",
+      "retained_bytes": 1341,
+      "retained_sha256": "77ed4e3439a00d1184960687ca2a803e9898e002df17d0e5aa1353cc3628a68f",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "native_scratch",
+      "original": "CONFIG.json",
+      "retained": "native-station-v5/CONFIG.json",
+      "bytes": 52064,
+      "sha256": "d70cf6e605dd860299a93b9f23ff00cdab38ab39c54d889b293481aa63f0666d",
+      "retained_bytes": 51968,
+      "retained_sha256": "177597474e4959395b8911d5e1d18c3caa7046380cacd5b996059727d437757d",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "native_scratch",
+      "original": "SOURCE_HANDOFF.json",
+      "retained": "native-station-v5/SOURCE_HANDOFF.json",
+      "bytes": 2014,
+      "sha256": "3d5c4c4ecfaec3a7b38cc28a9ce6e4917278763813e4895d31575e73cb384f8c",
+      "retained_bytes": 2014,
+      "retained_sha256": "3d5c4c4ecfaec3a7b38cc28a9ce6e4917278763813e4895d31575e73cb384f8c",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "native_scratch",
+      "original": "RUN_HANDOFF.json",
+      "retained": "native-station-v5/RUN_HANDOFF.json",
+      "bytes": 431,
+      "sha256": "f6cc0cb0c1888937cd5c411feb1fd65a2d148868f86d3f38a164ac5b09d727eb",
+      "retained_bytes": 431,
+      "retained_sha256": "f6cc0cb0c1888937cd5c411feb1fd65a2d148868f86d3f38a164ac5b09d727eb",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "native_scratch",
+      "original": "run.py",
+      "retained": "native-station-v5/run.py",
+      "bytes": 2450,
+      "sha256": "9660acb9e23c3751c13cc56367d55878a568cf2f0790d4525934ea406f8b70c4",
+      "retained_bytes": 2436,
+      "retained_sha256": "dbf177de994f6406adbfe3ad11ad661119511cd577f44ef8b0e54408e3629810",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-gate-v10/CONFIG.json",
+      "retained": "physical-station-anchor-gate-v10/CONFIG.json",
+      "bytes": 51432,
+      "sha256": "36473fb58822f225ef5355d41e13222c8540db11a70b84b25c6221ded3916388",
+      "retained_bytes": 51306,
+      "retained_sha256": "a8da3d4644d87c311e7c4a12be8673f78bc5374a7b16d61cff6f4d7bc760da61",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-gate-v10/SOURCE.sha256",
+      "retained": "physical-station-anchor-gate-v10/SOURCE.sha256",
+      "bytes": 46445,
+      "sha256": "39b183250b80d234a670ccd81b532916a0ae55d39727065d149384f1e1325254",
+      "retained_bytes": 46445,
+      "retained_sha256": "39b183250b80d234a670ccd81b532916a0ae55d39727065d149384f1e1325254",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-gate-v10/run.py",
+      "retained": "physical-station-anchor-gate-v10/run.py",
+      "bytes": 2193,
+      "sha256": "e8c4203fe44407f844bc439cc587089127a9a44261cad585cd7212ca1954c6e4",
+      "retained_bytes": 2179,
+      "retained_sha256": "970fe61424cb47f303dce0e0270fd9af5dfdf6d3d78efccfaed846ff92399d3a",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-gate-v10/outer.log",
+      "retained": "physical-station-anchor-gate-v10/outer.log",
+      "bytes": 1583,
+      "sha256": "d7f16ed10e1561e312eb6451936e4a620e72516f89c116e3e8b4bcc294dc5f4f",
+      "retained_bytes": 1443,
+      "retained_sha256": "fd32f48ac1f6a41d771f2c4da3700a4862a026883f5feeab1c7496218d9b3825",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-gate-v10/check.log",
+      "retained": "physical-station-anchor-gate-v10/check.log",
+      "bytes": 1543415,
+      "sha256": "c28a9d14b11175cce5ca68ece6ce7fd1bfd02c0c4d01ef3adb35daa6de305c35",
+      "retained_bytes": 1543163,
+      "retained_sha256": "ea90d9593ddcd9c0334c5bd07f77afa515ddfd69a8600cdf688a8c979f20fb9e",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "cuda_scratch",
+      "original": "physical-station-anchor-gate-v10/RESULT.json",
+      "retained": "physical-station-anchor-gate-v10/RESULT.json",
+      "bytes": 1484,
+      "sha256": "85b2783b4fbda57265dbdb4d39fa7b1b11d78d4b5fce96197c19499e41bd2c4d",
+      "retained_bytes": 1358,
+      "retained_sha256": "f09c7e23f5533c253c93971b3be64119c49462adc1af717a876b13ab4bb081a4",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "native_scratch",
+      "original": "RESULT.json",
+      "retained": "native-station-v5/RESULT.json",
+      "bytes": 3399,
+      "sha256": "df7603c4551c2e9da4dbe1997b4d9d6745735901a2f6638572166d880960efbd",
+      "retained_bytes": 3303,
+      "retained_sha256": "bb0d69077ce9adf8eaa24cf33fcef38902f3825185ee7812311dc150d83ad22a",
+      "sanitized_machine_source_roots": true
+    },
+    {
+      "original_root": "native_scratch",
+      "original": "TERMINAL_HANDOFF.json",
+      "retained": "native-station-v5/TERMINAL_HANDOFF.json",
+      "bytes": 1443,
+      "sha256": "33a1323b9be485337976731923cf816120cdf3d87b17ae9bd64091fa1ec53268",
+      "retained_bytes": 1443,
+      "retained_sha256": "33a1323b9be485337976731923cf816120cdf3d87b17ae9bd64091fa1ec53268",
+      "sanitized_machine_source_roots": false
+    },
+    {
+      "original_root": "native_scratch",
+      "original": "check.log",
+      "retained": "native-station-v5/check.log",
+      "bytes": 1556300,
+      "sha256": "3cbdfdee80953ff851be3c187a4fb4dae45fdd45d7a3f84fb1976f2a33cfa9fa",
+      "retained_bytes": 1555628,
+      "retained_sha256": "c2a85fc08aacaea6cf1459f1a5519c2f53f3897060c58a029aea52479d364944",
+      "sanitized_machine_source_roots": true
+    }
+  ]
+}

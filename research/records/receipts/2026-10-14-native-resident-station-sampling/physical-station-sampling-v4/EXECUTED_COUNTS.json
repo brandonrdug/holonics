@@ -1,0 +1,17 @@
+{
+  "actual": [
+    2,
+    4,
+    1,
+    2
+  ],
+  "actual_gpu_controls": 9,
+  "fresh_issuance_station_reuse": {
+    "completed_sections": 3,
+    "law_builds": 2,
+    "graph_builds": 2,
+    "law_reuses": 1,
+    "graph_reuses": 1
+  },
+  "all_executed": true
+}

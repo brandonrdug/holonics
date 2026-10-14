@@ -1,0 +1,13 @@
+{
+  "native_input_maps_identical": true,
+  "native_source_files": 305,
+  "native_control_count": 4,
+  "native_config_sha256": "5359e47865ca5e93d571cdb54c69bea5a3ec9cbc6ef4990865d448984dfe7ade",
+  "native_log_sha256": "bda544d6239decd206ffe8fe1428af853853a35cf71f92f15342d38f60c10275",
+  "joint_map_sha256": "c46d643e6afe23adbb5fdae6e1fc2195ef1fdcb58d5960e9d9d78e4216fd7c8b",
+  "native_v3_to_v4_changed_paths": [
+    "crates/holonics/src/hnn/word/realization.rs",
+    "crates/holonics/src/hnn/word/variation/gain/section.rs",
+    "crates/holonics/src/hnn/word/variation/integral/tests.rs"
+  ]
+}

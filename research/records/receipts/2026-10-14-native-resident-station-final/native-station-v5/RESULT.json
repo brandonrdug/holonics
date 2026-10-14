@@ -1,0 +1,101 @@
+{
+  "base": "23137276d08ec1af4862371605e41c72a11591bd",
+  "purpose": "correct final sampled-anchor/actual last crossing consistency, independent malformed LastAnchor atomic refusal; unchanged station laws and scopes retained",
+  "threads": 2,
+  "ceiling_bytes": 8589934592,
+  "deadline_ms": 180000,
+  "projection_upper_ns": 180000000000,
+  "projection_basis": "fixed180s from prior same station cold compile and requiredGate: v4 terminal143795019565ns; two affected controls plus freshGate. No old7GPU/World/source replay.",
+  "target": "NATIVE_STATION_V5/target",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::word::variation::integral::tests::resident_station_sections_read_incoming_columns_and_publish_the_same_current_and_carried_return",
+      "--",
+      "--exact",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::word::variation::integral::tests::malformed_resident_station_crossings_publish_nothing_and_invalidate_the_backend",
+      "--",
+      "--exact",
+      "--nocapture"
+    ],
+    [
+      "bash",
+      "tools/gate.sh"
+    ]
+  ],
+  "owned_paths": [
+    "crates/holonics/src/hnn/word/realization.rs",
+    "crates/holonics/src/hnn/word/recording.rs",
+    "crates/holonics/src/hnn/word/variation.rs",
+    "crates/holonics/src/hnn/word/variation/integral.rs",
+    "crates/holonics/src/hnn/word/variation/integral/tests.rs",
+    "crates/holonics/src/hnn/word/variation/gain.rs",
+    "crates/holonics/src/hnn/word/variation/region.rs",
+    "crates/holonics/src/hnn/word/variation/gain/section.rs"
+  ],
+  "preparation_only_previous": "station-v1 never launched; source inspection replaced private field access with existing decode owner",
+  "previous_attempt": "station-v3 three native controls PASS; v4 changed only native key Debug, private plan key/request accounting and equal-foreign test; original v1 preparation and v2 compiler failure retained",
+  "exit": 0,
+  "wall_ns": 147984851119,
+  "source_unchanged": true,
+  "native_started": true,
+  "stages": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::word::variation::integral::tests::resident_station_sections_read_incoming_columns_and_publish_the_same_current_and_carried_return",
+        "--",
+        "--exact",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "wall_ns": 55904661169,
+      "executed_control": true
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::word::variation::integral::tests::malformed_resident_station_crossings_publish_nothing_and_invalidate_the_backend",
+        "--",
+        "--exact",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "wall_ns": 922468011,
+      "executed_control": true
+    },
+    {
+      "command": [
+        "bash",
+        "tools/gate.sh"
+      ],
+      "exit": 0,
+      "wall_ns": 91050546713,
+      "executed_control": true
+    }
+  ],
+  "peak_bytes": 3896623104,
+  "children_maxrss_KiB": 3685848,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "3cbdfdee80953ff851be3c187a4fb4dae45fdd45d7a3f84fb1976f2a33cfa9fa"
+}

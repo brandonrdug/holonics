@@ -1,0 +1,17 @@
+{
+  "status": "INCOMPLETE compiler-only deadline stop; no tests executed",
+  "declared_deadline_ms": 110389,
+  "command_units": [
+    [
+      "109489266146",
+      "124"
+    ]
+  ],
+  "tests_executed": 0,
+  "source_hashes_still_equal": true,
+  "log_sha256": "964a477bbf3e5ccd7749b2ef77adbb513eb3b320aef908f76d4f4ba9d56bad3b",
+  "outer_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "normal_result_receipt_exists": false,
+  "peak_resident_set": "unavailable pending retained systemd scope telemetry",
+  "projection_error": "Combined compiler/control read exceeded projection while still in compilation. Next loop partitions compile-only and test execution, no limit raise."
+}
