@@ -1,0 +1,24 @@
+{
+  "base": "16b96009507ab907ebedc288bfb92feb9e44b37c",
+  "source_sha256": "c50a78b66d02d21d50c5540ed3bd3f863ee80f768295bc49a4581f97e1157e9c",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "projection": "V3two nativecontrolsPASS inclwarm B/D and narrowcold C/C with distinctfaces;37764781854ns complete2thread/820ms body. V4adds actualmaterial-budgetrefusal with preservedarrival+newread. Fixed180s2thread8GiB unchanged; CPUonly noGPUlease.",
+  "source": "<canonical>/.local/athena-causal-controls/co-writing-v4/source",
+  "target": "<canonical>/.local/athena-causal-controls/co-writing-v4/target",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "co_writing_correction",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ]
+}

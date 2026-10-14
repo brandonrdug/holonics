@@ -1,0 +1,795 @@
+{
+  "co-writing-v1": {
+    "wall_ns": {
+      "value": 38793633601,
+      "factorization": [
+        [
+          3259,
+          1
+        ],
+        [
+          11903539,
+          1
+        ]
+      ]
+    },
+    "peak_child_resident_KiB": {
+      "value": 2282072,
+      "factorization": [
+        [
+          2,
+          3
+        ],
+        [
+          13,
+          1
+        ],
+        [
+          21943,
+          1
+        ]
+      ]
+    },
+    "memory_reservation_bytes": {
+      "value": 8589934592,
+      "factorization": [
+        [
+          2,
+          33
+        ]
+      ]
+    },
+    "fixed_deadline_seconds": {
+      "value": 180,
+      "factorization": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          5,
+          1
+        ]
+      ]
+    },
+    "commands": [
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--offline",
+          "-p",
+          "holonics",
+          "--test",
+          "co_writing_correction",
+          "--",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "exit": 0,
+        "elapsed_ns": {
+          "value": 38771599188,
+          "factorization": [
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              31,
+              1
+            ],
+            [
+              2477,
+              1
+            ],
+            [
+              6011,
+              1
+            ]
+          ]
+        },
+        "elapsed_to_guard": {
+          "numerator": 3230966599,
+          "denominator": 15000000000,
+          "division_remainder": [
+            0,
+            38771599188
+          ]
+        }
+      }
+    ]
+  },
+  "co-writing-v2": {
+    "wall_ns": {
+      "value": 36195988747,
+      "factorization": [
+        [
+          29,
+          1
+        ],
+        [
+          1248137543,
+          1
+        ]
+      ]
+    },
+    "peak_child_resident_KiB": {
+      "value": 2188572,
+      "factorization": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          19,
+          1
+        ],
+        [
+          29,
+          1
+        ],
+        [
+          331,
+          1
+        ]
+      ]
+    },
+    "memory_reservation_bytes": {
+      "value": 8589934592,
+      "factorization": [
+        [
+          2,
+          33
+        ]
+      ]
+    },
+    "fixed_deadline_seconds": {
+      "value": 180,
+      "factorization": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          5,
+          1
+        ]
+      ]
+    },
+    "commands": [
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--offline",
+          "-p",
+          "holonics",
+          "--test",
+          "co_writing_correction",
+          "--",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "exit": 101,
+        "elapsed_ns": {
+          "value": 36125978780,
+          "factorization": [
+            [
+              2,
+              2
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              811,
+              1
+            ],
+            [
+              937,
+              1
+            ],
+            [
+              2377,
+              1
+            ]
+          ]
+        },
+        "elapsed_to_guard": {
+          "numerator": 1806298939,
+          "denominator": 9000000000,
+          "division_remainder": [
+            0,
+            36125978780
+          ]
+        }
+      }
+    ]
+  },
+  "co-writing-v3": {
+    "wall_ns": {
+      "value": 37852277691,
+      "factorization": [
+        [
+          3,
+          1
+        ],
+        [
+          211,
+          1
+        ],
+        [
+          59798227,
+          1
+        ]
+      ]
+    },
+    "peak_child_resident_KiB": {
+      "value": 1984104,
+      "factorization": [
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          17,
+          1
+        ],
+        [
+          1621,
+          1
+        ]
+      ]
+    },
+    "memory_reservation_bytes": {
+      "value": 8589934592,
+      "factorization": [
+        [
+          2,
+          33
+        ]
+      ]
+    },
+    "fixed_deadline_seconds": {
+      "value": 180,
+      "factorization": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          5,
+          1
+        ]
+      ]
+    },
+    "commands": [
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--offline",
+          "-p",
+          "holonics",
+          "--test",
+          "co_writing_correction",
+          "--",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "exit": 0,
+        "elapsed_ns": {
+          "value": 37764781854,
+          "factorization": [
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              137,
+              1
+            ],
+            [
+              45942557,
+              1
+            ]
+          ]
+        },
+        "elapsed_to_guard": {
+          "numerator": 6294130309,
+          "denominator": 30000000000,
+          "division_remainder": [
+            0,
+            37764781854
+          ]
+        }
+      }
+    ]
+  },
+  "co-writing-v4": {
+    "wall_ns": {
+      "value": 41978611905,
+      "factorization": [
+        [
+          3,
+          1
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          71,
+          1
+        ],
+        [
+          39416537,
+          1
+        ]
+      ]
+    },
+    "peak_child_resident_KiB": {
+      "value": 1675376,
+      "factorization": [
+        [
+          2,
+          4
+        ],
+        [
+          104711,
+          1
+        ]
+      ]
+    },
+    "memory_reservation_bytes": {
+      "value": 8589934592,
+      "factorization": [
+        [
+          2,
+          33
+        ]
+      ]
+    },
+    "fixed_deadline_seconds": {
+      "value": 180,
+      "factorization": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          5,
+          1
+        ]
+      ]
+    },
+    "commands": [
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--offline",
+          "-p",
+          "holonics",
+          "--test",
+          "co_writing_correction",
+          "--",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "exit": 0,
+        "elapsed_ns": {
+          "value": 41847585897,
+          "factorization": [
+            [
+              3,
+              1
+            ],
+            [
+              13,
+              1
+            ],
+            [
+              1073015023,
+              1
+            ]
+          ]
+        },
+        "elapsed_to_guard": {
+          "numerator": 13949195299,
+          "denominator": 60000000000,
+          "division_remainder": [
+            0,
+            41847585897
+          ]
+        }
+      }
+    ]
+  },
+  "co-writing-gate-v4": {
+    "wall_ns": {
+      "value": 155183364859,
+      "factorization": [
+        [
+          17,
+          1
+        ],
+        [
+          101,
+          1
+        ],
+        [
+          90380527,
+          1
+        ]
+      ]
+    },
+    "peak_child_resident_KiB": {
+      "value": 2523232,
+      "factorization": [
+        [
+          2,
+          5
+        ],
+        [
+          29,
+          1
+        ],
+        [
+          2719,
+          1
+        ]
+      ]
+    },
+    "memory_reservation_bytes": {
+      "value": 8589934592,
+      "factorization": [
+        [
+          2,
+          33
+        ]
+      ]
+    },
+    "fixed_deadline_seconds": {
+      "value": 180,
+      "factorization": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          5,
+          1
+        ]
+      ]
+    },
+    "commands": [
+      {
+        "command": [
+          "bash",
+          "tools/gate.sh"
+        ],
+        "exit": 0,
+        "elapsed_ns": {
+          "value": 96144973689,
+          "factorization": [
+            [
+              3,
+              1
+            ],
+            [
+              71,
+              1
+            ],
+            [
+              173,
+              1
+            ],
+            [
+              1249,
+              1
+            ],
+            [
+              2089,
+              1
+            ]
+          ]
+        },
+        "elapsed_to_guard": {
+          "numerator": 32048324563,
+          "denominator": 60000000000,
+          "division_remainder": [
+            0,
+            96144973689
+          ]
+        }
+      },
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--offline",
+          "-p",
+          "holonics",
+          "--lib",
+          "returned_consequence",
+          "--",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "exit": 0,
+        "elapsed_ns": {
+          "value": 58621523141,
+          "factorization": [
+            [
+              58621523141,
+              1
+            ]
+          ]
+        },
+        "elapsed_to_guard": {
+          "numerator": 58621523141,
+          "denominator": 180000000000,
+          "division_remainder": [
+            0,
+            58621523141
+          ]
+        }
+      },
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--offline",
+          "-p",
+          "holonics",
+          "--lib",
+          "a_release_is_one_action_on_its_own_strand_and_its_return_is_its_window",
+          "--",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "exit": 0,
+        "elapsed_ns": {
+          "value": 325283777,
+          "factorization": [
+            [
+              7,
+              1
+            ],
+            [
+              13,
+              1
+            ],
+            [
+              43,
+              1
+            ],
+            [
+              97,
+              1
+            ],
+            [
+              857,
+              1
+            ]
+          ]
+        },
+        "elapsed_to_guard": {
+          "numerator": 325283777,
+          "denominator": 180000000000,
+          "division_remainder": [
+            0,
+            325283777
+          ]
+        }
+      }
+    ]
+  },
+  "projection_error": {
+    "run": "co-writing-gate-v4",
+    "older_gate_reference_ns": 85728567555,
+    "actual_gate_ns": 96144973689,
+    "difference_ns": 10416406134,
+    "status": "complete code checks within fixed 180-second guard; older reference underestimated by this exact difference; no limit raised or throughput grade"
+  },
+  "co-writing-example-v4": {
+    "wall_ns": {
+      "value": 37606600519,
+      "factorization": [
+        [
+          41,
+          1
+        ],
+        [
+          917234159,
+          1
+        ]
+      ]
+    },
+    "peak_child_resident_KiB": {
+      "value": 2133668,
+      "factorization": [
+        [
+          2,
+          2
+        ],
+        [
+          31,
+          1
+        ],
+        [
+          17207,
+          1
+        ]
+      ]
+    },
+    "memory_reservation_bytes": {
+      "value": 8589934592,
+      "factorization": [
+        [
+          2,
+          33
+        ]
+      ]
+    },
+    "fixed_deadline_seconds": {
+      "value": 180,
+      "factorization": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          5,
+          1
+        ]
+      ]
+    },
+    "commands": [
+      {
+        "command": [
+          "cargo",
+          "run",
+          "--offline",
+          "-p",
+          "holonics",
+          "--example",
+          "bank_kernel",
+          "--",
+          "athena",
+          "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-causal-controls/co-writing-example-v4/training.tsv",
+          "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-causal-controls/co-writing-example-v4/held.tsv",
+          "0",
+          "1099511627776",
+          "J"
+        ],
+        "exit": 0,
+        "elapsed_ns": {
+          "value": 35777097641,
+          "factorization": [
+            [
+              19,
+              1
+            ],
+            [
+              1883005139,
+              1
+            ]
+          ]
+        },
+        "elapsed_to_guard": {
+          "numerator": 35777097641,
+          "denominator": 180000000000,
+          "division_remainder": [
+            0,
+            35777097641
+          ]
+        }
+      },
+      {
+        "command": [
+          "cargo",
+          "run",
+          "--offline",
+          "-p",
+          "holonics",
+          "--example",
+          "bank_kernel",
+          "--",
+          "athena",
+          "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-causal-controls/co-writing-example-v4/training.tsv",
+          "/home/b/Workspaces/holonics/.local/wt/canonical/.local/athena-causal-controls/co-writing-example-v4/held.tsv",
+          "0",
+          "1099511627776",
+          "I"
+        ],
+        "exit": 0,
+        "elapsed_ns": {
+          "value": 1815176049,
+          "factorization": [
+            [
+              3,
+              1
+            ],
+            [
+              47,
+              1
+            ],
+            [
+              12873589,
+              1
+            ]
+          ]
+        },
+        "elapsed_to_guard": {
+          "numerator": 605058683,
+          "denominator": 60000000000,
+          "division_remainder": [
+            0,
+            1815176049
+          ]
+        }
+      }
+    ],
+    "observed_complete_output": {
+      "J": " ",
+      "I": " ",
+      "actual_next_character": "A",
+      "publication_counts": {
+        "J": 1,
+        "I": 0
+      },
+      "refusals": {
+        "J": 0,
+        "I": 0
+      },
+      "output_scope": "one public sample, one blind release, one actual returned cell, then one native silent section; no training or useful-language grade"
+    }
+  }
+}

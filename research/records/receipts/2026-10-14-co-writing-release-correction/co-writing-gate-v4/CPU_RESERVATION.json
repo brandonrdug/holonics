@@ -1,0 +1,1 @@
+{"threads": 2, "reservation_bytes": 8589934592, "available_bytes": 15663915008, "gpu_lease": false, "source": "16b96009507ab907ebedc288bfb92feb9e44b37c", "status": "CPU-only independent reservation; no shared GPU lease acquired"}

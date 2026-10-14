@@ -1,0 +1,24 @@
+{
+  "base": "16b96009507ab907ebedc288bfb92feb9e44b37c",
+  "source_sha256": "4f4860dd059b0a7c8b04043c1c192fd559a51130ccd9abac3497a75b3cfd954f",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "projection": "V1actualclassseparationPASS: 38771599188ns two-thread complete coldread/680ms body. V2adds explicitly narrowcoldconstitution/carry+exteriorcurrent reading; no broadergenerativecoldclaim. Same180s8GiB2threads.",
+  "source": "<canonical>/.local/athena-causal-controls/co-writing-v2/source",
+  "target": "<canonical>/.local/athena-causal-controls/co-writing-v2/target",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "co_writing_correction",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ]
+}

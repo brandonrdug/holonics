@@ -172,6 +172,15 @@ receipts retain their own source. CoupledWorld, actual GPU observer-refusal and
 native batch/cohort ACK remain separate consuming joins; active later source is
 excluded from the [station seal](../../research/records/receipts/2026-10-14-native-resident-station-final/README.md).
 
+The deciding release slot now consumes its actual returned character through the
+existing arrival/comparison/deposition owners. Exact four-path acceptance separates
+live B/D, narrow cold C/C/distinct faces and actual example space/space; none is
+useful-language or full-generating persistence. The withheld arm discards Pending
+without comparing; budget refusal preserves actual arrival and later continuation.
+Full generating save and mutual/two-participant learning remain separate scopes.
+This [49-artifact seal](../../research/records/receipts/2026-10-14-co-writing-release-correction/README.md)
+retains its original16b444 recipe rather than inheriting station/current mutual grades.
+
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,
 release and persistence progress. They are coordination points, with no completion-time promise.

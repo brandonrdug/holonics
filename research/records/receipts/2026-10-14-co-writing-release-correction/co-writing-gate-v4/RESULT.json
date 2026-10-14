@@ -1,0 +1,55 @@
+{
+  "base": "16b96009507ab907ebedc288bfb92feb9e44b37c",
+  "source_manifest_sha256": "c50a78b66d02d21d50c5540ed3bd3f863ee80f768295bc49a4581f97e1157e9c",
+  "projection": "Largest previous Gate 1 complete time 85728567555 ns at two build threads; this frozen changed source has a warm isolated target. Declared two existing native returned-consequence controls and one deciding-release control after Gate. Fixed 180 seconds per command; 8 GiB per-child address-space guard; CPU-only independent run.",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "memory_reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS",
+  "peak_child_resident_KiB": 2523232,
+  "wall_ns": 155183364859,
+  "commands": [
+    {
+      "command": [
+        "bash",
+        "tools/gate.sh"
+      ],
+      "exit": 0,
+      "elapsed_ns": 96144973689
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "returned_consequence",
+        "--",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "elapsed_ns": 58621523141
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "a_release_is_one_action_on_its_own_strand_and_its_return_is_its_window",
+        "--",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "elapsed_ns": 325283777
+    }
+  ],
+  "source_unchanged": true,
+  "log_sha256": "43610d9463b9b2fdcd420f50baf957e599baea26da0ae0acd17565a43c098aaa"
+}

@@ -1,0 +1,31 @@
+{
+  "base": "16b96009507ab907ebedc288bfb92feb9e44b37c",
+  "source_manifest_sha256": "41871964ca6ce41c562d33702ac6191bfa2f185efbadfaf71b1da5a4c1546358",
+  "projection": "V1warmclassseparation2vs4PASS. V2narrowcoldnewsourceclassboth3 (failedoverclaimkept). V3assertscoldreadingseparationandmeasuresequalcoldclass, adds committed/width/repeatguards. Same180s2threads8GiB; CPU-only allowed to overlap, noGPUlease.",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "memory_reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS",
+  "peak_child_resident_KiB": 1984104,
+  "wall_ns": 37852277691,
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "co_writing_correction",
+        "--",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "elapsed_ns": 37764781854
+    }
+  ],
+  "source_unchanged": true,
+  "log_sha256": "0fa631757372bb84f4c6ab246b5e24dd5f5b0b84c5a6d38f94e2488de94adfb3"
+}

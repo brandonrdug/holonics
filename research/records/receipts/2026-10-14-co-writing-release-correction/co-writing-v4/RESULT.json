@@ -1,0 +1,31 @@
+{
+  "base": "16b96009507ab907ebedc288bfb92feb9e44b37c",
+  "source_manifest_sha256": "c50a78b66d02d21d50c5540ed3bd3f863ee80f768295bc49a4581f97e1157e9c",
+  "projection": "V3two nativecontrolsPASS inclwarm B/D and narrowcold C/C with distinctfaces;37764781854ns complete2thread/820ms body. V4adds actualmaterial-budgetrefusal with preservedarrival+newread. Fixed180s2thread8GiB unchanged; CPUonly noGPUlease.",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "memory_reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS",
+  "peak_child_resident_KiB": 1675376,
+  "wall_ns": 41978611905,
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "holonics",
+        "--test",
+        "co_writing_correction",
+        "--",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "exit": 0,
+      "elapsed_ns": 41847585897
+    }
+  ],
+  "source_unchanged": true,
+  "log_sha256": "7baec68c4713d064352d79d46237adbd5afe99c08e569524fb71a9394197917a"
+}

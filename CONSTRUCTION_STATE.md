@@ -17,6 +17,18 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October13 Pacific deciding-release correction.** The library and actual co-writing
+consumer now return the observed character to the SAME deciding pending slot after
+committing release. Four independently accepted Rust overrides/444-source recipe and
+49 artifacts preserve three new controls, three existing lifecycle controls, fresh
+Gate/77docs and actual example execution. Live matched output is B/D; narrow cold
+remount is C/C with distinct faces; example J/I is space/space (one publication/none).
+These are separate outcomes, not useful text or full persistence. Cold supplies
+saved Current/fresh source and omits old moments/recording/Arrived/generation guard;
+full generating save still refuses. Source-specific16b receipts are not combined
+station/mutual validation. See [the record](research/records/2026-10-14_THE_DECIDING_RELEASE_SLOT_RECEIVES_ITS_ACTUAL_LATER_CHARACTER.md).
+
+
 **October13 Pacific corrected resident station.** Exact13 Rust overrides/422 inputs
 now have independent acceptance. Declared stations read incoming J/E; final selected
 clock/anchor binds the actual last crossing at factory and pre-import. Native and

@@ -8070,5 +8070,7 @@ mod interaction;
 mod ingress;
 pub use interaction::{ForgottenReceivingResponse, ForgottenRecordedSource};
 mod arrived;
+mod consequence;
 
 pub use arrived::{ArrivedComparison, ArrivedReading, Successor, Successors};
+pub use consequence::ConsequenceCorrection;

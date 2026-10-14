@@ -1,0 +1,55 @@
+{
+  "base": "16b96009507ab907ebedc288bfb92feb9e44b37c",
+  "source_manifest_sha256": "c50a78b66d02d21d50c5540ed3bd3f863ee80f768295bc49a4581f97e1157e9c",
+  "projection": "First execution of this consumer: one supplied public signed-16-bit sample (107), one actual later boundary character A, then the native silent section; no training. Each J/I arm has three native pressure refinements and one committed return. Workload unmeasured, fixed 180 seconds per arm with two build threads and 8 GiB per-child address-space guard. Starts only after Gate releases the same isolated target.",
+  "fixed_deadline_seconds": 180,
+  "threads": 2,
+  "memory_reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS",
+  "peak_child_resident_KiB": 2133668,
+  "wall_ns": 37606600519,
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "run",
+        "--offline",
+        "-p",
+        "holonics",
+        "--example",
+        "bank_kernel",
+        "--",
+        "athena",
+        "<canonical>/.local/athena-causal-controls/co-writing-example-v4/training.tsv",
+        "<canonical>/.local/athena-causal-controls/co-writing-example-v4/held.tsv",
+        "0",
+        "1099511627776",
+        "J"
+      ],
+      "exit": 0,
+      "elapsed_ns": 35777097641
+    },
+    {
+      "command": [
+        "cargo",
+        "run",
+        "--offline",
+        "-p",
+        "holonics",
+        "--example",
+        "bank_kernel",
+        "--",
+        "athena",
+        "<canonical>/.local/athena-causal-controls/co-writing-example-v4/training.tsv",
+        "<canonical>/.local/athena-causal-controls/co-writing-example-v4/held.tsv",
+        "0",
+        "1099511627776",
+        "I"
+      ],
+      "exit": 0,
+      "elapsed_ns": 1815176049
+    }
+  ],
+  "source_unchanged": true,
+  "log_sha256": "5b14c430122b971a5da3d63bd17ef24dd73a9b51bd0964b1cf95a4b8ff740fd5"
+}

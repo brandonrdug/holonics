@@ -1,0 +1,31 @@
+{
+  "base": "16b96009507ab907ebedc288bfb92feb9e44b37c",
+  "source_manifest_sha256": "c50a78b66d02d21d50c5540ed3bd3f863ee80f768295bc49a4581f97e1157e9c",
+  "source_entries": 444,
+  "owned_path_sha256": {
+    "crates/holonics/src/hnn/reference.rs": "02c92b835f5b91438746bd86c10af4d5e8c7deb5581223a5b8a24699798cf7cf",
+    "crates/holonics/src/hnn/reference/consequence.rs": "a166cb6e045cdab6a705eb9a8cd1d6dd13136adb07142c19af6ef21870728526",
+    "crates/holonics/examples/bank_kernel.rs": "2b1ff85f725b31e99a21a649ff0aa1dbbec9a40d771ad8696fb4a419b64b17a8",
+    "crates/holonics/tests/co_writing_correction.rs": "b125bee802683c17047ba7837906399fd8281c6ec66f048afbb511bd6609d7c6"
+  },
+  "source_extent": "committed base plus exactly these four Rust overrides; concurrent native station/cache, GPU, and mutual deposition edits are excluded",
+  "scope": "native live matched correction effects; narrow constitution/carry remount with supplied exterior current; no whole generating continuation or useful-language grade",
+  "executed_binaries": [
+    {
+      "isolated_target_relative_path": "debug/deps/co_writing_correction-1371a3e2fbcfbfe8",
+      "bytes": 223938656,
+      "sha256": "10c1f3fd0797fd08106d22950c1a41a56ad7cdc6e1b1b9a369301fbbf38ad99c"
+    },
+    {
+      "isolated_target_relative_path": "debug/deps/holonics-4ca36bb3d7db439e",
+      "bytes": 373339392,
+      "sha256": "54bfc4e37647736f55a4f7175e50afce0391b324f0f3efeb4029e3f5b4f71fad"
+    },
+    {
+      "isolated_target_relative_path": "debug/examples/bank_kernel",
+      "bytes": 232522560,
+      "sha256": "28e9f2980421a186f55b91dc18b9ea368f1a75c778c6473e8a41aec155cda49d"
+    }
+  ],
+  "commands_source_unchanged": true
+}

@@ -657,8 +657,9 @@ fn joined_text_field_with(
 /// discarded: no target), then its transcript arrives one region per character (`α(k) = N + k`): the region's
 /// pre-arrival face publishes its release, compares against the actual character, deposits, and the character enters
 /// the strand. After the passes, each held utterance is heard and the field generates as many regions as its
-/// transcript has characters, each release committed as the strand's next arrival (`Reference::commit_release`, the
-/// committed slot discarded: no consequence returns here). The emitted strand is read against the transcript by the
+/// transcript has characters, each release committed before the actual next character returns to its deciding
+/// slot (`Reference::correct_release_return`). The returned character enters once and its correction is admitted
+/// except in the explicit I arm. The emitted strand is read against the transcript by the
 /// exterior edit fibre. Releases and emissions are printed whole; they derive from private data and stay out of the
 /// repository. One line per utterance with its elapsed time.
 /// `⌈log₂ |x|⌉` of a nonzero ratio, and 0 at zero: the magnitude part of a lattice entry's bits.
@@ -1029,7 +1030,9 @@ fn athena_pass(
         from = from.next_multiple_of(per_slot);
         let mut emitted: Vec<usize> = Vec::new();
         let mut shown = String::new();
-        for _ in 0..labels.len() {
+        let mut corrections = 0usize;
+        let mut refused = Vec::new();
+        for &actual in labels {
             let (slot, _) = refine(&mut resident, &moment, &mut from, &mut bound);
             let committed = reference.commit_release(&mut resident, slot, &entrance, moment.as_ref()).unwrap();
             match &committed.arrival {
@@ -1042,7 +1045,24 @@ fn athena_pass(
                 CommittedArrival::Undeclared => shown.push('·'),
                 CommittedArrival::Held => shown.push('_'),
             }
-            reference.discard(&mut resident, Handle::Pending(slot)).unwrap();
+            // The actual next character is admitted only after this slot's blind release.
+            // Keep that deciding slot: a caller label or the emission itself cannot replace
+            // the native returned-consequence operand. The library owns the closing/comparison.
+            let returned = reference.correct_release_return(
+                &mut resident, slot, &label(actual), arm != AthenaArm::I,
+            ).unwrap();
+            moment = Some(returned.moment);
+            match returned.publication {
+                Ok(Some(_)) => corrections += 1,
+                Ok(None) => {},
+                Err(holonics::hnn::HnnError::ConstitutionBudget { bits, budget, commit, loci }) =>
+                    refused.push(format!("commit {commit}: {bits} bits over {budget}, loci {loci:?}")),
+                Err(error) => panic!("the actual consequence's correction refused: {error:?}"),
+            }
+            if arm == AthenaArm::I {
+                assert_eq!(resident.constitution(), &theta,
+                    "I receives every actual consequence without admitting a correction");
+            }
         }
         // The declared silent section is an actual recorded Word, not a cursor jump.
         // It advances the carried pressure state and field clock before the next utterance.
@@ -1051,7 +1071,8 @@ fn athena_pass(
         let fibre = edit_fibre(&emitted, labels);
         let transcript: String = labels.iter().map(|&l| decode(l + 1)).collect();
         println!(
-            "§athena held {id}: generated \"{shown}\" against \"{transcript}\"; edit fibre least {} over {} emitted and {} observed, splits {:?}; {} ms",
+            "§athena held {id}: generated \"{shown}\" against \"{transcript}\"; actual-return corrections {corrections}, refused {}; edit fibre least {} over {} emitted and {} observed, splits {:?}; {} ms",
+            refused.len(),
             fibre.least,
             fibre.emitted,
             fibre.observed,

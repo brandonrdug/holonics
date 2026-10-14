@@ -1,0 +1,24 @@
+{
+  "base": "16b96009507ab907ebedc288bfb92feb9e44b37c",
+  "source_sha256": "388d80856cfb8beca8db860753f27a1c55deaf552aa93c4b084e99a03a9a0172",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "projection": "Cold2thread compiled nativecontrol40,070,000,000ns plus bounded new2arm M3source; unmeasured first co-writing read fixed180s/8GiB, noGPUruntime. Other production changes excluded.",
+  "source": "<canonical>/.local/athena-causal-controls/co-writing-v1/source",
+  "target": "<canonical>/.local/athena-causal-controls/co-writing-v1/target",
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "-p",
+      "holonics",
+      "--test",
+      "co_writing_correction",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ]
+  ]
+}
