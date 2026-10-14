@@ -1,0 +1,441 @@
+command ["cargo", "test", "--locked", "--offline", "-p", "holonics", "--lib", "actual_issued_tiny_responses", "--", "--test-threads=2"]
+   Compiling proc-macro2 v1.0.107
+   Compiling thiserror v2.0.19
+   Compiling quote v1.0.47
+   Compiling syn v3.0.3
+   Compiling thiserror-impl v2.0.19
+   Compiling holonics v0.1.0 (WORKSPACE/.local/athena-joint-stream/full-learning-control/local-grain-issued-v3/source/crates/holonics)
+error[E0433]: failed to resolve: use of undeclared type `ReceivingPhases`
+    --> crates/holonics/src/hnn/constitution/response.rs:1262:22
+     |
+1262 |         let phases = ReceivingPhases::declare(
+     |                      ^^^^^^^^^^^^^^^ use of undeclared type `ReceivingPhases`
+     |
+help: a struct with a similar name exists
+     |
+1262 -         let phases = ReceivingPhases::declare(
+1262 +         let phases = ReceivingStep::declare(
+     |
+help: consider importing this struct through its public re-export
+     |
+1024 +     use crate::hnn::ReceivingPhases;
+     |
+
+error[E0433]: failed to resolve: use of undeclared type `ReceivingPhases`
+    --> crates/holonics/src/hnn/constitution/response.rs:1269:27
+     |
+1269 |         let foil_phases = ReceivingPhases::declare(
+     |                           ^^^^^^^^^^^^^^^ use of undeclared type `ReceivingPhases`
+     |
+help: a struct with a similar name exists
+     |
+1269 -         let foil_phases = ReceivingPhases::declare(
+1269 +         let foil_phases = ReceivingStep::declare(
+     |
+help: consider importing this struct through its public re-export
+     |
+1024 +     use crate::hnn::ReceivingPhases;
+     |
+
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0599]: no method named `ingest` found for struct `hnn::reference::Reference` in the current scope
+    --> crates/holonics/src/hnn/constitution/response.rs:1260:37
+     |
+1260 |         let (moment, _) = reference.ingest(&mut learned, None, &source).unwrap();
+     |                                     ^^^^^^ method not found in `hnn::reference::Reference`
+     |
+    ::: crates/holonics/src/hnn/port.rs:1562:8
+     |
+1562 |     fn ingest(
+     |        ------ the method is available for `hnn::reference::Reference` here
+     |
+    ::: crates/holonics/src/hnn/reference.rs:1606:1
+     |
+1606 | pub struct Reference {
+     | -------------------- method `ingest` not found for this struct
+     |
+     = help: items from traits can only be used if the trait is in scope
+help: trait `ExecutionPort` which provides `ingest` is implemented but not in scope; perhaps you want to import it
+     |
+1024 +     use crate::hnn::port::ExecutionPort;
+     |
+
+error[E0599]: no method named `ingest` found for struct `hnn::reference::Reference` in the current scope
+    --> crates/holonics/src/hnn/constitution/response.rs:1261:42
+     |
+1261 |         let (foil_moment, _) = reference.ingest(&mut withheld, None, &source).unwrap();
+     |                                          ^^^^^^ method not found in `hnn::reference::Reference`
+     |
+    ::: crates/holonics/src/hnn/port.rs:1562:8
+     |
+1562 |     fn ingest(
+     |        ------ the method is available for `hnn::reference::Reference` here
+     |
+    ::: crates/holonics/src/hnn/reference.rs:1606:1
+     |
+1606 | pub struct Reference {
+     | -------------------- method `ingest` not found for this struct
+     |
+     = help: items from traits can only be used if the trait is in scope
+help: trait `ExecutionPort` which provides `ingest` is implemented but not in scope; perhaps you want to import it
+     |
+1024 +     use crate::hnn::port::ExecutionPort;
+     |
+
+error[E0599]: no method named `refine` found for struct `hnn::reference::Reference` in the current scope
+     |
+    ::: crates/holonics/src/hnn/port.rs:1581:8
+     |
+1581 |     fn refine(
+     |        ------ the method is available for `hnn::reference::Reference` here
+     |
+    ::: crates/holonics/src/hnn/reference.rs:1606:1
+     |
+1606 | pub struct Reference {
+     | -------------------- method `refine` not found for this struct
+    --> crates/holonics/src/hnn/constitution/response.rs:1281:42
+     |
+1281 |             let (pending, _) = reference.refine(&mut learned, &moment, &phases).unwrap();
+     |                                          ^^^^^^
+     |
+     = help: items from traits can only be used if the trait is in scope
+help: trait `ExecutionPort` which provides `refine` is implemented but not in scope; perhaps you want to import it
+     |
+1024 +     use crate::hnn::port::ExecutionPort;
+     |
+help: there is a method `refine_joint` with a similar name
+     |
+1281 |             let (pending, _) = reference.refine_joint(&mut learned, &moment, &phases).unwrap();
+     |                                                ++++++
+
+error[E0599]: no method named `refine` found for struct `hnn::reference::Reference` in the current scope
+     |
+    ::: crates/holonics/src/hnn/port.rs:1581:8
+     |
+1581 |       fn refine(
+     |          ------ the method is available for `hnn::reference::Reference` here
+     |
+    ::: crates/holonics/src/hnn/reference.rs:1606:1
+     |
+1606 |   pub struct Reference {
+     |   -------------------- method `refine` not found for this struct
+    --> crates/holonics/src/hnn/constitution/response.rs:1283:18
+     |
+1282 |               let (foil_pending, _) = reference
+     |  _____________________________________-
+1283 | |                 .refine(&mut withheld, &foil_moment, &foil_phases)
+     | |_________________-^^^^^^
+     |
+     = help: items from traits can only be used if the trait is in scope
+help: trait `ExecutionPort` which provides `refine` is implemented but not in scope; perhaps you want to import it
+     |
+1024 +     use crate::hnn::port::ExecutionPort;
+     |
+help: there is a method `refine_joint` with a similar name
+     |
+1283 |                 .refine_joint(&mut withheld, &foil_moment, &foil_phases)
+     |                        ++++++
+
+error[E0599]: no method named `compare` found for struct `hnn::reference::Reference` in the current scope
+     |
+    ::: crates/holonics/src/hnn/port.rs:1591:8
+     |
+1591 |     fn compare(
+     |        ------- the method is available for `hnn::reference::Reference` here
+     |
+    ::: crates/holonics/src/hnn/reference.rs:1606:1
+     |
+1606 | pub struct Reference {
+     | -------------------- method `compare` not found for this struct
+    --> crates/holonics/src/hnn/constitution/response.rs:1285:50
+     |
+1285 |             let (staged, comparison) = reference.compare(&mut learned, pending, &target).unwrap();
+     |                                                  ^^^^^^^
+     |
+     = help: items from traits can only be used if the trait is in scope
+help: there is a method `compare_issued` with a similar name, but with different arguments
+    --> crates/holonics/src/hnn/port.rs:1610:5
+     |
+1610 | /     fn compare_issued(
+1611 | |         &self,
+1612 | |         resident: &mut Self::Resident,
+1613 | |         pending: PendingId,
+1614 | |         target: &Encoded,
+1615 | |         capability: ReturnCapability,
+1616 | |     ) -> Result<(StagedId, CompareReturn), HnnError>;
+     | |_____________________________________________________^
+help: trait `ExecutionPort` which provides `compare` is implemented but not in scope; perhaps you want to import it
+     |
+1024 +     use crate::hnn::port::ExecutionPort;
+     |
+
+error[E0599]: no method named `compare` found for struct `hnn::reference::Reference` in the current scope
+     |
+    ::: crates/holonics/src/hnn/port.rs:1591:8
+     |
+1591 |       fn compare(
+     |          ------- the method is available for `hnn::reference::Reference` here
+     |
+    ::: crates/holonics/src/hnn/reference.rs:1606:1
+     |
+1606 |   pub struct Reference {
+     |   -------------------- method `compare` not found for this struct
+    --> crates/holonics/src/hnn/constitution/response.rs:1287:18
+     |
+1286 |               let (foil_staged, _) = reference
+     |  ____________________________________-
+1287 | |                 .compare(&mut withheld, foil_pending, &target)
+     | |_________________-^^^^^^^
+     |
+     = help: items from traits can only be used if the trait is in scope
+help: there is a method `compare_issued` with a similar name, but with different arguments
+    --> crates/holonics/src/hnn/port.rs:1610:5
+     |
+1610 | /     fn compare_issued(
+1611 | |         &self,
+1612 | |         resident: &mut Self::Resident,
+1613 | |         pending: PendingId,
+1614 | |         target: &Encoded,
+1615 | |         capability: ReturnCapability,
+1616 | |     ) -> Result<(StagedId, CompareReturn), HnnError>;
+     | |_____________________________________________________^
+help: trait `ExecutionPort` which provides `compare` is implemented but not in scope; perhaps you want to import it
+     |
+1024 +     use crate::hnn::port::ExecutionPort;
+     |
+
+error[E0599]: no method named `discard` found for struct `hnn::reference::Reference` in the current scope
+    --> crates/holonics/src/hnn/constitution/response.rs:1303:18
+     |
+1302 | /             reference
+1303 | |                 .discard(&mut withheld, Handle::Staged(foil_staged))
+     | |                 -^^^^^^^ method not found in `hnn::reference::Reference`
+     | |_________________|
+     |
+     |
+    ::: crates/holonics/src/hnn/port.rs:1649:8
+     |
+1649 |       fn discard(
+     |          ------- the method is available for `hnn::reference::Reference` here
+     |
+    ::: crates/holonics/src/hnn/reference.rs:1606:1
+     |
+1606 |   pub struct Reference {
+     |   -------------------- method `discard` not found for this struct
+     |
+     = help: items from traits can only be used if the trait is in scope
+help: trait `ExecutionPort` which provides `discard` is implemented but not in scope; perhaps you want to import it
+     |
+1024 +     use crate::hnn::port::ExecutionPort;
+     |
+
+error[E0599]: no method named `refine` found for struct `hnn::reference::Reference` in the current scope
+     |
+    ::: crates/holonics/src/hnn/port.rs:1581:8
+     |
+1581 |     fn refine(
+     |        ------ the method is available for `hnn::reference::Reference` here
+     |
+    ::: crates/holonics/src/hnn/reference.rs:1606:1
+     |
+1606 | pub struct Reference {
+     | -------------------- method `refine` not found for this struct
+    --> crates/holonics/src/hnn/constitution/response.rs:1366:36
+     |
+1366 |         let (later, _) = reference.refine(&mut learned, &moment, &phases).unwrap();
+     |                                    ^^^^^^
+     |
+     = help: items from traits can only be used if the trait is in scope
+help: trait `ExecutionPort` which provides `refine` is implemented but not in scope; perhaps you want to import it
+     |
+1024 +     use crate::hnn::port::ExecutionPort;
+     |
+help: there is a method `refine_joint` with a similar name
+     |
+1366 |         let (later, _) = reference.refine_joint(&mut learned, &moment, &phases).unwrap();
+     |                                          ++++++
+
+error[E0599]: no method named `refine` found for struct `hnn::reference::Reference` in the current scope
+     |
+    ::: crates/holonics/src/hnn/port.rs:1581:8
+     |
+1581 |       fn refine(
+     |          ------ the method is available for `hnn::reference::Reference` here
+     |
+    ::: crates/holonics/src/hnn/reference.rs:1606:1
+     |
+1606 |   pub struct Reference {
+     |   -------------------- method `refine` not found for this struct
+    --> crates/holonics/src/hnn/constitution/response.rs:1368:14
+     |
+1367 |           let (foil_later, _) = reference
+     |  _______________________________-
+1368 | |             .refine(&mut withheld, &foil_moment, &foil_phases)
+     | |_____________-^^^^^^
+     |
+     = help: items from traits can only be used if the trait is in scope
+help: trait `ExecutionPort` which provides `refine` is implemented but not in scope; perhaps you want to import it
+     |
+1024 +     use crate::hnn::port::ExecutionPort;
+     |
+help: there is a method `refine_joint` with a similar name
+     |
+1368 |             .refine_joint(&mut withheld, &foil_moment, &foil_phases)
+     |                    ++++++
+
+error[E0599]: no method named `compare` found for struct `hnn::reference::Reference` in the current scope
+     |
+    ::: crates/holonics/src/hnn/port.rs:1591:8
+     |
+1591 |       fn compare(
+     |          ------- the method is available for `hnn::reference::Reference` here
+     |
+    ::: crates/holonics/src/hnn/reference.rs:1606:1
+     |
+1606 |   pub struct Reference {
+     |   -------------------- method `compare` not found for this struct
+    --> crates/holonics/src/hnn/constitution/response.rs:1372:14
+     |
+1371 |           let (_, later) = reference
+     |  __________________________-
+1372 | |             .compare(&mut learned, later, &later_target)
+     | |_____________-^^^^^^^
+     |
+     = help: items from traits can only be used if the trait is in scope
+help: there is a method `compare_issued` with a similar name, but with different arguments
+    --> crates/holonics/src/hnn/port.rs:1610:5
+     |
+1610 | /     fn compare_issued(
+1611 | |         &self,
+1612 | |         resident: &mut Self::Resident,
+1613 | |         pending: PendingId,
+1614 | |         target: &Encoded,
+1615 | |         capability: ReturnCapability,
+1616 | |     ) -> Result<(StagedId, CompareReturn), HnnError>;
+     | |_____________________________________________________^
+help: trait `ExecutionPort` which provides `compare` is implemented but not in scope; perhaps you want to import it
+     |
+1024 +     use crate::hnn::port::ExecutionPort;
+     |
+
+error[E0599]: no method named `compare` found for struct `hnn::reference::Reference` in the current scope
+     |
+    ::: crates/holonics/src/hnn/port.rs:1591:8
+     |
+1591 |       fn compare(
+     |          ------- the method is available for `hnn::reference::Reference` here
+     |
+    ::: crates/holonics/src/hnn/reference.rs:1606:1
+     |
+1606 |   pub struct Reference {
+     |   -------------------- method `compare` not found for this struct
+    --> crates/holonics/src/hnn/constitution/response.rs:1375:14
+     |
+1374 |           let (_, foil_later) = reference
+     |  _______________________________-
+1375 | |             .compare(&mut withheld, foil_later, &later_target)
+     | |_____________-^^^^^^^
+     |
+     = help: items from traits can only be used if the trait is in scope
+help: there is a method `compare_issued` with a similar name, but with different arguments
+    --> crates/holonics/src/hnn/port.rs:1610:5
+     |
+1610 | /     fn compare_issued(
+1611 | |         &self,
+1612 | |         resident: &mut Self::Resident,
+1613 | |         pending: PendingId,
+1614 | |         target: &Encoded,
+1615 | |         capability: ReturnCapability,
+1616 | |     ) -> Result<(StagedId, CompareReturn), HnnError>;
+     | |_____________________________________________________^
+help: trait `ExecutionPort` which provides `compare` is implemented but not in scope; perhaps you want to import it
+     |
+1024 +     use crate::hnn::port::ExecutionPort;
+     |
+
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7398:14
+     |
+7398 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8140:51
+     |
+8140 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8251:47
+     |
+8251 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8251:57
+     |
+8251 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `n2`
+   --> crates/holonics/src/hnn/physical/contact/../../../../tests/native_physical_cohort.rs:560:9
+    |
+560 |     let n2 = b.declared_contact_steps(r2).unwrap();
+    |         ^^ help: if this is intentional, prefix it with an underscore: `_n2`
+
+warning: unused variable: `run`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:143:16
+    |
+143 |     let (next, run) = held
+    |                ^^^ help: if this is intentional, prefix it with an underscore: `_run`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:888:9
+    |
+888 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1146:22
+     |
+1146 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:3371:52
+     |
+3371 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:589:9
+    |
+589 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:625:38
+    |
+625 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+Some errors have detailed explanations: E0433, E0599.
+For more information about an error, try `rustc --explain E0433`.
+warning: `holonics` (lib test) generated 12 warnings
+error: could not compile `holonics` (lib test) due to 13 previous errors; 12 warnings emitted
+unit_completed {"command": ["cargo", "test", "--locked", "--offline", "-p", "holonics", "--lib", "actual_issued_tiny_responses", "--", "--test-threads=2"], "exit": 101, "elapsed_ns": 23525065924}

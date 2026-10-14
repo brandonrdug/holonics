@@ -1,0 +1,96 @@
+{
+  "status": "reviewed narrow source/test/terminal evidence; accepted actual-issued control now executed",
+  "canonical_parent": "ea3644a1942479f26ac8fa41e3632d047ab744bf",
+  "executed_historical_base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "executed_manifest_sha256": "cf2b8fab31ec1177afdb0d204769a1307f0739f5791bc07f8dc3a675ff191169",
+  "executed_input_count": 480,
+  "science_paths": [
+    "crates/holonics/src/hnn/constitution/response.rs"
+  ],
+  "science_hashes": {
+    "crates/holonics/src/hnn/constitution/response.rs": "94d0147ac810ce09069b9799a3a21197c0b09b881b09a5147160ff5e26368793"
+  },
+  "production_unchanged": true,
+  "production_prefix_sha256": "9125cf85f7e1e4dff999704408e8f0d0da741526bf217ebdf02505d35fb97cf1",
+  "canonical_parent_vs_executed_snapshot": [
+    {
+      "path": "crates/holonics/examples/athena_precision_stream.rs",
+      "executed_sha256": "60e2cc08aae6f9aadb247568cc584bd229b84c9034a8bff4c6ba440811297d65",
+      "canonical_parent_sha256": "e0af9a8ddcd4bd81e66d7cc2a49dbfa628e9ad3e24cc257c9d1be58286ef388f"
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution/response.rs",
+      "executed_sha256": "94d0147ac810ce09069b9799a3a21197c0b09b881b09a5147160ff5e26368793",
+      "canonical_parent_sha256": "461e4efa285a1f055d34b43c5fac0d3130286f57064809e2a2dfd23943899113"
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference.rs",
+      "executed_sha256": "28ff2d7770244dcb8d8701825353c9f039a6aa443d2bf1e6ccb5f67718a356ac",
+      "canonical_parent_sha256": "741b930f30cc3d0a8b35e79ba7c56e469f8dc0f9967c9512167d86fca49eb0a5"
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/mutual.rs",
+      "executed_sha256": "e5ff4bd8ff703cf96306a366cf91adfc23b94f6d9f6c7e9960e059fc88a464c3",
+      "canonical_parent_sha256": "4686d1ad8072d5a12f061fec582963133bff866934aef1266f26049e6aaeb389"
+    },
+    {
+      "path": "crates/holonics/src/physics/wave/interference.rs",
+      "executed_sha256": "58dc30d9a92bb783c3ebe78420eafb288d3b6c0babcaefb57798392eba4e19d3",
+      "canonical_parent_sha256": "8a6e2a805cf75771309703b797e34f3a35e35509e1e9758f22797357cd5ec3c5"
+    },
+    {
+      "path": "crates/holonics/src/physics/wave/tests.rs",
+      "executed_sha256": "133d10ea55a3518729eb036e6b4a25edf99cf10490276d567b954c63359af26a",
+      "canonical_parent_sha256": "bf74fe21847398f2bdcc9dabd80f0e2b01e1f6a1277fbd11e4581c9539d2229e"
+    }
+  ],
+  "canonical_association": "only exact response cfgtest delta staged; newer accepted contact/observer and disjoint wave owners retained; no newly executed full canonical-union grade",
+  "unchanged_native_local_response_owner_sha256": "f460ae7de5e26912b72b1c5d413314fb065cf7b27b31491a81c2ffcd6e95cb1d",
+  "validation": {
+    "named_controls": [
+      "hnn::constitution::response::tests::actual_issued_tiny_responses_land_carried_d_and_run_a_later_native_comparison",
+      "hnn::reference::local_response::local_response_tests::changed_current_storage_with_attained_momentum_publishes_and_runs_the_next_word",
+      "hnn::reference::local_response::local_response_tests::an_unread_published_successor_restores_cold_and_closes_with_its_gap",
+      "hnn::reference::local_response::local_response_tests::completed_audit_books_only_the_actual_published_successor_reading",
+      "hnn::reference::local_response::local_response_tests::refused_preparation_keeps_material_current_authority_and_observation",
+      "hnn::reference::local_response::local_response_tests::post_publication_audit_failure_is_completed_once_and_changes_a_later_read"
+    ],
+    "new_actual_issued_control": 1,
+    "existing_local_response_regressions": 5,
+    "failed": 0,
+    "ignored": 0,
+    "fresh_V4_Gate": false,
+    "prior_Gate": "original unchanged production scopes retained, not relabeled as V4 Gate"
+  },
+  "source_read": "new test uses actual Reference refine/compare/respond_locally, original produced Deposit and native pullback; three new comparisons collectively reach actual D directions below founding half-cell; value/carry identity and publication/source/current/deferred-point checks; later whole native comparison differs from withholding; tree/population contributes, no D-only attribution or class/useful claim",
+  "resources": {
+    "fixed_deadline_seconds": 180,
+    "threads": 2,
+    "resident_reservation_bytes": 4294967296,
+    "per_child_address_space_bytes": 8589934592,
+    "wall_ns": 68713743862,
+    "peak_child_resident_KiB": 2632704,
+    "wall_extent": "runner starts before headroom/lock/binding and evaluates wall_ns before final source/input binding and log/RESULT hashing/emission; final postflight duration unmeasured",
+    "memory_extent": "cumulative child maximum, not aggregate cgroup or native-only heap"
+  },
+  "history": {
+    "V3_compile_exit": 101,
+    "V3_missing_import_errors": 13,
+    "V4_change_from_V3": "two cfgtest imports only",
+    "initial_regression_count_9": "incorrect coordination count; original log is exactly5",
+    "capacity_preflights": "prior refusals were unstarted before Cargo, not native validation failures"
+  },
+  "private_binary_custody": {
+    "sha256": "6c281cd28cfa30ecd2d25cb0fa747f656e998b6ca034f4c11d1025b31d45a0b0",
+    "bytes": 392830936,
+    "scope": "retained post-run custody digest/actual invoked path binding; no new at-launch digest claim"
+  },
+  "preserved_prior_packets": [
+    "2026-10-14-ordinary-local-grain",
+    "2026-10-14-grain-contact-coherent-integration",
+    "2026-10-14-actual-contact-consolidation"
+  ],
+  "excluded": "later generic donor dispatch/metric timing/one-observer component and full Resident consumer; current union/whole-library/World/GPU/useful/default/performance/formal grade",
+  "no_new_validation_or_archive_rebuild": true,
+  "private_payload_or_session_log_opened": false
+}

@@ -1,0 +1,47 @@
+{
+  "base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "source_manifest_sha256": "cf2b8fab31ec1177afdb0d204769a1307f0739f5791bc07f8dc3a675ff191169",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "actual_issued_tiny_responses",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "elapsed_ns": 67439918991
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "local_response_tests",
+        "--",
+        "--test-threads=2"
+      ],
+      "exit": 0,
+      "elapsed_ns": 1219401602
+    }
+  ],
+  "wall_ns": 68713743862,
+  "peak_child_resident_KiB": 2632704,
+  "source_unchanged": true,
+  "inputs_unchanged": true,
+  "log_sha256": "45e8410bf9bfedece4fd2380b402b2ae7afb625215280ecee96edda2dbd6f6dd",
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+  "fixed_deadline_seconds": 180
+}

@@ -1,0 +1,82 @@
+{
+  "v4/CONFIG.json": {
+    "original_bytes": 3163,
+    "original_sha256": "96236a9c53508d3dc2c013ffc59ce4c2a6076e0e3279edc984aae1fd1f50c41a",
+    "public_bytes": 3087,
+    "public_sha256": "56e3acb718cef37400bebea2a9d7c38d1d316fe8f7f241a068563a652cde1f3e",
+    "original_relative_private_custody": ".local/athena-joint-stream/full-learning-control/local-grain-issued-v4/CONFIG.json",
+    "transform": "canonical workspace prefix -> WORKSPACE only"
+  },
+  "v4/RESULT.json": {
+    "original_bytes": 1107,
+    "original_sha256": "acfe92df559ea11c6dc6a9f18df5f7babc6fae2a16cd4d0a816034332b2cbbe8",
+    "public_bytes": 1107,
+    "public_sha256": "acfe92df559ea11c6dc6a9f18df5f7babc6fae2a16cd4d0a816034332b2cbbe8",
+    "original_relative_private_custody": ".local/athena-joint-stream/full-learning-control/local-grain-issued-v4/RESULT.json",
+    "transform": "canonical workspace prefix -> WORKSPACE only"
+  },
+  "v4/SOURCE.json": {
+    "original_bytes": 56517,
+    "original_sha256": "cf2b8fab31ec1177afdb0d204769a1307f0739f5791bc07f8dc3a675ff191169",
+    "public_bytes": 56517,
+    "public_sha256": "cf2b8fab31ec1177afdb0d204769a1307f0739f5791bc07f8dc3a675ff191169",
+    "original_relative_private_custody": ".local/athena-joint-stream/full-learning-control/local-grain-issued-v4/SOURCE.json",
+    "transform": "canonical workspace prefix -> WORKSPACE only"
+  },
+  "v4/check.log": {
+    "original_bytes": 12851,
+    "original_sha256": "45e8410bf9bfedece4fd2380b402b2ae7afb625215280ecee96edda2dbd6f6dd",
+    "public_bytes": 12737,
+    "public_sha256": "eaa8c7778949f0126b65153bdf9ff7393e594383adf9d1531752895197ea2ff0",
+    "original_relative_private_custody": ".local/athena-joint-stream/full-learning-control/local-grain-issued-v4/check.log",
+    "transform": "canonical workspace prefix -> WORKSPACE only"
+  },
+  "v4/run.py": {
+    "original_bytes": 3442,
+    "original_sha256": "b3c639519fba2ac83efcb6af72f7476205ebb84cd1e39bf5a9c8cbe85f64a376",
+    "public_bytes": 3442,
+    "public_sha256": "b3c639519fba2ac83efcb6af72f7476205ebb84cd1e39bf5a9c8cbe85f64a376",
+    "original_relative_private_custody": ".local/athena-joint-stream/full-learning-control/local-grain-issued-v4/run.py",
+    "transform": "canonical workspace prefix -> WORKSPACE only"
+  },
+  "v4/CFGTEST_SOURCE_ASSOCIATION.json": {
+    "original_bytes": 998,
+    "original_sha256": "a06fb2307b51b19101ebb61db3bc66a02742e7bf20d9935bb94acf47f3c5d995",
+    "public_bytes": 998,
+    "public_sha256": "a06fb2307b51b19101ebb61db3bc66a02742e7bf20d9935bb94acf47f3c5d995",
+    "original_relative_private_custody": ".local/athena-joint-stream/full-learning-control/local-grain-issued-v4/CFGTEST_SOURCE_ASSOCIATION.json",
+    "transform": "canonical workspace prefix -> WORKSPACE only"
+  },
+  "v4/ACTUAL_ISSUED_CFGTEST.patch": {
+    "original_bytes": 9877,
+    "original_sha256": "0769160c28da9fb29864c65e4f04f6cbc2e895ae6d6c2e38ec72320486316949",
+    "public_bytes": 9877,
+    "public_sha256": "0769160c28da9fb29864c65e4f04f6cbc2e895ae6d6c2e38ec72320486316949",
+    "original_relative_private_custody": ".local/athena-joint-stream/full-learning-control/local-grain-issued-v4/ACTUAL_ISSUED_CFGTEST.patch",
+    "transform": "canonical workspace prefix -> WORKSPACE only"
+  },
+  "v4/BINARY.json": {
+    "original_bytes": 455,
+    "original_sha256": "76ad28e8a6e643633653c4e70d090f3c7ad796c8cec1472ec38fda2d9e2e1e33",
+    "public_bytes": 379,
+    "public_sha256": "3105329cfc6d6cbad004294b6d40aa3f586050a68f9a53ad32afc4ec7dca5a8e",
+    "original_relative_private_custody": ".local/athena-joint-stream/full-learning-control/local-grain-issued-v4/BINARY.json",
+    "transform": "canonical workspace prefix -> WORKSPACE only"
+  },
+  "v3/RESULT.json": {
+    "original_bytes": 822,
+    "original_sha256": "fc9d745b2b710a03f520d79310918c3f4e690fa8a7046631534ba46bede4276f",
+    "public_bytes": 822,
+    "public_sha256": "fc9d745b2b710a03f520d79310918c3f4e690fa8a7046631534ba46bede4276f",
+    "original_relative_private_custody": ".local/athena-joint-stream/full-learning-control/local-grain-issued-v3/RESULT.json",
+    "transform": "canonical workspace prefix -> WORKSPACE only"
+  },
+  "v3/check.log": {
+    "original_bytes": 19035,
+    "original_sha256": "8b8c6f4c406f0d2fe78990952e4180c1a257c342ed3ccbb1eca224702dd4325a",
+    "public_bytes": 18997,
+    "public_sha256": "a5c0c53d66a388bbe8bddd793a558f82b7eab807541b90ac3a9afd64e49e7948",
+    "original_relative_private_custody": ".local/athena-joint-stream/full-learning-control/local-grain-issued-v3/check.log",
+    "transform": "canonical workspace prefix -> WORKSPACE only"
+  }
+}

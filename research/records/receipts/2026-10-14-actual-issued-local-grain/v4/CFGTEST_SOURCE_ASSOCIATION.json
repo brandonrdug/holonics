@@ -1,0 +1,12 @@
+{
+  "status": "exact cfg(test)-only source addition; executed V4 scope, fresh V4 Gate not run",
+  "path": "crates/holonics/src/hnn/constitution/response.rs",
+  "preimage_sha256": "461e4efa285a1f055d34b43c5fac0d3130286f57064809e2a2dfd23943899113",
+  "postimage_sha256": "94d0147ac810ce09069b9799a3a21197c0b09b881b09a5147160ff5e26368793",
+  "production_prefix_sha256": "9125cf85f7e1e4dff999704408e8f0d0da741526bf217ebdf02505d35fb97cf1",
+  "patch_sha256": "0769160c28da9fb29864c65e4f04f6cbc2e895ae6d6c2e38ec72320486316949",
+  "scope": "one actual public issued tiny response control and five existing local response controls passed; donor API/metric timing excluded; historical grain packet untouched",
+  "historical_base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "source_map": "cf2b8fab31ec1177afdb0d204769a1307f0739f5791bc07f8dc3a675ff191169",
+  "integration": "apply cfgtest hunk only; preserve newer source/component and shared publisher edits; do not claim full current union validation"
+}

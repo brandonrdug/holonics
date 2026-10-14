@@ -315,7 +315,9 @@ The [coherent grain/contact partial](../../research/records/receipts/2026-10-14-
 now binds frozen17b1's actual registration/Held publication/cold controls and native grain
 dependencies with same-source38/Gate77. Reuse de25's overlapping16+originalcert1/Gate receipts;
 do not manufacture an isolated projection or restore older consumer files. Additional
-actual-issued grain remains pending. Revised one-observer original-effort/donor birth and
+actual-issued grain now passes one new control plus five existing regressions at frozen V4;
+its exact cfg(test) followup preserves unchanged production and prior Gate scopes, without
+claiming a fresh V4 Gate or changed donor policy. Revised one-observer original-effort/donor birth and
 Prepared current transfer need their own accepted consumer; preserve active investigation
 and infer no whole-library/current-union/World/GPU/useful/performance grade.
 

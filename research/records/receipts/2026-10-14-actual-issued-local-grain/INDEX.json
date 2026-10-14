@@ -1,0 +1,54 @@
+{
+  "CANONICAL_ASSOCIATION.json": {
+    "bytes": 5768,
+    "sha256": "41f46d63795238323f8d8c7e1c7117ff9d9a7aa350b01cb009590002e72d9d50"
+  },
+  "ORIGINAL_BINDINGS.json": {
+    "bytes": 4577,
+    "sha256": "520e139939fa60960fb6b7b2ded0d408645522cdb831d479389a7068f8e370b2"
+  },
+  "README.md": {
+    "bytes": 2283,
+    "sha256": "d5091e49a16fc2488e03ebfefc3e28a48b2e871be5a4d7f5f2de651b90a3ec7b"
+  },
+  "v3/RESULT.json": {
+    "bytes": 822,
+    "sha256": "fc9d745b2b710a03f520d79310918c3f4e690fa8a7046631534ba46bede4276f"
+  },
+  "v3/check.log": {
+    "bytes": 18997,
+    "sha256": "a5c0c53d66a388bbe8bddd793a558f82b7eab807541b90ac3a9afd64e49e7948"
+  },
+  "v4/ACTUAL_ISSUED_CFGTEST.patch": {
+    "bytes": 9877,
+    "sha256": "0769160c28da9fb29864c65e4f04f6cbc2e895ae6d6c2e38ec72320486316949"
+  },
+  "v4/BINARY.json": {
+    "bytes": 379,
+    "sha256": "3105329cfc6d6cbad004294b6d40aa3f586050a68f9a53ad32afc4ec7dca5a8e"
+  },
+  "v4/CFGTEST_SOURCE_ASSOCIATION.json": {
+    "bytes": 998,
+    "sha256": "a06fb2307b51b19101ebb61db3bc66a02742e7bf20d9935bb94acf47f3c5d995"
+  },
+  "v4/CONFIG.json": {
+    "bytes": 3087,
+    "sha256": "56e3acb718cef37400bebea2a9d7c38d1d316fe8f7f241a068563a652cde1f3e"
+  },
+  "v4/RESULT.json": {
+    "bytes": 1107,
+    "sha256": "acfe92df559ea11c6dc6a9f18df5f7babc6fae2a16cd4d0a816034332b2cbbe8"
+  },
+  "v4/SOURCE.json": {
+    "bytes": 56517,
+    "sha256": "cf2b8fab31ec1177afdb0d204769a1307f0739f5791bc07f8dc3a675ff191169"
+  },
+  "v4/check.log": {
+    "bytes": 12737,
+    "sha256": "eaa8c7778949f0126b65153bdf9ff7393e594383adf9d1531752895197ea2ff0"
+  },
+  "v4/run.py": {
+    "bytes": 3442,
+    "sha256": "b3c639519fba2ac83efcb6af72f7476205ebb84cd1e39bf5a9c8cbe85f64a376"
+  }
+}

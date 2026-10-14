@@ -1,0 +1,240 @@
+--- a/crates/holonics/src/hnn/constitution/response.rs
++++ b/crates/holonics/src/hnn/constitution/response.rs
+@@ -1214,14 +1214,171 @@
+                 &reading.families[0].requested_delta[i] + before.at(i),
+             );
+         }
+-        assert!(reading.families[0]
+-            .actual_delta
+-            .iter()
+-            .any(|x| !x.is_zero()));
+-        assert!(reading
+-            .released
+-            .iter()
+-            .all(|(l, c, ..)| *l != Locus::Channel(0) || *c != Carrier::Factor(2)));
++        assert!(
++            reading.families[0]
++                .actual_delta
++                .iter()
++                .any(|x| !x.is_zero())
++        );
++        assert!(
++            reading
++                .released
++                .iter()
++                .all(|(l, c, ..)| *l != Locus::Channel(0) || *c != Carrier::Factor(2))
++        );
++    }
++
++    #[test]
++    fn actual_issued_tiny_responses_land_carried_d_and_run_a_later_native_comparison() {
++        use crate::hnn::reference::LocalResponseAuditRequest;
++        use crate::hnn::tests::support::encoded;
++        use crate::hnn::{Handle, Reference};
++        use crate::hnn::port::ExecutionPort;
++        use crate::hnn::receiving::ReceivingPhases;
++        let field = crate::hnn::tests::learning::chain();
++        let mut declared = crate::hnn::tests::learning::generic(&field, 9);
++        // A declared purely dissipative contact makes the control's actual C/K
++        // factor pullbacks zero. R and the source maps remain native nonzero laws.
++        // No gradient, eta, comparison or adjoint is authored by this fixture.
++        for a in 0..field.contacts().len() {
++            let n = field.contact(a).width();
++            declared = declared
++                .with_channel(
++                    a,
++                    ExactRatMatrix::zero(n, n).unwrap(),
++                    ExactRatMatrix::zero(n, n).unwrap(),
++                    ExactRatMatrix::identity(n).unwrap(),
++                )
++                .unwrap();
++        }
++        let reference = Reference::new(16, 1 << 40);
++        let mut learned = reference
++            .mount_with(&field, &Current::at_rest(&field), declared.clone())
++            .unwrap();
++        let mut withheld = reference
++            .mount_with(&field, &Current::at_rest(&field), declared.clone())
++            .unwrap();
++        let source = encoded(&field, &[0, 2, 0]);
++        let (moment, _) = reference.ingest(&mut learned, None, &source).unwrap();
++        let (foil_moment, _) = reference.ingest(&mut withheld, None, &source).unwrap();
++        let phases = ReceivingPhases::declare(
++            &field,
++            learned.constitution(),
++            learned.current(),
++            &field.receivers()[0],
++        )
++        .unwrap();
++        let foil_phases = ReceivingPhases::declare(
++            &field,
++            withheld.constitution(),
++            withheld.current(),
++            &field.receivers()[0],
++        )
++        .unwrap();
++        let law = LocalResponseLaw::new(rat(1, 1 << 16), Rat::one()).unwrap();
++        let target = encoded(&field, &[2, 3]);
++        let mut actual_d = 0;
++        let mut refined_d = 0;
++        for _ in 0..3 {
++            let (pending, _) = reference.refine(&mut learned, &moment, &phases).unwrap();
++            let (foil_pending, _) = reference
++                .refine(&mut withheld, &foil_moment, &foil_phases)
++                .unwrap();
++            let (staged, comparison) = reference.compare(&mut learned, pending, &target).unwrap();
++            let (foil_staged, _) = reference
++                .compare(&mut withheld, foil_pending, &target)
++                .unwrap();
++            let before = learned.constitution().clone();
++            assert!(comparison.deposit.produced_on(&before));
++            let source_before = learned.moment(&moment).cloned();
++            let current_before = learned.current().clone();
++            let point_before = learned.carried().cloned();
++            let returned = reference
++                .respond_locally(
++                    &mut learned,
++                    staged,
++                    &law,
++                    LocalResponseAuditRequest::NotRequested,
++                )
++                .unwrap();
++            reference
++                .discard(&mut withheld, Handle::Staged(foil_staged))
++                .unwrap();
++            assert_eq!(learned.moment(&moment).cloned(), source_before);
++            assert_eq!(*learned.current(), current_before);
++            assert_eq!(learned.carried().cloned(), point_before);
++            assert_eq!(learned.constitution().commit(), before.commit() + 1);
++            for family in &returned.response.families {
++                if let (Locus::Channel(a), Family::Factor(2)) = (family.locus, family.family)
++                    && family.applied_step.is_positive()
++                {
++                    actual_d += 1;
++                    let founding_half =
++                        declared.lattice(Locus::Channel(a)).unwrap().unit() / rat(2, 1);
++                    assert!(
++                        family
++                            .requested_delta
++                            .iter()
++                            .all(|x| x.abs() < founding_half)
++                    );
++                    let old = before
++                        .carries
++                        .get(&(family.locus, Carrier::Factor(2)))
++                        .cloned()
++                        .unwrap_or_default();
++                    let new = learned
++                        .constitution()
++                        .carries
++                        .get(&(family.locus, Carrier::Factor(2)))
++                        .cloned()
++                        .unwrap_or_default();
++                    for i in 0..family.requested_delta.len() {
++                        assert_eq!(
++                            &family.actual_delta[i] + new.at(i),
++                            &family.requested_delta[i] + old.at(i)
++                        );
++                    }
++                }
++            }
++            refined_d += returned
++                .response
++                .refined
++                .iter()
++                .filter(|r| {
++                    r.withheld.is_none() && r.landed.iter().any(|(c, ..)| *c == Carrier::Factor(2))
++                })
++                .count();
++        }
++        assert!(
++            actual_d >= 3,
++            "each NEW issued comparison must reach a real D direction"
++        );
++        assert!(
++            refined_d > 0,
++            "at least one actual carried D move must land by the new join"
++        );
++        assert!(
++            learned
++                .constitution()
++                .contacts
++                .iter()
++                .zip(&declared.contacts)
++                .any(|(new, old)| new.dissipation != old.dissipation)
++        );
++        let (later, _) = reference.refine(&mut learned, &moment, &phases).unwrap();
++        let (foil_later, _) = reference
++            .refine(&mut withheld, &foil_moment, &foil_phases)
++            .unwrap();
++        let later_target = encoded(&field, &[0, 1]);
++        let (_, later) = reference
++            .compare(&mut learned, later, &later_target)
++            .unwrap();
++        let (_, foil_later) = reference
++            .compare(&mut withheld, foil_later, &later_target)
++            .unwrap();
++        // This is the complete ordinary material response, including genuine tree/population
++        // evidence. It does not attribute the later whole read solely to D or assert class gain.
++        assert_ne!(later.forward, foil_later.forward);
+     }
+ 
+     #[test]
+@@ -1473,10 +1630,11 @@
+         assert_eq!(reading.families[0].requested_delta[0], request);
+         assert_eq!(next.contacts[0].dissipation, theta.contacts[0].dissipation);
+         assert!(reading.refined.is_empty());
+-        assert!(next
+-            .carries
+-            .get(&(Locus::Channel(0), Carrier::Factor(2)))
+-            .is_none_or(|c| c.0.is_empty()));
++        assert!(
++            next.carries
++                .get(&(Locus::Channel(0), Carrier::Factor(2)))
++                .is_none_or(|c| c.0.is_empty())
++        );
+         assert_eq!(
+             reading.vanished,
+             vec![(Locus::Channel(0), Family::Factor(2))]
+@@ -1547,10 +1705,12 @@
+                     requested[i],
+                 );
+             }
+-            assert!(reading
+-                .released
+-                .iter()
+-                .all(|(l, c, ..)| *l != Locus::Channel(0) || *c != Carrier::Factor(2)));
++            assert!(
++                reading
++                    .released
++                    .iter()
++                    .all(|(l, c, ..)| *l != Locus::Channel(0) || *c != Carrier::Factor(2))
++            );
+             material = next;
+         }
+         assert_eq!(carry, original_carry);
+@@ -1712,9 +1872,11 @@
+             Vec::new(),
+         );
+         let before = theta.clone();
+-        assert!(theta
+-            .local_response_on(&bad, &theta.held(), &field, &current, None, &law)
+-            .is_err());
++        assert!(
++            theta
++                .local_response_on(&bad, &theta.held(), &field, &current, None, &law)
++                .is_err()
++        );
+         assert_eq!(theta, before);
+         theta.budget = theta.exact_bits();
+         let shape = &theta.contacts[0].dissipation;
+@@ -1883,8 +2045,8 @@
+         Deposit,
+         LocalConsolidationInput,
+     ) {
++        use crate::geometry::RatVec3;
+         use crate::geometry::screw::ScrewGenerator;
+-        use crate::geometry::RatVec3;
+         use crate::hnn::field::FieldDeclaration;
+         // A declared four-ring circuit with two receiving roles. This control
+         // tests the numerical join, not a minted interval/publication witness.

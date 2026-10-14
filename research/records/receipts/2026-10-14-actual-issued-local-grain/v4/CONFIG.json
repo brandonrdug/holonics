@@ -1,0 +1,69 @@
+{
+  "base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+  "source": "WORKSPACE/.local/athena-joint-stream/full-learning-control/local-grain-issued-v4/source",
+  "target": "WORKSPACE/.local/athena-joint-stream/full-learning-control/checkpoint-control-v3/target",
+  "threads": 2,
+  "reservation_bytes": 4294967296,
+  "deadline_seconds": 180,
+  "source_manifest_sha256": "cf2b8fab31ec1177afdb0d204769a1307f0739f5791bc07f8dc3a675ff191169",
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2"
+  },
+  "projection": {
+    "prior_changed_response_wall_ns": 68405703230,
+    "prior_peak_child_resident_KiB": 3150492,
+    "scope": "same warm native target; changed accepted consumer modules and own cfgtest extension; previous measured changed native unit upper68405703230ns,16-case complete64168923180ns; fixed180s/CPU2/resident4GiB/childAS8GiB"
+  },
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "actual_issued_tiny_responses",
+      "--",
+      "--test-threads=2"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "local_response_tests",
+      "--",
+      "--test-threads=2"
+    ]
+  ],
+  "owned_overlay": [
+    "crates/holonics/src/hnn/constitution.rs",
+    "crates/holonics/src/hnn/constitution/response.rs"
+  ],
+  "prior_source_manifest_sha256": "017f7ed77c80281a3f7f80159b3ed798eb41146a28bc86904a338c9c77997724",
+  "address_space_bytes": 8589934592,
+  "memory_projection": {
+    "basis": "same warm target: prior numeric getter five-controls peak_child_resident_KiB3180256; direct endpointv2 peak2674156; only one heavy changed holonics target, compile/link/test stages serial",
+    "resident_reservation_bytes": 4294967296,
+    "address_space_guard_bytes": 8589934592,
+    "scope": "resident envelope estimate from measured child peaks plus cargo/link overhead; not an aggregate cgroup measurement",
+    "prior_unstarted_preflight": "BLOCKED.json retains the original8GiB headroom refusal, no native child started"
+  },
+  "borrowed_component": [
+    "crates/holonics/src/hnn/constitution/consolidation.rs",
+    "crates/holonics/src/hnn/constitution/consolidation/tests.rs"
+  ],
+  "scope": "exact V3source with cfgtest-only missing ExecutionPort/ReceivingPhases imports corrected; production unchanged; V3compile failure retained; actual public issued control then currentmain local-response regressions",
+  "concurrency_admission": {
+    "observed_mem_available_bytes": 12084310016,
+    "other_two_conservative_reservations_bytes": 4294967296,
+    "including_own_bytes": 8589934592,
+    "scope": "independent two-thread owned warm target; no shared target/GPU/performance measurement; launch only if all three conservative4GiB reservations fit",
+    "basis_update": "wave owner explicitly confirmed all CPU jobs/reservation released; keep conservative remainingconsumer4GiB plus ownmeasured4GiB; native AS8GiB/deadline180s/threads2 unchanged; no actual access denial or native failure"
+  }
+}

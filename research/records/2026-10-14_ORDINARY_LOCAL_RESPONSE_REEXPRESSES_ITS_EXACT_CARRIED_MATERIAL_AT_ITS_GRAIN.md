@@ -112,7 +112,10 @@ files, with its explicit observer/contact compiler seams. Its38 controls and sam
 Gate77 resolve the missing dependency boundary without a synthetic grain-only projection.
 The earlier de25 sixteen+certified-one receipt stays its original standalone scope and
 overlaps the sixteen native controls in38; no invented summed unique count follows.
-The additional actual-issued control remains unrun/pending at this seal. The two-effort
+The additional actual-issued control was unrun at that earlier seal. It now passes at
+frozen V4: one new control and five existing local-response regressions. Only its exact
+cfg(test) extension is integrated; production is unchanged, V4 ran no fresh Gate, and
+later donor/one-observer source remains excluded. See the [source-bound followup](receipts/2026-10-14-actual-issued-local-grain/README.md). The two-effort
 Held contract is the accepted public partial; revised one-observer policy, original-effort
 before-policy and genuine positive donor-birth investigation are not imported or graded.
 The separately accepted wave optimization is an explicit disjoint main overlay; no new
