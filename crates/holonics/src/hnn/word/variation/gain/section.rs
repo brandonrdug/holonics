@@ -327,6 +327,6 @@ impl StationSectionPlan {
         if matrix_bits>budget.bits {return refuse("the realized response exceeds its predeclared exact matrix bit budget");}
         Ok(ContactStationResponse {producing_commit:held.producing.commit(),current:self.current.clone(),opened_at:self.opened_at,
             receiver:self.phases.ring(),grain:self.phases.grain(),station_ticks:self.station_ticks.clone(),coordinates:held.coordinates().to_vec(),
-            matrix,radius_matrix:Some(radius),matrix_bits,rows_per_station:self.read.rows(),window_energies:samples.window_energies.clone(),opening:opening.clone()})
+            matrix,radius_matrix:Some(radius),matrix_bits,rows_per_station:self.read.rows(),window_energies:samples.window_energies.clone(),opening:opening.clone(),opening_world_coordinates:0})
     }
 }

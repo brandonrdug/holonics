@@ -1,0 +1,119 @@
+{
+  "base": "45526fe6eece3f6026659cb76f626b8675356629",
+  "source_dependencies": "complete committed455 origin/probe/mutual compiler tree + exact accepted native-cohort11 source and separately declared CUDA compiler dependencies; no replay/regrade of their historical suites",
+  "purpose": "Same442 source required Gate plus one original independent native total/current/carried transpose control after shared HeldRun pairing law changes; no World/GPU whole-library grade",
+  "threads": 2,
+  "ceiling_bytes": 6442450944,
+  "deadline_ms": 180000,
+  "projection_upper_ns": 180000000000,
+  "projection_basis": "same442 affected native41206919931ns plus prior freshGate80122848213ns and cfgtest compile; CPU2/6GiB measured stationpeak2312839168B, unchanged fixed180s",
+  "target": "<CANONICAL>/.local/athena-continuation-01a130a8/station-world-next/coupled-origin-v5/target",
+  "owned_paths": [
+    "crates/holonics/src/hnn/word/variation.rs",
+    "crates/holonics/src/hnn/word/variation/gain.rs",
+    "crates/holonics/src/hnn/word/variation/gain/section.rs",
+    "crates/holonics/src/hnn/word/variation/gain/cohort.rs",
+    "crates/holonics/src/hnn/word/variation/gain/coupled.rs",
+    "crates/holonics/src/hnn/word/variation/coupled.rs",
+    "crates/holonics/src/hnn/word/variation/coupled/station.rs",
+    "crates/holonics/src/hnn/physical/action.rs",
+    "crates/holonics/src/hnn/physical/action/recorded.rs",
+    "crates/holonics/src/hnn/physical/action/recorded/coupled.rs",
+    "crates/holonics/src/hnn/reference/interaction.rs",
+    "crates/holonics/tests/recorded_world.rs"
+  ],
+  "compiler_count": 442,
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "-p",
+      "holonics",
+      "--lib",
+      "hnn::word::variation::recorded_lattice_tests::two_recorded_lattice_words_pair_total_and_carried_columns_with_independent_transposes",
+      "--",
+      "--exact",
+      "--nocapture"
+    ],
+    [
+      "bash",
+      "tools/gate.sh"
+    ]
+  ],
+  "expected_tests": [
+    [
+      "hnn::word::variation::recorded_lattice_tests::two_recorded_lattice_words_pair_total_and_carried_columns_with_independent_transposes"
+    ],
+    []
+  ],
+  "environment": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "excluded": "adaptive precision/alpha/live CUDA/other active source absent; no coupled CKD metric/deposition, station GPU/cost/useful/cold/intake/whole-library/current-union acceptance",
+  "before_station": {
+    "crates/holonics/src/hnn/word/variation.rs": "b8f795142f32ddba1010a0aec669a7404b01fa5aaedcd59ac118c8943202c807",
+    "crates/holonics/src/hnn/word/variation/gain.rs": "566234a60517f83b22eeeec5f692a400d9448455efb9dddc8b24a072960e0b9e",
+    "crates/holonics/src/hnn/word/variation/gain/section.rs": "28265e77d311574f8b939b2277180465074fd7d30896689ec974e9e8077c2e9a",
+    "crates/holonics/src/hnn/word/variation/gain/cohort.rs": "2824b0668d493282558c5e03a07b9f7557119934ff7f75bc70fb6264f591ed0b",
+    "crates/holonics/src/hnn/word/variation/coupled.rs": "9ac6e87646e65fae47a16e830e1dbb78b1f20c4d7ebd8e33eb5c07f83f135a83",
+    "crates/holonics/src/hnn/physical/action.rs": "6ad1469bfc270a26b3af5c23add068561c03d9879c78642b1950f5ef2705b8ca",
+    "crates/holonics/src/hnn/physical/action/recorded.rs": "d8a9d95ea29a15b6b93133033c5c20525db84e5604bf3fbe9ba97c2692841e8f",
+    "crates/holonics/src/hnn/physical/action/recorded/coupled.rs": "c94394a010a05a15dbfbb426804ab3e6e64a0b88bdbcd3dcea915367fcf16908",
+    "crates/holonics/src/hnn/reference/interaction.rs": "f1bf978b3d1a8c1f66307edc9bc884c37b5a37c49a081d68a76403866970b41d",
+    "crates/holonics/tests/recorded_world.rs": "537cf598f5898890124e292aff4772058f006bfba4c4443f68f5a62d4a9736ae"
+  },
+  "accepted_native_cohort_dependency": {
+    "crates/holonics/src/hnn/physical/contact.rs": "7413bbfee6ba45fe9bdf5213d5191b7006bdc036ca19fd283c7b71c8a7b8592f",
+    "crates/holonics/src/hnn/physical/contact/cohort.rs": "1ca929486e3335be96bf1b24afdc782e19d8f64d12488b0fc6817a3854edfe02",
+    "crates/holonics/src/hnn/reference/interaction.rs": "f1bf978b3d1a8c1f66307edc9bc884c37b5a37c49a081d68a76403866970b41d",
+    "crates/holonics/src/hnn/reference/interaction/cohort.rs": "629535c3fa1171d53b2b538da1c654517ef288a1a4ba8f6ae2106e2339ac4a34",
+    "crates/holonics/src/hnn/reference/interaction/publication.rs": "772c4c77ce7bc6069c8dc613a6622a8a03dce74cc759b3eb01e9afad4ee4c09b",
+    "crates/holonics/src/hnn/word/variation.rs": "b8f795142f32ddba1010a0aec669a7404b01fa5aaedcd59ac118c8943202c807",
+    "crates/holonics/src/hnn/word/variation/integral.rs": "d7f742a36d60a7564eb4757a7e9952d315fee9c3a98d334df6b69f1c00c8a422",
+    "crates/holonics/src/hnn/word/variation/cohort.rs": "e63cdacfac08ea9c1705e20979fb20b2942b57c6562e9a897d425baa1b007841",
+    "crates/holonics/src/hnn/word/variation/gain.rs": "566234a60517f83b22eeeec5f692a400d9448455efb9dddc8b24a072960e0b9e",
+    "crates/holonics/src/hnn/word/variation/gain/cohort.rs": "2824b0668d493282558c5e03a07b9f7557119934ff7f75bc70fb6264f591ed0b",
+    "crates/holonics/tests/native_physical_cohort.rs": "af8e21058e6e7a5241ff46d92fa44337c72bd2ae6afe6d71a471d9827fb9c076"
+  },
+  "cuda_compiler_dependencies": [],
+  "corrected_recipe": "v1 mixed only newer Reference files with older paired/consequence dependencies; complete accepted compiler tree is used now, no source guard relaxation",
+  "previous": "<CANONICAL>/.local/athena-continuation-01a130a8/station-world-next/coupled-station-v6/RESULT.json",
+  "correction": "v5 full combined costate/exact-finite/R/later-comparison PASS; observer-refusal native preservation passed then positive-World-E causal assertion failed on first Word. Only test adds FIXED two complete warm Words (pressure/free) before third free refusal, retaining original J/E/Xi and original declared6-Word work. No production/input/cap/precision law change.",
+  "exit": 0,
+  "wall_ns": 150689313831,
+  "source_unchanged": true,
+  "native_started": true,
+  "stages": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::word::variation::recorded_lattice_tests::two_recorded_lattice_words_pair_total_and_carried_columns_with_independent_transposes",
+        "--",
+        "--exact",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "wall_ns": 49121170624,
+      "executed_control": true
+    },
+    {
+      "command": [
+        "bash",
+        "tools/gate.sh"
+      ],
+      "exit": 0,
+      "wall_ns": 101474043713,
+      "executed_control": true
+    }
+  ],
+  "peak_bytes": 3222265856,
+  "children_maxrss_KiB": 2994212,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+  "log_sha256": "88d889a609363ce79c617e3966a39186ef7cab366498ade29efde93557dc3df0"
+}

@@ -1,0 +1,51 @@
+{
+  "origin": "failed-v3 actual compiled binary",
+  "binary_sha256": "ea5a363c50ae77ca265f7266542e84be0e926f8db5e249265398f9dd7db27cce",
+  "scope": "prologue observations only, not a complete callgraph/max stack theorem; existing default test stack was unchanged",
+  "rows": [
+    {
+      "symbol": "_ZN14recorded_world84coupled_station_extent_refusal_keeps_one_completed_blind_future_and_later_comparison17h0f51597feabfa0daE",
+      "first_prologue": "\n  50e160:\tmov    %rsp,%r11\n  50e163:\tsub    $0x61000,%r11\n  50e16a:\tsub    $0x1000,%rsp\n  50e171:\tmovq   $0x0,(%rsp)\n  50e179:\tcmp    %r11,%rsp\n  50e17c:\tjne    50e16a <_ZN14recorded_world84coupled_station_extent_refusal_keeps_one_completed_blind_future_and_later_comparison17h0f51597feabfa0daE+0xa>\n  50e17e:\tsub    $0xd58,%rsp\n  50e185:\tmovb   $0x0,0x6133f(%rsp)\n  50e18d:\tmovb   $0x0,0x6133e(%rsp)"
+    },
+    {
+      "symbol": "_ZN8holonics3hnn8physical6action8recorded7coupled59_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$33receive_recorded_coupled_world_on17h38378bec33d7593aE",
+      "first_prologue": "\n  e7f580:\tmov    %rsp,%r11\n  e7f583:\tsub    $0x17000,%r11\n  e7f58a:\tsub    $0x1000,%rsp\n  e7f591:\tmovq   $0x0,(%rsp)\n  e7f599:\tcmp    %r11,%rsp\n  e7f59c:\tjne    e7f58a <_ZN8holonics3hnn8physical6action8recorded7coupled59_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$33receive_recorded_coupled_world_on17h38378bec33d7593aE+0xa>\n  e7f59e:\tsub    $0xc8,%rsp\n  e7f5a5:\tmov    %r9,0x188(%rsp)\n  e7f5ad:\tmov    %r8,0x190(%rsp)"
+    },
+    {
+      "symbol": "_ZN8holonics3hnn8physical6action8recorded7coupled59_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$33receive_recorded_coupled_world_on28_$u7b$$u7b$closure$u7d$$u7d$17hafbd1899bde28c56E",
+      "first_prologue": "\n  a58230:\tmov    %rsp,%r11\n  a58233:\tsub    $0x4c000,%r11\n  a5823a:\tsub    $0x1000,%rsp\n  a58241:\tmovq   $0x0,(%rsp)\n  a58249:\tcmp    %r11,%rsp\n  a5824c:\tjne    a5823a <_ZN8holonics3hnn8physical6action8recorded7coupled59_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$33receive_recorded_coupled_world_on28_$u7b$$u7b$closure$u7d$$u7d$17hafbd1899bde28c56E+0xa>\n  a5824e:\tsub    $0x148,%rsp\n  a58255:\tmov    %rsi,0x320(%rsp)\n  a5825d:\tmov    %rdi,%rax"
+    },
+    {
+      "symbol": "_ZN8holonics3hnn8physical6action8recorded7coupled59_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$33receive_recorded_coupled_world_on28_$u7b$$u7b$closure$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$17h1f205f86643afa05E",
+      "first_prologue": "\n  a5adf0:\tsub    $0x68,%rsp\n  a5adf4:\tmov    %rsi,0x18(%rsp)\n  a5adf9:\tmov    %rdi,0x10(%rsp)\n  a5adfe:\tmov    %rdi,0x20(%rsp)\n  a5ae03:\tmov    %rdx,0x28(%rsp)\n  a5ae08:\tmov    %rcx,0x30(%rsp)\n  a5ae0d:\tmov    (%rsi),%rax\n  a5ae10:\tmov    %rax,0x8(%rsp)\n  a5ae15:\tmov    0x8(%rsi),%rdi"
+    },
+    {
+      "symbol": "_ZN8holonics3hnn8physical6action8recorded7coupled59_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$33receive_recorded_coupled_world_on28_$u7b$$u7b$closure$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$17h2a2fff145395c942E",
+      "first_prologue": "\n  a5ae90:\tmov    %rsp,%r11\n  a5ae93:\tsub    $0x3b000,%r11\n  a5ae9a:\tsub    $0x1000,%rsp\n  a5aea1:\tmovq   $0x0,(%rsp)\n  a5aea9:\tcmp    %r11,%rsp\n  a5aeac:\tjne    a5ae9a <_ZN8holonics3hnn8physical6action8recorded7coupled59_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$33receive_recorded_coupled_world_on28_$u7b$$u7b$closure$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$17h2a2fff145395c942E+0xa>\n  a5aeae:\tsub    $0xb18,%rsp\n  a5aeb5:\tmov    %rsi,0x160(%rsp)\n  a5aebd:\tmov    %rdi,0x168(%rsp)"
+    },
+    {
+      "symbol": "_ZN8holonics3hnn8physical6action8recorded7coupled59_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$33receive_recorded_coupled_world_on28_$u7b$$u7b$closure$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$17h7d79e2c8a21da59bE",
+      "first_prologue": "\n  a5ba30:\tsub    $0x1000,%rsp\n  a5ba37:\tmovq   $0x0,(%rsp)\n  a5ba3f:\tsub    $0x1000,%rsp\n  a5ba46:\tmovq   $0x0,(%rsp)\n  a5ba4e:\tsub    $0xea8,%rsp\n  a5ba55:\tmov    %rsi,0x8(%rsp)\n  a5ba5a:\tmov    %rdi,0x10(%rsp)\n  a5ba5f:\tmov    %rdi,0x18(%rsp)\n  a5ba64:\tlea    0x20(%rsp),%rdi"
+    },
+    {
+      "symbol": "_ZN8holonics3hnn8physical6action8recorded7coupled59_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$33receive_recorded_coupled_world_on28_$u7b$$u7b$closure$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$17h8a90732dea1bfa5aE",
+      "first_prologue": "\n  a5bb30:\tsub    $0x1000,%rsp\n  a5bb37:\tmovq   $0x0,(%rsp)\n  a5bb3f:\tsub    $0xc98,%rsp\n  a5bb46:\tmov    %rsi,0x8(%rsp)\n  a5bb4b:\tmov    %rdi,0x10(%rsp)\n  a5bb50:\tmov    %rdi,0x18(%rsp)\n  a5bb55:\tlea    0x20(%rsp),%rdi\n  a5bb5a:\tmov    $0x910,%edx\n  a5bb5f:\tcall   1149d60 <memcpy@plt>"
+    },
+    {
+      "symbol": "_ZN8holonics3hnn8physical6action8recorded7coupled59_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$33receive_recorded_coupled_world_on28_$u7b$$u7b$closure$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$17h93b0fcef5dac76fcE",
+      "first_prologue": "\n  a5bc00:\tsub    $0x18,%rsp\n  a5bc04:\tmov    %rcx,(%rsp)\n  a5bc08:\tmov    %rdx,%rax\n  a5bc0b:\tmov    (%rsp),%rdx\n  a5bc0f:\tmov    %rax,0x8(%rsp)\n  a5bc14:\tmov    %rsi,%rcx\n  a5bc17:\tmov    0x8(%rsp),%rsi\n  a5bc1c:\tmov    %rdi,%rax\n  a5bc1f:\tmov    %rax,0x10(%rsp)"
+    },
+    {
+      "symbol": "_ZN8holonics3hnn8physical6action8recorded7coupled59_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$33receive_recorded_coupled_world_on28_$u7b$$u7b$closure$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$17h0910188745437b1fE",
+      "first_prologue": "\n  a5bc40:\tmov    (%rsi),%al\n  a5bc42:\tand    $0x1,%al\n  a5bc44:\tret\n\nDisassembly of section .init:\n\nDisassembly of section .fini:\n\nDisassembly of section .plt:"
+    },
+    {
+      "symbol": "_ZN8holonics3hnn8physical6action8recorded7coupled59_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$33receive_recorded_coupled_world_on28_$u7b$$u7b$closure$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$17h0c012eab1cdfe4f5E",
+      "first_prologue": "\n  a5bc50:\tsub    $0x348,%rsp\n  a5bc57:\tmov    %rcx,0x20(%rsp)\n  a5bc5c:\tmov    %rdx,0x28(%rsp)\n  a5bc61:\tmov    %rsi,0x50(%rsp)\n  a5bc66:\tmov    %rdi,0x30(%rsp)\n  a5bc6b:\tmov    %rdi,0x38(%rsp)\n  a5bc70:\tmov    (%rsi),%rax\n  a5bc73:\tmov    (%rax),%rax\n  a5bc76:\tmov    %rax,0x40(%rsp)"
+    },
+    {
+      "symbol": "_ZN8holonics3hnn8physical6action8recorded7coupled59_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$33receive_recorded_coupled_world_on28_$u7b$$u7b$closure$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$17h4db3c6772753003cE",
+      "first_prologue": "\n  a5be30:\tmov    %rsp,%r11\n  a5be33:\tsub    $0x25000,%r11\n  a5be3a:\tsub    $0x1000,%rsp\n  a5be41:\tmovq   $0x0,(%rsp)\n  a5be49:\tcmp    %r11,%rsp\n  a5be4c:\tjne    a5be3a <_ZN8holonics3hnn8physical6action8recorded7coupled59_$LT$impl$u20$holonics..hnn..physical..PhysicalReceiver$GT$33receive_recorded_coupled_world_on28_$u7b$$u7b$closure$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$17h4db3c6772753003cE+0xa>\n  a5be4e:\tsub    $0x4a8,%rsp\n  a5be55:\tmov    %rsi,0x1e8(%rsp)\n  a5be5d:\tmov    %rdi,%rax"
+    }
+  ]
+}

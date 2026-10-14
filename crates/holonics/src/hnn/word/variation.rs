@@ -216,6 +216,7 @@ pub struct HeldContactComparison {
     pub total: Vec<Rat>,
     pub within_word_radius: Vec<Rat>,
     pub carried_radius: Vec<Rat>,
+    pub opening_return: gain::OpeningContactReturn,
     pub total_radius: Vec<Rat>,
     pub reading: VariationReading,
     pub metric: Vec<ReachedContactMetric>,
@@ -223,6 +224,10 @@ pub struct HeldContactComparison {
     /// Indices in this same ratio's station partition, in receiving-normal sample order.
     /// A zero feature/covector is not silently assigned another arrival's clock.
     pub receiving_stations: Vec<usize>,
+    /// Coupled station columns include the actual opening World state. In this
+    /// first consuming scope only R can be deposited: native-only stream ceilings
+    /// do not justify contact-material candidates with World feedback.
+    pub coupled_world: Option<CoupledWorldVariationReading>,
     pub(crate) reaction: Option<(ContactCut, Deposit)>,
 }
 
@@ -2334,21 +2339,21 @@ impl Word<'_> {
     /// `c′_a = ⌈√(κ²_a ‖g‖²)⌉ ≥ max_τ |r̄_τ|_∞`. The Word's receiving faces are still read from its recorded
     /// passage: the producer's primal record remains this consumer's tape (record §5).
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn compare_contacts_held(
+    pub(crate) fn compare_contacts_held<R: std::borrow::Borrow<gain::HeldRun>>(
         self,
         receiver: usize,
         targets: &crate::hnn::encoding::Encoded,
         compared: &[bool],
         held: &HeldContactVariation,
         opened: &[EndChange],
-        run: gain::HeldRun,
+        run: R,
         reading: VariationReading,
     ) -> Result<HeldContactComparison, HnnError> {
         self.compare_contacts_held_with(
             receiver,
             held,
             opened,
-            &run,
+            run.borrow(),
             reading,
             |field, current, phases, faces| {
                 HolonRatio::compare_partition(
@@ -2426,21 +2431,13 @@ impl Word<'_> {
         // The opening costate read forward; its pairing with each held opening column is the delayed
         // return, and the total less it the within-Word return.
         let costate = response.opening_costate(&covector)?;
-        let carried: Vec<Rat> = opened
-            .iter()
-            .map(|chi| values(chi).zip(&costate).map(|(x, mu)| x * mu).sum())
-            .collect();
-        let carried_radius: Vec<Rat> = run
-            .opening_radius()
-            .iter()
-            .map(|column| {
-                column
-                    .iter()
-                    .zip(&costate)
-                    .map(|(epsilon, mu)| epsilon * mu.abs())
-                    .sum()
-            })
-            .collect();
+        let opening_return=run.carried_return(held, opened, &costate)?;
+        let carried=opening_return.native_carried.iter().zip(&opening_return.world_carried).map(|(a,b)|a+b).collect::<Vec<_>>();
+        let carried_radius=opening_return.native_radius.iter().zip(&opening_return.world_radius).map(|(a,b)|a+b).collect::<Vec<_>>();
+        if total.len() != held.coordinates().len() || total_radius.len() != total.len()
+            || carried.len() != total.len() || carried_radius.len() != total.len()
+        { return refuse("the comparison retains the complete total/current/carried parameter domain"); }
+        let coupled = run.coupled_opening();
         let within_word: Vec<Rat> = total.iter().zip(&carried).map(|(t, c)| t - c).collect();
         let within_word_radius: Vec<Rat> = total_radius
             .iter()
@@ -2570,7 +2567,10 @@ impl Word<'_> {
                 });
             }
         }
-        for a in 0..field.contacts().len() {
+        // A coupled feedback stream needs its own material-ray metric. Retain the
+        // full reached gradient reading, but issue only the lawful direct R sample
+        // return until that bound is joined; no old native-only ceiling is reused.
+        for a in (0..field.contacts().len()).filter(|_| !coupled) {
             if theta.released().contains(&Locus::Channel(a)) {
                 continue;
             }
@@ -2702,11 +2702,13 @@ impl Word<'_> {
             total,
             within_word_radius,
             carried_radius,
+            opening_return,
             total_radius,
             reading,
             metric,
             action: held.action,
             receiving_stations,
+            coupled_world: if coupled { held.coupled_world_reading()? } else { None },
             reaction,
         })
     }

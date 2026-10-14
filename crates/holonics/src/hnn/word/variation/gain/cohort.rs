@@ -98,6 +98,7 @@ impl HeldContactVariation {
                 producing: self.producing.clone(),
                 opened,
                 opened_radius,
+                coupled_opening: None,
                 recorded_input: word
                     .recording
                     .as_ref()

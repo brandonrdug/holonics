@@ -1,0 +1,27 @@
+{
+  "canonical_patch_base": "5d31bf2100eb6810e8d0345f6ffb7f8cd30885d9",
+  "owned_paths": [
+    "crates/holonics/src/hnn/word/variation.rs",
+    "crates/holonics/src/hnn/word/variation/gain.rs",
+    "crates/holonics/src/hnn/word/variation/gain/section.rs",
+    "crates/holonics/src/hnn/word/variation/gain/cohort.rs",
+    "crates/holonics/src/hnn/word/variation/gain/coupled.rs",
+    "crates/holonics/src/hnn/word/variation/coupled.rs",
+    "crates/holonics/src/hnn/word/variation/coupled/station.rs",
+    "crates/holonics/src/hnn/physical/action.rs",
+    "crates/holonics/src/hnn/physical/action/recorded.rs",
+    "crates/holonics/src/hnn/physical/action/recorded/coupled.rs",
+    "crates/holonics/src/hnn/reference/interaction.rs",
+    "crates/holonics/tests/recorded_world.rs"
+  ],
+  "owned_patch_sha256": "74230356c6bf58dcd02a5257c7cdd613b21d3bbcfb5cbb9f29e5a59e2cc08143",
+  "frozen_input_count": 442,
+  "historical_frozen_recipe": "complete committed455 origin/probe/mutual compiler tree + exact accepted native-cohort11 source and separately declared CUDA compiler dependencies; no replay/regrade of their historical suites",
+  "outside_owned_frozen_dependencies": [
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs"
+  ],
+  "dependency_patch_sha256": "70ea50cb2976c0d2de00e2699ba3be846334e4e3a6237a11e2144a97daa5bbff",
+  "reconstruction": "base5d31 + OWNED_SOURCE.patch + FROZEN_COMPILER_DEPENDENCIES.patch reconstruct every VERIFIED_SOURCE input exactly. Only OWNED_SOURCE is proposed for canonical integration; the dependency patch reproduces the older frozen CUDA compiler scope and must not be applied to canonical. No native/GPU/current-union grade for those three CUDA differences."
+}

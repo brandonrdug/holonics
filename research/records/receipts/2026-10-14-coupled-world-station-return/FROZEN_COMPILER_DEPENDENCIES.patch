@@ -1,0 +1,268 @@
+--- a/crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs
++++ b/crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs
+@@ -18,8 +18,6 @@
+ };
+ use holonics::hnn::{Constitution, Current, Field, FieldDeclaration, HnnError, RingDeclaration};
+ use holonics::ratio::rat;
+-
+-mod cohort;
+ 
+ // Existing recorded-input fixture, with two native channel rebases producing
+ // heterogeneous actual raw units. No authored numeric image or task predictor.
+--- a/crates/holonics-cuda/src/hnn/conditional_columns/physical.rs
++++ b/crates/holonics-cuda/src/hnn/conditional_columns/physical.rs
+@@ -682,13 +682,6 @@
+     pub fn last_error(&self) -> Option<&SectionError> {
+         self.last_error.as_ref()
+     }
+-    fn await_native_cohort_ack(&mut self) {
+-        self.unavailable = true;
+-        self.cohort
+-            .as_mut()
+-            .expect("successful independent execution retains its cohort")
+-            .awaiting_native_ack = true;
+-    }
+     #[cfg(test)]
+     pub(super) fn replace_preparation_key(
+         &mut self,
+@@ -909,57 +902,6 @@
+     fn realizes_station_sections(&self) -> bool {
+         true
+     }
+-    fn realizes_physical_cohorts(&self) -> bool {
+-        // decode_i(T_cohort(encode(x_1, ..., x_n))) = T_i(x_i).
+-        // Each complete Field retains its own causal pair-contact levels; only
+-        // the native caller's disjoint members interleave at a shared level.
+-        true
+-    }
+-    fn prepare_physical_cohort(
+-        &mut self,
+-        packets: &[&PhysicalSectionPacket<'_>],
+-    ) -> Result<(), HnnError> {
+-        if packets.iter().any(|p| p.station_plan().is_some()) {
+-            self.prepare_independent_stations(packets)
+-        } else {
+-            self.prepare_independent(packets)
+-        }
+-    }
+-    fn execute_physical_cohort(
+-        &mut self,
+-        packets: &[&PhysicalSectionPacket<'_>],
+-    ) -> Result<Vec<holonics::hnn::word::realization::PhysicalSectionImage>, HnnError> {
+-        let images = self.execute_independent(packets)?;
+-        // Returning a numerical image does not publish any native Resident. The
+-        // caller retains one armed transaction through every member's import and
+-        // publication preparation, then acknowledges after the common commit.
+-        self.await_native_cohort_ack();
+-        Ok(images)
+-    }
+-    fn realizes_station_cohorts(&self) -> bool {
+-        true
+-    }
+-    fn execute_physical_station_cohort(
+-        &mut self,
+-        packets: &[&PhysicalSectionPacket<'_>],
+-    ) -> Result<Vec<holonics::hnn::word::realization::PhysicalStationSectionImage>, HnnError> {
+-        let images = self.execute_independent_stations(packets)?;
+-        self.await_native_cohort_ack();
+-        Ok(images)
+-    }
+-    fn acknowledge_physical_cohort(&mut self) {
+-        if let Some(cohort) = self.cohort.as_mut()
+-            && self.unavailable
+-            && cohort.awaiting_native_ack
+-        {
+-            cohort.awaiting_native_ack = false;
+-            self.unavailable = false;
+-        } else {
+-            // A missing, repeated or otherwise foreign acknowledgement cannot
+-            // turn an unavailable device into an admitted continuing current.
+-            holonics::hnn::word::variation::ConditionalColumnRealization::invalidate(self);
+-        }
+-    }
+     fn execute_physical_station_section(
+         &mut self,
+         p: &PhysicalSectionPacket<'_>,
+--- a/crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs
++++ b/crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs
+@@ -518,17 +518,7 @@
+     program: Option<LoweredArithmetic>,
+     resident: Option<ResidentArithmetic<'c>>,
+     ingress: Option<Vec<WireIngress>>,
+-    /// Numerical images have returned, but the native all-member publication has
+-    /// not acknowledged them. No subsequent preparation may cross this boundary.
+-    pub(super) awaiting_native_ack: bool,
+-    observes_stations: bool,
+-}
+-
+-enum CohortImages {
+-    Blind(Vec<holonics::hnn::word::realization::PhysicalSectionImage>),
+-    Stations(Vec<holonics::hnn::word::realization::PhysicalStationSectionImage>),
+-}
+-
++}
+ impl<'c> NativePhysicalSections<'c> {
+     /// Prepare complete independent native packets. Numerical input and existing
+     /// issuance remain per member. The native caller admits additional_bits()
+@@ -537,21 +527,8 @@
+         &mut self,
+         packets: &[&PhysicalSectionPacket<'_>],
+     ) -> Result<(), HnnError> {
+-        self.prepare_independent_scope(packets, false)
+-    }
+-    pub(super) fn prepare_independent_stations(
+-        &mut self,
+-        packets: &[&PhysicalSectionPacket<'_>],
+-    ) -> Result<(), HnnError> {
+-        self.prepare_independent_scope(packets, true)
+-    }
+-    fn prepare_independent_scope(
+-        &mut self,
+-        packets: &[&PhysicalSectionPacket<'_>],
+-        observes_stations: bool,
+-    ) -> Result<(), HnnError> {
+         let stamp = Instant::now();
+-        let result = self.prepare_independent_inner(packets, observes_stations);
++        let result = self.prepare_independent_inner(packets);
+         self.stages.prepare_ns += stamp.elapsed().as_nanos();
+         if result.is_err() {
+             self.unavailable = true;
+@@ -562,7 +539,6 @@
+     fn prepare_independent_inner(
+         &mut self,
+         packets: &[&PhysicalSectionPacket<'_>],
+-        observes_stations: bool,
+     ) -> Result<(), HnnError> {
+         if self.unavailable
+             || self.prepared.is_some()
+@@ -575,12 +551,9 @@
+             );
+         }
+         self.unavailable = true;
+-        if packets
+-            .iter()
+-            .any(|p| p.station_plan().is_some() != observes_stations)
+-        {
++        if packets.iter().any(|p| p.station_plan().is_some()) {
+             return refuse(
+-                "an independent cohort declares all blind or all native station sections before motion",
++                "independent station sections require their complete native station acknowledgement contract",
+             );
+         }
+         for (i, packet) in packets.iter().enumerate() {
+@@ -606,12 +579,9 @@
+                 program: None,
+                 resident: None,
+                 ingress: None,
+-                awaiting_native_ack: false,
+-                observes_stations,
+             });
+         }
+         let cohort = self.cohort.as_mut().expect("cohort declared");
+-        cohort.observes_stations = observes_stations;
+         let slots: Vec<_> = packets.iter().map(|p| slot(p)).collect();
+         let mut changed = cohort.program.is_none() || slots != cohort.slots;
+         for (member, packet) in cohort.members.iter_mut().zip(packets) {
+@@ -712,38 +682,14 @@
+         packets: &[&PhysicalSectionPacket<'_>],
+     ) -> Result<Vec<holonics::hnn::word::realization::PhysicalSectionImage>, HnnError> {
+         let stamp = Instant::now();
+-        let result = match self.execute_independent_inner(packets, false) {
+-            Ok(CohortImages::Blind(images)) => Ok(images),
+-            Ok(CohortImages::Stations(_)) => {
+-                self.unavailable = true;
+-                refuse("blind cohort execution cannot discard station observations")
+-            }
+-            Err(error) => Err(error),
+-        };
+-        self.stages.execute_ns += stamp.elapsed().as_nanos();
+-        result
+-    }
+-    pub(super) fn execute_independent_stations(
+-        &mut self,
+-        packets: &[&PhysicalSectionPacket<'_>],
+-    ) -> Result<Vec<holonics::hnn::word::realization::PhysicalStationSectionImage>, HnnError> {
+-        let stamp = Instant::now();
+-        let result = match self.execute_independent_inner(packets, true) {
+-            Ok(CohortImages::Stations(images)) => Ok(images),
+-            Ok(CohortImages::Blind(_)) => {
+-                self.unavailable = true;
+-                refuse("station cohort execution must return its declared observations")
+-            }
+-            Err(error) => Err(error),
+-        };
++        let result = self.execute_independent_inner(packets);
+         self.stages.execute_ns += stamp.elapsed().as_nanos();
+         result
+     }
+     fn execute_independent_inner(
+         &mut self,
+         packets: &[&PhysicalSectionPacket<'_>],
+-        observes_stations: bool,
+-    ) -> Result<CohortImages, HnnError> {
++    ) -> Result<Vec<holonics::hnn::word::realization::PhysicalSectionImage>, HnnError> {
+         if self.unavailable {
+             return refuse(
+                 "independent physical device is unavailable after an unacknowledged boundary",
+@@ -753,8 +699,7 @@
+         let c = self.cohort.as_mut().ok_or(HnnError::Unadmitted {
+             reason: "independent physical execution requires its prepared cohort",
+         })?;
+-        if c.observes_stations != observes_stations
+-            || c.members.len() != packets.len()
++        if c.members.len() != packets.len()
+             || c.members
+                 .iter()
+                 .zip(packets)
+@@ -797,7 +742,6 @@
+             })?;
+         let mut offset = 0usize;
+         let mut images = Vec::new();
+-        let mut station_images = Vec::new();
+         let stamp = Instant::now();
+         for ((member, slot), packet) in c.members.iter_mut().zip(&c.slots).zip(packets) {
+             let prepared = member
+@@ -809,25 +753,11 @@
+             let end = offset
+                 .checked_add(plan.outputs.len())
+                 .ok_or(HnnError::CountOverflow)?;
+-            let selected = values[offset..end].to_vec();
+-            let samples = plan
+-                .section
+-                .decode_station(&plan.outputs, &selected, packet)?;
+-            let output = plan.section.decode(&plan.outputs, selected, packet)?;
++            let output =
++                plan.section
++                    .decode(&plan.outputs, values[offset..end].to_vec(), packet)?;
+             offset = end;
+-            if observes_stations {
+-                station_images.push(packet.station_image(
+-                    output,
+-                    samples.ok_or(HnnError::Unadmitted {
+-                        reason: "every station cohort member returns its actual preadvance samples",
+-                    })?,
+-                )?);
+-            } else {
+-                if samples.is_some() {
+-                    return refuse("a blind cohort does not discard station samples");
+-                }
+-                images.push(packet.image(output));
+-            }
++            images.push(packet.image(output));
+             member.unavailable = false;
+             member.completed_sections = member
+                 .completed_sections
+@@ -853,10 +783,6 @@
+             .checked_add(packets.len())
+             .ok_or(HnnError::CountOverflow)?;
+         self.unavailable = false;
+-        Ok(if observes_stations {
+-            CohortImages::Stations(station_images)
+-        } else {
+-            CohortImages::Blind(images)
+-        })
+-    }
+-}
++        Ok(images)
++    }
++}

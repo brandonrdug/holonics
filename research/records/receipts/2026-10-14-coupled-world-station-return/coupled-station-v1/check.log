@@ -1,0 +1,289 @@
+stage ["cargo", "test", "-p", "holonics", "--test", "recorded_world", "coupled_station_", "--", "--nocapture"]
+   Compiling proc-macro2 v1.0.107
+   Compiling thiserror v2.0.19
+   Compiling quote v1.0.47
+   Compiling syn v3.0.3
+   Compiling thiserror-impl v2.0.19
+   Compiling holonics v0.1.0 (<CANONICAL>/.local/athena-continuation-01a130a8/station-world-next/coupled-station-v1/source/crates/holonics)
+error[E0583]: file not found for module `consequence`
+    --> crates/holonics/src/hnn/reference.rs:7983:1
+     |
+7983 | mod consequence;
+     | ^^^^^^^^^^^^^^^^
+     |
+     = help: to create the module `consequence`, create file "crates/holonics/src/hnn/reference/consequence.rs" or "crates/holonics/src/hnn/reference/consequence/mod.rs"
+     = note: if there is a `mod consequence` elsewhere in the crate already, import it with `use crate::...` instead
+
+error[E0432]: unresolved import `arrived::ArrivedRatio`
+    --> crates/holonics/src/hnn/reference.rs:7986:38
+     |
+7986 | pub use arrived::{ArrivedComparison, ArrivedRatio, ArrivedReading, Successor, Successors};
+     |                                      ^^^^^^^^^^^^
+     |                                      |
+     |                                      no `ArrivedRatio` in `hnn::reference::arrived`
+     |                                      help: a similar name exists in the module: `ArrivedReading`
+
+error[E0412]: cannot find type `ContactObservation` in module `crate::hnn::physical`
+  --> crates/holonics/src/hnn/physical/action/recorded/coupled.rs:81:91
+   |
+81 |         observe:impl FnOnce(&CoupledRecordedWorldReception)->Option<crate::hnn::physical::ContactObservation>,
+   |                                                                                           ^^^^^^^^^^^^^^^^^^ not found in `crate::hnn::physical`
+   |
+help: consider importing this struct
+   |
+ 5 + use crate::hnn::physical::contact::ContactObservation;
+   |
+help: if you import `ContactObservation`, refer to it directly
+   |
+81 -         observe:impl FnOnce(&CoupledRecordedWorldReception)->Option<crate::hnn::physical::ContactObservation>,
+81 +         observe:impl FnOnce(&CoupledRecordedWorldReception)->Option<ContactObservation>,
+   |
+
+error[E0412]: cannot find type `ContactObservation` in module `crate::hnn::physical`
+  --> crates/holonics/src/hnn/physical/action/recorded/coupled.rs:89:101
+   |
+89 |         observe:Option<Box<dyn FnOnce(&CoupledRecordedWorldReception)->Option<crate::hnn::physical::ContactObservation>+'o>>,
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^ not found in `crate::hnn::physical`
+   |
+help: consider importing this struct
+   |
+ 5 + use crate::hnn::physical::contact::ContactObservation;
+   |
+help: if you import `ContactObservation`, refer to it directly
+   |
+89 -         observe:Option<Box<dyn FnOnce(&CoupledRecordedWorldReception)->Option<crate::hnn::physical::ContactObservation>+'o>>,
+89 +         observe:Option<Box<dyn FnOnce(&CoupledRecordedWorldReception)->Option<ContactObservation>+'o>>,
+   |
+
+warning: unused import: `mutual::PairedReturnBinding`
+    --> crates/holonics/src/hnn/reference.rs:7991:16
+     |
+7991 | pub(crate) use mutual::PairedReturnBinding;
+     |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0282]: type annotations needed
+   --> crates/holonics/src/hnn/physical/action/recorded/coupled.rs:184:29
+    |
+184 |             let variation = next.reading().clone();
+    |                             ^^^^ cannot infer type
+
+error[E0282]: type annotations needed
+   --> crates/holonics/src/hnn/physical/action/recorded/coupled.rs:219:34
+    |
+219 |                     let response=run.response().clone();
+    |                                  ^^^ cannot infer type
+
+error[E0599]: no method named `is_paired` found for struct `arrived::ArrivedComparison` in the current scope
+   --> crates/holonics/src/hnn/reference.rs:571:41
+    |
+571 |             reading: if self.comparison.is_paired() {
+    |                                         ^^^^^^^^^ method not found in `arrived::ArrivedComparison`
+    |
+   ::: crates/holonics/src/hnn/reference/arrived.rs:33:1
+    |
+ 33 | pub struct ArrivedComparison {
+    | ---------------------------- method `is_paired` not found for this struct
+
+error[E0599]: no method named `read_paired` found for struct `arrived::ArrivedComparison` in the current scope
+   --> crates/holonics/src/hnn/reference.rs:572:33
+    |
+572 |                 self.comparison.read_paired(against.faces)?
+    |                                 ^^^^^^^^^^^ method not found in `arrived::ArrivedComparison`
+    |
+   ::: crates/holonics/src/hnn/reference/arrived.rs:33:1
+    |
+ 33 | pub struct ArrivedComparison {
+    | ---------------------------- method `read_paired` not found for this struct
+
+error[E0599]: no function or associated item named `paired` found for struct `hnn::port::ReturnCapability` in the current scope
+    --> crates/holonics/src/hnn/reference/mutual.rs:423:37
+     |
+ 423 |     let request = ReturnCapability::paired(pending, binding)?.paired_request(pending)?;
+     |                                     ^^^^^^ function or associated item not found in `hnn::port::ReturnCapability`
+     |
+    ::: crates/holonics/src/hnn/port.rs:1768:1
+     |
+1768 | pub struct ReturnCapability {
+     | --------------------------- function or associated item `paired` not found for this struct
+
+error[E0599]: no method named `admit_stage` found for struct `hnn::port::Issuer` in the current scope
+   --> crates/holonics/src/hnn/reference/mutual.rs:507:18
+    |
+507 |     owner.issuer.admit_stage(&deposit)?;
+    |                  ^^^^^^^^^^^ method not found in `hnn::port::Issuer`
+    |
+   ::: crates/holonics/src/hnn/port.rs:325:1
+    |
+325 | pub struct Issuer {
+    | ----------------- method `admit_stage` not found for this struct
+
+error[E0599]: no function or associated item named `paired` found for struct `arrived::ArrivedComparison` in the current scope
+   --> crates/holonics/src/hnn/reference/mutual.rs:513:40
+    |
+513 |         comparison: ArrivedComparison::paired(slot.ratio.clone(), peer, BigInt::zero(), staged),
+    |                                        ^^^^^^ function or associated item not found in `arrived::ArrivedComparison`
+    |
+   ::: crates/holonics/src/hnn/reference/arrived.rs:33:1
+    |
+ 33 | pub struct ArrivedComparison {
+    | ---------------------------- function or associated item `paired` not found for this struct
+    |
+note: if you're trying to build a new `arrived::ArrivedComparison` consider using one of the following associated functions:
+      arrived::ArrivedComparison::compared
+      arrived::ArrivedComparison::restored
+   --> crates/holonics/src/hnn/reference/arrived.rs:74:5
+    |
+ 74 | /     pub fn compared(
+ 75 | |         ratio: PendingRatio,
+ 76 | |         targets: Vec<usize>,
+ 77 | |         holon: &HolonRatio,
+ 78 | |         staged: StagedId,
+ 79 | |     ) -> Self {
+    | |_____________^
+...
+ 89 |       pub(crate) fn restored(ratio: PendingRatio, targets: Vec<usize>, anchors: TargetPhases) -> Self {
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0034]: multiple applicable items in scope
+     --> crates/holonics/src/hnn/word/variation/gain/coupled.rs:26:21
+      |
+   26 |     let map = theta.receiving_map(phases.ring()).ok_or(HnnError::MissingReceivingMap {ring:phases.ring()})?;
+      |                     ^^^^^^^^^^^^^ multiple `receiving_map` found
+      |
+note: candidate #1 is defined in an impl of the trait `field::FieldMaterial` for the type `T`
+     --> crates/holonics/src/hnn/field.rs:334:5
+      |
+  334 |     fn receiving_map(&self, ring: usize) -> Option<&ExactRatMatrix> {
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: candidate #2 is defined in an impl of the trait `field::ConstitutionRead` for the type `constitution::Constitution`
+     --> crates/holonics/src/hnn/constitution.rs:13476:5
+      |
+13476 |     fn receiving_map(&self, ring: usize) -> Option<&ExactRatMatrix> {
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: disambiguate the method for candidate #1
+      |
+   26 -     let map = theta.receiving_map(phases.ring()).ok_or(HnnError::MissingReceivingMap {ring:phases.ring()})?;
+   26 +     let map = field::FieldMaterial::receiving_map(&theta, phases.ring()).ok_or(HnnError::MissingReceivingMap {ring:phases.ring()})?;
+      |
+help: disambiguate the method for candidate #2
+      |
+   26 -     let map = theta.receiving_map(phases.ring()).ok_or(HnnError::MissingReceivingMap {ring:phases.ring()})?;
+   26 +     let map = field::ConstitutionRead::receiving_map(&theta, phases.ring()).ok_or(HnnError::MissingReceivingMap {ring:phases.ring()})?;
+      |
+
+error[E0034]: multiple applicable items in scope
+     --> crates/holonics/src/hnn/word/variation/coupled/station.rs:46:25
+      |
+   46 |         let map = theta.receiving_map(phases.ring()).ok_or(HnnError::MissingReceivingMap {ring:phases.ring()})?.clone();
+      |                         ^^^^^^^^^^^^^ multiple `receiving_map` found
+      |
+note: candidate #1 is defined in an impl of the trait `field::FieldMaterial` for the type `T`
+     --> crates/holonics/src/hnn/field.rs:334:5
+      |
+  334 |     fn receiving_map(&self, ring: usize) -> Option<&ExactRatMatrix> {
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: candidate #2 is defined in an impl of the trait `field::ConstitutionRead` for the type `constitution::Constitution`
+     --> crates/holonics/src/hnn/constitution.rs:13476:5
+      |
+13476 |     fn receiving_map(&self, ring: usize) -> Option<&ExactRatMatrix> {
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: disambiguate the method for candidate #1
+      |
+   46 -         let map = theta.receiving_map(phases.ring()).ok_or(HnnError::MissingReceivingMap {ring:phases.ring()})?.clone();
+   46 +         let map = field::FieldMaterial::receiving_map(&theta, phases.ring()).ok_or(HnnError::MissingReceivingMap {ring:phases.ring()})?.clone();
+      |
+help: disambiguate the method for candidate #2
+      |
+   46 -         let map = theta.receiving_map(phases.ring()).ok_or(HnnError::MissingReceivingMap {ring:phases.ring()})?.clone();
+   46 +         let map = field::ConstitutionRead::receiving_map(&theta, phases.ring()).ok_or(HnnError::MissingReceivingMap {ring:phases.ring()})?.clone();
+      |
+
+error[E0599]: no function or associated item named `one` found for struct `Ratio<T>` in the current scope
+   --> crates/holonics/src/hnn/word/variation/coupled/station.rs:62:61
+    |
+ 62 |         for j in 0..world_count {xi[native_count+j][j]=Rat::one();}
+    |                                                             ^^^ function or associated item not found in `Ratio<num_bigint::BigInt>`
+    |
+note: if you're trying to build a new `Ratio<num_bigint::BigInt>` consider using one of the following associated functions:
+      Ratio::<T>::new_raw
+      Ratio::<T>::new
+      Ratio::<T>::from_integer
+      Ratio::<num_bigint::BigInt>::from_float
+   --> /home/b/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/num-rational-0.4.2/src/lib.rs:80:5
+    |
+ 80 |     pub const fn new_raw(numer: T, denom: T) -> Ratio<T> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+108 |     pub fn new(numer: T, denom: T) -> Ratio<T> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+116 |     pub fn from_integer(t: T) -> Ratio<T> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+287 |     pub fn from_float<T: FloatCore>(f: T) -> Option<BigRational> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: items from traits can only be used if the trait is in scope
+help: there is a method `ne` with a similar name, but with different arguments
+   --> /home/b/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/cmp.rs:264:5
+    |
+264 |     fn ne(&self, other: &Rhs) -> bool {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: trait `One` which provides `one` is implemented but not in scope; perhaps you want to import it
+    |
+  5 + use num_traits::One;
+    |
+
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7346:14
+     |
+7346 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8070:51
+     |
+8070 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8181:47
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8181:57
+     |
+8181 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `prior_reading`
+    --> crates/holonics/src/hnn/constitution.rs:8211:33
+     |
+8211 | ...                   prior_reading,
+     |                       ^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prior_reading`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:589:9
+    |
+589 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:625:38
+    |
+625 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+Some errors have detailed explanations: E0034, E0282, E0412, E0432, E0583, E0599.
+For more information about an error, try `rustc --explain E0034`.
+warning: `holonics` (lib) generated 8 warnings
+error: could not compile `holonics` (lib) due to 14 previous errors; 8 warnings emitted

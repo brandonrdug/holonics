@@ -3029,3 +3029,5 @@ consequence, deposition and successor: bind observed faces into World hypotheses
 on the coupled configuration fibre and admit material action from that partial scope. No separate
 speech/game engine is introduced. Full-host, exposure/useful output, whole-Carried repartition,
 changed-frame and device claims retain their exact acceptance boundaries.
+
+October14 station/material loop: the combined native/World costate and receiving-only return are now callable and affected-law/Gate tested at exact442 v9. The failed shared-bit consuming boundary is corrected at the existing column owner: native/J/Xi/operator/stage admission precedes optional O admission, whose refusal disposes O and preserves one acknowledged future. Independent final review/Git binding is the remaining sealing step, not another unchanged native suite. Coupled CKD still needs its actual World-feedback bound; source intake, cold and device integration retain separate consuming acceptance. [Bounded receipts](../../research/records/receipts/2026-10-14-coupled-world-station-return/README.md).

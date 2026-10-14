@@ -1,0 +1,362 @@
+[
+  {
+    "public": "coupled-station-v1/CONFIG.json",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v1/CONFIG.json",
+    "original_size": 56899,
+    "original_sha256": "7be7a99782bb8b5976481a2547049f2c335f7c45be5ed22137d5de96bc11fabe",
+    "public_size": 56863,
+    "public_sha256": "a5c7bfd1f34f6bd422f76209aab52e507fed56bc2f1451c7fb2fec83369cd0ac",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v1/RESULT.json",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v1/RESULT.json",
+    "original_size": 5071,
+    "original_sha256": "3c5f83a7b7dec1a3c850ab8b50aa2581a53dedca70f759124ca754c3067cc94a",
+    "public_size": 5035,
+    "public_sha256": "53611453b167d5dc15b155095379c531e047dc746209ea13e21c2bdba1de418e",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v1/check.log",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v1/check.log",
+    "original_size": 14873,
+    "original_sha256": "21298a3850ee4d3d78b79857bf99299cc71ef6fc5075f8c0d87ae5b69a065eab",
+    "public_size": 14837,
+    "public_sha256": "b24e24275b9dcb88254e7b412c5c2800f338319614ba22e1d4879a0dd374da5b",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v1/run.py",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v1/run.py",
+    "original_size": 2551,
+    "original_sha256": "f78a2842a4fc98531eeb1e0b119abe9ea69ee9577f4a3fc3810ef8d5778a0169",
+    "public_size": 2535,
+    "public_sha256": "6eb6deddec419784e95049e9e220c11b31f4e9870fc1a326bc273b6779e2696b",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v2/CONFIG.json",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v2/CONFIG.json",
+    "original_size": 58654,
+    "original_sha256": "2b29feb6023a6e03c0d839d2f0b78059a4a1b40c13cba0cf0888ee5f75edb91c",
+    "public_size": 58582,
+    "public_sha256": "3cadc0e78880464621a99c4d1a332336c8e2f6c161ff83cf3d02f03a3b1e473f",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v2/RESULT.json",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v2/RESULT.json",
+    "original_size": 6462,
+    "original_sha256": "c2994a188e7dcd20b2d966d0828dab522e2460ed27a700714d80aa331f5c822e",
+    "public_size": 6390,
+    "public_sha256": "13c39b6d6182aa2e8167ecf40b55441a93430f9d8cc8c1acb3f14f638eb7ef58",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v2/check.log",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v2/check.log",
+    "original_size": 7038,
+    "original_sha256": "ef6e31b5673a74fe95302213c1be4ca6029c1b2b92b488a17577b68958c0a471",
+    "public_size": 7002,
+    "public_sha256": "2aecf250e320d5e4328d485d55b6513028d30dce415a48a314df503a462b969b",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v2/run.py",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v2/run.py",
+    "original_size": 2551,
+    "original_sha256": "f78a2842a4fc98531eeb1e0b119abe9ea69ee9577f4a3fc3810ef8d5778a0169",
+    "public_size": 2535,
+    "public_sha256": "6eb6deddec419784e95049e9e220c11b31f4e9870fc1a326bc273b6779e2696b",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v3/CONFIG.json",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v3/CONFIG.json",
+    "original_size": 58765,
+    "original_sha256": "481f40f26c63e39c6c8581942947d93b6fb2af1f54cb24329694f5d1395f84fa",
+    "public_size": 58729,
+    "public_sha256": "c8d82bb717408d6338d9ea4e62bce7be5cbe035f88c6b2d9a1abb3383594cb30",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v3/RESULT.json",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v3/RESULT.json",
+    "original_size": 6573,
+    "original_sha256": "b1406a626baa7250b96fc4be367fc822057c94504621c98792e616771ee7b166",
+    "public_size": 6537,
+    "public_sha256": "15a820dc80415375115f7830fbacf12072257476896763f762d2d3c76a150c43",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v3/STACK_FRAME_DIAGNOSIS.json",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v3/STACK_FRAME_DIAGNOSIS.json",
+    "original_size": 7380,
+    "original_sha256": "011366667050d23604cb4f5da48db7272155c109248f4bba43b57a037271527f",
+    "public_size": 7380,
+    "public_sha256": "011366667050d23604cb4f5da48db7272155c109248f4bba43b57a037271527f",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v3/check.log",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v3/check.log",
+    "original_size": 7249,
+    "original_sha256": "097ac15ae99c9962315b6e594aac2f5cdcb38407811b6ffa90b27a15160f56e3",
+    "public_size": 7141,
+    "public_sha256": "e27da0300e67b6d548dc0c91b5eb1dd8b74c1d527af33fc51d40f35420c2de57",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v3/run.py",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v3/run.py",
+    "original_size": 2551,
+    "original_sha256": "f78a2842a4fc98531eeb1e0b119abe9ea69ee9577f4a3fc3810ef8d5778a0169",
+    "public_size": 2535,
+    "public_sha256": "6eb6deddec419784e95049e9e220c11b31f4e9870fc1a326bc273b6779e2696b",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v4/CONFIG.json",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v4/CONFIG.json",
+    "original_size": 58879,
+    "original_sha256": "0a4300a3755a3cc30b70c3216e0b9be938dc3f7f8d7e1ff3783f9f55ddd22f18",
+    "public_size": 58843,
+    "public_sha256": "3f6166724eff122db6aaf5b7823aa770099276085fe1cd254776af140351ef5e",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v4/RESULT.json",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v4/RESULT.json",
+    "original_size": 6687,
+    "original_sha256": "f79e2441d6f68ea39593ed85d234de81be698ef31b08574a21f4088c152cba73",
+    "public_size": 6651,
+    "public_sha256": "2d9d47f695ec0be3b35ed4485edbd05e9e2ac770b246b6242b9befb5f511881a",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v4/check.log",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v4/check.log",
+    "original_size": 3078,
+    "original_sha256": "04cb74749ba3f076cf7157d6a1bad778026a2933a359bd703ff67c7d900e9bb6",
+    "public_size": 3042,
+    "public_sha256": "e8da8b912f453c3282d6dbccb74f5f074f8fa2db6802c3706cca6aac54f7a7f1",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v4/run.py",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v4/run.py",
+    "original_size": 2551,
+    "original_sha256": "f78a2842a4fc98531eeb1e0b119abe9ea69ee9577f4a3fc3810ef8d5778a0169",
+    "public_size": 2535,
+    "public_sha256": "6eb6deddec419784e95049e9e220c11b31f4e9870fc1a326bc273b6779e2696b",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v5/CONFIG.json",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v5/CONFIG.json",
+    "original_size": 58787,
+    "original_sha256": "84c36e91ee81217a353983503025a9b6160e89cfba4672fbef70e8af81dbb80a",
+    "public_size": 58751,
+    "public_sha256": "68c849a4d2aeb9da1c1696bd08ed4ae5aaee0cf02dfab04ebac2e5cc532d5a58",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v5/RESULT.json",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v5/RESULT.json",
+    "original_size": 6595,
+    "original_sha256": "854acf4306e8847b222cf45c160120eaf2d4de3d96ef51a577d16c8902585551",
+    "public_size": 6559,
+    "public_sha256": "4a7a1af83163d55e076f8a36075d186a7a8a8e448f50425248c5d6c3ec44d264",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v5/check.log",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v5/check.log",
+    "original_size": 7515,
+    "original_sha256": "33213725e3a3add7c5564f8fbda0e38513e423ab54af27aeed57261d2c767a58",
+    "public_size": 7443,
+    "public_sha256": "93d4399df8faaa76c2fb6ccc11e247b71d4e7151be531e860b6c20b6c99259e9",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v5/run.py",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v5/run.py",
+    "original_size": 2551,
+    "original_sha256": "f78a2842a4fc98531eeb1e0b119abe9ea69ee9577f4a3fc3810ef8d5778a0169",
+    "public_size": 2535,
+    "public_sha256": "6eb6deddec419784e95049e9e220c11b31f4e9870fc1a326bc273b6779e2696b",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v6/CONFIG.json",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v6/CONFIG.json",
+    "original_size": 58987,
+    "original_sha256": "b1c113b0020c7b7cbe898fcd3a7b3621e801228922cb7469fef082d7070acd30",
+    "public_size": 58951,
+    "public_sha256": "792d00eac589e85c1c6cdad186d59d98d7ebcbcaf1b01c4a7936006661b8936d",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v6/RESULT.json",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v6/RESULT.json",
+    "original_size": 7201,
+    "original_sha256": "e9f94d05dbbc94c7c148c8bddac69ffdf7685dc97cbce26fb0034583ffc708e3",
+    "public_size": 7165,
+    "public_sha256": "448ecd5ea7b5c519cfdcf43ff47f7afb31a1a79bd60405a9b806ec4e4caa178e",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v6/TERMINAL_HANDOFF.json",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v6/TERMINAL_HANDOFF.json",
+    "original_size": 3523,
+    "original_sha256": "bd9c5966c9821c1956073a5c26b051169619dc72f2b8c2c8f638ef170d290da4",
+    "public_size": 3523,
+    "public_sha256": "bd9c5966c9821c1956073a5c26b051169619dc72f2b8c2c8f638ef170d290da4",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v6/check.log",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v6/check.log",
+    "original_size": 13800,
+    "original_sha256": "a7e0b34224f76b10185116c72286da58dd85764b280b35959d51f4f5b79dd840",
+    "public_size": 13692,
+    "public_sha256": "3c8062409525a97d61a2a698bd86c0ae0b93890d55226a7a9ff4079d58a793c8",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v6/run.py",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v6/run.py",
+    "original_size": 2551,
+    "original_sha256": "f78a2842a4fc98531eeb1e0b119abe9ea69ee9577f4a3fc3810ef8d5778a0169",
+    "public_size": 2535,
+    "public_sha256": "6eb6deddec419784e95049e9e220c11b31f4e9870fc1a326bc273b6779e2696b",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-gate-v7/CONFIG.json",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-gate-v7/CONFIG.json",
+    "original_size": 58744,
+    "original_sha256": "d9cf2a1ae7026c53b2abfb34b9bc1f1ac649c4b38c3ad2d188defc175ceb28f6",
+    "public_size": 58672,
+    "public_sha256": "6674c79dc9d060fe54187a59c0fbdd1898553c3ab725e21ade874f1bee16bb9f",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-gate-v7/RESULT.json",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-gate-v7/RESULT.json",
+    "original_size": 6848,
+    "original_sha256": "49c8cb97fc799ba9dfcc0dcacc98142a2d9bf2e5e4d71c3c3369f767db541921",
+    "public_size": 6776,
+    "public_sha256": "47bc55366000dde9646b466a65e299266fbf053d932701606197a5e834fcfa7f",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-gate-v7/TERMINAL_HANDOFF.json",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-gate-v7/TERMINAL_HANDOFF.json",
+    "original_size": 3060,
+    "original_sha256": "8909bc9f3f2cc71f6fd63f8a906f117efcfa9200d7842d15d89f39620468968d",
+    "public_size": 3060,
+    "public_sha256": "8909bc9f3f2cc71f6fd63f8a906f117efcfa9200d7842d15d89f39620468968d",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-gate-v7/check.log",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-gate-v7/check.log",
+    "original_size": 1663937,
+    "original_sha256": "88d889a609363ce79c617e3966a39186ef7cab366498ade29efde93557dc3df0",
+    "public_size": 1663721,
+    "public_sha256": "95817f307bce0766f2de3b5a66fdfd4e8eb61beefa1fbb96f812db1e64e95040",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-gate-v7/run.py",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-gate-v7/run.py",
+    "original_size": 2762,
+    "original_sha256": "e1eecd9e8d24e6735eb472c4738ce9787e9459d6a75d9e2541babf52ee66b3b5",
+    "public_size": 2746,
+    "public_sha256": "926981fafdacc2227e8952d895582fd7b3d2bf1024ba56ffbfa566959ab437ed",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v8/CONFIG.json",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v8/CONFIG.json",
+    "original_size": 58897,
+    "original_sha256": "8906e6addbb5b3ea4b89ced51465672691e5d1e78743b5dc0bbe51f2aeb1a34f",
+    "public_size": 58861,
+    "public_sha256": "2d1108931e600d5db24eaf9611645934a86078024fdf22f7f63f6d0d73351182",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v8/RESULT.json",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v8/RESULT.json",
+    "original_size": 7111,
+    "original_sha256": "8fcff5537431341ec6ef4fe7b2a4e92e7f3a33e63780569078578bc03512f68e",
+    "public_size": 7075,
+    "public_sha256": "77a11905f01d800b03ba7053ccf72a2ad61a8837101778342cbd52a10e92c1a6",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v8/check.log",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v8/check.log",
+    "original_size": 14371,
+    "original_sha256": "8437c869a7f55ce319295de7d34d4c4159e3b4e337a7034888ae447f5ce5036e",
+    "public_size": 14263,
+    "public_sha256": "15211c2c1d5bdd946b0fb561e87ac12b3d5066b73af9b2e738896726b0a425fc",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v8/run.py",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v8/run.py",
+    "original_size": 2551,
+    "original_sha256": "f78a2842a4fc98531eeb1e0b119abe9ea69ee9577f4a3fc3810ef8d5778a0169",
+    "public_size": 2535,
+    "public_sha256": "6eb6deddec419784e95049e9e220c11b31f4e9870fc1a326bc273b6779e2696b",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v9/CONFIG.json",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v9/CONFIG.json",
+    "original_size": 58931,
+    "original_sha256": "a4920ef53bc5cefe51e5f61679a43d240296cc03d1ea8dd32af034f760cbcf45",
+    "public_size": 58895,
+    "public_sha256": "2ba23be65d61efec481edb1149d9f852cbe58692812274a468364078dda30ddf",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v9/RESULT.json",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v9/RESULT.json",
+    "original_size": 7304,
+    "original_sha256": "35bb15e793a545aef40e89d5b4b78af2ee57e6170a4ac6b12db821f75a86ae59",
+    "public_size": 7268,
+    "public_sha256": "1638fbdcb73fb2a5f97d09089de860ca905b660b212f6a9763e94642ab1af1f3",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v9/TERMINAL_HANDOFF.json",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v9/TERMINAL_HANDOFF.json",
+    "original_size": 55167,
+    "original_sha256": "1bc401af90dacdfbf8f7f9900521eb8f3ab9df3954abafd828c065997e9c40ad",
+    "public_size": 55167,
+    "public_sha256": "1bc401af90dacdfbf8f7f9900521eb8f3ab9df3954abafd828c065997e9c40ad",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v9/check.log",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v9/check.log",
+    "original_size": 1679595,
+    "original_sha256": "e9d2e19413bf81fb9ef257739b14e4f4616f69b6c052b01a791d666c3cb55258",
+    "public_size": 1679343,
+    "public_sha256": "b8131df9a073812e495acaf8c867ecb8e4df247cfa01765329db3a420f07b408",
+    "transformation": "exact machine-path prefix replacement only"
+  },
+  {
+    "public": "coupled-station-v9/run.py",
+    "original_custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v9/run.py",
+    "original_size": 2762,
+    "original_sha256": "e1eecd9e8d24e6735eb472c4738ce9787e9459d6a75d9e2541babf52ee66b3b5",
+    "public_size": 2746,
+    "public_sha256": "926981fafdacc2227e8952d895582fd7b3d2bf1024ba56ffbfa566959ab437ed",
+    "transformation": "exact machine-path prefix replacement only"
+  }
+]

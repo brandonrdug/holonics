@@ -1,0 +1,9 @@
+[
+  {
+    "name": "recorded_world-415171803f1446cc",
+    "size": 30228792,
+    "sha256": "412b5b0a6ffa573b62e251d94394f744671cdadb6f976033b4193cb0bab45c8b",
+    "custody": "<PRIVATE-STATION-CUSTODY>/coupled-station-v9/executed-custody/recorded_world-415171803f1446cc",
+    "binding": "after-run custody hash only; original Cargo execution path retained in bound log, no at-launch hash claim"
+  }
+]

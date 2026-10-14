@@ -1,0 +1,1241 @@
+--- a/crates/holonics/src/hnn/word/variation.rs
++++ b/crates/holonics/src/hnn/word/variation.rs
+@@ -216,6 +216,7 @@
+     pub total: Vec<Rat>,
+     pub within_word_radius: Vec<Rat>,
+     pub carried_radius: Vec<Rat>,
++    pub opening_return: gain::OpeningContactReturn,
+     pub total_radius: Vec<Rat>,
+     pub reading: VariationReading,
+     pub metric: Vec<ReachedContactMetric>,
+@@ -223,6 +224,10 @@
+     /// Indices in this same ratio's station partition, in receiving-normal sample order.
+     /// A zero feature/covector is not silently assigned another arrival's clock.
+     pub receiving_stations: Vec<usize>,
++    /// Coupled station columns include the actual opening World state. In this
++    /// first consuming scope only R can be deposited: native-only stream ceilings
++    /// do not justify contact-material candidates with World feedback.
++    pub coupled_world: Option<CoupledWorldVariationReading>,
+     pub(crate) reaction: Option<(ContactCut, Deposit)>,
+ }
+ 
+@@ -2334,21 +2339,21 @@
+     /// `c′_a = ⌈√(κ²_a ‖g‖²)⌉ ≥ max_τ |r̄_τ|_∞`. The Word's receiving faces are still read from its recorded
+     /// passage: the producer's primal record remains this consumer's tape (record §5).
+     #[allow(clippy::too_many_arguments)]
+-    pub(crate) fn compare_contacts_held(
++    pub(crate) fn compare_contacts_held<R: std::borrow::Borrow<gain::HeldRun>>(
+         self,
+         receiver: usize,
+         targets: &crate::hnn::encoding::Encoded,
+         compared: &[bool],
+         held: &HeldContactVariation,
+         opened: &[EndChange],
+-        run: gain::HeldRun,
++        run: R,
+         reading: VariationReading,
+     ) -> Result<HeldContactComparison, HnnError> {
+         self.compare_contacts_held_with(
+             receiver,
+             held,
+             opened,
+-            &run,
++            run.borrow(),
+             reading,
+             |field, current, phases, faces| {
+                 HolonRatio::compare_partition(
+@@ -2426,21 +2431,13 @@
+         // The opening costate read forward; its pairing with each held opening column is the delayed
+         // return, and the total less it the within-Word return.
+         let costate = response.opening_costate(&covector)?;
+-        let carried: Vec<Rat> = opened
+-            .iter()
+-            .map(|chi| values(chi).zip(&costate).map(|(x, mu)| x * mu).sum())
+-            .collect();
+-        let carried_radius: Vec<Rat> = run
+-            .opening_radius()
+-            .iter()
+-            .map(|column| {
+-                column
+-                    .iter()
+-                    .zip(&costate)
+-                    .map(|(epsilon, mu)| epsilon * mu.abs())
+-                    .sum()
+-            })
+-            .collect();
++        let opening_return=run.carried_return(held, opened, &costate)?;
++        let carried=opening_return.native_carried.iter().zip(&opening_return.world_carried).map(|(a,b)|a+b).collect::<Vec<_>>();
++        let carried_radius=opening_return.native_radius.iter().zip(&opening_return.world_radius).map(|(a,b)|a+b).collect::<Vec<_>>();
++        if total.len() != held.coordinates().len() || total_radius.len() != total.len()
++            || carried.len() != total.len() || carried_radius.len() != total.len()
++        { return refuse("the comparison retains the complete total/current/carried parameter domain"); }
++        let coupled = run.coupled_opening();
+         let within_word: Vec<Rat> = total.iter().zip(&carried).map(|(t, c)| t - c).collect();
+         let within_word_radius: Vec<Rat> = total_radius
+             .iter()
+@@ -2570,7 +2567,10 @@
+                 });
+             }
+         }
+-        for a in 0..field.contacts().len() {
++        // A coupled feedback stream needs its own material-ray metric. Retain the
++        // full reached gradient reading, but issue only the lawful direct R sample
++        // return until that bound is joined; no old native-only ceiling is reused.
++        for a in (0..field.contacts().len()).filter(|_| !coupled) {
+             if theta.released().contains(&Locus::Channel(a)) {
+                 continue;
+             }
+@@ -2702,11 +2702,13 @@
+             total,
+             within_word_radius,
+             carried_radius,
++            opening_return,
+             total_radius,
+             reading,
+             metric,
+             action: held.action,
+             receiving_stations,
++            coupled_world: if coupled { held.coupled_world_reading()? } else { None },
+             reaction,
+         })
+     }
+--- a/crates/holonics/src/hnn/word/variation/gain.rs
++++ b/crates/holonics/src/hnn/word/variation/gain.rs
+@@ -18,6 +18,8 @@
+ 
+ mod section;
+ mod cohort;
++mod coupled;
++pub(super) use coupled::{CoupledRunParts, finish_coupled_run};
+ pub(crate) use cohort::PreparedStationCohort;
+ pub use section::{StationSectionPlan, StationSectionSamples, StationIncomingColumns};
+ 
+@@ -27,6 +29,18 @@
+ pub struct StationResponseBudget {
+     pub ratios: usize,
+     pub bits: u64,
++}
++
++/// The opening pairing series in its two actual coordinate families. The World
++/// entries are empty on native-only runs; no global or historical gradient is implied.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct OpeningContactReturn {
++    pub native_costate: Vec<Rat>,
++    pub world_costate: Vec<Rat>,
++    pub native_carried: Vec<Rat>,
++    pub world_carried: Vec<Rat>,
++    pub native_radius: Vec<Rat>,
++    pub world_radius: Vec<Rat>,
+ }
+ 
+ /// Full station response at the same producing Word; never installed in the Resident.
+@@ -58,6 +72,9 @@
+     /// advanced by the Word's own signed tick and no forcing. `A(O)ᵀg` is the comparison's opening
+     /// costate `μ_open`, read forward.
+     opening: ExactRatMatrix,
++    /// Additional opening axes of the SAME actual participating World, following
++    /// the native EndChange axes. Ordinary native runs have zero World axes.
++    pub opening_world_coordinates: usize,
+ }
+ 
+ /// [definition; agent-inferred, October 12; the held comparison's live-columns record §4] **The held
+@@ -89,6 +106,7 @@
+     /// Transient input binding of this one producing Word, released with the comparison. This is
+     /// never retained by HeldContactVariation or replayed as a source/history carrier.
+     recorded_input: Option<super::super::recording::RecordedInputBinding>,
++    coupled_opening: Option<crate::hnn::physical::action::ProspectiveWorldFuture>,
+ }
+ 
+ /// A completed native passage with its admitted current differential, independently of whether
+@@ -105,6 +123,46 @@
+ }
+ 
+ impl HeldRun {
++    pub(super) fn coupled_opening(&self) -> bool { self.coupled_opening.is_some() }
++
++    /// Full delayed return; validate every extent before pairing. A coupled run
++    /// binds the actual retained opening Xi/E, never a numerically authored panel.
++    pub(super) fn carried_return(
++        &self, held: &HeldContactVariation, opened: &[EndChange], costate: &[Rat],
++    ) -> Result<OpeningContactReturn, HnnError> {
++        let native = opened.first().map_or(0, |x| values(x).count());
++        let world = self.response.opening_world_coordinates;
++        if opened.len() != held.coordinates().len()
++            || self.opened_radius.len() != opened.len()
++            || costate.len() != native.checked_add(world).ok_or(HnnError::CountOverflow)?
++            || opened.iter().any(|x| values(x).count() != native)
++            || self.opened_radius.iter().any(|x| x.len() != native)
++        { return refuse("the held return pairs its entire opening population and radii"); }
++        let future = match (&self.coupled_opening, &held.world_future) {
++            (None, None) if world == 0 => None,
++            (Some(bound), Some(actual)) if bound == actual && actual.charts().state_extent() == world => Some(actual),
++            _ => return refuse("the station costate consumes its actual native and World opening future"),
++        };
++        let mut result=OpeningContactReturn {
++            native_costate:costate[..native].to_vec(),world_costate:costate[native..].to_vec(),
++            native_carried:Vec::with_capacity(opened.len()),world_carried:Vec::with_capacity(opened.len()),
++            native_radius:Vec::with_capacity(opened.len()),world_radius:Vec::with_capacity(opened.len()),
++        };
++        for j in 0..opened.len() {
++            let center: Rat = values(&opened[j]).zip(&costate[..native]).map(|(x, mu)| x*mu).sum();
++            let error: Rat = self.opened_radius[j].iter().zip(&costate[..native]).map(|(e, mu)| e*mu.abs()).sum();
++            let (mut world_center,mut world_error)=(Rat::zero(),Rat::zero());
++            if let Some(future) = future {
++                let xi = &future.columns()[j]; let radius = &future.radii()[j];
++                if xi.len() != world || radius.len() != world { return refuse("a World costate retains every opening coordinate"); }
++                world_center = xi.iter().zip(&costate[native..]).map(|(x, mu)| x*mu).sum::<Rat>();
++                world_error = radius.iter().zip(&costate[native..]).map(|(e, mu)| e*mu.abs()).sum::<Rat>();
++            }
++            result.native_carried.push(center);result.native_radius.push(error);
++            result.world_carried.push(world_center);result.world_radius.push(world_error);
++        }
++        Ok(result)
++    }
+     pub(super) fn opening_radius(&self) -> &[Vec<Rat>] {
+         &self.opened_radius
+     }
+@@ -147,10 +205,10 @@
+ /// [definition; agent-inferred, October 12] **The opening-state column law**: the Word's own signed
+ /// tick on a state column, with no material forcing (`O_(t+1) = T_t O_t`; the homogeneous part of
+ /// [`super::ContactColumns`]).
+-struct OpeningColumns {
+-    operands: Operands,
++pub(super) struct OpeningColumns {
++    pub(super) operands: Operands,
+     /// Actual direction attempts, including a partially attempted population that refuses.
+-    work: Cell<usize>,
++    pub(super) work: Cell<usize>,
+ }
+ 
+ impl ColumnLaw<ExecutedTick<'_>> for OpeningColumns {
+@@ -181,7 +239,7 @@
+ }
+ 
+ /// One unit column per coordinate of `shape`, in [`super::values`] order, in its pump frame.
+-fn unit_columns(shape: &EndChange) -> Vec<EndChange> {
++pub(super) fn unit_columns(shape: &EndChange) -> Vec<EndChange> {
+     let zero = zeroed(shape);
+     let count = values(&zero).count();
+     (0..count)
+@@ -235,7 +293,7 @@
+     station_radius_values_read(field,operands,ring,map,current,&packed.shape,&packed.decoded_radius())
+ }
+ 
+-fn station_radius_values_read(
++pub(super) fn station_radius_values_read(
+     field:&Field, operands:&Operands, ring:usize, map:&ExactRatMatrix, current:&Current,
+     shape:&EndChange, error:&[Rat],
+ ) -> Result<Vec<Rat>,HnnError> {
+@@ -1019,6 +1077,7 @@
+                 rows_per_station,
+                 window_energies,
+                 opening,
++                opening_world_coordinates: 0,
+             };
+             Ok(HeldRun {
+                 response,
+@@ -1028,6 +1087,7 @@
+                 producing: self.producing.clone(),
+                 opened: opened.to_vec(),
+                 opened_radius,
++                coupled_opening: None,
+                 recorded_input: word.recording.as_ref()
+                     .map(super::super::recording::RecordedInputBinding::of).transpose()?,
+             })
+--- a/crates/holonics/src/hnn/word/variation/gain/section.rs
++++ b/crates/holonics/src/hnn/word/variation/gain/section.rs
+@@ -327,6 +327,6 @@
+         if matrix_bits>budget.bits {return refuse("the realized response exceeds its predeclared exact matrix bit budget");}
+         Ok(ContactStationResponse {producing_commit:held.producing.commit(),current:self.current.clone(),opened_at:self.opened_at,
+             receiver:self.phases.ring(),grain:self.phases.grain(),station_ticks:self.station_ticks.clone(),coordinates:held.coordinates().to_vec(),
+-            matrix,radius_matrix:Some(radius),matrix_bits,rows_per_station:self.read.rows(),window_energies:samples.window_energies.clone(),opening:opening.clone()})
+-    }
+-}
++            matrix,radius_matrix:Some(radius),matrix_bits,rows_per_station:self.read.rows(),window_energies:samples.window_energies.clone(),opening:opening.clone(),opening_world_coordinates:0})
++    }
++}
+--- a/crates/holonics/src/hnn/word/variation/gain/cohort.rs
++++ b/crates/holonics/src/hnn/word/variation/gain/cohort.rs
+@@ -98,6 +98,7 @@
+                 producing: self.producing.clone(),
+                 opened,
+                 opened_radius,
++                coupled_opening: None,
+                 recorded_input: word
+                     .recording
+                     .as_ref()
+--- a/crates/holonics/src/hnn/word/variation/gain/coupled.rs
++++ b/crates/holonics/src/hnn/word/variation/gain/coupled.rs
+@@ -0,0 +1,62 @@
++//! Issuance of the actual coupled station population; numerical exports are only readings.
++use super::*;
++
++pub(in crate::hnn::word::variation) struct CoupledRunParts {
++    pub execution: crate::hnn::word::StationExecutionWitness,
++    pub rides: crate::hnn::word::continuation::Rides,
++    pub opened: Vec<EndChange>,
++    pub opened_radius: Vec<Vec<Rat>>,
++    pub future: crate::hnn::physical::action::ProspectiveWorldFuture,
++    pub matrix: Vec<Vec<Rat>>,
++    pub radius: Option<Vec<Vec<Rat>>>,
++    pub opening: Vec<Vec<Rat>>,
++    pub anchors: Vec<Vec<Rat>>,
++    pub window_energies: Vec<Option<[Rat; 3]>>,
++}
++
++pub(in crate::hnn::word::variation) fn finish_coupled_run(
++    held: &HeldContactVariation, word: &Word<'_>, phases: &ReceivingPhases,
++    budget: StationResponseBudget, parts: CoupledRunParts,
++) -> Result<HeldRun, HnnError> {
++    let (theta, current, _, _) = word.native_source.as_ref().ok_or(HnnError::Unadmitted {
++        reason: "a coupled station return keeps its actual native producer",
++    })?;
++    let native = parts.opened.first().map_or(0, |x| values(x).count());
++    let world = parts.future.charts().state_extent();
++    let map = FieldMaterial::receiving_map(theta,phases.ring()).ok_or(HnnError::MissingReceivingMap {ring:phases.ring()})?;
++    let rows = phases.aperture().checked_mul(map.rows()).ok_or(HnnError::CountOverflow)?;
++    let parameters = held.coordinates().len();
++    if held.world_future.as_ref() != Some(&parts.future)
++        || parts.opened.len() != parameters || parts.opened_radius.len() != parameters
++        || parts.opened.iter().any(|x| values(x).count() != native)
++        || parts.opened_radius.iter().any(|x| x.len() != native || x.iter().any(Rat::is_negative))
++        || parts.anchors.len() != phases.aperture()
++        || parts.anchors.iter().any(|a| a.len() != word.field.ring(phases.ring()).width())
++        || parts.window_energies.len() != word.field.contacts().len()
++        || !parts.rides.binds(word)
++        || word.station_execution_issuance().is_none_or(|x| !parts.execution.witnesses(x))
++    { return refuse("the issued coupled response binds its actual opening, full populations and common execution"); }
++    let matrix = ExactRatMatrix::shaped(rows, parameters, parts.matrix)?;
++    let radius_matrix = parts.radius.map(|x| ExactRatMatrix::shaped(rows, parameters, x)).transpose()?;
++    let opening = ExactRatMatrix::shaped(rows, native.checked_add(world).ok_or(HnnError::CountOverflow)?, parts.opening)?;
++    let matrix_bits = matrix.entries().iter()
++        .chain(radius_matrix.iter().flat_map(|x| x.entries())).chain(opening.entries())
++        .try_fold(0u64, |bits,x| bits.checked_add(x.numer().bits())
++            .and_then(|b| b.checked_add(x.denom().bits())).ok_or(HnnError::CountOverflow))?;
++    if matrix_bits > budget.bits { return refuse("the coupled response exceeds its declared matrix bit budget"); }
++    Ok(HeldRun {
++        response: ContactStationResponse {
++            producing_commit:theta.commit(), current:current.clone(), opened_at:word.opened_at(),
++            receiver:phases.ring(), grain:phases.grain(),
++            station_ticks:phases.epochs().map(|t| word.opened_at().checked_add(t)
++                .ok_or(HnnError::CountOverflow)).collect::<Result<Vec<_>,_>>()?,
++            coordinates:held.coordinates().to_vec(), matrix, radius_matrix, matrix_bits,
++            rows_per_station:map.rows(), window_energies:parts.window_energies,
++            opening, opening_world_coordinates:world,
++        },
++        execution:parts.execution, rides:parts.rides, station_anchors:parts.anchors,
++        producing:held.producing.clone(), opened:parts.opened, opened_radius:parts.opened_radius,
++        recorded_input:word.recording.as_ref().map(super::super::super::recording::RecordedInputBinding::of).transpose()?,
++        coupled_opening:Some(parts.future),
++    })
++}
+--- a/crates/holonics/src/hnn/word/variation/coupled.rs
++++ b/crates/holonics/src/hnn/word/variation/coupled.rs
+@@ -12,6 +12,8 @@
+     BoundJointWorld, NativeEncounter, NativeEncounterFailure, PreparedWorldFutureStep,
+     ProspectiveWorldFuture, RecordedWorldColumnHook, WaveJointStep,
+ };
++mod station;
++use station::CoupledStationObserver;
+ 
+ /// Exact work/storage readings of the contemporary World carrier. This is a
+ /// fixed quadratic Robin and native source split-identity point scope; these
+@@ -136,6 +138,24 @@
+         drive: &RecordedDrive,
+         compared: &[bool],
+     ) -> Result<(Self, Result<NativeEncounter, NativeEncounterFailure>), HnnError> {
++        let (next,encounter,_)=self.run_recorded_world_columns(word,world,phases,drive,compared,None)?;
++        Ok((next,encounter))
++    }
++
++    pub(crate) fn run_recorded_world_station(
++        &self, word:&mut Word<'_>, world:&mut BoundJointWorld, phases:&ReceivingPhases,
++        drive:&RecordedDrive, budget:gain::StationResponseBudget,
++    )->Result<(Self,Result<NativeEncounter,NativeEncounterFailure>,Result<Box<gain::HeldRun>,HnnError>),HnnError> {
++        let (next,encounter,response)=self.run_recorded_world_columns(word,world,phases,drive,
++            &vec![false;phases.aperture()],Some(budget))?;
++        Ok((next,encounter,response.expect("an explicitly requested coupled observer has a completed outcome")))
++    }
++
++    #[allow(clippy::too_many_arguments)]
++    fn run_recorded_world_columns(
++        &self, word:&mut Word<'_>, world:&mut BoundJointWorld, phases:&ReceivingPhases,
++        drive:&RecordedDrive, compared:&[bool], observation:Option<gain::StationResponseBudget>,
++    )->Result<(Self,Result<NativeEncounter,NativeEncounterFailure>,Option<Result<Box<gain::HeldRun>,HnnError>>),HnnError> {
+         self.admit_coupled_world(world)?;
+         let boundary = world.source_boundary().ok_or(HnnError::Unadmitted {
+             reason: "coupled columns use the actual recorded World source boundary",
+@@ -173,6 +193,14 @@
+             operator: TickOperatorCache::new(),
+         };
+         let epochs = phases.epochs().collect::<Vec<_>>();
++        // Observer-only admission refuses before allocation/motion, then the SAME
++        // actual native/J/Xi executor completes one blind passage. Never replay it.
++        let (observer,observer_refusal)=match observation {
++            None=>(None,None),
++            Some(budget)=>match CoupledStationObserver::prepare(self,word,phases,budget) {
++                Ok(observer)=>(Some(Box::new(observer)),None),Err(error)=>(None,Some(error)),
++            },
++        };
+         let mut hook = CoupledColumns {
+             next,
+             law,
+@@ -182,7 +210,11 @@
+             executed: 0,
+             basis_count: 0,
+             staged: None,
++            observer,
+         };
++        // Admit the complete resident native/World + operator + optional observer
++        // footprint before motion. Only the optional population may become NoScore.
++        hook.read_bits_with_native_extra(hook.law.operator.stored_bits()?,true)?;
+         let encounter = world.execute_recorded_word_with_columns(
+             word,
+             ring,
+@@ -195,7 +227,8 @@
+         );
+         if encounter.is_err() {
+             // No actual columns are acknowledged on an interrupted native/World passage.
+-            return Ok((self.clone(), encounter));
++            return Ok((self.clone(), encounter, observation.map(|_|Err(HnnError::Unadmitted {
++                reason:"an interrupted coupled encounter issues no station comparison"}))));
+         }
+         if hook.executed != ticks
+             || hook.staged.is_some()
+@@ -212,9 +245,15 @@
+             .checked_add(ticks)
+             .ok_or(HnnError::CountOverflow)?;
+         hook.next.admit_coupled_world(world)?;
+-        hook.next
+-            .read_bits_with_extra(hook.law.operator.stored_bits()?)?;
+-        Ok((hook.next, encounter))
++        // The actual ending clock also participates in the SAME shared reading
++        // before the optional population can issue its completed comparison.
++        hook.read_bits()?;
++        let response=match (hook.observer.take(),observer_refusal) {
++            (Some(observer),_)=>Some(observer.finish(self,word)),
++            (None,Some(error))=>Some(Err(error)),
++            _=>None,
++        };
++        Ok((hook.next, encounter,response))
+     }
+ }
+ 
+@@ -227,6 +266,7 @@
+     executed: usize,
+     basis_count: usize,
+     staged: Option<PreparedWorldFutureStep>,
++    observer: Option<Box<CoupledStationObserver>>,
+ }
+ 
+ impl RecordedWorldColumnHook for CoupledColumns<'_> {
+@@ -237,6 +277,10 @@
+             || self.staged.is_some()
+         {
+             return refuse("coupled columns consume each real native tick in order");
++        }
++        if let Some(observer)=&mut self.observer {
++            let work=observer.native_tick(tick,&self.next)?;
++            self.next.reading.column_ticks=self.next.reading.column_ticks.checked_add(work).ok_or(HnnError::CountOverflow)?;
+         }
+         self.next.columns.advance(&self.law, tick)?;
+         self.executed += 1;
+@@ -258,8 +302,7 @@
+             )
+             .ok_or(HnnError::CountOverflow)?;
+         self.basis_count = basis;
+-        self.next
+-            .read_bits_with_extra(self.law.operator.stored_bits()?)
++        self.read_bits()
+     }
+ 
+     fn before_return(&mut self, word: &Word<'_>, world: &BoundJointWorld) -> Result<(), HnnError> {
+@@ -280,6 +323,10 @@
+             Some(world.wave_tangent_charts()?)
+         };
+         let charts = refreshed.as_ref().unwrap_or_else(|| future.charts());
++        if let Some(observer)=&mut self.observer {
++            let work=observer.before_return(charts,self.ring)?;
++            self.next.reading.column_ticks=self.next.reading.column_ticks.checked_add(work).ok_or(HnnError::CountOverflow)?;
++        }
+         let mut incoming = Vec::with_capacity(self.next.coordinates().len());
+         let mut errors = Vec::with_capacity(self.next.coordinates().len());
+         for column in self.next.columns.columns() {
+@@ -343,7 +390,7 @@
+             .stored_bits()?
+             .checked_add(stage_peak.max(recovery_peak))
+             .ok_or(HnnError::CountOverflow)?;
+-        self.next.read_bits_with_extra(extra)?;
++        self.read_bits_with_native_extra(extra,false)?;
+         self.staged = Some(stage);
+         Ok(())
+     }
+@@ -404,6 +451,7 @@
+         let future = stage.finish_on_actual_world(world, step)?;
+         self.next.columns.set(returned)?;
+         self.next.world_future = Some(future);
++        if let Some(observer)=&mut self.observer {observer.after_return(self.ring)?;}
+         self.next.reading.column_ticks = self
+             .next
+             .reading
+@@ -415,7 +463,38 @@
+                 "the actual coupled applications exceed their fixed column-work admission",
+             );
+         }
+-        self.next
+-            .read_bits_with_extra(self.law.operator.stored_bits()?)
++        self.read_bits()
+     }
+ }
++
++impl CoupledColumns<'_> {
++    fn read_bits(&mut self)->Result<(),HnnError> {
++        if self.next.reading.column_ticks>self.next.budget.column_ticks {
++            return refuse("actual coupled held and observer attempts fit their declared work");
++        }
++        self.read_bits_with_native_extra(self.law.operator.stored_bits()?,false)
++    }
++
++    fn read_bits_with_native_extra(&mut self,native_extra:u64,opening:bool)->Result<(),HnnError> {
++        // Genuine native/J/Xi/operator/stage resource failures remain outer errors.
++        // The optional observer is tried only after this same native population fits.
++        self.next.read_bits_with_extra(native_extra)?;
++        let observer=self.observer.as_ref().map_or(Ok(0),|observer|observer.stored_bits())?;
++        if observer==0 {return Ok(());}
++        let extra=native_extra.checked_add(observer).ok_or(HnnError::CountOverflow)?;
++        let reading=self.next.reading.clone();
++        match self.next.read_bits_with_extra(extra) {
++            Ok(())=>Ok(()),
++            Err(HnnError::Unadmitted {reason:"the held contact variation exceeded its fixed exact-bit budget"})=>{
++                // read_bits changes only numerical reading metadata. Restore that
++                // reading, retain the attempted peak as an integer, and release O;
++                // no native column, World frame or actual anchor is reset/replayed.
++                self.next.reading=reading;
++                self.next.reading.operator_cache_bits_peak=self.next.reading.operator_cache_bits_peak.max(extra);
++                self.observer.as_mut().expect("an active optional population").refuse_shared_bits(opening);
++                self.next.read_bits_with_extra(native_extra)
++            },
++            Err(error)=>Err(error),
++        }
++    }
++}
+--- a/crates/holonics/src/hnn/word/variation/coupled/station.rs
++++ b/crates/holonics/src/hnn/word/variation/coupled/station.rs
+@@ -0,0 +1,274 @@
++//! One coupled opening population, read at the actual INCOMING native station.
++//! Native axes precede World axes. Each axis uses the same signed native T and
++//! actual pre-return Robin F/G/P/Q, with no material forcing or codec rounding.
++//! This transient population is released with the comparison; it retains no passage.
++use super::*;
++use crate::hnn::word::variation::gain::{CoupledRunParts, HeldRun, OpeningColumns, StationResponseBudget};
++use crate::hnn::field::FieldMaterial;
++use crate::hnn::receiving::ReceivingCarrier;
++use std::cell::Cell;
++use num_traits::One;
++
++struct ActiveCoupledStation {
++    parts: CoupledRunParts,
++    law: OpeningColumns,
++    native: TickColumns<usize, EndChange>,
++    xi: Vec<Vec<Rat>>,
++    staged: Option<(Vec<Vec<Rat>>, Vec<Vec<Rat>>)>,
++    phases: ReceivingPhases,
++    map: ExactRatMatrix,
++    current: Current,
++    diamond: Diamond,
++    budget: StationResponseBudget,
++    error: Option<HnnError>,
++    work: usize,
++    workspace_peak: u64,
++}
++
++impl ActiveCoupledStation {
++    pub(super) fn prepare(
++        held: &HeldContactVariation, word: &mut Word<'_>, phases: &ReceivingPhases,
++        budget: StationResponseBudget,
++    ) -> Result<Self, HnnError> {
++        let future = held.world_future.as_ref().ok_or(HnnError::Unadmitted {
++            reason:"a coupled observer consumes the actual declared World future"})?;
++        let opened = held.opened(word)?;
++        let packed = held.opened_packed(word)?;
++        let native_count = values(opened.first().ok_or(HnnError::CountOverflow)?).count();
++        let world_count = future.charts().state_extent();
++        let count = native_count.checked_add(world_count).ok_or(HnnError::CountOverflow)?;
++        let parameters = held.coordinates().len();
++        let (theta,current,_,support)=word.native_source.as_ref().ok_or(HnnError::Unadmitted {
++            reason:"a coupled observer retains its actual native source/current"})?;
++        if word.ticks()!=0 || word.station_execution_issuance().is_some()
++            || FieldMaterial::receiving_carrier(theta, phases.ring())!=ReceivingCarrier::Anchor
++            || !phases.is_declared_restriction(word.field)?
++        { return refuse("the coupled station observer begins on its actual full native opening"); }
++        let map = FieldMaterial::receiving_map(theta,phases.ring()).ok_or(HnnError::MissingReceivingMap {ring:phases.ring()})?.clone();
++        if map.columns()!=word.field.ring(phases.ring()).width() || map.rows()!=word.field.alphabet().checked_mul(2).ok_or(HnnError::CountOverflow)?
++        {return refuse("the coupled observer preserves the complete actual receiving map");}
++        let current=current.clone();let support=support.clone();
++        let rows = phases.aperture().checked_mul(map.rows()).ok_or(HnnError::CountOverflow)?;
++        let held_columns = parameters.checked_mul(if held.finite_error_future.is_some(){2}else{1}).ok_or(HnnError::CountOverflow)?;
++        let extent = rows.checked_mul(held_columns.checked_add(count).ok_or(HnnError::CountOverflow)?).ok_or(HnnError::CountOverflow)?;
++        if extent>budget.ratios { return refuse("the coupled station matrices exceed their declared complete native and World extent"); }
++        let work = parameters.checked_add(count).and_then(|n|n.checked_mul(2))
++            .and_then(|n|n.checked_mul(phases.junction_steps()))
++            .and_then(|n|n.checked_add(held.reading.column_ticks)).ok_or(HnnError::CountOverflow)?;
++        if work>held.budget.column_ticks { return refuse("the coupled held and opening populations exceed their declared work"); }
++        let zero = zeroed(&opened[0]);
++        let mut units = gain::unit_columns(&opened[0]);
++        units.extend((0..world_count).map(|_|zero.clone()));
++        let mut xi = vec![vec![Rat::zero();world_count];count];
++        for j in 0..world_count {xi[native_count+j][j]=Rat::one();}
++        let execution=word.issue_station_execution(phases)?;
++        let observer=Self {
++            parts:CoupledRunParts {
++                execution,rides:super::super::super::continuation::Rides::of(word)?,
++                opened,opened_radius:packed.iter().map(IntegralEndChange::decoded_radius).collect(),future:future.clone(),
++                matrix:vec![vec![Rat::zero();parameters];rows],
++                radius:held.finite_error_future.as_ref().map(|_|vec![vec![Rat::zero();parameters];rows]),
++                opening:vec![vec![Rat::zero();count];rows],anchors:Vec::with_capacity(phases.aperture()),
++                window_energies:vec![None;word.field.contacts().len()],
++            },
++            law:OpeningColumns {operands:word.operands.clone().unsplit()?,work:Cell::new(0)},
++            native:TickColumns::new((0..count).collect(),units)?,xi,staged:None,
++            phases:phases.clone(),map,current,diamond:Diamond::opened(word.field,phases,&support),
++            budget,error:None,work:0,workspace_peak:0,
++        };
++        if observer.stored_bits()?>budget.bits {return refuse("the coupled observer opening workspace exceeds its declared exact bits");}
++        Ok(observer)
++    }
++
++    fn fail(&mut self,error:HnnError) {
++        if self.error.is_none(){self.error=Some(error);}
++        self.staged=None;
++        // The already charged attempts remain; no later station decoding or O work
++        // occurs after an observer refusal. J/Xi and the actual primal continue once.
++    }
++
++    pub(super) fn native_tick(&mut self,tick:&ExecutedTick<'_>,held:&HeldContactVariation)->Result<usize,HnnError> {
++        let station=tick.index>=self.phases.first_epoch() && tick.index<=self.phases.last_epoch();
++        if station {
++            self.parts.anchors.push(tick.anchors.get(self.phases.ring()).cloned().ok_or(HnnError::Unadmitted {
++                reason:"a coupled actual station retains the receiving ring anchor"})?);
++        }
++        if self.error.is_some(){return Ok(0);}
++        let before=self.work;
++        let result=(|| {
++            let half_h=tick.field.step()/integer(2);
++            for (a,sum) in self.parts.window_energies.iter_mut().enumerate() {
++                if !self.diamond.channel_window(tick.field,a,tick.index){continue;}
++                let [u,w]=&tick.contact_states[a];let omega=&tick.contact_midpoints[a];
++                let slip=sub(w,omega);let strain=add(u,&omega.iter().map(|x|x*&half_h).collect::<Vec<_>>());
++                let terms=[dot(&slip,&slip),dot(&strain,&strain),dot(omega,omega)];
++                let total=sum.get_or_insert_with(||[Rat::zero(),Rat::zero(),Rat::zero()]);
++                for (x,y) in total.iter_mut().zip(terms){*x+=y;}
++            }
++            if station {
++                let start=(tick.index-self.phases.first_epoch())*self.map.rows();
++                for (j,packed) in held.columns.columns().iter().enumerate() {
++                    let center=packed.decode();let error=packed.decoded_radius();
++                    let read=gain::station_read(tick.field,tick.operands,self.phases.ring(),&self.map,&self.current,&center)?;
++                    for (i,x) in read.into_iter().enumerate(){self.parts.matrix[start+i][j]=x;}
++                    if let Some(rows)=&mut self.parts.radius {
++                        let read=gain::station_radius_values_read(tick.field,tick.operands,self.phases.ring(),&self.map,&self.current,&center,&error)?;
++                        for (i,x) in read.into_iter().enumerate(){rows[start+i][j]=x;}
++                    }
++                    let center_bits=bits(values(&center))?;let error_bits=bits(error.iter())?;
++                    let temporary=integral::shape_bits(&center)?.checked_add(center_bits)
++                        .and_then(|b|b.checked_add(error_bits)).ok_or(HnnError::CountOverflow)?;
++                    self.workspace_peak=self.workspace_peak.max(temporary);
++                }
++                for (j,column) in self.native.columns().iter().enumerate() {
++                    let read=gain::station_read(tick.field,tick.operands,self.phases.ring(),&self.map,&self.current,column)?;
++                    for (i,x) in read.into_iter().enumerate(){self.parts.opening[start+i][j]=x;}
++                }
++            }
++            let attempt=self.law.work.get();
++            let advanced=self.native.advance(&self.law,tick);
++            self.work=self.work.checked_add(self.law.work.get()-attempt).ok_or(HnnError::CountOverflow)?;
++            advanced?;
++            if self.stored_bits()?>self.budget.bits {return refuse("the coupled station workspace exceeds its declared exact bits");}
++            Ok(())
++        })();
++        if let Err(error)=result {self.fail(error);}
++        Ok(self.work-before)
++    }
++
++    pub(super) fn before_return(&mut self,charts:&crate::hnn::physical::action::WaveTangentCharts,ring:usize)->Result<usize,HnnError> {
++        if self.error.is_some(){return Ok(0);}
++        let before=self.work;
++        let result=(|| {
++            if self.staged.is_some() || self.xi.len()!=self.native.columns().len(){return refuse("the coupled opening population has one current World axis per native axis");}
++            let mut next=Vec::with_capacity(self.xi.len());let mut reflected=Vec::with_capacity(self.xi.len());
++            for (column,xi) in self.native.columns().iter().zip(&self.xi) {
++                self.work=self.work.checked_add(1).ok_or(HnnError::CountOverflow)?;
++                let da=column.storage.get(ring).ok_or(HnnError::CountOverflow)?;
++                let image=charts.apply(xi,da,&vec![Rat::zero();xi.len()],&vec![Rat::zero();da.len()])?;
++                self.workspace_peak=self.workspace_peak.max(image.workspace_bits_peak);
++                next.push(image.next);reflected.push(image.reflected);
++            }
++            self.staged=Some((next,reflected));
++            if self.stored_bits()?>self.budget.bits {return refuse("the coupled opening Robin workspace exceeds its declared exact bits");}
++            Ok(())
++        })();
++        if let Err(error)=result{self.fail(error);}
++        Ok(self.work-before)
++    }
++
++    pub(super) fn after_return(&mut self,ring:usize)->Result<(),HnnError> {
++        if self.error.is_some(){return Ok(());}
++        let result=(|| {
++            let (xi,reflected)=self.staged.take().ok_or(HnnError::Unadmitted {reason:"an actual coupled opening return consumes its own current stage"})?;
++            let mut native=self.native.columns().to_vec();
++            if native.len()!=reflected.len(){return refuse("the coupled opening return keeps every axis");}
++            for (column,returned) in native.iter_mut().zip(reflected) {
++                let slot=column.storage.get_mut(ring).ok_or(HnnError::CountOverflow)?;
++                if slot.len()!=returned.len(){return refuse("the coupled opening return has the actual source wave width");}
++                *slot=returned;
++            }
++            self.native.set(native)?;self.xi=xi;Ok(())
++        })();
++        if let Err(error)=result{self.fail(error);}
++        Ok(())
++    }
++
++    pub(super) fn stored_bits(&self)->Result<u64,HnnError> {
++        let map_bits=bits(self.map.entries().iter())?;
++        let mut b=self.parts.future.stored_bits()?.checked_add(integral::operand_bits(&self.law.operands)?)
++            .and_then(|b|b.checked_add(map_bits))
++            .ok_or(HnnError::CountOverflow)?;
++        for column in self.native.columns().iter().chain(&self.parts.opened) {
++            let column_bits=bits(values(column))?;
++            b=b.checked_add(integral::shape_bits(column)?).and_then(|b|b.checked_add(column_bits)).ok_or(HnnError::CountOverflow)?;
++        }
++        for panel in [&self.xi,&self.parts.opened_radius,&self.parts.matrix,&self.parts.opening,&self.parts.anchors] {
++            b=b.checked_add(bits(panel.iter().flatten())?).ok_or(HnnError::CountOverflow)?;
++        }
++        if let Some(rows)=&self.parts.radius{b=b.checked_add(bits(rows.iter().flatten())?).ok_or(HnnError::CountOverflow)?;}
++        if let Some((xi,returned))=&self.staged {
++            let xb=bits(xi.iter().flatten())?;let rb=bits(returned.iter().flatten())?;
++            b=b.checked_add(xb).and_then(|b|b.checked_add(rb)).ok_or(HnnError::CountOverflow)?;
++        }
++        b=b.checked_add(bits(self.parts.window_energies.iter().flatten().flatten())?)
++            .and_then(|b|b.checked_add(self.workspace_peak)).ok_or(HnnError::CountOverflow)?;
++        Ok(b)
++    }
++
++    pub(super) fn finish(self,held:&HeldContactVariation,word:&Word<'_>)->Result<Box<HeldRun>,HnnError> {
++        if let Some(error)=self.error{return Err(error);}
++        if self.staged.is_some(){return refuse("a completed coupled observer has no unacknowledged Robin stage");}
++        gain::finish_coupled_run(held,word,&self.phases,self.budget,self.parts).map(Box::new)
++    }
++}
++
++/// Optional comparison population. An observer refusal drops every O/opening/
++/// matrix allocation immediately; the actual Word still owns its primal anchors,
++/// and the held reading has already charged each attempted column application.
++pub(super) struct CoupledStationObserver {
++    active: Option<Box<ActiveCoupledStation>>,
++    error: Option<HnnError>,
++}
++
++impl CoupledStationObserver {
++    pub(super) fn prepare(
++        held:&HeldContactVariation, word:&mut Word<'_>, phases:&ReceivingPhases,
++        budget:StationResponseBudget,
++    )->Result<Self,HnnError> {
++        Ok(Self {active:Some(Box::new(ActiveCoupledStation::prepare(held,word,phases,budget)?)),error:None})
++    }
++
++    pub(super) fn refuse_shared_bits(&mut self, opening:bool) {
++        self.active=None;
++        if self.error.is_none() {
++            self.error=Some(HnnError::Unadmitted {reason:if opening {
++                "the coupled observer opening exceeds the shared held exact-bit budget"
++            } else {
++                "the coupled observer workspace exceeds the shared held exact-bit budget"
++            }});
++        }
++    }
++
++    fn release_failed_population(&mut self) {
++        if let Some(error)=self.active.as_mut().and_then(|active|active.error.take()) {
++            self.active=None;
++            self.error=Some(error);
++        }
++    }
++
++    pub(super) fn native_tick(&mut self,tick:&ExecutedTick<'_>,held:&HeldContactVariation)->Result<usize,HnnError> {
++        let work=match &mut self.active {Some(active)=>active.native_tick(tick,held)?,None=>0};
++        self.release_failed_population();
++        Ok(work)
++    }
++
++    pub(super) fn before_return(&mut self,charts:&crate::hnn::physical::action::WaveTangentCharts,ring:usize)->Result<usize,HnnError> {
++        let work=match &mut self.active {Some(active)=>active.before_return(charts,ring)?,None=>0};
++        self.release_failed_population();
++        Ok(work)
++    }
++
++    pub(super) fn after_return(&mut self,ring:usize)->Result<(),HnnError> {
++        if let Some(active)=&mut self.active {active.after_return(ring)?;}
++        self.release_failed_population();
++        Ok(())
++    }
++
++    pub(super) fn stored_bits(&self)->Result<u64,HnnError> {
++        self.active.as_ref().map_or(Ok(0),|active|active.stored_bits())
++    }
++
++    pub(super) fn finish(self,held:&HeldContactVariation,word:&Word<'_>)->Result<Box<HeldRun>,HnnError> {
++        match (self.active,self.error) {
++            (Some(active),None)=>active.finish(held,word),
++            (_,Some(error))=>Err(error),
++            _=>refuse("a coupled observer has an active population or its actual refusal"),
++        }
++    }
++}
++
++fn bits<'a>(mut xs:impl Iterator<Item=&'a Rat>)->Result<u64,HnnError> {
++    xs.try_fold(0u64,|b,x|b.checked_add(x.numer().bits())
++        .and_then(|b|b.checked_add(x.denom().bits())).ok_or(HnnError::CountOverflow))
++}
+--- a/crates/holonics/src/hnn/physical/action.rs
++++ b/crates/holonics/src/hnn/physical/action.rs
+@@ -90,11 +90,13 @@
+     ReturnImage, StateFibre, WorldModel,
+ };
+ pub use recorded::{
+-    CoupledRecordedWorldReception, PreparedRecordedWorld, RecordedWorldComparison, RecordedWorldConsequenceReturn,
++    CoupledRecordedWorldReception, CoupledRecordedWorldCommunication, CoupledReceivingPublication,
++    PreparedRecordedWorld, RecordedWorldComparison, RecordedWorldConsequenceReturn,
+     RecordedWorldReception,
+ };
+ pub use world::{BoundJointWorld, NativeEncounter, NativeEncounterFailure, WaveJointStep};
+ pub(crate) use world::{PreparedWorldFutureStep, ProspectiveWorldFuture, RecordedWorldColumnHook};
++pub(crate) use world::tangent::WaveTangentCharts;
+ 
+ use super::{PhysicalReceiver, communication::PhysicalBoundary};
+ use crate::hnn::HnnError;
+--- a/crates/holonics/src/hnn/physical/action/recorded.rs
++++ b/crates/holonics/src/hnn/physical/action/recorded.rs
+@@ -10,7 +10,7 @@
+ 
+ use super::*;
+ mod coupled;
+-pub use coupled::CoupledRecordedWorldReception;
++pub use coupled::{CoupledRecordedWorldReception, CoupledRecordedWorldCommunication, CoupledReceivingPublication};
+ use crate::hnn::word::action::AppliedNativePortPreparation;
+ use crate::hnn::word::{
+     RecordedDrive, RecordedReceivingReturn, RecordingCarry, SourceBoundaryCarry,
+--- a/crates/holonics/src/hnn/physical/action/recorded/coupled.rs
++++ b/crates/holonics/src/hnn/physical/action/recorded/coupled.rs
+@@ -3,6 +3,7 @@
+ //! A native-only view cannot consume this future and thereby silently fix the World state.
+ 
+ use super::*;
++use crate::hnn::word::EndChange;
+ 
+ /// Actual blind native/World passage. Its return carries no port-preparation or
+ /// comparison authority because this owner applied neither operation.
+@@ -26,6 +27,28 @@
+     pub world_column_radii: Vec<Vec<Rat>>,
+ }
+ 
++/// Actual station comparison after one acknowledged coupled passage. The full
++/// native/World current+carried response is readable; only the direct receiving
++/// samples supply a material return in this first coupled scope.
++#[derive(Debug)]
++pub struct CoupledRecordedWorldCommunication {
++    pub blind: CoupledRecordedWorldReception,
++    pub station_response: Result<crate::hnn::word::variation::gain::ContactStationResponse,HnnError>,
++    pub comparison: Result<Option<crate::hnn::word::variation::HeldContactComparison>,HnnError>,
++    pub publication: Result<Option<CoupledReceivingPublication>,HnnError>,
++}
++
++#[derive(Debug)]
++pub struct CoupledReceivingPublication {
++    pub comparison_return: crate::hnn::port::Deposit,
++    pub publication: DepositReading,
++    pub continuation: crate::hnn::word::continuation::ContinuationReceipt,
++    pub before: ExactRatMatrix,
++    pub after: ExactRatMatrix,
++    pub rebase: crate::hnn::word::variation::VariationReading,
++    pub world: crate::hnn::word::variation::CoupledWorldVariationReading,
++}
++
+ impl<'f> PhysicalReceiver<'f> {
+     /// Declare a new prospective native/World response on the retained actual point.
+     /// Zero native configuration and World state derivatives denote this origin only.
+@@ -47,6 +70,25 @@
+         receiver: &ReceiverDeclaration,
+         drive: RecordedDrive,
+     ) -> Result<CoupledRecordedWorldReception, HnnError> {
++        Ok(self.receive_recorded_coupled_world_on(chart,receiver,drive,None,None)?.blind)
++    }
++
++    /// The observation arrives after the SAME completed blind boundary and ACK.
++    /// It never enters the forward pressure/World law. Observer/comparison/material
++    /// refusal preserves that acknowledged primal, J/E, Xi/E and recording once.
++    pub fn communicate_recorded_coupled_world(
++        &mut self, chart:&Encoded, receiver:&ReceiverDeclaration, drive:RecordedDrive,
++        budget:crate::hnn::word::variation::gain::StationResponseBudget,
++        observe:impl FnOnce(&CoupledRecordedWorldReception)->Option<crate::hnn::physical::contact::ContactObservation>,
++    )->Result<Box<CoupledRecordedWorldCommunication>,HnnError> {
++        self.receive_recorded_coupled_world_on(chart,receiver,drive,Some(budget),Some(Box::new(observe)))
++    }
++
++    fn receive_recorded_coupled_world_on<'o>(
++        &mut self,chart:&Encoded,receiver:&ReceiverDeclaration,drive:RecordedDrive,
++        budget:Option<crate::hnn::word::variation::gain::StationResponseBudget>,
++        observe:Option<Box<dyn FnOnce(&CoupledRecordedWorldReception)->Option<crate::hnn::physical::contact::ContactObservation>+'o>>,
++    )->Result<Box<CoupledRecordedWorldCommunication>,HnnError> {
+         self.resident.admit_recorded_coupled_world_current()?;
+         self.resident.admit_receiving_chart(chart)?;
+         self.action_receiver_index(receiver)?;
+@@ -80,6 +122,7 @@
+         let phases =
+             ReceivingPhases::declare(self.field, self.constitution(), self.current(), receiver)?;
+         drive.admit(&mut word, phases.junction_steps())?;
++        let opened=held.opened(&word)?;
+         let before_world_tick = self
+             .resident
+             .participating_world()
+@@ -88,14 +131,21 @@
+             .commit;
+         // Arm through the actual execution and every late read, not only its final
+         // publication. A no-motion admission refusal leaves the prior World available.
++        let moved=std::cell::Cell::new(false);
+         let result = (|| {
+-            let (next, encounter) = held.run_recorded_world_blind(
++            let executed=if observe.is_some() {
++                held.run_recorded_world_station(&mut word,self.resident.participating_world_mut()?,
++                    &phases,&drive,budget.expect("the requested observer has a declared budget")).map(|(next,encounter,run)|(next,encounter,Some(run)))
++            } else {
++                held.run_recorded_world_blind(
+                 &mut word,
+                 self.resident.participating_world_mut()?,
+                 &phases,
+                 &drive,
+                 &vec![false; phases.aperture()],
+-            )?;
++            ).map(|(next,encounter)|(next,encounter,None))};
++            moved.set(word.ticks()!=0);
++            let (next, encounter, run)=executed?;
+             self.resident.absorb_world_encounter(match &encounter {
+                 Ok(e) => e,
+                 Err(e) => &e.partial,
+@@ -144,17 +194,7 @@
+                 .world_column_radii()
+                 .expect("retained World radius")
+                 .to_vec();
+-            self.resident.publish_recorded_coupled_world_reception(
+-                HolonState::at(carry.clone(), producing.commit()),
+-                chart,
+-                recording.clone(),
+-                next,
+-                source,
+-            )?;
+-            self.resident
+-                .participating_world_mut()?
+-                .acknowledge(boundary_carry.clone());
+-            Ok(CoupledRecordedWorldReception {
++            let blind=CoupledRecordedWorldReception {
+                 opening,
+                 drive,
+                 encounter,
+@@ -169,10 +209,28 @@
+                 world_variation,
+                 world_columns,
+                 world_column_radii,
+-            })
++            };
++            self.resident.publish_recorded_coupled_world_reception(
++                HolonState::at(blind.carry.clone(),producing.commit()),chart,
++                blind.recording.clone(),next.clone(),source)?;
++            self.resident.participating_world_mut()?.acknowledge(blind.boundary_carry.clone());
++            let mut comparison=Ok(None);let mut publication=Ok(None);
++            let station_response=match run {
++                Some(Ok(run))=>{
++                    let response=run.response().clone();
++                    if let Some(answer)=observe.and_then(|observe|observe(&blind)) {
++                        (comparison,publication)=self.finish_coupled_comparison(word,&held,&opened,&next,
++                            &blind,receiver,chart,answer,run);
++                    }
++                    Ok(response)
++                },
++                Some(Err(error))=>Err(error),
++                None=>Err(HnnError::Unadmitted {reason:"a blind coupled passage issued no station observer"}),
++            };
++            Ok(Box::new(CoupledRecordedWorldCommunication {blind,station_response,comparison,publication}))
+         })();
+         if result.is_err()
+-            && (word.ticks() != 0
++            && (moved.get()
+                 || self
+                     .resident
+                     .participating_world()
+@@ -185,4 +243,48 @@
+         }
+         result
+     }
+-}
++    #[allow(clippy::too_many_arguments)]
++    fn finish_coupled_comparison(
++        &mut self,word:Word<'f>,held:&crate::hnn::word::variation::HeldContactVariation,
++        opened:&[EndChange],next:&crate::hnn::word::variation::HeldContactVariation,
++        blind:&CoupledRecordedWorldReception,receiver:&ReceiverDeclaration,chart:&Encoded,
++        answer:crate::hnn::physical::contact::ContactObservation,run:Box<crate::hnn::word::variation::gain::HeldRun>,
++    )->(Result<Option<crate::hnn::word::variation::HeldContactComparison>,HnnError>,Result<Option<CoupledReceivingPublication>,HnnError>) {
++        let mut publication=Ok(None);
++        let comparison=(|| {
++                            if answer.observed.len()!=receiver.aperture
++                                || answer.observed.part(0..0)?!=*chart
++                                || answer.compared.len()!=receiver.aperture
++                                || !answer.compared.iter().any(|x|*x) {
++                                return Err(HnnError::Unadmitted {reason:"the coupled observation keeps its complete actual target chart and station partition"});
++                            }
++                            let mut credit=word.compare_contacts_held(self.action_receiver_index(receiver)?,
++                                &answer.observed,&answer.compared,held,opened,run,next.reading().clone())?;
++                            if let Some((cut,deposit))=credit.reaction.take() {
++                                publication=(|| {
++                                    if !deposit.factors().is_empty(){return Err(HnnError::Unadmitted {reason:"coupled contact material awaits its actual World-feedback metric bound"});}
++                                    let mut successor_charts=self.resident.reception_charts();
++                                    let moment=self.resident.recorded_continuation_source_arc()?;
++                                    let (material,returned)=cut.continue_deposited(self.field,self.current(),&moment,&deposit,&mut successor_charts)?;
++                                    let mut candidate=returned.forward.into_present().ok_or(HnnError::Realization {what:"the coupled receiving return's actual successor opening"})?;
++                                    if returned.receipt.held!=blind.carry || candidate.recording_carry()?!=blind.recording {
++                                        return Err(HnnError::Unadmitted {reason:"a coupled receiving-only return preserves the complete actual blind point and recording"});
++                                    }
++                                    candidate.restore_source_boundary(&blind.boundary_carry)?;
++                                    let rebased=next.rebound_receiving(self.field,self.current(),&material,&blind.carry)?;
++                                    rebased.admit_coupled_world(self.resident.participating_world().expect("actual acknowledged World"))?;
++                                    let reading=returned.deposit.into_present().ok_or(HnnError::Realization {what:"the coupled receiving candidate's actual native certificate"})?;
++                                    let before=self.constitution().receiving_map(receiver.ring).ok_or(HnnError::MissingReceivingMap {ring:receiver.ring})?.clone();
++                                    let after=material.receiving_map(receiver.ring).ok_or(HnnError::MissingReceivingMap {ring:receiver.ring})?.clone();
++                                    let rebase=rebased.reading().clone();let world=rebased.coupled_world_reading()?.expect("retained coupled future");
++                                    self.resident.publish_receiving_translation(material.clone(),HolonState::at(blind.carry.clone(),material.commit()),chart)?;
++                                    Ok(Some(CoupledReceivingPublication {comparison_return:deposit,publication:reading,
++                                        continuation:returned.receipt,before,after,rebase,world}))
++                                })();
++                            }
++                            Ok(Some(credit))
++                        })();
++        (comparison,publication)
++    }
++
++}
+--- a/crates/holonics/src/hnn/reference/interaction.rs
++++ b/crates/holonics/src/hnn/reference/interaction.rs
+@@ -674,6 +674,13 @@
+             held.rebound_receiving(&self.field,&self.current,&material,&point.configuration)
+             }
+         ).transpose()?;
++        if let Some(old)=self.held_contact_variation.as_ref().filter(|held|held.world_columns().is_some()) {
++            let world=self.participating_world.as_ref().ok_or(HnnError::Unadmitted {
++                reason:"a coupled receiving translation retains its actual acknowledged World"})?;
++            old.admit_coupled_world(world)?;
++            variation.as_ref().ok_or(HnnError::Unadmitted {
++                reason:"a receiving translation cannot discard the coupled future"})?.admit_coupled_world(world)?;
++        }
+         let reading = variation.as_ref().map(|held| held.reading().clone());
+         self.publish_reception_with_variation_kind(Some(material),point,None,None,chart,variation,true,false,)?;
+         Ok(reading)
+--- a/crates/holonics/tests/recorded_world.rs
++++ b/crates/holonics/tests/recorded_world.rs
+@@ -364,3 +364,199 @@
+     assert!(finite.resident().held_contact_variation().unwrap().world_column_radii().unwrap()
+         .iter().flatten().any(|e|!e.is_zero()),"the retained World future consumes native finite error");
+ }
++
++fn coupled_station_allowance(field:&Field,theta:&Constitution,ticks:usize)->(VariationBudget,holonics::hnn::word::variation::gain::StationResponseBudget) {
++    let mut held=joined_response_budget(field,theta,ticks);
++    let ops=Operands::exact_at_cut(field,theta,&Current::at_rest(field)).unwrap();
++    let point=EndChange::rest(field,&ops);
++    let states=point.storage.iter().flatten().count()+point.arrivals.iter().flatten().flatten().count()
++        +point.states.iter().flatten().flatten().count()+point.resonators.iter().flatten().flatten().flatten().count();
++    let parameters=(0..field.contacts().len()).map(|a|
++        [theta.contact_storage(a),theta.contact_stiffness(a),theta.contact_dissipation(a)]
++            .into_iter().map(|x|x.rows()*x.columns()).sum::<usize>()).sum::<usize>();
++    let world_states=2*N;
++    // Four declared observed Words plus two blind Words: charge both native and
++    // actual Robin applications for every held/opening axis, before passage.
++    held.column_ticks=2*(parameters+states+world_states)*6*ticks;
++    let rows=field.receivers()[0].aperture*2*field.alphabet();
++    let response=holonics::hnn::word::variation::gain::StationResponseBudget {
++        ratios:rows*(2*parameters+states+world_states),bits:held.bits,
++    };
++    (held,response)
++}
++
++#[test]
++fn coupled_station_costate_pairs_world_carry_and_receiving_return_then_later_comparison() {
++    use holonics::hnn::physical::contact::ContactObservation;
++    let (field,theta,packet,record)=fixture();let chart=packet.part(0..0).unwrap();let receiver=&field.receivers()[0];
++    let target=DrivenEntrance::found(&field,1,BoundaryIncidence::declared(vec![0,1]).unwrap()).unwrap()
++        .admit(&field,&[vec![1,0]]).unwrap().remove(0);
++    let (mut exact,ticks,_)=seed(&field,theta.clone(),&chart,record.clone());
++    let (mut finite,_,_)=seed(&field,theta.clone(),&chart,record);
++    let (budget,response_budget)=coupled_station_allowance(&field,exact.constitution(),ticks);
++    for medium in [&mut exact,&mut finite] {
++        let (world,_)=world_and_keys(&field,&chart,ticks);medium.bind_recorded_world(world,1).unwrap();
++        medium.begin_recorded_world_contact_translation_scope(budget).unwrap();
++    }
++    finite.declare_finite_contact_error_box(rat(1,65536),integer(1<<16)).unwrap();
++    let wave=MatchedWave::new(integer(2),field.step().clone(),(0..ticks).map(|t|rat(t as i64+1,7)).collect()).unwrap();
++    let mut world_carried=false;let mut receiving_moved=false;
++    for passage in 0..3 {
++        let drive=if passage==0 {RecordedDrive::Supplied {wave:wave.clone(),from:0}} else {RecordedDrive::FreeTermination};
++        let a=exact.communicate_recorded_coupled_world(&chart,receiver,drive.clone(),response_budget,|blind| {
++            assert_eq!(blind.carry.ticks,(passage+2)*ticks);
++            Some(ContactObservation {observed:target.clone(),compared:vec![true;receiver.aperture]})
++        }).unwrap();
++        let b=finite.communicate_recorded_coupled_world(&chart,receiver,drive,response_budget,|blind| {
++            assert!(blind.word.closes()&&blind.balances.closes());
++            Some(ContactObservation {observed:target.clone(),compared:vec![true;receiver.aperture]})
++        }).unwrap();
++        assert_eq!(a.blind.carry,b.blind.carry);assert_eq!(a.blind.recording,b.blind.recording);
++        assert_eq!(a.blind.boundary_carry,b.blind.boundary_carry);assert_eq!(a.blind.source_returns,b.blind.source_returns);
++        let ar=a.station_response.as_ref().expect("actual complete coupled observer");
++        let br=b.station_response.as_ref().expect("actual complete finite observer");
++        assert_eq!(ar.opening_world_coordinates,2*N);assert_eq!(br.opening_world_coordinates,2*N);
++        let ac=a.comparison.as_ref().expect("actual same-Word comparison").as_ref().unwrap();
++        let bc=b.comparison.as_ref().expect("actual same-Word finite comparison").as_ref().unwrap();
++        assert_eq!(ac.ratio,bc.ratio);assert!(ac.coupled_world.is_some()&&bc.coupled_world.is_some());
++        assert_eq!(ac.opening_return.native_costate,bc.opening_return.native_costate);
++        assert_eq!(ac.opening_return.world_costate,bc.opening_return.world_costate);
++        assert_eq!(ac.opening_return.world_costate.len(),2*N);
++        assert!(ac.metric.is_empty()&&bc.metric.is_empty(),"no native-only CKD bound is passed as a coupled metric");
++        for ((oracle,center),error) in ac.total.iter().zip(&bc.total).zip(&bc.total_radius) {assert!((oracle-center).abs()<=*error);}
++        for ((oracle,center),error) in ac.carried.iter().zip(&bc.carried).zip(&bc.carried_radius) {assert!((oracle-center).abs()<=*error);}
++        for ((oracle,center),error) in ac.within_word.iter().zip(&bc.within_word).zip(&bc.within_word_radius) {assert!((oracle-center).abs()<=*error);}
++        for c in [ac,bc] {
++            for j in 0..c.total.len() {
++                assert_eq!(c.carried[j],&c.opening_return.native_carried[j]+&c.opening_return.world_carried[j]);
++                assert_eq!(c.carried_radius[j],&c.opening_return.native_radius[j]+&c.opening_return.world_radius[j]);
++                assert_eq!(c.total[j],&c.within_word[j]+&c.carried[j]);
++            }
++        }
++        world_carried|=ac.opening_return.world_carried.iter().any(|x|!x.is_zero());
++        let ap=a.publication.as_ref().expect("receiving-only native publication");
++        let bp=b.publication.as_ref().expect("receiving-only finite publication");
++        if let (Some(ap),Some(bp))=(ap,bp) {
++            assert_eq!(ap.before,bp.before);assert_eq!(ap.after,bp.after);
++            assert!(ap.comparison_return.factors().is_empty()&&bp.comparison_return.factors().is_empty());
++            receiving_moved|=ap.before!=ap.after;
++            assert!(ap.publication.contact_candidate_scope.is_some());
++            assert!(ap.publication.steps.iter().all(|(_,s)|s.contact_candidate_scope==ap.publication.contact_candidate_scope));
++            assert_eq!(ap.world.native_origin,ticks);assert_eq!(bp.world.native_origin,ticks);
++        }
++        assert_eq!(exact.constitution(),finite.constitution());
++        assert_eq!(exact.resident().carried(),finite.resident().carried());
++        assert_eq!(exact.participating_world().unwrap().state(),finite.participating_world().unwrap().state());
++        assert!(exact.participating_world().unwrap().is_available()&&finite.participating_world().unwrap().is_available());
++    }
++    assert!(world_carried,"the later actual station return consumes a nonzero opening World term");
++    assert!(receiving_moved,"the actual direct receiving covector changes raw R");
++}
++
++#[test]
++fn coupled_station_extent_refusal_keeps_one_completed_blind_future_and_later_comparison() {
++    use holonics::hnn::physical::contact::ContactObservation;
++    let (field,theta,packet,record)=fixture();let chart=packet.part(0..0).unwrap();let receiver=&field.receivers()[0];
++    let (mut observed,ticks,_)=seed(&field,theta.clone(),&chart,record.clone());
++    let (mut blind,_,_)=seed(&field,theta,&chart,record);
++    let (budget,response_budget)=coupled_station_allowance(&field,observed.constitution(),ticks);
++    for medium in [&mut observed,&mut blind] {
++        let (world,_)=world_and_keys(&field,&chart,ticks);medium.bind_recorded_world(world,1).unwrap();
++        medium.begin_recorded_world_contact_translation_scope(budget).unwrap();
++        medium.declare_finite_contact_error_box(rat(1,65536),integer(1<<16)).unwrap();
++    }
++    let wave=MatchedWave::new(integer(2),field.step().clone(),(0..ticks).map(|t|rat(t as i64+1,7)).collect()).unwrap();
++    // Two FIXED complete Words carry the actual pressure through the contact and
++    // into the World; the refused observer is the third actual Word, as in the
++    // independently validated three-Word future control. No J/E/Xi reset or seed.
++    for warm in 0..2 {
++        let drive=if warm==0 {RecordedDrive::Supplied {wave:wave.clone(),from:0}} else {RecordedDrive::FreeTermination};
++        let a=observed.receive_recorded_coupled_world_blind(&chart,receiver,drive.clone()).unwrap();
++        let b=blind.receive_recorded_coupled_world_blind(&chart,receiver,drive).unwrap();
++        assert_eq!(a.carry,b.carry);assert_eq!(a.recording,b.recording);
++        assert_eq!(a.world_columns,b.world_columns);assert_eq!(a.world_column_radii,b.world_column_radii);
++        assert_eq!(a.variation.words,warm+1);
++    }
++    let before=observed.constitution().clone();
++    let a=observed.communicate_recorded_coupled_world(&chart,receiver,RecordedDrive::FreeTermination,
++        holonics::hnn::word::variation::gain::StationResponseBudget {ratios:response_budget.ratios-1,..response_budget},
++        |_|panic!("a refused observer supplies no comparison callback")).unwrap();
++    let b=blind.receive_recorded_coupled_world_blind(&chart,receiver,RecordedDrive::FreeTermination).unwrap();
++    assert!(matches!(a.station_response,Err(holonics::hnn::HnnError::Unadmitted {reason:
++        "the coupled station matrices exceed their declared complete native and World extent"})));
++    assert!(a.comparison.unwrap().is_none()&&a.publication.unwrap().is_none());
++    assert_eq!(a.blind.carry,b.carry);assert_eq!(a.blind.recording,b.recording);assert_eq!(a.blind.boundary_carry,b.boundary_carry);
++    assert_eq!(a.blind.world_columns,b.world_columns);assert_eq!(a.blind.world_column_radii,b.world_column_radii);
++    assert_eq!(a.blind.variation.words,3);assert_eq!(a.blind.carry.ticks,4*ticks);
++    assert_eq!(observed.constitution(),&before);assert_eq!(observed.constitution(),blind.constitution());
++    assert_eq!(observed.resident().held_contact_variation().unwrap().columns(),blind.resident().held_contact_variation().unwrap().columns());
++    assert_eq!(observed.resident().held_contact_variation().unwrap().column_radii(),blind.resident().held_contact_variation().unwrap().column_radii());
++    assert!(a.blind.world_column_radii.iter().flatten().any(|e|!e.is_zero()));
++    let target=DrivenEntrance::found(&field,1,BoundaryIncidence::declared(vec![0,1]).unwrap()).unwrap()
++        .admit(&field,&[vec![1,0]]).unwrap().remove(0);
++    let later=observed.communicate_recorded_coupled_world(&chart,receiver,RecordedDrive::FreeTermination,response_budget,
++        |_|Some(ContactObservation {observed:target,compared:vec![true;receiver.aperture]})).unwrap();
++    assert!(later.station_response.is_ok());assert!(later.comparison.unwrap().is_some());
++    assert_eq!(later.blind.variation.words,4);assert_eq!(later.blind.carry.ticks,5*ticks);
++    assert!(observed.participating_world().unwrap().is_available());
++}
++
++
++/// The bound is declared from a complete independent blind reading of this SAME
++/// fixed three-Word workload. It admits native J/E/Xi and the actual operator;
++/// the independently sufficient observer allowance cannot replace that shared bound.
++#[test]
++fn coupled_station_shared_bits_refusal_releases_only_observer_and_acknowledges_one_passage() {
++    let (field,theta,packet,record)=fixture();let chart=packet.part(0..0).unwrap();let receiver=&field.receivers()[0];
++    let (mut priced,ticks,_)=seed(&field,theta.clone(),&chart,record.clone());
++    let (budget,response_budget)=coupled_station_allowance(&field,priced.constitution(),ticks);
++    let (world,_)=world_and_keys(&field,&chart,ticks);priced.bind_recorded_world(world,1).unwrap();
++    priced.begin_recorded_world_contact_translation_scope(budget).unwrap();
++    priced.declare_finite_contact_error_box(rat(1,65536),integer(1<<16)).unwrap();
++    let wave=MatchedWave::new(integer(2),field.step().clone(),(0..ticks).map(|t|rat(t as i64+1,7)).collect()).unwrap();
++    let mut shared_bits=0;
++    for passage in 0..3 {
++        let drive=if passage==0 {RecordedDrive::Supplied {wave:wave.clone(),from:0}} else {RecordedDrive::FreeTermination};
++        let read=priced.receive_recorded_coupled_world_blind(&chart,receiver,drive).unwrap();
++        shared_bits=shared_bits.max(read.variation.retained_bits.checked_add(read.variation.operator_cache_bits_peak).unwrap());
++    }
++    assert!(shared_bits<budget.bits);
++    for warm_words in [0,2] {
++        let (mut observed,_,_)=seed(&field,theta.clone(),&chart,record.clone());
++        let (mut blind,_,_)=seed(&field,theta.clone(),&chart,record.clone());
++        for medium in [&mut observed,&mut blind] {
++            let (world,_)=world_and_keys(&field,&chart,ticks);medium.bind_recorded_world(world,1).unwrap();
++            medium.begin_recorded_world_contact_translation_scope(VariationBudget {bits:shared_bits,..budget}).unwrap();
++            medium.declare_finite_contact_error_box(rat(1,65536),integer(1<<16)).unwrap();
++        }
++        for warm in 0..warm_words {
++            let drive=if warm==0 {RecordedDrive::Supplied {wave:wave.clone(),from:0}} else {RecordedDrive::FreeTermination};
++            let a=observed.receive_recorded_coupled_world_blind(&chart,receiver,drive.clone()).unwrap();
++            let b=blind.receive_recorded_coupled_world_blind(&chart,receiver,drive).unwrap();
++            assert_eq!(a.carry,b.carry);assert_eq!(a.world_columns,b.world_columns);assert_eq!(a.world_column_radii,b.world_column_radii);
++        }
++        let drive=if warm_words==0 {RecordedDrive::Supplied {wave:wave.clone(),from:0}} else {RecordedDrive::FreeTermination};
++        let material=observed.constitution().clone();
++        let a=observed.communicate_recorded_coupled_world(&chart,receiver,drive.clone(),response_budget,
++            |_|panic!("shared-bit observer refusal must not issue a comparison callback")).unwrap();
++        let b=blind.receive_recorded_coupled_world_blind(&chart,receiver,drive).unwrap();
++        let reason=match &a.station_response {Err(holonics::hnn::HnnError::Unadmitted {reason})=>*reason,
++            other=>panic!("expected optional shared-bit refusal, got {other:?}")};
++        assert_eq!(reason,"the coupled observer workspace exceeds the shared held exact-bit budget",
++            "this workload-derived boundary admits the opening and refuses only after actual optional work");
++        eprintln!("shared_bits warm_words={warm_words} bound={shared_bits} reason={reason} observer_attempts={} blind_attempts={}",
++            a.blind.variation.column_ticks,b.variation.column_ticks);
++        assert!(a.blind.variation.column_ticks>b.variation.column_ticks,
++            "the observer's actual attempted applications remain charged after its population is released");
++        assert!(a.comparison.unwrap().is_none()&&a.publication.unwrap().is_none());
++        assert_eq!(a.blind.carry,b.carry);assert_eq!(a.blind.recording,b.recording);assert_eq!(a.blind.boundary_carry,b.boundary_carry);
++        assert_eq!(a.blind.source_returns,b.source_returns);assert_eq!(a.blind.reads,b.reads);
++        assert_eq!(a.blind.world_columns,b.world_columns);assert_eq!(a.blind.world_column_radii,b.world_column_radii);
++        assert_eq!(observed.resident().held_contact_variation().unwrap().columns(),blind.resident().held_contact_variation().unwrap().columns());
++        assert_eq!(observed.resident().held_contact_variation().unwrap().column_radii(),blind.resident().held_contact_variation().unwrap().column_radii());
++        assert_eq!(observed.participating_world().unwrap().state(),blind.participating_world().unwrap().state());
++        assert!(observed.participating_world().unwrap().is_available());assert_eq!(observed.constitution(),&material);
++        assert_eq!(a.blind.carry.ticks,(warm_words+2)*ticks);
++        if warm_words==2 {assert!(a.blind.world_column_radii.iter().flatten().any(|e|!e.is_zero()));}
++    }
++}

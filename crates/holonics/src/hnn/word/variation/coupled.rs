@@ -12,6 +12,8 @@ use crate::hnn::physical::action::{
     BoundJointWorld, NativeEncounter, NativeEncounterFailure, PreparedWorldFutureStep,
     ProspectiveWorldFuture, RecordedWorldColumnHook, WaveJointStep,
 };
+mod station;
+use station::CoupledStationObserver;
 
 /// Exact work/storage readings of the contemporary World carrier. This is a
 /// fixed quadratic Robin and native source split-identity point scope; these
@@ -136,6 +138,24 @@ impl HeldContactVariation {
         drive: &RecordedDrive,
         compared: &[bool],
     ) -> Result<(Self, Result<NativeEncounter, NativeEncounterFailure>), HnnError> {
+        let (next,encounter,_)=self.run_recorded_world_columns(word,world,phases,drive,compared,None)?;
+        Ok((next,encounter))
+    }
+
+    pub(crate) fn run_recorded_world_station(
+        &self, word:&mut Word<'_>, world:&mut BoundJointWorld, phases:&ReceivingPhases,
+        drive:&RecordedDrive, budget:gain::StationResponseBudget,
+    )->Result<(Self,Result<NativeEncounter,NativeEncounterFailure>,Result<Box<gain::HeldRun>,HnnError>),HnnError> {
+        let (next,encounter,response)=self.run_recorded_world_columns(word,world,phases,drive,
+            &vec![false;phases.aperture()],Some(budget))?;
+        Ok((next,encounter,response.expect("an explicitly requested coupled observer has a completed outcome")))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn run_recorded_world_columns(
+        &self, word:&mut Word<'_>, world:&mut BoundJointWorld, phases:&ReceivingPhases,
+        drive:&RecordedDrive, compared:&[bool], observation:Option<gain::StationResponseBudget>,
+    )->Result<(Self,Result<NativeEncounter,NativeEncounterFailure>,Option<Result<Box<gain::HeldRun>,HnnError>>),HnnError> {
         self.admit_coupled_world(world)?;
         let boundary = world.source_boundary().ok_or(HnnError::Unadmitted {
             reason: "coupled columns use the actual recorded World source boundary",
@@ -173,6 +193,14 @@ impl HeldContactVariation {
             operator: TickOperatorCache::new(),
         };
         let epochs = phases.epochs().collect::<Vec<_>>();
+        // Observer-only admission refuses before allocation/motion, then the SAME
+        // actual native/J/Xi executor completes one blind passage. Never replay it.
+        let (observer,observer_refusal)=match observation {
+            None=>(None,None),
+            Some(budget)=>match CoupledStationObserver::prepare(self,word,phases,budget) {
+                Ok(observer)=>(Some(Box::new(observer)),None),Err(error)=>(None,Some(error)),
+            },
+        };
         let mut hook = CoupledColumns {
             next,
             law,
@@ -182,7 +210,11 @@ impl HeldContactVariation {
             executed: 0,
             basis_count: 0,
             staged: None,
+            observer,
         };
+        // Admit the complete resident native/World + operator + optional observer
+        // footprint before motion. Only the optional population may become NoScore.
+        hook.read_bits_with_native_extra(hook.law.operator.stored_bits()?,true)?;
         let encounter = world.execute_recorded_word_with_columns(
             word,
             ring,
@@ -195,7 +227,8 @@ impl HeldContactVariation {
         );
         if encounter.is_err() {
             // No actual columns are acknowledged on an interrupted native/World passage.
-            return Ok((self.clone(), encounter));
+            return Ok((self.clone(), encounter, observation.map(|_|Err(HnnError::Unadmitted {
+                reason:"an interrupted coupled encounter issues no station comparison"}))));
         }
         if hook.executed != ticks
             || hook.staged.is_some()
@@ -212,9 +245,15 @@ impl HeldContactVariation {
             .checked_add(ticks)
             .ok_or(HnnError::CountOverflow)?;
         hook.next.admit_coupled_world(world)?;
-        hook.next
-            .read_bits_with_extra(hook.law.operator.stored_bits()?)?;
-        Ok((hook.next, encounter))
+        // The actual ending clock also participates in the SAME shared reading
+        // before the optional population can issue its completed comparison.
+        hook.read_bits()?;
+        let response=match (hook.observer.take(),observer_refusal) {
+            (Some(observer),_)=>Some(observer.finish(self,word)),
+            (None,Some(error))=>Some(Err(error)),
+            _=>None,
+        };
+        Ok((hook.next, encounter,response))
     }
 }
 
@@ -227,6 +266,7 @@ struct CoupledColumns<'a> {
     executed: usize,
     basis_count: usize,
     staged: Option<PreparedWorldFutureStep>,
+    observer: Option<Box<CoupledStationObserver>>,
 }
 
 impl RecordedWorldColumnHook for CoupledColumns<'_> {
@@ -237,6 +277,10 @@ impl RecordedWorldColumnHook for CoupledColumns<'_> {
             || self.staged.is_some()
         {
             return refuse("coupled columns consume each real native tick in order");
+        }
+        if let Some(observer)=&mut self.observer {
+            let work=observer.native_tick(tick,&self.next)?;
+            self.next.reading.column_ticks=self.next.reading.column_ticks.checked_add(work).ok_or(HnnError::CountOverflow)?;
         }
         self.next.columns.advance(&self.law, tick)?;
         self.executed += 1;
@@ -258,8 +302,7 @@ impl RecordedWorldColumnHook for CoupledColumns<'_> {
             )
             .ok_or(HnnError::CountOverflow)?;
         self.basis_count = basis;
-        self.next
-            .read_bits_with_extra(self.law.operator.stored_bits()?)
+        self.read_bits()
     }
 
     fn before_return(&mut self, word: &Word<'_>, world: &BoundJointWorld) -> Result<(), HnnError> {
@@ -280,6 +323,10 @@ impl RecordedWorldColumnHook for CoupledColumns<'_> {
             Some(world.wave_tangent_charts()?)
         };
         let charts = refreshed.as_ref().unwrap_or_else(|| future.charts());
+        if let Some(observer)=&mut self.observer {
+            let work=observer.before_return(charts,self.ring)?;
+            self.next.reading.column_ticks=self.next.reading.column_ticks.checked_add(work).ok_or(HnnError::CountOverflow)?;
+        }
         let mut incoming = Vec::with_capacity(self.next.coordinates().len());
         let mut errors = Vec::with_capacity(self.next.coordinates().len());
         for column in self.next.columns.columns() {
@@ -343,7 +390,7 @@ impl RecordedWorldColumnHook for CoupledColumns<'_> {
             .stored_bits()?
             .checked_add(stage_peak.max(recovery_peak))
             .ok_or(HnnError::CountOverflow)?;
-        self.next.read_bits_with_extra(extra)?;
+        self.read_bits_with_native_extra(extra,false)?;
         self.staged = Some(stage);
         Ok(())
     }
@@ -404,6 +451,7 @@ impl RecordedWorldColumnHook for CoupledColumns<'_> {
         let future = stage.finish_on_actual_world(world, step)?;
         self.next.columns.set(returned)?;
         self.next.world_future = Some(future);
+        if let Some(observer)=&mut self.observer {observer.after_return(self.ring)?;}
         self.next.reading.column_ticks = self
             .next
             .reading
@@ -415,7 +463,38 @@ impl RecordedWorldColumnHook for CoupledColumns<'_> {
                 "the actual coupled applications exceed their fixed column-work admission",
             );
         }
-        self.next
-            .read_bits_with_extra(self.law.operator.stored_bits()?)
+        self.read_bits()
+    }
+}
+
+impl CoupledColumns<'_> {
+    fn read_bits(&mut self)->Result<(),HnnError> {
+        if self.next.reading.column_ticks>self.next.budget.column_ticks {
+            return refuse("actual coupled held and observer attempts fit their declared work");
+        }
+        self.read_bits_with_native_extra(self.law.operator.stored_bits()?,false)
+    }
+
+    fn read_bits_with_native_extra(&mut self,native_extra:u64,opening:bool)->Result<(),HnnError> {
+        // Genuine native/J/Xi/operator/stage resource failures remain outer errors.
+        // The optional observer is tried only after this same native population fits.
+        self.next.read_bits_with_extra(native_extra)?;
+        let observer=self.observer.as_ref().map_or(Ok(0),|observer|observer.stored_bits())?;
+        if observer==0 {return Ok(());}
+        let extra=native_extra.checked_add(observer).ok_or(HnnError::CountOverflow)?;
+        let reading=self.next.reading.clone();
+        match self.next.read_bits_with_extra(extra) {
+            Ok(())=>Ok(()),
+            Err(HnnError::Unadmitted {reason:"the held contact variation exceeded its fixed exact-bit budget"})=>{
+                // read_bits changes only numerical reading metadata. Restore that
+                // reading, retain the attempted peak as an integer, and release O;
+                // no native column, World frame or actual anchor is reset/replayed.
+                self.next.reading=reading;
+                self.next.reading.operator_cache_bits_peak=self.next.reading.operator_cache_bits_peak.max(extra);
+                self.observer.as_mut().expect("an active optional population").refuse_shared_bits(opening);
+                self.next.read_bits_with_extra(native_extra)
+            },
+            Err(error)=>Err(error),
+        }
     }
 }

@@ -1,0 +1,291 @@
+[
+  {
+    "version": "coupled-station-v1",
+    "exit": 101,
+    "wall_ns": 15113500973,
+    "original_log_sha256": "21298a3850ee4d3d78b79857bf99299cc71ef6fc5075f8c0d87ae5b69a065eab",
+    "native_started": true,
+    "stages": [
+      {
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "holonics",
+          "--test",
+          "recorded_world",
+          "coupled_station_",
+          "--",
+          "--nocapture"
+        ],
+        "exit": 101,
+        "wall_ns": 15010799284
+      }
+    ]
+  },
+  {
+    "version": "coupled-station-v2",
+    "exit": 101,
+    "wall_ns": 27137849897,
+    "original_log_sha256": "ef6e31b5673a74fe95302213c1be4ca6029c1b2b92b488a17577b68958c0a471",
+    "native_started": true,
+    "stages": [
+      {
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "holonics",
+          "--test",
+          "recorded_world",
+          "coupled_station_",
+          "--",
+          "--nocapture"
+        ],
+        "exit": 101,
+        "wall_ns": 27123503546
+      }
+    ]
+  },
+  {
+    "version": "coupled-station-v3",
+    "exit": 101,
+    "wall_ns": 27212438512,
+    "original_log_sha256": "097ac15ae99c9962315b6e594aac2f5cdcb38407811b6ffa90b27a15160f56e3",
+    "native_started": true,
+    "stages": [
+      {
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "holonics",
+          "--test",
+          "recorded_world",
+          "coupled_station_",
+          "--",
+          "--nocapture"
+        ],
+        "exit": 101,
+        "wall_ns": 27198214277
+      }
+    ]
+  },
+  {
+    "version": "coupled-station-v4",
+    "exit": 101,
+    "wall_ns": 12560981191,
+    "original_log_sha256": "04cb74749ba3f076cf7157d6a1bad778026a2933a359bd703ff67c7d900e9bb6",
+    "native_started": true,
+    "stages": [
+      {
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "holonics",
+          "--test",
+          "recorded_world",
+          "coupled_station_",
+          "--",
+          "--nocapture"
+        ],
+        "exit": 101,
+        "wall_ns": 12547671395
+      }
+    ]
+  },
+  {
+    "version": "coupled-station-v5",
+    "exit": 101,
+    "wall_ns": 35035241224,
+    "original_log_sha256": "33213725e3a3add7c5564f8fbda0e38513e423ab54af27aeed57261d2c767a58",
+    "native_started": true,
+    "stages": [
+      {
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "holonics",
+          "--test",
+          "recorded_world",
+          "coupled_station_",
+          "--",
+          "--nocapture"
+        ],
+        "exit": 101,
+        "wall_ns": 35021447191
+      }
+    ]
+  },
+  {
+    "version": "coupled-station-v6",
+    "exit": 0,
+    "wall_ns": 41206919931,
+    "original_log_sha256": "a7e0b34224f76b10185116c72286da58dd85764b280b35959d51f4f5b79dd840",
+    "native_started": true,
+    "stages": [
+      {
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "holonics",
+          "--test",
+          "recorded_world",
+          "coupled_station_",
+          "--",
+          "--nocapture"
+        ],
+        "exit": 0,
+        "wall_ns": 35894960691,
+        "executed_control": true
+      },
+      {
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "holonics",
+          "--test",
+          "recorded_world",
+          "prospective_coupled_world_columns_follow_actual_pressure_and_free_acknowledgements",
+          "--",
+          "--exact",
+          "--nocapture"
+        ],
+        "exit": 0,
+        "wall_ns": 5297908952,
+        "executed_control": true
+      }
+    ]
+  },
+  {
+    "version": "coupled-station-gate-v7",
+    "exit": 0,
+    "wall_ns": 150689313831,
+    "original_log_sha256": "88d889a609363ce79c617e3966a39186ef7cab366498ade29efde93557dc3df0",
+    "native_started": true,
+    "stages": [
+      {
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "holonics",
+          "--lib",
+          "hnn::word::variation::recorded_lattice_tests::two_recorded_lattice_words_pair_total_and_carried_columns_with_independent_transposes",
+          "--",
+          "--exact",
+          "--nocapture"
+        ],
+        "exit": 0,
+        "wall_ns": 49121170624,
+        "executed_control": true
+      },
+      {
+        "command": [
+          "bash",
+          "tools/gate.sh"
+        ],
+        "exit": 0,
+        "wall_ns": 101474043713,
+        "executed_control": true
+      }
+    ]
+  },
+  {
+    "version": "coupled-station-v8",
+    "exit": 0,
+    "wall_ns": 37332931162,
+    "original_log_sha256": "8437c869a7f55ce319295de7d34d4c4159e3b4e337a7034888ae447f5ce5036e",
+    "native_started": true,
+    "stages": [
+      {
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "holonics",
+          "--test",
+          "recorded_world",
+          "coupled_station_",
+          "--",
+          "--nocapture"
+        ],
+        "exit": 0,
+        "wall_ns": 33461315078,
+        "executed_control": true
+      },
+      {
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "holonics",
+          "--test",
+          "recorded_world",
+          "prospective_coupled_world_columns_follow_actual_pressure_and_free_acknowledgements",
+          "--",
+          "--exact",
+          "--nocapture"
+        ],
+        "exit": 0,
+        "wall_ns": 3859866562,
+        "executed_control": true
+      }
+    ]
+  },
+  {
+    "version": "coupled-station-v9",
+    "exit": 0,
+    "wall_ns": 99780527268,
+    "original_log_sha256": "e9d2e19413bf81fb9ef257739b14e4f4616f69b6c052b01a791d666c3cb55258",
+    "native_started": true,
+    "stages": [
+      {
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "holonics",
+          "--test",
+          "recorded_world",
+          "coupled_station_",
+          "--",
+          "--nocapture"
+        ],
+        "exit": 0,
+        "wall_ns": 31740779633,
+        "executed_control": true
+      },
+      {
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "holonics",
+          "--test",
+          "recorded_world",
+          "prospective_coupled_world_columns_follow_actual_pressure_and_free_acknowledgements",
+          "--",
+          "--exact",
+          "--nocapture"
+        ],
+        "exit": 0,
+        "wall_ns": 3867995179,
+        "executed_control": true
+      },
+      {
+        "command": [
+          "bash",
+          "tools/gate.sh"
+        ],
+        "exit": 0,
+        "wall_ns": 64154502689,
+        "executed_control": true
+      }
+    ]
+  }
+]

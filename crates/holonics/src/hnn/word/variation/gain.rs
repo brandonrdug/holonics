@@ -18,6 +18,8 @@ use std::cell::Cell;
 
 mod section;
 mod cohort;
+mod coupled;
+pub(super) use coupled::{CoupledRunParts, finish_coupled_run};
 pub(crate) use cohort::PreparedStationCohort;
 pub use section::{StationSectionPlan, StationSectionSamples, StationIncomingColumns};
 
@@ -27,6 +29,18 @@ pub use section::{StationSectionPlan, StationSectionSamples, StationIncomingColu
 pub struct StationResponseBudget {
     pub ratios: usize,
     pub bits: u64,
+}
+
+/// The opening pairing series in its two actual coordinate families. The World
+/// entries are empty on native-only runs; no global or historical gradient is implied.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OpeningContactReturn {
+    pub native_costate: Vec<Rat>,
+    pub world_costate: Vec<Rat>,
+    pub native_carried: Vec<Rat>,
+    pub world_carried: Vec<Rat>,
+    pub native_radius: Vec<Rat>,
+    pub world_radius: Vec<Rat>,
 }
 
 /// Full station response at the same producing Word; never installed in the Resident.
@@ -58,6 +72,9 @@ pub struct ContactStationResponse {
     /// advanced by the Word's own signed tick and no forcing. `A(O)ᵀg` is the comparison's opening
     /// costate `μ_open`, read forward.
     opening: ExactRatMatrix,
+    /// Additional opening axes of the SAME actual participating World, following
+    /// the native EndChange axes. Ordinary native runs have zero World axes.
+    pub opening_world_coordinates: usize,
 }
 
 /// [definition; agent-inferred, October 12; the held comparison's live-columns record §4] **The held
@@ -89,6 +106,7 @@ pub struct HeldRun {
     /// Transient input binding of this one producing Word, released with the comparison. This is
     /// never retained by HeldContactVariation or replayed as a source/history carrier.
     recorded_input: Option<super::super::recording::RecordedInputBinding>,
+    coupled_opening: Option<crate::hnn::physical::action::ProspectiveWorldFuture>,
 }
 
 /// A completed native passage with its admitted current differential, independently of whether
@@ -105,6 +123,46 @@ pub(crate) struct CompletedStationPassage {
 }
 
 impl HeldRun {
+    pub(super) fn coupled_opening(&self) -> bool { self.coupled_opening.is_some() }
+
+    /// Full delayed return; validate every extent before pairing. A coupled run
+    /// binds the actual retained opening Xi/E, never a numerically authored panel.
+    pub(super) fn carried_return(
+        &self, held: &HeldContactVariation, opened: &[EndChange], costate: &[Rat],
+    ) -> Result<OpeningContactReturn, HnnError> {
+        let native = opened.first().map_or(0, |x| values(x).count());
+        let world = self.response.opening_world_coordinates;
+        if opened.len() != held.coordinates().len()
+            || self.opened_radius.len() != opened.len()
+            || costate.len() != native.checked_add(world).ok_or(HnnError::CountOverflow)?
+            || opened.iter().any(|x| values(x).count() != native)
+            || self.opened_radius.iter().any(|x| x.len() != native)
+        { return refuse("the held return pairs its entire opening population and radii"); }
+        let future = match (&self.coupled_opening, &held.world_future) {
+            (None, None) if world == 0 => None,
+            (Some(bound), Some(actual)) if bound == actual && actual.charts().state_extent() == world => Some(actual),
+            _ => return refuse("the station costate consumes its actual native and World opening future"),
+        };
+        let mut result=OpeningContactReturn {
+            native_costate:costate[..native].to_vec(),world_costate:costate[native..].to_vec(),
+            native_carried:Vec::with_capacity(opened.len()),world_carried:Vec::with_capacity(opened.len()),
+            native_radius:Vec::with_capacity(opened.len()),world_radius:Vec::with_capacity(opened.len()),
+        };
+        for j in 0..opened.len() {
+            let center: Rat = values(&opened[j]).zip(&costate[..native]).map(|(x, mu)| x*mu).sum();
+            let error: Rat = self.opened_radius[j].iter().zip(&costate[..native]).map(|(e, mu)| e*mu.abs()).sum();
+            let (mut world_center,mut world_error)=(Rat::zero(),Rat::zero());
+            if let Some(future) = future {
+                let xi = &future.columns()[j]; let radius = &future.radii()[j];
+                if xi.len() != world || radius.len() != world { return refuse("a World costate retains every opening coordinate"); }
+                world_center = xi.iter().zip(&costate[native..]).map(|(x, mu)| x*mu).sum::<Rat>();
+                world_error = radius.iter().zip(&costate[native..]).map(|(e, mu)| e*mu.abs()).sum::<Rat>();
+            }
+            result.native_carried.push(center);result.native_radius.push(error);
+            result.world_carried.push(world_center);result.world_radius.push(world_error);
+        }
+        Ok(result)
+    }
     pub(super) fn opening_radius(&self) -> &[Vec<Rat>] {
         &self.opened_radius
     }
@@ -147,10 +205,10 @@ impl HeldRun {
 /// [definition; agent-inferred, October 12] **The opening-state column law**: the Word's own signed
 /// tick on a state column, with no material forcing (`O_(t+1) = T_t O_t`; the homogeneous part of
 /// [`super::ContactColumns`]).
-struct OpeningColumns {
-    operands: Operands,
+pub(super) struct OpeningColumns {
+    pub(super) operands: Operands,
     /// Actual direction attempts, including a partially attempted population that refuses.
-    work: Cell<usize>,
+    pub(super) work: Cell<usize>,
 }
 
 impl ColumnLaw<ExecutedTick<'_>> for OpeningColumns {
@@ -181,7 +239,7 @@ impl ColumnLaw<ExecutedTick<'_>> for OpeningColumns {
 }
 
 /// One unit column per coordinate of `shape`, in [`super::values`] order, in its pump frame.
-fn unit_columns(shape: &EndChange) -> Vec<EndChange> {
+pub(super) fn unit_columns(shape: &EndChange) -> Vec<EndChange> {
     let zero = zeroed(shape);
     let count = values(&zero).count();
     (0..count)
@@ -235,7 +293,7 @@ fn station_radius_read(
     station_radius_values_read(field,operands,ring,map,current,&packed.shape,&packed.decoded_radius())
 }
 
-fn station_radius_values_read(
+pub(super) fn station_radius_values_read(
     field:&Field, operands:&Operands, ring:usize, map:&ExactRatMatrix, current:&Current,
     shape:&EndChange, error:&[Rat],
 ) -> Result<Vec<Rat>,HnnError> {
@@ -1019,6 +1077,7 @@ impl HeldContactVariation {
                 rows_per_station,
                 window_energies,
                 opening,
+                opening_world_coordinates: 0,
             };
             Ok(HeldRun {
                 response,
@@ -1028,6 +1087,7 @@ impl HeldContactVariation {
                 producing: self.producing.clone(),
                 opened: opened.to_vec(),
                 opened_radius,
+                coupled_opening: None,
                 recorded_input: word.recording.as_ref()
                     .map(super::super::recording::RecordedInputBinding::of).transpose()?,
             })

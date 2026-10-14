@@ -364,3 +364,199 @@ fn prospective_coupled_world_columns_follow_actual_pressure_and_free_acknowledge
     assert!(finite.resident().held_contact_variation().unwrap().world_column_radii().unwrap()
         .iter().flatten().any(|e|!e.is_zero()),"the retained World future consumes native finite error");
 }
+
+fn coupled_station_allowance(field:&Field,theta:&Constitution,ticks:usize)->(VariationBudget,holonics::hnn::word::variation::gain::StationResponseBudget) {
+    let mut held=joined_response_budget(field,theta,ticks);
+    let ops=Operands::exact_at_cut(field,theta,&Current::at_rest(field)).unwrap();
+    let point=EndChange::rest(field,&ops);
+    let states=point.storage.iter().flatten().count()+point.arrivals.iter().flatten().flatten().count()
+        +point.states.iter().flatten().flatten().count()+point.resonators.iter().flatten().flatten().flatten().count();
+    let parameters=(0..field.contacts().len()).map(|a|
+        [theta.contact_storage(a),theta.contact_stiffness(a),theta.contact_dissipation(a)]
+            .into_iter().map(|x|x.rows()*x.columns()).sum::<usize>()).sum::<usize>();
+    let world_states=2*N;
+    // Four declared observed Words plus two blind Words: charge both native and
+    // actual Robin applications for every held/opening axis, before passage.
+    held.column_ticks=2*(parameters+states+world_states)*6*ticks;
+    let rows=field.receivers()[0].aperture*2*field.alphabet();
+    let response=holonics::hnn::word::variation::gain::StationResponseBudget {
+        ratios:rows*(2*parameters+states+world_states),bits:held.bits,
+    };
+    (held,response)
+}
+
+#[test]
+fn coupled_station_costate_pairs_world_carry_and_receiving_return_then_later_comparison() {
+    use holonics::hnn::physical::contact::ContactObservation;
+    let (field,theta,packet,record)=fixture();let chart=packet.part(0..0).unwrap();let receiver=&field.receivers()[0];
+    let target=DrivenEntrance::found(&field,1,BoundaryIncidence::declared(vec![0,1]).unwrap()).unwrap()
+        .admit(&field,&[vec![1,0]]).unwrap().remove(0);
+    let (mut exact,ticks,_)=seed(&field,theta.clone(),&chart,record.clone());
+    let (mut finite,_,_)=seed(&field,theta.clone(),&chart,record);
+    let (budget,response_budget)=coupled_station_allowance(&field,exact.constitution(),ticks);
+    for medium in [&mut exact,&mut finite] {
+        let (world,_)=world_and_keys(&field,&chart,ticks);medium.bind_recorded_world(world,1).unwrap();
+        medium.begin_recorded_world_contact_translation_scope(budget).unwrap();
+    }
+    finite.declare_finite_contact_error_box(rat(1,65536),integer(1<<16)).unwrap();
+    let wave=MatchedWave::new(integer(2),field.step().clone(),(0..ticks).map(|t|rat(t as i64+1,7)).collect()).unwrap();
+    let mut world_carried=false;let mut receiving_moved=false;
+    for passage in 0..3 {
+        let drive=if passage==0 {RecordedDrive::Supplied {wave:wave.clone(),from:0}} else {RecordedDrive::FreeTermination};
+        let a=exact.communicate_recorded_coupled_world(&chart,receiver,drive.clone(),response_budget,|blind| {
+            assert_eq!(blind.carry.ticks,(passage+2)*ticks);
+            Some(ContactObservation {observed:target.clone(),compared:vec![true;receiver.aperture]})
+        }).unwrap();
+        let b=finite.communicate_recorded_coupled_world(&chart,receiver,drive,response_budget,|blind| {
+            assert!(blind.word.closes()&&blind.balances.closes());
+            Some(ContactObservation {observed:target.clone(),compared:vec![true;receiver.aperture]})
+        }).unwrap();
+        assert_eq!(a.blind.carry,b.blind.carry);assert_eq!(a.blind.recording,b.blind.recording);
+        assert_eq!(a.blind.boundary_carry,b.blind.boundary_carry);assert_eq!(a.blind.source_returns,b.blind.source_returns);
+        let ar=a.station_response.as_ref().expect("actual complete coupled observer");
+        let br=b.station_response.as_ref().expect("actual complete finite observer");
+        assert_eq!(ar.opening_world_coordinates,2*N);assert_eq!(br.opening_world_coordinates,2*N);
+        let ac=a.comparison.as_ref().expect("actual same-Word comparison").as_ref().unwrap();
+        let bc=b.comparison.as_ref().expect("actual same-Word finite comparison").as_ref().unwrap();
+        assert_eq!(ac.ratio,bc.ratio);assert!(ac.coupled_world.is_some()&&bc.coupled_world.is_some());
+        assert_eq!(ac.opening_return.native_costate,bc.opening_return.native_costate);
+        assert_eq!(ac.opening_return.world_costate,bc.opening_return.world_costate);
+        assert_eq!(ac.opening_return.world_costate.len(),2*N);
+        assert!(ac.metric.is_empty()&&bc.metric.is_empty(),"no native-only CKD bound is passed as a coupled metric");
+        for ((oracle,center),error) in ac.total.iter().zip(&bc.total).zip(&bc.total_radius) {assert!((oracle-center).abs()<=*error);}
+        for ((oracle,center),error) in ac.carried.iter().zip(&bc.carried).zip(&bc.carried_radius) {assert!((oracle-center).abs()<=*error);}
+        for ((oracle,center),error) in ac.within_word.iter().zip(&bc.within_word).zip(&bc.within_word_radius) {assert!((oracle-center).abs()<=*error);}
+        for c in [ac,bc] {
+            for j in 0..c.total.len() {
+                assert_eq!(c.carried[j],&c.opening_return.native_carried[j]+&c.opening_return.world_carried[j]);
+                assert_eq!(c.carried_radius[j],&c.opening_return.native_radius[j]+&c.opening_return.world_radius[j]);
+                assert_eq!(c.total[j],&c.within_word[j]+&c.carried[j]);
+            }
+        }
+        world_carried|=ac.opening_return.world_carried.iter().any(|x|!x.is_zero());
+        let ap=a.publication.as_ref().expect("receiving-only native publication");
+        let bp=b.publication.as_ref().expect("receiving-only finite publication");
+        if let (Some(ap),Some(bp))=(ap,bp) {
+            assert_eq!(ap.before,bp.before);assert_eq!(ap.after,bp.after);
+            assert!(ap.comparison_return.factors().is_empty()&&bp.comparison_return.factors().is_empty());
+            receiving_moved|=ap.before!=ap.after;
+            assert!(ap.publication.contact_candidate_scope.is_some());
+            assert!(ap.publication.steps.iter().all(|(_,s)|s.contact_candidate_scope==ap.publication.contact_candidate_scope));
+            assert_eq!(ap.world.native_origin,ticks);assert_eq!(bp.world.native_origin,ticks);
+        }
+        assert_eq!(exact.constitution(),finite.constitution());
+        assert_eq!(exact.resident().carried(),finite.resident().carried());
+        assert_eq!(exact.participating_world().unwrap().state(),finite.participating_world().unwrap().state());
+        assert!(exact.participating_world().unwrap().is_available()&&finite.participating_world().unwrap().is_available());
+    }
+    assert!(world_carried,"the later actual station return consumes a nonzero opening World term");
+    assert!(receiving_moved,"the actual direct receiving covector changes raw R");
+}
+
+#[test]
+fn coupled_station_extent_refusal_keeps_one_completed_blind_future_and_later_comparison() {
+    use holonics::hnn::physical::contact::ContactObservation;
+    let (field,theta,packet,record)=fixture();let chart=packet.part(0..0).unwrap();let receiver=&field.receivers()[0];
+    let (mut observed,ticks,_)=seed(&field,theta.clone(),&chart,record.clone());
+    let (mut blind,_,_)=seed(&field,theta,&chart,record);
+    let (budget,response_budget)=coupled_station_allowance(&field,observed.constitution(),ticks);
+    for medium in [&mut observed,&mut blind] {
+        let (world,_)=world_and_keys(&field,&chart,ticks);medium.bind_recorded_world(world,1).unwrap();
+        medium.begin_recorded_world_contact_translation_scope(budget).unwrap();
+        medium.declare_finite_contact_error_box(rat(1,65536),integer(1<<16)).unwrap();
+    }
+    let wave=MatchedWave::new(integer(2),field.step().clone(),(0..ticks).map(|t|rat(t as i64+1,7)).collect()).unwrap();
+    // Two FIXED complete Words carry the actual pressure through the contact and
+    // into the World; the refused observer is the third actual Word, as in the
+    // independently validated three-Word future control. No J/E/Xi reset or seed.
+    for warm in 0..2 {
+        let drive=if warm==0 {RecordedDrive::Supplied {wave:wave.clone(),from:0}} else {RecordedDrive::FreeTermination};
+        let a=observed.receive_recorded_coupled_world_blind(&chart,receiver,drive.clone()).unwrap();
+        let b=blind.receive_recorded_coupled_world_blind(&chart,receiver,drive).unwrap();
+        assert_eq!(a.carry,b.carry);assert_eq!(a.recording,b.recording);
+        assert_eq!(a.world_columns,b.world_columns);assert_eq!(a.world_column_radii,b.world_column_radii);
+        assert_eq!(a.variation.words,warm+1);
+    }
+    let before=observed.constitution().clone();
+    let a=observed.communicate_recorded_coupled_world(&chart,receiver,RecordedDrive::FreeTermination,
+        holonics::hnn::word::variation::gain::StationResponseBudget {ratios:response_budget.ratios-1,..response_budget},
+        |_|panic!("a refused observer supplies no comparison callback")).unwrap();
+    let b=blind.receive_recorded_coupled_world_blind(&chart,receiver,RecordedDrive::FreeTermination).unwrap();
+    assert!(matches!(a.station_response,Err(holonics::hnn::HnnError::Unadmitted {reason:
+        "the coupled station matrices exceed their declared complete native and World extent"})));
+    assert!(a.comparison.unwrap().is_none()&&a.publication.unwrap().is_none());
+    assert_eq!(a.blind.carry,b.carry);assert_eq!(a.blind.recording,b.recording);assert_eq!(a.blind.boundary_carry,b.boundary_carry);
+    assert_eq!(a.blind.world_columns,b.world_columns);assert_eq!(a.blind.world_column_radii,b.world_column_radii);
+    assert_eq!(a.blind.variation.words,3);assert_eq!(a.blind.carry.ticks,4*ticks);
+    assert_eq!(observed.constitution(),&before);assert_eq!(observed.constitution(),blind.constitution());
+    assert_eq!(observed.resident().held_contact_variation().unwrap().columns(),blind.resident().held_contact_variation().unwrap().columns());
+    assert_eq!(observed.resident().held_contact_variation().unwrap().column_radii(),blind.resident().held_contact_variation().unwrap().column_radii());
+    assert!(a.blind.world_column_radii.iter().flatten().any(|e|!e.is_zero()));
+    let target=DrivenEntrance::found(&field,1,BoundaryIncidence::declared(vec![0,1]).unwrap()).unwrap()
+        .admit(&field,&[vec![1,0]]).unwrap().remove(0);
+    let later=observed.communicate_recorded_coupled_world(&chart,receiver,RecordedDrive::FreeTermination,response_budget,
+        |_|Some(ContactObservation {observed:target,compared:vec![true;receiver.aperture]})).unwrap();
+    assert!(later.station_response.is_ok());assert!(later.comparison.unwrap().is_some());
+    assert_eq!(later.blind.variation.words,4);assert_eq!(later.blind.carry.ticks,5*ticks);
+    assert!(observed.participating_world().unwrap().is_available());
+}
+
+
+/// The bound is declared from a complete independent blind reading of this SAME
+/// fixed three-Word workload. It admits native J/E/Xi and the actual operator;
+/// the independently sufficient observer allowance cannot replace that shared bound.
+#[test]
+fn coupled_station_shared_bits_refusal_releases_only_observer_and_acknowledges_one_passage() {
+    let (field,theta,packet,record)=fixture();let chart=packet.part(0..0).unwrap();let receiver=&field.receivers()[0];
+    let (mut priced,ticks,_)=seed(&field,theta.clone(),&chart,record.clone());
+    let (budget,response_budget)=coupled_station_allowance(&field,priced.constitution(),ticks);
+    let (world,_)=world_and_keys(&field,&chart,ticks);priced.bind_recorded_world(world,1).unwrap();
+    priced.begin_recorded_world_contact_translation_scope(budget).unwrap();
+    priced.declare_finite_contact_error_box(rat(1,65536),integer(1<<16)).unwrap();
+    let wave=MatchedWave::new(integer(2),field.step().clone(),(0..ticks).map(|t|rat(t as i64+1,7)).collect()).unwrap();
+    let mut shared_bits=0;
+    for passage in 0..3 {
+        let drive=if passage==0 {RecordedDrive::Supplied {wave:wave.clone(),from:0}} else {RecordedDrive::FreeTermination};
+        let read=priced.receive_recorded_coupled_world_blind(&chart,receiver,drive).unwrap();
+        shared_bits=shared_bits.max(read.variation.retained_bits.checked_add(read.variation.operator_cache_bits_peak).unwrap());
+    }
+    assert!(shared_bits<budget.bits);
+    for warm_words in [0,2] {
+        let (mut observed,_,_)=seed(&field,theta.clone(),&chart,record.clone());
+        let (mut blind,_,_)=seed(&field,theta.clone(),&chart,record.clone());
+        for medium in [&mut observed,&mut blind] {
+            let (world,_)=world_and_keys(&field,&chart,ticks);medium.bind_recorded_world(world,1).unwrap();
+            medium.begin_recorded_world_contact_translation_scope(VariationBudget {bits:shared_bits,..budget}).unwrap();
+            medium.declare_finite_contact_error_box(rat(1,65536),integer(1<<16)).unwrap();
+        }
+        for warm in 0..warm_words {
+            let drive=if warm==0 {RecordedDrive::Supplied {wave:wave.clone(),from:0}} else {RecordedDrive::FreeTermination};
+            let a=observed.receive_recorded_coupled_world_blind(&chart,receiver,drive.clone()).unwrap();
+            let b=blind.receive_recorded_coupled_world_blind(&chart,receiver,drive).unwrap();
+            assert_eq!(a.carry,b.carry);assert_eq!(a.world_columns,b.world_columns);assert_eq!(a.world_column_radii,b.world_column_radii);
+        }
+        let drive=if warm_words==0 {RecordedDrive::Supplied {wave:wave.clone(),from:0}} else {RecordedDrive::FreeTermination};
+        let material=observed.constitution().clone();
+        let a=observed.communicate_recorded_coupled_world(&chart,receiver,drive.clone(),response_budget,
+            |_|panic!("shared-bit observer refusal must not issue a comparison callback")).unwrap();
+        let b=blind.receive_recorded_coupled_world_blind(&chart,receiver,drive).unwrap();
+        let reason=match &a.station_response {Err(holonics::hnn::HnnError::Unadmitted {reason})=>*reason,
+            other=>panic!("expected optional shared-bit refusal, got {other:?}")};
+        assert_eq!(reason,"the coupled observer workspace exceeds the shared held exact-bit budget",
+            "this workload-derived boundary admits the opening and refuses only after actual optional work");
+        eprintln!("shared_bits warm_words={warm_words} bound={shared_bits} reason={reason} observer_attempts={} blind_attempts={}",
+            a.blind.variation.column_ticks,b.variation.column_ticks);
+        assert!(a.blind.variation.column_ticks>b.variation.column_ticks,
+            "the observer's actual attempted applications remain charged after its population is released");
+        assert!(a.comparison.unwrap().is_none()&&a.publication.unwrap().is_none());
+        assert_eq!(a.blind.carry,b.carry);assert_eq!(a.blind.recording,b.recording);assert_eq!(a.blind.boundary_carry,b.boundary_carry);
+        assert_eq!(a.blind.source_returns,b.source_returns);assert_eq!(a.blind.reads,b.reads);
+        assert_eq!(a.blind.world_columns,b.world_columns);assert_eq!(a.blind.world_column_radii,b.world_column_radii);
+        assert_eq!(observed.resident().held_contact_variation().unwrap().columns(),blind.resident().held_contact_variation().unwrap().columns());
+        assert_eq!(observed.resident().held_contact_variation().unwrap().column_radii(),blind.resident().held_contact_variation().unwrap().column_radii());
+        assert_eq!(observed.participating_world().unwrap().state(),blind.participating_world().unwrap().state());
+        assert!(observed.participating_world().unwrap().is_available());assert_eq!(observed.constitution(),&material);
+        assert_eq!(a.blind.carry.ticks,(warm_words+2)*ticks);
+        if warm_words==2 {assert!(a.blind.world_column_radii.iter().flatten().any(|e|!e.is_zero()));}
+    }
+}

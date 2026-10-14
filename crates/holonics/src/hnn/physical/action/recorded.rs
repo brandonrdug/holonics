@@ -10,7 +10,7 @@
 
 use super::*;
 mod coupled;
-pub use coupled::CoupledRecordedWorldReception;
+pub use coupled::{CoupledRecordedWorldReception, CoupledRecordedWorldCommunication, CoupledReceivingPublication};
 use crate::hnn::word::action::AppliedNativePortPreparation;
 use crate::hnn::word::{
     RecordedDrive, RecordedReceivingReturn, RecordingCarry, SourceBoundaryCarry,

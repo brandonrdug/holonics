@@ -1,0 +1,35 @@
+{
+  "original_INDEX_sha256": "537ea9b3cc1b9fa489380839d61fe41eac8deebcf1245271722bca26a4c82985",
+  "current_INDEX_sha256": "364afc21c972bf644d9050857fdb101005d3393ad4ad9c27d62987f14337a983",
+  "exact_changed_entries": [
+    {
+      "path": "README.md",
+      "reviewed": {
+        "path": "README.md",
+        "size": 4145,
+        "sha256": "d7579c816001d23b062e4658b13b45c9cc999c9408271890c22ede2614224a5a"
+      },
+      "status_followup": {
+        "path": "README.md",
+        "size": 4394,
+        "sha256": "36ae569ea18880032d5b8855a53e58d21fc7b3ef86c701a2a4e30deccc8a5f31"
+      }
+    },
+    {
+      "path": "REVIEW_SCOPE.json",
+      "reviewed": {
+        "path": "REVIEW_SCOPE.json",
+        "size": 1839,
+        "sha256": "d527907f495babf5266685125839d33c3c6557d1a0c1fb9cac182e1a9b353c3f"
+      },
+      "status_followup": {
+        "path": "REVIEW_SCOPE.json",
+        "size": 2241,
+        "sha256": "71bdfb32d1c6e6f77213da601e9a75809b79add60500e2b343d6e6bb8bfa4e8e"
+      }
+    }
+  ],
+  "source_and_all_other_49_payloads": "byte-equal reviewed metadata hashes, zero other entries changed",
+  "original_status": "corrected source/focused native/fresh Gate PASS; final independent terminal/package/Git association pending",
+  "reconstruction": "exact original README statement and REVIEW_SCOPE status; new independent_acceptance key removed; resulting original INDEX537 hash is the independently reviewed original. Original payloads reproduced in private custody without modifying the held public packet."
+}

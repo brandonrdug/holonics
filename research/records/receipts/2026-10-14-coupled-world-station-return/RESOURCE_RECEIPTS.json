@@ -1,0 +1,146 @@
+[
+  {
+    "version": "coupled-station-v1",
+    "threads": 2,
+    "deadline_ms": 180000,
+    "projection_upper_ns": 180000000000,
+    "projection_basis": "prior same native origin96 parameters3Word69694509584ns and freshGate80122848213ns; native-cohort4GiB-plus compiler peak supports6GiB reservation, affected three tests2threads fixed180s; no larger pressure/data/physics cap",
+    "wall_ns": 15113500973,
+    "measured_over_projected": [
+      15113500973,
+      180000000000
+    ],
+    "ceiling_bytes": 6442450944,
+    "cgroup_peak_bytes": 1462493184,
+    "children_maxrss_KiB": 1210656,
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+  },
+  {
+    "version": "coupled-station-v2",
+    "threads": 2,
+    "deadline_ms": 180000,
+    "projection_upper_ns": 180000000000,
+    "projection_basis": "prior same native origin96 parameters3Word69694509584ns and freshGate80122848213ns; native-cohort4GiB-plus compiler peak supports6GiB reservation, affected three tests2threads fixed180s; no larger pressure/data/physics cap",
+    "wall_ns": 27137849897,
+    "measured_over_projected": [
+      27137849897,
+      180000000000
+    ],
+    "ceiling_bytes": 6442450944,
+    "cgroup_peak_bytes": 2008891392,
+    "children_maxrss_KiB": 1854056,
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+  },
+  {
+    "version": "coupled-station-v3",
+    "threads": 2,
+    "deadline_ms": 180000,
+    "projection_upper_ns": 180000000000,
+    "projection_basis": "prior same native origin96 parameters3Word69694509584ns and freshGate80122848213ns; native-cohort4GiB-plus compiler peak supports6GiB reservation, affected three tests2threads fixed180s; no larger pressure/data/physics cap",
+    "wall_ns": 27212438512,
+    "measured_over_projected": [
+      27212438512,
+      180000000000
+    ],
+    "ceiling_bytes": 6442450944,
+    "cgroup_peak_bytes": 2235703296,
+    "children_maxrss_KiB": 1912368,
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+  },
+  {
+    "version": "coupled-station-v4",
+    "threads": 2,
+    "deadline_ms": 180000,
+    "projection_upper_ns": 180000000000,
+    "projection_basis": "prior same native origin96 parameters3Word69694509584ns and freshGate80122848213ns; native-cohort4GiB-plus compiler peak supports6GiB reservation, affected three tests2threads fixed180s; no larger pressure/data/physics cap",
+    "wall_ns": 12560981191,
+    "measured_over_projected": [
+      12560981191,
+      180000000000
+    ],
+    "ceiling_bytes": 6442450944,
+    "cgroup_peak_bytes": 1408864256,
+    "children_maxrss_KiB": 1161344,
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+  },
+  {
+    "version": "coupled-station-v5",
+    "threads": 2,
+    "deadline_ms": 180000,
+    "projection_upper_ns": 180000000000,
+    "projection_basis": "prior same native origin96 parameters3Word69694509584ns and freshGate80122848213ns; native-cohort4GiB-plus compiler peak supports6GiB reservation, affected three tests2threads fixed180s; no larger pressure/data/physics cap",
+    "wall_ns": 35035241224,
+    "measured_over_projected": [
+      35035241224,
+      180000000000
+    ],
+    "ceiling_bytes": 6442450944,
+    "cgroup_peak_bytes": 2256842752,
+    "children_maxrss_KiB": 1963036,
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+  },
+  {
+    "version": "coupled-station-v6",
+    "threads": 2,
+    "deadline_ms": 180000,
+    "projection_upper_ns": 180000000000,
+    "projection_basis": "prior same native origin96 parameters3Word69694509584ns and freshGate80122848213ns; native-cohort4GiB-plus compiler peak supports6GiB reservation, affected three tests2threads fixed180s; no larger pressure/data/physics cap",
+    "wall_ns": 41206919931,
+    "measured_over_projected": [
+      41206919931,
+      180000000000
+    ],
+    "ceiling_bytes": 6442450944,
+    "cgroup_peak_bytes": 2312839168,
+    "children_maxrss_KiB": 1969864,
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+  },
+  {
+    "version": "coupled-station-gate-v7",
+    "threads": 2,
+    "deadline_ms": 180000,
+    "projection_upper_ns": 180000000000,
+    "projection_basis": "same442 affected native41206919931ns plus prior freshGate80122848213ns and cfgtest compile; CPU2/6GiB measured stationpeak2312839168B, unchanged fixed180s",
+    "wall_ns": 150689313831,
+    "measured_over_projected": [
+      150689313831,
+      180000000000
+    ],
+    "ceiling_bytes": 6442450944,
+    "cgroup_peak_bytes": 3222265856,
+    "children_maxrss_KiB": 2994212,
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+  },
+  {
+    "version": "coupled-station-v8",
+    "threads": 2,
+    "deadline_ms": 180000,
+    "projection_upper_ns": 180000000000,
+    "projection_basis": "same-source-predecessor three affected tests41206919931ns/Gate150689313831ns peak3222265856B; one new fixed blind3Word calibration plus matched first/thirdWord controls at2threads; bounded correctness fixed180s and6GiB under previously measured compiler peak, no stack/cap raise",
+    "wall_ns": 37332931162,
+    "measured_over_projected": [
+      37332931162,
+      180000000000
+    ],
+    "ceiling_bytes": 6442450944,
+    "cgroup_peak_bytes": 2025771008,
+    "children_maxrss_KiB": 1859048,
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+  },
+  {
+    "version": "coupled-station-v9",
+    "threads": 2,
+    "deadline_ms": 180000,
+    "projection_upper_ns": 180000000000,
+    "projection_basis": "affected-v8 four-tests37332931162ns peak2025771008B + predecessor Gate101474043713ns peak3222265856B, upper180s/6GiB/2threads unchanged; ordinary independent-transpose49s retains prior source-specific receipt rather than overlap-summed rerun",
+    "wall_ns": 99780527268,
+    "measured_over_projected": [
+      99780527268,
+      180000000000
+    ],
+    "ceiling_bytes": 6442450944,
+    "cgroup_peak_bytes": 2880495616,
+    "children_maxrss_KiB": 2047656,
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+  }
+]

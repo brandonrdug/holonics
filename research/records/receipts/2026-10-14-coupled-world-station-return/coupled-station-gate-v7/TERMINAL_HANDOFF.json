@@ -1,0 +1,59 @@
+{
+  "status": "original native transpose1 and fresh required GatePASS on identical442; source review/seal pending",
+  "base": "45526fe6eece3f6026659cb76f626b8675356629",
+  "owned_paths": {
+    "crates/holonics/src/hnn/word/variation.rs": "e448f0bb60f1f885424fcae6dd1d0cd8d8a5d4476f74289378e1f083f8a3ce4b",
+    "crates/holonics/src/hnn/word/variation/gain.rs": "e78a78f619febc7545a317a9277e7fca7246f3978170a131e39c47540a3e3978",
+    "crates/holonics/src/hnn/word/variation/gain/section.rs": "57e00209c193030f749bc6f064576b91ba52d34b6565402df61aaef178373711",
+    "crates/holonics/src/hnn/word/variation/gain/cohort.rs": "4e02dd4cc3b3907db5dc3ea82583567fa464787ffbd57e7b937cffdbadcc1383",
+    "crates/holonics/src/hnn/word/variation/gain/coupled.rs": "89dd5bef4fd7350041e0a1a3ac6d93dcf9506244fe3b999a21f3d470f7b3a13d",
+    "crates/holonics/src/hnn/word/variation/coupled.rs": "3702834bc792eee345e68feea514b85e5c3c66987b4d5530d2f4e2f035e8a765",
+    "crates/holonics/src/hnn/word/variation/coupled/station.rs": "ea79bcdfd24fc1faf4beb05942fcbe5ed8f8d617a10f12f15ba16399bbc605df",
+    "crates/holonics/src/hnn/physical/action.rs": "79c69895a5cdf969bcb8d7cb930032fc7c5518d5fdbd14ea06cb8eeec8b21ad9",
+    "crates/holonics/src/hnn/physical/action/recorded.rs": "80f45c258124d01b2a76c834db776e5e6417e505ee36dd25994e86ff3e9a23b0",
+    "crates/holonics/src/hnn/physical/action/recorded/coupled.rs": "7700b05e494308668d91dc652df82ca1e169ba50df026ac9064952b659025cdf",
+    "crates/holonics/src/hnn/reference/interaction.rs": "0f470d895955127a7d84cdfec137e3b482494a0749cf22eeb7c836103d9c2998",
+    "crates/holonics/tests/recorded_world.rs": "8740141c691edd7d97c27b103045055a6344fad0c6ae2b21192479279fe06082"
+  },
+  "compiler_count": 442,
+  "files": {
+    "CONFIG.json": "d9cf2a1ae7026c53b2abfb34b9bc1f1ac649c4b38c3ad2d188defc175ceb28f6",
+    "RESULT.json": "49c8cb97fc799ba9dfcc0dcacc98142a2d9bf2e5e4d71c3c3369f767db541921",
+    "run.py": "e1eecd9e8d24e6735eb472c4738ce9787e9459d6a75d9e2541babf52ee66b3b5",
+    "check.log": "88d889a609363ce79c617e3966a39186ef7cab366498ade29efde93557dc3df0"
+  },
+  "resource": {
+    "wall_ns": 150689313831,
+    "peak_bytes": 3222265856,
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+  },
+  "stages": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "holonics",
+        "--lib",
+        "hnn::word::variation::recorded_lattice_tests::two_recorded_lattice_words_pair_total_and_carried_columns_with_independent_transposes",
+        "--",
+        "--exact",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "wall_ns": 49121170624,
+      "executed_control": true
+    },
+    {
+      "command": [
+        "bash",
+        "tools/gate.sh"
+      ],
+      "exit": 0,
+      "wall_ns": 101474043713,
+      "executed_control": true
+    }
+  ],
+  "same_source_as_v6": true,
+  "excluded": "adaptive precision/alpha/live CUDA/other active source absent; no coupled CKD metric/deposition, station GPU/cost/useful/cold/intake/whole-library/current-union acceptance"
+}

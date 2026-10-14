@@ -674,6 +674,13 @@ impl Resident {
             held.rebound_receiving(&self.field,&self.current,&material,&point.configuration)
             }
         ).transpose()?;
+        if let Some(old)=self.held_contact_variation.as_ref().filter(|held|held.world_columns().is_some()) {
+            let world=self.participating_world.as_ref().ok_or(HnnError::Unadmitted {
+                reason:"a coupled receiving translation retains its actual acknowledged World"})?;
+            old.admit_coupled_world(world)?;
+            variation.as_ref().ok_or(HnnError::Unadmitted {
+                reason:"a receiving translation cannot discard the coupled future"})?.admit_coupled_world(world)?;
+        }
         let reading = variation.as_ref().map(|held| held.reading().clone());
         self.publish_reception_with_variation_kind(Some(material),point,None,None,chart,variation,true,false,)?;
         Ok(reading)
