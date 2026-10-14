@@ -1,0 +1,17 @@
+{
+  "base": "5d31bf2100eb6810e8d0345f6ffb7f8cd30885d9",
+  "association": "complete Git archive of accepted base plus exact6 bounded owner overrides; all other committed file bytes unchanged",
+  "changed": {
+    "crates/holonics/src/hnn/constitution.rs": "69f4a4b5ad364d0e9088dd8206b5fd16fb62bbe966a04a9a7286000ced128d65",
+    "crates/holonics/src/hnn/constitution/coarsening.rs": "c9520ed141a1eeddf87056b151c0ad2903b5bc6a1921451cd8778c9d100658a8",
+    "crates/holonics/src/hnn/port.rs": "ff5ce046f380fbbd0220054db1315a0526d15b308a5d5835ef9aca0ab890daea",
+    "crates/holonics/src/hnn/reference.rs": "e7e9fe8b9affdecbcef24326ad3d188103fa7586e99bc1970009199b5a3ebe9d",
+    "crates/holonics/src/receiver/reception/comparison.rs": "f76522e2dc4a11a262e9224a622ea0fc633726a9fa99163ec8ec4c2bffd3b597",
+    "crates/holonics/tests/priced_receiving_precision.rs": "60ce2c8710b7b790188cbe03a4e8d7c5a5a90a9059c49eb1217e8dd346b3d9c5"
+  },
+  "unchanged_base_files": 13456,
+  "manifest_count": 400,
+  "manifest_unchanged": true,
+  "excluded_live": "uncommitted World/station/cohort/probe/shared Reference changes; exact frozen source must be used for any later allowlisted integration",
+  "historical": "v3/v4 unchanged on old443 base; new predicate receipt owns only v5 correction extent"
+}

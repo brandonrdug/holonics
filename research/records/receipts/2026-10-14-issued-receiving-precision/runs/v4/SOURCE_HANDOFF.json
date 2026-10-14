@@ -1,0 +1,27 @@
+{
+  "base": "443750b2c189f2845faeea3d3f52fb3a278a8b9e",
+  "source_count": 382,
+  "owned_paths": {
+    "crates/holonics/src/hnn/constitution.rs": "69f4a4b5ad364d0e9088dd8206b5fd16fb62bbe966a04a9a7286000ced128d65",
+    "crates/holonics/src/hnn/constitution/coarsening.rs": "7748dc864578942c5530187211c3ecbbbcf02efbadb8f733b050513228d1a1bc",
+    "crates/holonics/tests/priced_receiving_precision.rs": "3ff434b782b0d1d593325a5af944441dc02aa8d6c3543aa2f20043e0a797016e"
+  },
+  "CONFIG_sha256": "5d9eb58a46c3ca8b7ceba684c1ec0524282ffbcae54cb1aafa34d7449312e876",
+  "runner_sha256": "e97de2acbc68be8c7896274508167ce9fdd1c6bb01ba726ced1163ea51533f8b",
+  "status": "fresh immutable source;unrun",
+  "source_association": "all prior371 files exactly unchanged vs v3; only exact committed notebook Rust Cargo examples/doctest owners added",
+  "added_source": [
+    "research/notebook/hnn_design/exterior.rs",
+    "research/notebook/hnn_design/hnn_chase.rs",
+    "research/notebook/hnn_design/hnn_continuing_behavior.rs",
+    "research/notebook/hnn_design/hnn_executed_loop.rs",
+    "research/notebook/hnn_design/hnn_exposure.rs",
+    "research/notebook/hnn_design/hnn_keys_loop.rs",
+    "research/notebook/hnn_design/hnn_physical_receive.rs",
+    "research/notebook/hnn_design/hnn_prediction.rs",
+    "research/notebook/hnn_design/hnn_repair_loop.rs",
+    "research/notebook/hnn_design/hnn_text_repair.rs",
+    "research/notebook/hnn_design/hnn_transport_loop.rs"
+  ],
+  "scope": "Corrected complete requiredGate only;4affected controls remain source-identical v3 terminalPASS; v3 missing external notebook packaging failure preserved"
+}

@@ -1,0 +1,43 @@
+{
+  "canonical_parent": "5123504731e674ac0f7b08be16546eaf850ad177",
+  "original_base": "5d31bf2100eb6810e8d0345f6ffb7f8cd30885d9",
+  "original_source400_sha256": "f1a8ec9b69b21be5ab6fc676f8a20ffb572dd2e5eaf864ecf99c91785ec6d221",
+  "original_six_frozen_hashes": {
+    "crates/holonics/src/hnn/constitution.rs": "69f4a4b5ad364d0e9088dd8206b5fd16fb62bbe966a04a9a7286000ced128d65",
+    "crates/holonics/src/hnn/constitution/coarsening.rs": "c9520ed141a1eeddf87056b151c0ad2903b5bc6a1921451cd8778c9d100658a8",
+    "crates/holonics/tests/priced_receiving_precision.rs": "60ce2c8710b7b790188cbe03a4e8d7c5a5a90a9059c49eb1217e8dd346b3d9c5",
+    "crates/holonics/src/receiver/reception/comparison.rs": "f76522e2dc4a11a262e9224a622ea0fc633726a9fa99163ec8ec4c2bffd3b597",
+    "crates/holonics/src/hnn/port.rs": "ff5ce046f380fbbd0220054db1315a0526d15b308a5d5835ef9aca0ab890daea",
+    "crates/holonics/src/hnn/reference.rs": "e7e9fe8b9affdecbcef24326ad3d188103fa7586e99bc1970009199b5a3ebe9d"
+  },
+  "canonical_six_hashes": {
+    "crates/holonics/src/hnn/constitution.rs": "69f4a4b5ad364d0e9088dd8206b5fd16fb62bbe966a04a9a7286000ced128d65",
+    "crates/holonics/src/hnn/constitution/coarsening.rs": "c9520ed141a1eeddf87056b151c0ad2903b5bc6a1921451cd8778c9d100658a8",
+    "crates/holonics/tests/priced_receiving_precision.rs": "60ce2c8710b7b790188cbe03a4e8d7c5a5a90a9059c49eb1217e8dd346b3d9c5",
+    "crates/holonics/src/receiver/reception/comparison.rs": "f76522e2dc4a11a262e9224a622ea0fc633726a9fa99163ec8ec4c2bffd3b597",
+    "crates/holonics/src/hnn/port.rs": "ff5ce046f380fbbd0220054db1315a0526d15b308a5d5835ef9aca0ab890daea",
+    "crates/holonics/src/hnn/reference.rs": "6a29babf3ffb51c60bece9582ba7f29a6e6aafc7558916415f83e120beec591e"
+  },
+  "original44artifact_INDEX_sha256": "bfcc81c038e35f7f5c64fef14de11ac875b95fbcf03fb1ebfc83aa39539021e6",
+  "original_patch_sha256": "1ceb985e19d00279e2131f26886b97f813d0cbfad8bb4a75a62324b8b3191d13",
+  "shared_Reference_join": "One immutable ComparisonCore guard insertion commutes with accepted section-return Reference; exact inverse recovers parent source, independent three-way merge agrees. Existing section fields/module/complete-return guards retained. Live mapper/generation/precision-candidate bytes never copied or overwritten.",
+  "validation": "V5 actual5controls PASS but aggregate TIMEOUT124/partialdocs ungraded; identical400source V6 Gate-only same180sCPU2/8GiB workspace/lints/all77PASS; no native replay or limit raise",
+  "V5_wall_ns": 179233430631,
+  "V5_peak_bytes": 3963641856,
+  "V6_wall_ns": 85195250462,
+  "V6_peak_bytes": 3058700288,
+  "independent_review": "FINAL ACCEPTED bounded read-only issued scan; reviewer no jobs/edits",
+  "provenance_guard": "immutable exact producing Faces/rawlogits/treeoffset/fibre, actual material/fullrequest/phases/targets/branch/stations, original-frame target ratio and full forward/covector before successor; read-only witness payload mints no authority",
+  "discriminators": "same-observed-cell raw-fibre crossing with authentic unchanged Deposit/covector and target/phase/branch/station swaps refuse; actual Resident/public source/staged handles and original deposit remain usable",
+  "remaining_actual_action_gate": "Every nonzero extra-map endpoint NeedsActualCandidateCertificate; SAME actual candidate certificate and map-specific codec/carry law still required",
+  "exclusions": [
+    "adaptive precision/publication",
+    "storage savings",
+    "World/ST/CKD/GPU",
+    "whole-library/current union",
+    "default/performance/useful"
+  ],
+  "working_source_docs_written": false,
+  "new_validation_runs": false,
+  "push_or_cleanup": false
+}

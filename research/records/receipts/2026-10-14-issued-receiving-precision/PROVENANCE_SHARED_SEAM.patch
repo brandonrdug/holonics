@@ -1,0 +1,87 @@
+--- a/crates/holonics/src/receiver/reception/comparison.rs
++++ b/crates/holonics/src/receiver/reception/comparison.rs
+@@ -181,6 +181,12 @@
+ impl<P, C, K, D> Eq for IssuanceWitness<P, C, K, D> {}
+ 
+ impl<P, C, K, D> IssuanceWitness<P, C, K, D> {
++    /// The immutable producing payload, for crate-owned consuming consistency checks.
++    /// Reading it constructs no issuance, return or publication authority.
++    pub(crate) fn payload(&self) -> &D {
++        &self.issued.payload
++    }
++
+     /// Whether this witnesses `issuance`.
+     pub fn witnesses(&self, issuance: &Issuance<P, C, K, D>) -> bool {
+         Arc::ptr_eq(&self.issued, &issuance.issued)
+--- a/crates/holonics/src/hnn/port.rs
++++ b/crates/holonics/src/hnn/port.rs
+@@ -1080,6 +1080,11 @@
+     /// The pending handle whose loan's comparison composed it, when one did.
+     pub fn requested_for(&self) -> Option<PendingId> {
+         self.producer.request.as_ref().map(|request| request.pending)
++    }
++
++    /// Exact equality with the issued full request, including target encoding and chart.
++    pub(crate) fn matches_request(&self, request: &ReturnRequest) -> bool {
++        self.producer.request.as_ref() == Some(request)
+     }
+ 
+     /// The deposit composed under `comparison` (its witness), checked where it is published.
+--- a/crates/holonics/src/hnn/reference.rs
++++ b/crates/holonics/src/hnn/reference.rs
+@@ -944,6 +944,43 @@
+     /// The loan's request when a backend's comparison prepared it (`ReturnCapability::prepare`):
+     /// only its deposits are staged, under its exact handle.
+     pub(crate) request: Option<crate::hnn::port::ReturnRequest>,
++}
++
++impl ComparisonCore {
++    /// Bind a read-only receiving precision price to the immutable actual comparison.
++    /// Its Faces include the tree contribution; a bare receiving-map product is not
++    /// a substitute for this exact producing face. The original request determines
++    /// classes, target phases and branch through the same owner that issued the ratio.
++    pub(crate) fn admit_receiving_precision_return(
++        &self, returned: &CompareReturn,
++    ) -> Result<(), HnnError> {
++        let refuse = || HnnError::Unadmitted {
++            reason: "a precision price consumes its immutable issued faces, stations, full request and phases",
++        };
++        let request = self.request.as_ref().ok_or_else(refuse)?;
++        if !returned.deposit.matches_request(request)
++            || !returned.deposit.produced_on(self.material.as_ref())
++            || returned.phases.as_slice() != std::slice::from_ref(self.ratio.phases())
++            || returned.forward.faces() != &self.faces
++        {
++            return Err(refuse());
++        }
++        let crate::hnn::port::ReturnTarget::Encoded(target) = &request.target else {
++            return Err(refuse());
++        };
++        self.field.admit(target)?;
++        if target.classes_read().collect::<Vec<_>>() != self.targets {
++            return Err(refuse());
++        }
++        let phases = target_phases(
++            &self.field, self.ratio.anchor(), self.ratio.phases().ring(), target,
++        )?;
++        let expected = HolonRatio::compare(self.faces.clone(), &self.targets, &phases)?;
++        if returned.forward != expected || expected.covector()? != self.covector {
++            return Err(refuse());
++        }
++        Ok(())
++    }
+ }
+ 
+ impl Comparison {
+--- a/crates/holonics/src/hnn/constitution/coarsening.rs
++++ b/crates/holonics/src/hnn/constitution/coarsening.rs
+@@ -232,6 +232,9 @@
+             }) || deposit.contact_candidate_scope().is_some() || !deposit.joint_uncertainties().is_empty() {
+             return refuse("this receiving-only precision scan keeps actual issuer/request/producer and excludes recorded conditional or uncertain contact scopes");
+         }
++        // Public CompareReturn fields are readings, not substitutes for the
++        // immutable issued raw face and full target/frame/request used to price it.
++        witness.payload().admit_receiving_precision_return(comparison)?;
+         let locus=Locus::ReceivingMap(family.ring);
+         let law=self.receiving_law(family.ring).ok_or(HnnError::MissingReceivingMap {ring:family.ring})?;
+         let linear=deposit.linear().iter().filter(|s|s.locus==LinearLocus::Receiving(family.ring)).collect::<Vec<_>>();

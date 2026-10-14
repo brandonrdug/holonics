@@ -181,6 +181,12 @@ impl<P, C, K, D> PartialEq for IssuanceWitness<P, C, K, D> {
 impl<P, C, K, D> Eq for IssuanceWitness<P, C, K, D> {}
 
 impl<P, C, K, D> IssuanceWitness<P, C, K, D> {
+    /// The immutable producing payload, for crate-owned consuming consistency checks.
+    /// Reading it constructs no issuance, return or publication authority.
+    pub(crate) fn payload(&self) -> &D {
+        &self.issued.payload
+    }
+
     /// Whether this witnesses `issuance`.
     pub fn witnesses(&self, issuance: &Issuance<P, C, K, D>) -> bool {
         Arc::ptr_eq(&self.issued, &issuance.issued)

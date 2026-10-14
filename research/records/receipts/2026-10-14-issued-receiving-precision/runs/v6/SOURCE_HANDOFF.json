@@ -1,0 +1,17 @@
+{
+  "base": "5d31bf2100eb6810e8d0345f6ffb7f8cd30885d9",
+  "source_count": 400,
+  "association": "EXACT same source400/6ownerbytes as v5; only command workload partition changes",
+  "owned": {
+    "crates/holonics/src/hnn/constitution.rs": "69f4a4b5ad364d0e9088dd8206b5fd16fb62bbe966a04a9a7286000ced128d65",
+    "crates/holonics/src/hnn/constitution/coarsening.rs": "c9520ed141a1eeddf87056b151c0ad2903b5bc6a1921451cd8778c9d100658a8",
+    "crates/holonics/tests/priced_receiving_precision.rs": "60ce2c8710b7b790188cbe03a4e8d7c5a5a90a9059c49eb1217e8dd346b3d9c5",
+    "crates/holonics/src/receiver/reception/comparison.rs": "f76522e2dc4a11a262e9224a622ea0fc633726a9fa99163ec8ec4c2bffd3b597",
+    "crates/holonics/src/hnn/port.rs": "ff5ce046f380fbbd0220054db1315a0526d15b308a5d5835ef9aca0ab890daea",
+    "crates/holonics/src/hnn/reference.rs": "e7e9fe8b9affdecbcef24326ad3d188103fa7586e99bc1970009199b5a3ebe9d"
+  },
+  "CONFIG_sha256": "61dbf580c1c7393bdfa86c38da74294ef21205a54d7559db3c1251fc0c67b32a",
+  "runner_sha256": "e97de2acbc68be8c7896274508167ce9fdd1c6bb01ba726ced1163ea51533f8b",
+  "status": "fresh Gate-only immutable partition;unrun",
+  "retained_v5": "exit124/overallINCOMPLETE; five actual native controls PASS; partial doctests ungraded"
+}

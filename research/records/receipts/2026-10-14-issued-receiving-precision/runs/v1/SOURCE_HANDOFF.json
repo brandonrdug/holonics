@@ -1,0 +1,13 @@
+{
+  "base": "443750b2c189f2845faeea3d3f52fb3a278a8b9e",
+  "source_count": 370,
+  "owned_paths": {
+    "crates/holonics/src/hnn/constitution.rs": "69f4a4b5ad364d0e9088dd8206b5fd16fb62bbe966a04a9a7286000ced128d65",
+    "crates/holonics/src/hnn/constitution/coarsening.rs": "709661cc83fc2ecde549a482800e0d481f4dcf7b6de0a5c69be3a4ae9911ad31",
+    "crates/holonics/tests/priced_receiving_precision.rs": "aff3fc6865ed03bf597496f9fb5fd182a51e64d7bf629c1ca78d4489b604a13b"
+  },
+  "CONFIG_sha256": "95a2aea180b88e12684e8b3f8d705766c6945a1feadad0bfe88e8f97db892c2d",
+  "runner_sha256": "23a02316951c77a3b168dff5b464c3732f982052af8ce9a6ddde356099cab7bb",
+  "scope": "Read-only actual bound receiving comparison/native successor fixed-cell price and explicit actual candidate certificate blocker; no new publication/policy/World/recorded/GPU/useful grade",
+  "status": "fresh immutable source; unrun; exact3owned paths, module-only shared seam"
+}

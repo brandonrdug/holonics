@@ -235,6 +235,14 @@ keeps passive same-slot/cold scope, historical rank/compiler refusals and active
 seams separate. Correlated same-Word generation/joint release certificate/jointcommit and
 located decoder spans remain their actual missing consumers; scalar release guards stay intact.
 
+The read-only receiving-precision price now consumes immutable issued producing faces and
+full request/phases/ratio before its complete native successor. Original400/six-owner V5
+five native controls and identical Gate-only V6 all77 acceptance retain the aggregate V5
+timeout and ungraded partial docs. The [source association](../../research/records/receipts/2026-10-14-issued-receiving-precision-integration/README.md)
+preserves actual-section guards. Every nonzero endpoint still requires its SAME actual
+candidate certificate and map-specific codec/carry owner; neither a lower price nor old
+positive pairing grants adaptive publication or changes the Gram lattice.
+
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,
 release and persistence progress. They are coordination points, with no completion-time promise.

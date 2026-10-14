@@ -538,6 +538,8 @@
 //! | `HNN/LatticeDeposit.lattice_deposit_descends` | [`Constitution::deposited`] with `hnn::retention::collapse` |
 //! | `HNN/Ring.gain_backtrack_midpoint` | [`GainBacktrack`], [`DepositReading::backtracks`] |
 
+pub mod coarsening;
+
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 

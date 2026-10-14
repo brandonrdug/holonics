@@ -1,0 +1,182 @@
+{
+  "algorithm": "SHA256",
+  "base": "5d31bf2100eb6810e8d0345f6ffb7f8cd30885d9",
+  "files": {
+    "CORRECTION_SCOPE.md": {
+      "bytes": 2185,
+      "sha256": "2196b7e0298a0b70823144b9c6a9756517126392bab733f1f2f0c52adcbce584"
+    },
+    "OWNED_SOURCE.patch": {
+      "bytes": 49492,
+      "sha256": "1ceb985e19d00279e2131f26886b97f813d0cbfad8bb4a75a62324b8b3191d13"
+    },
+    "PROVENANCE_CORRECTION_PROPOSAL.md": {
+      "bytes": 2406,
+      "sha256": "2e8f187a93dde638e613667e79051b74b104ba0aec643eef7fe707e8a4492025"
+    },
+    "PROVENANCE_OWNER_SCOPE.md": {
+      "bytes": 3196,
+      "sha256": "3723b33544c3c036e27d011e48707cb8de5aba36acb8e8dafc1518f807bf8288"
+    },
+    "PROVENANCE_SHARED_SEAM.patch": {
+      "bytes": 4333,
+      "sha256": "f89cd624b09cd5a2f18bf855d5745cabc65717bf3a0e84efca44f30b3576e24e"
+    },
+    "README.md": {
+      "bytes": 2644,
+      "sha256": "78c8cd3099f3d088376ba4a8b207f8d57bd96d8523da553c745f10f8a5bc8e4c"
+    },
+    "RECONCILED_VALIDATION.json": {
+      "bytes": 2741,
+      "sha256": "55606dd54e5fef1075ef1f7a36720d383aad47b8f6842d6aa43a12ae140b76ec"
+    },
+    "SOURCE_MATCH.json": {
+      "bytes": 1277,
+      "sha256": "fc9c6cc55400d97f929f160230d52bf893c16993ba933d6d65f6dcb22e7f0948"
+    },
+    "VERIFIED_SOURCE.json": {
+      "bytes": 48511,
+      "sha256": "f1a8ec9b69b21be5ab6fc676f8a20ffb572dd2e5eaf864ecf99c91785ec6d221"
+    },
+    "runs/v1/CONFIG.json": {
+      "bytes": 45490,
+      "sha256": "95a2aea180b88e12684e8b3f8d705766c6945a1feadad0bfe88e8f97db892c2d"
+    },
+    "runs/v1/PREPARATION_REFUSAL.json": {
+      "bytes": 230,
+      "sha256": "cdb0afdc319ee76131d1a4ae0ad0eb8e5a21e6ba936c193f1b9fcbb59d99b424"
+    },
+    "runs/v1/SOURCE_HANDOFF.json": {
+      "bytes": 935,
+      "sha256": "1b425796ff95a52dcdb85a8461ca5c424b7efe359af08a16f1ab2a17264b07fc"
+    },
+    "runs/v1/run.py": {
+      "bytes": 2553,
+      "sha256": "23a02316951c77a3b168dff5b464c3732f982052af8ce9a6ddde356099cab7bb"
+    },
+    "runs/v2/CONFIG.json": {
+      "bytes": 45635,
+      "sha256": "18d516cdc341bc0e98f7412de0c3cf3206d275bd654002e80735d4a400e15786"
+    },
+    "runs/v2/RESULT.json": {
+      "bytes": 2675,
+      "sha256": "099622b9937409ab66f71d8d4967e29dae49152f92f48c7510e1c4deae6ab7e2"
+    },
+    "runs/v2/SOURCE_HANDOFF.json": {
+      "bytes": 1142,
+      "sha256": "a3fa6545d9bb06d446cf47608d27ba977d6ccb336b58d41d299f37792b32ac75"
+    },
+    "runs/v2/check.log": {
+      "bytes": 12852,
+      "sha256": "36e27f1d513dd0105d46ca6474ffa118bd10004bf1b71a3a144f9316ebbbf6e9"
+    },
+    "runs/v2/run.py": {
+      "bytes": 2553,
+      "sha256": "23a02316951c77a3b168dff5b464c3732f982052af8ce9a6ddde356099cab7bb"
+    },
+    "runs/v3/CONFIG.json": {
+      "bytes": 45778,
+      "sha256": "f537a9850677facfe89078c77197776fd2212726a49b9156e5634cf0b6c3e5aa"
+    },
+    "runs/v3/RESULT.json": {
+      "bytes": 2946,
+      "sha256": "8f2836d4fc2130053021e1e60558766083b8757b81bb4392a7626b578c723b77"
+    },
+    "runs/v3/SOURCE_HANDOFF.json": {
+      "bytes": 1091,
+      "sha256": "251360f4f3daf0fe307ce26d36897b270f42e4b59dc9f9aa7296ac8fc7825e89"
+    },
+    "runs/v3/check.log": {
+      "bytes": 1546114,
+      "sha256": "ad7af43fffafa0fd3208dc0d91a9e0881493f289a46c88627ff9a46fb2ee5014"
+    },
+    "runs/v3/run.py": {
+      "bytes": 2804,
+      "sha256": "60327f109b682b907af69e63d50d3e2bcc47cb9b52da00b209576fa1ec91b596"
+    },
+    "runs/v4/CONFIG.json": {
+      "bytes": 46279,
+      "sha256": "5d9eb58a46c3ca8b7ceba684c1ec0524282ffbcae54cb1aafa34d7449312e876"
+    },
+    "runs/v4/RESULT.json": {
+      "bytes": 1561,
+      "sha256": "dacaadc318ed8cbe160a4499159850b78a8a1281c55bf5d62d9816b0ffa73b7b"
+    },
+    "runs/v4/SOURCE_HANDOFF.json": {
+      "bytes": 1627,
+      "sha256": "0295e7d1b269c4c2049f344f559fafe4df75afec10eae9b399c3442e8ed2e5f4"
+    },
+    "runs/v4/check.log": {
+      "bytes": 1554873,
+      "sha256": "350aaf527c71159878663edaed6cb7d39634a5ceb9ee903fdfd07f0b30b571bb"
+    },
+    "runs/v4/run.py": {
+      "bytes": 2826,
+      "sha256": "e97de2acbc68be8c7896274508167ce9fdd1c6bb01ba726ced1163ea51533f8b"
+    },
+    "runs/v5/CONFIG.json": {
+      "bytes": 49522,
+      "sha256": "f780d6a196d9a5df2803ecb55058382eab52bee08ff38418a1595c4418f0d36d"
+    },
+    "runs/v5/RESULT.json": {
+      "bytes": 2942,
+      "sha256": "1fba98c1e267a18179f7c5c6206624a14c505c7e0785fb2a545474c9b58c74d4"
+    },
+    "runs/v5/SOURCE_HANDOFF.json": {
+      "bytes": 1494,
+      "sha256": "79ae750caf5ee808f623fa6046ccf2d97f9700fa8d4647b52733a2c17c8bc5c3"
+    },
+    "runs/v5/check.log": {
+      "bytes": 1668894,
+      "sha256": "fc51e999f9022fed0fffe348dd03b7c0c2a5fd1edb425b15efc564816fc20f7e"
+    },
+    "runs/v5/run.py": {
+      "bytes": 2826,
+      "sha256": "e97de2acbc68be8c7896274508167ce9fdd1c6bb01ba726ced1163ea51533f8b"
+    },
+    "runs/v6/CONFIG.json": {
+      "bytes": 48755,
+      "sha256": "61dbf580c1c7393bdfa86c38da74294ef21205a54d7559db3c1251fc0c67b32a"
+    },
+    "runs/v6/RESULT.json": {
+      "bytes": 1656,
+      "sha256": "44633532d594a6fb3621ee264ed17dee10cdbace8f9a22a27b665a8b51d69763"
+    },
+    "runs/v6/SOURCE_HANDOFF.json": {
+      "bytes": 1250,
+      "sha256": "d52c15aa27d5921fd45ccf96ee0b63152146eb76db4a06708517b3378c755ebc"
+    },
+    "runs/v6/check.log": {
+      "bytes": 1654037,
+      "sha256": "f90a4976fc68c4cb40d1576fcaada3b712d37546447085bb92b720a00f10a509"
+    },
+    "runs/v6/run.py": {
+      "bytes": 2826,
+      "sha256": "e97de2acbc68be8c7896274508167ce9fdd1c6bb01ba726ced1163ea51533f8b"
+    },
+    "source-overrides/crates/holonics/src/hnn/constitution/coarsening.rs": {
+      "bytes": 26363,
+      "sha256": "c9520ed141a1eeddf87056b151c0ad2903b5bc6a1921451cd8778c9d100658a8"
+    },
+    "source-overrides/crates/holonics/src/hnn/constitution.rs": {
+      "bytes": 640704,
+      "sha256": "69f4a4b5ad364d0e9088dd8206b5fd16fb62bbe966a04a9a7286000ced128d65"
+    },
+    "source-overrides/crates/holonics/src/hnn/port.rs": {
+      "bytes": 136593,
+      "sha256": "ff5ce046f380fbbd0220054db1315a0526d15b308a5d5835ef9aca0ab890daea"
+    },
+    "source-overrides/crates/holonics/src/hnn/reference.rs": {
+      "bytes": 385130,
+      "sha256": "e7e9fe8b9affdecbcef24326ad3d188103fa7586e99bc1970009199b5a3ebe9d"
+    },
+    "source-overrides/crates/holonics/src/receiver/reception/comparison.rs": {
+      "bytes": 11266,
+      "sha256": "f76522e2dc4a11a262e9224a622ea0fc633726a9fa99163ec8ec4c2bffd3b597"
+    },
+    "source-overrides/crates/holonics/tests/priced_receiving_precision.rs": {
+      "bytes": 18398,
+      "sha256": "60ce2c8710b7b790188cbe03a4e8d7c5a5a90a9059c49eb1217e8dd346b3d9c5"
+    }
+  }
+}

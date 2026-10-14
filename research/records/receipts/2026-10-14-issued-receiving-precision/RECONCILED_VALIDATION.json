@@ -1,0 +1,72 @@
+{
+  "status": "actual corrected numerical five controls and requiredGate source-proven partition complete; independent source/evidence review requested",
+  "controls": {
+    "version": "v5",
+    "tests": [
+      "hnn::constitution::coarsening::tests::signed_fixed_cells_keep_exact_lattice_ties_and_nonzero_carry_without_release",
+      "hnn::constitution::coarsening::tests::exact_residual_price_can_exceed_the_raw_map_saving",
+      "actual_reached_precision_scan_retains_carry_and_exposes_neighbor_certificate_gate",
+      "precision_scan_refusals_leave_actual_source_handles_and_material_unchanged",
+      "issued_precision_prices_refuse_raw_fibre_target_phase_branch_and_station_substitutions"
+    ],
+    "test_count": 5,
+    "native_stages": [
+      {
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "holonics",
+          "--lib",
+          "coarsening::tests",
+          "--",
+          "--nocapture"
+        ],
+        "exit": 0,
+        "wall_ns": 56861293602,
+        "executed_control": true
+      },
+      {
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "holonics",
+          "--test",
+          "priced_receiving_precision",
+          "--",
+          "--nocapture"
+        ],
+        "exit": 0,
+        "wall_ns": 33221247438,
+        "executed_control": true
+      }
+    ],
+    "overall_status": "INCOMPLETE exit124, retained; partial docs ungraded",
+    "wall_ns": 179233430631,
+    "peak_bytes": 3963641856,
+    "log_sha256": "fc51e999f9022fed0fffe348dd03b7c0c2a5fd1edb425b15efc564816fc20f7e"
+  },
+  "gate": {
+    "version": "v6",
+    "exit": 0,
+    "same_source": true,
+    "scope": "workspace/alltargets, required lints, all77 doctests; native controls not repeated",
+    "wall_ns": 85195250462,
+    "peak_bytes": 3058700288,
+    "log_sha256": "f90a4976fc68c4cb40d1576fcaada3b712d37546447085bb92b720a00f10a509"
+  },
+  "projection_error": "v5 native stages consumed90082541040ns before Gate; v6 removes those elapsed units in a changed Gate-only workload with identical source, unchanged180s/2CPU/8GiB limits",
+  "memory_events": {
+    "v5": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+    "v6": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+  },
+  "claim": "issued rawFaces/fullrequest/targetphases/branch/stations bound before successor; actual readonly receiving precision measurement; nonzero candidate certificate absent",
+  "exclusions": [
+    "adaptive learned precision/default adoption",
+    "new precision publication or release",
+    "performance/useful-output/indefinite capacity",
+    "World/ST/CKD/GPU authority",
+    "whole-live-tree/full-library acceptance"
+  ]
+}

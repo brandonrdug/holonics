@@ -946,6 +946,43 @@ pub(crate) struct ComparisonCore {
     pub(crate) request: Option<crate::hnn::port::ReturnRequest>,
 }
 
+impl ComparisonCore {
+    /// Bind a read-only receiving precision price to the immutable actual comparison.
+    /// Its Faces include the tree contribution; a bare receiving-map product is not
+    /// a substitute for this exact producing face. The original request determines
+    /// classes, target phases and branch through the same owner that issued the ratio.
+    pub(crate) fn admit_receiving_precision_return(
+        &self, returned: &CompareReturn,
+    ) -> Result<(), HnnError> {
+        let refuse = || HnnError::Unadmitted {
+            reason: "a precision price consumes its immutable issued faces, stations, full request and phases",
+        };
+        let request = self.request.as_ref().ok_or_else(refuse)?;
+        if !returned.deposit.matches_request(request)
+            || !returned.deposit.produced_on(self.material.as_ref())
+            || returned.phases.as_slice() != std::slice::from_ref(self.ratio.phases())
+            || returned.forward.faces() != &self.faces
+        {
+            return Err(refuse());
+        }
+        let crate::hnn::port::ReturnTarget::Encoded(target) = &request.target else {
+            return Err(refuse());
+        };
+        self.field.admit(target)?;
+        if target.classes_read().collect::<Vec<_>>() != self.targets {
+            return Err(refuse());
+        }
+        let phases = target_phases(
+            &self.field, self.ratio.anchor(), self.ratio.phases().ring(), target,
+        )?;
+        let expected = HolonRatio::compare(self.faces.clone(), &self.targets, &phases)?;
+        if returned.forward != expected || expected.covector()? != self.covector {
+            return Err(refuse());
+        }
+        Ok(())
+    }
+}
+
 impl Comparison {
     /// The compared targets.
     pub fn targets(&self) -> &[usize] {

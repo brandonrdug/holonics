@@ -1082,6 +1082,11 @@ impl Deposit {
         self.producer.request.as_ref().map(|request| request.pending)
     }
 
+    /// Exact equality with the issued full request, including target encoding and chart.
+    pub(crate) fn matches_request(&self, request: &ReturnRequest) -> bool {
+        self.producer.request.as_ref() == Some(request)
+    }
+
     /// The deposit composed under `comparison` (its witness), checked where it is published.
     pub(crate) fn compared_under(mut self, comparison: crate::hnn::reference::ComparisonWitness) -> Self {
         self.producer.comparison = Some(comparison);

@@ -1,0 +1,6 @@
+{
+  "native_started": false,
+  "classification": "preparation-only missing required compile fixture discovered before launch",
+  "missing": "research/records/receipts/source-observer-20261007/affine-witness.tsv",
+  "next": "v2"
+}

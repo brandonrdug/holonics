@@ -17,6 +17,16 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October13 Pacific issued receiving precision price.** Immutable ComparisonCore now binds
+actual producing Faces/rawlogits/treeoffset/fibre, full request/material/phases/targets/branch/
+stations and full ratio/covector before native successor. Original400 source/six overrides and
+44artifacts retain V5actual5controlPASS/aggregateTIMEOUT124 and identical V6 Gate-only77PASS,
+without limit raise or native replay. Section-return Reference is preserved by an exact guard
+insertion. Nonzero neighbor remains NeedsActualCandidateCertificate; no adaptive publication,
+savings/World/ST/CKD/GPU/default/performance/useful/whole-library/current-union grade.
+See [the record](research/records/2026-10-14_THE_RECEIVING_PRECISION_PRICE_CONSUMES_ITS_IMMUTABLE_ISSUED_FACE.md).
+
+
 **October 13 Pacific actual returned section.** The deciding Pending now admits a complete
 native driven target, acknowledges only actual prefix ingress, resumes the same suffix across
 real carryout/aeon close and compares only the completed return at original target phases.

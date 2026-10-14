@@ -1,0 +1,14 @@
+{
+  "base": "443750b2c189f2845faeea3d3f52fb3a278a8b9e",
+  "source_count": 371,
+  "owned_paths": {
+    "crates/holonics/src/hnn/constitution.rs": "69f4a4b5ad364d0e9088dd8206b5fd16fb62bbe966a04a9a7286000ced128d65",
+    "crates/holonics/src/hnn/constitution/coarsening.rs": "7748dc864578942c5530187211c3ecbbbcf02efbadb8f733b050513228d1a1bc",
+    "crates/holonics/tests/priced_receiving_precision.rs": "3ff434b782b0d1d593325a5af944441dc02aa8d6c3543aa2f20043e0a797016e"
+  },
+  "CONFIG_sha256": "f537a9850677facfe89078c77197776fd2212726a49b9156e5634cf0b6c3e5aa",
+  "runner_sha256": "60327f109b682b907af69e63d50d3e2bcc47cb9b52da00b209576fa1ec91b596",
+  "status": "fresh immutable source; unrun",
+  "delta": "only own coarsening.rs accounting and integration test workload/accounting/foreign-material/series controls vs v2; constitution module unchanged",
+  "scope": "Accounting-corrected actual bound receiving precision read-only scan:4affected controls plus workspace/alltargets/guard-lints/77doctests; source-only old-GPU baseline, no native precision publication or latestWorld/cohort grade"
+}

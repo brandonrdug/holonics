@@ -1,0 +1,18 @@
+{
+  "base": "5d31bf2100eb6810e8d0345f6ffb7f8cd30885d9",
+  "status": "fresh immutable six-path correction;unrun",
+  "source_count": 400,
+  "owned": {
+    "crates/holonics/src/hnn/constitution.rs": "69f4a4b5ad364d0e9088dd8206b5fd16fb62bbe966a04a9a7286000ced128d65",
+    "crates/holonics/src/hnn/constitution/coarsening.rs": "c9520ed141a1eeddf87056b151c0ad2903b5bc6a1921451cd8778c9d100658a8",
+    "crates/holonics/tests/priced_receiving_precision.rs": "60ce2c8710b7b790188cbe03a4e8d7c5a5a90a9059c49eb1217e8dd346b3d9c5",
+    "crates/holonics/src/receiver/reception/comparison.rs": "f76522e2dc4a11a262e9224a622ea0fc633726a9fa99163ec8ec4c2bffd3b597",
+    "crates/holonics/src/hnn/port.rs": "ff5ce046f380fbbd0220054db1315a0526d15b308a5d5835ef9aca0ab890daea",
+    "crates/holonics/src/hnn/reference.rs": "e7e9fe8b9affdecbcef24326ad3d188103fa7586e99bc1970009199b5a3ebe9d"
+  },
+  "CONFIG_sha256": "f780d6a196d9a5df2803ecb55058382eab52bee08ff38418a1595c4418f0d36d",
+  "patch_sha256": "1ceb985e19d00279e2131f26886b97f813d0cbfad8bb4a75a62324b8b3191d13",
+  "runner_sha256": "e97de2acbc68be8c7896274508167ce9fdd1c6bb01ba726ced1163ea51533f8b",
+  "excluded": "all current shared World/cohort/station/probe drafts; every non-owned compiler byte is exact accepted base; no GPU execution",
+  "manifest_scope": "actual workspace/notebook/doctest/CUDA compiler inputs plus exact existing guard/config/fixture set; committed historical receipt copies are present in full archive but are not graded compiler inputs"
+}
