@@ -1,0 +1,52 @@
+{
+  "CONFIG.json": {
+    "raw_sha256": "3ef8dd736b7ed1ce010c01d9a72f47657d207faeb0e14da60a1a87547fdc437e",
+    "public_sha256": "e7f018410b8a36a96250538d4c7b31e2b57e5fc05c897728e3ae494f0ebf7ad9",
+    "rule": "replace exact workspace prefix by WORKSPACE; all other bytes unchanged"
+  },
+  "FAILED_COMPILE_CONFIG.json": {
+    "raw_sha256": "c48621c4582f6db813e368b51efab4cc2074d5d8ddd43d9c74a333d29e7a2a09",
+    "public_sha256": "6258e6fd51875da6bc9f2242e70861e08e0a613344b6548ff5c4f49e3363e31e",
+    "rule": "replace exact workspace prefix by WORKSPACE; all other bytes unchanged"
+  },
+  "FAILED_COMPILE_RUN.log": {
+    "raw_sha256": "c47ca9d47b761b36e48327b7f2a8d03bf68e7f2f4ae453cd2a9ac438e5a524a4",
+    "public_sha256": "480cca1564221741493059200c507be9249e9cf99ac6f9b31c390c0a38f009ad",
+    "rule": "replace exact workspace prefix by WORKSPACE; all other bytes unchanged"
+  },
+  "COMPONENT_TEST_ASSOCIATION.json": {
+    "raw_sha256": "e2f1d00790d7d423fc15c00a05e6c3531710f703076d8a3be133c1d591ea9ce1",
+    "public_sha256": "ffec11c60cc36fadc50efce03030e5ae351c8aa150b86c35f413b64f8b226e90",
+    "rule": "replace exact workspace prefix by WORKSPACE; all other bytes unchanged"
+  },
+  "FAILED_FIXTURE_CONFIG.json": {
+    "raw_sha256": "c6133e7077c65a425282daa0dbe953ab6f77339326d5406c1db3488a39506f9a",
+    "public_sha256": "886b4e51cd559200df3b7e7b8d617fb4ec5c441ff948f433d346249618406a3b",
+    "rule": "replace exact workspace prefix by WORKSPACE; all other bytes unchanged"
+  },
+  "FAILED_FIXTURE_RUN.log": {
+    "raw_sha256": "71d3de19619546726c29ca7fac7bfc3c9b8c3091ab3c921385a9d96b137bb4ae",
+    "public_sha256": "f50a11f2f6fbc4cf1e86a52e61506b95280fc493b3842f1ac7c780070e635bbf",
+    "rule": "replace exact workspace prefix by WORKSPACE; all other bytes unchanged"
+  },
+  "RUN.log": {
+    "raw_sha256": "205fde283c34bff1082b9e26b88f2911ad26f97ba59d99c6d125a4436037876a",
+    "public_sha256": "5a6d97212f3d0b915f30806f3ad0e8b1ca9e2a9357a6f8a157ed3f8cf3ee6bbd",
+    "rule": "replace exact workspace prefix by WORKSPACE; all other bytes unchanged"
+  },
+  "BINARY.json": {
+    "raw_sha256": "3ec6befcd53e8286c57c309949c3ac8f9ee9b29b19c2d873147e3fb5b8b56d20",
+    "public_sha256": "1c51951bdaedb9d74c671cccfd9c31824045cd4723227868573f10d4c888e7ca",
+    "rule": "replace exact workspace prefix by WORKSPACE; all other bytes unchanged"
+  },
+  "GATE_CONFIG.json": {
+    "raw_sha256": "d9a21bde936972f8acd10410f9028e30fa26bfac56b4aea3f52ce3b9279b885a",
+    "public_sha256": "9b4ab1d41eb03b1da98dd73133a25931c3e68f145c7bf923e75c72c4df22f268",
+    "rule": "replace exact workspace prefix by WORKSPACE; all other bytes unchanged"
+  },
+  "GATE_RUN.log": {
+    "raw_sha256": "4258d1247f2bb90a9cf28cf281ac65f433759cfb35d5e307770b60e35a10dad2",
+    "public_sha256": "0a5dc47a53a0dc2779b4cd2474385f91241b016eaed79abc1455d5ed91284996",
+    "rule": "replace exact workspace prefix by WORKSPACE; all other bytes unchanged"
+  }
+}

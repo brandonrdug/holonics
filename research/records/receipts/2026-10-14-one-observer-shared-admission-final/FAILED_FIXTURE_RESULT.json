@@ -1,0 +1,92 @@
+{
+  "base": "c4b99ded9e00db41e80759a72ee93241e674601b",
+  "source_manifest_sha256": "c5b48863ca28f38548e2d1feb0999311d446ad59056d0c0f0c0367247522aac6",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "chart_admission_tests",
+        "--",
+        "--test-threads=2",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 36008552109
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "reference::consolidation::tests",
+        "--",
+        "--test-threads=2",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 2333956488
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "constitution::response::tests",
+        "--",
+        "--test-threads=2",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "elapsed_ns": 1979108113
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "constitution::consolidation::tests",
+        "--",
+        "--test-threads=2",
+        "--nocapture"
+      ],
+      "exit": 101,
+      "elapsed_ns": 58017560
+    }
+  ],
+  "wall_ns": 40557778714,
+  "peak_child_resident_KiB": 2677836,
+  "source_unchanged": true,
+  "inputs_unchanged": true,
+  "log_sha256": "71d3de19619546726c29ca7fac7bfc3c9b8c3091ab3c921385a9d96b137bb4ae",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+  "fixed_deadline_seconds": 120,
+  "started_at_utc": "2026-10-14T22:05:51.251692+00:00",
+  "ended_at_utc": "2026-10-14T22:06:31.960502+00:00",
+  "child_user_cpu_ns": 46100658000,
+  "child_system_cpu_ns": 5767109000,
+  "cpu_usage_scope": "terminatedchildren aggregate; OS timeval precision; notwholeagent/modeltime",
+  "cpu_affinity": [
+    0,
+    1
+  ]
+}

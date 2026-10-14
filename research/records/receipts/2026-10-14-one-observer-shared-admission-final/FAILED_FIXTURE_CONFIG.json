@@ -1,0 +1,95 @@
+{
+  "source": "WORKSPACE/.local/athena-joint-stream/full-learning-control/consolidation-final-admission-consumer-v2/source",
+  "target": "WORKSPACE/.local/athena-joint-stream/full-learning-control/consolidation-final-admission-consumer-v2/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 120,
+  "base": "c4b99ded9e00db41e80759a72ee93241e674601b",
+  "source_manifest_sha256": "c5b48863ca28f38548e2d1feb0999311d446ad59056d0c0f0c0367247522aac6",
+  "projection": "Retain original fixed120s, CPU2/4GiBresident/8GiBperchildAS. Prior full46wall40916370336ns, earlierlargestcomplete41332885977ns and maxRSS3047828KiB. Add five narrow2x2/scalar admission controls; same isolated warm target, no other numeric job owned.",
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "RUST_BACKTRACE": "1",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "chart_admission_tests",
+      "--",
+      "--test-threads=2",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "reference::consolidation::tests",
+      "--",
+      "--test-threads=2",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "constitution::response::tests",
+      "--",
+      "--test-threads=2",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "constitution::consolidation::tests",
+      "--",
+      "--test-threads=2",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "reference::local_response::local_response_tests",
+      "--",
+      "--test-threads=2",
+      "--nocapture"
+    ]
+  ],
+  "correction": "Original immutable native production5a25 frozen. ONLY cfgtest import use crate::ratio::integer repaired in consumer-owned private source, exact proposalbd1e44; no shared/native production edit. Native port/refreeze requested via8383077 before launch and remains required for final live/canonical association. V1 failedcompile preserved, no numeric executed, no deadline increase.",
+  "scope": "Private exact test-only import repair over frozen native owner5a25 and retained97fa. Expected51. Owner source acceptance084c applies production; no numerical acceptance inherited. Final association binds actual nativeport before release.",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "authority": "latest root top-level delegation: userpermitsjustifiedresourcesabove8GB; old4GiBASassumptionrefuted",
+  "resident_reservation_bytes": 4294967296,
+  "projection_source": "Prior largest measured matched development unit; no deadline increase.",
+  "combined_resident_reserved_bytes": 4294967296
+}

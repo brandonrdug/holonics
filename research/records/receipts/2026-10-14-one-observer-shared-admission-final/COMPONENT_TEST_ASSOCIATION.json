@@ -1,0 +1,8 @@
+{
+  "production": "3de0f75d806fddb6859e2ca8b492c05cd39efc41e882d782e959274212cd29e2",
+  "old_test": "6a0e3c08a0c260084eb6f649d5857ef546225c2ee62d7b89548efa59ed341f30",
+  "private_repaired_test": "d7fc9c8971fba3330c5ca798b463e0dfeb6f5104bd38ff09ada33e1ca6ab6e07",
+  "only_scope": "two existing test bodies, old failing case retained as explicittyped refusal, same grain/rule; owner sharedfile untouched",
+  "owner_port_status": "requested, pending exact association before canonical release",
+  "patch": "WORKSPACE/.local/athena-joint-stream/full-learning-control/component-margin-fixture-repair-proposal-v2/TEST_ONLY.patch"
+}

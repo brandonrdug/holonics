@@ -1,0 +1,10 @@
+--- a/crates/holonics/src/hnn/constitution.rs
++++ b/crates/holonics/src/hnn/constitution.rs
+@@ -10794,6 +10794,7 @@
+ #[cfg(test)]
+ mod chart_admission_tests {
+     use super::*;
++    use crate::ratio::integer;
+ 
+     fn margin_refusal(result: Result<(SolvedChart, Refinement), HnnError>) {
+         assert!(matches!(

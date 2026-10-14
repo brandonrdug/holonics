@@ -1,0 +1,66 @@
+{
+  "scope": "four distinct final-admission attempts, ordered series; includes both failures; own prior accepted45/46 runs separate receipts; no model/agent design CPU inferred",
+  "threads": 2,
+  "resident_reservation_bytes": 4294967296,
+  "per_child_AS_guard_bytes": 8589934592,
+  "memory_semantics": "per-child address-space guard; maximum terminatedchildRSS, not aggregatecgroup or aggregate residentcap",
+  "attempts": [
+    {
+      "label": "compile_failed",
+      "source": "ece585f19ea98f7bb30371ca8379ab43e3c4c3a1d2e254473b5e012524dc10ac",
+      "wall_ns": 17329947020,
+      "wall_factorization": "2^2\u00b75\u00b729\u00b729879219",
+      "child_user_cpu_ns": 15669037000,
+      "child_system_cpu_ns": 1177754000,
+      "childCPU_semantics": "terminatedchildren aggregate; OS timeval precision; notwholeagent/modeltime",
+      "peak_child_KiB": 1975788,
+      "peak_factorization": "2^2\u00b73^2\u00b771\u00b7773",
+      "fixed_deadline_seconds": 120
+    },
+    {
+      "label": "fixture_setup_failed",
+      "source": "c5b48863ca28f38548e2d1feb0999311d446ad59056d0c0f0c0367247522aac6",
+      "wall_ns": 40557778714,
+      "wall_factorization": "2\u00b747\u00b711177\u00b738603",
+      "child_user_cpu_ns": 46100658000,
+      "child_system_cpu_ns": 5767109000,
+      "childCPU_semantics": "terminatedchildren aggregate; OS timeval precision; notwholeagent/modeltime",
+      "peak_child_KiB": 2677836,
+      "peak_factorization": "2^2\u00b73\u00b77\u00b771\u00b7449",
+      "fixed_deadline_seconds": 120
+    },
+    {
+      "label": "final51_pass",
+      "source": "a6e74ba650ef4b9dc1310ee7a57a20fe441bebff0afe52dfe0b95c9853ab8635",
+      "wall_ns": 42285916121,
+      "wall_factorization": "47\u00b7191\u00b74710473",
+      "child_user_cpu_ns": 47822373000,
+      "child_system_cpu_ns": 6751677000,
+      "childCPU_semantics": "terminatedchildren aggregate; OS timeval precision; notwholeagent/modeltime",
+      "peak_child_KiB": 2159064,
+      "peak_factorization": "2^3\u00b73^2\u00b7157\u00b7191",
+      "fixed_deadline_seconds": 120
+    },
+    {
+      "label": "final_Gate77_pass",
+      "source": "a6e74ba650ef4b9dc1310ee7a57a20fe441bebff0afe52dfe0b95c9853ab8635",
+      "wall_ns": 74603179789,
+      "wall_factorization": "29\u00b7193\u00b713329137",
+      "child_user_cpu_ns": 99555349000,
+      "child_system_cpu_ns": 17806071000,
+      "childCPU_semantics": "terminatedchildren aggregate; OS timeval precision; notwholeagent/modeltime",
+      "peak_child_KiB": 1819376,
+      "peak_factorization": "2^4\u00b713\u00b78747",
+      "fixed_deadline_seconds": 180
+    }
+  ],
+  "wall_series_ns": [
+    17329947020,
+    40557778714,
+    42285916121,
+    74603179789
+  ],
+  "sum_of_four_disjoint_harness_walls_ns": 174776821644,
+  "sum_factorization": "2^2\u00b73\u00b714564735137",
+  "sum_scope": "sum of harness spans only; omits inter-attempt diagnosis/coordination/model time, not full elapsed tasktime"
+}

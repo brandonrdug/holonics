@@ -1,0 +1,33 @@
+{
+  "source": "WORKSPACE/.local/athena-joint-stream/full-learning-control/consolidation-one-observer-gate-v1/source",
+  "target": "WORKSPACE/.local/athena-joint-stream/full-learning-control/consolidation-one-observer-gate-v1/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "base": "c4b99ded9e00db41e80759a72ee93241e674601b",
+  "source_manifest_sha256": "1871cd9594e38ebfee71b452743140bdf0f31b46710c75e93fc15f0adb0f202c",
+  "projection": "Sameown45PASS1871 warmed isolatedtarget; lastGate78522935467ns, earlierdeclared fixed180s basedlargest151s. CPU2/resident4GiB/AS8GiB, samefixed180, no numeric rerun.",
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "RUST_BACKTRACE": "1",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "commands": [
+    [
+      "bash",
+      "tools/gate.sh"
+    ]
+  ],
+  "correction": "Owner role-specific precision fix verified in current source: FULLG PD both, excessPSD DONOR only. Current exact3de0/6a0e differs announcedfff5/ee47, copied namedbytes and requestedownerassociation; V4 hashpreflight unstartedpreserved. No inherited hash/acceptance or privateadapter; Nativec80 matcheslive.",
+  "scope": "Required Gate on EXACT1871/482 full45PASS actual oneobserver source, corrected recipientrole14component/native17/publisher5/Reference9. No broader currentunion or useful/performance claim.",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "authority": "latest root top-level delegation: userpermitsjustifiedresourcesabove8GB; old4GiBASassumptionrefuted",
+  "resident_reservation_bytes": 4294967296,
+  "projection_source": "Prior largest measured matched development unit; no deadline increase."
+}

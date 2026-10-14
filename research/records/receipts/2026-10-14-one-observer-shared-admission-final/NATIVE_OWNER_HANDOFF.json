@@ -1,0 +1,30 @@
+{
+  "status": "FINAL corrected cfgtest import freeze; numerical/Gate pending consumer single retry",
+  "base": "c4b99ded9e00db41e80759a72ee93241e674601b",
+  "paths": {
+    "crates/holonics/src/hnn/constitution.rs": "bd1e44f515a3ee1fce829a36b3d7b9d40bb6846be450c71686e3f8da535dcfb0"
+  },
+  "preimage_sha256": "b0757d5622783939b45a5f29df46ae96a53ae60db00c320d62ebe67658a0dd74",
+  "patch_sha256": "18ed1bd2b28c3bae4f7a0ccbf843b24b38833dbe19af92fd7a0c6bd14ccb6e10",
+  "native_api_sha256": "c80d91ddeb836c5e339a7cc512a4b2d25581e1661ce5c19a962c9a30f095dc91",
+  "component_preserved": {
+    "crates/holonics/src/hnn/constitution/consolidation.rs": "3de0f75d806fddb6859e2ca8b492c05cd39efc41e882d782e959274212cd29e2",
+    "crates/holonics/src/hnn/constitution/consolidation/tests.rs": "6a0e3c08a0c260084eb6f649d5857ef546225c2ee62d7b89548efa59ed341f30"
+  },
+  "numeric_group": "chart_admission_tests (FIVE tests)",
+  "test_names": [
+    "rounded_gram_below_declared_margin_refuses_each_chart_constructor",
+    "a_gram_at_the_chart_margin_is_admitted",
+    "a_native_evidenced_donor_refuses_a_policy_chart_below_the_read_margin",
+    "an_active_normal_update_refuses_a_singular_full_carried_gram",
+    "a_prior_shift_refuses_singular_full_gram_before_map_staging"
+  ],
+  "chart_semantics": "rounded H-cI symmetric PSD, c=1-1/(2LR), equality allowed; deposited/moved/reduced; precise Unadmitted reason a solved Gram at its ChartRule read margin maps component to ChartUnavailable",
+  "full_carried_semantics": "shared native full-Gram-positive check reads complete ORIGINAL signed carry and domain; active NormalLaw preparation admits full successor PD; moved_prior admits shifted fullG BEFORE map/pair/budget stage, otherwise unchanged law +PriorHeld::CarriedGram",
+  "distinction": "Determinants -991/1024 raw-H witness and -959/1024 genuine prior-donor/coarse-policy witness; separate singular fullG under valid raw inverse; none attributed to accepted V5/97fa finite passage",
+  "history": "source-v2 5a25 compile fails five unresolved integer(...) helper references; no native tests executed, original consumer compile receipt retained; V3 ONLY adds existing crate::ratio::integer import inside cfgtest module",
+  "validation": "Consumer plan final-admission-validation-plan.json: preserve exact 97fa baseline lifecycle/subdivision +component14, add this group5, ONE new coherent source numeric and fresh Gate; native owner no duplicate job",
+  "test_import_preimage_sha256": "5a25b795bdb6f5568014299478dff8e502c24b0a9e2b0ca88aa209e4b589476e",
+  "test_import_repair_sha256": "ece80457e18b5c73284cca2d4bbfaa3e20820a9e54f91a04cf49fc0068b7dad1",
+  "production_unchanged_from_v2": true
+}

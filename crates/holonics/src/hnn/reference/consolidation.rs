@@ -5,11 +5,13 @@
 use super::*;
 use crate::hnn::constitution::consolidation::AttainedContact;
 use crate::hnn::constitution::response::{LocalConsolidationInput, LocalResponseLaw};
+use crate::hnn::constitution::{LinearLocus, NormalLaw};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ConsolidationContact {
     pub(super) contact: usize,
     rings: [usize; 2],
+    loci: [LinearLocus; 2],
     declared_priors: [u32; 2],
 }
 
@@ -34,12 +36,37 @@ impl Reference {
     /// Declare the two actual receiving loci at the ends of one registered Field
     /// contact. No effort, observation, material endpoint or driving wave is supplied.
     pub fn with_consolidation_contact(
-        mut self,
+        self,
         field: &Field,
         contact: usize,
         source: usize,
         sink: usize,
     ) -> Result<Self, HnnError> {
+        self.with_confidence_transport(
+            field,
+            contact,
+            LinearLocus::Receiving(source),
+            LinearLocus::Receiving(sink),
+        )
+    }
+
+    /// Register a genuine normal-law donor and a receiving locus at the two
+    /// actual ends of this Field contact. The declaration supplies no confidence
+    /// or observation. Their contemporary priors and clocks are read at issuance.
+    pub fn with_confidence_transport(
+        mut self,
+        field: &Field,
+        contact: usize,
+        donor: LinearLocus,
+        recipient: LinearLocus,
+    ) -> Result<Self, HnnError> {
+        let ring = |locus| match locus {
+            LinearLocus::SourcePort(g) | LinearLocus::Contrast(g) | LinearLocus::Receiving(g) => g,
+        };
+        let (source, sink) = (ring(donor), ring(recipient));
+        if !matches!(recipient, LinearLocus::Receiving(_)) {
+            return refuse("confidence transport's recipient is an actual receiving normal law");
+        }
         let Some(geometry) = field.contacts().get(contact) else {
             return refuse("a consolidation contact is registered in the actual Field");
         };
@@ -47,24 +74,31 @@ impl Reference {
         if source == sink || !((source, sink) == ends || (sink, source) == ends) {
             return refuse("consolidation names the two distinct ends of its actual contact");
         }
-        let prior = |ring| {
-            field
+        let prior = |locus| match locus {
+            LinearLocus::Receiving(ring) => field
                 .receivers()
                 .iter()
                 .find(|r| r.ring == ring)
                 .map(|r| r.receiving_prior)
-                .ok_or(HnnError::MissingReceivingMap { ring })
+                .ok_or(HnnError::MissingReceivingMap { ring }),
+            // Source and contrast laws are founded with the existing unit prior.
+            // These are declaration fallback values only; capture reads actual P.
+            LinearLocus::SourcePort(ring) if field.is_source(ring) => Ok(0),
+            LinearLocus::Contrast(_) => Ok(0),
+            LinearLocus::SourcePort(ring) => Err(HnnError::MissingSourcePort { ring }),
         };
         self.consolidation = Some(ConsolidationContact {
             contact,
             rings: [source, sink],
-            declared_priors: [prior(source)?, prior(sink)?],
+            loci: [donor, recipient],
+            declared_priors: [prior(donor)?, prior(recipient)?],
         });
         Ok(self)
     }
 
-    /// Consume the original comparison once. An unavailable confidence effort or
-    /// inadmissible transfer holds that policy and leaves ordinary learning active.
+    /// Consume the original comparison once. Unsupported donation material or
+    /// inadmissible transfer holds only that policy and leaves ordinary learning active.
+    /// Alignment is diagnostic; no current donor comparison effort is required.
     /// A foreign/late/resource refusal publishes neither material nor a ledger update.
     pub fn respond_locally_consolidating(
         &self,
@@ -133,14 +167,12 @@ impl ConsolidationWitness {
         contact: Option<AttainedContact>,
     ) -> Result<Self, HnnError> {
         let priors: Vec<_> = declaration
-            .rings
+            .loci
             .iter()
             .enumerate()
-            .map(|(end, &ring)| {
-                resident
-                    .constitution
-                    .receiving_law(ring)
-                    .and_then(|law| law.receiving_prior())
+            .map(|(end, &locus)| {
+                normal_law(&resident.constitution, locus)
+                    .map(NormalLaw::prior_scale)
                     // The registered Field's actual fixed prior remains defined even
                     // if this receiving law is released/unavailable. The numerical
                     // owner holds that scope before using any missing law.
@@ -149,9 +181,10 @@ impl ConsolidationWitness {
             .collect();
         let input = LocalConsolidationInput {
             rings: declaration.rings,
+            loci: declaration.loci,
             prior_scales: [priors[0], priors[1]],
-            // A missing original effort is unavailable, not an authored positive
-            // pressure. The numerical owner returns its typed Held in this case.
+            // Alignment is an optional diagnostic. Actual retained confidence,
+            // contact work and the recipient's current observation own admission.
             effort: [None, None],
             contact,
         };
@@ -184,6 +217,7 @@ impl ConsolidationWitness {
             + resident.carried.as_ref().map_or(0, carry_bits)
             + u64::from(usize::BITS) * (declaration.rings.len() as u64 + 1)
             + u64::from(u32::BITS) * priors.len() as u64
+            + u64::from(usize::BITS + 2) * declaration.loci.len() as u64
             + u64::from(u64::BITS) * declaration.rings.len() as u64;
         Ok(Self {
             declaration,
@@ -196,8 +230,8 @@ impl ConsolidationWitness {
             moments: resident.moments.clone(),
             carried: resident.carried.clone(),
             clocks: declaration
-                .rings
-                .map(|g| resident.constitution.clock(Locus::ReceivingMap(g))),
+                .loci
+                .map(|l| resident.constitution.clock(l.locus())),
             input,
             bits,
         })
@@ -221,8 +255,8 @@ impl ConsolidationWitness {
             || self.clocks
                 != self
                     .declaration
-                    .rings
-                    .map(|g| resident.constitution.clock(Locus::ReceivingMap(g)))
+                    .loci
+                    .map(|l| resident.constitution.clock(l.locus()))
         {
             return refuse(
                 "a consolidation interval retains its actual issuer, material, source, current, carry and clocks",
@@ -233,6 +267,69 @@ impl ConsolidationWitness {
         }
         Ok(())
     }
+}
+
+fn normal_law(theta: &Constitution, locus: LinearLocus) -> Option<&NormalLaw> {
+    match locus {
+        LinearLocus::SourcePort(g) => theta.source_law(g),
+        LinearLocus::Contrast(g) => Some(theta.contrast_law(g)),
+        LinearLocus::Receiving(g) => theta.receiving_law(g),
+    }
+}
+
+// The test changes only the computational partition of the SAME unrun Word.
+// It retains the ordinary source/opening, ring population, absolute clock,
+// logical stations and single terminal junction. No new observation is made.
+#[cfg(test)]
+thread_local! {
+    static READ_PARTITION: std::cell::Cell<Option<usize>> = const { std::cell::Cell::new(None) };
+}
+
+#[cfg(test)]
+pub(super) fn partitioned_read_for_test<'c>(
+    ratio: &PendingRatio,
+    field: &'c Field,
+    theta: &Constitution,
+    charts: &mut Charts,
+    opening: &WordOpening,
+    rides: bool,
+) -> Result<Option<(Word<'c>, Faces)>, HnnError> {
+    let Some(split) = READ_PARTITION.with(|p| p.get()) else {
+        return Ok(None);
+    };
+    let mut word = ratio.open_on(field, theta, charts, opening)?;
+    let phases = ratio.phases();
+    let current = ratio.current(field)?;
+    if rides && crate::hnn::word::variation::ring::RingRun::admits(&word) {
+        let run = crate::hnn::word::variation::ring::RingRun::open(
+            &word,
+            theta,
+            phases,
+            &current,
+            &opening.support(field),
+        )?;
+        word.with_ring_run(run)?;
+    }
+    let ticks = phases.junction_steps() - 1;
+    if split == 0 || split >= ticks {
+        return refuse("the subdivision is internal to the existing full ticks");
+    }
+    word.run(split)?;
+    word.run(ticks - split)?;
+    word.last_junction()?;
+    let reads = phases
+        .epochs()
+        .map(|epoch| {
+            phases.read(
+                field,
+                theta,
+                &current,
+                word.anchor(epoch, phases.ring())
+                    .expect("attained logical station"),
+            )
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(Some((word, Faces::of_reads(&reads, phases.grain())?)))
 }
 
 /// Read the actual kept primal interval once. No solve or transit is rerun.
@@ -372,6 +469,31 @@ mod tests {
     }
 
     fn mounted_with_storage(storing: bool) -> (Reference, Resident, ReceivingPhases) {
+        let (reference, field, theta) = declared_contact(storing);
+        let mut resident = reference
+            .mount_with(&field, &Current::at_rest(&field), theta)
+            .unwrap();
+        let source = encoded(&field, &[0, 1, 0]);
+        enter_all(&reference, &mut resident, None, &source);
+        let phases = ReceivingPhases::declare(
+            &field,
+            resident.constitution(),
+            resident.current(),
+            &field.receivers()[1],
+        )
+        .unwrap();
+        (reference, resident, phases)
+    }
+
+    fn declared_contact(storing: bool) -> (Reference, Field, Constitution) {
+        declared_contact_at(storing, 2, [2, 3])
+    }
+
+    fn declared_contact_at(
+        storing: bool,
+        contact: usize,
+        roles: [usize; 2],
+    ) -> (Reference, Field, Constitution) {
         let mut declaration = FieldDeclaration::campaign_one(1 << 16);
         declaration.alphabet = 2;
         for ring in &mut declaration.rings {
@@ -388,12 +510,13 @@ mod tests {
         }
         declaration.receivers[0].depth = 1;
         declaration.receivers[0].receiving_prior = 0;
+        declaration.receivers[0].ring = roles[0];
         let mut receiver = declaration.receivers[0].clone();
-        receiver.ring = 3;
+        receiver.ring = roles[1];
         declaration.receivers.push(receiver);
         let field = Field::declare(declaration.by_lattice_rule()).unwrap();
         let mut theta = Constitution::initial(&field, u64::MAX).unwrap();
-        let width = field.contact(2).width();
+        let width = field.contact(contact).width();
         let storage = if storing {
             ExactRatMatrix::identity(width).unwrap()
         } else {
@@ -401,24 +524,29 @@ mod tests {
         };
         theta = theta
             .with_channel(
-                2,
+                contact,
                 storage,
                 ExactRatMatrix::zero(width, width).unwrap(),
                 ExactRatMatrix::identity(width).unwrap(),
             )
             .unwrap();
         let reference = Reference::new(8, u64::MAX)
-            .with_consolidation_contact(&field, 2, 2, 3)
+            .with_consolidation_contact(&field, contact, roles[0], roles[1])
             .unwrap();
-        let mut resident = reference
-            .mount_with(&field, &Current::at_rest(&field), theta)
-            .unwrap();
-        let source = encoded(&field, &[0, 1, 0]);
-        let (mut at, mut moment) = (0, None);
+        (reference, field, theta)
+    }
+
+    fn enter_all(
+        reference: &Reference,
+        resident: &mut Resident,
+        mut moment: Option<MomentId>,
+        source: &Encoded,
+    ) -> MomentId {
+        let mut at = 0;
         while at < source.len() {
             let (id, receipt) = reference
                 .ingest(
-                    &mut resident,
+                    resident,
                     moment.as_ref(),
                     &source.part(at..source.len()).unwrap(),
                 )
@@ -427,17 +555,525 @@ mod tests {
             moment = Some(id);
             if receipt.forward.carry_out {
                 let admitted = resident.admitted().to_vec();
-                reference.close_aeon(&mut resident, &admitted).unwrap();
+                reference.close_aeon_observed(resident, &admitted).unwrap();
             }
         }
+        moment.unwrap()
+    }
+
+    fn confidence(resident: &Resident, ring: usize) -> Rat {
+        confidence_at(resident, Locus::ReceivingMap(ring))
+    }
+
+    fn confidence_at(resident: &Resident, locus: Locus) -> Rat {
+        let law = match locus {
+            Locus::ReceivingMap(ring) => resident.constitution.receiving_law(ring).unwrap(),
+            Locus::SourcePort(ring) => resident.constitution.source_law(ring).unwrap(),
+            Locus::Element(ring) => resident.constitution.contrast_law(ring),
+            _ => panic!("confidence belongs to a declared normal law"),
+        };
+        let p = Rat::from_integer(BigInt::one() << law.prior_scale());
+        let g = law.gram();
+        let r = law.gram_remainder();
+        (0..g.rows())
+            .map(|i| (g.get(i, i).unwrap() + r.get(i, i).unwrap()) / &p - Rat::one())
+            .sum()
+    }
+
+    fn compare_actual_section(
+        reference: &Reference,
+        resident: &mut Resident,
+        receiver: usize,
+        actual: &Encoded,
+    ) -> StagedId {
+        actual_section_read(reference, resident, receiver, actual).0
+    }
+
+    fn actual_section_read(
+        reference: &Reference,
+        resident: &mut Resident,
+        receiver: usize,
+        actual: &Encoded,
+    ) -> (StagedId, Faces) {
         let phases = ReceivingPhases::declare(
-            &field,
+            &resident.field,
             resident.constitution(),
             resident.current(),
-            &field.receivers()[1],
+            &resident.field.receivers()[receiver],
         )
         .unwrap();
-        (reference, resident, phases)
+        let moment = resident.moments().next().unwrap();
+        let pending = reference.refine(resident, &moment, &phases).unwrap().0;
+        let deciding_faces = reference.release_faces(resident, &pending).unwrap();
+        loop {
+            let receipt = reference.return_section(resident, pending, actual).unwrap();
+            assert!(receipt.refusal.is_none());
+            if receipt
+                .arrival
+                .as_ref()
+                .is_some_and(|r| r.forward.carry_out)
+            {
+                let admitted = resident.admitted().to_vec();
+                reference.close_aeon_observed(resident, &admitted).unwrap();
+            }
+            if receipt.complete() {
+                break;
+            }
+        }
+        (
+            reference.compare(resident, pending, actual).unwrap().0,
+            deciding_faces,
+        )
+    }
+
+    fn warmed_source() -> (Reference, Resident, crate::hnn::encoding::DrivenEntrance) {
+        use crate::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
+        // SourcePort is an explicitly allowed donor law, distinct from the
+        // receiving maps whose earlier actual controls retained no confidence.
+        // Its confidence must come from actual earlier issued comparisons.
+        let (reference, field, theta) = declared_contact_at(false, 1, [1, 2]);
+        // The eventual SourcePort(0) -> Receiving(1) policy is on contact 0.
+        // Declare its supported nonstoring material before any real reception.
+        let width = field.contact(0).width();
+        let theta = theta
+            .with_channel(
+                0,
+                ExactRatMatrix::zero(width, width).unwrap(),
+                ExactRatMatrix::zero(width, width).unwrap(),
+                ExactRatMatrix::identity(width).unwrap(),
+            )
+            .unwrap();
+        let reference = reference
+            .with_confidence_transport(
+                &field,
+                0,
+                LinearLocus::SourcePort(0),
+                LinearLocus::Receiving(1),
+            )
+            .unwrap();
+        let mut resident = reference
+            .mount_with(&field, &Current::at_rest(&field), theta)
+            .unwrap();
+        let donor = Locus::SourcePort(0);
+        assert_eq!(confidence_at(&resident, donor), Rat::zero());
+        let entrance =
+            DrivenEntrance::found(&field, 0, BoundaryIncidence::declared(vec![0, 1]).unwrap())
+                .unwrap();
+        let source = entrance.admit(&field, &[vec![0, 1, 0]]).unwrap().remove(0);
+        enter_all(&reference, &mut resident, None, &source);
+        // Two distinct exterior arrivals, each compared/published once. Neither
+        // arrival's target enters its own earlier deciding read.
+        for labels in [vec![1, 0], vec![0, 1]] {
+            let actual = entrance.admit(&field, &[labels]).unwrap().remove(0);
+            let staged = compare_actual_section(&reference, &mut resident, 0, &actual);
+            let current = resident.current.clone();
+            let carried = resident.carried.clone();
+            let moments = resident.moments.clone();
+            let returned = reference
+                .respond_locally(
+                    &mut resident,
+                    staged,
+                    &law(),
+                    LocalResponseAuditRequest::NotRequested,
+                )
+                .unwrap();
+            assert!(returned.response.receiving > 0);
+            assert_eq!(resident.current, current);
+            assert_eq!(resident.carried, carried);
+            assert_eq!(resident.moments, moments);
+        }
+        assert!(
+            confidence_at(&resident, donor).is_positive(),
+            "real donor confidence {}",
+            confidence_at(&resident, donor)
+        );
+        (reference, resident, entrance)
+    }
+
+    #[test]
+    fn source_donor_confidence_is_formed_by_prior_real_section_reception() {
+        let (_, resident, _) = warmed_source();
+        assert!(confidence_at(&resident, Locus::SourcePort(0)).is_positive());
+    }
+
+    #[test]
+    fn internal_word_subdivision_keeps_one_observation_and_one_transport() {
+        use crate::hnn::constitution::response::LocalConsolidationReading;
+        let (reference, mut whole, entrance) = warmed_source();
+        let field = whole.field.clone();
+        let mut pieces = whole.fork_unstaged().unwrap();
+        let actual = entrance.admit(&field, &[vec![1, 1]]).unwrap().remove(0);
+        let (ws, wf) = actual_section_read(&reference, &mut whole, 0, &actual);
+        struct Reset(Option<usize>);
+        impl Drop for Reset {
+            fn drop(&mut self) {
+                READ_PARTITION.with(|p| p.set(self.0));
+            }
+        }
+        let guard = Reset(READ_PARTITION.with(|p| p.replace(Some(1))));
+        let (ps, pf) = actual_section_read(&reference, &mut pieces, 0, &actual);
+        drop(guard);
+        assert_eq!(wf, pf);
+        let wi = whole.staged[&ws]
+            .consolidation
+            .as_ref()
+            .unwrap()
+            .input
+            .contact
+            .clone();
+        let pi = pieces.staged[&ps]
+            .consolidation
+            .as_ref()
+            .unwrap()
+            .input
+            .contact
+            .clone();
+        assert_eq!(
+            wi, pi,
+            "aggregate over all original ticks, not a donation per piece"
+        );
+        let before = whole.constitution.clone();
+        let w = reference
+            .respond_locally_consolidating(
+                &mut whole,
+                ws,
+                &law(),
+                LocalResponseAuditRequest::NotRequested,
+            )
+            .unwrap();
+        let p = reference
+            .respond_locally_consolidating(
+                &mut pieces,
+                ps,
+                &law(),
+                LocalResponseAuditRequest::NotRequested,
+            )
+            .unwrap();
+        assert_eq!(w.response, p.response);
+        assert_eq!(whole.constitution, pieces.constitution);
+        assert_eq!(whole.current, pieces.current);
+        assert_eq!(whole.carried, pieces.carried);
+        assert_eq!(whole.constitution.commit(), before.commit() + 1);
+        let Some(LocalConsolidationReading::Prepared(reading)) = &w.response.consolidation else {
+            panic!(
+                "actual supported event must transport: {:?}",
+                w.response.consolidation
+            );
+        };
+        for locus in reading.loci {
+            assert_eq!(
+                whole.constitution.clock(locus.locus()),
+                before.clock(locus.locus()) + 1
+            );
+        }
+        // Negative discriminator: replaying one event's aggregate fraction at
+        // each computational cut would donate twice and produce a different law.
+        assert_ne!(
+            reading.confidence_after[0],
+            &reading.confidence_after[0] / (Rat::one() + &reading.fraction)
+        );
+        let unchanged = format!("{pieces:?}");
+        assert!(
+            reference
+                .respond_locally_consolidating(
+                    &mut pieces,
+                    ps,
+                    &law(),
+                    LocalResponseAuditRequest::NotRequested
+                )
+                .is_err()
+        );
+        assert_eq!(unchanged, format!("{pieces:?}"));
+        eprintln!(
+            "actual_internal_word_subdivision=PASS same_interval=true same_material_and_statistics=true one_commit=true fraction={} transferred={}",
+            reading.fraction, reading.transferred
+        );
+    }
+
+    #[test]
+    fn prior_real_confidence_transports_once_and_changes_a_later_real_update() {
+        use crate::hnn::constitution::response::LocalConsolidationReading;
+        use crate::hnn::constitution::{Carrier, Family};
+        let (reference, mut joined, entrance) = warmed_source();
+        let field = joined.field.clone();
+        let mut ordinary = joined.fork_unstaged().unwrap();
+        let actual = entrance.admit(&field, &[vec![1, 1]]).unwrap().remove(0);
+        let (js, jf) = actual_section_read(&reference, &mut joined, 0, &actual);
+        let (os, of) = actual_section_read(&reference, &mut ordinary, 0, &actual);
+        assert_eq!(jf, of);
+        assert_eq!(joined.current, ordinary.current);
+        assert_eq!(joined.carried, ordinary.carried);
+        let before = joined.constitution.clone();
+        let current = joined.current.clone();
+        let carried = joined.carried.clone();
+        let moments = joined.moments.clone();
+        let result = reference
+            .respond_locally_consolidating(
+                &mut joined,
+                js,
+                &law(),
+                LocalResponseAuditRequest::NotRequested,
+            )
+            .unwrap();
+        let ordinary_result = reference
+            .respond_locally(
+                &mut ordinary,
+                os,
+                &law(),
+                LocalResponseAuditRequest::NotRequested,
+            )
+            .unwrap();
+        let Some(LocalConsolidationReading::Prepared(policy)) = &result.response.consolidation
+        else {
+            use crate::ratio::linear::inertia::{SymmetricForm, inertia};
+            for linear in [LinearLocus::SourcePort(0), LinearLocus::Receiving(1)] {
+                let law = normal_law(&before, linear).unwrap();
+                let h = law.gram();
+                let rem = law.gram_remainder();
+                let p = Rat::from_integer(BigInt::one() << law.prior_scale());
+                let lattice = before.lattice(linear.locus()).unwrap();
+                let half = lattice.unit() / integer(2);
+                let g: Vec<Vec<Rat>> = (0..h.rows())
+                    .map(|i| {
+                        (0..h.columns())
+                            .map(|j| h.get(i, j).unwrap() + rem.get(i, j).unwrap())
+                            .collect()
+                    })
+                    .collect();
+                let excess: Vec<Vec<Rat>> = g
+                    .iter()
+                    .enumerate()
+                    .map(|(i, row)| {
+                        row.iter()
+                            .enumerate()
+                            .map(|(j, x)| x - if i == j { p.clone() } else { Rat::zero() })
+                            .collect()
+                    })
+                    .collect();
+                let confidence: Rat = (0..h.rows()).map(|i| &excess[i][i] / &p).sum();
+                eprintln!(
+                    "actual_precision_guard locus={linear:?} prior={p} confidence={} gram_lattice={} remainder_range={} full_inertia={:?} excess_inertia={:?}",
+                    confidence,
+                    h.entries().iter().all(|x| lattice.contains(x)),
+                    rem.entries().iter().all(|x| x >= &(-&half) && x < &half),
+                    SymmetricForm::from_rows(g).map(|f| inertia(&f)),
+                    SymmetricForm::from_rows(excess).map(|f| inertia(&f))
+                );
+            }
+            // Even this genuine precision refusal must not stop ordinary
+            // learning, duplicate authority, cold restoration or the next intake.
+            assert_eq!(joined.constitution, ordinary.constitution);
+            assert_eq!(joined.current, ordinary.current);
+            assert_eq!(joined.carried, ordinary.carried);
+            let duplicate = format!("{joined:?}");
+            assert!(
+                reference
+                    .respond_locally_consolidating(
+                        &mut joined,
+                        js,
+                        &law(),
+                        LocalResponseAuditRequest::NotRequested
+                    )
+                    .is_err()
+            );
+            assert_eq!(duplicate, format!("{joined:?}"));
+            let saved = joined.continuing_state(field.sources()[0]).unwrap();
+            let saved = ContinuingState::from_text(&saved.to_text()).unwrap();
+            let mut cold = reference
+                .mount_continued(
+                    &field,
+                    &Current::at_rest(&field),
+                    Constitution::initial(&field, u64::MAX).unwrap(),
+                    &saved,
+                )
+                .unwrap();
+            let next = entrance.admit(&field, &[vec![0, 0]]).unwrap().remove(0);
+            let (jp, jf) = actual_section_read(&reference, &mut joined, 0, &next);
+            let (op, of) = actual_section_read(&reference, &mut ordinary, 0, &next);
+            let (cp, cf) = actual_section_read(&reference, &mut cold, 0, &next);
+            assert_eq!(jf, of);
+            assert_eq!(jf, cf);
+            reference
+                .respond_locally(
+                    &mut joined,
+                    jp,
+                    &law(),
+                    LocalResponseAuditRequest::NotRequested,
+                )
+                .unwrap();
+            reference
+                .respond_locally(
+                    &mut ordinary,
+                    op,
+                    &law(),
+                    LocalResponseAuditRequest::NotRequested,
+                )
+                .unwrap();
+            reference
+                .respond_locally(
+                    &mut cold,
+                    cp,
+                    &law(),
+                    LocalResponseAuditRequest::NotRequested,
+                )
+                .unwrap();
+            assert_eq!(joined.constitution, ordinary.constitution);
+            assert_eq!(joined.constitution, cold.constitution);
+            eprintln!("held_actual_ordinary_one_use_cold_next_intake=PASS");
+            panic!(
+                "actual one-observer confidence policy: {:?}",
+                result.response.consolidation
+            );
+        };
+        assert_eq!(
+            policy.loci,
+            [LinearLocus::SourcePort(0), LinearLocus::Receiving(1)]
+        );
+        assert!(policy.transferred.is_positive());
+        assert!(policy.observation_mass[1].is_positive());
+        assert_eq!(
+            &policy.confidence_before[0] + &policy.confidence_before[1],
+            &policy.confidence_after[0] + &policy.confidence_after[1]
+        );
+        assert_eq!(
+            policy.transferred,
+            &policy.fraction * &policy.confidence_before[0] / (Rat::one() + &policy.fraction)
+        );
+        assert_eq!(joined.constitution.commit(), before.commit() + 1);
+        assert_eq!(joined.current, current);
+        assert_eq!(joined.carried, carried);
+        assert_eq!(joined.moments, moments);
+        assert_eq!(
+            result.response.landmarks,
+            ordinary_result.response.landmarks
+        );
+        assert_eq!(
+            result.response.receiving,
+            ordinary_result.response.receiving
+        );
+        assert_eq!(
+            joined
+                .constitution
+                .receiving_law(1)
+                .unwrap()
+                .phase_statistics(),
+            ordinary
+                .constitution
+                .receiving_law(1)
+                .unwrap()
+                .phase_statistics()
+        );
+        // Policy conservation is before the ordinary observation. The actual
+        // current prior movement and released Gram trace have their own terms.
+        for (i, linear) in policy.loci.iter().enumerate() {
+            let locus = linear.locus();
+            let old = normal_law(&before, *linear).unwrap();
+            let new = normal_law(&joined.constitution, *linear).unwrap();
+            let p = Rat::from_integer(BigInt::one() << old.prior_scale());
+            let pn = Rat::from_integer(BigInt::one() << new.prior_scale());
+            let n = old.gram().rows();
+            let released: Rat = result
+                .response
+                .released
+                .iter()
+                .filter(|(l, c, index, _)| {
+                    *l == locus && *c == Carrier::Gram && index / n == index % n
+                })
+                .map(|(_, _, _, r)| r.clone())
+                .sum();
+            assert_eq!(
+                confidence_at(&joined, locus),
+                &p / &pn * (&policy.confidence_after[i] + &policy.observation_mass[i])
+                    - &released / &pn
+            );
+            assert_eq!(joined.constitution.clock(locus), before.clock(locus) + 1);
+        }
+        let unchanged = format!("{joined:?}");
+        assert!(
+            reference
+                .respond_locally_consolidating(
+                    &mut joined,
+                    js,
+                    &law(),
+                    LocalResponseAuditRequest::NotRequested
+                )
+                .is_err()
+        );
+        assert_eq!(unchanged, format!("{joined:?}"));
+        let saved = joined.continuing_state(field.sources()[0]).unwrap();
+        let saved = ContinuingState::from_text(&saved.to_text()).unwrap();
+        let mut cold = reference
+            .mount_continued(
+                &field,
+                &Current::at_rest(&field),
+                Constitution::initial(&field, u64::MAX).unwrap(),
+                &saved,
+            )
+            .unwrap();
+        assert_eq!(joined.constitution, cold.constitution);
+        assert_eq!(joined.current, cold.current);
+        assert_eq!(joined.carried, cold.carried);
+        assert_eq!(cold.continuing_state(field.sources()[0]).unwrap(), saved);
+        // A NEW genuine observation follows the one policy event. Its ordinary
+        // update discriminates transport from withholding; no second policy runs.
+        let later = entrance.admit(&field, &[vec![0, 0]]).unwrap().remove(0);
+        let (jp, jfaces) = actual_section_read(&reference, &mut joined, 0, &later);
+        let (op, ofaces) = actual_section_read(&reference, &mut ordinary, 0, &later);
+        let (cp, cfaces) = actual_section_read(&reference, &mut cold, 0, &later);
+        assert_eq!(jfaces, cfaces);
+        let jr = reference
+            .respond_locally(
+                &mut joined,
+                jp,
+                &law(),
+                LocalResponseAuditRequest::NotRequested,
+            )
+            .unwrap();
+        let or = reference
+            .respond_locally(
+                &mut ordinary,
+                op,
+                &law(),
+                LocalResponseAuditRequest::NotRequested,
+            )
+            .unwrap();
+        let cr = reference
+            .respond_locally(
+                &mut cold,
+                cp,
+                &law(),
+                LocalResponseAuditRequest::NotRequested,
+            )
+            .unwrap();
+        assert_eq!(jr.response, cr.response);
+        assert_eq!(joined.constitution, cold.constitution);
+        let family = |r: &crate::hnn::constitution::response::ConstitutiveResponseReading| {
+            r.families
+                .iter()
+                .find(|f| f.locus == Locus::ReceivingMap(1) && f.family == Family::Map)
+                .cloned()
+        };
+        let (a, b) = (
+            family(&jr.response).expect("later actual receiving direction"),
+            family(&or.response).expect("withheld later actual receiving direction"),
+        );
+        assert_ne!(
+            a.requested_delta, b.requested_delta,
+            "earlier confidence transport must affect the later genuine receiving update"
+        );
+        eprintln!(
+            "one_observer_actual_policy fraction={} transferred={} confidence_before={:?} confidence_after={:?} observation_mass={:?} later_faces_changed={} later_requested={:?} withheld_requested={:?} later_actual={:?} withheld_actual={:?}",
+            policy.fraction,
+            policy.transferred,
+            policy.confidence_before,
+            policy.confidence_after,
+            policy.observation_mass,
+            jfaces != ofaces,
+            a.requested_delta,
+            b.requested_delta,
+            a.actual_delta,
+            b.actual_delta
+        );
     }
 
     fn compare(

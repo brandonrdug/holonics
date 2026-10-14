@@ -1,0 +1,8 @@
+{
+  "original_native": "5a25b795bdb6f5568014299478dff8e502c24b0a9e2b0ca88aa209e4b589476e",
+  "corrected_private_native": "bd1e44f515a3ee1fce829a36b3d7b9d40bb6846be450c71686e3f8da535dcfb0",
+  "only_delta": "cfgtest use crate::ratio::integer;",
+  "shared_production_edited_by_consumer": false,
+  "native_port_requested": "8383077dadd144cb8168de00b34209d1",
+  "port_status": "pending live source association, private snapshot immutable"
+}

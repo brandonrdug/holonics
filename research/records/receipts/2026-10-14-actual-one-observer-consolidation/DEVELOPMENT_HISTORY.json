@@ -1,0 +1,363 @@
+[
+  {
+    "pin": "consolidation-reception-prerequisite-v1",
+    "outcome": "actual Receiving2 donor retained zero; positive prerequisite failed",
+    "originals": {
+      "CONFIG.json": "bde1eb3ecdf6cb6ebfe3a46a780d701442af6fb956203b53b9340937645cd984",
+      "SOURCE.json": "7ddf7fe7e840689553ad61795e695ba20e842ef8065177abe69f3343cc55ad11",
+      "RESULT.json": "903636ffea94b1a409cbfb02912de57503c6412e8cfdcc003b23a22db3f461c8",
+      "check.log": "262862670481a5e733d52ee2c744310c7968f7290e6bfc6c6798101620d92326"
+    },
+    "result": {
+      "base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+      "source_manifest_sha256": "7ddf7fe7e840689553ad61795e695ba20e842ef8065177abe69f3343cc55ad11",
+      "commands": [
+        {
+          "command": [
+            "cargo",
+            "test",
+            "--locked",
+            "--offline",
+            "-p",
+            "holonics",
+            "--lib",
+            "reference::consolidation::tests",
+            "--",
+            "--test-threads=2"
+          ],
+          "exit": 101,
+          "elapsed_ns": 35662688344
+        }
+      ],
+      "wall_ns": 35777295937,
+      "peak_child_resident_KiB": 2332152,
+      "source_unchanged": true,
+      "inputs_unchanged": true,
+      "log_sha256": "262862670481a5e733d52ee2c744310c7968f7290e6bfc6c6798101620d92326",
+      "threads": 2,
+      "reservation_bytes": 8589934592,
+      "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+      "fixed_deadline_seconds": 120,
+      "started_at_utc": "2026-10-14T20:17:03.738305+00:00",
+      "ended_at_utc": "2026-10-14T20:17:39.674829+00:00",
+      "child_user_cpu_ns": 40640112000,
+      "child_system_cpu_ns": 5070207000,
+      "cpu_usage_scope": "terminatedchildren aggregate; OS timeval precision; notwholeagent/modeltime",
+      "cpu_affinity": [
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "pin": "consolidation-reception-prerequisite-v2",
+    "outcome": "actual Receiving1 donor retained zero; positive prerequisite failed",
+    "originals": {
+      "CONFIG.json": "d05e09d7d4f6d6be168fb8661dc36a4eb37706675aa1a0544c02d70f2a8b6d3b",
+      "SOURCE.json": "76052c9cfa5c13def4b728d793ebdc95f50f33722e0d29d797abe45a6ff3699d",
+      "RESULT.json": "fdd4de6763c4d5bfc7cff48a6ec6349be6f5dc46f3555db998950947c41e8620",
+      "check.log": "e932e740ece9c8f3b62ee63de8c961686fc6c98f083b1b637c5fabaa15258ef9"
+    },
+    "result": {
+      "base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+      "source_manifest_sha256": "76052c9cfa5c13def4b728d793ebdc95f50f33722e0d29d797abe45a6ff3699d",
+      "commands": [
+        {
+          "command": [
+            "cargo",
+            "test",
+            "--locked",
+            "--offline",
+            "-p",
+            "holonics",
+            "--lib",
+            "reference::consolidation::tests",
+            "--",
+            "--test-threads=2"
+          ],
+          "exit": 101,
+          "elapsed_ns": 38835602578
+        }
+      ],
+      "wall_ns": 39006870878,
+      "peak_child_resident_KiB": 2213592,
+      "source_unchanged": true,
+      "inputs_unchanged": true,
+      "log_sha256": "e932e740ece9c8f3b62ee63de8c961686fc6c98f083b1b637c5fabaa15258ef9",
+      "threads": 2,
+      "reservation_bytes": 8589934592,
+      "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+      "fixed_deadline_seconds": 120,
+      "started_at_utc": "2026-10-14T20:21:24.802162+00:00",
+      "ended_at_utc": "2026-10-14T20:22:03.943493+00:00",
+      "child_user_cpu_ns": 41768851000,
+      "child_system_cpu_ns": 6956279000,
+      "cpu_usage_scope": "terminatedchildren aggregate; OS timeval precision; notwholeagent/modeltime",
+      "cpu_affinity": [
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "pin": "consolidation-source-prerequisite-v1",
+    "outcome": "plain aeon close refused missing code attribution; fixed helper uses close_aeon_observed",
+    "originals": {
+      "CONFIG.json": "017c2d824c2108f544dab1db84c5c2dc7beef59dc092806e2486859f3640e727",
+      "SOURCE.json": "baee7e2a13402276cfa11ad7960d29a6d0ace7646974f4659484bd9b1e56506f",
+      "RESULT.json": "f0eef2293142af3a0ebbfddd9e68824c2c2408b13324e886630e9b271b48abd3",
+      "check.log": "959282c5aa1544825aad9871fb3af6c718a6382e6eaaf6dcdbf71af932f50969"
+    },
+    "result": {
+      "base": "48f82ad95a4faa8a33913cd1452e18825d25412c",
+      "source_manifest_sha256": "baee7e2a13402276cfa11ad7960d29a6d0ace7646974f4659484bd9b1e56506f",
+      "commands": [
+        {
+          "command": [
+            "cargo",
+            "test",
+            "--locked",
+            "--offline",
+            "-p",
+            "holonics",
+            "--lib",
+            "source_donor_confidence_is_formed_by_prior_real_section_reception",
+            "--",
+            "--test-threads=2"
+          ],
+          "exit": 101,
+          "elapsed_ns": 34625473899
+        }
+      ],
+      "wall_ns": 34763142749,
+      "peak_child_resident_KiB": 2544468,
+      "source_unchanged": true,
+      "inputs_unchanged": true,
+      "log_sha256": "959282c5aa1544825aad9871fb3af6c718a6382e6eaaf6dcdbf71af932f50969",
+      "threads": 2,
+      "reservation_bytes": 8589934592,
+      "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+      "fixed_deadline_seconds": 120,
+      "started_at_utc": "2026-10-14T20:39:14.048703+00:00",
+      "ended_at_utc": "2026-10-14T20:39:48.958509+00:00",
+      "child_user_cpu_ns": 39317847000,
+      "child_system_cpu_ns": 4662030000,
+      "cpu_usage_scope": "terminatedchildren aggregate; OS timeval precision; notwholeagent/modeltime",
+      "cpu_affinity": [
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "pin": "consolidation-one-observer-consumer-v1",
+    "outcome": "compile-only stale native UnsupportedReceivingLaw variant; no numerical run",
+    "originals": {
+      "CONFIG.json": "31589c7b946575f979030caa934874aaf53f9bb06f44a139da162194e92e7b13",
+      "SOURCE.json": "71654c88be01c0f1ec7b0fa7ffcea2510a1ac67d78597db26ba413ae186e11e8",
+      "RESULT.json": "d6a09aaf1239d41fa4239fc089ebf74931315b02e362b8d14e2d7b34d2ccf2a4",
+      "check.log": "4df0846f10a851079ca1f677e50640b687ac9a8b216ab3e4d8c287624ea8e429"
+    },
+    "result": {
+      "base": "0b771b930985a28b217196ba85d090b609c0a0f4",
+      "source_manifest_sha256": "71654c88be01c0f1ec7b0fa7ffcea2510a1ac67d78597db26ba413ae186e11e8",
+      "commands": [
+        {
+          "command": [
+            "cargo",
+            "test",
+            "--locked",
+            "--offline",
+            "-p",
+            "holonics",
+            "--lib",
+            "reference::consolidation::tests",
+            "--",
+            "--test-threads=2",
+            "--nocapture"
+          ],
+          "exit": 101,
+          "elapsed_ns": 17856225306
+        }
+      ],
+      "wall_ns": 17878815363,
+      "peak_child_resident_KiB": 1915008,
+      "source_unchanged": true,
+      "inputs_unchanged": true,
+      "log_sha256": "4df0846f10a851079ca1f677e50640b687ac9a8b216ab3e4d8c287624ea8e429",
+      "threads": 2,
+      "reservation_bytes": 8589934592,
+      "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+      "fixed_deadline_seconds": 120,
+      "started_at_utc": "2026-10-14T20:55:22.485605+00:00",
+      "ended_at_utc": "2026-10-14T20:55:40.534177+00:00",
+      "child_user_cpu_ns": 16274479000,
+      "child_system_cpu_ns": 1287430000,
+      "cpu_usage_scope": "terminatedchildren aggregate; OS timeval precision; notwholeagent/modeltime",
+      "cpu_affinity": [
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "pin": "consolidation-one-observer-consumer-v2",
+    "outcome": "genuine source donor formed, recipient excess PSD guard held policy; positive assertion failed",
+    "originals": {
+      "CONFIG.json": "42c8598b9ae08fa54fb197520db72dfb78a84a29a26d06426085a7236378f083",
+      "SOURCE.json": "b3d0d0599b36a60f0e3e9ab9692df7667da9a2fc8c5dfda0c59eed51ad603b56",
+      "RESULT.json": "d5941f0849da5b44bcfb4c0a2bd84c262de8d49700c48cb21bc9787d8ec9ea49",
+      "check.log": "a26497743ba713c8c877f3fbaf82b883ed9c5d2364c4feecbf3dfd9a90f0f91e"
+    },
+    "result": {
+      "base": "0b771b930985a28b217196ba85d090b609c0a0f4",
+      "source_manifest_sha256": "b3d0d0599b36a60f0e3e9ab9692df7667da9a2fc8c5dfda0c59eed51ad603b56",
+      "commands": [
+        {
+          "command": [
+            "cargo",
+            "test",
+            "--locked",
+            "--offline",
+            "-p",
+            "holonics",
+            "--lib",
+            "reference::consolidation::tests",
+            "--",
+            "--test-threads=2",
+            "--nocapture"
+          ],
+          "exit": 101,
+          "elapsed_ns": 41236040667
+        }
+      ],
+      "wall_ns": 41332885977,
+      "peak_child_resident_KiB": 2396600,
+      "source_unchanged": true,
+      "inputs_unchanged": true,
+      "log_sha256": "a26497743ba713c8c877f3fbaf82b883ed9c5d2364c4feecbf3dfd9a90f0f91e",
+      "threads": 2,
+      "reservation_bytes": 8589934592,
+      "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+      "fixed_deadline_seconds": 120,
+      "started_at_utc": "2026-10-14T20:56:58.490978+00:00",
+      "ended_at_utc": "2026-10-14T20:57:39.988020+00:00",
+      "child_user_cpu_ns": 45322098000,
+      "child_system_cpu_ns": 6859487000,
+      "cpu_usage_scope": "terminatedchildren aggregate; OS timeval precision; notwholeagent/modeltime",
+      "cpu_affinity": [
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "pin": "consolidation-one-observer-consumer-v3",
+    "outcome": "exact role diagnosis: recipient excess indefinite while full G PD; held ordinary lifecycle/cold/next intake passed before positive assertion failed",
+    "originals": {
+      "CONFIG.json": "bc8d56d509d4e8292a89b9663035ac092fbb9d41d98d636d51a5aa8efb0ee51c",
+      "SOURCE.json": "a009468a8cddabafaebddf67ce4d288fd5cab0928589a1583c5ec22a20158f71",
+      "RESULT.json": "e40ccdd1e2f327b810c201d4a6206e25790b22f7c3cf7f1acaf3a821f58edb47",
+      "check.log": "c6c68beba2e4a2addd462031f7d85936ba457dab1e2839ace8d6d2b115989a01"
+    },
+    "result": {
+      "base": "0b771b930985a28b217196ba85d090b609c0a0f4",
+      "source_manifest_sha256": "a009468a8cddabafaebddf67ce4d288fd5cab0928589a1583c5ec22a20158f71",
+      "commands": [
+        {
+          "command": [
+            "cargo",
+            "test",
+            "--locked",
+            "--offline",
+            "-p",
+            "holonics",
+            "--lib",
+            "prior_real_confidence_transports_once",
+            "--",
+            "--test-threads=2",
+            "--nocapture"
+          ],
+          "exit": 101,
+          "elapsed_ns": 36677344374
+        }
+      ],
+      "wall_ns": 36822456267,
+      "peak_child_resident_KiB": 2469480,
+      "source_unchanged": true,
+      "inputs_unchanged": true,
+      "log_sha256": "c6c68beba2e4a2addd462031f7d85936ba457dab1e2839ace8d6d2b115989a01",
+      "threads": 2,
+      "reservation_bytes": 8589934592,
+      "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+      "fixed_deadline_seconds": 120,
+      "started_at_utc": "2026-10-14T21:02:07.836867+00:00",
+      "ended_at_utc": "2026-10-14T21:02:44.822670+00:00",
+      "child_user_cpu_ns": 41213358000,
+      "child_system_cpu_ns": 4699053000,
+      "cpu_usage_scope": "terminatedchildren aggregate; OS timeval precision; notwholeagent/modeltime",
+      "cpu_affinity": [
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "pin": "consolidation-one-observer-consumer-v4",
+    "outcome": "UNSTARTED source hash preflight refused announced hashes before Cargo; actual formatted owner handoff later confirmed",
+    "originals": {
+      "FREEZE_MISMATCH.json": "8b8118579cfecc9b076c383ad7f5d4b2bc575a8aca79069f480752148c3975ab"
+    }
+  },
+  {
+    "pin": "consolidation-one-observer-consumer-v6",
+    "outcome": "new subdivision hook refused exact RingRun before split;9 otherReference controls passed; hook repaired to preserve same ordinary RingRun",
+    "originals": {
+      "CONFIG.json": "e4a0f41618e7d0ae3f410e5b99c0d61b7b30c7523d51e24b1c354478017ab033",
+      "SOURCE.json": "4aba2192f20f890403db58d095357e78508d4cf5eaa43c96bc64119584c3f016",
+      "RESULT.json": "ab87f10bfbec580be90d473975d46fe2c75e3b19a38fe003303ef1eb0afc6402",
+      "check.log": "7282301228a68249ccb2ff412760fd713380bd2bc382c04a0ad62ec2fbd4bcd1"
+    },
+    "result": {
+      "base": "c4b99ded9e00db41e80759a72ee93241e674601b",
+      "source_manifest_sha256": "4aba2192f20f890403db58d095357e78508d4cf5eaa43c96bc64119584c3f016",
+      "commands": [
+        {
+          "command": [
+            "cargo",
+            "test",
+            "--locked",
+            "--offline",
+            "-p",
+            "holonics",
+            "--lib",
+            "reference::consolidation::tests",
+            "--",
+            "--test-threads=2",
+            "--nocapture"
+          ],
+          "exit": 101,
+          "elapsed_ns": 36843299732
+        }
+      ],
+      "wall_ns": 37001351942,
+      "peak_child_resident_KiB": 2663404,
+      "source_unchanged": true,
+      "inputs_unchanged": true,
+      "log_sha256": "7282301228a68249ccb2ff412760fd713380bd2bc382c04a0ad62ec2fbd4bcd1",
+      "threads": 2,
+      "reservation_bytes": 8589934592,
+      "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+      "fixed_deadline_seconds": 120,
+      "started_at_utc": "2026-10-14T21:22:23.791235+00:00",
+      "ended_at_utc": "2026-10-14T21:23:00.942731+00:00",
+      "child_user_cpu_ns": 42875178000,
+      "child_system_cpu_ns": 4481901000,
+      "cpu_usage_scope": "terminatedchildren aggregate; OS timeval precision; notwholeagent/modeltime",
+      "cpu_affinity": [
+        2,
+        3
+      ]
+    }
+  }
+]

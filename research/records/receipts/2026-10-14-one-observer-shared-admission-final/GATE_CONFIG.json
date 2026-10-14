@@ -1,0 +1,34 @@
+{
+  "source": "WORKSPACE/.local/athena-joint-stream/full-learning-control/consolidation-final-admission-gate-v1/source",
+  "target": "WORKSPACE/.local/athena-joint-stream/full-learning-control/consolidation-final-admission-gate-v1/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "base": "c4b99ded9e00db41e80759a72ee93241e674601b",
+  "source_manifest_sha256": "a6e74ba650ef4b9dc1310ee7a57a20fe441bebff0afe52dfe0b95c9853ab8635",
+  "projection": "Same-source51PASS a6e74/482. Prior Gates77162049161/71338304599ns, largestrecent78522935467ns. Retainoriginalfixed180s CPU2/resident4GiB/perchildAS8GiB; quiescentisolatedwarmtargetcopy, no numerical rerun.",
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "RUST_BACKTRACE": "1",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "commands": [
+    [
+      "bash",
+      "tools/gate.sh"
+    ]
+  ],
+  "correction": "V2 new5/ref10/native17PASS, component12PASS2fixtureSETUPFAIL, publisher unrun. Preserve redsource/cost; V3 ONLYtests.rs 6a0e->d7fc domain repair: malformedprecision tested aftervalidsetup; actual feature1/4,1/5 yields indefiniteE with validrawH>=c, former1/3,1/4 explicitly refuses. Same fixed120s, not a deadline/cap raise.",
+  "scope": "Required Gate on EXACT final 51PASS sourcea6e74/482 including nativebd1 and two component test-domain repairs d7fc, all production3de0/c80/Reference unchanged. Component live/test association requested, scientific/canonical acceptance separate from this Gate.",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "authority": "latest root top-level delegation: userpermitsjustifiedresourcesabove8GB; old4GiBASassumptionrefuted",
+  "resident_reservation_bytes": 4294967296,
+  "projection_source": "Prior largest measured matched development unit; no deadline increase.",
+  "combined_resident_reserved_bytes": 4294967296
+}

@@ -1,0 +1,81 @@
+{
+  "source": "WORKSPACE/.local/athena-joint-stream/full-learning-control/consolidation-one-observer-consumer-v5/source",
+  "target": "WORKSPACE/.local/athena-joint-stream/full-learning-control/consolidation-one-observer-consumer-v5/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 120,
+  "base": "c4b99ded9e00db41e80759a72ee93241e674601b",
+  "source_manifest_sha256": "1871cd9594e38ebfee71b452743140bdf0f31b46710c75e93fc15f0adb0f202c",
+  "projection": "Prior largest owncompletebuild/test67079989380ns, nativeactual68713743862ns; V2actualgroup41332885977ns/2396600KiB. Samefixed120s/CPU2/resident4GiB/AS8GiB ownwarmtarget, no peerjobs.",
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "RUST_BACKTRACE": "1",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "reference::consolidation::tests",
+      "--",
+      "--test-threads=2",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "constitution::response::tests",
+      "--",
+      "--test-threads=2",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "constitution::consolidation::tests",
+      "--",
+      "--test-threads=2",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "reference::local_response::local_response_tests",
+      "--",
+      "--test-threads=2",
+      "--nocapture"
+    ]
+  ],
+  "correction": "Owner role-specific precision fix verified in current source: FULLG PD both, excessPSD DONOR only. Current exact3de0/6a0e differs announcedfff5/ee47, copied namedbytes and requestedownerassociation; V4 hashpreflight unstartedpreserved. No inherited hash/acceptance or privateadapter; Nativec80 matcheslive.",
+  "scope": "New coordinated actualSourcePortdonor/oneevent/cold/laterupdate with14component/Native/publisher controls on mainc4b99; positivebehavior remains runtimequestion.",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "authority": "latest root top-level delegation: userpermitsjustifiedresourcesabove8GB; old4GiBASassumptionrefuted",
+  "resident_reservation_bytes": 4294967296,
+  "projection_source": "Prior largest measured matched development unit; no deadline increase."
+}

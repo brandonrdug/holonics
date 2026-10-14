@@ -1,0 +1,45 @@
+{
+  "base": "c4b99ded9e00db41e80759a72ee93241e674601b",
+  "source_manifest_sha256": "97fa77c0ada0c597a1f60e8aab1c691e4e55cde150e93370a35962d1af6aeb35",
+  "source_patch_sha256": "fff1f5d18162034a83bc364d3afc2c9d6dee838ec0ad6974aef9698c61af7795",
+  "exact_changed_paths": [
+    {
+      "path": "crates/holonics/src/hnn/constitution/consolidation.rs",
+      "preimage_sha256": "3668c0ea8b26d00922b2851997ce4c25d3b69f2becd6092b3d128925724a8677",
+      "postimage_sha256": "3de0f75d806fddb6859e2ca8b492c05cd39efc41e882d782e959274212cd29e2"
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution/consolidation/tests.rs",
+      "preimage_sha256": "0bdcac7215f3b2f8f6d4463f6f4d07aed29d50372173b0227ac28e702d1ee687",
+      "postimage_sha256": "6a0e3c08a0c260084eb6f649d5857ef546225c2ee62d7b89548efa59ed341f30"
+    },
+    {
+      "path": "crates/holonics/src/hnn/constitution/response.rs",
+      "preimage_sha256": "94d0147ac810ce09069b9799a3a21197c0b09b881b09a5147160ff5e26368793",
+      "postimage_sha256": "c80d91ddeb836c5e339a7cc512a4b2d25581e1661ce5c19a962c9a30f095dc91"
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference.rs",
+      "preimage_sha256": "741b930f30cc3d0a8b35e79ba7c56e469f8dc0f9967c9512167d86fca49eb0a5",
+      "postimage_sha256": "7ea81fa6fd47b3d7961722b64ce28da8ca29e458514fef5704c9b122b2c90b4e"
+    },
+    {
+      "path": "crates/holonics/src/hnn/reference/consolidation.rs",
+      "preimage_sha256": "0c1fc6f67318eb283a73e9d000fa0d27af194d429cbc61c04952bc7b98a7703c",
+      "postimage_sha256": "2b0fb6c297b1057323fc874817970ef99f0c8603dd3e466683973c28695a9dac"
+    }
+  ],
+  "constitution_unchanged_from_base": "b0757d5622783939b45a5f29df46ae96a53ae60db00c320d62ebe67658a0dd74",
+  "same_numeric_and_Gate_inventory": true,
+  "numeric_original_log_sha256": "93245459e2af27d9cb8b309a0dda0ed294358a8df3979b09fd4e3fa1aaec80e6",
+  "Gate_original_log_sha256": "f154407c3cb324edb88603151b07901ce07743cfeb69827a3c079ede0e31eae0",
+  "native_owner_handoff": ".local/athena-joint-stream/full-learning-control/donor-locus-source-handoff/HANDOFF.json",
+  "component_owner_handoff": ".local/athena-source-audit/recipient-precision-role-fix-v1/HANDOFF.json",
+  "component_handoff_sha256": "a9791bcc6fe4902d593f55b823a3cdb792c5a1cd03a34bef52aabfa2f471b5d7",
+  "component_formatted_source": "3de0f75d806fddb6859e2ca8b492c05cd39efc41e882d782e959274212cd29e2",
+  "component_formatted_tests": "6a0e3c08a0c260084eb6f649d5857ef546225c2ee62d7b89548efa59ed341f30",
+  "previous_accepted45_source": "1871cd9594e38ebfee71b452743140bdf0f31b46710c75e93fc15f0adb0f202c",
+  "previous_acceptance_scope": "45controls+sameSourceGate77; fixedWordsubdivision absent in that pin",
+  "V7_to_V5_exact_reconstruction": "V7_TO_V5_SOURCE.patch + V5_SOURCE.json; only twoReference files differ",
+  "shared_boundary": "LocalConsolidationInput actual rings/loci/priors, optional diagnostic effort, original attainedcontact; generic native normal getter/install; one atomic common localpublication. No old mapper/consumer/constitution restoration."
+}

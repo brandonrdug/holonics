@@ -71,7 +71,7 @@ fn input<'a>(
     attained: Option<&'a AttainedEffort>,
 ) -> ConfidenceLocus<'a> {
     ConfidenceLocus {
-        ring,
+        locus: LinearLocus::Receiving(ring),
         law,
         rule: at,
         prior_scale: law.prior_scale(),
@@ -101,6 +101,72 @@ fn prepared(result: ConfidenceExchange) -> (Box<[NormalLaw; 2]>, Box<ConfidenceE
     match result {
         ConfidenceExchange::Prepared { laws, reading } => (laws, reading),
         other => panic!("expected prepared exchange: {other:?}"),
+    }
+}
+
+// Form retained confidence through the same native numerical sample deposit,
+// rather than assign a Gram or fabricate a donor's current comparison.
+fn previously_observed(locus: LinearLocus, at: ChartRule, feature: Rat) -> NormalLaw {
+    let map = ExactRatMatrix::zero(2, 1).unwrap();
+    let founding = match locus {
+        LinearLocus::Receiving(_) => NormalLaw::with_receiving_prior(map, 0),
+        _ => NormalLaw::with_prior(map),
+    };
+    let previous = [sample(vec![feature], 2)];
+    let mut carry = BudgetedCarry::new(at.lattice(), 1);
+    founding
+        .deposited(&previous, &Rat::zero(), &at, &mut carry)
+        .unwrap()
+        .0
+}
+
+fn native_resistive_interval(source: Rat, sink: Rat) -> AttainedContact {
+    use crate::hnn::propagation::{ContactOperands, ExponentReading, transit};
+    let zero = ExactRatMatrix::zero(1, 1).unwrap();
+    // ContactOperands takes FACTORS. F=[1,1] gives D=F F^T=2 exactly,
+    // hence the declared conductance-one nonstoring transmission is 1/2.
+    let d = ExactRatMatrix::shaped(1, 2, vec![vec![Rat::one(), Rat::one()]]).unwrap();
+    assert_eq!(
+        gram(&d).unwrap(),
+        ExactRatMatrix::from_diagonal(vec![rat(2, 1)]).unwrap()
+    );
+    let exponent = ExponentReading {
+        quadrance: Rat::zero(),
+        exponent: Rat::zero(),
+        carry: BigInt::zero(),
+        phase: 0,
+    };
+    let operands = ContactOperands::new(
+        (0, 1),
+        (vec![0], vec![0]),
+        exponent,
+        Rat::one(),
+        &Rat::one(),
+        &zero,
+        &zero,
+        &d,
+    )
+    .unwrap();
+    let passed = transit(
+        &operands,
+        &Rat::one(),
+        &[source],
+        &[sink],
+        &[Rat::zero()],
+        &[Rat::zero()],
+    )
+    .unwrap();
+    let energy = |wave: &[Rat]| wave.iter().map(|v| v * v).sum::<Rat>() * rat(1, 4);
+    AttainedContact {
+        contact: 0,
+        source_ring: 0,
+        sink_ring: 1,
+        outgoing_energy: [energy(&passed.channel_in.0), energy(&passed.channel_in.1)],
+        source_work: energy(&passed.channel_in.0) - energy(&passed.channel_out.0),
+        sink_work: energy(&passed.channel_out.1) - energy(&passed.channel_in.1),
+        heat: passed.dissipation,
+        solve_defect: Rat::zero(),
+        split_defect: Rat::zero(),
     }
 }
 
@@ -263,7 +329,7 @@ fn genuine_observation_is_consumed_once_after_policy_and_later_learning_changes(
 }
 
 #[test]
-fn missing_effort_holds_exchange_but_a_uniform_correlated_comparison_still_learns() {
+fn no_donor_evidence_holds_but_a_uniform_correlated_comparison_still_learns() {
     let at = rule(8);
     let law = NormalLaw::with_receiving_prior(ExactRatMatrix::zero(4, 1).unwrap(), 0);
     // Uniform p=(1/2,1/2): both surprises and entropy are one bit. Genuine
@@ -291,7 +357,7 @@ fn missing_effort_holds_exchange_but_a_uniform_correlated_comparison_still_learn
     );
     assert_eq!(
         reason(result),
-        ConsolidationHold::MissingOrNonpositiveEffort
+        ConsolidationHold::NonpositiveDonorConfidence
     );
     let mut carry = BudgetedCarry::new(at.lattice(), 1);
     let (learned, _) = law
@@ -304,7 +370,7 @@ fn missing_effort_holds_exchange_but_a_uniform_correlated_comparison_still_learn
 }
 
 #[test]
-fn actual_contact_fraction_keeps_defects_and_rejects_unattained_or_uphill_exchange() {
+fn actual_contact_fraction_keeps_defects_and_rejects_unattained_exchange() {
     let at = rule(4);
     let source = scalar(rat(5, 1), Rat::zero(), 0, at);
     let sink = scalar(Rat::one(), Rat::zero(), 0, at);
@@ -346,12 +412,6 @@ fn actual_contact_fraction_keeps_defects_and_rejects_unattained_or_uphill_exchan
             ConsolidationHold::InvalidTransmission
         );
     }
-    let mut uphill = contact(Rat::one());
-    uphill.outgoing_energy[1] = rat(2, 1);
-    assert_eq!(
-        reason(pair(&source, &sink, at, &samples, &uphill)),
-        ConsolidationHold::UphillPermission
-    );
     let e = effort();
     let mut reverse = contact(Rat::one());
     reverse.source_ring = 1;
@@ -424,7 +484,9 @@ fn nonstoring_material_prior_and_complete_precision_are_admitted_exactly() {
         reason(pair(&zero, &sink, at, &samples, &attained)),
         ConsolidationHold::NonpositiveDonorConfidence
     );
-    let bad = scalar(rat(1, 2), Rat::zero(), 0, at);
+    // Deliberately malformed precision is tested without issuing its invalid chart.
+    let mut bad = zero.clone();
+    bad.gram[0][0] = rat(1, 2);
     assert_eq!(
         reason(pair(&bad, &sink, at, &samples, &attained)),
         ConsolidationHold::InvalidPrecision
@@ -442,26 +504,26 @@ fn nonstoring_material_prior_and_complete_precision_are_admitted_exactly() {
     let source_port = NormalLaw::with_prior(ExactRatMatrix::zero(2, 1).unwrap());
     assert_eq!(
         reason(pair(&source_port, &sink, at, &samples, &attained)),
-        ConsolidationHold::UnsupportedReceivingLaw
+        ConsolidationHold::UnsupportedNormalLaw
     );
     let mut codec = source.clone();
     codec.map_codec =
         coarsening::read_map_codec(&mut "map-codec 16 2 1 4 1/16".lines(), &codec.map).unwrap();
     assert_eq!(
         reason(pair(&codec, &sink, at, &samples, &attained)),
-        ConsolidationHold::UnsupportedReceivingLaw
+        ConsolidationHold::UnsupportedNormalLaw
     );
     let mut paired = NormalLaw::with_receiving_prior(ExactRatMatrix::zero(2, 2).unwrap(), 0);
     paired.symmetry = PortSymmetry::from_parts(vec![0, 1], vec![Some(1), Some(0)], &[0]);
     let pair_samples = vec![sample(vec![Rat::one(), Rat::zero()], 2)];
     assert_eq!(
         reason(pair(&paired, &paired, at, &pair_samples, &attained)),
-        ConsolidationHold::UnsupportedReceivingLaw
+        ConsolidationHold::UnsupportedNormalLaw
     );
 }
 
 #[test]
-fn absent_foreign_and_nonpositive_attained_readings_hold_only_the_exchange() {
+fn absent_or_foreign_contact_holds_and_optional_effort_does_not_gate_exchange() {
     let at = rule(4);
     let source = scalar(rat(5, 1), Rat::zero(), 0, at);
     let sink = scalar(Rat::one(), Rat::zero(), 0, at);
@@ -486,25 +548,23 @@ fn absent_foreign_and_nonpositive_attained_readings_hold_only_the_exchange() {
     );
     for (alignment, rate, defect) in [
         (Rat::zero(), Rat::one(), Rat::zero()),
-        (rat(-1, 1), Rat::one(), Rat::zero()),
         (Rat::one(), Rat::zero(), Rat::zero()),
-        (Rat::one(), Rat::one(), rat(-1, 1)),
     ] {
-        let wrong = AttainedEffort {
+        let diagnostic = AttainedEffort {
             original_alignment: alignment,
             applied_rate: rate,
             odometer_defect: defect,
         };
-        assert_eq!(
-            reason(prepare_confidence_exchange(
-                input(0, &source, at, &samples, Some(&wrong)),
-                input(1, &sink, at, &samples, Some(&e)),
-                &material,
-                Some(&contact(Rat::one())),
-                u64::MAX
-            )),
-            ConsolidationHold::MissingOrNonpositiveEffort
-        );
+        let (_, read) = prepared(prepare_confidence_exchange(
+            input(0, &source, at, &[], None),
+            input(1, &sink, at, &samples, Some(&diagnostic)),
+            &material,
+            Some(&contact(Rat::one())),
+            u64::MAX,
+        ));
+        assert_eq!(read.effort, [None, Some(diagnostic)]);
+        assert_eq!(read.observation_mass, [Rat::zero(), Rat::one()]);
+        assert_eq!(read.transferred, rat(2, 1));
     }
 }
 
@@ -568,6 +628,246 @@ fn native_nonstoring_transit_supplies_the_fraction_to_the_actual_normal_policy()
     assert_eq!(read.transferred, rat(12, 7));
     assert_eq!(full(&laws[0]), vec![vec![rat(23, 7)]]);
     assert_eq!(full(&laws[1]), vec![vec![rat(19, 7)]]);
+}
+
+#[test]
+fn one_observer_cold_sink_uses_prior_donor_evidence_and_consumes_actual_sample_once() {
+    let at = rule(4);
+    let source = previously_observed(LinearLocus::Receiving(0), at, rat(2, 1));
+    let sink = NormalLaw::with_receiving_prior(ExactRatMatrix::zero(2, 1).unwrap(), 0);
+    let arrived = [sample(vec![Rat::one()], 2)];
+    let contact = native_resistive_interval(rat(2, 1), Rat::zero());
+    assert_eq!(contact.outgoing_energy, [Rat::one(), Rat::zero()]);
+    assert_eq!(contact.source_work, rat(3, 4));
+    assert_eq!(contact.sink_work, rat(1, 4));
+    let (next, read) = prepared(prepare_confidence_exchange(
+        input(0, &source, at, &[], None),
+        input(1, &sink, at, &arrived, None),
+        &passive(rat(2, 1)),
+        Some(&contact),
+        u64::MAX,
+    ));
+    assert_eq!(
+        read.loci,
+        [LinearLocus::Receiving(0), LinearLocus::Receiving(1)]
+    );
+    assert_eq!(read.effort, [None, None]);
+    assert_eq!(read.confidence_before, [rat(4, 1), Rat::zero()]);
+    assert_eq!(read.observation_mass, [Rat::zero(), Rat::one()]);
+    assert_eq!(read.work.observation_terms, 1);
+    assert_eq!(read.transferred, rat(4, 5));
+    assert_eq!(full(&next[0]), vec![vec![rat(21, 5)]]);
+    assert_eq!(full(&next[1]), vec![vec![rat(9, 5)]]);
+    assert_eq!(source.map, next[0].map);
+    assert_eq!(source.map_carry, next[0].map_carry);
+    assert_eq!(source.phase, next[0].phase);
+    assert_eq!(source.located, next[0].located);
+    let mut carry = BudgetedCarry::new(at.lattice(), 1);
+    let (learned, _) = next[1]
+        .deposited(&arrived, &Rat::zero(), &at, &mut carry)
+        .unwrap();
+    let released: Rat = carry
+        .released()
+        .into_iter()
+        .filter(|(carrier, _, _)| *carrier == Carrier::Gram)
+        .map(|(_, _, value)| value)
+        .sum();
+    let total = full(&next[0])[0][0].clone() + full(&learned)[0][0].clone() - rat(2, 1);
+    assert_eq!(total, rat(4, 1) + Rat::one() - released);
+}
+
+#[test]
+fn unsampled_source_or_contrast_donor_uses_its_registered_evidenced_normal_locus() {
+    let at = rule(4);
+    let sink = NormalLaw::with_receiving_prior(ExactRatMatrix::zero(2, 1).unwrap(), 0);
+    let arrived = [sample(vec![Rat::one()], 2)];
+    for donor_locus in [LinearLocus::SourcePort(0), LinearLocus::Contrast(0)] {
+        let source = previously_observed(donor_locus, at, Rat::one());
+        let source_input = ConfidenceLocus {
+            locus: donor_locus,
+            law: &source,
+            rule: at,
+            prior_scale: 0,
+            samples: &[],
+            effort: None,
+        };
+        let (next, read) = prepared(prepare_confidence_exchange(
+            source_input,
+            input(1, &sink, at, &arrived, None),
+            &passive(Rat::zero()),
+            Some(&contact(Rat::one())),
+            u64::MAX,
+        ));
+        assert_eq!(read.loci, [donor_locus, LinearLocus::Receiving(1)]);
+        assert_eq!(read.transferred, rat(1, 2));
+        assert_eq!(full(&next[0]), vec![vec![rat(3, 2)]]);
+        assert_eq!(source.map, next[0].map);
+        assert_eq!(source.map_carry, next[0].map_carry);
+        assert_eq!(source.phase, next[0].phase);
+        assert_eq!(source.located, next[0].located);
+    }
+    let source = previously_observed(LinearLocus::SourcePort(0), at, Rat::one());
+    let wrong_sink = ConfidenceLocus {
+        locus: LinearLocus::Contrast(1),
+        law: &sink,
+        rule: at,
+        prior_scale: 0,
+        samples: &arrived,
+        effort: None,
+    };
+    assert_eq!(
+        reason(prepare_confidence_exchange(
+            ConfidenceLocus {
+                locus: LinearLocus::SourcePort(0),
+                law: &source,
+                rule: at,
+                prior_scale: 0,
+                samples: &[],
+                effort: None
+            },
+            wrong_sink,
+            &passive(Rat::zero()),
+            Some(&contact(Rat::one())),
+            u64::MAX
+        )),
+        ConsolidationHold::RecipientNotReceiving
+    );
+}
+
+#[test]
+fn measured_contact_transfer_retains_relative_phase_and_has_common_phase_invariance() {
+    let at = rule(4);
+    let source = previously_observed(LinearLocus::Receiving(0), at, rat(2, 1));
+    let sink = NormalLaw::with_receiving_prior(ExactRatMatrix::zero(2, 1).unwrap(), 0);
+    let arrived = [sample(vec![Rat::one()], 2)];
+    let aligned = native_resistive_interval(rat(2, 1), Rat::one());
+    let opposed = native_resistive_interval(rat(2, 1), rat(-1, 1));
+    assert_eq!(aligned.outgoing_energy, opposed.outgoing_energy);
+    assert_eq!(aligned.sink_work, rat(5, 16));
+    assert_eq!(opposed.sink_work, rat(-3, 16));
+    let apply = |reading: &AttainedContact| {
+        prepare_confidence_exchange(
+            input(0, &source, at, &[], None),
+            input(1, &sink, at, &arrived, None),
+            &passive(rat(2, 1)),
+            Some(reading),
+            u64::MAX,
+        )
+    };
+    let (_, read) = prepared(apply(&aligned));
+    assert_eq!(read.fraction, rat(5, 16));
+    assert_eq!(
+        reason(apply(&opposed)),
+        ConsolidationHold::InvalidTransmission
+    );
+    let common_half_turn = native_resistive_interval(rat(-2, 1), rat(-1, 1));
+    assert_eq!(aligned, common_half_turn);
+    let (_, common) = prepared(apply(&common_half_turn));
+    assert_eq!(read.transferred, common.transferred);
+}
+
+#[test]
+fn recipient_native_carried_precision_may_have_indefinite_excess() {
+    let at = rule(4);
+    let founding = NormalLaw::with_receiving_prior(ExactRatMatrix::zero(2, 2).unwrap(), 0);
+    // Native bounded Gram deposition releases each entry separately. This
+    // genuine numerical feature produces a positive complete precision whose
+    // excess is indefinite; no Gram or released part is supplied as evidence.
+    // Retain the formerly admitted fixture as an explicit rejected domain:
+    // its rounded Gram is positive, but below the unchanged read margin.
+    let below_margin = [sample(vec![rat(1, 3), rat(1, 4)], 2)];
+    assert!(matches!(
+        founding.deposited(
+            &below_margin,
+            &Rat::zero(),
+            &at,
+            &mut BudgetedCarry::new(at.lattice(), 1)
+        ),
+        Err(HnnError::Unadmitted {
+            reason: "a solved Gram at its ChartRule read margin"
+        })
+    ));
+    let previous = [sample(vec![rat(1, 4), rat(1, 5)], 2)];
+    let mut carry = BudgetedCarry::new(at.lattice(), 1);
+    let sink = founding
+        .deposited(&previous, &Rat::zero(), &at, &mut carry)
+        .unwrap()
+        .0;
+    assert_eq!(
+        full(&sink),
+        vec![vec![rat(17, 16), rat(1, 16)], vec![rat(1, 16), rat(33, 32)]]
+    );
+    at.admit_gram_margin(&sink.gram).unwrap();
+    let excess = vec![vec![rat(1, 16), rat(1, 16)], vec![rat(1, 16), rat(1, 32)]];
+    assert_eq!(
+        &excess[0][0] * &excess[1][1] - &excess[0][1] * &excess[1][0],
+        rat(-1, 512)
+    );
+    assert_eq!(
+        inertia(&SymmetricForm::from_rows(excess).unwrap()).negative,
+        1
+    );
+    assert_eq!(
+        inertia(&SymmetricForm::from_rows(full(&sink)).unwrap()).positive,
+        2
+    );
+    let source = previously_observed(LinearLocus::SourcePort(0), at, rat(2, 1));
+    let current = [sample(vec![Rat::one(), Rat::zero()], 2)];
+    let attained = contact(rat(1, 2));
+    let (next, reading) = prepared(prepare_confidence_exchange(
+        ConfidenceLocus {
+            locus: LinearLocus::SourcePort(0),
+            ..input(0, &source, at, &[], None)
+        },
+        input(1, &sink, at, &current, None),
+        &passive(Rat::zero()),
+        Some(&attained),
+        u64::MAX,
+    ));
+    assert_eq!(reading.confidence_before, [rat(4, 1), rat(3, 32)]);
+    assert_eq!(reading.transferred, rat(4, 3));
+    assert_eq!(
+        full(&next[1]),
+        vec![vec![rat(115, 48), rat(1, 16)], vec![rat(1, 16), rat(33, 32)]]
+    );
+    assert_eq!(next[1].map, sink.map);
+    assert_eq!(next[1].map_carry, sink.map_carry);
+    assert_eq!(next[1].phase, sink.phase);
+    assert_eq!(next[1].located, sink.located);
+    assert_eq!(
+        reading.confidence_before.iter().sum::<Rat>(),
+        reading.confidence_after.iter().sum()
+    );
+    // The same native carrier is not an admitted donor under the unchanged
+    // donor excess-PSD contract, even though its trace is positive.
+    let recipient = [sample(vec![Rat::one()], 2)];
+    assert_eq!(
+        reason(prepare_confidence_exchange(
+            input(0, &sink, at, &[], None),
+            input(1, &source, at, &recipient, None),
+            &passive(Rat::zero()),
+            Some(&attained),
+            u64::MAX,
+        )),
+        ConsolidationHold::InvalidPrecision
+    );
+    // Corrupt precision is not rescued by the new recipient observation.
+    let mut singular = sink.clone();
+    singular.gram = vec![vec![Rat::zero(); 2]; 2];
+    singular.gram_carry.0.clear();
+    assert_eq!(
+        reason(prepare_confidence_exchange(
+            ConfidenceLocus {
+                locus: LinearLocus::SourcePort(0),
+                ..input(0, &source, at, &[], None)
+            },
+            input(1, &singular, at, &current, None),
+            &passive(Rat::zero()),
+            Some(&attained),
+            u64::MAX,
+        )),
+        ConsolidationHold::InvalidPrecision
+    );
 }
 
 #[test]

@@ -1,0 +1,11 @@
+{
+  "original_native": "5a25b795bdb6f5568014299478dff8e502c24b0a9e2b0ca88aa209e4b589476e",
+  "corrected_private_native": "bd1e44f515a3ee1fce829a36b3d7b9d40bb6846be450c71686e3f8da535dcfb0",
+  "only_delta": "cfgtest use crate::ratio::integer;",
+  "shared_production_edited_by_consumer": false,
+  "native_port_requested": "8383077dadd144cb8168de00b34209d1",
+  "port_status": "MATCHED native final immutablev3 and sharedlivebytes, no extra rebuild or source mutation",
+  "native_final_handoff": ".local/athena-joint-stream/full-learning-control/native-chart-admission-source-v3/HANDOFF.json",
+  "native_final_handoff_sha256": "01dc0cca1ab06950d5b7fd8d34d15bbd32e042153519420d39d7b34013b12ea9",
+  "private_and_native_final_source_identical": true
+}

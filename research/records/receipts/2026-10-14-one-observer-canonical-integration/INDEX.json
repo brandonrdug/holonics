@@ -1,0 +1,14 @@
+{
+  "CANONICAL_ASSOCIATION.json": {
+    "bytes": 5403,
+    "sha256": "3f22a119faf633dde4f4298f8f18df48339f74a0730b5d0db4d831fc57c675da"
+  },
+  "EXACT_COMPONENT_TEST_ASSOCIATION.json": {
+    "bytes": 1147,
+    "sha256": "c0efb6807311005cdfc3515b409df35c65dc0a2c75e4adc6c1552d4d83b03f8c"
+  },
+  "README.md": {
+    "bytes": 2905,
+    "sha256": "60014734379a922867384d9b3544f03c014e8b1c9fcf78b001acff58c7e62553"
+  }
+}

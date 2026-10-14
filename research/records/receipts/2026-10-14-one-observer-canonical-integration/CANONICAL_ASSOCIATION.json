@@ -1,0 +1,68 @@
+{
+  "canonical_parent": "c4b99ded9e00db41e80759a72ee93241e674601b",
+  "status": "independently accepted exact six-path source/evidence and component test repairs; authorized canonical seal",
+  "source_manifest_sha256": "a6e74ba650ef4b9dc1310ee7a57a20fe441bebff0afe52dfe0b95c9853ab8635",
+  "compiler_inputs": 482,
+  "science_paths": [
+    "crates/holonics/src/hnn/constitution.rs",
+    "crates/holonics/src/hnn/constitution/consolidation.rs",
+    "crates/holonics/src/hnn/constitution/consolidation/tests.rs",
+    "crates/holonics/src/hnn/constitution/response.rs",
+    "crates/holonics/src/hnn/reference.rs",
+    "crates/holonics/src/hnn/reference/consolidation.rs"
+  ],
+  "science_hashes": {
+    "crates/holonics/src/hnn/constitution.rs": "bd1e44f515a3ee1fce829a36b3d7b9d40bb6846be450c71686e3f8da535dcfb0",
+    "crates/holonics/src/hnn/constitution/consolidation.rs": "3de0f75d806fddb6859e2ca8b492c05cd39efc41e882d782e959274212cd29e2",
+    "crates/holonics/src/hnn/constitution/consolidation/tests.rs": "d7fc9c8971fba3330c5ca798b463e0dfeb6f5104bd38ff09ada33e1ca6ab6e07",
+    "crates/holonics/src/hnn/constitution/response.rs": "c80d91ddeb836c5e339a7cc512a4b2d25581e1661ce5c19a962c9a30f095dc91",
+    "crates/holonics/src/hnn/reference.rs": "7ea81fa6fd47b3d7961722b64ce28da8ca29e458514fef5704c9b122b2c90b4e",
+    "crates/holonics/src/hnn/reference/consolidation.rs": "2b0fb6c297b1057323fc874817970ef99f0c8603dd3e466683973c28695a9dac"
+  },
+  "source_patch_sha256": "6e6b2ecae94abb44c2cc66e00ca857ecdd26d0077f96509b38e78693bb532940",
+  "source_equality": "all 482 compiler inputs equal parent plus exactly these six frozen overrides; no combined live-tree claim",
+  "final_original_packet_INDEX": "917a39777aa2ac4268d75e8cbadc11e20ef60c09e5fb0ab23e8c58380bf9f32b",
+  "prior_original_packet_INDEX": "b6e6aa9254813b624405bb1893052d0e00caefdb83646c3f54f09bd50d669dad",
+  "prior_scope": "97fa46+sameSourceGate and prior45 stay separately bound; final51 reruns actual groups, no summed unique count",
+  "final_scope": "actual prior-observed SourcePort donor, original nonstoring contact, one recipient observation, one atomic publication, clocks/prior/release, complete own-state cold/later correction and same-tick Word grouping; fresh rounded chart margin and separate full carried PD guards",
+  "semantics": "b=tr(P^-1(G-P)) is retained prior-relative feature precision, not predictive certainty/action permission. Both fullG PD; donor excess G-P PSD mandatory; recipient indefinite excess allowed with genuine PSD observation addition and actual rounded chart certificate. Optional effort is diagnostic, as corrected exact Reference comment states.",
+  "counterexamples": "five exact chart/direct-prepare/prior admission controls; rounded H-cI symmetric PSD, c=1-1/(2LR), equality included; fullG successor PD separate, original signedcarry consumed before prior map/pair/budget stage",
+  "controls": {
+    "chart_admission": 5,
+    "Reference": 10,
+    "native_response": 17,
+    "component": 14,
+    "atomic_publisher": 5,
+    "total": 51
+  },
+  "source_and_input_unchanged": true,
+  "numeric": {
+    "wall_ns": 42285916121,
+    "peak_child_resident_KiB": 2159064,
+    "fixed_seconds": 120
+  },
+  "Gate": {
+    "wall_ns": 74603179789,
+    "peak_child_resident_KiB": 1819376,
+    "fixed_seconds": 180,
+    "doctests": 77
+  },
+  "resource_semantics": "two threads, 2^32-byte measured resident reservation, 2^33-byte per-child address-space guard (reservation_bytes in runner); cumulative child maximum includes compilation, not aggregate/native-only memory",
+  "timing_boundary": "each wall_ns measured before final source/input binding, log hashing, RESULT and reservation/emission postflight; those omitted tails unmeasured. Four harness spans are disjoint sum174776821644ns, not complete process/task/model elapsed time.",
+  "original_binary_custody_sha256": "4cfd00c41625b1a0baf3ae442d3241abc5a9acccc7c58b274964b493f9f54935",
+  "binary_scope": "actual invoked isolated target/post-run custody; no new pre-run digest",
+  "failures_retained": "first missing-helper compile101/zero numerical result; second44PASS/2fixture setupFAIL, publisher5 unrun/noGate; neither receives final source/Gate acceptance",
+  "component_test_association": "EXACT_COMPONENT_TEST_ASSOCIATION.json resolves exact d7fc canonical source, preserving active working bytes",
+  "exclusions": "arbitrary externally edited/legacy save spectral admission; primitive prepare caller-scratch rollback; physical step-size subdivision; universal refinement completeness; new Lean/formal/device/World/useful/performance/default/whole-library or current-live-union grade",
+  "no_new_validation_or_archive_reconstruction": true,
+  "private_checkpoint_input_generated_output_or_session_log_opened": false,
+  "independent_final_acceptance": {
+    "source_manifest_sha256": "a6e74ba650ef4b9dc1310ee7a57a20fe441bebff0afe52dfe0b95c9853ab8635",
+    "compiler_inputs": 482,
+    "packet_INDEX_sha256": "917a39777aa2ac4268d75e8cbadc11e20ef60c09e5fb0ab23e8c58380bf9f32b",
+    "component_test_sha256": "d7fc9c8971fba3330c5ca798b463e0dfeb6f5104bd38ff09ada33e1ca6ab6e07",
+    "source_evidence_test_repair_conditions": "closed",
+    "scope": "finite actual Resident original-event transport/one observation/publication/cold/later correction; same-tick grouping; fresh rounded-chart/full-carried-precision guards",
+    "reviewer_no_jobs_or_edits": true
+  }
+}

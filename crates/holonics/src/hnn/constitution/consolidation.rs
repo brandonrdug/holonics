@@ -1,12 +1,25 @@
-//! A bounded adaptive exchange of confidence between two receiving constitutions.
+//! A bounded one-observer confidence exchange between two constituted loci.
 //!
 //! [agent-inferred, October 14] The complete precision is `G = H + r_H`, not just the
 //! stored Gram. At the actual fixed prior `P = 2^k I`, `b = tr(P^-1 (G-P))` is
-//! dimensionless. A nonstoring passive contact supplies an attained transmission
+//! the prior-normalized trace of accumulated carried normal-law precision above
+//! that prior. It is a material reading, not calibrated certainty or permission
+//! to act. Absent donor excess holds only this optional donation; ordinary action,
+//! physical transport and genuine reception keep their own admission and continue.
+//! A nonstoring passive contact supplies an attained transmission
 //! fraction `omega = W_sink/L_source`. One directed exchange is
 //! `d = omega b_source/(1+omega)`. The donor keeps `P+r(G-P)`, where
 //! `r = (b_source-d)/b_source`; the recipient receives `(d/e) A`, where its genuine
 //! reached feature form is `A = sum w f f^T` and `e = tr(P^-1 A)`.
+//! The donor's confidence comes from its existing prior-backed normal law; it
+//! need not have a new sample or comparison. The recipient alone needs an actual
+//! receiving observation. Contact work supplies direction, not a fabricated
+//! donor learning effort or a score-temperature ordering.
+//! Both complete precisions must be positive definite. Only the donor needs
+//! positive semidefinite excess over its prior: the recipient's actual carried
+//! excess may be indefinite after native entrywise release. Its additive move
+//! `G_next = G + (d/e) A`, with `A` positive semidefinite, preserves full positivity
+//! without reconstructing released evidence or moving the original prior.
 //!
 //! The transfer is an adaptive confidence policy, not new observations, a
 //! future-sufficient quotient, or a certified decrease. It preserves the maps,
@@ -23,10 +36,11 @@
 use super::*;
 use crate::holon::element::ContactConstitution;
 
-/// The already-attained receiving comparison's original alignment and rate.
+/// Optional diagnostic of an already-attained comparison's alignment and rate.
 /// The odometer defect is separate; `eta*a` is uncertified first-order
 /// comparison-score pressure, never measured bits removed. Quadrance is not
-/// accepted as a substitute for alignment.
+/// accepted as a substitute for alignment. Its producing metric stage is owned
+/// by the caller; it does not authorize or prevent confidence transport.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AttainedEffort {
     pub original_alignment: Rat,
@@ -53,16 +67,27 @@ pub struct AttainedContact {
     pub split_defect: Rat,
 }
 
-/// A receiving locus's actual normal law and the original incoming samples.
+/// An actual normal law and the original incoming samples at its exact locus.
 /// `prior_scale` binds the fixed prior used by the attained readings. The
 /// publisher additionally binds its actual material/source/clock issuance.
+/// An unsampled donor carries prior evidence, not an invented observation.
 pub struct ConfidenceLocus<'a> {
-    pub ring: usize,
+    pub locus: LinearLocus,
     pub law: &'a NormalLaw,
     pub rule: ChartRule,
     pub prior_scale: u32,
     pub samples: &'a [Sample],
     pub effort: Option<&'a AttainedEffort>,
+}
+
+impl ConfidenceLocus<'_> {
+    /// The physical endpoint is derived from the declared material locus; an
+    /// independently supplied ring cannot redirect that locus's confidence.
+    pub fn ring(&self) -> usize {
+        match self.locus {
+            LinearLocus::SourcePort(g) | LinearLocus::Contrast(g) | LinearLocus::Receiving(g) => g,
+        }
+    }
 }
 
 /// A reason to leave confidence alone. Ordinary source admission and learning
@@ -74,13 +99,14 @@ pub enum ConsolidationHold {
     StoringOrActiveContact,
     InvalidTransmission,
     ContactBalance,
-    MissingOrNonpositiveEffort,
-    UphillPermission,
-    UnsupportedReceivingLaw,
+    UnsupportedNormalLaw,
+    RecipientNotReceiving,
     ForeignPrior,
     InvalidObservation,
     NoRecipientObservation,
     InvalidPrecision,
+    /// No positive retained precision excess to donate. Ordinary reception and
+    /// response remain active; this is not an action-permission refusal.
     NonpositiveDonorConfidence,
     RoundedGramNotPositive,
     ChartUnavailable,
@@ -107,13 +133,14 @@ pub struct ConsolidationWork {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ConfidenceExchangeReading {
     pub rings: [usize; 2],
+    pub loci: [LinearLocus; 2],
     pub fraction: Rat,
     pub transferred: Rat,
     pub confidence_before: [Rat; 2],
     pub confidence_after: [Rat; 2],
     pub observation_mass: [Rat; 2],
     pub contact: AttainedContact,
-    pub effort: [AttainedEffort; 2],
+    pub effort: [Option<AttainedEffort>; 2],
     pub work: ConsolidationWork,
 }
 
@@ -135,19 +162,25 @@ fn held(reason: ConsolidationHold, work: ConsolidationWork) -> ConfidenceExchang
     ConfidenceExchange::Held { reason, work }
 }
 
-fn precision(locus: &ConfidenceLocus<'_>) -> Result<(Vec<Vec<Rat>>, Rat), ConsolidationHold> {
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PrecisionRole {
+    Donor,
+    Recipient,
+}
+
+fn precision(
+    locus: &ConfidenceLocus<'_>,
+    role: PrecisionRole,
+) -> Result<(Vec<Vec<Rat>>, Rat), ConsolidationHold> {
     let law = locus.law;
     let (m, n) = (law.map.rows(), law.map.columns());
-    if m == 0
-        || m % 2 != 0
-        || n == 0
-        || law.phase.is_none()
-        || law.located.is_none()
-        || law.symmetry.is_some()
-        || law.map_codec.is_some()
-        || law.carrier != crate::hnn::receiving::ReceivingCarrier::Anchor
-    {
-        return Err(ConsolidationHold::UnsupportedReceivingLaw);
+    let invalid_receiving = matches!(locus.locus, LinearLocus::Receiving(_))
+        && (m % 2 != 0
+            || law.phase.is_none()
+            || law.located.is_none()
+            || law.carrier != crate::hnn::receiving::ReceivingCarrier::Anchor);
+    if m == 0 || n == 0 || invalid_receiving || law.symmetry.is_some() || law.map_codec.is_some() {
+        return Err(ConsolidationHold::UnsupportedNormalLaw);
     }
     if locus.prior_scale != law.chart.scale {
         return Err(ConsolidationHold::ForeignPrior);
@@ -177,6 +210,11 @@ fn precision(locus: &ConfidenceLocus<'_>) -> Result<(Vec<Vec<Rat>>, Rat), Consol
                 .collect()
         })
         .collect();
+    let complete =
+        SymmetricForm::from_rows(g.clone()).map_err(|_| ConsolidationHold::InvalidPrecision)?;
+    if inertia(&complete).positive != n {
+        return Err(ConsolidationHold::InvalidPrecision);
+    }
     let excess: Vec<Vec<Rat>> = (0..n)
         .map(|i| {
             (0..n)
@@ -184,10 +222,15 @@ fn precision(locus: &ConfidenceLocus<'_>) -> Result<(Vec<Vec<Rat>>, Rat), Consol
                 .collect()
         })
         .collect();
-    let form = SymmetricForm::from_rows(excess.clone())
-        .map_err(|_| ConsolidationHold::InvalidPrecision)?;
-    if inertia(&form).negative != 0 {
-        return Err(ConsolidationHold::InvalidPrecision);
+    // The donor supplies prior-backed evidence. A recipient receives a PSD
+    // addition to its actual positive precision; its excess over the prior is
+    // not itself required to be an unreleased observation form.
+    if role == PrecisionRole::Donor {
+        let form = SymmetricForm::from_rows(excess.clone())
+            .map_err(|_| ConsolidationHold::InvalidPrecision)?;
+        if inertia(&form).negative != 0 {
+            return Err(ConsolidationHold::InvalidPrecision);
+        }
     }
     let b = (0..n).map(|i| &excess[i][i] / &p).sum();
     Ok((g, b))
@@ -270,11 +313,14 @@ pub fn prepare_confidence_exchange(
     let Some(contact) = attained else {
         return held(ConsolidationHold::MissingContact, work);
     };
-    if source.ring == sink.ring
-        || contact.source_ring != source.ring
-        || contact.sink_ring != sink.ring
+    if source.ring() == sink.ring()
+        || contact.source_ring != source.ring()
+        || contact.sink_ring != sink.ring()
     {
         return held(ConsolidationHold::ForeignPair, work);
+    }
+    if !matches!(sink.locus, LinearLocus::Receiving(_)) {
+        return held(ConsolidationHold::RecipientNotReceiving, work);
     }
     let (c, k, d) = contact_material.forms();
     let passive =
@@ -286,7 +332,10 @@ pub fn prepare_confidence_exchange(
     {
         return held(ConsolidationHold::StoringOrActiveContact, work);
     }
-    if contact.outgoing_energy.iter().any(|v| !v.is_positive())
+    // A cold recipient may emit no wave and still receive positive work. The
+    // two outgoing energies remain actual nonnegative coherent readings.
+    if !contact.outgoing_energy[0].is_positive()
+        || contact.outgoing_energy[1].is_negative()
         || !contact.sink_work.is_positive()
         || contact.sink_work > contact.source_work
         || contact.source_work > contact.outgoing_energy[0]
@@ -301,28 +350,12 @@ pub fn prepare_confidence_exchange(
     {
         return held(ConsolidationHold::ContactBalance, work);
     }
-    let effort = match (source.effort, sink.effort) {
-        (Some(a), Some(b))
-            if [a, b].iter().all(|e| {
-                e.original_alignment.is_positive()
-                    && e.applied_rate.is_positive()
-                    && !e.odometer_defect.is_negative()
-            }) =>
-        {
-            [a, b]
-        }
-        _ => return held(ConsolidationHold::MissingOrNonpositiveEffort, work),
-    };
-    let pressure = effort.map(|e| &e.original_alignment * &e.applied_rate);
-    // L_source/pressure_source >= L_sink/pressure_sink, without a new decoder/read.
-    if &contact.outgoing_energy[0] * &pressure[1] < &contact.outgoing_energy[1] * &pressure[0] {
-        return held(ConsolidationHold::UphillPermission, work);
-    }
-    let (source_g, source_b) = match precision(&source) {
+    let effort = [source.effort, sink.effort];
+    let (source_g, source_b) = match precision(&source, PrecisionRole::Donor) {
         Ok(v) => v,
         Err(reason) => return held(reason, work),
     };
-    let (sink_g, sink_b) = match precision(&sink) {
+    let (sink_g, sink_b) = match precision(&sink, PrecisionRole::Recipient) {
         Ok(v) => v,
         Err(reason) => return held(reason, work),
     };
@@ -398,6 +431,7 @@ pub fn prepare_confidence_exchange(
         .chain(
             effort
                 .iter()
+                .flatten()
                 .flat_map(|e| [&e.original_alignment, &e.applied_rate, &e.odometer_defect]),
         )
         .map(bits)
@@ -405,14 +439,15 @@ pub fn prepare_confidence_exchange(
     ConfidenceExchange::Prepared {
         laws: Box::new([source_next, sink_next]),
         reading: Box::new(ConfidenceExchangeReading {
-            rings: [source.ring, sink.ring],
+            rings: [source.ring(), sink.ring()],
+            loci: [source.locus, sink.locus],
             fraction,
             transferred,
             confidence_before: before,
             confidence_after: after,
             observation_mass: [source_e, sink_e],
             contact: contact.clone(),
-            effort: [effort[0].clone(), effort[1].clone()],
+            effort: [effort[0].cloned(), effort[1].cloned()],
             work,
         }),
     }

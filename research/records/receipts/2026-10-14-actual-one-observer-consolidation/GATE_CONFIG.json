@@ -1,0 +1,34 @@
+{
+  "source": "WORKSPACE/.local/athena-joint-stream/full-learning-control/consolidation-one-observer-gate-v2/source",
+  "target": "WORKSPACE/.local/athena-joint-stream/full-learning-control/consolidation-one-observer-gate-v2/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 180,
+  "base": "c4b99ded9e00db41e80759a72ee93241e674601b",
+  "source_manifest_sha256": "97fa77c0ada0c597a1f60e8aab1c691e4e55cde150e93370a35962d1af6aeb35",
+  "projection": "Same own97fa/482 terminal46PASS source, isolated quiescent priorGate targetcopy; measured Gate1871=77162049161ns, prior largest78522935467ns, retain originalfixed180s CPU2/resident4GiB/AS8GiB. No numeric rerun.",
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "RUST_BACKTRACE": "1",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "commands": [
+    [
+      "bash",
+      "tools/gate.sh"
+    ]
+  ],
+  "correction": "V6 test-only guard refused actual RingRun before split. V7 opens SAME actual RingRun with original current/opening, then partitions existing Word.run; no policy/native/component/limit change. V5PASS45 and V6failed9+1 kept separate.",
+  "scope": "Required Gate on exact completed subdivision consumer source97fa/482. Quantitative ChartRule floor/prior invariant remains separately under component review; this Gate does not certify universal floor or prior transition.",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "authority": "latest root top-level delegation: userpermitsjustifiedresourcesabove8GB; old4GiBASassumptionrefuted",
+  "resident_reservation_bytes": 4294967296,
+  "projection_source": "Prior largest measured matched development unit; no deadline increase.",
+  "combined_resident_reserved_bytes": 4294967296
+}

@@ -1,0 +1,14 @@
+{
+  "status": "exact immutable component test repair associated for canonical index; working source never overwritten",
+  "path": "crates/holonics/src/hnn/constitution/consolidation/tests.rs",
+  "old_component_tests_sha256": "6a0e3c08a0c260084eb6f649d5857ef546225c2ee62d7b89548efa59ed341f30",
+  "new_component_tests_sha256": "d7fc9c8971fba3330c5ca798b463e0dfeb6f5104bd38ff09ada33e1ca6ab6e07",
+  "private_test_only_patch_sha256": "24a3f8d371e26d6b69889d11d91ec9b8c02f0769a5f1e1085eb96c1918018987",
+  "production_sha256": "3de0f75d806fddb6859e2ca8b492c05cd39efc41e882d782e959274212cd29e2",
+  "repairs": [
+    "malformed precision constructed from valid chart, then deliberate corruption tests InvalidPrecision",
+    "former genuine feature(1/3,1/4) explicitly retained as unchanged-margin refusal; genuine feature(1/4,1/5) at SAME grain/rule supplies positive fullG with indefinite recipient excess; mandatory donor refusal remains"
+  ],
+  "historical_packet_port_status": "pending fields remain exact historical evidence; this index association resolves canonical source extent after final acceptance",
+  "no_new_runtime_test_or_live_port": true
+}

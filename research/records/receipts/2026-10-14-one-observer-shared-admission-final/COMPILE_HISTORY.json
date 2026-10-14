@@ -1,0 +1,57 @@
+{
+  "status": "original failed compile retained, recoverable test import repair supplied to native; no numerical result and no Gate at this source",
+  "source": "ece585f19ea98f7bb30371ca8379ab43e3c4c3a1d2e254473b5e012524dc10ac",
+  "native_source": "5a25b795bdb6f5568014299478dff8e502c24b0a9e2b0ca88aa209e4b589476e",
+  "failure": "five E0425 integer references in new cfgtest module, all fixed by use crate::ratio::integer",
+  "result": {
+    "base": "c4b99ded9e00db41e80759a72ee93241e674601b",
+    "source_manifest_sha256": "ece585f19ea98f7bb30371ca8379ab43e3c4c3a1d2e254473b5e012524dc10ac",
+    "commands": [
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--offline",
+          "-p",
+          "holonics",
+          "--lib",
+          "chart_admission_tests",
+          "--",
+          "--test-threads=2",
+          "--nocapture"
+        ],
+        "exit": 101,
+        "elapsed_ns": 17166204031
+      }
+    ],
+    "wall_ns": 17329947020,
+    "peak_child_resident_KiB": 1975788,
+    "source_unchanged": true,
+    "inputs_unchanged": true,
+    "log_sha256": "c47ca9d47b761b36e48327b7f2a8d03bf68e7f2f4ae453cd2a9ac438e5a524a4",
+    "threads": 2,
+    "reservation_bytes": 8589934592,
+    "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+    "fixed_deadline_seconds": 120,
+    "started_at_utc": "2026-10-14T22:03:14.011448+00:00",
+    "ended_at_utc": "2026-10-14T22:03:31.508875+00:00",
+    "child_user_cpu_ns": 15669037000,
+    "child_system_cpu_ns": 1177754000,
+    "cpu_usage_scope": "terminatedchildren aggregate; OS timeval precision; notwholeagent/modeltime",
+    "cpu_affinity": [
+      0,
+      1
+    ]
+  },
+  "original_hashes": {
+    "SOURCE.json": "ece585f19ea98f7bb30371ca8379ab43e3c4c3a1d2e254473b5e012524dc10ac",
+    "CONFIG.json": "c48621c4582f6db813e368b51efab4cc2074d5d8ddd43d9c74a333d29e7a2a09",
+    "RESULT.json": "a79cdb41692960c3e0ee2f084e3405838b6976fa2237c345619c41966f7d4abf",
+    "check.log": "c47ca9d47b761b36e48327b7f2a8d03bf68e7f2f4ae453cd2a9ac438e5a524a4",
+    "SOURCE.patch": "f9822113517d77917a7c72b965f1868a8fb97626d5a3c6508bf1520c062774c1"
+  },
+  "proposed_test_only_native": "bd1e44f515a3ee1fce829a36b3d7b9d40bb6846be450c71686e3f8da535dcfb0",
+  "proposed_patch": ".local/athena-joint-stream/full-learning-control/native-chart-import-repair-proposal/TEST_IMPORT.patch",
+  "no_deadline_increase": true
+}

@@ -69,6 +69,14 @@ pub enum LocalResponseDisposition {
     },
 }
 
+/// Both timings include the genuine current normalization. These returned alignments
+/// are diagnostics; a before-policy permission cannot reuse the transported metric.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LocalMetricTiming {
+    OriginalPreparation,
+    AfterConfidenceTransport,
+}
+
 /// Requested rates and actual raw displacement are deliberately separate readings.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LocalFamilyResponse {
@@ -78,6 +86,7 @@ pub struct LocalFamilyResponse {
     /// Original issued covector paired with the actual prepared unit direction.
     /// Distinct from quadrance, a certificate face, or measured score removal.
     pub original_alignment: Rat,
+    pub metric_timing: LocalMetricTiming,
     /// The direct receiving odometer bound when attained by the original preparation.
     /// None means unobserved/unsupported at this locus, never a fabricated zero.
     pub odometer_defect: Option<Rat>,
@@ -105,6 +114,8 @@ pub struct LocalMaterialWork {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct LocalConsolidationInput {
     pub rings: [usize; 2],
+    /// Exact material roles; rings are redundant physical endpoints checked against these.
+    pub loci: [LinearLocus; 2],
     pub prior_scales: [u32; 2],
     pub effort: [Option<consolidation::AttainedEffort>; 2],
     pub contact: Option<consolidation::AttainedContact>,
@@ -347,6 +358,13 @@ impl Constitution {
                     family: Family::Map,
                     quadrance: q,
                     original_alignment: normal.original_alignment.clone(),
+                    metric_timing: if matches!(consolidation, Some(LocalConsolidationReading::Prepared(_)))
+                        && input.is_some_and(|input| input.loci.iter().any(|linear| linear.locus() == *locus))
+                    {
+                        LocalMetricTiming::AfterConfidenceTransport
+                    } else {
+                        LocalMetricTiming::OriginalPreparation
+                    },
                     odometer_defect: normal.odometer_defect.clone(),
                     requested_step: eta.clone(),
                     applied_step: eta.clone(),
@@ -402,6 +420,7 @@ impl Constitution {
                     family: factor.family,
                     quadrance: q,
                     original_alignment,
+                    metric_timing: LocalMetricTiming::OriginalPreparation,
                     odometer_defect: None,
                     requested_step: eta.clone(),
                     applied_step: applied,
@@ -728,6 +747,26 @@ impl Constitution {
         })
     }
 
+    /// Read only the named actual normal-law role. This numerical getter issues no
+    /// contact, comparison or sample; the publisher binds ring/frame/prior/clock.
+    pub(crate) fn confidence_normal_law(&self, locus: LinearLocus) -> Option<&NormalLaw> {
+        let ring = self.rings.get(confidence_ring(locus))?;
+        match locus {
+            LinearLocus::SourcePort(_) => ring.source.as_ref(),
+            LinearLocus::Contrast(_) => Some(&ring.contrast),
+            LinearLocus::Receiving(_) => ring.receiving.as_ref(),
+        }
+    }
+
+    fn confidence_normal_law_mut(&mut self, locus: LinearLocus) -> Option<&mut NormalLaw> {
+        let ring = self.rings.get_mut(confidence_ring(locus))?;
+        match locus {
+            LinearLocus::SourcePort(_) => ring.source.as_mut(),
+            LinearLocus::Contrast(_) => Some(&mut ring.contrast),
+            LinearLocus::Receiving(_) => ring.receiving.as_mut(),
+        }
+    }
+
     fn confidence_before_response(
         &self,
         next: &mut Self,
@@ -744,11 +783,14 @@ impl Constitution {
             work: ConsolidationWork::default(),
         };
         let [source, sink] = input.rings;
-        if source == sink
-            || input.rings.iter().any(|g| {
-                *g >= self.rings.len()
-                    || !retained.contains(&Locus::ReceivingMap(*g))
-                    || self.released.contains(&Locus::ReceivingMap(*g))
+        if input.rings != input.loci.map(confidence_ring)
+            || !matches!(input.loci[1], LinearLocus::Receiving(_))
+            || source == sink
+            || input.loci.iter().any(|locus| {
+                confidence_ring(*locus) >= self.rings.len()
+                    || !retained.contains(&locus.locus())
+                    || self.released.contains(&locus.locus())
+                    || matches!(locus, LinearLocus::SourcePort(g) if !field.is_source(*g))
             })
         {
             return Ok(held(ConsolidationHold::ForeignPair));
@@ -770,10 +812,10 @@ impl Constitution {
             return Ok(held(ConsolidationHold::StoringOrActiveContact));
         }
         let (Some(source_law), Some(sink_law)) = (
-            self.rings[source].receiving.as_ref(),
-            self.rings[sink].receiving.as_ref(),
+            self.confidence_normal_law(input.loci[0]),
+            self.confidence_normal_law(input.loci[1]),
         ) else {
-            return Ok(held(ConsolidationHold::UnsupportedReceivingLaw));
+            return Ok(held(ConsolidationHold::UnsupportedNormalLaw));
         };
         let pair_bits = source_law
             .carrier_bits()
@@ -785,13 +827,12 @@ impl Constitution {
             .checked_sub(pair_bits)
             .ok_or(HnnError::CountOverflow)?;
         let pair_budget = self.budget.saturating_sub(outside);
-        let samples = |ring| {
+        let samples = |locus| {
             deposit
                 .linear()
                 .iter()
                 .find_map(|step| {
-                    matches!(step.locus,LinearLocus::Receiving(g) if g==ring)
-                        .then_some(step.samples.as_slice())
+                    (step.locus == locus).then_some(step.samples.as_slice())
                 })
                 .unwrap_or(&[])
         };
@@ -802,19 +843,19 @@ impl Constitution {
         )?;
         let exchange = consolidation::prepare_confidence_exchange(
             ConfidenceLocus {
-                ring: source,
+                locus: input.loci[0],
                 law: source_law,
-                rule: self.chart_rule(Locus::ReceivingMap(source))?,
+                rule: self.chart_rule(input.loci[0].locus())?,
                 prior_scale: input.prior_scales[0],
-                samples: samples(source),
+                samples: samples(input.loci[0]),
                 effort: input.effort[0].as_ref(),
             },
             ConfidenceLocus {
-                ring: sink,
+                locus: input.loci[1],
                 law: sink_law,
-                rule: self.chart_rule(Locus::ReceivingMap(sink))?,
+                rule: self.chart_rule(input.loci[1].locus())?,
                 prior_scale: input.prior_scales[1],
-                samples: samples(sink),
+                samples: samples(input.loci[1]),
                 effort: input.effort[1].as_ref(),
             },
             &contact_law,
@@ -827,12 +868,16 @@ impl Constitution {
             }
             ConfidenceExchange::Prepared { laws, reading } => {
                 let [source_next, sink_next] = *laws;
-                next.rings[source].receiving = Some(source_next);
-                next.rings[sink].receiving = Some(sink_next);
+                *next.confidence_normal_law_mut(input.loci[0]).ok_or(HnnError::Lattice {
+                    locus: input.loci[0].locus(),
+                })? = source_next;
+                *next.confidence_normal_law_mut(input.loci[1]).ok_or(HnnError::Lattice {
+                    locus: input.loci[1].locus(),
+                })? = sink_next;
                 // One combined material event: ordinary strokes below use these same
                 // original-clock+1 values, so they cannot advance a policy locus twice.
-                for ring in input.rings {
-                    let locus = Locus::ReceivingMap(ring);
+                for linear in input.loci {
+                    let locus = linear.locus();
                     let clock = self
                         .clock(locus)
                         .checked_add(1)
@@ -960,6 +1005,12 @@ impl Constitution {
             return Err(HnnError::Lattice { locus });
         }
         Ok(())
+    }
+}
+
+fn confidence_ring(locus: LinearLocus) -> usize {
+    match locus {
+        LinearLocus::SourcePort(g) | LinearLocus::Contrast(g) | LinearLocus::Receiving(g) => g,
     }
 }
 
@@ -2108,6 +2159,7 @@ mod tests {
         };
         let input = LocalConsolidationInput {
             rings: [2, 3],
+            loci: [LinearLocus::Receiving(2), LinearLocus::Receiving(3)],
             prior_scales: [0, 0],
             effort: [Some(effort.clone()), Some(effort)],
             contact: Some(consolidation::AttainedContact {

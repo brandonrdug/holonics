@@ -662,3 +662,11 @@ This page grows by useful connections rather than by reproducing the entire file
 
 - [Ordinary local response re-expresses its exact carried material at its grain](2026-10-14_ORDINARY_LOCAL_RESPONSE_REEXPRESSES_ITS_EXACT_CARRIED_MATERIAL_AT_ITS_GRAIN.md): exact lossless least-level native material rebase, de25 sixteen+originalcert1/Gate; coherent17b1 dependencies resolved, overlap retained, additional issued-control pending.
 - [Actual contact consolidation holds without original donor effort and continues ordinary learning](2026-10-14_ACTUAL_CONTACT_CONSOLIDATION_HOLDS_WITHOUT_ORIGINAL_DONOR_EFFORT_AND_CONTINUES_ORDINARY_LEARNING.md): seven actual-contact controls within38/Gate77 exact17b1, current registration/Held/refusal/cold scope; revised one-observer/positive transfer/current-union/useful grades excluded.
+
+The October14 [original contact and shared-admission record](2026-10-14_ORIGINAL_CONTACT_CONTINUATION_KEEPS_ITS_CHART_MARGIN_AND_CARRIED_PRECISION.md)
+joins actual prior-observed donor transport, recipient-role admission, one publication and
+cold/later correction to exact rounded-chart margin and complete carried-precision checks.
+Its final51/Gate77 packet retains both failures and component test-domain repairs; retained
+prior-relative feature precision is not predictive certainty. Computational fixed-tick
+grouping, arbitrary edited-save exclusions and the narrower primitive scratch contract
+remain explicit in the [canonical association](receipts/2026-10-14-one-observer-canonical-integration/README.md).

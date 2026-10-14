@@ -1,0 +1,52 @@
+{
+  "CONFIG.json": {
+    "raw_sha256": "8604990f8aaf336692736ba856e3402469ace20d7816bf5ec110abc7b098a1ea",
+    "public_sha256": "116a1ce97ed169950d809221ce1f29b25dc57ee16bda033636c28162d7c870fc",
+    "rule": "replace exact canonical workspace prefix with WORKSPACE; all other bytes preserved"
+  },
+  "RUN.log": {
+    "raw_sha256": "93245459e2af27d9cb8b309a0dda0ed294358a8df3979b09fd4e3fa1aaec80e6",
+    "public_sha256": "9eee4d694e3335b7df4867701a6849feb09fc1df524942b74cad3da75baa4339",
+    "rule": "replace exact canonical workspace prefix with WORKSPACE; all other bytes preserved"
+  },
+  "BINARY.json": {
+    "raw_sha256": "6874d278bd2dfb1a546a7822fd6e66d7fa7c2b2f2ded02c1902e739caf709177",
+    "public_sha256": "ef3464ed96b3aad46c5ed059dc6ec1626987d7d4a72b72beaf86efb537f1ff92",
+    "rule": "replace exact canonical workspace prefix with WORKSPACE; all other bytes preserved"
+  },
+  "V5_CONFIG.json": {
+    "raw_sha256": "d5c151774b5b452067549de39a61b8cdf9c144cc9b4c5180dfe5285e57d26763",
+    "public_sha256": "e3f8440367a70fe3fc41e90fb6a9dd5ca05f9bdc59ca36609db4c3ae049cc99d",
+    "rule": "replace exact canonical workspace prefix with WORKSPACE; all other bytes preserved"
+  },
+  "V5_RUN.log": {
+    "raw_sha256": "056e336ff756f0c8963f5c8899632fee0878d27ad20aa746aba8067ff5ef2844",
+    "public_sha256": "54f952239d0e0f5a984264b3df5401f69ad3316d2d29ac5bb446b4b672a975a0",
+    "rule": "replace exact canonical workspace prefix with WORKSPACE; all other bytes preserved"
+  },
+  "V5_BINARY.json": {
+    "raw_sha256": "2f4784196437c4bb1953a46e481cf326f9add4b415c095d648082b19c27d8faa",
+    "public_sha256": "e2b9e8067aa961b70806badd19062a3ba1456bec3699b3a624c5f6f9e830db85",
+    "rule": "replace exact canonical workspace prefix with WORKSPACE; all other bytes preserved"
+  },
+  "V5_GATE_CONFIG.json": {
+    "raw_sha256": "aa3116d011dced61d0c7cbe9fed7b7eecf602d8bd368773993dd56ad394973c5",
+    "public_sha256": "a0e768dea0489e6c81893a79208389fe7d99333bbbd46659e76bc9cab0d14bee",
+    "rule": "replace exact canonical workspace prefix with WORKSPACE; all other bytes preserved"
+  },
+  "V5_GATE_RUN.log": {
+    "raw_sha256": "ca9bceafb01bf0b10c91deea980a836c8340f2c35be5d7364f729dac0bb146a5",
+    "public_sha256": "968b66ac4abd578d5d41eebfdfb2e9e1731da4afea237a0a0eea408a4ec72c78",
+    "rule": "replace exact canonical workspace prefix with WORKSPACE; all other bytes preserved"
+  },
+  "GATE_CONFIG.json": {
+    "raw_sha256": "0eeeb82d25fe6b68495de6049e46721758ed29ff69a3958796f96e4d45147b16",
+    "public_sha256": "f356a2489439943642e29b4ba3b2be20cf12a62b9f82c2c2a717f09df428f910",
+    "rule": "replace exact canonical workspace prefix with WORKSPACE; all other bytes preserved"
+  },
+  "GATE_RUN.log": {
+    "raw_sha256": "f154407c3cb324edb88603151b07901ce07743cfeb69827a3c079ede0e31eae0",
+    "public_sha256": "8f73ac5e3bf636886384b0acb3307b61830b7d292e2758cd5f53a35e9ed9dd6b",
+    "rule": "replace exact canonical workspace prefix with WORKSPACE; all other bytes preserved"
+  }
+}

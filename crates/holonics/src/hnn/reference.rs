@@ -2450,6 +2450,14 @@ impl Reference {
         let mut recorded_opening = None;
         let (word, faces) = match &recorded {
             None => {
+                #[cfg(test)]
+                if let Some(read) = consolidation::partitioned_read_for_test(
+                    &ratio, field, &resident.constitution, &mut resident.charts,
+                    &opening, rides,
+                )? { read } else {
+                    ratio.read_riding(field, &resident.constitution, &mut resident.charts, &opening, rides)?
+                }
+                #[cfg(not(test))]
                 ratio.read_riding(field, &resident.constitution, &mut resident.charts, &opening, rides)?
             }
             Some(read) => {

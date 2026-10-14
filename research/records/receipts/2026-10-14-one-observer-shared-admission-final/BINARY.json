@@ -1,0 +1,12 @@
+{
+  "source_manifest_sha256": "a6e74ba650ef4b9dc1310ee7a57a20fe441bebff0afe52dfe0b95c9853ab8635",
+  "binaries": [
+    {
+      "executed_binary": "WORKSPACE/.local/athena-joint-stream/full-learning-control/consolidation-final-admission-consumer-v3/target/debug/deps/holonics-8e112ef085be1452",
+      "post_run_custody_path": "WORKSPACE/.local/athena-joint-stream/full-learning-control/consolidation-final-admission-consumer-v3/CUSTODY/holonics-8e112ef085be1452",
+      "sha256": "4cfd00c41625b1a0baf3ae442d3241abc5a9acccc7c58b274964b493f9f54935",
+      "bytes": 91720056,
+      "binding": "post-run original isolated target copy; no pre-run identity claim"
+    }
+  ]
+}

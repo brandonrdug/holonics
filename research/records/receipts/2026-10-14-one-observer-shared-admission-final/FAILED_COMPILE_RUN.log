@@ -1,0 +1,193 @@
+command ["cargo", "test", "--locked", "--offline", "-p", "holonics", "--lib", "chart_admission_tests", "--", "--test-threads=2", "--nocapture"]
+   Compiling holonics v0.1.0 (WORKSPACE/.local/athena-joint-stream/full-learning-control/consolidation-final-admission-consumer-v1/source/crates/holonics)
+error[E0425]: cannot find function `integer` in this scope
+     --> crates/holonics/src/hnn/constitution.rs:10810:75
+      |
+10810 |         let rounded = vec![vec![Rat::one(), Rat::one()], vec![Rat::one(), integer(2)]];
+      |                                                                           ^^^^^^^ not found in this scope
+      |
+note: these functions exist but are inaccessible
+     --> crates/holonics/src/hnn/word/finite_gain.rs:20:1
+      |
+   20 | fn integer(n: usize) -> Rat {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::hnn::word::finite_gain::integer`: not accessible
+      |
+     ::: crates/holonics/src/receiver/release/tests.rs:18:1
+      |
+   18 | fn integer(value: i64) -> Rat {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::receiver::release::tests::integer`: not accessible
+help: consider importing this function
+      |
+10796 +     use crate::ratio::integer;
+      |
+
+error[E0425]: cannot find function `integer` in this scope
+     --> crates/holonics/src/hnn/constitution.rs:10903:32
+      |
+10903 |         assert_eq!(confidence, integer(3));
+      |                                ^^^^^^^ not found in this scope
+      |
+note: these functions exist but are inaccessible
+     --> crates/holonics/src/hnn/word/finite_gain.rs:20:1
+      |
+   20 | fn integer(n: usize) -> Rat {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::hnn::word::finite_gain::integer`: not accessible
+      |
+     ::: crates/holonics/src/receiver/release/tests.rs:18:1
+      |
+   18 | fn integer(value: i64) -> Rat {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::receiver::release::tests::integer`: not accessible
+help: consider importing this function
+      |
+10796 +     use crate::ratio::integer;
+      |
+
+error[E0425]: cannot find function `integer` in this scope
+     --> crates/holonics/src/hnn/constitution.rs:10921:39
+      |
+10921 |             &operands, &Rat::one(), &[integer(2)], &[Rat::zero()],
+      |                                       ^^^^^^^ not found in this scope
+      |
+note: these functions exist but are inaccessible
+     --> crates/holonics/src/hnn/word/finite_gain.rs:20:1
+      |
+   20 | fn integer(n: usize) -> Rat {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::hnn::word::finite_gain::integer`: not accessible
+      |
+     ::: crates/holonics/src/receiver/release/tests.rs:18:1
+      |
+   18 | fn integer(value: i64) -> Rat {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::receiver::release::tests::integer`: not accessible
+help: consider importing this function
+      |
+10796 +     use crate::ratio::integer;
+      |
+
+error[E0425]: cannot find function `integer` in this scope
+     --> crates/holonics/src/hnn/constitution.rs:10939:90
+      |
+10939 |         assert_eq!(next_full.to_rows(), vec![vec![rat(7, 5), rat(4, 5)], vec![rat(4, 5), integer(3)]]);
+      |                                                                                          ^^^^^^^ not found in this scope
+      |
+note: these functions exist but are inaccessible
+     --> crates/holonics/src/hnn/word/finite_gain.rs:20:1
+      |
+   20 | fn integer(n: usize) -> Rat {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::hnn::word::finite_gain::integer`: not accessible
+      |
+     ::: crates/holonics/src/receiver/release/tests.rs:18:1
+      |
+   18 | fn integer(value: i64) -> Rat {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::receiver::release::tests::integer`: not accessible
+help: consider importing this function
+      |
+10796 +     use crate::ratio::integer;
+      |
+
+error[E0425]: cannot find function `integer` in this scope
+     --> crates/holonics/src/hnn/constitution.rs:10943:81
+      |
+10943 |         assert_eq!(rounded, vec![vec![Rat::one(), Rat::one()], vec![Rat::one(), integer(3)]]);
+      |                                                                                 ^^^^^^^ not found in this scope
+      |
+note: these functions exist but are inaccessible
+     --> crates/holonics/src/hnn/word/finite_gain.rs:20:1
+      |
+   20 | fn integer(n: usize) -> Rat {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::hnn::word::finite_gain::integer`: not accessible
+      |
+     ::: crates/holonics/src/receiver/release/tests.rs:18:1
+      |
+   18 | fn integer(value: i64) -> Rat {
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::receiver::release::tests::integer`: not accessible
+help: consider importing this function
+      |
+10796 +     use crate::ratio::integer;
+      |
+
+warning: unused import: `integer`
+    --> crates/holonics/src/hnn/prediction.rs:2558:29
+     |
+2558 |     use crate::ratio::{Rat, integer, rat};
+     |                             ^^^^^^^
+     |
+     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `locus`
+    --> crates/holonics/src/hnn/constitution.rs:7468:14
+     |
+7468 |         let (locus, kind, prepared, samples, staged, terms) = candidate;
+     |              ^^^^^ help: if this is intentional, prefix it with an underscore: `_locus`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `step`
+    --> crates/holonics/src/hnn/constitution.rs:8210:51
+     |
+8210 | ...                   let (locus, prepared, step, ..) = candidate;
+     |                                             ^^^^ help: if this is intentional, prefix it with an underscore: `_step`
+
+warning: unused variable: `prepared`
+    --> crates/holonics/src/hnn/constitution.rs:8321:47
+     |
+8321 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prepared`
+
+warning: unused variable: `samples`
+    --> crates/holonics/src/hnn/constitution.rs:8321:57
+     |
+8321 | ...                   let (locus, kind, prepared, samples, _, _) = candidate;
+     |                                                   ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_samples`
+
+warning: unused variable: `n2`
+   --> crates/holonics/src/hnn/physical/contact/../../../../tests/native_physical_cohort.rs:560:9
+    |
+560 |     let n2 = b.declared_contact_steps(r2).unwrap();
+    |         ^^ help: if this is intentional, prefix it with an underscore: `_n2`
+
+warning: unused variable: `run`
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:143:16
+    |
+143 |     let (next, run) = held
+    |                ^^^ help: if this is intentional, prefix it with an underscore: `_run`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation/integral/tests.rs:888:9
+    |
+888 |     let mut word = recorded_word(&field, &theta, &current);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `exact_run`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:1146:22
+     |
+1146 |     let (exact_next, exact_run) = exact_held
+     |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_run`
+
+warning: unused variable: `column`
+    --> crates/holonics/src/hnn/word/variation/integral/tests.rs:3371:52
+     |
+3371 |     assert!(opening_radii.iter().enumerate().any(|(column, radii)| {
+     |                                                    ^^^^^^ help: if this is intentional, prefix it with an underscore: `_column`
+
+warning: variable does not need to be mutable
+   --> crates/holonics/src/hnn/word/variation.rs:589:9
+    |
+589 |         mut self,
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused variable: `expected_raw_units`
+   --> crates/holonics/src/hnn/word/variation.rs:625:38
+    |
+625 |         let (expected_state_quantum, expected_raw_units) = native_finite_error_reference_units(
+    |                                      ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_raw_units`
+
+For more information about this error, try `rustc --explain E0425`.
+warning: `holonics` (lib test) generated 12 warnings
+error: could not compile `holonics` (lib test) due to 5 previous errors; 12 warnings emitted
+unit_completed {"command": ["cargo", "test", "--locked", "--offline", "-p", "holonics", "--lib", "chart_admission_tests", "--", "--test-threads=2", "--nocapture"], "exit": 101, "elapsed_ns": 17166204031}

@@ -1,0 +1,95 @@
+{
+  "source": "WORKSPACE/.local/athena-joint-stream/full-learning-control/consolidation-final-admission-consumer-v3/source",
+  "target": "WORKSPACE/.local/athena-joint-stream/full-learning-control/consolidation-final-admission-consumer-v3/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 120,
+  "base": "c4b99ded9e00db41e80759a72ee93241e674601b",
+  "source_manifest_sha256": "a6e74ba650ef4b9dc1310ee7a57a20fe441bebff0afe52dfe0b95c9853ab8635",
+  "projection": "Retain original fixed120s, CPU2/4GiBresident/8GiBperchildAS. Prior full46wall40916370336ns, earlierlargestcomplete41332885977ns and maxRSS3047828KiB. Add five narrow2x2/scalar admission controls; same isolated warm target, no other numeric job owned.",
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "RUST_BACKTRACE": "1",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "chart_admission_tests",
+      "--",
+      "--test-threads=2",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "reference::consolidation::tests",
+      "--",
+      "--test-threads=2",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "constitution::response::tests",
+      "--",
+      "--test-threads=2",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "constitution::consolidation::tests",
+      "--",
+      "--test-threads=2",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "reference::local_response::local_response_tests",
+      "--",
+      "--test-threads=2",
+      "--nocapture"
+    ]
+  ],
+  "correction": "V2 new5/ref10/native17PASS, component12PASS2fixtureSETUPFAIL, publisher unrun. Preserve redsource/cost; V3 ONLYtests.rs 6a0e->d7fc domain repair: malformedprecision tested aftervalidsetup; actual feature1/4,1/5 yields indefiniteE with validrawH>=c, former1/3,1/4 explicitly refuses. Same fixed120s, not a deadline/cap raise.",
+  "scope": "Final coherent nativeBD1 production unchanged; PRIVATE two component fixture bodies repaired to satisfy guarded domain and retain old below-margin feature as explicit REFUSAL. Expected51. No source/criterion/grain/resource/production change, no shared component edit; exact test-only patch supplied to owner for live/canonical association.",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "authority": "latest root top-level delegation: userpermitsjustifiedresourcesabove8GB; old4GiBASassumptionrefuted",
+  "resident_reservation_bytes": 4294967296,
+  "projection_source": "Prior largest measured matched development unit; no deadline increase.",
+  "combined_resident_reserved_bytes": 4294967296
+}

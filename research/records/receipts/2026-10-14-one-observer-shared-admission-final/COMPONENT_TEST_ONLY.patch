@@ -1,0 +1,68 @@
+--- a/crates/holonics/src/hnn/constitution/consolidation/tests.rs
++++ b/crates/holonics/src/hnn/constitution/consolidation/tests.rs
+@@ -484,7 +484,9 @@
+         reason(pair(&zero, &sink, at, &samples, &attained)),
+         ConsolidationHold::NonpositiveDonorConfidence
+     );
+-    let bad = scalar(rat(1, 2), Rat::zero(), 0, at);
++    // Deliberately malformed precision is tested without issuing its invalid chart.
++    let mut bad = zero.clone();
++    bad.gram[0][0] = rat(1, 2);
+     assert_eq!(
+         reason(pair(&bad, &sink, at, &samples, &attained)),
+         ConsolidationHold::InvalidPrecision
+@@ -771,7 +773,21 @@
+     // Native bounded Gram deposition releases each entry separately. This
+     // genuine numerical feature produces a positive complete precision whose
+     // excess is indefinite; no Gram or released part is supplied as evidence.
+-    let previous = [sample(vec![rat(1, 3), rat(1, 4)], 2)];
++    // Retain the formerly admitted fixture as an explicit rejected domain:
++    // its rounded Gram is positive, but below the unchanged read margin.
++    let below_margin = [sample(vec![rat(1, 3), rat(1, 4)], 2)];
++    assert!(matches!(
++        founding.deposited(
++            &below_margin,
++            &Rat::zero(),
++            &at,
++            &mut BudgetedCarry::new(at.lattice(), 1)
++        ),
++        Err(HnnError::Unadmitted {
++            reason: "a solved Gram at its ChartRule read margin"
++        })
++    ));
++    let previous = [sample(vec![rat(1, 4), rat(1, 5)], 2)];
+     let mut carry = BudgetedCarry::new(at.lattice(), 1);
+     let sink = founding
+         .deposited(&previous, &Rat::zero(), &at, &mut carry)
+@@ -779,12 +795,13 @@
+         .0;
+     assert_eq!(
+         full(&sink),
+-        vec![vec![rat(9, 8), rat(3, 32)], vec![rat(3, 32), rat(17, 16)]]
+-    );
+-    let excess = vec![vec![rat(1, 8), rat(3, 32)], vec![rat(3, 32), rat(1, 16)]];
++        vec![vec![rat(17, 16), rat(1, 16)], vec![rat(1, 16), rat(33, 32)]]
++    );
++    at.admit_gram_margin(&sink.gram).unwrap();
++    let excess = vec![vec![rat(1, 16), rat(1, 16)], vec![rat(1, 16), rat(1, 32)]];
+     assert_eq!(
+         &excess[0][0] * &excess[1][1] - &excess[0][1] * &excess[1][0],
+-        rat(-1, 1024)
++        rat(-1, 512)
+     );
+     assert_eq!(
+         inertia(&SymmetricForm::from_rows(excess).unwrap()).negative,
+@@ -807,11 +824,11 @@
+         Some(&attained),
+         u64::MAX,
+     ));
+-    assert_eq!(reading.confidence_before, [rat(4, 1), rat(3, 16)]);
++    assert_eq!(reading.confidence_before, [rat(4, 1), rat(3, 32)]);
+     assert_eq!(reading.transferred, rat(4, 3));
+     assert_eq!(
+         full(&next[1]),
+-        vec![vec![rat(59, 24), rat(3, 32)], vec![rat(3, 32), rat(17, 16)]]
++        vec![vec![rat(115, 48), rat(1, 16)], vec![rat(1, 16), rat(33, 32)]]
+     );
+     assert_eq!(next[1].map, sink.map);
+     assert_eq!(next[1].map_carry, sink.map_carry);

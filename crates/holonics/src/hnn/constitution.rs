@@ -1326,7 +1326,31 @@ impl ChartRule {
     /// **The most a released prox residual of norm `‖ρ‖∞ ≤ released` moves a read** at an operand
     /// of ℓ1 norm `X_ℓ ≤ 2^(L_ℓ)/(2L_R)`: `released · X_ℓ/c ≤ released · 2^(L_ℓ)/(2L_R − 1)`.
     pub fn read(&self, released: &Rat) -> Rat {
-        released * Rat::new(self.lattice.scale(), BigInt::from(2 * self.grain - 1))
+        released * Rat::new(self.lattice.scale(), BigInt::from(self.grain) * 2 - 1)
+    }
+
+    /// The quantitative premise of `read` and the cold refinement count:
+    /// `H >= c I`, with `c = 1 - 1/(2 L_R)`. A positive Gram or a certified
+    /// inverse alone does not supply this margin. Read the actual rounded `H`
+    /// that the chart will invert; equality at the margin is admitted.
+    fn admit_gram_margin(&self, gram: &[Vec<Rat>]) -> Result<(), HnnError> {
+        let refused = || HnnError::Unadmitted {
+            reason: "a solved Gram at its ChartRule read margin",
+        };
+        let n = gram.len();
+        if gram.iter().any(|row| row.len() != n) {
+            return Err(refused());
+        }
+        let margin = Rat::one() - Rat::new(BigInt::one(), BigInt::from(self.grain) * 2);
+        let mut difference = gram.to_vec();
+        for (i, row) in difference.iter_mut().enumerate() {
+            row[i] -= &margin;
+        }
+        let form = SymmetricForm::from_rows(difference).map_err(|_| refused())?;
+        if inertia(&form).negative != 0 {
+            return Err(refused());
+        }
+        Ok(())
     }
 
     /// **The refinements one phase may take**: from the scaled identity `2^(−a)I`,
@@ -1854,6 +1878,7 @@ impl SolvedChart {
         features: &[(&Rat, &Chart)],
         rule: &ChartRule,
     ) -> Result<(Self, Refinement), HnnError> {
+        rule.admit_gram_margin(gram)?;
         let n = gram.len();
         let carried = GramBlock::of(gram, &self.prior())?;
         let s = carried.support.len();
@@ -1918,6 +1943,7 @@ impl SolvedChart {
         scale: u32,
         rule: &ChartRule,
     ) -> Result<(Self, Refinement), HnnError> {
+        rule.admit_gram_margin(gram)?;
         let n = gram.len();
         let moved = Self::founded(scale);
         let carried = GramBlock::of(gram, &moved.prior())?;
@@ -1968,6 +1994,7 @@ impl SolvedChart {
     /// it does not contract and refused short of `δ_ℓ`. The rebuilt chart is a new executed chart, not
     /// a transport of the old one: the future updates it produces are reported, never claimed equal.
     fn reduced(&self, gram: &[Vec<Rat>], rule: &ChartRule) -> Result<(Self, Refinement), HnnError> {
+        rule.admit_gram_margin(gram)?;
         let n = gram.len();
         let carried = GramBlock::of(gram, &self.prior())?;
         let s = carried.support.len();
@@ -2519,6 +2546,33 @@ impl NormalLaw {
         )
     }
 
+    /// The full precision uses the original signed Gram carry as well as the
+    /// rounded entries. This is independent of the rounded chart's margin.
+    fn carried_gram_positive(&self, gram: &[Vec<Rat>]) -> bool {
+        let n = gram.len();
+        let Some(extent) = n.checked_mul(n) else {
+            return false;
+        };
+        if n != self.map.columns()
+            || gram.iter().any(|row| row.len() != n)
+            || self.gram_carry.0.keys().any(|&index| index >= extent)
+        {
+            return false;
+        }
+        let full = gram
+            .iter()
+            .enumerate()
+            .map(|(i, row)| {
+                row.iter()
+                    .enumerate()
+                    .map(|(j, value)| value + self.gram_carry.at(i * n + j))
+                    .collect()
+            })
+            .collect();
+        SymmetricForm::from_rows(full)
+            .is_ok_and(|form| inertia(&form).is_positive_definite())
+    }
+
     /// **The carried prox step through the solved chart, prepared at its unit step** (Lean
     /// `HNN/Normal.normal_prox_step`, `HNN/LatticeDeposit.carry`, `HNN/LatticeWord.prox_chart_residual`;
     /// module header, "The certified step"): `ΔH = Σ w f fᵀ` carried onto `H` gives `H'`; the chart of
@@ -2590,6 +2644,11 @@ impl NormalLaw {
         law.gram_carry
             .deposit_all(at, Carrier::Gram, &mut gram, &gram_update);
         law.gram = gram.chunks(n).map(<[Rat]>::to_vec).collect();
+        if !law.carried_gram_positive(&law.gram) {
+            return Err(HnnError::Unadmitted {
+                reason: "a normal law's full carried Gram positive definite",
+            });
+        }
         // The chart of H', from the previous chart; on a paired port symmetrized and re-certified.
         let features: Vec<(&Rat, &Chart)> = active
             .iter()
@@ -3109,6 +3168,8 @@ pub enum PriorHeld {
     Undecided,
     Floor,
     Chart,
+    /// The shifted Gram plus its retained signed carry is not positive definite.
+    CarriedGram,
     Carrier,
     NoCurvature,
     Unread,
@@ -3164,7 +3225,9 @@ impl NormalLaw {
     ///   cell and the law does not move again until new readings move it (Lean
     ///   `HNN/PriorCarry.{newton_rebaseAt, rebase_into_cell}`).
     ///
-    /// When the chart does not certify, the unmoved law stands and the read says so. `None` on a
+    /// The shifted full Gram (raw entries plus their original signed carry) must be positive
+    /// definite independently of the rounded Gram's chart margin and inverse certificate.
+    /// When either admission fails, the unmoved law stands and the read says so. `None` on a
     /// source or contrast law, which carries no pair.
     pub(crate) fn moved_prior(
         &self,
@@ -3188,9 +3251,16 @@ impl NormalLaw {
         let to = u32::try_from(i64::from(k) - j).map_err(|_| ExactLinearError::ExtentOverflow)?;
         let power = |e: u32| Rat::from_integer(BigInt::one() << e as usize);
         let mut gram = self.gram.clone();
+        let n = gram.len();
+        if gram.iter().any(|row| row.len() != n) {
+            return Ok(Some((self.clone(), unmoved(Some(PriorHeld::CarriedGram)))));
+        }
         let shift = power(to) - power(k);
         for (i, row) in gram.iter_mut().enumerate() {
             row[i] += &shift;
+        }
+        if !self.carried_gram_positive(&gram) {
+            return Ok(Some((self.clone(), unmoved(Some(PriorHeld::CarriedGram)))));
         }
         let Ok((chart, _)) = self.chart.moved(&gram, to, rule) else {
             return Ok(Some((self.clone(), unmoved(Some(PriorHeld::Chart)))));
@@ -10720,6 +10790,263 @@ type LinearCandidateInput<'a> = (
     &'a Option<BudgetedCarry>,
     &'a Option<Option<(Rat, Rat)>>,
 );
+
+#[cfg(test)]
+mod chart_admission_tests {
+    use super::*;
+    use crate::ratio::integer;
+
+    fn margin_refusal(result: Result<(SolvedChart, Refinement), HnnError>) {
+        assert!(matches!(
+            result,
+            Err(HnnError::Unadmitted {
+                reason: "a solved Gram at its ChartRule read margin"
+            })
+        ));
+    }
+
+    #[test]
+    fn rounded_gram_below_declared_margin_refuses_each_chart_constructor() {
+        let rule = ChartRule::new(Lattice::new(0), 16);
+        let rounded = vec![vec![Rat::one(), Rat::one()], vec![Rat::one(), integer(2)]];
+        let full = vec![vec![Rat::one(), rat(1, 2)], vec![rat(1, 2), rat(3, 2)]];
+        for gram in [&rounded, &full] {
+            assert_eq!(
+                inertia(&SymmetricForm::from_rows(gram.to_vec()).unwrap()).positive,
+                2
+            );
+        }
+        let c = rat(31, 32);
+        assert_eq!(
+            (&rounded[0][0] - &c) * (&rounded[1][1] - &c) - Rat::one(),
+            rat(-991, 1024)
+        );
+        // This is the exact inverse of the rounded Gram. Its zero residual
+        // certifies an inverse, but supplies no quantitative read margin.
+        let exact = SolvedChart {
+            exponent: 0,
+            scale: 0,
+            support: vec![0, 1],
+            block: vec![2, -1, -1, 1],
+            certificate: Rat::zero(),
+        };
+        let h = rows_matrix(&rounded);
+        let x = rows_matrix(&exact.dense(2));
+        assert_eq!(x.multiply(&h).unwrap(), ExactRatMatrix::identity(2).unwrap());
+        margin_refusal(exact.deposited(&rounded, &[], &rule));
+        margin_refusal(exact.moved(&rounded, 0, &rule));
+        margin_refusal(exact.reduced(&rounded, &rule));
+
+        // The same unsafe rounded Gram is reached by the native two-split
+        // normal update at an unrestricted coarse declaration, not a clamp.
+        let law = NormalLaw::with_prior(ExactRatMatrix::zero(1, 2).unwrap());
+        let sample = Sample {
+            weight: Rat::one(),
+            feature: vec![rat(2, 5), rat(4, 5)],
+            covector: vec![Rat::zero()],
+            masses: None,
+        };
+        let mut at = BudgetedCarry::new(Lattice::new(0), 1);
+        assert!(matches!(
+            law.deposited(&[sample], &Rat::one(), &rule, &mut at),
+            Err(HnnError::Unadmitted {
+                reason: "a solved Gram at its ChartRule read margin"
+            })
+        ));
+    }
+
+    #[test]
+    fn a_gram_at_the_chart_margin_is_admitted() {
+        let rule = ChartRule::new(Lattice::new(5), 16);
+        let gram = vec![vec![Rat::one(), Rat::zero()], vec![Rat::zero(), rat(31, 32)]];
+        let chart = SolvedChart::identity();
+        for result in [
+            chart.deposited(&gram, &[], &rule),
+            chart.moved(&gram, 0, &rule),
+            chart.reduced(&gram, &rule),
+        ] {
+            let (next, _) = result.unwrap();
+            assert!(next.certificate() <= &rule.target());
+        }
+        // The bound uses an integer denominator even at the largest declared
+        // grain; it never overflows a primitive `2 * L_R` calculation.
+        let widest = ChartRule::new(Lattice::new(0), u128::MAX);
+        assert_eq!(
+            widest.read(&Rat::one()),
+            Rat::new(BigInt::one(), BigInt::from(u128::MAX) * 2 - 1)
+        );
+    }
+
+    #[test]
+    fn a_native_evidenced_donor_refuses_a_policy_chart_below_the_read_margin() {
+        use super::consolidation::{
+            AttainedContact, ConfidenceExchange, ConfidenceLocus, ConsolidationHold,
+            prepare_confidence_exchange,
+        };
+        use crate::hnn::propagation::{ContactOperands, ExponentReading, transit};
+        let lattice = Lattice::new(0);
+        let rule = ChartRule::new(lattice, 16);
+        let donor = NormalLaw::with_prior(ExactRatMatrix::zero(2, 2).unwrap());
+        let previous = Sample {
+            weight: Rat::one(),
+            feature: vec![rat(13, 20), rat(31, 20)],
+            covector: vec![Rat::zero(); 2],
+            masses: None,
+        };
+        let (donor, _) = donor
+            .deposited(&[previous], &Rat::zero(), &rule, &mut BudgetedCarry::new(lattice, 1))
+            .unwrap();
+        let full = donor.gram().add(&donor.gram_remainder()).unwrap();
+        assert_eq!(full.to_rows(), vec![vec![rat(3, 2), Rat::one()], vec![Rat::one(), rat(7, 2)]]);
+        let excess = full.subtract(&ExactRatMatrix::identity(2).unwrap()).unwrap();
+        assert_eq!(inertia(&matrix_form(&excess).unwrap()).negative, 0);
+        let confidence = excess.get(0, 0).unwrap() + excess.get(1, 1).unwrap();
+        assert_eq!(confidence, integer(3));
+
+        // Attain the directional fraction through the existing numerical
+        // nonstoring contact; these are not an issued Resident comparison.
+        let zero = ExactRatMatrix::zero(1, 1).unwrap();
+        let factor = ExactRatMatrix::shaped(1, 2, vec![vec![Rat::one(), Rat::one()]]).unwrap();
+        let material = crate::holon::element::ContactConstitution::new(
+            zero.clone(), zero.clone(), gram(&factor).unwrap(),
+        ).unwrap();
+        let operands = ContactOperands::new(
+            (0, 1), (vec![0], vec![0]),
+            ExponentReading {
+                quadrance: Rat::zero(), exponent: Rat::zero(),
+                carry: BigInt::zero(), phase: 0,
+            },
+            Rat::one(), &Rat::one(), &zero, &zero, &factor,
+        ).unwrap();
+        let passed = transit(
+            &operands, &Rat::one(), &[integer(2)], &[Rat::zero()],
+            &[Rat::zero()], &[Rat::zero()],
+        ).unwrap();
+        let energy = |wave: &[Rat]| wave.iter().map(|v| v * v).sum::<Rat>() * rat(1, 4);
+        let contact = AttainedContact {
+            contact: 0, source_ring: 0, sink_ring: 1,
+            outgoing_energy: [energy(&passed.channel_in.0), energy(&passed.channel_in.1)],
+            source_work: energy(&passed.channel_in.0) - energy(&passed.channel_out.0),
+            sink_work: energy(&passed.channel_out.1) - energy(&passed.channel_in.1),
+            heat: passed.dissipation,
+            solve_defect: Rat::zero(), split_defect: Rat::zero(),
+        };
+        let fraction = &contact.sink_work / &contact.outgoing_energy[0];
+        assert_eq!(fraction, rat(1, 4));
+        let transferred = &fraction * &confidence / (Rat::one() + &fraction);
+        assert_eq!(transferred, rat(3, 5));
+        let retained = (&confidence - &transferred) / &confidence;
+        let next_full = ExactRatMatrix::identity(2).unwrap().add(&excess.scaled(&retained)).unwrap();
+        assert_eq!(next_full.to_rows(), vec![vec![rat(7, 5), rat(4, 5)], vec![rat(4, 5), integer(3)]]);
+        let rounded: Vec<Vec<Rat>> = next_full.to_rows().into_iter().map(|row| {
+            row.into_iter().map(|value| Rat::new(lattice.div_rem(&value).0, lattice.scale())).collect()
+        }).collect();
+        assert_eq!(rounded, vec![vec![Rat::one(), Rat::one()], vec![Rat::one(), integer(3)]]);
+        let c = rat(31, 32);
+        assert_eq!(
+            (&rounded[0][0] - &c) * (&rounded[1][1] - &c) - Rat::one(),
+            rat(-959, 1024)
+        );
+        let recipient = NormalLaw::with_receiving_prior(ExactRatMatrix::zero(2, 1).unwrap(), 0);
+        let incoming = [Sample {
+            weight: Rat::one(), feature: vec![Rat::one()],
+            covector: vec![Rat::zero(); 2], masses: None,
+        }];
+        let originals = [donor.clone(), recipient.clone()];
+        let result = prepare_confidence_exchange(
+            ConfidenceLocus {
+                locus: LinearLocus::SourcePort(0), law: &donor, rule,
+                prior_scale: 0, samples: &[], effort: None,
+            },
+            ConfidenceLocus {
+                locus: LinearLocus::Receiving(1), law: &recipient, rule,
+                prior_scale: 0, samples: &incoming, effort: None,
+            },
+            &material, Some(&contact), u64::MAX,
+        );
+        let ConfidenceExchange::Held { reason, work } = result else {
+            panic!("a donor chart below its read margin must not be returned");
+        };
+        assert_eq!(reason, ConsolidationHold::ChartUnavailable);
+        assert_eq!(work.chart_attempts, 1);
+        assert_eq!([donor, recipient], originals);
+    }
+
+    #[test]
+    fn an_active_normal_update_refuses_a_singular_full_carried_gram() {
+        let lattice = Lattice::new(0);
+        let rule = ChartRule::new(lattice, 16);
+        let mut law = NormalLaw::with_prior(ExactRatMatrix::zero(1, 2).unwrap());
+        // An arbitrary stored carrier can accompany an invertible raw Gram.
+        // It is a numerical boundary falsifier, not reached donor evidence.
+        for index in 0..4 {
+            law.gram_carry.0.insert(index, rat(-1, 2));
+        }
+        let sample = Sample {
+            weight: Rat::one(), feature: vec![Rat::one(), -Rat::one()],
+            covector: vec![Rat::zero()], masses: None,
+        };
+        let original = law.clone();
+        assert!(matches!(
+            law.deposited(&[sample], &Rat::zero(), &rule, &mut BudgetedCarry::new(lattice, 2)),
+            Err(HnnError::Unadmitted {
+                reason: "a normal law's full carried Gram positive definite"
+            })
+        ));
+        assert_eq!(law, original);
+    }
+
+    #[test]
+    fn a_prior_shift_refuses_singular_full_gram_before_map_staging() {
+        let lattice = Lattice::new(0);
+        let rule = ChartRule::new(lattice, 16);
+        let mut law = NormalLaw::with_receiving_prior(ExactRatMatrix::identity(2).unwrap(), 1);
+        law.located = Some(LocatedPrior::from_parts(
+            1,
+            Rat::zero(),
+            Rat::one(),
+            Rat::one(),
+            std::array::from_fn(|_| Rat::zero()),
+        ));
+        for index in 0..4 {
+            law.gram_carry.0.insert(index, rat(-1, 2));
+        }
+        let original = law.clone();
+        let old_full = law.gram().add(&law.gram_remainder()).unwrap();
+        assert_eq!(inertia(&matrix_form(&old_full).unwrap()).positive, 2);
+        let rounded_new = ExactRatMatrix::identity(2).unwrap();
+        let full_new = rounded_new.add(&law.gram_remainder()).unwrap();
+        let signs = inertia(&matrix_form(&full_new).unwrap());
+        assert_eq!((signs.positive, signs.zero, signs.negative), (1, 1, 0));
+        rule.admit_gram_margin(&rounded_new.to_rows()).unwrap();
+        let (raw_chart, _) = law.chart.moved(&rounded_new.to_rows(), 0, &rule).unwrap();
+        assert_eq!(raw_chart.certificate(), &Rat::zero());
+        assert_eq!(law.located.as_ref().unwrap().member(1).unwrap().0, 1);
+
+        let mut at = BudgetedCarry::new(lattice, 2);
+        let before = at.clone();
+        let (held, reading) = law.moved_prior(&rule, &mut at).unwrap().unwrap();
+        assert_eq!(held, original);
+        assert_eq!(law, original);
+        assert_eq!(at, before);
+        assert_eq!((reading.from, reading.to), (1, 1));
+        assert_eq!(reading.held, Some(PriorHeld::CarriedGram));
+        assert!(reading.certificate.is_none());
+
+        // A strictly positive carried candidate at the same prior/rounded
+        // chart is still allowed: the guard does not forbid prior reduction.
+        for value in law.gram_carry.0.values_mut() {
+            *value = rat(-1, 4);
+        }
+        let (moved, reading) = law.moved_prior(&rule, &mut at).unwrap().unwrap();
+        assert_eq!((reading.from, reading.to, reading.held), (1, 0, None));
+        assert_eq!(
+            inertia(&matrix_form(&moved.gram().add(&moved.gram_remainder()).unwrap()).unwrap())
+                .positive,
+            2
+        );
+    }
+}
 
 #[cfg(test)]
 mod numeric_deposition_tests {

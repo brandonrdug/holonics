@@ -1,0 +1,82 @@
+{
+  "source": "WORKSPACE/.local/athena-joint-stream/full-learning-control/consolidation-one-observer-consumer-v7/source",
+  "target": "WORKSPACE/.local/athena-joint-stream/full-learning-control/consolidation-one-observer-consumer-v7/target",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "deadline_seconds": 120,
+  "base": "c4b99ded9e00db41e80759a72ee93241e674601b",
+  "source_manifest_sha256": "97fa77c0ada0c597a1f60e8aab1c691e4e55cde150e93370a35962d1af6aeb35",
+  "projection": "Fixed120s CPU2/affinity2,3/resident4GiB/AS8GiB; prior45full39783176109ns/3047828KiB; otherownGate canuse0,1 independently, combined8GiBheadroomguard. Ownisolatedwarmtarget.",
+  "environment": {
+    "CARGO_BUILD_JOBS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "RUST_BACKTRACE": "1",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "reference::consolidation::tests",
+      "--",
+      "--test-threads=2",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "constitution::response::tests",
+      "--",
+      "--test-threads=2",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "constitution::consolidation::tests",
+      "--",
+      "--test-threads=2",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "holonics",
+      "--lib",
+      "reference::local_response::local_response_tests",
+      "--",
+      "--test-threads=2",
+      "--nocapture"
+    ]
+  ],
+  "correction": "V6 test-only guard refused actual RingRun before split. V7 opens SAME actual RingRun with original current/opening, then partitions existing Word.run; no policy/native/component/limit change. V5PASS45 and V6failed9+1 kept separate.",
+  "scope": "Provisional required actual Word subdivision extension, expected46controls; final freeze awaits component quantitative chart-floor/prior invariant review. SAME physical opening/native RingRun/source/clock/stations and one compare/transport.",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "authority": "latest root top-level delegation: userpermitsjustifiedresourcesabove8GB; old4GiBASassumptionrefuted",
+  "resident_reservation_bytes": 4294967296,
+  "projection_source": "Prior largest measured matched development unit; no deadline increase.",
+  "combined_resident_reserved_bytes": 4294967296
+}

@@ -3158,3 +3158,13 @@ speech/game engine is introduced. Full-host, exposure/useful output, whole-Carri
 changed-frame and device claims retain their exact acceptance boundaries.
 
 October14 station/material loop: the combined native/World costate and receiving-only return are now callable and affected-law/Gate tested at exact442 v9. The failed shared-bit consuming boundary is corrected at the existing column owner: native/J/Xi/operator/stage admission precedes optional O admission, whose refusal disposes O and preserves one acknowledged future. Independent final review/Git binding is the remaining sealing step, not another unchanged native suite. Coupled CKD still needs its actual World-feedback bound; source intake, cold and device integration retain separate consuming acceptance. [Bounded receipts](../../research/records/receipts/2026-10-14-coupled-world-station-return/README.md).
+
+The final [original-contact/shared-admission join](../../research/records/2026-10-14_ORIGINAL_CONTACT_CONTINUATION_KEEPS_ITS_CHART_MARGIN_AND_CARRIED_PRECISION.md)
+closes the earlier one-observer and fresh chart/prior admission task at frozen a6e74/482,
+51 controls and same-source Gate77. Use its actual original-event, recipient-role and
+rounded-chart/full-carried-precision certificates; preserve optional diagnostic effort and
+mandatory donor excess PSD. Retained prior-relative feature precision supplies no predictive
+certainty or action permission. Same-tick grouping is the measured subdivision; physical
+step refinement, arbitrary edited save and primitive scratch rollback stay outside the seal.
+No useful/current-union/device/performance or new formal grade follows. Both failed stages
+and exact test-domain repairs remain source-bound in the canonical association.

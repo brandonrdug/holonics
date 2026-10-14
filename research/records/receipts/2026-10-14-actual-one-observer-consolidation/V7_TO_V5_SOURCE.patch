@@ -1,0 +1,194 @@
+--- a/crates/holonics/src/hnn/reference.rs
++++ b/crates/holonics/src/hnn/reference.rs
+@@ -2450,14 +2450,6 @@
+         let mut recorded_opening = None;
+         let (word, faces) = match &recorded {
+             None => {
+-                #[cfg(test)]
+-                if let Some(read) = consolidation::partitioned_read_for_test(
+-                    &ratio, field, &resident.constitution, &mut resident.charts,
+-                    &opening, rides,
+-                )? { read } else {
+-                    ratio.read_riding(field, &resident.constitution, &mut resident.charts, &opening, rides)?
+-                }
+-                #[cfg(not(test))]
+                 ratio.read_riding(field, &resident.constitution, &mut resident.charts, &opening, rides)?
+             }
+             Some(read) => {
+--- a/crates/holonics/src/hnn/reference/consolidation.rs
++++ b/crates/holonics/src/hnn/reference/consolidation.rs
+@@ -96,9 +96,8 @@
+         Ok(self)
+     }
+ 
+-    /// Consume the original comparison once. Unsupported donation material or
+-    /// inadmissible transfer holds only that policy and leaves ordinary learning active.
+-    /// Alignment is diagnostic; no current donor comparison effort is required.
++    /// Consume the original comparison once. An unavailable confidence effort or
++    /// inadmissible transfer holds that policy and leaves ordinary learning active.
+     /// A foreign/late/resource refusal publishes neither material nor a ledger update.
+     pub fn respond_locally_consolidating(
+         &self,
+@@ -277,61 +276,6 @@
+     }
+ }
+ 
+-// The test changes only the computational partition of the SAME unrun Word.
+-// It retains the ordinary source/opening, ring population, absolute clock,
+-// logical stations and single terminal junction. No new observation is made.
+-#[cfg(test)]
+-thread_local! {
+-    static READ_PARTITION: std::cell::Cell<Option<usize>> = const { std::cell::Cell::new(None) };
+-}
+-
+-#[cfg(test)]
+-pub(super) fn partitioned_read_for_test<'c>(
+-    ratio: &PendingRatio,
+-    field: &'c Field,
+-    theta: &Constitution,
+-    charts: &mut Charts,
+-    opening: &WordOpening,
+-    rides: bool,
+-) -> Result<Option<(Word<'c>, Faces)>, HnnError> {
+-    let Some(split) = READ_PARTITION.with(|p| p.get()) else {
+-        return Ok(None);
+-    };
+-    let mut word = ratio.open_on(field, theta, charts, opening)?;
+-    let phases = ratio.phases();
+-    let current = ratio.current(field)?;
+-    if rides && crate::hnn::word::variation::ring::RingRun::admits(&word) {
+-        let run = crate::hnn::word::variation::ring::RingRun::open(
+-            &word,
+-            theta,
+-            phases,
+-            &current,
+-            &opening.support(field),
+-        )?;
+-        word.with_ring_run(run)?;
+-    }
+-    let ticks = phases.junction_steps() - 1;
+-    if split == 0 || split >= ticks {
+-        return refuse("the subdivision is internal to the existing full ticks");
+-    }
+-    word.run(split)?;
+-    word.run(ticks - split)?;
+-    word.last_junction()?;
+-    let reads = phases
+-        .epochs()
+-        .map(|epoch| {
+-            phases.read(
+-                field,
+-                theta,
+-                &current,
+-                word.anchor(epoch, phases.ring())
+-                    .expect("attained logical station"),
+-            )
+-        })
+-        .collect::<Result<Vec<_>, _>>()?;
+-    Ok(Some((word, Faces::of_reads(&reads, phases.grain())?)))
+-}
+-
+ /// Read the actual kept primal interval once. No solve or transit is rerun.
+ /// The next junction's input is the preceding transit's attained carried beta.
+ pub(super) fn read_contact_interval(
+@@ -694,100 +638,6 @@
+     fn source_donor_confidence_is_formed_by_prior_real_section_reception() {
+         let (_, resident, _) = warmed_source();
+         assert!(confidence_at(&resident, Locus::SourcePort(0)).is_positive());
+-    }
+-
+-    #[test]
+-    fn internal_word_subdivision_keeps_one_observation_and_one_transport() {
+-        use crate::hnn::constitution::response::LocalConsolidationReading;
+-        let (reference, mut whole, entrance) = warmed_source();
+-        let field = whole.field.clone();
+-        let mut pieces = whole.fork_unstaged().unwrap();
+-        let actual = entrance.admit(&field, &[vec![1, 1]]).unwrap().remove(0);
+-        let (ws, wf) = actual_section_read(&reference, &mut whole, 0, &actual);
+-        struct Reset(Option<usize>);
+-        impl Drop for Reset {
+-            fn drop(&mut self) {
+-                READ_PARTITION.with(|p| p.set(self.0));
+-            }
+-        }
+-        let guard = Reset(READ_PARTITION.with(|p| p.replace(Some(1))));
+-        let (ps, pf) = actual_section_read(&reference, &mut pieces, 0, &actual);
+-        drop(guard);
+-        assert_eq!(wf, pf);
+-        let wi = whole.staged[&ws]
+-            .consolidation
+-            .as_ref()
+-            .unwrap()
+-            .input
+-            .contact
+-            .clone();
+-        let pi = pieces.staged[&ps]
+-            .consolidation
+-            .as_ref()
+-            .unwrap()
+-            .input
+-            .contact
+-            .clone();
+-        assert_eq!(
+-            wi, pi,
+-            "aggregate over all original ticks, not a donation per piece"
+-        );
+-        let before = whole.constitution.clone();
+-        let w = reference
+-            .respond_locally_consolidating(
+-                &mut whole,
+-                ws,
+-                &law(),
+-                LocalResponseAuditRequest::NotRequested,
+-            )
+-            .unwrap();
+-        let p = reference
+-            .respond_locally_consolidating(
+-                &mut pieces,
+-                ps,
+-                &law(),
+-                LocalResponseAuditRequest::NotRequested,
+-            )
+-            .unwrap();
+-        assert_eq!(w.response, p.response);
+-        assert_eq!(whole.constitution, pieces.constitution);
+-        assert_eq!(whole.current, pieces.current);
+-        assert_eq!(whole.carried, pieces.carried);
+-        assert_eq!(whole.constitution.commit(), before.commit() + 1);
+-        let Some(LocalConsolidationReading::Prepared(reading)) = &w.response.consolidation else {
+-            panic!(
+-                "actual supported event must transport: {:?}",
+-                w.response.consolidation
+-            );
+-        };
+-        for locus in reading.loci {
+-            assert_eq!(
+-                whole.constitution.clock(locus.locus()),
+-                before.clock(locus.locus()) + 1
+-            );
+-        }
+-        // Negative discriminator: replaying one event's aggregate fraction at
+-        // each computational cut would donate twice and produce a different law.
+-        assert_ne!(
+-            reading.confidence_after[0],
+-            &reading.confidence_after[0] / (Rat::one() + &reading.fraction)
+-        );
+-        let unchanged = format!("{pieces:?}");
+-        assert!(
+-            reference
+-                .respond_locally_consolidating(
+-                    &mut pieces,
+-                    ps,
+-                    &law(),
+-                    LocalResponseAuditRequest::NotRequested
+-                )
+-                .is_err()
+-        );
+-        assert_eq!(unchanged, format!("{pieces:?}"));
+-        eprintln!(
+-            "actual_internal_word_subdivision=PASS same_interval=true same_material_and_statistics=true one_commit=true fraction={} transferred={}",
+-            reading.fraction, reading.transferred
+-        );
+     }
+ 
+     #[test]

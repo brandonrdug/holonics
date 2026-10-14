@@ -1,0 +1,41 @@
+{
+  "base": "c4b99ded9e00db41e80759a72ee93241e674601b",
+  "source_manifest_sha256": "ece585f19ea98f7bb30371ca8379ab43e3c4c3a1d2e254473b5e012524dc10ac",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "holonics",
+        "--lib",
+        "chart_admission_tests",
+        "--",
+        "--test-threads=2",
+        "--nocapture"
+      ],
+      "exit": 101,
+      "elapsed_ns": 17166204031
+    }
+  ],
+  "wall_ns": 17329947020,
+  "peak_child_resident_KiB": 1975788,
+  "source_unchanged": true,
+  "inputs_unchanged": true,
+  "log_sha256": "c47ca9d47b761b36e48327b7f2a8d03bf68e7f2f4ae453cd2a9ac438e5a524a4",
+  "threads": 2,
+  "reservation_bytes": 8589934592,
+  "memory_guard": "per-child RLIMIT_AS, not aggregate cgroup",
+  "fixed_deadline_seconds": 120,
+  "started_at_utc": "2026-10-14T22:03:14.011448+00:00",
+  "ended_at_utc": "2026-10-14T22:03:31.508875+00:00",
+  "child_user_cpu_ns": 15669037000,
+  "child_system_cpu_ns": 1177754000,
+  "cpu_usage_scope": "terminatedchildren aggregate; OS timeval precision; notwholeagent/modeltime",
+  "cpu_affinity": [
+    0,
+    1
+  ]
+}

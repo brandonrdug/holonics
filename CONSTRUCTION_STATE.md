@@ -1113,3 +1113,18 @@ not a new finite-ray theorem, indefinite capacity or useful output. See
 October13 native conditional realization: the actual finite HeldContactVariation panel is now exported only after native cache admission and imported through the same live station/current+carried/cut/joint material/publication owner. Combined-v2 executes10 CUDA controls including7 actual GPU checks and the heterogeneous-unit native consumer, plus host1/face2/World13 and workspace/lints. A source-identical four-thread doc partition closes all77 after the original worker-thread resource failure; failed statuses remain. The GPU image equals the old native finite image at every actual tick, real R moves, and post-R free readings/J/E agree. Review's late native acknowledgement gap is corrected in ack-v3: valid-image late publisher refusals preserve Resident and invalidate the backend, successful blind publication acknowledges it; focused consumer and fresh workspace/lints77docs PASS. Final correction/evidence review and Git seal remain pending; final manifest/index is refreshed after a temporary terminal transport interruption. Inclusive matched cost is separate; no throughput/default finite/whole-primal-on-device/useful-output or active-J cold grade. See [the consuming record](research/records/2026-10-13_THE_NATIVE_CONDITIONAL_COLUMN_OWNER_CONSUMES_ITS_DEVICE_REALIZATION.md).
 
 October14 coupled station correction: exact442 source-v9 reads both native and World opening costates, conservatively separates total/current/carried response, permits actual receiving-only R publication and a later comparison, and releases optional O storage on late shared-bit NoScore while acknowledging one complete native J/E/World Xi/E/primal/recording future. Actual station3+blind1 and fresh workspace/lints77docs PASS; independent final exact-V9 source/evidence acceptance is CLOSED. Both diagnostic refusals are late, with attempted O work charged; no executed opening-shared-bit negative is claimed. Coupled CKD metric/deposition, source intake, cold, GPU, current-union, performance/default/useful capability remain excluded. [Exact scope](research/records/receipts/2026-10-14-coupled-world-station-return/README.md).
+
+**October 14 original one-observer contact and fresh shared admissions.** Final frozen
+a6e74/482 closes the prior one-observer investigation at actual Resident scope:
+genuine earlier source donor, one original nonstoring contact, actual recipient observation,
+atomic publication, complete own-state cold/later correction and fixed-tick Word grouping.
+All51 focused controls and SAME-source workspace/lints/77docs pass, with both failed
+attempts retained. The scalar is retained prior-relative feature precision, not predictive
+certainty/action permission; donor excess PSD remains mandatory and optional effort is
+diagnostic. Fresh rounded charts admit H-cI PSD, equality included; native successor/prior
+transitions separately check complete carriedG PD. Exact component test repairs retain the
+old margin refusal and unchanged rule. See [the final record](research/records/2026-10-14_ORIGINAL_CONTACT_CONTINUATION_KEEPS_ITS_CHART_MARGIN_AND_CARRIED_PRECISION.md)
+and [canonical association](research/records/receipts/2026-10-14-one-observer-canonical-integration/README.md).
+Earlier partial/pending statements name their earlier seals. Physical step-size refinement,
+arbitrary edited-save admission, primitive caller-scratch rollback, useful output, World,
+GPU, universal refinement and current-live-union/whole-library grades remain excluded.
