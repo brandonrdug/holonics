@@ -28,6 +28,8 @@ use holonics::hnn::word::realization::PhysicalSectionPacket;
 use std::time::Instant;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod host_tests;
 
 #[derive(Debug, thiserror::Error)]
 pub enum SectionError {
@@ -620,6 +622,7 @@ pub struct StageAccounting {
     pub preparations: usize,
     pub compilations: usize,
     pub law_reuses: usize,
+    pub shared_law_reuses: usize,
     pub resident_builds: usize,
     pub resident_reuses: usize,
     pub operations_total: usize,
@@ -700,6 +703,19 @@ impl<'c> NativePhysicalSections<'c> {
             .key = key;
     }
     fn prepare(&mut self, packet: &PhysicalSectionPacket<'_>) -> Result<(), HnnError> {
+        self.prepare_reusing(packet, core::iter::empty()).map(|_| ())
+    }
+    /// Returns whether this member's selected numerical law changed. A reused
+    /// peer law can replace a different old law without another compilation, so
+    /// compilation count alone cannot decide whether to rebuild the direct sum.
+    fn prepare_reusing<'a>(
+        &mut self,
+        packet: &PhysicalSectionPacket<'_>,
+        candidates: impl Iterator<Item = &'a resident::ResidentLaw<'c>>,
+    ) -> Result<bool, HnnError>
+    where
+        'c: 'a,
+    {
         if self.unavailable || self.prepared.is_some() || self.cohort.is_some() {
             return refuse(
                 "a physical section prepares on an available backend with no pending owner",
@@ -716,24 +732,9 @@ impl<'c> NativePhysicalSections<'c> {
         if reusable {
             self.stages.law_reuses += 1;
         } else {
-            let stamp = Instant::now();
-            let section = law::Section::compile(packet)?;
-            self.stages.compile_ns += stamp.elapsed().as_nanos();
-            let stamp = Instant::now();
-            let outputs = section.outputs();
-            let program = section.lower(&outputs)?;
-            // Scrub mutable numerical values in the symbolic owner as well as wire initialization.
-            section.clear_ingress();
-            self.stages.lower_ns += stamp.elapsed().as_nanos();
-            self.stages.compilations += 1;
-            self.plans[slot] = Some(resident::ResidentLaw {
-                descriptor,
-                section,
-                outputs,
-                program,
-                resident: None,
-                descriptor_bits: packet.stored_bits()?,
-            });
+            self.plans[slot] = Some(resident::ResidentLaw::compiled_or_reused(
+                packet, descriptor, candidates, &mut self.stages,
+            )?);
         }
         let plan = self.plans[slot]
             .as_ref()
@@ -786,7 +787,7 @@ impl<'c> NativePhysicalSections<'c> {
         });
         self.stages.preparations += 1;
         self.unavailable = false;
-        Ok(())
+        Ok(!reusable)
     }
     fn execute(
         &mut self,

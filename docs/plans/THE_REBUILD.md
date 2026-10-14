@@ -251,6 +251,14 @@ and source-proven FAILED GateV3docs77/GateV4check+lints retain actual scopes. Sa
 correlated generation/jointcertificate/jointcommit and semantic production remain missing
 consumers; scalar release guard stays exactly1region. Active implementation is protected.
 
+Bounded cohort numerical-law sharing now reuses only scrubbed immutable Section/selectors/
+lowering under the existing full Descriptor equality. ONE direct-sum graph and private native
+keys/ingress/mutable regions remain; selected-law replacement rebuilds even zero new compile.
+[Exact437 source/five CUDA overrides](../../research/records/receipts/2026-10-14-cohort-shared-numerical-law-integration/README.md)
+retain CPU2controls/Gate77 and actual GPU5+2 correctness. New setup-inclusive cost/default
+policy remains unmeasured; old-source timings/new planning projections cannot certify it.
+Active host/generation/precision-candidate work remains separate and protected.
+
 Pacific noon, 2 PM, 3 PM and 6 PM are flexible outcome checkpoints: sealed repair and owner order;
 observation changing a subsequent probe; measured scaling/backend path; integrated correction,
 release and persistence progress. They are coordination points, with no completion-time promise.

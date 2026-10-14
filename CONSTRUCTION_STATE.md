@@ -17,6 +17,17 @@ coordinates and reviews. The product acceptance below is unchanged.
 
 ## Current construction
 
+**October14 Pacific equal cohort numerical law.** Five CUDA-only overrides now share scrubbed
+Section/selectors/lowered Rc under COMPLETE structural Descriptor equality in bounded existing
+cohort views; keys/actual ingress/private plans/mutable device arithmetic stay independent.
+ONE direct-sum graph remains; A,B->A,A replacement forces rebuild even zero new compilation.
+Original437/34payloads CPU2controls/Gate77 and actual GPU5cohort+2legacy pass; all316 native
+inputs unchanged. Complete per-view charge plus Rc headers is conservative; prior compiler
+failure preserved. New setup-inclusive cost/default policy remains unmeasured; old Colab
+timings and projected slopes retain their own scopes. No World/material/peer/useful/full-
+library/current-union grade. See [the record](research/records/2026-10-14_EQUAL_COHORT_DESCRIPTORS_SHARE_ONLY_THEIR_SCRUBBED_NUMERICAL_LAW.md).
+
+
 **October13 Pacific native source relation.** Resident-issued Moment/Pending now exposes its
 original oriented source counts through existing pair contraction/opening and its own Word.
 Whole actual section return precedes native ratio/adjoint/guarded deposition; matched actual

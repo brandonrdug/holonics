@@ -1,0 +1,264 @@
+{
+  "cpu-gate-v1/wall_ns": {
+    "integer": 22813823548,
+    "factors": [
+      [
+        2,
+        2
+      ],
+      [
+        43,
+        1
+      ],
+      [
+        132638509,
+        1
+      ]
+    ],
+    "expression": "2^2 * 43 * 132638509"
+  },
+  "cpu-gate-v1/peak_bytes": {
+    "integer": 2039115776,
+    "factors": [
+      [
+        2,
+        12
+      ],
+      [
+        497831,
+        1
+      ]
+    ],
+    "expression": "2^12 * 497831"
+  },
+  "cpu-gate-v1/children_maxrss_KiB": {
+    "integer": 1922920,
+    "factors": [
+      [
+        2,
+        3
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        48073,
+        1
+      ]
+    ],
+    "expression": "2^3 * 5 * 48073"
+  },
+  "cpu-gate-v2/wall_ns": {
+    "integer": 67620332823,
+    "factors": [
+      [
+        3,
+        1
+      ],
+      [
+        13997,
+        1
+      ],
+      [
+        1610353,
+        1
+      ]
+    ],
+    "expression": "3 * 13997 * 1610353"
+  },
+  "cpu-gate-v2/peak_bytes": {
+    "integer": 2901942272,
+    "factors": [
+      [
+        2,
+        13
+      ],
+      [
+        179,
+        1
+      ],
+      [
+        1979,
+        1
+      ]
+    ],
+    "expression": "2^13 * 179 * 1979"
+  },
+  "cpu-gate-v2/children_maxrss_KiB": {
+    "integer": 1981324,
+    "factors": [
+      [
+        2,
+        2
+      ],
+      [
+        67,
+        1
+      ],
+      [
+        7393,
+        1
+      ]
+    ],
+    "expression": "2^2 * 67 * 7393"
+  },
+  "gpu-v3/wall_ns": {
+    "integer": 16655357630,
+    "factors": [
+      [
+        2,
+        1
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        19,
+        1
+      ],
+      [
+        87659777,
+        1
+      ]
+    ],
+    "expression": "2 * 5 * 19 * 87659777"
+  },
+  "gpu-v3/peak_bytes": {
+    "integer": 163336192,
+    "factors": [
+      [
+        2,
+        12
+      ],
+      [
+        39877,
+        1
+      ]
+    ],
+    "expression": "2^12 * 39877"
+  },
+  "gpu-v3/children_maxrss_KiB": {
+    "integer": 224580,
+    "factors": [
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        19,
+        1
+      ],
+      [
+        197,
+        1
+      ]
+    ],
+    "expression": "2^2 * 3 * 5 * 19 * 197"
+  },
+  "prospective/m4h2/six_cases_ns": {
+    "integer": 67759525386,
+    "factors": [
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        7,
+        1
+      ],
+      [
+        2729,
+        1
+      ],
+      [
+        197059,
+        1
+      ]
+    ],
+    "expression": "2 * 3^2 * 7 * 2729 * 197059"
+  },
+  "prospective/m2h4/six_cases_ns": {
+    "integer": 61785177402,
+    "factors": [
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        13,
+        1
+      ],
+      [
+        5981,
+        1
+      ],
+      [
+        132439,
+        1
+      ]
+    ],
+    "expression": "2 * 3 * 13 * 5981 * 132439"
+  },
+  "prospective/m2h8/six_cases_ns": {
+    "integer": 75130943226,
+    "factors": [
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        12521823871,
+        1
+      ]
+    ],
+    "expression": "2 * 3 * 12521823871"
+  },
+  "prospective/m2h16/six_cases_ns": {
+    "integer": 101822474874,
+    "factors": [
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        277,
+        1
+      ],
+      [
+        2887,
+        1
+      ],
+      [
+        21221,
+        1
+      ]
+    ],
+    "expression": "2 * 3 * 277 * 2887 * 21221"
+  }
+}

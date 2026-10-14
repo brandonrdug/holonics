@@ -1,0 +1,146 @@
+{
+  "aliases": {
+    "LOCAL_CUDA_SCRATCH": ".local/athena-cuda-01a12df7",
+    "WORKTREE": "canonical worktree",
+    "REPOSITORY": "repository root",
+    "CARGO_CACHE": "local dependency cache"
+  },
+  "artifacts": [
+    {
+      "original": "cpu-gate-v1/CONFIG.json",
+      "original_sha256": "396cfe0f0943b91b0d4b542a7a33c601c5e7498c136354602f1d65427886070c",
+      "original_bytes": 54638,
+      "retained": "cpu-gate-v1/CONFIG.json",
+      "retained_sha256": "b0e2b08ac1d3d466e3fdf752e879b0d7933900d7610da961341c36fe14c681eb",
+      "retained_bytes": 54521
+    },
+    {
+      "original": "cpu-gate-v1/RESULT.json",
+      "original_sha256": "3f16c29f2f1baa69c8b9793bb4e61ae6417c7398571f7ab1a64c743bee0c7880",
+      "original_bytes": 3013,
+      "retained": "cpu-gate-v1/RESULT.json",
+      "retained_sha256": "6da439dfa5b527da85d15af9f7efa4db1e615312fabfc48448b104b2795ca3b5",
+      "retained_bytes": 2893
+    },
+    {
+      "original": "cpu-gate-v1/run.py",
+      "original_sha256": "7e4cb2589a56d78b7fdafcf6c28992454ee9bc6d9073a551b4e29a85ff9b6c28",
+      "original_bytes": 2134,
+      "retained": "cpu-gate-v1/run.py",
+      "retained_sha256": "40bc4c45cb126ae099544559f5c50a6b40753676c5f7d460af5489d2c4d76169",
+      "retained_bytes": 2117
+    },
+    {
+      "original": "cpu-gate-v1/check.log",
+      "original_sha256": "0f1e500894e2b3afc5d907d59907cc8b98ce8a94581026413c9bdeb0eaf5dbe1",
+      "original_bytes": 8205,
+      "retained": "cpu-gate-v1/check.log",
+      "retained_sha256": "7dc2234b05acde2ceaef42fb5787a1f1893771440dbbf999d4e01f4fdae80c23",
+      "retained_bytes": 8085
+    },
+    {
+      "original": "cpu-gate-v1/SOURCE.sha256",
+      "original_sha256": "9059f268745c70e170de5b08068f8b0e0318757bf4f6ae8ba64eee7b566ffce1",
+      "original_bytes": 48347,
+      "retained": "cpu-gate-v1/SOURCE.sha256",
+      "retained_sha256": "9059f268745c70e170de5b08068f8b0e0318757bf4f6ae8ba64eee7b566ffce1",
+      "retained_bytes": 48347
+    },
+    {
+      "original": "cpu-gate-v2/CONFIG.json",
+      "original_sha256": "9e23982e5c692b750b75537f0f3db1d20d84723de3bf749c285ef7acfdf85d44",
+      "original_bytes": 54844,
+      "retained": "cpu-gate-v2/CONFIG.json",
+      "retained_sha256": "48b46151ff6662b66ae4d0a5c8d1a4a47a7ac74281f686f2539eb657012490db",
+      "retained_bytes": 54727
+    },
+    {
+      "original": "cpu-gate-v2/RESULT.json",
+      "original_sha256": "a22c6cba2b635c884083374c12887ea7b66e814b19e0f04797254679e36fcb57",
+      "original_bytes": 3341,
+      "retained": "cpu-gate-v2/RESULT.json",
+      "retained_sha256": "25d128a55f39aca452b3f525b4dc4e3b245551fe34eeb6fe1aa6b9f6ab4b931e",
+      "retained_bytes": 3221
+    },
+    {
+      "original": "cpu-gate-v2/run.py",
+      "original_sha256": "7e4cb2589a56d78b7fdafcf6c28992454ee9bc6d9073a551b4e29a85ff9b6c28",
+      "original_bytes": 2134,
+      "retained": "cpu-gate-v2/run.py",
+      "retained_sha256": "40bc4c45cb126ae099544559f5c50a6b40753676c5f7d460af5489d2c4d76169",
+      "retained_bytes": 2117
+    },
+    {
+      "original": "cpu-gate-v2/check.log",
+      "original_sha256": "5e389f6efc44a08e4e37e83ccf16fab7195cf6c6e436d28146637e54caa5b631",
+      "original_bytes": 1621799,
+      "retained": "cpu-gate-v2/check.log",
+      "retained_sha256": "8cec16331c1ac649e1523ec81bb847510dd27a53de2beecbbcc6a3ee406890de",
+      "retained_bytes": 1621451
+    },
+    {
+      "original": "cpu-gate-v2/SOURCE.sha256",
+      "original_sha256": "aa105b58b7cae2152f4b5ed51e9945d3427c0fd2de4e4fad176cb3613037a770",
+      "original_bytes": 48347,
+      "retained": "cpu-gate-v2/SOURCE.sha256",
+      "retained_sha256": "aa105b58b7cae2152f4b5ed51e9945d3427c0fd2de4e4fad176cb3613037a770",
+      "retained_bytes": 48347
+    },
+    {
+      "original": "gpu-v3/CONFIG.json",
+      "original_sha256": "518dfbeede0076772b4cc9f338c9e10df4e7336b6159f80c25ae9aa3b79a3b8a",
+      "original_bytes": 55590,
+      "retained": "gpu-v3/CONFIG.json",
+      "retained_sha256": "c043928228060ce604f2cb751d0f47ee244a0a87e2cbcf4ed1e08311a66b789b",
+      "retained_bytes": 55305
+    },
+    {
+      "original": "gpu-v3/RESULT.json",
+      "original_sha256": "f118f8eab3eebb74476f58ce38563a6da13f4be3d848f96a7a2f7323a2bee84d",
+      "original_bytes": 4539,
+      "retained": "gpu-v3/RESULT.json",
+      "retained_sha256": "39d2b94b32da34d8651d25aa5533b64aa20ac28d086353167fc56a240e345af8",
+      "retained_bytes": 4140
+    },
+    {
+      "original": "gpu-v3/run.py",
+      "original_sha256": "84f3637393f9b1c415c2811ca41eb61e3c09b40b6819f5fc2a5b1a08101b3d52",
+      "original_bytes": 3376,
+      "retained": "gpu-v3/run.py",
+      "retained_sha256": "9a70c1a0e97935aa4f1321f76ba430f04c999b3f1795b4d4ce3ab5ceb430dc2f",
+      "retained_bytes": 3342
+    },
+    {
+      "original": "gpu-v3/check.log",
+      "original_sha256": "6d568f17bd8d220e67b9d3ba2b067ffa8823747abc871b51603582cc65ddcc34",
+      "original_bytes": 2386,
+      "retained": "gpu-v3/check.log",
+      "retained_sha256": "f669c4152347520ddf392461f05cccc8416ee97a447b66942a8ce9eaef12cbd9",
+      "retained_bytes": 2158
+    },
+    {
+      "original": "gpu-v3/SOURCE.sha256",
+      "original_sha256": "aa105b58b7cae2152f4b5ed51e9945d3427c0fd2de4e4fad176cb3613037a770",
+      "original_bytes": 48347,
+      "retained": "gpu-v3/SOURCE.sha256",
+      "retained_sha256": "aa105b58b7cae2152f4b5ed51e9945d3427c0fd2de4e4fad176cb3613037a770",
+      "retained_bytes": 48347
+    },
+    {
+      "original": "gpu-v3/BINARY.json",
+      "original_sha256": "aec8d1fc41c923c662a8afffc1f0ec939c9c703e838f47058ee829d73d5cf678",
+      "original_bytes": 482,
+      "retained": "gpu-v3/BINARY.json",
+      "retained_sha256": "93178fbc31514f1eb2bf861db76840ef02b00a4f341f8f5ac00b4d487323a2d2",
+      "retained_bytes": 425
+    },
+    {
+      "original": "gpu-v3/COMPUTE_BEFORE.txt",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "retained": "gpu-v3/COMPUTE_BEFORE.txt",
+      "retained_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retained_bytes": 0
+    }
+  ]
+}

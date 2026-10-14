@@ -1,0 +1,626 @@
+{
+  "source_manifest_sha256": "029b57201f8784a1b72661e937b4bf0e8c56f9790eb092a4de71234ffa4ad1a7",
+  "binary_sha256": "0293f3800f974774ec1304fd1b768de3102364efa8668f054d1d6a63c02f2e62",
+  "gpu_census": "NVIDIA L4, 8.9, 580.82.07, 23034 MiB",
+  "rust_version": "rustc 1.92.0 (ded5c06cf 2025-12-08)",
+  "cuda_compiler": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Wed_Aug_20_01:58:59_PM_PDT_2025\nCuda compilation tools, release 13.0, V13.0.88\nBuild cuda_13.0.r13.0/compiler.36424714_0",
+  "binary_profile": {
+    "opt_level": "3",
+    "debuginfo": 0,
+    "debug_assertions": true,
+    "overflow_checks": true,
+    "test": true
+  },
+  "source_unchanged": true,
+  "binary_unchanged": true,
+  "remote_complete": true,
+  "primary_cases": 12,
+  "attribution_cases": 2,
+  "matched": [
+    {
+      "members": 1,
+      "hops": 2,
+      "width": 1,
+      "repetition": 0,
+      "parameters": 24,
+      "states": 74,
+      "raw_endpoint_parity": true,
+      "endpoint_bytes": 213745,
+      "endpoint_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737",
+      "arms": {
+        "host": {
+          "inclusive_parts_ns": [
+            93236166,
+            392243,
+            257,
+            152925794,
+            1520
+          ],
+          "inclusive_ns": 246555980,
+          "consumer_ns": 152925794,
+          "cold_ns": 81827555,
+          "warm_ns": 71098239,
+          "whole_process_peak_RSS_bytes": 22495232,
+          "preformat_VmHWM_bytes": 22360064,
+          "device_observed_live_delta_bytes": null,
+          "device_counters": null,
+          "device_stages": null,
+          "process_wall_ns": 365050489,
+          "source_group": "pilot-m1-h2-w1"
+        },
+        "single": {
+          "inclusive_parts_ns": [
+            87902863,
+            385612,
+            6922499353,
+            388055194,
+            57761220
+          ],
+          "inclusive_ns": 7456604242,
+          "consumer_ns": 388055194,
+          "cold_ns": 315365233,
+          "warm_ns": 72689961,
+          "whole_process_peak_RSS_bytes": 326418432,
+          "preformat_VmHWM_bytes": 326418432,
+          "device_observed_live_delta_bytes": 12582912,
+          "device_counters": {
+            "completed": 2,
+            "acknowledgements": 0,
+            "wrapper_prepare_ns": 207903964,
+            "wrapper_execute_ns": 121676179,
+            "native_after_image_ns": 12905620,
+            "wire_bound_peak": 4436736,
+            "local_bound_peak": 2941440
+          },
+          "device_stages": {
+            "preparations": 2,
+            "compilations": 1,
+            "law_reuses": 1,
+            "resident_builds": 1,
+            "resident_reuses": 1,
+            "operations_total": 268012,
+            "levels_total": 476,
+            "input_values_uploaded": 7510,
+            "input_bytes_uploaded": 630840,
+            "prepare_ns": 207902479,
+            "descriptor_ns": 436647,
+            "compile_ns": 192402245,
+            "lower_ns": 11742760,
+            "allocate_upload_ns": 3262248,
+            "capture_ns": 2182601,
+            "ingress_upload_ns": 411776,
+            "execute_fetch_ns": 112799716,
+            "graph_completion_ns": 0,
+            "status_fetch_ns": 0,
+            "result_fetch_ns": 0,
+            "result_bytes_fetched": 634560,
+            "decode_ns": 1204523,
+            "execute_ns": 121661648
+          },
+          "process_wall_ns": 7584414324,
+          "source_group": "pilot-m1-h2-w1"
+        },
+        "cohort": {
+          "inclusive_parts_ns": [
+            87438881,
+            386279,
+            157766736,
+            397585395,
+            58140918
+          ],
+          "inclusive_ns": 701318209,
+          "consumer_ns": 397585395,
+          "cold_ns": 322941786,
+          "warm_ns": 74643609,
+          "whole_process_peak_RSS_bytes": 152264704,
+          "preformat_VmHWM_bytes": 152264704,
+          "device_observed_live_delta_bytes": 12582912,
+          "device_counters": {
+            "completed": 2,
+            "acknowledgements": 2,
+            "wrapper_prepare_ns": 217289337,
+            "wrapper_execute_ns": 120646898,
+            "native_after_image_ns": 15795153,
+            "wire_bound_peak": 4436736,
+            "local_bound_peak": 2941440
+          },
+          "device_stages": {
+            "preparations": 2,
+            "compilations": 1,
+            "law_reuses": 1,
+            "resident_builds": 1,
+            "resident_reuses": 1,
+            "operations_total": 268012,
+            "levels_total": 476,
+            "input_values_uploaded": 7510,
+            "input_bytes_uploaded": 630840,
+            "prepare_ns": 217282995,
+            "descriptor_ns": 344131,
+            "compile_ns": 195043382,
+            "lower_ns": 15526671,
+            "allocate_upload_ns": 1756985,
+            "capture_ns": 1805569,
+            "ingress_upload_ns": 336229,
+            "execute_fetch_ns": 113001060,
+            "graph_completion_ns": 0,
+            "status_fetch_ns": 0,
+            "result_fetch_ns": 0,
+            "result_bytes_fetched": 634560,
+            "decode_ns": 1708689,
+            "execute_ns": 120645177
+          },
+          "process_wall_ns": 816236790,
+          "source_group": "pilot-m1-h2-w1"
+        }
+      },
+      "cohort_vs_single_inclusive_ratio": [
+        701318209,
+        7456604242
+      ],
+      "cohort_vs_host_inclusive_ratio": [
+        701318209,
+        246555980
+      ]
+    },
+    {
+      "members": 1,
+      "hops": 2,
+      "width": 1,
+      "repetition": 1,
+      "parameters": 24,
+      "states": 74,
+      "raw_endpoint_parity": true,
+      "endpoint_bytes": 213745,
+      "endpoint_sha256": "20fecee913327b689e7be345cead0f03a846a5dc5e6922a3d8c8dd1a618c1737",
+      "arms": {
+        "cohort": {
+          "inclusive_parts_ns": [
+            89633329,
+            454310,
+            158052969,
+            398930717,
+            58272357
+          ],
+          "inclusive_ns": 705343682,
+          "consumer_ns": 398930717,
+          "cold_ns": 323817364,
+          "warm_ns": 75113353,
+          "whole_process_peak_RSS_bytes": 152170496,
+          "preformat_VmHWM_bytes": 152170496,
+          "device_observed_live_delta_bytes": 12582912,
+          "device_counters": {
+            "completed": 2,
+            "acknowledgements": 2,
+            "wrapper_prepare_ns": 217015054,
+            "wrapper_execute_ns": 121022715,
+            "native_after_image_ns": 16146641,
+            "wire_bound_peak": 4436736,
+            "local_bound_peak": 2941440
+          },
+          "device_stages": {
+            "preparations": 2,
+            "compilations": 1,
+            "law_reuses": 1,
+            "resident_builds": 1,
+            "resident_reuses": 1,
+            "operations_total": 268012,
+            "levels_total": 476,
+            "input_values_uploaded": 7510,
+            "input_bytes_uploaded": 630840,
+            "prepare_ns": 217004387,
+            "descriptor_ns": 390093,
+            "compile_ns": 194439249,
+            "lower_ns": 15209869,
+            "allocate_upload_ns": 1707461,
+            "capture_ns": 2191021,
+            "ingress_upload_ns": 356118,
+            "execute_fetch_ns": 113076210,
+            "graph_completion_ns": 0,
+            "status_fetch_ns": 0,
+            "result_fetch_ns": 0,
+            "result_bytes_fetched": 634560,
+            "decode_ns": 1675309,
+            "execute_ns": 121020895
+          },
+          "process_wall_ns": 815943527,
+          "source_group": "repeat-m1-h2-w1"
+        },
+        "single": {
+          "inclusive_parts_ns": [
+            87866760,
+            417404,
+            160256336,
+            388176337,
+            57722930
+          ],
+          "inclusive_ns": 694439767,
+          "consumer_ns": 388176337,
+          "cold_ns": 315929795,
+          "warm_ns": 72246542,
+          "whole_process_peak_RSS_bytes": 148070400,
+          "preformat_VmHWM_bytes": 148070400,
+          "device_observed_live_delta_bytes": 12582912,
+          "device_counters": {
+            "completed": 2,
+            "acknowledgements": 0,
+            "wrapper_prepare_ns": 211752312,
+            "wrapper_execute_ns": 119949901,
+            "native_after_image_ns": 12425189,
+            "wire_bound_peak": 4436736,
+            "local_bound_peak": 2941440
+          },
+          "device_stages": {
+            "preparations": 2,
+            "compilations": 1,
+            "law_reuses": 1,
+            "resident_builds": 1,
+            "resident_reuses": 1,
+            "operations_total": 268012,
+            "levels_total": 476,
+            "input_values_uploaded": 7510,
+            "input_bytes_uploaded": 630840,
+            "prepare_ns": 211750801,
+            "descriptor_ns": 435375,
+            "compile_ns": 194650322,
+            "lower_ns": 14635729,
+            "allocate_upload_ns": 1803219,
+            "capture_ns": 2112646,
+            "ingress_upload_ns": 323573,
+            "execute_fetch_ns": 112760568,
+            "graph_completion_ns": 0,
+            "status_fetch_ns": 0,
+            "result_fetch_ns": 0,
+            "result_bytes_fetched": 634560,
+            "decode_ns": 1146200,
+            "execute_ns": 119948047
+          },
+          "process_wall_ns": 815729776,
+          "source_group": "repeat-m1-h2-w1"
+        },
+        "host": {
+          "inclusive_parts_ns": [
+            88658179,
+            389254,
+            399,
+            150472416,
+            1353
+          ],
+          "inclusive_ns": 239521601,
+          "consumer_ns": 150472416,
+          "cold_ns": 79311828,
+          "warm_ns": 71160588,
+          "whole_process_peak_RSS_bytes": 22286336,
+          "preformat_VmHWM_bytes": 22167552,
+          "device_observed_live_delta_bytes": null,
+          "device_counters": null,
+          "device_stages": null,
+          "process_wall_ns": 364850839,
+          "source_group": "repeat-m1-h2-w1"
+        }
+      },
+      "cohort_vs_single_inclusive_ratio": [
+        705343682,
+        694439767
+      ],
+      "cohort_vs_host_inclusive_ratio": [
+        705343682,
+        239521601
+      ]
+    },
+    {
+      "members": 2,
+      "hops": 2,
+      "width": 1,
+      "repetition": 0,
+      "parameters": 24,
+      "states": 74,
+      "raw_endpoint_parity": true,
+      "endpoint_bytes": 427426,
+      "endpoint_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "arms": {
+        "host": {
+          "inclusive_parts_ns": [
+            90848648,
+            902283,
+            394,
+            312082034,
+            1320
+          ],
+          "inclusive_ns": 403834679,
+          "consumer_ns": 312082034,
+          "cold_ns": 166044122,
+          "warm_ns": 146037912,
+          "whole_process_peak_RSS_bytes": 24379392,
+          "preformat_VmHWM_bytes": 23818240,
+          "device_observed_live_delta_bytes": null,
+          "device_counters": null,
+          "device_stages": null,
+          "process_wall_ns": 515225789,
+          "source_group": "primary-m2-h2-w1"
+        },
+        "single": {
+          "inclusive_parts_ns": [
+            90987550,
+            845359,
+            220672661,
+            569297577,
+            58165581
+          ],
+          "inclusive_ns": 939968728,
+          "consumer_ns": 569297577,
+          "cold_ns": 423183949,
+          "warm_ns": 146113628,
+          "whole_process_peak_RSS_bytes": 150274048,
+          "preformat_VmHWM_bytes": 150274048,
+          "device_observed_live_delta_bytes": 12582912,
+          "device_counters": {
+            "completed": 4,
+            "acknowledgements": 0,
+            "wrapper_prepare_ns": 214799799,
+            "wrapper_execute_ns": 236458351,
+            "native_after_image_ns": 25749925,
+            "wire_bound_peak": 4436736,
+            "local_bound_peak": 2941440
+          },
+          "device_stages": {
+            "preparations": 4,
+            "compilations": 1,
+            "law_reuses": 3,
+            "resident_builds": 1,
+            "resident_reuses": 3,
+            "operations_total": 536024,
+            "levels_total": 952,
+            "input_values_uploaded": 15020,
+            "input_bytes_uploaded": 1261680,
+            "prepare_ns": 214787612,
+            "descriptor_ns": 849576,
+            "compile_ns": 194476818,
+            "lower_ns": 15300348,
+            "allocate_upload_ns": 1980761,
+            "capture_ns": 2086054,
+            "ingress_upload_ns": 806764,
+            "execute_fetch_ns": 225643823,
+            "graph_completion_ns": 0,
+            "status_fetch_ns": 0,
+            "result_fetch_ns": 0,
+            "result_bytes_fetched": 1269120,
+            "decode_ns": 2281856,
+            "execute_ns": 236454378
+          },
+          "process_wall_ns": 1066482006,
+          "source_group": "primary-m2-h2-w1"
+        },
+        "cohort": {
+          "inclusive_parts_ns": [
+            90400335,
+            846688,
+            158502805,
+            692260519,
+            61613952
+          ],
+          "inclusive_ns": 1003624299,
+          "consumer_ns": 692260519,
+          "cold_ns": 597443737,
+          "warm_ns": 94816782,
+          "whole_process_peak_RSS_bytes": 185761792,
+          "preformat_VmHWM_bytes": 185761792,
+          "device_observed_live_delta_bytes": 23068672,
+          "device_counters": {
+            "completed": 4,
+            "acknowledgements": 2,
+            "wrapper_prepare_ns": 435348289,
+            "wrapper_execute_ns": 134241811,
+            "native_after_image_ns": 30585408,
+            "wire_bound_peak": 8873472,
+            "local_bound_peak": 5875200
+          },
+          "device_stages": {
+            "preparations": 4,
+            "compilations": 2,
+            "law_reuses": 2,
+            "resident_builds": 1,
+            "resident_reuses": 1,
+            "operations_total": 536024,
+            "levels_total": 476,
+            "input_values_uploaded": 15020,
+            "input_bytes_uploaded": 1261680,
+            "prepare_ns": 435338107,
+            "descriptor_ns": 846289,
+            "compile_ns": 391767454,
+            "lower_ns": 30526600,
+            "allocate_upload_ns": 2938308,
+            "capture_ns": 4033227,
+            "ingress_upload_ns": 593862,
+            "execute_fetch_ns": 119853029,
+            "graph_completion_ns": 0,
+            "status_fetch_ns": 0,
+            "result_fetch_ns": 0,
+            "result_bytes_fetched": 1269120,
+            "decode_ns": 2811958,
+            "execute_ns": 134239722
+          },
+          "process_wall_ns": 1116406401,
+          "source_group": "primary-m2-h2-w1"
+        }
+      },
+      "cohort_vs_single_inclusive_ratio": [
+        1003624299,
+        939968728
+      ],
+      "cohort_vs_host_inclusive_ratio": [
+        1003624299,
+        403834679
+      ]
+    },
+    {
+      "members": 2,
+      "hops": 2,
+      "width": 1,
+      "repetition": 1,
+      "parameters": 24,
+      "states": 74,
+      "raw_endpoint_parity": true,
+      "endpoint_bytes": 427426,
+      "endpoint_sha256": "af81e0b90fa92586ca905dd0d4835cf1f907585ec5ab300b4abb85a142ccd411",
+      "arms": {
+        "cohort": {
+          "inclusive_parts_ns": [
+            88834261,
+            803563,
+            158969762,
+            687610425,
+            61775080
+          ],
+          "inclusive_ns": 997993091,
+          "consumer_ns": 687610425,
+          "cold_ns": 592527642,
+          "warm_ns": 95082783,
+          "whole_process_peak_RSS_bytes": 185765888,
+          "preformat_VmHWM_bytes": 185765888,
+          "device_observed_live_delta_bytes": 23068672,
+          "device_counters": {
+            "completed": 4,
+            "acknowledgements": 2,
+            "wrapper_prepare_ns": 431900751,
+            "wrapper_execute_ns": 133727800,
+            "native_after_image_ns": 30773996,
+            "wire_bound_peak": 8873472,
+            "local_bound_peak": 5875200
+          },
+          "device_stages": {
+            "preparations": 4,
+            "compilations": 2,
+            "law_reuses": 2,
+            "resident_builds": 1,
+            "resident_reuses": 1,
+            "operations_total": 536024,
+            "levels_total": 476,
+            "input_values_uploaded": 15020,
+            "input_bytes_uploaded": 1261680,
+            "prepare_ns": 431891499,
+            "descriptor_ns": 878371,
+            "compile_ns": 387770151,
+            "lower_ns": 30619593,
+            "allocate_upload_ns": 2755569,
+            "capture_ns": 3857843,
+            "ingress_upload_ns": 529914,
+            "execute_fetch_ns": 119674524,
+            "graph_completion_ns": 0,
+            "status_fetch_ns": 0,
+            "result_fetch_ns": 0,
+            "result_bytes_fetched": 1269120,
+            "decode_ns": 2870537,
+            "execute_ns": 133725937
+          },
+          "process_wall_ns": 1116706187,
+          "source_group": "primary-m2-h2-w1"
+        },
+        "single": {
+          "inclusive_parts_ns": [
+            91325506,
+            882575,
+            157962213,
+            572038467,
+            58848903
+          ],
+          "inclusive_ns": 881057664,
+          "consumer_ns": 572038467,
+          "cold_ns": 425669658,
+          "warm_ns": 146368809,
+          "whole_process_peak_RSS_bytes": 150417408,
+          "preformat_VmHWM_bytes": 150417408,
+          "device_observed_live_delta_bytes": 12582912,
+          "device_counters": {
+            "completed": 4,
+            "acknowledgements": 0,
+            "wrapper_prepare_ns": 217441478,
+            "wrapper_execute_ns": 236351663,
+            "native_after_image_ns": 25805326,
+            "wire_bound_peak": 4436736,
+            "local_bound_peak": 2941440
+          },
+          "device_stages": {
+            "preparations": 4,
+            "compilations": 1,
+            "law_reuses": 3,
+            "resident_builds": 1,
+            "resident_reuses": 3,
+            "operations_total": 536024,
+            "levels_total": 952,
+            "input_values_uploaded": 15020,
+            "input_bytes_uploaded": 1261680,
+            "prepare_ns": 217430281,
+            "descriptor_ns": 867290,
+            "compile_ns": 195843292,
+            "lower_ns": 16355917,
+            "allocate_upload_ns": 1798648,
+            "capture_ns": 2062420,
+            "ingress_upload_ns": 855596,
+            "execute_fetch_ns": 225452413,
+            "graph_completion_ns": 0,
+            "status_fetch_ns": 0,
+            "result_fetch_ns": 0,
+            "result_bytes_fetched": 1269120,
+            "decode_ns": 2312860,
+            "execute_ns": 236346701
+          },
+          "process_wall_ns": 1016554260,
+          "source_group": "primary-m2-h2-w1"
+        },
+        "host": {
+          "inclusive_parts_ns": [
+            89001510,
+            744048,
+            367,
+            315756235,
+            11504
+          ],
+          "inclusive_ns": 405513664,
+          "consumer_ns": 315756235,
+          "cold_ns": 165610081,
+          "warm_ns": 150146154,
+          "whole_process_peak_RSS_bytes": 24260608,
+          "preformat_VmHWM_bytes": 23388160,
+          "device_observed_live_delta_bytes": null,
+          "device_counters": null,
+          "device_stages": null,
+          "process_wall_ns": 515535973,
+          "source_group": "primary-m2-h2-w1"
+        }
+      },
+      "cohort_vs_single_inclusive_ratio": [
+        997993091,
+        881057664
+      ],
+      "cohort_vs_host_inclusive_ratio": [
+        997993091,
+        405513664
+      ]
+    }
+  ],
+  "detail_raw_endpoint_parity_against_primary_host": true,
+  "two_member_differences_ns": {
+    "inclusive_cohort_minus_single": [
+      63655571,
+      116935427
+    ],
+    "inclusive_cohort_minus_host": [
+      599789620,
+      592479427
+    ],
+    "warm_single_minus_cohort": [
+      51296846,
+      51286026
+    ]
+  },
+  "not_admitted": [
+    {
+      "label": "primary-m4-h2-w1",
+      "reason": "remaining fixed useful-work deadline",
+      "projection_ns": 364051887552
+    }
+  ],
+  "cache_scope_caution": "Fresh benchmark processes share one Colab VM; the first singleton Card opening was 6922499353ns, later singleton opening 160256336ns. Initialization/cache causes were not independently isolated. First-pilot singleton/cohort difference is not evidence of batching benefit.",
+  "retained_binary_verified": true,
+  "first_binary_digest_agrees": true
+}

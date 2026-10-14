@@ -222,8 +222,9 @@ fn gpu_native_physical_cohort_publishes_supplied_free_and_reused_current_togethe
     }
     assert_eq!(backend.device.stages.resident_builds, 1);
     assert_eq!(backend.device.stages.resident_reuses, 1);
-    assert_eq!(backend.device.stages.compilations, 2);
-    assert_eq!(backend.device.stages.law_reuses, 2);
+    assert_eq!(backend.device.stages.compilations, 1);
+    assert_eq!(backend.device.stages.law_reuses, 3);
+    assert_eq!(backend.device.stages.shared_law_reuses, 1);
 
     let expected = hosts
         .iter_mut()
@@ -248,7 +249,8 @@ fn gpu_native_physical_cohort_publishes_supplied_free_and_reused_current_togethe
     assert_eq!(backend.attempts, 3);
     assert_eq!(backend.acknowledgements, 3);
     assert_eq!(backend.device.completed_sections, 6);
-    assert_eq!(backend.device.stages.compilations, 4);
+    assert_eq!(backend.device.stages.compilations, 2);
+    assert_eq!(backend.device.stages.shared_law_reuses, 2);
     assert_eq!(backend.device.stages.resident_builds, 2);
     assert!(backend.device.is_available());
     backend.device.acknowledge_physical_cohort();
@@ -362,4 +364,49 @@ fn gpu_native_physical_cohort_refusal_publishes_no_member_and_invalidates_all() 
     for (before, device) in before.iter().zip(&devices) {
         assert_eq!(before, &format!("{:?}", device.resident()));
     }
+}
+
+#[test]
+#[ignore = "requires an NVIDIA GPU and the single native lease"]
+fn gpu_native_physical_cohort_rebuilds_when_only_a_shared_member_law_changes() {
+    let card = Card::open(0).unwrap();
+    let (field, theta, current, recording) = fixture();
+    let changed_theta = theta.clone().with_channel(0,
+        theta.contact_storage(0).scaled(&integer(2)),
+        theta.contact_stiffness(0).clone(),theta.contact_dissipation(0).clone()).unwrap();
+    let receiver = field.receivers()[0].clone();
+    let ticks = holonics::hnn::ReceivingPhases::declare(&field,&theta,&current,&receiver).unwrap().junction_steps();
+    let wave = MatchedWave::new(integer(2),field.step().clone(),
+        (0..2*ticks).map(|k|rat((k%3+1) as i64,7)).collect()).unwrap();
+    let seed_a = station_seed(&field,theta,current.clone(),recording.clone(),&wave);
+    let seed_b = station_seed(&field,changed_theta,current,recording,&wave);
+    let entrance = DrivenEntrance::found(&field,1,BoundaryIncidence::declared(vec![0,1]).unwrap()).unwrap();
+    let empty = entrance.admit(&field,&[vec![1,0]]).unwrap().remove(0).part(0..0).unwrap();
+    let make_a = || PhysicalReceiver::from_resident(&field,seed_a.resident().fork().unwrap()).unwrap();
+    let make_b = || PhysicalReceiver::from_resident(&field,seed_b.resident().fork().unwrap()).unwrap();
+    let mut backend = CheckedCohort {
+        device: super::super::physical::NativePhysicalSections::new(&card),
+        fault: Fault::None,attempts:0,acknowledgements:0,
+    };
+    for identical in [false,true] {
+        let mut hosts = [make_a(),if identical {make_a()} else {make_b()}];
+        let mut devices = [make_a(),if identical {make_a()} else {make_b()}];
+        let expected = hosts.iter_mut().map(|a|
+            a.receive_recorded_contact_continuing_blind(&empty,&receiver,&wave,ticks).unwrap()).collect::<Vec<_>>();
+        let [a,b] = &mut devices;
+        let actual = receive_recorded_physical_cohort_blind(vec![
+            RecordedPhysicalCohortMember::supplied(a,&empty,&receiver,&wave,ticks),
+            RecordedPhysicalCohortMember::supplied(b,&empty,&receiver,&wave,ticks),
+        ],&mut backend).unwrap();
+        for ((host,device),(a,b)) in hosts.iter().zip(&devices).zip(expected.iter().zip(&actual)) {
+            compare_receipt(a,b);compare_continuation(host,device);
+        }
+        assert_eq!(backend.device.stages.compilations,2);
+        assert_eq!(backend.device.stages.resident_builds,if identical {2} else {1});
+    }
+    // A,B -> A,A changes the second member without any new compilation. Its
+    // direct sum and buffers still rebuild, and every native image uses its own key.
+    assert_eq!(backend.device.stages.shared_law_reuses,1);
+    assert_eq!(backend.acknowledgements,2);
+    assert!(backend.device.is_available());
 }

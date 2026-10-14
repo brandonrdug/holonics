@@ -1,0 +1,18 @@
+{
+  "CANONICAL_ASSOCIATION.json": {
+    "bytes": 3563,
+    "sha256": "933686e788919d4be438467e9f0f0e99e62c906dc3a7b7d491e5b040391015ed"
+  },
+  "PATCH_BINDING.json": {
+    "bytes": 1192,
+    "sha256": "f7e24d563ba507a0ebc3c0ca04ee3cb21f84f3206dedad1260347eac83f47060"
+  },
+  "README.md": {
+    "bytes": 2305,
+    "sha256": "60361af37c175b1167dc02ed9c3f249f83f7b2ce614701404ba501f03e86fc76"
+  },
+  "SOURCE.patch": {
+    "bytes": 21523,
+    "sha256": "10056e8ee2032fa02e3fecc3a556686b0e2e167eed2c9231e48474ac8f2b8ef5"
+  }
+}

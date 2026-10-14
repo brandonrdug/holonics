@@ -1,0 +1,14 @@
+{
+  "accepted_parent_source_manifest_sha256": "9cf8d1d7466e8de75b3da660b6db470a1518242e3e6ea9d65f28cdef8db70dbe",
+  "candidate_source_manifest_sha256": "aa105b58b7cae2152f4b5ed51e9945d3427c0fd2de4e4fad176cb3613037a770",
+  "base_owned_hashes": {
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical.rs": "827717dcb19d3eb55c8225f60347e79bac77ed01384a1668ba106b2b9fd20ca1",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs": "b16376d65c870c8fb6f708c175169485b28f82fa5c3e76b0b56e9637b6a8a31d",
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs": "b4579d5d20a5cf7c6e89317f82a5546315e6b2cf6d78ff6e77b6940a2148a522",
+    "crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort.rs": "c46d5576dc24521790f21574889dfcbf52f443ac344a8a9453ec050109c4f5c9",
+    "crates/holonics-cuda/src/hnn/conditional_columns/physical/host_tests.rs": null
+  },
+  "patch_sha256": "10056e8ee2032fa02e3fecc3a556686b0e2e167eed2c9231e48474ac8f2b8ef5",
+  "applies_and_reconstructs_all_five_owned_files": true,
+  "scope": "Four modified CUDA Rust files plus new CPU test file; exact native/compiler dependency base preserved. No current live union grade."
+}

@@ -1,0 +1,7 @@
+{
+  "path": "LOCAL_CUDA_SCRATCH/cohort-setup-sharing-v1/target/debug/deps/holonics_cuda-5bdccb2168a48d44",
+  "bytes": 46726288,
+  "sha256": "66dd14d2f9fd1ed5f49a052e90954b3fc82bcfc315f8060ac570c0b9c155a707",
+  "source_manifest_sha256": "aa105b58b7cae2152f4b5ed51e9945d3427c0fd2de4e4fad176cb3613037a770",
+  "profile": "workspace opt0; debug assertions/overflow checks true; debug symbols0; bigint/integer dependencies opt3"
+}

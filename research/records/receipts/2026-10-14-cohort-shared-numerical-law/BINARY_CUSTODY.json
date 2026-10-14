@@ -1,0 +1,8 @@
+{
+  "actual_invoked_sha256": "66dd14d2f9fd1ed5f49a052e90954b3fc82bcfc315f8060ac570c0b9c155a707",
+  "actual_bytes": 46726288,
+  "source_manifest_sha256": "aa105b58b7cae2152f4b5ed51e9945d3427c0fd2de4e4fad176cb3613037a770",
+  "copied_from_invoked_target_and_rehashed": true,
+  "protected_copy": "LOCAL_CUDA_SCRATCH/cohort-setup-sharing-v1/gpu-v3/binary-66dd14d2f9fd1ed5",
+  "scope": "actual executable retained privately; public packet retains its binding. Do not remove protected originals/targets without preserving this named binary."
+}

@@ -1,0 +1,49 @@
+{
+  "old_largest_whole_process_ns": 7584414324,
+  "old_m4_h2_sixcase_projection_ns": 364051887552,
+  "prospective_development_projection_with_all_cold_units_retained": {
+    "m4h2": {
+      "per_case_ns": 11293254231,
+      "six_cases_ns": 67759525386
+    },
+    "m2h4": {
+      "per_case_ns": 10297529567,
+      "six_cases_ns": 61785177402
+    },
+    "m2h8": {
+      "per_case_ns": 12521823871,
+      "six_cases_ns": 75130943226
+    },
+    "m2h16": {
+      "per_case_ns": 16970412479,
+      "six_cases_ns": 101822474874
+    }
+  },
+  "linear_continuation_estimates_not_measurements": [
+    {
+      "repetition": 0,
+      "cohort_minus_host_at2_ns": 599789620,
+      "native_warm_minus_cohort_warm_ns": 51221130,
+      "linear_horizon_vs_host": 14,
+      "linear_horizon_vs_single": 4
+    },
+    {
+      "repetition": 1,
+      "cohort_minus_host_at2_ns": 592479427,
+      "native_warm_minus_cohort_warm_ns": 55063371,
+      "linear_horizon_vs_host": 13,
+      "linear_horizon_vs_single": 5
+    }
+  ],
+  "prospective_unit_maxima_ns": {
+    "setup": 93236166,
+    "Card_open": 6922499353,
+    "Card_drop": 61775080,
+    "fork_per_member": 454310,
+    "cold_per_member": 323817364,
+    "warm_per_member": 75113353,
+    "whole_process_residual_per_member_hop": 63905041
+  },
+  "prospective_model": "setup_max+Card_open_max+Card_drop_max+members*fork_per_member_max+2*members*(cold_per_member_max+(hops-1)*warm_per_member_max+hops*artifact_and_wrapper_residual_per_member_hop_max); every measured unit maximum retained, variable-work reserve fixed prospectively",
+  "projection_revision": "prospective only; no new cost run used these models. Original Colab admission, all original maxima and original deadline remain unchanged."
+}

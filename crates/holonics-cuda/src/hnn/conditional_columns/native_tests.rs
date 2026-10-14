@@ -27,7 +27,7 @@ fn fixture() -> (Field, Constitution, Current, RecordingDeclaration) {
     fixture_channels(1)
 }
 
-fn fixture_channels(matches: usize) -> (Field, Constitution, Current, RecordingDeclaration) {
+pub(super) fn fixture_channels(matches: usize) -> (Field, Constitution, Current, RecordingDeclaration) {
     let ring = |period: u64, lock: Vec<u64>| RingDeclaration {
         period,
         screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
@@ -1560,7 +1560,7 @@ impl ConditionalColumnRealization for CheckedStationSection<'_> {
     }
 }
 
-fn station_seed<'a>(
+pub(super) fn station_seed<'a>(
     field: &'a Field,
     theta: Constitution,
     current: Current,

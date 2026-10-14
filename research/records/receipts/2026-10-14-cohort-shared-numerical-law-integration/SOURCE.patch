@@ -1,0 +1,496 @@
+--- a/crates/holonics-cuda/src/hnn/conditional_columns/physical.rs
++++ b/crates/holonics-cuda/src/hnn/conditional_columns/physical.rs
+@@ -28,6 +28,8 @@
+ use std::time::Instant;
+ #[cfg(test)]
+ mod tests;
++#[cfg(test)]
++mod host_tests;
+ 
+ #[derive(Debug, thiserror::Error)]
+ pub enum SectionError {
+@@ -620,6 +622,7 @@
+     pub preparations: usize,
+     pub compilations: usize,
+     pub law_reuses: usize,
++    pub shared_law_reuses: usize,
+     pub resident_builds: usize,
+     pub resident_reuses: usize,
+     pub operations_total: usize,
+@@ -700,6 +703,19 @@
+             .key = key;
+     }
+     fn prepare(&mut self, packet: &PhysicalSectionPacket<'_>) -> Result<(), HnnError> {
++        self.prepare_reusing(packet, core::iter::empty()).map(|_| ())
++    }
++    /// Returns whether this member's selected numerical law changed. A reused
++    /// peer law can replace a different old law without another compilation, so
++    /// compilation count alone cannot decide whether to rebuild the direct sum.
++    fn prepare_reusing<'a>(
++        &mut self,
++        packet: &PhysicalSectionPacket<'_>,
++        candidates: impl Iterator<Item = &'a resident::ResidentLaw<'c>>,
++    ) -> Result<bool, HnnError>
++    where
++        'c: 'a,
++    {
+         if self.unavailable || self.prepared.is_some() || self.cohort.is_some() {
+             return refuse(
+                 "a physical section prepares on an available backend with no pending owner",
+@@ -716,24 +732,9 @@
+         if reusable {
+             self.stages.law_reuses += 1;
+         } else {
+-            let stamp = Instant::now();
+-            let section = law::Section::compile(packet)?;
+-            self.stages.compile_ns += stamp.elapsed().as_nanos();
+-            let stamp = Instant::now();
+-            let outputs = section.outputs();
+-            let program = section.lower(&outputs)?;
+-            // Scrub mutable numerical values in the symbolic owner as well as wire initialization.
+-            section.clear_ingress();
+-            self.stages.lower_ns += stamp.elapsed().as_nanos();
+-            self.stages.compilations += 1;
+-            self.plans[slot] = Some(resident::ResidentLaw {
+-                descriptor,
+-                section,
+-                outputs,
+-                program,
+-                resident: None,
+-                descriptor_bits: packet.stored_bits()?,
+-            });
++            self.plans[slot] = Some(resident::ResidentLaw::compiled_or_reused(
++                packet, descriptor, candidates, &mut self.stages,
++            )?);
+         }
+         let plan = self.plans[slot]
+             .as_ref()
+@@ -786,7 +787,7 @@
+         });
+         self.stages.preparations += 1;
+         self.unavailable = false;
+-        Ok(())
++        Ok(!reusable)
+     }
+     fn execute(
+         &mut self,
+--- a/crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs
++++ b/crates/holonics-cuda/src/hnn/conditional_columns/physical/resident.rs
+@@ -222,14 +222,61 @@
+ 
+ pub(super) struct ResidentLaw<'c> {
+     pub descriptor: Descriptor,
+-    pub section: law::Section,
+-    pub outputs: Vec<Scalar>,
+-    pub program: LoweredArithmetic,
++    // These three numerical owners are immutable after clear_ingress. Equal
++    // descriptors may share them; no private issuance, mutable input or card
++    // allocation enters these references.
++    pub section: Rc<law::Section>,
++    pub outputs: Rc<Vec<Scalar>>,
++    pub program: Rc<LoweredArithmetic>,
+     pub resident: Option<ResidentArithmetic<'c>>,
+     pub descriptor_bits: u64,
+ }
+-impl ResidentLaw<'_> {
++impl<'c> ResidentLaw<'c> {
++    /// Compile only a new complete numerical descriptor. Shared owners contain
++    /// neither the native occurrence's key nor any unsanitized flowing input.
++    pub(super) fn compiled_or_reused<'a>(
++        packet: &PhysicalSectionPacket<'_>,
++        descriptor: Descriptor,
++        candidates: impl Iterator<Item = &'a Self>,
++        stats: &mut StageAccounting,
++    ) -> Result<Self, HnnError>
++    where
++        'c: 'a,
++    {
++        if let Some(peer) = candidates.into_iter().find(|p| p.descriptor == descriptor) {
++            stats.law_reuses += 1;
++            stats.shared_law_reuses += 1;
++            return Ok(Self {
++                descriptor,
++                section: Rc::clone(&peer.section),
++                outputs: Rc::clone(&peer.outputs),
++                program: Rc::clone(&peer.program),
++                resident: None,
++                descriptor_bits: packet.stored_bits()?,
++            });
++        }
++        let stamp = Instant::now();
++        let section = law::Section::compile(packet)?;
++        stats.compile_ns += stamp.elapsed().as_nanos();
++        let stamp = Instant::now();
++        let outputs = section.outputs();
++        let program = section.lower(&outputs)?;
++        section.clear_ingress();
++        stats.lower_ns += stamp.elapsed().as_nanos();
++        stats.compilations += 1;
++        Ok(Self {
++            descriptor,
++            section: Rc::new(section),
++            outputs: Rc::new(outputs),
++            program: Rc::new(program),
++            resident: None,
++            descriptor_bits: packet.stored_bits()?,
++        })
++    }
+     pub(super) fn stored_bits(&self, card: &Card) -> Result<u64, HnnError> {
++        // Deliberately charge a full numerical owner for every retained view,
++        // even when Rc shares it. Device buffers/ingress remain independently
++        // charged. Sharing never weakens this existing before-motion bound.
+         let inputs = self
+             .program
+             .inputs
+@@ -264,6 +311,11 @@
+             .and_then(|b| {
+                 b.checked_add(
+                     (core::mem::size_of::<Self>()
++                        + core::mem::size_of::<law::Section>()
++                        + core::mem::size_of::<Vec<Scalar>>()
++                        + core::mem::size_of::<LoweredArithmetic>()
++                        // Three Rc allocations, each with strong and weak counts.
++                        + 3 * 2 * core::mem::size_of::<usize>()
+                         + self.program.inputs.len() * core::mem::size_of::<(u32, Ingress)>())
+                         as u64
+                         * 8,
+@@ -614,12 +666,21 @@
+         cohort.observes_stations = observes_stations;
+         let slots: Vec<_> = packets.iter().map(|p| slot(p)).collect();
+         let mut changed = cohort.program.is_none() || slots != cohort.slots;
+-        for (member, packet) in cohort.members.iter_mut().zip(packets) {
++        for (index, packet) in packets.iter().enumerate() {
++            let (previous, rest) = cohort.members.split_at_mut(index);
++            let member = &mut rest[0];
+             let before = member.stages.clone();
+-            member.prepare(packet)?;
+-            changed |= member.stages.compilations != before.compilations;
++            // D(packet_i) = D(packet_j) implies the same scrubbed numerical law,
++            // while encode_i reads the fresh inputs and key of packet_i. Search
++            // only the current cohort's bounded existing owners, not an archive.
++            let candidates = previous
++                .iter()
++                .filter_map(|m| m.plans[slots[index]].as_ref());
++            changed |= member.prepare_reusing(packet, candidates)?;
+             self.stages.compilations += member.stages.compilations - before.compilations;
+             self.stages.law_reuses += member.stages.law_reuses - before.law_reuses;
++            self.stages.shared_law_reuses +=
++                member.stages.shared_law_reuses - before.shared_law_reuses;
+             self.stages.descriptor_ns += member.stages.descriptor_ns - before.descriptor_ns;
+             self.stages.compile_ns += member.stages.compile_ns - before.compile_ns;
+             self.stages.lower_ns += member.stages.lower_ns - before.lower_ns;
+@@ -629,7 +690,7 @@
+                 .members
+                 .iter()
+                 .zip(&slots)
+-                .map(|(m, s)| &m.plans[*s].as_ref().expect("prepared law").program)
++                .map(|(m, s)| m.plans[*s].as_ref().expect("prepared law").program.as_ref())
+                 .collect::<Vec<_>>();
+             cohort.program = Some(LoweredArithmetic::interconnect_independent(&programs)?);
+             cohort.resident = None;
+--- a/crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs
++++ b/crates/holonics-cuda/src/hnn/conditional_columns/native_tests.rs
+@@ -27,7 +27,7 @@
+     fixture_channels(1)
+ }
+ 
+-fn fixture_channels(matches: usize) -> (Field, Constitution, Current, RecordingDeclaration) {
++pub(super) fn fixture_channels(matches: usize) -> (Field, Constitution, Current, RecordingDeclaration) {
+     let ring = |period: u64, lock: Vec<u64>| RingDeclaration {
+         period,
+         screw: ScrewGenerator::new(RatVec3::from_i64(0, 0, 1), RatVec3::zero()),
+@@ -1560,7 +1560,7 @@
+     }
+ }
+ 
+-fn station_seed<'a>(
++pub(super) fn station_seed<'a>(
+     field: &'a Field,
+     theta: Constitution,
+     current: Current,
+--- a/crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort.rs
++++ b/crates/holonics-cuda/src/hnn/conditional_columns/native_tests/cohort.rs
+@@ -222,8 +222,9 @@
+     }
+     assert_eq!(backend.device.stages.resident_builds, 1);
+     assert_eq!(backend.device.stages.resident_reuses, 1);
+-    assert_eq!(backend.device.stages.compilations, 2);
+-    assert_eq!(backend.device.stages.law_reuses, 2);
++    assert_eq!(backend.device.stages.compilations, 1);
++    assert_eq!(backend.device.stages.law_reuses, 3);
++    assert_eq!(backend.device.stages.shared_law_reuses, 1);
+ 
+     let expected = hosts
+         .iter_mut()
+@@ -248,7 +249,8 @@
+     assert_eq!(backend.attempts, 3);
+     assert_eq!(backend.acknowledgements, 3);
+     assert_eq!(backend.device.completed_sections, 6);
+-    assert_eq!(backend.device.stages.compilations, 4);
++    assert_eq!(backend.device.stages.compilations, 2);
++    assert_eq!(backend.device.stages.shared_law_reuses, 2);
+     assert_eq!(backend.device.stages.resident_builds, 2);
+     assert!(backend.device.is_available());
+     backend.device.acknowledge_physical_cohort();
+@@ -363,3 +365,48 @@
+         assert_eq!(before, &format!("{:?}", device.resident()));
+     }
+ }
++
++#[test]
++#[ignore = "requires an NVIDIA GPU and the single native lease"]
++fn gpu_native_physical_cohort_rebuilds_when_only_a_shared_member_law_changes() {
++    let card = Card::open(0).unwrap();
++    let (field, theta, current, recording) = fixture();
++    let changed_theta = theta.clone().with_channel(0,
++        theta.contact_storage(0).scaled(&integer(2)),
++        theta.contact_stiffness(0).clone(),theta.contact_dissipation(0).clone()).unwrap();
++    let receiver = field.receivers()[0].clone();
++    let ticks = holonics::hnn::ReceivingPhases::declare(&field,&theta,&current,&receiver).unwrap().junction_steps();
++    let wave = MatchedWave::new(integer(2),field.step().clone(),
++        (0..2*ticks).map(|k|rat((k%3+1) as i64,7)).collect()).unwrap();
++    let seed_a = station_seed(&field,theta,current.clone(),recording.clone(),&wave);
++    let seed_b = station_seed(&field,changed_theta,current,recording,&wave);
++    let entrance = DrivenEntrance::found(&field,1,BoundaryIncidence::declared(vec![0,1]).unwrap()).unwrap();
++    let empty = entrance.admit(&field,&[vec![1,0]]).unwrap().remove(0).part(0..0).unwrap();
++    let make_a = || PhysicalReceiver::from_resident(&field,seed_a.resident().fork().unwrap()).unwrap();
++    let make_b = || PhysicalReceiver::from_resident(&field,seed_b.resident().fork().unwrap()).unwrap();
++    let mut backend = CheckedCohort {
++        device: super::super::physical::NativePhysicalSections::new(&card),
++        fault: Fault::None,attempts:0,acknowledgements:0,
++    };
++    for identical in [false,true] {
++        let mut hosts = [make_a(),if identical {make_a()} else {make_b()}];
++        let mut devices = [make_a(),if identical {make_a()} else {make_b()}];
++        let expected = hosts.iter_mut().map(|a|
++            a.receive_recorded_contact_continuing_blind(&empty,&receiver,&wave,ticks).unwrap()).collect::<Vec<_>>();
++        let [a,b] = &mut devices;
++        let actual = receive_recorded_physical_cohort_blind(vec![
++            RecordedPhysicalCohortMember::supplied(a,&empty,&receiver,&wave,ticks),
++            RecordedPhysicalCohortMember::supplied(b,&empty,&receiver,&wave,ticks),
++        ],&mut backend).unwrap();
++        for ((host,device),(a,b)) in hosts.iter().zip(&devices).zip(expected.iter().zip(&actual)) {
++            compare_receipt(a,b);compare_continuation(host,device);
++        }
++        assert_eq!(backend.device.stages.compilations,2);
++        assert_eq!(backend.device.stages.resident_builds,if identical {2} else {1});
++    }
++    // A,B -> A,A changes the second member without any new compilation. Its
++    // direct sum and buffers still rebuild, and every native image uses its own key.
++    assert_eq!(backend.device.stages.shared_law_reuses,1);
++    assert_eq!(backend.acknowledgements,2);
++    assert!(backend.device.is_available());
++}
+--- /dev/null
++++ b/crates/holonics-cuda/src/hnn/conditional_columns/physical/host_tests.rs
+@@ -0,0 +1,210 @@
++//! Card-independent checks of the actual immutable law selection on native packets.
++use super::super::native_tests::{fixture_channels, station_seed};
++use super::*;
++use holonics::hnn::encoding::{BoundaryIncidence, DrivenEntrance};
++use holonics::hnn::physical::PhysicalReceiver;
++use holonics::hnn::physical::contact::{
++    RecordedPhysicalCohortMember, receive_recorded_physical_cohort_blind,
++};
++use holonics::hnn::wave::MatchedWave;
++use holonics::hnn::word::realization::{PhysicalSectionImage, PhysicalSectionPreparationKey};
++use holonics::hnn::word::variation::{
++    ConditionalColumnImage, ConditionalColumnRealization, ConditionalColumnTick,
++};
++use holonics::ratio::rat;
++
++#[derive(Default)]
++struct HostLawProbe {
++    plans: Vec<resident::ResidentLaw<'static>>,
++    keys: Vec<PhysicalSectionPreparationKey>,
++    inputs: Vec<Vec<Rat>>,
++    stats: StageAccounting,
++    acknowledgements: usize,
++}
++impl ConditionalColumnRealization for HostLawProbe {
++    fn invalidate(&mut self) {
++        self.plans.clear();
++        self.keys.clear();
++    }
++    fn advance(
++        &mut self,
++        _: &ConditionalColumnTick<'_>,
++    ) -> Result<ConditionalColumnImage, HnnError> {
++        panic!("a complete native cohort never falls back to a tick adapter")
++    }
++    fn realizes_physical_cohorts(&self) -> bool {
++        true
++    }
++    fn prepare_physical_cohort(
++        &mut self,
++        packets: &[&PhysicalSectionPacket<'_>],
++    ) -> Result<(), HnnError> {
++        self.plans.clear();
++        self.inputs.clear();
++        self.keys = packets.iter().map(|p| p.preparation_key()).collect();
++        for packet in packets {
++            let plan = resident::ResidentLaw::compiled_or_reused(
++                packet,
++                resident::Descriptor::of(packet)?,
++                self.plans.iter(),
++                &mut self.stats,
++            )?;
++            // The shared reset image has no initial mutable source/current/J/E.
++            for (slot, _) in &plan.program.inputs {
++                let value = plan.program.initial[*slot as usize];
++                assert!(integer_from_wire(value.n).is_zero());
++                assert_eq!(integer_from_wire(value.d), BigInt::one());
++            }
++            self.inputs.push(
++                plan.program
++                    .inputs
++                    .iter()
++                    .filter_map(|(_, binding)| {
++                        matches!(binding, resident::Ingress::Pressure(_))
++                            .then(|| binding.read(packet).cloned())
++                    })
++                    .collect::<Result<Vec<_>, _>>()?,
++            );
++            self.plans.push(plan);
++        }
++        Ok(())
++    }
++    fn additional_bits(&self) -> Result<u64, HnnError> {
++        // Only host laws exist in this CPU control. Charge full views, including
++        // wire staging, even when immutable storage is shared. No Card is opened.
++        self.plans.iter().try_fold(0u64, |total, plan| {
++            total
++                .checked_add(
++                    plan.program
++                        .bytes()?
++                        .checked_mul(24)
++                        .and_then(|b| b.checked_add(plan.program.host_bits))
++                        .and_then(|b| b.checked_add(plan.descriptor_bits))
++                        .ok_or(HnnError::CountOverflow)?,
++                )
++                .ok_or(HnnError::CountOverflow)
++        })
++    }
++    fn execute_physical_cohort(
++        &mut self,
++        packets: &[&PhysicalSectionPacket<'_>],
++    ) -> Result<Vec<PhysicalSectionImage>, HnnError> {
++        for (key, packet) in self.keys.iter().zip(packets) {
++            assert!(key.matches(packet));
++        }
++        for (index, packet) in packets.iter().enumerate() {
++            assert!(
++                packets[..index]
++                    .iter()
++                    .all(|other| !packet.preparation_key().matches(other))
++            );
++        }
++        // This explicit CPU reference exists only in the control. The product
++        // device implementation consumes the shared law through its actual graph.
++        packets.iter().map(|p| p.reference_image()).collect()
++    }
++    fn acknowledge_physical_cohort(&mut self) {
++        self.acknowledgements += 1;
++    }
++}
++
++#[test]
++fn native_cohort_shares_scrubbed_numerical_law_with_fresh_pressure_and_private_issuances() {
++    let (field, theta, current, recording) = fixture_channels(1);
++    let receiver = field.receivers()[0].clone();
++    let ticks = holonics::hnn::ReceivingPhases::declare(&field, &theta, &current, &receiver)
++        .unwrap()
++        .junction_steps();
++    let wave = MatchedWave::new(
++        integer(2),
++        field.step().clone(),
++        (0..2 * ticks).map(|k| rat((k % 3 + 1) as i64, 7)).collect(),
++    )
++    .unwrap();
++    let changed = MatchedWave::new(
++        integer(2),
++        field.step().clone(),
++        (0..2 * ticks).map(|k| rat((k % 3 + 5) as i64, 7)).collect(),
++    )
++    .unwrap();
++    let seed = station_seed(&field, theta, current, recording, &wave);
++    let mut a = PhysicalReceiver::from_resident(&field, seed.resident().fork().unwrap()).unwrap();
++    let mut b = PhysicalReceiver::from_resident(&field, seed.resident().fork().unwrap()).unwrap();
++    let entrance =
++        DrivenEntrance::found(&field, 1, BoundaryIncidence::declared(vec![0, 1]).unwrap()).unwrap();
++    let empty = entrance
++        .admit(&field, &[vec![1, 0]])
++        .unwrap()
++        .remove(0)
++        .part(0..0)
++        .unwrap();
++    let mut probe = HostLawProbe::default();
++    let receipts = receive_recorded_physical_cohort_blind(
++        vec![
++            RecordedPhysicalCohortMember::supplied(&mut a, &empty, &receiver, &wave, ticks),
++            RecordedPhysicalCohortMember::supplied(&mut b, &empty, &receiver, &changed, ticks),
++        ],
++        &mut probe,
++    )
++    .unwrap();
++    assert!(receipts.iter().all(|r| r.closes()));
++    assert_eq!(probe.stats.compilations, 1);
++    assert_eq!(probe.stats.shared_law_reuses, 1);
++    assert_eq!(probe.acknowledgements, 1);
++    assert!(Rc::ptr_eq(&probe.plans[0].section, &probe.plans[1].section));
++    assert!(Rc::ptr_eq(&probe.plans[0].outputs, &probe.plans[1].outputs));
++    assert!(Rc::ptr_eq(&probe.plans[0].program, &probe.plans[1].program));
++    assert!(!probe.inputs[0].is_empty());
++    assert_ne!(probe.inputs[0], probe.inputs[1]);
++    assert_ne!(a.resident().carried(), b.resident().carried());
++}
++
++#[test]
++fn native_cohort_keeps_different_full_descriptors_in_separate_numerical_laws() {
++    let (fa, ta, ca, ra) = fixture_channels(1);
++    let (fb, tb, cb, rb) = fixture_channels(2);
++    let da = fa.receivers()[0].clone();
++    let db = fb.receivers()[0].clone();
++    let ticks = holonics::hnn::ReceivingPhases::declare(&fa, &ta, &ca, &da)
++        .unwrap()
++        .junction_steps();
++    let wave = MatchedWave::new(
++        integer(2),
++        fa.step().clone(),
++        (0..2 * ticks).map(|k| rat((k % 3 + 1) as i64, 7)).collect(),
++    )
++    .unwrap();
++    let mut a = station_seed(&fa, ta, ca, ra, &wave);
++    let mut b = station_seed(&fb, tb, cb, rb, &wave);
++    let ea = DrivenEntrance::found(&fa, 1, BoundaryIncidence::declared(vec![0, 1]).unwrap())
++        .unwrap()
++        .admit(&fa, &[vec![1, 0]])
++        .unwrap()
++        .remove(0)
++        .part(0..0)
++        .unwrap();
++    let eb = DrivenEntrance::found(&fb, 1, BoundaryIncidence::declared(vec![0, 1]).unwrap())
++        .unwrap()
++        .admit(&fb, &[vec![1, 0]])
++        .unwrap()
++        .remove(0)
++        .part(0..0)
++        .unwrap();
++    let mut probe = HostLawProbe::default();
++    let receipts = receive_recorded_physical_cohort_blind(
++        vec![
++            RecordedPhysicalCohortMember::supplied(&mut a, &ea, &da, &wave, ticks),
++            RecordedPhysicalCohortMember::supplied(&mut b, &eb, &db, &wave, ticks),
++        ],
++        &mut probe,
++    )
++    .unwrap();
++    assert!(receipts.iter().all(|r| r.closes()));
++    assert_eq!(probe.stats.compilations, 2);
++    assert_eq!(probe.stats.shared_law_reuses, 0);
++    assert_eq!(probe.acknowledgements, 1);
++    assert!(!Rc::ptr_eq(
++        &probe.plans[0].program,
++        &probe.plans[1].program
++    ));
++}

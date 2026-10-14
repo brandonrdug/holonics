@@ -1,0 +1,21 @@
+stage ["LOCAL_CUDA_SCRATCH/cohort-setup-sharing-v1/target/debug/deps/holonics_cuda-5bdccb2168a48d44", "hnn::conditional_columns::native_tests::cohort::", "--include-ignored", "--test-threads=1", "--nocapture"]
+
+running 5 tests
+test hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_publishes_supplied_free_and_reused_current_together ... ok
+test hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_rebuilds_when_only_a_shared_member_law_changes ... ok
+test hnn::conditional_columns::native_tests::cohort::gpu_native_physical_cohort_refusal_publishes_no_member_and_invalidates_all ... ok
+test hnn::conditional_columns::native_tests::cohort::stations::gpu_native_physical_station_cohort_noscore_and_malformed_images_keep_the_native_law ... ok
+test hnn::conditional_columns::native_tests::cohort::stations::gpu_native_physical_station_cohort_observes_each_actual_clock_and_continues ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 71 filtered out; finished in 11.70s
+
+unit_completed {"command": ["LOCAL_CUDA_SCRATCH/cohort-setup-sharing-v1/target/debug/deps/holonics_cuda-5bdccb2168a48d44", "hnn::conditional_columns::native_tests::cohort::", "--include-ignored", "--test-threads=1", "--nocapture"], "exit": 0, "wall_ns": 11733710516}
+stage ["LOCAL_CUDA_SCRATCH/cohort-setup-sharing-v1/target/debug/deps/holonics_cuda-5bdccb2168a48d44", "hnn::conditional_columns::native_tests::gpu_station_", "--include-ignored", "--test-threads=1", "--nocapture"]
+
+running 2 tests
+test hnn::conditional_columns::native_tests::gpu_station_malformed_samples_publish_nothing_and_invalidate_the_backend ... ok
+test hnn::conditional_columns::native_tests::gpu_station_sections_sample_incoming_columns_windows_and_publish_the_native_return ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 4.84s
+
+unit_completed {"command": ["LOCAL_CUDA_SCRATCH/cohort-setup-sharing-v1/target/debug/deps/holonics_cuda-5bdccb2168a48d44", "hnn::conditional_columns::native_tests::gpu_station_", "--include-ignored", "--test-threads=1", "--nocapture"], "exit": 0, "wall_ns": 4871696370}

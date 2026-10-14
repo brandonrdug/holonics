@@ -222,14 +222,61 @@ pub(super) fn slot(p: &PhysicalSectionPacket<'_>) -> usize {
 
 pub(super) struct ResidentLaw<'c> {
     pub descriptor: Descriptor,
-    pub section: law::Section,
-    pub outputs: Vec<Scalar>,
-    pub program: LoweredArithmetic,
+    // These three numerical owners are immutable after clear_ingress. Equal
+    // descriptors may share them; no private issuance, mutable input or card
+    // allocation enters these references.
+    pub section: Rc<law::Section>,
+    pub outputs: Rc<Vec<Scalar>>,
+    pub program: Rc<LoweredArithmetic>,
     pub resident: Option<ResidentArithmetic<'c>>,
     pub descriptor_bits: u64,
 }
-impl ResidentLaw<'_> {
+impl<'c> ResidentLaw<'c> {
+    /// Compile only a new complete numerical descriptor. Shared owners contain
+    /// neither the native occurrence's key nor any unsanitized flowing input.
+    pub(super) fn compiled_or_reused<'a>(
+        packet: &PhysicalSectionPacket<'_>,
+        descriptor: Descriptor,
+        candidates: impl Iterator<Item = &'a Self>,
+        stats: &mut StageAccounting,
+    ) -> Result<Self, HnnError>
+    where
+        'c: 'a,
+    {
+        if let Some(peer) = candidates.into_iter().find(|p| p.descriptor == descriptor) {
+            stats.law_reuses += 1;
+            stats.shared_law_reuses += 1;
+            return Ok(Self {
+                descriptor,
+                section: Rc::clone(&peer.section),
+                outputs: Rc::clone(&peer.outputs),
+                program: Rc::clone(&peer.program),
+                resident: None,
+                descriptor_bits: packet.stored_bits()?,
+            });
+        }
+        let stamp = Instant::now();
+        let section = law::Section::compile(packet)?;
+        stats.compile_ns += stamp.elapsed().as_nanos();
+        let stamp = Instant::now();
+        let outputs = section.outputs();
+        let program = section.lower(&outputs)?;
+        section.clear_ingress();
+        stats.lower_ns += stamp.elapsed().as_nanos();
+        stats.compilations += 1;
+        Ok(Self {
+            descriptor,
+            section: Rc::new(section),
+            outputs: Rc::new(outputs),
+            program: Rc::new(program),
+            resident: None,
+            descriptor_bits: packet.stored_bits()?,
+        })
+    }
     pub(super) fn stored_bits(&self, card: &Card) -> Result<u64, HnnError> {
+        // Deliberately charge a full numerical owner for every retained view,
+        // even when Rc shares it. Device buffers/ingress remain independently
+        // charged. Sharing never weakens this existing before-motion bound.
         let inputs = self
             .program
             .inputs
@@ -264,6 +311,11 @@ impl ResidentLaw<'_> {
             .and_then(|b| {
                 b.checked_add(
                     (core::mem::size_of::<Self>()
+                        + core::mem::size_of::<law::Section>()
+                        + core::mem::size_of::<Vec<Scalar>>()
+                        + core::mem::size_of::<LoweredArithmetic>()
+                        // Three Rc allocations, each with strong and weak counts.
+                        + 3 * 2 * core::mem::size_of::<usize>()
                         + self.program.inputs.len() * core::mem::size_of::<(u32, Ingress)>())
                         as u64
                         * 8,
@@ -614,12 +666,21 @@ impl<'c> NativePhysicalSections<'c> {
         cohort.observes_stations = observes_stations;
         let slots: Vec<_> = packets.iter().map(|p| slot(p)).collect();
         let mut changed = cohort.program.is_none() || slots != cohort.slots;
-        for (member, packet) in cohort.members.iter_mut().zip(packets) {
+        for (index, packet) in packets.iter().enumerate() {
+            let (previous, rest) = cohort.members.split_at_mut(index);
+            let member = &mut rest[0];
             let before = member.stages.clone();
-            member.prepare(packet)?;
-            changed |= member.stages.compilations != before.compilations;
+            // D(packet_i) = D(packet_j) implies the same scrubbed numerical law,
+            // while encode_i reads the fresh inputs and key of packet_i. Search
+            // only the current cohort's bounded existing owners, not an archive.
+            let candidates = previous
+                .iter()
+                .filter_map(|m| m.plans[slots[index]].as_ref());
+            changed |= member.prepare_reusing(packet, candidates)?;
             self.stages.compilations += member.stages.compilations - before.compilations;
             self.stages.law_reuses += member.stages.law_reuses - before.law_reuses;
+            self.stages.shared_law_reuses +=
+                member.stages.shared_law_reuses - before.shared_law_reuses;
             self.stages.descriptor_ns += member.stages.descriptor_ns - before.descriptor_ns;
             self.stages.compile_ns += member.stages.compile_ns - before.compile_ns;
             self.stages.lower_ns += member.stages.lower_ns - before.lower_ns;
@@ -629,7 +690,7 @@ impl<'c> NativePhysicalSections<'c> {
                 .members
                 .iter()
                 .zip(&slots)
-                .map(|(m, s)| &m.plans[*s].as_ref().expect("prepared law").program)
+                .map(|(m, s)| m.plans[*s].as_ref().expect("prepared law").program.as_ref())
                 .collect::<Vec<_>>();
             cohort.program = Some(LoweredArithmetic::interconnect_independent(&programs)?);
             cohort.resident = None;
